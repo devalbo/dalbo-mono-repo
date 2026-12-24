@@ -4,9 +4,9 @@ Written by the migration script at each run (slice-012f), the last run's: never 
 
 **Run:** at 2026-12-22T01:55:10.026Z, the boxes at commit `63a1782e1318bb3cd1e6beb0df67cc58e677d525`.
 
-| box      | files | rows | written | listed | relationsNamed | relationRows | waiting | inboxLines | linesSeen | seens |
-| -------- | ----- | ---- | ------- | ------ | -------------- | ------------ | ------- | ---------- | --------- | ----- |
-| cl-albo1 | 642   | 642  | 1540    | 32     | 847            | 844          | 0       | 486        | 473       | 848   |
+| box | files | rows | written | listed | relationsNamed | relationRows | waiting | inboxLines | linesSeen | seens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cl-albo1 | 642 | 642 | 1540 | 32 | 847 | 844 | 0 | 486 | 473 | 848 |
 
 ## Headers kept whole
 

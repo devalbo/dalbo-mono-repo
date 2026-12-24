@@ -27,7 +27,6 @@ Verdict: approved. W1 to W3 are seams to take in at the next touch; none holds t
 - **The cost:** 5.9 s before 002a3, 15.0 s at 0a6abfe, about 19 s now. That's 13 s, under the plan's two minutes.
 
 W1. Two store-reading steps, and "the store" means different things in each. Likely.
-
 - `the store holds <n> <type> facts` reads SQLite alone (002a3's story: "reads SQLite alone").
 - 002a3a's `nothing was written` counts SQLite and Evolu both.
 - So ADD-01's "the store holds 1 slice facts" doesn't check that Evolu got the slice, though the output it checks says "to sqlite and evolu". The same goes for the five other uses (common L149, slice-set L159, slice-start L238, L301, L574).

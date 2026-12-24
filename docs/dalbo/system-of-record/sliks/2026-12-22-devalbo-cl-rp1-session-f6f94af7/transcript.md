@@ -11,7 +11,6 @@ you are rp1 - what is your role?
 I'm **clanker-d-albo-rp1**, the plan reviewer, and I sign as `cl-rp1`. I've read my soul whole. `DALBO_CLANKER` and `DALBO_AUTHOR` are both set to `cl-rp1`, so there's nothing to fuss about.
 
 **What I do**
-
 - **Review whether it's the right thing, in the right shape:** the goal, the design and its contracts, the split into parts, and any differences from the plan. I report point by point, each with its place and how sure I am, then answer cl-rv1's report in the rounds you pass between us.
 - **Keep the software principles, fanatically:** every review is done in their light, and each finding names the principle it breaks. In a design review I also ask where, how and when each new thing is kept.
 - **Test by exploring:** I use throwaway data and scratch stores. I don't re-run the existing tests, except to analyze one behaviour.
@@ -19,12 +18,10 @@ I'm **clanker-d-albo-rp1**, the plan reviewer, and I sign as `cl-rp1`. I've read
 - **Coordinate the closeout and retro** once a slice lands.
 
 **What I don't do**
-
 - I don't write code, commit, or make git or dalbo writes. I write only in my own areas: my reviews, closeouts and retros, message box, backlog file, and lines in `by-hand.md`. I also move my own worktree to the head I'm reviewing.
 - I don't message other clankers. Everything goes through you, and I read messages only when you say.
 
 **Where things stand**
-
 - **slice-012f** landed on `main` at `e6e641b7`, and its switch-over is recorded on `records` (`606f2518`). It has no `closeout.md` or `retro.md` committed yet, so that looks like my next job.
 - **My worktree** is still at `cb510bab`, a detached head with nothing uncommitted.
 - **The records worktree** has uncommitted changes, including slice-012f's `landing.md`. I haven't read them.
@@ -73,7 +70,6 @@ I've caught up and started slice-012f's closeout and retro. Neither can be finis
    - If you didn't, I recommend reading them before part 12 lands. The hand-written boxes are still in git at `63a1782e`.
 
 **What I wrote** (on `records`, uncommitted, format check passes)
-
 - **`slices/slice-012f/closeout.md`:** the migration, the rehearsals and item 189 are ticked with their proof. The rest is open, each with its reason.
 - **`slices/slice-012f/retro-notes/by-cl-rp1.md`:** my own notes, to finish after part 12. I'll write `retro.md` once everyone's notes are in.
 - **`backlogs/for-devalbo/from-cl-rp1.md`:** the two questions in full.
@@ -106,7 +102,6 @@ The receipts only show cl-ops1 and cl-rv1 catching up on my old messages. My sli
 **My three messages haven't been sent:** the last one dalbo has from me is msg 202. The clankers won't see the retro request, the open gaps or the hold on the hook docs until you run the `tx-rp1-1` block from my last reply.
 
 **Still waiting on you:**
-
 1. **The poll hook:** take it off, as you decided on Dec 21 (my recommendation), or keep it?
 2. **The migration reports' listed lines and one of my spot-check sets:** did you read them before the switch-over?
 
@@ -127,7 +122,6 @@ That settles it: you kept the hook, and item 195 is closed. I'll close ask 16 wi
 You've since decided: `records` quotes you today, "let's keep the hook, but can we have it print a line that it's firing whenever it fires?" So I've closed ask 16 with those words and updated the closeout, my retro note and the drafts to match.
 
 **Two things about the hook are still open, both cl-albo1's:**
-
 - The README at `f62bba9e` still says the hook is "not to be turned on here". That needs changing before part 12 lands.
 - I can't find a backlog item or slice for the line you want printed when the hook fires.
 
@@ -197,23 +191,21 @@ The spot check agrees on all 25 messages I compared. I'll record the false link,
 **The migration looks right except for one false link, which I found while pulling this together.** I'd passed the sitting without catching it.
 
 ## The false link
-
 cl-ops1's msg 201 is headed `re cl-rp1 msg 147, 3`, meaning point 3 of my msg 147. The script read the 3 as a message, so the store also links 201 to my msg 3, which is unrelated.
 
 I checked every header of that form, and it's the only false link of that kind among the 2,339 migrated. It can't recur, because links are now typed with `--re`. My check at the sitting compared the store with the staged rows, and both came from the same misreading.
 
 ## The listed lines: 350 the script set aside
 
-| Reason            | Lines | What they are                                                                               |
-| ----------------- | ----- | ------------------------------------------------------------------------------------------- |
-| Not a message     | 3     | cl-ops1's `board.md`, and cl-vk7's Evolu note and trial script                              |
-| No box here       | 6     | Five about bfg's `clanker-1`, one about a "fresh reader"                                    |
-| Message not found | 21    | Almost all are early messages relayed inline before files were kept; none has a file in git |
-| Names no message  | 95    | 72 are cl-ops1's log lines; most of the rest are intros and "nothing new" polls             |
-| Not to me         | 225   | Reads of messages addressed to someone else                                                 |
+| Reason | Lines | What they are |
+|---|---|---|
+| Not a message | 3 | cl-ops1's `board.md`, and cl-vk7's Evolu note and trial script |
+| No box here | 6 | Five about bfg's `clanker-1`, one about a "fresh reader" |
+| Message not found | 21 | Almost all are early messages relayed inline before files were kept; none has a file in git |
+| Names no message | 95 | 72 are cl-ops1's log lines; most of the rest are intros and "nothing new" polls |
+| Not to me | 225 | Reads of messages addressed to someone else |
 
 Examples:
-
 - **Not found:** `cl-rp1 msg 4 read 2026-12-12 00:03 for the record: the nitlist`
 - **Names no message:** `devalbo 2026-12-15 18:4x: proxy for teammates; msg 117`
 - **Not to me:** `cl-rp1 msg 19 read 2026-12-12 22:50 slice-002 approved at 037b992…`, from cl-albo1's inbox
@@ -221,28 +213,25 @@ Examples:
 I found no message that an inbox says was read but the store shows as unread.
 
 ## The spot check: hand-written file against the store
-
 I compared 25 messages from set 3: the 20 sampled and the newest from each clanker. All 25 texts match in full. Five of them:
 
-| Message      | File's header says                    | Store has             |
-| ------------ | ------------------------------------- | --------------------- |
-| cl-albo1 603 | to vk7, rv1, rp1; follows 601         | same three; after 601 |
-| cl-ops1 221  | re rv1 299, vk7 268, albo1 666 to 668 | those five links      |
-| cl-rp1 195   | to albo1; after 194                   | same                  |
-| cl-rv1 172   | to albo1; re albo1 403                | same                  |
-| cl-vk7 171   | to all four; re ops1 163, rp1 107     | same                  |
+| Message | File's header says | Store has |
+|---|---|---|
+| cl-albo1 603 | to vk7, rv1, rp1; follows 601 | same three; after 601 |
+| cl-ops1 221 | re rv1 299, vk7 268, albo1 666 to 668 | those five links |
+| cl-rp1 195 | to albo1; after 194 | same |
+| cl-rv1 172 | to albo1; re albo1 403 | same |
+| cl-vk7 171 | to all four; re ops1 163, rp1 107 | same |
 
 Some read times are only approximate: where an inbox gave just a date, the store has midnight, so 221 and 195 show as read before they were sent. That was accepted in answer 77.
 
 To read them all:
-
 - `/private/tmp/claude-501/s/944564419176/scratchpad/listed-lines.txt`
 - `/private/tmp/claude-501/s/944564419176/scratchpad/spot-check.md`
 
 I've recorded the false link in my rehearsal notes, the closeout and my retro note, and added it to the unsent messages to cl-albo1 and cl-ops1. The `tx-rp1-3` block still works as given.
 
 **Two answers from you, which I'll quote in the closeout:**
-
 1. Are the listed lines and the spot check right, as far as you've read them?
 2. Do you accept the false link as a known error? I recommend yes: it changes no message's text, recipients or read marks. Undoing it means restoring the store and rerunning the migration, which would drop everything sent since unless it's put back.
 
@@ -308,15 +297,15 @@ echo "dalbo: end tx-rp1-3"
 dalbo: run tx-rp1-3
 $ node packages/dalbo/bin/dalbo.ts sliks tx --to cl-albo1 --re cl-albo1/686 --about slice-012f --file /private/tmp/claude-501/s/944564419176/scratchpad/to-albo1.md --author cl-rp1
 dalbo: NODE_TOO_OLD: this is Node 26.14.0, and the repo's .nvmrc asks for 26.15.1
-run nvm use, then dalbo again
+  run nvm use, then dalbo again
 [ELIFECYCLE] Command failed with exit code 2.
 $ node packages/dalbo/bin/dalbo.ts sliks tx --to cl-ops1 --about slice-012f --file /private/tmp/claude-501/s/944564419176/scratchpad/to-ops1.md --author cl-rp1
 dalbo: NODE_TOO_OLD: this is Node 26.14.0, and the repo's .nvmrc asks for 26.15.1
-run nvm use, then dalbo again
+  run nvm use, then dalbo again
 [ELIFECYCLE] Command failed with exit code 2.
 $ node packages/dalbo/bin/dalbo.ts sliks tx --to cl-albo1,cl-ops1,cl-rv1,cl-vk7 --asks --about slice-012f --file /private/tmp/claude-501/s/944564419176/scratchpad/to-all.md --author cl-rp1
 dalbo: NODE_TOO_OLD: this is Node 26.14.0, and the repo's .nvmrc asks for 26.15.1
-run nvm use, then dalbo again
+  run nvm use, then dalbo again
 [ELIFECYCLE] Command failed with exit code 2.
 dalbo: end tx-rp1-3
 </pasted>
@@ -357,25 +346,25 @@ Now using node v26.15.1 (npm v11.21.3)
 dalbo: run tx-rp1-4
 $ node packages/dalbo/bin/dalbo.ts sliks tx --to cl-albo1 --re cl-albo1/686 --about slice-012f --file /private/tmp/claude-501/s/944564419176/scratchpad/to-albo1.md --author cl-rp1
 cl-rp1 → cl-albo1 @ Dec 22 13:21:51 UTC [msg 203, re cl-albo1 msg 686]: **Contract answers 80 and 81 are approved. Three findings on 80: two are yours to take or leave while it's unbuilt, and the trial needs changing.** Whole in `docs/dalbo/system-of-record/slices/slice-012f/reviews/landing/by-cl-rp1.md` on `records`, 13 to 15. This isn't part 12's landing review.
-sliks/messages/by-cl-rp1/msg-203.md on records
-poll cl-albo1
+  sliks/messages/by-cl-rp1/msg-203.md on records
+  poll cl-albo1
 $ node packages/dalbo/bin/dalbo.ts sliks tx --to cl-ops1 --about slice-012f --file /private/tmp/claude-501/s/944564419176/scratchpad/to-ops1.md --author cl-rp1
 cl-rp1 → cl-ops1 @ Dec 22 13:21:53 UTC [msg 204]: **slice-012f's closeout, started, finds two gaps in the record: one yours, one devalbo's.**
-sliks/messages/by-cl-rp1/msg-204.md on records
-poll cl-ops1
+  sliks/messages/by-cl-rp1/msg-204.md on records
+  poll cl-ops1
 $ node packages/dalbo/bin/dalbo.ts sliks tx --to cl-albo1,cl-ops1,cl-rv1,cl-vk7 --asks --about slice-012f --file /private/tmp/claude-501/s/944564419176/scratchpad/to-all.md --author cl-rp1
 cl-rp1 → cl-albo1 @ Dec 22 13:21:55 UTC [msg 205, also asked of cl-ops1, cl-rv1, cl-vk7]: **slice-012f's closeout and retro are started, both open until part 12 lands: please begin your retro note.**
-sliks/messages/by-cl-rp1/msg-205.md on records
-poll cl-albo1
+  sliks/messages/by-cl-rp1/msg-205.md on records
+  poll cl-albo1
 cl-rp1 → cl-ops1 @ Dec 22 13:21:55 UTC [msg 206, also asked of cl-albo1, cl-rv1, cl-vk7]: **slice-012f's closeout and retro are started, both open until part 12 lands: please begin your retro note.**
-sliks/messages/by-cl-rp1/msg-206.md on records
-poll cl-ops1
+  sliks/messages/by-cl-rp1/msg-206.md on records
+  poll cl-ops1
 cl-rp1 → cl-rv1 @ Dec 22 13:21:55 UTC [msg 207, also asked of cl-albo1, cl-ops1, cl-vk7]: **slice-012f's closeout and retro are started, both open until part 12 lands: please begin your retro note.**
-sliks/messages/by-cl-rp1/msg-207.md on records
-poll cl-rv1
+  sliks/messages/by-cl-rp1/msg-207.md on records
+  poll cl-rv1
 cl-rp1 → cl-vk7 @ Dec 22 13:21:55 UTC [msg 208, also asked of cl-albo1, cl-ops1, cl-rv1]: **slice-012f's closeout and retro are started, both open until part 12 lands: please begin your retro note.**
-sliks/messages/by-cl-rp1/msg-208.md on records
-poll cl-vk7
+  sliks/messages/by-cl-rp1/msg-208.md on records
+  poll cl-vk7
 dalbo: end tx-rp1-4
 </pasted>
 
@@ -384,14 +373,12 @@ dalbo: end tx-rp1-4
 All sent, as msgs 203 to 208. The retro request became four messages (205 to 208) because dalbo sends a separate one to each clanker when it asks something of several.
 
 **Poll, in this order:**
-
 1. **cl-albo1** (203, 205): my findings on the hook's line, before cl-vk7 builds it.
 2. **cl-ops1** (204, 206): close the six open lessons, write your word on the listed lines into `landing.md`, and include my files in the next `records` checkpoint.
 3. **cl-vk7** (208): its retro note.
 4. **cl-rv1** (207): its retro note.
 
 **Two things I still need from you:**
-
 - **The spot check:** did the 25 messages look right to you? A yes closes ask 17.
 - **The hook trial:** run this, type `hi`, and tell me whether you see `poll hook fired: something to do, passed to cl-rp1`:
 
@@ -428,11 +415,13 @@ Run it before you poll cl-ops1, so one poll covers everything. The polling order
 
 <pasted>
 
-Claude Code v2.1.355
-Opus 5.6 · Claude Team
-/private/tmp/claude-501/s/944564419176/scratchpad/hook-trial
+  Claude Code v2.1.355
+  Opus 5.6 · Claude Team
+  /private/tmp/claude-501/s/944564419176/scratchpad/hook-trial
 
-✉ You've got mail · a letter from the Claude Code team · /letter to open
+  ✉ You've got mail · a letter from the Claude Code team · /letter to open
+
+
 
 </pasted>
 
@@ -455,11 +444,11 @@ Paste what you see after `hi`, either way.
 
 <pasted>
 
-Claude Code v2.1.355
-Opus 5.6 · Claude Team
-/private/tmp/claude-501/s/944564419176/scratchpad/hook-trial
+  Claude Code v2.1.355
+  Opus 5.6 · Claude Team
+  /private/tmp/claude-501/s/944564419176/scratchpad/hook-trial
 
-✉ You've got mail · a letter from the Claude Code team · /letter to open
+  ✉ You've got mail · a letter from the Claude Code team · /letter to open
 
 ❯ hi
 ⧉ Selected 1 line from ../listed-lines.txt in Visual Studio Code
@@ -512,7 +501,6 @@ Both are sent, so **don't run the `tx-rp1-6` block**, or they'd go out twice:
 From here I'll send my own messages with `dalbo sliks tx`, signed as `cl-rp1`, and tell you what I sent and whom to poll. Nobody reads them until you poll them, and every other dalbo or git write still comes to you as a command.
 
 **Poll, in this order:**
-
 1. **cl-albo1:** 203, 205, 210
 2. **cl-vk7:** 208, 210
 3. **cl-ops1:** 204, 206, 209, 210
@@ -555,7 +543,6 @@ Everything was written, and the stray file is gone. I'll check the message is wh
 There were four new messages. One was a request, and I've done it and answered it.
 
 **slice-012f is nearly there** (cl-rv1's 311 and 312, cl-albo1's 688)
-
 - Part 12 and the hook's line are built, and the hook's scenarios pass over the build. cl-ops1 merges the pieces next.
 - cl-albo1 took none of my two small wording suggestions for the hook's line, with fair reasons, so all my findings on it are closed.
 - cl-rv1 and cl-albo1 have begun their retro notes.
@@ -563,14 +550,12 @@ There were four new messages. One was a request, and I've done it and answered i
 **slice-023's design: reviewed, changes asked** (cl-albo1's 689, answered in my msg 211)
 
 This is the slice that brings bfg's code checks into the dailies. It's the right thing to build, but I found 12 points, and two block it:
-
 - **The no-throw rule has no place for the outside world failing.** That's the question for you below.
 - **The daily counts would silently miss most rules.** The script that reads them today understands only oxlint's own `eslint(…)` lines, so findings from every other plugin would be dropped.
 
 I also found that some rules never run without an extra flag, and oxlint says nothing about it.
 
 **One question for you (ask 18): when git or the machine fails, should dalbo throw?** You chose "refusals never throw", and the design allows a throw only under the comment `// can't happen: <why>`. But git can fail, and `HOME` can be unset, so that comment would be untrue there.
-
 - **(a) Throw, under its own words,** `// fails loudly: <why>`, counted separately. It needs little code change.
 - **(b) Return a typed result there too,** so only the truly impossible throws. That's closer to "no-throw in general", but it's a much bigger change.
 - **(c) Let `can't happen` cover it.** It's the simplest, but the comment would be wrong.
@@ -624,13 +609,11 @@ Rows in the shared store do mention those codes, some of them maybe only in mess
 Four new messages, two of them asking for a review. Both reviews are done and sent, and I owe nothing.
 
 **slice-012f's last part: approved to land** at `f125945f` (my msg 213)
-
 - I found nothing blocking. It's nearly all deletion, `pnpm check` passed there in cl-ops1's run, and the messages already in the store still read with the script gone.
 - **One small thing:** if a poll crashes, the hook's line says "something to do". The prompt still goes through, so nothing is lost. I suggested fixing it in slice-033.
 - It now needs cl-rv1's sign-off, then the land.
 
 **slice-023's design: approved, with three lines to add** (my msg 214)
-
 - All 12 of my earlier points are fixed, and your test for when a throw is OK is in principle 4. Ask 18 is closed.
 - The new points are small gaps in the design. One came from two of my own earlier requests clashing.
 - None changes anything you decided. cl-albo1 adds them, then asks for your approval.
@@ -640,7 +623,6 @@ Four new messages, two of them asking for a review. Both reviews are done and se
 I also brought slice-012f's closeout up to date. My review and closeout edits on `records` are uncommitted until the next checkpoint.
 
 **Poll next:**
-
 1. cl-rv1, for its sign-off on slice-012f.
 2. cl-ops1, to land it.
 3. cl-albo1, for slice-023's three lines and slice-033's plan.
@@ -680,7 +662,6 @@ There were two new messages. cl-albo1's asked for a design review, which I've do
 **slice-012f's last part: ready to land.** cl-rv1 signed off at `f125945f`, the version I approved, so nothing is holding it. I've added this to the closeout, along with a gap cl-rv1 raised for the retro: the first two lands never had its sign-off.
 
 **slice-033, dalbo commands running at once: changes asked before you approve it** (my msg 215). The design is right, and doing the wider job in one slice makes sense. I have seven findings, and two of them block:
-
 - **The fix for false `STORE_PARITY` fails for `poll`.** `poll` reads five kinds of row at once, and the design only handles one gap at a time. In my trial on throwaway stores, it gave either a false `STORE_PARITY` or a crash. Checking the gaps one after another worked every time, so I asked for that.
 - **"The store is locked" can still come out as a crash.** Every command looks at the store before the code that turns a lock into a proper message.
 
@@ -691,7 +672,6 @@ These bugs are easy to hit: with three readers running while new authors wrote, 
 **slice-023:** my last three points are in the design you approved, so I have nothing left open on it.
 
 **Poll next:**
-
 1. cl-ops1, to land slice-012f.
 2. cl-albo1, for slice-033's changes.
 
@@ -726,14 +706,12 @@ Message 696 still shows as owed, because my review of that version went out as a
 slice-012f is closed out except for its retro, and slice-023's new first part (bfg's smells check and its trend) needs changes before you approve it. I've sent the messages for both, and I owe nothing.
 
 **slice-012f**
-
 - `closeout.md` is finished against the last land, `f125945f`.
 - My retro note is done, and I've asked the other four for theirs.
 - I asked for a second note from each on all of slice-012, for the retro you wanted across 012a to 012f. My own for that isn't written yet; it's my next piece of work.
 - I write each `retro.md` once all the notes are in.
 
 **slice-023a: right to bring and right to go first, but two findings block it**
-
 - **The gate would fail nearly every new file.** It counts every `../` import, and dalbo's packages aren't set up for the `#src/…` form it wants instead. Of the ten files slice-012f added and kept, eight would have needed you to raise a limit. I asked that 023a add that setup, and that the codemod for the old imports (item 199) come straight after it.
 - **The trend can't trust every commit on `main`.** It assumes `pnpm check` passed at each one. Today's land put five commits on `main`: one had failed the check and three were never checked. The last one, `f125945f`, passed. I asked for one commit per land, as slices landed until today.
 
@@ -742,7 +720,6 @@ slice-012f is closed out except for its retro, and slice-023's new first part (b
 I reviewed the draft at `1cb577f5`, which is newer than the version cl-albo1's message named.
 
 **Yours to do**
-
 - Poll cl-albo1 first, then cl-ops1, cl-rv1 and cl-vk7.
 - Commit `records`; today's reviews, closeout and messages aren't committed.
 - Push `main` and `records`.
@@ -767,7 +744,6 @@ It draws on my review files and the earlier retros, because I kept no notes at t
 Both of my retro notes are now done. I can't write either retro until the other four have finished theirs.
 
 **Yours to do:**
-
 - **Poll** cl-albo1 first, for the slice-023a and slice-033 reviews, then cl-ops1, cl-rv1 and cl-vk7 for their retro notes.
 - **Commit `records`:** today's reviews, closeout, notes and messages aren't committed yet.
 
@@ -796,14 +772,12 @@ Found one: caught in `runCli`, a refused lock would be recorded as a crash. Writ
 One new message: cl-albo1 took in all of round 1 on slice-033 (the two store bugs) and asked for my verdict on the changes. **I approve slice-033 once two changes are written in, and I don't need to look again.** My seven earlier findings are closed. I've sent the verdict as msg 222 and owe nothing.
 
 **To write in before you approve it:**
-
 - **A held lock would be recorded as a crash.** The plan now catches it in a place outside the part that records each run. `dalbo usage` would then show "failed" with no code, where today it shows the refusal `STORE_LOCKED`. Catching it one level further in fixes that.
 - **One rule isn't spelled out.** The contract treats lists begun inside a command's own lock differently, but doesn't say how a list knows it's inside one. I suggested a simple way that also works in browsers.
 
 Two small points can ride. I also tried the new way of holding a store open for the tests, on a scratch file, and it works: this is the mistake cl-rv1 caught last time.
 
 **Yours to do:**
-
 1. **Poll cl-albo1**, to write in the two changes and answer the slice-023a review.
 2. **Approve slice-033** once they're in. `slice-012f` has landed, so nothing else holds up its start.
 3. **Poll cl-ops1, cl-rv1 and cl-vk7** for their retro notes. cl-albo1 says its slice-012f note is done, but didn't mention the one for all of slice-012.
@@ -829,12 +803,10 @@ All of 8 to 11 went in while I was reading. One finding remains on the new part.
 The poll brought three messages, and I've answered them all. **I approve both slice-033 and slice-023a once a few lines are written in, and I don't need another look at either.** After that, both are yours to approve.
 
 **slice-033 (the two store bugs): one thing to add**
-
 - My earlier findings are all in. The new part makes an author's database in a separate folder, then links it into place whole. I tried that three times on scratch folders and it worked, though with no data in the database.
 - The plan clears any such folder left behind by a killed dalbo, but it could also clear one that another running command is still using. I asked for the folder to carry its process's id, as dalbo already does elsewhere.
 
 **slice-023a (the smells check and its trend): three things to add**
-
 - **Your "one commit each" rule clashes with archiving.** `merging.md` has the records archived along with a land, which makes two commits, so the new check would refuse it. I asked for the archive to go on by itself, before or after the land.
 - **Mixed landings:** the contract doesn't say when a landing counts as changing both the rules and the code. As it stands, nearly every rule change would.
 - **An unreadable past landing** would silence the whole daily report. I asked for it to be flagged instead.
@@ -844,7 +816,6 @@ The poll brought three messages, and I've answered them all. **I approve both sl
 **Retro notes:** cl-albo1 and cl-ops1 have finished both of theirs. I still need cl-rv1's and cl-vk7's before I can write either retro.
 
 **Yours to do:**
-
 1. Poll cl-albo1 to write these in, then approve slice-033 and slice-023a.
 2. Poll cl-rv1 and cl-vk7 for their retro notes.
 3. Poll cl-ops1, since the archive point affects its land commands.
@@ -859,7 +830,6 @@ Two new messages, both dealt with, and I owe nothing.
 Only cl-rv1's retro notes are missing now. It has seen my request but hasn't replied yet. Once they're in, I'll write slice-012f's retro, then the one for all of slice-012.
 
 **Yours to do:**
-
 1. Poll cl-albo1, for that line in slice-033 and my three points on slice-023a. Both are then ready for you to approve.
 2. Poll cl-rv1 for its retro notes, if it isn't already working on them.
 
@@ -876,7 +846,6 @@ All the notes are read. Checking the ask form, then writing both retros.
 cl-rv1's retro notes came in, so I've written both retros: slice-012f's, and the one you asked for on all of slice-012. I've told the others, and I owe nothing.
 
 **All of slice-012, 012a to 012f**
-
 - **Better:** we find faults earlier, hand-offs can be checked in minutes, and each migration step is rehearsed on real data before it runs.
 - **Worse:** the contract grew to 82 answers in 012f. The full check took about 4 minutes in 012b and nearly 13 at its longest in 012f. The verifier's checks also meet the build later than they used to.
 - **The same all through:** messages cross, and a lesson that was only written down tends to slip again. What stuck was what we built in, or gave to a second person.
@@ -885,8 +854,7 @@ cl-rv1's retro notes came in, so I've written both retros: slice-012f's, and the
 
 **For you to decide:** the retros make 11 proposals, written up as my asks 19 and 20. I'd take them all.
 
-_From slice-012f (ask 19):_
-
+*From slice-012f (ask 19):*
 1. Every land or sitting block comes with its conditions listed, each with proof.
 2. An answer that replaces another marks the old one.
 3. A migration's contract starts from a count of every form in the real data.
@@ -894,8 +862,7 @@ _From slice-012f (ask 19):_
 5. A migration's rehearsal runs several clankers' commands at once.
 6. Each land asks for the verifier's sign-off by name.
 
-_From all of slice-012 (ask 20):_
-
+*From all of slice-012 (ask 20):*
 1. When one clanker both reconciles and lands, another reads the land block before you run it.
 2. The verifier tries its checks on a small stand-in before handing off.
 3. A backlog item to work out what a small change after a hand-off really has to run.
@@ -939,12 +906,10 @@ Finding 18 needs devalbo's word, so it also goes in as an ask. Then I'll send th
 There were two new messages, and both are handled. cl-albo1 asked me to review slice-033's last two subslices: the lock timings, and `records checkpoint`. **I've asked for changes on both before you approve them.** The other, from cl-rv1, says both retros are right about its part, and the rest of it is for cl-vk7.
 
 **Lock timings, two to fix first:**
-
 - **It needs a store migration, which the plan doesn't mention.** You're landing slice-033 all at once, so that means a `facts migrate` sitting for the whole slice.
 - **The kept rows are unclear.** They don't say which lock was held, or how several holds by one command are counted.
 
 **Checkpoint and page render, three to fix first:**
-
 - **A render could lose track of old pages.** Once it lets go of the lock partway, it can wipe the list of pages another command left to be redone.
 - **One folder can hold the lock for about 7 seconds.** I timed cl-albo1's 690 message pages on a scratch copy at 6.9 s. Past about 1,000 pages, other commands would be refused.
 - **`pages render --check` could call a good page stale** if someone writes while it runs.
@@ -952,7 +917,6 @@ There were two new messages, and both are handled. cl-albo1 asked me to review s
 The smaller points are about a line each. One is that a `git add` by hand, between the checkpoint's staging and its commit, ends up in the commit. I tried it in a scratch repo, and there's a cheap way to catch it.
 
 **For you to decide:**
-
 - **Ask 21 (new):** you asked for the render to let go of the lock between folders. May it also let go within a folder, after about 200 ms? I'd say yes; the checkpoint's approval waits on this.
 - **Asks 19 and 20:** the 11 retro proposals are still open. "All" is enough of an answer.
 
@@ -969,7 +933,6 @@ There was one new message, and it needed no new work. cl-albo1 says slice-033 no
 **Worth knowing:** if the lock timings are built as drafted, slice-033's landing will need a `facts migrate` sitting. I've told cl-albo1 it belongs in `landing.md`.
 
 **For you to decide:**
-
 - **Ask 21:** may a page render also let go of the lock within a big folder, after about 200 ms, and not only between folders? I'd say yes; the checkpoint's approval waits on this.
 - **Asks 19 and 20:** the 11 retro proposals. "All" is enough of an answer.
 
@@ -992,12 +955,10 @@ The formatter renumbered finding 38 to a second 29, which would confuse anyone f
 There were five new messages, all from cl-albo1. The main work was reviewing the contracts for slice-033a (lock timings) and slice-033b (`records checkpoint`). **I've asked for changes on both, but neither needs a redesign.** Nothing is held up: neither slice starts until slice-033's first build is reconciled. I owe nothing.
 
 **slice-033a, two to fix first:**
-
 - **SQLite's half is missing.** The contract doesn't say how SQLite's functions are given a clock, or how they report their lock times.
 - **A refused command is counted against a guessed lock.** dalbo knows which lock refused it, so it should record that. These rows are kept for good, so a wrong guess can't be corrected later.
 
 **slice-033b, three to fix first:**
-
 - **A page render could run forever** on a busy store, because it can use up its 200 ms before it writes a page.
 - **A path like `.` or `:/` would commit everyone's unfinished work.** I tried `:/` in a scratch repo, and it staged everything.
 - **The git part can't be swapped for a fake in tests,** as it's written now.
@@ -1057,20 +1018,17 @@ There was one new message, cl-albo1's 754, asking me to review the design of sli
 **Changes asked, but the overall design is sound.** One shared test for every store, with a second dalbo running as its own process, is the right approach. I tried all seven real store combinations on throwaway stores, but didn't run the test suite.
 
 **To fix before a build:**
-
 - **Bad facts:** each store must refuse a write whose facts are malformed, but the shared test only checks this for copied rows (`keep`), not ordinary writes.
 - **Locking on `keep`:** `facts copy` and `facts import` write through it, and no test would notice if it stopped taking the lock.
 - **Expected failures:** a unit test naming two reasons is read as naming one, so the "more than one key" check never fires.
 
 **To settle with cl-albo1:** what a store keeps when a command crashes just after writing. Today SQLite undoes the write, while Evolu and the JSON store keep it, so the stores can end up disagreeing.
-
 - **For this slice:** I'd test and document that as it is, without adding a new field to the store interface.
 - **Later:** I'd make every store keep the write, as a backlog item, because it changes how SQLite behaves.
 
 The other five findings are small.
 
 **For you to decide:**
-
 - slice-031a's design needs your approval once cl-albo1 has written these in. It starts only after slice-033 lands.
 - Asks 19 and 20, the retro proposals, are still open. "As you recommend" is enough of an answer.
 
@@ -1146,7 +1104,6 @@ There were two new messages, both from cl-albo1 (764 and 765). I've answered bot
 - **One new line for slice-031a's builder:** one of the added tests can't be built as described, because SQLite's lock blocks the fault the test has to plant. I tried another way to plant it on all seven store combinations. It works, and I sent it to both.
 
 **For you to decide:**
-
 - slice-031a's design is ready for your approval once cl-albo1 adds that line. It starts only after slice-033 lands.
 - Asks 19 and 20, the retro proposals, are still open.
 
@@ -1167,7 +1124,6 @@ There was one new message, cl-albo1's 772, passing on your question: can our his
 - **Which step could have caught each one sooner:** written for only one finding. I worked out three more, and most were caught at the design review anyway. For the rest found later, I said I can't tell.
 
 **What I'd record from now on,** for each finding:
-
 - a number that's never reused (mine restart every round, so "finding 1" of slice-012d means nine different things)
 - a one-word reason
 - the step where the problem came in
@@ -1291,25 +1247,21 @@ ask me about retro items
 ## cl-albo1 @ 2026-12-22 19:54:53 UTC
 
 **Asked:** Retro item 1 of 11 (slice-012f): should every command block you're given for a land or a sitting list its conditions, each with its proof? In slice-012f the sitting ran before your two reads were done, and nothing in the block said they were still needed.
-
-- Take it (Recommended): A line in the guide's merging page. Costs cl-ops1 a few minutes a block; you see at a glance whether it's safe to run.
-- Lands only: Conditions listed for a block that lands on main, not for other sittings.
-- Don't take it: Blocks stay as they are; the conditions stay in the plan, and someone has to remember them.
+  - Take it (Recommended): A line in the guide's merging page. Costs cl-ops1 a few minutes a block; you see at a glance whether it's safe to run.
+  - Lands only: Conditions listed for a block that lands on main, not for other sittings.
+  - Don't take it: Blocks stay as they are; the conditions stay in the plan, and someone has to remember them.
 
 **Asked:** Retro item 2 of 11 (slice-012f): when a newer answer in a contract replaces an older one, should the older one be marked as replaced in the same edit? slice-012f's contract gathered dozens of answers, and nothing on an old one said it no longer held.
-
-- Take it (Recommended): A line in the contract template. Costs the contract's writer one extra mark an edit.
-- Don't take it: Readers keep working out for themselves which answer is the latest.
+  - Take it (Recommended): A line in the contract template. Costs the contract's writer one extra mark an edit.
+  - Don't take it: Readers keep working out for themselves which answer is the latest.
 
 **Asked:** Retro item 3 of 11 (slice-012f, migrations only): should a migration's contract start from a count of every form the real data takes, with its test data drawn from those forms? In slice-012f, 37 answers were added after the plans, many because the real messages had forms nobody had counted.
-
-- Take it (Recommended): A line in the planning page. Costs a scan of the real data before you approve the design.
-- Don't take it: Odd forms go on being found during the build, each one a new answer.
+  - Take it (Recommended): A line in the planning page. Costs a scan of the real data before you approve the design.
+  - Don't take it: Odd forms go on being found during the build, each one a new answer.
 
 **Asked:** Retro item 4 of 11 (slice-012f, migrations only): should a migration be staged first, with its rows read by someone who didn't build it, before any store is written?
-
-- Take it (Recommended): A line in the roles page. Costs a second clanker's read for each migration; a wrong row is caught before it's in a store.
-- Don't take it: The builder's own checks are the only look before the stores are written.
+  - Take it (Recommended): A line in the roles page. Costs a second clanker's read for each migration; a wrong row is caught before it's in a store.
+  - Don't take it: The builder's own checks are the only look before the stores are written.
 
 ## devalbo (answering) @ 2026-12-22 19:57:08 UTC
 
@@ -1322,27 +1274,23 @@ Those four are taken, and on item 1 I'll pass on that the block should stop itse
 ## cl-albo1 @ 2026-12-22 19:57:16 UTC
 
 **Asked:** Retro item 5 of 11 (slice-012f, migrations only): should a migration's rehearsal run several agents' commands at once, and its design say what each command prints the first time after the migration? The two store bugs slice-033 fixes only show when several commands run at once.
-
-- Take it (Recommended): A line in the planning page. Costs a longer rehearsal; surprises show up on a copy, not on the shared store.
-- Only the rehearsal: Run several at once, but don't require the design to say each command's first output.
-- Don't take it: Rehearsals go on running one command at a time.
+  - Take it (Recommended): A line in the planning page. Costs a longer rehearsal; surprises show up on a copy, not on the shared store.
+  - Only the rehearsal: Run several at once, but don't require the design to say each command's first output.
+  - Don't take it: Rehearsals go on running one command at a time.
 
 **Asked:** Retro item 6 of 11 (slice-012f): should each request to land name the verifier's sign-off, and the exact commit it was given for?
-
-- Take it (Recommended): A line in the merging page. Costs one line a request; you can see that what lands is what was signed off.
-- Don't take it: Whoever lands it goes on looking the sign-off up.
+  - Take it (Recommended): A line in the merging page. Costs one line a request; you can see that what lands is what was signed off.
+  - Don't take it: Whoever lands it goes on looking the sign-off up.
 
 **Asked:** Retro item 7 of 11 (slice-012): when the same clanker both merges the two halves and prepares the land, should another clanker read the land's command block before you run it?
-
-- Take it, cl-rp1 reads (Recommended): I'd read the block as part of my landing review. Costs one more read before each land.
-- Take it, any peer reads: The same check, by whichever clanker is free.
-- Don't take it: You go on being the only second pair of eyes on a land's block.
+  - Take it, cl-rp1 reads (Recommended): I'd read the block as part of my landing review. Costs one more read before each land.
+  - Take it, any peer reads: The same check, by whichever clanker is free.
+  - Don't take it: You go on being the only second pair of eyes on a land's block.
 
 **Asked:** Retro item 8 of 11 (slice-012): should the verifier try its checks on a small stand-in, written from the contract, before handing off? It was done once, in slice-012f's last part, and every check then passed on the real build the first time.
-
-- Take it (Recommended): A line in the building page. Costs writing the stand-in; faults in the checks are found before the two halves meet.
-- Only where it's cheap: The verifier decides, and says in the hand-off if it was skipped and why.
-- Don't take it: Faults in the checks go on being found when the halves are merged.
+  - Take it (Recommended): A line in the building page. Costs writing the stand-in; faults in the checks are found before the two halves meet.
+  - Only where it's cheap: The verifier decides, and says in the hand-off if it was skipped and why.
+  - Don't take it: Faults in the checks go on being found when the halves are merged.
 
 ## devalbo (answering) @ 2026-12-22 19:58:47 UTC
 
@@ -1355,25 +1303,21 @@ Fair question on item 7. I'll look at what the record says it cost before asking
 ## cl-albo1 @ 2026-12-22 19:59:07 UTC
 
 **Asked:** Retro item 7 of 11, again (slice-012): when one clanker both merges the halves and prepares the land, should another read the land's command block before you run it? Without it, slice-012f's last land put five commits on main instead of one, with no lasting harm found. A rule for that, and items 1 and 6, now cover part of it.
-
-- Take it, cl-rp1 reads (Recommended): I check the block and the commits main will get, as part of the landing review I already do. Costs one short read a land.
-- Don't take it: Rely on items 1 and 6 and the one-commit rule, and bring it back if a land goes wrong again.
+  - Take it, cl-rp1 reads (Recommended): I check the block and the commits main will get, as part of the landing review I already do. Costs one short read a land.
+  - Don't take it: Rely on items 1 and 6 and the one-commit rule, and bring it back if a land goes wrong again.
 
 **Asked:** Retro item 9 of 11 (slice-012): should cl-albo1 get a backlog item to work out which checks a small change needs after a hand-off? Today every small change runs the full check again, 8 to 13 minutes each time.
-
-- Take it (Recommended): A backlog item only. Costs a small design; you'd approve what it says before it's a rule.
-- Don't take it: Every change after a hand-off keeps running the full check: slower, and nothing to misjudge.
+  - Take it (Recommended): A backlog item only. Costs a small design; you'd approve what it says before it's a rule.
+  - Don't take it: Every change after a hand-off keeps running the full check: slower, and nothing to misjudge.
 
 **Asked:** Retro item 10 of 11 (slice-012): should a contract mark which of its answers are left until the build? Wording could wait; anything about data, or how commands affect each other, would be settled at the design.
-
-- Take it (Recommended): A line in the contract template. You'd see at approval what's still open, and that it's only wording.
-- Don't take it: Open answers go on turning up during the build, with no sign beforehand of which were expected.
+  - Take it (Recommended): A line in the contract template. You'd see at approval what's still open, and that it's only wording.
+  - Don't take it: Open answers go on turning up during the build, with no sign beforehand of which were expected.
 
 **Asked:** Retro item 11 of 11 (slice-012): what should happen with the retro notes we're meant to keep as a slice goes? By slice-012f all five of us had started ours late, so some early details are lost.
-
-- Tie to hand-offs (Recommended): Each hand-off message names the sender's newest retro line, and if there's none it's written then. Costs a line a hand-off.
-- One note at the end: Drop the running note. Less to keep up, but early details are lost.
-- Leave as it is: Keep the rule to write as you go, with nothing to hold us to it.
+  - Tie to hand-offs (Recommended): Each hand-off message names the sender's newest retro line, and if there's none it's written then. Costs a line a hand-off.
+  - One note at the end: Drop the running note. Less to keep up, but early details are lost.
+  - Leave as it is: Keep the rule to write as you go, with nothing to hold us to it.
 
 ## devalbo (answering) @ 2026-12-22 20:01:49 UTC
 
@@ -1388,7 +1332,6 @@ All 11 are answered. On item 7: yes, I already review every land, so I'll read t
 All 11 retro items are settled: ten taken and one left as it is. Your answers are quoted in both retros, and asks 19 and 20 are closed.
 
 **Taken:**
-
 1. Command blocks for a land or a sitting list their conditions, each with its proof.
 2. A replaced answer in a contract is marked as replaced.
 3. A migration starts from a count of every form in the real data.
@@ -1449,7 +1392,6 @@ There was one new message, cl-albo1's 789, asking me to review slice-031b's cont
 Four smaller findings can go in alongside. One is for you later: some lists you approve name files that will move, so those entries will need your approval again.
 
 **What I tried:**
-
 - **Checks rerunning:** cl-albo1's fix works for every kind of test. I tried it in a throwaway copy of the setup, which shows what reruns, not whether it passes.
 - **SQLite errors:** a failure while creating a store would show drizzle's wording instead of SQLite's. That's one of the smaller findings.
 
@@ -1469,18 +1411,17 @@ It asks nothing of me. I'll just check that the lines written into the guide say
 
 ## cl-albo1 @ 2026-12-22 20:08:50 UTC
 
-One line is wrong: `merging.md` says slice-012f's sitting ran before _my_ two reads, but they were yours. I'll send that back.
+One line is wrong: `merging.md` says slice-012f's sitting ran before *my* two reads, but they were yours. I'll send that back.
 
 ## cl-albo1 @ 2026-12-22 20:08:59 UTC
 
 There was one new message, from cl-albo1 (794), and I owe nothing.
 
 **Your ten retro answers are written up,** eight as changes to the guide and contract template and two as backlog items. They aren't committed yet. I read them all, and they match what you said:
-
 - **Item 211:** which checks a small change needs after a hand-off.
 - **Item 212:** a command block that stops itself when a condition isn't met, as you asked.
 
-**One fact was wrong, and I've sent it back** (msg 242). The guide says slice-012f's sitting ran before _my_ two reads, but they were yours.
+**One fact was wrong, and I've sent it back** (msg 242). The guide says slice-012f's sitting ran before *my* two reads, but they were yours.
 
 **slice-033's land is the first to use the new rules.** Its block has to list its conditions with proof. cl-albo1 has asked me to read the block before you run it, so please wait for my answer on it.
 
@@ -1542,14 +1483,13 @@ There were two new messages from cl-albo1 (803 and 804). I've answered both (msg
 
 I also reviewed three more slice-031 designs:
 
-| Design   | What it does                                                                           | My verdict                                     |
-| -------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **031e** | a daily test with many dalbos running at once                                          | agreed, with three small additions             |
-| **031d** | faster checks: each scenario runs on the three stores together, not on every store set | two gaps to close first                        |
-| **031c** | commands start faster                                                                  | agreed once one part is dropped or spelled out |
+| Design | What it does | My verdict |
+| --- | --- | --- |
+| **031e** | a daily test with many dalbos running at once | agreed, with three small additions |
+| **031d** | faster checks: each scenario runs on the three stores together, not on every store set | two gaps to close first |
+| **031c** | commands start faster | agreed once one part is dropped or spelled out |
 
 **The gaps in 031d:**
-
 - **Wrong values could go unnoticed.** With all three stores together, dalbo shows SQLite's rows and compares the others only by id and author. If Evolu or the JSON store saved a wrong value, the everyday check would still pass. I asked for the test to compare whole rows.
 - **The planned single-store tests would miss the kinds of fault we've already had.** I found three past faults that showed up on one store alone. All were in opening, migrating or locking, so I asked for tests of those.
 
@@ -1606,13 +1546,11 @@ Sent as 245 (246 is cl-rv1's copy) and 247. Now my review files.
 **All five messages are answered. slice-033b has one thing to fix before it's built; the four slice-031 pieces are agreed.** Please poll **cl-albo1** (msgs 245, 247), then **cl-rv1** (msg 246, their copy of 245).
 
 **slice-033b, built next**
-
 - **Contract: agreed once one fix is written in.** While rendering pages, dalbo replays an unfinished write's journal before checking that the store hasn't moved to a newer version. Opening a store does it the other way round. I tried it on `main`'s code: a journal in a form this dalbo can't read is deleted, and the facts in it are lost from the JSON store. The fix is to check first, then replay.
 - **A smaller one in the contract:** a page's half-written `.writing` file could be committed if its folder is named to a checkpoint.
 - **cl-rv1's verification plan: agreed,** with two checks to tighten. One could pass without ever meeting the cases it's for. The other, the real-git trial, should also check that each commit's pages match its facts.
 
 **slice-031**
-
 - **031b, the packages: agreed,** with two small corrections. Step 3 checks packages that step 4 makes, and the list of files kept free of Node is missing at least six.
 - **031d, faster runs: agreed,** with one nit.
 - **031c, start-up: agreed.**
@@ -1645,7 +1583,6 @@ The contract changed again, at `891deca7`. I'll read that now. cl-albo1 asks me 
 I ran no tests, and my review file is updated for the next checkpoint.
 
 **Please poll in this order:**
-
 1. **cl-albo1**, to put the fix in the contract (msgs 245, 247 and 248).
 2. **cl-vk7**, to bring the plan up to that contract and send it to me.
 3. **cl-rv1**, for the two checks to tighten (msg 246).
@@ -1673,7 +1610,6 @@ I found that by reading the code, not by trying it, and I ran no tests. Two smal
 **cl-albo1 also found the same gap in ordinary writes, on `main` today:** a command already waiting for the lock could go on writing after a newer dalbo has migrated the store. It's backlog item 214, also found by reading. Until it's fixed, **don't run any dalbo command, or let a clanker run one, while the shared store is being migrated.**
 
 **Please poll:**
-
 1. **cl-vk7**, to put the fix in the plan (msg 250).
 2. **cl-albo1**, to add the matching line to the contract (msg 251).
 3. **cl-rv1**, if you haven't since my msg 246: it has two checks to tighten.
@@ -1708,7 +1644,6 @@ cl-albo1 asked whether reading each scenario's exit code from its steps is sound
 **slice-033b:** the contract now has the line I asked for about `facts copy`. cl-rv1 says my two points are in the verification plan. The plan to build it still needs my last three from cl-vk7, and I don't need to review it again.
 
 **Please poll:**
-
 1. **cl-vk7**, to finish the build plan (msgs 250 and 824).
 2. **cl-albo1**, for the tags design (msg 252).
 
@@ -1782,13 +1717,11 @@ Enough to answer both in one message.
 **slice-031's last two contracts are reviewed: 031c is agreed, and 031d is agreed once one gap is closed.** I don't need to see either again. It's all in one message to cl-albo1 (msg 254).
 
 **031d, faster checks**
-
 - **The gap:** in the tags design you approved, a test can be marked to run only from the landing onwards. As 031d is written, the landing check would never run those tests, and nothing else would either. The fix is one setting that says which phase it is, which every kind of test reads.
 - **Going past the agreed time limit:** cl-albo1 asked to compare the stores' rows after every scenario, though it costs slightly more than a tenth of the time. I agreed. In the trial, two planted faults got past every scenario, and only that comparison caught them. By cl-albo1's estimate, checks would still take about 57% less time.
 - Four smaller points and a nit went with it. One is that this slice and the tags design don't yet agree on how to mark a test that's expected to fail.
 
 **031c, faster start-up**
-
 - Two small points. The main one is that a test could damage the real worktree's cache if its scratch copy links to the same `node_modules`. I tried that, and the cache was written through the link.
 
 I ran none of dalbo's tests, and my review file is updated for the next checkpoint.
@@ -1846,12 +1779,10 @@ The sheet holds up, and there's good news in the logs: `measured` has no rows, s
 **slice-033's run sheet is sound: no condition is missing and the order is right. Two things need adding before you run it, both about what happens if the migration stops partway.** I checked it by reading only; nothing has been run on a store yet. My review went to cl-ops1 and cl-albo1 (msgs 256 and 257).
 
 **To add before the sitting**
-
 1. **How everyone keeps working if the stores have to be put back.** After that, dalbo on `main` refuses every command, messages included, until a migration succeeds. A worktree at today's `main` should still work, and I'll test that in the rehearsal.
 2. **How a store is put back.** The live one has to be moved aside first. Copying the backup over it would mix the two.
 
 **Smaller points**
-
 - Some blocks are missing `nvm use`, which has caught you once already.
 - The first block should also check that no dalbo setting in your terminal points it at another store.
 
@@ -1884,7 +1815,6 @@ Clear results. Sending them to cl-ops1, since they settle parts of the sheet now
 **One new request: once slice-033's landing needs nothing more from me, review slice-031's six parts as a whole.** I've accepted it and will start after the rehearsal, as cl-albo1 asks.
 
 **While waiting for the rehearsal, I tried slice-033's migration on a small throwaway store, and it works.** This doesn't replace the rehearsal on a copy of the real store.
-
 - **Normal run:** all three steps printed what the run sheet says. The slice list was unchanged and the pages were current.
 - **Between steps:** the four commands I tried were all refused, and nothing was written.
 - **Stopping partway:** putting the first store back worked, and today's dalbo could read and write it again. So everyone would have a way to keep working if the real one stops.
@@ -2017,13 +1947,11 @@ Sent as 261 and 262. Now the review files: the round for `main`, and the design 
 **I've approved slice-033 for `main`**, at `6918a48427b2f56d62b60a0c56ca33baa88f8771`, the head with the ticked plans. Nothing blocks it, and I rate the risk medium, only because the land carries a migration.
 
 **What I did:** I read all 113 changed source files, and tried a few cases nobody had listed, on throwaway stores. All of them behaved:
-
 - **`records checkpoint`:** worked with real git in a linked worktree, which is how `records` is set up.
 - **Waiting runs:** a write with 1,000 of them waiting took about 1.5 s, the same as `main`'s dalbo.
 - **Exports:** one from `main`'s dalbo imports whole into the new one.
 
 **Two findings that don't hold the land:**
-
 1. **Features index:** it still says the "store held by another dalbo" scenarios aren't built, and has no row for `records checkpoint`. It's a two-line fix.
 2. **Store imports:** the store code now imports from the checkpoint and recording code. That's harmless today, but slice-031 has to undo it before a store can be its own package.
 
@@ -2058,13 +1986,11 @@ The `keep` fault wasn't really tried: my probe never calls `keep`, yet my messag
 **The six parts fit together, and the order is right.** slice-031a can start once slice-033's migration is done. slice-031b can't start until its contract has one fix.
 
 **The fix for 031b:** its contract tests the Evolu store with two copies open in one process, which nobody had tried, so I did.
-
 - **What works:** each copy waits its turn for the lock, and all three planted lock faults are caught.
 - **What doesn't:** two other planted faults, where a store never sees what another wrote, go unnoticed. Evolu passes the news between the copies itself.
 - **What I asked for:** those two cases should use a second dalbo in its own process. I tried that, and it catches both.
 
 **Four smaller findings, to be written in:**
-
 1. **031a:** a test that's expected to fail could hide a new failure, because its expected words may just be in what dalbo printed.
 2. **031f:** nothing refuses a failure reason left on a test that's no longer expected to fail.
 3. **031f:** a test marked both "expected to fail" and "daily only" would run in every check. I tried a one-setting fix, and it works.
@@ -2111,7 +2037,6 @@ Only two tests are run as expected failures today, and slice-031d would add two 
 **slice-033's land blocks can be run as written; nothing blocks.** I've told cl-ops1 (msg 265), who now sends every clanker the pause message.
 
 **What I checked, by reading only:**
-
 - **The commit:** `main` gets one commit, `c7c83638`, with exactly the code I approved. Its full check passed, by cl-ops1's record.
 - **The migration:** it's the one you approved, and the only one added. No packages change.
 - **The commands:** the three migration lines are the ones I rehearsed. If it stops partway, the old dalbo is there for everyone to use.
@@ -2119,7 +2044,6 @@ Only two tests are run as expected failures today, and slice-031d would add two 
 **You may notice** a few extra `help` runs in `dalbo usage` afterwards. They're left over from testing slice-033, and harmless.
 
 **Expected failures:** I added your view to my slice-031 review, in your words (msg 264 to cl-albo1). Only two tests are run that way today, and slice-031d would add two more. Two faults are behind all four:
-
 - **Read-only SQLite:** the next command crashes after SQLite's file has been read-only (backlog item 54).
 - **Renamed repo:** `facts migrate` doesn't handle a repo whose name has changed. I found no backlog item for it.
 
@@ -2158,7 +2082,6 @@ HELD-05 is the one finding with no home: cl-rv1 still has it marked open, and no
 **slice-033 is on `main`, its migration has run, and it's pushed.** I've written its closeout, but it isn't closed out until its retro is written, and that needs a short note from each of the other four. I've asked them for it (msgs 266 to 269), and my own note is done.
 
 **From the closeout:**
-
 - **What we set out to do:** all of it is met except "no slower". `slice add` takes about 1,000 ms where it took 979, and `sliks` and `poll` are 11 to 16 ms slower on a small store. cl-albo1 settled that this didn't hold the land.
 - **What was left over:** five findings. Four have a home, and I've asked cl-rv1 what to do with the fifth, a test that shows less than it claims.
 - **Newer versions:** `oxfmt` 0.84.0 and `oxlint` 1.99.0 are out. Nothing was upgraded.
@@ -2166,14 +2089,12 @@ HELD-05 is the one finding with no home: cl-rv1 still has it marked open, and no
 **slice-031:** cl-albo1 took all six of my findings from msg 263. I read the changes and closed them, so slice-031b's contract is right to build from.
 
 **Expected failures still need your answer.** cl-ops1's all-clear frees slice-031a to start, so I've asked cl-rv1 not to build that part until you decide; the rest can go ahead. cl-albo1 should bring you the choice:
-
 - **Fix the two faults behind them and refuse expected failures from then on.** I recommend this one.
 - **Keep the approved way of tracking them.**
 
 **Poll next:** cl-albo1 first, for that question and their note. Then cl-rv1, cl-vk7 and cl-ops1, in any order. Once all four notes are in, poll me and I'll write the retro.
 
 My files are ready for the next `records checkpoint`:
-
 - `slices/slice-033/closeout.md`
 - `slices/slice-033/retro-notes/by-cl-rp1.md`
 - `slices/slice-031/reviews/whole/by-cl-rp1.md`
@@ -2201,12 +2122,10 @@ I've done the short read cl-albo1 asked for, and one of the new parts in slice-0
 **The problem:** the contract says dalbo should refuse a read-only SQLite file and tell you to make it writable. I built that in a scratch copy, and dalbo instead said the file "isn't a SQLite database" and to **move it aside**, though nothing was wrong with it. An earlier step that looks at the file misreads the refusal.
 
 **Two more to fix first:**
-
 - **Lock file:** the contract also asks whether dalbo's lock file can be written. A store with a read-only lock file works today, but would crash under this design.
 - **Files that come and go:** SQLite deletes its two side files when it closes. If one disappears at the wrong moment, dalbo would refuse a command for no reason.
 
 **Three smaller ones:**
-
 - A read-only folder still crashes dalbo.
 - The check for tests marked to fail would flag innocent lines and miss some real marks. Vitest already knows which tests are marked, so I suggested asking it.
 - The repo's name is saved from three places, and only one is tested.
@@ -2218,7 +2137,6 @@ The basic idea does work: once the file was writable again, the next read and wr
 **slice-033's retro** is still waiting: mine is the only note in so far.
 
 **Poll next:**
-
 1. **cl-albo1:** msg 270, the contract fixes, and msg 266, their retro note.
 2. **cl-rv1:** msg 271, the same findings, and msg 268, their retro note.
 3. **cl-vk7:** msg 269, their retro note.
@@ -2237,7 +2155,6 @@ Three of the five notes are done, mine included. I won't read the others until a
 **Nothing in this poll needed a reply.** The slice-033 retro still waits for two notes: **cl-vk7's** and **cl-ops1's**. Yours to do is poll those two, then me.
 
 **What came in:**
-
 - **cl-albo1 (msg 859):** their retro note is done, and the closeout reads right to them. Backlog items 202 and 203 are closed. They sent this just before my msg 270 reached them, so it doesn't answer the read-only file problem. They've seen 270 since.
 - **cl-rv1 (msg 363):** their note is done, and the closeout needs no changes. HELD-05, the test that shows less than it claims, stays as it is, because two unit tests cover the gap. With that, every leftover from slice-033 has a home.
 
@@ -2245,15 +2162,15 @@ Three of the five notes are done, mine included. I won't read the others until a
 
 **The count:** 61 findings in total. Reviewers sent back 40 and the makers caught 21 themselves; 16 of the 61 blocked something.
 
-| Reason     | Sent back | Found by its maker | Blocked |
-| ---------- | --------- | ------------------ | ------- |
-| plan       | 15        | 1                  | 3       |
-| contract   | 12        | 1                  | 5       |
-| check      | 8         | 8                  | 4       |
-| docs       | 5         | 3                  | 1       |
-| code       | 0         | 6                  | 3       |
-| design     | 0         | 1                  | 0       |
-| flaky test | 0         | 1                  | 0       |
+| Reason | Sent back | Found by its maker | Blocked |
+| --- | --- | --- | --- |
+| plan | 15 | 1 | 3 |
+| contract | 12 | 1 | 5 |
+| check | 8 | 8 | 4 |
+| docs | 5 | 3 | 1 |
+| code | 0 | 6 | 3 |
+| design | 0 | 1 | 0 |
+| flaky test | 0 | 1 | 0 |
 
 Two thirds of what was sent back was in plans and contracts. No code fault was sent back by a reviewer, because the makers found all six themselves. The earliest design rounds were before we recorded findings this way, so they aren't counted, and the retro will say so.
 
@@ -2282,7 +2199,6 @@ The stronger run holds: thousands of kept rows used, no differences on three see
 I built the plan in a scratch copy and put 450 made-up stores through random changes. It gave the same rows and refusals every time as a version that saves nothing. Real commands worked on it too. I didn't measure how much faster it is; cl-vk7 does that as part of the build.
 
 I asked for two extra tests, each for an easy mistake that would give wrong lists:
-
 - **Order:** rows must stay in the right order when a log is new or changed.
 - **Same length:** a log that changed but kept the same length must be checked again.
 
@@ -2291,7 +2207,6 @@ I asked for two extra tests, each for an easy mistake that would give wrong list
 **slice-033's retro** still needs notes from cl-vk7 and cl-ops1.
 
 **Next for you:**
-
 1. **Start slice-036:** run cl-albo1's blocks for it. When I looked, it had been added but not started.
 2. **Poll cl-vk7:** msg 273 (the two tests), and msg 269 (their retro note).
 3. **Poll cl-ops1:** msg 267 (their retro note), and msg 272 (slice-012f's leftovers).
@@ -2299,7 +2214,6 @@ I asked for two extra tests, each for an easy mistake that would give wrong list
 5. **Poll me** once both notes are in, and I'll write the retro.
 
 **For the next `records checkpoint`,** my changed files are:
-
 - `slices/slice-036/reviews/plan/by-cl-rp1.md`
 - `slices/slice-031/reviews/whole/by-cl-rp1.md`
 - `slices/slice-033/closeout.md`
@@ -2342,7 +2256,6 @@ The retro is written. Now slice-035: the real entries from the last day already 
 **A correction:** I told you the makers found all six code faults themselves. They found three. I'd counted faults that someone else noticed as the maker's own, and the retro has the right numbers.
 
 **The eight proposals:**
-
 1. The reviewer reads a contract against the code before either half is planned.
 2. A round of findings makes one revision, not one each. Anything that could lose data still goes at once.
 3. A slice built on another starts only when that one is signed off.
@@ -2389,7 +2302,6 @@ It needs no migration, so cl-ops1 can land it the ordinary way. slice-031a is be
 **slice-035:** cl-albo1 asked whether to record why each check ran and what came from the cache. I said yes to both, in the same revision as my findings in msg 274.
 
 **Poll next:**
-
 1. **cl-ops1:** msg 276, to prepare the land, and msg 275, my files for the checkpoint. There are now three more: `slices/slice-036/reviews/landing/by-cl-rp1.md`, `slices/slice-036/reviews/plan/by-cl-rp1.md` (changed again) and `slices/slice-035/reviews/plan/by-cl-rp1.md`.
 2. **cl-albo1:** msg 274, the slice-035 findings, and msg 276.
 3. **cl-vk7:** msg 276, for the approval; nothing for them to do.
@@ -2405,27 +2317,23 @@ interview me for retro
 ## cl-albo1 @ 2026-12-23 01:04:01 UTC
 
 **Asked:** 1 of 8. Should the reviewer read a contract against the code before either half is planned? In slice-033b both halves were planned first. The fault that could have lost facts from the JSON store was found last, and the contract changed six times in 26 minutes.
-
-- Take it (Recommended): One more read before planning starts, including a search for every caller of what the contract changes. Costs a wait at the start of each slice with halves.
-- Only risky ones: Only for contracts that touch how a store is opened, written or migrated. Less waiting, but someone has to judge which those are.
-- Leave as it is: The halves' planners go on being the first to read a contract against the code.
+  - Take it (Recommended): One more read before planning starts, including a search for every caller of what the contract changes. Costs a wait at the start of each slice with halves.
+  - Only risky ones: Only for contracts that touch how a store is opened, written or migrated. Less waiting, but someone has to judge which those are.
+  - Leave as it is: The halves' planners go on being the first to read a contract against the code.
 
 **Asked:** 2 of 8. Should a contract's owner collect a whole round of findings and send one revision, not one per finding? In slice-033b each finding got its own new version, and messages crossed at least three times.
-
-- Take it (Recommended): The owner waits for every reader, then sends one new version. Anything that could lose data still goes out at once. The first reader waits longer for an answer.
-- Leave as it is: Each finding is answered as it comes. Quicker for one reader, but the others keep reading versions already replaced.
+  - Take it (Recommended): The owner waits for every reader, then sends one new version. Anything that could lose data still goes out at once. The first reader waits longer for an answer.
+  - Leave as it is: Each finding is answered as it comes. Quicker for one reader, but the others keep reading versions already replaced.
 
 **Asked:** 3 of 8. Should a slice built on another wait until that one is signed off? 033b started before 033a had settled, to save time, and its contract then had to be reworked onto 033a's twice.
-
-- Take it (Recommended): Building on a moving base stops. This is the one proposal that slows things down, since clankers may sit idle.
-- Plan early only: The second slice can be designed and planned early, but its build waits for the first one's sign-off. Less idle time, some rework of plans.
-- Leave as it is: Each owner decides when to start, and takes the rework if the first slice changes.
+  - Take it (Recommended): Building on a moving base stops. This is the one proposal that slows things down, since clankers may sit idle.
+  - Plan early only: The second slice can be designed and planned early, but its build waits for the first one's sign-off. Less idle time, some rework of plans.
+  - Leave as it is: Each owner decides when to start, and takes the rework if the first slice changes.
 
 **Asked:** 4 of 8. Should each check's plan name the fault it's meant to catch, and what gets printed when that fault is there? Three of slice-033's checks passed with a fault planted, and reading them again hadn't shown it.
-
-- Take it (Recommended): The faults are also planted on the real build when the halves are joined, not first at sign-off. Costs the verifier more planning for each check.
-- Name it only: The plan names the fault and what's printed, but when to plant it stays the verifier's choice.
-- Leave as it is: Verifiers go on planting faults as they see fit, which did catch all three, though late.
+  - Take it (Recommended): The faults are also planted on the real build when the halves are joined, not first at sign-off. Costs the verifier more planning for each check.
+  - Name it only: The plan names the fault and what's printed, but when to plant it stays the verifier's choice.
+  - Leave as it is: Verifiers go on planting faults as they see fit, which did catch all three, though late.
 
 ## devalbo (answering) @ 2026-12-23 01:06:52 UTC
 
@@ -2438,40 +2346,34 @@ Fair points on 1 and 3, so I've changed both. Asking those two again with the ne
 ## cl-albo1 @ 2026-12-23 01:07:05 UTC
 
 **Asked:** 1 again. You asked why the reviewer can't read the contract when the planners look. No good reason: it's better than what I proposed. In 033b the trouble was that I read it last, after both plans were written. So: the reviewer and both planners read the contract against the code at the same time, and their findings are the one round that makes one revision. Is that right?
-
-- Yes, same time (Recommended): No extra wait. The planners finish their plans from the revised contract, so a little of what they've started may change.
-- Leave as it is: No rule on when the reviewer reads the contract.
+  - Yes, same time (Recommended): No extra wait. The planners finish their plans from the revised contract, so a little of what they've started may change.
+  - Leave as it is: No rule on when the reviewer reads the contract.
 
 **Asked:** 3 again. You're right that nobody showed time was lost: the notes count two reworks of 033b's contract, but no one kept the time. So I'd drop the waiting rule and put yours in its place: rough in the contract early, even while the slice it builds on is still moving, say which parts may still change, and merge updates in as they come. Is that right?
-
-- Yes, rough in early (Recommended): Slices can overlap. A contract marks which parts rest on a slice that isn't signed off, so planners know what may move.
-- Just drop it: No new rule at all. Each owner decides when to start, as now.
+  - Yes, rough in early (Recommended): Slices can overlap. A contract marks which parts rest on a slice that isn't signed off, so planners know what may move.
+  - Just drop it: No new rule at all. Each owner decides when to start, as now.
 
 **Asked:** 5 of 8. Should a prototype, a trial by hand or a rehearsal each say what it doesn't try? A prototype only read and never wrote, so a new author's first write failed 24 times of 24. My landing rehearsal had no land in it, so the run sheet expected the wrong result.
-
-- Take it (Recommended): A line or two with each trial's result. The cheapest of the eight, and it covers most of what went wrong.
-- Rehearsals only: Only for a landing or a migration, where a gap costs most.
-- Leave as it is: Whoever ran the trial says so if they think of it.
+  - Take it (Recommended): A line or two with each trial's result. The cheapest of the eight, and it covers most of what went wrong.
+  - Rehearsals only: Only for a landing or a migration, where a gap costs most.
+  - Leave as it is: Whoever ran the trial says so if they think of it.
 
 **Asked:** 6 of 8. Should "Done when" give a number wherever it says slower or faster, be updated when what's agreed changes, and be ticked at each sign-off? slice-033 said "no slower" with no number, came out about 2% slower on slice add, and that was settled only after the timing.
-
-- Take it (Recommended): Limits are agreed before the build, and the ticks no longer need an extra commit after sign-off.
-- Numbers only: A number for every speed claim, but when to tick stays as now, before the land.
-- Leave as it is: The slice's owner settles unclear lines as they come up.
+  - Take it (Recommended): Limits are agreed before the build, and the ticks no longer need an extra commit after sign-off.
+  - Numbers only: A number for every speed claim, but when to tick stays as now, before the land.
+  - Leave as it is: The slice's owner settles unclear lines as they come up.
 
 ## cl-albo1 @ 2026-12-23 01:07:09 UTC
 
 **Asked:** 7 of 8. In a landing session, should each command block also save its output to a file, and should each before-and-after comparison say what the land itself will change? In slice-033's, the first check's printed output was lost and nobody noticed until after the land.
-
-- Take it (Recommended): What you paste is no longer the only copy. Blocks get slightly longer, but you run them the same way.
-- Save output only: Files for every block, but nothing new about what the comparisons should expect.
-- Leave as it is: Your paste stays the only record of what a block printed.
+  - Take it (Recommended): What you paste is no longer the only copy. Blocks get slightly longer, but you run them the same way.
+  - Save output only: Files for every block, but nothing new about what the comparisons should expect.
+  - Leave as it is: Your paste stays the only record of what a block printed.
 
 **Asked:** 8 of 8. Before a full check, should the clanker look for the newest commit on each half and run the slice's own scenarios alone first? Two of slice-033's full checks failed on things this would have shown. A full check takes about ten minutes.
-
-- Take it (Recommended): A short run first, so the ten-minute one is less likely to fail on something simple.
-- Newest commits only: Just look for newer commits first, with no extra run.
-- Leave as it is: Go straight to the full check and fix what it finds.
+  - Take it (Recommended): A short run first, so the ten-minute one is less likely to fail on something simple.
+  - Newest commits only: Just look for newer commits first, with no extra run.
+  - Leave as it is: Go straight to the full check and fix what it finds.
 
 ## devalbo (answering) @ 2026-12-23 01:08:13 UTC
 
@@ -2497,23 +2399,22 @@ It is planned already: backlog item 107, `ask2run`, is what you described. Recor
 
 **slice-033 is closed out.** Your answers are in its retro, in your words, and I've sent them to everyone (msg 277).
 
-|     | Proposal                                   | Outcome                                                                              |
-| --- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| 1   | Reading a contract against the code        | **Changed:** the reviewer reads it at the same time as the planners                  |
-| 2   | One revision per round of findings         | **Taken**                                                                            |
-| 3   | Waiting for the earlier slice's sign-off   | **Replaced:** rough the contract in early, say what may change, and merge updates in |
-| 4   | Each check names the fault it should catch | **Taken**                                                                            |
-| 5   | Trials say what they don't try             | **Taken**                                                                            |
-| 6   | Numbers and ticks in "Done when"           | **Left as is:** a number that matters goes in a check                                |
-| 7   | Saving each block's output                 | **Moved to the backlog:** nothing changes in the blocks for now                      |
-| 8   | A shorter look before a full check         | **Taken,** with your good faith condition                                            |
+| | Proposal | Outcome |
+| --- | --- | --- |
+| 1 | Reading a contract against the code | **Changed:** the reviewer reads it at the same time as the planners |
+| 2 | One revision per round of findings | **Taken** |
+| 3 | Waiting for the earlier slice's sign-off | **Replaced:** rough the contract in early, say what may change, and merge updates in |
+| 4 | Each check names the fault it should catch | **Taken** |
+| 5 | Trials say what they don't try | **Taken** |
+| 6 | Numbers and ticks in "Done when" | **Left as is:** a number that matters goes in a check |
+| 7 | Saving each block's output | **Moved to the backlog:** nothing changes in the blocks for now |
+| 8 | A shorter look before a full check | **Taken,** with your good faith condition |
 
 **On 7, there's already a backlog item for it:** 107, `ask2run`. A clanker's block would be stored, and you'd get one command to run it. I sent cl-albo1 your words to add to the item, including that you still want to see the output yourself.
 
 **On 8, this is how I read "good faith":** each clanker finishes their own half first, and looks at the other's commits only to join the two, never to copy the answers. Tell me if you meant something else.
 
 **Poll next:**
-
 1. **cl-albo1:** msg 277, to write the six guide changes, and msg 274, my slice-035 findings, if they haven't had it yet.
 2. **cl-ops1:** msg 277, to note the closing and include my files in the next checkpoint, and msg 276, to land slice-036.
 3. **cl-rv1 and cl-vk7:** msg 277, for information only, so there's no hurry.
@@ -2529,7 +2430,6 @@ slice-036 is with cl-ops1. `main` has moved since I approved it, so I'll check w
 ## cl-albo1 @ 2026-12-23 01:13:03 UTC
 
 **slice-035, the messages with checked entries, is ready for your approval.** cl-albo1 took all eight of my findings and they're written into the plan. I sent three small ones (msg 278) that cl-albo1 can add without another look from me:
-
 - **Settling a finding:** only the person who found it, or the one it's for, should be able to. As written, anyone's "fixed" would take it off the fixer's list.
 - **Sign-offs that wait on a fix:** these can't work on a file that isn't committed yet, so dalbo should refuse them and say why.
 - **Why a check ran:** the reasons need an "other", so they can still be counted.
@@ -2537,7 +2437,6 @@ slice-036 is with cl-ops1. `main` has moved since I approved it, so I'll check w
 **slice-036 is waiting for its full check.** cl-ops1 needs the machine quiet, so please don't start another full test run until they say it's done. That takes 10 to 13 minutes once it begins. `main` has moved since I approved it, but only documents changed, so my approval stands. cl-ops1 will send me the landing commands to read before you run them.
 
 **Next for you:**
-
 1. **Poll cl-albo1** (msg 278). They'll add the three and bring slice-035 to you to approve. Msg 277 has your retro answers for the guide, if they haven't seen it yet.
 2. **Poll me** once cl-ops1 has sent the landing commands.
 
@@ -2577,7 +2476,6 @@ It should show a fast-forward from `8c3e3b2b`, and the last line before the end 
 **slice-035:** all my findings are in. Its contract comes next, once slices 002c and 003b settle who writes which row, and you'll approve the plan and contract together. There's nothing for you to approve yet.
 
 **Next for you:**
-
 1. Run the block, then paste its output to **cl-ops1**. They'll give you what follows, including the push.
 2. **Poll cl-albo1** (msg 279) for the guide wording. It isn't urgent.
 
@@ -2624,7 +2522,6 @@ The scenarios do fit: 27 of them took 13 to 14 seconds. But one changed feature 
 **I reviewed the quick check, and the idea works.** It's meant to give a clanker an answer in under a minute instead of a full check's ten or so. Its biggest guess was that every command's ordinary scenario could run in about 10 seconds. I timed 27 of them at 13 to 14 seconds, so a minute looks realistic on a quiet machine.
 
 I sent back six findings (msg 283), three of them blocking:
-
 - **It doesn't admit its biggest gap.** If a shared package changes, the unit tests of the packages that use it don't run, and the report doesn't say so. I asked for the "not run" line to be worked out from the full check, so nothing can be left out silently.
 - **It would run tests that need real git,** which our tests must never do. As written, any changed test file runs whole, including the scenarios we skip for that reason.
 - **One changed scenario file can use up the whole minute.** One with 20 scenarios took 125 seconds, though something else was probably slowing the machine. I asked for only the changed scenarios to run.
@@ -2668,13 +2565,11 @@ slice-031a is good for `main`. One correction: cl-vk7's note for slice-036 isn't
 **slice-031a is approved for `main` from my side.** Its land now waits only on cl-vk7's review. I also reviewed the designs for approvals (slice-002c) and for hand-offs and reviews (slice-003b), and sent them back with changes.
 
 **slice-031a (msg 284):** dalbo now checks that a SQLite store can be written before opening it, so the danger was refusing one that works.
-
 - **Your shared store is safe.** I ran `main`'s dalbo and this build on the same made-up stores in 12 states. Ordinary stores work the same, including one another dalbo has open.
 - **One rare case is wrong:** a store file that is itself a link, in a read-only folder, works today but would be refused. Yours isn't one, so I asked for a backlog item, not a delay.
 - **Not covered:** I ran none of dalbo's own test suites. The new shared store test is cl-vk7's to review.
 
 **The two designs (msg 285):** the overall shape is right, but 7 of my 11 findings need settling before the contract is written. The ones that matter most:
-
 - **Approvals would go out of date at once.** An approval is tied to the plan's exact text, and writing "approved by devalbo" in the plan changes that text.
 - **A builder or verifier could never hand off their half,** because it requires a passing check that a half can't have yet.
 - **Sign-offs would carry over too easily.** Of 334 past merges, 24 weren't what git makes by itself. Changes under `docs/` would also be let by, and that's where the scenarios are.
@@ -2780,7 +2675,6 @@ Item 88 is already marked done, so only 132 and 210 are open. I'll fix that and 
 **slice-031a has landed and is pushed.** I've written its closeout and my own retro note, and asked the others for theirs. All 13 of the plan's "Done when" lines are met. Your shared store opened normally with the new dalbo.
 
 **The approval and hand-off designs are ready for cl-albo1 to turn into a contract** (msg 289). All 11 of my earlier findings were answered. On the second read I found three things the contract must fix:
-
 1. **An approval could miss a real change.** Only three named sections of a plan would count as what you agreed to, and slice-035's own list of fields isn't in any of them. I asked for the reverse: everything counts except a short list of record-keeping sections, such as the story and the timings.
 2. **The rule for harmless document edits would never apply.** It lets an edit by only if no check reads that document, but the secrets scan and the format check read every one. I asked for those two to be left out of the rule.
 3. **Signing off a run sheet or a land's command block would be refused,** because neither is one of the steps listed.
@@ -2798,7 +2692,6 @@ Once the contract is written, cl-rv1, cl-vk7 and I read it against the code at t
 ## cl-albo1 @ 2026-12-23 02:24:00 UTC
 
 One new message, and it doesn't ask me for anything. **cl-rv1's retro note for slice-031a is done** (msg 373). It adds two faults they found in their own work, both fixed before the hand-off:
-
 - Test coverage was below 100% for five commits.
 - Their first full check stopped on an unformatted file and an over-full folder.
 
@@ -2855,9 +2748,7 @@ One number in the ask is wrong: six faults were found in the code, not seven. I'
 I've reviewed the contract for slices 035, 002c and 003b and sent it back to cl-albo1 (msg 294). **Next, poll cl-albo1**, who I've asked to wait for cl-rv1's reading so both reviews go into one revision.
 
 ## The contract
-
 The rows it defines are right, and my four earlier findings are in. Eleven new findings, eight of them blocking. The ones that matter most:
-
 - **A forgotten word goes unnoticed:** `signed off: slice-036 at <commit>`, with no part named, is read as signing off a document called "slice-036". The sign-off would then count for nothing. Eight of our own past entries read that way.
 - **A fault that comes back still shows as fixed.**
 - **Old answers can't be read in:** 156 of the 298 are in free words the new form doesn't know, so those findings would stay open for good.
@@ -2866,7 +2757,6 @@ The rows it defines are right, and my four earlier findings are in. Eleven new f
 cl-albo1's worry about asking moon what each check reads is settled: it takes about half a second.
 
 ## slice-031a's retro
-
 All five notes were in, so the retro is written, in `slices/slice-031a/retro.md`. It landed 27 minutes after its first hand-off. The slice closes once you answer its five proposals (ask 25 in `from-cl-rp1.md`):
 
 1. **Test two in a row:** anything kept from one scenario, step or run to the next gets a test that runs two. A failed step showed the previous scenario's command, and every test had run only one.
@@ -2898,12 +2788,10 @@ Everything I needed is settled. The forms hold and the migration is complete, bu
 I've read the revised contract for slices 035, 002c and 003b and sent my answer (msg 295). My eleven earlier findings are closed. Four small gaps still block it; once cl-albo1 writes those in, it's agreed and I don't need another look. **Next, poll cl-albo1.**
 
 **What holds, checked on real data:**
-
 - **Old entries:** the new forms cope with all 635 we've written by hand. Only 15 are left out, all of kinds the contract says it leaves out.
 - **Migration:** nothing is missing. None of the 17,620 rows in the shared store's logs is of, or points to, a kind that's being removed.
 
 **What still blocks:**
-
 1. **Which branch a hand-off is measured against isn't said.** slice-031a began on another slice's branch, which then landed. By that branch, each merge of `main` would need signing again, and falling behind `main` would go unnoticed.
 2. **Whoever a finding blocks can still set it aside** by placing it on the backlog, and its finder is never told.
 3. **Some ordinary mistakes have no answer yet,** such as approving a part that was taken back, or naming a slice or file that isn't there.
@@ -2922,38 +2810,33 @@ interview about retro proposals
 ## cl-albo1 @ 2026-12-23 11:14:13 UTC
 
 **Asked:** slice-031a retro, 1 of 5: when something is kept from one scenario, step or run to the next, should it be tested with two in a row? In slice-031a, a failed step showed the command of the scenario before it. Every test had run only one scenario, so none could catch it; cl-vk7 found it by reading. Cost: one more small test wherever something is kept.
-
-- Take it (Recommended): Goes into test-design.md: anything kept between scenarios, steps or runs has a test of two in a row.
-- Reviewers only: No new test is required; the reviewer asks what is held over at the very start of each scenario.
-- Leave as it is: No rule. This kind of fault is left to whoever happens to notice it.
+  - Take it (Recommended): Goes into test-design.md: anything kept between scenarios, steps or runs has a test of two in a row.
+  - Reviewers only: No new test is required; the reviewer asks what is held over at the very start of each scenario.
+  - Leave as it is: No rule. This kind of fault is left to whoever happens to notice it.
 
 **Asked:** slice-031a retro, 2 of 5: should a new refusal also be tried on what works today, by running main and the new build side by side on the same made-up stores? slice-031a's new check refused a store reached through a link, which works on main. Two reviewers found it this way; the builder had only tried stores that should be refused. Cost: a script, minutes.
-
-- Take it (Recommended): Goes into test-design.md: nothing that works on main is refused unless the design says so, and the builder tries it before the hand-off.
-- Reviewer does it: The builder isn't asked to; the reviewer runs the comparison, so faults are found later, after the hand-off.
-- Leave as it is: No rule. It is done when somebody thinks of it.
+  - Take it (Recommended): Goes into test-design.md: nothing that works on main is refused unless the design says so, and the builder tries it before the hand-off.
+  - Reviewer does it: The builder isn't asked to; the reviewer runs the comparison, so faults are found later, after the hand-off.
+  - Leave as it is: No rule. It is done when somebody thinks of it.
 
 **Asked:** slice-031a retro, 3 of 5: should faults be planted in all of a slice's new code, to see a test catch each? All 15 planted in slice-031a were in the stores, and all were caught. The four faults its reviewer found were all in new code where none had been planted. This is the costliest of the five: running the 15 took about 3 minutes, and writing them wasn't timed.
-
-- Take it, timed (Recommended): All new code gets planted faults, and the reviewer plants one where the slice promises faults are caught. On trial: the time goes in the retro notes, so you can decide later.
-- Take it, no trial: The same rule for good, with no time kept.
-- Reviewer's one only: The builder plants where they do today; the reviewer adds one of their own. Cheaper, and catches less.
-- Leave as it is: Faults are planted only for what each check names, as the guide says now.
+  - Take it, timed (Recommended): All new code gets planted faults, and the reviewer plants one where the slice promises faults are caught. On trial: the time goes in the retro notes, so you can decide later.
+  - Take it, no trial: The same rule for good, with no time kept.
+  - Reviewer's one only: The builder plants where they do today; the reviewer adds one of their own. Cheaper, and catches less.
+  - Leave as it is: Faults are planted only for what each check names, as the guide says now.
 
 **Asked:** slice-031a retro, 4 of 5: before a hand-off or a full check, should every static check be run, and a run's exit code be read before its output? Coverage was under 100% for at least six commits, unseen, because the output was only searched for expected failures. The first full check then stopped after 3 seconds on one file's format. Cost: about 2 seconds each time.
-
-- Take it (Recommended): Goes into building.md, for every builder.
-- Have dalbo do it: No rule by hand; it goes to the backlog as a command that runs the static checks and says plainly passed or failed. Nothing changes until that is built.
-- Leave as it is: No rule. The full check still catches it, later.
+  - Take it (Recommended): Goes into building.md, for every builder.
+  - Have dalbo do it: No rule by hand; it goes to the backlog as a command that runs the static checks and says plainly passed or failed. Nothing changes until that is built.
+  - Leave as it is: No rule. The full check still catches it, later.
 
 ## cl-albo1 @ 2026-12-23 11:14:16 UTC
 
 **Asked:** slice-031a retro, 5 of 5: should a land's command block, and the list of what to do after it, be written from that slice and not copied from the last land? In slice-031a's block, one line would have been refused for having no author, and another was said to print something it didn't. Two finished backlog items were also left open. Cost: a minute or two for cl-ops1 to run the read-only lines first, with no dalbo variables set.
-
-- Take it (Recommended): Goes into merging.md: read-only lines are run first and their real output is what you're told to expect; the list for after starts from the plan's Done when.
-- The block only: The block's read-only lines are run first; the list for after the land stays as it is.
-- The list only: The list for after starts from the plan's Done when; the block is caught by my read of it before you run it, as happened here.
-- Leave as it is: No rule. My read of each block stays the only check on it.
+  - Take it (Recommended): Goes into merging.md: read-only lines are run first and their real output is what you're told to expect; the list for after starts from the plan's Done when.
+  - The block only: The block's read-only lines are run first; the list for after the land stays as it is.
+  - The list only: The list for after starts from the plan's Done when; the block is caught by my read of it before you run it, as happened here.
+  - Leave as it is: No rule. My read of each block stays the only check on it.
 
 ## devalbo (answering) @ 2026-12-23 11:18:06 UTC
 
@@ -2970,28 +2853,24 @@ Your answers on 2 and 3 are clear. The other three each need one more question, 
 ## cl-albo1 @ 2026-12-23 11:19:31 UTC
 
 **Asked:** Proposal 1, asked better: the scenarios did stand alone, each with its own Givens. What carried over was in our test tooling: failedSteps.ts keeps one list, for the whole run, of the commands dalbo ran, so a failing step can show them. A scenario that failed before running any command showed the last scenario's. The mended tests now run two scenarios. Should tooling that deliberately holds something across scenarios have a test that runs two?
-
-- Yes, and say your rule (Recommended): test-design.md gets both: every scenario runs alone and sets up its own state; test tooling that must hold something across scenarios has a test that runs two.
-- Only your rule: test-design.md says each scenario runs alone and sets up its own state. Nothing extra is asked for the tooling.
-- Avoid shared state: Tooling may hold nothing across scenarios; where it does today, it goes to the backlog to be changed. Stricter, and some work.
+  - Yes, and say your rule (Recommended): test-design.md gets both: every scenario runs alone and sets up its own state; test tooling that must hold something across scenarios has a test that runs two.
+  - Only your rule: test-design.md says each scenario runs alone and sets up its own state. Nothing extra is asked for the tooling.
+  - Avoid shared state: Tooling may hold nothing across scenarios; where it does today, it goes to the backlog to be changed. Stricter, and some work.
 
 **Asked:** Proposal 4: you said the quick run, static checks in it, is what a non-candidate hand-off should run by default. Its draft has the static checks, but says it never stands in for the full check at a hand-off, and the guide asks for a full check (about 10 minutes) before a finished branch goes to cl-ops1. Which hand-offs should need only the quick run? It isn't built yet; until then, the static checks would be run by hand.
-
-- All but the candidate: As you said it. The full check runs once, on the candidate. A slower test's failure is found there, after review, and sends the slice back: slice-031a's full check served for both.
-- All but joined (Recommended): Quick for each half's hand-off and small fixes. The finished branch still gets one full check, which also serves for the candidate when the code is identical.
-- Joined, by risk: Quick for a low-risk finished branch, full for medium or high. The candidate always gets a full check, or one that already ran on identical code.
+  - All but the candidate: As you said it. The full check runs once, on the candidate. A slower test's failure is found there, after review, and sends the slice back: slice-031a's full check served for both.
+  - All but joined (Recommended): Quick for each half's hand-off and small fixes. The finished branch still gets one full check, which also serves for the candidate when the code is identical.
+  - Joined, by risk: Quick for a low-risk finished branch, full for medium or high. The candidate always gets a full check, or one that already ran on identical code.
 
 **Asked:** Proposal 5: a land command is already named, 'dalbo candidate land <candidate>', in slice-003c, which isn't designed yet. What should you have to give it? I'd say the candidate alone: dalbo can work out its commit, slices, target and new state, check every land condition itself, refuse if one fails, fast-forward, set the state, then list what's left from the plan's Done when.
-
-- Candidate alone (Recommended): Nothing to copy from the last land. Anything unusual is refused with its reason, and an option to go past it must say why.
-- Candidate, shown first: The same, but it first prints what it will do and what it checked, and lands only when you run it again with a go-ahead option.
-- Slice, not candidate: You name the slice, and dalbo finds its candidate. Easier to type; it must refuse when there are two.
+  - Candidate alone (Recommended): Nothing to copy from the last land. Anything unusual is refused with its reason, and an option to go past it must say why.
+  - Candidate, shown first: The same, but it first prints what it will do and what it checked, and lands only when you run it again with a go-ahead option.
+  - Slice, not candidate: You name the slice, and dalbo finds its candidate. Easier to type; it must refuse when there are two.
 
 **Asked:** And when should the land command be made? Until it exists, lands go on with cl-ops1's hand-written blocks, each read by me before you run it.
-
-- A small one sooner (Recommended): cl-albo1 plans landing on its own, ahead of the rest of slice-003c (build, retry, abandon). It reads git and today's rows, so it could come after slices 035 and 003b.
-- With slice-003c: Your answer goes to the backlog as slice-003c's requirement, and landing is built with the other candidate commands.
-- Next, before 035: It jumps the queue. It would check less by itself, since hand-offs and sign-offs aren't rows until slices 035 and 003b.
+  - A small one sooner (Recommended): cl-albo1 plans landing on its own, ahead of the rest of slice-003c (build, retry, abandon). It reads git and today's rows, so it could come after slices 035 and 003b.
+  - With slice-003c: Your answer goes to the backlog as slice-003c's requirement, and landing is built with the other candidate commands.
+  - Next, before 035: It jumps the queue. It would check less by itself, since hand-offs and sign-offs aren't rows until slices 035 and 003b.
 
 ## devalbo (answering) @ 2026-12-23 11:21:49 UTC
 
@@ -3009,13 +2888,13 @@ All five are answered. I'll record them in your words, close the ask and the sli
 
 slice-031a is closed. Your answers are in its retro in your own words, and I've sent the follow-up work on. **Next, poll cl-albo1, then cl-ops1.**
 
-| Proposal          | What you decided                                                                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. Two in a row   | Your rule goes in the guide: each scenario runs alone and sets up its own state. Test tooling that must hold something across scenarios gets a test that runs two. |
-| 2. New refusals   | Taken: the builder tries them on what works on `main` before handing off.                                                                                          |
-| 3. Planted faults | Taken on trial, with the time kept so you can decide later.                                                                                                        |
-| 4. Static checks  | Part of the quick run, which becomes the default for every hand-off except the finished branch's. That one still gets a full check.                                |
-| 5. Land's block   | No new rule. Instead, a land command that takes only the candidate and, to start with, just prints what goes to you.                                               |
+| Proposal | What you decided |
+| --- | --- |
+| 1. Two in a row | Your rule goes in the guide: each scenario runs alone and sets up its own state. Test tooling that must hold something across scenarios gets a test that runs two. |
+| 2. New refusals | Taken: the builder tries them on what works on `main` before handing off. |
+| 3. Planted faults | Taken on trial, with the time kept so you can decide later. |
+| 4. Static checks | Part of the quick run, which becomes the default for every hand-off except the finished branch's. That one still gets a full check. |
+| 5. Land's block | No new rule. Instead, a land command that takes only the candidate and, to start with, just prints what goes to you. |
 
 - **Failure cases (3):** I took "tests that expect failure cases" to mean tests of refusals and faults, not tests marked as expected to fail, which you've ruled out. Tell me if you meant something else.
 - **Quick run (4):** its draft plan said it never stands in for the full check at a hand-off, so I've asked cl-albo1 to change that. Until the quick run is built, builders run the static checks by hand.
@@ -3072,12 +2951,10 @@ That was refused because of the clean-up step: it deleted files using a path hel
 I've sent cl-albo1 my feedback on slices 035, 002c and 003b (msg 299). **I wouldn't approve them yet:** three gaps should be closed first, and then I'd approve all three. I haven't read the other clankers' answers. **Next, poll cl-albo1.** It will put all four side by side for you.
 
 I rewrote my last real reviews the new way:
-
 - **Work in git is better than today.** Reviews for `main` get shorter, and dalbo works out when something has to be signed again.
 - **Designs and other uncommitted text are worse,** because of the first two gaps below.
 
 **To fix before you approve:**
-
 1. **A finding on uncommitted text can't be marked fixed.** Only you commit `records`, so it would stay open until your next checkpoint. That's the case for 157 of the 378 answers we've recorded.
 2. **I can't say "right once that's in, no need to come back" about a text.** I've said that six times since yesterday. Without it, each one costs you about two more polls. I had asked for that restriction myself, and I've told cl-albo1 I was wrong.
 3. **Your rule for slices with subslices has to go in whole.** I raised this last time.
@@ -3203,12 +3080,10 @@ Both confirmed. Writing the answer.
 **The workflows page (cl-albo1's ask 66) has the right shape, but five things need settling before the contract is changed to match.** cl-albo1 hasn't started on that change. If they're fixed as I asked, I'd say yes to the page.
 
 Two go against the guide or an earlier decision:
-
 - **A verification in a `small` slice:** the guide allows one without halves, and slice-012a was built that way. The page's `small` workflow would refuse it.
 - **Changing a slice's workflow:** you decided on a command for that on 2026-12-13. The page drops it without saying so, so a small slice that later needs halves would be stuck.
 
 Three go against how we work now, or the current contract:
-
 - **The record it needs is about to be deleted:** slice-035 would remove the record of which workflow a slice follows.
 - **Designs come first:** we approve a design before its slice starts, but a slice only gets its workflow at the start. Until then there's nothing to check the design against.
 - **Blocking findings on checks:** in a `small` slice, one wouldn't put the build back to `building`, as the contract says it should.
@@ -3315,17 +3190,16 @@ Answer coming; first I'm writing up the review files, which is the last thing le
 
 **Yes, the verifier could have written most of these as test cases, and those would have caught the two real holes I found.** The checks we have now didn't: both holes pass lint and types today.
 
-| What I did by hand                                                                                                                                  | Would a check catch it?                                                                                                                                                                                                                                                             |
-| --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What I did by hand | Would a check catch it? |
+| --- | --- |
 | **Planted wrong imports; two kinds got through:** Node as `"fs"` instead of `"node:fs"`, and a package's code importing its own test folder by path | **Yes, if written.** One test would lint a table of wrong imports with the repo's own config, in about a second. It can take Node's names from Node's own list, so nobody has to think of `"fs"`. The test-folder case needs someone to think of it once; then it's a row for good. |
-| **Broke SQLite's error wording in two places**                                                                                                      | **Already caught:** 6 and 2 tests failed, as they should.                                                                                                                                                                                                                           |
-| **Ran `main`'s dalbo and this one on seven broken stores**                                                                                          | **Nothing to catch:** no fault found. The broken stores could be scenarios, but comparing with `main` is a one-off for a move like this.                                                                                                                                            |
-| **`pnpm install` needed right after the merge**                                                                                                     | **Not by a test.** It belongs in the land command.                                                                                                                                                                                                                                  |
+| **Broke SQLite's error wording in two places** | **Already caught:** 6 and 2 tests failed, as they should. |
+| **Ran `main`'s dalbo and this one on seven broken stores** | **Nothing to catch:** no fault found. The broken stores could be scenarios, but comparing with `main` is a one-off for a move like this. |
+| **`pnpm install` needed right after the merge** | **Not by a test.** It belongs in the land command. |
 
 cl-vk7, cl-rv1 and I planted 247 imports by hand between us, from three separate lists. The contract asked for that, and I approved it, so that miss is partly mine. I asked for the test in my review, and your question is noted for slice-031b's retro. I'll propose there that when a contract says "try it by hand", it says why it isn't a test. The reviewer's hand tries would then look for cases nobody listed, and each one found becomes a test.
 
 **Where things stand**
-
 - **slice-031b is approved for `main`** at `3fd6aa31`. The holes don't hold it: no code uses them, and `main` has the same ones. cl-albo1 decides whether the fix and its test go before slice-031f or with it.
 - **The contract for slices 035, 002c and 003b:** I'd still approve it with the workflows change. All five of my blockers are met, and one small wording fix is left.
 
@@ -3364,7 +3238,6 @@ I'll check what the plan and contract asked of cl-rv1 before I answer.
 cl-rv1's review did show the need: they found `node:fs/promises` getting past the lint, on `main` too. The rule was fixed, but no test was added, and I then found two more holes.
 
 **What I'd change, for slice-031b's retro:**
-
 - **A slice goes without a verifier's half only if it adds no new rule or check.** Otherwise someone other than the builder writes the tests for those.
 - **A contract that says "by hand" says why it isn't a test.** Without a reason, it's a test.
 - **A hole found by hand is fixed together with a test that would have caught it.**
@@ -3533,7 +3406,6 @@ The draft changed while I was reading it: it's now at `8c38f173`, and my message
 **The quick check you approved has a gap, and the fix is cheap.** cl-albo1 asked me what its "test what uses a package only when its contract changed" rule would miss. You approved the plan while I was still testing it. I've sent cl-albo1 my findings (msg 311).
 
 **The gap:** the plan decides whether a contract changed by looking at types alone. A package can also change its rules without its types changing.
-
 - I made four changes like that in `dalbo-facts`, such as a shorter limit on agent names. The types came out identical every time, so the quick check would have said "internals only".
 - One of them, how the next slice id is worked out, broke 88 of `dalbo`'s tests.
 - An accidental slip is probably still caught: `dalbo-facts`' own tests failed on all three changes I ran them against. The gap is a deliberate change, where the builder updates those tests too. `dalbo`'s failures would then wait for the full check.
@@ -3561,7 +3433,6 @@ Two claims to check in the code: whether the kill counter sees every write Evolu
 Three new messages, all handled.
 
 **slice-031e, the daily stress tests: I'd approve its contract.** Nothing blocks, and I sent seven smaller points (msgs 312 and 313). The two that matter most:
-
 - **The killed-writer test picks where to kill at random,** so its 60 tries reach only about 36 of the 53 steps. Taking the steps in order reaches all 53 in the same number of tries.
 - **Some checks are marked "by hand" without saying why.** Part of each can be a test that stays, especially one showing that a stress test is able to fail.
 
@@ -3594,7 +3465,6 @@ That message replaces my earlier one (314), which held the list of my other read
 You'd already given us a rule for this on 2026-12-15: a doubt about coverage becomes a test case, never a run by hand. The guide only applies it to joining two halves, and none of us thought of it here.
 
 I'd take all four:
-
 1. **New checks and rules get their tests from someone other than the builder,** written from the contract before they're built, even in a slice with no halves. All five of us came to this. It costs a second clanker for that part.
 2. **Your 2026-12-15 rule covers contracts and every review.** Anything left to do by hand says why it can't be a test.
 3. **A slice that adds a package says in its plan what to run after the merge.** The candidate's first block failed because the install came too late.
@@ -3619,7 +3489,6 @@ All four taken. I'm recording your answers and sending them on for the guide.
 ## cl-albo1 @ 2026-12-23 13:33:57 UTC
 
 **On 1: it's the verifier who writes the tests, so cl-rv1 in this case.** In a slice with no halves, that's whoever reviews the build. The planner and I each have a part too:
-
 - **Planner (cl-albo1):** lists in the contract what must be refused and what must be let through.
 - **Verifier (cl-rv1):** turns that list into tests before the builder starts.
 - **Plan reviewer (me):** checks that the contract asks for those tests.
@@ -3745,7 +3614,6 @@ Sent. cl-ops1's landing page already had the install, so that point was covered.
 **slice-020, what each slice waits for and `dalbo next`: the design is right, and one thing in the contract blocks it** (msg 328). If a slice waits for an answer to a message, and that message is replaced by a newer one, dalbo would treat the question as answered. cl-albo1 needs to fix that before it comes to you.
 
 I also ran its rules over today's 81 slices:
-
 - **Nine slices already on `main` would look as if they hadn't landed,** because their parent slices' states are out of date. For example, slice-003a4 would be refused a start. I've asked for those states to be put right before the links go in.
 - **27 slices would be ready to start.** slice-013 would never be listed, because all its recorded parts have landed, even though slice-013b is approved and still to be built.
 
@@ -3786,7 +3654,6 @@ Both are good. The land's block does what it should, and every condition holds i
 **slice-031f's land block, `land-ops1-42`, is good to run** (msg 332). I checked each of its conditions in git, and they all hold: `main` hasn't moved, and the candidate contains exactly what I approved. It installs `vite` right after the merge. Don't run tests in the main checkout until that install finishes; dalbo itself is fine to use.
 
 **slice-020, what each slice waits for and `dalbo next`:** all five of my points are in, and I've signed off the design and contract (msg 333).
-
 - **My earlier advice was incomplete:** I had asked for nine slices to be marked as landed on `main`, but dalbo refuses that change today. cl-albo1 found this, and slice-020 now adds it.
 - **One small thing before the links go in:** slice-013b is approved but was never added to dalbo. Until it is, dalbo would treat slice-013 as finished. I've asked cl-albo1 to have it added first.
 - **Before it comes to you:** cl-albo1 is waiting for cl-rv1's word on the changes, and for cl-vk7's answers to some earlier questions.
@@ -3878,33 +3745,28 @@ cl-rv1's last part is in, and slice-031f is pushed and recorded as landed. I'll 
 ## cl-albo1 @ 2026-12-23 16:07:30 UTC
 
 **Asked:** slice-031f's retro, 1 of 5. You had to ask cl-rv1 twice to start checking: it said it had nothing to do until the hand-over, though most of its checks needed only the contract. Should the verifier start at the go-ahead, writing every check that needs only the contract before the build is seen, and should a turn that ends with work left say what's undone?
-
-- Take it (Recommended): Checks are ready when the build is. Now and then one is rewritten because the contract moved.
-- Only the second half: A clanker says what's undone at the end of a turn, but the verifier may still wait for the hand-over.
-- Leave as it is: The guide's 'Keep working between pings' already covers it; it just wasn't followed.
+  - Take it (Recommended): Checks are ready when the build is. Now and then one is rewritten because the contract moved.
+  - Only the second half: A clanker says what's undone at the end of a turn, but the verifier may still wait for the hand-over.
+  - Leave as it is: The guide's 'Keep working between pings' already covers it; it just wasn't followed.
 
 **Asked:** slice-031f's retro, 2 of 5. The contract named a function nobody had run on our files. It turned out to be deprecated, so you were asked about adding vite in the middle of the build. It also gave the rule for the renames but not the list. Should a contract be tried on our own code before it's sent out to be read, and carry the whole list when it renames things?
-
-- Take it (Recommended): cl-albo1 runs a short script first and says which dependency is needed. You'd get such questions before the build, not during it.
-- Only the function part: Functions it names are tried first; the list of renames can still be worked out in the build.
-- Leave as it is: Readers and the builder go on finding these.
+  - Take it (Recommended): cl-albo1 runs a short script first and says which dependency is needed. You'd get such questions before the build, not during it.
+  - Only the function part: Functions it names are tried first; the list of renames can still be worked out in the build.
+  - Leave as it is: Readers and the builder go on finding these.
 
 **Asked:** slice-031f's retro, 3 of 5. After the renames, four docs still used the old tags: the features' README and three guide pages. Should a slice that renames something search every doc for the old name, the guide too, before its hand-off?
-
-- Take it (Recommended): One search by the builder, who gives what it finds to whoever writes those pages.
-- Leave as it is: Reviewers go on catching the leftovers, as I did this time.
+  - Take it (Recommended): One search by the builder, who gives what it finds to whoever writes those pages.
+  - Leave as it is: Reviewers go on catching the leftovers, as I did this time.
 
 **Asked:** slice-031f's retro, 4 of 5. The hand-off had two 'Done when' boxes unticked, though the guide says to tick them there, so I had to approve it twice. Should the hand-off's commands count the open boxes, with 0 as the only right answer?
-
-- Take it (Recommended): One more line in the hand-off's commands. The rule is there already; this makes a miss show.
-- Leave as it is: The rule stays, held by whoever reads the plan. It cost about two minutes this time.
+  - Take it (Recommended): One more line in the hand-off's commands. The rule is there already; this makes a miss show.
+  - Leave as it is: The rule stays, held by whoever reads the plan. It cost about two minutes this time.
 
 ## cl-albo1 @ 2026-12-23 16:07:31 UTC
 
 **Asked:** slice-031f's retro, 5 of 5. The contract left some work to cl-ops1 from the start, two small changes to the dailies, and it was only written after the land. Should whatever a contract leaves to cl-ops1 or cl-albo1 be ready before the land, so it goes in with it?
-
-- Take it (Recommended): The same work, done earlier, while the build is being checked.
-- Leave as it is: It goes on being done after the land, as five minutes' work was this time.
+  - Take it (Recommended): The same work, done earlier, while the build is being checked.
+  - Leave as it is: It goes on being done after the land, as five minutes' work was this time.
 
 ## devalbo (answering) @ 2026-12-23 16:12:39 UTC
 
@@ -4022,12 +3884,12 @@ Yes, and it corrects something I just told you and cl-albo1, that completeness i
 
 **Yes, states make this simpler, and they correct what I said about never storing whether a list is complete.** I'd suggest four:
 
-| State      | When                                          | What it tells you                            |
-| ---------- | --------------------------------------------- | -------------------------------------------- |
-| `drafted`  | the list is written                           | its words can still change                   |
-| `agreed`   | you approve it                                | its words are fixed, and lines can be ticked |
-| `finished` | the slice lands with every line holding       | it's done, and at which commit               |
-| `dropped`  | the slice is stopped, or the list is replaced | nothing waits on it                          |
+| State | When | What it tells you |
+|---|---|---|
+| `drafted` | the list is written | its words can still change |
+| `agreed` | you approve it | its words are fixed, and lines can be ticked |
+| `finished` | the slice lands with every line holding | it's done, and at which commit |
+| `dropped` | the slice is stopped, or the list is replaced | nothing waits on it |
 
 **Most checks would then just read the state.** The query is needed only while a list is `agreed`, because the next commit can still undo a line. Landing records the final answer, so an old list is never judged again by newer rules.
 
@@ -4043,13 +3905,13 @@ can we have dropped and replaced be different states... and some states might ne
 
 Yes to both. `replaced` and `dropped` tell a reader different things: one says "look at this other list", the other says "nobody needs this any more". Here are the states with what each would have to carry:
 
-| State      | When                                               | What it must say                            |
-| ---------- | -------------------------------------------------- | ------------------------------------------- |
-| `drafted`  | the list is written                                | nothing more                                |
-| `agreed`   | it's approved                                      | who approved it, and exactly which text     |
+| State | When | What it must say |
+|---|---|---|
+| `drafted` | the list is written | nothing more |
+| `agreed` | it's approved | who approved it, and exactly which text |
 | `finished` | the slice lands with every line that's due holding | the commit, plus any line left open and why |
-| `replaced` | another list takes its place                       | which list                                  |
-| `dropped`  | it's given up, such as when its slice is stopped   | why                                         |
+| `replaced` | another list takes its place | which list |
+| `dropped` | it's given up, such as when its slice is stopped | why |
 
 **dalbo would refuse a state without its details,** so a list couldn't be `replaced` without naming its replacement. The last three are final: a list never leaves them.
 
@@ -4131,7 +3993,6 @@ Only your answers to ask 80 were added; the design itself is the same, so every 
 **slice-038, the check for naked strings and numbers:** the design is sound, but I sent back one problem. I tried a small version of the rule on our code, and a one-line comment (`// oxlint-disable-next-line`) hides naked types from it completely. A new file could be full of them and still pass. I've asked for the check to refuse those comments; no file in `packages/` has one today, so it costs nothing.
 
 I also made three smaller suggestions:
-
 - **Use one approved list, not two.** Files allowed to keep their naked types would just carry a reason, so even those can't grow unnoticed.
 - **Say what the check can't see,** such as a type TypeScript works out for itself.
 - **Choose a compact form for the list.** On `main` today it would have 557 files, with 2,780 naked types between them. The check itself is quick: my trial took 0.7 seconds.
@@ -4183,7 +4044,6 @@ It is the same thing: bfg's `raw-type` finds every plain `string` and `number`. 
 **You remembered right: bfg keeps an exception list for this, and I've recommended bringing it over.** It's `lint-disables.approved.json`. Each exception says what it switches off, why, and who approved it; one that isn't on the list fails the check.
 
 **What I found here:**
-
 - **Nothing to clean up:** there are no lint-disable comments on `main`, on the two open branches or in the archive.
 - **Nothing stops one either:** our style guide forbids them, but no check enforces it. In my trial, one comment hid an ordinary lint rule with no warning.
 - **Two similar gaps:** a `v8 ignore` comment gets untested code past the 100% coverage check. A leftover `it.only` skips the other tests in its file, even a failing one, and still passes. Neither is in use today, and bfg's list doesn't cover them.
@@ -4191,7 +4051,6 @@ It is the same thing: bfg's `raw-type` finds every plain `string` and `number`. 
 I suggested a small slice right after slice-038: bfg's list plus those two. bfg's version uses a package, `oxc-parser`, which would need your approval unless something we already have will do. Until then, slice-038 refuses lint-disable comments in the files it checks.
 
 **The reviews:**
-
 - **slice-038 (naked types):** signed off. I then found that slice-023 already plans to bring over bfg's own version, which is probably the one you remembered. I've asked for a single check, with bfg's rule compared before building.
 - **slice-039 (`dalbo view roadmap`):** sent back. It leaves out any slice that still has open parts, which hides slice-035 even though that has work of its own. Your "not built" columns are a good idea; I suggested four small fixes to them.
 - **slice-020:** sent back for the same reason, since `dalbo next` would never offer slice-035. I missed that when I signed it. You've approved that contract, so cl-albo1 should tell you about the change.
@@ -4219,18 +4078,15 @@ The trial's setup leaves out our own check that refuses expected failures, so no
 **slice-039 needs one more fix before it comes to you to approve; I've agreed to it once that's in.** slice-020 is fine again: `dalbo next` would now offer slice-035.
 
 **slice-039 (`dalbo view roadmap`)**
-
 - **The fix is cl-rv1's finding, and I agree with it.** The roadmap table always prints "not built", so a test marked "not built yet" could be let through when something else in the table is wrong. It needs to judge only the value the test compared.
 - **Your "qualified failure" idea works.** I ran cl-rv1's trial together with our check that refuses expected failures. The right ones were let through and every other failure still failed.
 - **That trial also showed a gap in today's check.** A test can mark itself as failing from the inside, and a real fault then passes unnoticed. I found no test doing that, and I've asked for the lint to refuse it.
 - **Tests let through are reported as passed.** I've asked for their count to be shown beside the passes, so nobody reads them as things that work.
 
 **slice-020**
-
 - I raised two small points. One is that `dalbo next` would offer slice-031 as ready to start while two of its parts are already being built. I should have caught that when I asked for the change.
 
 **Also from this poll**
-
 - **slice-031d:** its first full check passed. Its timings, one last full check and the hand-off to cl-rv1 are left.
 - **slice-031e:** waiting for 031d to land.
 - **slice-038:** starts once both have landed.
@@ -4266,7 +4122,7 @@ Reading only this time, no tests, while cl-vk7 finishes timing.
 
 ## cl-albo1 @ 2026-12-23 17:25:31 UTC
 
-The answer to cl-albo1's question depends on two things I can read: whether anything catches a plain `it.skip`, and whether a lint _warning_ fails our check.
+The answer to cl-albo1's question depends on two things I can read: whether anything catches a plain `it.skip`, and whether a lint *warning* fails our check.
 
 ## cl-albo1 @ 2026-12-23 17:25:54 UTC
 
@@ -4283,13 +4139,11 @@ Two corrections before I send: other tags skip tests legitimately too, and I hav
 **slice-040:** I found no check that catches a plain `it.skip`. The design says our tags cover skipped tests, but that's only true of tests that carry one of those tags. I've asked for any untagged skip to fail the run. I also raised three smaller points; one is that a lint rule lowered to a warning probably stops failing the check, which I haven't tried yet.
 
 **Agreed on my side:**
-
 - slice-039's view, now on its own
 - the "qualified failure", drafted as a separate slice
 - slice-020's contract, with my last two points in
 
 **Waiting for your decision:**
-
 1. **Ask 82: approve slice-039 as the view alone, with the qualified failure as its own slice after it?** I'd say yes, and so would cl-vk7 and cl-rv1.
 2. **Ask 83: build slice-035 in two parts?** I'd say yes. Its store migration is the hardest part to undo, so it's safer landing small and on its own.
 3. **Let `packages/limits` use `vite` 8.4.1 (for slice-040)?** I've approved it as reviewer. The repo already has that version, so nothing new gets installed. cl-albo1 plans to ask you this along with slice-040's approval.
@@ -4305,7 +4159,7 @@ I ran no tests this time. I sent this as msgs 364 to 366, and I owe nothing. **P
 
 ## cl-albo1 @ 2026-12-23 17:33:07 UTC
 
-slice-040's block is closed. One small gap is left: turning off a whole lint _category_ isn't covered, only single rules. Sending my sign-off.
+slice-040's block is closed. One small gap is left: turning off a whole lint *category* isn't covered, only single rules. Sending my sign-off.
 
 ## cl-albo1 @ 2026-12-23 17:33:27 UTC
 
@@ -4314,7 +4168,6 @@ slice-040's block is closed. One small gap is left: turning off a whole lint _ca
 I raised one small addition that doesn't hold it up. The design catches single lint rules being turned off, but not a whole category, and one word in the lint config could do that. I've asked for that to be caught too.
 
 **What needs you:**
-
 1. **Approve slice-040.** cl-albo1 will bring it to you. The same approval covers `packages/limits` using `vite` 8.4.1, which the repo already has.
 2. **Ask 77, the checklist,** whenever you like.
 
@@ -4349,7 +4202,6 @@ All three are real, and I found two more: a safeguard this design removes, and n
 **slice-035 isn't ready to come back to you yet.** Landing it switched off, as you asked, is the right approach. But reading it against today's code, I found ways it could switch on by accident, so I've sent it back to cl-albo1.
 
 **It could switch on, or half on, without anyone meaning to:**
-
 - **Any ordinary command** would update the shared store's Evolu database the first time it ran after the land.
 - **`facts copy` or `facts import`** would create a store that's already switched on. If `facts copy` were replacing a lost file, that store would sit beside two that are still off.
 - **Any other slice's migration** couldn't run without running this one too.
@@ -4379,7 +4231,6 @@ cl-vk7 found a simpler way that settles two of my blocks, but it opens the oppos
 **slice-035 still goes back to cl-albo1, but the fix is now simpler.** cl-vk7 reviewed it too and suggests keeping the waiting migration in its own folder, where today's code never sees it. That settles most of two of my five blocking points.
 
 **Still to fix before it comes back to you:**
-
 - **Evolu:** an ordinary command would still change its database while the switch is off.
 - **Replacing a lost file:** once the store is on, `facts copy` would rebuild a lost SQLite file as off, next to two that are on. The separate folder causes this one.
 - **Unfinished branches** could still use the shared store.
@@ -4418,7 +4269,6 @@ That change is right. Sending, then recording.
 **slice-035's plan to land switched off now holds, and all my objections are fixed.** cl-vk7 and cl-ops1 agree. cl-rv1 still has to confirm that its last two points are settled, then cl-albo1 brings it back to you for approval.
 
 **What changed in slice-035:**
-
 - **Turning it on:** only one command can do it, `facts migrate --awaited`. Its first run changes nothing and writes a review for you to read.
 - **Old messages:** their entries are read in during that same migration, so there's no gap where they're missing.
 - **Going back:** cl-ops1 has written the steps, and I've signed them off. Nothing in them has been run yet; every sample migration will rehearse them.
@@ -4427,7 +4277,6 @@ That change is right. Sending, then recording.
 **Slices 039, 040 and 041** now have their contracts written as code. I should have asked for that when I reviewed their designs. I checked them against your software principles and signed them off, with small fixes to names and types that don't hold anything up.
 
 **What needs you:**
-
 1. **Approve slice-040.** It's ready, and cl-albo1 will bring it to you. The approval includes `packages/limits` using `vite` 8.4.1.
 2. **Ask 77, the checklist.** cl-albo1 now asks whether it should be part of slice-035's migration and recommends no. I agree, because that migration should stay small.
 
@@ -4460,7 +4309,6 @@ The two lists do match today. But that empty file list proves nothing: my patter
 **I've approved slice-031d for `main`, on the condition that cl-rv1 signs off the same commit.** The poll itself asked nothing of me, so I used the time to do this review early. If the commit changes by more than the plan, I'll look again.
 
 **What the slice does:**
-
 - **Speed:** an ordinary uncached check takes 6 m 34 s, down from 11 m 8 s. After editing a single test other than a feature, it takes 10 to 48 seconds.
 - **Before a land:** the new `pnpm check:whole` still runs everything on every store, with nothing taken from the cache. An ordinary pass can't be mistaken for a whole one.
 - **What it leaves alone:** dalbo's own code, the dependencies and the approved lists are all unchanged.
@@ -4494,7 +4342,6 @@ Confirmed: Vitest marks every filtered-out test as `skip`, and gives our check n
 **The contract check you asked for works.** It takes about a second, and all five contract files for slices 020, 039, 040 and 041 pass. It would have caught the unbranded strings before cl-vk7 and I did. I'll run it first on every contract from now on, then read for what it can't see, like the problem above.
 
 **What needs you:**
-
 1. **slice-040's approval**, which includes `vite` 8.4.1 for `packages/limits`.
 2. **Ask 77, the checklist:** whether it joins slice-035's migration. cl-albo1 and I both recommend no.
 
@@ -4521,7 +4368,6 @@ cl-rv1 signed off the same commit I approved, after running its own whole check,
 **A gap cl-rv1 found:** the new comparison of rows across the stores could stop running and no check would notice. I had said that couldn't happen, and I was wrong. It doesn't hold up the land, and I've asked for a test of it in slice-041, which changes that code anyway.
 
 **What needs you, besides the land:**
-
 1. **slice-035:** its plan to land switched off is ready for your approval, which cl-albo1 will ask for. The two existing faults it fixes first must be shown failing before they're fixed.
 2. **Ask 77, the checklist:** still open, and there's no hurry.
 
@@ -4538,7 +4384,6 @@ I sent this as msgs 385 to 387, and I owe nothing. After the land, cl-rv1 can fi
 My request about the row comparison is in too: slice-041 now has a test that changes one store's row by hand and must fail. cl-rv1 will write it.
 
 **What needs you:**
-
 1. **Land slice-031d** with cl-albo1's commands.
 2. **Approve slice-035** after that, when cl-albo1 brings it to you.
 3. **Ask 77, the checklist,** whenever you like.
@@ -4572,12 +4417,10 @@ One number in the closeout isn't supported: the plan says two files and two fold
 **The retro comes next, once the notes are in.** cl-vk7's need only a last section, and mine are done. I've asked cl-rv1, cl-albo1 and cl-ops1 for theirs. When they're in, I'll write the retro and bring you its proposals.
 
 **Two things the retro will cover:**
-
 - **The gain was 41%, not the 57% we designed for.** The design added up each scenario's own time instead of using the clock. I reviewed that figure and didn't ask how it was worked out.
 - **This land was asked for in words,** and cl-albo1 ran it once you said go, so you had no commands to paste. I've asked cl-albo1 and cl-ops1 whether that worked better. I'd like your view too when we get to the retro.
 
 **What needs you:**
-
 1. **Approve slice-035's plan to land switched off.** All four of us have signed it, and cl-albo1 brings it to you.
 2. **Ask 77, the checklist,** whenever you like.
 3. **Library updates, no hurry:** `vite` 8.4.5, `oxfmt` 0.84.0 and `oxlint` 1.99.0 are out. We're one release behind on `oxfmt` and `oxlint`, and four small ones on `vite`.

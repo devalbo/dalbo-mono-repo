@@ -18,12 +18,12 @@ All three matched their words. Nothing new found.
 12. **Matched.**
     - slice-001 set back to planned (_vbtzP-p). Then slices, under slice-001: "merged into main" / "set its state to landed-on-main: pnpm dalbo slice set slice-001 --state landed-on-main".
     - Then that command: "dalbo: slice-001 set xkIIScyg to sqlite and evolu", "dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell", and, indented, "next time, when its work starts: pnpm dalbo slice set slice-001 --state building", exit 0.
-13. **Matched.**
+17. **Matched.**
     - slice-001b's branch made from its commands, and slice-001-validate-slice-start deleted (was 28effec).
-    - Then slices: slice-001's line is "slice-001 landed-on-main - validate plan docs/dalbo/plans/slice-001-validate-slice-start.md", with nothing under it.
+    - Then slices: slice-001's line is "slice-001  landed-on-main  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md", with nothing under it.
     - Under slice-001a and slice-001b each: "started on slice-001-validate-slice-start, but there's no branch slice-001-validate-slice-start now, so the first commit on <its branch> can't be told" / "bring slice-001-validate-slice-start back".
     - F1's "isn't made" for slice-001 is gone.
-14. **Matched.**
+19. **Matched.**
     - slice-007 added (RF_eZSLn) and set (5SFc6-xD).
     - Then "For the maintainer, git (from Code's by-hand implementer):", " git switch -c slice-007-planned-first 40ffb8a…" (main's head), git add, git commit.
     - "dalbo: slice-007 sliceStarted kFUh_yrB to sqlite and evolu", and no sliceUpdate line.

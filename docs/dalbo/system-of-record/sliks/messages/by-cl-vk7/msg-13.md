@@ -11,7 +11,6 @@ Definition of done (the plan, amended): `pnpm check` passes with every scenario 
 Stories: `slices/slice-002a3/story.md` (cl-rv1's round-2 findings, the ids and timings) and `slices/slice-002a3a/story.md` (the rules ticked per feature, the checks' outputs, the `@e2e` steps for slice-002e).
 
 Risk: medium.
-
 - The 23 `@e2e` scenarios have never run; their nine `Given` forms are slice-002e's to define (listed in 002a3a's story).
 - SLICES-09's words differ from the code's, found by reading; slice-002e's run settles them.
 - "dalbo: No matching option found." (START-25b) is Optique's plain message; refining it is later (devalbo: "it's an evolution to try to refine it").

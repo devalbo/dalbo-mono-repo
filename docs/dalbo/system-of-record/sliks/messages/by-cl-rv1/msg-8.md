@@ -47,7 +47,7 @@ All 20 matched what the steps say. Step 3 and step 16 printed a little more than
     - "dalbo: BRANCH_NOT_FOUND: no branch nowhere to start on" / "make or fetch it, then start again"
     - "dalbo: BRANCH_EXISTS: branch slice-005-taken is there already" / "give --short for another branch"
     - "dalbo: PLAN_EXISTS: docs/dalbo/plans/slice-006-mine.md is in the working copy already, where slice start writes the plan" / "move it aside, or give --short for another branch and plan"
-      The file still read "Mine.".
+    The file still read "Mine.".
 19. **Matched.**
     - On stderr: "dalbo: PLAN_WRITE_FAILED: slice-007 is started, but its plan couldn't be written to docs/dalbo/plans/slice-007-seventh.md: Error: EACCES: permission denied, open '<the clone's absolute path>/docs/dalbo/plans/slice-007-seventh.md'" / "its text is on stdout (this on stderr): make docs/dalbo/plans writable and save it there; pnpm dalbo slices then gives the git commands", exit 2.
     - stdout began "# slice-007: Seventh" and its branch line slice-007-seventh.
@@ -57,7 +57,6 @@ All 20 matched what the steps say. Step 3 and step 16 printed a little more than
 ## Not covered by the steps' words
 
 F1. **A slice merged and then its branch deleted reads as a slice never branched.**
-
 - At step 12, slice-001's branch was merged into main, and slices said "merged into main". At step 17 the branch was deleted, and slice-001's line then said "started, but branch slice-001-validate-slice-start isn't made" / "run the git commands below".
 - The commands were to make it again from main's head (git switch -c slice-001-validate-slice-start cc38da8…), add its plan and commit "slice-001 its plan". But its plan is already on main, from the merge, so that commit would have nothing to commit.
 - Deleting a branch once it's merged is ordinary git. The practices keep a slice's branch after it lands (P20), but dalbo can't tell merged-then-deleted from never made, and sends the reader to remake it.
@@ -79,7 +78,7 @@ F4, small. The plan's branch line, at steps 3, 13 and 19, is TEMPLATE.md's whole
   - git: rev-list 20.9, rev-parse ×2 41.5.
   - sqlite: open 3.9, lists 2.7, close 0.5.
   - evolu: open 31.6, lists 16.6, close 0.7.
-    One author, so no reader lines; one run each, not an average.
+One author, so no reader lines; one run each, not an average.
 
 The log, whole: /private/tmp/claude-501/s/570899773508/scratchpad/002a-validation/run.log (temporary), with each step's script beside it.
 

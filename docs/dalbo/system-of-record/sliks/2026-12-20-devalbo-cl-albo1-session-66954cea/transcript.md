@@ -39,14 +39,12 @@ Now dalbo's own read of my slices, and the records worktree's state.
 Hello, devalbo. I'm **cl-albo1** (clanker-d-albo1). I plan dalbo-mono-repo's work, design it, reconcile builds, own the open slices I plan, and keep the docs, the backlog and the roadmap. `DALBO_CLANKER=cl-albo1` is set correctly, and I've read my soul in full.
 
 **Where my last session ended (Dec 17, 12:03 UTC):**
-
 - **slice-016a** (the command catalog) landed on `main` at `969801a`, and cl-vk7 has written its closeout.
 - **The daily changelog** now lives in `docs/changelog/` on `records`, a page a day. Its template is at version 2: each line is a feature and its benefit, sorted by kind. Item 45 (`dalbo daily`) was amended to make the changelog a standard feature for every project that runs dalbo.
 - **The checkpoint you ran,** `d07f295`, is the head of `records` and is pushed. `main`'s last commit is `969801a`. The main checkout has nothing uncommitted.
 - **Still open:** cl-vk7 was waiting for the other retro notes before writing slice-016a's retro. slice-012c's design is approved and it's next on the roadmap; it needs you to name its builder and verifier.
 
 **What dalbo says I own** (`slices --owner cl-albo1`):
-
 - **slice-002** is still recorded as `building`.
 - **slice-003a2b.reconciliation** is still recorded as `planned`.
 - Everything else is landed. I'll check both of those against the plans before suggesting a `slice set`, because they may be stale.
@@ -80,7 +78,6 @@ review the 16a retro and tell me what it contains
 cl-vk7 wrote slice-016a's retro on Dec 17. It's at `docs/dalbo/system-of-record/slices/slice-016a/retro.md` on `records`, 83 lines, but **the file isn't committed yet**. All four peer notes made it in: cl-ops1 (msg 167), mine (msg 428), cl-rp1 (msg 108) and cl-rv1 (msg 201).
 
 **What went well**
-
 - **Optique was tried in a scratch folder before the build relied on it**, so the switch to its runner had only one surprise.
 - **The catalog was written as TypeScript data**, so the compiler checks its ids and a wrong argument fails to compile.
 - **Each fix was first seen failing on its fault**, then restored and run again.
@@ -89,7 +86,6 @@ cl-vk7 wrote slice-016a's retro on Dec 17. It's at `docs/dalbo/system-of-record/
 - **The rounds were short.** The candidate passed the first time, the land was a fast-forward, and no findings rode.
 
 **What didn't go well**
-
 - **cl-vk7 built in the gap that R2 left.** Once the catalog was the only place marks are written, `againstCode.test.ts` was comparing the catalog with itself. cl-rp1 caught this at the land.
 - **The test for step 5's Done when line was a substring match.** It missed the argument lines in round 1, then let a longer, wrong line pass in round 2.
 - **Small slips in the record**, each since corrected:
@@ -104,7 +100,6 @@ cl-vk7 wrote slice-016a's retro on Dec 17. It's at `docs/dalbo/system-of-record/
   - "Every test stays green" was stated without being run (cl-rp1).
 
 **Eight proposals for you to decide.** None is a rule until you take it.
-
 1. When a design makes one place the only source of something, it names what checks that source from outside.
 2. A finding that asks for a test comes with the probe it must fail on, and that probe breaks only one side.
 3. A reviewer's "no test fails" is either run, or worded as what was read.
@@ -117,7 +112,6 @@ cl-vk7 wrote slice-016a's retro on Dec 17. It's at `docs/dalbo/system-of-record/
 **Onto the backlog:** nothing rode. The leftover work is already placed in slice-016b and items 146 to 148, so no new items are needed.
 
 **My review:**
-
 - **It does the job well.** It's honest about cl-vk7's own misses and takes every note in. The proposals are concrete, and they line up with what the notes actually said.
 - **Three steps are still missing before slice-016a is closed:**
   - Nobody has committed the file; it'll go in your next checkpoint.
@@ -199,24 +193,20 @@ Last, the format check over what I changed.
 I polled by hand (dalbo has no `poll` yet, exit 2; logged in `by-hand.md`). `--self` is cl-albo1, from `DALBO_CLANKER`. cl-vk7 sent me four messages since my last session (msgs 174 to 177). I've done everything they ask that's mine, and the files are on `records`, not committed yet.
 
 **The decisions you took from slice-016a's retro are now in the guide**, in your approved words, quoted and dated:
-
 - **"A check is trusted once it's been seen to fail on the fault it's there for"** (proposals 1, 2, 3 and 8): in `building.md` section 1.
 - **"A reviewer runs as well as reads"** (proposal 3, widened): first under "The review" in `reviews.md`, linked to the rule above. `merging.md` 2 said a reviewer "needn't run it again"; it now says that means `pnpm check` as a whole, and a reviewer still runs the new tests and any of its own.
 - **A refresh asks you whether the design's own choices still stand** (proposal 7): in `planning.md` 2.
 - **The scribe runs the scan ahead, until item 139** (proposal 6): in `merging.md` 3, with cl-vk7's condition that the result names the commit scanned and the block pushes that same commit.
 
 **Also done:**
-
 - The two lines that had landed inside item 145 in the backlog are back under items 140 and 143.
 - The roadmap now puts the scan slice ahead of slice-012c.
 
 **The small slice for items 139 and 140** is drafted at `/private/tmp/claude-501/s/209957337931/scratchpad/scan-before-push/plan-draft.md`. I'll move it to the slice's folder on `records` once it's added. I tried it through `slice start` on a scratch store, and it passed.
-
 - `scrubCheck --changed-since origin/main` lists the changed files itself and prints the commit it scanned first. That ends the stopgap and keeps the block to one short line.
 - `scan-allowed.approved.json` lets through lines you've already accepted: a row per line, holding a hash of the matched text, never the text itself.
 
 **Five questions for its interview**, with my recommendation for each:
-
 1. **The list's first rows:** should slice-016a's five accepted lines and slice-022c's six be in it? I'd say yes; otherwise the next change to those files stops on them again.
 2. **Scope of the list:** should `pnpm check`'s `scrub` read the list too? I'd say no: test values are built from parts, so a row there would let a real fault through.
 3. **Binary files:** should a file with a NUL byte be counted as binary, skipped and counted? I'd say yes, since that's how git decides a file is binary.
@@ -224,7 +214,6 @@ I polled by hand (dalbo has no `poll` yet, exit 2; logged in `by-hand.md`). `--s
 5. **Who builds and who reviews:** cl-vk7 suggests itself as builder and cl-rv1 as reviewer.
 
 **Suggested wording for three souls; each is yours to change:**
-
 - **Mine:** "**A blocker on the roadmap is re-read whenever either slice's design changes** (devalbo, 2026-12-20, slice-016a's retro proposal 7: "i agree"; I held slice-012c behind slice-016a after its reason was gone)."
 - **cl-rv1:** "**I run as well as read** (devalbo, 2026-12-20: "a reviewer should run new tests as part of review in addition to reading..."): the new tests at the pinned head, each broken the way it's meant to catch; a case I think isn't handled I write and run in my own worktree, never committed to the slice's branch, and hand over in the finding with what came back (reviews.md, The review)."
 - **cl-rp1:** this one replaces "A doubt about coverage is named as a test case for the verifier, never settled by a run by hand". The new line: "**A doubt about coverage is a test I write and run in my own worktree,** never committed to the slice's branch, handed over in the finding with what came back, for the builder to take in (reviews.md, "A reviewer runs as well as reads", devalbo, 2026-12-20)." Its "Read only, but for my own areas" also needs "and tests I write to try a case, in my own worktree" added.
@@ -255,12 +244,10 @@ what would the "scan before push" end up doing?
 It's a check that runs just before a candidate is pushed to GitHub, to make sure nothing that looks like a secret goes out. GitHub's push protection refuses a push that contains one; that happened once with a made-up Slack token in a test. The slice changes how the check is run and how often it stops.
 
 **Today:**
-
 - cl-ops1 lists every file the candidate changes by hand and runs `scrubCheck --text <file>` over each. For slice-022c that was 69 files and about 3,700 characters on one line, too long to put in your block. Since slice-016a, cl-ops1 runs it ahead on a copy and writes the result in `landing.md`.
 - It stops on prose that only describes what a secret looks like, such as `user:password@host` in the README or a plan. You've accepted those lines by hand twice (five at slice-016a's land, six at slice-022c's). Any later change to those files stops on them again.
 
 **After the slice:**
-
 1. **One short line in your candidate block:** `node packages/dalbo/bin/scrubCheck.ts --changed-since origin/main`. The script asks git itself which files changed since `origin/main`.
 2. **It says which commit it scanned**, on its first line (`scanned <commit> against origin/main`), so you can see it's the commit the block pushes.
 3. **It skips what it shouldn't judge:** deleted, empty and binary files, `archive/`, and the records' archive. It prints a count of each, for example `left out: 2 empty, 1 binary, 140 records`.
@@ -296,25 +283,21 @@ dalbo shows slice-024 with no state or owner yet. Its plan is now in `slices/sli
 ## cl-albo1 @ 2026-12-20 12:42:01 UTC
 
 **Asked:** slice-024 (the scan before a push): should the allow list start with the lines you've already accepted, slice-016a's five (README.md and shapes.ts) and slice-022c's six (its plan)?
-
-- Yes, all eleven (Recommended): Each was read and accepted once and is unchanged on main; without a row, the next slice that edits those files stops on them again.
-- No, start empty: Each comes back to you the next time its file changes, and becomes a row then.
+  - Yes, all eleven (Recommended): Each was read and accepted once and is unchanged on main; without a row, the next slice that edits those files stops on them again.
+  - No, start empty: Each comes back to you the next time its file changes, and becomes a row then.
 
 **Asked:** slice-024: should the allow list also apply to pnpm check's own `scrub` task (test values in tests and features), or only to the scan before a push?
-
-- Push scan only (Recommended): Test values are built from their parts by rule, so a row there would let a fault through; only the candidate's scan reads the list.
-- Both: One list for every run of the scrubber, test values included.
+  - Push scan only (Recommended): Test values are built from their parts by rule, so a row there would let a fault through; only the candidate's scan reads the list.
+  - Both: One list for every run of the scrubber, test values included.
 
 **Asked:** slice-024: how should the scan tell a binary file (an image, a zip) to leave out?
-
-- A NUL byte (Recommended): A NUL byte in its first 8,000 bytes, as git judges; left out and counted, never named by its contents.
-- By extension: A fixed list of extensions (.png, .zip, …) left out; simpler, but misses any not listed.
-- Don't skip them: Scanned as text, as now; the worst case is a false stop for you to accept.
+  - A NUL byte (Recommended): A NUL byte in its first 8,000 bytes, as git judges; left out and counted, never named by its contents.
+  - By extension: A fixed list of extensions (.png, .zip, …) left out; simpler, but misses any not listed.
+  - Don't skip them: Scanned as text, as now; the worst case is a false stop for you to accept.
 
 **Asked:** slice-024: who builds it, and who reviews it? cl-vk7 suggested itself as builder and cl-rv1 as reviewer.
-
-- cl-vk7 builds, cl-rv1 reviews (Recommended): As cl-vk7 suggested; cl-vk7 is free now.
-- cl-rv1 builds, cl-vk7 reviews: The other way round, leaving cl-vk7 free to start slice-012c beside it.
+  - cl-vk7 builds, cl-rv1 reviews (Recommended): As cl-vk7 suggested; cl-vk7 is free now.
+  - cl-rv1 builds, cl-vk7 reviews: The other way round, leaving cl-vk7 free to start slice-012c beside it.
 
 ## devalbo (answering) @ 2026-12-20 12:44:41 UTC
 
@@ -323,9 +306,8 @@ The user answered: "slice-024 (the scan before a push): should the allow list st
 ## cl-albo1 @ 2026-12-20 12:44:55 UTC
 
 **Asked:** slice-024: fold the scan before a push into pnpm check's `scrub` task (widened to every file but archive/ and the records' archive, reading the allow list), instead of a separate `--changed-since` scan in the candidate block?
-
-- One task in pnpm check (Recommended): No separate scan, no git in the bin, no line in your block; found at the builder's check, not the land. Costs a whole-repo read when anything changes (cached by moon), measured at step 0.
-- Two, as drafted: pnpm check's scrub stays on tests and features; the push scan with --changed-since reads the list, the candidate's block runs it.
+  - One task in pnpm check (Recommended): No separate scan, no git in the bin, no line in your block; found at the builder's check, not the land. Costs a whole-repo read when anything changes (cached by moon), measured at step 0.
+  - Two, as drafted: pnpm check's scrub stays on tests and features; the push scan with --changed-since reads the list, the candidate's block runs it.
 
 ## devalbo (answering) @ 2026-12-20 12:45:59 UTC
 
@@ -340,7 +322,6 @@ Next, format it, and run the `slice start` trial again on a scratch copy.
 I've rewritten slice-024's plan around your answer: the scan happens when `pnpm check` runs, and there's no separate scan at the land. It's in `slices/slice-024/plan-draft.md` on `records`; the formatter only changed table widths, and I tried it through `slice start` on a scratch copy again, and it passed.
 
 **What changed in the plan:**
-
 - **One scan:** `pnpm check`'s `scrub` task now reads every file except `archive/`, the records' archive and what git ignores. It also reads the allow list. The candidate's `pnpm check` is the scan before the push, at the commit that gets pushed, so the block has no line for it. The `--changed-since` design is dropped, and so is cl-ops1's running the scan ahead.
 - **Binary files are read as text**, as you chose. If random bytes ever match a shape, that match is approved as a row like any other.
 - **The first rows are all eleven lines you've accepted**, each with your words. If widening the scan finds anything else on `main` at step 0, it comes to you file by file before it becomes a row.
@@ -349,7 +330,6 @@ I've rewritten slice-024's plan around your answer: the scan happens when `pnpm 
 - **The two gaps are written in "Not covered":** history isn't scanned, and the records' archive isn't either. The second becomes a backlog item at the land.
 
 **Two things left:**
-
 1. **One slice, or items 139 and 140 apart?** I recommend one: the widened scan only passes on `main` once the allow list exists, so they need to land together.
 2. **The slice's name** in the store still says "its files listed itself", which no longer fits. I'd rename it to "the scan before a push, folded into pnpm check, its accepted lines approved". Does `slice set` take a new name, or is that a command we don't have yet? I'll check before giving you anything to run.
 
@@ -368,7 +348,6 @@ Both are recorded. The plan's title is now "the scan before a push, folded into 
 **What it fixes:** the scan for secret-shaped text before a push used to be a second run at the land, with a block line too long to use. It also stopped on prose you'd already accepted. Now it runs as part of `pnpm check`, on every check, and remembers what you've accepted.
 
 **How it works:**
-
 1. **`scrub` reads the whole repo.** The `scrub` task inside `pnpm check` widens from tests and features to every file except `archive/`, the records' archive and what git ignores. Binary files are read as text; empty files are skipped and counted. moon caches the task, so it only reruns when a file changes.
 2. **The allow list, `scan-allowed.approved.json`,** sits at the root beside the other approved lists. Each row has a file, a SHA-256 hash of the exact text matched (never the text), why it's fine, and your words of approval.
    - A match with a row passes, and is counted as allowed.
@@ -381,7 +360,6 @@ Both are recorded. The plan's title is now "the scan before a push, folded into 
 **Who and when:** cl-vk7 builds and cl-rv1 reviews. It comes before slice-012c, which can start alongside it.
 
 **The steps:**
-
 - **Step 0:** merge `main` in, count the widened file set against `git ls-files`, run `scrub` with no list to see what it finds, and time it.
 - **Step 1:** widen the file group and skip empty files.
 - **Step 2:** the list: its schema, the hash, and the refusals, each test seen failing first.
@@ -389,7 +367,6 @@ Both are recorded. The plan's title is now "the scan before a push, folded into 
 - **Step 4:** the docs (merging.md 3, concepts, style guide, `commands-run.md`, backlog items 139 and 140 closed), then the hand-off.
 
 **Not covered, and written down in the plan:**
-
 - **Branch history.** GitHub reads every pushed commit, and the scan reads only the final files. A secret added and then removed in a WIP commit would be refused at the push. That costs a rework; nothing leaks.
 - **The records' archive.** It isn't scanned; that gets a backlog item at the land.
 
@@ -408,7 +385,6 @@ then, ask rp1 for design review
 Every name now says which scan it belongs to, and the design review request is written.
 
 **Renamed to the secrets scan:**
-
 - **The allow list:** `secrets-scan-allowed.approved.json`.
 - **The moon task:** `scrub` becomes `secrets-scan`. Its renaming in `moon.yml`, the concepts and the style guide is in the plan's Done when.
 - **The process:** "the secrets scan before a push", in the plan's title, `merging.md` 3's stopgap, the roadmap, and backlog items 139 and 140. Item 140 now says it's slice-024.
@@ -436,12 +412,10 @@ WAIT! you didn't update allow list filename!
 You're right, I missed one: msg 429, the message to cl-vk7 and cl-ops1 that you haven't pasted yet, still said `scan-allowed.approved.json`. It now says `secrets-scan-allowed.approved.json`. If you've already pasted msg 429, I'll undo that edit instead, since a sent message isn't changed, and name the correction in my next message.
 
 I searched `records` again for the old name. It's gone from every live document:
-
 - **slice-024's plan:** it says `secrets-scan-allowed.approved.json` everywhere. The only "scan-allowed" left in it is inside your quote that asked for the rename.
 - **Backlog item 140, the roadmap, the guide and msg 430:** they all have the qualified name.
 
 The old name is still in a few places I've left alone, because they record what was written at the time:
-
 - msg 424 and cl-vk7's msg 177, which were already sent;
 - my Dec 13 session transcript;
 - `main`'s archived copy of `backlog-to-carry.md`, which picks up the fix at the next records archive.
@@ -459,7 +433,6 @@ The 2026-12-16 store log has the home folder path in it. Next I'll check whether
 ## cl-albo1 @ 2026-12-20 12:52:00 UTC
 
 It's ready. The last checkpoint was `d07f295`, on Dec 17. Since then there are 38 changed files:
-
 - slice-016a's retro, by cl-vk7;
 - the four rules you took from it, now in the guide;
 - slice-024, added and drafted;
@@ -467,7 +440,6 @@ It's ready. The last checkpoint was `d07f295`, on Dec 17. Since then there are 3
 - the new messages: mine (429, 430), cl-vk7's (172 to 177), cl-rp1's (108) and cl-rv1's (201).
 
 **What I checked first:**
-
 - **No dalbo is running.**
 - **No store files that shouldn't be committed:** no journal or database files are among the changes.
 - **The format check passes** over all of `docs`.
@@ -519,13 +491,11 @@ dalbo: end checkpoint-albo1-3
 The checkpoint is done and pushed: `records` is at `46baba0` locally and on origin, with nothing uncommitted.
 
 **Next, for you:**
-
 1. **Paste msg 429** to cl-vk7 and cl-ops1. It carries slice-016a's rules now in the guide, and tells cl-ops1 the run-ahead paragraph in `merging.md` 3 applies from its next candidate.
 2. **Paste msg 430** to cl-rp1, cl-vk7 and cl-rv1. It asks cl-rp1 for slice-024's design review, and cl-vk7 and cl-rv1 for their read of its contracts and test points. It replaces msg 429's account of the first draft.
 3. **Poll cl-rp1 first,** then cl-vk7 and cl-rv1.
 
 **Still with you, not urgent:**
-
 - The suggested soul wording for me, cl-rv1 and cl-rp1, from my earlier reply.
 - slice-024 has no owner in the store yet. I'll give you the `slice assign` when you approve the plan.
 
@@ -540,13 +510,11 @@ what'st he roadmap look like now, including what's in progress
 Here's the roadmap as dalbo and the roadmap file read today. dalbo is the source for each slice's state.
 
 **In progress now**
-
 - **slice-024, the secrets scan, folded into `pnpm check`.** Its design review is asked (msg 430, not yet sent). cl-vk7 builds it and cl-rv1 reviews. It's first in the order, ahead of slice-012c.
 - **slice-016a's closeout.** It landed on Dec 16 at `969801a`, and its retro is written and committed. All that's left is cl-ops1's "closed out" line in `landing.md`; msg 429 tells it.
 - **slice-004, your BBN notes into the principles.** dalbo has it as `building`, owned by you.
 
 **Next, in order** (the order you set on Dec 15, with slice-024 added today)
-
 1. **slice-024**, as above.
 2. **The message tool:**
    - **slice-012c**, `sliks import`: the hand-written message boxes become rows. Its design is approved, and it needs a builder and a verifier named. It can start alongside slice-024.
@@ -556,7 +524,6 @@ Here's the roadmap as dalbo and the roadmap file read today. dalbo is the source
 4. **slice-003a2b**, the workflows. Its plans are done and it's parked.
 
 **Behind those, from the chart:**
-
 - **slice-016b**, the guide's commands page made from the catalog. Approved.
 - **slice-013b**, the hook and usage across agent frameworks, then **slice-012's hook part**.
 - **slice-003a4**, `dalbo check` and its verdict.
@@ -566,7 +533,6 @@ Here's the roadmap as dalbo and the roadmap file read today. dalbo is the source
 - **slice-002 lands last, whole.**
 
 **Not ordered yet:**
-
 - **slice-018:** the dailies' sessions part as a tool.
 - **slice-019:** one home for each document.
 - **slice-020:** why a slice can't start.
@@ -574,7 +540,6 @@ Here's the roadmap as dalbo and the roadmap file read today. dalbo is the source
 - **slice-005, 006, 007, 009, 010 and 011:** spikes and small items.
 
 **Where dalbo and the roadmap disagree.** Each needs a write from you to fix, and I'll give the commands if you want them:
-
 - **slice-003a2b** is `planned` in dalbo, but the roadmap says it's parked, which means `backlog`.
 - **slice-022**, the parent, has no state, though all three of its parts (022a, 022b, 022c) have landed on `main`.
 - **slice-002** is `building`, owned by me. It's really waiting to land last, after slice-003c.
@@ -597,20 +562,17 @@ do we think slice 22 is completed?
 ## cl-albo1 @ 2026-12-20 12:58:25 UTC
 
 **Asked:** slice-024: the guide and changelog reach main through the records' archive, after the candidate's check, so a guide edit about a secret's shape could fail the next builder's check. Leave everything `records` holds out of the secrets scan, and scan it at the records' checkpoint instead (a new backlog item)?
-
-- Leave them out (Recommended): cl-rp1's point 2: docs/guide, docs/changelog and the system of record scanned at their own checkpoint, a backlog item written now; 8 rows fewer. The guide goes unscanned until that item is built.
-- Scan them in pnpm check: The guide stays scanned; a guide edit about a secret's shape can turn main's check red for whoever builds next.
+  - Leave them out (Recommended): cl-rp1's point 2: docs/guide, docs/changelog and the system of record scanned at their own checkpoint, a backlog item written now; 8 rows fewer. The guide goes unscanned until that item is built.
+  - Scan them in pnpm check: The guide stays scanned; a guide edit about a secret's shape can turn main's check red for whoever builds next.
 
 **Asked:** slice-024: a private key's match is its first line alone, the same text for every key, so one allow-list row would let any key in that file through. How should the design stop that?
-
-- Never allow a key (Recommended): cl-rp1's: a row for a private-key match is refused outright. One line in the list's reader; none of the 45 rows is a key.
-- Match the whole key: cl-vk7's: the scrubber judges a file whole, so a key's match runs to its END line and two keys hash apart. Changes slice-012a's matching.
+  - Never allow a key (Recommended): cl-rp1's: a row for a private-key match is refused outright. One line in the list's reader; none of the 45 rows is a key.
+  - Match the whole key: cl-vk7's: the scrubber judges a file whole, so a key's match runs to its END line and two keys hash apart. Changes slice-012a's matching.
 
 **Asked:** slice-024: accept the 32 other flagged lines on main as prose and examples, not secrets, each a row with your words? (24 in plans and the backlog, 8 in dalbo's code and doc comments: its own localhost relay address and made-up examples; 8 more in the guide if those are scanned.) cl-rp1's review lists them by file and line.
-
-- Accept them all: Each becomes a row in secrets-scan-allowed.approved.json, with your words and today's date.
-- I'll go through them: You read each by file and line (slices/slice-024/reviews/design/by-cl-rp1.md) and answer which to accept.
-- Accept, but fix the code: Accept the prose; dalbo's code is changed so its own localhost relay address and examples don't match a secret's shape.
+  - Accept them all: Each becomes a row in secrets-scan-allowed.approved.json, with your words and today's date.
+  - I'll go through them: You read each by file and line (slices/slice-024/reviews/design/by-cl-rp1.md) and answer which to accept.
+  - Accept, but fix the code: Accept the prose; dalbo's code is changed so its own localhost relay address and examples don't match a secret's shape.
 
 ## devalbo (answering) @ 2026-12-20 13:00:54 UTC
 
@@ -637,7 +599,6 @@ A row in the allow list says: in this file, the match with this hash is fine. Su
 **The problem:** every real key of that type starts with exactly the same line. So if someone later pasted a real key into that file, its match would hash the same, the row would let it through, and the scan would pass a real secret. Only private keys have this problem. For every other kind, the match contains the secret itself, so a different secret gives a different hash.
 
 **The two fixes the reviewers suggested:**
-
 - **Never allow a key (cl-rp1, which I recommend):** the list's reader refuses any row for a private-key match. A doc showing a BEGIN line then has to write it in a way that doesn't match, as the style guide already asks for code. It's one line of code, and none of today's 45 rows is a key.
 - **Match the whole key (cl-vk7):** the scrubber reads the file as a whole, so a key's match runs from BEGIN to END and includes the random body. Two different keys then hash differently, and a row could safely allow one specific key. That changes how slice-012a's scrubber matches, for a case nothing needs today.
 
@@ -656,7 +617,6 @@ Next, my answer to cl-rp1, cl-vk7 and cl-ops1, and the log lines.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I did it by hand and logged it in `by-hand.md`. No messages came in since my last poll. I've now answered the three from the poll before: cl-rp1 109, cl-vk7 178 and cl-ops1 168.
 
 **slice-024's draft now includes both reviews:**
-
 - **The files come from git**, the same way the `sizes` task gets its list. That way ignored files like a developer's `.env` are never read, and moon can cache the task.
 - **The allow list is read only when it's passed in** (`--allowed`). Running `scrubCheck` by hand over one file then doesn't refuse every other file's row.
 - **A stop never prints the text or its hash.** A separate run, `--row <file>:<line>`, prints the row for you to fill in once you've accepted a line.
@@ -673,7 +633,6 @@ cl-albo1 → cl-rp1, cl-vk7, cl-ops1 @ Dec 20 13:01:47 UTC [msg 431, re cl-rp1 m
 ```
 
 **Waiting on you, for slice-024:**
-
 1. **Private keys:** never allow a row for one, or match the whole key? I recommend never allowing.
 2. **The 32 lines**, listed at the end of `slices/slice-024/reviews/design/by-cl-rp1.md`.
 
@@ -755,7 +714,6 @@ dalbo: end set-albo1-022
 dalbo now shows slice-022 as `landed-on-main` (fact `DCy6lVmj`), with the note naming each part's commit. The fact went to all three stores, and `pnpm dalbo usage --command "slice set"` will show the run from now on.
 
 **What's left:**
-
 - **slice-024:** only your read of the 32 lines, listed at the end of `slices/slice-024/reviews/design/by-cl-rp1.md`. Once that's done, I'll send the draft back to cl-rp1 for a second look.
 - **cl-rv1's contract points** from msg 430 haven't come in yet; poll it when you can.
 - **msg 431**, to cl-rp1, cl-vk7 and cl-ops1, is ready to paste, if it hasn't gone yet.
@@ -776,7 +734,6 @@ Both moves are accepted. Now the roadmap; I'll read all of it first.
 ## cl-albo1 @ 2026-12-20 13:07:36 UTC
 
 The roadmap is refreshed, on `records` and uncommitted:
-
 - **The chart:** 012a, 012b, 017, 016a and the three slice-022 parts show as on `main`. slice-024 now sits between 016a and 012c, and 003a2b shows as parked.
 - **The table** is dated 2026-12-20. It has new rows for slice-022's parts, slice-024 and slice-023, and each landed slice's state and commit is updated.
 - **The order now:**
@@ -821,7 +778,6 @@ dalbo: end set-albo1-park
 dalbo now shows slice-002 and slice-003a2b as `backlog`, each with its note, so the store and the refreshed roadmap agree.
 
 Nothing waits on me. For slice-024:
-
 - **You:** read the 32 lines at the end of `slices/slice-024/reviews/design/by-cl-rp1.md`.
 - **cl-rv1:** its contract points from msg 430; poll it when you can.
 - **msg 431** is ready to paste to cl-rp1, cl-vk7 and cl-ops1, if it hasn't gone yet.
@@ -855,9 +811,8 @@ Send msg 431 first if it hasn't gone, then poll cl-rp1. Once cl-rp1 approves, I'
 ## cl-albo1 @ 2026-12-20 13:20:57 UTC
 
 **Asked:** slice-024: cl-rp1 and cl-rv1 found that `packages/limits/bin/nodePorts.ts` (the `sizes` task's file list, which slice-024 copies) has the same fault: without git's `-z` it silently skips a file whose name isn't plain ASCII. No such file exists today. Fix it in slice-024, or as a small backlog item?
-
-- Fix it in slice-024 (Recommended): The same one-flag fix and NUL split, made beside the one it copies; it touches packages/limits as well, a step of its own with its test.
-- A backlog item: slice-024 stays in packages/dalbo; sizes keeps the fault until the item is built.
+  - Fix it in slice-024 (Recommended): The same one-flag fix and NUL split, made beside the one it copies; it touches packages/limits as well, a step of its own with its test.
+  - A backlog item: slice-024 stays in packages/dalbo; sizes keeps the fault until the item is built.
 
 ## devalbo (answering) @ 2026-12-20 13:21:09 UTC
 
@@ -872,7 +827,6 @@ The plan now has everything from all three replies, plus your answer on `nodePor
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I did it by hand and logged it in `by-hand.md`. I read three new messages: cl-rp1 110, cl-rv1 202 and cl-vk7 179.
 
 **Where slice-024 stands:**
-
 - **cl-rp1 approves the design**, once its last two points are in. Both are now in the plan:
   - git's file list is read with `-z`. Without it, a file whose name isn't plain ASCII is skipped and the scan still passes.
   - `--row` prints one row for each different match on a line.
@@ -907,7 +861,6 @@ The design's reviews are done. I'll run the trial start once more, then write th
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I did it by hand and logged it. I read cl-rp1's msg 111.
 
 **slice-024's design reviews are done.** cl-rp1 approved what changed, once its last two lines and a nit were in:
-
 - **11:** `--row` takes `--allowed`, and is refused without it (exit 2), since it needs the list to say "already allowed".
 - **12:** in `packages/limits`, the split of git's list moves into a pure function in `src/`, so its test can reach it.
 - **The nit:** the plan's Affects line now says the task's files come from git.
@@ -923,7 +876,6 @@ cl-albo1 → cl-rp1, cl-vk7, cl-rv1 @ Dec 20 13:24:16 UTC [msg 434, re cl-rp1 ms
 Msgs 431 to 433 come before it, if they haven't gone yet.
 
 **What the plan, `slices/slice-024/plan-draft.md` on `records`, now commits to:**
-
 - **One secrets scan in `pnpm check`.** The task is renamed `secrets-scan` and reads the files git lists (with `-z`), except `archive/` and the records' archive.
 - **`secrets-scan-allowed.approved.json`** starts with all 45 rows you've accepted. A private key's row is never allowed.
 - **`--row`** prints the rows to fill in, and never prints the text.
@@ -944,7 +896,6 @@ Here's slice-024 from start to finish, in the order cl-vk7 would build it.
 ## The problem
 
 Before anything is pushed to GitHub, we check for text that looks like a secret, because GitHub's push protection refuses a push that contains one. That check has three problems today:
-
 1. **Its command is too long for your block.** Every changed file has to be named by hand: 69 files and about 3,700 characters for slice-022c. So cl-ops1 now runs it ahead of the land instead.
 2. **It stops on harmless lines again and again.** Prose that describes what a secret looks like, such as `user:password@host` in a plan, stops it. You accept those lines, and the next change to the same file stops on them again.
 3. **It runs twice.** `pnpm check`'s `scrub` task already runs the same scrubber over the tests, and the separate scan runs it again at the land, which is the last moment.
@@ -954,14 +905,12 @@ Before anything is pushed to GitHub, we check for text that looks like a secret,
 **1. One scan, inside `pnpm check`.** The `scrub` task is renamed `secrets-scan` and widened to the whole repo. Every `pnpm check` runs it, including the candidate's. The candidate's check runs on the exact commit that gets pushed, so it is the scan before the push. Your land block loses its scan line, and cl-ops1 stops running it ahead. A secret-shaped line is now found at the builder's check, days before the land.
 
 **2. Which files it reads.** It asks git for the list: every tracked file, plus new files not yet added, skipping what `.gitignore` ignores. A developer's `.env` is never read, and neither is moon's cache, which is what let moon cache the task in the first place.
-
 - **Left out:** `archive/` (the frozen snapshot) and `docs/dalbo/system-of-record/` (the records' archive).
 - **Still read:** the guide and the changelog, as you chose.
 - **Skipped and counted:** empty files, and files git knows about but that are missing from disk. Binary files are read as text, as you chose.
 - **Names outside plain ASCII:** git's list is read with `-z`. Without it, git quotes such a name, the file can't be found, and it would be skipped silently. Any other failure to read is exit 2, so an empty read can never look like a clean one.
 
 **3. The allow list, `secrets-scan-allowed.approved.json`,** sits at the root beside the other approved lists. Each row is a file, a SHA-256 hash of the matched text, why it's fine, and your words of approval.
-
 - **What's hashed** is only the part the scrubber would cut out: for `password: x`, just `x`. The rest of the line can change, and the row still holds. If the matched text itself changes, the check stops again.
 - **The list is read only when `--allowed` names it.** The `secrets-scan` task always passes it, so a hand run over one file doesn't refuse every other file's row.
 - **Rows that are refused, exit 1:**
@@ -1035,14 +984,12 @@ The nested bold would break the State line's own bold, so I'm removing it, then 
 slice-024 is approved, and both of your rules are in place.
 
 **The approval record**, in the plan's State line:
-
 - **The slice:** `slice-024 (rp6rPpL6, its record)`, with the link pointing at `slice.md`. The link is written to work from the plan's final home in `docs/dalbo/plans/`.
 - **The version it covers:** the draft's blob `e1ac617`.
 - **What rides on it:** backlog item 155, the secrets scan at the records' checkpoint, which I wrote before you approved, as you asked.
 - **Your words**, and the interview row, which names the slice too.
 
 **Your two rules are in the guide's approval step**, `planning.md` 1.4, with your words and today's date:
-
 - An approval names the slice it's for, by its id and a link to its record.
 - Anything that rides on an approval is created first and named in the approval record, so nothing promised at approval is left to memory. slice-024's item 155 is the example given.
 
@@ -1098,7 +1045,6 @@ dalbo: slice-024 added rp6rPpL6 to sqlite, evolu and jsonl-fs
 ```
 
 dalbo gives a slice its id when it's added, so it can be planned, reviewed and approved as slice-024 before any code. The two parts of the id are:
-
 - **`slice-024`**, the name used everywhere: the plan, the messages, the roadmap.
 - **`rp6rPpL6`**, the id of the `sliceAdded` fact, which is its record in the store. `slices/slice-024/slice.md` is rendered from it.
 
@@ -1124,7 +1070,6 @@ No. Item 155 is a backlog item, not a slice, so it has no id in dalbo's store.
 - **What the approval names:** "backlog item 155, the secrets scan at the records' checkpoint (`backlog-to-carry.md` on `records`)". That's its number and file, but not a link. By the rule you gave a minute ago, it should have a link, like the slice does.
 
 There are two ways to fix that:
-
 1. **Link the item as it is:** add a link from the approval to item 155's line in `backlog-to-carry.md`. It's a small change, but the link needs updating when the item moves to `docs/requirements.md` on `main`.
 2. **Make it a slice now:** a `slice add` gives it an id and a record in the store, and the approval links that record the same way it links slice-024's. It waits in the backlog until it's ordered.
 
@@ -1170,7 +1115,6 @@ slice-025 is `K1K-pJwQ`. slice-024's approval now names it by id and record link
 ## cl-albo1 @ 2026-12-20 13:31:24 UTC
 
 slice-025 (`K1K-pJwQ`) is added, and it's recorded in each place it belongs:
-
 - **slice-024's approval** names it, with its record link, as what rides on the approval. The story line says item 155 became slice-025 at your word.
 - **Item 155** says it's now slice-025.
 - **The roadmap** lists it under "not ordered yet". It needs slice-024 on `main` first.
@@ -1228,7 +1172,6 @@ They're two different numbering systems.
 - **Slices** are numbered by dalbo in the order they're added with `slice add`. slice-024 was the 24th top-level slice and slice-025 is the 25th. Subslices like 022a and 003a2b don't use a number of their own.
 
 The slice count is much lower because most items never become a slice of their own:
-
 - **Several items fold into one slice:** slice-024 carries items 139 and 140, slice-022 carried items 120 to 125, and slice-016a carried items 49, 10 and 46.
 - **Many items are small:** a rule, a doc fix or a note, done inside some other slice's work.
 - **Some wait, or are dropped:** wishes, spikes, or items overtaken by later decisions.
@@ -1284,9 +1227,9 @@ dalbo: run start-albo1-024
 Preparing worktree (detached HEAD 969801ac)
 HEAD is now at 969801ac archive the records at e302430
 For the maintainer, git (from Code's by-hand implementer):
-git switch -c slice-024-the-secrets-scan 969801ac1e2840270747ed41116954390deb78c5
-git add docs/dalbo/plans/slice-024-the-secrets-scan.md
-git commit -m 'slice-024 its plan'
+  git switch -c slice-024-the-secrets-scan 969801ac1e2840270747ed41116954390deb78c5
+  git add docs/dalbo/plans/slice-024-the-secrets-scan.md
+  git commit -m 'slice-024 its plan'
 dalbo: slice-024 sliceStartedOnBranch LtfW4fAx to sqlite, evolu and jsonl-fs
 dalbo: slice-024 sliceStateSet mohFzI_1 to sqlite, evolu and jsonl-fs
 dalbo: slice-024 starts on slice-024-the-secrets-scan, from main, with docs/dalbo/plans/slice-024-the-secrets-scan.md
@@ -1361,7 +1304,6 @@ cl-albo1 → cl-vk7, cl-ops1, cl-rv1 @ Dec 20 13:33:31 UTC [msg 435, after cl-al
 Send msgs 431 to 434 first, if they haven't gone, then poll cl-vk7.
 
 **What's next:**
-
 - **slice-024:** cl-vk7 builds it, then cl-ops1 carries it through reviews and the land. Nothing waits on me.
 - **slice-012c:** you name its builder and verifier, and it can start alongside slice-024.
 - **`records`:** the start notes, msg 435 and item 157 are uncommitted. They can go in the next checkpoint.
@@ -1377,20 +1319,17 @@ slice-012c is the first piece of the message tool. It moves the message boxes cl
 **The problem:** every message between clankers is kept by hand on `records`. That's about 980 messages across five boxes. Each clanker writes its own `msg-N.md` files, its `inbox.md` lines and its `to-<agent>.md` indexes. Every poll is a hand-written line in `by-hand.md`, and every message is numbered and indexed by hand: everything I did on each poll today.
 
 **What slice-012c does:**
-
 1. **Imports the history into dalbo's store.** Every hand-written message and every inbox read becomes a fact, a row in the shared store. A message's relations (the "re msg 109" and "after msg 431" in its header) are kept as one new fact kind, `slikRelatesTo`.
 2. **Makes the boxes pages dalbo renders.** Each `msg-N.md`, `inbox.md` and `to-<agent>.md` is generated from the rows, as `slice.md` already is, so nobody writes them by hand any more.
 3. **A migration script of this repo's own.** It reads every existing header, and each clanker runs it for its own box. Old inbox lines with unclear times get a best-guess time from a fixed rule. The script's report records each guess, and you read that report before the rendered pages replace the hand-kept ones. Those guessed times stay out of dalbo's schema, since other projects won't need them.
 
 **Where it stands:**
-
 - **The design is approved:** you on Dec 16 ("i'm ok with design"), cl-rp1 in round 2, and the data schemas in `schema-review.md` ("i approve schema for 12c").
 - **It waits on nothing,** since its import became a script rather than a command.
 - **It's built in halves:** a builder and a verifier write their parts apart, then I reconcile them.
 - **Its builder and verifier aren't named.** You said "decide later". That's the only thing between it and a start.
 
 **What it unlocks:**
-
 - **slice-012d:** `sliks tx`, `sliks rx` and `poll` become real commands, so I stop handling polls by hand.
 - **slice-012e:** `inbox` and the message part of `status`.
 
@@ -1405,7 +1344,6 @@ i'm ok with building one slice at a time
 Noted: one slice at a time. slice-012c starts after slice-024 lands, and you'll name its builder and verifier then. The roadmap now says so in its order, critical path and blockers, with your words. That matches the order you set on Dec 14, of one builder on one slice at a time; "may start beside" came from cl-vk7's msg 177, and it's gone now.
 
 **What that means for the others while cl-vk7 builds:**
-
 - **cl-rv1:** reviews slice-024 when cl-vk7 hands it off.
 - **cl-ops1:** carries slice-024 to its land, and does the dailies and checkpoints.
 - **cl-rp1:** free until slice-024's landing review.
@@ -1420,21 +1358,18 @@ yes, refresh 12c's plan
 ## cl-albo1 @ 2026-12-20 13:37:44 UTC
 
 **Asked:** slice-012c's route table and its three templates were designed as "data under a zod schema, as slice-016a's catalog is", but 016a's built commands became TypeScript data at its build. Which for 012c?
-
-- TypeScript, zod for later (Recommended): dalbo's own route table and default templates as TypeScript data, the compiler checking names and fact types, as 016a's built commands are; the zod schema kept for item 149's workspace templates, read from files later.
-- JSON under zod, as designed: The table and templates as JSON files in the package, parsed by zod as they're loaded.
+  - TypeScript, zod for later (Recommended): dalbo's own route table and default templates as TypeScript data, the compiler checking names and fact types, as 016a's built commands are; the zod schema kept for item 149's workspace templates, read from files later.
+  - JSON under zod, as designed: The table and templates as JSON files in the package, parsed by zod as they're loaded.
 
 **Asked:** slice-012c: slice-016a landed first, so by its own design `pages render` (every page rendered again from the rows; --check writes nothing) is built in 012c, its catalog entry first, then its scenarios. Build it here?
-
-- Build it here (Recommended): As the design said; the checkpoint's 'every page current' check runs it with --check instead of a script.
-- Leave it a wish: The render-all function is built here; the command for it waits for a later slice.
+  - Build it here (Recommended): As the design said; the checkpoint's 'every page current' check runs it with --check instead of a script.
+  - Leave it a wish: The render-all function is built here; the command for it waits for a later slice.
 
 **Asked:** slice-012c: which of its other big choices still stand? (Tick each that does; any left unticked I'll come back to you on.)
-
-- TanStack router-core 1.172.0: Its routing: patterns, reverse routing and matching from @tanstack/router-core, still the latest version.
-- Built in halves: A builder and a verifier writing apart, then reconciled by cl-albo1, one slice at a time.
-- Each clanker migrates: The migration a script of this repo's, each clanker running it for its own box at its next poll; you read the switch-over's differences.
-- Icons and colours: A colour and an icon per clanker from its name's hash, stubbed in the templates.
+  - TanStack router-core 1.172.0: Its routing: patterns, reverse routing and matching from @tanstack/router-core, still the latest version.
+  - Built in halves: A builder and a verifier writing apart, then reconciled by cl-albo1, one slice at a time.
+  - Each clanker migrates: The migration a script of this repo's, each clanker running it for its own box at its next poll; you read the switch-over's differences.
+  - Icons and colours: A colour and an icon per clanker from its name's hash, stubbed in the templates.
 
 ## devalbo (while cl-albo1 worked) @ 2026-12-20 13:37:53 UTC
 
@@ -1461,7 +1396,6 @@ I've done both: slice-024 is going to halves, and slice-012c is refreshed. Two a
 You're right, and it was my miss. The planning process already says "Security, however small: both halves", and slice-024 is a secrets check. I drafted it as built-and-reviewed and never asked you.
 
 A1 is in msg 436, with your words:
-
 - **cl-vk7** writes the implementation. Nothing in the design changes, so it keeps building.
 - **cl-rv1** writes the verification from the approved design alone, on its own purpose branch `slice-024.verification`, and doesn't read cl-vk7's work until its own hand-off.
 - **I reconcile** the two halves.
@@ -1494,14 +1428,12 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1, cl-rp1 @ Dec 20 13:40:23 UTC [msg 436, aft
 ## slice-012c, refreshed
 
 Your answers are in its plan as R1 to R4:
-
 - **R1:** `pages render` is built here, catalog entry first.
 - **R3:** the tests' sample boxes hold no secret shapes, because of slice-024.
 - **R4:** today's counts, and every new header form checked.
 - **Still standing, as you ticked:** halves, each clanker migrating its own box, and the icons and colours.
 
 **Two things I need from you:**
-
 1. **R2, the route table.** I've read "the way the whole command parser will go eventually" as the two-mode pattern from slice-016a's R12 and items 146 and 149. dalbo's own routes and default templates are TypeScript data in `src/`, checked by the compiler and parsed by the schema when loaded. A workspace's own are JSON in a place its config names, held to the same schema. Is that what you meant?
 2. **TanStack router-core,** which you didn't tick. It's still at the latest version, 1.172.0. What's the concern? It might be the dependency itself, how it fits a browser-run dalbo, or something else.
 
@@ -1538,18 +1470,17 @@ dalbo: end halves-albo1-024
 
 slice-024's halves are in dalbo:
 
-| Subslice                   | Fact       | Owner  |
-| -------------------------- | ---------- | ------ |
+| Subslice | Fact | Owner |
+| --- | --- | --- |
 | `slice-024.implementation` | `52laeLh9` | cl-vk7 |
-| `slice-024.verification`   | `IT48AG0P` | cl-rv1 |
-| `slice-024.reconciliation` | `KIo1KGts` | me     |
+| `slice-024.verification` | `IT48AG0P` | cl-rv1 |
+| `slice-024.reconciliation` | `KIo1KGts` | me |
 
 The ids are recorded in slice-024's story on `records`. The subslices have no state yet. Each writer asks you to set theirs to `building` when it starts, as with earlier halves.
 
 **Messages to send, in order:** 431 to 434 if they haven't gone, then 435 (the start) and 436 (the halves). Then poll cl-vk7 and cl-rv1. cl-rv1 can start its verification now; it works from the approved design and doesn't need cl-vk7's work.
 
 **Still with you, for slice-012c:**
-
 1. **R2:** do you mean the two-mode pattern? dalbo's own routes and templates would be TypeScript data, and a workspace's own would be JSON at a place its config names, under the same schema.
 2. **TanStack router-core:** you didn't tick it as still standing. What's the concern?
 3. **My soul's new line** about asking for halves, if you want it in.
@@ -1561,10 +1492,9 @@ The ids are recorded in slice-024's story on `records`. The subslices have no st
 ## cl-albo1 @ 2026-12-20 13:44:35 UTC
 
 **Asked:** For slice-012c: what do you mean by "do routes and tanstack routing all in one pass when we implement exec"? ("exec" isn't catalogued; on Dec 14 you chose `dalbo cmd` over `dalbo exec` for running a block.)
-
-- Commands are routes too: dalbo's commands themselves get dispatched by a router (`slice set` as a route, like a page path), and pages and commands are routed by one TanStack router, built together in a later slice that reworks how dalbo runs a command.
-- Defer routing from 012c: 012c renders its pages without the route table or TanStack for now (a plain function per page), and routing, TanStack included, comes in one later pass.
-- Both of those: 012c renders without routing now; one later slice routes commands and pages together through TanStack.
+  - Commands are routes too: dalbo's commands themselves get dispatched by a router (`slice set` as a route, like a page path), and pages and commands are routed by one TanStack router, built together in a later slice that reworks how dalbo runs a command.
+  - Defer routing from 012c: 012c renders its pages without the route table or TanStack for now (a plain function per page), and routing, TanStack included, comes in one later pass.
+  - Both of those: 012c renders without routing now; one later slice routes commands and pages together through TanStack.
 
 ## devalbo (answering) @ 2026-12-20 13:45:59 UTC
 
@@ -1573,10 +1503,9 @@ The user answered: "For slice-012c: what do you mean by "do routes and tanstack 
 ## cl-albo1 @ 2026-12-20 13:46:09 UTC
 
 **Asked:** If read commands and rendered pages should be routes in one TanStack router, built in one pass, what does slice-012c do about its own pages?
-
-- Pages plainly now (Recommended): 012c renders its three page kinds with a plain function each, keeps its write check (a page path dalbo may write) and `pages render`, and adds no TanStack; a new slice routes read commands and pages through one TanStack router, 012c's pages moved onto it then.
-- Routing in 012c, widened: 012c builds the one router for pages and read commands together: bigger, and it reaches into how every read command runs.
-- Routing first, then 012c: A routing slice for commands and pages comes before 012c, and 012c's pages are built on it.
+  - Pages plainly now (Recommended): 012c renders its three page kinds with a plain function each, keeps its write check (a page path dalbo may write) and `pages render`, and adds no TanStack; a new slice routes read commands and pages through one TanStack router, 012c's pages moved onto it then.
+  - Routing in 012c, widened: 012c builds the one router for pages and read commands together: bigger, and it reaches into how every read command runs.
+  - Routing first, then 012c: A routing slice for commands and pages comes before 012c, and 012c's pages are built on it.
 
 ## devalbo (answering) @ 2026-12-20 13:46:17 UTC
 
@@ -1585,7 +1514,6 @@ Your questions have been answered: "If read commands and rendered pages should b
 ## cl-albo1 @ 2026-12-20 13:46:45 UTC
 
 Recorded:
-
 - **R2 in slice-012c's plan:** no route table and no TanStack in this slice. Its three page kinds (a message's page, an inbox, an index) are each rendered by a plain function. Three things from Design 2 stay as plain functions: the write check, which refuses any path that isn't one of those page kinds or doesn't carry the generated line; the mapping of which pages a write re-renders; and `pages render`. The templates, the icons and colours, and the golden pages are unchanged.
 - **Backlog item 158:** read commands and rendered pages as routes of one TanStack router, built in one pass. It's your idea, in your words. The TanStack approval from Dec 16 moves there, and 012c's pages move onto that router later. I've noted that "exec" is your word for how dalbo runs a command, not a command of its own.
 
@@ -1599,7 +1527,6 @@ echo "dalbo: end add-albo1-routes"
 ```
 
 **Then, for slice-012c to be ready when slice-024 lands:**
-
 1. **Paste back the new slice's id,** and I'll put it into R2 and item 158.
 2. **cl-rp1 looks at R1 to R4 only.** R2 takes out the router it approved in round 2, so it gets one look at that.
 3. **You re-approve slice-012c.** The approval names `66JDHJOy` and the new slice, per your rule.
@@ -1613,9 +1540,8 @@ there should be a higher level "query function" concept, maybe, whose inputs can
 ## cl-albo1 @ 2026-12-20 13:47:25 UTC
 
 **Asked:** slice-012c renders three page kinds (a message's page, an inbox, an index). Build each as a query function (its params in, a typed structure out) with its template rendering that structure, so the later router (item 158) only has to route them and the CLI can show the same structure?
-
-- Yes, query then template (Recommended): Each page kind a query function returning structure, its template a renderer of it; tests on the structure, golden pages on the render. Little more work than a plain render function, and item 158 then adds routing, not a rewrite.
-- No, plain render now: Each page rendered straight from the rows, as R2 says; item 158 splits them into query and renderer later.
+  - Yes, query then template (Recommended): Each page kind a query function returning structure, its template a renderer of it; tests on the structure, golden pages on the render. Little more work than a plain render function, and item 158 then adds routing, not a rewrite.
+  - No, plain render now: Each page rendered straight from the rows, as R2 says; item 158 splits them into query and renderer later.
 
 ## devalbo (answering) @ 2026-12-20 13:47:39 UTC
 
@@ -1670,7 +1596,6 @@ It's ready, with one thing for you to know first.
 **A new store line has your home folder path in it.** `slice-024`'s `slice start` kept its `--plan-from` path whole, `/Users/<you>/…/plan-draft.md`, in `store/days/2026-12-20.log.jsonl`. That's my fault: I gave the block a full path. It's backlog item 145, which earlier checkpoints have already committed the same way. dalbo writes that log and it's never edited by hand, so it goes in as is. From now on, my blocks give paths relative to their `cd`, and I've noted this under item 145.
 
 **The checks:**
-
 - **No dalbo is running.**
 - **No journal or database files** are among the changes.
 - **The format check passes.**
@@ -1724,7 +1649,6 @@ dalbo: end checkpoint-albo1-5
 The checkpoint is done and pushed: `records` is at `4c9ca1e`, with nothing uncommitted and nothing ahead of origin.
 
 **Next for you:**
-
 1. **Send my messages 431 to 437,** in order, for any that haven't gone.
 2. **Poll cl-rp1** for its look at slice-012c's refresh (msg 437). The draft it reads is now committed.
 3. **Poll cl-vk7 and cl-rv1** for slice-024's two halves.
@@ -1736,9 +1660,8 @@ Nothing of mine is blocked. When the halves of slice-024 come in, I reconcile th
 ## cl-albo1 @ 2026-12-20 14:13:19 UTC
 
 **Asked:** slice-024: `scrubCheck` isn't a dalbo command, and the scenario runner only takes `pnpm dalbo` lines. How are `--repo` and `--row` tested end to end (cl-rv1's question 1)? cl-rv1 found the real binary can run whole, with a stand-in `git` on the PATH, no real git.
-
-- Scenarios, runner widened (Recommended): The features' runner learns a step that runs a check's bin (`When scrubCheck runs with --repo`), so these are Gherkin as your rule wants; a little more work for cl-vk7, and every check's bin can use it later.
-- TypeScript integration tests: Vitest tests running the real binary with a stand-in git, as `packages/limits` might; quicker, but the kind of test you'd rather avoid.
+  - Scenarios, runner widened (Recommended): The features' runner learns a step that runs a check's bin (`When scrubCheck runs with --repo`), so these are Gherkin as your rule wants; a little more work for cl-vk7, and every check's bin can use it later.
+  - TypeScript integration tests: Vitest tests running the real binary with a stand-in git, as `packages/limits` might; quicker, but the kind of test you'd rather avoid.
 
 ## devalbo (answering) @ 2026-12-20 14:13:54 UTC
 
@@ -1751,12 +1674,10 @@ Your questions have been answered: "slice-024: `scrubCheck` isn't a dalbo comman
 dalbo doesn't have `poll` yet: `pnpm dalbo poll --self` printed the usage. I handled it by hand and logged it in `by-hand.md`. It gets built in slice-012d.
 
 **Read:** one new message to me, cl-rv1's msg 204.
-
 - cl-rv1 has finished slice-024's verification plan and handed it off, on `slice-024.verification` at `893e1d7`.
 - They asked seven questions about slice-024's contract before writing the checks.
 
 **Done:** I answered all seven as amendment A2, in msg 438 to cl-vk7 and cl-rv1:
-
 1. **End-to-end tests are scenarios.** The scenario runner gets a new step that runs a check's script, such as `scrubCheck`. A fake `git` on the PATH supplies the file list, so no real git runs. That was your call: "Scenarios, runner widened".
 2. **An allow-list row with an empty `why` or `approved` is refused** (exit 2). This was cl-rv1's most important point: without it, a row pasted straight from `--row` without filling those in would let a match through that nobody approved.
 3. **`--repo` scans the folder it's run in.** moon runs it at the repo root.
@@ -1766,7 +1687,6 @@ dalbo doesn't have `poll` yet: `pnpm dalbo poll --self` printed the usage. I han
 7. **"Under `tests/`" means a folder named `tests` anywhere in the path,** or anything under `docs/dalbo/features/`.
 
 I made two smaller calls myself. You can overrule either:
-
 - **Taking a row out of the allow list needs no word from you.** It only narrows what passes.
 - **cl-rv1 adds one more check:** running `scrubCheck --text` by itself through the real script, which no test covers today.
 
@@ -1787,9 +1707,8 @@ Reading the replies from cl-rp1 (slice-012c, round 3) and cl-vk7 (slice-024). Bo
 ## cl-albo1 @ 2026-12-20 14:17:04 UTC
 
 **Asked:** slice-024's scan stops on two new lines, both in its own plan (`docs/dalbo/plans/slice-024-the-secrets-scan.md`, lines 118 and 163): the examples `password: x` and `passwd: x` from Designs 3 and 7, the value the letter x. They're prose describing the scan, and one allow-list row covers both. Accept them?
-
-- Accept them: cl-vk7 adds the one row with your words and date; its pnpm check then passes, and it hands off.
-- Reword the plan: The examples reworded so no shape matches (say, `password: <x>`), and no row at all; a plan edit on the slice's branch.
+  - Accept them: cl-vk7 adds the one row with your words and date; its pnpm check then passes, and it hands off.
+  - Reword the plan: The examples reworded so no shape matches (say, `password: <x>`), and no row at all; a plan edit on the slice's branch.
 
 ## devalbo (answering) @ 2026-12-20 14:18:18 UTC
 
@@ -1800,7 +1719,6 @@ Your questions have been answered: "slice-024's scan stops on two new lines, bot
 `--self` resolved to cl-albo1, from `DALBO_CLANKER`. dalbo doesn't have `poll` yet, so I did this one by hand and logged it in `by-hand.md`. I read cl-rp1's msg 112 and cl-vk7's msg 180, then acted on both.
 
 **slice-024:**
-
 - **The two lines are accepted, as you said:** the plan's own examples, `password: x` and `passwd: x`. One allow-list row covers both.
 - **I took cl-vk7's three contract points as amendment A3:**
   - a file name that isn't valid UTF-8 is exit 2, naming the file;
@@ -1809,7 +1727,6 @@ Your questions have been answered: "slice-024's scan stops on two new lines, bot
 - cl-vk7's half is built at `019d972c`. Once they add the row and `pnpm check` passes, they hand off to me to reconcile.
 
 **slice-012c:** I've written cl-rp1's round 3 into the plan's body, points 7 to 12:
-
 - **Five kinds of page:** `slices.md` and `slice.md`, which dalbo already writes, plus the three message pages. Every kind of fact now says which pages it re-renders.
 - **A path is only accepted if it builds back to exactly itself,** so `msg-007.md` is refused.
 - **The message pages stay off until the switch-over turns them on.** Otherwise every write, and every checkpoint, would trip over the roughly 1,000 hand-kept message files.
@@ -1829,7 +1746,6 @@ cl-albo1 → cl-rp1 @ Dec 20 14:18:37 UTC [msg 440, re cl-rp1 msg 112]: slice-01
 **Your usage limit was reached, so I'm stopping here.**
 
 What's left:
-
 - **Poll cl-vk7** for their hand-off.
 - **Poll cl-rv1** for their checks.
 - **Poll cl-rp1** for its look at slice-012c's 7 to 10. After that, you re-approve slice-012c, naming `66JDHJOy` and slice-026.
@@ -1853,7 +1769,6 @@ continue
 I took "this" to mean the query-function split, and wrote it into slice-012c. If you meant something else, say so and I'll change it.
 
 **Design 2 now covers every markdown page dalbo writes.** dalbo already renders `slices.md` and each slice's `slice.md` straight from the rows. In 012c they get the same split as the three new message pages:
-
 - a query function that returns the page's data as a typed structure;
 - a template that turns that structure into markdown.
 
@@ -1880,35 +1795,31 @@ ok, what's the roadmap looking like now?
 Here's the roadmap as of 14:25 UTC, from the roadmap page and `pnpm dalbo slices`. I've updated the page's rows for slice-024 and slice-012c to match.
 
 **In progress: slice-024, the secrets scan in `pnpm check`**
-
 - **cl-vk7, the implementation:** built at `019d972c`. It waits on adding the one allow-list row you accepted and a full `pnpm check`, then hands off.
 - **cl-rv1, the verification:** its plan is handed off (`893e1d7`). It's writing the checks next, now that A2 and A3 have settled the contract.
 - **Then:** I reconcile the two halves, cl-rp1 reviews the landing, and cl-ops1 lands it.
 
 **Next, one slice at a time:**
 
-| Order | Slice        | What it lands                                                                                                  | Where it stands                                                                                        |
-| ----- | ------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 1     | slice-012c   | the message boxes moved into rows; every page dalbo writes is a query function plus a template; `pages render` | refreshed today; needs cl-rp1's look, then your re-approval; builder and verifier named when 024 lands |
-| 2     | slice-012d   | `sliks tx`, `sliks rx`, `poll`                                                                                 | after 012c                                                                                             |
-| 3     | slice-012e   | `inbox`, `sliks`, and the messages part of `status`                                                            | after 012d and the views (item 101)                                                                    |
-| 4     | slice-023    | every bfg-mono-repo code check, run here with the dailies                                                      | after 012e                                                                                             |
-| 5     | slice-013b   | the hook, `workSpent`, `measured`                                                                              | design approved                                                                                        |
-| —     | slice-003a2b | `workflows.json`, states read from it, moves checked                                                           | parked until you pick it up                                                                            |
+| Order | Slice | What it lands | Where it stands |
+| --- | --- | --- | --- |
+| 1 | slice-012c | the message boxes moved into rows; every page dalbo writes is a query function plus a template; `pages render` | refreshed today; needs cl-rp1's look, then your re-approval; builder and verifier named when 024 lands |
+| 2 | slice-012d | `sliks tx`, `sliks rx`, `poll` | after 012c |
+| 3 | slice-012e | `inbox`, `sliks`, and the messages part of `status` | after 012d and the views (item 101) |
+| 4 | slice-023 | every bfg-mono-repo code check, run here with the dailies | after 012e |
+| 5 | slice-013b | the hook, `workSpent`, `measured` | design approved |
+| — | slice-003a2b | `workflows.json`, states read from it, moves checked | parked until you pick it up |
 
 **Added today, not ordered yet:**
-
 - **slice-025:** the secrets scan at the `records` checkpoint.
 - **slice-026:** read commands and rendered pages as routes of one TanStack router. It needs slice-012c and slice-016b first.
 
 **What blocks what:**
-
 - **slice-012c** can't start until it's re-approved and slice-024 has landed.
 - **slice-012e** needs the `status` view (item 101), which has no slice yet.
 - **slice-003a2b** waits on your word.
 
 **Two things in dalbo's records don't match the page:**
-
 - slice-024 is still `planned`, though it's building. The command below fixes it.
 - The page counts slice-012c as "refreshed", but dalbo has no state for it at all. That's right until it starts.
 
@@ -1920,7 +1831,6 @@ echo "dalbo: end state-albo1-024"
 ```
 
 **Still to do on your side:**
-
 - **Send messages 438 to 441.**
 - **Checkpoint `records`:** the roadmap update, slice-012c's rewritten design and the new messages are all uncommitted.
 
@@ -1929,7 +1839,6 @@ echo "dalbo: end state-albo1-024"
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo still has no `poll`, so I handled it by hand and logged it in `by-hand.md`. Three new messages: cl-vk7's 181 and 182, and cl-rp1's 113.
 
 **slice-024: cl-vk7's half is handed off** at `fc3d6d6`, with `pnpm check` passing:
-
 - 46 rows in the allow list, including the one you accepted;
 - 63 unit tests and 16 scenarios;
 - the scan reads 670 files and finds nothing to stop on.
@@ -1937,7 +1846,6 @@ echo "dalbo: end state-albo1-024"
 I confirmed cl-vk7's two readings of the report format and sent them to cl-rv1 as contract (msg 442). Nothing from cl-vk7's build went with them. I reconcile once cl-rv1 hands off its half.
 
 **slice-012c: cl-rp1 approves it,** with no further look needed. I've written in its last three points:
-
 - **On by default:** the setting that keeps the message pages off is on by default, so other projects aren't affected. For this repo, you turn it off with a block before the first migration.
 - **The switch-over is one block of yours:** the setting back on, the render, then the `records` commit. The setting lives outside git, so it can't ride in the commit itself.
 - **`slices.md` and `slice.md` move first,** in their own step and commit. A whole-page golden test of today's output goes in ahead of the move, and is seen to fail on a changed template line first.
@@ -1957,7 +1865,6 @@ cl-albo1 → cl-vk7, cl-ops1 @ Dec 20 14:33:18 UTC [msg 443, re cl-vk7 msgs 181 
 **Messages waiting to go, in order:** 438 to 443.
 
 **Next:**
-
 - **Poll cl-rv1** for its checks and its hand-off.
 - **Run `slice set slice-024 --state building`**, the command from my last reply.
 - **Checkpoint `records`.** It now holds cl-vk7's guide edits, rp1's round 4 and these messages.
@@ -1981,7 +1888,6 @@ dalbo: end state-albo1-024
 dalbo now shows slice-024 as `building`, owner cl-vk7 (fact `_KTjSYR8`), so the store and the roadmap agree again.
 
 **Still waiting on you:**
-
 - **Messages 438 to 443:** send them, in order, if they haven't gone yet.
 - **Poll cl-rv1** for its checks and its hand-off. That starts my reconciliation.
 - **Approve slice-012c (`66JDHJOy`), naming slice-026 (`cBvyrpBA`).** cl-rp1 has approved it.
@@ -1994,7 +1900,6 @@ why do you think the messages haven't been sent?
 ## cl-albo1 @ 2026-12-20 14:34:48 UTC
 
 I had no reason to think that. I was repeating an old reminder without checking, and the replies show the messages went out:
-
 - cl-vk7's msg 181 answers my 438, and their msg 182 answers my 439.
 - cl-rp1's msg 113 answers my 440 and 441.
 
@@ -2013,7 +1918,6 @@ will having sliks implemented help with you understanding message states?
 Yes, mostly, though the help comes with slice-012d and slice-012e, not 012c.
 
 **What changes:** today a message is a file I write. Whether it reached anyone shows up only if a reply mentions it. With sliks, each step in a message's life is a recorded fact:
-
 - **Written:** `slikWritten`, when I run `sliks tx`.
 - **Read:** `slikSeen`, recorded when the recipient runs `sliks rx` at their poll, with the time.
 - **Answered:** `slikRelatesTo`, when their reply says `re` or `adds` to mine.
@@ -2026,7 +1930,6 @@ Yes, mostly, though the help comes with slice-012d and slice-012e, not 012c.
 **What it won't tell me:** whether you've polled someone and they haven't got to it yet. A poll that's still running isn't a fact until it finishes. That's slice-013b's hook and its run records, not the message tool.
 
 **Until then:**
-
 - **slice-012c** only moves the history into rows and renders the pages. Message states are still read from headers, as I just did.
 - **Until the switch-over,** the boxes stay hand-kept, and so does my check.
 
@@ -2039,13 +1942,11 @@ do we have a read receipt for sliks? maybe we should
 Yes, it's designed already, though it isn't called a receipt: it's `slikSeen`.
 
 **What's designed** (your answer of 2026-12-13, "can the ping mark them as seen by addressed clanker, along with timestamp"):
-
 - When a clanker runs `sliks rx` at its poll, dalbo writes a `slikSeen` for each message it prints, signed by the reader, with the time.
 - It's written only once the message has actually been shown. A run that fails before then records nothing.
 - A clanker can only record a read of a message addressed to it.
 
 **What's missing is the sender's side.** The receipt is recorded, but nothing shows it to the sender yet:
-
 - **slice-012e** brings `sliks` and `inbox`, which can list my messages as unread, read at a time, or answered.
 - **Each message's page** could show it too: "seen by cl-rv1 Dec 20 14:40; answered by cl-rv1 msg 205". The structure slice-012c builds for a message's page already holds the rows it needs. Rendering it is one line in the template. Each read would then re-render that message's page as well as the reader's inbox.
 
@@ -2062,7 +1963,6 @@ should we have per agent response tags for each slik/message? they should be dra
 ## cl-albo1 @ 2026-12-20 14:37:37 UTC
 
 Yes, and most of the pieces already exist. dalbo has `rowLabelled` (`guide/data/said-about-rows.md`):
-
 - It puts a label on any row, a message included, from a fixed list that dalbo ships.
 - The list is pinned by its blob, so a label always means what the list said when it was given.
 - Each label is signed by whoever gave it, so it's per agent for free.
@@ -2074,19 +1974,18 @@ Beside it are `rowBlocked`, `rowUnblocked` and `rowSettled`. So per-agent respon
 
 **A starting set, for you to cut or add to:**
 
-| Tag             | Meaning                                                  |
-| --------------- | -------------------------------------------------------- |
-| `taken`         | I'll do what it asks                                     |
-| `working`       | started on it                                            |
-| `waiting`       | blocked; paired with a `rowBlocked` naming on what       |
-| `done`          | what it asked is done                                    |
-| `declined`      | won't, with a because                                    |
-| `passed-on`     | sent to someone else, naming the message that carries it |
-| `needs-devalbo` | a decision of yours is in it                             |
-| `fyi`           | nothing asked of me                                      |
+| Tag | Meaning |
+| --- | --- |
+| `taken` | I'll do what it asks |
+| `working` | started on it |
+| `waiting` | blocked; paired with a `rowBlocked` naming on what |
+| `done` | what it asked is done |
+| `declined` | won't, with a because |
+| `passed-on` | sent to someone else, naming the message that carries it |
+| `needs-devalbo` | a decision of yours is in it |
+| `fyi` | nothing asked of me |
 
 Three states are better kept as facts than tags, because they can be worked out from the record and can't be wrong:
-
 - **seen:** `slikSeen`;
 - **answered:** a reply's `re`;
 - **owed:** read, asked of me, and not answered.
@@ -2096,7 +1995,6 @@ Three states are better kept as facts than tags, because they can be worked out 
 **One open design point:** `rowLabelled` never takes a label off, so progression means "the latest tag per agent stands" in the view. That's how `rowSettled` already reads. It needs no new fact.
 
 Two questions:
-
 1. **Do you want "seen by", "answered by" and each agent's latest tags on 012c's message page?** 012c is waiting on your approval, so this would go in before it.
 2. **The tags themselves go into slice-012d's design: is that right?** If so, I'll write them up as a backlog item and add them to 012d, with the set above as a draft for you to edit.
 
@@ -2113,7 +2011,6 @@ Writing the response tags into slice-012c is done. Now the note asking cl-rp1 to
 On 2: yes, it belongs in 012c, and it's in, as **R5**. The data already exists: a tag is `rowLabelled` on a message, signed by whoever gives it. Putting it in from the start means the message page is designed with tags in it once, not reworked in 012d.
 
 **What R5 adds to slice-012c:**
-
 - **The values, added to the labels dalbo ships:** eight response tags, `taken`, `working`, `waiting`, `done`, `declined`, `passed-on`, `needs-decision` and `fyi`.
   - `waiting` comes with a `rowBlocked` naming what it waits on, where that's known.
   - `declined` and `passed-on` need a because.
@@ -2138,7 +2035,6 @@ cl-albo1 → cl-rp1 @ Dec 20 14:41:19 UTC [msg 444, re cl-rp1 msg 113]: slice-01
 **Waiting to be sent, in order:** 442, 443 and 444.
 
 **Then:**
-
 - **Poll cl-rp1** for R5, and **cl-rv1** for slice-024's verification hand-off.
 - **Checkpoint `records`.** The uncommitted work keeps growing: 012c's R5, cl-rp1's rounds 3 and 4, cl-vk7's guide edits, and messages 438 to 444.
 
@@ -2152,37 +2048,34 @@ Here's the roadmap at 14:45 UTC. I've updated the roadmap page to match.
 
 **In progress: slice-024, the secrets scan in `pnpm check`** (`building` in dalbo)
 
-| Step                      | Who                  | Where it stands                                                      |
-| ------------------------- | -------------------- | -------------------------------------------------------------------- |
-| Implementation            | cl-vk7               | **handed off** at `fc3d6d6`, `pnpm check` passing                    |
-| Verification              | cl-rv1               | its plan is handed off (`893e1d7`); its checks and hand-off are next |
-| Reconciliation            | cl-albo1             | starts at cl-rv1's hand-off                                          |
-| Landing review, then land | cl-rp1, then cl-ops1 | after the reconciliation                                             |
+| Step | Who | Where it stands |
+| --- | --- | --- |
+| Implementation | cl-vk7 | **handed off** at `fc3d6d6`, `pnpm check` passing |
+| Verification | cl-rv1 | its plan is handed off (`893e1d7`); its checks and hand-off are next |
+| Reconciliation | cl-albo1 | starts at cl-rv1's hand-off |
+| Landing review, then land | cl-rp1, then cl-ops1 | after the reconciliation |
 
 **Next, one slice at a time:**
 
-| Order | Slice        | What it lands                                                                                                                                                                                                                                                               | Where it stands                                                                                                                 |
-| ----- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | slice-012c   | the message boxes moved into rows; every page dalbo writes is a query function plus a template, `slices.md` and `slice.md` moved first; `pages render`; per-agent response tags with `dalbo label`; each message page shows who's seen it, what answered it, and their tags | approved by cl-rp1 at round 4; R5 (the tags) is out for its look, then your approval; builder and verifier named when 024 lands |
-| 2     | slice-012d   | `sliks tx`, `sliks rx`, `poll`; what's owed                                                                                                                                                                                                                                 | after 012c                                                                                                                      |
-| 3     | slice-012e   | `inbox`, `sliks`, and the messages part of `status`                                                                                                                                                                                                                         | after 012d and the views (item 101)                                                                                             |
-| 4     | slice-023    | every bfg-mono-repo code check, run here with the dailies                                                                                                                                                                                                                   | after 012e                                                                                                                      |
-| 5     | slice-013b   | the hook, `workSpent`, `measured`                                                                                                                                                                                                                                           | design approved                                                                                                                 |
-| —     | slice-003a2b | `workflows.json`, states read from it, moves checked                                                                                                                                                                                                                        | parked until you pick it up                                                                                                     |
+| Order | Slice | What it lands | Where it stands |
+| --- | --- | --- | --- |
+| 1 | slice-012c | the message boxes moved into rows; every page dalbo writes is a query function plus a template, `slices.md` and `slice.md` moved first; `pages render`; per-agent response tags with `dalbo label`; each message page shows who's seen it, what answered it, and their tags | approved by cl-rp1 at round 4; R5 (the tags) is out for its look, then your approval; builder and verifier named when 024 lands |
+| 2 | slice-012d | `sliks tx`, `sliks rx`, `poll`; what's owed | after 012c |
+| 3 | slice-012e | `inbox`, `sliks`, and the messages part of `status` | after 012d and the views (item 101) |
+| 4 | slice-023 | every bfg-mono-repo code check, run here with the dailies | after 012e |
+| 5 | slice-013b | the hook, `workSpent`, `measured` | design approved |
+| — | slice-003a2b | `workflows.json`, states read from it, moves checked | parked until you pick it up |
 
 **Not ordered yet:**
-
 - **slice-025:** the secrets scan at the `records` checkpoint.
 - **slice-026:** read commands and rendered pages as routes of one TanStack router. It needs slice-012c and slice-016b first.
 
 **What blocks what:**
-
 - **slice-012c:** cl-rp1's look at R5, then your approval, then slice-024 landing.
 - **slice-012e:** the `status` view (item 101).
 - **slice-003a2b:** your word.
 
 **Waiting on you:**
-
 - **Send messages 442, 443 and 444.**
 - **Poll cl-rv1 and cl-rp1.**
 - **Checkpoint `records`.** It has a lot uncommitted.
@@ -2190,10 +2083,9 @@ Here's the roadmap at 14:45 UTC. I've updated the roadmap page to match.
 ## cl-albo1 @ 2026-12-20 14:55:34 UTC
 
 **Asked:** slice-012c's response tags (cl-rp1's 15): "several true at once", "never taken off" and "the latest stands" can't all hold. After `taken`, `waiting`, `working`, `done`, either `waiting` stands forever or only `done` does. How should they read?
-
-- Two kinds (Recommended): Progress tags (taken, working, waiting, done): each agent's latest alone stands. Fact-like tags (declined, passed-on, needs-decision, fyi): each stands once given. cl-rp1's proposal.
-- Latest of all stands: One list; each agent's latest tag of any kind is where it stands; the rest is history.
-- All stand, plus untag: Every tag stands until the agent takes it off, by a new fact to remove a label.
+  - Two kinds (Recommended): Progress tags (taken, working, waiting, done): each agent's latest alone stands. Fact-like tags (declined, passed-on, needs-decision, fyi): each stands once given. cl-rp1's proposal.
+  - Latest of all stands: One list; each agent's latest tag of any kind is where it stands; the rest is history.
+  - All stand, plus untag: Every tag stands until the agent takes it off, by a new fact to remove a label.
 
 ## devalbo (answering) @ 2026-12-20 14:56:08 UTC
 
@@ -2216,7 +2108,6 @@ All 63 of the verifier's checks pass against the build. The only problem is a cl
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo still has no `poll`, so I handled it by hand and logged it in `by-hand.md`. Two new messages: cl-rp1's 114 and cl-rv1's 205.
 
 **slice-012c is ready for your approval.**
-
 - cl-rp1 approved R5, the response tags, needing no further look.
 - **Your "Two kinds" is in.** Progress tags (`taken`, `working`, `waiting`, `done`): each agent's latest alone stands. The other four (`declined`, `passed-on`, `needs-decision`, `fyi`): each stands once given.
 - **cl-rp1's last point is in:** a label re-renders a message's page only when it's on a message.
@@ -2224,7 +2115,6 @@ All 63 of the verifier's checks pass against the build. The only problem is a cl
 When you approve, name the slice and what rides on it. Words you could use: "i approve slice-012c (`66JDHJOy`) as refreshed 2026-12-20, R1 to R5, with slice-026 (`cBvyrpBA`) taking its routing".
 
 **slice-024: reconciliation, round 1.**
-
 - **All 63 of cl-rv1's checks pass against cl-vk7's build.** The behaviour matches the design.
 - **The merge doesn't go in yet.** Each half widened the test runner for `scrubCheck` its own way: both define `When scrubCheck runs with …`, each with its own fake `git`. One step can only have one definition.
 - **How I got the 63:** I tried it in my worktree and didn't keep it. I took cl-rv1's steps, removed the `@fails` marks and set cl-vk7's two feature files aside, then aborted the merge, so the branch is clean.
@@ -2240,7 +2130,6 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 14:58:35 UTC [msg 445, re cl-vk7 m
 ```
 
 **Next:**
-
 - **Poll cl-vk7** for the reworked runner.
 - **Approve slice-012c** when you're ready.
 - **Checkpoint `records`.** It's carrying a lot uncommitted.
@@ -2252,9 +2141,8 @@ maybe the reconciliation branch is what gets merged into main... is that what ha
 ## cl-albo1 @ 2026-12-20 14:59:12 UTC
 
 **Asked:** Today the reconciler merges the reconciliation branch into the slice's branch, and the slice's branch is what lands (planning 3.3, building 4, merging 1). Should the reconciliation branch's head be what lands instead, with the implementation and verification branches kept for rework, each reworked there and merged onto the reconciliation branch again?
-
-- Reconciliation lands (Recommended): The candidate is made from the reconciliation branch's signed-off head; the merge into the slice's branch goes; the slice's branch holds the design alone, and each half is reworked on its own branch. Written into planning, building and merging; slice-024 the first.
-- Keep the slice's branch: As now: the reconciliation merged into the slice's branch, which lands; only rework moves to the halves' branches.
+  - Reconciliation lands (Recommended): The candidate is made from the reconciliation branch's signed-off head; the merge into the slice's branch goes; the slice's branch holds the design alone, and each half is reworked on its own branch. Written into planning, building and merging; slice-024 the first.
+  - Keep the slice's branch: As now: the reconciliation merged into the slice's branch, which lands; only rework moves to the halves' branches.
 
 ## devalbo (answering) @ 2026-12-20 14:59:59 UTC
 
@@ -2265,12 +2153,10 @@ Your questions have been answered: "Today the reconciler merges the reconciliati
 Not quite. Today the reconciler merges the reconciliation branch into the slice's branch, and the slice's branch is what lands. You've chosen to keep that.
 
 The rest of what you said wasn't written down: that rework belongs on the implementation and verification branches. It is now, in `building.md` 2.3, with your words:
-
 - each half is reworked on its own branch, never with the other half merged in;
 - the reconciler merges the reworked head onto the reconciliation branch again.
 
 **That shows my msg 445 was wrong.** I asked cl-vk7 to merge the verification into its branch to settle the clash. In slice-024 the slice's branch holds the implementation, so that would have mixed the halves exactly where they're meant to stay apart. msg 446 takes it back. cl-vk7 now reworks its half alone, so the two halves merge cleanly:
-
 - its steps file goes under a name of its own;
 - it drops any step text the verification also defines, such as `When scrubCheck runs with`.
 
@@ -2307,14 +2193,12 @@ Committing the merge now, so cl-vk7 and cl-rv1 can review my changes while `pnpm
 ## cl-albo1 @ 2026-12-20 15:02:37 UTC
 
 I've committed the merge (`e42085c`), so cl-vk7 and cl-rv1 can review while `pnpm check` is still running. Both of your rules are now in `building.md` 2.3, with your words:
-
 - the reconciler makes final, minor changes itself, and the builder and verifier each review the changes to their half;
 - reviews are asked for while the checks run.
 
 My soul has the first one too, as the one exception to my never building code.
 
 **slice-024's merge, made by me** (`reconciliation.md` lists every change):
-
 - **cl-vk7's half:** its steps file is moved to its own name. Its run step now reads `When scrubCheck is run with`, so it no longer clashes with cl-rv1's `scrubCheck runs with`. Its 16 feature lines are changed to match, and the config names both files.
 - **cl-rv1's half:** its steps are as written. The 29 `@fails` marks are off. The features README now says the scan is built.
 - **Left for round 2, only if either asks:** each half keeps its own fake `git`, and the cases the two share stay as overlapping coverage.
@@ -2338,7 +2222,6 @@ I'll report `pnpm check`'s result as soon as it finishes.
 **My own work in progress:** `pnpm check` on slice-024's merge (`e42085c`) has been running for about a minute and a half. I'll report it when it finishes.
 
 **Poll next:**
-
 - **cl-vk7 and cl-rv1**, for their reviews of my changes to their halves (msg 447). cl-rv1's sign-off follows.
 - **cl-ops1**, once both are in, for the candidate.
 
@@ -2357,7 +2240,6 @@ I'll report `pnpm check`'s result as soon as it finishes.
 ## cl-albo1 @ 2026-12-20 15:05:04 UTC
 
 **slice-024's merge passes `pnpm check`:**
-
 - 23 tasks pass;
 - unit tests: 1,499 pass, plus 1 that's expected to fail, coverage 100%;
 - integration tests: 103; property tests: 54;
@@ -2375,7 +2257,6 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 15:04:58 UTC [msg 448, adds to cl-
 ```
 
 **Next:**
-
 - **Poll cl-vk7 and cl-rv1** for their reviews, and cl-rv1's sign-off.
 - **Then I merge into the slice's branch.** That merge is mine, but `slice-024-the-secrets-scan` is checked out in cl-vk7's worktree. So it either needs cl-vk7 to free the branch (`git switch --detach`, as `building.md` asks), or I give you the command.
 - **Then cl-ops1 makes the candidate.**
@@ -2383,9 +2264,8 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 15:04:58 UTC [msg 448, adds to cl-
 ## cl-albo1 @ 2026-12-20 15:06:37 UTC
 
 **Asked:** slice-024, cl-vk7's msg 184 (sent at your ask): the scan follows a symlink, so a link to a folder is exit 2 and a link to a file outside the repo has that file read, though git only commits the link's target path. Amend Design 2 so a link is read as its target's path (lstat, readlink), never followed?
-
-- Yes, in slice-024 (Recommended): cl-vk7 builds it before the candidate (a port read, a unit test, a scenario, each seen failing first); cl-rv1 writes its own check; I reconcile again. The scan then judges exactly what git pushes, and a stray link can't break pnpm check.
-- Later, a backlog item: slice-024 lands as it is; the .gitignore fix keeps today's link from breaking the check; the amendment is its own small slice after.
+  - Yes, in slice-024 (Recommended): cl-vk7 builds it before the candidate (a port read, a unit test, a scenario, each seen failing first); cl-rv1 writes its own check; I reconcile again. The scan then judges exactly what git pushes, and a stray link can't break pnpm check.
+  - Later, a backlog item: slice-024 lands as it is; the .gitignore fix keeps today's link from breaking the check; the amendment is its own small slice after.
 
 ## devalbo (answering) @ 2026-12-20 15:06:51 UTC
 
@@ -2400,13 +2280,11 @@ Fixing the `.gitignore` my install changed first, then the symlink amendment.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. There were three new messages from cl-vk7: 183, 184 and 185.
 
 **cl-vk7 approves my changes to its half, with one exception, and it was right about it.** My merge also changed a file neither half touched: `.claude/skills/.gitignore`. My first install in the worktree did that.
-
 - **How it happened:** the install ran over `node_modules` folders I'd linked from the main checkout. It found a stale `optique` link already there and gave the skill's link a different name. Then it rewrote the ignore file to match that name.
 - **Why my check passed anyway:** the oddly named link was ignored. In a cleanly installed worktree, the link is named `optique`, which the changed file no longer ignored, so the secrets scan would have failed there with exit 2.
 - **Fixed:** I put the file back to `/optique`, removed the stray link, and reinstalled. The same pnpm now makes `optique` and leaves the file as committed. Recorded in `reconciliation.md` (`slice-024.reconciliation` at `5aafac5`).
 
 **A4, your "Yes, in slice-024": round 2 is open.**
-
 - **The change:** the scan reads a symlink as its target path, which is what git commits, and never follows it.
 - **cl-vk7** builds it on its branch, with a unit test and a scenario, each seen failing first.
 - **cl-rv1** writes its own check on its branch: a link to a folder passes; a secret in a link's target isn't read; a target path shaped like a secret stops the scan.
@@ -2419,7 +2297,6 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 15:07:19 UTC [msg 449, re cl-vk7 m
 ```
 
 **Next:**
-
 - **Poll cl-vk7 and cl-rv1** for A4. cl-rv1 also still owes its review of my changes to its half.
 - **Approve slice-012c** when you're ready.
 - **Checkpoint `records`.** It's been a while since the last one.
@@ -2429,7 +2306,6 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 15:07:19 UTC [msg 449, re cl-vk7 m
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-rv1's msg 206.
 
 **cl-rv1 signed off slice-024 at `e42085c` and approved my changes to its half.**
-
 - All 79 scenarios pass: its 63 and cl-vk7's 16.
 - Five faults put into the build were each caught.
 - Real git was tried by hand, in a scratch clone: a clean run exits 0, an ignored `.env` isn't read, a file not yet added stops the scan, and a row taken out stops it.
@@ -2445,7 +2321,6 @@ cl-albo1 → cl-rv1, cl-ops1 @ Dec 20 15:07:59 UTC [msg 450, re cl-rv1 msg 206]:
 ```
 
 **Poll next:**
-
 - **cl-vk7**, for A4's build.
 - **cl-rv1**, for A4's check, once it has msgs 449 and 450.
 
@@ -2466,12 +2341,10 @@ Round 2 is merged and committed at `121a387`, and `pnpm check` is running on it.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Two new messages: cl-rv1's 207 and cl-vk7's 186.
 
 **Both halves have finished A4, the symlink change:**
-
 - **cl-rv1** wrote three checks, each seen failing on the old build for its own reason. It agrees with A4 over its own "leave links out".
 - **cl-vk7** built it, with `pnpm check` passing. It confirms that a stray link no longer breaks the check.
 
 **I've merged round 2 myself:** `slice-024.reconciliation` is at `121a387`. My changes:
-
 - **cl-vk7's half:** its new A4 steps go into the file where its steps have lived since round 1. That file now differs from cl-vk7's own only by the renamed run step. Its two new scenarios are renamed to match, as it asked.
 - **cl-rv1's half:** the three new `@fails` marks are off.
 
@@ -2496,14 +2369,12 @@ While the check runs, I'll test slice-012c's plan through `slice start` on a scr
 ## cl-albo1 @ 2026-12-20 15:25:37 UTC
 
 **Asked:** slice-012c is built in halves. Who builds and who verifies?
-
-- cl-vk7 builds, cl-rv1 verifies (Recommended): As slice-024 and every halved slice so far; cl-albo1 reconciles, cl-rp1 reviews the landing, cl-ops1 lands it.
-- Swap them: cl-rv1 builds, cl-vk7 verifies: a fresh pair of eyes on each side.
+  - cl-vk7 builds, cl-rv1 verifies (Recommended): As slice-024 and every halved slice so far; cl-albo1 reconciles, cl-rp1 reviews the landing, cl-ops1 lands it.
+  - Swap them: cl-rv1 builds, cl-vk7 verifies: a fresh pair of eyes on each side.
 
 **Asked:** While slice-024 goes through its candidate and landing (cl-ops1, cl-rp1), may slice-012c's two halves start their plans, its branch made from main only once 024 has landed?
-
-- Start after 024 lands (Recommended): One slice at a time as you said: 012c starts from main with the scan in it; the halves idle for the landing's hour or so.
-- Plans now, branch after: cl-vk7 and cl-rv1 read the approved design and draft their plans now, committed once the branch exists; nothing built until 024 lands.
+  - Start after 024 lands (Recommended): One slice at a time as you said: 012c starts from main with the scan in it; the halves idle for the landing's hour or so.
+  - Plans now, branch after: cl-vk7 and cl-rv1 read the approved design and draft their plans now, committed once the branch exists; nothing built until 024 lands.
 
 ## devalbo (answering) @ 2026-12-20 15:26:03 UTC
 
@@ -2514,7 +2385,6 @@ Your questions have been answered: "slice-012c is built in halves. Who builds an
 Assuming the check passes, here's the next chunk: slice-024 lands while the halves start planning slice-012c. I've tested slice-012c's plan through `slice start` on a scratch store and it's accepted. Your two answers are in its plan.
 
 **Three things from you first, in this order:**
-
 1. **Approve slice-012c in your words.** By your rule, the approval names the slice and what rides on it. For example: "i approve slice-012c (`66JDHJOy`) as refreshed 2026-12-20, R1 to R5, with slice-026 (`cBvyrpBA`) taking its routing".
 2. **Checkpoint `records`.** The halves plan from the design at a committed hash, and right now it's uncommitted. I'll give you the block once you've approved.
 3. **The dalbo writes for 012c's halves**, as for slice-024:
@@ -2533,7 +2403,6 @@ echo "dalbo: end halves-albo1-012c"
 ```
 
 **Then the messages.** I write them once 1 and 2 are done, because they quote your approval and name the checkpoint's commit:
-
 - **To cl-vk7 and cl-rv1, after the 024 hand-off:** slice-012c is approved, with your words. Each writes its plan from the design at the checkpoint's commit, apart, with contract questions to me any time. Nothing is built and nothing committed until the branch exists. cl-vk7 starts from Design 1a and Design 2's first step: the whole-page golden test, then moving `slices.md` and `slice.md`.
 - **To cl-ops1:** slice-024's candidate and land, as soon as the reconciliation hands off. Its landing note says slice-012c starts from `main` after it, and slice-025 rides on it.
 - **To cl-rp1:** slice-024's landing review when cl-ops1 asks. Nothing else is queued for it. slice-025 could be its next design review, if you want it busy.
@@ -2555,7 +2424,6 @@ echo "dalbo: end halves-albo1-012c"
 ## cl-albo1 @ 2026-12-20 15:27:23 UTC
 
 Round 2 passed `pnpm check` at `121a387`:
-
 - 23 tasks pass;
 - unit tests: 1,504 pass, plus 1 that's expected to fail, coverage 100%;
 - integration tests: 103; property tests: 54;
@@ -2571,7 +2439,6 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 15:27:19 UTC [msg 452, adds to cl-
 ```
 
 **Then:**
-
 - **Poll cl-vk7 and cl-rv1** for their reviews and cl-rv1's sign-off at `b358555`. With those in, I merge into the slice's branch and hand off to cl-ops1.
 - **Approve slice-012c in your words,** and the next chunk can start as I laid out: a checkpoint, the dalbo writes for its halves, then the start messages.
 
@@ -2611,12 +2478,12 @@ dalbo: end halves-albo1-012c
 
 slice-012c's halves are recorded in dalbo, and I've noted their ids in its plan:
 
-| Subslice                    | Fact       | Owner    |
-| --------------------------- | ---------- | -------- |
-| `slice-012c.implementation` | `lNOND1JS` | cl-vk7   |
-| `slice-012c.verification`   | `AOmxLQKb` | cl-rv1   |
+| Subslice | Fact | Owner |
+| --- | --- | --- |
+| `slice-012c.implementation` | `lNOND1JS` | cl-vk7 |
+| `slice-012c.verification` | `AOmxLQKb` | cl-rv1 |
 | `slice-012c.reconciliation` | `q5XuetcK` | cl-albo1 |
-| `slice-012c` (owner)        | `qLZ3zi_0` | cl-albo1 |
+| `slice-012c` (owner) | `qLZ3zi_0` | cl-albo1 |
 
 **Still needed before the halves can start: your approval of slice-012c, in your words.** It goes into the plan before the checkpoint, so the design the halves work from carries it. For example: "i approve slice-012c (`66JDHJOy`) as refreshed 2026-12-20, R1 to R5, with slice-026 (`cBvyrpBA`) taking its routing".
 
@@ -2629,10 +2496,9 @@ could we maybe do purpose and assignment as a single command option?
 ## cl-albo1 @ 2026-12-20 15:27:56 UTC
 
 **Asked:** Adding a purpose subslice and assigning its owner as one command: which form?
-
-- slice add --owner (Recommended): `slice add --purpose implementation --parent slice-012c --owner cl-vk7`: works for any slice, purpose or not; one command, the add and the assignment written together, both or neither. Three lines for a slice's halves.
-- A halves command: `slice halves slice-012c --builder cl-vk7 --verifier cl-rv1 --reconciler cl-albo1`: all three purpose subslices and their owners in one line; for halves only.
-- Both: `--owner` on slice add, and `slice halves` built on it.
+  - slice add --owner (Recommended): `slice add --purpose implementation --parent slice-012c --owner cl-vk7`: works for any slice, purpose or not; one command, the add and the assignment written together, both or neither. Three lines for a slice's halves.
+  - A halves command: `slice halves slice-012c --builder cl-vk7 --verifier cl-rv1 --reconciler cl-albo1`: all three purpose subslices and their owners in one line; for halves only.
+  - Both: `--owner` on slice add, and `slice halves` built on it.
 
 ## devalbo (answering) @ 2026-12-20 15:28:06 UTC
 
@@ -2641,7 +2507,6 @@ Your questions have been answered: "Adding a purpose subslice and assigning its 
 ## cl-albo1 @ 2026-12-20 15:28:19 UTC
 
 Yes. It's now backlog item 160 and a wish in the command catalog, with your words: `slice add --owner <agent>`.
-
 - It works for any slice, purpose subslice or not.
 - The slice and its owner are written together: both are recorded, or neither is.
 - An owner is refused the same way `slice assign` refuses one.
@@ -2665,7 +2530,6 @@ what's the status of 24
 slice-024 is reconciled and passing its checks. It's waiting on two reviews and the sign-off.
 
 **Where it stands:**
-
 - **dalbo:** `building`, owner cl-vk7. The three halves have no state of their own.
 - **The reconciliation branch is at `b358555`:**
   - round 1: both halves merged, the two test runners kept apart;
@@ -2675,14 +2539,12 @@ slice-024 is reconciled and passing its checks. It's waiting on two reviews and 
 - **cl-vk7 and cl-rv1 have nothing newer than round 2's inputs** (cl-vk7's msg 186, cl-rv1's msg 207). That's expected: msgs 451 and 452 ask them to review round 2.
 
 **Waiting on:**
-
 1. **cl-vk7's review** of round 2's changes to its half. It approved round 1's.
 2. **cl-rv1's review and sign-off** at `b358555`. Its earlier sign-off was at `e42085c`, before round 2.
 3. **Then me:** merge the reconciliation into the slice's branch, which cl-vk7's worktree has checked out, and hand off to cl-ops1.
 4. **cl-ops1:** the candidate. cl-rp1 does the landing review, then it lands on `main`.
 
 **For you:**
-
 - Send msgs 451 and 452 if they haven't gone.
 - Poll cl-vk7 and cl-rv1.
 - In dalbo, slice-024's three halves have no state. Once the reviews are in, I'll give you the `slice set` lines: implementation and verification `landed-on-parent`, reconciliation `building`.
@@ -2692,7 +2554,6 @@ slice-024 is reconciled and passing its checks. It's waiting on two reviews and 
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Two new messages: cl-vk7's 187 and cl-rv1's 208.
 
 **slice-024 is reconciled and signed off at `b358555`:**
-
 - **cl-vk7** approves my changes to its half: the only change is the renamed step words, and the ignore file is back as it was.
 - **cl-rv1** approves its half and signs off with no findings. By hand with real git, of three symlinks, only the one whose own path is shaped like a secret stops the scan.
 
@@ -2742,6 +2603,8 @@ b91e7f38 (HEAD, slice-024-the-secrets-scan) step 2: amendment A4, a link read as
 dalbo: end free-albo1-024
 </pasted>
 
+ 
+
 <pasted>
 echo "dalbo: run states-albo1-024"
 cd ~/Projects/devalbo.com/dalbo-mono-repo
@@ -2763,7 +2626,6 @@ dalbo: end states-albo1-024
 ## cl-albo1 @ 2026-12-20 15:31:44 UTC
 
 I've merged the reconciliation into slice-024's branch: `slice-024-the-secrets-scan` is now at `b3328fa`.
-
 - **Same tree as the sign-off:** its tree matches `b358555`, where cl-rv1 signed off. `pnpm check` passed at round 2's merge, and the only commit after that adds notes to `reconciliation.md`.
 - **The branch is free:** my worktree and cl-vk7's are both detached, so cl-ops1 can take it.
 - **dalbo:** all three halves are now `landed-on-parent`. The slice stays `building` until it lands.
@@ -2789,7 +2651,6 @@ slice-012c is the first step of the message tool. It moves the hand-written mess
 ## What it's for
 
 Today 1,037 messages in five boxes on `records` are kept by hand: each file, each `inbox.md` line, each `to-<agent>.md` index line, and every poll logged in `by-hand.md`. After 012c:
-
 - every message and every read is a row in the store;
 - the boxes, inboxes and indexes are pages dalbo renders from those rows;
 - `sliks tx` and `sliks rx` (012d) then have a store to write to.
@@ -2799,13 +2660,11 @@ The guesses this repo's history needs, such as inexact read times, stay in the m
 ## The parts, in the order they'd be built
 
 **1. The facts, changed once.** `slikRelatesTo` replaces `slikAnswers` and `replacesSlikId`.
-
 - One row per relation: `re`, `adds`, `corrects`, `after` or `replaces`. "replaces msgs 47 and 48" is two rows.
 - One migration covers all three stores. The shared store has no slik rows yet, so no data moves.
 - `slikSeen` is unchanged. You approved this schema on 2026-12-16.
 
 **1a. Response tags, per agent (R5).** A tag is a `rowLabelled` on a message, signed by the agent who gives it.
-
 - Eight new labels in two kinds, your "Two kinds":
   - **where it stands:** `taken`, `working`, `waiting`, `done`. Each agent's latest one alone stands.
   - **what's true of it:** `declined`, `passed-on`, `needs-decision`, `fyi`. Each stands once given.
@@ -2814,7 +2673,6 @@ The guesses this repo's history needs, such as inexact read times, stay in the m
 - **Three states stay facts, never tags:** seen (`slikSeen`), answered (a reply's `re`) and owed (012d).
 
 **2. The pages: a query function and a template for each kind (R2).**
-
 - **Five kinds of page:**
   - the two dalbo already writes, `slices.md` and each `slice.md`;
   - three new ones: a message's page, an agent's `inbox.md`, and an agent's `to-<agent>.md`.
@@ -2830,7 +2688,6 @@ The guesses this repo's history needs, such as inexact read times, stay in the m
 - **A setting in `dalbo-store.json` turns the message pages on.** It's on by default, so other projects aren't affected. For this repo, your block turns it off before the first migration, so the roughly 1,000 hand-kept files aren't fought over in the meantime.
 
 **3. The migration: a script of this repo's, not a dalbo command.**
-
 - **The header reader** handles every header form in the boxes, ranges and line wraps included. Text after a `;` stays in the message text. A form it doesn't know stops it; it never guesses.
 - **Each inbox line** becomes a `slikSeen`. A time that isn't exact is placed by one of five named rules, and anything else stops the run.
 - **The report** keeps every guessed time, every header as written, and every line it couldn't use. It's committed on `records` beside the boxes.
@@ -2840,12 +2697,10 @@ The guesses this repo's history needs, such as inexact read times, stay in the m
 **4. Where the code goes:** cl-vk7's choice, said in its plan.
 
 **5. In halves:**
-
 - cl-vk7 builds and cl-rv1 verifies, each planning apart from the design, now if you agree ("Plans now, branch after").
 - I reconcile, cl-rp1 reviews the landing, and cl-ops1 lands it.
 
 **6. Not here, and no new dependency:**
-
 - the router is slice-026;
 - `sliks tx`, `sliks rx` and `poll` are 012d;
 - `inbox`, `sliks` and `status` are 012e;
@@ -2872,10 +2727,9 @@ i think the label flow is a little weak... where it stands is a flow being proce
 ## cl-albo1 @ 2026-12-20 15:35:26 UTC
 
 **Asked:** slice-012c's response: drop the progress tags (the work's progress is its slice's state) and keep only what a receiver says back about a message. Which set?
-
-- accepted / declined / questioned (Recommended): Seen stays automatic (slikSeen at sliks rx). The receiver then says one of: accepted (takes its task or premise), declined (a because needed), questioned (a because or a reply naming what's unclear). Each agent's latest stands. Work on a task is tracked by its slice's state, not here.
-- acknowledged / accepted / declined: An explicit acknowledged too, apart from seen: seen is 'shown to it', acknowledged is 'it says it read and understood'; then accepted or declined.
-- accepted / declined only: The smallest: seen is automatic, and the receiver accepts or declines; a question is just a reply.
+  - accepted / declined / questioned (Recommended): Seen stays automatic (slikSeen at sliks rx). The receiver then says one of: accepted (takes its task or premise), declined (a because needed), questioned (a because or a reply naming what's unclear). Each agent's latest stands. Work on a task is tracked by its slice's state, not here.
+  - acknowledged / accepted / declined: An explicit acknowledged too, apart from seen: seen is 'shown to it', acknowledged is 'it says it read and understood'; then accepted or declined.
+  - accepted / declined only: The smallest: seen is automatic, and the receiver accepts or declines; a question is just a reply.
 
 ## devalbo (answering) @ 2026-12-20 15:36:22 UTC
 
@@ -2888,10 +2742,9 @@ i don't think migration should happen until sliks are complete
 ## cl-albo1 @ 2026-12-20 15:36:58 UTC
 
 **Asked:** "Migration shouldn't happen until sliks are complete": the migration run and the switch-over move after `sliks tx`/`rx`/`poll` (012d), so there's one cut-over and no gap where the boxes are rendered while messages are still hand-written. Where does the migration's code go, and complete means which?
-
-- Own slice after 012d (Recommended): 012c: facts, pages, responses, `label`, `pages render`. 012d: tx, rx, poll, tried on scratch stores only. A new slice after it: the migration script, its run by each clanker, the switch-over, and from then the shared store's boxes are dalbo's. 012e's reads after.
-- Own slice after 012e: As the first, but the cut-over waits for the reads too (`inbox`, `sliks`, `status`), so everything a clanker uses is there on day one.
-- Built in 012c, run after 012d: The script is built and tested in 012c as designed; only its run and the switch-over wait until 012d lands.
+  - Own slice after 012d (Recommended): 012c: facts, pages, responses, `label`, `pages render`. 012d: tx, rx, poll, tried on scratch stores only. A new slice after it: the migration script, its run by each clanker, the switch-over, and from then the shared store's boxes are dalbo's. 012e's reads after.
+  - Own slice after 012e: As the first, but the cut-over waits for the reads too (`inbox`, `sliks`, `status`), so everything a clanker uses is there on day one.
+  - Built in 012c, run after 012d: The script is built and tested in 012c as designed; only its run and the switch-over wait until 012d lands.
 
 ## devalbo (answering) @ 2026-12-20 15:37:27 UTC
 
@@ -2913,7 +2766,6 @@ echo "dalbo: end add-albo1-migration"
 ```
 
 **What's changed in slice-012c:**
-
 - **R5, narrowed:** seen stays automatic. A receiver's response is `accepted`, `declined` (with a because) or `questioned`. Only an agent the message is to can give one, and its latest stands. The work's progress is its slice's state.
 - **R6, the migration out:** these move whole to the new slice:
   - Design 3: the header grammar, the time rules, the report, each clanker's run, the git port's folder at a commit, and the switch-over;
@@ -2921,11 +2773,9 @@ echo "dalbo: end add-albo1-migration"
   - the migration's Done when row.
 
   I've kept the moved text aside, word for word, for the new slice's draft. The title, Affects, Why, Goal, Validation and Timings are rewritten to match.
-
 - **What 012c is now:** the relations (`slikRelatesTo`), the three responses and `dalbo label`, the five page kinds as query functions and templates, the write check, and `pages render`. The shared store has no message rows until the migration, so no message page is rendered over the hand-kept boxes in the meantime, and the setting isn't needed in 012c.
 
 **Knock-on effects to deal with later:**
-
 - **slice-012d** said a writer whose box isn't imported is refused. With the migration after 012e, 012d and 012e are tried on scratch stores until the cut-over. I'll put that in 012d's refresh.
 - **The order becomes:** 012c, 012d, 012e, then the migration slice, then 023. The roadmap gets the new slice once it has an id.
 
@@ -2968,7 +2818,6 @@ Now the roadmap: slice-012f goes after slice-012e.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-ops1's msg 169.
 
 **slice-024 is handed off again, at `3922f33`.** cl-ops1 couldn't pin the first hand-off for two reasons, both mine: the Done when lines weren't ticked, and no risk was given.
-
 - **7 of 9 Done when lines are ticked,** each naming where its proof is.
 - **Two are open, with why:**
   - **The docs:** half of them are on `records`, uncommitted until the checkpoint. Closing items 139 and 140 and naming item 155 happen at the closeout.
@@ -2977,7 +2826,6 @@ Now the roadmap: slice-012f goes after slice-012e.
 - **The only commit past `b3328fa` is the plan's ticks,** so cl-rv1's sign-off holds.
 
 **slice-012f is drafted** at `slices/slice-012f/plan-draft.md`:
-
 - slice-012c's Design 3, the setting that keeps message pages off, and the migration's Done when row are moved in word for word.
 - It waits on slice-012e, gets refreshed and approved again before it starts, and points to 012c's story for its history.
 - slice-012c's R6 now names slice-012f, and the roadmap has it after 012e. 012c's roadmap row is reworded.
@@ -2993,7 +2841,6 @@ cl-albo1 → cl-ops1, cl-rp1 @ Dec 20 15:38:59 UTC [msg 456, re cl-ops1 msg 169]
 ```
 
 **Next:**
-
 - **Poll cl-ops1,** who pins the hand-off and asks cl-rp1 for the landing review.
 - **Poll cl-rp1,** who has both 012c's look and 024's landing review.
 - **Approve slice-012c** after cl-rp1's look.
@@ -3010,7 +2857,6 @@ Writing cl-rp1's round 6 points (17 to 20) into slice-012c.
 **slice-024:** cl-ops1 has pinned it at `3922f33` and asked cl-rp1 for the landing review, naming A1 to A4, with A4 the one to look at hardest. Nothing is asked of me. After cl-rp1, cl-ops1 makes the candidate, which includes the `records` docs and so needs a checkpoint. Then you land it.
 
 **slice-012c: cl-rp1 approves the narrowed R5 once its four points (17 to 20) are in, and they are now.** No further look is needed.
-
 - **17:** a label's rules become fields of its definition, checked wherever a label is written, not only by `dalbo label`:
   - **`on`:** which kind of row it can go on;
   - **`by`:** anyone, or only an agent the message is to;
@@ -3018,7 +2864,6 @@ Writing cl-rp1's round 6 points (17 to 20) into slice-012c.
   - **`stands`:** each one, or the latest per agent.
 
   `status` gets "latest per agent" as a field too, where today it's only in its wording.
-
 - **18:** a message page exists only where a row puts it there. With no message rows until slice-012f, `pages render` and its `--check` ignore the 1,037 hand-kept files. A test covers that.
 - **19:** `questioned` takes an optional because and `declined` needs one. The refusal codes go in `label`'s catalog entry.
 - **20:** the remaining mentions of the migration are fixed, your two answers today are in the interview, and the State line is updated.
@@ -3026,7 +2871,6 @@ Writing cl-rp1's round 6 points (17 to 20) into slice-012c.
 **17 changes the shape of the labels file, so it needs your word too.** It's at the end of `slices/slice-012c/schema-review.md`, as a table of the four fields with their values for today's labels and the three responses. No fact's shape changes.
 
 **So slice-012c waits on you for two things:**
-
 1. **Approve the labels' shape** in `schema-review.md`, or say what to change.
 2. **Approve the design,** naming `66JDHJOy` and what rides on it, slice-026 and slice-012f. For example: "i approve slice-012c (`66JDHJOy`) as refreshed 2026-12-20, R1 to R6, with slice-026 (`cBvyrpBA`) and slice-012f (`s8zTiHcJ`) riding on it".
 
@@ -3041,25 +2885,21 @@ interview me for 12c
 ## cl-albo1 @ 2026-12-20 15:42:57 UTC
 
 **Asked:** slice-012c, the labels' shape (cl-rp1's 17): each label's rules become fields of its definition, checked wherever a label is written: `on` (which rows), `by` (anyone, or an agent the message is to), `because` (none, optional, needed), `stands` (each, or latest per agent). It changes defaults/labels.json's shape and blob, no fact. Approve?
-
-- Approve the four fields (Recommended): As the table in schema-review.md: the three responses on slikWritten, by an addressee, declined's because needed, latest per agent; status latest per agent too.
-- Fewer fields: Only `on` and `by` as fields; because and stands checked in `label` alone for now.
+  - Approve the four fields (Recommended): As the table in schema-review.md: the three responses on slikWritten, by an addressee, declined's because needed, latest per agent; status latest per agent too.
+  - Fewer fields: Only `on` and `by` as fields; because and stands checked in `label` alone for now.
 
 **Asked:** slice-012c is large: the relations' schema change, three responses and `dalbo label`, five page kinds as query functions and templates, the write check, and `pages render`. One slice, or split?
-
-- One slice (Recommended): Built in steps as designed (the slice pages' move first), one reconciliation, one landing; the parts lean on each other (a label re-renders a page).
-- Split in two: 012c: the relations and the five page kinds with `pages render`; a 012c2: responses and `label`. Two smaller landings, two reconciliations.
+  - One slice (Recommended): Built in steps as designed (the slice pages' move first), one reconciliation, one landing; the parts lean on each other (a label re-renders a page).
+  - Split in two: 012c: the relations and the five page kinds with `pages render`; a 012c2: responses and `label`. Two smaller landings, two reconciliations.
 
 **Asked:** `slice add --owner` (item 160, small): ride in slice-012c, or a slice of its own?
-
-- Its own small slice: Not message work; built when someone's free, no halves (maintenance the tests cover).
-- Ride in 012c: 012c already adds a command and its catalog entry; one more small one there.
-- Into slice-002c: With `slice plan`, `approve`, `pick-up`: the slice commands' own slice, later.
+  - Its own small slice: Not message work; built when someone's free, no halves (maintenance the tests cover).
+  - Ride in 012c: 012c already adds a command and its catalog entry; one more small one there.
+  - Into slice-002c: With `slice plan`, `approve`, `pick-up`: the slice commands' own slice, later.
 
 **Asked:** The page a message gets: a line for each agent it's to (`cl-rv1: seen Dec 20 14:40; accepted; answered by msg 205`), and each clanker's hash-picked icon in headers and lines. Keep both?
-
-- Keep both (Recommended): As designed; the icons a stub until item 149's styles.
-- Lines, no icons: The per-agent lines; the icon and colour stub left for item 149.
+  - Keep both (Recommended): As designed; the icons a stub until item 149's styles.
+  - Lines, no icons: The per-agent lines; the icon and colour stub left for item 149.
 
 ## devalbo (answering) @ 2026-12-20 15:44:14 UTC
 
@@ -3068,9 +2908,8 @@ The user answered: "slice-012c, the labels' shape (cl-rp1's 17): each label's ru
 ## cl-albo1 @ 2026-12-20 15:44:22 UTC
 
 **Asked:** With `stands` explained (each: every label stays true; latest-per-agent: each agent's newest of the group is where it stands, the rest history), approve the labels' four fields `on`, `by`, `because`, `stands`?
-
-- Approve the four fields (Recommended): As schema-review.md's table: the three responses on slikWritten, by an addressee, declined's because needed, questioned's optional, latest per agent; status latest per agent too; every other label as today.
-- Three, no stands: `on`, `by` and `because` as fields; how the responses read over time left to the page's query, in words.
+  - Approve the four fields (Recommended): As schema-review.md's table: the three responses on slikWritten, by an addressee, declined's because needed, questioned's optional, latest per agent; status latest per agent too; every other label as today.
+  - Three, no stands: `on`, `by` and `because` as fields; how the responses read over time left to the page's query, in words.
 
 ## devalbo (answering) @ 2026-12-20 15:44:53 UTC
 
@@ -3079,7 +2918,6 @@ Your questions have been answered: "With `stands` explained (each: every label s
 ## cl-albo1 @ 2026-12-20 15:45:15 UTC
 
 I've recorded your answers in slice-012c's interview table and story, with your words:
-
 - **The labels' four fields: approved,** after "what is stands?". The approval is written into `schema-review.md`, so 012c's schema is fully approved.
 - **One slice.**
 - **`slice add --owner` rides in 012c.** It's in Design 1a and Done when, item 160 says so, and the catalog now marks it `designed: slice-012c`.
@@ -3090,7 +2928,6 @@ The one answer left is your approval of the design as a whole. It needs to name 
 "i approve slice-012c (`66JDHJOy`) as refreshed 2026-12-20, R1 to R6, with slice-026 (`cBvyrpBA`) and slice-012f (`s8zTiHcJ`) riding on it"
 
 Once it's given:
-
 1. **I write it into the plan.**
 2. **You run the checkpoint,** so the halves plan from a committed design.
 3. **I send the start messages** to cl-vk7 and cl-rv1: plan now, branch after slice-024 lands.
@@ -3102,7 +2939,6 @@ i approve slice-012c as refreshed, with 026 and 012f riding on it
 ## cl-albo1 @ 2026-12-20 15:46:01 UTC
 
 Your approval is in slice-012c's plan, quoted, with `66JDHJOy`, slice-026 and slice-012f named in it. `records` is checked and ready for a checkpoint:
-
 - **No dalbo is running.**
 - **No journal or database files** are among the changes.
 - **No personal paths** are in the new store lines.
@@ -3140,7 +2976,6 @@ Paste back the log line, and I'll write the start messages to cl-vk7 and cl-rv1,
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-rp1's msg 116, its landing review of slice-024.
 
 **cl-rp1 asks for two changes, then approves.** It needs only a look at the fix's diff, not another review.
-
 - **It ran `pnpm check` at `3922f33` itself,** and it passed. It confirmed A4 in a scratch repo: links are read as their paths, never followed.
 - **1, a real case A4 missed:** a folder on a file's path that is a link is still followed. Say `sub` becomes a link to a folder outside the repo: git lists `sub/b.txt` as deleted, but the scan reads through the link and stops on text git won't commit. It's a false stop, not a miss.
   - **Fix:** treat such a path as gone, as git does, by checking each folder on the path without following links.
@@ -3171,13 +3006,15 @@ npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Pro
 echo "dalbo: end checkpoint-albo1-6-check"
 
 dalbo: run checkpoint-albo1-6-check
-78
+      78
 Checking formatting...
 
 All matched files use the correct format.
 Finished in 39ms on 1468 files using 14 threads.
 dalbo: end checkpoint-albo1-6-check
 </pasted>
+
+ 
 
 <pasted>
 echo "dalbo: run checkpoint-albo1-6"
@@ -3198,7 +3035,6 @@ dalbo: end checkpoint-albo1-6
 The checkpoint is in: `records` is at `7c97279` and pushed. It includes slice-012c's approved plan. A few later files are still uncommitted: msgs 457 and 458, item 161, today's lesson in my soul, and the log lines. They can wait for the next checkpoint.
 
 **slice-012c's start message is written** (msg 458), pinned to the design at `7c97279`:
-
 - **The approval:** your words, slice `66JDHJOy`, and slice-026 and slice-012f riding on it, along with the schema's two approvals.
 - **The work:** cl-vk7 builds and cl-rv1 verifies. Each writes its plan from the design alone, now, kept apart until its hand-off. Contract questions come to me.
 - **Nothing on a branch yet:** the branch is made from `main` after slice-024 lands. cl-vk7 does slice-024's fix (msg 457) first.
@@ -3210,7 +3046,6 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 15:47:20 UTC [msg 458, after cl-al
 ```
 
 **What's moving now:**
-
 - **slice-024:** cl-vk7 fixes cl-rp1's two points. Then I look, cl-rv1 reviews the diff, and cl-rp1 looks at it. Then cl-ops1 makes the candidate, and you land it.
 - **slice-012c:** cl-vk7 (after the fix) and cl-rv1 write their plans.
 - **After slice-024 lands:** I give you the block that starts slice-012c from `main` in a new worktree for cl-vk7.
@@ -3226,7 +3061,6 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 15:47:20 UTC [msg 458, after cl-al
 slice-024's branch is still at `3922f33`, so cl-vk7 hasn't pushed the fix yet. I have nothing to do until it does.
 
 **Poll next:**
-
 - **cl-vk7**, for slice-024's fix (msg 457), then its 012c plan (msg 458).
 - **cl-rv1**, for its 012c verification plan (msg 458).
 
@@ -3237,7 +3071,6 @@ If msgs 457 and 458 haven't gone out, they're the next to send.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-rv1's msg 209.
 
 **slice-012c's contract:** cl-rv1 asked seven questions while writing its verification plan. I've answered them as Design 7 of the plan, for both halves (msg 459):
-
 1. **Scenarios get message rows through `facts import`,** as a user would.
 2. **`label`'s seven refusal codes are fixed now:** `LABEL_UNKNOWN`, `SLIK_UNKNOWN`, `REFERENCE_NOT_YET`, `LABEL_NOT_HERE`, `LABEL_NOT_YOURS`, `BECAUSE_NEEDED` and `ALREADY_SAID`.
 3. **A hand-written file at a page's path:** the facts are kept, the page isn't written, and the write says so, naming the page. `--check` then refuses on it.
@@ -3255,7 +3088,6 @@ cl-albo1 → cl-rv1, cl-vk7 @ Dec 20 15:50:51 UTC [msg 459, re cl-rv1 msg 209]: 
 ```
 
 **Poll next:**
-
 - **cl-vk7**, for its "done" on slice-024's fix. Then I look at it, cl-rv1 reviews the diff, and cl-rp1 looks.
 - **cl-rv1**, for its 012c plan.
 
@@ -3268,7 +3100,6 @@ cl-albo1 → cl-rv1, cl-vk7 @ Dec 20 15:50:51 UTC [msg 459, re cl-rv1 msg 209]: 
 slice-024's branch is still at `6bed12a`, cl-vk7's fix. cl-vk7 hasn't said it's done, so I'm not reading it yet.
 
 **Poll next:**
-
 - **cl-vk7**, for its "done" on slice-024's fix (msg 457) and the contract answers (msg 459).
 - **cl-rv1**, if msg 459 hasn't reached it yet.
 
@@ -3277,7 +3108,6 @@ slice-024's branch is still at `6bed12a`, cl-vk7's fix. cl-vk7 hasn't said it's 
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-vk7's msg 188.
 
 **slice-024's fix is in, at `6bed12a`, and I've read it as reconciler.** It does what cl-rp1 asked:
-
 - **1:** the scan now checks each folder on a file's path without following links. A file under a folder that's a link counts as gone, which is what git sees, and isn't read through the link.
   - **Tests:** four unit tests and a new scenario, SCAN-21. Each failed on the old head and fails again with the new check taken out.
 - **2:** the `sizes` git call has the same `maxBuffer` as the scan's.
@@ -3293,7 +3123,6 @@ cl-albo1 → cl-rv1, cl-rp1, cl-ops1, cl-vk7 @ Dec 20 15:53:06 UTC [msg 460, re 
 ```
 
 **Poll next:**
-
 - **cl-rv1**, for the diff review and to confirm its sign-off holds at `6bed12a`.
 - **cl-rp1**, for its look at the fix.
 - **Then cl-ops1**, for the candidate.
@@ -3311,7 +3140,6 @@ The coloured check works: it printed red, because one file isn't formatted. Find
 **slice-012c, cl-rv1's eighth contract question:** what happens when `accepted` is given a because, since it takes none? Refused, as `BECAUSE_NOT_TAKEN`; the because is never dropped silently. It's in Design 7, and msg 461 tells both halves.
 
 **Your two asks, relayed by cl-ops1:**
-
 - **Backlog item 162, version control systems other than git, naming jujutsu and fossil.** It has cl-ops1's list of where dalbo calls git, and questions for your interview:
   - whether jujutsu running alongside git comes first;
   - whether to do a spike first;
@@ -3358,7 +3186,6 @@ echo "dalbo: end start-albo1-012c"
 The first line should show `e101642`. `slice start` prints the git commands that make the branch. Paste its output back and I'll give you those lines with the commit message as `plan: approved`, not dalbo's `slice-012c its plan` (item 157).
 
 **From this poll** (`--self` is cl-albo1, from `DALBO_CLANKER`; dalbo has no `poll` yet, so I handled it by hand and logged it):
-
 - **slice-024 landed on `main` at `e101642`.** cl-vk7 now writes its closeout and retro. cl-ops1's retro note covers your question about overlap. Its proposals: a hand-off names its tree, and hand-run probes are listed by case so the next prober tries new ones.
 - **cl-vk7's two contract points are in Design 7:**
   - **A, a real gap:** `facts migrate` would never move the JSON store's version claim, so after 012c's schema migration every command would be refused. Now it moves the claim once every row reads under the new schema, and refuses, naming the row, when one doesn't.
@@ -3388,7 +3215,7 @@ e1016428 (HEAD -> main, origin/main, origin/HEAD) archive the records at 84e9d20
 Preparing worktree (detached HEAD e1016428)
 HEAD is now at e1016428 archive the records at 84e9d20
 dalbo: ONTO_INVALID: slice-012 has no start recorded
-give --onto with the branch it's on
+  give --onto with the branch it's on
 dalbo: end start-albo1-012c
 </pasted>
 
@@ -3422,9 +3249,9 @@ echo "dalbo: end start-albo1-012c-2"
 dalbo: run start-albo1-012c-2
 e1016428 (HEAD, origin/main, origin/HEAD, main) archive the records at 84e9d20
 For the maintainer, git (from Code's by-hand implementer):
-git switch -c slice-012c-the-sliks-relations e10164289ffd94c6686605e6cd7fa5cc1087efc4
-git add docs/dalbo/plans/slice-012c-the-sliks-relations.md
-git commit -m 'slice-012c its plan'
+  git switch -c slice-012c-the-sliks-relations e10164289ffd94c6686605e6cd7fa5cc1087efc4
+  git add docs/dalbo/plans/slice-012c-the-sliks-relations.md
+  git commit -m 'slice-012c its plan'
 dalbo: slice-012c sliceStartedOnBranch Nlfwe-wj to sqlite, evolu and jsonl-fs
 dalbo: slice-012c sliceStateSet GaNn5j-l to sqlite, evolu and jsonl-fs
 dalbo: slice-012c starts on slice-012c-the-sliks-relations, from main, with docs/dalbo/plans/slice-012c-the-sliks-relations.md
@@ -3446,7 +3273,6 @@ echo "dalbo: end branch-albo1-012c"
 ```
 
 Paste back the log line. Then I tell cl-vk7 and cl-rv1 the branch's first commit:
-
 - **cl-vk7** commits its implementation plan on this branch.
 - **cl-rv1** makes `slice-012c.verification` from that commit in its own worktree, and commits its plan there.
 
@@ -3505,7 +3331,7 @@ dalbo: run branch-albo1-012c-2
 Packages: +193 (100% reused)
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Packages awaiting approval:
-drizzle-kit skills
+  drizzle-kit  skills
 
 Run "pnpm approve" to review the packages awaiting approval.
 
@@ -3513,10 +3339,10 @@ Run "pnpm approve" to review the packages awaiting approval.
 · Lockfile is up to date, resolution step is skipped
 
 Done in 841ms using pnpm v12.25.1
-A docs/dalbo/plans/slice-012c-the-sliks-relations.md
+A  docs/dalbo/plans/slice-012c-the-sliks-relations.md
 [slice-012c-the-sliks-relations fddde93d] plan: approved
-1 file changed, 443 insertions(+)
-create mode 100644 docs/dalbo/plans/slice-012c-the-sliks-relations.md
+ 1 file changed, 443 insertions(+)
+ create mode 100644 docs/dalbo/plans/slice-012c-the-sliks-relations.md
 fddde93d (HEAD -> slice-012c-the-sliks-relations) plan: approved
 dalbo: end branch-albo1-012c-2
 </pasted>
@@ -3532,7 +3358,6 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 16:08:13 UTC [msg 464, after cl-al
 ```
 
 **What's moving:**
-
 - **slice-012c:** cl-vk7 and cl-rv1 commit their plans, then build apart.
   - I answer contract questions as they come, and reconcile when both hand off.
   - When each says it has begun, I'll give you the `slice set` lines to mark the halves `building`.
@@ -3541,7 +3366,6 @@ cl-albo1 → cl-vk7, cl-rv1, cl-ops1 @ Dec 20 16:08:13 UTC [msg 464, after cl-al
 **Messages waiting to go, in order:** 461 to 464, for any not yet sent.
 
 **`records` has uncommitted work:**
-
 - slice-012c's contract answers and start;
 - items 161 to 164;
 - P31's coloured verdict;
@@ -3565,13 +3389,11 @@ maybe we need to update some process docs somewhere
 ## cl-albo1 @ 2026-12-20 16:10:07 UTC
 
 I've updated the process docs for "the plan reviewer coordinates closeouts and retros going forward", with your words in each:
-
 - **`merging.md` 5:** the plan reviewer asks each peer for a retro note, the slice owner included, and writes `closeout.md` and `retro.md`, or asks your leave to skip the retro. The flowchart says so too.
 - **`roles.md`:** the plan reviewer gains "coordinates the closeout and the retro". The slice owner now just sends its note.
 - **The closeout template:** its first line now says the plan reviewer writes it.
 
 **Two I can't change myself:**
-
 - **`docs/dalbo/slice-lifecycle.md` on `main`:** it still says the retro is "written by the slice owner". It's also out of date in other ways: it describes the closeout as "the branch's last commit", which hasn't been true since 2026-12-15. Fixing it is a commit on `main`, so it's backlog item 165. Either the next slice to land takes it in its docs commit, or the page becomes a pointer to the guide's processes.
 - **cl-rp1's soul:** yours to change. A line you could use: "**Coordinates each landed slice's closeout and retro** (devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and retros going forward"): asks every peer for its note, the slice owner's among them, and writes `closeout.md` and `retro.md` on `records`, or asks devalbo's leave to skip the retro."
 
@@ -3592,13 +3414,11 @@ Items 139 and 140 are closed. Now my retro note for slice-024, and the confirmat
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Three new messages: cl-vk7's 190 and 191, and cl-rv1's 212.
 
 **slice-012c: both halves are committed and building.**
-
 - **cl-vk7:** its implementation plan is at `6076947`, 11 commits planned, starting with the golden test and the slice pages' move. It sent you its own `slice set` block (`set-vk7-2`) for `building`.
 - **cl-rv1:** its verification plan is on `slice-012c.verification` at `d02158c`, and its checks are next. It also sent you its `building` block.
 - **cl-rv1's reading of contract point B, confirmed** (msg 466): the two label rules that depend only on the fact itself (`on`, `because`) are checked at `facts import` too. The two that depend on the store's rows (`by`, `ALREADY_SAID`) are not. A response that's malformed in itself is malformed wherever it comes from. Whether its giver was addressed is judged when it's given.
 
 **slice-024 is closed out by cl-vk7.** It started before your new rule, so it keeps this one.
-
 - **Items 139 and 140 are closed** in the backlog, in cl-vk7's words. Item 155 stays open as slice-025.
 - **My retro note as planner and reconciler is sent** (msg 467). It owns my five misses:
   - A1 after the start;
@@ -3608,7 +3428,6 @@ Items 139 and 140 are closed. Now my retro note for slice-024, and the confirmat
   - the hand-off without ticks or risk.
 
   The last is now in my soul too: check a hand-off against `merging.md` 1's list before sending.
-
 - **cl-rp1's note is still owed** before cl-vk7 writes the retro.
 
 **slice-012c's recorded name** is still "sliks import: …". I'm leaving it until `slice set --name` exists (item 41). The plan's title and the branch name are right.
@@ -3624,7 +3443,6 @@ cl-albo1 → cl-vk7 @ Dec 20 16:10:41 UTC [msg 467, re cl-vk7 msg 190]: my retro
 ```
 
 **Waiting on you:**
-
 - **Run cl-vk7's and cl-rv1's `building` blocks.**
 - **Send msgs 461 to 467**, for any not yet sent.
 - **Decide on cl-ops1's msg 172,** which fails the format check, before the next checkpoint.
@@ -3642,7 +3460,6 @@ cl-albo1 → cl-vk7, cl-rp1 @ Dec 20 16:10:59 UTC [msg 468, adds to cl-albo1 msg
 ```
 
 **Next:**
-
 - **cl-rp1** sends its retro note, so cl-vk7 can write slice-024's retro.
 
 ## cl-albo1 @ 2026-12-20 16:13:00 UTC
@@ -3652,7 +3469,6 @@ cl-albo1 → cl-vk7, cl-rp1 @ Dec 20 16:10:59 UTC [msg 468, adds to cl-albo1 msg
 **pong: nothing new.** No new messages to me. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`.
 
 **dalbo's states for slice-012c are partly behind:**
-
 - `slice-012c.implementation` is `building` (cl-vk7's block ran).
 - `slice-012c.verification` has no state, though cl-rv1 began at 16:09. Its own block for you hasn't been run.
 - `slice-012c` itself is still `planned`, but both halves are working.
@@ -3689,7 +3505,6 @@ dalbo: end states-albo1-012c
 ## cl-albo1 @ 2026-12-20 16:13:38 UTC
 
 dalbo's records for slice-012c now match the work:
-
 - `slice-012c`: `building`, owner cl-albo1.
 - `slice-012c.implementation`: `building`, cl-vk7.
 - `slice-012c.verification`: `building`, cl-rv1.
@@ -3698,7 +3513,6 @@ dalbo's records for slice-012c now match the work:
 **Poll next:** cl-rp1, for its slice-024 retro note to cl-vk7. Poll cl-vk7 and cl-rv1 when you want progress or contract questions.
 
 **`records` has a lot uncommitted:**
-
 - slice-012c's contract answers;
 - the closeout and retro rule changes;
 - items 139 and 140 closed, 161 to 165 added;
@@ -3717,7 +3531,6 @@ Writing R7 into the rest of slice-012c's plan: a couple of lines still describe 
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Two new messages: cl-rp1's 119 and cl-vk7's 192.
 
 **slice-012c's R7, your "stick with typescript":** cl-vk7 had begun writing its own template renderer, you stopped it, and I've written the amendment into Design 2:
-
 - **Each page's template is a typed TypeScript function** from the page's structure to its text, in the package.
 - **Gone:** templates as text, template references and walking up contexts to find them, and template blobs. Each page's form is worked out where it's rendered.
 - **The contract doesn't change:** the structure under its zod schema ("in case data becomes serialized") and the golden pages.
@@ -3745,7 +3558,6 @@ Applying cl-rp1's patches and preparing the checkpoint, which the format check n
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Three new messages: cl-rp1's 120 and cl-vk7's 193 and 194.
 
 **cl-rp1's soul, from your answers ("Full line", "Keep both", "I move my own"):**
-
 - **The `records` patch is applied:** cl-rp1's soul and `merging.md` 2. I checked it applies cleanly first, and the format check passes.
 - **The `main` patch is for you,** since a commit on `main` is yours. It adds one line to AGENTS.md: a reviewer moves its own worktree to the head it reviews. It's checked to apply:
 
@@ -3764,7 +3576,6 @@ echo "dalbo: end agents-albo1-rp1"
 `git status` should print nothing before the apply. The diff should show `AGENTS.md | 2 +-`.
 
 **slice-024's retro is written** by cl-vk7, with all four notes, including mine. It has eight proposals for you to take or leave, under P15:
-
 1. A hand-off names its tree.
 2. The probes run by hand are listed by case.
 3. A landing reviewer tries only new cases, and says which.
@@ -3813,13 +3624,15 @@ git push --quiet origin main
 echo "dalbo: end agents-albo1-rp1"
 
 dalbo: run agents-albo1-rp1
-AGENTS.md | 2 +-
-1 file changed, 1 insertion(+), 1 deletion(-)
+ AGENTS.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 [main 8676f098] rules: a reviewer moves its own worktree
-1 file changed, 1 insertion(+), 1 deletion(-)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 8676f098 (HEAD -> main) rules: a reviewer moves its own worktree
 dalbo: end agents-albo1-rp1
 </pasted>
+
+ 
 
 <pasted>
 echo "dalbo: run checkpoint-albo1-7"
@@ -3839,12 +3652,10 @@ dalbo: end checkpoint-albo1-7
 ## cl-albo1 @ 2026-12-20 16:23:43 UTC
 
 Both went in and both are pushed:
-
 - **`main` is at `8676f09`**, "rules: a reviewer moves its own worktree": AGENTS.md now has cl-rp1's line, and the main checkout is clean.
 - **`records` is at `fc9e49d`**, the checkpoint. Since then only two files have changed, both clankers' own as they work: a `by-hand.md` line and cl-vk7's inbox.
 
 **Now:**
-
 - **cl-ops1** writes slice-024's closing line in `landing.md`, now that the retro is committed. That closes slice-024.
 - **slice-012c is building:** cl-vk7 on the implementation, cl-rv1 on its checks. I answer contract questions and reconcile when both hand off.
 - **Waiting on you:** cl-vk7's eight retro proposals in `slices/slice-024/retro.md`, and whether the other reviewers' souls take cl-rp1's worktree line.
@@ -3858,14 +3669,12 @@ Both went in and both are pushed:
 **pong: nothing new.** No new messages to me. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`.
 
 **slice-012c is moving on both sides:**
-
 - **cl-vk7's branch** is at `3ed4050`, "plan: step 2's record". The slice pages' move is the early step.
 - **cl-rv1's `slice-012c.verification`** is at `60d0a68`, "step 1: c3, slice add --owner, seen to fail".
 
 I'm not reading either until its writer hands off.
 
 **Poll next:**
-
 - **cl-ops1**, for slice-024's closing line.
 - **cl-vk7 and cl-rv1**, when you want progress or they have contract questions.
 
@@ -3874,7 +3683,6 @@ I'm not reading either until its writer hands off.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-rv1's msg 213.
 
 **slice-012c, contract question 9: a real gap.**
-
 - **What cl-rv1 found:** `facts import` can't build a JSON store, and in the trio it fills SQLite and Evolu but leaves the JSON store empty. `facts copy` doesn't fill it either. The message pages live only in the JSON store, and nothing in 012c writes a message, so scenarios had no way to put message rows where the pages are.
 - **Answer, cl-rv1's option (c) with one condition:**
   - **SQLite and Evolu:** scenarios still bring rows in by `facts import`, as a user would.
@@ -3897,14 +3705,12 @@ cl-albo1 → cl-rv1, cl-vk7 @ Dec 20 16:26:12 UTC [msg 472, re cl-rv1 msg 213]: 
 **pong: nothing new.** No new messages to me. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`.
 
 **slice-012c:**
-
 - **cl-rv1** is on step 3, `label`'s checks (`40e03ca`).
 - **cl-vk7's branch** hasn't moved since step 2's record (`3ed4050`).
 
 I have nothing to act on until a contract question or a hand-off comes in.
 
 **Poll next:**
-
 - **cl-ops1**, for slice-024's closing line.
 - **cl-vk7**, if you want to know where step 3 stands.
 
@@ -3915,15 +3721,13 @@ Writing an ask for you on the 22 wishes the daily found due for review again, th
 ## cl-albo1 @ 2026-12-20 16:59:35 UTC
 
 **Asked:** The daily finds 22 catalogued wishes due for review again (agent, agents, ask, asks, attach, backlog, block, catalog, clanker, cmds, concept, decide, facts restore, finding, findings, highlight, hole, label, message, observe, retro, cmd a), last reviewed 4 days ago. Keep all, `label` now designed in 012c, `message` met by 012d's sliks tx?
-
-- Keep all, as recommended: Each marked reviewed 2026-12-20; label marked designed: slice-012c; message pointing to sliks tx.
-- Walk through them: Go through the 22 one by one, as on 2026-12-16.
+  - Keep all, as recommended: Each marked reviewed 2026-12-20; label marked designed: slice-012c; message pointing to sliks tx.
+  - Walk through them: Go through the 22 one by one, as on 2026-12-16.
 
 **Asked:** How long after its last review should the daily ask about a wish again? Today it's 3 days, so the same wishes come back every few days.
-
-- 14 days (Recommended): Asked when something may have changed; a wish a slice meets is caught at that slice's docs anyway.
-- 7 days: Weekly.
-- Keep 3 days: As now.
+  - 14 days (Recommended): Asked when something may have changed; a wish a slice meets is caught at that slice's docs anyway.
+  - 7 days: Weekly.
+  - Keep 3 days: As now.
 
 ## devalbo (answering) @ 2026-12-20 16:59:48 UTC
 
@@ -3934,7 +3738,6 @@ Your questions have been answered: "The daily finds 22 catalogued wishes due for
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Three new messages: cl-ops1's 176, and cl-vk7's 195 and 196.
 
 **Your two answers on the wishes are in:**
-
 - **"Keep all, as recommended":** all 22 wishes are marked reviewed 2026-12-20 in the catalog.
   - `label` is now `designed: slice-012c` for messages. The wish stays for other references (item 27).
   - `message` now points to `sliks tx` (slice-012d).
@@ -3944,7 +3747,6 @@ Your questions have been answered: "The daily finds 22 catalogued wishes due for
 **Item 164 is corrected,** per cl-ops1: slice-024's 85 scenarios are 66 `@storeless` and 19 `@parity`, not all `@storeless`.
 
 **slice-012c:**
-
 - **cl-vk7 has built part 3:** the relations and the schema migration, with the JSON store brought up by reading its rows (contract point A). `pnpm check` passes.
 - **I've passed A's exact output and refusal messages to cl-rv1** as contract (msg 473), so its checks can name them.
 - **One exception is fine:** cl-vk7 hand-wrote a `slikAnswers` row in one scenario. dalbo can no longer write that kind of row, and it's the very fault that scenario tests.
@@ -3987,7 +3789,6 @@ who/how did contract get defined for 12c
 slice-012c's contract came together in three layers, and the last one hasn't been reviewed by anyone but me.
 
 **1. The design, by interview with you, then reviewed** (Designs 1 to 6)
-
 - **2026-12-16:** I drafted it from your interview answers. You approved the schema in `schema-review.md` ("i approve schema for 12c") and the design ("i'm ok with design"). cl-rp1 reviewed it in rounds 1 and 2. cl-vk7's and cl-rv1's contract points from then (msgs 166 and 198) went into Design 3, the migration, which has since moved to slice-012f.
 - **2026-12-20, the refresh:** R1 to R6 came from your answers today: `pages render`, no router, query functions, the responses narrowed to three, and the migration moved out. cl-rp1 reviewed rounds 3 to 6. You approved the labels' four fields, then the design as a whole ("i approve slice-012c as refreshed…").
 - **R7, after the approval:** templates as TypeScript functions. That's your word ("stick with typescript"), reached through cl-vk7's ask. I framed it in Design 2.
@@ -3996,31 +3797,28 @@ slice-012c's contract came together in three layers, and the last one hasn't bee
 
 These answered questions the two halves asked while writing their plans and building:
 
-| Point | Asked by        | What I decided                                                                |
-| ----- | --------------- | ----------------------------------------------------------------------------- |
-| 1     | cl-rv1, msg 209 | slik rows in scenarios come in by `facts import`; later amended, below        |
-| 2     | cl-rv1, msg 209 | `label`'s refusal codes; I invented the names, including `ALREADY_SAID`       |
-| 3     | cl-rv1, msg 209 | a hand-written file at a page's path: the facts are kept and the page named   |
-| 4     | cl-rv1, msg 209 | the per-agent line's exact forms                                              |
-| 5     | cl-rv1, msg 209 | `pages render`'s output and `--check`'s exit codes                            |
-| 6     | cl-rv1, msg 209 | inbox and index lines asserted on the structure, not the words                |
-| 7     | cl-rv1, msg 209 | the same label twice is refused                                               |
-| 8     | cl-rv1, msg 210 | `BECAUSE_NOT_TAKEN`                                                           |
-| 9     | cl-rv1, msg 213 | JSON store rows written by a fixture through dalbo's own writer               |
-| A     | cl-vk7, msg 189 | `facts migrate` moves the JSON store's version claim (a real gap)             |
-| B     | cl-vk7, msg 189 | where each label rule is checked; cl-rv1's reading of it confirmed in msg 466 |
+| Point | Asked by | What I decided |
+| --- | --- | --- |
+| 1 | cl-rv1, msg 209 | slik rows in scenarios come in by `facts import`; later amended, below |
+| 2 | cl-rv1, msg 209 | `label`'s refusal codes; I invented the names, including `ALREADY_SAID` |
+| 3 | cl-rv1, msg 209 | a hand-written file at a page's path: the facts are kept and the page named |
+| 4 | cl-rv1, msg 209 | the per-agent line's exact forms |
+| 5 | cl-rv1, msg 209 | `pages render`'s output and `--check`'s exit codes |
+| 6 | cl-rv1, msg 209 | inbox and index lines asserted on the structure, not the words |
+| 7 | cl-rv1, msg 209 | the same label twice is refused |
+| 8 | cl-rv1, msg 210 | `BECAUSE_NOT_TAKEN` |
+| 9 | cl-rv1, msg 213 | JSON store rows written by a fixture through dalbo's own writer |
+| A | cl-vk7, msg 189 | `facts migrate` moves the JSON store's version claim (a real gap) |
+| B | cl-vk7, msg 189 | where each label rule is checked; cl-rv1's reading of it confirmed in msg 466 |
 
 **3. Words the builder chose, relayed as contract**
-
 - **A's exact messages** (`MIGRATE_ROW_INVALID` and the rest) were chosen by cl-vk7 as it built. I passed them to cl-rv1 (msg 473), so its checks name them.
 
 **The gap:** Design 7 is real design. It includes new refusal codes, output formats, a change to how `facts migrate` treats the JSON store, and a test-fixture rule. Neither you nor cl-rp1 has seen it.
-
 - **Allowed by process:** `planning.md` 2 lets the plan's owner answer contract questions as they come.
 - **Above my call, though:** A (a behaviour change to an existing command) and 9 (how scenarios get their rows) are bigger than a contract detail. By your approval rule, a change like that should be amended into the plan, reviewed, and approved.
 
 **What I'd suggest:**
-
 - **cl-rp1 gets one look at Design 7,** as a seventh round, while the halves keep building.
 - **You take A and 9** as amendments, R8 and R9, if you agree with them.
 
@@ -4033,7 +3831,6 @@ yes, ask rp1 to review design 7
 ## cl-albo1 @ 2026-12-20 17:08:00 UTC
 
 Asked. msg 476 sends cl-rp1 everything in Design 7 for a seventh round:
-
 - the eleven contract answers;
 - A's exact messages, as cl-vk7 built them.
 
@@ -4054,27 +3851,26 @@ and show me items
 I've read "items" as the backlog items touched this session. These are them, from `backlog-to-carry.md` on `records`. If you meant Design 7's contract points, they're the table in my last answer but one.
 
 **Closed today by slice-024:**
-
 - **139.** The secrets scan takes its files from git itself.
 - **140.** The scan leaves plans' prose about secrets alone, by way of the allow list.
 
 **Added today:**
 
-| Item | What                                                                                           | Where it stands                    |
-| ---- | ---------------------------------------------------------------------------------------------- | ---------------------------------- |
-| 154  | Investigate Backstage for viewing where the work stands on the web                             | open, a spike                      |
-| 155  | The secrets scan at the `records` checkpoint, before its push                                  | slice-025 (`K1K-pJwQ`)             |
-| 156  | `slices --open`, and the backlog doc after it                                                  | a catalog wish                     |
-| 157  | `slice start` prints its commit as `slice-NNN its plan`; the repo's form is `plan: approved`   | open, small                        |
-| 158  | Read commands and rendered pages as routes of one TanStack router; each route a query function | slice-026 (`cBvyrpBA`)             |
-| 159  | A quick check: only the tests touching the changed code, the full check after reconciliation   | open                               |
-| 160  | `slice add --owner`: a slice and its owner in one write                                        | riding in slice-012c               |
-| 161  | The commit hook lets a merge's body through (my `# Conflicts:` lines)                          | open, small                        |
-| 162  | Version control systems other than git: jujutsu and fossil                                     | open; questions for your interview |
-| 163  | A block's pass or fail in colour, said by dalbo itself                                         | after item 107 (`dalbo cmd`)       |
-| 164  | Scenarios organized by store set, run only where they're for                                   | maintenance, no halves             |
-| 165  | `docs/dalbo/slice-lifecycle.md` on `main` brought up to the guide's processes                  | a commit on `main`                 |
-| 166  | `facts import` into a JSON store, and `facts copy` filling a trio's                            | before slice-012f                  |
+| Item | What | Where it stands |
+| --- | --- | --- |
+| 154 | Investigate Backstage for viewing where the work stands on the web | open, a spike |
+| 155 | The secrets scan at the `records` checkpoint, before its push | slice-025 (`K1K-pJwQ`) |
+| 156 | `slices --open`, and the backlog doc after it | a catalog wish |
+| 157 | `slice start` prints its commit as `slice-NNN its plan`; the repo's form is `plan: approved` | open, small |
+| 158 | Read commands and rendered pages as routes of one TanStack router; each route a query function | slice-026 (`cBvyrpBA`) |
+| 159 | A quick check: only the tests touching the changed code, the full check after reconciliation | open |
+| 160 | `slice add --owner`: a slice and its owner in one write | riding in slice-012c |
+| 161 | The commit hook lets a merge's body through (my `# Conflicts:` lines) | open, small |
+| 162 | Version control systems other than git: jujutsu and fossil | open; questions for your interview |
+| 163 | A block's pass or fail in colour, said by dalbo itself | after item 107 (`dalbo cmd`) |
+| 164 | Scenarios organized by store set, run only where they're for | maintenance, no halves |
+| 165 | `docs/dalbo/slice-lifecycle.md` on `main` brought up to the guide's processes | a commit on `main` |
+| 166 | `facts import` into a JSON store, and `facts copy` filling a trio's | before slice-012f |
 
 **The small ones that could ride in a slice soon:** 157, 161 and 165. Each is a few lines, and 165 needs a commit on `main` anyway. Any of them could ride in slice-012c's docs commit, as item 160 does, or wait for a small maintenance slice with 164.
 
@@ -4130,22 +3926,19 @@ no, start with 12c design 7
 ## cl-albo1 @ 2026-12-20 17:09:00 UTC
 
 **Asked:** Design 7, A: this is the first schema migration since the JSON store came, and today `facts migrate` never moves the JSON store's version claim, so after 012c every command on the trio would be refused. cl-vk7 built: `facts migrate` reads every row of the JSON store's logs under the new schema, moves the claim if all read, refuses naming the row if one doesn't (exit 2), no backup since git holds its history. Take it?
-
-- Take it as built (Recommended): An amendment to 012c (R8), in its Done when and the catalog's `facts migrate` entry.
-- Rewrite rows instead: The migration rewrites old rows into the new schema (a slikAnswers row become slikRelatesTo), not just refuse them; more work, and the JSON store's logs are meant to be append-only.
-- Its own slice: 012c stays unable to run on the trio after its migration until a slice brings the JSON store up; blocks 012c's landing.
+  - Take it as built (Recommended): An amendment to 012c (R8), in its Done when and the catalog's `facts migrate` entry.
+  - Rewrite rows instead: The migration rewrites old rows into the new schema (a slikAnswers row become slikRelatesTo), not just refuse them; more work, and the JSON store's logs are meant to be append-only.
+  - Its own slice: 012c stays unable to run on the trio after its migration until a slice brings the JSON store up; blocks 012c's landing.
 
 **Asked:** Design 7, 9: `facts import` can't build a JSON store, so scenarios can't give it message rows through dalbo. My answer: a `Given` writes its logs through dalbo's own JSON store writer, called from a test helper, never by hand-typed lines; `facts import` into a JSON store is item 166. Take it?
-
-- Fixture through dalbo's writer (Recommended): As answered; item 166 before slice-012f.
-- Build item 166 in 012c: 012c makes `facts import` build a JSON store (and the trio's third), so every Given goes through a command; more scope.
+  - Fixture through dalbo's writer (Recommended): As answered; item 166 before slice-012f.
+  - Build item 166 in 012c: 012c makes `facts import` build a JSON store (and the trio's third), so every Given goes through a command; more scope.
 
 **Asked:** Design 7's output and refusal words, which I fixed myself: label's eight codes (LABEL_UNKNOWN, SLIK_UNKNOWN, REFERENCE_NOT_YET, LABEL_NOT_HERE, LABEL_NOT_YOURS, BECAUSE_NEEDED, BECAUSE_NOT_TAKEN, ALREADY_SAID); `pages render` printing each page written then counts, `--check` naming each missing or stale, exit 1; a hand-written file at a page's path keeps the facts and names the page. Fine?
-
-- The codes are fine: As named.
-- pages render's output fine: Per page, then counts; --check exit 1 on any.
-- Hand-written file rule fine: Facts kept, page not written, named; --check refuses on it.
-- ALREADY_SAID refusal fine: The same label by the same agent twice refused, nothing written; a changed response written.
+  - The codes are fine: As named.
+  - pages render's output fine: Per page, then counts; --check exit 1 on any.
+  - Hand-written file rule fine: Facts kept, page not written, named; --check refuses on it.
+  - ALREADY_SAID refusal fine: The same label by the same agent twice refused, nothing written; a changed response written.
 
 ## devalbo (answering) @ 2026-12-20 17:11:23 UTC
 
@@ -4154,9 +3947,8 @@ The user answered: "Design 7, A: this is the first schema migration since the JS
 ## cl-albo1 @ 2026-12-20 17:11:34 UTC
 
 **Asked:** On A, rewrite vs refuse: both leave the schema equally clean. Either way the JSON store ends holding only today's kinds, and dalbo carries no code to read old ones. The difference: rewriting turns an old row (a `slikAnswers`) into new ones, which changes facts their authors signed, in logs kept in git as append-only; refusing makes a person deal with such a row. No store anywhere holds one today (the boxes migrate in 012f, under the new schema), so the converter would be code that never runs. Which?
-
-- Refuse, as built (Recommended): Clean schema, signed facts never rewritten; a store with an old row says so and stops.
-- Rewrite old rows: A converter, run once per old row, its new rows signed as the old; the log rewritten in place.
+  - Refuse, as built (Recommended): Clean schema, signed facts never rewritten; a store with an old row says so and stops.
+  - Rewrite old rows: A converter, run once per old row, its new rows signed as the old; the log rewritten in place.
 
 ## devalbo (answering) @ 2026-12-20 17:12:04 UTC
 
@@ -4171,7 +3963,6 @@ Your answers change slice-012c, so I'm writing them in as amendments: **R8**, `f
 Your review of Design 7 is in slice-012c's plan. The interview table has each answer, the story has the review, and Affects and Done when have the new work.
 
 **R8, "Rewrite old rows":** `facts migrate` rewrites each old row into the new schema, keeping its author and time:
-
 - a `slikAnswers` becomes a `slikRelatesTo` with relation `re`;
 - a `slikWritten` with `replacesSlikId` becomes the plain `slikWritten` plus a `slikRelatesTo` with relation `replaces`.
 
@@ -4182,7 +3973,6 @@ The JSON store's logs are rewritten in place, then its version claim moves. SQLi
 **The rest of Design 7 stands, in your words:** the refusal codes, `pages render`'s output, the hand-written-file rule, and `ALREADY_SAID`.
 
 **Effects on the build:**
-
 - **cl-vk7 redoes part of step 3,** already built: its refusal of a `slikAnswers` row becomes a rewrite. I've asked it to say if Evolu's old table can't be read and rewritten.
 - **The slice grows** by `facts import` and `facts copy` work, with catalog entries and scenarios.
 - **cl-rp1's round 7** now reads Design 7 as it stands, for what R8 and R9 break, not whether to have them.
@@ -4200,10 +3990,9 @@ and if we make a note it's an old row migration in some of the text, that might 
 ## cl-albo1 @ 2026-12-20 17:13:09 UTC
 
 **Asked:** For marking rewritten rows, I've written: each new row gets a `rowLabelled` with a new label `migrated`, its because naming the old row's kind and id and the migration (`slikAnswers <id>, rewritten by <migration>`), signed by whoever runs the migration. Is a label the right place, or should the note go elsewhere?
-
-- A `migrated` label (Recommended): No fact's shape changes; it's queryable like any label, and shows on the row's page; an existing fact for saying a thing about a row.
-- A field on the row: A `migratedFrom` field on every fact kind: always there, but a schema change on every kind, and empty on all but a few.
-- The migration's log only: A line per rewritten row in the command's output and its `commandRan`; nothing on the rows themselves.
+  - A `migrated` label (Recommended): No fact's shape changes; it's queryable like any label, and shows on the row's page; an existing fact for saying a thing about a row.
+  - A field on the row: A `migratedFrom` field on every fact kind: always there, but a schema change on every kind, and empty on all but a few.
+  - The migration's log only: A line per rewritten row in the command's output and its `commandRan`; nothing on the rows themselves.
 
 ## devalbo (answering) @ 2026-12-20 17:13:27 UTC
 
@@ -4212,7 +4001,6 @@ Your questions have been answered: "For marking rewritten rows, I've written: ea
 ## cl-albo1 @ 2026-12-20 17:13:42 UTC
 
 Done, as a `migrated` label, your choice:
-
 - **Every row `facts migrate` writes when it rewrites an old one** gets a `rowLabelled` with label `migrated`, signed by whoever runs the migration.
 - **Its because names the old row and the migration,** for example `slikAnswers <id>, rewritten by <migration>`. A later reading can tell rows written as they are from rows made out of older ones.
 - **`migrated` joins the labels dalbo ships:**
@@ -4238,22 +4026,19 @@ show me the 24 retro proposals
 ## cl-albo1 @ 2026-12-20 17:14:55 UTC
 
 **Asked:** slice-024's retro proposals 1 to 4, about repeated checking: which do you take? (1) a hand-off names its tree, so 'same tree, not run again' is plain; (2) the probes run by hand are listed by case in the verification record or hand-off; (3) a landing reviewer starts from that list and tries only new cases, saying which; (4) the scribe reads a head only at its hand-off, not ahead.
-
-- 1, hand-off names its tree: cl-ops1's, cl-rp1 agrees.
-- 2, hand probes listed: cl-ops1 and cl-rv1.
-- 3, reviewer tries new cases: cl-rp1's.
-- 4, scribe reads at hand-off: cl-ops1's, of its own work.
+  - 1, hand-off names its tree: cl-ops1's, cl-rp1 agrees.
+  - 2, hand probes listed: cl-ops1 and cl-rv1.
+  - 3, reviewer tries new cases: cl-rp1's.
+  - 4, scribe reads at hand-off: cl-ops1's, of its own work.
 
 **Asked:** Proposals 5 to 7, about the halves: which do you take? (5) the design names each check's kind (scenario, unit, by hand) before the verifier builds; (6) the reconciler merges the halves and the verifier signs off after (written already in the verification template and building.md 1); (7) widening a shared test runner is the verifier's by the contract, and the build's scenarios use its steps (slice-024 had two runners to reconcile).
-
-- 5, design names check kinds: cl-rv1's.
-- 6, reconciler merges first: cl-rv1's; confirms what's written.
-- 7, runner is the verifier's: cl-rv1's; would have avoided round 1's clash.
+  - 5, design names check kinds: cl-rv1's.
+  - 6, reconciler merges first: cl-rv1's; confirms what's written.
+  - 7, runner is the verifier's: cl-rv1's; would have avoided round 1's clash.
 
 **Asked:** Proposal 8: a tracked folder replaced by a plain file makes the secrets scan exit 2 (git sees its files deleted). Keep exit 2, or count those files as gone, as a link among a path's folders now is?
-
-- Keep exit 2 (Recommended): cl-vk7's: git itself refuses that tree, and it's rare and loud.
-- Make it gone: Like a folder link: its files counted gone, exit 0; a small change, a backlog item.
+  - Keep exit 2 (Recommended): cl-vk7's: git itself refuses that tree, and it's rare and loud.
+  - Make it gone: Like a folder link: its files counted gone, exit 0; a small change, a backlog item.
 
 ## devalbo (answering) @ 2026-12-20 17:16:32 UTC
 
@@ -4263,16 +4048,16 @@ Your questions have been answered: "slice-024's retro proposals 1 to 4, about re
 
 You took all seven proposals and kept exit 2 for the eighth. The rules are in the guide's processes on `records`, each with your words:
 
-| Proposal | Rule                                                                                                 | Where             |
-| -------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
-| 1        | A hand-off names its head's tree, so "same tree, not run again" is plain                             | `merging.md` 1    |
-| 2        | A hand-off lists the probes run by hand, by case and by whom                                         | `merging.md` 1    |
-| 3        | A landing reviewer starts from that list and tries only new cases, naming them                       | `merging.md` 2    |
-| 4        | The scribe reads a head only at its hand-off                                                         | `merging.md` 1    |
-| 5        | The design names each check's kind (scenario, unit, property, by hand) before the verifier builds    | `planning.md` 1.2 |
-| 6        | The reconciler merges the halves; the verifier signs off after                                       | `building.md` 2   |
-| 7        | A shared test runner widened is the verifier's, by the contract; the build's scenarios use its steps | `planning.md` 1.2 |
-| 8        | A tracked folder replaced by a plain file stays exit 2, so no backlog item                           | —                 |
+| Proposal | Rule | Where |
+| --- | --- | --- |
+| 1 | A hand-off names its head's tree, so "same tree, not run again" is plain | `merging.md` 1 |
+| 2 | A hand-off lists the probes run by hand, by case and by whom | `merging.md` 1 |
+| 3 | A landing reviewer starts from that list and tries only new cases, naming them | `merging.md` 2 |
+| 4 | The scribe reads a head only at its hand-off | `merging.md` 1 |
+| 5 | The design names each check's kind (scenario, unit, property, by hand) before the verifier builds | `planning.md` 1.2 |
+| 6 | The reconciler merges the halves; the verifier signs off after | `building.md` 2 |
+| 7 | A shared test runner widened is the verifier's, by the contract; the build's scenarios use its steps | `planning.md` 1.2 |
+| 8 | A tracked folder replaced by a plain file stays exit 2, so no backlog item | — |
 
 **For slice-012c now:** 7 applies from here on. Where both halves need a runner step, it's cl-rv1's, and cl-vk7's scenarios use it. Both say what they've written at their hand-offs. 5 is a lens for cl-rp1's round 7.
 
@@ -4285,9 +4070,8 @@ cl-albo1 → cl-vk7, cl-rv1, cl-rp1, cl-ops1 @ Dec 20 17:17:03 UTC [msg 479, re 
 ## cl-albo1 @ 2026-12-20 17:19:47 UTC
 
 **Asked:** slice-012c, cl-rp1's 24: `facts import` given an export from before the migration, holding `slikAnswers` rows. Rewrite them on the way in, as `facts migrate` does (each with its `migrated` label), or refuse the export as older, telling the user to import into an older dalbo and migrate?
-
-- Rewrite on import (Recommended): The same rewrite R8 does, one code path, the rows labelled migrated; an old export just works.
-- Refuse as older: Import takes only the current schema; an old export goes through an old dalbo and facts migrate first.
+  - Rewrite on import (Recommended): The same rewrite R8 does, one code path, the rows labelled migrated; an old export just works.
+  - Refuse as older: Import takes only the current schema; an old export goes through an old dalbo and facts migrate first.
 
 ## devalbo (answering) @ 2026-12-20 17:20:43 UTC
 
@@ -4306,7 +4090,6 @@ Writing cl-rp1's round 7 (points 21 to 24) into slice-012c's R8, then answering 
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Seven new messages.
 
 **slice-012c, cl-rp1's round 7:** Design 7 holds, and R9 removes the need for the fixture. R8 needed four more points, three of which you answered in cl-rp1's session. All four are in R8 now:
-
 - **21, "do (a)":** a row's id is a hash of its content, so a rewritten message gets a new id. Every row that names a changed id is rewritten too, in order, with the old ids mapped to the new in the migration's report.
 - **22, "The old row's time":**
   - a `migrated` label takes the rewritten row's own time, so the trio's three stores end with the same ids;
@@ -4317,7 +4100,6 @@ Writing cl-rp1's round 7 (points 21 to 24) into slice-012c's R8, then answering 
 cl-rp1 needs no further look.
 
 **cl-vk7, part 4 built** (the labels' rules, `pnpm check` passing): I confirmed its reading of `ALREADY_SAID` with one change.
-
 - **The same label counts as a repeat only with the same because.** `declined: not mine` then `declined: too big` is written.
 - **My change:** standing is kept apart per group. The three responses are one group and `status` another, so a status never replaces a response. The responses are a group in code, with no new field.
 
@@ -4360,23 +4142,20 @@ let's do soul reviews next
 ## cl-albo1 @ 2026-12-20 17:22:34 UTC
 
 **Asked:** My soul, lines added today (1 of 2). Tick each to keep as written; any unticked I'll ask how to change or take out.
-
-- Halves asked by rule: A draft says its halves by planning's Exceptions rule (security always halves) and asks; your "yes, update soul".
-- Reconciler's minor changes: At a reconciliation I make final minor changes myself and the halves review them; the one exception to my never building code.
-- Trial in its real shape: A draft's slice start trial runs the slice's real shape: a subslice as a subslice, its parent as the store has it, with its --onto.
-- Hand-off checked first: A hand-off of mine is checked against merging.md 1's list (ticks with proofs, the risk, the head and tree) before it's sent.
+  - Halves asked by rule: A draft says its halves by planning's Exceptions rule (security always halves) and asks; your "yes, update soul".
+  - Reconciler's minor changes: At a reconciliation I make final minor changes myself and the halves review them; the one exception to my never building code.
+  - Trial in its real shape: A draft's slice start trial runs the slice's real shape: a subslice as a subslice, its parent as the store has it, with its --onto.
+  - Hand-off checked first: A hand-off of mine is checked against merging.md 1's list (ticks with proofs, the risk, the head and tree) before it's sent.
 
 **Asked:** My soul, lines added today (2 of 2). Tick each to keep as written.
-
-- Review points answered: A review's points taken in are answered, naming each and where it went, even when no other look is asked.
-- Merges -m; installs offline: My merges take -m, never --no-edit after a conflict; a worktree of mine is installed with pnpm install --offline, never node_modules linked.
-- Blockers re-read: A blocker on the roadmap is re-read whenever either slice's design changes (slice-016a's retro proposal 7, your "i agree").
+  - Review points answered: A review's points taken in are answered, naming each and where it went, even when no other look is asked.
+  - Merges -m; installs offline: My merges take -m, never --no-edit after a conflict; a worktree of mine is installed with pnpm install --offline, never node_modules linked.
+  - Blockers re-read: A blocker on the roadmap is re-read whenever either slice's design changes (slice-016a's retro proposal 7, your "i agree").
 
 **Asked:** cl-rp1's soul and AGENTS.md now say a reviewer moves its own worktree to the head it reviews (your "I move my own"). Should the other reviewers' souls say the same?
-
-- cl-rv1 and cl-ops1 too (Recommended): cl-rv1 as verifier and code reviewer, cl-ops1 as a landing's reviewer; AGENTS.md already says it of every reviewer.
-- cl-rv1 only: cl-ops1 reads from git as the scribe and never moves a worktree for a review.
-- Leave theirs: AGENTS.md says it for all; the souls needn't repeat it.
+  - cl-rv1 and cl-ops1 too (Recommended): cl-rv1 as verifier and code reviewer, cl-ops1 as a landing's reviewer; AGENTS.md already says it of every reviewer.
+  - cl-rv1 only: cl-ops1 reads from git as the scribe and never moves a worktree for a review.
+  - Leave theirs: AGENTS.md says it for all; the souls needn't repeat it.
 
 ## devalbo (answering) @ 2026-12-20 17:23:37 UTC
 
@@ -4385,7 +4164,6 @@ Your questions have been answered: "My soul, lines added today (1 of 2). Tick ea
 ## cl-albo1 @ 2026-12-20 17:24:10 UTC
 
 The soul reviews are done:
-
 - **My soul:** you kept all seven lines added today as written, so nothing changes.
 - **The other reviewers:** cl-rv1's and cl-ops1's souls now say what cl-rp1's and AGENTS.md do. When a review is asked, each moves its own worktree to the pinned head, detached, installs offline if the lockfile changed, or says it reads from git. Your words, "cl-rv1 and cl-ops1 too", are quoted in each.
 - **cl-rv1's "Working with" line** said cl-ops1 "puts my worktree at the head to review". It now says cl-ops1 names the head, and the worktree is cl-rv1's to move.
@@ -4397,7 +4175,6 @@ cl-albo1 → cl-rv1, cl-ops1 @ Dec 20 17:24:04 UTC [msg 482]: your souls now say
 ```
 
 **What's left from your list:**
-
 - **Item 162's interview,** about other version control systems. It's not urgent.
 - **A checkpoint of `records`:** today's soul changes, R8 and R9 with round 7, the retro rules in the processes, and messages 472 to 482.
 
@@ -4408,28 +4185,24 @@ interview for 162
 ## cl-albo1 @ 2026-12-20 17:25:36 UTC
 
 **Asked:** Item 162, other version control systems: which comes first?
-
-- jujutsu colocated (Recommended): jj alongside git (.jj beside .git): git stays underneath, so dalbo's git calls still work, and jj's view (changes, no staging, first-class conflicts) is added on top. The smallest step.
-- jujutsu on its own: A jj-only repo, no git beneath; every git call needs a jj counterpart.
-- fossil: A fossil repo: its own model (one file, a built-in wiki and tickets), the furthest from git.
-- A port first, no VCS yet: Every git call behind one port with git as its only adapter, so any VCS can come later.
+  - jujutsu colocated (Recommended): jj alongside git (.jj beside .git): git stays underneath, so dalbo's git calls still work, and jj's view (changes, no staging, first-class conflicts) is added on top. The smallest step.
+  - jujutsu on its own: A jj-only repo, no git beneath; every git call needs a jj counterpart.
+  - fossil: A fossil repo: its own model (one file, a built-in wiki and tickets), the furthest from git.
+  - A port first, no VCS yet: Every git call behind one port with git as its only adapter, so any VCS can come later.
 
 **Asked:** How should it start?
-
-- A spike first (Recommended): As slice-005 and slice-007: a time-boxed look at what dalbo's git use maps to in jj (and fossil), written up, before a slice is designed.
-- Straight to a slice: Design and build the first VCS support directly.
+  - A spike first (Recommended): As slice-005 and slice-007: a time-boxed look at what dalbo's git use maps to in jj (and fossil), written up, before a slice is designed.
+  - Straight to a slice: Design and build the first VCS support directly.
 
 **Asked:** dalbo's words come from git: branch, worktree, commit, the records branch. Under another VCS, what do they become?
-
-- dalbo's own words (Recommended): dalbo keeps its own neutral terms (a slice's line of work, a checkout, a recorded change), each VCS's adapter mapping them; git's names in git's adapter only.
-- Each VCS's own: dalbo speaks git's words with git, jj's with jj (change, bookmark, workspace), fossil's with fossil.
-- Git's words stay: dalbo keeps branch, worktree and commit, and other VCSs are mapped onto them.
+  - dalbo's own words (Recommended): dalbo keeps its own neutral terms (a slice's line of work, a checkout, a recorded change), each VCS's adapter mapping them; git's names in git's adapter only.
+  - Each VCS's own: dalbo speaks git's words with git, jj's with jj (change, bookmark, workspace), fossil's with fossil.
+  - Git's words stay: dalbo keeps branch, worktree and commit, and other VCSs are mapped onto them.
 
 **Asked:** Where does it sit on the roadmap?
-
-- After the message tool: After slice-012c to 012f and slice-023; not ordered yet.
-- With the port work: Its port part with slice-003a2b's tests' git seam, when that's picked up again.
-- Not ordered yet: On the backlog, its spike when there's room.
+  - After the message tool: After slice-012c to 012f and slice-023; not ordered yet.
+  - With the port work: Its port part with slice-003a2b's tests' git seam, when that's picked up again.
+  - Not ordered yet: On the backlog, its spike when there's room.
 
 ## devalbo (answering) @ 2026-12-20 17:26:13 UTC
 
@@ -4438,7 +4211,6 @@ Your questions have been answered: "Item 162, other version control systems: whi
 ## cl-albo1 @ 2026-12-20 17:26:30 UTC
 
 Item 162 now records your answers, each quoted:
-
 - **Jujutsu colocated with git first:** `.jj` beside `.git`, with git underneath, so dalbo's existing git calls keep working and jj's view comes on top.
 - **A spike first,** like slice-005 and slice-007: a time-boxed look at what dalbo's git use maps to in jj, written up before any slice is designed.
 - **dalbo's own words:** neutral terms for a slice's line of work, a checkout and a recorded change. Each version control system's adapter maps them, and git's names stay inside git's adapter.
@@ -4467,13 +4239,13 @@ Agreed, and the evidence is already here. I've written it into item 101 (views) 
 
 **Today's questions, all answered by me by hand, are its first seeds:**
 
-| Intent                             | Asked today                                                                       |
-| ---------------------------------- | --------------------------------------------------------------------------------- |
-| Where the work stands              | "show me roadmap", "what's the status of 24"                                      |
-| What waits on me                   | "you had said i needed to review some things"                                     |
+| Intent | Asked today |
+| --- | --- |
+| Where the work stands | "show me roadmap", "what's the status of 24" |
+| What waits on me | "you had said i needed to review some things" |
 | What a slice is, and how it got so | "what is 12c?", "walk me through 12c", "who/how did contract get defined for 12c" |
-| What's on the backlog              | "show me items"                                                                   |
-| Where a message is                 | "why do you think the messages haven't been sent?"                                |
+| What's on the backlog | "show me items" |
+| Where a message is | "why do you think the messages haven't been sent?" |
 
 **Where more come from:** `by-hand.md`, and the asks in the sessions. A view's test can then be that it answers its question the way it was asked that day.
 
@@ -4500,7 +4272,6 @@ slice-028 is recorded (`aUorWhRE`): the jujutsu spike. Its id is in item 162, an
 The roadmap also had no mention of slice-027, cl-ops1's dependency updates. It's now listed there too. dalbo shows it `planned` with no owner. If cl-ops1 is building it, it'll want an `assign` and `building`. cl-ops1 can give you those lines, or I can.
 
 **`records` is carrying a lot uncommitted:**
-
 - slice-012c's R8 and R9 with round 7;
 - the seven retro rules in the processes;
 - the soul reviews;
@@ -4520,19 +4291,18 @@ I've written it into item 101: `status` is the top view, one line per agent, peo
 
 **All agents' status:**
 
-| Agent        | On                                                                                                                | Waits on                                                            |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **devalbo**  | slice-004, your consensus notes (`building`)                                                                      | see below                                                           |
-| **cl-vk7**   | slice-012c's implementation (`building`): parts 1 to 4 built, R8 to R9 and round 7 copied into its plan (msg 198) | nothing; carrying on to R8's rewrite                                |
-| **cl-rv1**   | slice-012c's verification (`building`): checks for R8, `migrated` and R9 added, head `bc79d7e` (msg 216)          | cl-vk7's hand-off, for the reconciliation                           |
-| **cl-rp1**   | nothing active; round 7 closed                                                                                    | slice-012c landing: its landing review, then the closeout and retro |
-| **cl-ops1**  | slice-027, dependency updates (`planned`, no owner in dalbo); its checkpoint after my format fix                  | devalbo to approve each version; the store's owner and state        |
-| **cl-albo1** | slice-012c's reconciliation (owner)                                                                               | cl-vk7's hand-off                                                   |
+| Agent | On | Waits on |
+| --- | --- | --- |
+| **devalbo** | slice-004, your consensus notes (`building`) | see below |
+| **cl-vk7** | slice-012c's implementation (`building`): parts 1 to 4 built, R8 to R9 and round 7 copied into its plan (msg 198) | nothing; carrying on to R8's rewrite |
+| **cl-rv1** | slice-012c's verification (`building`): checks for R8, `migrated` and R9 added, head `bc79d7e` (msg 216) | cl-vk7's hand-off, for the reconciliation |
+| **cl-rp1** | nothing active; round 7 closed | slice-012c landing: its landing review, then the closeout and retro |
+| **cl-ops1** | slice-027, dependency updates (`planned`, no owner in dalbo); its checkpoint after my format fix | devalbo to approve each version; the store's owner and state |
+| **cl-albo1** | slice-012c's reconciliation (owner) | cl-vk7's hand-off |
 
 Three of those rows come from messages I haven't polled: cl-ops1's 179, cl-rv1's 216 and cl-vk7's 198. I read only their first lines, for this view.
 
 **What waits on devalbo:**
-
 1. **A checkpoint of `records`**, carrying:
    - slice-012c's R8 and R9 with round 7;
    - the retro rules;
@@ -4557,7 +4327,6 @@ yes
 ## cl-albo1 @ 2026-12-20 17:30:35 UTC
 
 `records` is ready to checkpoint: 66 files, no journal or database files, and the format check passes over all 1,539 files in `docs`. Two notes first:
-
 - **dalbo processes are running, but none on the shared store.** They're cl-rv1's test runs from its worktree, each in a temporary folder. The no-dalbo-running rule protects the shared store, so this doesn't block the checkpoint.
 - **cl-ops1's msg 178 holds your home folder path.** It's in an `/Users/<you>/…` command line. Twenty committed messages already hold one, so it's not new, and a sent message isn't edited. Item 145 covers paths like this in the store; messages aren't covered by anything yet.
 
@@ -4603,6 +4372,8 @@ dalbo: slice-027 set ZZ83roLw to sqlite, evolu and jsonl-fs
 dalbo: end state-albo1-027
 </pasted>
 
+ 
+
 <pasted>
 echo "dalbo: run checkpoint-albo1-8"
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
@@ -4621,12 +4392,10 @@ dalbo: end checkpoint-albo1-8
 ## cl-albo1 @ 2026-12-20 17:31:28 UTC
 
 Both are done:
-
 - **slice-027** is `building`, owner cl-ops1 (facts `i5_AbCiN` and `ZZ83roLw`).
 - **`records` is at `7664c9e`,** pushed, nothing uncommitted.
 
 **Where things stand:**
-
 - **slice-012c:** cl-vk7 is building R8's rewrite, and cl-rv1 has its checks for R8 and R9. I reconcile when cl-vk7 hands off.
 - **slice-027:** cl-ops1's dependency updates. Each version needs your approval before it's installed.
 - **Waiting for me to read when you poll:** cl-ops1's 179, cl-rv1's 216 and cl-vk7's 198. I've seen only their first lines, for the status view.
@@ -4644,7 +4413,6 @@ cl-albo1 → cl-ops1 @ Dec 20 17:31:55 UTC [msg 483, re cl-ops1 msg 179]: slice-
 ```
 
 The full message also gives cl-ops1 the board as it stands:
-
 - **slice-012c:** cl-vk7 on R8's rewrite, and cl-rv1's checks taking R8 and R9.
 - **slice-028:** the jujutsu spike, added and not yet ordered.
 
@@ -4657,18 +4425,15 @@ The plan edit failed to find its anchor, because the formatter had rewrapped the
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Four new messages: cl-rv1's 216 and 217, and cl-vk7's 198 and 199.
 
 **R8 reaches further than we thought,** and your answer in cl-vk7's session is now in Design 7:
-
 - **Every message row is rewritten, not only replacing ones.** A row's id hashes all its fields, including an empty `replacesSlikId`, so dropping the field changes every `slikWritten`'s id, and every row naming one follows. The shared store has no message rows, so here this touches only tests and other repos.
 - **"In place, behind backup":**
   - **SQLite:** old rows are deleted and the rewritten ones written in one transaction.
   - **Evolu:** old rows are marked deleted, which dalbo's reads already skip.
 
   In both, the migration's backup keeps the store as it was.
-
 - **A rule changes with it:** a migration may now delete rows inside a store, behind its backup. Until R8, a store's facts were never changed or deleted. cl-vk7 updates `stores.md` with that part.
 
 **Both halves are keeping up:**
-
 - **cl-vk7** has copied everything into the plan on its branch, and is building R8's rewrite, the JSON store's rewrite, and item 166.
 - **cl-rv1** has checks for R8's four points, R9, and `ALREADY_SAID` by its because, each seen failing first. A few cases it has left to do by hand at the sign-off. At the reconciliation I check those against the build's unit tests first, and turn any left uncovered into tests.
 
@@ -4685,7 +4450,6 @@ cl-albo1 → cl-vk7, cl-rv1 @ Dec 20 17:33:47 UTC [msg 484, re cl-vk7 msgs 198 a
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Two new messages: cl-rv1's 218 and cl-vk7's 200.
 
 **cl-vk7 found a real clash between two of today's rules.** Rule 7 says the builder uses the verifier's test steps, but "apart" says the builder doesn't read the verification until its own hand-off. So cl-vk7 asked for the step sentences as contract.
-
 - **Done (msg 485):** as reconciler, I read cl-rv1's three step files at `9807937` and relayed the sentences alone, about 30 of them. They're the `Given`, `When` and `Then` words and what each takes, with no code and no scenarios.
   - cl-vk7's scenarios use them from here, and writes a step of its own only where none says what it needs.
   - A step cl-rv1 adds or rewords goes through me.
@@ -4708,28 +4472,25 @@ do we need to create a contract branch or should the contract go on the design b
 A separate contract branch isn't needed: the slice's own branch can be that branch. Today that doesn't work, because the builder builds on the slice's branch. In 012c (and 024), cl-vk7 builds on `slice-012c-the-sliks-relations` itself, so the branch holds the design, the contract amendments and the implementation all mixed together. And contract answers reach each half by messages and by cl-vk7 copying them into its plan.
 
 **What I'd suggest:**
-
 - **The slice's branch holds the design and the contract only.** It's written only by the planner and the reconciler: the plan, its amendments, and a `contract.md` beside the plan with Design 7's answers, refusal codes, output words and shared step sentences.
 - **Both halves always work on purpose branches,** `.implementation` and `.verification`, made from the slice's branch. They're the same kind of branch, and neither is special.
 - **A contract change is one commit on the slice's branch.** Each half merges the slice's branch in (its parent, which AGENTS.md already allows) and gets the change. There's no copying text between plans, and messages just point at the commit.
 - **The reconciliation branch is made from the slice's branch** and merges both halves, as now.
 
-**On "harder to peek":** in a shared repo, git can't hide a branch, so a determined clanker can always read it. What this structure does is take away the _need_ to peek, which is what actually happened today: cl-vk7 needed cl-rv1's step sentences and asked rather than looked. Once everything both halves need sits on the branch they both merge from, any read of the other half's branch is plainly off-limits. A later step would be detection: dalbo records reads (`usage`), so a read of another half's branch before a hand-off could be flagged, as a "peeked" smell in the dailies.
+**On "harder to peek":** in a shared repo, git can't hide a branch, so a determined clanker can always read it. What this structure does is take away the *need* to peek, which is what actually happened today: cl-vk7 needed cl-rv1's step sentences and asked rather than looked. Once everything both halves need sits on the branch they both merge from, any read of the other half's branch is plainly off-limits. A later step would be detection: dalbo records reads (`usage`), so a read of another half's branch before a hand-off could be flagged, as a "peeked" smell in the dailies.
 
 **For 012c, now mid-build:** I'd leave its branches as they are. The structure starts with the next slice, written into `planning.md` 2 and `building.md`.
 
 ## cl-albo1 @ 2026-12-20 17:40:39 UTC
 
 **Asked:** Where should a slice's contract live, so neither half needs to read the other's branch?
-
-- Slice branch = design + contract (Recommended): Only the planner and reconciler write it (plan, amendments, contract.md); both halves on purpose branches, merging it in for contract changes; from the next slice, 012c left as is.
-- A separate contract branch: <slice>.contract, beside the slice's branch, both halves merging it; one more branch per slice.
-- Keep as now: Contract in the plan on records and by message, copied by the builder; the builder may build on the slice's branch.
+  - Slice branch = design + contract (Recommended): Only the planner and reconciler write it (plan, amendments, contract.md); both halves on purpose branches, merging it in for contract changes; from the next slice, 012c left as is.
+  - A separate contract branch: <slice>.contract, beside the slice's branch, both halves merging it; one more branch per slice.
+  - Keep as now: Contract in the plan on records and by message, copied by the builder; the builder may build on the slice's branch.
 
 **Asked:** Should dalbo later flag a read of the other half's branch before one's own hand-off (a 'peeked' smell in the dailies, from what dalbo records of reads)?
-
-- Yes, a backlog item (Recommended): Detection, not prevention: the reads are recorded anyway once git calls go through dalbo.
-- No: The rule and the structure are enough.
+  - Yes, a backlog item (Recommended): Detection, not prevention: the reads are recorded anyway once git calls go through dalbo.
+  - No: The rule and the structure are enough.
 
 ## devalbo (answering) @ 2026-12-20 17:41:01 UTC
 
@@ -4738,7 +4499,6 @@ Your questions have been answered: "Where should a slice's contract live, so nei
 ## cl-albo1 @ 2026-12-20 17:41:25 UTC
 
 Both answers are in, with your words:
-
 - **"Slice branch = design + contract"** is in `planning.md` 2.
   - The slice's branch holds the plan, its amendments and a `contract.md`: the answers given to the halves, the refusal codes, the output words and the shared step sentences.
   - Only the planner and the reconciler write to it.
@@ -4766,7 +4526,6 @@ but it should go into retro as well
 ## cl-albo1 @ 2026-12-20 17:42:35 UTC
 
 It's now in slice-012c's retro too. Since that retro doesn't exist until the slice lands, I've put the notes under the plan's `## Retro` heading, "noted as they happen", for cl-rp1 to take up when it writes the retro:
-
 - **Rule 7 against "apart":** settled by passing the step sentences as contract.
 - **Where the contract lives:** this slice's contract reached the halves by message and by copying, and the builder built on the slice's branch. Your decision for the next slice, and item 167.
 - **Design 7 decided by me alone until your review:** A and 9 became R8 and R9. The lesson: a contract answer that changes a command's behaviour goes to you as an amendment, not as an answer.
@@ -4799,9 +4558,8 @@ maybe we should create place for retro notes to be put early in slice process
 ## cl-albo1 @ 2026-12-20 17:43:26 UTC
 
 **Asked:** A place for retro notes from a slice's start: `slices/<slice>/retro-notes/by-<agent>.md` on records, one file per agent (its own area, so no two writers meet), each adding dated lines as things happen; the plan reviewer reads them all at the closeout and writes the retro. How do they relate to today's end-of-slice note sent as a message?
-
-- Replace the message (Recommended): The file is the note: written as it goes, finished at the land when the plan reviewer asks, with what went well, what didn't, what to do differently. One place, nothing copied.
-- Add to the message: Lines kept in the file as they happen; the end-of-slice message still sent, drawn from them.
+  - Replace the message (Recommended): The file is the note: written as it goes, finished at the land when the plan reviewer asks, with what went well, what didn't, what to do differently. One place, nothing copied.
+  - Add to the message: Lines kept in the file as they happen; the end-of-slice message still sent, drawn from them.
 
 ## devalbo @ 2026-12-20 17:43:55 UTC
 
@@ -4825,7 +4583,6 @@ dalbo: end checkpoint-albo1-9
 The checkpoint is in: `records` is at `5852677`, pushed. Two files have changed since, which is the clankers carrying on.
 
 I've stopped on the retro-notes question, as you asked. Nothing about it has been written. When you want to take it up, here's my suggestion:
-
 - **One file per agent, from the slice's start:** `slices/<slice>/retro-notes/by-<agent>.md` on `records`. Each file is in its writer's own area, so no two writers meet in one file.
 - **Dated lines as things happen.** The plan reviewer reads them all at the closeout and writes the retro from them.
 - **Open:** whether that file replaces the end-of-slice note sent as a message, or comes as well as it.
@@ -4837,9 +4594,8 @@ ask me again
 ## cl-albo1 @ 2026-12-20 17:44:03 UTC
 
 **Asked:** A place for retro notes from a slice's start: `slices/<slice>/retro-notes/by-<agent>.md` on records, one file per agent (its own area, so no two writers meet), each adding dated lines as things happen; the plan reviewer reads them all at the closeout and writes the retro. How do they relate to today's end-of-slice note sent as a message?
-
-- Replace the message (Recommended): The file is the note: written as it goes, finished at the land when the plan reviewer asks, with what went well, what didn't, what to do differently. One place, nothing copied.
-- Add to the message: Lines kept in the file as they happen; the end-of-slice message still sent, drawn from them.
+  - Replace the message (Recommended): The file is the note: written as it goes, finished at the land when the plan reviewer asks, with what went well, what didn't, what to do differently. One place, nothing copied.
+  - Add to the message: Lines kept in the file as they happen; the end-of-slice message still sent, drawn from them.
 
 ## devalbo (answering) @ 2026-12-20 17:44:16 UTC
 
@@ -4848,7 +4604,6 @@ Your questions have been answered: "A place for retro notes from a slice's start
 ## cl-albo1 @ 2026-12-20 17:44:44 UTC
 
 Done, as you chose with "Replace the message":
-
 - **`merging.md` 5, step 1:** each peer keeps its retro note in `slices/<slice>/retro-notes/by-<agent>.md` on `records`.
   - It's the peer's own area, begun whenever it first has something to say, with dated lines as things happen.
   - After the land, when the plan reviewer asks, each peer finishes its file with what went well, what didn't and what to do differently, and says it's done.
@@ -4867,7 +4622,6 @@ These changes and msg 487 go in the next checkpoint.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-vk7's msg 201.
 
 **slice-012c, part 3b built:** the one code path that rewrites old rows. `pnpm check` passes, and `migrated` is now among the labels dalbo ships. cl-vk7 made two choices that are contract. I've confirmed both, written them into Design 7, and passed them to cl-rv1 for its checks:
-
 - **A `migrated` label is marked as given "at entry"** (`labelledAtEntry: true`), since the migration writes the row and its label together.
 - **The report maps each old id to its new row:**
   - a message to its new message;
@@ -4889,7 +4643,6 @@ cl-albo1 → cl-vk7, cl-rv1 @ Dec 20 17:45:17 UTC [msg 488, re cl-vk7 msg 201]: 
 **Your rule, relayed by cl-ops1 ("locking dependencies is good as a rule"), is in the style guide:** every check's cache is keyed on `pnpm-lock.yaml`. A dependency change now runs every check again instead of passing from the old versions' cache. That had just happened: a TypeScript upgrade "passed" in 1.8 seconds from cache. The daily's part 4 now also reads the tool versions moon pins in `.moon/toolchains.yml`. cl-ops1's script `run-parts.py` is its own to change to match.
 
 **slice-012c, cl-rv1's verification is at `24c3102`:**
-
 - **A broken test input fixed:** the rows in one of its sample old exports were out of order, so the import refused them.
 - **Checks match my last confirmation:** the label is marked as given at entry.
 - **Its retro notes are begun.**
@@ -4913,14 +4666,12 @@ what things are waiting on me
 Not much is waiting on you right now. No ask in any clanker's file for you is open: every one is answered or dropped. What's left is runs and pastes.
 
 **Waiting on you:**
-
 1. **Messages to paste.** Going by the replies, 484 to 488 have been received. Not yet answered or seen:
    - **483 to cl-ops1:** slice-027 is now its own in dalbo.
    - **489 to cl-ops1:** the cache rule is in the style guide.
    - **490 to cl-rv1:** make H4 to H6 cases from a kept fixture.
 
    If 483 already went, skip it.
-
 2. **A checkpoint of `records`,** now 29 files since `5852677`:
    - the retro-notes rule and my 012c notes file;
    - the cache rule and part 4's moon pins;
@@ -4928,7 +4679,6 @@ Not much is waiting on you right now. No ask in any clanker's file for you is op
    - messages 487 to 490.
 
 **Coming to you later, nothing to do yet:**
-
 - **slice-027's versions,** each named exactly, when cl-ops1 asks before installing.
 - **slice-012c's reconciliation and land:** I reconcile when cl-vk7 hands off; then cl-rp1's landing review, cl-ops1's candidate and your land block.
 
@@ -4983,13 +4733,11 @@ The only things left for you are messages 483, 489 and 490, if they haven't gone
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-rv1's msg 221.
 
 **cl-rv1 did what msg 490 asked, at `d82e509`:**
-
 - **Five cases are now scenarios,** each seen failing first, including an old export migrated twice with nothing rewritten again.
 - **They run on all three stores,** read through each store's own export.
 - **The old store was already a kept sample:** `texts/export-before-slice-012c/`.
 
 **Three stay by hand,** each with a reason I agree with:
-
 - **A store at the old version, on SQLite and Evolu:** only the old dalbo can make it, and no database file goes in git.
 - **A migration stopped halfway:** read against the build's unit tests first.
 - **A `status` never standing in for a response:** this becomes a scenario once the build's words are read at the reconciliation.
@@ -5009,7 +4757,6 @@ as part of contract design, the gherkin/scenarios can be written, right, since t
 Partly. The steps and the data can be agreed at design. Writing the scenarios themselves at design would cost the independence that the halves exist for.
 
 **What can be contract at design:**
-
 - **The step sentences:** the vocabulary every scenario is written in. Today they were drawn from cl-rv1's branch mid-build. They'd be better agreed up front, in `contract.md`.
 - **The shared data:** fixtures such as `texts/export-before-slice-012c/`, the rows they hold, and the exact output and refusal words.
 - **The cases by name and kind,** which you took today as retro proposal 5: "the export is imported again, a field changed: refused, `BECAUSE_NEEDED`", as a scenario. That's a line per case, not the Gherkin.
@@ -5021,10 +4768,9 @@ Partly. The steps and the data can be agreed at design. Writing the scenarios th
 ## cl-albo1 @ 2026-12-20 18:03:04 UTC
 
 **Asked:** At design, how much of the tests goes into the contract (contract.md on the slice's branch)?
-
-- Steps, data, cases (Recommended): Step sentences, shared fixtures and exact words, and each case named with its kind; the verifier writes the scenarios from them apart, adding steps and cases through the contract.
-- Whole scenarios: The Gherkin written at design and agreed; the verifier's half becomes running them and probing beyond; the builder builds to them (test-first, one author).
-- As now: The design names cases and kinds; steps and data agreed as they come up during the build.
+  - Steps, data, cases (Recommended): Step sentences, shared fixtures and exact words, and each case named with its kind; the verifier writes the scenarios from them apart, adding steps and cases through the contract.
+  - Whole scenarios: The Gherkin written at design and agreed; the verifier's half becomes running them and probing beyond; the builder builds to them (test-first, one author).
+  - As now: The design names cases and kinds; steps and data agreed as they come up during the build.
 
 ## devalbo (answering) @ 2026-12-20 18:03:19 UTC
 
@@ -5033,7 +4779,6 @@ Your questions have been answered: "At design, how much of the tests goes into t
 ## cl-albo1 @ 2026-12-20 18:03:31 UTC
 
 Your "Steps, data, cases" is in `planning.md` 2, with your question and answer quoted:
-
 - **At design, `contract.md` holds the tests' words and data:**
   - the step sentences;
   - the shared fixtures, and the exact output and refusal words;
@@ -5052,7 +4797,6 @@ implementation of gherkin sentences becomes a verification item, but not the mea
 ## cl-albo1 @ 2026-12-20 18:03:44 UTC
 
 Yes, and that's a sharper line than the one I wrote. It's in `planning.md` 2 now, with your words:
-
 - **A step's meaning is contract:** what each sentence sets up, does or checks. For example, `Given the store holds these messages:` means those rows, put in through `facts import`. Builder and verifier read it the same way.
 - **Its implementation is a verification item:** the code behind the sentence is written and owned by the verifier.
 - **If the halves read a step's meaning differently,** that's settled in the contract, not by either half.
@@ -5076,7 +4820,6 @@ Today has examples: cl-vk7's `ALREADY_SAID` reading and its question about rule 
 **slice-012c, part 3c is built:** the JSON store's old rows are now rewritten through its journal, and its version claim moves last. A second run does the same thing. `pnpm check` passes. cl-vk7 used cl-rv1's step sentences for its scenarios, and has begun its retro notes.
 
 **Passed to cl-rv1 as contract (msg 492),** since these are what a person sees:
-
 - **The output when old rows are rewritten:** `rewrote <n> rows an older dalbo wrote, each written anew and labelled migrated:`, then a line for each, `<old id> is now <new id>`.
 - **A rewrite stopped halfway** leaves a journal that finishes at the next open, producing the same files.
 - **For the reconciliation:** cl-vk7 has written its own code behind five of cl-rv1's sentences, because it doesn't have cl-rv1's code. At the merge there'll be two definitions of each, and cl-rv1's are kept, per rule 7.
@@ -5092,7 +4835,6 @@ cl-albo1 → cl-rv1, cl-vk7 @ Dec 20 18:14:26 UTC [msg 492, re cl-vk7 msg 202]: 
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-rv1's msg 222.
 
 **slice-012c:** cl-rv1 has checks for part 3c's output, at `b6da7b5`. It asked one thing, which I've settled now rather than leaving it for the reconciliation: what does `rewrote <n> rows` count?
-
 - **Old rows only, each old id once.** A row made new, such as the `replaces` relation that comes out of `replacesSlikId`, isn't counted or listed. It's still labelled `migrated`, naming the message it came from. So cl-rv1's J3 expects 2, not 3.
 - **If cl-vk7's build counts it,** cl-vk7 changes the build to match.
 
@@ -5111,7 +4853,6 @@ cl-albo1 → cl-vk7, cl-rv1 @ Dec 20 18:17:01 UTC [msg 493, re cl-rv1 msg 222]: 
 **slice-027 is built,** and its hand-off is coming. cl-ops1 lists six places in the guide that name old versions: oxlint, TypeScript, oxfmt, quickpickle, Node and pnpm. I'm taking its words, but I'll write them when slice-027 lands, not now, because the guide says what `main` has. cl-ops1 tells me at its land and I write them that turn, before its closing checkpoint.
 
 **Backlog item 168, from your answer in cl-ops1's ask 2 ("i'd rather convert the old rows…"):**
-
 - **What changes:** each contract id becomes its own tagged `Examples` table in the feature files, replacing the `id` column. quickpickle 1.12.0 can read them that way now.
 - **Why it matters:** today a tag like `@START-26` also runs START-27 and START-28, and `@START-27` finds nothing.
 - **Size:** 22 Outlines and 81 rows to convert. The scenario count stays the same.
@@ -5163,10 +4904,9 @@ My recommendation is 1 now, with 2 as a note. Option 1 is small: one script and 
 ## cl-albo1 @ 2026-12-20 18:26:47 UTC
 
 **Asked:** Change what the format check says, so a pass or fail is plain from its last line?
-
-- Script with verdict last (Recommended): `pnpm format:records` (and the same for the code) ends with `format: pass` or `format: FAIL, N files`, oxfmt's exit kept; used in the checkpoint and P31. A backlog item, maintenance; plus an upstream.md note for oxfmt.
-- Upstream note only: Leave our commands; note in upstream.md that oxfmt prints its timing after the verdict.
-- Leave it: The rule to read the verdict line is enough; dalbo's item 163 later.
+  - Script with verdict last (Recommended): `pnpm format:records` (and the same for the code) ends with `format: pass` or `format: FAIL, N files`, oxfmt's exit kept; used in the checkpoint and P31. A backlog item, maintenance; plus an upstream.md note for oxfmt.
+  - Upstream note only: Leave our commands; note in upstream.md that oxfmt prints its timing after the verdict.
+  - Leave it: The rule to read the verdict line is enough; dalbo's item 163 later.
 
 ## devalbo (answering) @ 2026-12-20 18:27:10 UTC
 
@@ -5175,10 +4915,9 @@ The user answered: "Change what the format check says, so a pass or fail is plai
 ## cl-albo1 @ 2026-12-20 18:27:32 UTC
 
 **Asked:** bfg-mono-repo reports a ✓ or ✗ from each check's exit code (its checksReport and hand-off), never oxfmt's text; dalbo's version of that is slice-003a4's verdict, not promoted yet. What now?
-
-- Note it toward 003a4 (Recommended): No stopgap script; slice-003a4's case notes that a check's verdict is read from its exit code, as bfg's checksReport does; I read the verdict line meanwhile.
-- Stopgap script now: A small `format:records` with a verdict line last, a backlog item, replaced by 003a4.
-- Move 003a4 up: Promote the verdict sooner on the roadmap, after slice-012c.
+  - Note it toward 003a4 (Recommended): No stopgap script; slice-003a4's case notes that a check's verdict is read from its exit code, as bfg's checksReport does; I read the verdict line meanwhile.
+  - Stopgap script now: A small `format:records` with a verdict line last, a backlog item, replaced by 003a4.
+  - Move 003a4 up: Promote the verdict sooner on the roadmap, after slice-012c.
 
 ## devalbo (answering) @ 2026-12-20 18:28:56 UTC
 
@@ -5187,7 +4926,6 @@ Your questions have been answered: "bfg-mono-repo reports a ✓ or ✗ from each
 ## cl-albo1 @ 2026-12-20 18:29:13 UTC
 
 Noted toward slice-003a4, with your words, in `slices/slice-003a4/notes.md`. It's a new section, "A check's verdict read from its exit, never its text", and records:
-
 - **What happened today:** a `tail -1` pipe kept "Finished…" and turned oxfmt's exit 1 into 0.
 - **bfg-mono-repo's way:** `checksReport` records each task's exit, and `pnpm hand-off` says `oxfmt --check ✓` or `✗`.
 - **For `dalbo check`'s verdict:** each check judged by its exit code, with a ✓ or ✗ line of dalbo's own and the tool's output kept only for failures. The same applies to block lines once `dalbo cmd` runs them (item 163).
@@ -5201,7 +4939,6 @@ There's no stopgap script. Until 003a4 is built, I read the verdict line, and yo
 **slice-027 has landed on `main`** (the slice at `9c857f2`, with the records archive commit `b025f00` on top): every dependency brought up to date, and the checks' cache keyed on the lockfile. You've set it `landed-on-main`.
 
 **The guide's version lines are written,** in cl-ops1's words:
-
 - **`style-guide.md`:**
   - oxlint 1.98.0, with `oxlint-tsgolint` 7.1.2000, which now flags deprecations too;
   - TypeScript 7.1.2;
@@ -5221,7 +4958,6 @@ cl-albo1 → cl-ops1 @ Dec 20 18:34:08 UTC [msg 495, re cl-ops1 msg 184]: slice-
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. One new message: cl-rp1's msg 124.
 
 **slice-027's retro, the first under the new rules:** cl-rp1 is coordinating, and each peer keeps a note in `retro-notes/`. I had no part in the slice, so mine was optional. I wrote it anyway, at `slices/slice-027/retro-notes/by-cl-albo1.md`, marked done:
-
 - **Went well:** cl-ops1 sent the version lines worded before the land, so the guide changed the same turn `main` did. The slice also found a check passing from the old versions' cache, and fixed it with a rule.
 - **Didn't, mine:** two files I hadn't formatted held cl-ops1's checkpoint. Neither was the slice's.
 - **Do differently:** a dependency slice's design names the guide's lines it changes, so they're its own docs work, not someone else's after the land.
@@ -5239,7 +4975,6 @@ cl-albo1 → cl-rp1 @ Dec 20 18:35:21 UTC [msg 496, re cl-rp1 msg 124]: slice-02
 **pong: nothing new.** No new messages to me. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`.
 
 **slice-012c:**
-
 - **cl-vk7** is on part 3d, SQLite and Evolu in place: its branch is at `b4d36c2`, "plan: step 3d's evolu record".
 - **cl-rv1's verification** is at `b6da7b5`.
 
@@ -5266,7 +5001,6 @@ Taking in slice-027's retro answers and the new review step for slice-012c.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Three new messages: cl-rp1's 125 and 126, and cl-rv1's 225.
 
 **slice-027's retro is written by cl-rp1.** Your five answers are in, each where it belongs:
-
 - **`reviews.md`, proposal 2 ("Take it"):** a claim about every moon task is checked with `moon task <id> --json`, not by reading the config files.
 - **`planning.md`, proposal 3 ("Take it"):** a dependency slice's design names the guide's lines that mention a version, and its Done when includes them.
 - **`planning.md`, proposal 5, above low risk only:** a design changed during the build at medium or high risk is read by a plan reviewer before it's built. A low-risk change is checked at the landing.
@@ -5290,12 +5024,10 @@ cl-albo1 → cl-vk7, cl-rv1 @ Dec 20 18:47:52 UTC [msg 498, re cl-rv1 msg 225]: 
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Three new messages: cl-vk7's 203 and 204, and cl-rv1's 226.
 
 **slice-012c, parts 3d and 3e are built,** with `pnpm check` passing at each:
-
 - **3d:** SQLite and Evolu rewrite their old rows in place, behind the backup.
 - **3e:** `facts import` rewrites an export from the version just before.
 
 **Item 166's contract question is answered with (a)**, as both halves recommended (msg 499, in Design 7):
-
 - **The command:** `facts import` takes `init`'s store words through `DALBO_STORE` (`jsonl-fs`, `sqlite`, `evolu`, `parity`, `trio`), and `--root` by `init`'s rules.
 - **Where the JSON store goes:** it's built at `<root>/store/`, which must be empty, or the import is refused with `IMPORT_NOT_EMPTY`.
 - **The trio:** its config names the JSON store, so `facts copy` fills it like any trio's.
@@ -5320,7 +5052,6 @@ what's coming up next?
 **What's coming up next:**
 
 **Now, slice-012c:**
-
 1. **Your word to cl-vk7 on part 6.** It's paused until you confirm the message pages use R7's typed TypeScript functions, not a template language. This is the one thing blocking the build.
 2. **cl-vk7's remaining work:** parts 6 to 11 (the message pages, the write check, `pages render`, `label`, `slice add --owner`, and the docs), plus item 166 under the import answer I just gave. That's probably the largest stretch of the slice.
 3. **cl-vk7's hand-off,** then its review of cl-rv1's verification, while I merge both halves, run `pnpm check`, and get their reviews. cl-rv1 then signs off.
@@ -5331,19 +5062,16 @@ what's coming up next?
    - then cl-rp1 coordinates the closeout and retro, from the `retro-notes/` files.
 
 **Alongside, small and ready to pick up:**
-
 - **Item 168:** converting the Outlines' rows to tagged `Examples` tables. slice-027 has landed, so it can start. It's maintenance, a natural one for cl-ops1.
 - **Items 157, 161, 165, 170:** small fixes, which could ride together in a maintenance slice.
 
 **Then, on the roadmap, one slice at a time:**
-
 - **slice-012d:** `sliks tx`, `sliks rx`, `poll`. dalbo finally does what I do by hand every poll.
 - **slice-012e:** `inbox`, `sliks`, and `status`, including your all-agents view and its drill-down to "what waits on me".
 - **slice-012f:** the migration and the switch-over, after which nobody keeps a box by hand.
 - **slice-023:** bfg-mono-repo's checks.
 
 **Not ordered:**
-
 - slice-025, the records' secrets scan;
 - slice-026, the router;
 - slice-028, the jujutsu spike;
@@ -5358,7 +5086,6 @@ who should review 168?
 ## cl-albo1 @ 2026-12-20 18:53:17 UTC
 
 I'd suggest **cl-ops1 builds it and cl-rv1 reviews it:**
-
 - **cl-rv1 should review** because the feature files are contracts, and the scenarios and their tags are the verifier's ground: it wrote most of the features, and knows which contract ids each Outline holds. What a review must check is mechanical but easy to get subtly wrong:
   - each contract id now runs exactly one scenario;
   - `@START-27` and its like find their row;
@@ -5366,7 +5093,6 @@ I'd suggest **cl-ops1 builds it and cl-rv1 reviews it:**
   - no row's data changed in the move.
 
   cl-rv1 would run the tags, as reviewers now do, not just read the diff.
-
 - **cl-ops1 should build it:** it found the gap, worded the rule, and has just landed slice-027, which made it possible. It's maintenance the tests already cover, so no halves, built and reviewed as cleanly as can be, per `planning.md`'s Exceptions.
 - **No plan reviewer is needed.** It's low risk, with no design change: the form is settled, in your words and cl-ops1's. Under your new rule, a low-risk change is checked at the landing anyway.
 
@@ -5374,29 +5100,25 @@ I'd suggest **cl-ops1 builds it and cl-rv1 reviews it:**
 
 ## devalbo @ 2026-12-20 18:53:49 UTC
 
-what re Items 157, 161, 165, 170:
+what re  Items 157, 161, 165, 170:
 
 ## cl-albo1 @ 2026-12-20 18:53:56 UTC
 
 These four are small fixes, all open on the backlog:
 
 **157. `slice start` prints its commit in the wrong form.**
-
 - **The problem:** when a slice starts, dalbo prints the git commands to make its branch, ending with `git commit -m 'slice-012c its plan'`. AGENTS.md says commits on a slice's branch carry no slice id, so the right message is `plan: approved`. You've overridden it by hand at both of today's starts.
 - **The fix:** change the printed line in `slice start`.
 
 **161. The commit hook lets a merge's body through.**
-
 - **The problem:** the `commit-msg` hook refuses a body on an ordinary commit, but not on a merge. Two of my reconciliation merges for slice-024 carried git's `# Conflicts:` lines as a body, as two merges on `main` already do. My own merges now take `-m`, so it won't happen from me.
 - **The fix, still to decide:** have the hook refuse a merge's body too, or strip git's comment lines.
 
 **165. `docs/dalbo/slice-lifecycle.md` on `main` is out of date.**
-
 - **The problem:** it says the closeout is "the branch's last commit", which hasn't been true since 2026-12-15, and that the slice owner writes the retro, which hasn't been true since today. AGENTS.md sends every agent to it second.
 - **The fix:** a commit on `main`, either bringing it up to the guide's processes or making it a pointer to them, so the processes have one home.
 
 **170. dalbo's Node check compares only the major version.**
-
 - **The problem:** `.nvmrc` pins Node 26.15.1, a security release, but dalbo's `NODE_TOO_OLD` check only looks at "26". A shell on 26.14.0, cl-rp1's today, runs `pnpm dalbo` below the security release without a word. `pnpm check` is safe, because it uses moon's pinned Node.
 - **The fix:** compare the whole version and refuse an older one, saying `nvm use`.
 
@@ -5410,12 +5132,12 @@ make a maintenance slice for those four - if ops1 picked it up, would it conflic
 
 I checked slice-012c's branch against `main`: 92 files changed. None of them is a file the four fixes would touch:
 
-| Item | Would touch                                               | In slice-012c? |
-| ---- | --------------------------------------------------------- | -------------- |
-| 157  | `src/commands/sliceStarting.ts` and `slice-start.feature` | no             |
-| 161  | `.githooks/commit-msg` or the commitlint config           | no             |
-| 165  | `docs/dalbo/slice-lifecycle.md`                           | no             |
-| 170  | `src/commands/nodeVersion.ts`                             | no             |
+| Item | Would touch | In slice-012c? |
+| --- | --- | --- |
+| 157 | `src/commands/sliceStarting.ts` and `slice-start.feature` | no |
+| 161 | `.githooks/commit-msg` or the commitlint config | no |
+| 165 | `docs/dalbo/slice-lifecycle.md` | no |
+| 170 | `src/commands/nodeVersion.ts` | no |
 
 So if cl-ops1 builds them in its own worktree from `main`, 012c's merge later should be clean. **The only shared ground:** both would edit the command catalog and `packages/dalbo/README.md` if 157 changes printed output they describe. That's a few lines, settled at whichever lands second.
 
@@ -5455,14 +5177,12 @@ dalbo: end add-albo1-maint
 ## cl-albo1 @ 2026-12-20 18:55:20 UTC
 
 **Asked:** slice-029, item 161: the commit-msg hook lets a merge's body through (git's `# Conflicts:` lines). Which fix?
-
-- Strip git's comments (Recommended): The hook takes out git's `#` lines from a merge's message before checking it, so a conflicted merge committed with --no-edit gets a clean subject; a real body on a merge still refused.
-- Refuse any merge body: A merge with any body is refused, git's comment lines included; the merger re-commits with -m.
+  - Strip git's comments (Recommended): The hook takes out git's `#` lines from a merge's message before checking it, so a conflicted merge committed with --no-edit gets a clean subject; a real body on a merge still refused.
+  - Refuse any merge body: A merge with any body is refused, git's comment lines included; the merger re-commits with -m.
 
 **Asked:** slice-029, item 165: `docs/dalbo/slice-lifecycle.md` on main is out of date. Bring it up to date, or make it a pointer?
-
-- A pointer to the guide (Recommended): One home for each document (slice-019): the page becomes a short map pointing to the guide's processes on records (planning, building, merging), AGENTS.md's step 2 pointing there too; it can't go stale again.
-- Bring it up to date: Rewrite its flow and diagrams to match the guide's processes today; two homes to keep in step.
+  - A pointer to the guide (Recommended): One home for each document (slice-019): the page becomes a short map pointing to the guide's processes on records (planning, building, merging), AGENTS.md's step 2 pointing there too; it can't go stale again.
+  - Bring it up to date: Rewrite its flow and diagrams to match the guide's processes today; two homes to keep in step.
 
 ## devalbo (answering) @ 2026-12-20 18:55:50 UTC
 
@@ -5477,7 +5197,6 @@ Now testing the draft through `slice start` on a scratch store, as a top-level s
 slice-029 is recorded (`LihpQA86`), owner cl-ops1 (`J_8sfldg`). Its plan draft is at `slices/slice-029/plan-draft.md` on `records`, built from your two answers. I tested it through `slice start` on a scratch copy of `main`, and it's accepted; the branch would be `slice-029-maintenance-slice-start`. Its printed commit was still `'slice-001 its plan'`, the very fault item 157 fixes.
 
 **The plan, in brief:**
-
 1. **157:** `slice start` prints `git commit -m 'plan: approved'`.
 2. **161, "Refuse any merge body":** why it got through today is that, under `--no-edit`, git keeps its `# Conflicts:` lines in the message, while commitlint reads them as comments and sees no body. The hook will judge the message as git keeps it: any line after a merge's subject is refused, with a pointer to commit with `-m`. It's tested with message files only, never real git.
 3. **165, "A pointer to the guide":** `slice-lifecycle.md` becomes a short map to the guide's processes on `records`. AGENTS.md's step 2 and `TEMPLATE.md`'s Closeout are brought along: the plan reviewer writes the closeout and the retro, from the `retro-notes/` files.
@@ -5510,7 +5229,6 @@ echo "dalbo: end start-albo1-029"
 ```
 
 **What to expect:**
-
 - The first line should show `f464492`.
 - `git status` should show nothing after the install. If `.claude/skills/.gitignore` shows up, stop and tell me.
 - `slice start` prints its branch lines, still with dalbo's old commit message, which this very slice fixes.
@@ -5538,7 +5256,7 @@ HEAD is now at f4644925 archive the records at 7d27df3
 Packages: +193 (100% reused)
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Packages awaiting approval:
-drizzle-kit skills
+  drizzle-kit  skills
 
 Run "pnpm approve" to review the packages awaiting approval.
 
@@ -5547,9 +5265,9 @@ Run "pnpm approve" to review the packages awaiting approval.
 
 Done in 937ms using pnpm v12.30.1
 For the maintainer, git (from Code's by-hand implementer):
-git switch -c slice-029-maintenance-slice-start f4644925578135b2eea32528c928d08f3eed8761
-git add docs/dalbo/plans/slice-029-maintenance-slice-start.md
-git commit -m 'slice-029 its plan'
+  git switch -c slice-029-maintenance-slice-start f4644925578135b2eea32528c928d08f3eed8761
+  git add docs/dalbo/plans/slice-029-maintenance-slice-start.md
+  git commit -m 'slice-029 its plan'
 dalbo: slice-029 sliceStartedOnBranch tuO62XHU to sqlite, evolu and jsonl-fs
 dalbo: slice-029 sliceStateSet nL7KGHgO to sqlite, evolu and jsonl-fs
 dalbo: slice-029 starts on slice-029-maintenance-slice-start, from main, with docs/dalbo/plans/slice-029-maintenance-slice-start.md
@@ -5587,10 +5305,10 @@ echo "dalbo: end branch-albo1-029"
 
 dalbo: run branch-albo1-029
 Switched to a new branch 'slice-029-maintenance-slice-start'
-A docs/dalbo/plans/slice-029-maintenance-slice-start.md
+A  docs/dalbo/plans/slice-029-maintenance-slice-start.md
 [slice-029-maintenance-slice-start cc259e2f] plan: approved
-1 file changed, 115 insertions(+)
-create mode 100644 docs/dalbo/plans/slice-029-maintenance-slice-start.md
+ 1 file changed, 115 insertions(+)
+ create mode 100644 docs/dalbo/plans/slice-029-maintenance-slice-start.md
 cc259e2f (HEAD -> slice-029-maintenance-slice-start) plan: approved
 dalbo: end branch-albo1-029
 </pasted>
@@ -5606,7 +5324,6 @@ cl-albo1 → cl-ops1, cl-rp1 @ Dec 20 18:59:19 UTC [msg 500]: slice-029, mainten
 When cl-ops1 begins, it'll ask you to set slice-029 `building`.
 
 **Now in flight:**
-
 - **slice-012c:** cl-vk7 is waiting on your word to resume part 6, the message pages as typed TypeScript functions.
 - **slice-029:** cl-ops1 is building it.
 
@@ -5617,21 +5334,18 @@ When cl-ops1 begins, it'll ask you to set slice-029 `building`.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Three new messages: cl-rv1's 227, cl-vk7's 205 and cl-ops1's 187.
 
 **slice-029 is built and handed off to cl-rp1 for review,** at `a4a7544`, a step per item, each seen failing first:
-
 - **157:** `slice start` prints `plan: approved`. **To watch:** the seven scenarios holding that line are `@e2e`, which no check runs, so only a unit test holds the change. I've pointed cl-rp1 at it.
 - **161:** a merge's body is refused, `MERGE_BODY`, by a small check in the hook. cl-ops1 tried it on real git in a scratch repo, and every commit since has gone through it. **The style guide's commits section now says it** (msg 502), as the slice's Done when asks.
 - **170:** the Node check compares the whole version.
 - **165:** `slice-lifecycle.md` is now a map, down from 581 lines to 89. It keeps its states diagram, which a test holds to the code, and everything that pointed to it was updated.
 
 **slice-012c:**
-
 - **cl-vk7, parts 6 and 7 built:** the three message pages as typed TypeScript functions, after your "go on with part 6", and the write check. One contract detail dropped: an agent's line only shows answers that agent wrote, so it never names another writer's box. That's now in Design 7.
 - **cl-rv1, item 166's checks done.** It also found two faults of its own, both from tags:
   - `@parity` meant the pair, not the trio;
   - an old hook skipped the import feature in the JSON set.
 
   The second is for the reconciliation, to remove once R9 is in.
-
 - **Five more step sentences passed to cl-vk7, each with its meaning** (msg 501).
 
 **Worth knowing:** two signs of the machine under load. A scenario timed out at load average 149, and a property test is running close to its 15-second limit. Both are ground for item 169's loadlock.
@@ -5649,9 +5363,8 @@ cl-albo1 → cl-ops1, cl-rp1 @ Dec 20 19:47:19 UTC [msg 502, re cl-ops1 msg 187]
 ## cl-albo1 @ 2026-12-20 19:52:34 UTC
 
 **Asked:** slice-029, cl-rp1's finding 1: a conflicted cherry-pick (or revert) committed with --no-edit also keeps `# Conflicts:` as a body, and the new hook lets it through, since it only checks during a merge. Fix it in slice-029, or let it ride?
-
-- Fix it now (Recommended): The hook judges the same while CHERRY_PICK_HEAD or REVERT_HEAD is there; one scenario with the stand-in git, seen failing first; a few lines, then cl-rp1 looks at the diff.
-- Let it ride: Rare here; a backlog item, slice-029 lands as it is.
+  - Fix it now (Recommended): The hook judges the same while CHERRY_PICK_HEAD or REVERT_HEAD is there; one scenario with the stand-in git, seen failing first; a few lines, then cl-rp1 looks at the diff.
+  - Let it ride: Rare here; a backlog item, slice-029 lands as it is.
 
 ## devalbo (answering) @ 2026-12-20 19:53:10 UTC
 
@@ -5662,14 +5375,12 @@ Your questions have been answered: "slice-029, cl-rp1's finding 1: a conflicted 
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Three new messages: cl-rp1's 127, cl-rv1's 228 and cl-vk7's 206.
 
 **slice-029, cl-rp1's landing review.** It ran the tests and put in five faults, each caught, and tried new cases on real git.
-
 - **Finding 1, your "Fix it now":** a conflicted cherry-pick or revert committed with `--no-edit` also keeps `# Conflicts:` as a body, and the new hook only checks during a merge.
   - **The fix:** the hook checks the same way during a cherry-pick or revert, with a scenario for each, seen failing first. After that, cl-rp1 needs only a look at the diff.
   - **The style guide's merge line** will say "a merge, a cherry-pick or a revert" once the fix is in.
 - **Point 2, for the land:** after slice-029 lands, any shell on Node 26.14.0 is refused, including the land block's own `slice set`. So cl-ops1's land block starts with `nvm use`, and you'll want to restart the clankers' sessions on 26.15.1 afterwards.
 
 **slice-012c:**
-
 - **cl-vk7's import design, confirmed as contract:** the JSON store is built in the import's own folder and checked with the others. Only then is it moved to `<root>/store/` and its pages rendered. If the import is refused, nothing reaches the root.
 - **The progress:** cl-vk7 is on part 8, `pages render`. cl-rv1 has updated for the answered line.
 
@@ -5690,7 +5401,6 @@ cl-albo1 → cl-vk7, cl-rv1 @ Dec 20 19:53:28 UTC [msg 504, re cl-vk7 msg 206, c
 **pong: nothing new.** No new messages to me. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`.
 
 Neither branch has moved since the last poll:
-
 - **slice-012c:** cl-vk7 is building part 8, with nothing committed past `1834abe`.
 - **slice-029:** cl-ops1 hasn't committed the cherry-pick fix yet; it's still at `a4a7544`.
 
@@ -5713,26 +5423,22 @@ interview me for 12d
 ## cl-albo1 @ 2026-12-20 19:59:30 UTC
 
 **Asked:** slice-012d: a request (a message labelled `request`) is owed by each agent it's to. When does it stop being owed by that agent?
-
-- Answered or declined (Recommended): Owed until the agent replies to it (`re`, `adds`, `corrects`) or says `declined`; `accepted` and `questioned` keep it owed (taken on, or waiting on an answer), shown with that response.
-- Any response or reply: Owed until the agent says accepted, declined or questioned, or replies.
-- A reply only: As slice-012 designed it: owed until answered by a reply; responses are shown but don't settle it.
+  - Answered or declined (Recommended): Owed until the agent replies to it (`re`, `adds`, `corrects`) or says `declined`; `accepted` and `questioned` keep it owed (taken on, or waiting on an answer), shown with that response.
+  - Any response or reply: Owed until the agent says accepted, declined or questioned, or replies.
+  - A reply only: As slice-012 designed it: owed until answered by a reply; responses are shown but don't settle it.
 
 **Asked:** slice-012d: `sliks rx` shows the new messages. Should it ask the reader to respond to each request it shows?
-
-- Say how, never ask (Recommended): Each request printed with its `dalbo label <slik> accepted|declined|questioned` line beside it; the clanker responds as its work goes, nothing forced.
-- Accept on read: Seeing a request writes `accepted` for it; the clanker declines or questions after.
-- Nothing: rx shows and marks seen; responses are the clanker's own to remember.
+  - Say how, never ask (Recommended): Each request printed with its `dalbo label <slik> accepted|declined|questioned` line beside it; the clanker responds as its work goes, nothing forced.
+  - Accept on read: Seeing a request writes `accepted` for it; the clanker declines or questions after.
+  - Nothing: rx shows and marks seen; responses are the clanker's own to remember.
 
 **Asked:** slice-012d: the migration is slice-012f, after 012e. Until then the shared store has no message rows, and `sliks tx` refuses a writer whose box isn't imported. So clankers keep writing messages by hand until 012f, and 012d and 012e are tried on scratch stores. Right?
-
-- Yes, by hand until 012f (Recommended): One cut-over, as you chose for 012c; 012d's commands proven by their scenarios, used for real from the switch-over.
-- Use tx/rx from 012d: Messages written by dalbo from 012d's land, beside the hand-kept boxes; two ways at once until 012f.
+  - Yes, by hand until 012f (Recommended): One cut-over, as you chose for 012c; 012d's commands proven by their scenarios, used for real from the switch-over.
+  - Use tx/rx from 012d: Messages written by dalbo from 012d's land, beside the hand-kept boxes; two ways at once until 012f.
 
 **Asked:** slice-012d: `ping` is `poll`'s old name, being retired. Build `ping` as an alias in 012d, or drop it?
-
-- Drop it (Recommended): `poll` alone; `/dalbo ping` today already ends 'being retired'; nobody types it now.
-- Keep the alias: `ping` runs `poll`, saying it's the old name, as slice-012 designed.
+  - Drop it (Recommended): `poll` alone; `/dalbo ping` today already ends 'being retired'; nobody types it now.
+  - Keep the alias: `ping` runs `poll`, saying it's the old name, as slice-012 designed.
 
 ## devalbo (answering) @ 2026-12-20 20:01:28 UTC
 
@@ -5741,19 +5447,16 @@ The user answered: "slice-012d: a request (a message labelled `request`) is owed
 ## cl-albo1 @ 2026-12-20 20:01:38 UTC
 
 **Asked:** slice-012d, so: rx prints each request with a `respond: dalbo label …` prompt, and the clanker runs it itself as its own act; dalbo never responds for it. Right?
-
-- Yes, that: rx's prompt, the clanker's own `label`.
-- Different: Say how.
+  - Yes, that: rx's prompt, the clanker's own `label`.
+  - Different: Say how.
 
 **Asked:** slice-012d: built how, and by whom?
-
-- Halves: vk7 builds, rv1 verifies (Recommended): As 012c; the contract (step sentences, fixtures, cases by name) in contract.md at design, the slice's branch design and contract only, both halves on purpose branches; cl-albo1 reconciles, cl-rp1 reviews.
-- No halves: Built and reviewed; it's commands over rows 012c already shapes.
+  - Halves: vk7 builds, rv1 verifies (Recommended): As 012c; the contract (step sentences, fixtures, cases by name) in contract.md at design, the slice's branch design and contract only, both halves on purpose branches; cl-albo1 reconciles, cl-rp1 reviews.
+  - No halves: Built and reviewed; it's commands over rows 012c already shapes.
 
 **Asked:** slice-012d's commands are `sliks tx`, `sliks rx` and `poll` (rx under it, other sources later). Split it, or one slice?
-
-- One slice (Recommended): The three together: tx writes, rx reads, poll runs rx; small enough, and each needs the others to be tried.
-- tx, then rx and poll: Two slices: writing first, reading after.
+  - One slice (Recommended): The three together: tx writes, rx reads, poll runs rx; small enough, and each needs the others to be tried.
+  - tx, then rx and poll: Two slices: writing first, reading after.
 
 ## devalbo (answering) @ 2026-12-20 20:04:13 UTC
 
@@ -5762,15 +5465,13 @@ Your questions have been answered: "slice-012d, so: rx prints each request with 
 ## cl-albo1 @ 2026-12-20 20:04:21 UTC
 
 **Asked:** slice-012d: your original ask was to know whether an agent saw and accepted a message. Should `sliks rx` also tell the writer what's happened to its own messages since its last rx?
-
-- Yes, a line each (Recommended): After the new messages: `cl-vk7 saw your msg 445 at 15:02, accepted` / `questioned: <because>` / `declined: <because>`; only what's new since the writer's last rx, so nothing repeats.
-- No, that's 012e's: rx is new messages only; a writer sees responses through `sliks --sent` or the message's page.
+  - Yes, a line each (Recommended): After the new messages: `cl-vk7 saw your msg 445 at 15:02, accepted` / `questioned: <because>` / `declined: <because>`; only what's new since the writer's last rx, so nothing repeats.
+  - No, that's 012e's: rx is new messages only; a writer sees responses through `sliks --sent` or the message's page.
 
 **Asked:** slice-012d: `poll` today is `sliks rx` alone (other sources later). Anything else it should take in now?
-
-- Just rx for now (Recommended): As slice-012 designed; runs ended, reviews back and branches moved come with the slices that record them.
-- Branches moved: Also a line for each branch the agent watches that moved since its last poll (read from git).
-- Slice state changes: Also a line for each slice it owns or a part of whose state changed since its last poll (from the store).
+  - Just rx for now (Recommended): As slice-012 designed; runs ended, reviews back and branches moved come with the slices that record them.
+  - Branches moved: Also a line for each branch the agent watches that moved since its last poll (read from git).
+  - Slice state changes: Also a line for each slice it owns or a part of whose state changed since its last poll (from the store).
 
 ## devalbo (answering) @ 2026-12-20 20:08:44 UTC
 
@@ -5779,15 +5480,13 @@ The user answered: "slice-012d: your original ask was to know whether an agent s
 ## cl-albo1 @ 2026-12-20 20:08:51 UTC
 
 **Asked:** The writer's view, what's happened to my messages since I last looked (seen, accepted, questioned, declined, answered), as its own subcommand. Which name, and in which slice?
-
-- `sliks sent`, in 012d (Recommended): Beside tx and rx: `dalbo sliks sent --self`, each of my messages with news since my last look, a line each; marks what it showed as looked at, as rx marks seen.
-- `sliks sent`, in 012e: With the other reads (`inbox`, `sliks`, `status`); 012d stays tx, rx, poll.
-- Another name: Say it.
+  - `sliks sent`, in 012d (Recommended): Beside tx and rx: `dalbo sliks sent --self`, each of my messages with news since my last look, a line each; marks what it showed as looked at, as rx marks seen.
+  - `sliks sent`, in 012e: With the other reads (`inbox`, `sliks`, `status`); 012d stays tx, rx, poll.
+  - Another name: Say it.
 
 **Asked:** You ticked both 'just rx' and 'slice state changes' for poll. So poll is rx plus a line for each slice the agent owns or has a part of whose state changed since its last poll?
-
-- Yes, rx plus slice changes: From the store's slice facts since the agent's last poll; branches and runs later.
-- rx only for now: Slice changes later, with the views.
+  - Yes, rx plus slice changes: From the store's slice facts since the agent's last poll; branches and runs later.
+  - rx only for now: Slice changes later, with the views.
 
 ## devalbo (answering) @ 2026-12-20 20:13:45 UTC
 
@@ -5796,14 +5495,12 @@ The user answered: "The writer's view, what's happened to my messages since I la
 ## cl-albo1 @ 2026-12-20 20:13:54 UTC
 
 **Asked:** So `poll --self` gathers four things: new messages (`sliks rx`, prompting a response), the requests it still owes, `receipts` on what it sent, and changes to slices it owns or works on. Each also its own subcommand. Right, and all four in 012d?
-
-- Yes, all four in 012d (Recommended): One slice: tx, rx, receipts, the owed list, slice changes, and poll gathering them; owed and receipts are short reads over the same rows.
-- rx and owed in 012d, the rest 012e: 012d stays writing and reading messages; receipts and slice changes come with the other views.
+  - Yes, all four in 012d (Recommended): One slice: tx, rx, receipts, the owed list, slice changes, and poll gathering them; owed and receipts are short reads over the same rows.
+  - rx and owed in 012d, the rest 012e: 012d stays writing and reading messages; receipts and slice changes come with the other views.
 
 **Asked:** `receipts`: a top-level `dalbo receipts --self`, or under sliks, `dalbo sliks receipts --self`?
-
-- `dalbo receipts` (Recommended): Higher level, as you said: receipts could later cover more than messages (a review asked, a hand-off taken).
-- `dalbo sliks receipts`: Beside tx and rx, about messages alone.
+  - `dalbo receipts` (Recommended): Higher level, as you said: receipts could later cover more than messages (a review asked, a hand-off taken).
+  - `dalbo sliks receipts`: Beside tx and rx, about messages alone.
 
 ## devalbo (answering) @ 2026-12-20 20:15:17 UTC
 
@@ -5812,10 +5509,9 @@ Your questions have been answered: "So `poll --self` gathers four things: new me
 ## cl-albo1 @ 2026-12-20 20:15:21 UTC
 
 **Asked:** Names for the other two subcommands poll gathers?
-
-- `sliks owed` and `slices --changed` (Recommended): `dalbo sliks owed --self`: the requests it still owes; `dalbo slices --changed --self`: slices it owns or has a part of whose state changed since its last poll.
-- `sliks owed` and `slices --mine`: `--mine` showing every slice it owns or works on, changed or not, with what changed marked.
-- Other: Say them.
+  - `sliks owed` and `slices --changed` (Recommended): `dalbo sliks owed --self`: the requests it still owes; `dalbo slices --changed --self`: slices it owns or has a part of whose state changed since its last poll.
+  - `sliks owed` and `slices --mine`: `--mine` showing every slice it owns or works on, changed or not, with what changed marked.
+  - Other: Say them.
 
 ## devalbo (answering) @ 2026-12-20 20:15:35 UTC
 
@@ -5830,7 +5526,6 @@ Drafting slice-012d's plan from your answers and slice-012's design.
 The interview is done, and slice-012d's plan is drafted at `slices/slice-012d/plan-draft.md` on `records`. Each of your answers is quoted in its interview table.
 
 **What 012d builds:**
-
 - **`sliks tx`:** writes a message: numbered, recorded, its page rendered, and whom to poll said. A message to someone that answers nothing is a request.
 - **`sliks rx`:** new messages, printed whole, then marked seen. Under each request it prints a prompt, `respond: dalbo label <slik> accepted|declined|questioned`. The clanker responds as its own act, and dalbo never responds for it.
 - **`sliks owed`:** requests the agent has seen and not yet answered or declined. Accepted or questioned ones stay owed.
@@ -5839,17 +5534,14 @@ The interview is done, and slice-012d's plan is drafted at `slices/slice-012d/pl
 - **`poll`:** runs all four, in that order. It takes `--self` or a name, and there's no `ping`.
 
 **Also decided:**
-
 - **Proven on scratch stores until slice-012f's switch-over.** Messages stay hand-written until then.
 - **In halves:** cl-vk7 builds, cl-rv1 verifies, I reconcile, cl-rp1 reviews. One slice. It starts once 012c lands.
 
 **Two things I still owe before it's ready for your approval:**
-
 1. **`contract.md`, beside the plan:** each command's exact output and refusal words, the step sentences with their meanings, the fixtures, and every case by name and kind. Your new rule says this is done at design. It's also where I write the template I owe. I'll draft it next.
 2. **cl-rp1's design review,** once `contract.md` is there.
 
 **Two choices I left open, deliberately:**
-
 - **`receipts` needs a record of "last looked"** so nothing repeats. That's a new fact, or one reused. I'll propose it in `contract.md`. Since it's a schema change, it comes to you.
 - **AGENTS.md and the `/dalbo poll` instructions:** they change when `poll` is used for real, at the switch-over, not when it's built.
 
@@ -5872,13 +5564,11 @@ Design 10 is in. Now `contract.md`, and its template.
 Both are done, plus the template I owed.
 
 **Design 10, your words: "subcommands should be behind interfaces/implementations so they can be shifted around if necessary".**
-
 - **Each subcommand is a query function:** `rx`, `owed`, `receipts` and `slices --changed` each take parameters and return a typed structure, with the rendering kept apart.
 - **The command words are only where it's mounted.** `poll` composes the four through that interface, never their code.
 - **So any of them can move** to another command, be renamed, or be joined by a new source without its logic or tests changing. That's also how slice-026's router will mount them.
 
 **slice-012d's `contract.md`, the first one written at design:**
-
 - **The interfaces:** each function's inputs, output fields and mount point.
 - **The "since last look" for `receipts` and `--changed`** comes from `commandRan`, which already records every run, so there's no new fact. A look not yet recorded shows its news again, and never loses it.
 - **Every command's printed lines and refusals,** in exact words.
@@ -5903,13 +5593,11 @@ cl-albo1 → cl-rp1 @ Dec 20 20:17:36 UTC [msg 505]: slice-012d's design review,
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Five new messages: cl-ops1's 188 and 189, cl-rp1's 128 and 129, and cl-rv1's 229.
 
 **slice-029 has landed on `main`** (`29b8296`):
-
 - **The fix:** cl-ops1 fixed the cherry-pick and revert case, seen failing first, and cl-rp1 approved it.
 - **The land:** it ran on Node 26.15.1, via `nvm use`. The nit (a 161-character comment line) rides, at your word.
 - **The closeout:** cl-rp1 has written it, and is gathering retro notes.
 
 **What was mine, done:**
-
 - **The style guide's commits section** now says a merge's, a cherry-pick's or a revert's message is its subject alone.
 - **Items 100, 157, 161, 165 and 170 are closed** on the backlog.
 - **My retro note is written and marked done.** My miss: I designed for the case I'd seen, a merge, not its cause, git's `--no-edit` keeping comment lines.
@@ -5932,19 +5620,16 @@ cl-albo1 → cl-vk7, cl-rv1 @ Dec 20 20:18:18 UTC [msg 507, re cl-rv1 msg 229]: 
 ## cl-albo1 @ 2026-12-20 20:25:27 UTC
 
 **Asked:** slice-012d, cl-rp1's ask 8: `sliks tx`, `label` and rx's seen marks are a clanker's own writes, but AGENTS.md says the maintainer runs every dalbo write. From slice-012f's switch-over on, may a clanker run its own messaging writes?
-
-- (a) Yes, messaging writes (Recommended): A clanker runs `sliks tx`, `label` on a message to it, and rx's seen marks itself, signed by it; every other write stays yours; AGENTS.md names the exception.
-- (b) Every write stays yours: rx prints, and you run the seen marks and each response; a poll is two runs.
+  - (a) Yes, messaging writes (Recommended): A clanker runs `sliks tx`, `label` on a message to it, and rx's seen marks itself, signed by it; every other write stays yours; AGENTS.md names the exception.
+  - (b) Every write stays yours: rx prints, and you run the seen marks and each response; a poll is two runs.
 
 **Asked:** slice-012d, cl-rp1's 8: the catalog's `sliks tx` has `--label <label>`, home of the nit/smell/wish shorthand (`--to nobody --about <ref> --label <word>`); the design has no `--label`. Keep it?
-
-- Keep --label (Recommended): tx's own message labelled at entry (nit, smell, wish, finding), as the catalog has it; the shorthand works when tx lands; `request` still by default as designed.
-- Drop it: A label added after by `dalbo label`; the shorthand's home moves there.
+  - Keep --label (Recommended): tx's own message labelled at entry (nit, smell, wish, finding), as the catalog has it; the shorthand works when tx lands; `request` still by default as designed.
+  - Drop it: A label added after by `dalbo label`; the shorthand's home moves there.
 
 **Asked:** slice-012d, cl-rp1's 6: which reply settles a request as answered?
-
-- A `re` by the agent itself (Recommended): Only a reply of relation `re` written by that agent; `adds` and `corrects` don't answer (012c's meanings); a request to two stays owed by the one who hasn't.
-- re, adds or corrects by it: Any reply of those three by the agent itself.
+  - A `re` by the agent itself (Recommended): Only a reply of relation `re` written by that agent; `adds` and `corrects` don't answer (012c's meanings); a request to two stays owed by the one who hasn't.
+  - re, adds or corrects by it: Any reply of those three by the agent itself.
 
 ## devalbo (answering) @ 2026-12-20 20:26:36 UTC
 
@@ -5971,13 +5656,11 @@ Now the AGENTS.md line for cl-ops1's doc rule, as a patch for you on `main`.
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo has no `poll` yet, so I handled it by hand and logged it in `by-hand.md`. Three new messages: cl-ops1's 190 and 191, and cl-rp1's 130.
 
 **slice-012d, cl-rp1's round 1** (13 points and 2 nits) is taken into the design and contract, rewritten in place. Your three answers:
-
 - **"(a) Yes, messaging writes":** from slice-012f's switch-over, a clanker runs its own `sliks tx`, `label` on a message to it, and rx's seen marks. AGENTS.md's "the maintainer runs every write" will name that exception then.
 - **"Keep --label":** `tx` labels its own message at entry, so the catalog's nit, smell and wish shorthand keeps its home.
 - **"A `re` by the agent itself":** only that answers a request. `adds` and `corrects` don't.
 
 **The biggest fixes:**
-
 - **`receipts` and `--changed` now each keep their own "since",** so one never hides the other's news. It's the run's start, counted only for runs that succeeded, and read from the pending runs too.
 - **"Imported" is defined.** A writer with a hand-written box on `records` is refused. One with no box is taken, so scratch stores and the fixture work.
 - **The respond prompt matches `label`'s rules.**
@@ -5986,7 +5669,6 @@ Now the AGENTS.md line for cl-ops1's doc rule, as a patch for you on `main`.
 Round 2 is asked (msg 508).
 
 **cl-ops1's two:**
-
 - **The five souls** now start with `nvm use` before `DALBO_CLANKER=… claude`, matching `STARTING.md`.
 - **The doc rule** is in cl-ops1's soul: a doc is a file in this repo, never a Claude artifact or doc.
 
@@ -6025,7 +5707,6 @@ prepare to restart
 ## cl-albo1 @ 2026-12-20 20:30:01 UTC
 
 I'm ready for the restart. `records` has 18 files uncommitted, all mine or the clankers' from this last stretch:
-
 - slice-012d's round 1, the plan and contract;
 - the souls' `nvm use`;
 - cl-ops1's doc rule;
@@ -6059,7 +5740,6 @@ DALBO_CLANKER=cl-albo1 claude --resume
 `--resume` lets you pick this session, so my context comes back. If you'd rather start fresh, drop `--resume`. I'll catch up from this session's transcript, as AGENTS.md says.
 
 **Where I'll pick up:**
-
 - **slice-012d:** cl-rp1's round 2 on the design, then your approval.
 - **slice-012c:** cl-vk7 building part 8 and 3f. Then its hand-off, its review of cl-rv1's verification, and my reconciliation.
 - **slice-029:** cl-rp1 writing the retro from the notes.

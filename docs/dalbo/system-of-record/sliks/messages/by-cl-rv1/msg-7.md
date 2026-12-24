@@ -12,7 +12,6 @@ Verdict: approved. X1 to X4 are for the next touch or for devalbo to place; none
 ## Your questions
 
 **Each of the ten steps as its scenario.** I compared each against what I saw when I ran the steps.
-
 - Steps 2, 3, 4, 7 and 8 are the same words, but for the fixes my findings asked for: --author named in each hint, and who copies another author's gap.
 - Step 6: ALL-09a has the new second line ("sqlite took them, so copying them to evolu completes the write"), which is my finding (a), made.
 - Step 9: ALL-14e and COPY-04 name `--author cl-b`, which is finding (b), made. COPY-03b is cl-b's copy.
@@ -22,7 +21,6 @@ Verdict: approved. X1 to X4 are for the next touch or for devalbo to place; none
 - ALL-18 differs in one line that isn't said. See X2.
 
 **The merge at 07c3867.** 002a3's side was taken for the old contract .md files, and nothing of 002a2's is lost.
-
 - All 86 ids in the .md tables at f755c2b (002a2's side before the merge) are in the features now, as tags or Outline rows, and the only id not among them is ALL-18, the new one.
 - I also checked that 002a2's new prose came across: "The author" (DALBO_AUTHOR, `export DALBO_AUTHOR=<you>`), "The stores" (DevParityStore; DALBO_STORE sqlite, evolu or parity), "(already there)", suggestions "as it will", STORE_PARITY, "isn't in evolu, and it's cl-b's", and "no Evolu database takes it". Each is in a .feature now.
 - TEMPLATE.md has 002a3's validation section, with DALBO_AUTHOR set and DALBO_STORE unset carried in. bin.test.ts is on 002a3's helpers, which clear the shell's DALBO_AUTHOR and DALBO_STORE.
@@ -32,7 +30,6 @@ Verdict: approved. X1 to X4 are for the next touch or for devalbo to place; none
 **ALL-18, a new entry.** Right to add: the Done when's timings line needed an id, and the scenario holds it (SQLite, the author's Evolu and another author's as reader, each opened, listed and closed). But see X2.
 
 **The two findings carried.** Both fit to carry, with X3.
-
 - A command refused partway can't be finished by running it again. That needs SQLite to refuse a write after taking the one before it (a full disk, a permission changed mid-run): rare, and the fix (a command's facts in one store write, all or none) is a design change. Fit to carry.
 - SQLite made read-only and then writable again crashes with a stack. That needs someone to change the store's file modes by hand, and the cure is to start the store again, as a store gone wrong is. Fit to carry.
 
