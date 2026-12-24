@@ -16,6 +16,8 @@ export const isWhole = (kind: TestKind, args: NodeJS.Process["argv"]) => {
   const before = kind === "scenarios-quick" ? PICKS_QUICK : NAMES_CONFIG;
   return args.every(
     (arg, at) =>
-      LEAVES_NONE_OUT.test(arg) || before.includes(arg) || before.includes(args[at - 1] ?? ""),
+      LEAVES_NONE_OUT.test(arg) ||
+      before.includes(arg) ||
+      before.some((name) => name === args[at - 1]),
   );
 };
