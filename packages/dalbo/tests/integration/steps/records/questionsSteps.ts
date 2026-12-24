@@ -11,12 +11,12 @@ import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 
 const DAY_MS = 86_400_000;
 
-/** `{{today}}`, or `{{3 days ago}}`: split by it, every second part is one, without its braces. */
-const DAY = /\{\{(today|\d+ days? ago)\}\}/u;
+/** `{{today}}`, or `{{3 days ago}}`: split by it, every second part is one, as `today` or its number. */
+const DAY = /\{\{(today|\d+)(?: days? ago)?\}\}/u;
 
 /** The day it is, or that many before, in UTC as an ask has it. */
 const dayOf = (words: ShownWords) =>
-  new Date(Date.now() - (words === "today" ? 0 : Number.parseInt(words, 10)) * DAY_MS)
+  new Date(Date.now() - (words === "today" ? 0 : Number(words)) * DAY_MS)
     .toISOString()
     .slice(0, "2026-12-24".length);
 
