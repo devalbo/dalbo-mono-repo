@@ -4,7 +4,7 @@ Branch `slice-023e-repo-checks`. Decided by devalbo.
 
 Affects: `packages/limits/src/packageRules/`; `packages/lint/src/repo/`; one or two moon tasks, `check` scripts and `DEV_CHECK_TYPES`; the dailies.
 
-**State: approved** 2026-12-24 (UTC) by devalbo, with `linkinator` 8.1.0: "yes", at blob `9f78177e87f9940b46e981000703ba4f85d20724`. Drafted the same day by cl-albo1, from backlog item 258. Part of [slice-023](../slice-023/plan-draft.md). It waits for slice-023a, whose package half of it goes in, can be built beside slice-023d, and is read against `main` again before its start.
+**State: building** since 2026-12-24 (UTC), by cl-vk7; cl-rv1 reviews. **Approved** 2026-12-24 (UTC) by devalbo, with `linkinator` 8.1.0: "yes", at blob `9f78177e87f9940b46e981000703ba4f85d20724`. Drafted the same day by cl-albo1, from backlog item 258. Part of [slice-023](../slice-023/plan-draft.md). It waits for slice-023a, whose package half of it goes in, can be built beside slice-023d, and is read against `main` again before its start.
 
 ## Why this slice
 
@@ -21,11 +21,11 @@ a list of values written out twice, a library at two versions, packages that dep
 
 ## Done when
 
-- [ ] **`package-rules`, three more lines of it:** a library at two versions, one of our packages not by `workspace:*`, and a ring in `uses`, each named and refused.
-- [ ] **`closed-sets-spelled-once`:** a closed set written out in full in two packages is named, both places.
-- [ ] **`doc-links`:** a link in a `.md` of `main`'s to a file or heading that isn't there is named.
-- [ ] **A doc's link breaks as the file it goes to is moved, and `doc-links` runs and says so,** not passed from the cache (a test, or by hand).
-- [ ] **Each has a fixture that fails as it should,** and says what to do.
+- [x] **`package-rules`, three more lines of it:** a library at two versions, one of our packages not by `workspace:*`, and a ring in `uses`, each named and refused.
+- [x] **`closed-sets-spelled-once`:** a closed set written out in full in two packages is named, both places.
+- [x] **`doc-links`:** a link in a `.md` of `main`'s to a file or heading that isn't there is named.
+- [x] **A doc's link breaks as the file it goes to is moved, and `doc-links` runs and says so,** not passed from the cache (a test, or by hand).
+- [x] **Each has a fixture that fails as it should,** and says what to do.
 - [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
 
 ## Design and contracts
@@ -60,7 +60,20 @@ bfg's tests pass on the fitted copies; each check is run on dalbo, and what it f
 
 ## Timings
 
-Each check's time, written here.
+On `packages/` as they are, 2026-12-24:
+
+- **`doc-links`:** 1.8 seconds, 1.0 through moon, for 67 docs: under the 5 of Design 5, so it's in `pnpm check`.
+- **`closed-sets-spelled-once`:** 1.0 second.
+- **`package-rules`:** as before, too short to tell.
+
+**What `closed-sets-spelled-once` found, 18,** for a backlog item to clear. Four are across packages:
+
+- `folder`, `sqlite`: `dalbo` twice and `facts`.
+- `0`, `1`, `2`: `dalbo` three times, `lint` and `vitest-preset`.
+- `src`, `tests`: `limits` and `lint`.
+- `keepHeld`, `writeHeld`: `store-json` and `store-sqlite`.
+
+One is across files of one package six times: `evolu`, `sqlite`, in `dalbo`. The rest are twice in one package. Some only happen to match, and want the comment.
 
 ## Verification record
 
@@ -68,6 +81,14 @@ Each check's time, written here.
 | ---- | ------ | ----------- | --------- |
 
 ## What went differently from the plan, and why
+
+- **`closed-sets-spelled-once` has no moon task yet.** `DEV_CHECK_TYPES` refuses a check that no script runs. So the dailies run its command, and its task comes when it joins `pnpm check`.
+- **`linkinator` and `oxc-parser` are `dependencies` of `packages/lint`, not for development:** its `bin/` and `src/` use them. `linkinator` brings `glob` 13.0.7, which npm calls deprecated.
+- **bfg's `--recurse` is left out:** what it found with it and without was the same, and it would follow a link into the docs left out. Its `/imported/` skip is too: we have no such folder.
+- **Refused, where bfg's didn't look:** a source that doesn't parse, or none at all; linkinator not reading every doc it was given.
+- **`fixtures/` is left out of `doc-links` too,** for its own fixture.
+- **`package-rules` reads the root's `package.json` for versions,** so its task names that as an input. Its three have no fixture on disk: a repo stood in, in its unit tests, is theirs, as for its other rules.
+- **The broken link, `role` in the guide's README, now goes to `processes/roles.md`,** as that page links it further down. `records` has the same link, for cl-albo1.
 
 ## Closeout
 
@@ -79,4 +100,5 @@ Each check's time, written here.
 
 - **2026-12-24 (UTC):** drafted by cl-albo1, put first by devalbo.
 - **2026-12-24 (UTC):** `doc-links` tried on `main`; approved by devalbo.
-- **Next:** started once slice-023a is on `main`.
+- **2026-12-24 (UTC):** started from slice-023a's head, before it's on `main`; built and handed to cl-rv1.
+- **Next:** cl-rv1's review; what cl-rp1's review changes in slice-023a, merged in; `main` once slice-023a is on it.

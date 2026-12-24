@@ -32,7 +32,9 @@ is listed once: a list with two rows for one folder is refused whole, naming it 
 `PACKAGE_RULES` (`src/packageRules/rules.ts`): its folder, and the packages of this repo in its `dependencies`, no more
 and no fewer, so one store can't come to depend on another, or on `dalbo`. In `devDependencies` only
 `dalbo-vitest-preset` may be there. A package with no row fails, and so does a row with no package. The row's `node`,
-whether its `src/` may use `node:*`, is for the lint.
+whether its `src/` may use `node:*`, is for the lint. It refuses three
+more things (slice-023e): a library at two versions, the root's `package.json` read too; one of our packages by anything but
+`workspace:*`; and a ring in `uses`, where packages need each other in a circle.
 
 **naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in
 each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.

@@ -1,7 +1,7 @@
 # dalbo-lint
 
-Checks of dalbo's own that the lint finds and a list judges. The first is **code-smells** (slice-023a), copied from
-bfg-mono-repo's `ratchets/codeSmells/` at `7ce6e0de0`, then fitted.
+Checks of dalbo's own, copied from bfg-mono-repo's at `7ce6e0de0`, then fitted: **code-smells** (slice-023a), which the lint
+finds and a list judges, and two over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e).
 
 **code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
 package's source and in its tests, and holds each count to its row in `code-smells.approved.json`, at the root. A count
@@ -21,7 +21,7 @@ Its exits: 0 as the list has it, 1 not, 2 when oxlint or git couldn't run.
 
 A plain `string` or `number` is `naked-types`', in `packages/limits`.
 
-**The list is never edited by hand, nor merged by hand:** merge `main` in, then run it again.
+**The smells' list is never edited by hand, nor merged by hand:** merge `main` in, then run it again.
 
 ```sh
 node packages/lint/bin/codeSmells.ts --today                                      # rows lowered, and those at none taken out
@@ -40,3 +40,17 @@ The rules are in `src/codeSmells/rules/`, one a smell, and are run by oxlint thr
 `bin/smellsPlugin.ts`, where alone a rule's reads touch the disk. Everything else that's read, git, files and what oxlint
 prints, comes through `bin/` too, so the unit tests need none of it. `src/immutable/` is bfg's plugin on writing in place,
 whose `readonly` rule `mutable` runs in tests.
+
+## Over the whole repo
+
+**doc-links** (`node packages/lint/bin/docLinks.ts [<root>]`, `pnpm check`'s `doc-links` task) fails where a link in one of
+`main`'s docs goes to a file, a folder or a heading that isn't there, by [linkinator](https://github.com/JustinBeckwith/linkinator).
+It reads nothing on the web. It leaves out the archive, the plans, `main`'s old copy of the system of record, and `tests/` and
+`fixtures/`, each with why in `LEFT_OUT`. It's never cached, since moving a file breaks the links to it, and takes under 2
+seconds. A run that read no links, or not every doc, fails as not judged.
+
+**closed-sets-spelled-once** (`node packages/lint/bin/closedSetsOnce.ts [<root>]`) fails where a closed set, two or more words
+or numbers in a union, a `z.enum` or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
+one and take the others from it. Two sets that only happen to match are told apart by a comment above one:
+`// distinct set: <why>`. **It's in no script yet:** it found 18 the day it came in, so the dailies run it until they're
+cleared, and then it joins `pnpm check`.
