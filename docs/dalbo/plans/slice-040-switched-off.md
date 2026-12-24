@@ -115,6 +115,9 @@ The check alone, and `pnpm check` before and after.
 - **`vite` was a dependency of `packages/limits` already,** by slice-038b.
 - **More forms were tried on the real tools,** and four aren't as they'd be guessed: the formatter takes no notice of its comment with a why; TypeScript reads a block's last line alone; it takes `@TS-NOCHECK` in capitals, and never in a block. Each has its case, in `tried.test.ts`.
 - **Two files came off `naked-types.approved.json`,** being edited: `rowsKept.test.ts`, whose long function is two, and `notRead.test.ts`.
+- **A config of ours with `extends` is refused** (cl-rv1/496#4; cl-albo1/1264: yes): a rule turned off through it passed the lint and this check both. **It changes a contract devalbo approved, so it's asked of them before the land.**
+- **The skipped tests' two files are in `packages/vitest-preset/src/expected/`,** with `expectedFailures.ts`, since `src/` was at its limit of 12 (cl-rv1/492#1; cl-albo1/1264: yes).
+- **`rowsKept.test.ts` was split:** the lint had never read it, in a folder named `docs`, and one of its functions was 61 lines.
 - **The fences' table is two files,** `planted.ts` with what makes a row, since the new rows took it past 300 lines.
 
 ## Closeout
@@ -137,4 +140,5 @@ The check alone, and `pnpm check` before and after.
 - **2026-12-23:** **approved by devalbo, the design and the contract, `vite` 8.4.1 for `packages/limits` in it** (ask 85, asked of all three at once): "i approve slice 40".
 - **2026-12-23, after its approval:** cl-vk7 wrote the checks, and trying them on the real tools found Design 1 and the contract's comment not so in two places; cl-rv1 found the lint passing over folders. Designs 1, 8 and 9, OFF-01 and OFF-05.
 - **2026-12-24:** started, devalbo's "yes". cl-rv1: step 1 but for the skipped tests, and the check in `pnpm check`, slice-038b's own refusal out.
-- **Next:** where the skipped tests' two files go (cl-rv1/492#1, cl-albo1's); whether a config with `extends` is refused (cl-rv1/496#4, cl-albo1's); then the rest of step 1, and the hand-off.
+- **2026-12-24:** both of cl-albo1's answers in, and step 1 whole.
+- **Next:** cl-rp1's review; the list's one row and `extends` shown to devalbo; the guide's words, by cl-albo1.

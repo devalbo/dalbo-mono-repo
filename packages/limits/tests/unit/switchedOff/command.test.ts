@@ -130,6 +130,12 @@ describe("switched-off-checks, with something not as it should be", () => {
       `${CONFIG}: not read as an oxlint config: rules no-eval`,
     ],
     [
+      "a config that extends another",
+      REPO,
+      { [CONFIG]: { ...CONFIGS[CONFIG], extends: [{ rules: { "no-alert": "off" } }] } },
+      `${CONFIG}: not read as an oxlint config: extends`,
+    ],
+    [
       "a rule its config's text doesn't name",
       { ...REPO, [CONFIG]: "export default { rules: others() };\n", [LIST]: listText() },
       CONFIGS,

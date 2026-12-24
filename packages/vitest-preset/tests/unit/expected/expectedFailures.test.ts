@@ -7,7 +7,7 @@ import {
   markedToFail,
   refusedByExit,
   refusingExpectedFailures,
-} from "../../../src/expectedFailures.ts";
+} from "../../../src/expected/expectedFailures.ts";
 import { tempFolder } from "../../../src/tempFolders.ts";
 
 /** No test may be expected to fail (slice-031a). */
@@ -50,7 +50,7 @@ it("three", { fails: true }, throwing);
 it("four", kept, throwing);
 it.concurrent.fails("five", throwing);
 describe("six", { fails: true }, () => { it("inherits it", throwing); });
-it.skip("seven", { fails: true }, throwing);
+it.skip("seven", { fails: true, tags: ["test-phase:by-hand"] }, throwing);
 it("isn't one: a plain object with fails in it", () => { expect(kept.fails).toBe(true); });
 `;
 
