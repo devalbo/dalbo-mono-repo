@@ -128,9 +128,9 @@ const gridded = (
     boxed(
       wide.map(({ of, width }) => {
         const cell = of(row);
-        return shownWords(
-          cell.length > width ? `${cell.slice(0, width - 1)}…` : cell.padEnd(width),
-        );
+        // a half of an emoji, where the cut falls inside one, dropped (cl-rp1/473#1)
+        const cut = cell.slice(0, width - 1).replace(/[\uD800-\uDBFF]$/u, "");
+        return shownWords((cell.length > width ? `${cut}…` : cell).padEnd(width));
       }),
     ),
   );

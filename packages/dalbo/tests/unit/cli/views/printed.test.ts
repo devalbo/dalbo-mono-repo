@@ -122,6 +122,18 @@ describe("--show-grid", () => {
     expect(wide[5]).toContain(`${LONG} │`);
   });
 
+  it("drops an emoji the cut falls inside, its lines as wide as they were (cl-rp1/473#1)", () => {
+    const facts = factsOf({
+      slice: "slice-001",
+      state: "building",
+      name: `${"n".repeat(18)}🐙${"n".repeat(9)}`,
+    });
+    const one = roadmapAnswer(facts, askedOf({ flavor: "short" }), ONE_HOLE);
+    const lines = roadmapPrinted(one, "short", "table", across(1)).split("\n");
+    expect(lines[3]).toContain(`│ ${"n".repeat(18)}…  │`);
+    expect(new Set(lines.slice(0, 5).map((line) => line.length)).size).toBe(1);
+  });
+
   it("cuts nothing of full's", () => {
     expect(roadmapPrinted(answered(), "full", "table", across(40))).toContain(LONG);
   });
