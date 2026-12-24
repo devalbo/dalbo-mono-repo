@@ -193,3 +193,30 @@ describe(
     });
   },
 );
+
+describe(
+  "dalbo's other bins, with a compile cache",
+  { timeout: SPAWNS_MS, tags: ["slice:039"] },
+  () => {
+    // Given nothing to read, each says its usage or nothing at all: what's asked here is where its cache is.
+    it.for([
+      ["commitMsg.ts", 2],
+      ["scrubCheck.ts", 2],
+      ["pollHook.ts", 0],
+    ] as const)(
+      "%s keeps one in the same place, and says the same with it",
+      { tags: ["test-id:I-CACHE-9"] },
+      async ([name, code]) => {
+        const copy = await copyOfDalbo();
+        const workspace = await freshWorkspace();
+        const bin = filePathSchema.parse(join(copy.bin, "..", name));
+        const without = await dalboAt(bin, workspace, [], OFF);
+        expect(without.code).toBe(code);
+        await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
+        expect(await dalboAt(bin, workspace, [])).toEqual(without);
+        expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
+        expect(await dalboAt(bin, workspace, [])).toEqual(without);
+      },
+    );
+  },
+);
