@@ -12,7 +12,7 @@ import { configFilesOver } from "../helpers/jsonStores.ts";
 
 /**
  * The workspace's config over its two files (slices 012f and 043), held to one set of cases on Node's and in the memory
- * the unit cases use: `config.json` read again each time, and its last right copy kept in the store's folder.
+ * the unit cases use: `config.json` read again each time, and its last right copy kept in the store's folder, never read in its place.
  */
 
 interface Place {
@@ -62,7 +62,7 @@ describe.each(WAYS)("the workspace's config, over %s", (_way, make) => {
     expect([await pages(), await backup(), said]).toEqual([true, null, []]);
   });
 
-  it("is read as it's changed, its last right copy in force once it's wrong or gone, and said", async () => {
+  it("is read as it's changed, refused while it's wrong or gone, its last right copy kept as it was", async () => {
     const { write, remove, pages, backup, said } = opened(make());
     await write(flag(false));
     expect([await pages(), await backup()]).toEqual([false, flag(false)]);
@@ -71,11 +71,12 @@ describe.each(WAYS)("the workspace's config, over %s", (_way, make) => {
     await write(flag(false));
     await pages();
     await write(flag("maybe"));
-    expect([await pages(), await backup()]).toEqual([false, flag(false)]);
+    await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
     await remove();
-    expect([await pages(), said.length]).toEqual([false, 2]);
+    await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
+    expect(await backup()).toBe(flag(false));
     await write("{}");
-    expect([await pages(), await backup(), said.length]).toEqual([true, "{}", 2]);
+    expect([await pages(), await backup(), said]).toEqual([true, "{}", []]);
   });
 
   it.each([

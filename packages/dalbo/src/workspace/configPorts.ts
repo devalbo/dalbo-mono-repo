@@ -1,5 +1,5 @@
 import type { Message } from "@optique/core/message";
-import type { FilePath } from "dalbo-facts";
+import type { FilePath, Timestamp } from "dalbo-facts";
 import type { JsonRoot } from "dalbo-store-json";
 import type { StoreFolder } from "dalbo-facts";
 import type { Context } from "../adapters/ports.ts";
@@ -24,15 +24,22 @@ export interface ConfigFiles {
   ) => Promise<void>;
 }
 
-/** The files, judged: what `judge` says, and where and when, for what's said of it. */
+/** The last right one, to put back by hand: where it is, and when it was written. */
+export interface ConfigCopy {
+  readonly at: FilePath;
+  readonly writtenAt: Timestamp;
+}
+
+/** The files, judged: what `judge` says, and where they are, for what's said of it. */
 export interface ConfigJudged extends ReturnType<JudgeConfig> {
   /** Null with no JSON store, so nowhere to set anything. */
   readonly file: FilePath | null;
-  readonly backup: ConfigFileFound;
+  /** Null with none, or one that can't be read, which nobody can put back. */
+  readonly copy: ConfigCopy | null;
 }
 
 export interface WorkspaceConfig {
-  /** What's in force in a section. A fault of the file's is said once, on stderr; `ConfigInvalid` thrown with nothing in force. */
+  /** What's in force in a section. `ConfigInvalid` thrown where the file is wrong, or gone where there's a copy: nothing stands in for it. */
   readonly read: ReadSection;
   /** Every setting, and all that's wrong with the file: none of it said, nothing thrown for it. */
   readonly judged: () => Promise<ConfigJudged>;

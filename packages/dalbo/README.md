@@ -135,14 +135,16 @@ From the repo's root: `pnpm dalbo <command>`.
   `~/.local/share/dalbo/<repo-id>/` (the repo id is the start of its first commit), holding
   `dalbo-db.sqlite` and `dalbo-db-evolu/`. `DALBO_STORE_DIR` puts them elsewhere;
   `TEST_DALBO_STORE_DIR` is the folder itself, for tests of the real binary, with no git asked.
-- **`config [SETTING]`** (slice-043) lists every setting there is: its value now, what's shipped, where it's from (`shipped`,
-  `file` or `backup`) and what it does. A section's name lists its settings; a setting's gives it whole. A name there isn't is
+- **`config [SETTING]`** (slice-043) lists every setting there is: its value now, what's shipped, where it's from (`shipped`
+  or `file`) and what it does. A section's name lists its settings; a setting's gives it whole. A name there isn't is
   `SETTING_NOT_FOUND`, with the nearest. It opens no store and needs no author.
   One is changed by editing `config.json`, in force at once; what's left out is as shipped, and `{}` is everything as shipped.
-  dalbo keeps a copy of the last right one, `dalbo-config.backup.json`, in the store's folder. While the file is wrong in any
-  part, or gone, the whole of that copy is in force: each command that reads a setting says so on stderr, `poll` at the top of
-  what it prints, and `dalbo config` says each fault and exits 1. With no right copy either, such a command is refused,
-  `CONFIG_INVALID`, which takes the place of `FLAGS_INVALID`.
+  While the file is wrong in any part, or gone where there was one, every command that needs a setting is refused,
+  `CONFIG_INVALID`: `poll` too, with something new or not, `poll --check`, and nearly every write, since those read a flag for the
+  messages' pages. Nothing is shown, marked or half written. One that needs none goes on, as `slices`, and `dalbo config` says
+  each fault and exits 1. `CONFIG_INVALID` takes the place of `FLAGS_INVALID`.
+  dalbo keeps a copy of the last right one, `dalbo-config.backup.json`, in the store's folder. It's there to put back by hand, and
+  nothing goes by it: the refusal says where it is and from when, or that there's none.
   `branchNaming`'s rules are held to their shape alone: one that can't work, as `"("`, is taken as right, and nothing says so.
   slice-003c, the first to read them, brings that check (backlog item 260).
 - **Whose a database file is, by its name** (slice-003a1). Evolu's databases are SQLite files too,

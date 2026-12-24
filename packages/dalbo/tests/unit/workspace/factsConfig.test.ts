@@ -16,6 +16,7 @@ import { factsOver } from "../../../src/adapters/facts.ts";
 import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
+import { ConfigInvalid } from "../../../src/workspace/workspaceConfig.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 
 /** The workspace's config as the JSON store reads it, on Node's files (slice-043). */
@@ -52,8 +53,9 @@ describe("factsOver, the workspace's config (slice-043)", () => {
     expect(await facts.configOf(folder)).toEqual({ is: "none" });
   });
 
-  it("says a file that isn't right once a command, however often a setting is read", async () => {
-    const { file, judged } = await placed("{}");
+  it("says a copy that can't be written once a command, however often a setting is read", async () => {
+    const { folder, judged } = await placed("{}");
+    await mkdir(join(folder, STORE_FILES.configBackup, "inside"), { recursive: true });
     const said: Message[] = [];
     const facts = factsOver(
       factsGiven({
@@ -64,11 +66,17 @@ describe("factsOver, the workspace's config (slice-043)", () => {
     );
     await using store = await facts.openJson(judged, CHOICE);
     await store.everyPage(true);
-    await writeFile(file, "{");
-    await store.everyPage(true);
     await store.everyPage(true);
     expect(said.map((words) => formatMessage(words, { quotes: false }))).toEqual([
-      expect.stringContaining("config.json is wrong"),
+      expect.stringContaining("config.json is right, and its copy"),
     ]);
+  });
+
+  it("reads no setting from a file that isn't right, its copy there or not", async () => {
+    const { file, judged } = await placed("{}");
+    await using store = await factsOver(factsGiven()).openJson(judged, CHOICE);
+    await store.everyPage(true);
+    await writeFile(file, "{");
+    await expect(store.everyPage(true)).rejects.toBeInstanceOf(ConfigInvalid);
   });
 });

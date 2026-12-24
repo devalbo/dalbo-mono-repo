@@ -1,6 +1,6 @@
 import type { ConfigShown, SettingStanding } from "./config.contract.ts";
 import type { ConfigJudged } from "./configPorts.ts";
-import { agedSaid, maybeOlder, problemSaid } from "./configWords.ts";
+import { copySaid, maybeOlder, problemSaid } from "./configWords.ts";
 
 /** What `dalbo config` prints (slice-043): plain lines, as every view. */
 
@@ -69,27 +69,22 @@ export const settingWhole = ({ name, about, now, shipped, comesTo }: SettingStan
     `  what it does: ${about.does}`,
     `  what it may be: ${about.mayBe}`,
     now === null
-      ? "  now: nobody can say, as the file can't be gone by"
-      : `  now: ${now.shown}${now.from === "shipped" ? ", as shipped" : `, from the ${now.from}`}`,
+      ? "  now: nobody can say, till the file is put right"
+      : `  now: ${now.shown}${now.from === "shipped" ? ", as shipped" : ", from the file"}`,
     ...(comesTo === null ? [] : [`  which comes to: ${comesTo}`]),
     `  shipped: ${shipped}`,
   ].join("\n");
-
-/** What's in force in place of a file that isn't right. */
-const goingBy = ({ inForce, backup }: ConfigJudged) =>
-  inForce === "backup"
-    ? `what's in force is the last right one${agedSaid(backup)}`
-    : "there's no right copy of it to go by, so a command that reads a setting is refused";
 
 /** All that's wrong with the file, a line each, or null when nothing is. */
 export const faultsSaid = (judged: ConfigJudged) => {
   const problems: ConfigShown["problems"] = judged.shown.problems;
   if (judged.file === null || problems.length === 0) return null;
   return [
-    `${judged.file} isn't right, and ${goingBy(judged)}:`,
+    `${judged.file} isn't right, and a command that needs a setting is refused till it is:`,
     ...problems.map((problem) => `  ${problemSaid(problem)}`),
     ...(maybeOlder(problems)
       ? ["this dalbo may be older than the file: use main's, or put the name right"]
       : []),
+    copySaid(judged),
   ].join("\n");
 };

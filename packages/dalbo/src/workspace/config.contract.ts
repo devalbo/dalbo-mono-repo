@@ -34,7 +34,7 @@ export const settingMayBeFreeTextSchema = defaultBranded("SettingMayBeFreeText",
 
 /** The one file, under the JSON store's root: an object of sections by name, each an object of settings by name. */
 export const CONFIG_FILE = "config.json";
-/** The copy of the last right one, in the store's own folder, outside the repo: `STORE_FILES`' too. */
+/** The copy of the last right one, in the store's own folder, outside the repo: `STORE_FILES`' too. To restore from by hand, and never gone by (devalbo, 2026-12-24). */
 export const CONFIG_BACKUP_FILE: (typeof STORE_FILES)["configBackup"] = "dalbo-config.backup.json";
 
 export const settingAboutSchema = z.strictObject({
@@ -79,10 +79,8 @@ export const settingStandingSchema = z.strictObject({
   name: settingNameSchema,
   about: settingAboutSchema,
   shipped: settingShownSchema,
-  /** What's in force, and where from. Null: the file is wrong or gone and no backup can be used, so nobody can say (cl-ops1/348#6). */
-  now: z
-    .strictObject({ shown: settingShownSchema, from: z.enum(["shipped", "file", "backup"]) })
-    .nullable(),
+  /** What's in force, and where from. Null: the file is wrong, or gone where there's a copy, so nobody can say (cl-ops1/348#6). */
+  now: z.strictObject({ shown: settingShownSchema, from: z.enum(["shipped", "file"]) }).nullable(),
   comesTo: settingShownSchema.nullable(),
 });
 export type SettingStanding = Inferred<typeof settingStandingSchema>;
@@ -121,8 +119,9 @@ export type ConfigShown = Inferred<typeof configShownSchema>;
 
 export const configRefusalSchema = z.enum([
   /**
-   * The file is wrong or gone and no backup can be used: any command that reads a setting. Where all that's wrong is `not-known`, it says this
-   * dalbo may be older than the file, and to use `main`'s (cl-ops1/367#3). `FLAGS_INVALID` goes.
+   * The file is wrong, or gone where there's a copy: any command that reads a setting, `poll` and `poll --check` among them. It says each fault,
+   * and where the copy is and from when, or that there's no copy of a right one. Where all that's wrong is `not-known`, it says this dalbo may be older than the file, and to use
+   * `main`'s (cl-ops1/367#3). `FLAGS_INVALID` goes.
    */
   "CONFIG_INVALID",
   /** `dalbo config <name>` of one there isn't, with the nearest there is. A section's name alone lists its settings. */
@@ -131,8 +130,7 @@ export const configRefusalSchema = z.enum([
 
 /**
  * `ctx.workspaceConfig.read(section)`: what's in force, each of the file's settings in place of what's shipped, whole, never
- * merged within one. From the file where all of it is right, else all of it from the backup, said on stderr once a command;
- * with neither it throws, to be `CONFIG_INVALID`.
+ * merged within one. Where the file is wrong, or gone where there's a copy, it throws, to be `CONFIG_INVALID`: nothing stands in for it.
  */
 export type ReadSection = <Shape extends z.ZodRawShape>(
   section: ConfigSection<Shape>,
@@ -159,13 +157,11 @@ export interface DeclaredSection {
 }
 
 /**
- * The file and its backup, judged once: the one place that decides what's in force. Pure.
+ * The file, judged once, with its copy beside it: the one place that decides what's in force. Pure.
  *
  * - **The file is right:** it's in force. `keep` is its text where the backup's differs, else null.
- * - **It's wrong, in any part:** the backup is in force, the whole of it, and never some of each. `keep` is null.
- * - **No file, and no backup:** everything as shipped. **No file, and a backup:** `gone`, and the backup.
- * - **A backup that isn't right by this dalbo, or can't be read, is never in force,** and still shows there was a file. So with it, a file
- *   that's gone or wrong leaves `nothing` in force, `CONFIG_INVALID`, and never what's shipped (cl-vk7/398#1).
+ * - **It's wrong, in any part:** nothing is in force. `keep` is null.
+ * - **No file, and no copy:** everything as shipped. **No file, and a copy, one that can't be read too:** `gone`, and nothing in force.
  */
 export type JudgeConfig = (
   sections: readonly DeclaredSection[],
@@ -173,7 +169,7 @@ export type JudgeConfig = (
   backup: ConfigFileFound,
 ) => {
   readonly shown: ConfigShown;
-  readonly inForce: "file" | "backup" | "shipped" | "nothing";
+  readonly inForce: "file" | "shipped" | "nothing";
   readonly keep: Inferred<typeof configFileTextSchema> | null;
 };
 

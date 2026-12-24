@@ -82,28 +82,17 @@ const problemsOf = (
   return [file.is === "not-read" ? { is: "not-read", why: file.why } : { is: "gone" }];
 };
 
-/** A file as its sections stand; null for one that isn't there, or wasn't read. */
-const stands = (sections: readonly DeclaredSection[], found: ConfigFileFound) =>
-  found.is === "text" ? standingIn(sections, found.text) : null;
-
 export const judge: JudgeConfig = (sections, file, backup) => {
   const shipped = sections.flatMap(({ standing }) => standing({}).settings);
   if (file.is === "absent" && backup.is === "absent") {
     return { shown: { settings: shipped, problems: [] }, inForce: "shipped", keep: null };
   }
-  const standing = stands(sections, file);
+  const standing = file.is === "text" ? standingIn(sections, file.text) : null;
   if (file.is === "text" && standing?.problems.length === 0) {
     const kept = backup.is === "text" && backup.text === file.text;
     return { shown: standing, inForce: "file", keep: kept ? null : file.text };
   }
-  const problems = problemsOf(file, standing);
-  const last = stands(sections, backup);
-  if (last?.problems.length === 0) {
-    const settings = last.settings.map((each) =>
-      each.now?.from === "file" ? { ...each, now: { ...each.now, from: "backup" as const } } : each,
-    );
-    return { shown: { settings, problems }, inForce: "backup", keep: null };
-  }
   const settings = shipped.map((each) => ({ ...each, now: null, comesTo: null }));
+  const problems = problemsOf(file, standing);
   return { shown: { settings, problems }, inForce: "nothing", keep: null };
 };

@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { judge } from "../../../src/workspace/judge.ts";
 import { ABSENT, holding, NOT_READ, SECTIONS, written } from "./given.ts";
 
-/** CONFIG-03 (slice-043): what's in force, by the file and its backup together, and never some of each. */
+/** CONFIG-03 (slice-043): what's in force, by the file alone, its backup never gone by, whatever it holds. */
 
 const RIGHT = written({ testWaiting: { looks: 5 } });
 const OLDER = written({ testWaiting: { looks: 4 }, testPages: { shown: false } });
-/** Wrong in one section, and right in another, where it differs from the backup. */
+/** Wrong in one section, and right in another. */
 const WRONG = written({ testWaiting: { looks: 5 }, testPages: { shown: "maybe" } });
 /** Of a setting this dalbo doesn't know, right in all it does. */
 const NEWER = written({ testWaiting: { looks: 5, atMost: 9 } });
@@ -30,10 +30,6 @@ const shipped = {
   pages: { shown: "true", from: "shipped" },
 };
 const fromFile = { ...shipped, looks: { shown: "5", from: "file" } };
-const fromBackup = {
-  looks: { shown: "4", from: "backup" },
-  pages: { shown: "false", from: "backup" },
-};
 
 describe("CONFIG-03: a file that's right is in force, and is kept where the backup differs", () => {
   it.each([
@@ -80,40 +76,20 @@ describe("CONFIG-03: no file", () => {
   });
 });
 
-describe("CONFIG-03: a file that's wrong or gone, and a right backup: the backup, whole", () => {
+describe("CONFIG-03: a file that's wrong, or gone where there's a backup: nothing in force, and nothing kept", () => {
   it.each([
-    ["wrong in one section, the other's settings the backup's too", WRONG, "wrong"],
-    ["not JSON", NOT_JSON, "not-json"],
-    ["not read", NOT_READ, "not-read"],
-    ["gone", ABSENT, "gone"],
-    ["of a name this dalbo doesn't know", NEWER, "not-known"],
-  ])("%s", (_which, file, problem) => {
-    expect(judged(file, OLDER)).toEqual({
-      inForce: "backup",
-      keep: null,
-      ...fromBackup,
-      problems: [problem],
-    });
-  });
-
-  it("a setting the backup hasn't is as shipped", () => {
-    expect(judged(ABSENT, written({ testPages: { shown: false } }))).toMatchObject({
-      inForce: "backup",
-      looks: shipped.looks,
-      pages: fromBackup.pages,
-    });
-  });
-});
-
-describe("CONFIG-03: a file that's wrong or gone, and no backup that can be used: nothing", () => {
-  it.each([
-    ["wrong, and no backup", WRONG, ABSENT, "wrong"],
+    ["wrong in one section, and no backup", WRONG, ABSENT, "wrong"],
+    ["wrong in one section, and a right backup", WRONG, OLDER, "wrong"],
+    ["wrong, and a backup that can't be read", WRONG, NOT_READ, "wrong"],
+    ["not JSON, and no backup", NOT_JSON, ABSENT, "not-json"],
+    ["not JSON, and a right backup", NOT_JSON, OLDER, "not-json"],
     ["not read, and no backup", NOT_READ, ABSENT, "not-read"],
-    ["wrong, and a backup that's wrong", NOT_JSON, WRONG, "not-json"],
+    ["not read, and a right backup", NOT_READ, OLDER, "not-read"],
+    ["gone, and a right backup", ABSENT, OLDER, "gone"],
     ["gone, and a backup that's wrong by this dalbo", ABSENT, NEWER, "gone"],
     ["gone, and a backup that isn't JSON", ABSENT, NOT_JSON, "gone"],
     ["gone, and a backup that can't be read", ABSENT, NOT_READ, "gone"],
-    ["wrong, and a backup that can't be read", WRONG, NOT_READ, "wrong"],
+    ["a name this dalbo doesn't know, and a right backup", NEWER, OLDER, "not-known"],
     ["a name neither knows", NEWER, NEWER, "not-known"],
   ])("%s", (_which, file, backup, problem) => {
     expect(judged(file, backup)).toEqual({

@@ -1,5 +1,5 @@
 import { formatMessage } from "@optique/core/message";
-import { type FilePath, filePathSchema, storeFolderSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, storeFolderSchema, timestampSchema } from "dalbo-facts";
 import { jsonRootSchema } from "dalbo-store-json";
 import { describe, expect, it } from "vitest";
 import {
@@ -9,7 +9,7 @@ import {
 } from "../../../src/workspace/config.contract.ts";
 import type { ConfigJudged } from "../../../src/workspace/configPorts.ts";
 import { faultsSaid, settingsTable, settingWhole } from "../../../src/workspace/configShown.ts";
-import { agedSaid, usingBackup } from "../../../src/workspace/configWords.ts";
+import { configInvalidError, copySaid } from "../../../src/workspace/configWords.ts";
 import { judge } from "../../../src/workspace/judge.ts";
 import { configOver } from "../../../src/workspace/workspaceConfig.ts";
 import { ABSENT, holding, NOT_READ, SECTIONS } from "./given.ts";
@@ -20,35 +20,62 @@ import { SECTIONS as DALBOS } from "../../../src/workspace/sections/every.ts";
 const judged = (file: ConfigFileFound, backup: ConfigFileFound): ConfigJudged => ({
   ...judge(SECTIONS, file, backup),
   file: filePathSchema.parse("/r/config.json"),
-  backup,
+  copy: null,
 });
-const lineOf = (file: ConfigFileFound) =>
-  formatMessage(usingBackup(judged(file, holding("{}"))), { quotes: false });
+/** The last right one, where it's kept. */
+const COPY = {
+  at: filePathSchema.parse("/s/dalbo-config.backup.json"),
+  writtenAt: timestampSchema.parse("2026-12-23T18:20:00.000Z"),
+};
+const refusalOf = (file: ConfigFileFound, copy: ConfigJudged["copy"] = COPY) =>
+  formatMessage(configInvalidError({ ...judged(file, holding("{}")), copy }).message, {
+    quotes: false,
+  }).split("\n");
+const AT = "the last right one, of Dec 23 18:20 UTC, is at /s/dalbo-config.backup.json";
+const NO_COPY = "there's no copy of a right one; {} has everything as shipped";
 const settingsOf = (text: unknown): ConfigShown["settings"] =>
   judged(holding(text), ABSENT).shown.settings;
 
-describe("how old the copy is", () => {
-  it("is said for one that's there, and nothing for one that isn't", () => {
-    expect([agedSaid(holding("{}")), agedSaid(ABSENT)]).toEqual([", of Dec 23 18:20 UTC", ""]);
+describe("where the last right one is", () => {
+  it("is said for one that's there, and that there's none for one that isn't", () => {
+    expect([copySaid({ copy: COPY }), copySaid({ copy: null })]).toEqual([AT, NO_COPY]);
   });
 });
 
-describe("the line a command says of a file that isn't right", () => {
+const THEN = "then: pnpm dalbo config";
+
+describe("what a command refused by the file says", () => {
   it.each([
-    ["gone", ABSENT, "config.json is gone."],
-    ["not read", NOT_READ, "config.json can't be read: EACCES."],
+    [
+      "a comma missing",
+      holding('{\n"testPages": {"shown": true}\n"a": 1 }'),
+      ["config.json is wrong, line 2: a comma is missing", `mend it, ${THEN}`],
+    ],
+    ["gone", ABSENT, ["config.json is gone, and there was one", `put it back, ${THEN}`]],
+    ["not read", NOT_READ, ["config.json can't be read: EACCES", `mend it, ${THEN}`]],
     [
       "settings wrong together",
       holding('{ "testWaiting": { "looks": 21 } }'),
-      "config.json is wrong, testWaiting's settings don't go together: over ten minutes in all.",
+      [
+        "config.json is wrong, testWaiting's settings don't go together: over ten minutes in all",
+        `mend it, ${THEN}`,
+      ],
     ],
     [
-      "two wrong",
+      "two names it doesn't know, each said",
       holding('{ "a": 1, "b": 2 }'),
-      "a isn't a section or a setting here, and 1 more.",
+      [
+        "config.json is wrong, a isn't a section or a setting here",
+        "and b isn't a section or a setting here",
+        `this dalbo may be older than the file: use main's, or put the name right, ${THEN}`,
+      ],
     ],
-  ])("%s", (_case, file, words) => {
-    expect(lineOf(file)).toContain(words);
+  ])("%s", (_case, file, lines) => {
+    expect(refusalOf(file)).toEqual([...lines, AT]);
+  });
+
+  it("says so where there's no copy to put back", () => {
+    expect(refusalOf(NOT_READ, null).at(-1)).toBe(NO_COPY);
   });
 });
 
@@ -100,20 +127,37 @@ describe("what the branches' kinds come to", () => {
   });
 });
 
+/** The config over a `config.json` and a copy, its writes refused, and what it says. */
+const over = (file: ConfigFileFound, copy: ConfigFileFound) => {
+  const said: unknown[] = [];
+  const files = {
+    found: (path: FilePath) => Promise.resolve(path.endsWith("/config.json") ? file : copy),
+    keep: () => Promise.reject(new Error("EACCES")),
+  };
+  const config = configOver(files, (words) => {
+    said.push(formatMessage(words, { quotes: false }));
+  })({ root: jsonRootSchema.parse("/r"), folder: storeFolderSchema.parse("/s") });
+  return { config, said };
+};
+
 describe("a right file whose copy can't be written", () => {
   it("is in force, and that's said", async () => {
-    const said: unknown[] = [];
-    const files = {
-      found: (path: FilePath) =>
-        Promise.resolve(path.endsWith("/config.json") ? holding("{}") : ABSENT),
-      keep: () => Promise.reject(new Error("EACCES")),
-    };
-    const config = configOver(files, (words) => {
-      said.push(formatMessage(words, { quotes: false }));
-    })({ root: jsonRootSchema.parse("/r"), folder: storeFolderSchema.parse("/s") });
+    const { config, said } = over(holding("{}"), ABSENT);
     expect((await config.judged()).inForce).toBe("file");
     expect(said).toEqual([
-      "dalbo: config.json is right, and its copy, dalbo-config.backup.json, can't be written: EACCES. A slip in it later has no right one to go back to",
+      "dalbo: config.json is right, and its copy, dalbo-config.backup.json, can't be written: EACCES. After a slip in it there'd be no right one to put back",
     ]);
+  });
+});
+
+describe("the copy a refusal points to", () => {
+  it.each([
+    ["one that's there", holding("{}"), COPY],
+    ["one this dalbo doesn't know all of", holding('{ "a": 1 }'), COPY],
+    ["none", ABSENT, null],
+    ["one that can't be read", NOT_READ, null],
+    ["one cut short", holding("{"), null],
+  ])("%s", async (_case, copy, pointed) => {
+    expect((await over(holding("{"), copy).config.judged()).copy).toEqual(pointed);
   });
 });

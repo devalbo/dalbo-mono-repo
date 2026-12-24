@@ -7,9 +7,9 @@ Feature: dalbo config
   Every setting there is: what it is now, what's shipped, where it's from and what it does.
   ```
 
-  **slice-043.** One file has every setting of a workspace, `config.json`, under the JSON store's root, edited by hand. A wrong one is
-  never used in part: the last right one, which dalbo keeps, stands in for the whole of it, and each command that reads a setting says
-  so. CONFIG-02 to 04 are unit tests, `packages/dalbo/tests/unit/workspace/`. Written by cl-vk7, for cl-rv1 to build to.
+  **slice-043.** One file has every setting of a workspace, `config.json`, under the JSON store's root, edited by hand. While it's
+  wrong in any part, or gone, every command that needs a setting is refused, `poll` too. dalbo keeps a copy of the last right one, to put
+  back by hand, and never goes by it. CONFIG-02 to 04 are unit tests, `packages/dalbo/tests/unit/workspace/`. Written by cl-vk7, for cl-rv1 to build to.
 
   Background:
     Given the store is the set's
@@ -67,26 +67,10 @@ Feature: dalbo config
       And it says "featureFlags.messagePages…shipped…"
       And it says "…JSON store…"
 
-  Rule: A wrong file is stood in for by the last right one, whole, and never in silence
+  Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand
 
     @slice:043 @test-id:CONFIG-05a @store-setup:with-json
-    Scenario: a comma taken out: a command does as before, and says so once
-      Given config.json is edited to be:
-        """
-        { "featureFlags": { "messagePages": false } }
-        """
-      And cl-vk7 has run "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
-      And config.json is edited to be:
-        """
-        { "featureFlags": { "messagePages": false }
-        """
-      When cl-vk7 runs "pnpm dalbo sliks tx "and this one?" --to cl-rv1"
-      Then it exits 0
-      And stderr says "config.json is wrong" once
-      And the page sliks/messages/by-cl-vk7/msg-2.md isn't there
-
-    @slice:043 @test-id:CONFIG-05b @store-setup:with-json
-    Scenario: a comma taken out: dalbo config says what's wrong and what's in force, and exits 1
+    Scenario Outline: a comma taken out: refused, the fault and the copy named, and no store has anything of it: <case>
       Given config.json is edited to be:
         """
         { "featureFlags": { "messagePages": false } }
@@ -95,43 +79,78 @@ Feature: dalbo config
       And config.json is edited to be:
         """
         { "featureFlags": { "messagePages": false }
+          "branchNaming": {} }
+        """
+      When cl-vk7 runs "<command>"
+      Then it refuses, CONFIG_INVALID, naming comma
+      And it names dalbo-config.backup.json
+      And the stores hold 0 slikWritten facts
+
+      Examples:
+        | case              | command                                              |
+        | a message written | pnpm dalbo sliks tx "is the head right?" --to cl-rv1 |
+        | the pages checked | pnpm dalbo pages render --check                      |
+
+    @slice:043 @test-id:CONFIG-05b @store-setup:with-json
+    Scenario: a comma taken out: dalbo config says what's wrong, that nobody can say what's in force, and where the copy is, and exits 1
+      Given config.json is edited to be:
+        """
+        { "featureFlags": { "messagePages": false } }
+        """
+      And cl-vk7 has run "pnpm dalbo config"
+      And config.json is edited to be:
+        """
+        { "featureFlags": { "messagePages": false }
+          "branchNaming": {} }
         """
       When cl-vk7 runs "pnpm dalbo config"
       Then it exits 1
-      And it says "featureFlags.messagePages…false…true…backup…"
+      And it says "featureFlags.messagePages…nobody can say…true…"
       And it names config.json
+      And it names dalbo-config.backup.json
 
     @slice:043 @test-id:CONFIG-05c @store-setup:with-json
-    Scenario: poll says it in its own output, above its messages
-      Given cl-rv1 has run "pnpm dalbo sliks tx "is the head right?" --to cl-vk7"
-      And config.json is edited to be:
-        """
-        { "featureFlags": { "messagePages": true } }
-        """
-      And cl-vk7 has run "pnpm dalbo config"
-      And config.json is edited to be:
-        """
-        { "featureFlags": { "messagePages": "maybe" } }
-        """
-      When cl-vk7 runs "pnpm dalbo poll cl-vk7"
-      Then it exits 0
-      And it prints "config.json is wrong" before "## new"
-
-    @slice:043 @test-id:CONFIG-05i @store-setup:with-json
-    Scenario: poll, wrong from the first: the messages shown, none marked seen, and it isn't refused
+    Scenario Outline: poll, with something new: refused, and nothing marked seen: <command>
       Given cl-rv1 has run "pnpm dalbo sliks tx "is the head right?" --to cl-vk7"
       And config.json is edited to be:
         """
         { "featureFlags": { "messagePages": "maybe" } }
         """
-      When cl-vk7 runs "pnpm dalbo poll cl-vk7"
-      Then it exits 0
-      And it prints "there's no right copy" before "is the head right?"
-      And it prints "no message is marked seen" before "## new"
+      When cl-vk7 runs "<command>"
+      Then it refuses, CONFIG_INVALID, naming featureFlags.messagePages
       And the stores hold 0 slikSeen facts
 
+      Examples:
+        | command                        |
+        | pnpm dalbo poll cl-vk7         |
+        | pnpm dalbo poll cl-vk7 --check |
+
+    @slice:043 @test-id:CONFIG-05i @store-setup:with-json
+    Scenario Outline: poll, with nothing new: refused the same: <command>
+      Given config.json is edited to be:
+        """
+        { "featureFlags": { "messagePages": "maybe" } }
+        """
+      When cl-vk7 runs "<command>"
+      Then it refuses, CONFIG_INVALID, naming featureFlags.messagePages
+
+      Examples:
+        | command                        |
+        | pnpm dalbo poll cl-vk7         |
+        | pnpm dalbo poll cl-vk7 --check |
+
+    @slice:043 @test-id:CONFIG-05j @store-setup:with-json
+    Scenario: a command that needs no setting goes on
+      Given config.json is edited to be:
+        """
+        { "featureFlags": { "messagePages": "maybe" } }
+        """
+      When cl-vk7 runs "pnpm dalbo slices"
+      Then it exits 0
+      And stderr says nothing of config.json
+
     @slice:043 @test-id:CONFIG-05d @store-setup:with-json
-    Scenario: mended: the file is in force again, and nothing is said
+    Scenario: the copy put back by hand: all is as it was
       Given config.json is edited to be:
         """
         { "featureFlags": { "messagePages": false } }
@@ -139,17 +158,15 @@ Feature: dalbo config
       And cl-vk7 has run "pnpm dalbo config"
       And config.json is edited to be:
         """
-        { "featureFlags": { "messagePages": "maybe" } }
+        { "featureFlags": { "messagePages": false }
+          "branchNaming": {} }
         """
       And cl-vk7 has run "pnpm dalbo config", which exits 1
-      And config.json is edited to be:
-        """
-        { "featureFlags": { "messagePages": true } }
-        """
+      And config.json's copy is put back by hand
       When cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       Then it exits 0
       And stderr says nothing of config.json
-      And the page sliks/messages/by-cl-vk7/msg-1.md is there
+      And the page sliks/messages/by-cl-vk7/msg-1.md isn't there
 
     @slice:043 @test-id:CONFIG-05e @store-setup:with-json
     Scenario Outline: wrong from the first, so there's no right one: refused, and nothing sent: <case>
@@ -159,6 +176,7 @@ Feature: dalbo config
         """
       When cl-vk7 runs "<command>"
       Then it refuses, CONFIG_INVALID, naming featureFlags.messagePages
+      And it says "…there's no copy of a right one…"
       And the stores hold 0 slikWritten facts
 
       Examples:
@@ -178,16 +196,21 @@ Feature: dalbo config
       And it names main's
 
     @slice:043 @test-id:CONFIG-05g @store-setup:with-json
-    Scenario: the file gone, where there was one: the backup's in force, and it's a fault
+    Scenario Outline: the file gone, where there was one: refused the same way: <command>
       Given config.json is edited to be:
         """
         { "featureFlags": { "messagePages": false } }
         """
       And cl-vk7 has run "pnpm dalbo config"
       And config.json is taken away
-      When cl-vk7 runs "pnpm dalbo config"
-      Then it exits 1
-      And it says "featureFlags.messagePages…false…true…backup…"
+      When cl-vk7 runs "<command>"
+      Then it refuses, CONFIG_INVALID, naming gone
+      And it names dalbo-config.backup.json
+
+      Examples:
+        | command                                              |
+        | pnpm dalbo poll cl-vk7                               |
+        | pnpm dalbo sliks tx "is the head right?" --to cl-rv1 |
 
     @slice:043 @test-id:CONFIG-05h @store-setup:with-json
     Scenario: the backup can't be written: said, and the command done

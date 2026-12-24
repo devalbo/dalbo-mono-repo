@@ -31,7 +31,7 @@ describe("CONFIG_INVALID where slik pages render (R11)", () => {
     const { code, printed } = await tx(fake, "hi", "--to", "cl-rv1");
     expect(code).toBe(2);
     expect(printed[0]).toContain(REFUSED);
-    expect(printed[0]).toContain("nothing was written: put it right, or make it {}");
+    expect(printed[0]).toContain("there's no copy of a right one; {} has everything");
     expect({ rows: countOf(fake), files: fake.json.files }).toEqual(before);
   });
 

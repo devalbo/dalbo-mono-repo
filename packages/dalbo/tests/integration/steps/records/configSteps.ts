@@ -1,6 +1,7 @@
-import { rm, writeFile } from "node:fs/promises";
+import { copyFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { defaultBranded } from "dalbo-brands";
+import { STORE_FILES } from "dalbo-facts";
 import { type DocString, Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
@@ -20,6 +21,10 @@ Given("config.json is taken away", async (world: Scenario) => {
   await rm(configOf(world));
 });
 
+Given("config.json's copy is put back by hand", async (world: Scenario) => {
+  await copyFile(world.path(join("store", STORE_FILES.configBackup)), configOf(world));
+});
+
 Then(/^stderr says "(.+)" once$/u, (world: Scenario, words: unknown) => {
   const said = wordsSchema.parse(words);
   const saying = world.ran.stderr.split("\n").filter((line) => line.includes(said));
@@ -28,11 +33,4 @@ Then(/^stderr says "(.+)" once$/u, (world: Scenario, words: unknown) => {
 
 Then("stderr says nothing of config.json", (world: Scenario) => {
   expect(world.ran.stderr).not.toContain("config.json");
-});
-
-Then(/^it prints "(.+)" before "(.+)"$/u, (world: Scenario, first: unknown, then: unknown) => {
-  const { stdout } = world.ran;
-  const [above, below] = [wordsSchema.parse(first), wordsSchema.parse(then)];
-  expect(stdout).toContain(above);
-  expect(stdout.indexOf(above)).toBeLessThan(stdout.indexOf(below));
 });
