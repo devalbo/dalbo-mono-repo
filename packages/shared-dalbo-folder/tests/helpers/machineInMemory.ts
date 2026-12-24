@@ -1,0 +1,108 @@
+import { randomUUID } from "node:crypto";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { SETTINGS_UNSET } from "#src/decide/workersInAll.ts";
+import type { MachineSettings, Workers } from "#src/machine.contract.ts";
+import type { Living, SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
+import { checkRunIdSchema, type LivingId, suiteIdSchema } from "#src/sharedRecord.contract.ts";
+import { type LifeInMemory, lifeInMemory } from "./lifeInMemory.ts";
+import { type RecordInMemory, recordInMemory } from "./recordInMemory.ts";
+import { runOf } from "./rows.ts";
+
+/** A computer in memory, for the package's cases (slice-031h2): its record, who's there, and what's been said and ended. */
+export interface MachineInMemory {
+  readonly record: RecordInMemory;
+  readonly life: LifeInMemory;
+  readonly lines: () => readonly ShownWords[];
+  readonly says: (line: ShownWords) => void;
+  readonly ended: () => readonly LivingId[];
+  /** SIGKILL, and its change with it. */
+  readonly ends: (id: LivingId) => void;
+  /** Whether somebody is stopped in the middle of a change: nobody else can make one till they've gone. */
+  readonly busy: () => ReturnType<typeof Boolean>;
+  readonly stopsInChange: (id: LivingId) => void;
+  readonly cores: Workers;
+  readonly settings: MachineSettings;
+}
+
+export const machineInMemory = (
+  cores: Workers = 14,
+  settings: MachineSettings = SETTINGS_UNSET,
+): MachineInMemory => {
+  const life = lifeInMemory();
+  const lines: ShownWords[] = [];
+  const ended: LivingId[] = [];
+  const changing = new Set<LivingId>();
+  return {
+    record: recordInMemory(),
+    life,
+    cores,
+    settings,
+    lines: () => lines,
+    says: (line) => {
+      lines.push(line);
+    },
+    ended: () => ended,
+    ends: (id) => {
+      ended.push(id);
+      life.goes(id);
+      changing.delete(id);
+    },
+    busy: () => changing.size > 0,
+    stopsInChange: (id) => {
+      life.stops(id);
+      changing.add(id);
+    },
+  };
+};
+
+const recordOn = ({ record, life, busy }: MachineInMemory): SharedFolderNeeds["record"] => ({
+  running: record.running,
+  atOnce: (work) => {
+    if (busy()) return { is: "busy" };
+    const { changes, answer } = work({ running: record.running(), change: record.change() });
+    record.apply(changes, life.now());
+    return { is: "done", answer };
+  },
+});
+
+const lifeOn = (
+  { life, ends }: MachineInMemory,
+  pid: Living["pid"],
+): SharedFolderNeeds["life"] => ({
+  hold: (id) => {
+    life.holds(id, pid, false);
+  },
+  keep: life.keeps,
+  living: life.living,
+  clearDead: () => {},
+  end: ({ id }) => {
+    ends(id);
+  },
+});
+
+/** One process of it, and what the package is given there. */
+export const processOn = (machine: MachineInMemory, pid: Living["pid"]): SharedFolderNeeds => ({
+  record: recordOn(machine),
+  life: lifeOn(machine, pid),
+  lastChange: () => ({ number: machine.record.change(), at: machine.life.now() }),
+  viewShows: () => null,
+  view: () => {},
+  settings: () => machine.settings,
+  cores: () => machine.cores,
+  newId: {
+    run: () => checkRunIdSchema.parse(randomUUID()),
+    suite: () => suiteIdSchema.parse(randomUUID()),
+  },
+  from: () => {
+    const { who, folder } = runOf();
+    return { who, folder, branch: null, commit: null, uncommitted: null };
+  },
+  pid: () => pid,
+  now: machine.life.now,
+  pause: machine.life.pause,
+  say: {
+    line: machine.says,
+    waiting: (waitsFor, running) =>
+      shownWords(`waits for ${waitsFor} workers, with ${running.length} running`),
+  },
+});

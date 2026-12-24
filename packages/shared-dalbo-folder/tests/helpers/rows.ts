@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   checkRunIdSchema,
   checkRunSchema,
+  momentSchema,
   type RunAndSuites,
   type Suite,
   suiteIdSchema,
@@ -13,6 +14,7 @@ import {
 /** Rows of the record as the cases need them (slice-031h2): each whole, but for what's given. */
 
 const AT = "2026-12-24T14:57:00.000Z";
+const AT_START = momentSchema.parse(AT);
 
 /** A run started by `check`, in `workspace`. */
 export const runOf = (given: Partial<RunAndSuites["run"]> = {}): RunAndSuites["run"] =>
@@ -66,7 +68,7 @@ export const having = (
   numbers: readonly TakenWorker["worker"][],
   given: Partial<Suite> = {},
 ): RunAndSuites => {
-  const suite = suiteOf(run, given);
+  const suite = suiteOf(run, { startedAt: AT_START, had: numbers.length, ...given });
   const workers = numbers.map((worker) =>
     takenWorkerSchema.parse({ worker, suite: suite.id, doing: null, doingSince: null }),
   );

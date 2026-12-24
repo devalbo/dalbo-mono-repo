@@ -115,7 +115,7 @@ export interface TidiedSuite {
 
 /**
  * What one change does to the record: rows named, never the whole. A row that's there is updated by the columns this format has, never
- * replaced, or a newer format's columns would go with it. What happened is added to `changes` with it.
+ * replaced, or a newer format's columns would go with it. In this order: the run and the suite, then what ended, whose workers are free, then the workers taken. What happened is added to `changes` with it.
  */
 export interface RecordChanges {
   /** Marked ended, with how. A suite's workers are free with it. */

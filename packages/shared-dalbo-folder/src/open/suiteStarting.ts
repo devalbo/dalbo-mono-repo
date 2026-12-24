@@ -1,0 +1,153 @@
+import { tidiedNow } from "#src/decide/tidiedNow.ts";
+import { workersFor } from "#src/decide/workersFor.ts";
+import { workersInAllOf } from "#src/decide/workersInAll.ts";
+import type { Workers } from "#src/machine.contract.ts";
+import { refusedLine } from "#src/say/refused.ts";
+import type {
+  RecordChanges,
+  RecordNow,
+  SharedFolderNeeds,
+  SuiteStarting,
+} from "#src/sharedDalboFolder.contract.ts";
+import {
+  type CheckRun,
+  checkRunSchema,
+  RECORD_FORMAT,
+  type RunAndSuites,
+  type Suite,
+  type SuiteId,
+  suiteSchema,
+} from "#src/sharedRecord.contract.ts";
+import { LOOK_MS, type Watch, watching } from "./watching.ts";
+
+/** A suite that starts: it's in the queue at once, and has its workers when it's told how many (slice-031h2, Design 2). */
+
+const LOOKS_A_MINUTE = 60;
+const REFUSED = suiteSchema.shape.ended.unwrap().parse("refused");
+const BY_ITSELF = checkRunSchema.shape.command.parse("vitest");
+
+/** What this process's suite has, once it has it. */
+export interface Started {
+  readonly suite: Suite;
+  readonly workers: readonly Workers[];
+}
+type Tried =
+  | { readonly is: "started"; readonly started: Started }
+  | { readonly is: "wait" }
+  | { readonly is: "refused"; readonly line: ReturnType<typeof refusedLine> };
+
+const runByItself = (needs: SharedFolderNeeds, { workspace }: SuiteStarting): CheckRun => ({
+  ...needs.from(),
+  id: needs.newId.run(),
+  command: BY_ITSELF,
+  purpose: null,
+  workspace,
+  format: RECORD_FORMAT,
+  pid: needs.pid(),
+  since: needs.now(),
+  endedAt: null,
+  exitCode: null,
+});
+
+const asked = (
+  needs: SharedFolderNeeds,
+  { patienceMs: _patience, workspace: _workspace, ...asks }: SuiteStarting,
+  of: Pick<Suite, "id" | "run" | "asked">,
+): Suite => ({
+  ...asks,
+  ...of,
+  pid: needs.pid(),
+  askedAt: needs.now(),
+  startedAt: null,
+  had: null,
+  done: 0,
+  of: 0,
+  progressAt: null,
+  endedAt: null,
+  ended: null,
+});
+
+/** Those waiting that asked before it, first to last. */
+const aheadOf = (suite: Suite, running: readonly RunAndSuites[]) =>
+  running
+    .flatMap(({ suites }) => suites.map((each) => each.suite))
+    .filter((each) => each.startedAt === null && each.asked < suite.asked)
+    .toSorted((one, other) => one.asked - other.asked);
+
+interface Placed {
+  readonly suite: Suite;
+  /** What of it isn't in the record yet. */
+  readonly made: Pick<RecordChanges, "run" | "suite">;
+}
+
+/** Its row, as it is, or as it's to be written with this change, its run's with it where it's by itself. */
+const placed = (
+  needs: SharedFolderNeeds,
+  asks: SuiteStarting,
+  id: SuiteId,
+  { running, change }: RecordNow,
+): Placed => {
+  const suites = running.flatMap((run) => run.suites.map(({ suite }) => suite));
+  const its = suites.find((suite) => suite.id === id);
+  if (its !== undefined) return { suite: its, made: {} };
+  const joined = running.find(({ run }) => run.id === asks.run);
+  const run = joined?.run ?? runByItself(needs, asks);
+  const suite = asked(needs, asks, { id, run: run.id, asked: change + 1 });
+  return { suite, made: joined === undefined ? { run, suite } : { suite } };
+};
+
+/** One try: its row made if it isn't there, what's gone tidied away, and its workers, a wait, or a refusal. */
+const triedAt = (
+  needs: SharedFolderNeeds,
+  asks: SuiteStarting,
+  id: SuiteId,
+  watch: Watch,
+  now: RecordNow,
+): { readonly changes: RecordChanges; readonly answer: Tried } => {
+  const there = new Set(needs.life.living().map((each) => each.id));
+  const { ended, left } = tidiedNow(now.running, there, watch.ended);
+  const { suite, made } = placed(needs, asks, id, { ...now, running: left });
+  const limits = {
+    inAll: workersInAllOf(needs.settings(), needs.cores()),
+    workspace: asks.workspace,
+  };
+  const patient = watch.looks() * LOOK_MS < asks.patienceMs;
+  const least = patient ? suite.most : suite.least;
+  const got = workersFor({ ...suite, least }, left, aheadOf(suite, left), limits);
+  if (got === "wait") return { changes: { ended, ...made }, answer: { is: got } };
+  if (got === "never") {
+    const over = [suite.id, ...(made.run === undefined ? [] : [made.run.id])];
+    const refused = over.map((each) => ({ id: each, how: REFUSED, exitCode: null }));
+    return {
+      changes: { ...made, ended: [...ended, ...refused] },
+      answer: { is: "refused", line: refusedLine(suite, left, limits) },
+    };
+  }
+  const started = { ...suite, startedAt: needs.now(), had: got.length };
+  const workers = got.map((worker) => ({ worker, suite: id, doing: null, doingSince: null }));
+  return {
+    changes: { ...made, ended, suite: started, workers },
+    answer: { is: "started", started: { suite: started, workers: got } },
+  };
+};
+
+/** Waited for in turn, however long: each look says who it waits for once a minute. */
+export const suiteStarted = (needs: SharedFolderNeeds, asks: SuiteStarting): Started => {
+  const id = needs.newId.suite();
+  needs.life.hold(id);
+  needs.life.clearDead();
+  const watch = watching(needs, id);
+  for (;;) {
+    const tried = needs.record.atOnce((now) => triedAt(needs, asks, id, watch, now));
+    if (tried.is === "done") {
+      const { answer } = tried;
+      watch.said();
+      if (answer.is === "refused") throw new Error(answer.line);
+      if (answer.is === "started") return answer.started;
+    }
+    watch.look();
+    if (watch.looks() % LOOKS_A_MINUTE === 0) {
+      needs.say.line(needs.say.waiting(asks.least, needs.record.running()));
+    }
+  }
+};
