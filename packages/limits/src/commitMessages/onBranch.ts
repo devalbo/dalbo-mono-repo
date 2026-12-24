@@ -42,10 +42,23 @@ const commitsIn = (text: GitPrinted): readonly BranchCommit[] =>
       });
     });
 
-/** Those `head` has and `base` hasn't. A person's own `log.showSignature` would print among them, so it's off. */
+/**
+ * Those `head` has and `base` hasn't, as they are, whatever a person's own git is set to: a `git replace` would be read in a
+ * commit's place, `log.showSignature` prints among them, and `i18n.logOutputEncoding` can spoil the lot (cl-rv1/519#1).
+ */
 const between = (git: AskGit, base: GitPrinted, head: GitPrinted): ReturnType<CommitsOnBranch> => {
   const range = `${base.trim()}..${head.trim()}`;
-  const log = asked(git, "log", "-z", "--no-show-signature", "--format=%H%n%B", range, "--");
+  const log = asked(
+    git,
+    "--no-replace-objects",
+    "log",
+    "-z",
+    "--no-show-signature",
+    "--encoding=UTF-8",
+    "--format=%H%n%B",
+    range,
+    "--",
+  );
   return log.kind === "printed"
     ? { kind: "read", commits: commitsIn(log.text) }
     : notSaid(log, shownWords(`git log had nothing to say of ${range}`));

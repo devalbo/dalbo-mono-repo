@@ -17,7 +17,7 @@ const FAILED: GitAnswer = { kind: "failed", why: shownWords("fatal: not a git re
 const SHALLOW = "rev-parse --is-shallow-repository";
 const ref = (name: unknown) => `rev-parse --verify --quiet ${String(name)}^{commit}`;
 const log = (base: unknown, head: unknown) =>
-  `log -z --no-show-signature --format=%H%n%B ${String(base)}..${String(head)} --`;
+  `--no-replace-objects log -z --no-show-signature --encoding=UTF-8 --format=%H%n%B ${String(base)}..${String(head)} --`;
 
 /** A branch a commit ahead of `main`, each answer by the words it's asked in; `changed` lays others over. */
 const run = (changed: Readonly<Record<PropertyKey, GitAnswer>> = {}) => {

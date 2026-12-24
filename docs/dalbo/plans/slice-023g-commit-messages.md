@@ -77,7 +77,7 @@ About 0.2 s, by itself and as moon has it. It's never cached, so each check has 
 
 - **The words for the style guide and the concepts** are on `records`, so they aren't in the code's commit: they're in the hand-off's message, for cl-albo1 to put in the day this lands.
 - **A clone without its whole history exits 2,** by the contract's own words; the plan names only no `main`.
-- **A person's `log.showSignature` is turned off for the read,** or git would print the signatures among the messages.
+- **A person's `log.showSignature` is turned off for the read,** or git would print the signatures among the messages. So are its `git replace` and its log's encoding: a replacement hid a body, and UTF-16 ended in a stack trace (cl-rv1/519#1).
 
 ## Closeout
 
