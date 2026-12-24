@@ -216,11 +216,15 @@ describe("nodeContext", () => {
     expect(toFile).not.toContain("\n");
     expect(toTerminal.split("\n").length).toBeGreaterThan(1);
   });
+});
 
-  it("takes dalbo's own timings only when DALBO_TIMINGS is set", () => {
+describe("nodeContext, dalbo's own timings", () => {
+  it("are taken only when DALBO_TIMINGS is set", () => {
     expect(nodeContext({ HOME: "/home/me" }).timings.report()).toBeNull();
     const timed = nodeContext({ HOME: "/home/me", DALBO_TIMINGS: "1" });
-    expect(timed.timings.report()).toMatch(/^dalbo: timings, in ms, [\d.]+ in all:$/u);
+    expect(timed.timings.report()).toMatch(
+      /^dalbo: timings, in ms, [\d.]+ in all:\n {2}compile cache: (?:on|off)$/u,
+    );
   });
 });
 

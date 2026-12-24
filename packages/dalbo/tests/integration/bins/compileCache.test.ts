@@ -1,0 +1,195 @@
+import {
+  chmod,
+  cp,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  stat,
+  symlink,
+  utimes,
+  writeFile,
+} from "node:fs/promises";
+import { join } from "node:path";
+import { type FilePath, filePathSchema } from "dalbo-facts";
+import { describe, expect, it } from "vitest";
+import {
+  dalboAt,
+  freshFolder,
+  freshWorkspace,
+  type RealRun,
+  setUpWorkspace,
+} from "../../helpers/realDalbo.ts";
+
+/**
+ * Node's compile cache, turned on by dalbo's own bins (slice-031c, CACHE-1 to 6 and 8). Each test has a copy of the package
+ * to damage or edit, which no command makes, so they're no scenarios. The copy's `node_modules` is a folder of its own with links in
+ * it: a link itself, and its cache would be the worktree's, damaged under every other test (cl-rp1/254#6).
+ */
+
+/** Each test spawns dalbo several times, more than one of them with no cache. */
+const SPAWNS_MS = 60_000;
+const PACKAGE = join(import.meta.dirname, "..", "..", "..");
+
+/** What a test does with its copy. */
+interface Copy {
+  readonly bin: FilePath;
+  readonly cache: FilePath;
+  readonly src: FilePath;
+}
+
+const copyOfDalbo = async (): Promise<Copy> => {
+  const at = await freshFolder();
+  for (const part of ["bin", "src", "schemas", "defaults", "package.json"])
+    await cp(join(PACKAGE, part), join(at, part), { recursive: true });
+  await mkdir(join(at, "node_modules"));
+  for (const name of await readdir(join(PACKAGE, "node_modules")))
+    if (!name.startsWith("."))
+      await symlink(join(PACKAGE, "node_modules", name), join(at, "node_modules", name));
+  return {
+    bin: filePathSchema.parse(join(at, "bin", "dalbo.ts")),
+    cache: filePathSchema.parse(join(at, "node_modules", ".cache", "dalbo")),
+    src: filePathSchema.parse(join(at, "src")),
+  };
+};
+
+const OFF = { NODE_DISABLE_COMPILE_CACHE: "1" } as const;
+
+/** What `help` prints with no cache: what every run here is held to, stderr and exit too. */
+const helpWithout = async ({ bin }: Copy, workspace: FilePath): Promise<RealRun> => {
+  const help = await dalboAt(bin, workspace, ["help"], OFF);
+  expect(help).toMatchObject({ code: 0, stderr: "" });
+  expect(help.stdout).toMatch(/^usage:/u);
+  return help;
+};
+
+const filesIn = async (folder: FilePath) =>
+  (await readdir(folder, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name));
+
+describe("dalbo with Node's compile cache", { timeout: SPAWNS_MS, tags: ["slice:031c"] }, () => {
+  it(
+    "prints the same from an empty cache, and from a full one",
+    { tags: ["test-id:I-CACHE-1"] },
+    async () => {
+      const copy = await copyOfDalbo();
+      const workspace = await setUpWorkspace();
+      const without = await helpWithout(copy, workspace);
+      const slices = await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"], OFF);
+      await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
+      expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+      expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
+      expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+      expect(await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"])).toEqual(slices);
+    },
+  );
+
+  it("prints the same with every file of it damaged", { tags: ["test-id:I-CACHE-2"] }, async () => {
+    const copy = await copyOfDalbo();
+    const workspace = await freshWorkspace();
+    const without = await helpWithout(copy, workspace);
+    await dalboAt(copy.bin, workspace, ["help"]);
+    const files = await filesIn(copy.cache);
+    expect(files.length).toBeGreaterThan(0);
+    // Half cut short and half with its middle written over: a run killed as it wrote, and a disk gone wrong.
+    for (const [i, file] of files.entries()) {
+      const was = await readFile(file);
+      const half = Math.floor(was.length / 2);
+      await writeFile(file, i % 2 === 0 ? was.subarray(0, half) : was.fill(7, half));
+    }
+    expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+  });
+});
+
+describe(
+  "a compile cache that can't be used, or that eight fill at once",
+  { timeout: SPAWNS_MS, tags: ["slice:031c"] },
+  () => {
+    it(
+      "goes on without one it can't write, or can't make",
+      { tags: ["test-id:I-CACHE-3"] },
+      async () => {
+        const copy = await copyOfDalbo();
+        const workspace = await freshWorkspace();
+        const without = await helpWithout(copy, workspace);
+        await mkdir(copy.cache, { recursive: true });
+        await chmod(copy.cache, 0o555);
+        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+        expect(await readdir(copy.cache)).toEqual([]);
+
+        const other = await copyOfDalbo();
+        await writeFile(
+          join(other.cache, "..", "..", ".cache"),
+          "a file, where its folder would be",
+        );
+        expect(await dalboAt(other.bin, workspace, ["help"])).toEqual(without);
+      },
+    );
+
+    it(
+      "prints the same from eight at once, the cache empty",
+      { tags: ["test-id:I-CACHE-4"] },
+      async () => {
+        const copy = await copyOfDalbo();
+        const workspace = await freshWorkspace();
+        const without = await helpWithout(copy, workspace);
+        const runs = await Promise.all(
+          Array.from({ length: 8 }, () => dalboAt(copy.bin, workspace, ["help"])),
+        );
+        expect(runs).toEqual(runs.map(() => without));
+        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+      },
+    );
+  },
+);
+
+describe(
+  "what's run and said with a compile cache",
+  { timeout: SPAWNS_MS, tags: ["slice:031c"] },
+  () => {
+    it(
+      "runs a file as edited, its length and its time the same",
+      { tags: ["test-id:I-CACHE-5"] },
+      async () => {
+        const copy = await copyOfDalbo();
+        const workspace = await freshWorkspace();
+        await dalboAt(copy.bin, workspace, ["help"]);
+        expect((await dalboAt(copy.bin, workspace, ["help"])).stdout).toContain("a piece of work");
+        const file = join(copy.src, "catalog/options.ts");
+        const [was, { atime, mtime }] = [await readFile(file, "utf8"), await stat(file)];
+        const now = was.replace("a piece of work", "a niece of work");
+        expect(now).not.toBe(was);
+        await writeFile(file, now);
+        await utimes(file, atime, mtime);
+        const edited = await dalboAt(copy.bin, workspace, ["help"]);
+        expect(edited.stdout).toContain("a niece of work");
+        expect(edited.stdout).not.toContain("a piece of work");
+      },
+    );
+
+    it("is said with the timings, on or off", { tags: ["test-id:I-CACHE-6"] }, async () => {
+      const copy = await copyOfDalbo();
+      const workspace = await freshWorkspace();
+      const timed = { DALBO_TIMINGS: "1" } as const;
+      const on = await dalboAt(copy.bin, workspace, ["help"], timed);
+      expect(on.stderr).toMatch(/\n {2}compile cache: on\n$/u);
+      const off = await dalboAt(copy.bin, workspace, ["help"], { ...timed, ...OFF });
+      expect(off.stderr).toMatch(/\n {2}compile cache: off\n$/u);
+      expect(off.stdout).toBe(on.stdout);
+    });
+
+    it("is kept in the package's own node_modules", { tags: ["test-id:I-CACHE-8"] }, async () => {
+      const copy = await copyOfDalbo();
+      const workspace = await freshWorkspace();
+      await dalboAt(copy.bin, workspace, ["help"]);
+      const real = await realpath(copy.cache);
+      expect(real).toBe(
+        join(await realpath(join(copy.src, "..")), "node_modules", ".cache", "dalbo"),
+      );
+      // Its own files' too, and not only those it links to: some hundreds, where Node keeps one a file.
+      expect((await filesIn(copy.cache)).length).toBeGreaterThan(200);
+      expect(await readdir(workspace)).not.toContain("node_modules");
+    });
+  },
+);
