@@ -76,10 +76,12 @@ interface OfRun {
   readonly onTestRunEnd: (files: Iterable<FileCollected>) => void;
 }
 
+/** An `only` gives the rest of its file the mode `skip` too, and nothing tells them apart; it fails by its own name. */
+const HEADING =
+  "A test skipped where it's written says why (slice-040). Where one here isn't, its file has an `only`: take that off:";
+
 /** Says each such test at a run's end, and has the run fail: `refuse` is told the lines. */
-export const refusingWrittenOff = (
-  refuse: (words: Parameters<typeof process.stderr.write>[0] & string) => void,
-): OfRun => {
+export const refusingWrittenOff = (refuse: RefuseRun): OfRun => {
   let filters: Filters = { testNamePattern: undefined, tagsFilter: undefined };
   let asked: RunAsked = "every-test";
   return {
@@ -93,10 +95,7 @@ export const refusingWrittenOff = (
       const lines = [...files].flatMap((file) =>
         writtenOffRefused(asked, writtenOffIn(file), skippedByIn(file)),
       );
-      if (lines.length > 0)
-        refuse(
-          ["A test skipped where it's written says why (slice-040):", ...lines, ""].join("\n"),
-        );
+      if (lines.length > 0) refuse(shownWords([HEADING, ...lines, ""].join("\n")));
     },
   };
 };

@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { shownWords } from "dalbo-brands";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type CollectedFile,
@@ -26,7 +27,7 @@ const VITEST = join(
 );
 
 /** A run by the preset's settings over one planted test file. */
-const runOver = (source: string) => {
+const runOver = (source: Parameters<typeof writeFileSync>[1]) => {
   // A folder deeper: a run looks beside its package for others (preset.test.ts, packageWith).
   const root = join(tempFolder("planted-"), "package");
   mkdirSync(root);
@@ -99,7 +100,7 @@ describe("the refusal", () => {
   });
 
   it("is given at a run's end, once, and only when a test is marked", () => {
-    const said: string[] = [];
+    const said: unknown[] = [];
     const { onTestRunEnd } = refusingExpectedFailures((words) => {
       said.push(words);
     });
@@ -112,7 +113,7 @@ describe("the refusal", () => {
 
   it("is said on stderr, the run's exit 1", () => {
     const said = vi.spyOn(process.stderr, "write").mockReturnValue(true);
-    refusedByExit("why");
+    refusedByExit(shownWords("why"));
     expect([said.mock.calls, process.exitCode]).toEqual([[["why\n"]], 1]);
   });
 });
