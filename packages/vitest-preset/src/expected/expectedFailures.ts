@@ -1,3 +1,4 @@
+import { shownWords, type ShownWords } from "dalbo-brands";
 import type { TestCase, TestModule } from "vitest/node";
 
 /**
@@ -20,7 +21,7 @@ export interface CollectedFile {
 }
 
 /** The tests in `files` marked as expected to fail, a line each, naming the file. */
-export const markedToFail = (files: Iterable<CollectedFile>): readonly string[] =>
+export const markedToFail = (files: Iterable<CollectedFile>) =>
   [...files].flatMap((file) =>
     [...file.children.allTests()]
       .filter(({ options }) => options.fails === true)
@@ -32,23 +33,28 @@ interface EndOfRun {
   readonly onTestRunEnd: (files: Iterable<CollectedFile>) => void;
 }
 
+/** Has a run fail, saying why. */
+export type RefuseRun = (words: ShownWords) => void;
+
 /** Says each marked test at a run's end, and has the run fail: `refuse` is told the lines. */
-export const refusingExpectedFailures = (refuse: (words: string) => void): EndOfRun => ({
+export const refusingExpectedFailures = (refuse: RefuseRun): EndOfRun => ({
   onTestRunEnd: (files) => {
     const marked = markedToFail(files);
     if (marked.length === 0) return;
     refuse(
-      [
-        "No test may be expected to fail (slice-031a): put it right, or take it out and put the fault on the backlog.",
-        ...marked,
-        "",
-      ].join("\n"),
+      shownWords(
+        [
+          "No test may be expected to fail (slice-031a): put it right, or take it out and put the fault on the backlog.",
+          ...marked,
+          "",
+        ].join("\n"),
+      ),
     );
   },
 });
 
 /** On the run's own stderr, its exit 1 whatever its tests did. */
-export const refusedByExit = (words: string): void => {
+export const refusedByExit: RefuseRun = (words) => {
   process.stderr.write(`${words}\n`);
   process.exitCode = 1;
 };

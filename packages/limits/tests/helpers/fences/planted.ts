@@ -1,7 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 
-/** How a row of the fences' table is written (rows.ts, kindRows.ts). */
+/** A row of the fences' table, in rows.ts, and what makes one (slice-031f, FENCE-1). */
 
 /** A file as if it were in the repo; its name matters where a fence is by a file's own. */
 const plantedAtSchema = defaultBranded("PlantedAt", z.string().startsWith("packages/")).schema();
@@ -21,6 +21,7 @@ export const fenceSchema = z.enum([
   "for its own tests, by path",
   "for dalbo-store-tests alone",
   "from another kind's folder",
+  "loads the parser",
 ]);
 export type Fence = Inferred<typeof fenceSchema>;
 export const FENCE = fenceSchema.enum;

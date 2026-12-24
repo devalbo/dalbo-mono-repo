@@ -1,13 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { shownWords } from "dalbo-brands";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type CollectedFile,
   markedToFail,
   refusedByExit,
   refusingExpectedFailures,
-} from "../../../src/expectedFailures.ts";
+} from "../../../src/expected/expectedFailures.ts";
 import { tempFolder } from "../../../src/tempFolders.ts";
 
 /** No test may be expected to fail (slice-031a). */
@@ -26,7 +27,7 @@ const VITEST = join(
 );
 
 /** A run by the preset's settings over one planted test file. */
-const runOver = (source: string) => {
+const runOver = (source: Parameters<typeof writeFileSync>[1]) => {
   // A folder deeper: a run looks beside its package for others (preset.test.ts, packageWith).
   const root = join(tempFolder("planted-"), "package");
   mkdirSync(root);
@@ -50,7 +51,7 @@ it("three", { fails: true }, throwing);
 it("four", kept, throwing);
 it.concurrent.fails("five", throwing);
 describe("six", { fails: true }, () => { it("inherits it", throwing); });
-it.skip("seven", { fails: true }, throwing);
+it.skip("seven", { fails: true, tags: ["test-phase:by-hand"] }, throwing);
 it("isn't one: a plain object with fails in it", () => { expect(kept.fails).toBe(true); });
 `;
 
@@ -99,7 +100,7 @@ describe("the refusal", () => {
   });
 
   it("is given at a run's end, once, and only when a test is marked", () => {
-    const said: string[] = [];
+    const said: unknown[] = [];
     const { onTestRunEnd } = refusingExpectedFailures((words) => {
       said.push(words);
     });
@@ -112,7 +113,7 @@ describe("the refusal", () => {
 
   it("is said on stderr, the run's exit 1", () => {
     const said = vi.spyOn(process.stderr, "write").mockReturnValue(true);
-    refusedByExit("why");
+    refusedByExit(shownWords("why"));
     expect([said.mock.calls, process.exitCode]).toEqual([[["why\n"]], 1]);
   });
 });
