@@ -90,6 +90,8 @@ export const settingsOf = (root: PackageRoot, test: TestUserConfig): ViteUserCon
       testTimeout: TEST_TIMEOUT_MS,
       hookTimeout: TEST_TIMEOUT_MS,
       tags: tagsOfPackage(root),
+      // One marked `only` skips the rest of its file, and Vitest lets it by unless told, but on a build machine (slice-040).
+      allowOnly: false,
       ...test,
       setupFiles: setupFilesWith(test.setupFiles),
       reporters: reportersWith(test.reporters),

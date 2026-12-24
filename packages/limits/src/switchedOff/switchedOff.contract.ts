@@ -80,8 +80,33 @@ export const switchedOffRowSchema = z.discriminatedUnion("kind", [
   z.strictObject({ ...LINT_RULE_OFF, ...APPROVED }),
 ]);
 export type SwitchedOffRow = Inferred<typeof switchedOffRowSchema>;
-/** The list. The build adds that one file and thing is in it once, refused whole and naming both, as `limits.approved.json` is. */
-export const switchedOffListSchema = z.strictObject({ approved: z.array(switchedOffRowSchema) });
+/** What a row allows, without its approval. */
+export const allowedBy = (row: SwitchedOffRow): ListableSwitchOff =>
+  listableSwitchOffSchema.parse(
+    Object.fromEntries(Object.entries(row).filter(([name]) => !Object.hasOwn(APPROVED, name))),
+  );
+/** What a row and what's found meet by: one thing switched off, in one file. */
+export const switchOffKey = (file: SwitchedOffFound["file"], what: ListableSwitchOff) =>
+  `${file}: ${Object.values(what).join(" ")}`;
+/** One file and thing is listed once, or a row over it could hide one under: refused whole, naming both. */
+const listedOnce = (rows: readonly SwitchedOffRow[], context: z.RefinementCtx): void => {
+  const first = new Map<unknown, SwitchedOffRow>();
+  for (const [at, row] of rows.entries()) {
+    const key = switchOffKey(row.file, allowedBy(row));
+    const was = first.get(key);
+    if (was === undefined) first.set(key, row);
+    else
+      context.addIssue({
+        code: "custom",
+        path: [at],
+        message: `${key} is listed twice, at ${String(was.count)} and at ${String(row.count)}: each once`,
+      });
+  }
+};
+/** The list. */
+export const switchedOffListSchema = z.strictObject({
+  approved: z.array(switchedOffRowSchema).superRefine(listedOnce),
+});
 export type SwitchedOffList = Inferred<typeof switchedOffListSchema>;
 
 /** A file git lists, and its text. */

@@ -1,0 +1,12 @@
+{
+  "approved": [
+    {
+      "kind": "lint-rule-off",
+      "rule": "typescript/prefer-readonly-parameter-types",
+      "file": "oxlint.config.ts",
+      "count": 1,
+      "why": "off since the lint moved here on 2026-12-05, and the style guide's table has it so. Why it was isn't written anywhere found: to be asked of devalbo before the land",
+      "approvedBy": "devalbo, 2026-12-23, approving slice-040, whose plan names this rule: \"i approve slice 40\"; the row itself to be shown before the land"
+    }
+  ]
+}
