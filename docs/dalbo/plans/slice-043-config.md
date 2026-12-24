@@ -35,10 +35,10 @@ dalbo: config.json is wrong, line 4: a comma is missing. Using the last right on
 
 ## Done when
 
-- [ ] `dalbo config` lists every setting declared, its value now, what's shipped and where it's from (CONFIG-01).
-- [ ] A setting that isn't described fails, so the list can't miss one (CONFIG-04).
-- [ ] Every way the file can be wrong is said by name (CONFIG-02).
-- [ ] With a wrong file, the last right one is in force, whole, and each command says so; with neither, refused (CONFIG-03, 05).
+- [x] `dalbo config` lists every setting declared, its value now, what's shipped and where it's from (CONFIG-01).
+- [x] A setting that isn't described fails, so the list can't miss one (CONFIG-04).
+- [x] Every way the file can be wrong is said by name (CONFIG-02).
+- [x] With a wrong file, the last right one is in force, whole, and each command says so; with neither, refused (CONFIG-03, 05).
 - [ ] `config/feature-flags.json` and `dalbo/branches.json` are in `config.json`, and gone; what the flags do doesn't change.
 - [ ] The guide says how a slice adds a setting, how one is retired, and who edits one.
 
@@ -109,14 +109,28 @@ Whoever isn't its builder writes them first.
 
 ## Timings
 
-`dalbo config`, which opens no store, beside `slices`.
+`dalbo config`, which opens no store, beside `slices`, ten runs of each in turn on a new scratch store of all three kinds, 2026-12-24
+(UTC), load 29: `config` 0.26 to 0.28 s, the middle 0.26; `slices` 0.31 to 0.33 s, the middle 0.32.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit        | Verified by         | Came back                                                                                                                                      |
+| ---- | ------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `9439d3ec`    | cl-rv1, its builder | `rebuild/` moved under `facts/`, nothing else in it                                                                                            |
+| 2, 3 | `6f64fa66`    | cl-rv1              | cl-vk7's 57 unit cases and 16 scenarios: each unit case passes, the scenarios too, CONFIG-01f on SQLite alone; 2,013 unit tests, coverage 100% |
+| 2, 3 | `8519b33c` on | cl-rv1              | `pages-render`, `common` and `poll`'s scenarios: 125 pass, 2 skipped. cl-vk7's cases came in while they ran, so the whole check says it again  |
+| all  | not run yet   |                     | `pnpm check`: it waits for slice-038b to land (cl-ops1/380)                                                                                    |
 
 ## What went differently from the plan, and why
+
+- **A shape that may be anything was let by `declared`,** till cl-vk7's CONFIG-04 found it: `z.unknown()` takes a setting that isn't there.
+- **CONFIG-05c is changed by a line:** it had no message for `poll` to show, so there was no `## new` for the fault to be above. cl-rv1 sends one.
+- **A missing comma is said on the line it should end,** not the next, where the parser stops.
+- **`ctx.workspaceConfig` is given with each command's context,** bound to the folder it runs in, since which store it is depends on that.
+- **A setting too long for its line says `same` or `different`** of what's shipped, as the Goal has it, and is cut with no half of an emoji left.
+- **A store with no config set up counts as one with no JSON store:** as shipped, and exit 0.
+- **`poll` says a fault on stdout,** at its top, and with nothing in force too: it goes on, or a slip would stop every clanker from reading messages.
+- **`src/workspace/` is at its limit of 12,** so the sections are a folder in it, and the adapter is in `src/adapters/node/`.
 
 ## Closeout
 
@@ -136,4 +150,5 @@ Whoever isn't its builder writes them first.
 - **2026-12-24 (UTC):** shown to devalbo, who'd have the sections named for what they hold; the names above were shown and answered "yes". The contract refuses one of one word.
 - **2026-12-24 (UTC):** approved by devalbo, with its contract.
 - **2026-12-24 (UTC), read again at devalbo's question, "is design for 43 up to date":** not all of it. The renamed flag is read in `packages/store-json` too, and `tests/unit/` is full. Both are in; the contract hasn't changed.
-- **Next:** started, for cl-rv1 to build.
+- **2026-12-24 (UTC):** built by cl-rv1, and cl-vk7's cases brought in as they came (424).
+- **Next:** read and faults planted; then slice-038b's and slice-039's lands merged in, and `pnpm check`. What's left of Done when is the guide's words, cl-albo1's, and `config.json` on `records`, as it lands.
