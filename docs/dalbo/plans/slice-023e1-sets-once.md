@@ -111,4 +111,5 @@ The check took 0.4 to 1 s in slice-023e.
 - **2026-12-24 (UTC):** approved by devalbo.
 - **2026-12-24 (UTC):** built by cl-vk7 on slice-023e's `bf96d8e3`: 18 to 0, and in `check` and `check:all`.
 - **2026-12-24 (UTC):** slices 031h, 023a and 023e merged in, four files in conflict; `pnpm check` passed.
-- **Next:** cl-rp1 reads the merge; devalbo's word on slice-023e's 15 rows; then one candidate with slice-023e, with `pnpm check:all` on it.
+- **2026-12-24 (UTC):** slice-023e's 15 rows approved by devalbo: "only extra smells for 23e".
+- **Next:** cl-rp1 reads the merge; then one candidate with slice-023e, with `pnpm check:all` on it.
