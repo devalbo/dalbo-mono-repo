@@ -65,7 +65,7 @@ Each kind of refusal by unit test, and the bin run by hand on a scratch repo's b
 
 ## Timings
 
-About 0.1 s, run by itself; under half a second as moon has it. It's never cached, so each check has it.
+About 0.2 s, by itself and as moon has it. It's never cached, so each check has it.
 
 ## Verification record
 
