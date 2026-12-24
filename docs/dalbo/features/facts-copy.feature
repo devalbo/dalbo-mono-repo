@@ -129,7 +129,7 @@ Feature: dalbo facts copy
     `@store-setup:sqlite-and-evolu`, set up as the pair: so COPY-09 sets up the trio itself, and COPY-10 adds to the pair.
 
     # W1 in slice-003a3's verification.
-    @slice:003a3 @test-id:COPY-09 @store-setup:all-together
+    @slice:003a3 @test-id:COPY-09 @store-setup:all-together @test-phase:quick+
     Scenario: a fact in SQLite alone, copied to the other two
       Given the store hasn't been set up
       And the trio has been set up

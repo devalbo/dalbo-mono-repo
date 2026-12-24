@@ -53,5 +53,17 @@
   "test-tags": ["dalbo"],
   "naked-types": ["root"],
   "secrets-scan": ["root"],
-  "stress": ["dalbo"]
+  "stress": ["dalbo"],
+  "contract": ["brands", "facts", "limits", "store-evolu", "store-json", "store-sqlite"],
+  "quick-unit": [
+    "brands",
+    "dalbo",
+    "facts",
+    "limits",
+    "store-evolu",
+    "store-json",
+    "store-sqlite",
+    "vitest-preset"
+  ],
+  "scenarios-quick": ["dalbo"]
 }

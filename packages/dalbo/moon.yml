@@ -1,6 +1,10 @@
 # `property` takes the property tests' task (.moon/tasks/property.yml; slice-022c, Design 3).
 tags: ["tool", "property"]
 layer: "tool"
+# Nothing with unit tests uses dalbo, so it says no contract (slice-031g).
+workspace:
+  inheritedTasks:
+    exclude: ["contract"]
 fileGroups:
   # What opens a store as a command does, for dalbo's tests and for those of the stores together (slice-031b).
   sources: ["src/**/*", "shared-test/**/*"]
@@ -42,6 +46,19 @@ tasks:
         "/packages/*/moon.yml",
         "/packages/*/vitest*.config.ts",
         "/packages/*/src/**/*",
+      ]
+  # The same, for `pnpm quick`, but each package's own code: with that, a change inside any of them runs these tests, whatever
+  # its contract says (cl-rp1/485#1). A test holds the two together, and why this one's left out (slice-031g).
+  quick-unit:
+    inputs: [
+        "@group(docs)",
+        "@group(written)",
+        # What the stress cases' tests read, as above.
+        "/docs/dalbo/features/stress/**/*",
+        "/package.json",
+        "/.moon/tasks/*.yml",
+        "/packages/*/moon.yml",
+        "/packages/*/vitest*.config.ts",
       ]
   property:
     inputs: ["@group(written)"]
@@ -107,6 +124,39 @@ tasks:
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
+  # Each command's ordinary scenario, for `pnpm quick`, on all the stores together (slice-031g). With no scenario
+  # tagged, Vitest skips them all and passes: `test-tags` is what refuses a command with none.
+  scenarios-quick:
+    command: "vitest"
+    args:
+      [
+        "run",
+        "--config",
+        "vitest.scenarios.config.ts",
+        "--project",
+        "scenarios-on-paired-stores",
+        "--tagsFilter",
+        "test-phase:quick+",
+      ]
+    inputs:
+      [
+        "$DALBO_TEST_RUN",
+        "@group(sources)",
+        { project: "^", group: "sources" },
+        "@group(helpers)",
+        "tests/integration/steps/**/*",
+        "@group(features)",
+        "/docs/dalbo/plans/TEMPLATE.md",
+        "/.nvmrc",
+        "@group(written)",
+        "bin/**/*",
+        "package.json",
+        "vitest.scenarios.config.ts",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+    env:
+      DALBO_TEST_RUN: "quick"
   # A whole check's, `pnpm check:all`, and a daily's: each on every store it could differ on, and never from the
   # cache, so an ordinary pass is never taken for one (slice-031d).
   scenarios-whole:

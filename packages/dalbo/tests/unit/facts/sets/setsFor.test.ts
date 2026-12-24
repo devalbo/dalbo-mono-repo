@@ -31,6 +31,7 @@ describe("the store sets a scenario runs on", () => {
 
   it.each(TABLE)("%s", (setup, check, whole) => {
     expect([...setsFor(setup, "check")]).toEqual(check);
+    expect([...setsFor(setup, "quick")]).toEqual(check);
     expect([...setsFor(setup, "whole")]).toEqual(whole);
     expect([...setsFor(setup, "daily")]).toEqual(whole);
   });

@@ -13,11 +13,17 @@ import {
 type Lines = Tagged["under"];
 type Said = Omit<Tagged, "file">;
 
+/** A tag as cucumber's parser has it, its `@` with it. */
+const tagNameSchema = z
+  .string()
+  .transform((name) => name.replace(/^@/u, ""))
+  .pipe(writtenTagSchema);
+
 const saidOn = (on: Tagged["on"], node: GherkinNode, under: Lines): Said => ({
   line: lineNumberSchema.parse(node.location.line),
   on,
   tags: node.tags.map(({ name, location }) => ({
-    tag: writtenTagSchema.parse(name.replace(/^@/u, "")),
+    tag: tagNameSchema.parse(name),
     line: lineNumberSchema.parse(location.line),
   })),
   under,

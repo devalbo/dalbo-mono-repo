@@ -6,7 +6,7 @@ import { changed, type Files, OURS, saidOf } from "./asked.ts";
 
 const DALBO = "packages/dalbo/moon.yml";
 const FACTS = "packages/facts/moon.yml";
-const without = (gone: string): Files =>
+const without = (gone: typeof DALBO | typeof FACTS | "dev-checks.json"): Files =>
   Object.fromEntries(Object.entries(OURS).filter(([file]) => file !== gone));
 
 const keptSchema = z.record(z.string(), z.array(z.string()));
@@ -18,7 +18,7 @@ const kept = (anew: (was: ReturnType<typeof keptIn>) => ReturnType<typeof keptIn
 });
 
 /** What every package tagged `library` or `tool` is given. */
-const GIVEN = ["coverage", "exclusions", "lint", "typecheck"];
+const GIVEN = ["contract", "coverage", "exclusions", "lint", "quick-unit", "typecheck"];
 
 describe("where each check runs", () => {
   // Its own `property` only adds inputs to what the tag brings: moon keeps it with no command, does nothing, and passes.
@@ -63,11 +63,9 @@ describe("where each check runs, by its file", () => {
     ]);
     const text = `${OURS[FACTS] ?? ""}tasks:\n  seams:\n    command: "vitest"\n`;
     expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(["runs-elsewhere seams facts new"]);
-    expect(
-      saidOf(
-        changed("packages/store-tests/moon.yml", '["coverage", "exclusions"]', '["coverage"]'),
-      ),
-    ).toEqual(["runs-elsewhere exclusions store-tests new"]);
+    expect(saidOf(changed("packages/store-tests/moon.yml", '"exclusions", ', ""))).toEqual([
+      "runs-elsewhere exclusions store-tests new",
+    ]);
   });
 
   it("has every one of a new package's, and the root's own as root", () => {
@@ -125,7 +123,7 @@ describe("a moon file written another way", () => {
     ],
   ])("is never read as well, unless it is: %s", (_name, tags, right) => {
     const files = changed(DALBO, 'tags: ["tool", "property"]', tags);
-    const said = ((): readonly string[] | "refused" => {
+    const said = (() => {
       try {
         return saidOf(files);
       } catch {
@@ -152,7 +150,7 @@ describe("a package that loses a check in a form of moon's that's seldom written
     ["a comment after noop", "tasks:\n  lint:\n    command: noop # why\n"],
     ["noop in a list", 'tasks:\n  lint:\n    command: ["noop"]\n'],
   ])("has it said, or the file refused: %s", (_name, more) => {
-    const said = ((): readonly string[] => {
+    const said = (() => {
       try {
         return saidOf({ ...OURS, [BRANDS]: `${OURS[BRANDS] ?? ""}${more}` });
       } catch {
@@ -164,7 +162,7 @@ describe("a package that loses a check in a form of moon's that's seldom written
 });
 
 /** What a file says, or that it's refused: either is a check not lost unseen. */
-const saidOrRefused = (files: Files): readonly string[] => {
+const saidOrRefused = (files: Files) => {
   try {
     return saidOf(files);
   } catch {

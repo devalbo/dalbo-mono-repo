@@ -435,7 +435,7 @@ Feature: dalbo view
 
   Rule: How much of it is shown, a word after its name
 
-    @slice:039 @test-id:ROAD-07a
+    @slice:039 @test-id:ROAD-07a @test-phase:quick+
     Scenario: with no flavor: what's being built, and what has an owner outside the backlog
       Given these slices have been added:
         | slice     | name   |
