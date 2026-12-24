@@ -68,7 +68,7 @@ const FENCES = {
   sqlite: {
     group: ["node:sqlite"],
     message:
-      "dalbo opens SQLite one way: only dalbo-store-sqlite's src/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
+      "dalbo opens SQLite one way: only dalbo-store-sqlite's src/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1), and dalbo-shared-dalbo-folder's src/node/sqlite.ts for the computer's record (slice-031h2)",
   },
   evolu: {
     group: ["@evolu/*", "@evolu/*/**"],
@@ -272,6 +272,8 @@ export default defineConfig({
       rules: refusing("sqlite", "evolu", "v1"),
     },
     { files: ["packages/store-sqlite/src/sqliteFile.ts"], rules: refusing("evolu", "v1") },
+    // The computer's shared record, whose one file that opens SQLite is its own (slice-031h2, Design 7).
+    { files: ["packages/shared-dalbo-folder/src/node/sqlite.ts"], rules: refusing("evolu", "v1") },
     { files: ["packages/*/shared-test/**/*.ts"], rules: inTests([], "storesTests", "dalbosTests") },
     ...testsIn("packages/*/tests", "storesTests", "dalbosTests"),
     // These two put the stores together, so they set up from each store's; the second from dalbo's too.
