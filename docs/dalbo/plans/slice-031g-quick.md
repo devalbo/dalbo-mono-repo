@@ -180,6 +180,10 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
   at a load over 90. A file short is what `pnpm check` would stop on, so it's worth the 3 to 5 s.
 - **QUICK-01's helper drops moon's own variables.** Run by moon, as a check runs it, the moon within took the outer one's workspace and ran
   nothing; and its three slips passed for that alone, so they now hold that the first run was right.
+- **Every plain type in the files it touches has its own kind,** since slice-038b and devalbo's rule on a file that's edited (2026-12-24): 172 of
+  them, 43 in 11 files the list had, whose rows are off, and 129 in files of its own. So the preset's functions that make a package's config take
+  what they're given as `unknown`, and parse it.
+- **`quickRule.test.ts` runs its changes one after another by a `reduce`,** not a loop with a lint rule turned off, which `naked-types` refuses.
 
 ## Closeout
 
