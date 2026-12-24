@@ -144,6 +144,8 @@ wanted next is in [the backlog](docs/requirements.md).
   plain string or number in it is edited at all, it has to go down to zero naked types"). No check holds that: you do it, and reviews
   call it, the reconciler above all (devalbo: "let's not enforce that rule other than clankers "doing the right thing" about how to
   handle those files, and calling it on reviews", then "the reconciler should really watch for it").
+- **No check is switched off in the code** (slice-040): a lint, type, coverage or format comment, or a rule turned off in a
+  config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
   eventually, so don't want to rely on node only libraries"): `node:*` only in adapters and Node's
   stores, `@evolu/*` only in `packages/store-evolu`; web APIs, and async, in the core.
@@ -303,7 +305,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, naked types, the secrets scan: every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, naked types, checks switched off in the code, the secrets scan: every package, through moon
 pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d)
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)

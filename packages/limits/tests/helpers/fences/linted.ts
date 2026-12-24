@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { tempFolder } from "dalbo-vitest-preset";
 import { z } from "zod";
-import type { Fence, FenceRow } from "./rows.ts";
+import type { Fence, FenceRow } from "./planted.ts";
 
 /**
  * The repo's own lint run over rows of imports (slice-031f, FENCE-1), in a temp folder: a folder a row, each laid out
