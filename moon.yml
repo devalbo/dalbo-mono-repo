@@ -96,6 +96,32 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # No check switched off in the code but where a row approves it, each at a count that only goes down (slice-040): it reads
+  # git's list of files, tracked or not, and each oxlint config of ours, loaded, with what those load.
+  switched-off-checks:
+    command: "node"
+    args: ["packages/limits/bin/switchedOff.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "!/packages/*/coverage/**/*",
+        "/.oxlintrc*",
+        "/packages/**/*oxlint*",
+        "/packages/*/package.json",
+        "/pnpm-workspace.yaml",
+        "/archive/dalbo/package.json",
+        "/switched-off-checks.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each commit's message on this branch is one line (slice-023g), for what got past the hook. Never cached: what git's
+  # history holds isn't a file moon can name.
+  commit-messages:
+    command: "node"
+    args: ["packages/limits/bin/commitMessages.ts"]
+    options:
+      cache: false
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:

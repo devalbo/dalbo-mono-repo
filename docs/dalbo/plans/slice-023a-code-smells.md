@@ -24,8 +24,8 @@ bfg-mono-repo counts its code smells per package and lets no count go up. dalbo 
 - [ ] **`code-smells` in `pnpm check` and `check:all`:** a count over its row fails, naming each site; one under it fails till the row is lowered.
 - [ ] **`code-smells.approved.json`** is set at the counts of the day it lands, by `--today`, which lowers rows from then on and never raises one unasked: that takes `--raise` and the words that approve it, a test for each (cl-ops1/391#1).
 - [ ] **The dailies** have its part, the 26th, and its one line, by bfg's nine criteria (slice-023's plan, Design 1), a test each.
-- [x] **`#src/…` and `#tests/…` can be imported by** in every package.
-- [x] bfg's fixture fails as it should: a count past its row, and a row for a smell that's gone.
+- [x] **`#src/…` and `#tests/…` can be imported by** in every package. _Shown by: step 2, whose tests import by them; the fences' rows hold them._
+- [x] bfg's fixture fails as it should: a count past its row, and a row for a smell that's gone. _Shown by: step 2, and `tests/integration/fixture.test.ts` since._
 - [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
 
 ## Design and contracts
@@ -69,12 +69,13 @@ The check: 2 seconds on `main`, tried.
 
 ## Verification record
 
-| Step | Commit                 | Verified by         | Came back                                                                                                                                                                                     |
-| ---- | ---------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `075855ec`, `3bcaada2` | cl-vk7, its builder | bfg's 26 files as they are, then two more of its tests                                                                                                                                        |
-| 2    | `82fc6863`             | cl-vk7              | the 23 rules and the check fitted; the fixture fails as it should: two counts past, one row for a smell that's gone                                                                           |
-| 3, 4 | `454a27bc` on          | cl-vk7              | 257 unit tests, coverage 100%; tried on real git in a scratch clone: a `let` added is refused and named, raised only by `--raise`, lowered by `--today`, and the dailies' part says each land |
-| 5    | the list's commit      | cl-vk7              | `main` with slices 023b and 023c merged in; 9,719 smells in 179 rows, made by `--today`; the check passes against it. Not approved yet                                                        |
+| Step     | Commit                                       | Verified by         | Came back                                                                                                                                                                                                                                                        |
+| -------- | -------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1        | `075855ec`, `3bcaada2`                       | cl-vk7, its builder | bfg's 26 files as they are, then two more of its tests                                                                                                                                                                                                           |
+| 2        | `82fc6863`                                   | cl-vk7              | the 23 rules and the check fitted; the fixture fails as it should: two counts past, one row for a smell that's gone                                                                                                                                              |
+| 3, 4     | `454a27bc` on                                | cl-vk7              | 257 unit tests, coverage 100%; tried on real git in a scratch clone: a `let` added is refused and named, raised only by `--raise`, lowered by `--today`, and the dailies' part says each land                                                                    |
+| 5        | the list's commit                            | cl-vk7              | `main` with slices 023b and 023c merged in; 9,719 smells in 179 rows, made by `--today`; the check passes against it. Not approved yet                                                                                                                           |
+| 5, again | the merge of `main` with slices 040 and 023g | cl-vk7              | the fences' rows counted: 402 where the two sides part, 500 here, 414 on `main`, 512 merged, all of both sides' and nothing else; then 3 more, below. The list made afresh: 9,978 smells in 180 rows, and the check passes against it. `pnpm check` still to run |
 
 ## What went differently from the plan, and why
 
@@ -86,6 +87,9 @@ The check: 2 seconds on `main`, tried.
 - **`sourceSmells.ts` is two files,** the rules on imports in their own, and the rules are in a folder, `rules/`, for the folder limit.
 - **The lint not running as it should is exit 2,** fewer files read than git lists or fewer rules than 23 among it, as `naked-types` has it. bfg's didn't look.
 - **The dailies' line** says what was added and what was removed each, `+1 −17 by code`, where the design had the second alone.
+
+- **Slice-040's `row.ts` and this one's were the same file by two names:** both moved it out of `rows.ts`. `planted.ts`, `main`'s, stays.
+- **Slice-040's new fence, on what loads the parser, has 3 rows more, for `#src/switchedOff/…`,** a way of naming it that this slice brings.
 
 ## Closeout
 
@@ -100,4 +104,5 @@ The check: 2 seconds on `main`, tried.
 - **2026-12-24 (UTC):** started by cl-ops1, and steps 1 to 4 built by cl-vk7. On this branch today: 9,287 smells in 173 rows, 61 of them at 1 or 2, counted in 1.3 s.
 - **2026-12-24 (UTC):** `main` merged in, with slice-031g; `pnpm quick` runs this package and its checks with no change. cl-rp1's four findings mended (cl-rp1/510): no plain types in `oxlint.config.ts`; which files are read, and who lists them, are among what makes a land the rules'; the fixture is run through the real oxlint by an integration test; and the log's two arguments are held.
 - **2026-12-24 (UTC):** `main` merged in, with slices 023b and 023c, and the list made: 9,719 smells in 179 rows, its `approvedBy` saying it isn't approved yet. knip is told of the plugin oxlint loads by its path.
-- **Next:** cl-rp1's read of the merge and the list; slices 040 and 023g land first, so `main` once more and the list made again at that head; then devalbo's yes, whose words go in it.
+- **2026-12-24 (UTC):** `main` merged in, with slices 040 and 023g, and the list made afresh: 9,978 smells in 180 rows, 259 more than before, nearly all in the code those two slices brought to `packages/limits` and `packages/vitest-preset`.
+- **Next:** cl-rp1's read of this merge and the list; devalbo's yes, whose words go in it; `pnpm check`; the candidate.

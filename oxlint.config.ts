@@ -100,6 +100,11 @@ const FENCES = {
     message:
       "dalbo's shared-test is for dalbo-store-tests alone; dalbo's own tests take what they need by its path (slice-031b)",
   },
+  parser: {
+    group: ["vite", "**/switchedOff/**"],
+    message:
+      "this file loads the parser, and the lint's config is made from dalbo-limits' entry: it never loads one (slice-040, Design 2)",
+  },
 };
 /** Imports a file may not make, and why, as `no-restricted-imports` takes them. */
 type Fence = (typeof FENCES)[keyof typeof FENCES];
@@ -162,12 +167,15 @@ export default defineConfig({
     "archive",
     "dist",
     "coverage",
-    "legacy",
-    "docs",
-    "ideas",
+    // At the root alone: written bare, each is met at any depth, and a package's own `docs` was never linted (slice-040).
+    "/legacy",
+    "/docs",
+    "/ideas",
     "assets-src",
     ".astro",
   ],
+  // A rule at `warn` fails as one at `error` does, however the lint is run (slice-040).
+  options: { denyWarnings: true },
   categories: {
     correctness: "error",
     suspicious: "error",
@@ -194,6 +202,11 @@ export default defineConfig({
       rules: refusing(...(node ? [] : [FENCES.node])),
     })),
     { files: ["packages/limits/bin/*.ts"], rules: refusing() },
+    // What this file loads of dalbo-limits, whole: its entry, and the packages' rules.
+    {
+      files: ["packages/limits/src/*.ts", "packages/limits/src/packageRules/*.ts"],
+      rules: refusing(FENCES.node, FENCES.parser),
+    },
     {
       files: ["packages/facts/src/**/*.ts", "packages/store-json/src/**/*.ts"],
       rules: { ...refusing(FENCES.node, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },

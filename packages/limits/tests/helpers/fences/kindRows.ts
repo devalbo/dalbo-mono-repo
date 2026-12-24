@@ -1,5 +1,5 @@
-import { FENCE, rows, whole } from "./row.ts";
-import type { PlantedCode } from "./row.ts";
+import { FENCE, rows, whole } from "./planted.ts";
+import type { PlantedCode } from "./planted.ts";
 
 /** Each kind of test from every other's folder, and what they share from each (slice-031d, KINDS-1). */
 const KINDS = ["unit", "seams", "property", "integration"] as const;
