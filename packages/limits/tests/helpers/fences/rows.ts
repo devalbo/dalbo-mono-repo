@@ -1,61 +1,17 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
-import { z } from "zod";
+import {
+  FENCE,
+  type FenceRow,
+  inEach,
+  type PlantedCode,
+  rows,
+  TEMP_FOLDER,
+  whole,
+} from "./planted.ts";
 
 /**
  * Every import tried on the lint's fences (slice-031f, FENCE-1), each once: a hole found is a row here. cl-vk7's,
  * cl-rp1's and cl-rv1's lists, from slice-031b's reviews.
  */
-
-/** A file as if it were in the repo; its name matters where a fence is by a file's own. */
-const plantedAtSchema = defaultBranded("PlantedAt", z.string().startsWith("packages/")).schema();
-type PlantedAt = Inferred<typeof plantedAtSchema>;
-const plantedCodeSchema = defaultBranded("PlantedCode", z.string().endsWith(";\n")).schema();
-type PlantedCode = Inferred<typeof plantedCodeSchema>;
-
-/** Each fence, by words only its message has. */
-export const fenceSchema = z.enum([
-  "run in browsers",
-  "opens SQLite one way",
-  "Evolu stays behind its fence",
-  "version 1's schemas",
-  "never by its folder",
-  "never for its own src/",
-  "for tests alone",
-  "for its own tests, by path",
-  "for dalbo-store-tests alone",
-  "from another kind's folder",
-]);
-export type Fence = Inferred<typeof fenceSchema>;
-const FENCE = fenceSchema.enum;
-/** Refused by a rule that isn't one of the fences: a test's own temp folder. */
-const TEMP_FOLDER = "tempFolder";
-
-export interface FenceRow {
-  readonly at: PlantedAt;
-  readonly code: PlantedCode;
-  /** Words of what refuses it; null where it's let by. */
-  readonly refusedBy: Fence | typeof TEMP_FOLDER | null;
-}
-
-/** Each code in each place, all with one outcome. */
-const rows = (
-  places: readonly unknown[],
-  codes: readonly unknown[],
-  refusedBy: FenceRow["refusedBy"],
-): readonly FenceRow[] =>
-  places.flatMap((place) =>
-    codes.map((code) => ({
-      at: plantedAtSchema.parse(`packages/${String(place)}`),
-      code: plantedCodeSchema.parse(code),
-      refusedBy,
-    })),
-  );
-const whole = (...from: readonly unknown[]): readonly PlantedCode[] =>
-  from.map((path) =>
-    plantedCodeSchema.parse(`import * as it from "${String(path)}";\nexport const planted = it;\n`),
-  );
-const inEach = (packages: readonly unknown[], file: unknown) =>
-  packages.map((name) => `${String(name)}/${String(file)}`);
 
 const STORES_FREE = ["facts", "store-json", "store-sqlite", "store-evolu"];
 const WITH_SRC = [...STORES_FREE, "brands", "limits", "dalbo", "vitest-preset"];
@@ -136,6 +92,16 @@ const STORE_ROWS = [
   ...rows(["store-evolu/src/planted.ts"], EVOLU, null),
   ...rows([COMMANDS], whole("../facts/v1/schemas.ts"), FENCE["version 1's schemas"]),
   ...rows(["dalbo/src/facts/migrating/planted.ts"], whole("../v1/schemas.ts"), null),
+];
+
+const PARSER_ROWS = [
+  ...rows(
+    ["limits/src/index.ts", "limits/src/planted.ts", "limits/src/packageRules/rules.ts"],
+    whole("vite", "./switchedOff/found.ts", "../switchedOff/found.ts"),
+    FENCE["loads the parser"],
+  ),
+  ...rows(["limits/src/switchedOff/found.ts", LIMITS_BIN], whole("vite"), null),
+  ...rows([LIMITS_BIN], whole("../src/switchedOff/command.ts"), null),
 ];
 
 const PACKAGE_ROWS = [
@@ -289,6 +255,7 @@ const KIND_ROWS = ["dalbo", "store-tests", "facts"].flatMap((name) => [
 export const FENCE_ROWS: readonly FenceRow[] = [
   ...NODE_ROWS,
   ...STORE_ROWS,
+  ...PARSER_ROWS,
   ...PACKAGE_ROWS,
   ...TEST_ROWS,
   ...OVERRIDE_ROWS,

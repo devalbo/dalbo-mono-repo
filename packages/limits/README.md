@@ -39,8 +39,8 @@ each package's TypeScript and the root's, by file, line and column: it's given a
 `naked-types.approved.json` lists each file that had some when the check came in, at its count, which only goes down; a file
 that has to have them is in `forGood` too, with why. A file that's moved has its row's path changed in the same commit. The
 finding is a lint plugin of our own, `src/nakedTypes/plugin.ts`, run by itself with the `oxlint.json` beside it, and what it
-prints is judged in `src/nakedTypes/`. A comment that turns the lint off, a file that doesn't parse, or fewer files read
-than git lists, each fails. **What it doesn't see:**
+prints is judged in `src/nakedTypes/`. A file that doesn't parse, or fewer files read than git lists, each fails; a comment
+that turns the lint off is switched-off-checks'. **What it doesn't see:**
 
 - a type nobody wrote, as a function that gives `` `${writer}/${n}` `` with no result written, which is a plain string;
 - a plain type under another name, where it's used: it's found where it's named;
@@ -49,5 +49,29 @@ than git lists, each fails. **What it doesn't see:**
 - TypeScript in a folder at the root beside `packages/`, as `scripts/a.ts`: there's none today, and the root's own files are read;
 - `String` by another way in, as `globalThis.String` or `ReturnType<typeof String.raw>`.
 
+**switched-off-checks** (`node packages/limits/bin/switchedOff.ts`, slice-040) refuses a check switched off in the code, in
+each package's code and the root's, by file and line, but where `switched-off-checks.approved.json` has a row for it:
+
+| Kind                | What's found                                                                                    |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| `lint-rule-hidden`  | a comment that hides a lint rule, `oxlint-disable` or `eslint-disable`, each form, a row a rule |
+| `type-error-hidden` | `@ts-expect-error`; in a test it needs no row, and is counted: it shows that a type is refused  |
+| `coverage-hidden`   | coverage's comments, by any of its tools' names                                                 |
+| `format-hidden`     | `oxfmt-ignore`, `prettier-ignore`                                                               |
+| `lint-rule-off`     | a rule turned off in an oxlint config of ours, which the config's text has to name              |
+
+A row gives its kind, what it switches off, its file, how many, why, and devalbo's words; it's listed once, and its count
+only goes down. **No row allows** `@ts-ignore`, `@ts-nocheck`, or a disable comment that names no rule; nor `correctness`,
+`suspicious` or `pedantic` below `error` in `oxlint.config.ts`. Each comment is read as its own tool reads it
+(`src/switchedOff/found.ts`), so one the tool takes no notice of isn't found. Coverage obeys its `start` in a string too, so
+a test makes its sample with `tests/helpers/coverageComment.ts`. The last line says how many of each kind.
+
+**commit-messages** (`node packages/limits/bin/commitMessages.ts`, slice-023g) refuses a commit on this branch whose message
+has any line after its subject, a trailer or a merge's `# Conflicts:` among them, or is empty. It's for what got past the
+`commit-msg` hook, and holds the body alone: the subject's form is the hook's. It reads each commit `HEAD` has and
+`refs/heads/main` hasn't, merges too; on `main` itself, those `origin/main` hasn't, and none with no `origin/main`. It exits 2,
+never passing, where git can't say: no `main`, or a clone without its whole history. A message refused is put right by making
+the commits again, which changes their hashes, so that's the maintainer's.
+
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
-and runs `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
+and runs git: `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
