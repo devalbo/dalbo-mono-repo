@@ -72,13 +72,13 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "deep-import",
-      "most": 188
+      "most": 179
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "folder-reach",
-      "most": 305
+      "most": 298
     },
     {
       "package": "packages/dalbo",
@@ -114,7 +114,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "parent-import",
-      "most": 487
+      "most": 479
     },
     {
       "package": "packages/dalbo",
