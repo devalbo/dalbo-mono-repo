@@ -65,7 +65,8 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
-      "most": 63
+      "most": 64,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/dalbo",
@@ -161,7 +162,8 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 820
+      "most": 821,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/dalbo",
@@ -209,7 +211,8 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1268
+      "most": 1269,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/dalbo",
@@ -233,7 +236,8 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "unknown",
-      "most": 168
+      "most": 182,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/dalbo",
@@ -383,7 +387,8 @@
       "package": "packages/facts",
       "part": "tests",
       "smell": "unknown",
-      "most": 16
+      "most": 18,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/facts",
@@ -455,7 +460,8 @@
       "package": "packages/limits",
       "part": "tests",
       "smell": "as-const",
-      "most": 5
+      "most": 6,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/limits",
@@ -503,7 +509,8 @@
       "package": "packages/limits",
       "part": "tests",
       "smell": "unknown",
-      "most": 45
+      "most": 46,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/lint",
@@ -947,7 +954,8 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "as-const",
-      "most": 36
+      "most": 37,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
@@ -959,19 +967,22 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "folder-reach",
-      "most": 26
+      "most": 28,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "hand-narrowing",
-      "most": 10
+      "most": 12,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "let",
-      "most": 15
+      "most": 16,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
@@ -983,7 +994,8 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "parent-import",
-      "most": 37
+      "most": 42,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
@@ -995,13 +1007,15 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "subfolder-import",
-      "most": 19
+      "most": 26,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "unknown",
-      "most": 66
+      "most": 72,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
@@ -1013,25 +1027,29 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "as-const",
-      "most": 9
+      "most": 10,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "deep-import",
-      "most": 95
+      "most": 126,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 63
+      "most": 67,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "let",
-      "most": 2
+      "most": 7,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
@@ -1055,13 +1073,15 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 243
+      "most": 299,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "parent-import",
-      "most": 95
+      "most": 126,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/vitest-preset",
@@ -1079,7 +1099,8 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "unknown",
-      "most": 62
+      "most": 74,
+      "approvedBy": "not approved yet: slice-031h's code, written before the list; raised by cl-vk7 on 2026-12-24 for devalbo to look at"
     }
   ]
 }

@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileTextSchema, repoPathSchema } from "dalbo-limits";
 import type { PortsAt } from "dalbo-limits";
-import { describe, expect, it } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
 import { codeSmellsRun } from "#src/codeSmells/command.ts";
 import { lintAt } from "../../bin/oxlintAt.ts";
 
@@ -10,6 +11,9 @@ import { lintAt } from "../../bin/oxlintAt.ts";
  * The fixture, through the real oxlint, its config, the plugin and the command (slice-023a; cl-rp1/510#3). Git's list
  * alone is stood in, since no test runs git.
  */
+
+/** It starts oxlint. */
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const FIXTURE = join(import.meta.dirname, "..", "..", "fixtures", "code-smells");
 const LISTED = [
