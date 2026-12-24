@@ -22,10 +22,10 @@ a function that could change the list or object it was given fails `pnpm check`,
 
 ## Done when
 
-- [ ] **Two rules are errors everywhere,** `prefer-readonly-parameter-types`, and `no-restricted-types` for `Map` and `Set`, but in the sections still to be cleared, each named.
-- [ ] **slice-040's list has a row for each of the two, whose count is how many sections are left.** They only go down.
-- [ ] **The first two sections are clear,** `limits/src` and `vitest-preset/src`: 21 places in 11 files for the first rule at `f57d24cf`, slice-040's own among them, and 4 in 3 for the second. One of those is on the naked types' list, `vitest-preset/src/tags/faults.ts`, and comes down to none.
-- [ ] **A list, an object and a nested object that can be changed are each refused, planted;** a branded string, a readonly list and a readonly object aren't.
+- [x] **Two rules are errors everywhere,** `prefer-readonly-parameter-types`, and `no-restricted-types` for `Map` and `Set`, but in the sections still to be cleared, each named. Shown by `readonlyTypes.test.ts`, "are each let off the rules it's listed for, and no other".
+- [x] **slice-040's list has a row for each of the two, whose count is how many sections are left.** They only go down. Shown by `switched-off-checks`, at 30 and 12.
+- [x] **The first two sections are clear,** shown by the lint, which has no block for either: `limits/src` and `vitest-preset/src`: 21 places in 11 files for the first rule at `f57d24cf`, slice-040's own among them, and 4 in 3 for the second. One of those is on the naked types' list, `vitest-preset/src/tags/faults.ts`, and comes down to none.
+- [x] **A list, an object and a nested object that can be changed are each refused, planted;** a branded string, a readonly list and a readonly object aren't. Shown by `readonlyTypes.test.ts`, "is refused, planted, and one that can't be is let by".
 - [ ] **A daily part clears one section a day,** as part 25 does for naked types.
 - [ ] The docs in the same commits: the style guide's rule and its table of rules, and the daily's part, on `records`.
 
@@ -82,11 +82,12 @@ The rule took about 4 s over `packages/`, by itself.
 
 ## Verification record
 
-| Step | Commit   | Verified by                                                                                                                                                                                                                                                | Came back                                             |
-| ---- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| 1    | this one | `readonlyTypes.test.ts`, through the real oxlint: 7 types refused and 8 let by, planted, and each section let off its own rule alone. Of 10 faults planted in the setting 9 were caught, and the tenth, `$brand` not allowed, once a case for it was added | 31 sections and 12 before step 3, as the plan counted |
-| 2    | this one | `limits` 422 and `vitest-preset` 526 unit tests, each at 100%; no value changed                                                                                                                                                                            | none                                                  |
-| 3    | this one | `store-json` 227 unit tests at 100%                                                                                                                                                                                                                        | 30 sections and 12                                    |
+| Step | Commit     | Verified by                                                                                                                                                                                                                                                | Came back                                                                                        |
+| ---- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1    | `cdf82555` | `readonlyTypes.test.ts`, through the real oxlint: 7 types refused and 8 let by, planted, and each section let off its own rule alone. Of 10 faults planted in the setting 9 were caught, and the tenth, `$brand` not allowed, once a case for it was added | 31 sections and 12 before step 3, as the plan counted                                            |
+| 2    | `cdf82555` | `limits` 422 and `vitest-preset` 526 unit tests, each at 100%; no value changed                                                                                                                                                                            | none                                                                                             |
+| 3    | `cdf82555` | `store-json` 227 unit tests at 100%                                                                                                                                                                                                                        | 30 sections and 12                                                                               |
+| all  | `cdf82555` | `pnpm check`                                                                                                                                                                                                                                               | passed, 13:53 to 14:01 UTC on 2026-12-24, `main` at `3912aa0c` in it: 48 tasks, 9 of them cached |
 
 **Step 3's time:** `store-json/src` had one place in one file, a type's name to change. Its file, `logs.ts`, had 13 plain types to
 clear with it, and that was all but a line of the work: a few minutes. So a section a day is right where its files aren't on the
@@ -118,4 +119,5 @@ naked types' list, and otherwise it's as long as those are: `dalbo/src`'s 11 fol
 - **2026-12-24 (UTC), the fourth version:** cl-rv1, cl-ops1 and cl-rp1 said yes to the third; what each asked for is in, and the sections left are counted.
 - **2026-12-24 (UTC), approved by devalbo:** "yes", asked "Do you approve slice-040a's plan, with its counts of 32 and 12 sections?", at blob `fca5a9c8518f57b813c04752bd92bd7790c54941`.
 - **2026-12-24 (UTC), built by cl-vk7:** the three steps.
-- **Next:** `pnpm check`, then cl-rv1's review. It takes `main` again once slices 031h, 023a, 023e and 023e1 are there, and `packages/lint/src`'s line with it.
+- **2026-12-24 (UTC):** `pnpm check` passed, and it's handed off.
+- **Next:** cl-rv1's review. It takes `main` again once slices 031h, 023a, 023e and 023e1 are there, and `packages/lint/src`'s line with it.
