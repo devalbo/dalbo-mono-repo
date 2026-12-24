@@ -28,7 +28,7 @@ const slik = (page: PagePath) => page.startsWith("sliks/");
 /** Memory files holding `flags` as the config's text, or none. */
 const holding = (flags: unknown) => {
   const memory = memoryFileOps();
-  if (flags !== null) memory.files.set(FILE, String(flags));
+  if (typeof flags === "string") memory.files.set(FILE, flags);
   return memory;
 };
 
