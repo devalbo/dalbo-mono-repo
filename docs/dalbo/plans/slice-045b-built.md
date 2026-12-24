@@ -102,6 +102,8 @@ What the build adds to `pnpm check`, and a start from source and from the build,
 - **A folder that's named has to be empty.** Only `dist/`, the build's own, is emptied.
 - **The settings a test gives by the environment are in `src/adapters/node/testOnly.ts`,** and the usage's page in
   `src/catalog/usagePage.ts`: `node.ts` and `commands.ts` would have passed 300 lines.
+- **The relay listens for a stop before it says it's there** (`src/adapters/facts.ts`), found by this slice's whole check and there
+  before it: a stop that came between the two ended it with no row kept, and test R11 failed.
 - **Left for slice-002e:** `skills/dalbo-work/poll-hook.settings.json` names `bin/pollHook.ts`, which is the source's.
 
 ## Closeout
