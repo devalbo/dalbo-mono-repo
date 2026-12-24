@@ -12,7 +12,7 @@ export const pagePathSchema = defaultBranded("PagePath", z.string().min(1)).sche
 export type PagePath = Inferred<typeof pagePathSchema>;
 
 /** A row as a log holds it: its kind, id and author among its fields. */
-export type PageRow = Readonly<Record<string, unknown>>;
+export type PageRow = Readonly<Record<PropertyKey, unknown>>;
 
 /** A page as its rows make it. */
 export interface PageMade {

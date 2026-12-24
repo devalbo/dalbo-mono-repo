@@ -1,4 +1,7 @@
 import { MemoryProvider } from "node:vfs";
+import { type ShownWords, shownWords } from "dalbo-brands";
+
+type TreePath = Parameters<MemoryProvider["unlinkSync"]>[0];
 
 /**
  * A memory tree that fails at its N-th writing call (slice-022a, Design 2): `mkdir`, `open` to write,
@@ -7,11 +10,11 @@ import { MemoryProvider } from "node:vfs";
  */
 export class StoppingProvider extends MemoryProvider {
   /** The writing calls made so far, each named: `rename dalbo-db.sqlite`. */
-  readonly writes: string[] = [];
-  #stopAt: number | null = null;
+  readonly writes: ShownWords[] = [];
+  #stopAt: unknown = null;
 
   /** Fail at the `n`-th writing call from now (1 for the next), or never with null. */
-  stopAt(n: number | null): void {
+  stopAt(n: unknown): void {
     this.writes.length = 0;
     this.#stopAt = n;
   }
@@ -28,9 +31,9 @@ export class StoppingProvider extends MemoryProvider {
     }
   }
 
-  #counted(call: string, path: string): void {
+  #counted(call: "mkdir" | "open" | "rename" | "rmdir" | "unlink", path: TreePath): void {
     if (this.#quiet) return;
-    this.writes.push(`${call} ${path.split("/").slice(-2).join("/")}`);
+    this.writes.push(shownWords(`${call} ${path.split("/").slice(-2).join("/")}`));
     if (this.writes.length === this.#stopAt) {
       this.#stopAt = null;
       throw Object.assign(new Error(`stopped at writing call ${String(this.writes.length)}`), {
@@ -39,27 +42,27 @@ export class StoppingProvider extends MemoryProvider {
     }
   }
 
-  override mkdirSync(path: string, options?: object): string | undefined {
+  override mkdirSync(path: TreePath, options?: object): TreePath | undefined {
     this.#counted("mkdir", path);
     return super.mkdirSync(path, options);
   }
 
-  override openSync(path: string, flags?: string, mode?: number): object {
-    if (flags !== undefined && /[wax+]/u.test(flags)) this.#counted("open", path);
+  override openSync(...[path, flags, mode]: Parameters<MemoryProvider["openSync"]>): object {
+    if (flags !== undefined && /[wax+]/u.test(String(flags))) this.#counted("open", path);
     return super.openSync(path, flags, mode);
   }
 
-  override renameSync(from: string, to: string): void {
+  override renameSync(from: TreePath, to: TreePath): void {
     this.#counted("rename", from);
     super.renameSync(from, to);
   }
 
-  override rmdirSync(path: string): void {
+  override rmdirSync(path: TreePath): void {
     this.#counted("rmdir", path);
     super.rmdirSync(path);
   }
 
-  override unlinkSync(path: string): void {
+  override unlinkSync(path: TreePath): void {
     this.#counted("unlink", path);
     super.unlinkSync(path);
   }

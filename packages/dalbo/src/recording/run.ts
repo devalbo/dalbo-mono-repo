@@ -22,6 +22,7 @@ import { bodyError, closeErrorOf } from "../facts/parity/bodyError.ts";
 import { isForEveryCommand } from "dalbo-store-sqlite";
 import { authorOf } from "../commands/storeChoice.ts";
 import { workspaceConfigFrom } from "../workspace/configPlace.ts";
+import type { refuse } from "../cli/args.ts";
 import { ConfigInvalid } from "../workspace/workspaceConfig.ts";
 import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";
@@ -54,7 +55,11 @@ const givenAuthor = (asked: unknown): Agent | null => {
 };
 
 /** How a run ended, by its exit code, or a throw (null). */
-const endingOf = (code: number | null, refusal: ErrorCode | null, found: boolean): Ending => {
+const endingOf = (
+  code: ReturnType<Refuse> | null,
+  refusal: ErrorCode | null,
+  found: boolean,
+): Ending => {
   if (code === null) return { outcome: "failed", refusalCode: null };
   return code === 0 || (found && refusal === null)
     ? { outcome: "done", refusalCode: null }
@@ -80,7 +85,10 @@ interface Run {
   readonly recording: Recording;
   /** How the command prints on stdout: as dalbo does, and kept line by line when its output is. */
   readonly print: Context["print"];
-  readonly ended: (code: number | null, measures: readonly LockMeasure[]) => Promise<void>;
+  readonly ended: (
+    code: ReturnType<Refuse> | null,
+    measures: readonly LockMeasure[],
+  ) => Promise<void>;
 }
 
 /** What a run is told of how it ends: the refusal first given, and whether its exit is a finding. */
@@ -151,7 +159,7 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
 };
 
 /** How a refusal is said, and the exit it gives: the CLI's `refuse`, given by who runs a command. */
-export type Refuse = (ctx: Context, error: CommandError) => number;
+export type Refuse = typeof refuse;
 
 /** What's refused for every command, in its words; null for what isn't. */
 const saidOf = (error: unknown): CommandError | null => {
@@ -168,8 +176,8 @@ const saidOf = (error: unknown): CommandError | null => {
 const saidWhenHeldOff = async (
   ctx: Context,
   refuse: Refuse,
-  run: () => Promise<number>,
-): Promise<number> => {
+  run: () => Promise<ReturnType<Refuse>>,
+): Promise<ReturnType<Refuse>> => {
   try {
     return await run();
   } catch (thrown) {
@@ -191,9 +199,9 @@ export const runRecorded = async <T>(
   cwd: FilePath,
   ran: Ran,
   asked: T,
-  body: (ctx: CommandContext, asked: T, cwd: FilePath, usage: Usage) => Promise<number>,
+  body: (ctx: CommandContext, asked: T, cwd: FilePath, usage: Usage) => Promise<ReturnType<Refuse>>,
   refuse: Refuse,
-): Promise<number> => {
+): Promise<ReturnType<Refuse>> => {
   const workspaceConfig = workspaceConfigFrom(ctx, cwd);
   const author = authorOf(ctx, givenAuthor(asked));
   if (!author.success) {
@@ -207,7 +215,7 @@ export const runRecorded = async <T>(
     }
   }
   const run = runOf(ctx, cwd, ran, author.data);
-  let code: number | null = null;
+  let code: ReturnType<Refuse> | null = null;
   try {
     const inner = { ...ctx, print: run.print, recording: run.recording, workspaceConfig };
     code = await saidWhenHeldOff(inner, refuse, () => body(inner, asked, cwd, ran.usage));

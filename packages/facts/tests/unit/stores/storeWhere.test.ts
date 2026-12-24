@@ -11,7 +11,7 @@ import { filePathSchema } from "../../../src/basics/paths.ts";
 import { RELAY_WITH_LOGIN, wsAt } from "../../../shared-test/rows/parts.ts";
 
 /** What's said of an address refused; undefined of one taken. */
-const said = (address: string) =>
+const said = (address: unknown) =>
   relayAddressSchema.safeParse(address).error?.issues.map(({ message }) => message);
 
 describe("where a relay is (slice-012b, Design 10)", () => {
@@ -53,10 +53,10 @@ describe("where a store is", () => {
     }
   });
 
-  it("keeps each store under a name based on dalbo's, the folder's own as dalbo-store", () => {
-    expect(Object.values(STORE_FILES).filter((name) => !/^dalbo-(db|store)\b/u.test(name))).toEqual(
-      [],
-    );
+  it("keeps each store under a name based on dalbo's, the folder's own as dalbo-store, and the config's copy", () => {
+    expect(
+      Object.values(STORE_FILES).filter((name) => !/^dalbo-(config|db|store)\b/u.test(name)),
+    ).toEqual([]);
   });
 
   it("is told by its path's last part, whichever slash it's written with", () => {

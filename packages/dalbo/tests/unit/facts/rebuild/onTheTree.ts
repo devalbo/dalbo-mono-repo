@@ -27,7 +27,11 @@ const SQLITE_FILES = [STORE_FILES.sqlite, `${STORE_FILES.sqlite}-wal`] as const;
 const EVOLU_SECRET = join(STORE_FILES.evolu, "authors", "devalbo.secret");
 
 /** A store's files written in `at`, each marked: both stores', or `only` one's. */
-const storesIn = (at: string, mark: Mark, only: "sqlite" | "evolu" | null = null): void => {
+const storesIn = (
+  at: Parameters<typeof join>[0],
+  mark: Mark,
+  only: "sqlite" | "evolu" | null = null,
+): void => {
   mkdirSync(join(at, STORE_FILES.evolu, "authors"), { recursive: true });
   if (only !== "evolu") for (const name of SQLITE_FILES) writeFileSync(join(at, name), mark);
   if (only !== "sqlite") writeFileSync(join(at, EVOLU_SECRET), mark);
@@ -50,7 +54,7 @@ export const treeOf = (): Tree => {
   return { mount, provider, folder };
 };
 
-const markOf = (path: string): string | null =>
+const markOf = (path: Parameters<typeof join>[0]) =>
   existsSync(path) ? readFileSync(path, "utf8") : null;
 
 /** What `look` finds on the tree: the config read, SQLite's version by its mark, Evolu's folder there or not. */

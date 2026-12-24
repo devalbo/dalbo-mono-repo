@@ -24,8 +24,7 @@ const fresh = async () => {
   return { tree, fake, first: () => migrating(fake, null) };
 };
 
-const sqliteMark = ({ folder }: Tree): string =>
-  readFileSync(join(folder, "dalbo-db.sqlite"), "utf8");
+const sqliteMark = ({ folder }: Tree) => readFileSync(join(folder, "dalbo-db.sqlite"), "utf8");
 
 describe("slice-022a, Design 2: facts migrate's first run on the tree", () => {
   it("stopped at each writing call, leaves the stores, and runs whole again", async () => {

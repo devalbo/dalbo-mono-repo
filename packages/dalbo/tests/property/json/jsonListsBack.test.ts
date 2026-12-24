@@ -42,11 +42,11 @@ const pick = <T>(random: Random, from: readonly T[]): T => {
   return picked;
 };
 
-const text = (random: Random): string =>
+const text = (random: Random) =>
   Array.from({ length: 1 + random.below(10) }, () => pick(random, LETTERS)).join("");
 
 /** A time on one of three days, to the millisecond, so the days' logs are several. */
-const timeOf = (random: Random): string =>
+const timeOf = (random: Random) =>
   new Date(
     Date.UTC(2026, 11, 13 + random.below(3), random.below(24), 0, 0, random.below(1000)),
   ).toISOString();

@@ -4,6 +4,7 @@ import {
   jsonFilesAt,
   pagesToWrite,
   staleIn,
+  type PagePath,
   pagePathSchema,
 } from "dalbo-store-json";
 import { CONFIG_FILE } from "../../../src/workspace/config.contract.ts";
@@ -22,12 +23,12 @@ import { SLIK_ROWS } from "./slikFixture.ts";
 const FILE = jsonPathSchema.parse(`${JSON_ROOT}/${CONFIG_FILE}`);
 const FILES = jsonFilesAt(JSON_ROOT);
 const MSG_6 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-6.md");
-const slik = (page: string) => page.startsWith("sliks/");
+const slik = (page: PagePath) => page.startsWith("sliks/");
 
 /** Memory files holding `flags` as the config's text, or none. */
-const holding = (flags: string | null) => {
+const holding = (flags: unknown) => {
   const memory = memoryFileOps();
-  if (flags !== null) memory.files.set(FILE, flags);
+  if (flags !== null) memory.files.set(FILE, String(flags));
   return memory;
 };
 

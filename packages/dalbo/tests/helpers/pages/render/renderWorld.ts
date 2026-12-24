@@ -1,5 +1,6 @@
 import { PAGES } from "../../../../src/pages/pagesMade.ts";
 import type { Message } from "@optique/core/message";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Random } from "dalbo-vitest-preset";
 import { type StoreMovedOnOf } from "../../../../src/commits/checkpoint.contract.ts";
 import {
@@ -30,11 +31,16 @@ import { AUTHOR, FILES, logsText, pathOf, type Records } from "./records.ts";
  * page written and at each pause, and at nothing else.
  */
 
+/** How many of something, as a set says it. */
+type Count = ReadonlySet<unknown>["size"];
+type Ms = ReturnType<Clock["now"]>;
+type Files = Records["storage"]["files"];
+
 /** One hold of the render's. */
 export interface Hold {
   /** How long it was, and how many pages were written in it. */
-  readonly ms: number;
-  readonly pages: number;
+  readonly ms: Ms;
+  readonly pages: Count;
   /** Whether the logs had changed since the hold before it. */
   readonly after: boolean;
 }
@@ -43,10 +49,10 @@ export interface RenderWorld {
   readonly ports: SharedRenderPorts;
   /** Its holds, the laws broken as it went, the store moved on, and the hold a write began to wait in, not let in since. */
   readonly course: Readonly<Course>;
-  readonly said: readonly string[];
+  readonly said: readonly ShownWords[];
   /** The pages of each row a write got into the logs while it ran. */
   readonly touched: ReadonlySet<PagePath>;
-  readonly writes: { readonly done: number; readonly stopped: number };
+  readonly writes: { readonly done: Count; readonly stopped: Count };
   /** The pages the render itself wrote. */
   readonly wrote: ReadonlySet<JsonPath>;
 }
@@ -54,7 +60,7 @@ export interface RenderWorld {
 /** The store made newer: what an open would throw, and every file as that left it. */
 export interface MovedOn {
   readonly thrown: StoreMovedOnOf;
-  readonly files: ReadonlyMap<JsonPath, string>;
+  readonly files: Readonly<Files>;
   readonly journal: boolean;
 }
 
@@ -115,7 +121,7 @@ const writerOver = (random: Random, { storage, rows, made }: Records) => {
 };
 
 /** What a newer dalbo may leave: a journal whose last line this one can't read. */
-const newerJournal = (kept: KeptOf<DalboFacts>): string =>
+const newerJournal = (kept: KeptOf<DalboFacts>) =>
   journalOf([{ ...kept.fact, id: kept.id, author: kept.author }]).replace(
     /\{"rows":1\}\n$/u,
     '{"newer":true,"rows":1}\n',
@@ -123,16 +129,16 @@ const newerJournal = (kept: KeptOf<DalboFacts>): string =>
 
 /** The render's lock, and what gets in while it's free. */
 interface Course {
-  now: number;
-  held: { readonly from: number; readonly after: boolean; pages: number } | null;
-  waiting: number | null;
+  now: Ms;
+  held: { readonly from: Ms; readonly after: boolean; pages: Count } | null;
+  waiting: Count | null;
   movedOn: MovedOn | null;
   readonly holds: Hold[];
-  readonly broken: string[];
+  readonly broken: ShownWords[];
 }
 
 /** The store made newer now: a journal its own dalbo left partway, or none. */
-const movingOn = (random: Random, files: Map<JsonPath, string>): MovedOn => {
+const movingOn = (random: Random, files: Files): MovedOn => {
   const journal = random.below(2) === 0;
   if (journal) {
     const kept = keptAs(factOf("sliceAdded", { sliceId: "slice-888" }), AUTHOR);
@@ -147,7 +153,7 @@ const movingOn = (random: Random, files: Map<JsonPath, string>): MovedOn => {
 const lockOver = (
   { storage }: Records,
   course: Course,
-  { free, most }: { readonly free: () => Promise<void>; readonly most: number },
+  { free, most }: { readonly free: () => Promise<void>; readonly most: Count },
 ): LockPort => {
   let before = logsText(storage.files);
   return {
@@ -175,7 +181,7 @@ const lockOver = (
 const clockOver = (course: Course, letIn: () => Promise<void>): Clock => ({
   now: () => course.now,
   sleep: async (ms) => {
-    if (course.held !== null) course.broken.push("it paused with the lock held");
+    if (course.held !== null) course.broken.push(shownWords("it paused with the lock held"));
     course.now += ms;
     if (course.waiting === null || ms < RETRY_MS || course.movedOn !== null) return;
     course.waiting = null;
@@ -199,10 +205,12 @@ const watched = (
     writeWhole: async (path, text) => {
       const isPage = path.endsWith(".md");
       course.now += isPage ? PAGE_MS : STALE_MS;
-      if (course.held === null) course.broken.push(`it wrote ${path} with no lock held`);
+      if (course.held === null)
+        course.broken.push(shownWords(`it wrote ${path} with no lock held`));
       else if (isPage && !records.unwritable.has(path)) {
         const made = (await records.made()).find(({ page }) => pathOf(page) === path);
-        if (made?.text !== text) course.broken.push(`it wrote ${path} not as the logs make it now`);
+        if (made?.text !== text)
+          course.broken.push(shownWords(`it wrote ${path} not as the logs make it now`));
         course.held.pages += 1;
         wrote.add(path);
       }
@@ -211,11 +219,11 @@ const watched = (
   };
 };
 
-export const renderWorld = (random: Random, records: Records, most: number): RenderWorld => {
+export const renderWorld = (random: Random, records: Records, most: Count): RenderWorld => {
   const chances = chancesOf(random);
-  const by = (chance: number): boolean => random.below(100) < chance;
+  const by = (chance: Count): boolean => random.below(100) < chance;
   const writer = writerOver(random, records);
-  const said: string[] = [];
+  const said: ShownWords[] = [];
   const wrote = new Set<JsonPath>();
   const course: Course = {
     now: 0,
@@ -242,13 +250,13 @@ export const renderWorld = (random: Random, records: Records, most: number): Ren
       pages: PAGES,
       featureFlags: () => Promise.resolve({ messagePages: true }),
       said: (words: Message) => {
-        said.push(JSON.stringify(words));
+        said.push(shownWords(JSON.stringify(words)));
       },
       locking: (body) => holdLock(port, timedBy(clock), LOCK_FOLDER, body, TEN_SECONDS),
       clock,
       sharing: SHARED_LOCK,
       stillCurrent: () => {
-        if (course.held === null) course.broken.push("it asked with no lock held");
+        if (course.held === null) course.broken.push(shownWords("it asked with no lock held"));
         return course.movedOn === null ? Promise.resolve() : Promise.reject(course.movedOn.thrown);
       },
       ops: watched(records, course, { wrote, looks }),

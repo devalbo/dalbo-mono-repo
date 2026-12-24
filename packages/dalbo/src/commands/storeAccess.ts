@@ -259,9 +259,9 @@ export const writeTo = async (
 export const serveRelay = async (
   ctx: Context,
   from: FilePath,
-  port: number,
+  port: Parameters<Context["facts"]["serveRelay"]>[1],
   started: (address: RelayAddress) => void,
-): Promise<CommandResult<{ readonly port: number }>> => {
+): Promise<CommandResult<{ readonly port: typeof port }>> => {
   const root = await rootOf(ctx, from);
   if (!root.success) {
     return root;

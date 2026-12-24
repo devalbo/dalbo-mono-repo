@@ -6,9 +6,13 @@ import {
   otherHere,
   type SharedStorage,
 } from "dalbo-facts/shared-test";
-import { JSON_ROOT, LOCK_FOLDER, STILL_CURRENT } from "../../shared-test/jsonStores.ts";
-import { memoryFileOps } from "../../shared-test/memoryFileOps.ts";
-import type { JsonPath } from "../../src/fileOps.ts";
+import {
+  JSON_ROOT,
+  type JsonStorage,
+  LOCK_FOLDER,
+  STILL_CURRENT,
+} from "../../shared-test/jsonStores.ts";
+import { type MemoryFileOps, memoryFileOps } from "../../shared-test/memoryFileOps.ts";
 import { openJsonStore } from "../../src/jsonStore.ts";
 import { madeUp } from "./madeUp.ts";
 
@@ -17,9 +21,9 @@ import { madeUp } from "./madeUp.ts";
  * every store on them, waited for by Node's clock, since the other store's wait is to last as long as the test holds it.
  */
 export const freshStorage: FreshStorage = () => {
-  const files = new Map<JsonPath, string>();
+  const files: MemoryFileOps["files"] = new Map();
   const lock = memoryLock();
-  const refusing = new Set<string>();
+  const refusing: JsonStorage["refusing"] = new Set();
   const given = madeUp();
   const open: SharedStorage["open"] = (author, lockWait) => {
     const { ops } = memoryFileOps(files, refusing);

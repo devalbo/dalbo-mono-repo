@@ -24,7 +24,7 @@ const memory = (): Place => {
   const { ops } = memoryFileOps();
   return { ops, files: configFilesOver(ops), root: jsonRootSchema.parse("/repo/records") };
 };
-const WAYS: readonly (readonly [string, () => Place])[] = [
+const WAYS: readonly (readonly [unknown, () => Place])[] = [
   [
     "Node's files, in a folder of its own",
     () => ({

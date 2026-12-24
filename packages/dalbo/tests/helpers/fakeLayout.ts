@@ -19,7 +19,7 @@ import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import type { Kept } from "../../src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "../../src/facts/layout/version.ts";
-import { backupPathSchema } from "../../src/facts/layout/backup.ts";
+import { backupPathSchema, type Backup } from "../../src/facts/layout/backup.ts";
 import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
@@ -54,15 +54,15 @@ export interface FakeLayoutOptions {
   /** A store's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
   readonly rewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */
-  readonly backupsThere?: readonly string[];
+  readonly backupsThere?: readonly Backup["time"][];
   /** A backup left partway already there. */
   readonly partialThere?: true;
   /** The time of a backup there that a stopped run left, at version 1's fourth migration. */
-  readonly stoppedThere?: string;
+  readonly stoppedThere?: Backup["time"];
   /** The authors whose Evolu databases `bringUp` opens: devalbo, unless given. */
-  readonly evoluAuthors?: readonly string[];
+  readonly evoluAuthors?: readonly unknown[];
   /** Answers to `ask`, in order; given, there's a terminal, and none left is refused. */
-  readonly answers?: readonly string[];
+  readonly answers?: readonly unknown[];
   /** This dalbo's migrations: version 1's, unless given (version 2's, for a rebuild). */
   readonly known?: readonly Migration[];
   /** The rebuild's version-1 rows, and where it stops (slice-003a2a). */
@@ -76,16 +76,16 @@ export type LayoutPorts = keyof FolderPorts;
 export interface FakeLayout {
   seen: StoreSeen;
   /** How many times the folder was looked at. */
-  looks: number;
+  looks: ReadonlySet<unknown>["size"];
   readonly made: Kept[];
   /** Each root the JSON store's folder was made under, in order. */
   readonly jsonMade: JsonRoot[];
   /** Each backup made, and each store brought up, in order. */
-  readonly migrated: string[];
+  readonly migrated: unknown[];
   /** Each lost SQLite file filled: begun, and whether it was put in its place. */
   readonly filled: ("begun" | "done")[];
   /** What `facts import` did in its own folder: begun, each store made, then done or dropped. */
-  readonly imported: string[];
+  readonly imported: unknown[];
   readonly written: StoreConfig[];
   readonly asked: { readonly question: ShownWords; readonly choices: readonly ShownWords[] }[];
   /** `facts migrate`'s rebuild: its files, its moves, where it stops. */
@@ -93,7 +93,7 @@ export interface FakeLayout {
 }
 
 /** The person asked: answering what's given, in order; given none, there's no terminal. */
-const fakeAsk = (given: readonly string[] | undefined, layout: FakeLayout): Ask => {
+const fakeAsk = (given: FakeLayoutOptions["answers"], layout: FakeLayout): Ask => {
   const answers = [...(given ?? [])];
   return {
     inTerminal: given !== undefined,
@@ -163,8 +163,8 @@ const fakeImporting =
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups";
 
-const backupOf = (store: string, time: string) =>
-  backupPathSchema.parse(`${BACKUPS}/dalbo-mono-repo-0123456789ab-${store}-${time}`);
+const backupOf = (...of: readonly unknown[]) =>
+  backupPathSchema.parse(`${BACKUPS}/dalbo-mono-repo-0123456789ab-${of.join("-")}`);
 
 /** The config written, or "disk full" when the fake says so. */
 const fakeWriteConfig =
@@ -297,4 +297,4 @@ export const fakeLayout = (
     ask: fakeAsk(options.answers, layout),
   };
 };
-export const asked = (words: string): ShownWords => shownWords(words);
+export const asked = (words: Parameters<typeof shownWords>[0]): ShownWords => shownWords(words);

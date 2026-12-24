@@ -83,8 +83,8 @@ const CHOICE = {
 /** The trio's ports, each store's close logged; Evolu's open fails when `evolu` says, and SQLite's close always. */
 const logging = (evolu: "opens" | "fails") => {
   const { facts } = workspace().ctx;
-  const log: string[] = [];
-  const logged = <S extends AsyncDisposable>(name: string, store: S): S => ({
+  const log: unknown[] = [];
+  const logged = <S extends AsyncDisposable>(name: "json" | "sqlite" | "evolu", store: S): S => ({
     ...store,
     [Symbol.asyncDispose]: () => {
       log.push(name);

@@ -9,7 +9,7 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { type FileOps, type JsonPath } from "../src/fileOps.ts";
+import type { FileOps } from "../src/fileOps.ts";
 import type { RenderPorts } from "../src/pages/pagesWritten.ts";
 import type { StillCurrent } from "../src/pages/sharing.ts";
 import { jsonRootSchema } from "../src/jsonFiles.ts";
@@ -26,7 +26,7 @@ export const LOCK_FOLDER = storeFolderSchema.parse("/stores/repo");
 export interface OpenOptions {
   readonly lists?: RepoLists;
   /** Its file operations stop after this many, its opening's own replay among them. */
-  readonly stopAfter?: number;
+  readonly stopAfter?: Parameters<MemoryFileOps["stopAfter"]>[0];
   /** The hold its writes use, never taking the lock. */
   readonly held?: LockHold | null;
   /** Where it's opened: the tests' root and lock folder, unless a judged store says (the fake `Facts`). */
@@ -35,12 +35,14 @@ export interface OpenOptions {
   readonly stillCurrent?: StillCurrent;
 }
 
+type Refused = Parameters<NonNullable<Parameters<typeof memoryFileOps>[1]>["has"]>[0];
+
 /** Storage shared by every store opened on it, as one machine's disk and lock are. */
 export interface JsonStorage {
-  readonly files: Map<JsonPath, string>;
+  readonly files: MemoryFileOps["files"];
   readonly lock: MemoryLock;
   /** The types whose appends fail, a fault at a write's append. */
-  readonly refusing: Set<string>;
+  readonly refusing: Set<Refused>;
   /** Everything said, a torn line's words. */
   readonly said: Message[];
   /** The last file operations a store was opened on: stop them, or read what they did. */
@@ -59,9 +61,9 @@ export interface PagesGiven {
 export const STILL_CURRENT: StillCurrent = () => Promise.resolve();
 
 export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
-  const files = new Map<JsonPath, string>();
+  const files: JsonStorage["files"] = new Map();
   const lock = memoryLock();
-  const refusing = new Set<string>();
+  const refusing: JsonStorage["refusing"] = new Set();
   const said: Message[] = [];
   const say = (words: Message) => {
     said.push(words);

@@ -61,8 +61,8 @@ export const JSON_STORE_FILES = {
 /** Whether a path's last part is a store's name: what each path's brand checks. */
 export const isNamed =
   (name: StoreFile) =>
-  (path: string): boolean =>
-    path.split(/[\\/]/u).at(-1) === name;
+  (path: unknown): boolean =>
+    String(path).split(/[\\/]/u).at(-1) === name;
 
 /**
  * The JSON store's type, and its id in a config `dalbo init` writes: named here alone, so the name

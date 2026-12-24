@@ -26,7 +26,7 @@ const STEPS: Steps = {
 };
 
 /** A store folder under `home`, with SQLite's old files and the new ones built beside it. */
-const seeded = (home: string) => {
+const seeded = (home: Parameters<typeof join>[0]) => {
   const folder = storeFolderSchema.parse(join(home, "store"));
   const importing = join(folder, "dalbo-store-importing");
   mkdirSync(importing, { recursive: true });
@@ -39,7 +39,11 @@ const seeded = (home: string) => {
 };
 
 /** The rebuild's three steps in `home`, each timed under `where`. */
-const rebuildIn = async (watch: ReturnType<typeof stopwatch>, where: string, home: string) => {
+const rebuildIn = async (
+  watch: ReturnType<typeof stopwatch>,
+  where: "memory" | "disk",
+  home: Parameters<typeof join>[0],
+) => {
   const { folder, aside } = seeded(home);
   const rebuilding = rebuildingIn(folder);
   const made = {
@@ -53,7 +57,7 @@ const rebuildIn = async (watch: ReturnType<typeof stopwatch>, where: string, hom
 };
 
 /** SQLite opened at `path`, a table made, 100 rows written in one transaction, then closed. */
-const sqliteAt = (path: string): void => {
+const sqliteAt = (path: Parameters<typeof join>[0]): void => {
   const db = new DatabaseSync(path);
   db.exec("create table facts (id integer primary key, body text)");
   const insert = db.prepare("insert into facts (body) values (?)");

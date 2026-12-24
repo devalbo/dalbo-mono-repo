@@ -19,10 +19,10 @@ afterEach(() => {
 
 type Store = "sqlite" | "evolu";
 
-const FILES: Record<Store, readonly string[]> = {
+const FILES = {
   sqlite: ["dalbo-db.sqlite", "dalbo-db.sqlite-wal"],
   evolu: [join("dalbo-db-evolu", "authors", "devalbo.secret")],
-};
+} satisfies Record<Store, unknown>;
 
 /** The tree, reviewed, and each store before `store` already rebuilt. */
 const fresh = async (store: Store) => {
@@ -34,7 +34,7 @@ const fresh = async (store: Store) => {
   return { tree, fake, hash, run: () => migrating(fake, store, "--reviewed", hash) };
 };
 
-const marksIn = (at: string, store: Store): readonly (string | null)[] =>
+const marksIn = (at: Parameters<typeof join>[0], store: Store) =>
   FILES[store].map((name) =>
     existsSync(join(at, name)) ? readFileSync(join(at, name), "utf8") : null,
   );
@@ -66,7 +66,7 @@ const heldWhole = (places: ReturnType<typeof placesOf>, store: Store): void => {
 };
 
 /** How many writing calls `store`'s second run makes, unstopped. */
-const callsOf = async (store: Store): Promise<number> => {
+const callsOf = async (store: Store) => {
   const { tree, run } = await fresh(store);
   tree.provider.stopAt(null);
   expect((await run()).code).toBe(0);

@@ -59,7 +59,7 @@ const RELAY_SLOW = `dalbo: RELAY_SLOW: the relay at ${wsAt("localhost:4398/")} d
   nothing was written: run this again`;
 
 /** A command run with every store's opening refused as a relay silent past the wait. */
-const slowly = (...command: readonly string[]) => {
+const slowly = (...command: readonly ("slices" | "facts" | "copy")[]) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: SET_UP });
   const facts = { ...fake.ctx.facts, open: () => Promise.reject(SLOW) };
   return cli({ ...fake, ctx: { ...fake.ctx, facts } }, ...command);
@@ -67,7 +67,7 @@ const slowly = (...command: readonly string[]) => {
 
 describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", () => {
   it("refuses a read, and facts copy, naming the relay and the wait", async () => {
-    for (const command of [["slices"], ["facts", "copy"]]) {
+    for (const command of [["slices"], ["facts", "copy"]] as const) {
       const ran = await slowly(...command);
       expect([ran.code, ran.printed.join("\n")], command.join(" ")).toEqual([2, RELAY_SLOW]);
     }

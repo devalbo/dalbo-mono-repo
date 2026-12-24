@@ -17,10 +17,10 @@ const OFF =
   "  the slik pages are off: messages, inboxes and indexes aren't rendered (featureFlags.messagePages, config.json)";
 
 /** The trio at `ROOT`, slice-001 added, and the flags file holding `flags`. */
-const flagged = async (flags: string): Promise<Fake> => {
+const flagged = async (flags: unknown): Promise<Fake> => {
   const fake = await txWorld("trio");
   await cli(fake, "slice", "add", "--name", "one");
-  fake.json.files.set(FILE, flags);
+  fake.json.files.set(FILE, String(flags));
   return fake;
 };
 

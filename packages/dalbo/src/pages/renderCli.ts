@@ -1,5 +1,5 @@
 import { merge, object, or, withDefault } from "@optique/core";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
 import { commandOf, flagOf, nameOf } from "../catalog/parsers.ts";
 import { PASSED, settle } from "../cli/args.ts";
@@ -22,18 +22,20 @@ const countsOf = (
   pages: Rendered["pages"],
   kinds: readonly PageFound[],
   always: readonly PageFound[],
-): string =>
-  kinds
-    .map((kind) => [kind, pages.filter(({ found }) => found === kind).length] as const)
-    .filter(([kind, count]) => always.includes(kind) || count > 0)
-    .map(([kind, count]) => `${String(count)} ${kind}`)
-    .join(", ");
+): ShownWords =>
+  shownWords(
+    kinds
+      .map((kind) => [kind, pages.filter(({ found }) => found === kind).length] as const)
+      .filter(([kind, count]) => always.includes(kind) || count > 0)
+      .map(([kind, count]) => `${String(count)} ${kind}`)
+      .join(", "),
+  );
 
 /**
  * What `pages render` prints (Design 7): a line for each page it wrote, or with `--check` each it
  * found missing or stale, by path, a line if the slik pages are off, then the counts; `--check` exits 1 for any, as a finding, not a refusal.
  */
-const printRendered = (ctx: Context, { check, pages, messagePages }: Rendered): number => {
+const printRendered = (ctx: Context, { check, pages, messagePages }: Rendered) => {
   const named: readonly PageFound[] = check ? ["missing", "stale"] : ["written"];
   const byPath = pages.toSorted(
     (one, other) => Number(one.page > other.page) - Number(one.page < other.page),
@@ -45,7 +47,7 @@ const printRendered = (ctx: Context, { check, pages, messagePages }: Rendered): 
   const kinds: readonly PageFound[] = check
     ? ["missing", "stale", "current"]
     : ["written", "current", "stale"];
-  ctx.print(shownWords(countsOf(pages, kinds, check ? ["current"] : ["written", "current"])));
+  ctx.print(countsOf(pages, kinds, check ? ["current"] : ["written", "current"]));
   return check && pages.some(({ found }) => named.includes(found)) ? FOUND_WRONG : PASSED;
 };
 

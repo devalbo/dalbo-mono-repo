@@ -25,10 +25,10 @@ afterEach(() => {
 });
 
 /** A store's own files, as `rebuild.ts` moves them: SQLite's file and its log, Evolu's folder. */
-const OWN: Readonly<Record<RebuiltStore, readonly string[]>> = {
+const OWN = {
   sqlite: ["dalbo-db.sqlite-wal", "dalbo-db.sqlite"],
   evolu: ["dalbo-db-evolu/authors/devalbo.secret"],
-};
+} satisfies Record<RebuiltStore, readonly unknown[]>;
 
 const STEPS: Steps = {
   madeAt: timestampSchema.parse("2026-12-16T00:00:00.000Z"),
@@ -65,8 +65,11 @@ const folderWith = async (store: RebuiltStore) => {
   return { provider, folder, importing, aside, moves };
 };
 
+type Places = Pick<Awaited<ReturnType<typeof folderWith>>, "folder" | "importing" | "aside">;
+type At = Places[keyof Places];
+
 /** What's in `at` of the store's own files: all old, all new, none, or a mix. */
-const wholeAt = (at: string, store: RebuiltStore): string => {
+const wholeAt = (at: At, store: RebuiltStore) => {
   const words = new Set(
     OWN[store].map((name) =>
       existsSync(join(at, name)) ? readFileSync(join(at, name), "utf8") : "none",
@@ -76,12 +79,9 @@ const wholeAt = (at: string, store: RebuiltStore): string => {
 };
 
 /** Each of the store's files not found where it may be: old in the folder or aside, new in importing or the folder. */
-const lostIn = (
-  places: { folder: string; importing: string; aside: string },
-  store: RebuiltStore,
-) =>
+const lostIn = (places: Places, store: RebuiltStore) =>
   OWN[store].flatMap((name) => {
-    const at = (where: string) =>
+    const at = (where: At) =>
       existsSync(join(where, name)) ? readFileSync(join(where, name), "utf8") : "none";
     const old = [at(places.folder), at(places.aside)].includes("old");
     const fresh = [at(places.importing), at(places.folder)].includes("new");
@@ -89,17 +89,11 @@ const lostIn = (
   });
 
 /** How a stop left the folder: where the old store is, and the new one. */
-const outcomeOf = (
-  places: { folder: string; importing: string; aside: string },
-  store: RebuiltStore,
-) =>
+const outcomeOf = (places: Places, store: RebuiltStore) =>
   `folder ${wholeAt(places.folder, store)}, aside ${wholeAt(places.aside, store)}, importing ${wholeAt(places.importing, store)}`;
 
 /** A stop's outcome, by where the old store and the new are. */
-const namedOf = (
-  places: { folder: string; importing: string; aside: string },
-  store: RebuiltStore,
-) => {
+const namedOf = (places: Places, store: RebuiltStore) => {
   const [folder, importing] = [wholeAt(places.folder, store), wholeAt(places.importing, store)];
   if (folder === "old") return "the old store";
   return folder === "new" && importing === "none" ? "the new store" : "partway";
@@ -111,7 +105,7 @@ const namedOf = (
  * `moving`, finished by the next run), the new store once its last file is in. Fewer calls than
  * these, or others, and the test fails: a seam moved from under it.
  */
-const EXPECTED: Readonly<Record<RebuiltStore, readonly string[]>> = {
+const EXPECTED = {
   sqlite: [
     "mkdir backups/aside: the old store",
     "open aside/dalbo-store.json: the old store",
@@ -132,7 +126,7 @@ const EXPECTED: Readonly<Record<RebuiltStore, readonly string[]>> = {
     "rename dalbo-store-importing/dalbo-db-evolu: partway",
     "rmdir store/dalbo-store-importing: the new store",
   ],
-};
+} satisfies Record<RebuiltStore, readonly unknown[]>;
 
 describe.each(["sqlite", "evolu"] as const)(
   "slice-022a, Design 2: %s's moves stopped at each writing call",
@@ -142,7 +136,7 @@ describe.each(["sqlite", "evolu"] as const)(
       clean.provider.stopAt(null);
       await clean.moves();
       const calls = [...clean.provider.writes];
-      const table: string[] = [];
+      const table: unknown[] = [];
       for (const [index, call] of calls.entries()) {
         const run = await folderWith(store);
         run.provider.stopAt(index + 1);

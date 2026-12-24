@@ -45,7 +45,7 @@ const nameStale = (storage: JsonStorage, page: PagePath): void => {
 };
 
 /** Passes `times`, then refuses. */
-const movingAfter = (times: number) => {
+const movingAfter = (times: 0 | 1 | 2) => {
   let asked = 0;
   return () => {
     asked += 1;
@@ -78,7 +78,7 @@ describe("a journal left, the store moved on (case 8)", () => {
     const store = await storage.open(AUTHOR, { stillCurrent: movingAfter(0) });
     storage.files.set(FILES.journal, NEWER_JOURNAL);
     nameStale(storage, FIRST);
-    const run: string[] = [];
+    const run: unknown[] = [];
     const staging = store.staging(() => {
       run.push("run");
       return Promise.resolve();

@@ -14,7 +14,7 @@ import { readMigrations } from "./migrations.ts";
 import type { StoreSeen } from "./version.ts";
 
 /** The config's text, or null when there's none. */
-const configText = (folder: StoreFolder): string | null => {
+const configText = (folder: StoreFolder) => {
   try {
     return readFileSync(join(folder, STORE_FILES.config), "utf8");
   } catch (error) {
