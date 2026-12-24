@@ -119,7 +119,9 @@ Whoever isn't its builder writes them first.
 | 1    | `9439d3ec`    | cl-rv1, its builder | `rebuild/` moved under `facts/`, nothing else in it                                                                                            |
 | 2, 3 | `6f64fa66`    | cl-rv1              | cl-vk7's 57 unit cases and 16 scenarios: each unit case passes, the scenarios too, CONFIG-01f on SQLite alone; 2,013 unit tests, coverage 100% |
 | 2, 3 | `8519b33c` on | cl-rv1              | `pages-render`, `common` and `poll`'s scenarios: 125 pass, 2 skipped. cl-vk7's cases came in while they ran, so the whole check says it again  |
-| all  | not run yet   |                     | `pnpm check`: it waits for slice-038b to land (cl-ops1/380)                                                                                    |
+| 2, 3 | `b8120ade`    | cl-rv1              | the review's findings mended, and 19 cases more, cl-vk7's and mine: 2,032 unit tests, coverage 100%; config.feature's 17 scenarios, one new, CONFIG-05i  |
+| 2, 3 | `329afa32`    | cl-rv1              | the listed files it edits cleared: 160 types in 33 files; `commands.ts` and `fakeContext.ts` come cleared with slice-039                       |
+| all  | not run yet   |                     | `pnpm check`: it waits for slice-039 to land (cl-ops1/397)                                                                                     |
 
 ## What went differently from the plan, and why
 
@@ -130,6 +132,8 @@ Whoever isn't its builder writes them first.
 - **A setting too long for its line says `same` or `different`** of what's shipped, as the Goal has it, and is cut with no half of an emoji left.
 - **A store with no config set up counts as one with no JSON store:** as shipped, and exit 0.
 - **`poll` says a fault on stdout,** at its top, and with nothing in force too: it goes on, and exits 0, or a slip would stop every clanker from reading messages. It marks none of them seen then, and says so: marking one writes a page or not, by a setting nobody can read (cl-rp1/478#1, cl-albo1/1232#4).
+- **`packages/facts` holds each file in a store's folder to a name of `dalbo-db` or `dalbo-store`,** and its test failed on `dalbo-config.backup.json`, the plan's name, from step 2 till `329afa32`: cl-rv1 hadn't run that package's tests before the hand-off. The test takes `dalbo-config` now.
+- **What a command runs with, `CommandContext`, is in `configPorts.ts`,** so `ports.ts` isn't changed here.
 - **`src/workspace/` is at its limit of 12,** so the sections are a folder in it, and the adapter is in `src/adapters/node/`.
 
 ## Closeout
