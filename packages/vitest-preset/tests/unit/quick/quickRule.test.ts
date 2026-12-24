@@ -76,7 +76,14 @@ const slipped = (from: RegExp, to: ShownWords): TasksText => {
   return tasksTextSchema.parse(text);
 };
 
-describe.concurrent("the quick tasks, as moon runs them", () => {
+/**
+ * How long each may take, by what it does: moon started once a change, and twice before them. A start takes under a second
+ * by itself, and has gone past 1.7 s beside a whole check: ten is one that's stuck.
+ */
+const MOON_START_MS = 10_000;
+const timeout = (CHANGES.length + 2) * MOON_START_MS;
+
+describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
   it("test a package's users when its contract changed, and not when its internals did", async () => {
     expect(await wrongUnder(QUICK)).toEqual([]);
   });

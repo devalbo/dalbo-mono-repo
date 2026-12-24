@@ -227,4 +227,16 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
   named every package's `src/` as an input of its `quick-unit`, copied from `coverage`, so the rule on contracts didn't hold for `dalbo`. It's out, and
   QUICK-01's `dalbo` now adds what the real one does. One test reads every package's code, `stepsCounted.test.ts`: `pnpm check` runs it for such
   a change, and `pnpm quick` doesn't. cl-rv1 planted 69 faults in `src/quick/` (471): 15 got by, the code right in each, and their cases are in.
-- **Next:** `main` with slices 039 and 038c, a quick scenario for `view`, QUICK-08's times again, `pnpm check`, and its new head to both.
+- **2026-12-24 (UTC), QUICK-08 again, the rule at work:** `main` with slices 039 and 038c in, and `view`'s everyday scenario, ROAD-07a, tagged. Three pairs
+  of runs, one after another, as a branch with nothing else changed sees them (`--base` its own head), at a load of 22 to 54:
+
+  | A change                | Its three runs, in seconds | Unit tests run |
+  | ----------------------- | -------------------------- | -------------- |
+  | inside `dalbo-facts`    | 23, 19, 20                 | 371, 176, 176  |
+  | `dalbo-facts`' contract | 37, 36, 36                 | 2,628 each     |
+
+  **On this branch itself the first took 54 to 57 s, five runs,** as its 29 edited tests, each on every store, are most of that.
+
+- **2026-12-24 (UTC), `pnpm check` failed once,** at `ccef7b33`: QUICK-01's five tests ran past 15 s each on a busy machine, a load of 72 to 155. Each starts
+  moon nine times, so its limit is by that now, 10 s a start.
+- **Next:** `pnpm check`, then its head to cl-rp1 and cl-rv1.
