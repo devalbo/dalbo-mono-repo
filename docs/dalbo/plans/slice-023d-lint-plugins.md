@@ -63,7 +63,41 @@ bfg's tests pass on the fitted copies, and `no-throw`'s own cases with them. The
 
 ## Timings
 
-What `lint-dailies` takes with them and without, written here.
+What `lint-dailies` takes, once each, at a quiet moment: 0.67 s without them, on `main` at `7e2828bb`; 0.99 s with them.
+
+## The first count
+
+On this branch, 2026-12-24, of 349 rules: 4,315 in all from the plugins, of 10,764 by design rules. In tests is a package's
+`tests/`; the rest is `src/`, `bin/`, `scripts/` and `shared-test/`.
+
+| Rule                                        | Outside tests | In tests |
+| ------------------------------------------- | ------------- | -------- |
+| `boundaries/entry-exported-in-tests`        | 0             | 442      |
+| `boundaries/stay-in-package`                | 0             | 2        |
+| `closed-sets/no-bare-brand`                 | 1             | 7        |
+| `closed-sets/no-bare-closed-name`           | 37            | 92       |
+| `closed-sets/no-bare-numeric-name`          | 2             | 11       |
+| `closed-sets/no-plain-schema-leaf`          | 88            | 97       |
+| `closed-sets/no-unexplained-as-const`       | 147           | 203      |
+| `closed-sets/no-untyped-literal-collection` | 11            | 23       |
+| `comments/nullable-said-in-docblock`        | 38            | 5        |
+| `comments/time-as-plain-number`             | 22            | 43       |
+| `flow/await-stands-alone`                   | 435           | 1,647    |
+| `flow/calls-nest-three-deep`                | 53            | 46       |
+| `flow/no-await-in-condition`                | 99            | 29       |
+| `immutable/inferred-readonly`               | 31            | 0        |
+| `immutable/no-assign-onto-existing`         | 7             | 10       |
+| `immutable/readonly-fields`                 | 77            | 0        |
+| `named-shapes/no-unnamed-return-shape`      | 34            | 21       |
+| `naming/no-capitalised-function`            | 8             | 15       |
+| `parameters/no-defaults`                    | 76            | 305      |
+| `processes/no-child-process`                | 2             | 30       |
+| `unwritable/no-throw`                       | 119           | 0        |
+
+None at all from `boundaries/no-pass-through-in-tests`, `closed-sets/no-enum-as-pattern`, `closed-sets/no-string-default`,
+`closed-sets/no-tag-by-reflection`, `site-paths/no-root-path` and `unwritable/throw-fails-loudly`: nobody has written
+`// fails loudly:` yet, nor `// can't happen:`, so all 119 throws outside tests are counted as refusals, whichever they are.
+`comments/no-docblock-between-imports` is a layout rule, in that one number; it finds 1.
 
 ## Verification record
 
@@ -71,6 +105,23 @@ What `lint-dailies` takes with them and without, written here.
 | ---- | ------ | ----------- | --------- |
 
 ## What went differently from the plan, and why
+
+- **The readonly lint finds 117 places in `src/plugins/`, not none** (Design 7), and none is a type of ours: each is a node
+  of oxlint's or oxc-parser's tree, or holds one, which those libraries declare as writable. Letting their types by name by,
+  as zod's are, doesn't clear it, since a union with one (`ESTree.Node | null`) is still refused. So `packages/lint/src`'s
+  section can't be cleared by how the plugins are written: it needs an answer for syntax trees first.
+- **Not copied on: `codeEntriesIn`,** in `entryExports.ts`, which nothing here uses, and its test. The caches' clearing went
+  too: each reader holds its own.
+- **`boundaries` takes `code-smells`' port for a package.json** (`rules/manifests.ts`), so nothing here reads one twice over;
+  `bin/manifestOnDisk.ts` is the disk's, for both.
+- **A module found is a file.** bfg's took a folder of that name for one, and would have failed reading it.
+- **`flow/await-stands-alone` lets a `using` by,** and an `await using`, as it does a `const`: bfg writes none, and dalbo 43.
+- **`processes` lets by a package's `bin/`,** `packages/dalbo/src/adapters/node.ts` and `vitest-preset`'s
+  `programLimitHeld.ts`: dalbo has no package for starting programs, as bfg has.
+- **Where each is read is as bfg has it:** `immutable`'s two on types and `unwritable`'s two never in tests, and
+  `no-bare-brand` not in `packages/brands`.
+- **`closed-sets`' list of names is bfg's,** a game's among them (`room`, `seat`). dalbo's own are for later.
+- **Two smells' rows came down:** `folder-reach` in `packages/lint`'s source from 6 to 4, `parent-import` from 11 to 9. None rose.
 
 ## Closeout
 
@@ -84,4 +135,5 @@ What `lint-dailies` takes with them and without, written here.
 - **2026-12-24 (UTC):** approved by devalbo.
 - **2026-12-24 (UTC):** read against `main` by cl-albo1: Design 7.
 - **2026-12-24 (UTC):** approved again by devalbo, with Design 7.
-- **Next:** started from `main` once slices 023e and 023e1 are on it.
+- **2026-12-24 (UTC):** started by cl-vk7, with `main` at `7e2828bb` merged in: copied in `0ff86b35`, fitted from `be537fa2` on.
+- **Next:** cl-rv1 reads the fittings, `git diff 0ff86b35` over `packages/lint`.

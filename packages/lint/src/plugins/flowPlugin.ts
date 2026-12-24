@@ -178,7 +178,7 @@ const callsNestThreeDeep = defineRule({
 
 /**
  * An `await` stands alone (the user, 2026-11-16: "Objects, arrays, args", for
- * what it refuses): a `const`'s whole value, a statement of its own, or what a function
+ * what it refuses): a `const`'s or a `using`'s whole value, a statement of its own, or what a function
  * returns (a `return`, or an arrow's body), looked through parentheses, which oxlint's tree keeps
  * none of, and `as`. Anywhere else, in an object, a list, a call's arguments, a template or an
  * operator's side, it's refused: await first, into a `const` named for what it holds, then build
@@ -192,9 +192,9 @@ const ALONE_MESSAGE =
 const standingOf = (node: ESTree.Node): ESTree.Node =>
   node.parent?.type === "TSAsExpression" ? standingOf(node.parent) : node;
 
-/** Whether `node` declares `const`s. */
+/** Whether `node` declares what's never given another value: a `const`, a `using` or an `await using`. */
 const isConstDeclaration = (node: ESTree.Node): boolean =>
-  node.type === "VariableDeclaration" && node.kind === "const";
+  node.type === "VariableDeclaration" && node.kind !== "let" && node.kind !== "var";
 
 /** Whether `node`, as its parent holds it, is a `const`'s whole value, a statement or a return. */
 const standsAlone = (node: ESTree.Node): boolean => {

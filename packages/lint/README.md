@@ -1,7 +1,8 @@
 # dalbo-lint
 
 Checks of dalbo's own, copied from bfg-mono-repo's at `7ce6e0de0`, then fitted: **code-smells** (slice-023a), which the lint
-finds and a list judges, and two over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e).
+finds and a list judges, two over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e), and bfg's
+eleven lint plugins, which the dailies count and `pnpm check` doesn't run (slice-023d).
 
 **code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
 package's source and in its tests, and holds each count to its row in `code-smells.approved.json`, at the root. A count
@@ -55,3 +56,38 @@ seconds. A run that read no links, or not every doc, fails as not judged.
 or numbers in a union, a `z.enum`, a `z.literal`, a `z.union` of those or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
 one and take the others from it. Two sets that only happen to match are told apart by a comment above one:
 `distinct set: <why>`. It found 18 the day it came in, and all were cleared before it joined the check (slice-023e1).
+
+## bfg's plugins, for the dailies
+
+`oxlint.dailies.config.ts` turns these on, all at warn, and `pnpm lint-dailies` counts them by folder with the rest. Each is in
+`src/plugins/`, but `immutable`, in `src/immutable/`. A rule that's added goes on the dailies' list too
+(`packages/vitest-preset/src/daily/lintCounts/dailyRules.ts`), or a test fails.
+
+| Plugin         | What its rules count                                                                                                                                                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `boundaries`   | a relative path out of a package; a test taking by a path into `src/` what the package's entry exports; a file of `tests/` that only passes names on                                                                                                  |
+| `closed-sets`  | a plain string or number in a schema, or under a name that's always a closed set, a place or a count; a pattern that only lists words; a `Set` of words with no type; a tag read by `Reflect.get`; `as const` with no why; zod's `.brand()` used bare |
+| `comments`     | a time typed as a plain number; a docblock saying what `null` or `undefined` means; a docblock between two imports                                                                                                                                    |
+| `flow`         | an `await` inside an expression, or mixed with a choice; calls four deep                                                                                                                                                                              |
+| `immutable`    | `Object.assign` onto what's there; a field or list that isn't `readonly`; `z.infer` in place of `Inferred`                                                                                                                                            |
+| `named-shapes` | a return type written in place                                                                                                                                                                                                                        |
+| `naming`       | a function whose name starts with a capital, and isn't a component                                                                                                                                                                                    |
+| `parameters`   | a parameter with a default                                                                                                                                                                                                                            |
+| `processes`    | `node:child_process` anywhere but a `bin/`, dalbo's adapter for Node and the hold on a test's programs                                                                                                                                                |
+| `site-paths`   | a site's URL written as a root path; dalbo has no site, so it finds none                                                                                                                                                                              |
+| `unwritable`   | `no-throw`: a throw that's a refusal; `throw-fails-loudly`: each that says the world outside failed, a count and never an offence                                                                                                                     |
+
+**A throw says why it's there, in the comment right above it,** and only two kinds pass `no-throw`:
+
+```ts
+// can't happen: the schema refuses it before this
+throw new Error("no such kind");
+// fails loudly: the disk is full
+throw new Error(`couldn't write ${file}`);
+```
+
+What a `catch` caught may be thrown on as it is. A class of its own is counted whatever is above it, since it's named to be
+caught, but for those under `loud` in the rule's options (`ownPlugins.ts`, beside the list), which only devalbo adds to: `StoreLocked`.
+
+**`boundaries` reads the package's files,** so it's loaded from `bin/boundariesPlugin.ts`, which hands it the disk. **What it
+can't tell:** an import by `#src/…` isn't a relative path, so none is counted.

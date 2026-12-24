@@ -1,0 +1,59 @@
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import immutablePlugin from "#src/immutable/immutablePlugin.ts";
+import closedSetsPlugin from "#src/plugins/closedSets/closedSetsPlugin.ts";
+import commentsPlugin from "#src/plugins/commentsPlugin.ts";
+import flowPlugin from "#src/plugins/flowPlugin.ts";
+import namedShapesPlugin from "#src/plugins/namedShapesPlugin.ts";
+import namingPlugin from "#src/plugins/namingPlugin.ts";
+import parametersPlugin from "#src/plugins/parametersPlugin.ts";
+import processesPlugin from "#src/plugins/processesPlugin.ts";
+import sitePathsPlugin from "#src/plugins/sitePathsPlugin.ts";
+import unwritablePlugin from "#src/plugins/unwritablePlugin.ts";
+import { dailiesConfig } from "#tests/helpers/dailiesConfig.ts";
+import boundariesPlugin from "../../bin/boundariesPlugin.ts";
+
+/** bfg's eleven plugins as the dailies' lint reads them (slice-023d): by oxlint's own reading of its config. */
+
+/** It starts oxlint. */
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
+
+const PLUGINS = [
+  boundariesPlugin,
+  closedSetsPlugin,
+  commentsPlugin,
+  flowPlugin,
+  immutablePlugin,
+  namedShapesPlugin,
+  namingPlugin,
+  parametersPlugin,
+  processesPlugin,
+  sitePathsPlugin,
+  unwritablePlugin,
+];
+
+const rulesSchema = z.record(z.string(), z.json());
+const configSchema = z.object({
+  rules: rulesSchema,
+  overrides: z.array(z.object({ rules: rulesSchema })),
+});
+
+describe("the dailies' lint", () => {
+  it("has on every rule of bfg's eleven plugins, so one that's added is on its list or fails here", () => {
+    // Arrange
+    const every = PLUGINS.flatMap(({ meta, rules }) =>
+      Object.keys(rules).map((rule) => `${meta?.name ?? ""}/${rule}`),
+    );
+    const names = new Set(PLUGINS.map(({ meta }) => meta?.name));
+
+    // Act
+    const { rules, overrides } = configSchema.parse(dailiesConfig());
+
+    // Assert
+    const on = [rules, ...overrides.map((each) => each.rules)]
+      .flatMap((each) => Object.keys(each))
+      .filter((rule) => names.has(rule.split("/")[0]));
+    expect(on.toSorted()).toStrictEqual(every.toSorted());
+  });
+});

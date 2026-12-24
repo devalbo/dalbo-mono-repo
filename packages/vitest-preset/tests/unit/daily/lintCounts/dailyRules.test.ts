@@ -55,6 +55,21 @@ const LEFT_OUT = new Map([
   ],
 ]);
 
+/** Its own plugins', which its shared lint has on too: packages/lint's integration tests hold the list to the plugins. */
+const OWN: ReadonlySet<unknown> = new Set([
+  "boundaries",
+  "closed-sets",
+  "comments",
+  "flow",
+  "immutable",
+  "named-shapes",
+  "naming",
+  "parameters",
+  "processes",
+  "site-paths",
+  "unwritable",
+]);
+
 const LISTED: ReadonlySet<unknown> = new Set(DAILY_RULES.map(({ rule }) => rule));
 const plugins: ReadonlySet<unknown> = new Set(["eslint", ...BFG_PLUGINS]);
 const categories: ReadonlySet<unknown> = new Set(BFG_CATEGORIES);
@@ -82,7 +97,11 @@ describe("the dailies' rules", () => {
 
   it("are bfg's and the smells alone, each named once, and none that's left out", () => {
     const known = new Set([...BFG_ON, ...Object.keys(SMELLS)]);
-    expect(DAILY_RULES.filter(({ rule }) => !known.has(rule) || LEFT_OUT.has(rule))).toEqual([]);
+    const unknown = DAILY_RULES.filter(
+      ({ rule }) => !known.has(rule) && !OWN.has(rule.split("/")[0]),
+    );
+    expect(unknown).toEqual([]);
+    expect(DAILY_RULES.filter(({ rule }) => LEFT_OUT.has(rule))).toEqual([]);
     expect(LISTED.size).toBe(DAILY_RULES.length);
   });
 
@@ -113,11 +132,26 @@ describe("the settings", () => {
     const noBlanksOrComments = { skipBlankLines: true, skipComments: true };
     expect(SMELLS["eslint/max-lines"][0]).toMatchObject(noBlanksOrComments);
     expect(SMELLS["eslint/max-lines-per-function"][0]).toMatchObject(noBlanksOrComments);
-    const [smells, inTests] = DAILY_LINT_OVERRIDES;
+    const [smells, inTests, notInBrands] = DAILY_LINT_OVERRIDES;
     const tests = ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"];
     expect(smells).toMatchObject({ files: ["**/*"], excludeFiles: tests });
     expect(smells?.rules).toMatchObject({ "eslint/max-params": ["warn", { max: 3 }] });
-    expect(Object.keys(smells?.rules ?? {})).toEqual(Object.keys(SMELLS));
+    expect(Object.keys(smells?.rules ?? {})).toEqual([
+      ...Object.keys(SMELLS),
+      "immutable/inferred-readonly",
+      "immutable/readonly-fields",
+      "unwritable/no-throw",
+      "unwritable/throw-fails-loudly",
+    ]);
+    expect(smells?.rules).toMatchObject({
+      "unwritable/no-throw": ["warn", { loud: ["StoreLocked"] }],
+      "unwritable/throw-fails-loudly": ["warn", { loud: ["StoreLocked"] }],
+    });
+    expect(notInBrands).toEqual({
+      files: ["**/*"],
+      excludeFiles: ["packages/brands/**"],
+      rules: { "closed-sets/no-bare-brand": ["warn"] },
+    });
     expect(inTests).toEqual({ files: tests, rules: { "vitest/require-hook": ["warn"] } });
     expect(Object.keys(DAILY_LINT_RULES).filter((rule) => rule in SMELLS)).toEqual([]);
   });

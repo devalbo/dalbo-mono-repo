@@ -1,5 +1,6 @@
 import { BFG_NAMED } from "./bfgBase.ts";
 import { DAILY_RULES } from "./dailyRules.ts";
+import { IN_SOURCE_ALONE, NOT_IN_BRANDS, OWN_NAMED } from "./ownPlugins.ts";
 
 /** What `oxlint.dailies.config.ts` turns on, and where (slice-023b): every rule of the list, at warn. */
 
@@ -20,7 +21,7 @@ const TESTS = ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"];
 const IN_TESTS_ALONE = "vitest/require-hook";
 
 const SETTINGS: ReadonlyMap<unknown, readonly unknown[]> = new Map(
-  Object.entries({ ...BFG_NAMED, ...SMELLS }),
+  Object.entries({ ...BFG_NAMED, ...OWN_NAMED, ...SMELLS }),
 );
 const settingOf = (rule: unknown): ["warn", ...unknown[]] => [
   "warn",
@@ -29,16 +30,21 @@ const settingOf = (rule: unknown): ["warn", ...unknown[]] => [
 const atWarn = (rules: readonly unknown[]) =>
   Object.fromEntries(rules.map((rule) => [String(rule), settingOf(rule)]));
 
-const SMELLED: ReadonlySet<unknown> = new Set(Object.keys(SMELLS));
+const NOT_IN_TESTS = [...Object.keys(SMELLS), ...IN_SOURCE_ALONE];
+/** Turned on by an override, where each is read. */
+const PLACED: ReadonlySet<unknown> = new Set([...NOT_IN_TESTS, IN_TESTS_ALONE, NOT_IN_BRANDS]);
 
 export const DAILY_LINT_RULES = atWarn(
-  DAILY_RULES.map(({ rule }) => rule).filter(
-    (rule) => rule !== IN_TESTS_ALONE && !SMELLED.has(rule),
-  ),
+  DAILY_RULES.map(({ rule }) => rule).filter((rule) => !PLACED.has(rule)),
 );
 
 /** A rule is on where it's read, and never off: a config that turns one off needs devalbo's row (slice-040). */
 export const DAILY_LINT_OVERRIDES = [
-  { files: ["**/*"], excludeFiles: TESTS, rules: atWarn([...SMELLED]) },
+  { files: ["**/*"], excludeFiles: TESTS, rules: atWarn(NOT_IN_TESTS) },
   { files: TESTS, rules: atWarn([IN_TESTS_ALONE]) },
+  {
+    files: ["**/*"],
+    excludeFiles: ["packages/brands/**"],
+    rules: atWarn([NOT_IN_BRANDS]),
+  },
 ];

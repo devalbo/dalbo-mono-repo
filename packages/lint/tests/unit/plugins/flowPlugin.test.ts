@@ -191,6 +191,10 @@ const alone = (name: SourceText, body: SourceText) => ({
 
 tester.run("await-stands-alone", awaitStandsAlone, {
   valid: [
+    {
+      name: "a using's whole value, and an await using's",
+      code: "declare const open: () => Promise<AsyncDisposable & Disposable>;\nexport const f = async (): Promise<void> => {\n  using one = await open();\n  await using two = await open();\n};",
+    },
     alone("a const's whole value", "  const value = await load();\n  return use(value);"),
     alone("a statement of its own", "  await load();\n  return 0;"),
     alone("a return", "  return await load();"),
