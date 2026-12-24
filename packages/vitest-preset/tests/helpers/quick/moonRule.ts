@@ -7,7 +7,8 @@ import { tempFolder } from "../../../src/index.ts";
 
 /**
  * slice-031g's rule as moon runs it (QUICK-01): the repo's own quick tasks, only what each runs changed for a line of
- * shell, over three small packages: brands, store-sqlite built on it, and dalbo, which names store-sqlite alone. moon
+ * shell, over three small packages: brands, store-sqlite built on it, and dalbo, which names store-sqlite alone and
+ * adds to its unit tests' inputs what the repo's dalbo does (cl-rp1/485#1). moon
  * caches nothing without git, so it's given a stand-in, and no real git is run (cl-rv1/390#3).
  */
 
@@ -66,8 +67,17 @@ const USES = { brands: [], "store-sqlite": ["brands"], dalbo: ["store-sqlite"] }
 const outsideMoon = (): NodeJS.ProcessEnv =>
   Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("MOON_")));
 
-/** The small workspace under `tasks`: write a file of it, or run every `quick-unit` and hear which ran. */
-export const quickWorkspace = (tasks: TasksText) => {
+/** What a package's own `moon.yml` adds to `quick-unit`, and the groups of files it may name. */
+const addedBy = (own: TasksText): TasksText => {
+  const groups = /^fileGroups:\n(?:(?: .*)?\n)+/mu.exec(own)?.[0] ?? "";
+  const added = own.split(/^ {2}(?=[\w-]+:$)/mu).find((part) => part.startsWith("quick-unit:\n"));
+  if (added === undefined) throw new Error("it adds nothing to quick-unit");
+  // Up to where the task ends, and a comment on the next begins.
+  return tasksTextSchema.parse(`${groups}tasks:\n  ${added.replace(/^ {2}#[\s\S]*/mu, "")}`);
+};
+
+/** The small workspace under `tasks`, its dalbo with what `dalbos` adds: write a file of it, or run every `quick-unit` and hear which ran. */
+export const quickWorkspace = (tasks: TasksText, dalbos: TasksText) => {
   const folder = tempFolder("dalbo-quick-");
   const write = (path: unknown, text: unknown): void => {
     const at = join(folder, inWorkspaceSchema.parse(path));
@@ -83,7 +93,11 @@ export const quickWorkspace = (tasks: TasksText) => {
   write(".moon/tasks/quick.yml", standingIn(tasks));
   write("pnpm-lock.yaml", "lock 1\n");
   for (const [name, uses] of Object.entries(USES)) {
-    write(`packages/${name}/moon.yml`, `tags: ["library"]\ndependsOn: ${JSON.stringify(uses)}\n`);
+    const own = name === "dalbo" ? addedBy(dalbos) : "";
+    write(
+      `packages/${name}/moon.yml`,
+      `tags: ["library"]\ndependsOn: ${JSON.stringify(uses)}\n${own}`,
+    );
     write(`packages/${name}/package.json`, "{}\n");
     write(`packages/${name}/built-on.txt`, uses.map((used) => `../${used}/src/index.ts`).join(" "));
     for (const file of ["src/index.ts", "src/inside.ts", "shared-test/index.ts", "tests/a.test.ts"])

@@ -47,19 +47,18 @@ tasks:
         "/packages/*/vitest*.config.ts",
         "/packages/*/src/**/*",
       ]
-  # The same, for `pnpm quick`: a test holds the two together (slice-031g).
+  # The same, for `pnpm quick`, but each package's own code: with that, a change inside any of them runs these tests, whatever
+  # its contract says (cl-rp1/485#1). A test holds the two together, and why this one's left out (slice-031g).
   quick-unit:
     inputs: [
         "@group(docs)",
         "@group(written)",
-        # What the stress cases' tests read (slice-031e): the cases and their table; every task and config, none of
-        # `pnpm check`'s to take a case; and each package's own code, for the steps a killed writer has.
+        # What the stress cases' tests read, as above.
         "/docs/dalbo/features/stress/**/*",
         "/package.json",
         "/.moon/tasks/*.yml",
         "/packages/*/moon.yml",
         "/packages/*/vitest*.config.ts",
-        "/packages/*/src/**/*",
       ]
   property:
     inputs: ["@group(written)"]

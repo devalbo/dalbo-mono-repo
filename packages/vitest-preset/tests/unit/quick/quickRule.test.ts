@@ -23,6 +23,7 @@ const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 const read = (path: OurFile): TasksText =>
   tasksTextSchema.parse(readFileSync(join(ROOT, path), "utf8"));
 const QUICK = read(ourFileSchema.parse(".moon/tasks/quick.yml"));
+const DALBOS = read(ourFileSchema.parse("packages/dalbo/moon.yml"));
 
 const ALL: readonly Ran[] = ["brands", "dalbo", "store-sqlite"];
 /** Each file changed in turn, and whose unit tests are to run. */
@@ -37,9 +38,19 @@ const CHANGES: readonly (readonly [file: unknown, whose: readonly Ran[]])[] = [
   ["packages/store-sqlite/bin/a.ts", ["store-sqlite"]],
 ];
 
+/**
+ * What `coverage` adds and `quick-unit` doesn't, by a package's `moon.yml`: every package's code, which `dalbo`'s stress tests
+ * read for the steps a killed writer has. As an input it'd run all of dalbo's unit tests for a change inside any package,
+ * so those wait for `pnpm check` (cl-rp1/485#1).
+ */
+const EVERY_SRC = "/packages/*/src/**/*";
+const NOT_IN_QUICK: ReadonlyMap<unknown, unknown> = new Map([
+  ["packages/dalbo/moon.yml", EVERY_SRC],
+]);
+
 /** Every change that ran other tests than it should, with what it ran. */
-const wrongUnder = async (tasks: TasksText): Promise<readonly ShownWords[]> => {
-  const { write, ran } = quickWorkspace(tasks);
+const wrongUnder = async (tasks: TasksText, dalbos = DALBOS): Promise<readonly ShownWords[]> => {
+  const { write, ran } = quickWorkspace(tasks, dalbos);
   const wrong: ShownWords[] = [];
   const held = async (what: unknown, whose: readonly Ran[]): Promise<void> => {
     const found = await ran();
@@ -88,6 +99,14 @@ describe.concurrent("the quick tasks, as moon runs them", () => {
     // Wrong by the slip, and not for moon having run nothing at all.
     expect(wrong.join("\n")).not.toContain("first:");
   });
+
+  it("are found wrong with every package's code an input of dalbo's", async () => {
+    const [before = "", after = ""] = DALBOS.split("  quick-unit:\n    inputs: [\n");
+    const added = `${before}  quick-unit:\n    inputs: [\n        "${EVERY_SRC}",\n${after}`;
+    expect(await wrongUnder(QUICK, tasksTextSchema.parse(added))).toEqual([
+      "packages/store-sqlite/src/inside.ts: dalbo store-sqlite",
+    ]);
+  });
 });
 
 type Task = "contract" | "coverage" | "quick-unit";
@@ -130,16 +149,16 @@ describe("the quick tasks' inputs", () => {
     expect(inputsOf(QUICK, "quick-unit")).toEqual(expect.arrayContaining(wanted));
   });
 
-  it("are, for quick-unit, all that a package adds to coverage's", () => {
+  it("are, for quick-unit, all that a package adds to coverage's, but every package's code", () => {
     const adding = globSync("packages/*/moon.yml", { cwd: ROOT })
       .map((path) => ourFileSchema.parse(path))
       .filter((path) => inputsOf(read(path), "coverage").length > 0);
     expect(adding.length).toBeGreaterThan(1);
     for (const path of adding) {
-      expect([path, inputsOf(read(path), "quick-unit")]).toEqual([
-        path,
-        inputsOf(read(path), "coverage"),
-      ]);
+      const wanted = inputsOf(read(path), "coverage");
+      const left = wanted.filter((input) => input !== NOT_IN_QUICK.get(path));
+      expect([path, wanted.length - left.length]).toEqual([path, NOT_IN_QUICK.has(path) ? 1 : 0]);
+      expect([path, inputsOf(read(path), "quick-unit")]).toEqual([path, left]);
     }
   });
 

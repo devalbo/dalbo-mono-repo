@@ -217,8 +217,14 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
   | `dalbo-facts`' contract | 49.2, 51.2, 47.3, 38.0, 37.5 | 47.3   |
   | inside `dalbo`          | 43.9, 45.4, 43.8, 34.2, 34.6 | 43.8   |
 
-  **The first of those inside `dalbo-facts` counted as a contract's change,** there being no right run before it to compare with. **An internal change there saved little:** `dalbo`'s own tests ran again beside it, since the change before each had been in `dalbo` or taken out of it, so these runs don't show the rule's gain.
+  **The first of those inside `dalbo-facts` counted as a contract's change,** there being no right run before it to compare with. **An internal change there still ran `dalbo`'s own tests,** since
+  `dalbo`'s `moon.yml` named every package's code as an input of them (cl-rp1/485#1, found in review): so these times are of the rule not at
+  work. Taken again below, once that was mended.
 
 - **2026-12-24 (UTC), step 5 done:** `main` with slice-038b merged in at `1d83c329`, its rows off; `pnpm quick` run at `8e26e746`, 71 s, nothing
   failed: 3305 unit tests, 27 scenarios and 28 edited, coverage 100%.
-- **Next:** `pnpm check:all` at the head this is written in, then handed to cl-rv1, for faults, and cl-rp1, for `main`.
+- **2026-12-24 (UTC), the first reviews:** `pnpm check:all` passed at `373f86c2`, and sent back by cl-rp1 (485) for one thing: `dalbo`'s own `moon.yml`
+  named every package's `src/` as an input of its `quick-unit`, copied from `coverage`, so the rule on contracts didn't hold for `dalbo`. It's out, and
+  QUICK-01's `dalbo` now adds what the real one does. One test reads every package's code, `stepsCounted.test.ts`: `pnpm check` runs it for such
+  a change, and `pnpm quick` doesn't. cl-rv1 planted 69 faults in `src/quick/` (471): 15 got by, the code right in each, and their cases are in.
+- **Next:** `main` with slices 039 and 038c, a quick scenario for `view`, QUICK-08's times again, `pnpm check`, and its new head to both.
