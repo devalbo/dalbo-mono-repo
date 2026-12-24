@@ -43,6 +43,13 @@
       "entry": ["bin/**/*.ts!", "src/nakedTypes/plugin.ts!", "tests/**/*.ts"],
       "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
     },
+    "packages/lint": {
+      "vitest": { "config": ["vitest*.config.ts"] },
+      "entry": ["bin/**/*.ts!", "tests/**/*.ts"],
+      "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
+      // Started by its path, from bin/linkinatorAt.ts, and never imported (slice-023e).
+      "ignoreDependencies": ["linkinator"],
+    },
     "packages/vitest-preset": {
       "vitest": { "config": ["vitest*.config.ts"] },
       "entry": ["bin/**/*.ts!", "tests/**/*.ts"],

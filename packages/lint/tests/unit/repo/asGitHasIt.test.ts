@@ -43,6 +43,10 @@ describe("doc-links, a link linkinator found on this disk", () => {
     ["packages/p/src/a.ts"],
     ["packages/p"],
     ["packages/p/"],
+    ["packages"],
+    ["docs/a%20b.md?plain=1"],
+    // The repo's own top folder, as linkinator prints it for `..`, `../` and `/` (tried on 8.1.0, at 5dd4e30c).
+    ["./"],
   ])("passes where git lists it, or a file in it: %j", (url) => {
     // Act
     const { passed } = run(url);

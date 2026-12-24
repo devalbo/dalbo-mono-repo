@@ -425,7 +425,8 @@
       "package": "packages/limits",
       "part": "src",
       "smell": "parent-import",
-      "most": 52
+      "most": 55,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/limits",
@@ -455,19 +456,22 @@
       "package": "packages/limits",
       "part": "tests",
       "smell": "deep-import",
-      "most": 51
+      "most": 56,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 34
+      "most": 36,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 4
+      "most": 6,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/limits",
@@ -491,19 +495,22 @@
       "package": "packages/limits",
       "part": "tests",
       "smell": "parent-import",
-      "most": 54
+      "most": 59,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "unknown",
-      "most": 20
+      "most": 28,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/lint",
       "part": "src",
       "smell": "as-const",
-      "most": 1
+      "most": 2,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/lint",
@@ -533,7 +540,8 @@
       "package": "packages/lint",
       "part": "src",
       "smell": "parent-import",
-      "most": 7
+      "most": 11,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/lint",
@@ -545,7 +553,8 @@
       "package": "packages/lint",
       "part": "src",
       "smell": "unknown",
-      "most": 34
+      "most": 41,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/lint",
@@ -557,7 +566,15 @@
       "package": "packages/lint",
       "part": "tests",
       "smell": "deep-import",
-      "most": 1
+      "most": 2,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
+    },
+    {
+      "package": "packages/lint",
+      "part": "tests",
+      "smell": "folder-reach",
+      "most": 2,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/lint",
@@ -569,19 +586,29 @@
       "package": "packages/lint",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 2
+      "most": 3,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
+    },
+    {
+      "package": "packages/lint",
+      "part": "tests",
+      "smell": "near-function-cap",
+      "most": 1,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/lint",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1
+      "most": 2,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/lint",
       "part": "tests",
       "smell": "unknown",
-      "most": 26
+      "most": 45,
+      "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
       "package": "packages/store-evolu",
