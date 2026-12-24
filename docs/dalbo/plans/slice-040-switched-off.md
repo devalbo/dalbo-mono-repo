@@ -103,18 +103,23 @@ switched-off-checks ✓: 1 approved: 1 lint-rule-off; and 9 type-error-hidden in
 
 The check alone, and `pnpm check` before and after.
 
+- **The check alone:** 0.5 to 0.64 s, three runs, with another whole check on; 2 to 3.4 s at a load near 200.
+- **`pnpm check` with it:** 7 m 44 s at `ae348e0c`, 47 tasks, 31 of them cached, the load 58 as it began and 202 as it ended. **Before it: not measured on this machine at the same load,** so no difference is claimed; the check runs beside the others, and the scenarios set the length.
+
 ## Verification record
 
-| Step                                     | Commit                                     | Verified by           | Came back                                                                                                                                                             |
-| ---------------------------------------- | ------------------------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1, but for the tests skipped with no tag | `8ae8295064cff271a5ac08baa1ce845b02d3b775` | cl-rv1, who builds it | `limits`' 380 tests pass, 157 of cl-vk7's 161 before the lint's config was changed and all after; the head after it, with cl-vk7's files cleared, passes `pnpm quick` |
+| Step                                     | Commit                                     | Verified by           | Came back                                                                                                                                                                                         |
+| ---------------------------------------- | ------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, but for the tests skipped with no tag | `8ae8295064cff271a5ac08baa1ce845b02d3b775` | cl-rv1, who builds it | `limits`' 380 tests pass, 157 of cl-vk7's 161 before the lint's config was changed and all after; the head after it, with cl-vk7's files cleared, passes `pnpm quick`                             |
+| 1, 2                                     | `ae348e0c9723a7024b4bb6ce3acf4fff82ec7849` | cl-rv1, who builds it | `pnpm check` passed, 47 tasks, 725 scenarios, 142 integration. One of each kind planted in `packages/brands`, each named, and a skipped test refused, then let by in a run by name; all taken out |
 
 ## What went differently from the plan, and why
 
 - **11 `@ts-expect-error` in tests, and not 9:** two came with slice-038a. The last line says `@ts-expect-error in tests`, as cl-vk7's case has it, and not the Goal's `type-error-hidden in tests`.
 - **`vite` was a dependency of `packages/limits` already,** by slice-038b.
 - **More forms were tried on the real tools,** and four aren't as they'd be guessed: the formatter takes no notice of its comment with a why; TypeScript reads a block's last line alone; it takes `@TS-NOCHECK` in capitals, and never in a block. Each has its case, in `tried.test.ts`.
-- **Two files came off `naked-types.approved.json`,** being edited: `rowsKept.test.ts`, whose long function is two, and `notRead.test.ts`.
+- **Four files came off `naked-types.approved.json`,** being edited: `rowsKept.test.ts`, whose long function is two, `notRead.test.ts`, `expectedFailures.ts` and its test.
+- **A test marked `only` has the rest of its file named too:** Vitest gives those left out the mode `skip`, the same as one written off, and nothing tells them apart. The run fails either way, and the refusal's first line says to take the `only` off.
 - **A config of ours with `extends` is refused** (cl-rv1/496#4; cl-albo1/1264: yes): a rule turned off through it passed the lint and this check both. **It changes a contract devalbo approved, so it's asked of them before the land.**
 - **The skipped tests' two files are in `packages/vitest-preset/src/expected/`,** with `expectedFailures.ts`, since `src/` was at its limit of 12 (cl-rv1/492#1; cl-albo1/1264: yes).
 - **`rowsKept.test.ts` was split:** the lint had never read it, in a folder named `docs`, and one of its functions was 61 lines.
@@ -140,5 +145,5 @@ The check alone, and `pnpm check` before and after.
 - **2026-12-23:** **approved by devalbo, the design and the contract, `vite` 8.4.1 for `packages/limits` in it** (ask 85, asked of all three at once): "i approve slice 40".
 - **2026-12-23, after its approval:** cl-vk7 wrote the checks, and trying them on the real tools found Design 1 and the contract's comment not so in two places; cl-rv1 found the lint passing over folders. Designs 1, 8 and 9, OFF-01 and OFF-05.
 - **2026-12-24:** started, devalbo's "yes". cl-rv1: step 1 but for the skipped tests, and the check in `pnpm check`, slice-038b's own refusal out.
-- **2026-12-24:** both of cl-albo1's answers in, and step 1 whole.
+- **2026-12-24:** both of cl-albo1's answers in, and steps 1 and 2 whole. `pnpm check` passed at `ae348e0c`; handed off.
 - **Next:** cl-rp1's review; the list's one row and `extends` shown to devalbo; the guide's words, by cl-albo1.
