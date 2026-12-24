@@ -164,6 +164,12 @@ out and printing them takes 10 ms, over all of this repo's own.
 - **`--show-grid` draws to 100 columns where there's no terminal,** as the by-hand script does. A name is left 20 at least.
 - **A port more, `Context.terminalAcross`,** the terminal's columns, for the grid.
 - **`dalbo view` alone opens no store,** so it needs no author.
+- **slice-038b landed first,** so the nine listed files this slice edits have no plain string or number left, 98 of them, and three they reach
+  neither, 18: `scriptedGit.ts`, `codeFilesAt.test.ts` and `timings.test.ts`. A process's exit code is a type of its own, `ExitCode`, and
+  `TEST_DALBO_NOW` a `Timestamp`. **A type another library or file has is named from it,** as `Date.now`'s, Node's `ProcessEnv` and exit code, Optique's
+  `initialWidth`, and the maps of `fakeFiles.ts`, which is listed still.
+- **A terminal that says it has no columns gets its messages unwrapped,** where they were wrapped to none: its width is one type now, read once.
+- **A grid never cuts a name inside an emoji** (cl-rp1/473#1).
 
 ## Closeout
 
@@ -186,4 +192,5 @@ out and printing them takes 10 ms, over all of this repo's own.
 - **2026-12-23, after its start:** read against `main` when devalbo asked whether it was up to date, which cl-albo1 hadn't done. `src/views/` would be a 13th entry in `src/`; `NOT_BUILT` was to come from slice-041, which comes after; the Goal and Done when were from before the flavors. cl-rv1 told, for its own copy.
 - **2026-12-23:** built by cl-rv1, both steps. The whole of `short` and `full` work, and `plan` is refused.
 - **2026-12-23:** the cases read by cl-vk7, and what they lacked put in; the plan's last words on `--all` and `short --state` (398#3, #4) built.
-- **Next:** handed off, cl-rp1 to read it and cl-vk7 to plant faults.
+- **2026-12-24 (UTC):** read by cl-rp1, who approves it for `main`, one thing mended. slice-038b merged in, and its listed files cleared.
+- **Next:** the whole check at this head, then that difference read, and cl-vk7's faults.
