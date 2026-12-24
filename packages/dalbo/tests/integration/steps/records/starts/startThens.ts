@@ -5,6 +5,7 @@ import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import type { FeatureWord } from "#tests/helpers/featureWords.ts";
 import { codeOf } from "#tests/helpers/commandsRun.ts";
 import { left, type Left, standing } from "#tests/helpers/git/starts/compared.ts";
+import { filesAt } from "#tests/helpers/git/starts/repoState.ts";
 import { OWN } from "#tests/helpers/git/starts/situations.ts";
 import { saidBy } from "#tests/helpers/jsonStoreHeld.ts";
 import { expectShown } from "#tests/helpers/sets/shown.ts";
@@ -41,6 +42,7 @@ Then(
 Then("the main checkout of the one started by --in is as it was", (world: Scenario) => {
   const { repo, before } = lastTried(world);
   expect(repo.state().folders[0]).toEqual(before.git.folders[0]);
+  expect(filesAt(repo.main)).toEqual(before.files.main);
 });
 Then(
   /^the two are found to differ in their (.+)$/u,
@@ -84,7 +86,7 @@ Then(
 
 const unchanged = async (world: Scenario) => {
   for (const { repo, before, run } of triedIn(world))
-    expect(await standing(repo), saidBy(run)).toEqual(before);
+    expect(await standing(repo, folders.get(world)), saidBy(run)).toEqual(before);
 };
 Then(/^both are refused ([A-Z_]+), exiting 2$/u, (world: Scenario, code: FeatureWord) => {
   for (const { run } of triedIn(world))

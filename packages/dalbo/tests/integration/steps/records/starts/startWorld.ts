@@ -52,7 +52,7 @@ export const tryEach = async (
   const done = await Promise.all(
     allOf(world).map(async (repo, at) => ({
       repo,
-      before: await standing(repo),
+      before: await standing(repo, folders.get(world)),
       run: await start(repo, at === 0),
     })),
   );
