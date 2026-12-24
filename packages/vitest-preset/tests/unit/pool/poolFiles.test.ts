@@ -1,290 +1,136 @@
-// @vitest-environment node
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  claimSchema,
-  claimsIn,
-  isAlive,
-  keptClaim,
-  keptGivenBack,
-  NO_KEEPER,
-} from "@brute-force-games/vitest-preset";
-import type { Claim } from "@brute-force-games/vitest-preset";
 import { describe, expect, it } from "vitest";
-import { giveBack, linkedBack, POOL_FILES, slotIn, takenAway } from "../src/poolFiles.ts";
-import type { SlotText } from "../src/poolFiles.ts";
+import { tempFolder } from "../../../src/inTests/tempFolders.ts";
+import {
+  isAlive,
+  linkedAt,
+  POOL_FILES,
+  stillHeld,
+  takenAway,
+} from "../../../src/pool/poolFiles.ts";
+import { type PoolClaim, poolClaimSchema } from "../../../src/pool/workerPool.contract.ts";
 
-/** The pool's slot files, each a claim naming its task (src/poolFiles.ts; roadmap slice-282). */
+/** The pool's slot files, on a pool in a throwaway folder (bfg-mono-repo's cases, and slice-031h's). */
 
-/** A fresh pool's folder, in a folder of its own, not yet made. */
-const freshPool = (): ReturnType<typeof slotIn> => {
-  const scratch = mkdtempSync(join(tmpdir(), "bfg-pool-"));
-  return join(scratch, "pool");
+const claimBy = (pid: PoolClaim["pid"], since = Date.now()): PoolClaim =>
+  poolClaimSchema.parse({ pid, workspace: "a-repo", task: "a-folder dalbo:unit", since });
+
+const OURS = claimBy(process.pid);
+/** Process 1, always there, and not ours to signal. */
+const ANOTHERS = claimBy(1);
+const GONE = claimBy(2_147_483_646);
+
+const poolOf = (...slots: readonly unknown[]) => {
+  const pool = join(tempFolder("pool-"), "workers-1");
+  mkdirSync(pool);
+  for (const [at, slot] of slots.entries())
+    writeFileSync(
+      join(pool, `slot-${at + 1}.claim`),
+      typeof slot === "string" ? slot : JSON.stringify(slot),
+    );
+  return pool;
 };
-
-/** A claim by `pid` for room's tests. */
-const claimBy = (pid: Claim["pid"]): Claim =>
-  claimSchema.parse({ pid, task: "@brute-force-games/room#test", since: 1000 });
-
-/** The claim in a slot's file, read as one. */
-const claimRead = (path: ReturnType<typeof slotIn>): Claim =>
-  claimSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-
-/** A process that's surely gone. */
-const GONE = 2_147_483_646;
-
-describe("a pool's slot files", () => {
-  it("are made once each, naming their claim, and given back", () => {
-    // Arrange
-    const pool = freshPool();
-
-    // Act
-    const first = POOL_FILES.claim(pool, 1, claimBy(process.pid), NO_KEEPER);
-    const again = POOL_FILES.claim(pool, 1, claimBy(process.pid), NO_KEEPER);
-    const written = claimRead(slotIn(pool, 1));
-    giveBack([slotIn(pool, 1)], claimBy(process.pid), NO_KEEPER)();
-
-    // Assert
-    expect({ first, again, written, back: existsSync(slotIn(pool, 1)) }).toStrictEqual({
-      first: slotIn(pool, 1),
-      again: undefined,
-      written: claimBy(process.pid),
-      back: false,
-    });
-  });
-});
-
-describe("a pool's slot files, given back", () => {
-  it("are left where another task's claim is in them now", () => {
-    // Arrange: slot 1 taken away from this task and remade by another.
-    const pool = freshPool();
-    mkdirSync(pool, { recursive: true });
-    writeFileSync(slotIn(pool, 1), JSON.stringify(claimBy(1)));
-
-    // Act
-    giveBack([slotIn(pool, 1)], claimBy(process.pid), NO_KEEPER)();
-
-    // Assert
-    expect(claimRead(slotIn(pool, 1))).toStrictEqual(claimBy(1));
-  });
-});
-
-/** Each file left in `pool`, by name, with its text. */
-const leftIn = (pool: ReturnType<typeof slotIn>): Readonly<Record<SlotText, SlotText>> =>
+const leftIn = (pool: ReturnType<typeof poolOf>) =>
   Object.fromEntries(
     readdirSync(pool).map((name) => [name, readFileSync(join(pool, name), "utf8")]),
   );
 
+describe("a slot", () => {
+  it("is made once, its folder too, and is free again given back", () => {
+    const pool = join(tempFolder("pool-"), "machine", "workers-1");
+    expect(POOL_FILES.holder(pool, 1)).toBeUndefined();
+    expect(POOL_FILES.claim(pool, 1, OURS)).toBe(true);
+    expect(POOL_FILES.claim(pool, 1, OURS)).toBe(false);
+    expect(POOL_FILES.holder(pool, 1)).toEqual(OURS);
+    expect(leftIn(pool)).toEqual({ "slot-1.claim": JSON.stringify(OURS) });
+    POOL_FILES.giveBack(pool, 1, OURS);
+    expect(leftIn(pool)).toEqual({});
+  });
+
+  it.each([
+    { what: "whose process is gone", before: GONE },
+    { what: "claimed before the machine started", before: claimBy(1, 1000) },
+    { what: "whose file isn't a claim", before: "412" },
+    { what: "whose file is cut short", before: '{"pid":' },
+  ])("$what is free, and taken", ({ before }) => {
+    const pool = poolOf(before);
+    expect(POOL_FILES.holder(pool, 1)).toBeUndefined();
+    expect(POOL_FILES.claim(pool, 1, OURS)).toBe(true);
+    expect(leftIn(pool)).toEqual({ "slot-1.claim": JSON.stringify(OURS) });
+  });
+
+  it("another's live process holds is neither taken nor given back", () => {
+    const pool = poolOf(ANOTHERS);
+    expect(POOL_FILES.claim(pool, 1, OURS)).toBe(false);
+    POOL_FILES.giveBack(pool, 1, OURS);
+    expect(POOL_FILES.holder(pool, 1)).toEqual(ANOTHERS);
+  });
+
+  it("this process claimed at another moment isn't given back", () => {
+    const later = { ...OURS, since: OURS.since + 1 };
+    const pool = poolOf(later);
+    POOL_FILES.giveBack(pool, 1, OURS);
+    expect(POOL_FILES.holder(pool, 1)).toEqual(later);
+  });
+});
+
 describe("a dead slot's file, taken away", () => {
-  it.each([
-    { what: "is removed while it's the claim read", judged: "dead", left: {} },
-    {
-      what: "is put back where another task remade it first",
-      judged: "other",
-      left: { "slot-1.claim": "dead" },
-    },
-  ])("$what", ({ judged, left }) => {
-    // Arrange
-    const pool = freshPool();
-    mkdirSync(pool, { recursive: true });
-    writeFileSync(slotIn(pool, 1), "dead");
-
-    // Act
-    takenAway(slotIn(pool, 1), judged);
-
-    // Assert
-    expect(leftIn(pool)).toStrictEqual(left);
+  it("is put back where another suite remade it first", () => {
+    const pool = poolOf(ANOTHERS);
+    takenAway(join(pool, "slot-1.claim"), "what was read");
+    expect(leftIn(pool)).toEqual({ "slot-1.claim": JSON.stringify(ANOTHERS) });
   });
 
-  it("is left alone where another task took it away first", () => {
-    // Arrange
-    const pool = freshPool();
-    mkdirSync(pool, { recursive: true });
+  it("is no matter where another suite took it first", () => {
+    const pool = poolOf();
+    takenAway(join(pool, "slot-1.claim"), "what was read");
+    expect(leftIn(pool)).toEqual({});
+  });
 
-    // Act
-    takenAway(slotIn(pool, 1), "dead");
-
-    // Assert
-    expect(leftIn(pool)).toStrictEqual({});
+  it("isn't put back over a third suite's", () => {
+    const pool = poolOf(ANOTHERS, "moved aside");
+    expect(linkedAt(join(pool, "slot-2.claim"), join(pool, "slot-1.claim"))).toBe(false);
+    expect(leftIn(pool)["slot-1.claim"]).toBe(JSON.stringify(ANOTHERS));
   });
 });
 
-describe("a slot's file, put back", () => {
-  it("leaves the slot a third task made while it was aside", () => {
-    // Arrange
-    const pool = freshPool();
-    mkdirSync(pool, { recursive: true });
-    writeFileSync(join(pool, "aside"), "moved");
-    writeFileSync(slotIn(pool, 1), "third");
+describe("a pool that can't be used throws, and no slot is taken for held", () => {
+  it("where its folder can't be written", () => {
+    const folder = tempFolder("pool-");
+    chmodSync(folder, 0o500);
+    expect(() => POOL_FILES.claim(join(folder, "workers-1"), 1, OURS)).toThrow("EACCES");
+  });
 
-    // Act
-    linkedBack(join(pool, "aside"), slotIn(pool, 1));
-
-    // Assert
-    expect(leftIn(pool)).toStrictEqual({ aside: "moved", "slot-1.claim": "third" });
+  it("where a file is in its folder's place, or a folder in a slot's", () => {
+    const folder = tempFolder("pool-");
+    writeFileSync(join(folder, "workers-1"), "");
+    expect(() => POOL_FILES.holder(join(folder, "workers-1"), 1)).toThrow("ENOTDIR");
+    expect(() => {
+      takenAway(join(folder, "workers-1", "slot-1.claim"), "what was read");
+    }).toThrow("ENOTDIR");
+    expect(() => linkedAt(join(folder, "none"), join(folder, "slot"))).toThrow("ENOENT");
   });
 });
 
-describe("a pool's slot files, held before", () => {
-  it.each([
-    { what: "a slot whose task died", before: JSON.stringify(claimBy(GONE)) },
-    { what: "a slot whose file isn't a claim", before: "412" },
-  ])("frees $what, for the next", ({ before }) => {
-    // Arrange
-    const pool = freshPool();
-    mkdirSync(pool, { recursive: true });
-    writeFileSync(slotIn(pool, 1), before);
-
-    // Act
-    const claimed = POOL_FILES.claim(pool, 1, claimBy(process.pid), NO_KEEPER);
-
-    // Assert
-    expect({ claimed, left: claimRead(slotIn(pool, 1)) }).toStrictEqual({
-      claimed: slotIn(pool, 1),
-      left: claimBy(process.pid),
-    });
+describe("whether a claim still holds its slot", () => {
+  it("is so while its process lives, if it was made since the machine started", () => {
+    const claim = claimBy(412, 1000);
+    expect(stillHeld(claim, 999, () => true)).toBe(true);
+    expect(stillHeld(claim, 1000, () => true)).toBe(true);
+    expect(stillHeld(claim, 1001, () => true)).toBe(false);
+    expect(stillHeld(claim, 999, () => false)).toBe(false);
   });
 
-  it("keeps a slot a live task holds, though not ours", () => {
-    // Arrange
-    const pool = freshPool();
-    mkdirSync(pool, { recursive: true });
-    writeFileSync(slotIn(pool, 1), JSON.stringify(claimBy(1)));
-
-    // Act
-    const claimed = POOL_FILES.claim(pool, 1, claimBy(process.pid), NO_KEEPER);
-
-    // Assert
-    expect({ claimed, left: claimRead(slotIn(pool, 1)) }).toStrictEqual({
-      claimed: undefined,
-      left: claimBy(1),
-    });
-  });
-});
-
-describe("a pool's free slots", () => {
-  it("are those no task holds, or whose task has died", () => {
-    // Arrange: slot 1 held by a live process, slot 2 by a dead one, slot 3 by none.
-    const pool = freshPool();
-    mkdirSync(pool, { recursive: true });
-    writeFileSync(slotIn(pool, 1), JSON.stringify(claimBy(1)));
-    writeFileSync(slotIn(pool, 2), JSON.stringify(claimBy(GONE)));
-
-    // Act, Assert
-    expect([1, 2, 3].map((slot) => POOL_FILES.free(pool, slot))).toStrictEqual([false, true, true]);
-  });
-});
-
-describe("a pool's claims, as the load lock reads them", () => {
-  it("are each slot's claim, live or not, by slot, skipping what isn't one", () => {
-    // Arrange
-    const pool = freshPool();
-    mkdirSync(pool, { recursive: true });
-    writeFileSync(slotIn(pool, 10), JSON.stringify(claimBy(GONE)));
-    writeFileSync(slotIn(pool, 2), JSON.stringify(claimBy(1)));
-    writeFileSync(slotIn(pool, 3), "412");
-    writeFileSync(join(pool, "notes.txt"), JSON.stringify(claimBy(1)));
-
-    // Act, Assert
-    expect([claimsIn(pool), claimsIn(join(pool, "none"))]).toStrictEqual([
-      [
-        { slot: 2, claim: claimBy(1) },
-        { slot: 10, claim: claimBy(GONE) },
-      ],
-      [],
-    ]);
+  it("asks of a process whether it's there, one we may not signal too", () => {
+    expect([process.pid, 1, GONE.pid].map((pid) => isAlive(pid))).toEqual([true, true, false]);
   });
 });
 
 describe("the pool's clock", () => {
-  it("pauses for the time asked, and reads the time now", () => {
-    // Arrange
+  it("pauses for as long as it's asked", () => {
     const before = POOL_FILES.now();
-
-    // Act
     POOL_FILES.pause(20);
-
-    // Assert
     expect(POOL_FILES.now() - before).toBeGreaterThanOrEqual(19);
-  });
-});
-
-describe("whether a process lives", () => {
-  it("is so for this one, and for one we may not signal; not for one that's gone", () => {
-    // Act, Assert
-    expect([isAlive(process.pid), isAlive(1), isAlive(GONE)]).toStrictEqual([true, true, false]);
-  });
-});
-
-/** A run that keeps slots between its tasks. */
-type RunKeeper = Parameters<typeof keptClaim>[0];
-
-/** A run keeping `keeps` slots between its tasks, as the live process 1, which we may not signal. */
-const runKeeping = (keeps: RunKeeper["keeps"]): RunKeeper => ({
-  kind: "run",
-  pid: 1,
-  keeps,
-});
-
-/** A pool whose slot 1 the run keeps, slot 2 a live task of another run holds, slot 3 none. */
-const keptPool = (): ReturnType<typeof slotIn> => {
-  const pool = freshPool();
-  mkdirSync(pool, { recursive: true });
-  writeFileSync(slotIn(pool, 1), JSON.stringify(keptClaim(runKeeping(2), 500)));
-  writeFileSync(slotIn(pool, 2), JSON.stringify(claimBy(process.pid)));
-  return pool;
-};
-
-describe("a pool's slots, kept by a run between its tasks", () => {
-  it("are kept for its own tasks alone, which take them", () => {
-    // Arrange
-    const pool = keptPool();
-
-    // Act
-    const kept = [1, 2, 3].map((slot) => POOL_FILES.kept(pool, slot, runKeeping(2)));
-    const byAnother = POOL_FILES.claim(pool, 1, claimBy(process.pid), NO_KEEPER);
-    const byItsTask = POOL_FILES.claim(pool, 1, claimBy(process.pid), runKeeping(2));
-
-    // Assert
-    expect({ kept, byAnother, byItsTask, left: claimRead(slotIn(pool, 1)) }).toStrictEqual({
-      kept: [true, false, false],
-      byAnother: undefined,
-      byItsTask: slotIn(pool, 1),
-      left: claimBy(process.pid),
-    });
-  });
-
-  it("are given back to the run as its task ends, while it keeps fewer than its share", () => {
-    // Arrange: slot 1 already kept; this task holds slots 2 and 3; the run keeps two.
-    const pool = keptPool();
-    writeFileSync(slotIn(pool, 3), JSON.stringify(claimBy(process.pid)));
-
-    // Act
-    giveBack([slotIn(pool, 2), slotIn(pool, 3)], claimBy(process.pid), runKeeping(2))();
-
-    // Assert
-    expect(claimsIn(pool).map(({ slot, claim }) => [slot, claim.pid])).toStrictEqual([
-      [1, 1],
-      [2, 1],
-    ]);
-  });
-
-  it("are given back to the pool once the run ends, leaving other tasks' slots", () => {
-    // Arrange
-    const pool = keptPool();
-
-    // Act
-    keptGivenBack(pool, 1);
-
-    // Assert
-    expect(claimsIn(pool)).toStrictEqual([{ slot: 2, claim: claimBy(process.pid) }]);
   });
 });

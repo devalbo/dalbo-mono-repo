@@ -1,0 +1,132 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { shownWords } from "dalbo-brands";
+import { describe, expect, it, vi } from "vitest";
+import { packageRootSchema } from "../../../src/index.ts";
+import { tempFolder } from "../../../src/inTests/tempFolders.ts";
+import {
+  type Host,
+  loadedFor,
+  ONLY_LISTS,
+  RUN_HAS,
+  THIS_HOST,
+  withWorkers,
+} from "../../../src/pool/withWorkers.ts";
+import { inMemoryPool } from "../../helpers/inMemoryPool.ts";
+
+/** A run's config, with the workers it claims (slice-031h, Design 7). */
+
+const CONFIG = { root: "/r", test: { name: "unit" } };
+const RUN = ["node", "/repo/node_modules/vitest/vitest.mjs", "run"];
+
+const refused = () => {
+  throw new Error("EACCES: no home to write in");
+};
+
+const hostWith = (given: Partial<Host> = {}) => {
+  const { files, held } = inMemoryPool();
+  const home = tempFolder("home-");
+  const [say, atExit] = [vi.fn<Host["say"]>(), vi.fn<Host["atExit"]>()];
+  const host: Host = {
+    env: {},
+    argv: RUN,
+    pid: 412,
+    home: () => home,
+    cores: 14,
+    files,
+    say,
+    atExit,
+    ...given,
+  };
+  return { host, held, say, atExit };
+};
+/** A package `dalbo` in a repo, with that repo's settings, if they're given. */
+const packageIn = (settings?: Parameters<typeof writeFileSync>[1]) => {
+  const repo = tempFolder("repo-");
+  const root = join(repo, "packages", "dalbo");
+  mkdirSync(root, { recursive: true });
+  if (settings !== undefined) writeFileSync(join(repo, "check-workers.json"), settings);
+  return packageRootSchema.parse(root);
+};
+const SETTINGS = JSON.stringify({ workspace: "a-repo", longFromSeconds: 120, leastForLong: 4 });
+
+describe("a run about to run its tests", () => {
+  it("has the workers it claimed, says so, and gives them back as it ends", () => {
+    const { host, held, say, atExit } = hostWith();
+    const config = withWorkers(packageIn(SETTINGS), "unit", CONFIG, host);
+    expect(config).toEqual({ root: "/r", test: { name: "unit", maxWorkers: 13 } });
+    expect(say.mock.calls.flat().join("\n")).toMatch(
+      /^vitest-preset: 13 of 13 workers for repo-\S+ dalbo:unit$/u,
+    );
+    expect(held.size).toBe(13);
+    atExit.mock.calls[0]?.[0]();
+    expect(held.size).toBe(0);
+  });
+
+  it("claims once, however many configs it loads", () => {
+    const { host, held, say } = hostWith();
+    const root = packageIn(SETTINGS);
+    withWorkers(root, "unit", CONFIG, host);
+    expect(withWorkers(root, "property", CONFIG, host).test?.maxWorkers).toBe(13);
+    expect([held.size, say.mock.calls.length]).toEqual([13, 1]);
+  });
+
+  it("fails where the repo's settings are gone, naming the file", () => {
+    const { host } = hostWith();
+    expect(() => withWorkers(packageIn(), "unit", CONFIG, host)).toThrow("check-workers.json");
+  });
+
+  it("isn't failed by the pool's own fault: it says why, once, and has Vitest's own number", () => {
+    const { files } = inMemoryPool();
+    const { host, say } = hostWith({ files: { ...files, claim: refused } });
+    const root = packageIn(SETTINGS);
+    expect(withWorkers(root, "unit", CONFIG, host)).toBe(CONFIG);
+    expect(withWorkers(root, "unit", CONFIG, host)).toBe(CONFIG);
+    expect(say.mock.calls).toEqual([
+      [
+        "vitest-preset: no worker pool, so Vitest's own number of workers: Error: EACCES: no home to write in",
+      ],
+    ]);
+  });
+});
+
+describe("what a config is loaded for", () => {
+  it.each([
+    { is: "tests", given: {} },
+    { is: "tests", given: { argv: ["node", "/r/node_modules/.bin/vitest", "--run"] } },
+    { is: "tests", given: { env: { [RUN_HAS]: "412 4" } } },
+    { is: "inside", given: { env: { [RUN_HAS]: "7 4" } } },
+    { is: "inside", given: { env: { [RUN_HAS]: "7 0" } } },
+    { is: "listing", given: { env: { [ONLY_LISTS]: "1" } } },
+    { is: "listing", given: { argv: ["node", "/r/node_modules/vitest/vitest.mjs", "list"] } },
+    { is: "listing", given: { argv: ["node", "/r/node_modules/knip/bin/knip.js"] } },
+    { is: "listing", given: { argv: ["node"] } },
+    { is: "watching", given: { argv: ["node", "/r/node_modules/vitest/vitest.mjs"] } },
+  ])("is $is, given $given", ({ is, given }) => {
+    expect(loadedFor(hostWith(given).host)).toBe(is);
+  });
+
+  it("claims nothing, and reads neither settings file, but for tests", () => {
+    const { host, held, say } = hostWith({ env: { [RUN_HAS]: "7 4" } });
+    expect(withWorkers(packageIn(), "unit", CONFIG, host)).toBe(CONFIG);
+    expect([held.size, say.mock.calls]).toEqual([0, []]);
+  });
+});
+
+describe("this process, as a run has it", () => {
+  it("says its line on stderr, and gives back as the process ends", () => {
+    const written = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    const once = vi.spyOn(process, "once").mockReturnValue(process);
+    const last = vi.fn<() => void>();
+    THIS_HOST.say(shownWords("4 of 13 workers"));
+    THIS_HOST.atExit(last);
+    const said = [written.mock.calls, once.mock.calls];
+    vi.restoreAllMocks();
+    expect(said).toEqual([[["4 of 13 workers\n"]], [["exit", last]]]);
+  });
+
+  it("is inside a run already, here, so it claims nothing", () => {
+    const root = packageIn();
+    expect([loadedFor(THIS_HOST), withWorkers(root, "unit", CONFIG)]).toEqual(["inside", CONFIG]);
+  });
+});

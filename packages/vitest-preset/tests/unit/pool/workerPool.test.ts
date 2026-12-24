@@ -1,231 +1,156 @@
-import { NO_KEEPER, POOL_SIZE_VARIABLE, POOL_VARIABLE } from "@brute-force-games/vitest-preset";
-import type { Claim, Keeper } from "@brute-force-games/vitest-preset";
+import { shownWords } from "dalbo-brands";
 import { describe, expect, it, vi } from "vitest";
-import type { Mock } from "vitest";
+import { waitingLine } from "../../../src/pool/said.ts";
+import { type PoolClaim, poolClaimSchema } from "../../../src/pool/workerPool.contract.ts";
 import {
-  claimedWords,
+  type Asking,
   claimWorkers,
-  poolIn,
-  poolSchema,
-  shareStepOf,
-  taskIn,
-} from "../src/workerPool.ts";
-import type { Asking, Claimed, Pool, PoolFiles, SlotPath } from "../src/workerPool.ts";
+  type PoolFiles,
+  type Slot,
+} from "../../../src/pool/workerPool.ts";
+import { inMemoryPool } from "../../helpers/inMemoryPool.ts";
 
-/**
- * A task's Vitest workers, claimed from the one pool as it starts (src/workerPool.ts; roadmap
- * slice-282): its share by its usual time, a long suite waiting a tenth of that for its share.
- */
+/** A suite's workers, claimed as it starts (bfg-mono-repo's cases, and slice-031h's). */
 
-const POOL = poolSchema.parse({ folder: "pool", size: 11 });
+const MACHINE = { folder: "machine", size: 13 };
+const WORKSPACE = { folder: "ours", size: 8 };
+const claimBy = (pid: PoolClaim["pid"]): PoolClaim =>
+  poolClaimSchema.parse({ pid, workspace: "a-repo", task: `a-folder p${pid}:unit`, since: 1 });
+const OTHER = claimBy(7);
 
-/** A suite's usual time. */
-type Usual = NonNullable<Asking["usual"]>;
+const asking = (asked: Partial<Asking>): Asking => {
+  const { since: _, ...who } = claimBy(412);
+  return { who, want: 13, least: 4, patience: 0, say: vi.fn(), waitingLine, ...asked };
+};
+const SHORT = { want: 3, least: undefined };
 
-/** A suite's usual time: `ms` of tests over `files` files. */
-const usualOf = (ms: Usual["ms"], files: Usual["files"]): Usual => ({ ms, files });
-
-/** The cheating-host suite: 466 s on one worker, over 34 files. */
-const LONG = usualOf(466_000, 34);
-
-/** A suite of a few seconds. */
-const SHORT = usualOf(3000, 12);
-
-/** Slot `slot`'s path in `folder`, as the stand-in names it. */
-const slotAt = (folder: SlotPath, slot: Pool["size"]): SlotPath => `${folder}/slot-${String(slot)}`;
-
-/** Pool files stood in, and what they were asked: each claim and each pause. */
-interface StoodIn {
-  readonly files: PoolFiles;
-  readonly claim: Mock<PoolFiles["claim"]>;
-  readonly pause: Mock<PoolFiles["pause"]>;
-}
-
-/**
- * Pool files stood in: `freeAt` gives the free slots after each pause, the last staying; every
- * slot tried is claimed; the clock, from 1000, moves only when a task pauses.
- */
-const standIn = (freeAt: readonly Pool["size"][]): StoodIn => {
-  const pause = vi.fn<PoolFiles["pause"]>();
-  const claim = vi.fn<PoolFiles["claim"]>(slotAt);
-  const waited = (): Pool["size"] => pause.mock.calls.length;
-  const files: PoolFiles = {
-    claim,
-    free: (_, slot) => slot <= (freeAt[Math.min(waited(), freeAt.length - 1)] ?? 0),
-    kept: () => false,
-    now: () => 1000 + waited() * 1000,
-    pause,
-  };
-  return { files, claim, pause };
+/** Slots `from` to `to` of `folder` held by another. */
+const taken = (
+  held: Map<unknown, PoolClaim>,
+  from: Slot,
+  to: Slot,
+  folder = "machine",
+  by = OTHER,
+) => {
+  for (let slot = from; slot <= to; slot += 1) held.set(`${folder}/${slot}`, by);
 };
 
-/** Pool files where four slots read free, the first taken by another task before it's claimed. */
-const RACED: PoolFiles = {
-  ...standIn([4]).files,
-  claim: (folder, slot) => (slot === 1 ? undefined : slotAt(folder, slot)),
-};
-
-/** The cheating-host suite's task. */
-const TASK = taskIn(
-  {
-    npm_package_name: "@brute-force-games/misbehavior-cheating-host",
-    npm_lifecycle_event: "test:integration",
-  },
-  "/p",
-);
-
-/** What the cheating-host suite asks, by its usual time, if it has one. */
-const askingOf = (usual?: Usual): Asking => ({ pid: 412, task: TASK, usual, keeper: NO_KEEPER });
-
-describe("a task's share of the pool", () => {
-  it.each([
-    { what: "half what's free, with no usual time yet", free: 6, usual: undefined, want: 3 },
-    { what: "its share, when that's free", free: 11, usual: LONG, want: 11 },
-    { what: "one, for a short suite, even with none free", free: 0, usual: SHORT, want: 1 },
-    { what: "what's free, once it's waited a tenth of its time", free: 2, usual: LONG, want: 11 },
-  ])("takes $what", ({ free, usual, want }) => {
-    // Act
-    const step = shareStepOf({ free, size: POOL.size, waited: 46_600 }, usual);
-
-    // Assert
-    expect(step).toStrictEqual({ kind: "take", want });
+describe("a suite's workers", () => {
+  it("are all it wants where they're free, and are given back", () => {
+    const { files, held, pauses } = inMemoryPool();
+    const claimed = claimWorkers([MACHINE], files, asking({ patience: 9000 }));
+    expect([claimed.workers, held.size, pauses]).toEqual([13, 13, []]);
+    expect(claimed.claim).toEqual({ ...claimBy(412), since: 1000 });
+    claimed.giveBack();
+    expect(held.size).toBe(0);
   });
 
-  it("waits for a long suite's share while its wait is under a tenth of its usual time", () => {
-    // Act
-    const step = shareStepOf({ free: 2, size: POOL.size, waited: 46_599 }, LONG);
+  it("are what's free for a short one, and one with none free, and it never waits", () => {
+    const { files, held, pauses } = inMemoryPool();
+    taken(held, 1, 11);
+    expect(claimWorkers([MACHINE], files, asking(SHORT)).workers).toBe(2);
+    expect(claimWorkers([MACHINE], files, asking(SHORT)).workers).toBe(1);
+    expect([held.size, pauses]).toEqual([13, []]);
+  });
 
-    // Assert
-    expect(step).toStrictEqual({ kind: "wait" });
+  it("are waited for by a long one, all it wants, and then what's free once its patience ends", () => {
+    const { files, held, pauses } = inMemoryPool();
+    taken(held, 1, 5);
+    expect(claimWorkers([MACHINE], files, asking({ patience: 3000 })).workers).toBe(8);
+    expect(pauses).toEqual([1000, 1000, 1000]);
+  });
+
+  it("are all it wants where they come free while it waits", () => {
+    const { files, held } = inMemoryPool((paused, now) => {
+      if (paused === 1) now.clear();
+    });
+    taken(held, 1, 13);
+    expect(claimWorkers([MACHINE], files, asking({ patience: 60_000 })).workers).toBe(13);
+  });
+
+  it("are never fewer than its least, however long that takes, and each minute it says so", () => {
+    const { files, held, pauses } = inMemoryPool((paused, now) => {
+      if (paused === 149) now.delete("machine/1");
+    });
+    taken(held, 1, 10);
+    const say = vi.fn<Asking["say"]>();
+    expect(claimWorkers([MACHINE], files, asking({ say })).workers).toBe(4);
+    expect(pauses).toHaveLength(150);
+    const line = shownWords(
+      "vitest-preset: waiting for 4 workers; held by a-folder p7:unit (process 7)",
+    );
+    expect(say.mock.calls).toEqual([[line], [line]]);
   });
 });
 
-describe("a task's workers, claimed at once", () => {
-  it("takes its share when it's free, each slot naming its task", () => {
-    // Arrange: a long suite of 3 files wants 3 slots.
-    const { files, claim } = standIn([11]);
-
-    // Act
-    const claimed = claimWorkers(POOL, files, askingOf(usualOf(LONG.ms, 3)));
-
-    // Assert
-    const named: Claim = { pid: 412, task: TASK, since: 1000 };
-
-    expect({ claimed, claims: claim.mock.calls }).toStrictEqual({
-      claimed: {
-        workers: 3,
-        slots: ["pool/slot-1", "pool/slot-2", "pool/slot-3"],
-        claim: named,
-        waited: 0,
+describe("a suite that comes out with fewer than it waited for", () => {
+  it("gives them all back, waits a little, not a set time, and looks again", () => {
+    let raced = false;
+    const { files, held, pauses } = inMemoryPool((_, now) => {
+      expect(now.size).toBe(10);
+      now.clear();
+    });
+    // Another suite takes ten just as this one has its third.
+    const racing: PoolFiles = {
+      ...files,
+      claim: (folder, slot, claim) => {
+        if (!raced && slot === 4) {
+          raced = true;
+          taken(held, 4, 13);
+        }
+        return files.claim(folder, slot, claim);
       },
-      claims: [1, 2, 3].map((slot) => ["pool", slot, named, NO_KEEPER]),
+    };
+    vi.spyOn(Math, "random").mockReturnValue(0.25);
+    expect(claimWorkers([MACHINE], racing, asking({})).workers).toBe(13);
+    expect(pauses).toEqual([250]);
+    vi.restoreAllMocks();
+  });
+});
+
+describe("a workspace's own limit", () => {
+  it("is never passed by its suites together, and leaves the rest for another workspace's", () => {
+    const { files, held } = inMemoryPool();
+    const pools = [WORKSPACE, MACHINE] as const;
+    expect(claimWorkers(pools, files, asking({ want: 5 })).workers).toBe(5);
+    expect(claimWorkers(pools, files, asking({ want: 5, least: undefined })).workers).toBe(3);
+    // A short suite has its one worker all the same.
+    expect(claimWorkers(pools, files, asking(SHORT)).workers).toBe(1);
+    expect(held.size).toBe(16);
+    expect(claimWorkers([MACHINE], files, asking({})).workers).toBe(5);
+  });
+
+  it("gives its slot back where the machine has none for it", () => {
+    const { files, held } = inMemoryPool();
+    taken(held, 1, 13);
+    expect(claimWorkers([WORKSPACE, MACHINE], files, asking(SHORT)).workers).toBe(1);
+    expect(held.size).toBe(13);
+  });
+
+  it("is waited for as the machine's is", () => {
+    const { files, held, pauses } = inMemoryPool((_, now) => {
+      now.clear();
     });
-  });
-
-  it("takes the slots its run keeps before the free ones", () => {
-    // Arrange: slots 1 to 4 free, and slot 9 kept by the task's run.
-    const keeper: Keeper = { kind: "run", pid: 7, keeps: 8 };
-    const kept = vi.fn<PoolFiles["kept"]>((_, slot) => slot === 9);
-    const files: PoolFiles = { ...standIn([4]).files, kept };
-
-    // Act
-    const claimed = claimWorkers(POOL, files, { ...askingOf(usualOf(LONG.ms, 3)), keeper });
-
-    // Assert
-    expect({ slots: claimed.slots, asked: kept.mock.lastCall }).toStrictEqual({
-      slots: ["pool/slot-9", "pool/slot-1", "pool/slot-2"],
-      asked: ["pool", 11, keeper],
-    });
-  });
-
-  it("passes over a free slot another task took first, for the next free one", () => {
-    // Act
-    const claimed = claimWorkers(POOL, RACED, askingOf());
-
-    // Assert
-    expect(claimed.slots).toStrictEqual(["pool/slot-2", "pool/slot-3"]);
+    taken(held, 1, 6, "ours");
+    expect(claimWorkers([WORKSPACE, MACHINE], files, asking({})).workers).toBe(8);
+    expect(pauses).toEqual([1000]);
   });
 });
 
-describe("a long suite's workers, waited for", () => {
-  it("waits for its share, a second at a time, and takes it once it's free", () => {
-    // Arrange: 1 slot free, then 5, then all 11.
-    const { files, pause } = standIn([1, 5, 11]);
-
-    // Act
-    const claimed = claimWorkers(POOL, files, askingOf(LONG));
-
-    // Assert
-    expect({
-      workers: claimed.workers,
-      waited: claimed.waited,
-      paused: pause.mock.calls,
-    }).toStrictEqual({ workers: 11, waited: 2000, paused: [[1000], [1000]] });
-  });
-
-  it("takes what's free once it's waited a tenth of its usual time", () => {
-    // Arrange: a suite of 60 s on one worker wants 6 slots, and waits 6 s at most.
-    const { files } = standIn([2]);
-
-    // Act
-    const claimed = claimWorkers(POOL, files, askingOf(usualOf(60_000, 20)));
-
-    // Assert
-    expect({ workers: claimed.workers, waited: claimed.waited }).toStrictEqual({
-      workers: 2,
-      waited: 6000,
-    });
-  });
-});
-
-describe("the pool, from a task's environment", () => {
-  it("is none outside a check, and the one merge:check names inside one", () => {
-    // Act, Assert
-    expect([
-      poolIn({}),
-      poolIn({ [POOL_VARIABLE]: "/git/bfg-loadlock/pool", [POOL_SIZE_VARIABLE]: "11" }),
-    ]).toStrictEqual([
-      { kind: "none" },
-      { kind: "pool", pool: { folder: "/git/bfg-loadlock/pool", size: 11 } },
-    ]);
-  });
-
-  it("names the task by its package and script, or by its folder where pnpm didn't start it", () => {
-    // Act, Assert
-    expect([
-      taskIn({ npm_package_name: "@brute-force-games/room", npm_lifecycle_event: "test" }, "/p"),
-      taskIn({}, "/repo/packages/room"),
-    ]).toStrictEqual(["@brute-force-games/room#test", "vitest in /repo/packages/room"]);
-  });
-});
-
-/** A claim of `slots` by the cheating-host suite, after `waited`. */
-const claimOf = (slots: readonly SlotPath[], waited: Claimed["waited"]): Claimed => ({
-  workers: Math.max(1, slots.length),
-  slots,
-  claim: { pid: 412, task: TASK, since: 1000 },
-  waited,
-});
-
-describe("what a task claimed, said", () => {
+describe("a pool that fails on the way", () => {
   it.each([
-    {
-      claimed: claimOf(["a", "b"], 0),
-      said: "vitest-preset: 2 Vitest workers for @brute-force-games/misbehavior-cheating-host#test:integration, from the pool",
-    },
-    {
-      claimed: claimOf(["a"], 45_400),
-      said: "vitest-preset: 1 Vitest worker for @brute-force-games/misbehavior-cheating-host#test:integration, from the pool, after waiting 45 s for its share",
-    },
-    {
-      claimed: claimOf([], 0),
-      said: "vitest-preset: 1 Vitest worker for @brute-force-games/misbehavior-cheating-host#test:integration, every slot of the pool taken",
-    },
-  ])("says $said", ({ claimed, said }) => {
-    // Act
-    const words = claimedWords(claimed);
-
-    // Assert
-    expect(words).toBe(said);
+    { what: "in the machine's folder", folder: "machine" },
+    { what: "in the workspace's", folder: "ours" },
+  ])("$what has back what was taken, and says why", ({ folder }) => {
+    const { files, held } = inMemoryPool();
+    const failing: PoolFiles = {
+      ...files,
+      claim: (at, slot, claim) => {
+        if (at === folder && slot === 3) throw new Error("ENOSPC");
+        return files.claim(at, slot, claim);
+      },
+    };
+    expect(() => claimWorkers([WORKSPACE, MACHINE], failing, asking({}))).toThrow("ENOSPC");
+    expect(held.size).toBe(0);
   });
 });

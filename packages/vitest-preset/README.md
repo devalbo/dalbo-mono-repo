@@ -25,6 +25,22 @@ fails the file, saying which. **A run's own setup files are added to it,** never
 timings:** `stopwatch()` times each step it's given, and `keepTimings` writes them to `.check/numbers/timings/<file>.json`,
 a file per test file, never asserted on (slice-022a, Designs 1 and 4).
 
+**Every run's workers come from one pool, the machine's** (slice-031h; `src/pool/`, from bfg-mono-repo's): `withWorkers` lays them
+over a config, in `packageConfig` and the others here, and in dalbo's scenarios' and stress's configs. A worker is a small file in
+`~/.dalbo/machine/workers-1/`, naming the process that has it, so a killed run's are free again; all of `~/.dalbo/machine/` can be
+deleted at any time. A suite asks by its usual time, its test files' times summed from its last report. A short one never waits, and
+has one worker at least. A long one, or one with no report yet, waits a tenth of its usual time for all it wants, then for its least,
+however long, and each minute says who holds them. It keeps what it starts with, and says it: `4 of 13 workers`. Only a run about to
+run its tests claims: not `pnpm tests:list`, knip, a Vitest a test starts, or one left watching. `--maxWorkers` typed still wins.
+
+- **The machine's settings,** `~/.dalbo/settings.json`, `{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }`: the pool's share of the
+  cores, 95 with no file; and the most it ever holds, if it's given.
+- **The workspace's,** `check-workers.json` at the root: `longFromSeconds` and `leastForLong`, and `maxWorkersAllowed`, if it's given, the
+  most all this repo's worktrees hold at once. It's in no task's inputs, on purpose: workers change how long a suite takes, not
+  what it shows.
+- Either one wrong fails the run, naming the file. The pool's own fault, as a home that can't be written, fails none: it says why, and
+  Vitest picks its own number.
+
 **Property tests' seed:** `generated(cases, check)` runs a check a case a seed, from `DALBO_SEED` or 1, and names the seed
 that fails, so `DALBO_SEED=<seed>` runs it first; `generatedAsync` for a check that waits; `seededRandom` alone. A package
 runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/property.yml`; slice-022c, Design 3).

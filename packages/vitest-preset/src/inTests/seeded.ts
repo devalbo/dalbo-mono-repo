@@ -1,3 +1,11 @@
+import { counted } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
+
+/** A case's seed; how many cases; and a number drawn, or its bound: whole numbers all. */
+const wholeSchema = counted("a seed, a count of cases, or a draw", z.number().int().nonnegative());
+type Whole = Inferred<typeof wholeSchema>;
+
 /**
  * A seeded generator for the property checks (cl-rv1's verification of slice-003a2c, P1 and P2), in
  * the preset so every package's property tests take one seed alike (slice-022c, Design 3): no
@@ -5,13 +13,13 @@
  */
 export interface Random {
   /** A whole number from 0 to below `n`. */
-  readonly below: (n: number) => number;
+  readonly below: (n: Whole) => Whole;
 }
 
 /** mulberry32: small, fast, and the same everywhere for a seed. */
-export const seededRandom = (seed: number): Random => {
+export const seededRandom = (seed: Whole): Random => {
   let state = seed >>> 0;
-  const next = (): number => {
+  const next = () => {
     state = (state + 0x6d2b79f5) >>> 0;
     let t = state;
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -25,14 +33,15 @@ export const seededRandom = (seed: number): Random => {
  * The first seed: DALBO_SEED, or 1 when it's unset or empty; refused when it isn't a whole number, as
  * `NaN` would run no case and every check would pass (cl-vk7's finding 1 on slice-022c).
  */
-export const firstSeed = (raw: string | undefined = process.env["DALBO_SEED"]): number => {
+export const firstSeed = (raw: unknown = process.env["DALBO_SEED"]): Whole => {
   if (raw === undefined || raw === "") return 1;
-  if (!/^\d{1,9}$/u.test(raw)) throw new Error(`DALBO_SEED is not a whole number: ${raw}`);
-  return Number(raw);
+  const said = String(raw);
+  if (!/^\d{1,9}$/u.test(said)) throw new Error(`DALBO_SEED is not a whole number: ${said}`);
+  return Number(said);
 };
 
 /** Runs `check` for `cases` seeds from DALBO_SEED, or 1; a failure says which seed. */
-export const generated = (cases: number, check: (random: Random) => void): void => {
+export const generated = (cases: Whole, check: (random: Random) => void): void => {
   const first = firstSeed();
   for (let seed = first; seed < first + cases; seed += 1) {
     try {
@@ -47,7 +56,7 @@ export const generated = (cases: number, check: (random: Random) => void): void 
 
 /** As `generated`, for a check that waits: the cases one after another, never at once. */
 export const generatedAsync = async (
-  cases: number,
+  cases: Whole,
   check: (random: Random) => Promise<void>,
 ): Promise<void> => {
   const first = firstSeed();

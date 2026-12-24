@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ViteUserConfig } from "vitest/config";
 import { ownRunFor, packageManifestSchema, packageRootSchema, unitFor } from "./preset.ts";
-import type { PackageManifest, PackageRoot } from "./preset.ts";
+import type { OwnKind, PackageManifest, PackageRoot } from "./preset.ts";
+import { withWorkers } from "./pool/withWorkers.ts";
 
 /** The package's package.json, read by the preset's schema; a field it lacks is said by zod. */
 export const manifestIn = (root: PackageRoot): PackageManifest =>
@@ -11,20 +12,23 @@ export const manifestIn = (root: PackageRoot): PackageManifest =>
 /** A package's `vitest.config.ts`: `export default packageConfig(import.meta.dirname);`. */
 export const packageConfig = (given: unknown): ViteUserConfig => {
   const root = packageRootSchema.parse(given);
-  return unitFor(root, manifestIn(root));
+  return withWorkers(root, "unit", unitFor(root, manifestIn(root)));
+};
+
+const ownRun = (given: unknown, kind: OwnKind): ViteUserConfig => {
+  const root = packageRootSchema.parse(given);
+  return withWorkers(root, kind, ownRunFor(kind)(root));
 };
 
 /** A package's `vitest.integration.config.ts`, for its tests/integration. */
 export const packageIntegrationConfig = (root: unknown): ViteUserConfig =>
-  ownRunFor("integration")(packageRootSchema.parse(root));
+  ownRun(root, "integration");
 
 /** A package's `vitest.property.config.ts`, for its tests/property. */
-export const packagePropertyConfig = (root: unknown): ViteUserConfig =>
-  ownRunFor("property")(packageRootSchema.parse(root));
+export const packagePropertyConfig = (root: unknown): ViteUserConfig => ownRun(root, "property");
 
 /** A package's `vitest.seams.config.ts`, for its tests/seams: each port's fake and adapter held to one set of cases (slice-012f, answer 14). */
-export const packageSeamsConfig = (root: unknown): ViteUserConfig =>
-  ownRunFor("seams")(packageRootSchema.parse(root));
+export const packageSeamsConfig = (root: unknown): ViteUserConfig => ownRun(root, "seams");
 
 export {
   coverageMinimumSchema,
@@ -44,6 +48,7 @@ export type {
   PackageRoot,
   WorkspacePackageName,
 } from "./preset.ts";
+export { withWorkers } from "./pool/withWorkers.ts";
 export { COVERAGE_FOLDER, testKindSchema, testReportOf } from "./reports.ts";
 export type { TestKind } from "./reports.ts";
 export { configFileSchema, DAILY_KINDS, DAILY_TASKS, kindOfConfig } from "./daily/kinds.ts";
@@ -60,8 +65,8 @@ export {
 export type { StepName, Stopwatch, Timing, Timings } from "./timings.ts";
 export { removeTempFolders, tempFolder, tempPrefixSchema } from "./inTests/tempFolders.ts";
 export type { Remove, TempFolder, TempPrefix } from "./inTests/tempFolders.ts";
-export { firstSeed, generated, generatedAsync, seededRandom } from "./seeded.ts";
-export type { Random } from "./seeded.ts";
+export { firstSeed, generated, generatedAsync, seededRandom } from "./inTests/seeded.ts";
+export type { Random } from "./inTests/seeded.ts";
 export { notOnceQuick } from "./quick/notOnceQuick.ts";
 export { spansIn } from "./quick/spans.ts";
 export { tagFaults } from "./tags/faults.ts";
