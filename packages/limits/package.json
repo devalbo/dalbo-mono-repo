@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "dalbo-brands": "workspace:*",
+    "vite": "8.4.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

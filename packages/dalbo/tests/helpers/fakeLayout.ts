@@ -12,7 +12,8 @@ import {
   type FactId,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { type counted, type ShownWords, shownWords } from "dalbo-brands";
+import type { z } from "zod";
 import type { FolderPorts } from "../../src/adapters/folderPorts.ts";
 import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
 import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
@@ -76,7 +77,7 @@ export type LayoutPorts = keyof FolderPorts;
 export interface FakeLayout {
   seen: StoreSeen;
   /** How many times the folder was looked at. */
-  looks: ReadonlySet<unknown>["size"];
+  looks: z.output<ReturnType<typeof counted>>;
   readonly made: Kept[];
   /** Each root the JSON store's folder was made under, in order. */
   readonly jsonMade: JsonRoot[];
@@ -162,7 +163,6 @@ const fakeImporting =
   };
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups";
-
 const backupOf = (...of: readonly unknown[]) =>
   backupPathSchema.parse(`${BACKUPS}/dalbo-mono-repo-0123456789ab-${of.join("-")}`);
 

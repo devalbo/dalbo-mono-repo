@@ -1,6 +1,6 @@
 import { PAGES } from "../../../../src/pages/pagesMade.ts";
 import type { Message } from "@optique/core/message";
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { counted, type ShownWords, shownWords } from "dalbo-brands";
 import type { Random } from "dalbo-vitest-preset";
 import { type StoreMovedOnOf } from "../../../../src/commits/checkpoint.contract.ts";
 import {
@@ -19,6 +19,7 @@ import {
   type DalboFacts,
   type KeptOf,
 } from "dalbo-facts";
+import { z } from "zod";
 import { pagesTouched } from "../../../../src/pages/kinds.ts";
 import { factOf, timedBy } from "dalbo-facts/shared-test";
 import { LOCK_FOLDER, memoryFileOps } from "dalbo-store-json/shared-test";
@@ -31,8 +32,8 @@ import { AUTHOR, FILES, logsText, pathOf, type Records } from "./records.ts";
  * page written and at each pause, and at nothing else.
  */
 
-/** How many of something, as a set says it. */
-type Count = ReadonlySet<unknown>["size"];
+const countSchema = counted("pages, writes or holds", z.int().min(0));
+type Count = z.output<typeof countSchema>;
 type Ms = ReturnType<Clock["now"]>;
 type Files = Records["storage"]["files"];
 
@@ -221,7 +222,7 @@ const watched = (
 
 export const renderWorld = (random: Random, records: Records, most: Count): RenderWorld => {
   const chances = chancesOf(random);
-  const by = (chance: Count): boolean => random.below(100) < chance;
+  const by = (what: keyof typeof chances): boolean => random.below(100) < chances[what];
   const writer = writerOver(random, records);
   const said: ShownWords[] = [];
   const wrote = new Set<JsonPath>();
@@ -235,13 +236,13 @@ export const renderWorld = (random: Random, records: Records, most: Count): Rend
   };
   const free = async (): Promise<void> => {
     if (course.movedOn !== null) return;
-    if (by(chances.write)) await writer.write(by(chances.stopped));
-    if (by(chances.movesOn)) course.movedOn = movingOn(random, records.storage.files);
+    if (by("write")) await writer.write(by("stopped"));
+    if (by("movesOn")) course.movedOn = movingOn(random, records.storage.files);
   };
   const clock = clockOver(course, () => writer.write(false));
   const port = lockOver(records, course, { free, most });
   const looks = (): void => {
-    if (course.held !== null && course.waiting === null && by(chances.waits)) {
+    if (course.held !== null && course.waiting === null && by("waits")) {
       course.waiting = course.holds.length;
     }
   };

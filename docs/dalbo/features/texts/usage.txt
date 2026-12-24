@@ -24,6 +24,9 @@ usage:
   dalbo poll [(AGENT | --self)] [--exit-code] [--check] [--author AGENT] [--relay URL]
   dalbo inbox --unread [--author AGENT] [--relay URL]
   dalbo status [--agent AGENT] [--author AGENT] [--relay URL]
+  dalbo view: questions answered from the facts
+    dalbo view roadmap [--owner AGENT] [--state STATE] [--all] [--format FORMAT] [--show-grid] [--author AGENT] [--relay URL] [FLAVOR]
+    dalbo view [--author AGENT] [--relay URL]
   dalbo config [--author AGENT] [SETTING]
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   dalbo relay [--port PORT]

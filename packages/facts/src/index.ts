@@ -12,7 +12,13 @@ export {
 } from "./basics/lockTiming.ts";
 export { type OldRow, type Rewrite, type RewrittenRow } from "./basics/oldRows.ts";
 export { type FilePath, filePathSchema, type FileText, fileTextSchema } from "./basics/paths.ts";
-export { type Pid, pidSchema, type Running } from "./basics/processes.ts";
+export {
+  type ExitCode,
+  exitCodeSchema,
+  type Pid,
+  pidSchema,
+  type Running,
+} from "./basics/processes.ts";
 export {
   depthOf,
   LETTERS,
