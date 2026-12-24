@@ -67,7 +67,7 @@ pnpm check runs all of it
 - [x] Each command in the catalog has one ordinary scenario in it, and one that writes reads back what it wrote: QUICK-06.
 - [x] How many of slice-031a's 15 planted faults it catches is known, each listed: QUICK-07.
 - [x] Five runs of each of three changes are timed. Over a minute is said, with what took it, and doesn't fail this: QUICK-08.
-- [ ] `pnpm check` and `pnpm check:all` run what they ran before.
+- [x] `pnpm check` and `pnpm check:all` run what they ran before.
 
 ## Design and contracts
 
@@ -218,3 +218,7 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
   | inside `dalbo`          | 43.9, 45.4, 43.8, 34.2, 34.6 | 43.8   |
 
   **The first of those inside `dalbo-facts` counted as a contract's change,** there being no right run before it to compare with. **An internal change there saved little:** `dalbo`'s own tests ran again beside it, since the change before each had been in `dalbo` or taken out of it, so these runs don't show the rule's gain.
+
+- **2026-12-24 (UTC), step 5 done:** `main` with slice-038b merged in at `1d83c329`, its rows off; `pnpm quick` run at `8e26e746`, 71 s, nothing
+  failed: 3305 unit tests, 27 scenarios and 28 edited, coverage 100%.
+- **Next:** `pnpm check:all` at the head this is written in, then handed to cl-rv1, for faults, and cl-rp1, for `main`.
