@@ -12,6 +12,7 @@ import {
   checkKept,
   writtenOf,
   StoreWriteError,
+  type HeldWrite,
 } from "dalbo-facts";
 import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
 
@@ -82,7 +83,7 @@ export const heldWrites = <S extends FactSchemas<S>>(
   insertAll: (rows: readonly Inserted<S>[]) => FactId[],
   within: () => <R>(body: () => Promise<R>) => Promise<R>,
   author: Agent | null,
-): Pick<SqliteStore<S>, "writeHeld" | "keepHeld"> => {
+): Pick<SqliteStore<S>, HeldWrite> => {
   const held = (rows: readonly Inserted<S>[], then: () => Promise<void>) =>
     within()(async () => {
       const ids = insertAll(rows);
