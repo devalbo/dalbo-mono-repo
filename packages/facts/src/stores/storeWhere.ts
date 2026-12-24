@@ -83,6 +83,10 @@ export type StoreType = Inferred<typeof storeTypeSchema>;
 export const heldStoreSchema = storeTypeSchema.exclude(["parity"]);
 export type HeldStore = Inferred<typeof heldStoreSchema>;
 
+/** A store that's a database in the store's folder, on this machine alone: any that holds facts but the repo's own files. */
+export const databaseStoreSchema = heldStoreSchema.exclude([JSONL_FS]);
+export type DatabaseStore = Inferred<typeof databaseStoreSchema>;
+
 /**
  * Where a command's store is: its folder, and the repo id that named it. The repo id is null only
  * under `TEST_DALBO_STORE_DIR`, where the folder is given and git is never asked.
