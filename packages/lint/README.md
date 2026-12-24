@@ -50,8 +50,8 @@ It reads nothing on the web. It leaves out the archive, the plans, `main`'s old 
 `fixtures/`, each with why in `LEFT_OUT`. It's never cached, since moving a file breaks the links to it, and takes under 2
 seconds. A run that read no links, or not every doc, fails as not judged.
 
-**closed-sets-spelled-once** (`node packages/lint/bin/closedSetsOnce.ts [<root>]`) fails where a closed set, two or more words
+**closed-sets-spelled-once** (`node packages/lint/bin/closedSetsOnce.ts [<root>]`, `pnpm check`'s
+`closed-sets-spelled-once` task) fails where a closed set, two or more words
 or numbers in a union, a `z.enum` or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
 one and take the others from it. Two sets that only happen to match are told apart by a comment above one:
-`// distinct set: <why>`. **It's in no script yet:** it found 18 the day it came in, so the dailies run it until they're
-cleared, and then it joins `pnpm check`.
+`distinct set: <why>`. It found 18 the day it came in, and all were cleared before it joined the check (slice-023e1).

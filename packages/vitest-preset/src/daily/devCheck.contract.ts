@@ -25,6 +25,7 @@ export const DEV_CHECK_TYPES = [
   "naked-types",
   "code-smells",
   "doc-links",
+  "closed-sets-spelled-once",
   "secrets-scan",
   "stress",
   "contract",

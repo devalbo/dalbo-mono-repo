@@ -58,6 +58,7 @@
   "naked-types": ["root"],
   "code-smells": ["root"],
   "doc-links": ["root"],
+  "closed-sets-spelled-once": ["root"],
   "secrets-scan": ["root"],
   "stress": ["dalbo"],
   "contract": ["brands", "facts", "limits", "lint", "store-evolu", "store-json", "store-sqlite"],
