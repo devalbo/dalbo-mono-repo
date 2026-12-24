@@ -2,14 +2,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { create, type VirtualFileSystem } from "node:vfs";
 import { afterEach, describe, expect, it } from "vitest";
-import { backupPathSchema } from "../../../src/facts/layout/backup.ts";
-import { rebuildingIn } from "../../../src/facts/layout/rebuild.ts";
+import { backupPathSchema } from "../../../../src/facts/layout/backup.ts";
+import { rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
 import { timestampSchema, storeFolderSchema } from "dalbo-facts";
 import {
   type RebuiltStore,
   reviewHashSchema,
   type Steps,
-} from "../../../src/facts/migrating/steps.ts";
+} from "../../../../src/facts/migrating/steps.ts";
 import { StoppingProvider } from "./stoppingProvider.ts";
 
 /**

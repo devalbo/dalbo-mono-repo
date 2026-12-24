@@ -21,7 +21,7 @@ import {
  * the second, once a store, rebuilds it from that zip, the old one moved aside whole into `backups/`.
  * Through the real binary, seen from outside: what `slices` lists, as each author and through each
  * store, and what's on disk. V15, a run stopped at any moment, is held in memory, every writing call's
- * stop through the command (`tests/unit/rebuild/`; slice-022a, A15: no kills on the disk).
+ * stop through the command (`tests/unit/facts/rebuild/`; slice-022a, A15: no kills on the disk).
  */
 
 /** This file's own steps, beside every spawn's (slice-022a, Designs 1 and 4): kept after it, never asserted on. */

@@ -4,10 +4,10 @@ import { DatabaseSync } from "node:sqlite";
 import { create } from "node:vfs";
 import { keepTimings, stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { backupPathSchema } from "../../../src/facts/layout/backup.ts";
-import { rebuildingIn } from "../../../src/facts/layout/rebuild.ts";
+import { backupPathSchema } from "../../../../src/facts/layout/backup.ts";
+import { rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
 import { timestampSchema, storeFolderSchema } from "dalbo-facts";
-import { reviewHashSchema, type Steps } from "../../../src/facts/migrating/steps.ts";
+import { reviewHashSchema, type Steps } from "../../../../src/facts/migrating/steps.ts";
 
 /**
  * slice-022a, Design 1, measured in process (cl-albo1 msgs 382 and 402): the rebuild's own steps on a
@@ -82,7 +82,11 @@ describe("slice-022a, Design 1: measured in process (kept, never asserted on)", 
         return Promise.resolve();
       });
     }
-    keepTimings(join(import.meta.dirname, "..", "..", ".."), import.meta.filename, watch.kept());
+    keepTimings(
+      join(import.meta.dirname, "..", "..", "..", ".."),
+      import.meta.filename,
+      watch.kept(),
+    );
     expect(watch.kept()).toHaveLength(RUNS * 8);
   });
 });

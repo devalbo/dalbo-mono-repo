@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { hashIn, migrating, oldRows, rebuildFake } from "../../helpers/rebuildRuns.ts";
+import { hashIn, migrating, oldRows, rebuildFake } from "../../../helpers/rebuildRuns.ts";
 import { onTree, type Tree, treeOf } from "./onTheTree.ts";
 
 /**

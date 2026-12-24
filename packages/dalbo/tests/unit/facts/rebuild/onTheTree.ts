@@ -1,15 +1,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { create, type VirtualFileSystem } from "node:vfs";
-import type { Facts } from "../../../src/adapters/ports.ts";
-import { readConfig } from "../../../src/facts/layout/configRead.ts";
-import { writeConfig, importingInto } from "../../../src/facts/layout/make.ts";
-import { rebuildingIn } from "../../../src/facts/layout/rebuild.ts";
-import type { StoreSeen } from "../../../src/facts/layout/version.ts";
+import type { Facts } from "../../../../src/adapters/ports.ts";
+import { readConfig } from "../../../../src/facts/layout/configRead.ts";
+import { writeConfig, importingInto } from "../../../../src/facts/layout/make.ts";
+import { rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
+import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
 import { JSONL_FS, STORE_FILES, type StoreFolder, storeFolderSchema } from "dalbo-facts";
-import type { Fake } from "../../helpers/fakeContext.ts";
-import { FAKE_REPO } from "../../helpers/fakeLayout.ts";
-import { configOf, VERSION_1, VERSION_2 } from "../../helpers/storeConfigs.ts";
+import type { Fake } from "../../../helpers/fakeContext.ts";
+import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
+import { configOf, VERSION_1, VERSION_2 } from "../../../helpers/storeConfigs.ts";
 import { StoppingProvider } from "./stoppingProvider.ts";
 
 /**
