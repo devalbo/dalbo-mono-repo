@@ -1,13 +1,9 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
-import {
-  colorWanted,
-  paintFor,
-  sayFor,
-  terminalAcrossOf,
-  widthWanted,
-} from "../../../src/adapters/paint.ts";
+import { colorWanted, paintFor, sayFor, widthWanted } from "../../../src/adapters/paint.ts";
+import { envValueSchema } from "../../../src/adapters/ports.ts";
+import { terminalWidthSchema } from "../../../src/pages/views/view.contract.ts";
 
 /** dalbo's words styled for a terminal (slice-002a1's plan, Design 3), with Node's styleText. */
 
@@ -16,7 +12,7 @@ const WORDS = shownWords("slice-003");
 describe("paint", () => {
   it("colors on a terminal, unless NO_COLOR is set; never elsewhere", () => {
     expect(colorWanted(true, null)).toBe(true);
-    expect(colorWanted(true, "1")).toBe(false);
+    expect(colorWanted(true, envValueSchema.parse("1"))).toBe(false);
     expect(colorWanted(false, null)).toBe(false);
   });
 
@@ -25,10 +21,9 @@ describe("paint", () => {
     expect(widthWanted(false, 100)).toBeNull();
   });
 
-  it("knows a terminal's columns for a grid; none elsewhere, nor where it says it has none", () => {
-    expect(terminalAcrossOf(widthWanted(true, 100))).toBe(100);
-    expect(terminalAcrossOf(widthWanted(false, 100))).toBeNull();
-    expect(terminalAcrossOf(widthWanted(true, 0))).toBeNull();
+  it("has no width for a terminal that says it has no columns, or doesn't say", () => {
+    expect(widthWanted(true, 0)).toBeNull();
+    expect(widthWanted(true, null)).toBeNull();
   });
 
   it("styles each kind of words for a terminal when coloring", () => {
@@ -53,7 +48,9 @@ const SAID = message`no slice ${value("slice-9")} for ${optionName("--onto")}${l
 describe("say", () => {
   it("says a message plainly, values unquoted, when not coloring, and wraps only to a width", () => {
     expect(sayFor(false, null)(SAID)).toBe("no slice slice-9 for --onto\nrun dalbo slices");
-    expect(sayFor(false, 12)(SAID)).toBe("no slice \nslice-9 for \n--onto\nrun \ndalbo slices");
+    expect(sayFor(false, terminalWidthSchema.parse(12))(SAID)).toBe(
+      "no slice \nslice-9 for \n--onto\nrun \ndalbo slices",
+    );
     expect(sayFor(false, null)(SAID, { within: "trouble" })).toBe(
       "no slice slice-9 for --onto\nrun dalbo slices",
     );

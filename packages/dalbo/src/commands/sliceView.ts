@@ -104,7 +104,7 @@ export const sliceFactsOf = async (list: Lister, repoId: RepoId): Promise<SliceF
  * A state as the moves know it: one of version 1's six, which every repo's list holds until its
  * own (slice-003a); a word off them is none the moves know.
  */
-const movesState = (word: string): SliceState | null =>
+const movesState = (word: StoredOf<DalboFacts, "sliceStateSet">["sliceState"]): SliceState | null =>
   SLICE_STATES.find((state) => state === word) ?? null;
 
 /** A slice's newest state set; null before any was. */

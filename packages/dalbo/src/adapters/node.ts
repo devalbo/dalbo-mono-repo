@@ -20,7 +20,7 @@ import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
 import { folderFilesAt } from "./node/committedFiles.ts";
-import { colorWanted, paintFor, sayFor, terminalAcrossOf, widthWanted } from "./paint.ts";
+import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, type Timing, timingOn, withCompileCache } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
 import {
@@ -28,10 +28,15 @@ import {
   lockWaitMsSchema,
   TEN_SECONDS,
   storeFolderSchema,
+  type StoreFolder,
   timestampSchema,
   filePathSchema,
   fileTextSchema,
   type Pid,
+  type Timestamp,
+  exitCodeSchema,
+  durationMsSchema,
+  type DurationMs,
   pidSchema,
   realClock,
 } from "dalbo-facts";
@@ -79,9 +84,9 @@ export const nodeProcesses: Processes = {
         stderr.push(chunk);
       });
       child.on("error", reject);
-      child.on("close", (code: number | null) => {
+      child.on("close", (code) => {
         resolve({
-          code: code ?? 1,
+          code: exitCodeSchema.parse(code ?? 1),
           stdout: toolOutputSchema.parse(Buffer.concat(stdout).toString("utf8")),
           stderr: toolOutputSchema.parse(Buffer.concat(stderr).toString("utf8")),
         });
@@ -143,24 +148,21 @@ type VarName =
   | "DALBO_CLANKER";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
-const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
+const setIn = (vars: Readonly<NodeJS.ProcessEnv>, name: VarName): EnvValue | null => {
   const value = vars[name];
-  return value === undefined || value === "" ? null : value;
+  return value === undefined || value === "" ? null : envValueSchema.parse(value);
 };
-
-/** A variable's value, branded, or null when it's not set. */
-const envValueOrNull = (value: string | null): EnvValue | null =>
-  value === null ? null : envValueSchema.parse(value);
 
 /**
  * `TEST_DALBO_NOW` as the time it names, read under `TEST_DALBO_STORE_DIR` alone (slice-003a3,
  * Design 11), so a test names a log's day; refused when it isn't a time to the millisecond.
  */
-const testNowOf = (value: string | null): number | null => {
+const testNowOf = (value: EnvValue | null): Timestamp | null => {
   if (value === null) return null;
-  if (!timestampSchema.safeParse(value).success)
+  const read = timestampSchema.safeParse(value);
+  if (!read.success)
     throw new Error(`dalbo: TEST_DALBO_NOW is not a time, as 2026-12-14T09:30:00.000Z: ${value}`);
-  return Date.parse(value);
+  return read.data;
 };
 
 /**
@@ -168,13 +170,16 @@ const testNowOf = (value: string | null): number | null => {
  * `TEST_DALBO_STORE_DIR` alone (slice-022a, A17; devalbo: "Yes, test-only wait"), so a test run
  * under load isn't refused `RELAY_SLOW`; refused when it isn't a whole number of milliseconds.
  */
-const syncWaitOf = (testStoreDir: string | null, value: string | null): number | null => {
+const syncWaitOf = (
+  testStoreDir: StoreFolder | null,
+  value: EnvValue | null,
+): DurationMs | null => {
   if (testStoreDir === null || value === null) return null;
   if (!/^[1-9]\d{0,6}$/u.test(value))
     throw new Error(
       `dalbo: TEST_DALBO_SYNC_WAIT_MS is not a whole number of ms, as 30000: ${value}`,
     );
-  return Number(value);
+  return durationMsSchema.parse(Number(value));
 };
 
 /**
@@ -182,7 +187,7 @@ const syncWaitOf = (testStoreDir: string | null, value: string | null): number |
  * `TEST_DALBO_STORE_DIR` alone (slice-033, Design 1), so a test of a held lock takes a moment;
  * ten seconds without it; refused when it isn't a whole number of milliseconds.
  */
-const lockWaitOf = (testStoreDir: string | null, value: string | null): LockWait => {
+const lockWaitOf = (testStoreDir: StoreFolder | null, value: EnvValue | null): LockWait => {
   if (testStoreDir === null || value === null) return TEN_SECONDS;
   if (!/^\d{1,7}$/u.test(value))
     throw new Error(`dalbo: TEST_DALBO_LOCK_WAIT_MS is not a whole number of ms, as 200: ${value}`);
@@ -191,9 +196,7 @@ const lockWaitOf = (testStoreDir: string | null, value: string | null): LockWait
 };
 
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
-export const environmentFrom = (
-  vars: Readonly<Record<string, string | undefined>>,
-): Environment => {
+export const environmentFrom = (vars: Readonly<NodeJS.ProcessEnv>): Environment => {
   const home = setIn(vars, "HOME");
   if (home === null) {
     throw new Error("dalbo: HOME is not set");
@@ -210,10 +213,10 @@ export const environmentFrom = (
     testStoreDir,
     testNow: testStoreDir === null ? null : testNowOf(setIn(vars, "TEST_DALBO_NOW")),
     node: nodeVersionSchema.parse(process.versions.node),
-    author: envValueOrNull(setIn(vars, "DALBO_AUTHOR")),
-    store: envValueOrNull(setIn(vars, "DALBO_STORE")),
-    machine: envValueOrNull(setIn(vars, "DALBO_MACHINE")),
-    clanker: envValueOrNull(setIn(vars, "DALBO_CLANKER")),
+    author: setIn(vars, "DALBO_AUTHOR"),
+    store: setIn(vars, "DALBO_STORE"),
+    machine: setIn(vars, "DALBO_MACHINE"),
+    clanker: setIn(vars, "DALBO_CLANKER"),
   };
 };
 
@@ -248,7 +251,7 @@ const timingsSaid = (timing: Timing | null): Context["timings"] =>
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
  */
-export const nodeContext = (vars: Readonly<Record<string, string | undefined>>): Context => {
+export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
   const colored = colorWanted(process.stdout.isTTY, setIn(vars, "NO_COLOR"));
   const paint = paintFor(colored);
   const say = sayFor(colored, widthWanted(process.stdout.isTTY, process.stdout.columns));
@@ -283,14 +286,14 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
         : { filesAt: folderFilesAt(nodeFiles, filePathSchema.parse(`${env.testStoreDir}.code`)) }),
     },
     facts: parityOver(timing === null ? facts : timing.facts(facts)),
-    now: () => env.testNow ?? Date.now(),
+    now: () => (env.testNow === null ? Date.now() : Date.parse(env.testNow)),
     env,
     print,
     printError,
     paint,
     say,
     sayError,
-    terminalAcross: terminalAcrossOf(widthWanted(process.stdout.isTTY, process.stdout.columns)),
+    terminalAcross: widthWanted(process.stdout.isTTY, process.stdout.columns),
     timings: timingsSaid(timing),
     ask: askOver(process.stdin, process.stderr),
   };

@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { stopwatch, tempFolder } from "dalbo-vitest-preset";
@@ -12,7 +12,13 @@ import {
   relayFolderSchema,
   type RunningRelay,
 } from "dalbo-facts";
-import { toolArgSchema, type ToolOutput, toolOutputSchema } from "../../src/adapters/ports.ts";
+import {
+  toolArgSchema,
+  type ToolInput,
+  toolInputSchema,
+  type ToolOutput,
+  toolOutputSchema,
+} from "../../src/adapters/ports.ts";
 import { startRelay } from "dalbo-store-evolu";
 import { wsAt } from "dalbo-facts/shared-test";
 import { noteCommand, ranBy } from "./scenarioOutput.ts";
@@ -23,15 +29,22 @@ import { noteCommand, ranBy } from "./scenarioOutput.ts";
  * the integration tests and the features' steps share.
  */
 
-export const BIN = join(import.meta.dirname, "..", "..", "bin", "dalbo.ts");
+const binAt = (file: "dalbo.ts" | "scrubCheck.ts" | "pollHook.ts"): FilePath =>
+  filePathSchema.parse(join(import.meta.dirname, "..", "..", "bin", file));
+
+export const BIN = binAt("dalbo.ts");
 /** The secrets scan's own (slice-024), which the features run too. */
-export const SCRUB_CHECK = join(import.meta.dirname, "..", "..", "bin", "scrubCheck.ts");
+export const SCRUB_CHECK = binAt("scrubCheck.ts");
 /** The poll hook's (slice-012d, Design 7), which Claude Code runs with its input on stdin. */
-export const POLL_HOOK = join(import.meta.dirname, "..", "..", "bin", "pollHook.ts");
+export const POLL_HOOK = binAt("pollHook.ts");
+
+/** A command's words, and the variables laid over its shell's, as whoever runs it writes them. */
+type Args = Parameters<typeof noteCommand>[1];
+type EnvLaid = Parameters<typeof noteCommand>[2];
 
 /** What a run did: how it exited, and what reached stdout and stderr. */
 export interface RealRun {
-  readonly code: number | null;
+  readonly code: ChildProcess["exitCode"];
   readonly stdout: ToolOutput;
   readonly stderr: ToolOutput;
 }
@@ -60,7 +73,7 @@ const NOT_THE_SHELLS = new Set(["FORCE_COLOR", "NODE_COMPILE_CACHE", "NODE_DISAB
  * warns on the child's stderr, so a test's result would depend on the shell it runs in (slice-002's
  * candidate, cl-ops1 msg 22). Nor what it says of Node's compile cache (slice-031c).
  */
-const shellEnv = (): Readonly<Record<string, string | undefined>> =>
+const shellEnv = (): Readonly<NodeJS.ProcessEnv> =>
   Object.fromEntries(Object.entries(process.env).filter(([name]) => !NOT_THE_SHELLS.has(name)));
 
 /**
@@ -70,23 +83,22 @@ const shellEnv = (): Readonly<Record<string, string | undefined>> =>
 export const spawnTimings = stopwatch();
 
 /** The name a spawn is timed by: dalbo's command, its first two words. */
-const stepOf = (raw: readonly string[]): string => `dalbo ${raw.slice(0, 2).join(" ")}`.trim();
+const stepOf = (raw: Args) => `dalbo ${raw.slice(0, 2).join(" ")}`.trim();
 
 /** Runs dalbo with `args` in `workspace`, its store in the workspace's `store`. */
-export const dalbo = (
-  workspace: FilePath,
-  raw: readonly string[],
-  more: Readonly<Record<string, string>> = {},
-): Promise<RealRun> => spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more));
+export const dalbo = (workspace: FilePath, raw: Args, more: EnvLaid = {}): Promise<RealRun> =>
+  spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more));
 
 /** Runs a bin of another copy of the package, by its path (slice-031c), its stdin empty: the poll hook reads it to its end. */
 export const dalboAt = (
   bin: FilePath,
   workspace: FilePath,
-  raw: readonly string[],
-  more: Readonly<Record<string, string>> = {},
+  raw: Args,
+  more: EnvLaid = {},
 ): Promise<RealRun> =>
-  spawnTimings.step(stepOf(raw), () => runUntimed(bin, workspace, raw, more, ""));
+  spawnTimings.step(stepOf(raw), () =>
+    runUntimed(bin, workspace, raw, more, toolInputSchema.parse("")),
+  );
 
 /** Where a folder's stand-in `git` is, first on the `PATH` its check runs with. */
 export const standInGit = (folder: FilePath): FilePath =>
@@ -106,7 +118,7 @@ exec cat "$(dirname "$0")/listed"
  * Runs `bin/scrubCheck.ts` with `args` in `folder` (slice-024, A2): it opens no store, and what it
  * asks of git a stand-in answers, always there, so no test reaches real git.
  */
-export const scrubCheckIn = async (folder: FilePath, raw: readonly string[]): Promise<RealRun> => {
+export const scrubCheckIn = async (folder: FilePath, raw: Args): Promise<RealRun> => {
   const git = standInGit(folder);
   await mkdir(dirname(git), { recursive: true });
   await writeFile(git, STAND_IN, { mode: 0o755 });
@@ -122,16 +134,15 @@ export const scrubCheckIn = async (folder: FilePath, raw: readonly string[]): Pr
  */
 export const pollHook = (
   workspace: FilePath,
-  input: string,
-  more: Readonly<Record<string, string>> = {},
+  input: unknown,
+  more: EnvLaid = {},
 ): Promise<RealRun> =>
-  spawnTimings.step("pollHook", () => runUntimed(POLL_HOOK, workspace, [], more, input));
+  spawnTimings.step("pollHook", () =>
+    runUntimed(POLL_HOOK, workspace, [], more, toolInputSchema.parse(input)),
+  );
 
 /** What a bin run in `workspace` is given, `more` laid over it: nothing of the running shell's that says who, or which store. */
-export const envIn = (
-  workspace: FilePath,
-  more: Readonly<Record<string, string>>,
-): Readonly<Record<string, string | undefined>> => ({
+export const envIn = (workspace: FilePath, more: EnvLaid): Readonly<NodeJS.ProcessEnv> => ({
   ...shellEnv(),
   NO_COLOR: "1",
   DALBO_TIMINGS: "",
@@ -148,11 +159,11 @@ export const envIn = (
 
 /** A bin run, not timed: what each run does; `input` its stdin, where it reads one. */
 const runUntimed = async (
-  bin: string,
+  bin: FilePath,
   workspace: FilePath,
-  raw: readonly string[],
-  more: Readonly<Record<string, string>>,
-  input: string | null = null,
+  raw: Args,
+  more: EnvLaid,
+  input: ToolInput | null = null,
 ): Promise<RealRun> => {
   const args = raw.map((arg) => toolArgSchema.parse(arg));
   const noted = noteCommand(basename(bin, ".ts"), raw, more);
@@ -167,7 +178,7 @@ const runUntimed = async (
   child.stderr.on("data", (chunk: Buffer) => {
     noted.stderr += chunk.toString();
   });
-  const code = await new Promise<number | null>((resolve) => {
+  const code = await new Promise<RealRun["code"]>((resolve) => {
     child.on("close", resolve);
   });
   noted.code = code;

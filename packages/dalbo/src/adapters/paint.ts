@@ -1,9 +1,9 @@
 import { styleText } from "node:util";
 import { createMessageFormatter } from "@optique/core/message";
 import type { TerminalFormatter, TerminalTheme } from "@optique/core/terminal";
-import { shownWords } from "dalbo-brands";
+import { shownWords, type ShownWords } from "dalbo-brands";
 import { type TerminalWidth, terminalWidthSchema } from "../pages/views/view.contract.ts";
-import type { Paint, Say, Style } from "./ports.ts";
+import type { EnvValue, Paint, Say, Style } from "./ports.ts";
 
 /**
  * dalbo's words styled for a terminal (slice-002a1's plan, Design 3; no dependency for it): ids,
@@ -49,7 +49,7 @@ const NODE_COLOR = {
   yellow: "yellow",
   blue: "blue",
   brightBlack: "gray",
-} as const satisfies Readonly<Record<Color, string>>;
+} as const satisfies Readonly<Record<Color, NodeFormat>>;
 
 type NodeFormat = Exclude<Parameters<typeof styleText>[0], readonly unknown[]>;
 
@@ -62,8 +62,8 @@ const nodeFormat = ({ bold, dim, italic, foreground }: Styled): readonly NodeFor
 ];
 
 /** Text in a style, on a terminal. */
-const styled = (style: Style, text: string): string =>
-  styleText(nodeFormat(STYLES[style]), text, { validateStream: false });
+const styled = (style: Style, text: ShownWords): ShownWords =>
+  shownWords(styleText(nodeFormat(STYLES[style]), text, { validateStream: false }));
 
 /** Optique's leaves in dalbo's styles: a value found, an option, a command to run. */
 const leaf =
@@ -83,25 +83,22 @@ const THEME: TerminalTheme = {
 };
 
 /** Whether to color: on a terminal, unless `NO_COLOR` is set to anything (no-color.org). */
-export const colorWanted = (terminal: boolean, noColor: string | null): boolean =>
+export const colorWanted = (terminal: boolean, noColor: EnvValue | null): boolean =>
   terminal && noColor === null;
 
-/** The width to wrap messages to: a terminal's columns; none off a terminal. */
-export const widthWanted = (terminal: boolean, columns: number): number | null =>
-  terminal ? columns : null;
-
-/** A terminal's columns, for a grid; none off a terminal, nor on one that says it has none. */
-export const terminalAcrossOf = (width: ReturnType<typeof widthWanted>): TerminalWidth | null =>
-  terminalWidthSchema.safeParse(width).data ?? null;
+/** A terminal's columns, to wrap messages to and for a grid; none off a terminal, nor on one that says it has none. */
+export const widthWanted = (terminal: boolean, columns: unknown): TerminalWidth | null =>
+  terminal ? (terminalWidthSchema.safeParse(columns).data ?? null) : null;
 
 /** Words styled for a terminal when `colored`; as they are when not. */
 export const paintFor =
   (colored: boolean): Paint =>
   (style, words) =>
-    colored ? shownWords(styled(style, words)) : words;
+    colored ? styled(style, words) : words;
 
 /** The codes that turn `style` on, for Optique to put back after each of its resets. */
-const openingOf = (style: Style): string => styled(style, "\u0000").split("\u0000", 1).join("");
+const openingOf = (style: Style): ShownWords =>
+  shownWords(styled(style, shownWords("\u0000")).split("\u0000", 1).join(""));
 
 /**
  * Optique's messages in dalbo's styles, when `colored`, and wrapped to `width` columns when there
@@ -109,7 +106,7 @@ const openingOf = (style: Style): string => styled(style, "\u0000").split("\u000
  * they did before they were messages. `within` styles the whole, its style put back after each of
  * the message's own.
  */
-export const sayFor = (colored: boolean, width: number | null): Say => {
+export const sayFor = (colored: boolean, width: TerminalWidth | null): Say => {
   const format = createMessageFormatter(THEME);
   return (message, { initialWidth = 0, margin = 0, within = null } = {}) => {
     const formatted = format(message, {
@@ -122,6 +119,6 @@ export const sayFor = (colored: boolean, width: number | null): Say => {
       return shownWords(formatted);
     }
     const kept = formatted.replaceAll("\u001B[0m", `\u001B[0m${openingOf(within)}`);
-    return shownWords(styled(within, kept));
+    return styled(within, shownWords(kept));
   };
 };

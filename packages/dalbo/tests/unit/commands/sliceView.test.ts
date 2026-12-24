@@ -4,7 +4,13 @@ import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
 import { listSlices } from "../../../src/commands/slicesListed.ts";
 import type { BranchStart } from "../../../src/adapters/ports.ts";
-import { blobSchema, commitSchema, planPathSchema, type SliceState } from "dalbo-facts";
+import {
+  blobSchema,
+  commitSchema,
+  type PlanPath,
+  planPathSchema,
+  type SliceState,
+} from "dalbo-facts";
 import {
   ALL,
   asked,
@@ -173,7 +179,7 @@ const PLAN_BLOB = START.docBlob ?? "";
 const PLAN = START.docLocation ?? "";
 const COMMIT = commitSchema.parse("1".repeat(40));
 const PARENT = commitSchema.parse("2".repeat(40));
-const added = (path: string, blob: string = PLAN_BLOB) => ({
+const added = (path: unknown, blob: unknown = PLAN_BLOB) => ({
   path: planPathSchema.parse(path),
   blob: blobSchema.parse(blob),
 });
@@ -185,7 +191,7 @@ const added = (path: string, blob: string = PLAN_BLOB) => ({
 const seen = async (
   found: BranchStart | null,
   state: SliceState | null = "building",
-  holding: readonly string[] = [],
+  holding: readonly PlanPath[] = [],
 ) => {
   const fake = workspace({
     code: {
@@ -224,8 +230,10 @@ describe("slices: a started slice's branch made, changed or merged", () => {
   });
 
   it("is merged when it has no commit of its own and the branch it started on holds the plan (Design 12)", async () => {
-    expect(await seen({ kind: "empty" }, "building", [PLAN])).toEqual({ kind: "merged" });
-    expect(await seen({ kind: "empty" }, "building", ["other.md"])).toEqual({
+    expect(await seen({ kind: "empty" }, "building", [planPathSchema.parse(PLAN)])).toEqual({
+      kind: "merged",
+    });
+    expect(await seen({ kind: "empty" }, "building", [planPathSchema.parse("other.md")])).toEqual({
       kind: "no-commit",
     });
   });

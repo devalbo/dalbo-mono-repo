@@ -1,10 +1,11 @@
 import { or, type Parser, runParserSync } from "@optique/core";
 import { type DocPage, formatDocPage } from "@optique/core/doc";
 import type { Message } from "@optique/core/message";
-import { shownWords } from "dalbo-brands";
+import { shownWords, type ShownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
 import type { FilePath } from "dalbo-facts";
 import { CATALOG } from "../catalog/catalog.ts";
+import type { CommandWord } from "../catalog/schema.ts";
 import { optionIn, wordOf } from "../catalog/ids.ts";
 import { commandOf, groupOf, nameOf } from "../catalog/parsers.ts";
 import { commandWords, groupWords } from "../catalog/said.ts";
@@ -21,7 +22,7 @@ import {
   UNABLE,
   unread,
 } from "./args.ts";
-import { type CliWord, type Usage, usageSchema } from "./words.ts";
+import { type CliWord, cliWordSchema, type Usage, usageSchema } from "./words.ts";
 import { formatUsage, formatUsageTerm } from "@optique/core/usage";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
@@ -59,28 +60,34 @@ const PROGRAM = "dalbo";
  */
 
 /** The options `parser` takes, as their own pages show them: `[--because TEXT]`. */
-export const optionsOf = (parser: Parser): string =>
-  parser
-    .getDocFragments({ kind: "unavailable" })
-    .fragments.flatMap((fragment) => (fragment.type === "section" ? fragment.entries : [fragment]))
-    .map(({ term }) => `[${formatUsageTerm(term)}]`)
-    .join(" ");
+export const optionsOf = (parser: Parser): ShownWords =>
+  shownWords(
+    parser
+      .getDocFragments({ kind: "unavailable" })
+      .fragments.flatMap((fragment) =>
+        fragment.type === "section" ? fragment.entries : [fragment],
+      )
+      .map(({ term }) => `[${formatUsageTerm(term)}]`)
+      .join(" "),
+  );
 
 /** A usage line, under its group's heading when it has one. */
-const placed = (line: string, headed: Set<string>): readonly string[] => {
+const placed = (line: ShownWords, headed: Set<CommandWord>): readonly ShownWords[] => {
   const group = CATALOG.groups.find(({ word }) => line.startsWith(`${PROGRAM} ${word} `));
-  if (group === undefined) return [`  ${line}`];
-  const heading = headed.has(group.word) ? [] : [`  ${PROGRAM} ${group.word}: ${group.line}`];
+  if (group === undefined) return [shownWords(`  ${line}`)];
+  const heading = headed.has(group.word)
+    ? []
+    : [shownWords(`  ${PROGRAM} ${group.word}: ${group.line}`)];
   headed.add(group.word);
-  return [...heading, `    ${line}`];
+  return [...heading, shownWords(`    ${line}`)];
 };
 
 /** `dalbo help`'s page, from `root`, every command's parser. */
 export const usageOf = (root: Parser): Usage => {
-  const headed = new Set<string>();
+  const headed = new Set<CommandWord>();
   const lines = formatUsage(PROGRAM, root.usage, { expandCommands: true })
     .split("\n")
-    .flatMap((line) => placed(line, headed));
+    .flatMap((line) => placed(shownWords(line), headed));
   const help = optionIn(CATALOG, "help");
   return usageSchema.parse(
     [
@@ -186,7 +193,7 @@ export const USAGE = usageOf(ROOT);
  * `ROOT`'s, since Optique's `or()` gives its own refusal for the words a branch refuses, not the
  * branch's ("Did you mean `--state`?" lost; Optique 1.4.0, `longestMatch()` the same).
  */
-const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
+const BY_FIRST_WORD: ReadonlyMap<ShownWords, Parser<"sync", Bound>> = new Map([
   [groupWords("slice"), SLICE_TOP],
   [commandWords("slices"), SLICES_TOP],
   [groupWords("facts"), FACTS_TOP],
@@ -206,10 +213,10 @@ const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
 ]);
 
 /** `--help` first, alone or before a command: the page of every command. */
-const HELP_OPTION: string = wordOf("help");
+const HELP_OPTION = cliWordSchema.parse(wordOf("help"));
 
 /** `help`'s word: it runs on any Node, so its usage can always be read. */
-const HELP_WORD: string = commandWords("help");
+const HELP_WORD = cliWordSchema.parse(commandWords("help"));
 
 /** What Optique's runner gives but a command to run: a help page, or why the words weren't read. */
 type Read =
@@ -224,16 +231,16 @@ const readOf = (parser: Parser<"sync", Bound>, words: readonly CliWord[]): Bound
   runParserSync(parser, PROGRAM, words, {
     help: {
       option: { names: [wordOf("help")] },
-      onShow: (_code: number, page: DocPage): Read => ({ is: "help", page }),
+      onShow: (_code, page: DocPage): Read => ({ is: "help", page }),
     },
-    onError: (_code: number, error: Message): Read => ({ is: "unread", error }),
+    onError: (_code, error: Message): Read => ({ is: "unread", error }),
     stdout: quiet,
     stderr: quiet,
     aboveError: "none",
   });
 
 /** A command's help page, printed, kept as a run of `help` (slice-016a, Design 7). */
-const helpShown = (ctx: Context, cwd: FilePath, call: Call, page: DocPage): Promise<number> =>
+const helpShown = (ctx: Context, cwd: FilePath, call: Call, page: DocPage): ReturnType<Bound> =>
   unread(
     ctx,
     cwd,
@@ -254,10 +261,10 @@ export const runCli = async (
   ctx: Context,
   args: readonly CliWord[],
   cwd: FilePath,
-): Promise<number> => {
+): ReturnType<Bound> => {
   const call: Call = { words: args, usage: USAGE };
   const [name] = args;
-  const parser = name === HELP_OPTION ? ROOT : BY_FIRST_WORD.get(name ?? "");
+  const parser = name === HELP_OPTION ? ROOT : BY_FIRST_WORD.get(shownWords(name ?? ""));
   if (name === undefined || parser === undefined) {
     // Words that name no command: the usage, kept as a run with no command's name (chosen 6).
     return unread(ctx, cwd, call, (inner) => {

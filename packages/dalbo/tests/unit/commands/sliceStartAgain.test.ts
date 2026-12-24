@@ -9,7 +9,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { printStartsAgain } from "../../../src/commands/sliceStartAgain.ts";
 import type { BranchSeen, SliceView } from "../../../src/commands/sliceView.ts";
-import { fakeContext } from "../../helpers/fakeContext.ts";
+import { type FakeCode, fakeContext } from "../../helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
 
 const MAIN_HEAD = commitSchema.parse("a".repeat(40));
@@ -39,7 +39,7 @@ const view = (branch: BranchSeen | null, started = true): SliceView => ({
 });
 
 /** A workspace with the plan in the working copy (or not), and `main` unless `branches` say. */
-const kept = (branches?: Readonly<Record<string, typeof MAIN_HEAD>>, planThere = true) =>
+const kept = (branches?: FakeCode["branches"], planThere = true) =>
   workspace({
     files: {
       "/repo/pnpm-workspace.yaml": "packages:\n  - packages/*\n",
