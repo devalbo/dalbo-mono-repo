@@ -23,7 +23,7 @@ bfg-mono-repo counts its code smells per package and lets no count go up. dalbo 
 
 - [ ] **`code-smells` in `pnpm check` and `check:all`:** a count over its row fails, naming each site; one under it fails till the row is lowered.
 - [ ] **`code-smells.approved.json`** is set at the counts of the day it lands, by `--today`, which lowers rows from then on and never raises one unasked: that takes `--raise` and the words that approve it, a test for each (cl-ops1/391#1).
-- [x] **The dailies** have its part, the 26th, and its one line, by bfg's nine criteria (slice-023's plan, Design 1), a test each.
+- [ ] **The dailies** have its part, the 26th, and its one line, by bfg's nine criteria (slice-023's plan, Design 1), a test each.
 - [x] **`#src/…` and `#tests/…` can be imported by** in every package.
 - [x] bfg's fixture fails as it should: a count past its row, and a row for a smell that's gone.
 - [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
