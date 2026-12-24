@@ -1,10 +1,13 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { tempFolder } from "dalbo-vitest-preset";
-import { describe, expect, it } from "vitest";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
 import { branchCommitSchema } from "../../../src/commitMessages/commitMessages.contract.ts";
 import { messagesJudged } from "../../../src/commitMessages/judge.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /** What faults planted in slice-023g got by, at 38a3b0a6 (cl-rv1). The bin is run over a `git` of the test's own, never the real one. */
 

@@ -1,6 +1,6 @@
 import { delimiter } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { tempFolder } from "dalbo-vitest-preset";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { nodeProcesses } from "../../src/adapters/node.ts";
 import { type FilePath, filePathSchema, fileTextSchema, branchNameSchema } from "dalbo-facts";
 import { gitCheckpoints } from "../../src/commits/checkpoint.ts";
@@ -17,6 +17,9 @@ import {
 import type { GitByHand } from "../helpers/git/gitByHand.ts";
 import { memoryCheckpoints } from "../helpers/git/memoryCheckpoints.ts";
 import { standInRepo } from "../helpers/git/standIn/standInRepo.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * G-SAME (slice-033b's contract, "The seams"; cl-rv1's verification): git's adapter, over the stand-in, and the fake the
@@ -41,16 +44,16 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-const name = (raw: string) => changedFileSchema.parse(raw);
-const names = (...raw: readonly string[]) => raw.map((each) => name(each));
-const paths = (...raw: readonly string[]) => raw.map((each) => checkpointPathSchema.parse(each));
-const text = (raw: string) => fileTextSchema.parse(raw);
+const name = (raw: unknown) => changedFileSchema.parse(raw);
+const names = (...raw: readonly unknown[]) => raw.map((each) => name(each));
+const paths = (...raw: readonly unknown[]) => raw.map((each) => checkpointPathSchema.parse(each));
+const text = (raw: unknown) => fileTextSchema.parse(raw);
 const subject = (raw = "slice-001 records: one") => checkpointSubjectSchema.parse(raw);
 const ANY: MayStage = () => true;
 const NOT_THE_JOURNAL: MayStage = (file) => file !== "store/journal.jsonl";
 
-const written = async (git: GitByHand, ...files: readonly string[]): Promise<void> => {
-  for (const file of files) await git.file(name(file), text(`${file}, as first written\n`));
+const written = async (git: GitByHand, ...files: readonly unknown[]): Promise<void> => {
+  for (const file of files) await git.file(name(file), text(`${String(file)}, as first written\n`));
 };
 
 /** What was staged, by its tree; anything else fails, saying what came back. */
@@ -65,7 +68,7 @@ const stagedTree = async (
 };
 
 /** `files` written and committed, so what comes after is a change to them. */
-const committed = async (world: World, ...files: readonly string[]): Promise<void> => {
+const committed = async (world: World, ...files: readonly unknown[]): Promise<void> => {
   await written(world.git, ...files);
   const tree = await stagedTree(world, paths(...files));
   expect(await world.checkpoints.commit(world.top, subject("before"), tree)).toMatchObject({

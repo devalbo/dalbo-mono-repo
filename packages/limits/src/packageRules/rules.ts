@@ -32,6 +32,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = [
   rule("dalbo-limits", "limits", ["dalbo-brands"], false),
   rule("dalbo-vitest-preset", "vitest-preset", ["dalbo-brands"], true),
   rule("dalbo-facts", "facts", ["dalbo-brands"], false),
+  rule("dalbo-lint", "lint", ["dalbo-brands", "dalbo-facts", "dalbo-limits"], true),
   rule("dalbo-store-evolu", "store-evolu", ["dalbo-brands", "dalbo-facts"], true),
   rule("dalbo-store-json", "store-json", ["dalbo-brands", "dalbo-facts"], false),
   rule("dalbo-store-sqlite", "store-sqlite", ["dalbo-brands", "dalbo-facts"], true),

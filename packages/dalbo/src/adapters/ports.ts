@@ -183,7 +183,7 @@ export interface CommittedFile {
   readonly text: FileText;
 }
 
-export type { Facts, StoreChoice } from "./folderPorts.ts";
+export type { EvoluChoice, Facts, JsonChoice, StoreChoice } from "./folderPorts.ts";
 
 export interface Environment {
   readonly home: FilePath;

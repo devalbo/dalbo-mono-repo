@@ -9,7 +9,8 @@ import {
   waitOf,
 } from "dalbo-facts/shared-test";
 import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import {
   knownMigrations,
   listOfCopy,
@@ -21,6 +22,8 @@ import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { churningStore, holdingStore, storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { TEN_SECONDS, StoreLocked, storeFolderSchema } from "dalbo-facts";
+
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 let place: ReturnType<typeof scratchFolder>;
 beforeEach(() => {
@@ -137,12 +140,12 @@ describe("a store's list, read beside a busy store (choice 1)", () => {
 
 /** Thrown where something not an Error is, which some libraries throw. */
 class NotAnError {
-  toString(): string {
+  toString() {
     return "not an error";
   }
 }
 
-const sqliteError = (errcode: number, message: string): Error =>
+const sqliteError = (errcode: unknown, message: Error["message"]): Error =>
   Object.assign(new Error(message), { errcode });
 
 /** The file a stubbed read is of. */
@@ -264,7 +267,10 @@ const REFUSED = { what: "refused", lock: "sqlite", ms: null };
 const busy = (): Error => Object.assign(new Error("database is locked"), { errcode: 5 });
 
 /** What's told of a look busy at its first `tries`, on a clock moved by its own waits. */
-const looked = async (tries: number, waitMs: number) => {
+const looked = async (
+  tries: Parameters<typeof waitOf>[0],
+  waitMs: Parameters<typeof waitOf>[0],
+) => {
   let left = tries;
   const { timing, told } = toldBy(steppedClock());
   const once = () => {

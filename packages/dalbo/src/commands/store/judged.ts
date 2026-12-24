@@ -37,6 +37,8 @@ import {
   STORE_FILES,
   type StoreFolder,
   type StoreType,
+  type Repo,
+  type Clock,
 } from "dalbo-facts";
 
 /**
@@ -59,9 +61,9 @@ export interface JudgedWhere {
   readonly repo: RepoId | null;
   readonly asMe: ShownWords;
   /** The repo's name, as its backups are named. */
-  readonly repoName: string;
+  readonly repoName: Repo;
   /** The clock, read only for a file to set aside, named by its time. */
-  readonly now: () => number;
+  readonly now: Clock["now"];
 }
 
 /**

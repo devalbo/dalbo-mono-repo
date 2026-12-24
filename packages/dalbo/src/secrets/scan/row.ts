@@ -1,4 +1,4 @@
-import { type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { type Inferred, type ShownWords, shownWords, type CheckExit } from "dalbo-brands";
 import { z } from "zod";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { type AllowedRow, allowedAt, isFor, neverAllowed, shortOf } from "./allowed.ts";
@@ -28,13 +28,13 @@ export type Place = Inferred<typeof placeSchema>;
 export interface RowsMade {
   readonly rows: readonly ShownWords[];
   readonly words: readonly ShownWords[];
-  readonly exit: 0 | 1 | 2;
+  readonly exit: CheckExit;
 }
 
 /** No row, and why. */
-const noRow = (why: string, exit: 1 | 2): RowsMade => ({
+const noRow = (why: ShownWords, exit: 1 | 2): RowsMade => ({
   rows: [],
-  words: [shownWords(why)],
+  words: [why],
   exit,
 });
 
@@ -76,11 +76,14 @@ export const rowsAt = async (
   list: FilePath,
 ): Promise<RowsMade> => {
   const allowed = await allowedAt(read, list);
-  if (allowed.is === "unusable") return noRow(`scrubCheck: ${allowed.why}`, 2);
+  if (allowed.is === "unusable") return noRow(shownWords(`scrubCheck: ${allowed.why}`), 2);
   const matches = await matchesAt(read, place);
-  if (matches === null) return noRow(`scrubCheck: ${place.file} can't be read`, 2);
+  if (matches === null) return noRow(shownWords(`scrubCheck: ${place.file} can't be read`), 2);
   if (matches.length === 0) {
-    return noRow(`${place.file}:${String(place.line)}: nothing the scan would stop on`, 1);
+    return noRow(
+      shownWords(`${place.file}:${String(place.line)}: nothing the scan would stop on`),
+      1,
+    );
   }
   const different = matches.filter(
     (match, at) => matches.findIndex((other) => isFor(other, match)) === at,

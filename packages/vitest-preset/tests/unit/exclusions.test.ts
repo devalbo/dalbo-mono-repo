@@ -3,10 +3,15 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { APPROVALS_FILE, approvalsIn, approvalsSchema, checkExclusions } from "../../src/index.ts";
 import type { Approval } from "../../src/index.ts";
-import { tempFolder } from "../../src/tempFolders.ts";
+import { tempFolder } from "../../src/inTests/tempFolders.ts";
+
+/** A file of a package, from its folder. */
+type PackageFile = Approval["file"];
+const fileOf = (path: unknown): PackageFile =>
+  approvalsSchema.shape.approved.element.shape.file.parse(path);
 
 /** A package folder with `exclusions` in its package.json and `files` under it. */
-const packageWith = (exclusions: readonly string[], files: readonly string[] = []): string => {
+const packageWith = (exclusions: readonly unknown[], files: readonly unknown[] = []) => {
   const root = tempFolder("exclusions-");
   writeFileSync(
     join(root, "package.json"),
@@ -14,12 +19,12 @@ const packageWith = (exclusions: readonly string[], files: readonly string[] = [
   );
   for (const file of files) {
     mkdirSync(join(root, "src"), { recursive: true });
-    writeFileSync(join(root, file), "");
+    writeFileSync(join(root, fileOf(file)), "");
   }
   return root;
 };
 
-const approvalOf = (file: string, pkg = "dalbo"): Approval => {
+const approvalOf = (file: unknown, pkg = "dalbo"): Approval => {
   const [approval] = approvalsSchema.parse({
     approved: [
       {

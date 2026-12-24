@@ -9,6 +9,7 @@ import {
   listingFaults,
   listingLines,
 } from "../src/daily/testsListed.ts";
+import { ONLY_LISTS } from "../src/pool/withWorkers.ts";
 
 /**
  * `pnpm tests:list` (slice-031e): every test of every kind, by a run of each package's config that skips every body.
@@ -24,7 +25,10 @@ const AT_ONCE = 2;
 const configs = globSync("packages/*/vitest*.config.ts", { cwd: ROOT }).toSorted();
 const reports = mkdtempSync(join(tmpdir(), "dalbo-tests-list-"));
 
-const listed = async (config: string, at: number): Promise<Listed> => {
+const listed = async (
+  config: (typeof configs)[number],
+  at: (typeof configs)["length"],
+): Promise<Listed> => {
   const report = join(reports, `${at}.json`);
   const args = [
     "run",
@@ -37,7 +41,7 @@ const listed = async (config: string, at: number): Promise<Listed> => {
   // The report's own file, so the last real run's isn't written over.
   const child = spawn("vitest", [...args, "--reporter=json", `--outputFile.json=${report}`], {
     cwd: join(ROOT, dirname(config)),
-    env: { ...process.env, DALBO_TEST_RUN: "daily" },
+    env: { ...process.env, DALBO_TEST_RUN: "daily", [ONLY_LISTS]: "1" },
     stdio: ["ignore", "ignore", "pipe"],
   });
   let stderr = "";

@@ -23,6 +23,7 @@ import {
   sharedBaseOf,
   storeFolderSchema,
   storeWhereSchema,
+  type RelayPort,
 } from "dalbo-facts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { StoreParityError } from "../facts/parity/gaps.ts";
@@ -118,8 +119,11 @@ export interface Writer {
   readonly holds: readonly HeldStore[];
 }
 
+/** What of a writer says which stores its rows go into. */
+export type WriterStores = Pick<Writer, "kind" | "holds">;
+
 /** Where a command runs and as whom: its writer, its store folder, and its relay. */
-export interface Place extends Omit<Writer, "holds" | "kind"> {
+export interface Place extends Omit<Writer, keyof WriterStores> {
   readonly folder: StoreFolder;
   readonly relay: RelayAddress;
 }
@@ -259,9 +263,9 @@ export const writeTo = async (
 export const serveRelay = async (
   ctx: Context,
   from: FilePath,
-  port: number,
+  port: RelayPort,
   started: (address: RelayAddress) => void,
-): Promise<CommandResult<{ readonly port: number }>> => {
+): Promise<CommandResult<{ readonly port: RelayPort }>> => {
   const root = await rootOf(ctx, from);
   if (!root.success) {
     return root;

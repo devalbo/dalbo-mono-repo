@@ -1,3 +1,5 @@
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
 import type { LockHold, LockPort } from "../stores/lockHeld.ts";
 import type { DurationMs } from "../kinds/brands.ts";
 import type { LockWait, LockWaitMs } from "../stores/lockWait.ts";
@@ -7,7 +9,8 @@ import type { Clock } from "./clock.ts";
 /** What every lock is timed and refused by, the folder's and SQLite's alike (slice-033 and 033a's contracts). */
 
 /** Whose lock was held past its wait: `StoreLocked`'s `held`, so its message names the right one. */
-export type HeldLock = "folder" | "sqlite";
+export const heldLockSchema = z.enum(["folder", "sqlite"]);
+export type HeldLock = Inferred<typeof heldLockSchema>;
 
 /** What `StoreLocked` says of itself, whichever lock it was. */
 export interface StoreLockedOf {

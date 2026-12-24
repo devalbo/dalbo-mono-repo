@@ -1,4 +1,4 @@
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords, type CheckExit } from "dalbo-brands";
 import {
   type FilePath,
   type FileText,
@@ -7,8 +7,16 @@ import {
   type FieldName,
   fieldNameSchema,
   type KeptOf,
+  type MeasureValue,
+  measureValueSchema,
 } from "dalbo-facts";
-import { cliWordSchema, commandLineSchema, quoted, splitWords } from "../cli/words.ts";
+import {
+  cliWordSchema,
+  type CommandLine,
+  commandLineSchema,
+  quoted,
+  splitWords,
+} from "../cli/words.ts";
 import { rowsOf } from "../commands/store/importRows.ts";
 import { MANIFEST } from "../facts/export/manifest.ts";
 import { filesOf } from "../facts/export/zip.ts";
@@ -34,80 +42,83 @@ export interface Given {
 /** What the check found: refused, with why; or its lines, and how many rows it would change. */
 export type Checked =
   | { readonly is: "refused"; readonly why: ShownWords }
-  | { readonly is: "read"; readonly lines: readonly ShownWords[]; readonly changed: number };
+  | { readonly is: "read"; readonly lines: readonly ShownWords[]; readonly changed: MeasureValue };
 
-/** A field's text, and what the scrubber would make of it. */
-type Judge = (text: string) => string;
+type Fact = KeptOf<DalboFacts>["fact"];
+type Ran = Extract<Fact, { readonly type: "commandRan" }>;
+type Started = Extract<Fact, { readonly type: "runStarted" }>;
+type Ended = Extract<Fact, { readonly type: "runEnded" }>;
 
-/** A line kept whole (`commandTyped`, `resolvedToCommand`), judged as its program's. */
-const asLine: Judge = (text) => scrubLine(commandLineSchema.parse(text));
+/** Whether the scrubber would change a text judged by its shape alone. */
+const textChanges = (text: CommandLine | Ran["invokedBecause"] | Ended["errorMessage"]): boolean =>
+  text !== null && scrubText(text) !== text;
 
-/** A block as its run keeps it: its name and `--`, then each line, judged as its own. */
-const asTargets: Judge = (text) => {
-  const words = splitWords(commandLineSchema.parse(text));
-  if (words === null) return scrubText(text);
-  // Its name and `--` as they are; each line after, judged as its own.
-  return words
-    .map((word, at) => quoted(cliWordSchema.parse(at < 2 ? word : asLine(word))))
-    .join(" ");
+/** Whether it would change a line kept whole (`commandTyped`, `resolvedToCommand`), judged as its program's. */
+const lineChanges = (text: Ran["commandTyped"] | Ran["resolvedToCommand"]): boolean => {
+  if (text === null) return false;
+  const line = commandLineSchema.parse(text);
+  return scrubLine(line) !== line;
 };
 
-/** The fields a row of each kind holds that the scrubber judges, and how. */
+/** Whether it would change a block as its run keeps it: its name and `--`, then each line, judged as its own. */
+const targetsChange = (text: Started["targetsTyped"]): boolean => {
+  const line = commandLineSchema.parse(text);
+  const words = splitWords(line);
+  if (words === null) return textChanges(line);
+  // Its name and `--` as they are; each line after, judged as its own.
+  const kept = words.map((word, at) =>
+    quoted(at < 2 ? word : cliWordSchema.parse(scrubLine(commandLineSchema.parse(word)))),
+  );
+  return kept.join(" ") !== line;
+};
+
+/** The fields a row of each kind holds that the scrubber judges, and whether it would change each. */
 const fieldsOf = (
-  fact: KeptOf<DalboFacts>["fact"],
-): readonly {
-  readonly field: FieldName;
-  readonly text: string | null;
-  readonly judge: Judge;
-}[] => {
+  fact: Fact,
+): readonly { readonly field: FieldName; readonly changes: boolean }[] => {
   if (fact.type === "commandRan") {
     return [
-      { field: fieldNameSchema.parse("commandTyped"), text: fact.commandTyped, judge: asLine },
+      { field: fieldNameSchema.parse("commandTyped"), changes: lineChanges(fact.commandTyped) },
       {
         field: fieldNameSchema.parse("resolvedToCommand"),
-        text: fact.resolvedToCommand,
-        judge: asLine,
+        changes: lineChanges(fact.resolvedToCommand),
       },
-      {
-        field: fieldNameSchema.parse("invokedBecause"),
-        text: fact.invokedBecause,
-        judge: scrubText,
-      },
+      { field: fieldNameSchema.parse("invokedBecause"), changes: textChanges(fact.invokedBecause) },
     ];
   }
   if (fact.type === "runStarted") {
     return [
-      { field: fieldNameSchema.parse("targetsTyped"), text: fact.targetsTyped, judge: asTargets },
+      { field: fieldNameSchema.parse("targetsTyped"), changes: targetsChange(fact.targetsTyped) },
     ];
   }
   if (fact.type === "runEnded") {
     return [
-      { field: fieldNameSchema.parse("errorMessage"), text: fact.errorMessage, judge: scrubText },
+      { field: fieldNameSchema.parse("errorMessage"), changes: textChanges(fact.errorMessage) },
     ];
   }
   return [];
 };
 
 /** The fields of a fact the scrubber would change. */
-const changedIn = (fact: KeptOf<DalboFacts>["fact"]): readonly FieldName[] =>
-  fieldsOf(fact).flatMap(({ field, text, judge }) =>
-    text !== null && judge(text) !== text ? [field] : [],
-  );
+const changedIn = (fact: Fact): readonly FieldName[] =>
+  fieldsOf(fact).flatMap(({ field, changes }) => (changes ? [field] : []));
 
-const refused = (why: string): Checked => ({ is: "refused", why: shownWords(why) });
+const refused = (why: ShownWords): Checked => ({ is: "refused", why });
+
+const unreadable = (file: FilePath): ShownWords => shownWords(`${file} can't be read`);
 
 /** An export's rows: counted by kind, each change named by its kind, its fact's id and its field. */
 const exportRead = (
   zip: Uint8Array,
-): { counts: readonly ShownWords[]; changes: readonly ShownWords[] } | string => {
+): { counts: readonly ShownWords[]; changes: readonly ShownWords[] } | ShownWords => {
   const files = filesOf(zip);
-  if (files.is === "refused") return `the export can't be read: ${files.why}`;
+  if (files.is === "refused") return shownWords(`the export can't be read: ${files.why}`);
   // Its manifest set aside: the check reads its rows, whatever dalbo wrote it.
   const kinds = files.files.filter(({ name }) => name !== MANIFEST);
   const read = rowsOf(new Map(kinds.map(({ name, bytes }) => [name, bytes])));
-  if (read.is === "refused") return `the export can't be read: ${read.why}`;
+  if (read.is === "refused") return shownWords(`the export can't be read: ${read.why}`);
   const rows = [...read.rows.byAuthor.values()].flat();
-  if (rows.length === 0) return "the export has no row, so nothing was looked at";
+  if (rows.length === 0) return shownWords("the export has no row, so nothing was looked at");
   const counts = read.rows.counts
     .filter(({ count }) => count > 0)
     .map(({ type, count }) => shownWords(`  ${type}: ${String(count)}`));
@@ -124,8 +135,8 @@ interface FileRead {
   readonly changes: readonly ShownWords[];
 }
 
-const pendingRead = ({ file, text }: Given): FileRead | string => {
-  if (text === null) return `${file} can't be read`;
+const pendingRead = ({ file, text }: Given): FileRead | ShownWords => {
+  if (text === null) return unreadable(file);
   let rows = 0;
   const changes = text.split("\n").flatMap((line, at) => {
     const row = line === "" ? null : pendingRowOf(fileTextSchema.parse(line));
@@ -137,12 +148,27 @@ const pendingRead = ({ file, text }: Given): FileRead | string => {
 };
 
 /** A text file (a message on `records`), judged by shape: counted by file, a change by line and kind (slice-024, A3). */
-const textRead = ({ file, text }: Given): FileRead | string => {
-  if (text === null) return `${file} can't be read`;
-  if (text === "") return `${file} is empty, so nothing was looked at`;
+const textRead = ({ file, text }: Given): FileRead | ShownWords => {
+  if (text === null) return unreadable(file);
+  if (text === "") return shownWords(`${file} is empty, so nothing was looked at`);
   const changes = shownIn(file, text).map((line) => shownWords(line));
   return { count: shownWords(`  ${file}: ${String(linesOf(text).length)} lines`), changes };
 };
+
+/** What was read, then each change, or that there's none. */
+const readOf = (counts: readonly ShownWords[], changes: readonly ShownWords[]): Checked => ({
+  is: "read",
+  lines: [
+    ...counts,
+    shownWords(
+      changes.length === 0
+        ? "nothing it would change"
+        : `it would change ${String(changes.length)}:`,
+    ),
+    ...changes,
+  ],
+  changed: measureValueSchema.parse(changes.length),
+});
 
 /**
  * The check over an export's bytes, pending files and text files (Design 4; C3, an empty read judged
@@ -158,7 +184,7 @@ export const checkOf = (
   if (zip === null) {
     return pending.length === 0
       ? textsOnly(texts)
-      : refused("a pending file is read beside an export");
+      : refused(shownWords("a pending file is read beside an export"));
   }
   const fromExport = exportRead(zip);
   if (typeof fromExport === "string") return refused(fromExport);
@@ -168,36 +194,31 @@ export const checkOf = (
   if (why !== undefined) return refused(why);
   const files = [...fromPending, ...fromTexts].filter((read) => typeof read !== "string");
   const changes = [...fromExport.changes, ...files.flatMap(({ changes: each }) => each)];
-  const lines: readonly (ShownWords | string)[] = [
-    "rows read, by kind:",
-    ...fromExport.counts,
-    ...(files.length === 0 ? [] : ["by file:", ...files.map(({ count }) => count)]),
-    changes.length === 0 ? "nothing it would change" : `it would change ${String(changes.length)}:`,
-    ...changes,
-  ];
-  return { is: "read", lines: lines.map((line) => shownWords(line)), changed: changes.length };
+  return readOf(
+    [
+      shownWords("rows read, by kind:"),
+      ...fromExport.counts,
+      ...(files.length === 0 ? [] : [shownWords("by file:"), ...files.map(({ count }) => count)]),
+    ],
+    changes,
+  );
 };
 
 /** Text files alone, no export: each changed line named by its file and line, the files counted. */
 const textsOnly = (texts: readonly Given[]): Checked => {
   if (texts.length === 0)
-    return refused("nothing given to read: an export, or --text and its files");
+    return refused(shownWords("nothing given to read: an export, or --text and its files"));
   const read = texts.map((given) => textRead(given));
   const why = read.find((each) => typeof each === "string");
   if (why !== undefined) return refused(why);
   const changes = read
     .filter((each) => typeof each !== "string")
     .flatMap(({ changes: each }) => each);
-  const lines: readonly (ShownWords | string)[] = [
-    `${String(texts.length)} files read`,
-    changes.length === 0 ? "nothing it would change" : `it would change ${String(changes.length)}:`,
-    ...changes,
-  ];
-  return { is: "read", lines: lines.map((line) => shownWords(line)), changed: changes.length };
+  return readOf([shownWords(`${String(texts.length)} files read`)], changes);
 };
 
 /** The check's exit: 0 when it read rows and would change none, 1 when it would change some, 2 refused. */
-export const exitOf = (checked: Checked): 0 | 1 | 2 => {
+export const exitOf = (checked: Checked): CheckExit => {
   if (checked.is === "refused") return 2;
   return checked.changed === 0 ? 0 : 1;
 };

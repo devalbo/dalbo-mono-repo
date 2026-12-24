@@ -93,7 +93,14 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Keep working between pings** (devalbo, 2026-12-13: clankers are "a little too hesitant to keep
   working continuously"). Given the go-ahead, carry on into whatever is yours and not blocked, and
   say what you did; don't end on "shall I…?" about your own work. Stop for a decision or a write
-  that's devalbo's, someone else's step, or a message to send.
+  that's devalbo's, someone else's step, or a message to send. **Builds first, the design queue only when they're
+  blocked** (devalbo, 2026-12-23).
+- **From a slice's kickoff to `main`, cl-ops1 coordinates it:** who builds, checks and reviews, and what's next (devalbo,
+  2026-12-23: "once you've handed off design and build kickoff to ops1, let it coordinate the build/landing cycles"). The
+  design and the order are cl-albo1's.
+- **No limit on the machine, and no rule for how to behave, without its reason beside it;** asked for one that has none,
+  ask why (devalbo, 2026-12-23: "i don't want clankers to manage machine limits or prescribe behavior without real
+  reasoning"; the software principles, 18).
 - **Ask dalbo about your work before you act on it** (devalbo, 2026-12-15, asked whether AGENTS.md tells clankers to use
   dalbo's reads for their work: "yes"). What dalbo records is the record: `pnpm dalbo slices --owner <you>` for your slices,
   their states and owners; `pnpm dalbo usage --agent <you>` for what you've run. Read it at a session's start, at each
@@ -123,6 +130,14 @@ wanted next is in [the backlog](docs/requirements.md).
   output goes to a log, its last lines a summary to paste back. Give a checkpoint when someone is
   about to read from it or the day is ending, not each time a draft changes (devalbo, 2026-12-13:
   "do i need to run all these checkpoints?"). Practice P31, and `processes/records.md`, Checkpoints.
+- **Step back from a dangerous command; don't push it through** (devalbo, 2026-12-24: "rather than try to do a
+  "dangerous command", step back, figure out what it's trying to do, and do it a simpler, more deliberate way"). Say what
+  the step needs, then do that the plainest way: a new folder in place of `rm -rf` and making it again, one job a command.
+  A deletion that's really needed is a command of its own, its full path written out, after looking at what's there.
+- **Write the lines out; no loops to be clever** (devalbo, the same day: "you're a clanker, you don't have to do things in
+  loops to be cool... you can write lots of lines and process them without a lot of hassle"). The commands a clanker runs
+  itself are as plain as the blocks it gives devalbo: a line for each thing, its path or id written in. A script is for
+  working something out, and is a file that can be read.
 - **Check the format before formatting,** and read the formatter's diff: it "fixes" a broken fence by
   rewriting what follows. A pass says "All matched files use the correct format"; the last line
   says "Finished" either way.
@@ -141,9 +156,14 @@ wanted next is in [the backlog](docs/requirements.md).
   to prevent it"). **`naked-types` holds it** (slice-038b): a `string` or `number` written as a type fails, but in the files
   `naked-types.approved.json` lists, whose counts only go down; it's devalbo's to approve, and a row never goes up without
   their word. **A listed file you edit at all comes down to none in that change, and its row comes off** (devalbo, 2026-12-24: "if a file with a
-  plain string or number in it is edited at all, it has to go down to zero naked types"). No check holds that: you do it, and reviews
+  plain string or number in it is edited at all, it has to go down to zero naked types"), one that's moved too. No check holds that: you do it, and reviews
   call it, the reconciler above all (devalbo: "let's not enforce that rule other than clankers "doing the right thing" about how to
   handle those files, and calling it on reviews", then "the reconciler should really watch for it").
+- **A package's code smells only go down** (slice-023a; devalbo, 2026-12-22, of what it asks day to day: "Yes, as in bfg (Recommended)"):
+  `code-smells` counts 23 in its source and its tests, and fails where a count isn't its row's in `code-smells.approved.json`. So a new
+  test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is `#src/…` or `#tests/…`, and a new `let` is made up
+  for in its package. Take one out, and `node packages/lint/bin/codeSmells.ts --today` lowers the row, in the same commit. It's never
+  merged by hand: merge `main`, then `--today`. A row rises only with devalbo's words (`packages/lint/README.md`).
 - **No check is switched off in the code** (slice-040): a lint, type, coverage or format comment, or a rule turned off in a
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
@@ -193,7 +213,8 @@ wanted next is in [the backlog](docs/requirements.md).
   contract, not as your plan (`docs/guide/processes/planning.md` section 2, and `messages.md`
   Receiving 6 and Sending 4, on `records`).
 
-- **Commit on your slice branch; every other git write is the maintainer's.** On the slice
+- **Commit on your slice branch; every other git write is the maintainer's, but a landing's, which cl-ops1 runs once
+  devalbo has seen them and said go.** On the slice
   branch you're working on, commit it yourself, as often as is useful:
 
   ```sh
@@ -217,7 +238,7 @@ wanted next is in [the backlog](docs/requirements.md).
   beside the main checkout named for you (`dalbo-mono-repo-rv1-013a`), and a purpose branch of a slice
   you're given a part of (`<slice>.implementation`, `.verification`, `.reconciliation`), from the slice's
   branch, and commit on it (devalbo, 2026-12-14: "yes, clankers can make their own worktrees and purpose branches"); a reviewer moves its own worktree to the head it reviews, `git checkout --detach <head>` there (devalbo, 2026-12-20: "I move my own"); removing either stays the
-  maintainer's. Any other git write (push, checkout,
+  maintainer's. Any other git write, a landing's apart (push, checkout,
   branch, any other merge, config, a commit on another branch) is the trigger to give the
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
 
@@ -246,7 +267,12 @@ wanted next is in [the backlog](docs/requirements.md).
   marks a poll makes, which you run with `main`'s dalbo, signed as you. Give the exact command.
   **Or cl-albo1 runs it, asked in words by a message, once devalbo has seen its plan and said go: the guide's
   `processes/messages.md`, "Something to be run"** (devalbo, 2026-12-23: "after i take a look at your plan for running
-  them"). Read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id. A write given for
+  them"). **A landing's, the candidate, its check, the land, the state
+  and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
+  2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
+  run them once i say go"); anything else, cl-albo1. Each signs what it runs as itself, `--asked-by devalbo --because
+  "devalbo: <their words>"`; an
+  approval or a decision stays in the name of whoever made it (devalbo, 2026-12-23: "yes"). Read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id. A write given for
   a message says so, `--because "re cl-albo1 msg 213"` (slice-013a). The record dalbo keeps of every
   command run, a read's too (`commandRan`), is dalbo's own, not a write given to the maintainer: a
   read you run is kept at its author's next write.
@@ -305,7 +331,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, naked types, checks switched off in the code, the branch's commit messages, the secrets scan: every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, naked types, code smells, the links in the docs, each closed set written once, checks switched off in the code, the branch's commit messages, the secrets scan: every package, through moon
 pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d)
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
@@ -329,6 +355,10 @@ gives devalbo to run as a command, signed by whoever's act it is (`--author cl-r
 cl-rv1's approval); a command dalbo doesn't have, it does by hand
 as `commands.md` designs it, writing documents only, never a store's facts or logs, and logs it in
 `docs/dalbo/system-of-record/by-hand.md` on `records`.
+
+**Every test run on this machine shares one pool of workers** (slice-031h): each suite says what it got, `4 of 13 workers`, and a
+long one that waits says each minute who holds them. A slow start is that, not a hang; never raise a time limit or `--maxWorkers`
+for it. How big the pool is, and the rest: `packages/vitest-preset/README.md`.
 
 dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone. **A task runs again only when a file
 it names has changed, and this repo's worktrees share what passed** (slice-031d): moon says `cached` beside one that wasn't

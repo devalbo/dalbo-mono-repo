@@ -5,20 +5,21 @@ import type { Rewriter } from "../facts/migrating/rewrite.ts";
 import type {
   Rewrite,
   Agent,
+  Clock,
   LockHold,
   RelayAddress,
   DalboFacts,
   FactStore,
   StoreFolder,
   StoreType,
+  RelayPort,
+  DatabaseStore,
 } from "dalbo-facts";
 import type { BroughtUp } from "../facts/layout/bringUp.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "../facts/layout/make.ts";
 import type { Rebuilding } from "../facts/layout/rebuild.ts";
-import type { Kept } from "../facts/layout/setUp.ts";
 import type { OldRows } from "../facts/migrating/classify.ts";
-import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen, JudgedStore } from "../facts/layout/version.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
 
@@ -40,7 +41,7 @@ export interface FolderPorts {
    */
   readonly holdingLock: HoldingLock;
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
-  readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;
+  readonly make: (folder: StoreFolder, store: DatabaseStore, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
   readonly fillSqlite: (folder: StoreFolder) => Promise<Filling>;
   /** The JSON store's folder, `<root>/store`, made where the judged config says, or left as it is. */
@@ -54,18 +55,18 @@ export interface FolderPorts {
   /** Writes the folder's config whole, renamed over the old (choice 10). */
   readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** One store backed up under `backups/` beside the folder, `-partial` until whole (choice 8). */
-  readonly backUp: (folder: StoreFolder, of: BackupOf, now: number) => Promise<BackupPath>;
+  readonly backUp: (
+    folder: StoreFolder,
+    of: BackupOf,
+    now: ReturnType<Clock["now"]>,
+  ) => Promise<BackupPath>;
   /** This repo's backups of one store: whole ones oldest first, and any left partway. */
   readonly backups: (folder: StoreFolder, of: BackupOf) => Promise<Backups>;
   /**
    * One store brought up to this dalbo's version (Design 2, its 4 and 5): SQLite's migrations run;
    * each author's Evolu database opened and one fact type listed. Evolu's authors, SQLite's none.
    */
-  readonly bringUp: (
-    folder: StoreFolder,
-    store: "sqlite" | "evolu",
-    by: Rewriter,
-  ) => Promise<BroughtUp>;
+  readonly bringUp: (folder: StoreFolder, store: DatabaseStore, by: Rewriter) => Promise<BroughtUp>;
   /**
    * The JSON store's logs at `root` read, and its old rows rewritten into this dalbo's schema
    * through its journal, before its config's claim is moved (slice-012c, Design 7, A and R8);
@@ -77,7 +78,7 @@ export interface FolderPorts {
    * A version-1 store's rows, for its rebuild (slice-003a2a, implementation 5), changing none of
    * its bytes: SQLite's from a copy; Evolu's, every author's database together.
    */
-  readonly readOld: (folder: StoreFolder, store: RebuiltStore) => Promise<OldRows>;
+  readonly readOld: (folder: StoreFolder, store: DatabaseStore) => Promise<OldRows>;
   /** The folder's rebuild: its files beside the stores, and the moves (implementation 5). */
   readonly rebuilding: (folder: StoreFolder) => Rebuilding;
 }
@@ -96,6 +97,10 @@ export interface StoreChoice {
   readonly stillCurrent: StillCurrent;
 }
 
+/** What of the choice the JSON store is opened with, and what Evolu is. */
+export type JsonChoice = Pick<StoreChoice, "author" | "held" | "stillCurrent">;
+export type EvoluChoice = Pick<StoreChoice, "author" | "relay">;
+
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
 export interface Facts extends FolderPorts {
   /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
@@ -109,24 +114,18 @@ export interface Facts extends FolderPorts {
    * Opens the JSON store as `author`, as the trio takes it: with its writes under a hold, which its
    * writes use when it's given one (slice-003a3, chosen 2).
    */
-  readonly openJson: (
-    store: JudgedStore,
-    as: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
-  ) => Promise<JsonStore<DalboFacts>>;
+  readonly openJson: (store: JudgedStore, as: JsonChoice) => Promise<JsonStore<DalboFacts>>;
   /**
    * Opens Evolu as parity takes it: every author's database read together, with no lock of its own,
    * since parity's order holds; `open`, of kind `evolu`, is this under the folder's lock (slice-033, C18).
    */
-  readonly openEvolu: (
-    store: JudgedStore,
-    as: Pick<StoreChoice, "author" | "relay">,
-  ) => Promise<FactStore<DalboFacts>>;
+  readonly openEvolu: (store: JudgedStore, as: EvoluChoice) => Promise<FactStore<DalboFacts>>;
   /** The authors with an Evolu database in the judged folder's Evolu store. */
   readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
-    port: number,
+    port: RelayPort,
     started: (address: RelayAddress) => void,
   ) => Promise<void>;
 }

@@ -13,6 +13,9 @@ import {
   JSONL_FS,
   type StoreFolder,
   storeFolderSchema,
+  type FilePath,
+  filePathSchema,
+  durationMsSchema,
 } from "dalbo-facts";
 import { jsonRootSchema } from "dalbo-store-json";
 import { sliceAddedFact, wsAt } from "dalbo-facts/shared-test";
@@ -74,16 +77,15 @@ describe("factsOver", () => {
   });
 
   it("opens Evolu with a test's wait for its relay, given one (slice-022a, A17)", async () => {
-    const store = await factsOver(factsGiven({ stopper: stopper(), syncWaitMs: 300 })).open(
-      await judgedAt(await freshFolder()),
-      {
-        kind: "evolu",
-        author: agentSchema.parse("agent-a"),
-        relay: relayAddressSchema.parse(wsAt("localhost:9/")),
-        held: null,
-        stillCurrent: JUST_BUILT,
-      },
-    );
+    const store = await factsOver(
+      factsGiven({ stopper: stopper(), syncWaitMs: durationMsSchema.parse(300) }),
+    ).open(await judgedAt(await freshFolder()), {
+      kind: "evolu",
+      author: agentSchema.parse("agent-a"),
+      relay: relayAddressSchema.parse(wsAt("localhost:9/")),
+      held: null,
+      stillCurrent: JUST_BUILT,
+    });
     expect(await store.list("sliceAdded")).toEqual([]);
     await store[Symbol.asyncDispose]();
   });
@@ -159,7 +161,7 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
 });
 
 /** The trio's config, its JSON store's root `root`. */
-const trioAt = (root: string): StoreConfig => {
+const trioAt = (root: FilePath): StoreConfig => {
   const config = configOf("trio");
   return storeConfigSchema.parse({
     ...config,
@@ -183,7 +185,7 @@ describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => 
     const judged = judgedStoreOf(
       folder,
       { is: "current" },
-      trioAt(join(folder, "..", "records-trio")),
+      trioAt(filePathSchema.parse(join(folder, "..", "records-trio"))),
     );
     const facts = parityOver(factsOver(factsGiven({ stopper: stopper() })));
     const trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
@@ -204,7 +206,7 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
   it("opens it at the root its judged config names, its lock the store folder's", async () => {
     const folder = await freshFolder();
     await mkdir(folder, { recursive: true });
-    const root = join(folder, "..", "records");
+    const root = filePathSchema.parse(join(folder, "..", "records"));
     const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
     const store = await factsOver(factsGiven({ stopper: stopper() })).open(judged, JSON_CHOICE);
     const fact = sliceAddedFact();
@@ -217,7 +219,7 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
   it("says a torn last line through what it's given, once a command however often it's read", async () => {
     const folder = await freshFolder();
     await mkdir(folder, { recursive: true });
-    const root = join(folder, "..", "records");
+    const root = filePathSchema.parse(join(folder, "..", "records"));
     const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
     const said: Message[] = [];
     const facts = factsOver(

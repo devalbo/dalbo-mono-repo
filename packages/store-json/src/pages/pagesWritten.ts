@@ -37,12 +37,14 @@ export interface PagePorts {
   readonly featureFlags: PageFlags;
 }
 
+type PageWriting = Pick<PagePorts, "ops" | "pages">;
+
 /**
  * One page's text written, synced, if the write check lets it be (`mayWrite`); said by
  * `said` and false, when it isn't.
  */
 export const written = async (
-  { ops, pages }: Pick<PagePorts, "ops" | "pages">,
+  { ops, pages }: PageWriting,
   files: JsonFiles,
   { page, text }: PageMade,
   said: PageSaid,
@@ -97,7 +99,7 @@ export const pagesToWrite = async (
  * each one not written said by `said`, and left named. Those not written, in order.
  */
 export const rewritePages = async (
-  ports: Pick<PagePorts, "ops" | "pages">,
+  ports: PageWriting,
   files: JsonFiles,
   pages: readonly PagePath[],
   rows: readonly PageRow[],

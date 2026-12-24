@@ -9,6 +9,7 @@
 //
 // Exits 0 when it read and has nothing to say against it, 1 when it has, 2 when it can't read what it
 // was given, or was given nothing. Run from the repo's root.
+import { type CheckExit, type ShownWords, shownWords } from "dalbo-brands";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, readlink } from "node:fs/promises";
@@ -68,7 +69,7 @@ const nodeFiles: FilePorts = {
 const read = readAsCommitted(nodeFiles);
 
 /** A folder's names; none when it can't be listed, so what was named in it can't be read. */
-const namesIn = (folder: FilePath): Promise<readonly string[]> => readdir(folder).catch(() => []);
+const namesIn = (folder: FilePath) => readdir(folder).catch(() => []);
 
 /** A file's text, or null when it can't be read. */
 const given = (file: FilePath): Given => {
@@ -88,13 +89,18 @@ const zipAt = (path: FilePath): Uint8Array | null => {
   }
 };
 
+/** The pending files never held still. */
+const CHANGING = shownWords(
+  "scrubCheck: the pending files kept changing while they were read: run it again",
+);
+
 /** The lines on a stream, or nothing at all for none. */
-const write = (stream: NodeJS.WritableStream, lines: readonly string[]): void => {
+const write = (stream: NodeJS.WritableStream, lines: readonly ShownWords[]): void => {
   if (lines.length > 0) stream.write(`${lines.join("\n")}\n`);
 };
 
 /** What it says, on stdout, or on stderr when it couldn't look; and its exit. */
-const answer = (lines: readonly string[], exit: 0 | 1 | 2): void => {
+const answer = (lines: readonly ShownWords[], exit: CheckExit): void => {
   write(exit === 2 ? process.stderr : process.stdout, lines);
   process.exitCode = exit;
 };
@@ -102,12 +108,12 @@ const answer = (lines: readonly string[], exit: 0 | 1 | 2): void => {
 const files = async ({ zip, pending, texts }: Extract<Asked, { is: "files" }>): Promise<void> => {
   const bytes = zip === null ? null : zipAt(zip);
   if (zip !== null && bytes === null) {
-    answer([`scrubCheck: ${zip} can't be read`], 2);
+    answer([shownWords(`scrubCheck: ${zip} can't be read`)], 2);
     return;
   }
   const waiting = await pendingGiven({ names: namesIn, text: nodeFiles.text }, pending);
   if (waiting === "changing") {
-    answer(["scrubCheck: the pending files kept changing while they were read: run it again"], 2);
+    answer([CHANGING], 2);
     return;
   }
   const checked = checkOf(
@@ -116,7 +122,7 @@ const files = async ({ zip, pending, texts }: Extract<Asked, { is: "files" }>): 
     texts.map((file) => given(file)),
   );
   answer(
-    checked.is === "refused" ? [`scrubCheck: ${checked.why}`] : checked.lines,
+    checked.is === "refused" ? [shownWords(`scrubCheck: ${checked.why}`)] : checked.lines,
     exitOf(checked),
   );
 };
@@ -125,7 +131,7 @@ const asked = askedOf(process.argv.slice(2).map((word) => cliWordSchema.parse(wo
 if (asked.is === "files") {
   await files(asked);
 } else if (asked.is === "wrong") {
-  answer([USAGE], 2);
+  answer([shownWords(USAGE)], 2);
 } else if (asked.is === "repo") {
   const { lines, exit } = await repoScan({ gitList, read }, asked.list);
   answer(lines, exit);

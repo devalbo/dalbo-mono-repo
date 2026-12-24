@@ -114,3 +114,6 @@ export const lockedOver = ({ folder, held, lock, timing, lockWait }: Locking): L
       }),
   };
 };
+
+/** The two writes a store has for one held with others: its facts, and rows kept as they are. */
+export type HeldWrite = "writeHeld" | "keepHeld";
