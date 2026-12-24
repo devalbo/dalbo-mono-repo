@@ -35,6 +35,7 @@ const hostWith = (given: Partial<Host> = {}) => {
     pid: 412,
     home: () => home,
     cores: 14,
+    watches: true,
     files,
     say,
     atExit,
@@ -103,13 +104,19 @@ describe("a run's time, kept for the next", () => {
       const { host, atExit } = hostWith({ argv: [...RUN, ...args] });
       const had = withWorkers(root, "unit", CONFIG, host).test?.maxWorkers;
       const testResults = [{ startTime: 1000, endTime: 1000 + ms }];
-      const report = JSON.stringify({ startTime: 1000, testResults });
+      const report = JSON.stringify({ startTime: 1000, success: true, testResults });
       writeFileSync(join(numbers, "unit-tests.json"), report);
       atExit.mock.calls[0]?.[0]();
       return had;
     };
     const parts = [ran([], 60_000), ran(["one.test.ts"], 10), ran(["-t", "zzz"], 0)];
     expect([...parts, ran([], 60_000)]).toEqual([13, 4, 4, 7]);
+  });
+
+  it("isn't asked for more than its `--maxWorkers`", () => {
+    const { host, held } = hostWith({ argv: [...RUN, "--maxWorkers=6"] });
+    withWorkers(packageIn(SETTINGS), "stress", CONFIG, host);
+    expect(held.size).toBe(6);
   });
 
   it("ends well with no report left, and keeps no time", () => {
@@ -120,6 +127,8 @@ describe("a run's time, kept for the next", () => {
     expect(existsSync(join(root, ".check"))).toBe(false);
   });
 });
+
+const PLAIN = ["node", "/r/node_modules/vitest/vitest.mjs"];
 
 describe("what a config is loaded for", () => {
   it.each([
@@ -132,7 +141,11 @@ describe("what a config is loaded for", () => {
     { is: "listing", given: { argv: ["node", "/r/node_modules/vitest/vitest.mjs", "list"] } },
     { is: "listing", given: { argv: ["node", "/r/node_modules/knip/bin/knip.js"] } },
     { is: "listing", given: { argv: ["node"] } },
-    { is: "watching", given: { argv: ["node", "/r/node_modules/vitest/vitest.mjs"] } },
+    { is: "watching", given: { argv: PLAIN } },
+    { is: "watching", given: { argv: [...PLAIN, "--watch"], watches: false } },
+    { is: "watching", given: { argv: [...PLAIN, "watch"], watches: false } },
+    { is: "tests", given: { argv: PLAIN, watches: false } },
+    { is: "tests", given: { argv: [...PLAIN, "--no-watch"] } },
   ])("is $is, given $given", ({ is, given }) => {
     expect(loadedFor(hostWith(given).host)).toBe(is);
   });

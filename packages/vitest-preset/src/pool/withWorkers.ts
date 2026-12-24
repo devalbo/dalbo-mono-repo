@@ -1,7 +1,7 @@
 import { availableParallelism, homedir } from "node:os";
 import { basename, dirname } from "node:path";
 import { shownWords } from "dalbo-brands";
-import type { ViteUserConfig } from "vitest/config";
+import { configDefaults, type ViteUserConfig } from "vitest/config";
 import { z } from "zod";
 import type { PackageRoot } from "../preset.ts";
 import type { TestKind } from "../reports.ts";
@@ -9,7 +9,7 @@ import { POOL_FILES } from "./poolFiles.ts";
 import { gotLine, waitingLine } from "./said.ts";
 import { checkWorkersIn, machineSettingsIn, poolSizeOf, poolsOf } from "./settings.ts";
 import { askedBy, filesOf, keepUsual, partAsks, usualOf } from "./usualTime.ts";
-import { isWhole } from "./wholeRun.ts";
+import { isWhole, workersTyped } from "./wholeRun.ts";
 import { poolTaskSchema, workersSchema } from "./workerPool.contract.ts";
 import type { ConfigLoadedFor, Got, PoolClaim } from "./workerPool.contract.ts";
 import { claimWorkers } from "./workerPool.ts";
@@ -32,6 +32,8 @@ export interface Host {
   readonly pid: PoolClaim["pid"];
   readonly home: () => SlotPath;
   readonly cores: Workers;
+  /** Whether Vitest watches here where it isn't told: by its own default, in a terminal that a person has. */
+  readonly watches: boolean;
   readonly files: PoolFiles;
   readonly say: (line: ReturnType<typeof gotLine>) => void;
   readonly atExit: (last: () => void) => void;
@@ -43,6 +45,7 @@ export const THIS_HOST: Host = {
   pid: process.pid,
   home: homedir,
   cores: availableParallelism(),
+  watches: configDefaults.watch,
   files: POOL_FILES,
   say: (line) => {
     process.stderr.write(`${line}\n`);
@@ -65,6 +68,9 @@ const hadBy = ({ env }: Host) => {
 /** Vitest's own file, as Node is given it; knip, say, loads a config with another. */
 const VITEST = /[/\\]vitest(?:\.mjs)?$/u;
 
+const RUNS_ONCE = ["run", "--run", "--no-watch", "--watch=false"];
+const WATCHES = ["watch", "dev", "--watch", "-w"];
+
 /** What this process loads its config to do. */
 export const loadedFor = (host: Host): ConfigLoadedFor => {
   const [, program = "", ...args] = host.argv;
@@ -72,7 +78,9 @@ export const loadedFor = (host: Host): ConfigLoadedFor => {
   if (had !== undefined && had.pid !== host.pid) return "inside";
   if (!VITEST.test(program) || args[0] === "list" || host.env[ONLY_LISTS] !== undefined)
     return "listing";
-  return args.includes("run") || args.includes("--run") ? "tests" : "watching";
+  if (args.some((arg) => RUNS_ONCE.includes(arg))) return "tests";
+  const told = args.some((arg) => WATCHES.includes(arg));
+  return told || host.watches ? "watching" : "tests";
 };
 
 /** Its usual time kept as it ends; where it can't be, the one before stays, and no suite fails for it. */
@@ -91,9 +99,10 @@ const got = (root: PackageRoot, kind: TestKind, config: ViteUserConfig, host: Ho
   const rules = checkWorkersIn(repo);
   const poolSize = poolSizeOf(machineSettingsIn(home), host.cores);
   const pools = poolsOf(home, poolSize, rules);
-  const most = Math.min(...pools.map(({ size }) => size));
+  const args = host.argv.slice(2);
+  const most = Math.min(...pools.map(({ size }) => size), workersTyped(args) ?? poolSize);
   const files = filesOf(root, config);
-  const whole = isWhole(kind, host.argv.slice(2));
+  const whole = isWhole(kind, args);
   try {
     const { workers, claim, giveBack } = claimWorkers(pools, host.files, {
       ...(whole

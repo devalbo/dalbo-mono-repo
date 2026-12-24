@@ -1,4 +1,6 @@
+import { z } from "zod";
 import type { TestKind } from "../reports.ts";
+import { workersSchema } from "./workerPool.contract.ts";
 
 /** Words that leave none of a suite's tests out. */
 const LEAVES_NONE_OUT =
@@ -20,4 +22,12 @@ export const isWhole = (kind: TestKind, args: NodeJS.Process["argv"]) => {
       before.includes(arg) ||
       before.some((name) => name === args[at - 1]),
   );
+};
+
+const TYPED = z.templateLiteral(["--maxWorkers=", z.number()]);
+
+/** The `--maxWorkers=` a run is given, as `pnpm stress` gives one: Vitest goes by it, so the run claims no more (cl-rp1/556). */
+export const workersTyped = (args: NodeJS.Process["argv"]) => {
+  const typed = args.find((arg) => TYPED.safeParse(arg).success);
+  return workersSchema.safeParse(Number(typed?.split("=")[1])).data;
 };

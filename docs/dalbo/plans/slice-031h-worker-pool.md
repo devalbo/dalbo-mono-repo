@@ -147,6 +147,8 @@ The load is the mean of the one-minute load, read about each 13 s. The load befo
 - **No suite waits for more workers than it has files** (cl-vk7/472), and a run of part of a suite never waits, nor for more than 4.
 - **A suite's usual time is kept in a file of its own, by whole runs alone** (cl-rp1/542): it was read from the last report, which a run of
   one file or by `-t` writes over, so the next whole run took itself for short and had 1 worker.
+- **Three of cl-rp1/556's:** a whole run that failed keeps no time, as it may have ended at once; a run given `--maxWorkers=`, as
+  `pnpm stress` is, claims no more than that; and a plain `vitest` with no terminal claims, as Vitest doesn't watch there.
 - **The minute for a test that starts a program is held as the test runs,** and not by a test that reads the files: a setup file in every
   run refuses the program before it starts. It doesn't see one started in a hook, or by `exec` through `promisify`.
 - **More tests had less than the minute than Design 9 names:** 26 files, about 220 tests, most in `integration`, `seams` and the stores'.

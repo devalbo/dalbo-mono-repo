@@ -17,9 +17,10 @@ import { poolClaimSchema, type workersSchema } from "./workerPool.contract.ts";
 const timeSchema = counted("a moment in Vitest's report, in milliseconds", z.number());
 const filesSchema = counted("test files", z.number().int().nonnegative());
 
-/** As much of Vitest's JSON report as a usual time reads: when its run started, and each test file's start and end. */
+/** As much of Vitest's JSON report as a usual time reads: when its run started, whether it passed, and each test file's start and end. */
 const reportSchema = z.looseObject({
   startTime: timeSchema,
+  success: z.boolean(),
   testResults: z.array(z.looseObject({ startTime: timeSchema, endTime: timeSchema })),
 });
 
@@ -57,11 +58,14 @@ export const usualOf = (root: Folder, kind: TestKind): Ms | undefined => {
   }
 };
 
-/** A whole run's usual time kept, from the report it left: none from a report older than `since`, as a run that was stopped leaves. */
+/**
+ * A whole run's usual time kept, from the report it left. None from one that failed, which may have ended at once, as by an
+ * import that's broken (cl-rp1/556), nor from a report older than `since`, as a run that was stopped leaves.
+ */
 export const keepUsual = (root: Folder, kind: TestKind, since: Ms): void => {
   const report = readFileSync(join(root, testReportOf(kind)), "utf8");
-  const { startTime, testResults } = reportSchema.parse(JSON.parse(report));
-  if (startTime < since || testResults.length === 0) return;
+  const { startTime, success, testResults } = reportSchema.parse(JSON.parse(report));
+  if (!success || startTime < since || testResults.length === 0) return;
   const usualMs = testResults.reduce((sum, file) => sum + (file.endTime - file.startTime), 0);
   writeFileSync(usualFileOf(root, kind), JSON.stringify({ usualMs }));
 };

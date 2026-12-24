@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isWhole } from "../../../src/pool/wholeRun.ts";
+import { isWhole, workersTyped } from "../../../src/pool/wholeRun.ts";
 
 /** Whether a run is of its whole suite, by what Vitest was given (slice-031h; cl-rp1/542). */
 const QUICK = [
@@ -25,5 +25,14 @@ describe("a run of the whole suite", () => {
   it("is `scenarios-quick`'s own, by its project and tag, and not one file of them", () => {
     expect(isWhole("scenarios-quick", QUICK)).toBe(true);
     expect(isWhole("scenarios-quick", [...QUICK, "tx.feature"])).toBe(false);
+  });
+});
+
+describe("the workers a run is given", () => {
+  it("are its `--maxWorkers=`, and none where that's no number of them", () => {
+    expect(workersTyped(["run", "--maxWorkers=6"])).toBe(6);
+    expect(workersTyped(["run", "--maxWorkers=0"])).toBeUndefined();
+    expect(workersTyped(["run", "--maxWorkers=50%"])).toBeUndefined();
+    expect(workersTyped(["run"])).toBeUndefined();
   });
 });

@@ -112,6 +112,7 @@ const packageWith = (report: Parameters<typeof writeFileSync>[1]) => {
 };
 const LEFT = JSON.stringify({
   startTime: 1000,
+  success: true,
   testResults: [
     { name: "a.test.ts", startTime: 1000, endTime: 2000 },
     { name: "b.test.ts", startTime: 1000, endTime: 4000 },
@@ -131,9 +132,18 @@ describe("a suite's usual time, kept from its last whole run", () => {
     writeFileSync(join(root, ".check", "numbers", "unit-tests.json"), LEFT.replace("4000", "9000"));
     keepUsual(root, "unit", 1001);
     expect(usualOf(root, "unit")).toBe(4000);
-    const none = packageWith('{"startTime": 1000, "testResults": []}');
+    const none = packageWith('{"startTime": 1000, "success": true, "testResults": []}');
     keepUsual(none, "unit", 1000);
     expect(usualOf(none, "unit")).toBeUndefined();
+  });
+
+  it("stays as it was where the run failed", () => {
+    const root = packageWith(LEFT);
+    keepUsual(root, "unit", 1000);
+    const failed = LEFT.replace("true", "false").replace("4000", "1001");
+    writeFileSync(join(root, ".check", "numbers", "unit-tests.json"), failed);
+    keepUsual(root, "unit", 1000);
+    expect(usualOf(root, "unit")).toBe(4000);
   });
 
   it("is none where what's kept can't be read", () => {
