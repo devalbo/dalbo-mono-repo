@@ -12,7 +12,7 @@ import { everyPageOf, renderingOf } from "../../shared-test/rendering.ts";
 
 /**
  * Three kinds of page made up for the JSON store's own tests (slice-031b): one a slice; one a message; and one of a
- * message's answers, named by the message, which only the rows held can say (cl-rv1/380#2). `sliksPages` turns the
+ * message's answers, named by the message, which only the rows held can say (cl-rv1/380#2). `messagePages` turns the
  * last two off. Each says the rows it's made from, so a page from older rows reads differently.
  */
 
@@ -106,12 +106,12 @@ export const MADE_UP: PagesOfRows = {
 /** The made-up pages' own `made`, as a test asks for it. */
 export const pagesMade = (rows: readonly PageRow[]): readonly PageMade[] => MADE_UP.of(rows).made();
 
-/** The made-up pages, and `sliksPages` as said. */
-export const madeUp = (sliksPages = true): PagesGiven => ({
+/** The made-up pages, and `messagePages` as said. */
+export const madeUp = (messagePages = true): PagesGiven => ({
   pages: MADE_UP,
-  flags: () => () => Promise.resolve({ sliksPages }),
+  flags: () => () => Promise.resolve({ messagePages }),
 });
-export const jsonStorage = (sliksPages = true) => jsonStorageOf(madeUp(sliksPages));
+export const jsonStorage = (messagePages = true) => jsonStorageOf(madeUp(messagePages));
 export const pagePortsOver = pagePortsOf(madeUp());
 export const renderingOver = renderingOf(pagePortsOver);
 export const everyPageOver = everyPageOf(renderingOver);

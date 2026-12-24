@@ -2,7 +2,7 @@ import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "../../../src/adapters/parity.ts";
 import type { Facts } from "../../../src/adapters/ports.ts";
-import { slowOrFlags, slowRefused } from "../../../src/commands/store/refusals.ts";
+import { slowOrConfig, slowRefused } from "../../../src/commands/store/refusals.ts";
 import {
   StoreLocked,
   TEN_SECONDS,
@@ -62,7 +62,7 @@ describe("a close that fails after a command's refusal (C8)", () => {
       throw broken;
     });
     await expect(running).rejects.toBeInstanceOf(SuppressedError);
-    expect(slowOrFlags(broken)).toBeNull();
+    expect(slowOrConfig(broken)).toBeNull();
   });
 });
 

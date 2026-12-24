@@ -24,7 +24,7 @@ import {
 } from "dalbo-facts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema, nodeLock } from "dalbo-store-sqlite";
 import { holdingLock } from "../facts/layout/lock.ts";
-import { lookAt } from "../facts/layout/look.ts";
+import { configOf, lookAt } from "../facts/layout/look.ts";
 import {
   fillingSqlite,
   importingInto,
@@ -44,7 +44,9 @@ import {
   type JsonStore,
   openJsonStore,
 } from "dalbo-store-json";
-import { workspaceConfigAt } from "../workspace/workspaceConfig.ts";
+import { configOver } from "../workspace/workspaceConfig.ts";
+import { FEATURE_FLAGS } from "../workspace/sections/featureFlags.ts";
+import { nodeConfigFiles } from "./node/configFiles.ts";
 import { timingOf } from "../recording/usage/timingOf.ts";
 import type { FactsTimed } from "../recording/usage/lockTimings.contract.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
@@ -87,6 +89,7 @@ const openJson = (
   given: Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
+  const configAt = configOver(nodeConfigFiles, given.said);
   return root === null
     ? Promise.reject(new Error("the JSON store is opened only at a root its judged config names"))
     : openJsonStore(
@@ -98,7 +101,7 @@ const openJson = (
           timing: timingOf(given),
           lockWait: given.lockWait,
           said: given.said,
-          featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
+          featureFlags: () => configAt({ root, folder: judged.folder }).read(FEATURE_FLAGS),
           pages: PAGES,
           stillCurrent,
         },
@@ -179,6 +182,8 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
   const timing = timingOf(given);
   return {
     known: knownMigrations(DALBO_SQLITE.migrations),
+    configOf,
+    configAt: configOver(nodeConfigFiles, given.said),
     look: (folder) => lookAt(folder, lockWait, timing),
     holdingLock: holdingOver(lockWait, timing),
     make: (folder, store, author) => makeStore(folder, store, author, given),

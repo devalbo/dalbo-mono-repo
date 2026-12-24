@@ -278,6 +278,7 @@ export const fakeLayout = (
     layout,
     facts: {
       known,
+      configOf: () => Promise.resolve(layout.seen.config),
       look: () => ((layout.looks += 1), Promise.resolve(layout.seen)),
       holdingLock: <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
         const locked = new StoreLocked(folder, TEN_SECONDS.ms(), "folder");

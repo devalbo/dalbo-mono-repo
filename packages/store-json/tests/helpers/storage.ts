@@ -29,7 +29,7 @@ export const freshStorage: FreshStorage = () => {
       timing: NODE_TIMING,
       lockWait,
       said: () => {},
-      featureFlags: given.flags(ops),
+      featureFlags: given.flags(ops, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, () => {}),
       pages: given.pages,
       stillCurrent: STILL_CURRENT,
     };

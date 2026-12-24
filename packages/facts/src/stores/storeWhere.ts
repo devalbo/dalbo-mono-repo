@@ -42,6 +42,8 @@ export const STORE_FILES = {
   lock: "dalbo-store.lock",
   filling: "dalbo-store-filling",
   importing: "dalbo-store-importing",
+  /** The last right `config.json`, kept by dalbo (slice-043). */
+  configBackup: "dalbo-config.backup.json",
 } as const;
 export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
 

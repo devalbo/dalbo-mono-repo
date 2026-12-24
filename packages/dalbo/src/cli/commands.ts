@@ -37,6 +37,7 @@ import { RECEIPTS } from "../sliks/reads/receiptsCli.ts";
 import { STATUS } from "../sliks/reads/statusCli.ts";
 import { RX } from "../sliks/rxCli.ts";
 import { TX } from "../sliks/txCli.ts";
+import { CONFIG } from "../workspace/configCli.ts";
 import { RELAY } from "./relayCli.ts";
 import { cmdOf, USAGE_COMMAND } from "./runsCli.ts";
 import {
@@ -128,6 +129,7 @@ export const COMMANDS: readonly Declared[] = [
   INBOX,
   STATUS,
   POLL,
+  CONFIG,
   INIT,
   RELAY,
   USAGE_COMMAND,
@@ -147,6 +149,7 @@ const SLIKS_TOP = groupOf("sliks", SLIKS_GROUP);
 const POLL_TOP = commandOf("poll", POLL.parser);
 const INBOX_TOP = commandOf("inbox", INBOX.parser);
 const STATUS_TOP = commandOf("status", STATUS.parser);
+const CONFIG_TOP = commandOf("config", CONFIG.parser);
 const INIT_TOP = commandOf("init", INIT.parser);
 const RELAY_TOP = commandOf("relay", RELAY.parser);
 const USAGE_TOP = commandOf("usage", USAGE_COMMAND.parser);
@@ -164,7 +167,8 @@ export const ROOT = or(
   SLIKS_TOP,
   POLL_TOP,
   INBOX_TOP,
-  STATUS_TOP,
+  // Together, as Optique's `or()` takes fifteen at most.
+  or(STATUS_TOP, CONFIG_TOP),
   INIT_TOP,
   RELAY_TOP,
   USAGE_TOP,
@@ -191,6 +195,7 @@ const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
   [commandWords("poll"), POLL_TOP],
   [commandWords("inbox"), INBOX_TOP],
   [commandWords("status"), STATUS_TOP],
+  [commandWords("config"), CONFIG_TOP],
   [commandWords("init"), INIT_TOP],
   [commandWords("relay"), RELAY_TOP],
   [commandWords("usage"), USAGE_TOP],

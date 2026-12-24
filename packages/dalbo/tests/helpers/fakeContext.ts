@@ -28,7 +28,7 @@ import { fakeLayout } from "./fakeLayout.ts";
 import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "./git/scriptedGit.ts";
-import { jsonStorage } from "./jsonStores.ts";
+import { configIn, jsonStorage } from "./jsonStores.ts";
 import { type JsonStorage } from "dalbo-store-json/shared-test";
 import { importingIn } from "./jsonImporting.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
@@ -98,7 +98,6 @@ export interface Fake {
   readonly ctx: Context;
   readonly printed: ShownWords[];
   readonly layout: FakeLayout;
-  /** What was printed on stderr. */
   readonly printedError: ShownWords[];
   /** Each store opened, in order. */
   readonly opened: Opened[];
@@ -190,6 +189,7 @@ const factsOver = (
       noted(judged, { kind: JSONL_FS, author: as.author });
       return jsonOpened(json, judged, as);
     },
+    configAt: configIn(json),
     openEvolu: (judged, { author, relay }) => {
       noted(judged, { kind: "evolu", author, relay, held: null, stillCurrent: JUST_BUILT });
       return Promise.resolve(open("evolu", author));

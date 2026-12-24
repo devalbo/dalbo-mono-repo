@@ -240,7 +240,7 @@ export const renderWorld = (random: Random, records: Records, most: number): Ren
   return {
     ports: {
       pages: PAGES,
-      featureFlags: () => Promise.resolve({ sliksPages: true }),
+      featureFlags: () => Promise.resolve({ messagePages: true }),
       said: (words: Message) => {
         said.push(JSON.stringify(words));
       },

@@ -9,6 +9,7 @@ import { changedShown } from "../sliks/reads/changedCli.ts";
 import { owedShown } from "../sliks/reads/owedCli.ts";
 import { receiptsShown } from "../sliks/reads/receiptsCli.ts";
 import { shownOf } from "../sliks/rxCli.ts";
+import { faultLine } from "../workspace/configWords.ts";
 import { idle, type Polled, pollFor } from "./poll.ts";
 import { pollWords } from "./pollWords.ts";
 
@@ -32,12 +33,14 @@ export const partsOf = (polled: Polled): string =>
     `## your slices\n${changedShown(polled.changed)}`,
   ].join("\n\n");
 
-/** `dalbo poll <agent>|--self`: `--self` said first; then the parts, or the one line. */
+/** `dalbo poll <agent>|--self`: `--self` said first, then what's wrong with `config.json`, if anything is (slice-043); then the parts, or the one line. */
 export const POLL = recorded(nameOf("poll"), pollWords, async (ctx, asked, cwd) => {
   const who = agentAsked(ctx, "poll", asked.who);
   if (!who.success) return refuse(ctx, who.error);
   const { agent, said } = who.data;
   if (said !== null) ctx.print(shownWords(said));
+  const fault = faultLine(await ctx.workspaceConfig.judged());
+  if (fault !== null) ctx.print(ctx.say(fault));
   const show = (polled: Polled): void => {
     if (idle(polled)) ctx.print(shownWords(idleLine(agent, polled.lastSeen)));
     else ctx.print(shownWords(said === null ? partsOf(polled) : `\n${partsOf(polled)}`));

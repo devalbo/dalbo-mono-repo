@@ -1,6 +1,6 @@
 import type { Usage } from "../cli/words.ts";
 import { map, type Parser } from "@optique/core";
-import type { Context } from "../adapters/ports.ts";
+import type { CommandContext, Context } from "../adapters/ports.ts";
 import type { FilePath, CommandName } from "dalbo-facts";
 import { type Call, refuse } from "../cli/args.ts";
 import { checkMarked, knownCommand } from "./marks.ts";
@@ -9,7 +9,12 @@ import type { Why } from "./why.ts";
 
 /** What a command does with its options read: gives the exit code. */
 /** A command's body: what it was asked, where, and the usage, which a refusal of its own may print. */
-export type Body<T> = (ctx: Context, asked: T, cwd: FilePath, usage: Usage) => Promise<number>;
+export type Body<T> = (
+  ctx: CommandContext,
+  asked: T,
+  cwd: FilePath,
+  usage: Usage,
+) => Promise<number>;
 
 /** A command with its options read, ready to run: what the wrapper runs, given the words it was called with. */
 export type Bound = (ctx: Context, cwd: FilePath, call: Call) => Promise<number>;

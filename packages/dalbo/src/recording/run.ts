@@ -1,7 +1,7 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Usage } from "../cli/words.ts";
-import type { Context } from "../adapters/ports.ts";
+import type { CommandContext, Context } from "../adapters/ports.ts";
 import {
   type FilePath,
   StoreLocked,
@@ -20,6 +20,8 @@ import { lockedError, unwritableError } from "../commands/store/refusals.ts";
 import { bodyError, closeErrorOf } from "../facts/parity/bodyError.ts";
 import { isForEveryCommand } from "dalbo-store-sqlite";
 import { authorOf } from "../commands/storeChoice.ts";
+import { workspaceConfigFrom } from "../workspace/configPlace.ts";
+import { ConfigInvalid } from "../workspace/workspaceConfig.ts";
 import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";
 import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
@@ -150,9 +152,16 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
 /** How a refusal is said, and the exit it gives: the CLI's `refuse`, given by who runs a command. */
 export type Refuse = (ctx: Context, error: CommandError) => number;
 
+/** What's refused for every command, in its words; null for what isn't. */
+const saidOf = (error: unknown): CommandError | null => {
+  if (error instanceof ConfigInvalid) return error.refusal;
+  if (!isForEveryCommand(error)) return null;
+  return error instanceof StoreLocked ? lockedError(error) : unwritableError(error);
+};
+
 /**
  * `run`, a lock held past its wait said as the command's refusal, `STORE_LOCKED` (slice-033), and a
- * SQLite file that can't be written, `STORE_WRITE_FAILED` (slice-031a): once, here, for every command,
+ * SQLite file that can't be written, `STORE_WRITE_FAILED` (slice-031a), or no config to read a setting from, `CONFIG_INVALID` (slice-043): once, here, for every command,
  * wherever it met it: the look, the open, a list, a write, or the folder.
  */
 const saidWhenHeldOff = async (
@@ -164,9 +173,9 @@ const saidWhenHeldOff = async (
     return await run();
   } catch (thrown) {
     const error = bodyError(thrown);
-    if (!isForEveryCommand(error)) throw thrown;
+    const said = saidOf(error);
+    if (said === null) throw thrown;
     const closeError = closeErrorOf(thrown);
-    const said = error instanceof StoreLocked ? lockedError(error) : unwritableError(error);
     return refuse(ctx, { ...said, ...(closeError === null ? {} : { closeError }) });
   }
 };
@@ -181,13 +190,16 @@ export const runRecorded = async <T>(
   cwd: FilePath,
   ran: Ran,
   asked: T,
-  body: (ctx: Context, asked: T, cwd: FilePath, usage: Usage) => Promise<number>,
+  body: (ctx: CommandContext, asked: T, cwd: FilePath, usage: Usage) => Promise<number>,
   refuse: Refuse,
 ): Promise<number> => {
+  const workspaceConfig = workspaceConfigFrom(ctx, cwd);
   const author = authorOf(ctx, givenAuthor(asked));
   if (!author.success) {
     try {
-      return await saidWhenHeldOff(ctx, refuse, () => body(ctx, asked, cwd, ran.usage));
+      return await saidWhenHeldOff(ctx, refuse, () =>
+        body({ ...ctx, workspaceConfig }, asked, cwd, ran.usage),
+      );
     } finally {
       // asked and dropped, so the next command of a `dalbo cmd` has its own numbers alone
       ctx.lockTimes.take();
@@ -196,7 +208,7 @@ export const runRecorded = async <T>(
   const run = runOf(ctx, cwd, ran, author.data);
   let code: number | null = null;
   try {
-    const inner = { ...ctx, print: run.print, recording: run.recording };
+    const inner = { ...ctx, print: run.print, recording: run.recording, workspaceConfig };
     code = await saidWhenHeldOff(inner, refuse, () => body(inner, asked, cwd, ran.usage));
     return code;
   } finally {

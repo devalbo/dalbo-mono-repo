@@ -1,3 +1,4 @@
+import { CONFIG_COMMANDS } from "./commands/configCommands.ts";
 import { FACTS_COMMANDS } from "./commands/factsCommands.ts";
 import { EVERY_COMMAND, GROUPS, OPTIONS } from "./options.ts";
 import { catalogOf } from "./read.ts";
@@ -26,6 +27,7 @@ export const BUILT = [
   ...RUN_COMMANDS,
   ...SLIKS_COMMANDS,
   ...VIEW_COMMANDS,
+  ...CONFIG_COMMANDS,
 ] as const;
 
 /**

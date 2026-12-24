@@ -36,9 +36,9 @@ export interface PagesOfRows {
   readonly of: (rows: readonly PageRow[]) => PagesRead;
   /** Whether dalbo may write there, given what the file holds now; null, no file. */
   readonly mayWrite: (page: PagePath, present: FileText | null) => boolean;
-  /** Whether `sliksPages` turns this page off. */
+  /** Whether `messagePages` turns this page off. */
   readonly flagged: (page: PagePath) => boolean;
 }
 
 /** The one flag the store reads; `WorkspaceConfig`'s `featureFlags` is one. */
-export type PageFlags = () => Promise<{ readonly sliksPages: boolean }>;
+export type PageFlags = () => Promise<{ readonly messagePages: boolean }>;

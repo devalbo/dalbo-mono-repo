@@ -2,7 +2,7 @@ import type { Message } from "@optique/core/message";
 import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
 import type { StoreUnreadable } from "dalbo-store-json";
 import { RelaySlow } from "dalbo-store-evolu";
-import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
+import { ConfigInvalid } from "../../workspace/workspaceConfig.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
@@ -101,16 +101,6 @@ export const relaySlowRefusal = (error: RelaySlow): CommandResult<never> =>
     message`the relay at ${value(error.relay)} didn't answer within ${value(`${String(error.waitMs)} ms`)}, so other authors' facts may be missing${lineBreak()}nothing was written: run this again`,
   );
 
-/**
- * The feature flags not readable where slik pages render (slice-012f, answer 1): nothing written, the facts' write
- * undone in every store, the file to put right.
- */
-export const flagsRefusal = ({ file, why }: FlagsInvalid): CommandResult<never> =>
-  failed(
-    "FLAGS_INVALID",
-    message`${value(file)} can't be read as the feature flags: ${why}${lineBreak()}nothing was written: put it right, or remove it for every flag's default, and run it again`,
-  );
-
 /** `refusal`, with what a store's close threw after it, if one did: `closed`, in words. */
 export const closedAfter = (
   refusal: { readonly success: false; readonly error: CommandError },
@@ -131,15 +121,15 @@ export const refusedBy = (
   return closedAfter(refusal, closeErrorOf(thrown));
 };
 
-/** A relay silent past the wait, or the feature flags not readable, refused; null for anything else. */
-export const slowOrFlags = (error: unknown): CommandResult<never> | null => {
+/** A relay silent past the wait, or no config to read a setting from, refused; null for anything else. */
+export const slowOrConfig = (error: unknown): CommandResult<never> | null => {
   if (error instanceof RelaySlow) return relaySlowRefusal(error);
-  return error instanceof FlagsInvalid ? flagsRefusal(error) : null;
+  return error instanceof ConfigInvalid ? { success: false, error: error.refusal } : null;
 };
 
 /**
- * `run`, a relay silent past the wait refused as `relaySlowRefusal` says, and the feature flags not readable as
- * `flagsRefusal` does, for a command under its lock.
+ * `run`, a relay silent past the wait refused as `relaySlowRefusal` says, and no config to read a setting
+ * from as it says itself, for a command under its lock.
  */
 export const slowRefused = async <T>(
   run: () => Promise<CommandResult<T>>,
@@ -147,7 +137,7 @@ export const slowRefused = async <T>(
   try {
     return await run();
   } catch (thrown) {
-    return refusedBy(thrown, slowOrFlags);
+    return refusedBy(thrown, slowOrConfig);
   }
 };
 

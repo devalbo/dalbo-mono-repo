@@ -52,7 +52,7 @@ export interface JsonStorage {
 /** What the store is given of its pages: which there are, and the flags over its file operations. */
 export interface PagesGiven {
   readonly pages: PagesOfRows;
-  readonly flags: (ops: FileOps) => PageFlags;
+  readonly flags: (ops: FileOps, at: JsonPlace, say: (words: Message) => void) => PageFlags;
 }
 
 /** Passes: a store just made is still this dalbo's. */
@@ -82,15 +82,16 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
     ) => {
       last = memoryFileOps(files, refusing);
       if (stopAfter !== undefined) last.stopAfter(stopAfter);
+      const say = (words: Message) => {
+        said.push(words);
+      };
       const ports = {
         ops: last.ops,
         lock: lock.port,
         timing: timedBy(steppedClock()),
         lockWait: TEN_SECONDS,
-        said: (words: Message) => {
-          said.push(words);
-        },
-        featureFlags: given.flags(last.ops),
+        said: say,
+        featureFlags: given.flags(last.ops, at, say),
         pages: given.pages,
         stillCurrent,
       };
@@ -106,5 +107,5 @@ export const pagePortsOf =
     ops,
     said,
     pages: given.pages,
-    featureFlags: given.flags(ops),
+    featureFlags: given.flags(ops, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, said),
   });

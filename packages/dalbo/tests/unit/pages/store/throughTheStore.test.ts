@@ -10,7 +10,7 @@ import {
 } from "dalbo-store-json";
 import { sliceIdSchema, agentSchema } from "dalbo-facts";
 import { SLICES_PAGE, slicePageOf } from "../../../../src/pages/paths.ts";
-import { FLAGS_FILE } from "../../../../src/workspace/workspaceConfig.ts";
+import { CONFIG_FILE } from "../../../../src/workspace/config.contract.ts";
 import { JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
 import { jsonStorage, pagePortsOver } from "../../../helpers/jsonStores.ts";
 import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
@@ -76,12 +76,12 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
 });
 
 describe("what a staging leaves, and what it says", () => {
-  it("gives no slik page with sliksPages off", async () => {
+  it("gives no slik page with messagePages off", async () => {
     const storage = jsonStorage();
     logged(storage.files, EVERY_ROW);
     storage.files.set(
-      jsonPathSchema.parse(`${JSON_ROOT}/${FLAGS_FILE}`),
-      '{ "sliksPages": false }',
+      jsonPathSchema.parse(`${JSON_ROOT}/${CONFIG_FILE}`),
+      '{ "featureFlags": { "messagePages": false } }',
     );
     const store = await storage.open(AUTHOR);
     const pages = await store.staging((staged) => Promise.resolve(staged.pages));

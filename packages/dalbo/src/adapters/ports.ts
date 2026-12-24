@@ -22,6 +22,7 @@ import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
+import type { WorkspaceConfig } from "../workspace/configPorts.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -292,4 +293,9 @@ export interface Context extends ContextLockTimes, ContextCheckpoints {
   readonly recording?: Recording;
   /** The block a command runs in, as a line of `dalbo cmd`: its rows' `inRunId` (Design 11). */
   readonly inRun?: RunId;
+}
+
+/** What a declared command runs with: the context, and its workspace's config, from the folder it runs in (slice-043). */
+export interface CommandContext extends Context {
+  readonly workspaceConfig: WorkspaceConfig;
 }

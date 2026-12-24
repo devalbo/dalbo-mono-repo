@@ -14,7 +14,7 @@ import {
 } from "dalbo-facts";
 import { StoreUnreadable, type JsonStore, type JsonWritten, JournalLeft } from "dalbo-store-json";
 import { isForEveryCommand, type SqliteStore } from "dalbo-store-sqlite";
-import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
+import { ConfigInvalid } from "../../workspace/workspaceConfig.ts";
 
 /**
  * A write through two or three stores at once (slice-003a3, Design 5 and chosen 1): in what order,
@@ -36,14 +36,14 @@ export interface ParityParts<S extends FactSchemas<S>> {
 
 /**
  * Said as it is, whichever store found it: a word off the repo's list, a label its rules refuse, a
- * log's line gone bad, the store locked or not writable, or the feature flags not readable.
+ * log's line gone bad, the store locked or not writable, or no config to read a setting from.
  */
 const saidAsItIs = (thrown: unknown): boolean =>
   thrown instanceof ValueUnknown ||
   thrown instanceof LabelRefused ||
   thrown instanceof StoreUnreadable ||
   isForEveryCommand(thrown) ||
-  thrown instanceof FlagsInvalid;
+  thrown instanceof ConfigInvalid;
 
 /** What the JSON store threw, as the stores' refusal: held by it only when its own undo failed. */
 const jsonRefusal = (thrown: unknown): unknown =>

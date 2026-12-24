@@ -31,7 +31,7 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "dalbo-store-json";
 import { isForEveryCommand } from "dalbo-store-sqlite";
-import { closedAfter, refusedBy, slowOrFlags, logUnreadable } from "./store/refusals.ts";
+import { closedAfter, refusedBy, slowOrConfig, logUnreadable } from "./store/refusals.ts";
 import { closesSaid } from "../facts/parity/bodyError.ts";
 import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
@@ -93,7 +93,7 @@ export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreW
 export const NO_REPO_ID = repoIdSchema.parse("000000000000");
 
 /** The workspace at or above `from`, or why there's none. */
-const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FilePath>> => {
+export const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FilePath>> => {
   const root = await findRoot(ctx, from);
   return root === null
     ? failed(
@@ -231,7 +231,7 @@ export const withOpened = async <S extends AsyncDisposable, T>(
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreParityError) return parityRefusal(error, writer);
       if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
-      return slowOrFlags(error);
+      return slowOrConfig(error);
     });
   }
 };

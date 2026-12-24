@@ -43,7 +43,7 @@ export const rowsOf = (
 interface Rendering {
   readonly ports: SharedRenderPorts;
   readonly files: JsonFiles;
-  readonly sliksPages: boolean;
+  readonly messagePages: boolean;
   readonly settled: Map<PagePath, PageFound>;
 }
 
@@ -59,16 +59,16 @@ interface ToDo {
 
 /** Whether a page is rendered at all, by the flags. */
 const shownWith =
-  ({ flagged }: PagesOfRows, sliksPages: boolean) =>
+  ({ flagged }: PagesOfRows, messagePages: boolean) =>
   (page: PagePath) =>
-    sliksPages || !flagged(page);
+    messagePages || !flagged(page);
 
 /** The pages the logs make, each looked at but those settled already. */
 const toDoFrom = async (
-  { ports, files, sliksPages, settled }: Rendering,
+  { ports, files, messagePages, settled }: Rendering,
   texts: LogTexts,
 ): Promise<ToDo> => {
-  const shown = shownWith(ports.pages, sliksPages);
+  const shown = shownWith(ports.pages, messagePages);
   const made = ports.pages
     .of(rowsOf(ports, files, texts))
     .made()
@@ -165,7 +165,7 @@ export interface RenderDone {
 
 /** Every page not right written, a turn at a time. */
 const writtenInTurns = async (render: Rendering): Promise<RenderDone> => {
-  const { ports, files, settled, sliksPages } = render;
+  const { ports, files, settled, messagePages } = render;
   const { sharing, clock, locking } = ports;
   let toDo = await toDoFrom(render, await locking(() => textsHeld(ports, files)));
   let emptyTurns = 0;
@@ -178,13 +178,13 @@ const writtenInTurns = async (render: Rendering): Promise<RenderDone> => {
     if (!turn.again && toDo.left.length > 0 && sharing !== null) await clock.sleep(sharing.pause);
   }
   const pages = toDo.pages.map((page) => ({ page, found: settled.get(page) ?? "current" }));
-  return { found: { pages, sliksPages }, made: toDo };
+  return { found: { pages, messagePages }, made: toDo };
 };
 
 /** Each page looked at and none written: the rows and the files read under one hold, compared after it. */
-const onlyLooked = async ({ ports, files, sliksPages }: Rendering): Promise<RenderDone> => {
+const onlyLooked = async ({ ports, files, messagePages }: Rendering): Promise<RenderDone> => {
   const { ops, locking } = ports;
-  const shown = shownWith(ports.pages, sliksPages);
+  const shown = shownWith(ports.pages, messagePages);
   const { rows, present } = await locking(async () => {
     const read = rowsOf(ports, files, await textsHeld(ports, files));
     const there = new Map<PagePath, string | null>();
@@ -203,7 +203,7 @@ const onlyLooked = async ({ ports, files, sliksPages }: Rendering): Promise<Rend
     .made()
     .filter(({ page }) => shown(page))
     .map((made) => ({ page: made.page, found: foundOf(made) }));
-  return { found: { pages, sliksPages }, made: null };
+  return { found: { pages, messagePages }, made: null };
 };
 
 /** Every page rendered again, or with `check` only looked at; the flags always read (slice-012f, answer 1). */
@@ -212,8 +212,8 @@ export const renderShared = async (
   files: JsonFiles,
   check: boolean,
 ): Promise<RenderDone> => {
-  const { sliksPages } = await ports.featureFlags();
-  const render: Rendering = { ports, files, sliksPages, settled: new Map() };
+  const { messagePages } = await ports.featureFlags();
+  const render: Rendering = { ports, files, messagePages, settled: new Map() };
   return check ? onlyLooked(render) : writtenInTurns(render);
 };
 

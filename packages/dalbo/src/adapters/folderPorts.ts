@@ -19,6 +19,8 @@ import type { Rebuilding } from "../facts/layout/rebuild.ts";
 import type { Kept } from "../facts/layout/setUp.ts";
 import type { OldRows } from "../facts/migrating/classify.ts";
 import type { RebuiltStore } from "../facts/migrating/steps.ts";
+import type { ConfigRead } from "../facts/layout/configRead.ts";
+import type { ConfigAt } from "../workspace/configPorts.ts";
 import type { StoreSeen, JudgedStore } from "../facts/layout/version.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
 
@@ -32,6 +34,8 @@ export interface FolderPorts {
   readonly known: readonly Migration[];
   /** What's in a store folder, read changing nothing in it (slice-003a2c, Design 1). */
   readonly look: (folder: StoreFolder) => Promise<StoreSeen>;
+  /** The folder's config alone, with no store looked at: where the workspace's own config is (slice-043). */
+  readonly configOf: (folder: StoreFolder) => Promise<ConfigRead>;
   /**
    * Runs `body` holding the folder's lock, dalbo's one writer's (implementation, choice 2), and
    * gives its result; `StoreLocked` thrown when another dalbo kept it past the wait, which
@@ -98,6 +102,8 @@ export interface StoreChoice {
 
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
 export interface Facts extends FolderPorts {
+  /** The workspace's config at a place (slice-043): the JSON store reads its flag by it, and a command its settings. */
+  readonly configAt: ConfigAt;
   /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
   readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
   /**

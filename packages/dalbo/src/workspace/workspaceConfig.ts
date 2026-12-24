@@ -1,65 +1,82 @@
-import { z } from "zod";
-import type { Inferred } from "dalbo-brands";
-import { type FileOps, type JsonPath, jsonPathSchema, type JsonRoot } from "dalbo-store-json";
-import { whyOf } from "dalbo-facts";
+import { message, text } from "@optique/core/message";
+import { type FilePath, filePathSchema, STORE_FILES, whyOf } from "dalbo-facts";
+import type { CommandError } from "../commands/result.ts";
+import { CONFIG_FILE, type ConfigFileFound } from "./config.contract.ts";
+import type {
+  ConfigAt,
+  ConfigFiles,
+  ConfigJudged,
+  ConfigPlace,
+  ConfigSaid,
+} from "./configPorts.ts";
+import { configInvalidError, usingBackup } from "./configWords.ts";
+import { settingsSchema } from "./declared.ts";
+import { judge, sectionsIn } from "./judge.ts";
+import { EVERY_SECTION } from "./sections/every.ts";
 
 /**
- * The workspace's config, one injected port (slice-012f's contract, answers 1 and 42; the guide's concepts, Workspace
- * config): a section for each kind of setting. Where each section persists is its design's; the code that reads one
- * knows this port alone. The JSON store's ports carry it, its one reader where pages render (answer 52);
- * `Context.workspaceConfig` comes with item 185's first reader outside the store.
+ * The workspace's config (slice-043): `config.json` under the JSON store's root, and dalbo's copy of the last right one
+ * in the store's folder. The JSON store reads its flag by this too, so what's in force is decided in one place.
  */
-export const featureFlagsSchema = z
-  .object({
-    // off from the first import to the switch-over
-    sliksPages: z.boolean().default(true),
-  })
-  .strict();
-export type FeatureFlags = Inferred<typeof featureFlagsSchema>;
-export interface WorkspaceConfig {
-  /** The feature flags, the first section (answer 1); workflows, branches, the stores and the agents to come (item 185). */
-  readonly featureFlags: () => Promise<FeatureFlags>;
-}
 
-/** Where the flags persist: in the JSON store's root, on `records` beside the pages, committed (answer 1). */
-export const FLAGS_FILE = "config/feature-flags.json";
+/** The config can't be had, and a command asked for a setting: refused for every command, by `runRecorded`. */
+export class ConfigInvalid extends Error {
+  readonly refusal: CommandError;
 
-/** The flags file there but not readable as the flags: `FLAGS_INVALID`, where slik pages render (answer 1). */
-export class FlagsInvalid extends Error {
-  readonly file: JsonPath;
-  readonly why: string;
-
-  constructor(file: JsonPath, why: string) {
-    super(`${file} can't be read as the feature flags: ${why}`);
-    this.name = "FlagsInvalid";
-    this.file = file;
-    this.why = why;
+  constructor(refusal: CommandError) {
+    super("no setting can be read from the workspace's config");
+    this.name = "ConfigInvalid";
+    this.refusal = refusal;
   }
 }
 
-/** What `read` gives, or its failure as `FlagsInvalid`. */
-const readOr = async <T>(file: JsonPath, read: () => Promise<T> | T): Promise<T> => {
-  try {
-    return await read();
-  } catch (thrown) {
-    throw new FlagsInvalid(file, whyOf(thrown));
-  }
+const ABSENT: ConfigFileFound = { is: "absent" };
+
+/** Where the two files are. */
+export const configFilesAt = ({ root, folder }: ConfigPlace) => ({
+  file: filePathSchema.parse(`${root}/${CONFIG_FILE}`),
+  backup: filePathSchema.parse(`${folder}/${STORE_FILES.configBackup}`),
+});
+
+/** The text in force, of the file's or its backup's; null for everything as shipped. */
+const textInForce = (
+  inForce: ConfigJudged["inForce"],
+  file: ConfigFileFound,
+  backup: ConfigFileFound,
+) => {
+  const from = inForce === "file" ? file : inForce === "backup" ? backup : ABSENT;
+  return from.is === "text" ? from.text : null;
 };
 
-/**
- * The workspace's config over the JSON store's root at `root`, through its file operations (answers 25 and 52): the
- * flags read from `config/feature-flags.json` there, each time asked; absent, every flag its default.
- */
-export const workspaceConfigAt = (ops: FileOps, root: JsonRoot): WorkspaceConfig => {
-  const file = jsonPathSchema.parse(`${root}/${FLAGS_FILE}`);
-  return {
-    featureFlags: async () => {
-      const text = await readOr(file, () => ops.read(file));
-      if (text === null) return featureFlagsSchema.parse({});
-      const json = await readOr(file, (): unknown => JSON.parse(text));
-      const flags = featureFlagsSchema.safeParse(json);
-      if (!flags.success) throw new FlagsInvalid(file, z.prettifyError(flags.error));
-      return flags.data;
-    },
+/** The config at a place, through its files: read again each time it's asked, so an edit is in force at once. */
+export const configOver =
+  (files: ConfigFiles, said: ConfigSaid): ConfigAt =>
+  (place) => {
+    const at = place === null ? null : configFilesAt(place);
+    const found = (path: FilePath | undefined) =>
+      path === undefined ? Promise.resolve(ABSENT) : files.found(path);
+    const look = async () => {
+      const [file, backup] = await Promise.all([found(at?.file), found(at?.backup)]);
+      const judging = judge(EVERY_SECTION, file, backup);
+      if (at !== null && judging.keep !== null) {
+        await files.keep(at.backup, judging.keep).catch((thrown: unknown) => {
+          said(
+            message`dalbo: ${text(CONFIG_FILE)} is right, and its copy can't be written: ${text(whyOf(thrown))}. A slip in it later has no right one to go back to`,
+          );
+        });
+      }
+      const judged: ConfigJudged = { ...judging, file: at?.file ?? null, backup };
+      return { judged, text: textInForce(judging.inForce, file, backup) };
+    };
+    return {
+      judged: async () => (await look()).judged,
+      read: async (section) => {
+        const { judged, text: inForce } = await look();
+        if (judged.inForce === "nothing") throw new ConfigInvalid(configInvalidError(judged));
+        if (judged.inForce === "backup") said(usingBackup(judged));
+        const read = inForce === null ? null : sectionsIn(inForce);
+        const given = read?.is === "sections" ? read.sections[section.name] : undefined;
+        return section.schema.parse({ ...section.shipped(), ...settingsSchema.parse(given ?? {}) });
+      },
+    };
   };
-};

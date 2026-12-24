@@ -35,8 +35,8 @@ const LATE = { ...LATE_FACT, id: idOf(LATE_FACT, AUTHOR), author: AUTHOR };
 const LATE_PAGE = pagePathSchema.parse("slices/slice-050/slice.md");
 
 /** A storage whose logs hold `ROWS`. */
-const holding = (sliksPages = true): JsonStorage => {
-  const storage = jsonStorage(sliksPages);
+const holding = (messagePages = true): JsonStorage => {
+  const storage = jsonStorage(messagePages);
   logged(storage.files, ROWS);
   return storage;
 };
@@ -179,7 +179,7 @@ describe("what a staging leaves, and what it says", () => {
   });
 });
 
-describe("the pages with `sliksPages` off", () => {
+describe("the pages with `messagePages` off", () => {
   it("are those of no message, rendered, staged and written", async () => {
     const storage = holding(false);
     const store = await storage.open(AUTHOR);
