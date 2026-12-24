@@ -1,17 +1,16 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { timestampSchema, type Agent, agentSchema } from "dalbo-facts";
+import { timestampSchema, type Agent, agentSchema, type Timestamp } from "dalbo-facts";
 import { messagePageSchema, pageOfMessage, type Slik, slikNamedSchema } from "../../pages/sliks.ts";
 import { ownersNow } from "./changed.ts";
 import { isRequest, newSliks, owed } from "./sliks.ts";
-import type {
-  AgentsOf,
-  Listed,
-  ListedOf,
-  Standing,
-  StandingOf,
-  Unread,
-  UnreadOf,
+import {
+  type AgentsOf,
+  type Listed,
+  type ListedOf,
+  type Unread,
+  type UnreadOf,
+  unseenCountSchema,
 } from "./views.contract.ts";
 
 /**
@@ -29,7 +28,7 @@ export const namedSchema = agentSchema.refine((agent) => agent !== NOBODY, {
 });
 
 /** Byte order, of names never equal: each is once in what's sorted. */
-const byBytes = (a: string, b: string): number => (a < b ? -1 : 1);
+const byBytes = <T extends Agent | Timestamp>(a: T, b: T) => (a < b ? -1 : 1);
 
 export const agentsSchema = z.array(agentSchema);
 
@@ -44,11 +43,11 @@ const oldestSchema = z.strictObject({ ...slikNamedSchema.shape, at: timestampSch
 type Oldest = Inferred<typeof oldestSchema>;
 
 export const unreadSchema: z.ZodType<Unread> = z.array(
-  z.strictObject({ agent: agentSchema, count: z.number().int().min(1), oldest: oldestSchema }),
+  z.strictObject({ agent: agentSchema, count: unseenCountSchema, oldest: oldestSchema }),
 );
 
 /** The earlier of two messages: by the time written, then writer, then number (answer 8). */
-const earlier = (a: Oldest, b: Oldest): number =>
+const earlier = (a: Oldest, b: Oldest) =>
   a.at === b.at
     ? a.writer === b.writer
       ? a.number - b.number
@@ -61,7 +60,7 @@ export const unread: UnreadOf = (rows, slices) =>
       .map(({ page }) => ({ writer: page.writer.agent, number: page.number, at: page.at }))
       .toSorted(earlier);
     if (oldest === undefined) return [];
-    return [{ agent, count: newSliks(rows, agent).length, oldest }];
+    return [{ agent, count: unseenCountSchema.parse(newSliks(rows, agent).length), oldest }];
   });
 
 export const listedSchema: z.ZodType<Listed> = z.array(
@@ -69,7 +68,7 @@ export const listedSchema: z.ZodType<Listed> = z.array(
 );
 
 /** `<writer>/<N>`: a message's key, by which `owed`'s lines are matched. */
-const keyOf = ({ writer, number }: { readonly writer: Agent; readonly number: number }): string =>
+const keyOf = ({ writer, number }: Pick<Slik, "writer" | "number">) =>
   `${writer}/${String(number)}`;
 
 export const listed: ListedOf = (rows, { from, to, unseen, owed: owes }) => {
@@ -84,18 +83,3 @@ export const listed: ListedOf = (rows, { from, to, unseen, owed: owes }) => {
     .filter((slik) => kept(slik))
     .map((slik) => ({ page: pageOfMessage(rows, slik), request: isRequest(rows, slik) }));
 };
-
-export const standingSchema: z.ZodType<Standing> = z.array(
-  z.strictObject({
-    agent: agentSchema,
-    unseen: z.number().int().min(0),
-    owed: z.number().int().min(0),
-  }),
-);
-
-export const standing: StandingOf = (rows, slices) =>
-  agentsOf(rows, slices).map((agent) => ({
-    agent,
-    unseen: newSliks(rows, agent).length,
-    owed: owed(rows, agent).length,
-  }));

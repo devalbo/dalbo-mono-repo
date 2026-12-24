@@ -50,6 +50,7 @@ dalbo inbox --unread [--author AGENT] [--relay URL]
 dalbo status [--agent AGENT] [--author AGENT] [--relay URL]
 dalbo view: questions answered from the facts
   dalbo view roadmap [--owner AGENT] [--state STATE] [--all] [--format FORMAT] [--show-grid] [--author AGENT] [--relay URL] [FLAVOR]
+  dalbo view clankers [--author AGENT] [--relay URL]
   dalbo view [--author AGENT] [--relay URL]
 dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
 dalbo relay [--port PORT]
@@ -243,9 +244,8 @@ From the repo's root: `pnpm dalbo <command>`.
     <agents> @ <time> UTC: <first line>`, then `  (request)`, `  (supersedes …)`, `  (superseded by …)`, and a line
     under it for each agent it's to, `<agent>: seen <time>[; <response>][; answered by <writer>/<M>, …]` or `not
     seen`; `→ nobody` with none; `no messages`. `--unseen` and `--owed` need `--to`, `AGENT_REQUIRED`.
-  - **`status [--agent <agent>]`** (`statusCli.ts`): a line each agent the rows name (every writer, addressee and
-    slice owner, never `nobody`), `  <agent>  messages: <n> unseen, <m> owed  slices: in item 101's view, not yet`, the
-    slices part a stub till item 101; `--agent` that line alone, at nought for one the rows don't name; `no agents yet`.
+  - **`status [--agent <agent>]`** (`statusCli.ts`): what `view clankers` gives, below, and with `--agent` that one's line
+    alone, whoever it is; `no agents yet` with none to show.
   - **`view`** (slice-039; `src/pages/views/`) lists the views there are, each with the question it answers. **`view roadmap
     [short|full] [--owner <agent>] [--state <state>]`** is the open slices, in an order to read them in: building, planned,
     no state, the backlog, a slice where its soonest open part is, and in each the one added first; open parts are set in
@@ -255,6 +255,11 @@ From the repo's root: `pnpm dalbo <command>`.
     that brings it: `NOT_BUILT_YET` (`roadmapHoles.ts`), whose line is taken out by the slice that fills it, and which says
     `overdue` once that has landed with the line still there. `view roadmap plan` is refused, `NOT_BUILT`. Nothing's drawn
     or cut, for a clanker to read; `--show-grid` draws lines for a person, and `--format markdown` is for a page.
+    **`view clankers`** (slice-046c; `src/pages/views/clankers/`) is every clanker and whom to poll: when each was last
+    polled, how many messages it hasn't read, when it last ran a command, and the slice its last message was about. Those
+    with a message unread are first, the longest since a poll before the rest. The times are from the `commandRan` rows,
+    those not in the store yet among them; a hook's `poll --check` counts for neither. **`status`** gives the same, and
+    `status --agent <agent>` that one's line, a person's too.
     **`poll <agent>|--self`** (Design 7; `src/poll/`) is the four under their headings, `## new`, `## owed`,
     `## receipts`, `## your slices`, each as its own command prints it, a blank line between; read under one held write,
     and the new messages marked seen, by id, once all four are shown, so a poll stopped on the way marks none. With

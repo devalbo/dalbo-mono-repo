@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   agentsOf,
   agentsSchema,
-  standing,
-  standingSchema,
   unread,
   unreadSchema,
 } from "../../../../src/sliks/queries/views.ts";
@@ -11,8 +9,8 @@ import { owner, sliceRowsOf } from "./sliceRows.ts";
 import { ALBO1, message, rowsOf, RV1, seen, VK7 } from "./sliksRows.ts";
 
 /**
- * `agentsOf`, `unread` and `standing` (slice-012e, Design 5; IF-02): the agents the rows name, each
- * one's unseen count and oldest, and each one's standing, under their schemas.
+ * `agentsOf` and `unread` (slice-012e, Design 5; IF-02): the agents the rows name, each
+ * one's unseen count and oldest, under their schemas.
  */
 
 const NONE = sliceRowsOf();
@@ -76,24 +74,5 @@ describe("unread: each agent with messages unseen, its count and oldest (answer 
       { agent: RV1, count: 0, oldest: { writer: VK7, number: 1, at: "2026-12-21T10:00:00.000Z" } },
     ];
     expect(unreadSchema.safeParse(none).success).toBe(false);
-  });
-});
-
-describe("standing: each agent's unseen and owed", () => {
-  it("every agent agentsOf names, an owner with no messages at 0 and 0", () => {
-    const rows = rowsOf(
-      message("A", "cl-vk7", 1, 0, ["cl-rv1"], { request: true }),
-      message("B", "cl-vk7", 2, 1, ["cl-rv1"]),
-      message("C", "cl-vk7", 3, 2, ["cl-rv1"]),
-      seen("A", "cl-rv1", 2),
-    );
-    const slices = sliceRowsOf(owner("slice-007", "cl-albo1", 1));
-    expect(standing(rows, slices)).toEqual([
-      { agent: ALBO1, unseen: 0, owed: 0 },
-      { agent: RV1, unseen: 2, owed: 1 },
-      { agent: VK7, unseen: 0, owed: 0 },
-    ]);
-    expect(standingSchema.parse(standing(rows, slices))).toEqual(standing(rows, slices));
-    expect(standingSchema.safeParse([{ agent: RV1, unseen: -1, owed: 0 }]).success).toBe(false);
   });
 });

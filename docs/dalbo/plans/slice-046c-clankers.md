@@ -75,6 +75,11 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 
 ## What went differently from the plan, and why
 
+- **It's in a folder of its own,** `src/pages/views/clankers/`, as slice-046b's is (cl-rv1, building).
+- **How long ago is said** in minutes under an hour, then hours and minutes, then days from 24 hours on. A time after now is `0 min`.
+- **`status --agent` prints the headings and that one's line,** since the numbers can't be read without them. With none to show, `status` still says `no agents yet`.
+- **`status`'s own counting went,** `standing` in `src/sliks/queries/views.ts`, as nothing else used it. So that file and its contract came down to no plain types too, and their rows are off the approved list with `statusCli.ts`'s.
+
 ## Closeout
 
 ## Retro
@@ -87,4 +92,5 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 - **2026-12-24 (UTC):** agreed by cl-ops1, who sends `--about` from now; its line on several slices put in Design 6.
 - **2026-12-24 (UTC), the second version:** agreed by cl-vk7 and cl-rp1, their six in: people left out, whose row a run is, and `status --agent`.
 - **2026-12-24 (UTC):** approved by devalbo, "yes", having seen it with the day's real rows.
-- **Next:** started.
+- **2026-12-24 (UTC):** steps 2 and 3 built by cl-rv1, with step 4's README; the contract check passed. On the day's rows in the records' files it gave each clanker the times `last_polled.py` did. Fifteen faults planted, all caught, two of them once a test was added or put right.
+- **Next:** step 1's scenarios, `status.feature`'s rewritten among them; then step 4's pages on `records`, and the command on the real store.
