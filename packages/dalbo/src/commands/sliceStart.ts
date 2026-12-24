@@ -65,6 +65,10 @@ export interface Started {
   readonly signed: SomeSigned;
   readonly branch: BranchName;
   readonly onto: BranchName;
+  /** The commit of `onto` its branch is from. */
+  readonly from: Commit;
+  /** The folder it's started in. */
+  readonly folder: FilePath;
   /** The plan written; none for a purpose subslice's start (slice-003a2a, Design 6). */
   readonly plan: PlanPath | null;
   /** What to know about the start that didn't stop it: its parent ended (Design 10); or null. */
@@ -222,6 +226,8 @@ export const startSlice = async (
         signed: written.data.signed,
         branch: prepared.branch,
         onto: prepared.onto,
+        from: done.data,
+        folder: root,
         plan: prepared.plan,
         warning,
       })

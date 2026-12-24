@@ -22,6 +22,7 @@ import type { SliceFacts } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import type { OptionId } from "../catalog/ids.ts";
 import { optionNamed, suggested } from "../catalog/said.ts";
+import { startedFrom } from "#src/commands/starting/startedFrom.ts";
 
 /**
  * `dalbo slice start` on a purpose subslice (slice-003a2a, Design 6; devalbo, 2026-12-13: "why
@@ -179,5 +180,7 @@ export const startPurpose = async (
     made,
     into: null,
   });
-  return succeeded({ signed: written.data.signed, branch, onto, plan: null, warning });
+  const at = await startedFrom(ctx, root, { branch, onto, ontoCommit });
+  const { signed } = written.data;
+  return succeeded({ signed, branch, onto, from: at, folder: root, plan: null, warning });
 };

@@ -1,8 +1,7 @@
-import { branchNameSchema, fileTextSchema, purposeSchema } from "dalbo-facts";
+import { branchNameSchema, fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { planTitleSchema, shortNameSchema } from "#src/commands/planFile.ts";
 import type { CommandResult } from "#src/commands/result.ts";
-import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import {
@@ -17,9 +16,10 @@ import {
   purposeByHand,
   purposeIn,
   START,
+  withPart,
   world,
 } from "#tests/helpers/git/startGit/bothWays.ts";
-import { asked, id, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
+import { IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { PLAN, start } from "#tests/helpers/sliceStarting.ts";
 
 /** A start by `--in` ends as one by hand does, however far an earlier try got (slice-044, START-01 and 03). */
@@ -31,10 +31,7 @@ const ok = <T>(result: CommandResult<T>) => {
 
 /** slice-001 started, its folder taken away, and a part of it added, whose branch is made already or not. */
 const partIn = async (made: boolean) => {
-  const at = await world();
-  ok(await byIn(at));
-  const purpose = purposeSchema.parse("verification");
-  ok(await defineSlice(at.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001"), purpose })));
+  const at = await withPart();
   at.git.checkouts.delete(FOLDER);
   goneFrom(at);
   const head = at.git.branches.get(BRANCH);

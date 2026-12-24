@@ -1,4 +1,4 @@
-import { lineBreak, type Message, message, value } from "@optique/core/message";
+import { lineBreak, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { basename, dirname, join, resolve } from "node:path";
 import { type FilePath, filePathSchema, fileTextSchema, type SliceId } from "dalbo-facts";
@@ -8,9 +8,10 @@ import type { Context } from "#src/adapters/ports.ts";
 import { commandWords } from "#src/catalog/said.ts";
 import type { Usage } from "#src/cli/words.ts";
 import { type CommandError, type CommandResult, succeeded } from "#src/commands/result.ts";
-import { signAndWriteWith, type SomeFacts, type SomeSigned } from "#src/commands/signing.ts";
+import { signAndWriteWith, type SomeFacts } from "#src/commands/signing.ts";
 import { factsIn } from "#src/commands/sliceAdd.ts";
 import { type SetAsked, type SetDone, updateSlice } from "#src/commands/sliceSet.ts";
+import type { Started } from "#src/commands/sliceStart.ts";
 import { type HeldStart, parentEnded, startedAlready } from "#src/commands/sliceStartChecks.ts";
 import { startable, startRows } from "#src/commands/sliceStarting.ts";
 import { type SliceFacts, stateOf } from "#src/commands/sliceView.ts";
@@ -43,13 +44,7 @@ export type Preparing = (
 /** What a start by `--in` came to: stopped at a step, or started and being built. */
 export type StartedIn =
   | (Extract<StepsDone, { is: "stopped" }> & { readonly folder: FilePath })
-  | (Extract<StepsDone, { is: "ran" }> &
-      Pick<InPrepared, "branch" | "onto"> & {
-        readonly folder: FilePath;
-        readonly signed: SomeSigned;
-        readonly building: SetDone;
-        readonly warning: Message | null;
-      });
+  | (Extract<StepsDone, { is: "ran" }> & Started & { readonly building: SetDone });
 
 /** The folder as git will name it: its links followed as far as it's there. */
 const folderFrom = async (ctx: Context, from: FilePath, given: FilePath): Promise<FilePath> => {
@@ -206,6 +201,7 @@ export const startIn = async (
     branch: prepared.branch,
     onto: prepared.onto,
     folder,
+    plan: prepared.plan?.path ?? null,
     signed: [first, ...rest.slice(0, starts - 1)],
     building: building.data,
     warning,

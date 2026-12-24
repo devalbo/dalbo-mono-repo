@@ -25,6 +25,7 @@ import {
 import { type CommandError, type CommandResult, failed, succeeded } from "./result.ts";
 import type { StartAsked } from "./sliceStart.ts";
 import { optionNamed } from "../catalog/said.ts";
+import { startedFrom } from "#src/commands/starting/startedFrom.ts";
 
 /**
  * The plan `slice start` starts a slice with: the file `--plan-from` names, or one drafted from the
@@ -177,7 +178,7 @@ export const writePlan = async (
 
 /**
  * After the facts: the plan written into the working copy, unless a start run again found it there,
- * and git asked for the branch, switched to when it's made already.
+ * and git asked for the branch, switched to when it's made already. Gives the commit the branch is from.
  */
 export const finishStart = async (
   ctx: Context,
@@ -188,10 +189,11 @@ export const finishStart = async (
     readonly planBlob: Blob;
     readonly text: PlanText;
     readonly branch: BranchName;
+    readonly onto: BranchName;
     readonly ontoCommit: Commit;
     readonly again: Again | null;
   },
-): Promise<CommandResult<null>> => {
+): Promise<CommandResult<Commit>> => {
   const plan =
     prepared.again?.planKept === true
       ? succeeded(null)
@@ -207,7 +209,7 @@ export const finishStart = async (
     made: prepared.again?.made ?? false,
     into: null,
   });
-  return succeeded(null);
+  return succeeded(await startedFrom(ctx, root, prepared));
 };
 
 /**

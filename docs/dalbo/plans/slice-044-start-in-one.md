@@ -27,7 +27,8 @@ Its release note: "`slice start --in <folder>` makes the folder, the branch and 
 ## Done when
 
 - [ ] One command makes the folder, the branch and the plan's commit, installs, and marks the slice as being built: START-01.
-- [ ] Without `--in`, everything is as it was, to the letter: START-04.
+- [ ] Without `--in`, everything is as it was, to the letter but for the last lines (Design 13): START-04.
+- [ ] A start ends by saying what its builder does first, by hand and by `--in`, and run again after a stop: START-03 and 04.
 - [ ] The two ways give the same steps, rows, plan, branch and refusals, and the comparison is seen to fail: START-01 and 02.
 - [ ] Stopped anywhere, it's run again as typed and ends the same; and another's folder is never touched: START-03.
 - [ ] A read never makes a branch, and an install keeps nobody waiting: START-05.
@@ -64,6 +65,8 @@ Its release note: "`slice start --in <folder>` makes the folder, the branch and 
     - **The contract's `PLANS … as const` is a code smell now:** without it, or the count rises.
     - **`src/adapters/` holds 11 files,** and a folder may hold 12: the list, and the two that take it, are in a folder of their own there.
     - **Its parameters are readonly,** by slice-040a's rules.
+13. **A start ends by saying `git merge main` is the builder's first step** (cl-albo1's amendment, 1444; devalbo, 2026-12-24: "as we're creating the slice start command, i hope the note to rebase or merge in main is part of the paperwork for the handoff", after "whenever a slice starts, it should update to current main first... i thought this could go unsaid"). Its last lines, by `--in` and by hand alike: the folder and the branch the start is for, the commit of `--onto` it's from, and `before the first line of code: git merge main`; with `--onto` another branch, that branch's name. A merge, never a rebase. By hand they're words after the commands, no step of the list, so no type of the contract changes. A start taken up again keeps its first commit though `main` has moved (Design 7), so they're said that time too.
+14. **The scenarios are START-39 to 43** (cl-albo1, 1442), written by cl-rv1 and read by cl-rp1: this plan's START-01 to 05, since those ids were taken.
 
 ### The contract
 

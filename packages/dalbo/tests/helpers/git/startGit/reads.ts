@@ -22,6 +22,7 @@ import {
 /** What the git in memory answers, changing nothing. Null: words it isn't told of. */
 
 const ADDED = toolArgSchema.parse("--diff-filter=A");
+const REVERSED = toolArgSchema.parse("--reverse");
 
 export interface Asked {
   readonly repo: Repo;
@@ -63,8 +64,18 @@ const difference: Read = ({ repo, words }) => {
 
 const revList: Read = ({ repo, words }) => {
   if (words[0] === "--max-parents=0") return out([...repo.commits.keys()][0]);
-  const commit = commitOf(repo, words.at(-1));
-  return commit === null ? fatal("bad revision") : out(lineOf(repo, commit).join("\n"));
+  if (words[0] === "--parents") {
+    const line = commitOf(repo, words.at(-1));
+    return line === null ? fatal("bad revision") : out(lineOf(repo, line).slice(0, 2).join(" "));
+  }
+  const named = words.filter((word) => !word.startsWith("--"));
+  const [head = null, without = null] = named.map((word) =>
+    commitOf(repo, toolArgSchema.parse(word.replace(/^\^/u, ""))),
+  );
+  if (head === null || (named.length === 2 && without === null)) return fatal("bad revision");
+  const left = new Set(without === null ? [] : lineOf(repo, without));
+  const line = lineOf(repo, head).filter((commit) => !left.has(commit));
+  return out((words.includes(REVERSED) ? line.toReversed() : line).join("\n"));
 };
 
 const revParse: Read = ({ repo, checkout, words }) => {

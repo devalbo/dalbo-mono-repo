@@ -2,6 +2,7 @@ import {
   branchNameSchema,
   type DalboFacts,
   type FactOf,
+  purposeSchema,
   filePathSchema,
   fileTextSchema,
   type SliceId,
@@ -79,7 +80,7 @@ export type World = Awaited<ReturnType<typeof world>>;
 export const START = start({ planFrom: path("/drafts/new.md") });
 const installing = { program: "pnpm", args: ["install", "--offline", "--frozen-lockfile"] };
 
-const purposeAsked = (slice: SliceId): PurposeStartAsked => ({
+export const purposeAsked = (slice: SliceId): PurposeStartAsked => ({
   slice,
   purpose: "verification",
   onto: null,
@@ -115,11 +116,11 @@ export const byIn = (
     planPreparing(at.ctx, IN_REPO, given),
   );
 
-export const purposeIn = (at: World, slice: SliceId, folder = FOLDER) =>
+export const purposeIn = (at: World, slice: SliceId, folder = FOLDER, args = WRITE) =>
   startIn(
     at.ctx,
     IN_REPO,
-    WRITE,
+    args,
     { slice, folder, install: INSTALL, usage: USAGE },
     purposePreparing(at.ctx, purposeAsked(slice)),
   );
@@ -194,3 +195,12 @@ export const allOf = (at: World) => ({
 });
 
 export const PART = id("slice-001.verification");
+
+/** slice-001 started by `--in`, and a part of it added, not started. */
+export const withPart = async (): Promise<World> => {
+  const at = await world();
+  await byIn(at);
+  const purpose = purposeSchema.parse("verification");
+  await defineSlice(at.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001"), purpose }));
+  return at;
+};
