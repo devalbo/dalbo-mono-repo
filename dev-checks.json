@@ -57,6 +57,8 @@
   "test-tags": ["dalbo"],
   "naked-types": ["root"],
   "code-smells": ["root"],
+  "doc-links": ["root"],
+  "closed-sets-spelled-once": ["root"],
   "switched-off-checks": ["root"],
   "commit-messages": ["root"],
   "secrets-scan": ["root"],

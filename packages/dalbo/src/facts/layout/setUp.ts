@@ -7,6 +7,7 @@ import {
   type RepoId,
   STORE_FILES,
   type StoreType,
+  type DatabaseStore,
 } from "dalbo-facts";
 import { type Migration, type StoreConfig, migrationSchema, storeConfigSchema } from "./config.ts";
 import type { StoreSeen } from "./version.ts";
@@ -18,7 +19,7 @@ import type { JsonRoot } from "dalbo-store-json";
  */
 
 /** A store in the store folder, which `init` and `import` make, find or leave: SQLite or Evolu. */
-export type Kept = "sqlite" | "evolu";
+export type Kept = DatabaseStore;
 
 /** What `import` is asked to build: one of those, or the pair. */
 export const BUILT_KINDS = ["sqlite", "evolu", "parity"] as const satisfies readonly StoreType[];

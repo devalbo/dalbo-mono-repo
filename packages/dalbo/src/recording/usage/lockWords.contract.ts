@@ -5,11 +5,10 @@ import {
   durationMsSchema,
   measureValueSchema,
   sliceIdSchema,
+  heldLockSchema,
 } from "dalbo-facts";
 
 /** slice-033a's words, each with the data it means: its step sentences, and what it prints. */
-
-export const heldLockSchema = z.enum(["folder", "sqlite"]);
 
 /** What `DALBO_TIMINGS=1` calls each. */
 export const lockTimingSchema = z.enum([

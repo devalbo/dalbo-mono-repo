@@ -1,7 +1,17 @@
 import type { Context } from "../../adapters/ports.ts";
-import { defaultLabelsBlob, type Timestamp, timestampSchema } from "dalbo-facts";
+import {
+  defaultLabelsBlob,
+  type Timestamp,
+  timestampSchema,
+  fileTextSchema,
+  type Clock,
+  type FilePath,
+  filePathSchema,
+  type MeasureValue,
+  measureValueSchema,
+} from "dalbo-facts";
 import type { Migration, StoreConfig } from "../../facts/layout/config.ts";
-import { classify, type OldRows } from "../../facts/migrating/classify.ts";
+import { type Classified, classify, type OldRows } from "../../facts/migrating/classify.ts";
 import { oldFilesOf } from "../../facts/migrating/oldFiles.ts";
 import { reviewText } from "../../facts/migrating/review.ts";
 import {
@@ -29,16 +39,16 @@ import { unreleasedOn } from "./released.ts";
 export interface Reviewed {
   readonly is: "reviewed";
   /** `review.md`, for a person to read. */
-  readonly review: string;
+  readonly review: FilePath;
   readonly hash: ReviewHash;
   readonly stores: readonly RebuiltStore[];
   /** The time of the review this one replaces; null when there was none. */
   readonly replaced: Timestamp | null;
   /** The rows read, and the rows made of them. */
-  readonly read: number;
-  readonly made: number;
+  readonly read: MeasureValue;
+  readonly made: MeasureValue;
   /** The notes nothing was read in, for a person to look at in the review. */
-  readonly notRead: number;
+  readonly notRead: MeasureValue;
 }
 
 /** Version 1's last migration and this dalbo's newest: what each zip's manifest names. */
@@ -56,7 +66,7 @@ export const storesOfConfig = (config: StoreConfig): readonly RebuiltStore[] =>
   );
 
 /** A time as a fact keeps it, to the millisecond. */
-export const timestampOf = (ms: number): Timestamp =>
+export const timestampOf = (ms: ReturnType<Clock["now"]>): Timestamp =>
   timestampSchema.parse(new Date(ms).toISOString());
 
 const NONE: OldRows = { slice: [], sliceUpdate: [], sliceStarted: [] };
@@ -90,6 +100,16 @@ const mayReview = async (ctx: Context, where: JudgedWhere): Promise<CommandResul
   return unreleased === null ? succeeded(null) : unreleasedRefusal(unreleased);
 };
 
+/** How many rows were read, how many made of them, and the notes nothing was read in. */
+const countsOf = (
+  { slice, sliceUpdate, sliceStarted }: OldRows,
+  { rows, notRead }: Pick<Extract<Classified, { readonly is: "classified" }>, "rows" | "notRead">,
+): Pick<Reviewed, "read" | "made" | "notRead"> => ({
+  read: measureValueSchema.parse(slice.length + sliceUpdate.length + sliceStarted.length),
+  made: measureValueSchema.parse(rows.length),
+  notRead: measureValueSchema.parse(notRead.length),
+});
+
 /** The first run, under the lock: the review made, any before it replaced. */
 export const review = async (
   ctx: Context,
@@ -116,23 +136,23 @@ export const review = async (
   await rebuilding.write({
     oldZip: await oldZipOf(old.data, repo, versions.old),
     newZip,
-    review: reviewText(old.data, classified, {
-      at,
-      repo: place.repo,
-      hash,
-      stores,
-      asMe: where.asMe,
-    }),
+    review: fileTextSchema.parse(
+      reviewText(old.data, classified, {
+        at,
+        repo: place.repo,
+        hash,
+        stores,
+        asMe: where.asMe,
+      }),
+    ),
     steps: { madeAt: at, hash, stores, rebuilt: [], moving: null },
   });
   return succeeded({
     is: "reviewed",
-    review: `${rebuilding.at}/review.md`,
+    review: filePathSchema.parse(`${rebuilding.at}/review.md`),
     hash,
     stores,
     replaced: before?.madeAt ?? null,
-    read: old.data.slice.length + old.data.sliceUpdate.length + old.data.sliceStarted.length,
-    made: classified.rows.length,
-    notRead: classified.notRead.length,
+    ...countsOf(old.data, classified),
   });
 };

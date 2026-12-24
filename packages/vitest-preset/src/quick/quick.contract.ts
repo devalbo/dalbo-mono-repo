@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, type CheckExit } from "dalbo-brands";
 import { z } from "zod";
 import type { TAG_GROUPS, TaggedInFile, Tagged, TestFile } from "../tags/tags.contract.ts";
 
@@ -126,7 +126,7 @@ export type QuickSaid = (
   before: readonly Inferred<typeof secondsSchema>[],
 ) => {
   readonly lines: readonly ShownWords[];
-  readonly exit: 0 | 1 | 2;
+  readonly exit: CheckExit;
 };
 
 /** The two things it reaches: git, read alone, and moon. */

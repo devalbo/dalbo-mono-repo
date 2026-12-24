@@ -42,7 +42,8 @@ export const smellSchema = z.enum([
   "near-function-cap",
 ]);
 export type Smell = Inferred<typeof smellSchema>;
-/** A test's file is in `tests`: under `tests/`, `shared-test/` or `fixtures/`, or named `*.test.*`. Everything else is `src`. */
+/** A test's file is in `tests`: under `tests/`, `shared-test/` or `fixtures/`, or named `*.test.*`. Everything else is `src`.
+ * distinct set: the folders `sizes` holds are `src/` and `tests/` themselves, and a smell's `tests` has more in it. */
 export const smellPartSchema = z.enum(["src", "tests"]);
 /** One of the packages, or `.`, the root, for a file in none. */
 export const smellPackageSchema = z.union([packageFolderSchema, z.literal(".")]);

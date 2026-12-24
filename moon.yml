@@ -41,6 +41,7 @@ tasks:
     args: ["packages/limits/bin/packageRules.ts"]
     inputs:
       [
+        "/package.json",
         "/packages/*/package.json",
         "/packages/limits/{src,bin}/**/*",
         "/packages/brands/src/**/*",
@@ -74,6 +75,24 @@ tasks:
         "/packages/*/package.json",
         "/packages/lint/src/codeSmells/oxlint.json",
         "/code-smells.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each link in main's docs to a file or a heading that's there (slice-023e). Never cached: a link breaks as what it goes
+  # to is moved, and any file may be linked to.
+  doc-links:
+    command: "node"
+    args: ["packages/lint/bin/docLinks.ts"]
+    options:
+      cache: false
+  # Each closed set, two or more words or numbers, written out in full once in the packages' source (slice-023e1).
+  closed-sets-spelled-once:
+    command: "node"
+    args: ["packages/lint/bin/closedSetsOnce.ts"]
+    inputs:
+      [
+        "/packages/*/src/**/*.{ts,tsx,mts,cts}",
+        "/packages/lint/bin/closedSetsOnce.ts",
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]

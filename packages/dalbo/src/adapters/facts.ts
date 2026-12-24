@@ -49,7 +49,7 @@ import { timingOf } from "../recording/usage/timingOf.ts";
 import type { FactsTimed } from "../recording/usage/lockTimings.contract.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
-import type { Facts, StoreChoice } from "./ports.ts";
+import type { Facts, JsonChoice } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
 export interface Stopper {
@@ -83,7 +83,7 @@ const openSqliteOver =
  */
 const openJson = (
   judged: JudgedStore,
-  { author, held, stillCurrent }: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
+  { author, held, stillCurrent }: JsonChoice,
   given: Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;

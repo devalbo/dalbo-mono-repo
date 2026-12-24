@@ -1,7 +1,7 @@
 {
   "name": "dalbo-lint",
   "private": true,
-  "description": "Checks of dalbo's own that the lint finds and a list judges. code-smells counts 23 smells in each package's source and tests, holds each count to code-smells.approved.json, and says in the dailies how they move. Copied from bfg-mono-repo's ratchets/codeSmells at 7ce6e0de0, then fitted (slice-023a).",
+  "description": "Checks of dalbo's own that the lint finds and a list judges. code-smells counts 23 smells in each package's source and tests, holds each count to code-smells.approved.json, and says in the dailies how they move. Copied from bfg-mono-repo's ratchets/codeSmells at 7ce6e0de0, then fitted (slice-023a). doc-links and closed-sets-spelled-once look over the whole repo (slice-023e).",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "imports": {
@@ -16,6 +16,8 @@
     "dalbo-brands": "workspace:*",
     "dalbo-facts": "workspace:*",
     "dalbo-limits": "workspace:*",
+    "linkinator": "8.1.0",
+    "oxc-parser": "0.164.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

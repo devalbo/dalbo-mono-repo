@@ -1,7 +1,13 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { sha256Of } from "../export/manifest.ts";
-import { timestampSchema, type HeldStore } from "dalbo-facts";
+import {
+  type FileText,
+  fileTextSchema,
+  timestampSchema,
+  type DatabaseStore,
+  databaseStoreSchema,
+} from "dalbo-facts";
 import { migrationNameSchema } from "../layout/config.ts";
 
 /**
@@ -23,9 +29,8 @@ export const reviewHashOf = async (newZip: Uint8Array): Promise<ReviewHash> =>
   reviewHashSchema.parse((await sha256Of(newZip)).slice(0, 12));
 
 /** The stores a rebuild takes, one a second run. */
-const REBUILT_STORES = ["sqlite", "evolu"] as const satisfies readonly HeldStore[];
-export const rebuiltStoreSchema = z.enum(REBUILT_STORES);
-export type RebuiltStore = Inferred<typeof rebuiltStoreSchema>;
+export const rebuiltStoreSchema = databaseStoreSchema;
+export type RebuiltStore = DatabaseStore;
 
 /**
  * The migration that rebuilds (slice-003a2a, implementation 5): a store missing it is brought up by
@@ -64,10 +69,11 @@ export const stepsSchema = z.strictObject({
 export type Steps = Inferred<typeof stepsSchema>;
 
 /** `steps.json`'s text, as it's written. */
-export const stepsText = (steps: Steps): string => `${JSON.stringify(steps, null, 2)}\n`;
+export const stepsText = (steps: Steps): FileText =>
+  fileTextSchema.parse(`${JSON.stringify(steps, null, 2)}\n`);
 
 /** `steps.json` read: the steps, or null when its text isn't theirs. */
-export const stepsOf = (text: string): Steps | null => {
+export const stepsOf = (text: FileText): Steps | null => {
   try {
     const parsed = stepsSchema.safeParse(JSON.parse(text));
     return parsed.success ? parsed.data : null;

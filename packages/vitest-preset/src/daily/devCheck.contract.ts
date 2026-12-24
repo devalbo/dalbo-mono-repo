@@ -24,6 +24,8 @@ export const DEV_CHECK_TYPES = [
   "test-tags",
   "naked-types",
   "code-smells",
+  "doc-links",
+  "closed-sets-spelled-once",
   "switched-off-checks",
   "commit-messages",
   "secrets-scan",
@@ -50,6 +52,11 @@ export const scriptTextSchema = defaultBranded("ScriptText", z.string().min(1)).
 
 /** The root's scripts that run checks. */
 export const checkScriptSchema = z.enum(["check", "check:all", "daily", "stress", "quick"]);
+
+/** The two of them that name every check. */
+const fullScriptSchema = checkScriptSchema.extract(["check", "check:all"]);
+/** What makes `check:all` whole: every task run again, and each scenario on every store. */
+export const makesWholeSchema = z.enum(["--force", "DALBO_TEST_RUN=whole"]);
 
 /** A package's folder under `packages/`, or `root` for the repo's own tasks. */
 export const checkedPackageSchema = defaultBranded(
@@ -86,13 +93,13 @@ export const devCheckProblemSchema = z.discriminatedUnion("is", [
   /** `check` has `scenarios` alone of the scenarios' two, and `check:all` has `scenarios-whole` alone: the wrong one found, or null for none at all. */
   z.strictObject({
     is: z.literal("wrong-scenarios"),
-    script: z.enum(["check", "check:all"]),
+    script: fullScriptSchema,
     found: z.enum(["scenarios", "scenarios-whole"]).nullable(),
   }),
   /** `check:all` without what makes it whole: every task run again, and each scenario on every store. */
   z.strictObject({
     is: z.literal("all-without"),
-    without: z.enum(["--force", "DALBO_TEST_RUN=whole"]),
+    without: makesWholeSchema,
   }),
   /** Where a check runs isn't what `dev-checks.json` says: gone from a package, or new in one. */
   z.strictObject({
@@ -106,7 +113,7 @@ export const devCheckProblemSchema = z.discriminatedUnion("is", [
   /** In one of `check` and `check:all` and not the other, but for the scenarios' two, which are the problem above. */
   z.strictObject({
     is: z.literal("in-one-alone"),
-    script: z.enum(["check", "check:all"]),
+    script: fullScriptSchema,
     check: devCheckTypeSchema,
   }),
 ]);
