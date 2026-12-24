@@ -1,4 +1,5 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
+import { exitCodeSchema } from "dalbo-facts";
 import { z } from "zod";
 import { afterKillSchema, storeSetNameSchema } from "./daily.contract.ts";
 
@@ -11,7 +12,7 @@ import { afterKillSchema, storeSetNameSchema } from "./daily.contract.ts";
 export const ranSchema = z.strictObject({
   typed: defaultBranded("TypedLine", z.string().min(1)).schema(),
   /** Null where a signal ended it. */
-  exit: defaultBranded("ExitCode", z.int().nonnegative()).schema().nullable(),
+  exit: exitCodeSchema.nullable(),
   /** Killed by the try, at its bound. */
   pastItsBound: z.boolean(),
   stdout: defaultBranded("RanStdout", z.string()).schema(),
