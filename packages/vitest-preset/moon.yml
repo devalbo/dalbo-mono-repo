@@ -36,4 +36,9 @@ tasks:
         "/packages/*/vitest*.config.*",
         "/package.json",
         "/dev-checks.json",
+        "/oxlint.config.ts",
+        "/packages/limits/src/**/*",
+        "/pnpm-workspace.yaml",
+        "/packages/*/package.json",
+        "/archive/dalbo/package.json",
       ]

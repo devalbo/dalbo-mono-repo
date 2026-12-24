@@ -83,12 +83,13 @@ describe("the dailies' rules", () => {
   });
 
   it("are each turned on, at warn, by the config, and nothing else is", () => {
-    const [inTests] = DAILY_LINT_OVERRIDES;
-    const on = { ...inTests?.rules, ...DAILY_LINT_RULES };
-    expect(new Set(Object.keys(on))).toEqual(LISTED);
-    expect(Object.values(on).map((level) => [level].flat()[0])).toEqual(
-      DAILY_RULES.map(() => "warn"),
+    const on = Object.fromEntries(
+      [DAILY_LINT_RULES, ...DAILY_LINT_OVERRIDES.map(({ rules }) => rules)].flatMap((rules) =>
+        Object.entries(rules),
+      ),
     );
+    expect(new Set(Object.keys(on))).toEqual(LISTED);
+    expect(Object.values(on).map(([level]) => level)).toEqual(DAILY_RULES.map(() => "warn"));
   });
 });
 
@@ -108,13 +109,13 @@ describe("the settings", () => {
     const noBlanksOrComments = { skipBlankLines: true, skipComments: true };
     expect(SMELLS["eslint/max-lines"][0]).toMatchObject(noBlanksOrComments);
     expect(SMELLS["eslint/max-lines-per-function"][0]).toMatchObject(noBlanksOrComments);
-    expect(DAILY_LINT_RULES).toMatchObject({ "eslint/max-params": ["warn", { max: 3 }] });
-    const [inTests] = DAILY_LINT_OVERRIDES;
-    expect(inTests?.files).toEqual(["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"]);
-    const off = Object.entries<unknown>(inTests?.rules ?? {}).filter(
-      ([, level]) => level === "off",
-    );
-    expect(off.map(([rule]) => rule)).toEqual(Object.keys(SMELLS));
+    const [smells, inTests] = DAILY_LINT_OVERRIDES;
+    const tests = ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"];
+    expect(smells).toMatchObject({ files: ["**/*"], excludeFiles: tests });
+    expect(smells?.rules).toMatchObject({ "eslint/max-params": ["warn", { max: 3 }] });
+    expect(Object.keys(smells?.rules ?? {})).toEqual(Object.keys(SMELLS));
+    expect(inTests).toEqual({ files: tests, rules: { "vitest/require-hook": ["warn"] } });
+    expect(Object.keys(DAILY_LINT_RULES).filter((rule) => rule in SMELLS)).toEqual([]);
   });
 
   it("are bfg's, for each rule it gives any", () => {

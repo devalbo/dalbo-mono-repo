@@ -22,18 +22,23 @@ const IN_TESTS_ALONE = "vitest/require-hook";
 const SETTINGS: ReadonlyMap<unknown, readonly unknown[]> = new Map(
   Object.entries({ ...BFG_NAMED, ...SMELLS }),
 );
-const atWarn = (rule: unknown): ["warn", ...unknown[]] => ["warn", ...(SETTINGS.get(rule) ?? [])];
+const settingOf = (rule: unknown): ["warn", ...unknown[]] => [
+  "warn",
+  ...(SETTINGS.get(rule) ?? []),
+];
+const atWarn = (rules: readonly unknown[]) =>
+  Object.fromEntries(rules.map((rule) => [String(rule), settingOf(rule)]));
 
-export const DAILY_LINT_RULES = Object.fromEntries(
-  DAILY_RULES.flatMap(({ rule }) => (rule === IN_TESTS_ALONE ? [] : [[rule, atWarn(rule)]])),
+const SMELLED: ReadonlySet<unknown> = new Set(Object.keys(SMELLS));
+
+export const DAILY_LINT_RULES = atWarn(
+  DAILY_RULES.map(({ rule }) => rule).filter(
+    (rule) => rule !== IN_TESTS_ALONE && !SMELLED.has(rule),
+  ),
 );
 
+/** A rule is on where it's read, and never off: a config that turns one off needs devalbo's row (slice-040). */
 export const DAILY_LINT_OVERRIDES = [
-  {
-    files: TESTS,
-    rules: {
-      ...Object.fromEntries(Object.keys(SMELLS).map((rule) => [rule, "off" as const])),
-      [IN_TESTS_ALONE]: "warn" as const,
-    },
-  },
+  { files: ["**/*"], excludeFiles: TESTS, rules: atWarn([...SMELLED]) },
+  { files: TESTS, rules: atWarn([IN_TESTS_ALONE]) },
 ];

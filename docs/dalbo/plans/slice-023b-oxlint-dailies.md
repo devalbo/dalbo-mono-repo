@@ -71,6 +71,8 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
   oxlint's own reading of its settings. So is `import/no-nodejs-modules`, which the Node fence holds, in a list in the test, with why.
 - **bfg's React and accessibility rules are on,** and find four things here, by two rules, neither in React: "every rule bfg has on is on".
 - **One rule the check holds is looser than bfg's,** and not counted: `typescript/switch-exhaustiveness-check`, where bfg lets no `default` stand in for a case.
+- **The smells are on outside tests, and never off in them,** by an override's `excludeFiles`: slice-040 has devalbo asked for each rule a config
+  of ours turns off, and refuses one turned off by code. The counts are the same.
 - **`vitest/require-hook` has none of bfg's allowed calls,** which are the names of its own test suites, so dalbo's own are counted.
 - **`layout`, where the test in Design 4 leaves room:** a rule that has statements, members or imports put in an order or together is layout, as
   `default-case-last` and `no-duplicate-imports`; so is `arrow-body-style`, where a `return` goes with its braces.
