@@ -134,9 +134,10 @@ describe("the quick tasks' inputs", () => {
   });
 
   it("have, for contract, the script it runs and all that imports: mended, it writes every fingerprint again", () => {
-    const scripts = [...taskIn(QUICK, "contract").matchAll(/node \.\.\/([\w./-]+)/gu)].map(
-      ([, script = ""]) => `packages/${script}`,
-    );
+    // By its path from a package, as moon runs it: a whole one is in the hash, and no other worktree would take its pass.
+    const scripts = [
+      ...taskIn(QUICK, "contract").matchAll(/^ {4}script: "node (\.\.\/[\w./-]+)"$/gmu),
+    ].map(([, script = ""]) => join("packages", "any", script));
     expect(scripts.length).toBeGreaterThan(0);
     const inputs = inputsOf(QUICK, "contract").map((input) => input.replace(/^\//u, ""));
     const unnamed = withImports(scripts).filter(

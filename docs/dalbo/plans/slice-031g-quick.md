@@ -169,6 +169,9 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
 - **`scenarios-quick` passes with nothing tagged:** Vitest skips every scenario and exits 0, tried. `test-tags`, which runs beside it, is what
   refuses a command with none.
 - **ADD-18 reads back the slice it added,** by `slices`, which it didn't.
+- **A scenario's span has `at`, the line it's run by:** Vitest finds a scenario by its `Scenario:` line alone, not by its tags' or a step's, and
+  an Outline's line runs all its rows (tried, 2026-12-24). So an Outline with one row blocked is never run by its line.
+- **A Feature's or a Rule's own line counts with its tags,** so the whole feature is run when one is renamed. Its words alone run nothing.
 - **QUICK-01's helper drops moon's own variables.** Run by moon, as a check runs it, the moon within took the outer one's workspace and ran
   nothing; and its three slips passed for that alone, so they now hold that the first run was right.
 
