@@ -8,7 +8,11 @@ import {
   refusedByExit,
   refusingExpectedFailures,
 } from "../../../src/expectedFailures.ts";
+import { PROGRAM_LIMIT_MS } from "../../../src/inTests/programLimit.ts";
 import { tempFolder } from "../../../src/inTests/tempFolders.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /** No test may be expected to fail (slice-031a). */
 

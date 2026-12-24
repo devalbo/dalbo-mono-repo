@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
-import { afterEach, describe, expect, it } from "vitest";
-import { tempFolder } from "dalbo-vitest-preset";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import {
   nodeLock,
   holdingSqlite,
@@ -35,6 +35,8 @@ import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherPr
 import { passedIn } from "../helpers/locks/passedIn.ts";
 import { lockHolder } from "../helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * T-TOLD (slice-033a's contract, its first bullets; cl-rv1's verification): whatever waits for a lock tells the same
@@ -77,6 +79,7 @@ const timed = () => {
   return { timing: { ...realClock, clock: realClock, times }, told };
 };
 type Timed = ReturnType<typeof timed>["timing"];
+type Ms = Parameters<typeof waitOf>[0];
 
 const ends = (): void => {};
 const BROKE = new Error("the body broke");
@@ -88,7 +91,7 @@ type Body = () => void;
 
 /** One that waits for a lock: what it is, which lock, what holds it off, and itself, run once. */
 interface Taker {
-  readonly name: string;
+  readonly name: unknown;
   readonly lock: HeldLock;
   /** Whether it takes the lock to hold: a read that isn't busy tells nothing. */
   readonly takes: boolean;
@@ -101,15 +104,15 @@ interface Taker {
   readonly heldBy: "folder" | "file" | "writing" | "killed" | null;
   /** Whether it runs a body of the caller's. */
   readonly body: boolean;
-  readonly run: (at: Place, timing: Timed, body: Body, ms: number) => Promise<unknown>;
+  readonly run: (at: Place, timing: Timed, body: Body, ms: Ms) => Promise<unknown>;
 }
 
-const openedAt = ({ file }: Place, timing: Timed, ms: number) =>
+const openedAt = ({ file }: Place, timing: Timed, ms: Ms) =>
   open(DALBO_SQLITE, file, AUTHOR, waitOf(ms), timing);
 const withStore = async (
   at: Place,
   timing: Timed,
-  ms: number,
+  ms: Ms,
   use: (store: ReturnType<typeof openedAt>) => Promise<unknown>,
 ): Promise<void> => {
   await using store = openedAt(at, timing, ms);

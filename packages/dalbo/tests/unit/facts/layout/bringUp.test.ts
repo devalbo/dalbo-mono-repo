@@ -1,7 +1,8 @@
 import { NODE_TIMING, factOf, scratchFolder, wsAt } from "dalbo-facts/shared-test";
 import { statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import {
   evoluAuthorsIn,
   evoluFileOf,
@@ -39,6 +40,9 @@ import { evoluAuthorMade } from "../../../helpers/storeFiles.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { nodeProcesses } from "../../../../src/adapters/node.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const refusing = () => Promise.reject(new Error("file is not a database"));

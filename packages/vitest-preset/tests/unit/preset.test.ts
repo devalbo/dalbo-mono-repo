@@ -13,12 +13,16 @@ import {
   packageSeamsConfig,
   settingsOf,
   setupFilesWith,
+  PROGRAM_LIMIT_HELD,
   TEMP_CLEANUP,
   TEST_TIMEOUT_MS,
   testKindSchema,
   testReportOf,
 } from "../../src/index.ts";
 import { tempFolder } from "../../src/inTests/tempFolders.ts";
+
+/** The preset's own setup files, in every run. */
+const PRESETS = [TEMP_CLEANUP, PROGRAM_LIMIT_HELD];
 
 /**
  * A package folder, its package.json holding `manifest`; in a folder of its own, since a run looks for a `shared-test/`
@@ -107,18 +111,18 @@ describe("the other kinds' runs", () => {
 });
 
 describe("a run's setup files (slice-031a, item 132)", () => {
-  it("come after the cleanup, never in its place, one or many", () => {
+  it("come after the preset's own two, never in their place, one or many", () => {
     const own = ["tests/steps.ts", "tests/more.ts"];
-    expect(settingsOf(HERE, { setupFiles: own }).test?.setupFiles).toEqual([TEMP_CLEANUP, ...own]);
+    expect(settingsOf(HERE, { setupFiles: own }).test?.setupFiles).toEqual([...PRESETS, ...own]);
     expect(settingsOf(HERE, { setupFiles: "tests/steps.ts" }).test?.setupFiles).toEqual([
-      TEMP_CLEANUP,
+      ...PRESETS,
       "tests/steps.ts",
     ]);
   });
 
-  it("are the cleanup alone when a run has none of its own", () => {
-    expect(settingsOf(HERE, {}).test?.setupFiles).toEqual([TEMP_CLEANUP]);
-    expect(setupFilesWith()).toEqual([TEMP_CLEANUP]);
+  it("are the preset's two alone when a run has none of its own", () => {
+    expect(settingsOf(HERE, {}).test?.setupFiles).toEqual(PRESETS);
+    expect(setupFilesWith()).toEqual(PRESETS);
   });
 });
 

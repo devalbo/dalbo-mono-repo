@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { linted } from "./linted.ts";
 import { held } from "./asked.ts";
 import { lintOutputSchema } from "../../../src/nakedTypes/naked.contract.ts";
 import { nakedIn } from "../../../src/nakedTypes/found.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * NAKED-04 (slice-038): the lint not run, or not as it should be, fails the check, and never reads as none found. With
@@ -17,9 +21,9 @@ const NAKED = {
   filename: A,
   labels: [{ span: { offset: 14, length: 6, line: 1, column: 15 } }],
 };
-const output = (over: Readonly<Record<string, unknown>> = {}) =>
+const output = (over: object = {}) =>
   JSON.stringify({ diagnostics: [NAKED], number_of_files: 1, number_of_rules: 1, ...over });
-const read = (text: string, files = held(A)) => nakedIn(lintOutputSchema.parse(text), files);
+const read = (text: unknown, files = held(A)) => nakedIn(lintOutputSchema.parse(text), files);
 
 describe("the lint's output", () => {
   it("is read where it's whole", () => {

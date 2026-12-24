@@ -1,0 +1,45 @@
+import type { Inferred } from "dalbo-brands";
+import { counted } from "dalbo-brands";
+import { z } from "zod";
+
+/**
+ * A test that starts a program has a minute at least (slice-031h, Design 9): on a crowded machine a program alone can take
+ * most of the 15 seconds a test has otherwise. It's held as a test starts one, by the limit Vitest has for that test, so
+ * however it was given, and whoever starts the program for it: one with less is refused, named, before the program starts.
+ */
+
+const limitSchema = counted("a test's time limit, in milliseconds", z.number().nonnegative());
+export const PROGRAM_LIMIT_MS: Inferred<typeof limitSchema> = 60_000;
+
+/** A running test, as far as this looks: 0 is no limit at all. */
+export interface Running {
+  readonly fullTestName: unknown;
+  readonly timeout: Inferred<typeof limitSchema>;
+}
+
+/** Each way `node:child_process` starts a program. */
+export const STARTS = [
+  "exec",
+  "execFile",
+  "execFileSync",
+  "execSync",
+  "fork",
+  "spawn",
+  "spawnSync",
+] as const;
+
+/** `start`, refused inside a test whose limit is too low. Outside a test, as in a hook or a file's top, it's as it was. */
+export const heldToLimit = <Start extends (...args: never[]) => unknown>(
+  start: Start,
+  running: () => Running | undefined,
+): Start =>
+  new Proxy(start, {
+    apply: (target, self, args) => {
+      const test = running();
+      if (test !== undefined && test.timeout > 0 && test.timeout < PROGRAM_LIMIT_MS)
+        throw new Error(
+          `"${String(test.fullTestName)}" starts a program, so it needs a limit of ${PROGRAM_LIMIT_MS} ms or more, and has ${test.timeout} (slice-031h)`,
+        );
+      return Reflect.apply(target, self, args);
+    },
+  });

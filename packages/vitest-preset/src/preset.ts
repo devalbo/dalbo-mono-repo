@@ -63,13 +63,18 @@ export const TEST_TIMEOUT_MS = 15_000;
 
 /** The setup file every kind's run takes: each test file's temp folders removed at its end (A13). */
 export const TEMP_CLEANUP = fileURLToPath(new URL("inTests/tempCleanup.ts", import.meta.url));
+/** The other: a test that starts a program held to a minute at least (slice-031h). */
+export const PROGRAM_LIMIT_HELD = fileURLToPath(
+  new URL("inTests/programLimitHeld.ts", import.meta.url),
+);
 
 /**
- * A run's setup files: its own, after the cleanup, which they never replace (slice-031a, item 132). For
+ * A run's setup files: its own, after the preset's two, which they never replace (slice-031a, item 132). For
  * a run's `projects` too, each of which takes nothing from the run's own settings.
  */
 export const setupFilesWith = (own: NonNullable<TestUserConfig["setupFiles"]> = []) => [
   TEMP_CLEANUP,
+  PROGRAM_LIMIT_HELD,
   ...(typeof own === "string" ? [own] : own),
 ];
 

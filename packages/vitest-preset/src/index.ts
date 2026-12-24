@@ -37,6 +37,7 @@ export {
   packageRootSchema,
   settingsOf,
   setupFilesWith,
+  PROGRAM_LIMIT_HELD,
   TEMP_CLEANUP,
   TEST_TIMEOUT_MS,
   workspacePackageNameSchema,
@@ -65,6 +66,7 @@ export {
 export type { StepName, Stopwatch, Timing, Timings } from "./timings.ts";
 export { removeTempFolders, tempFolder, tempPrefixSchema } from "./inTests/tempFolders.ts";
 export type { Remove, TempFolder, TempPrefix } from "./inTests/tempFolders.ts";
+export { PROGRAM_LIMIT_MS } from "./inTests/programLimit.ts";
 export { firstSeed, generated, generatedAsync, seededRandom } from "./inTests/seeded.ts";
 export type { Random } from "./inTests/seeded.ts";
 export { notOnceQuick } from "./quick/notOnceQuick.ts";
