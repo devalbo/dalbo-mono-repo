@@ -22,19 +22,23 @@ const BUILD_BIN = filePathSchema.parse(join(PACKAGE, "bin", "build.ts"));
 const viaRelay = relayForTests();
 
 /** All the build asks: whether its files are tracked and committed, the commit, and `main`'s line. Asked anything else, it fails. */
-const STAND_IN = `#!/bin/sh
+const standIn = (lockfile: "committed" | "changed") => `#!/bin/sh
 case "$*" in
   "ls-files --error-unmatch "*) echo there ;;
   "rev-parse HEAD" | "rev-list --first-parent main") echo ${COMMIT} ;;
+  "status --porcelain -- :(top)pnpm-lock.yaml") ${lockfile === "changed" ? 'echo " M pnpm-lock.yaml"' : ":"} ;;
   "status --porcelain -- "*) ;;
   *) exit 1 ;;
 esac
 `;
 
 /** dalbo built into `folder`, by the command itself. */
-const buildInto = async (folder: FilePath) => {
+const buildInto = async (
+  folder: FilePath,
+  lockfile: Parameters<typeof standIn>[0] = "committed",
+) => {
   const bin = filePathSchema.parse(tempFolder("dalbo-git-"));
-  await writeFile(join(bin, "git"), STAND_IN, { mode: 0o755 });
+  await writeFile(join(bin, "git"), standIn(lockfile), { mode: 0o755 });
   return dalboAt(BUILD_BIN, bin, [folder], { PATH: `${bin}:${process.env["PATH"] ?? ""}` });
 };
 
@@ -88,6 +92,17 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     expect(one).toMatchObject({ commit: COMMIT, from: "landed" });
     expect(await filesIn(again)).toEqual(await filesIn(DIST));
     expect(stdout).toContain(`from ${COMMIT}, which landed on main; content ${one.content}`);
+  });
+
+  it("isn't of what landed with the lockfile changed, though dalbo's own folders aren't", async () => {
+    // Arrange
+    const folder = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
+
+    // Act
+    passed(await buildInto(folder, "changed"));
+
+    // Assert
+    expect(await buildIn(folder)).toMatchObject({ commit: COMMIT, from: "uncommitted" });
   });
 
   it("is never made in a folder that holds something, which is left as it was", async () => {
