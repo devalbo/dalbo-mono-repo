@@ -11,6 +11,7 @@ import {
 import type { BranchHas, Worktree } from "#src/adapters/git/startLooks.contract.ts";
 import type { StepsRunning } from "#src/adapters/git/runSteps.ts";
 import type { AddedFile, Context } from "#src/adapters/ports.ts";
+import { optionNamed } from "#src/catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { branchTaken, planTaken } from "#src/commands/sliceStartChecks.ts";
 
@@ -112,14 +113,29 @@ const folderOwn = async (
     : folderTaken(folder, shownWords("is there, and isn't this start's"));
 };
 
-/** The plan's steps done: all three by its commit, or its file alone; refused where the file there is another's. */
+/** What's found of the start so far: the commit it's from, its folder where it's made, and whether its plan's committed. */
+interface SoFar extends Pick<Found, "from"> {
+  readonly tree: Worktree | null;
+  readonly committed: boolean;
+}
+
+/** The plan's steps done: all three by its commit, or its file alone; refused where the file there is another's, a folder not made yet looked at in the commit it's to be made from. */
 const planDone = async (
   ctx: Context,
-  { root, folder, plan, slice }: Looking,
-  committed: boolean,
+  { root, folder, plan, slice, onto }: Looking,
+  { from, tree, committed }: SoFar,
 ): Promise<CommandResult<Found["already"]>> => {
   if (committed) return succeeded(["write-plan", "add-plan", "commit-plan"]);
   if (plan === null) return succeeded([]);
+  if (tree === null) {
+    const there = await ctx.code.filesAt(root, from, filePathSchema.parse(plan.path));
+    return there.length === 0
+      ? succeeded([])
+      : failed(
+          "PLAN_EXISTS",
+          message`${value(plan.path)} is on ${value(onto)} already, where ${value(slice)}'s plan goes${lineBreak()}give ${optionNamed("short")} for another branch and plan`,
+        );
+  }
   const file = filePathSchema.parse(join(folder, plan.path));
   if (!(await ctx.files.exists(file))) return succeeded([]);
   const blob = await ctx.code.hashOf(root, await ctx.files.readText(file));
@@ -152,11 +168,13 @@ export const foundBefore = async (
   }
   const tree = await folderOwn(ctx, looking, trees, own.data);
   if (!tree.success) return tree;
-  const plan = await planDone(ctx, looking, own.data?.committed === true);
+  const from = own.data?.from ?? tree.data?.head ?? ontoCommit;
+  const soFar = { from, tree: tree.data, committed: own.data?.committed === true };
+  const plan = await planDone(ctx, looking, soFar);
   if (!plan.success) return plan;
   return succeeded({
     already: [...(tree.data === null ? [] : folderDone(looking, tree.data)), ...plan.data],
-    from: own.data?.from ?? tree.data?.head ?? ontoCommit,
+    from,
     made: own.data !== null,
   });
 };

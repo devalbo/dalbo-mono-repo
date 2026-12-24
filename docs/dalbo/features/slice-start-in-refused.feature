@@ -52,5 +52,5 @@ Feature: dalbo slice start --in, refused
       And the folder has been removed since, git not told
       When slice-001 is started by --in, with "--title 'Validate slice start'"
       Then it's refused FOLDER_TAKEN, naming the folder
-      And git worktree unlock is said, and git worktree prune after it
+      And git worktree unlock is said, and git worktree remove after it
       And nothing changed

@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { branchNameSchema, type Commit, commitSchema, filePathSchema } from "dalbo-facts";
 import { addedFrom } from "./added.ts";
-import { headOf, type Runner } from "./runner.ts";
+import { headOf, outputOf, type Runner } from "./runner.ts";
 import type { BranchHas, StartLooks, Worktree } from "./startLooks.contract.ts";
 
 /** What `slice start --in` asks of git before it makes anything (slice-044, Design 6). Reads alone. */
@@ -49,8 +49,15 @@ export const startLooks = ({ git, run }: Runner): StartLooks => {
         .map((line) => filePathSchema.parse(line.replace(/^.{1,2} /u, "")));
     },
     branchHas: async (cwd, branch, onto): Promise<BranchHas> => {
-      const there = await run(cwd, null, ["show-ref", "--verify", "--quiet", headOf(branch)]);
-      if (there.result.code !== 0) return { is: "not-there" };
+      const { args, result } = await run(cwd, null, [
+        "show-ref",
+        "--verify",
+        "--quiet",
+        headOf(branch),
+      ]);
+      if (result.code === 1) return { is: "not-there" };
+      // any other end is git failing, never an answer
+      outputOf(args, result);
       const [line, own] = await Promise.all([
         git(cwd, "rev-list", "--first-parent", headOf(onto)),
         git(cwd, "rev-list", "--first-parent", headOf(branch)),

@@ -1,17 +1,11 @@
 import { map, merge, object, optional, or } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { lineBreak, message, value as valueOf } from "@optique/core/message";
-import type { InferValue } from "@optique/core/parser";
 import { shownWords } from "dalbo-brands";
-import { type Context } from "../adapters/ports.ts";
 import {
-  type FilePath,
-  filePathSchema,
-  purposeSubsliceOf,
   type RelayAddress,
   type Agent,
   agentSchema,
-  branchNameSchema,
   noteSchema,
   planPathSchema,
   purposeSchema,
@@ -19,27 +13,24 @@ import {
   sliceNameSchema,
   sliceStateSchema,
 } from "dalbo-facts";
-import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
-import { startPurpose } from "../commands/slicePurpose.ts";
 import { updateSlice } from "../commands/sliceSet.ts";
-import { type Started, startSlice } from "../commands/sliceStart.ts";
+import { runStart, START_WORDS } from "#src/commands/starting/startCli.ts";
 import { printStartsAgain } from "#src/commands/starting/startsAgain.ts";
 import { listSlices } from "../commands/slicesListed.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { recorded } from "../recording/recorded.ts";
 import { author, relay } from "../catalog/common.ts";
-import { argumentOf, commandOf, flagOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
+import { argumentOf, commandOf, flagOf, nameOf, valuedOf } from "../catalog/parsers.ts";
 import { whoWords } from "../sliks/agentAsked.ts";
 import { showChanged } from "../sliks/reads/changedCli.ts";
 import { POLL_LOOKS } from "../poll/pollWords.ts";
 import { anyOf, lookedForBy } from "../sliks/reads/looks.ts";
 import { PASSED, refuse, sayUnread, settle, UNABLE } from "./args.ts";
-import type { Usage } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
-import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
+import { idOf, printSet, wrote } from "./slicePrint.ts";
 import { optionNamed } from "../catalog/said.ts";
 
 /** Values Optique stands in while it reads: any of each type does. */
@@ -86,38 +77,6 @@ const assignWords = object({
 
 const setWords = object({ slice: sliceOf("slice set"), state, owner, note, author, relay });
 
-/** `slice start`'s plan: a file or a title, one of the two. */
-export const PLAN_WORDS = or(
-  object({
-    planFrom: optionOf("plan-from", filePathSchema, "FILE", filePathSchema.parse("-")),
-  }),
-  object({
-    title: optionOf("title", planTitleSchema, "TITLE", planTitleSchema.parse("-")),
-  }),
-);
-
-/**
- * What Optique says of a plan given neither, which `runStart` prints: a test holds it to what
- * `PLAN_WORDS` says, so an upgrade that changes it is seen (slice-012b, Design 4).
- */
-export const NEITHER_WORDS = shownWords("dalbo: No matching option found.");
-
-// A plan's file or a title, one of the two, refused by Optique as any other argument mistake
-// is, its words then the usage (slice-002a3a's plan, amended: devalbo, 2026-12-11, of START-25:
-// "go with A, the parser's default").
-const startWords = merge(
-  object({
-    slice: sliceOf("slice start"),
-    short: valuedOf("short", shortNameSchema, "NAME", shortNameSchema.parse("x")),
-    onto: valuedOf("onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main")),
-    author,
-    relay,
-  }),
-  // Optional since a purpose subslice's start takes none (slice-003a2a, Design 6); any
-  // other's given neither is refused in the parser's words all the same (`runStart`).
-  optional(PLAN_WORDS),
-);
-
 const agentOf = (bare: Agent | null, byOwner: Agent | null): CommandResult<Agent> => {
   if (bare !== null && byOwner !== null) {
     return failed(
@@ -132,44 +91,6 @@ const agentOf = (bare: Agent | null, byOwner: Agent | null): CommandResult<Agent
         message`no agent to assign${lineBreak()}give it after the slice, or as ${optionNamed("owner")}`,
       )
     : succeeded(agent);
-};
-
-/** What the parser read of `slice start`. */
-type StartWords = InferValue<typeof startWords>;
-
-/**
- * `slice start`: a purpose subslice's, which takes no plan (slice-003a2a, Design 6); any other's
- * from a plan's file or a title, given neither refused as the parser refused it before, its words
- * then the usage (devalbo, 2026-12-11, of START-25: "go with A, the parser's default").
- */
-const runStart = async (
-  ctx: Context,
-  asked: StartWords,
-  cwd: FilePath,
-  usage: Usage,
-): Promise<ReturnType<typeof refuse>> => {
-  const write = writeOf(asked);
-  const { slice, short = null, onto = null } = asked;
-  const planFrom = "planFrom" in asked ? asked.planFrom : null;
-  const title = "title" in asked ? asked.title : null;
-  const purpose = purposeSubsliceOf(slice);
-  const show = (started: Started): ReturnType<typeof refuse> => {
-    printStarted(ctx, slice, started, purpose);
-    return PASSED;
-  };
-  if (purpose !== null) {
-    const given = { slice, purpose, onto, planFrom, title, short };
-    return settle(ctx, await startPurpose(ctx, cwd, write, given), show);
-  }
-  const plan =
-    planFrom === null ? (title === null ? null : { planFrom, title }) : { planFrom, title: null };
-  if (plan === null) {
-    // What the parser said of a start given neither, before it took that.
-    ctx.print(NEITHER_WORDS);
-    ctx.print(shownWords(usage));
-    return UNABLE;
-  }
-  return settle(ctx, await startSlice(ctx, cwd, write, { slice, ...plan, short, onto }), show);
 };
 
 /** `dalbo slice add`: a slice, or a purpose subslice of one (slice-003a2a, Design 6). */
@@ -234,7 +155,11 @@ export const SLICE_SET = recorded(
 );
 
 /** `dalbo slice start`: a slice's branch and plan, or a purpose subslice's branch. */
-export const SLICE_START = recorded(nameOf("slice start"), merge(startWords, WHY), runStart);
+export const SLICE_START = recorded(
+  nameOf("slice start"),
+  merge(START_WORDS, WHY),
+  (ctx, asked, cwd, usage) => runStart(ctx, asked, { write: writeOf(asked), cwd, usage }),
+);
 
 const listWords = object({ state, owner, author, relay });
 

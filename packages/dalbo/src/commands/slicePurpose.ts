@@ -53,6 +53,17 @@ const planOptionOf = ({ planFrom, title, short }: PurposeStartAsked): OptionId |
     ] as const
   ).find(([, given]) => given !== null)?.[0] ?? null;
 
+/** Refused, given any of the plan's options, saying why: it's the first thing either way of starting looks at. */
+export const noPlanGiven = (asked: PurposeStartAsked): CommandResult<null> => {
+  const option = planOptionOf(asked);
+  return option === null
+    ? succeeded(null)
+    : failed(
+        "VALUE_INVALID",
+        message`${value(asked.slice)} is a ${value(asked.purpose)} subslice: it writes one part of its parent's plan, so its start takes no plan${lineBreak()}leave out ${optionNamed(option)}`,
+      );
+};
+
 /**
  * Its branch to start on: its parent's, which has to be started, as there's no other branch to
  * start from (cl-albo1's reconciliation, clarifying Design 6). `--onto` given has to agree.
@@ -145,13 +156,8 @@ export const startPurpose = async (
   args: WriteArgs,
   asked: PurposeStartAsked,
 ): Promise<CommandResult<Started>> => {
-  const option = planOptionOf(asked);
-  if (option !== null) {
-    return failed(
-      "VALUE_INVALID",
-      message`${value(asked.slice)} is a ${value(asked.purpose)} subslice: it writes one part of its parent's plan, so its start takes no plan${lineBreak()}leave out ${optionNamed(option)}`,
-    );
-  }
+  const none = noPlanGiven(asked);
+  if (!none.success) return none;
   const written = await signAndWriteWith(ctx, from, args, async (signing) => {
     const facts = await factsIn(signing.store, signing.repoId);
     const prepared = await preparePurpose(ctx, signing, facts, asked);

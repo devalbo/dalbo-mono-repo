@@ -10,8 +10,14 @@ import type { StartRepo } from "./startRepo.ts";
 
 /** What two starts left, compared (slice-044): the plan's Validation, a line of its table each. */
 
-/** Every run's own row and timings, which say how it was asked: the two ways never agree on those. */
-const HOW_ASKED = new Set(["commandRan.csv", "measured.csv"]);
+/** Every run's own row and timings, and the steps dalbo ran itself (the plan's Design 10), which say how it was asked: the two ways never agree on those. */
+const HOW_ASKED = new Set([
+  "commandRan.csv",
+  "measured.csv",
+  "runStarted.csv",
+  "runStageReached.csv",
+  "runEnded.csv",
+]);
 
 /** Every row the store holds, by its type, all but its id and its time; in an order of its own words. */
 export const rowsKept = async (repo: StartRepo) => {

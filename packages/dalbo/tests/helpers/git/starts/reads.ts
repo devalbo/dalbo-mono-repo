@@ -102,7 +102,7 @@ const mergeBase = (asked: Asked): Answer => {
 };
 
 const diffTree = (asked: Asked): Answer => {
-  const { names } = flagsAndNames(asked.words);
+  const { flags, names } = flagsAndNames(asked.words);
   const [before, after] = names.map((name) => commitNamed(asked, name) ?? asked.folder.head);
   if (before === undefined || after === undefined)
     return said(129, shownWords("usage: git diff-tree"));
@@ -110,6 +110,10 @@ const diffTree = (asked: Asked): Answer => {
     asked.state.commits[before]?.files ?? {},
     asked.state.commits[after]?.files ?? {},
   ];
+  if (flags.has("--name-only")) {
+    const mended = differing(was, now).filter((name) => was[name] !== undefined);
+    return { code: 0, out: fileTextSchema.parse(mended.map((name) => `${name}\0`).join("")) };
+  }
   const added = differing(was, now).flatMap((name) => {
     const text = now[name];
     return was[name] === undefined && text !== undefined
@@ -133,17 +137,18 @@ const lsTree = (asked: Asked): Answer => {
   );
 };
 
-const status = ({ state, folder }: Asked): Answer => {
+const status = ({ state, folder, words }: Asked): Answer => {
   const head = state.commits[folder.head]?.files ?? {};
   const now = filesAt(folder.at);
-  return lines(
-    differing(head, now).map((name) => {
-      if (folder.index[name] === undefined) return shownWords(`?? ${name}`);
-      return shownWords(
-        `${head[name] === folder.index[name] ? " " : "A"}${folder.index[name] === now[name] ? " " : "M"} ${name}`,
-      );
-    }),
-  );
+  const changed = differing(head, now).map((name) => {
+    if (folder.index[name] === undefined) return shownWords(`?? ${name}`);
+    return shownWords(
+      `${head[name] === folder.index[name] ? " " : "A"}${folder.index[name] === now[name] ? " " : "M"} ${name}`,
+    );
+  });
+  return words.some((word) => word === "-z")
+    ? { code: 0, out: fileTextSchema.parse(changed.map((line) => `${line}\0`).join("")) }
+    : lines(changed);
 };
 
 /** `worktree list --porcelain`: a paragraph a folder. */
@@ -192,6 +197,10 @@ export const READS = new Map([
   ["ls-files", lsFiles],
   ["status", status],
   ["show", show],
+  [
+    "show-ref",
+    (asked: Asked): Answer => ({ code: commitNamed(asked, asked.words.at(-1)) === null ? 1 : 0 }),
+  ],
   [
     "hash-object",
     ({ input }: Asked) => lines([shownWords(blobOf(fileTextSchema.parse(input ?? "")))]),

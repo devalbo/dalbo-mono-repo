@@ -111,10 +111,10 @@ Then(
 Then("it doesn't say to give another --short", (world: Scenario) => {
   expect(lastTried(world).run.stdout).not.toContain("--short");
 });
-Then("git worktree unlock is said, and git worktree prune after it", (world: Scenario) => {
+Then("git worktree unlock is said, and git worktree remove after it", (world: Scenario) => {
   const { stdout } = lastTried(world).run;
   expect(stdout).toContain("git worktree unlock");
-  expect(stdout.indexOf("git worktree prune"), stdout).toBeGreaterThan(
+  expect(stdout.indexOf("git worktree remove"), stdout).toBeGreaterThan(
     stdout.indexOf("git worktree unlock"),
   );
 });

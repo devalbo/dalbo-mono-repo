@@ -22,6 +22,9 @@ import {
 import { startRelay } from "dalbo-store-evolu";
 import { wsAt } from "dalbo-facts/shared-test";
 import { noteCommand, ranBy } from "./scenarioOutput.ts";
+import { storeOf } from "./sets/storeAt.ts";
+
+export { storeOf } from "./sets/storeAt.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process, in a workspace of its own with
@@ -60,10 +63,6 @@ export const freshWorkspace = async (): Promise<FilePath> => {
   await writeFile(join(folder, "package.json"), JSON.stringify({ name: "dalbo-mono-repo" }));
   return folder;
 };
-
-/** Where a workspace's store is. */
-export const storeOf = (workspace: FilePath): FilePath =>
-  filePathSchema.parse(join(workspace, "store"));
 
 /** What would change a run by the shell it's in: a warning on stderr, or Node's compile cache, which dalbo turns on itself. */
 const NOT_THE_SHELLS = new Set(["FORCE_COLOR", "NODE_COMPILE_CACHE", "NODE_DISABLE_COMPILE_CACHE"]);

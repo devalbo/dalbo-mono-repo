@@ -1,6 +1,13 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, relative } from "node:path";
 import {
   blobSchema,
   branchNameSchema,
@@ -14,6 +21,7 @@ import {
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { toolArgSchema } from "#src/adapters/ports.ts";
+import { storeOf } from "#tests/helpers/sets/storeAt.ts";
 
 /**
  * What the starts' stand-in for git keeps between its runs (slice-044): commits, branches, and the folders git knows, in
@@ -67,8 +75,24 @@ const stateAt = (kept: FilePath): FilePath => filePathSchema.parse(join(kept, "s
 export const readState = (kept: FilePath): State =>
   stateSchema.parse(JSON.parse(readFileSync(stateAt(kept), "utf8")));
 
+/** Each commit's files where a dalbo with a test's store reads them: `<its store>.code/<commit>/`, git asked for none of them. */
+const commitsPut = ({ commits, folders }: State): void => {
+  const [main] = folders;
+  if (main === undefined) return;
+  for (const [commit, { files }] of Object.entries(commits)) {
+    const at = join(`${storeOf(main.at)}.code`, commit);
+    if (existsSync(at)) continue;
+    mkdirSync(at, { recursive: true });
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(at, name)), { recursive: true });
+      writeFileSync(join(at, name), text);
+    }
+  }
+};
+
 /** Written beside and renamed, so nobody reads half of it. */
 export const writeState = (kept: FilePath, state: State): void => {
+  commitsPut(state);
   writeFileSync(`${stateAt(kept)}.new`, JSON.stringify(state));
   renameSync(`${stateAt(kept)}.new`, stateAt(kept));
 };
