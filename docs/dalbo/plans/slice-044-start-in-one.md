@@ -26,14 +26,14 @@ Its release note: "`slice start --in <folder>` makes the folder, the branch and 
 
 ## Done when
 
-- [ ] One command makes the folder, the branch and the plan's commit, installs, and marks the slice as being built: START-01.
-- [ ] Without `--in`, everything is as it was, to the letter but for the last lines (Design 13): START-04.
-- [ ] A start ends by saying what its builder does first, by hand and by `--in`, and run again after a stop: START-03 and 04.
-- [ ] The two ways give the same steps, rows, plan, branch and refusals, and the comparison is seen to fail: START-01 and 02.
-- [ ] Stopped anywhere, it's run again as typed and ends the same; and another's folder is never touched: START-03.
-- [ ] A read never makes a branch, and an install keeps nobody waiting: START-05.
+- [x] One command makes the folder, the branch and the plan's commit, installs, and marks the slice as being built: START-01. _Shown by:_ START-39a to j and 39m, `slice-start-in.feature`.
+- [x] Without `--in`, everything is as it was, to the letter but for the last lines (Design 13): START-04. _Shown by:_ START-42, and `slice-start.feature`, whose one shared text gains those lines.
+- [x] A start ends by saying what its builder does first, by hand and by `--in`, and run again after a stop: START-03 and 04. _Shown by:_ START-44a to c.
+- [x] The two ways give the same steps, rows, plan, branch and refusals, and the comparison is seen to fail: START-01 and 02. _Shown by:_ START-39a to l and 40a to j.
+- [x] Stopped anywhere, it's run again as typed and ends the same; and another's folder is never touched: START-03. _Shown by:_ START-41a to u; 41i, a stop between its two rows, by `tests/unit/commands/starting/written.test.ts`.
+- [x] A read never makes a branch, and an install keeps nobody waiting: START-05. _Shown by:_ START-43a and b.
 - [ ] Real git is seen to do the same, once, by hand, on a slice that's really to be started.
-- [ ] The docs in the same commits.
+- [x] The docs in the same commits. _Shown by:_ `packages/dalbo/README.md` and the features' README; the guide's words are in the hand-off, for its writer.
 
 ## Design and contracts
 
@@ -143,6 +143,10 @@ A start by `--in`, by step, beside the two blocks: slices 023d's and 045b's took
 - **A draft in the new folder can only be given once that folder is there,** so the first try refuses it, `PLAN_INVALID`, where by hand the folder is made first.
 - **A step that fails isn't a refusal with a code:** it's said, with the step and the program's own words, and nothing in the contract names one.
 - **A start's files are in `src/commands/starting/`,** `sliceStartAgain.ts` among them as `startsAgain.ts`, since `src/commands/` may not grow.
+- **Four faults the scenarios found, that my unit tests hadn't:** git failing was read as "that branch isn't there"; a file on `main` at the plan's path was written over in the new folder, and committed; a purpose subslice given a title was started all the same; and somebody's own branch stopped a start halfway in place of refusing it, which was the first again.
+- **What's cleared by hand after a folder's gone is `git worktree remove <folder>`, not `prune`,** which would forget every folder that isn't there now, as one on a disk that's away.
+- **START-40b gives another title.** The same start typed by hand in a new folder isn't refused, on `main` either: it goes on, and git stops it at `switch`.
+- **The comparison leaves out the run that keeps `--in`'s steps** (Design 10), which a start by hand hasn't got.
 
 ## Closeout
 

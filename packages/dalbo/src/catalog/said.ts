@@ -1,7 +1,7 @@
 import { type MessageTerm, optionName } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { CATALOG } from "./catalog.ts";
-import { GROUPS } from "./options.ts";
+import { GROUPS } from "#src/catalog/commands/groups.ts";
 import { type CommandId, commandIn, entryIn, type OptionId, type OptionOf, wordOf } from "./ids.ts";
 
 /**

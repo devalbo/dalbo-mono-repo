@@ -18,7 +18,7 @@ Feature: dalbo slice start --in, refused
       Examples:
         | id        | case                              | code               | slice                  | there                                                               | options                                        |
         | START-40a | a slice not added                 | SLICE_NOT_FOUND    | slice-009              | slice-001 is added                                                  | --title "Validate slice start"                 |
-        | START-40b | a slice started already           | SLICE_STARTED      | slice-001              | slice-001 is started, and its branch made                           | --title "Validate slice start"                 |
+        | START-40b | a slice started already           | SLICE_STARTED      | slice-001              | slice-001 is started, and its branch made                           | --title "Another title"                        |
         | START-40c | a slice past planned              | SLICE_MOVE_INVALID | slice-001              | slice-001 is added and building                                     | --title "Validate slice start"                 |
         | START-40d | a parent with no start            | ONTO_INVALID       | slice-001a             | slice-001a is added under slice-001, and branch by-hand is made      | --title "A part"                               |
         | START-40e | another branch than its parent's  | ONTO_INVALID       | slice-001a             | slice-001 is started, its branch made, and slice-001a added under it | --title "A part" --onto main                   |

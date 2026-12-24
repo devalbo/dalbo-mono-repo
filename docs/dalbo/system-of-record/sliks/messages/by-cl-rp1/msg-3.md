@@ -27,7 +27,7 @@
 3. **`STORE_WRITE_FAILED`'s advice is wrong for `slice start`. Certain.** Its facts are written one at a time (`signing.ts:72-90`: `writeOne`, then each of the rest), and a refusal returns before the plan is written or git's commands printed (`sliceStart.ts:270-274`). Then:
    - **Evolu refuses `sliceStarted`:** dalbo says "sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy" (`storeAccess.ts:215`). The copy completes `sliceStarted` only. `planned`, the plan file and the commands never come. For a `--title` start the drafted plan is lost, and unlike `PLAN_WRITE_FAILED`, this path doesn't print it.
    - **`planned` refused after `sliceStarted` landed in both:** dalbo says "they weren't written: run it again" (`storeAccess.ts:216`), and running it again is refused `SLICE_STARTED` (`sliceStart.ts:118-122`).
-   
+
    This is the carried finding ("a command refused partway can't be finished by running it again"), but here the refusal tells the user to do something that is wrong. That makes it worse than a gap, so it gets fixed now: when more than one fact was asked and not all were written, say which were written and which weren't, print a `--title` plan's text as `PLAN_WRITE_FAILED` does, and don't advise "run it again". Finishing the start properly stays where it's placed, in slice-003a's first part.
 
 ## Findings, not blocking: placed, or riding
@@ -39,7 +39,7 @@
    - `AGENT_CONDUCT.md` §13 (:225, :232);
    - `slice-lifecycle.md:135`;
    - TEMPLATE.md's own comment.
-   
+
    Add a line at each ("until item 41: `slice start` takes TEMPLATE.md's form only"), so no one is surprised by it. These are changes that weren't said, in the verification brief's sense.
 
 6. **`sliceStarted.from` is still an absolute path, and it's hashed into the id. Certain; known (R7, "Paths in facts relative to a shared place").** `slicePlan.ts:72` `resolve(from, planFrom)`, and a `--title` start records the template's absolute path (`:92`). Since `from` is part of the fact's id, the same start run in two worktrees makes two ids. Before slice-003a's format release fixes fact formats, add this to item 32/36's schema work or to "Found while drawing subslices".
@@ -49,7 +49,7 @@
    - It writes an Evolu fact with no author into SQLite as the runner (`factsCopy.ts:121`, `author ?? me`).
    - Its fact kinds are listed by hand (`:19-23`), not from `FACTS`, so a new kind compiles and then fails at run time.
    - AGENTS.md lists it under "Running things" beside the reads (:145), yet it's a write, and whose act it is matters, since it writes the runner's own Evolu database (`facts-copy.feature:17-20`).
-   
+
    For slice-003a's first part, with the carried findings. Meanwhile the AGENTS.md line should say it's the maintainer's to run.
 
 8. **The parity check compares ids only. Question.** `devParityStore.ts:49-51` sets of `row.id`. The id hashes the content, but `list` never recomputes it, and the author isn't in it. So two stores holding one id under different authors, as finding 7 can make, agree. If that's by design, say so in `devParityStore.ts` or formats.md. If not, compare authors too. devalbo's call.
@@ -66,7 +66,7 @@
     - It lists `sliceStarted` without `onto`, and the synopsis without `--title` and `--onto`.
     - It says `slices` reports only "not made / another plan", when it also reports a merged branch and a gone `onto`.
     - slice-002's design table has `startSlice(branch, onto, planPath, planText)`, while the code passes the slice and the `onto` commit, with no text (since 002a1).
-    
+
     Plans aren't rewritten, so put this in the Closeout's "changes from the plan", where it belongs anyway.
 
 14. **The features README links the Gherkin style guide at `../../guide/gherkin.md`, which is only on `records`. Nit.** It says so in words. It resolves once records are archived into `main`.
@@ -78,6 +78,7 @@ Medium, as cl-vk7 says. It comes from the 23 `@e2e`, the only scenarios that wou
 ## For 002a's closeout
 
 Once 1 to 3 are made, the closeout can list:
+
 - 5, 6, 7 and 8 as placed (item 41, R7 or item 32, slice-003a's first part, devalbo's call);
 - 9 to 14 as riding;
 - 13 as its "changes from the plan".

@@ -15,6 +15,7 @@ you are clanker-d-albo1
 I'm clanker-d-albo1 and sign as `cl-albo1`. `DALBO_CLANKER` is set to `cl-albo1`, so this session was started correctly and I have nothing to fuss about.
 
 I've read these in full:
+
 - **My soul**, from the `records` branch.
 - **`docs/AGENT_CONDUCT.md`**.
 - **`docs/dalbo/slice-lifecycle.md`**.
@@ -279,6 +280,7 @@ The hashes check out. While rereading I found three more stale spots: slice-003a
 Both are done: the roadmap is up to date, and the "merged into" notes turn out to be a dalbo bug, now backlog item 81. Neither change is committed yet.
 
 **The "merged into" notes are wrong, so don't run the two `slice set` commands `slices` suggests.**
+
 - **Cause:** slice-003's first interim landing (`55890f5`) merged the branches of slice-003a and slice-003a2 up whole. With no commits of their own left, dalbo reads both as landed.
 - **Why it matters:** both still have subslices open, and `landed-on-parent` is final, so running the commands would end them early.
 - **Fix, in item 81:** `slices` shouldn't call a slice merged while it has a subslice still open. It should say "interim landing" and name those subslices.
@@ -294,6 +296,7 @@ echo "dalbo: end parents-building"
 ```
 
 **Roadmap changes:**
+
 - slice-003a1 and slice-003a2c are shown as on `main`.
 - slice-003a2d is added as row 5, ahead of slice-003a2a, and later rows are renumbered.
 - slice-003a4 is marked as drafted, for review.
@@ -367,11 +370,13 @@ One more stale phrase in there: `dalbo status` moved from 013b to slice-012.
 I'm up to date now. I should have read my last session (`8370320f`) before telling you what's next, because some of what I said was wrong.
 
 **Corrections:**
+
 - **slice-003a4 doesn't need a review.** cl-rp1 approved its design (msg 46), so no message is needed.
 - **The roadmap edits I gave you repeated that mistake.** I've corrected them: 003a4 is approved and comes after 003a2a, not 003a2b. slice-013a and 013b are approved, and `dalbo status` moved to slice-012.
 - **slice-003a2d is past building.** cl-vk7 built it at `f09910c`, cl-rv1 asked for changes (msg 53), and cl-vk7 has since committed a fix, `ef75701`. I haven't read the newer messages about it.
 
 **Where things stand:**
+
 - **Approved, waiting on 003a2a:** 003a4, 013a and 013b.
 - **003a2a:** cl-rv1's checks are written. Next is cl-vk7's implementation plan, then I reconcile the two.
 - **cl-rp1's session:** it was running with `DALBO_CLANKER=cl-albo1`. If you haven't restarted it since, start it with `DALBO_CLANKER=cl-rp1 claude`.
@@ -411,13 +416,13 @@ I only searched one session, and only for replies right after a mention of 003a2
 
 **Not explicitly, as far as I can find.** I searched every session's transcript from the afternoon of the 13th, when the plan was written and started. You approved nearly everything around it, but I never asked you to approve the plan itself.
 
-| When (UTC) | What I put to you | What you said or did |
-|---|---|---|
-| 19:12 | 003a2a's design, "with export and import built first as their own subslice" | "yes" |
-| 19:13 | I'd draft the plan, and you'd run `slice start` with it | "go" |
-| about 19:17 to 19:20 | The commands to add and start the slice | You ran them, and committed the plan as `4df8781`, "plan: started, export and import, by devalbo" |
-| 19:30 | 003a2d builds the two ends, and 003a2a does the steps between, run by `facts migrate` | "yes" |
-| During the build | cl-vk7's amendments, such as import writing each author's rows as that author | The plan records these as agreed by you |
+| When (UTC)           | What I put to you                                                                     | What you said or did                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 19:12                | 003a2a's design, "with export and import built first as their own subslice"           | "yes"                                                                                             |
+| 19:13                | I'd draft the plan, and you'd run `slice start` with it                               | "go"                                                                                              |
+| about 19:17 to 19:20 | The commands to add and start the slice                                               | You ran them, and committed the plan as `4df8781`, "plan: started, export and import, by devalbo" |
+| 19:30                | 003a2d builds the two ends, and 003a2a does the steps between, run by `facts migrate` | "yes"                                                                                             |
+| During the build     | cl-vk7's amendments, such as import writing each author's rows as that author         | The plan records these as agreed by you                                                           |
 
 So you approved the slice and its scope, and started it from that plan. The gap is mine: I should have asked for your approval before handing it to cl-vk7. My msg 168 said you'd approved it "as a subslice of its own", which is accurate, but it didn't say the plan was still unapproved.
 
@@ -456,6 +461,7 @@ who will be reconciling the plan?
 **slice-003a2d, the plan you just approved, has no reconciliation.** It was too small to split into separate implementation and verification plans. cl-vk7 built it, cl-rv1 has approved it at `ef75701`, and cl-ops1 lands it.
 
 **Done since your approval:**
+
 - **Message to cl-vk7 (msg 187):** correct 003a2d's State line, quoting "i'm ok with plan" and saying the approval came after it was built. It doesn't hold up the landing. The full text is above, and the file is `docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-187.md` on `records`.
 - **State lines for 003a4, 013a and 013b:** they now say design approved by cl-rp1, not started.
 - **Roadmap:** 003a2d is shown as approved and ready to land.
@@ -478,6 +484,7 @@ echo "dalbo: end checkpoint-115-commit"
 ```
 
 **Then ping:**
+
 - **cl-vk7:** cl-albo1 msg 187.
 
 On `main`, `backlog-81` is also still to run.
@@ -499,12 +506,14 @@ Nothing new is addressed to me. But msg 52 shows cl-vk7 has already committed th
 **My msg 187 is still needed, but only for a few words.** The closeout changed the State line to "approved by devalbo (cl-albo1 msg 168)". That isn't quite right: msg 168 said you'd approved the subslice, not the plan. You approved the plan today, after it was built. My message says cl-vk7 has an uncommitted edit to the plan, which is out of date, but what it asks for still applies.
 
 **The order to ping in, so cl-rv1 only has to check the final head once:**
+
 1. **cl-vk7:** cl-albo1 msg 187.
 2. **cl-rv1:** cl-vk7 msg 52, once cl-vk7 has committed the correction. The head will have moved past `3ac5b3f`, by that one line in the plan.
 
 If you've already pinged cl-rv1, leave it. The wording isn't worth a second look, and cl-vk7 can correct it at the next change.
 
 **After it lands:**
+
 1. cl-vk7 writes slice-003a2a's implementation plan.
 2. I reconcile it with cl-rv1's verification plan.
 
@@ -523,6 +532,7 @@ You're right, and it isn't only the souls. AGENTS.md tells clankers to answer `p
 You're right, and the written rules were the cause. AGENTS.md and the messages guide both said to answer `pong:` and stop until you gave a go-ahead, so clankers were doing as told.
 
 **The rule now:** your ping is the go-ahead for whatever the messages ask. A clanker:
+
 1. reads what's addressed to it;
 2. does what's asked, in the same turn and within its role;
 3. writes the message that follows, if one is due: an answer to the sender, or a hand-off to whoever is next;
@@ -531,6 +541,7 @@ You're right, and the written rules were the cause. AGENTS.md and the messages g
 It stops short only for your decisions, your writes or someone else's step, and says which. It still never reads the boxes until you say, so your worry about unexpected tokens is still covered. A ping does now cover big requests too: if the message says "build this slice", the clanker starts building.
 
 **Changed, not committed yet:**
+
 - **`main`:** the rule in `AGENTS.md`, and the instructions `/dalbo` gives a clanker when you type it (`.claude/commands/dalbo.md`).
 - **`records`:** `docs/guide/processes/messages.md` and all five souls.
 - **Shared memory:** the note that still said "pong then wait".
@@ -573,13 +584,13 @@ Done. No clanker should write to memory any more, me included, and that's now th
 
 I read all 49 memory notes. Most were already in the guide, so I moved only what was missing:
 
-| Where | What moved in |
-|---|---|
-| **AGENTS.md** | keep working between pings; never use your credentials unasked; plain command blocks; check the format before formatting; no `Co-Authored-By`; hold to the process and record exceptions; remember accurately; brand every string; keep the core browser-ready; don't edit a document you're answering in; list outdated dependencies each slice |
-| **cl-albo1's soul** | write down concepts and commands when they're first named; offer parallel subslices; keep the transcript; leave layouts you liked alone |
-| **cl-rv1's soul** | write tests from the design, not the builder's code; mark each finding "holds the landing" or "rides" |
-| **cl-vk7's soul** | don't wait for the verifier's checks; also fixed a stale line saying commits start with the slice id |
-| **cl-ops1's soul** | estimate each candidate run; push only after a landing or in the dailies |
+| Where               | What moved in                                                                                                                                                                                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **AGENTS.md**       | keep working between pings; never use your credentials unasked; plain command blocks; check the format before formatting; no `Co-Authored-By`; hold to the process and record exceptions; remember accurately; brand every string; keep the core browser-ready; don't edit a document you're answering in; list outdated dependencies each slice |
+| **cl-albo1's soul** | write down concepts and commands when they're first named; offer parallel subslices; keep the transcript; leave layouts you liked alone                                                                                                                                                                                                          |
+| **cl-rv1's soul**   | write tests from the design, not the builder's code; mark each finding "holds the landing" or "rides"                                                                                                                                                                                                                                            |
+| **cl-vk7's soul**   | don't wait for the verifier's checks; also fixed a stale line saying commits start with the slice id                                                                                                                                                                                                                                             |
+| **cl-ops1's soul**  | estimate each candidate run; push only after a landing or in the dailies                                                                                                                                                                                                                                                                         |
 
 I added one new rule to AGENTS.md from my own mistake today: catch up on your last session before saying what's next.
 
@@ -654,6 +665,7 @@ Memory is cleaned up. What's left is a two-line index, which says the rules live
 All the old notes are in `memory-retired-2026-12-13`, next to the memory folder, in case anything turns out to be missing. I'll look after memory from here without asking you.
 
 **Still yours to run:**
+
 1. **`agent-rules-main` and `agent-rules-records`:** run these first, since the rules that were in memory are now in those files.
 2. **`checkpoint-115`:** the roadmap, the State lines and msg 187.
 3. **`backlog-81`:** on `main`.
@@ -670,6 +682,7 @@ why did it take me prompting you to clean your memory up?
 Because I only ever added to it. Each time you corrected me, I saved a note and treated the lesson as handled. I never went back to ask whether the note was still true, was already in the guide, or belonged in AGENTS.md. My instructions do say to update and delete notes as well as write them, so that was a miss on my part, not a missing rule.
 
 There were signs I should have acted on:
+
 - **The ping rule:** you'd already corrected it earlier on the 13th. It went into a memory note, while AGENTS.md kept telling everyone the opposite, so you had to say it again.
 - **Today:** I read all 49 notes, saw they were mostly duplicates with at least one out of date, and still asked you whether to clean them up. It was reversible housekeeping, so I should have just done it and told you.
 
@@ -684,6 +697,7 @@ doesn't anthropic account for that kind of nonsense about how you should handle 
 Partly. The instructions I'm given for memory say to check for an existing note before adding one, update it instead of duplicating, delete notes that turn out to be wrong, and not save what the repo already records. That covers most of what went wrong here, and I didn't follow it well.
 
 But they're only instructions, and they have weak spots:
+
 - **Nothing enforces them.** No check fails when a note is stale or repeats the guide.
 - **They apply when I'm saving a note.** Nothing I'm given sets a time to go back over the whole pile, so no session saw it as its job. With five clankers sharing one folder, that was even more true.
 - **They don't cover contradictions.** I'm told to check that a file or function named in a note still exists, but not what to do when a note and AGENTS.md disagree.
@@ -711,6 +725,7 @@ cl-rv1's checks run over every kind of row on the data pages, so the new fields 
 **What came in:** slice-003a2d's State line now has your words, at `94b1088`. cl-rv1's approval holds there, and the slice is handed off to cl-ops1 to land.
 
 **What I did:** cl-vk7 is free, so slice-003a2a's implementation plan can start.
+
 - **Checked the design first.** Since you approved it, the data pages gained five fields and one kind of run, all agreed with you during slices 013a and 013b. Nobody had told the builder or the verifier.
 - **msg 188 to cl-vk7:** write the plan, with those changes listed. The shared store must be exported before anything changes it.
 - **msg 189 to cl-rv1:** the same list, for the record. Its checks should already cover the new fields.
@@ -754,6 +769,7 @@ echo "dalbo: end main-docs"
 I've already run the format checks on all of these files, and they pass. `main-docs` moves `main` past `0251777`, so cl-ops1 can't simply fast-forward `main` to slice-003a2d's head. If you want that landing to stay simple, run `main-docs` after it lands.
 
 **Then ping:**
+
 - **cl-ops1:** cl-vk7 msgs 53 and 54, the landing.
 - **cl-vk7:** cl-albo1 msg 188, after `switch-vk7-003a2a`.
 - **cl-rv1:** cl-albo1 msg 189. No hurry.
@@ -772,12 +788,13 @@ echo "dalbo: end switch-vk7-003a2a"
 dalbo: run switch-vk7-003a2a
 Switched to a new branch 'slice-003a2a.implementation'
 Packages awaiting approval:
-  @optique/core  skills
-  drizzle-kit  skills
+@optique/core skills
+drizzle-kit skills
 
 Run "pnpm approve" to review the packages awaiting approval.
 
 devDependencies:
+
 - dalbo-vitest-preset
 
 ✓ Lockfile passes supply-chain policies
@@ -793,10 +810,12 @@ dalbo: end switch-vk7-003a2a
 The switch worked: cl-vk7's worktree is on `slice-003a2a.implementation` at `1c4bb33`, as expected.
 
 **Two lines in that output:**
+
 - **`dalbo-vitest-preset` was removed:** that's normal. This branch was made before slice-014 landed, and the preset comes back when the branch takes in `main`.
 - **"Packages awaiting approval" for `@optique/core` and `drizzle-kit`:** pnpm is asking whether to allow the "skills" those packages ship. The install finished without them, and writing the plan doesn't need them. Leave it unapproved unless you want them; I haven't looked at what they contain.
 
 **Next:**
+
 1. **Ping cl-vk7:** cl-albo1 msg 188. It can start the plan now.
 2. **Ping cl-ops1:** cl-vk7 msgs 53 and 54, to land slice-003a2d.
 3. **Run `checkpoint-116`** whenever you like. The clankers read the message files straight from disk, so no ping has to wait for it.
@@ -817,10 +836,10 @@ echo "dalbo: end checkpoint-116"
 
 dalbo: run checkpoint-116
 [records 9c6380a] records: a ping is handled and sent on, behavior kept in souls; the roadmap to date; slice-003a2a to cl-vk7; cl-albo1 msgs 187 to 189
- 17 files changed, 253 insertions(+), 38 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-187.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-188.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-189.md
+17 files changed, 253 insertions(+), 38 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-187.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-188.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-189.md
 9c6380a (HEAD -> records) records: a ping is handled and sent on, behavior kept in souls; the roadmap to date; slice-003a2a to cl-vk7; cl-albo1 msgs 187 to 189
 dalbo: end checkpoint-116
 </pasted>
@@ -830,6 +849,7 @@ dalbo: end checkpoint-116
 `checkpoint-116` is committed, at `9c6380a` on `records`. That covers everything of mine there, including the new ping rule in the guide and in all five souls.
 
 **Still to do:**
+
 1. **Ping cl-vk7:** cl-albo1 msg 188, if you haven't yet.
 2. **Ping cl-ops1:** cl-vk7 msgs 53 and 54, to land slice-003a2d.
 3. **Run `main-docs`** once that has landed. Until then, AGENTS.md's changes are uncommitted. Sessions started in the main checkout see them anyway, but other worktrees won't until they're committed and merged in.
@@ -844,6 +864,7 @@ I'm waiting on cl-vk7's plan, then I reconcile.
 `pong:` nothing new for me. By hand, as before, and logged.
 
 **slice-003a2d is waiting on a review.** cl-ops1 is taking it straight to `main` as slice-003's second interim landing, so it has asked cl-rp1 for a light review first (cl-ops1 msg 52). cl-rp1's worktree is still at the old commit, `37e2900`.
+
 1. Run cl-ops1's block, `review-ops1-3`, which moves that worktree to `94b1088`.
 2. Ping **cl-rp1:** cl-ops1 msg 52.
 
@@ -860,28 +881,31 @@ what will be coming up next?
 ## cl-albo1 @ 2026-12-14 00:21:51 UTC
 
 **Now: getting slice-003a2d onto `main`**
+
 1. cl-rp1 reviews it, then cl-ops1 gives you the landing.
 2. You run `main-docs`.
 3. You export the shared store with `main`'s dalbo. This is the safety copy, and it has to exist before slice-003a2a changes anything.
 
 **At the same time: planning slice-003a2a, the new data format**
+
 1. cl-vk7 writes the implementation plan.
 2. I reconcile it with cl-rv1's verification plan. You'd hear from me only about mismatches that need a decision.
 3. cl-vk7 and cl-rv1 approve each other's plans.
 
 **Then: building slice-003a2a.** This is the big one: 36 kinds of row, and a migration of the shared store. Your parts:
+
 - Read the old-beside-new table from a rehearsal on a copy of the store.
 - Run the real migration once it has landed.
 
 **After that, in roadmap order:**
 
-| Slice | What you get | Design |
-|---|---|---|
-| **013a, then 013b** | every command recorded, `dalbo usage`, and token costs by clanker and message | approved |
-| **003a2b** | slice states and moves read from `workflows.json` | approved |
-| **003a3** | the JSON store, kept in git on `records` | approved |
-| **003a4** | `dalbo all`: every check, one outcome | approved |
-| **012** | `dalbo slik`, `inbox` and `ping`, replacing the messages we do by hand | notes only |
+| Slice               | What you get                                                                  | Design     |
+| ------------------- | ----------------------------------------------------------------------------- | ---------- |
+| **013a, then 013b** | every command recorded, `dalbo usage`, and token costs by clanker and message | approved   |
+| **003a2b**          | slice states and moves read from `workflows.json`                             | approved   |
+| **003a3**           | the JSON store, kept in git on `records`                                      | approved   |
+| **003a4**           | `dalbo all`: every check, one outcome                                         | approved   |
+| **012**             | `dalbo slik`, `inbox` and `ping`, replacing the messages we do by hand        | notes only |
 
 003a4 needs only 003a2a, so it could move earlier or run in parallel if you add another builder. slice-012 isn't in the roadmap's numbered order. I've put it here because the roadmap only says slice-013 comes before it.
 
@@ -912,6 +936,7 @@ cl-rv1 updated slice-003a2a's verification plan, now at `c1a303e`, and found two
 These only clarify the design you approved, and the lists can grow later without a migration. If you'd like different words for any of them, now is the cheapest time to say so.
 
 **To ping:**
+
 - **cl-vk7:** cl-albo1 msgs 188 and 190. If it already has 188, ping it again for 190, since 190 affects its plan.
 - **cl-rv1:** cl-albo1 msg 190, no hurry.
 
@@ -934,22 +959,26 @@ The folder already holds a `plan-draft.md` and reviews that my notes never menti
 ## cl-albo1 @ 2026-12-14 00:24:25 UTC
 
 **Asked:** slice-012 (messages): your approved design gave each message a number per sender, as in "cl-vk7 msg 55". The later data redesign dropped that field, so a message would only have an id like 2zYEzTOY. Should the number go back in, as a field slice-003a2a builds?
-  - Keep numbers (Recommended): Each message holds its sender's next number beside its id. You keep saying "msg 55", gaps still show, and the old messages import under the numbers everyone has quoted. Adds one field to slice-003a2a now.
-  - Ids only: Nothing added to slice-003a2a. Messages are named by id, and the imported ones need their old numbers kept some other way, since existing docs quote them.
+
+- Keep numbers (Recommended): Each message holds its sender's next number beside its id. You keep saying "msg 55", gaps still show, and the old messages import under the numbers everyone has quoted. Adds one field to slice-003a2a now.
+- Ids only: Nothing added to slice-003a2a. Messages are named by id, and the imported ones need their old numbers kept some other way, since existing docs quote them.
 
 **Asked:** When you type `dalbo ping` in a clanker's session, what should it print for each new message?
-  - Whole messages (Recommended): The full text of each, oldest first, then a closing line telling the clanker to do what they ask and send on what follows. The clanker needs no second read, and the new ping rule is in front of it every time.
-  - A line each: As the approved design has it: header, first line and path. Shorter on screen, but the clanker then opens each file, and nothing reminds it to act.
+
+- Whole messages (Recommended): The full text of each, oldest first, then a closing line telling the clanker to do what they ask and send on what follows. The clanker needs no second read, and the new ping rule is in front of it every time.
+- A line each: As the approved design has it: header, first line and path. Shorter on screen, but the clanker then opens each file, and nothing reminds it to act.
 
 **Asked:** What you type to a clanker often starts the work, but isn't recorded as a message, so a chain of "who asked for what" stops short of you. Should slice-012 record your typed words too? They'd be kept in git with the other messages.
-  - Later, its own slice (Recommended): slice-012 stays small: messages between agents only. The session transcript still has your words meanwhile.
-  - What starts work: The clanker records the words that set it going or decide something, quoted as yours. Relies on its judgement and costs some tokens.
-  - Everything, by a hook: Every prompt is recorded automatically. Complete, but includes pasted output and anything private you type.
+
+- Later, its own slice (Recommended): slice-012 stays small: messages between agents only. The session transcript still has your words meanwhile.
+- What starts work: The clanker records the words that set it going or decide something, quoted as yours. Relies on its judgement and costs some tokens.
+- Everything, by a hook: Every prompt is recorded automatically. Complete, but includes pasted output and anything private you type.
 
 **Asked:** `dalbo status` was moved into slice-012 from slice-013b. What should its first version show?
-  - Who needs a ping (Recommended): A line per clanker: unread messages, requests it hasn't answered, and the message it last worked on. Answers "whom do I ping next?" for no tokens.
-  - The whole board: Also each clanker's worktree, branch and head, slices building, and command blocks not yet run: all of cl-ops1's board. More useful, but a much bigger slice.
-  - Leave it out: slice-012 ships slik, inbox, ping and sliks only. Status waits for a slice of its own.
+
+- Who needs a ping (Recommended): A line per clanker: unread messages, requests it hasn't answered, and the message it last worked on. Answers "whom do I ping next?" for no tokens.
+- The whole board: Also each clanker's worktree, branch and head, slices building, and command blocks not yet run: all of cl-ops1's board. More useful, but a much bigger slice.
+- Leave it out: slice-012 ships slik, inbox, ping and sliks only. Status waits for a slice of its own.
 
 ## devalbo (answering) @ 2026-12-14 00:26:02 UTC
 
@@ -964,6 +993,7 @@ The user answered: "slice-012 (messages): your approved design gave each message
 slice-012's design is amended for the new data, with your answers in it. One part still needs your yes: how your own words get recorded.
 
 **What you'll have:**
+
 - **`dalbo slik "<text>" --to <agent>`** numbers, files and records a message, then says whom to ping. `--for-the-record` marks one that needs no answer.
 - **`dalbo ping`** prints each new message whole, ends by telling the clanker to do what they ask and send on what follows, and marks them seen.
 - **`dalbo inbox --for <agent>`** lets you check whether a ping is worth sending, for no tokens.
@@ -973,6 +1003,7 @@ slice-012's design is amended for the new data, with your answers in it. One par
 It lands after slice-003a3 (the JSON store) and slice-013b, whose hook it uses.
 
 **My proposal for your words:** a hook in each clanker's session records each prompt you type as a message from you to that clanker, with these limits:
+
 - **Pasted text is left out,** with a note of its length in its place.
 - **`/dalbo` commands aren't included,** since slice-013a already records those.
 - **Anything you start with `off the record` isn't written.**
@@ -980,6 +1011,7 @@ It lands after slice-003a3 (the JSON store) and slice-013b, whose hook it uses.
 These would sit in git on `records`, which gets pushed to origin, so anything private you type without that prefix would go there too.
 
 **To ping now:**
+
 - **cl-vk7:** cl-albo1 msg 191, the number field, while it's still writing its plan. Also msg 190, if it hasn't read that.
 - **cl-rv1:** cl-albo1 msgs 190 and 191, no hurry.
 
@@ -1012,15 +1044,18 @@ The implementation merged as 219 lines, but I read 216, so that branch has moved
 **The biggest mismatch is how many times `facts migrate` runs.** cl-rv1's checks expected one run per store. cl-vk7's plan stops after the review table so you can read it, and goes on only when given that table's code. The design has you review before anything is rebuilt, so cl-vk7's way stands.
 
 **I answered cl-vk7's eight questions as slice owner.** Three change what you'd see, so say if you disagree:
+
 - **Migrating takes two steps:** you read the table, then run `facts migrate --reviewed <hash>` once for each store.
 - **`slice add --plan` goes away,** because a slice's plan is recorded by `slice start` instead.
 - **An export made before this release can't be imported by the new dalbo.** It says which version to import it with.
 
 **Two slips of mine, both put right in the record:**
+
 - You had asked for two checks to be covered in this slice, and I'd told only cl-rv1, not cl-vk7.
 - One merge message names cl-vk7's earlier commit, `038bf50`; what it merged is `5e2d515`.
 
 **Whom to ping:**
+
 1. **cl-vk7:** cl-albo1 msg 192, eight things to write in.
 2. **cl-rv1:** cl-albo1 msgs 190, 191 and 193, nine things to write in.
 3. **cl-ops1:** cl-albo1 msg 194, for the record, no hurry.
@@ -1046,6 +1081,7 @@ cl-vk7's answers are sound. I'm recording them and passing the refusal codes to 
 **We're waiting on cl-rv1,** which is partway through its changes (uncommitted in its worktree). I've written it the exact refusal words its checks need.
 
 **Whom to ping:**
+
 1. **cl-rv1:** cl-albo1 msg 196, along with 190, 191 and 193 if it hasn't read those.
 2. **cl-vk7:** cl-albo1 msg 195, the one line.
 
@@ -1107,6 +1143,7 @@ echo "dalbo: end checkpoint-117"
 ```
 
 **Then ping:**
+
 1. **cl-ops1,** after block 1: cl-albo1 msg 199.
 2. **cl-vk7:** cl-albo1 msgs 195 and 197.
 3. **cl-rv1:** cl-albo1 msgs 196 and 198.
@@ -1152,6 +1189,7 @@ echo "dalbo: end checkpoint-118"
 ```
 
 **Then ping:**
+
 1. **cl-vk7:** cl-albo1 msg 201.
 2. **cl-rv1:** cl-albo1 msg 201.
 3. **cl-rp1,** after the checkpoint: cl-albo1 msg 202.
@@ -1194,6 +1232,7 @@ echo "dalbo: end checkpoint-118"
 Then ping **cl-rp1** for cl-albo1 msg 202. **cl-vk7** and **cl-rv1** can be pinged now for msg 201; they don't need the checkpoint.
 
 My two questions are still open, and neither holds up those pings:
+
 1. Do you want a small, read-only `dalbo inbox` and `dalbo ping` built right after slice-003a2a?
 2. Should your typed prompts be kept outside git until you've looked through them at a checkpoint?
 
@@ -1209,10 +1248,10 @@ echo "dalbo: end checkpoint-118"
 
 dalbo: run checkpoint-118
 [records 5c3326b] records: slice-012 folded into one, typed prompts a draft of their own, the request label; cl-albo1 msgs 201 and 202
- 15 files changed, 255 insertions(+), 106 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012/prompts-draft.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-201.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-202.md
+15 files changed, 255 insertions(+), 106 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012/prompts-draft.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-201.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-202.md
 5c3326b (HEAD -> records) records: slice-012 folded into one, typed prompts a draft of their own, the request label; cl-albo1 msgs 201 and 202
 dalbo: end checkpoint-118
 </pasted>
@@ -1222,6 +1261,7 @@ dalbo: end checkpoint-118
 Checkpoint-118 is committed at `5c3326b`, so cl-rp1 can read slice-012's folded design now.
 
 **Ping, in any order:**
+
 - **cl-vk7:** cl-albo1 msg 201, to approve cl-rv1's checks for slice-003a2a.
 - **cl-rv1:** cl-albo1 msg 201, to approve cl-vk7's build plan.
 - **cl-rp1:** cl-albo1 msg 202, for another look at slice-012.
@@ -1229,6 +1269,7 @@ Checkpoint-118 is committed at `5c3326b`, so cl-rp1 can read slice-012's folded 
 Ping me once cl-vk7 and cl-rv1 have both answered. If both approve, I merge the plans and cl-vk7 can start building slice-003a2a.
 
 **Still yours to answer, when you like:**
+
 1. Do you want a small, read-only `dalbo inbox` and `dalbo ping` built right after slice-003a2a? I recommend yes.
 2. Should your typed prompts be kept outside git until you've looked through them at a checkpoint? I recommend yes.
 
@@ -1263,6 +1304,7 @@ ok, what's gonig to come up next?
 The next step is cl-vk7 and cl-rv1 approving each other's plans for slice-003a2a. Once they have, I merge the plans into `slice-003a2a-facts` and cl-vk7 starts building.
 
 **slice-003a2a,** the new kinds of record and the migration:
+
 1. **Build:** cl-vk7 works in eight parts while cl-rv1 finishes the checks that wait on the code. Each tells me when it's done, and I bring the two together, run every check, and send back anything that doesn't match the design.
 2. **Rehearsal:** cl-rv1 migrates a copy of your shared store. Your Evolu secrets are in that copy, so cl-rv1 needs your say first. You then read the review table it produces.
 3. **Sign-off and landing:** cl-rv1 signs it off, I hand it to cl-ops1, and cl-rp1 reviews it on the way into `main`.
@@ -1273,6 +1315,7 @@ The next step is cl-vk7 and cl-rv1 approving each other's plans for slice-003a2a
    - run `dalbo init`.
 
 **After that, in order:**
+
 - **slice-013a and slice-013b:** every command recorded, `dalbo usage`, and the hook that counts each turn's tokens. Both designs are approved, and you start each with `slice start`. Your answer today makes these the gate for any early `ping`.
 - **slice-003a3:** the JSON store on `records`, with its pages.
 - **slice-012:** the message tool, with `slik`, `ping`, `inbox` and `status`. cl-rp1 is looking again at the folded design, and then it needs your approval. It's built after 003a3 and 013b.
@@ -1280,6 +1323,7 @@ The next step is cl-vk7 and cl-rv1 approving each other's plans for slice-003a2a
 - **slice-002c:** plan approval and the workflow engine. Its design is still mine to finish.
 
 **What you'll be asked for soon:**
+
 - the pings for cl-albo1 msgs 201 and 202, if you haven't sent them;
 - the go-ahead for the rehearsal on a copy of your store;
 - a small records checkpoint for today's notes, which can wait until the next one.
@@ -1297,6 +1341,7 @@ Now slice-012's last finding, and the messages.
 `pong: 4 new`: cl-rv1 msg 60, cl-vk7 msgs 61 and 62, cl-rp1 msg 51. dalbo has no `ping` yet, so I did it by hand.
 
 **slice-003a2a is ready to build.** cl-rv1 and cl-vk7 each approved the other's plan, and I settled the two questions left to me:
+
 - **A store that's behind on older migrations** is rebuilt like any other, the tables it lacks read as empty.
 - **`slice start` on a purpose subslice** (`.implementation` or `.verification`) whose parent slice hasn't been started is refused, and it says to start the parent first.
 
@@ -1313,6 +1358,7 @@ echo "dalbo: end switch-vk7-003a2a-build"
 **slice-012:** cl-rp1 approved the folded design, and I've written in its last finding: a request sent to several agents stays owed by each until that one answers.
 
 **Then ping:**
+
 1. **cl-vk7,** after the switch: cl-albo1 msg 203, to start building from part 1.
 2. **cl-rv1:** cl-albo1 msg 203, for one more check it adds as the build comes in.
 3. **cl-rp1:** cl-albo1 msg 204, for the record, no hurry.
@@ -1343,6 +1389,7 @@ dalbo: end switch-vk7-003a2a-build
 cl-vk7's worktree is on `slice-003a2a-facts` at `01d452b`, so it can start building.
 
 **Ping now:**
+
 1. **cl-vk7:** cl-albo1 msg 203, to build from part 1.
 2. **cl-rv1:** cl-albo1 msg 203, for one more check it adds as the build comes in.
 3. **cl-rp1:** cl-albo1 msg 204, for the record, no hurry.
@@ -1360,14 +1407,16 @@ did i see it?
 No, you haven't seen it. You approved the first design on 2026-12-13 and answered the interview questions since, but I never showed you the folded version. Here's what it says now, with what changed since your yes marked.
 
 **What you'd get:**
+
 - **`dalbo slik "<text>" --to <agent>`** records a message, numbers it ("cl-vk7 msg 55" still works), writes its file in the sender's box, and says whom to ping.
-- **`dalbo ping`** prints each new message whole, marks them seen, and ends by telling the clanker to do what they ask and send on what follows. *New:* it also lists requests the clanker has seen but not answered, so nothing gets lost when a session ends.
+- **`dalbo ping`** prints each new message whole, marks them seen, and ends by telling the clanker to do what they ask and send on what follows. _New:_ it also lists requests the clanker has seen but not answered, so nothing gets lost when a session ends.
 - **`dalbo inbox --for <agent>`** shows what's waiting for that clanker, so you can tell whether a ping is worth sending.
 - **`dalbo status`** gives one line per clanker: unread messages, unanswered requests, and what it's working on. That's the "who needs a ping" version you chose.
-- **`dalbo sliks`** searches every message. *`--sent` is new here:* it shows who has seen and answered each message you sent.
+- **`dalbo sliks`** searches every message. _`--sent` is new here:_ it shows who has seen and answered each message you sent.
 - **`dalbo sliks import`** brings the ~360 hand-written messages in, each clanker importing its own box.
 
 **Changed since your yes:**
+
 - **A message is a request only if it's marked as one,** at the moment it's written. Messages "for the record" owe nothing, and neither does an answer unless it asks something back. A request to several agents is owed by each one until that one answers.
 - **Imported messages aren't treated as owing anything.** The old inbox lines that never got an answer are listed for you instead.
 - **Recording your typed prompts moved out** to its own slice later, as you saw.
@@ -1394,6 +1443,7 @@ Both answers are recorded below. On the name, my view first.
 **My recommendation:** keep `/dalbo ping` as what you type, the nudge, and call the command the clanker runs **`dalbo receive`**. It pairs with `dalbo slik` as send and receive, and `dalbo inbox` stays the look that marks nothing.
 
 **What it beat:**
+
 - **`ping`:** it reads as a check that someone's there, not as taking in work.
 - **`pull`:** it's close in meaning, but too easily read as `git pull`.
 - **`inbox --take`:** a flag that turns a read into a write is easy to run by mistake.
@@ -1401,6 +1451,7 @@ Both answers are recorded below. On the name, my view first.
 ## cl-albo1 @ 2026-12-14 00:59:23 UTC
 
 Your two answers are written into slice-012's interview, quoted:
+
 - **"ok for message only being request if marked as one"**
 - **"ok about messages not being owed stuff"**
 
@@ -1432,6 +1483,7 @@ how about dalbo update for the nudge? then other checks could be gotten too
 Yes. A ping already means "catch up on what's changed, then do what's yours", and messages are only part of that. At the start of a session a clanker also checks whether branches have moved, how its slices stand, whether a review came back, and whether a run ended. `dalbo update` could do all of that in one place.
 
 **How it would fit together:**
+
 - **`/dalbo update`** is your nudge, typed in a clanker's session, as `/dalbo ping` is now.
 - **`dalbo update`** gathers what's new for that clanker: its messages, through `sliks rx`, first and whole, then a line for each other kind of change.
 - **slice-012 builds it with messages as its only source.** Each later slice adds its own: slice-003a4 the runs that ended, slice-003b the reviews and hand-offs, and the branch and slice checks wherever they're built. So slice-012 doesn't grow.
@@ -1549,12 +1601,14 @@ The docs rule is written into the templates and review guides. To answer your qu
 Both rules are now in the templates and review guides. Here's what changed and the blocks to commit it.
 
 **Updating the docs is part of every slice now:**
+
 - **When planning the build,** the builder names each doc the slice changes, the command catalog first, then the data pages, README, features and processes. It's changed in the same commit as the code.
 - **At each review:** the plan's review flags a missing doc as a finding, the code review checks the docs match the code, and the sign-off checks the catalog against `dalbo help`.
 - **When the build and its checks are brought together,** a doc left behind goes back to the builder, as wrong code would.
 - **AGENTS.md and the plan template on `main`** say the same. I ran the four unit-test files that read that template, and all 38 tests pass. I didn't run `pnpm check`.
 
 **Templates: before today, only some kinds of doc had one.** These existed: plans, notes, design, implementation, verification, decisions and reviews. I've added six more:
+
 - reconciliation;
 - landing;
 - message;
@@ -1604,6 +1658,7 @@ After block 3, ping **cl-vk7** and **cl-rv1** for cl-albo1 msg 203 if you haven'
 **slice-003a2a's build is under way.** cl-vk7 merged its parent branch in, so the build has slice-003a2d's export and import. It renumbered its two backlog items to 82 and 83, as settled, and it reports `pnpm check` passing there. It's working on part 1, and two of that part's commits are already on the branch.
 
 **cl-rv1 asked me to merge two more of its commits into the branch now. I didn't, and told it why (msg 205):**
+
 - The branch is checked out in cl-vk7's worktree, where I don't write.
 - cl-vk7's plan already matches those commits, so the build doesn't need them yet.
 - cl-rv1's checks come in when I bring the build and the checks together, which is how the process has it.
@@ -1613,6 +1668,7 @@ I also confirmed its two readings: a store missing an old table reads as having 
 **Your blocks from last time are still to run:** `main-docs-rule` on `main`, then `check-119` and `checkpoint-119` on `records`. msg 205 isn't in that checkpoint, but it's only for the record and can go in with the next one.
 
 **Ping:**
+
 - **cl-rv1:** cl-albo1 msg 205, for the record, no hurry.
 
 cl-vk7 needs nothing from me until it says a part, or the whole build, is done.
@@ -1629,12 +1685,10 @@ echo "dalbo: end main-docs-rule"
 
 dalbo: run main-docs-rule
 [main fbee95e] docs: a slice's docs are its own work, the command catalog first
- 2 files changed, 5 insertions(+), 1 deletion(-)
+2 files changed, 5 insertions(+), 1 deletion(-)
 fbee95e (HEAD -> main) docs: a slice's docs are its own work, the command catalog first
 dalbo: end main-docs-rule
 </pasted>
-
- 
 
 <pasted>
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
@@ -1650,8 +1704,6 @@ Finished in 6ms on 227 files using 14 threads.
 dalbo: end check-119
 </pasted>
 
- 
-
 <pasted>
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
 echo "dalbo: run checkpoint-119"
@@ -1662,17 +1714,17 @@ echo "dalbo: end checkpoint-119"
 
 dalbo: run checkpoint-119
 [records c96dd2e] records: slice-012 approved, sliks tx and rx and poll, ping kept; docs a slice's own work; templates for every doc; cl-albo1 msgs 203 and 204
- 25 files changed, 408 insertions(+), 77 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-203.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-204.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-205.md
- create mode 100644 docs/dalbo/system-of-record/templates/README.md
- create mode 100644 docs/dalbo/system-of-record/templates/backlog-item.md
- create mode 100644 docs/dalbo/system-of-record/templates/catalog-entry.md
- create mode 100644 docs/dalbo/system-of-record/templates/data-page.md
- create mode 100644 docs/dalbo/system-of-record/templates/landing.md
- create mode 100644 docs/dalbo/system-of-record/templates/message.md
- create mode 100644 docs/dalbo/system-of-record/templates/reconciliation.md
+25 files changed, 408 insertions(+), 77 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-203.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-204.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-205.md
+create mode 100644 docs/dalbo/system-of-record/templates/README.md
+create mode 100644 docs/dalbo/system-of-record/templates/backlog-item.md
+create mode 100644 docs/dalbo/system-of-record/templates/catalog-entry.md
+create mode 100644 docs/dalbo/system-of-record/templates/data-page.md
+create mode 100644 docs/dalbo/system-of-record/templates/landing.md
+create mode 100644 docs/dalbo/system-of-record/templates/message.md
+create mode 100644 docs/dalbo/system-of-record/templates/reconciliation.md
 c96dd2e (HEAD -> records) records: slice-012 approved, sliks tx and rx and poll, ping kept; docs a slice's own work; templates for every doc; cl-albo1 msgs 203 and 204
 dalbo: end checkpoint-119
 </pasted>
@@ -1703,6 +1755,7 @@ Yes. One of these is a slip of mine you need to know about.
 **2. Then slice-013a's plans could start while slice-003a2a is being built.** Once you approve it and run `slice start`, cl-rv1 can write slice-013a's verification. cl-rv1 only reviews slice-003a2a's parts as they land, so it has room. cl-vk7 writes the implementation plan once its build is done. That saves a whole planning round.
 
 **3. Mine: check the approved designs against what changed today.** slice-003a2b, 003a3, 003a4, 013a and 013b were all designed before two changes:
+
 - the redesigned data, which renamed several records, for example `sliceWorkflow` is now `sliceWorkflowSet`;
 - today's rule that the command catalog and other docs are part of each slice.
 
@@ -1723,20 +1776,24 @@ interview me for approvals
 ## cl-albo1 @ 2026-12-14 01:09:35 UTC
 
 **Asked:** slice-013a, every command recorded (next after 003a2a). Every dalbo command, reads too, is recorded as it runs by one wrapper, its options marked safe or withheld so secrets are never kept. `dalbo usage` shows what's been run, by whom, how often, how long and how it ended. `dalbo cmd <id> -- …` runs one of the command blocks I give you, line by line under one id, stopping at the first failure. It runs only dalbo's own commands and a short list of git ones, never `git push`, so you can ask afterwards whether a block ran. A clanker's own commands are recorded as itself, without you running them. Approve it?
-  - Approve (Recommended): cl-rp1 approved it after two rounds. Command analytics are the gate you set for an early `poll`. Plus today's rule: the catalog is updated in the slice.
-  - Not yet: Say what's wrong or what to ask about; I'll take it back to the design.
+
+- Approve (Recommended): cl-rp1 approved it after two rounds. Command analytics are the gate you set for an early `poll`. Plus today's rule: the catalog is updated in the slice.
+- Not yet: Say what's wrong or what to ask about; I'll take it back to the design.
 
 **Asked:** slice-013b, what a clanker's turn costs (after 013a). A hook, installed in each clanker's own settings with your say, reads each turn's token usage from its transcript and records it, signed by `DALBO_CLANKER`. Each turn is tied to the message it was answering and marked reading, working or replying, so you can see tokens per clanker per message. If the hook can't read a transcript, it writes nothing. `dalbo record measure` keeps other numbers, such as the dailies' timings and counts. (`status` and `sliks --sent` moved to slice-012.) Approve it?
-  - Approve (Recommended): cl-rp1 approved it after three rounds. One small edit with it: `/dalbo poll` counts as reading, as `/dalbo ping` does.
-  - Not yet: Say what's wrong; I'll take it back to the design.
+
+- Approve (Recommended): cl-rp1 approved it after three rounds. One small edit with it: `/dalbo poll` counts as reading, as `/dalbo ping` does.
+- Not yet: Say what's wrong; I'll take it back to the design.
 
 **Asked:** slice-003a4, `dalbo all` (after 003a2a). It runs the repo's checks through moon and records the run, each check a stage as it's reached, ending with one outcome and a kept report. `dalbo runs --watch` follows one as it goes. A repo turns checks on and sets them in `dalbo/checks.json`, which `dalbo init` writes. The coverage minimum moves there from package.json. Each check ships with a small case it must fail on, so a check that has stopped checking shows. `--quick` checks only what the branch changed. Approve it?
-  - Approve (Recommended): cl-rp1 approved it; you said "no disagreements" to its findings and settled the check names.
-  - Not yet: Say what's wrong; I'll take it back to the design.
+
+- Approve (Recommended): cl-rp1 approved it; you said "no disagreements" to its findings and settled the check names.
+- Not yet: Say what's wrong; I'll take it back to the design.
 
 **Asked:** The rehearsal of slice-003a2a's migration: cl-rv1 copies your shared store, Evolu secrets included, into a scratch folder, runs the migration there, gives you the review table to read, then deletes the copy. It needs your go-ahead because of the secrets. Give it now, so it's ready when the build is?
-  - Yes, now (Recommended): cl-rv1 runs it once the build is done, without waiting on you.
-  - Ask me then: cl-rv1 asks you when the build is done.
+
+- Yes, now (Recommended): cl-rv1 runs it once the build is done, without waiting on you.
+- Ask me then: cl-rv1 asks you when the build is done.
 
 ## devalbo (answering) @ 2026-12-14 01:11:31 UTC
 
@@ -1749,6 +1806,7 @@ Three answers are clear, and one needs a question back. Recording them first.
 ## cl-albo1 @ 2026-12-14 01:12:03 UTC
 
 Recorded:
+
 - **slice-013a** is approved.
 - **slice-013b** is approved with a new Design 18, so it isn't tied to Claude Code. dalbo gives one command that records a turn's tokens. The skill tells any coding agent how to call it: from a hook where the agent has one, from a wrapper where it doesn't, or as the turn's last step. It ships the Claude Code hook, plus a section for each other agent once that agent has been tried. Counts an agent doesn't report are recorded as missing, never guessed.
 - **The rehearsal** has your go-ahead, noted in slice-003a2a's notes and sent to cl-rv1 (msg 206).
@@ -1758,6 +1816,7 @@ Both approved designs also gained the line that the catalog and docs are updated
 **Why it's called `dalbo all`:** the name came over from the archive's command, `archive/dalbo/src/commands/all.ts`, short for "run all the checks". Nobody chose it for this design; it was carried over. And `--quick` doesn't run all of them anyway.
 
 **My recommendation is `dalbo check`.** It replaces `pnpm check`, its runs are already the `check` kind, and its settings are in `dalbo/checks.json`, so the name matches what you type today. It beat:
+
 - **`dalbo checks`:** it reads like a list of the checks rather than running them;
 - **`dalbo verify`:** cl-rv1's work is called verification, so the two would be confused.
 
@@ -1791,6 +1850,7 @@ checkall?
 If you like the "all", the quick run can take a name that says what it does. **`dalbo checkall` and `dalbo checkchanged`** pair well: one checks everything, the other only what the branch changed, and neither contradicts the other.
 
 So there are three choices:
+
 - **`dalbo checkall` and `dalbo checkchanged`:** each name says exactly what it does, as two commands sharing one body.
 - **`dalbo fullcheck` and `dalbo quickcheck`:** the same shape, but "quick" says how fast rather than what it covers.
 - **`dalbo check --quick`:** one command, matching `pnpm check`.
@@ -1808,6 +1868,7 @@ dalbo check --all ?
 `dalbo check --all` works. It means plain `dalbo check` checks only what the branch changed, and `--all` checks everything.
 
 **How it would read:**
+
 - **`dalbo check`:** what the branch changed since it left its target, the quick run for between commits.
 - **`dalbo check --all`:** every check. The candidate and the full run before a hand-off always use it.
 
@@ -1870,6 +1931,7 @@ how can we start 13a to get clankers working on it?
 Two steps: you add slice-013a to the store, then start it from my worktree, which is free. After that cl-rv1 can begin the verification. cl-vk7 writes the implementation plan once slice-003a2a's build is done, unless you'd rather a second builder took it.
 
 **Why it takes two steps:**
+
 - **The store has `slice-013` but no `slice-013a`.** `slice add` creates it, and I read its id back from `slices` before giving you the start, rather than guessing.
 - **`main`'s dalbo can't record the `.verification` subslice yet,** since purpose ids arrive with slice-003a2a. So that branch is made with git by hand, as slice-003a2a's were.
 - **cl-rv1's worktree is busy** with slice-003a2a's checks, so it gets a second worktree for slice-013a's.
@@ -1885,6 +1947,7 @@ echo "dalbo: end add-013a"
 ```
 
 Paste the output back. Then I'll give you:
+
 - **the start,** from my worktree onto `main` (its first two steps don't need slice-003a2a);
 - **the `slice-013a.verification` branch** made from it, with a worktree `dalbo-mono-repo-rv1-013a` for cl-rv1;
 - **a message to cl-rv1** to start writing.
@@ -1895,7 +1958,7 @@ Paste the output back. Then I'll give you:
 
 ## devalbo @ 2026-12-14 01:18:55 UTC
 
-lotta text here: 
+lotta text here:
 
 <pasted>
 cd ~/Projects/devalbo.com/dalbo-mono-repo
@@ -1908,49 +1971,49 @@ dalbo: run add-013a
 $ node packages/dalbo/bin/dalbo.ts slice add --name 'every command recorded: the wrapper, dalbo usage, dalbo cmd' --parent slice-013 --author devalbo
 dalbo: slice-013a added yOiZg_UW to sqlite and evolu
 $ node packages/dalbo/bin/dalbo.ts slices --author devalbo
-slice-001  landed-on-main  clanker-d-albo-1  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md
-slice-002  building  cl-albo1  slice start and plan approval, with roles
-  slice-002a  landed-on-parent  cl-vk7  plan template and slice start  part of slice-002  plan docs/dalbo/plans/slice-002a-template-start.md  note: landed on slice-002 at cb1ff51; reviewed whole by cl-rp1, validated by cl-rv1 for devalbo
-    slice-002a1  landed-on-parent  cl-vk7  validation fixes  part of slice-002a
-    slice-002a2  landed-on-parent  cl-vk7  stores in parity and dalbo_author  part of slice-002a  note: landed on slice-002a at 127668d; reviewed by cl-rv1
-    slice-002a3  landed-on-parent  cl-vk7  gherkin integration tests: quickpickle, the step set, the contracts as features  part of slice-002a  note: landed on slice-002a at de74857; reviewed whole by cl-rv1
-      slice-002a3a  landed-on-parent  cl-vk7  the features rewritten to the gherkin style guide  part of slice-002a3  note: landed on slice-002a3 at b6f5c6a; reviewed by cl-rv1
-  slice-002b  backlog  -  decisions, recorded and reviewed  part of slice-002  note: parked: decisions are recorded in their context, plans and approvals keep them (devalbo, 2026-12-13)
-  slice-002c  -  -  plan approval  part of slice-002
-  slice-002d  -  -  roles  part of slice-002
-  slice-002e  -  -  the cycles tested end to end  part of slice-002
-  slice-002f  dropped  -  json store in git, on a records branch  part of slice-002  note: folded into slice-003a: the JSON store with the format release (devalbo, 2026-12-11)
-  slice-002g  -  -  retro: what happened, how problems came to light, what could have been known sooner  part of slice-002
-slice-003  building  -  dalbo runs its own merges: checks, hand-offs, candidates  note: its branch takes slice-002 at 3ad08ce, a dependency not yet on main (P20)
-  slice-003a  planned  -  checks and their verdict: dalbo all, runs, verdict  part of slice-003  plan docs/dalbo/plans/slice-003a-format-release.md
-    merged into slice-003-own-merges
-      set its state to landed-on-parent:
-        pnpm dalbo slice set slice-003a --state landed-on-parent --author devalbo
-    slice-003a1  landed-on-parent  cl-vk7  each store on its own: a feature set per store, all or none  part of slice-003a  plan docs/dalbo/plans/slice-003a1-own-stores.md  note: landed on slice-003a-format-release at ac08867, signed off by cl-rv1 at 4008083
-    slice-003a2  planned  -  the format release: every fact, the stores changed once, states from workflows.json  part of slice-003a  plan docs/dalbo/plans/slice-003a2-format-release.md
-      started, but the first commit on slice-003a2-format-release (d86e797) adds
-          coverage-exclusions.approved.json docs/dalbo/features/facts-export.feature docs/dalbo/features/facts-import.feature docs/dalbo/plans/slice-003a2d-facts-export.md docs/dalbo/plans/slice-014-test-layout.md docs/dalbo/system-of-record/analyses/2026-12-13-by-hand-against-a-tool.md docs/dalbo/system-of-record/analyses/2026-12-13-dalbo-its-first-days.md docs/dalbo/system-of-record/analyses/2026-12-13-message-response-times.md docs/dalbo/system-of-record/dailies/2026-12-13.md docs/dalbo/system-of-record/observations/2026-12-13-a-store-rebuilds-from-csvs.md docs/dalbo/system-of-record/observations/2026-12-13-coverage-from-unit-tests-alone.md docs/dalbo/system-of-record/observations/2026-12-13-rewriting-history-takes-trust.md docs/dalbo/system-of-record/observations/2026-12-13-risk-read-differently-by-agent.md docs/dalbo/system-of-record/observations/README.md docs/dalbo/system-of-record/slices/slice-002b/notes.md docs/dalbo/system-of-record/slices/slice-002c/notes.md docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/reconciliation.md docs/dalbo/system-of-record/slices/slice-003a1/plan-entries-3.3.md docs/dalbo/system-of-record/slices/slice-003a1/plan-entries-closeout.md docs/dalbo/system-of-record/slices/slice-003a1/reviews/plan/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003a1/reviews/plan/by-cl-vk7.md docs/dalbo/system-of-record/slices/slice-003a1/reviews/sign-off/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003a1/reviews/sign-off/finding-3-by-cl-rv1.patch docs/dalbo/system-of-record/slices/slice-003a2-export/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2/backlog-items.md docs/dalbo/system-of-record/slices/slice-003a2/interview.md docs/dalbo/system-of-record/slices/slice-003a2/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2/reviews/design/by-fresh-reader.md docs/dalbo/system-of-record/slices/slice-003a2/reviews/design/store-by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a2/reviews/plan/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a2/store-plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2a/amendment-attested.md docs/dalbo/system-of-record/slices/slice-003a2a/id-factory-backlog-item.md docs/dalbo/system-of-record/slices/slice-003a2a/migration.md docs/dalbo/system-of-record/slices/slice-003a2a/notes.md docs/dalbo/system-of-record/slices/slice-003a2a/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2a/reference/facts_csv.py docs/dalbo/system-of-record/slices/slice-003a2a/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a2a/schema-review.md docs/dalbo/system-of-record/slices/slice-003a2a/stubs-backlog-item.md docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2b/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a2c/landing.md docs/dalbo/system-of-record/slices/slice-003a2c/plan-entries-init-words.md docs/dalbo/system-of-record/slices/slice-003a2c/reviews/implementation/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003a2c/reviews/sign-off/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003a2c/reviews/verification/by-cl-vk7.md docs/dalbo/system-of-record/slices/slice-003a3/notes.md docs/dalbo/system-of-record/slices/slice-003a3/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a3/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a4/notes.md docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md docs/dalbo/system-of-record/slices/slice-012/notes.md docs/dalbo/system-of-record/slices/slice-012/plan-draft.md docs/dalbo/system-of-record/slices/slice-012/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-013/notes.md docs/dalbo/system-of-record/slices/slice-013a/plan-draft.md docs/dalbo/system-of-record/slices/slice-013a/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-014/landing.md docs/dalbo/system-of-record/slices/slice-014/plan-draft.md docs/dalbo/system-of-record/slices/slice-014/reviews/landing/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-014/reviews/landing/reconciliation.md docs/dalbo/system-of-record/slices/slice-014/reviews/sign-off/by-cl-rv1.md docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-albo1-session-8370320f/README.md docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-albo1-session-8370320f/transcript.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-100.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-101.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-102.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-103.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-104.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-105.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-106.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-107.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-108.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-109.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-110.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-111.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-112.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-113.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-114.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-115.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-116.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-117.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-118.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-119.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-120.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-121.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-122.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-123.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-124.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-125.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-126.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-127.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-128.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-129.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-130.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-131.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-132.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-133.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-134.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-135.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-136.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-137.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-138.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-139.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-140.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-141.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-142.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-143.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-144.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-145.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-146.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-147.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-148.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-149.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-150.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-151.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-152.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-153.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-154.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-155.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-156.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-157.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-158.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-159.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-160.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-161.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-162.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-163.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-164.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-165.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-166.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-167.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-168.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-169.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-170.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-171.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-172.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-173.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-174.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-175.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-176.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-177.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-178.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-179.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-180.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-96.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-97.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-98.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-99.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-vk7.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-clanker-1.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-25.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-26.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-27.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-28.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-29.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-30.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-31.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-32.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-33.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-34.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-35.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-36.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-37.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-38.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-39.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-43.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-44.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-45.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-46.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-47.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-48.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-49.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rp1.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rv1.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-vk7.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-clanker-1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-19.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-20.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-21.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-22.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-23.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-24.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-25.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-26.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-27.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-28.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-29.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-30.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-31.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-32.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-33.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-34.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-35.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-36.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-37.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-38.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-39.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-11.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-12.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-13.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-14.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-15.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-16.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-17.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-18.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-19.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-20.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-21.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-22.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-23.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-24.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-25.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-26.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-27.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-28.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-29.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-30.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-31.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-32.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-33.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-34.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-35.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-36.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-37.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-38.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-39.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-43.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-44.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-45.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-46.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-47.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-48.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-49.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-50.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-51.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-52.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-vk7.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/2026-12-13-evolu-rebuilds-by-author.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-21.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-22.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-23.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-24.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-25.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-26.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-27.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-28.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-29.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-30.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-31.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-32.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-33.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-34.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-35.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-36.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-37.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-38.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-39.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-43.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-44.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-45.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-46.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-47.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-48.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/reference/slice-003a2d-evolu-rebuild-trial.mjs docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rv1.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-devalbo.md docs/dalbo/system-of-record/tests.md docs/guide/data/README.md docs/guide/data/candidates.md docs/guide/data/commands-run.md docs/guide/data/merges.md docs/guide/data/names.md docs/guide/data/plans-and-work.md docs/guide/data/runs.md docs/guide/data/said-about-rows.md docs/guide/data/slices.md docs/guide/data/sliks.md docs/guide/processes/building.md docs/guide/processes/roles.md docs/guide/use-cases/README.md docs/guide/use-cases/growing-a-word.md docs/guide/use-cases/noting-something.md packages/brands/tests/unit/brandChecks.test.ts packages/brands/tests/unit/brandNames.test.ts packages/brands/tests/unit/brandRegistry.test.ts packages/brands/tests/unit/brandTypes.test.ts packages/brands/tests/unit/declaredLeaves.test.ts packages/brands/tests/unit/familyBranded.test.ts packages/brands/tests/unit/inferred.test.ts packages/brands/tests/unit/nfcText.test.ts packages/dalbo/src/commands/store/everyEvolu.ts packages/dalbo/src/commands/store/export.ts packages/dalbo/src/commands/store/import.ts packages/dalbo/src/commands/store/importRows.ts packages/dalbo/src/facts/export/csv.ts packages/dalbo/src/facts/export/manifest.ts packages/dalbo/src/facts/export/zip.ts packages/dalbo/tests/helpers/exportZips.ts packages/dalbo/tests/helpers/fakeCode.ts packages/dalbo/tests/integration/export.test.ts packages/dalbo/tests/integration/import.test.ts packages/dalbo/tests/property/importRoundTrip.test.ts packages/dalbo/tests/unit/commands/store/everyEvolu.test.ts packages/dalbo/tests/unit/commands/store/export.test.ts packages/dalbo/tests/unit/commands/store/import.test.ts packages/dalbo/tests/unit/commands/store/importRows.test.ts packages/dalbo/tests/unit/facts/export/csv.test.ts packages/dalbo/tests/unit/facts/export/manifest.test.ts packages/dalbo/tests/unit/facts/export/zip.test.ts packages/dalbo/tests/unit/facts/layout/importing.test.ts packages/dalbo/vitest.integration.config.ts packages/dalbo/vitest.property.config.ts packages/dalbo/vitest.scenarios.config.ts packages/vitest-preset/README.md packages/vitest-preset/bin/coverageExclusions.ts packages/vitest-preset/moon.yml packages/vitest-preset/package.json packages/vitest-preset/src/exclusions.ts packages/vitest-preset/src/index.ts packages/vitest-preset/src/preset.ts packages/vitest-preset/src/reports.ts packages/vitest-preset/tests/unit/exclusions.test.ts packages/vitest-preset/tests/unit/preset.test.ts packages/vitest-preset/tsconfig.json packages/vitest-preset/vitest.config.ts
-        not its plan docs/dalbo/plans/slice-003a2-format-release.md
-      slice-003a2a  building  cl-vk7  the facts: every schema, bounds, purpose ids, the one migration  part of slice-003a2  plan docs/dalbo/plans/slice-003a2a-facts.md  note: plans approved and merged at 01d452b; built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
-      slice-003a2b  -  -  the workflows: dalbo/workflows.json, states read from it, moves checked  part of slice-003a2
-      slice-003a2c  landed-on-parent  -  the store: its config, its version, dalbo facts migrate  part of slice-003a2  plan docs/dalbo/plans/slice-003a2c-store-config.md  note: landed on slice-003a2-format-release at c91c47e, signed off by cl-rv1 at cb285fc
-      slice-003a2d  landed-on-parent  -  export and import: a store's facts out to CSVs and new stores built from them  part of slice-003a2  plan docs/dalbo/plans/slice-003a2d-facts-export.md  note: landed on slice-003a2-format-release at d86e797, approved by cl-rv1 and cl-rp1; done-when 6, the shared store's export, open until it's on main
-    slice-003a3  -  -  the json store, a third in the pair, its renderings  part of slice-003a
-    slice-003a4  -  -  the checks verdict: dalbo all, runs, verdict  part of slice-003a
-  slice-003b  -  -  hand-off and review at an exact head  part of slice-003
-  slice-003c  -  -  candidate and land  part of slice-003
-slice-004  building  devalbo  devalbo's bbn notes on consensus and hierarchy, into the principles  note: picked up
-slice-005  -  devalbo  spike: linked data and content addressing for dalbo's facts and references  note: devalbo's own: the spike, linked data and content addressing
-slice-006  -  -  observations: dalbo observation add, assess, observations
-slice-007  -  -  spike: a slice mapped one to one to another tracker's issue
-slice-008  landed-on-main  cl-albo1  the dalbo-work skill  note: landed at 3a8c90b; reviewed by cl-rv1 and cl-vk7
-slice-009  -  -  the commit-msg hook checks a subject's kind
-slice-010  -  -  the linters and approved-list checks, wired in as a baseline
-slice-011  -  -  spike: petri nets for coordinating larger slices (item 65)
-slice-012  -  -  the message tool: dalbo slik, inbox and ping, messages as facts
-slice-013  -  -  every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status
-  slice-013a  -  -  every command recorded: the wrapper, dalbo usage, dalbo cmd  part of slice-013
-slice-014  landed-on-main  -  tests organized as bfg-mono-repo's, coverage from unit tests alone  plan docs/dalbo/plans/slice-014-test-layout.md  note: landed on main at 3c1ccbd, approved by cl-rp1 and cl-rv1 at 37e2900, held at be20159
+slice-001 landed-on-main clanker-d-albo-1 promote the minimum from the archive plan docs/dalbo/plans/slice-001-promote-minimum.md
+slice-002 building cl-albo1 slice start and plan approval, with roles
+slice-002a landed-on-parent cl-vk7 plan template and slice start part of slice-002 plan docs/dalbo/plans/slice-002a-template-start.md note: landed on slice-002 at cb1ff51; reviewed whole by cl-rp1, validated by cl-rv1 for devalbo
+slice-002a1 landed-on-parent cl-vk7 validation fixes part of slice-002a
+slice-002a2 landed-on-parent cl-vk7 stores in parity and dalbo_author part of slice-002a note: landed on slice-002a at 127668d; reviewed by cl-rv1
+slice-002a3 landed-on-parent cl-vk7 gherkin integration tests: quickpickle, the step set, the contracts as features part of slice-002a note: landed on slice-002a at de74857; reviewed whole by cl-rv1
+slice-002a3a landed-on-parent cl-vk7 the features rewritten to the gherkin style guide part of slice-002a3 note: landed on slice-002a3 at b6f5c6a; reviewed by cl-rv1
+slice-002b backlog - decisions, recorded and reviewed part of slice-002 note: parked: decisions are recorded in their context, plans and approvals keep them (devalbo, 2026-12-13)
+slice-002c - - plan approval part of slice-002
+slice-002d - - roles part of slice-002
+slice-002e - - the cycles tested end to end part of slice-002
+slice-002f dropped - json store in git, on a records branch part of slice-002 note: folded into slice-003a: the JSON store with the format release (devalbo, 2026-12-11)
+slice-002g - - retro: what happened, how problems came to light, what could have been known sooner part of slice-002
+slice-003 building - dalbo runs its own merges: checks, hand-offs, candidates note: its branch takes slice-002 at 3ad08ce, a dependency not yet on main (P20)
+slice-003a planned - checks and their verdict: dalbo all, runs, verdict part of slice-003 plan docs/dalbo/plans/slice-003a-format-release.md
+merged into slice-003-own-merges
+set its state to landed-on-parent:
+pnpm dalbo slice set slice-003a --state landed-on-parent --author devalbo
+slice-003a1 landed-on-parent cl-vk7 each store on its own: a feature set per store, all or none part of slice-003a plan docs/dalbo/plans/slice-003a1-own-stores.md note: landed on slice-003a-format-release at ac08867, signed off by cl-rv1 at 4008083
+slice-003a2 planned - the format release: every fact, the stores changed once, states from workflows.json part of slice-003a plan docs/dalbo/plans/slice-003a2-format-release.md
+started, but the first commit on slice-003a2-format-release (d86e797) adds
+coverage-exclusions.approved.json docs/dalbo/features/facts-export.feature docs/dalbo/features/facts-import.feature docs/dalbo/plans/slice-003a2d-facts-export.md docs/dalbo/plans/slice-014-test-layout.md docs/dalbo/system-of-record/analyses/2026-12-13-by-hand-against-a-tool.md docs/dalbo/system-of-record/analyses/2026-12-13-dalbo-its-first-days.md docs/dalbo/system-of-record/analyses/2026-12-13-message-response-times.md docs/dalbo/system-of-record/dailies/2026-12-13.md docs/dalbo/system-of-record/observations/2026-12-13-a-store-rebuilds-from-csvs.md docs/dalbo/system-of-record/observations/2026-12-13-coverage-from-unit-tests-alone.md docs/dalbo/system-of-record/observations/2026-12-13-rewriting-history-takes-trust.md docs/dalbo/system-of-record/observations/2026-12-13-risk-read-differently-by-agent.md docs/dalbo/system-of-record/observations/README.md docs/dalbo/system-of-record/slices/slice-002b/notes.md docs/dalbo/system-of-record/slices/slice-002c/notes.md docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/reconciliation.md docs/dalbo/system-of-record/slices/slice-003a1/plan-entries-3.3.md docs/dalbo/system-of-record/slices/slice-003a1/plan-entries-closeout.md docs/dalbo/system-of-record/slices/slice-003a1/reviews/plan/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003a1/reviews/plan/by-cl-vk7.md docs/dalbo/system-of-record/slices/slice-003a1/reviews/sign-off/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003a1/reviews/sign-off/finding-3-by-cl-rv1.patch docs/dalbo/system-of-record/slices/slice-003a2-export/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2/backlog-items.md docs/dalbo/system-of-record/slices/slice-003a2/interview.md docs/dalbo/system-of-record/slices/slice-003a2/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2/reviews/design/by-fresh-reader.md docs/dalbo/system-of-record/slices/slice-003a2/reviews/design/store-by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a2/reviews/plan/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a2/store-plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2a/amendment-attested.md docs/dalbo/system-of-record/slices/slice-003a2a/id-factory-backlog-item.md docs/dalbo/system-of-record/slices/slice-003a2a/migration.md docs/dalbo/system-of-record/slices/slice-003a2a/notes.md docs/dalbo/system-of-record/slices/slice-003a2a/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2a/reference/facts_csv.py docs/dalbo/system-of-record/slices/slice-003a2a/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a2a/schema-review.md docs/dalbo/system-of-record/slices/slice-003a2a/stubs-backlog-item.md docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2b/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a2c/landing.md docs/dalbo/system-of-record/slices/slice-003a2c/plan-entries-init-words.md docs/dalbo/system-of-record/slices/slice-003a2c/reviews/implementation/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003a2c/reviews/sign-off/by-cl-rv1.md docs/dalbo/system-of-record/slices/slice-003a2c/reviews/verification/by-cl-vk7.md docs/dalbo/system-of-record/slices/slice-003a3/notes.md docs/dalbo/system-of-record/slices/slice-003a3/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a3/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-003a4/notes.md docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md docs/dalbo/system-of-record/slices/slice-012/notes.md docs/dalbo/system-of-record/slices/slice-012/plan-draft.md docs/dalbo/system-of-record/slices/slice-012/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-013/notes.md docs/dalbo/system-of-record/slices/slice-013a/plan-draft.md docs/dalbo/system-of-record/slices/slice-013a/reviews/design/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-014/landing.md docs/dalbo/system-of-record/slices/slice-014/plan-draft.md docs/dalbo/system-of-record/slices/slice-014/reviews/landing/by-cl-rp1.md docs/dalbo/system-of-record/slices/slice-014/reviews/landing/reconciliation.md docs/dalbo/system-of-record/slices/slice-014/reviews/sign-off/by-cl-rv1.md docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-albo1-session-8370320f/README.md docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-albo1-session-8370320f/transcript.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-100.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-101.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-102.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-103.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-104.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-105.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-106.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-107.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-108.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-109.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-110.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-111.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-112.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-113.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-114.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-115.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-116.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-117.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-118.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-119.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-120.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-121.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-122.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-123.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-124.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-125.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-126.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-127.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-128.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-129.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-130.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-131.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-132.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-133.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-134.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-135.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-136.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-137.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-138.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-139.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-140.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-141.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-142.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-143.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-144.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-145.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-146.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-147.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-148.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-149.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-150.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-151.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-152.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-153.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-154.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-155.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-156.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-157.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-158.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-159.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-160.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-161.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-162.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-163.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-164.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-165.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-166.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-167.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-168.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-169.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-170.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-171.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-172.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-173.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-174.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-175.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-176.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-177.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-178.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-179.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-180.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-96.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-97.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-98.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-99.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-vk7.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-clanker-1.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-25.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-26.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-27.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-28.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-29.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-30.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-31.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-32.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-33.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-34.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-35.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-36.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-37.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-38.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-39.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-43.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-44.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-45.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-46.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-47.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-48.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-49.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rp1.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rv1.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-vk7.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-clanker-1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-19.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-20.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-21.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-22.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-23.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-24.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-25.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-26.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-27.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-28.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-29.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-30.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-31.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-32.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-33.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-34.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-35.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-36.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-37.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-38.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-39.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-11.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-12.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-13.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-14.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-15.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-16.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-17.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-18.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-19.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-20.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-21.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-22.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-23.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-24.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-25.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-26.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-27.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-28.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-29.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-30.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-31.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-32.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-33.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-34.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-35.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-36.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-37.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-38.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-39.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-43.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-44.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-45.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-46.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-47.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-48.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-49.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-50.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-51.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-52.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-vk7.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/2026-12-13-evolu-rebuilds-by-author.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-21.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-22.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-23.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-24.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-25.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-26.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-27.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-28.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-29.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-30.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-31.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-32.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-33.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-34.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-35.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-36.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-37.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-38.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-39.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-43.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-44.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-45.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-46.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-47.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-48.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/reference/slice-003a2d-evolu-rebuild-trial.mjs docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rv1.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-devalbo.md docs/dalbo/system-of-record/tests.md docs/guide/data/README.md docs/guide/data/candidates.md docs/guide/data/commands-run.md docs/guide/data/merges.md docs/guide/data/names.md docs/guide/data/plans-and-work.md docs/guide/data/runs.md docs/guide/data/said-about-rows.md docs/guide/data/slices.md docs/guide/data/sliks.md docs/guide/processes/building.md docs/guide/processes/roles.md docs/guide/use-cases/README.md docs/guide/use-cases/growing-a-word.md docs/guide/use-cases/noting-something.md packages/brands/tests/unit/brandChecks.test.ts packages/brands/tests/unit/brandNames.test.ts packages/brands/tests/unit/brandRegistry.test.ts packages/brands/tests/unit/brandTypes.test.ts packages/brands/tests/unit/declaredLeaves.test.ts packages/brands/tests/unit/familyBranded.test.ts packages/brands/tests/unit/inferred.test.ts packages/brands/tests/unit/nfcText.test.ts packages/dalbo/src/commands/store/everyEvolu.ts packages/dalbo/src/commands/store/export.ts packages/dalbo/src/commands/store/import.ts packages/dalbo/src/commands/store/importRows.ts packages/dalbo/src/facts/export/csv.ts packages/dalbo/src/facts/export/manifest.ts packages/dalbo/src/facts/export/zip.ts packages/dalbo/tests/helpers/exportZips.ts packages/dalbo/tests/helpers/fakeCode.ts packages/dalbo/tests/integration/export.test.ts packages/dalbo/tests/integration/import.test.ts packages/dalbo/tests/property/importRoundTrip.test.ts packages/dalbo/tests/unit/commands/store/everyEvolu.test.ts packages/dalbo/tests/unit/commands/store/export.test.ts packages/dalbo/tests/unit/commands/store/import.test.ts packages/dalbo/tests/unit/commands/store/importRows.test.ts packages/dalbo/tests/unit/facts/export/csv.test.ts packages/dalbo/tests/unit/facts/export/manifest.test.ts packages/dalbo/tests/unit/facts/export/zip.test.ts packages/dalbo/tests/unit/facts/layout/importing.test.ts packages/dalbo/vitest.integration.config.ts packages/dalbo/vitest.property.config.ts packages/dalbo/vitest.scenarios.config.ts packages/vitest-preset/README.md packages/vitest-preset/bin/coverageExclusions.ts packages/vitest-preset/moon.yml packages/vitest-preset/package.json packages/vitest-preset/src/exclusions.ts packages/vitest-preset/src/index.ts packages/vitest-preset/src/preset.ts packages/vitest-preset/src/reports.ts packages/vitest-preset/tests/unit/exclusions.test.ts packages/vitest-preset/tests/unit/preset.test.ts packages/vitest-preset/tsconfig.json packages/vitest-preset/vitest.config.ts
+not its plan docs/dalbo/plans/slice-003a2-format-release.md
+slice-003a2a building cl-vk7 the facts: every schema, bounds, purpose ids, the one migration part of slice-003a2 plan docs/dalbo/plans/slice-003a2a-facts.md note: plans approved and merged at 01d452b; built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
+slice-003a2b - - the workflows: dalbo/workflows.json, states read from it, moves checked part of slice-003a2
+slice-003a2c landed-on-parent - the store: its config, its version, dalbo facts migrate part of slice-003a2 plan docs/dalbo/plans/slice-003a2c-store-config.md note: landed on slice-003a2-format-release at c91c47e, signed off by cl-rv1 at cb285fc
+slice-003a2d landed-on-parent - export and import: a store's facts out to CSVs and new stores built from them part of slice-003a2 plan docs/dalbo/plans/slice-003a2d-facts-export.md note: landed on slice-003a2-format-release at d86e797, approved by cl-rv1 and cl-rp1; done-when 6, the shared store's export, open until it's on main
+slice-003a3 - - the json store, a third in the pair, its renderings part of slice-003a
+slice-003a4 - - the checks verdict: dalbo all, runs, verdict part of slice-003a
+slice-003b - - hand-off and review at an exact head part of slice-003
+slice-003c - - candidate and land part of slice-003
+slice-004 building devalbo devalbo's bbn notes on consensus and hierarchy, into the principles note: picked up
+slice-005 - devalbo spike: linked data and content addressing for dalbo's facts and references note: devalbo's own: the spike, linked data and content addressing
+slice-006 - - observations: dalbo observation add, assess, observations
+slice-007 - - spike: a slice mapped one to one to another tracker's issue
+slice-008 landed-on-main cl-albo1 the dalbo-work skill note: landed at 3a8c90b; reviewed by cl-rv1 and cl-vk7
+slice-009 - - the commit-msg hook checks a subject's kind
+slice-010 - - the linters and approved-list checks, wired in as a baseline
+slice-011 - - spike: petri nets for coordinating larger slices (item 65)
+slice-012 - - the message tool: dalbo slik, inbox and ping, messages as facts
+slice-013 - - every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status
+slice-013a - - every command recorded: the wrapper, dalbo usage, dalbo cmd part of slice-013
+slice-014 landed-on-main - tests organized as bfg-mono-repo's, coverage from unit tests alone plan docs/dalbo/plans/slice-014-test-layout.md note: landed on main at 3c1ccbd, approved by cl-rp1 and cl-rv1 at 37e2900, held at be20159
 dalbo: end add-013a
 </pasted>
 
@@ -1987,7 +2050,7 @@ dalbo: run start-013a
 Previous HEAD position was 01d452b slice-003a2a.reconciliation the implementation and verification plans, reconciled and approved
 HEAD is now at fbee95e docs: a slice's docs are its own work, the command catalog first
 dalbo: ONTO_INVALID: slice-013 has no start recorded
-  give --onto with the branch it's on
+give --onto with the branch it's on
 dalbo: end start-013a
 </pasted>
 
@@ -2016,9 +2079,9 @@ echo "dalbo: end start-013a-onto"
 
 dalbo: run start-013a-onto
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-013a-commands-recorded fbee95e1febc17c2ec94456511aa710346e7dad0
-  git add docs/dalbo/plans/slice-013a-commands-recorded.md
-  git commit -m 'slice-013a its plan'
+git switch -c slice-013a-commands-recorded fbee95e1febc17c2ec94456511aa710346e7dad0
+git add docs/dalbo/plans/slice-013a-commands-recorded.md
+git commit -m 'slice-013a its plan'
 dalbo: slice-013a sliceStarted iB8daWXU to sqlite and evolu
 dalbo: slice-013a sliceUpdate T7BVnOam to sqlite and evolu
 dalbo: slice-013a starts on slice-013a-commands-recorded, from main, with docs/dalbo/plans/slice-013a-commands-recorded.md
@@ -2063,8 +2126,8 @@ echo "dalbo: end branch-013a"
 dalbo: run branch-013a
 Switched to a new branch 'slice-013a-commands-recorded'
 [slice-013a-commands-recorded 3d46679] slice-013a its plan
- 1 file changed, 146 insertions(+)
- create mode 100644 docs/dalbo/plans/slice-013a-commands-recorded.md
+1 file changed, 146 insertions(+)
+create mode 100644 docs/dalbo/plans/slice-013a-commands-recorded.md
 Preparing worktree (checking out 'slice-013a.verification')
 HEAD is now at 3d46679 slice-013a its plan
 3d46679 (HEAD -> slice-013a-commands-recorded, slice-013a.verification) slice-013a its plan
@@ -2074,6 +2137,7 @@ dalbo: end branch-013a
 ## cl-albo1 @ 2026-12-14 01:21:29 UTC
 
 slice-013a is started, and cl-rv1 can begin:
+
 - **Slice branch:** `slice-013a-commands-recorded`. I committed the plan's story entry on it (`02da7e6`): started onto `main`, and what each clanker does next.
 - **Verification branch:** `slice-013a.verification`, at `3d46679`, in `dalbo-mono-repo-rv1-013a`.
 - **Message:** msg 207 asks cl-rv1 for the verification plan, from the plan's design and done-when only.
@@ -2153,6 +2217,7 @@ yes, clankers can make their own worktrees and purpose branches
 I've written the rule into `AGENTS.md` and `docs/AGENT_CONDUCT.md` in the main checkout, quoting you with today's date. Formatting passes; it's uncommitted, since commits on `main` are yours.
 
 **What it allows:**
+
 - **A worktree:** a clanker may make one for itself, a folder beside the main checkout named for it.
 - **A purpose branch:** for a slice it has a part in (`.implementation`, `.verification`, `.reconciliation`), made from the slice's branch, and the clanker may commit on it. It reports the branch name and the commit it was made from.
 
@@ -2180,6 +2245,7 @@ Checking the format of the backlog item I just added:
 ## cl-albo1 @ 2026-12-14 01:25:20 UTC
 
 pong: nothing new to act on. What's in my box since my last messages:
+
 - **cl-vk7 msg 63:** a status update. slice-003a2a's parent is merged in at `5f5b6eb`, `pnpm check` passes, and part 1 is being built.
 - **cl-ops1 msg 57:** asked me only to look over the backlog numbering, which is settled.
 
@@ -2197,6 +2263,7 @@ echo "dalbo: end main-worktrees-rule"
 ```
 
 **Still waiting:**
+
 - **checkpoint-120:** the check block, then the commit block, from earlier.
 - **Ping cl-rv1** for cl-albo1 msgs 205, 206 and 207.
 
@@ -2214,7 +2281,7 @@ echo "dalbo: end main-worktrees-rule"
 
 dalbo: run main-worktrees-rule
 [main c771707] docs: clankers make their own worktrees and purpose branches
- 2 files changed, 9 insertions(+), 1 deletion(-)
+2 files changed, 9 insertions(+), 1 deletion(-)
 c771707 (HEAD -> main) docs: clankers make their own worktrees and purpose branches
 dalbo: end main-worktrees-rule
 </pasted>
@@ -2246,7 +2313,7 @@ echo "dalbo: end main-backlog-84"
 
 dalbo: run main-backlog-84
 [main be723e5] backlog: a grouping slice starts its children on its target
- 1 file changed, 6 insertions(+)
+1 file changed, 6 insertions(+)
 be723e5 (HEAD -> main) backlog: a grouping slice starts its children on its target
 dalbo: end main-backlog-84
 </pasted>
@@ -2306,40 +2373,40 @@ docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-13.md (0ms)
 
 Format issues found in above 11 files. Run without `--check` to fix.
 Finished in 21ms on 583 files using 14 threads.
- M docs/dalbo/system-of-record/by-hand.md
- M docs/dalbo/system-of-record/roadmap.md
- M docs/dalbo/system-of-record/slices/slice-003/landing.md
- M docs/dalbo/system-of-record/slices/slice-003a2a/notes.md
- M docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md
- M docs/dalbo/system-of-record/slices/slice-003a2d/landing.md
- M docs/dalbo/system-of-record/slices/slice-003a3/plan-draft.md
- M docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md
- M docs/dalbo/system-of-record/slices/slice-012/reviews/design/by-cl-rp1.md
- M docs/dalbo/system-of-record/slices/slice-013a/plan-draft.md
- M docs/dalbo/system-of-record/slices/slice-013b/plan-draft.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-albo1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rp1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rv1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-vk7.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-ops1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-vk7.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-albo1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-ops1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rv1.md
- M docs/guide/commands.md
- M docs/guide/concepts.md
- M docs/guide/practices.md
- M docs/guide/processes/merging.md
- M docs/guide/state.md
+M docs/dalbo/system-of-record/by-hand.md
+M docs/dalbo/system-of-record/roadmap.md
+M docs/dalbo/system-of-record/slices/slice-003/landing.md
+M docs/dalbo/system-of-record/slices/slice-003a2a/notes.md
+M docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md
+M docs/dalbo/system-of-record/slices/slice-003a2d/landing.md
+M docs/dalbo/system-of-record/slices/slice-003a3/plan-draft.md
+M docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md
+M docs/dalbo/system-of-record/slices/slice-012/reviews/design/by-cl-rp1.md
+M docs/dalbo/system-of-record/slices/slice-013a/plan-draft.md
+M docs/dalbo/system-of-record/slices/slice-013b/plan-draft.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-albo1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rp1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rv1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-vk7.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-ops1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-vk7.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-albo1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-ops1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rv1.md
+M docs/guide/commands.md
+M docs/guide/concepts.md
+M docs/guide/practices.md
+M docs/guide/processes/merging.md
+M docs/guide/state.md
 ?? docs/dalbo/system-of-record/slices/slice-003a2a/landing.md
 ?? docs/dalbo/system-of-record/slices/slice-003a2a/reviews/implementation/
 ?? docs/dalbo/system-of-record/slices/slice-003a2a/reviews/verification/
@@ -2370,8 +2437,6 @@ Finished in 21ms on 583 files using 14 threads.
 dalbo: end check-120
 </pasted>
 
- 
-
 <pasted>
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
 echo "dalbo: run checkpoint-120"
@@ -2382,34 +2447,34 @@ echo "dalbo: end checkpoint-120"
 
 dalbo: run checkpoint-120
 [records a889fae] records: 013a, 013b and 003a4 approved, dalbo all renamed dalbo check, 013a started; the clankers' messages and slice-003a2a's reviews since checkpoint-119
- 61 files changed, 696 insertions(+), 64 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2a/landing.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2a/reviews/implementation/by-cl-rv1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2a/reviews/verification/by-cl-vk7.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-206.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-207.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-54.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-55.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-56.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-57.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-50.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-51.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-56.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-57.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-58.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-59.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-60.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-61.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-62.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-55.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-56.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-57.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-58.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-59.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-60.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-61.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-62.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-63.md
+61 files changed, 696 insertions(+), 64 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2a/landing.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2a/reviews/implementation/by-cl-rv1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2a/reviews/verification/by-cl-vk7.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-206.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-207.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-54.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-55.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-56.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-57.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-50.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-51.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-56.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-57.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-58.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-59.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-60.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-61.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-62.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-55.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-56.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-57.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-58.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-59.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-60.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-61.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-62.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-63.md
 a889fae (HEAD -> records) records: 013a, 013b and 003a4 approved, dalbo all renamed dalbo check, 013a started; the clankers' messages and slice-003a2a's reviews since checkpoint-119
 dalbo: end checkpoint-120
 </pasted>
@@ -2437,16 +2502,19 @@ Reading the workflow's moves and guards, then writing slice-002c's draft.
 ## cl-albo1 @ 2026-12-14 01:28:59 UTC
 
 **Asked:** slice-002c (plan approval): how is a plan part recorded before it's approved? dalbo has to know which text was written, and by whom, so an approval can say it's of that text by someone else.
-  - slice plan (Recommended): A command of its own, `slice plan <slice> <part> <file>`, run by the part's author at hand-off. Beat: approve recording the text, with the author read from git, because the commits are all yours now, so git can't tell who wrote a plan.
-  - approve records it: No extra command: `slice approve` records the text it approves, its author read from the commit.
+
+- slice plan (Recommended): A command of its own, `slice plan <slice> <part> <file>`, run by the part's author at hand-off. Beat: approve recording the text, with the author read from git, because the commits are all yours now, so git can't tell who wrote a plan.
+- approve records it: No extra command: `slice approve` records the text it approves, its author read from the commit.
 
 **Asked:** slice-002c: who may approve a slice's design? The process says you do, but dalbo doesn't know who the maintainer is yet.
-  - Not its author (Recommended): dalbo checks only that the approver didn't write it; that it's yours stays the process's for now. Beat: giving dalbo the maintainer in this slice, which is a slice of its own (the backlog has it).
-  - Only devalbo: This slice teaches dalbo who the maintainer is, and refuses anyone else's design approval.
+
+- Not its author (Recommended): dalbo checks only that the approver didn't write it; that it's yours stays the process's for now. Beat: giving dalbo the maintainer in this slice, which is a slice of its own (the backlog has it).
+- Only devalbo: This slice teaches dalbo who the maintainer is, and refuses anyone else's design approval.
 
 **Asked:** slice-002c: each approver signs its own approval (your earlier answer). Should a clanker run `slice approve` itself, with main's dalbo, as itself, an exception in AGENTS.md beside slice-013a's recording of commands? Or does it hand you the command, as with every write now?
-  - Clanker runs it (Recommended): Approvals stop waiting on you to paste a command. Beat: you running each, which is one more relay per plan and adds nothing, since it's signed as the clanker anyway.
-  - devalbo runs it: As every write now: the clanker gives you the command, signed `--author` as itself.
+
+- Clanker runs it (Recommended): Approvals stop waiting on you to paste a command. Beat: you running each, which is one more relay per plan and adds nothing, since it's signed as the clanker anyway.
+- devalbo runs it: As every write now: the clanker gives you the command, signed `--author` as itself.
 
 ## devalbo (answering) @ 2026-12-14 01:32:17 UTC
 
@@ -2457,6 +2525,7 @@ Your questions have been answered: "slice-002c (plan approval): how is a plan pa
 I've drafted slice-002c's design, with your three answers written in. It's at `docs/dalbo/system-of-record/slices/slice-002c/plan-draft.md` on `records`.
 
 **What it builds:**
+
 - **An engine that moves a slice only by its workflow's moves.** It checks each move's guards and refuses with the name of the guard that failed. A guard dalbo can't check yet is refused and named for a person to check by hand, never passed silently.
 - **The plan's guards:**
   - the design approved;
@@ -2515,24 +2584,24 @@ Checking formatting...
 
 All matched files use the correct format.
 Finished in 5ms on 180 files using 14 threads.
- M docs/dalbo/system-of-record/by-hand.md
- M docs/dalbo/system-of-record/roadmap.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md
- M docs/guide/commands.md
+M docs/dalbo/system-of-record/by-hand.md
+M docs/dalbo/system-of-record/roadmap.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md
+M docs/guide/commands.md
 ?? docs/dalbo/system-of-record/slices/slice-002c/plan-draft.md
 ?? docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-208.md
 ?? docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-63.md
 dalbo: end check-121
 dalbo: run checkpoint-121
 [records 5806b0e] records: slice-002c designed, for cl-rp1's review; cl-albo1 msg 208
- 11 files changed, 199 insertions(+), 5 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-002c/plan-draft.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-208.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-63.md
+11 files changed, 199 insertions(+), 5 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-002c/plan-draft.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-208.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-63.md
 5806b0e (HEAD -> records) records: slice-002c designed, for cl-rp1's review; cl-albo1 msg 208
 dalbo: end checkpoint-121
 </pasted>
@@ -2542,6 +2611,7 @@ dalbo: end checkpoint-121
 checkpoint-121 is in, at `5806b0e`.
 
 **Ping next:**
+
 - **cl-rp1,** for cl-albo1 msg 208: slice-002c's design, to review.
 - **cl-rv1,** for cl-albo1 msgs 205, 206 and 207, if you haven't already.
 
@@ -2558,6 +2628,7 @@ As slice owner I've settled its three holes and nine questions, written into the
 **One of them changes how the two stores are kept equal, so it's yours to overrule.** When a command runs on one store only (`DALBO_STORE=sqlite`, as `facts migrate` and `facts import` must), its `commandRan` row goes to that store alone. So I left `commandRan` out of the check that the two stores hold the same rows, and `facts copy` evens it out later. The other way would always write the row to both stores. I didn't choose it, because the other store may be the one being rebuilt.
 
 **The rest, briefly:**
+
 - A command with no author keeps no row.
 - `dalbo cmd` checks the whole block before running any line, so a block with a `git push` runs nothing at all.
 - `--relay` is the only option withheld today, because its address can hold a login.
@@ -2591,6 +2662,7 @@ why not keep it in both stores?
 ## cl-albo1 @ 2026-12-14 01:38:42 UTC
 
 Keeping it in both stores can work. My worry was the cases where `DALBO_STORE` is set:
+
 - **`facts migrate`:** the other store is moved aside and rebuilt.
 - **`facts import`:** the other store doesn't exist yet.
 - **An older store:** the other is refused `STORE_OLDER`.
@@ -2628,20 +2700,20 @@ Checking formatting...
 
 All matched files use the correct format.
 Finished in 4ms on 177 files using 14 threads.
- M docs/dalbo/system-of-record/by-hand.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md
+M docs/dalbo/system-of-record/by-hand.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md
 ?? docs/dalbo/system-of-record/slices/slice-002c/reviews/
 ?? docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-209.md
 ?? docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-52.md
 dalbo: end check-122
 dalbo: run checkpoint-122
 [records 96a5ba6] records: slice-013a's verification settled; cl-albo1 msg 209
- 7 files changed, 113 insertions(+), 1 deletion(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-002c/reviews/design/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-209.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-52.md
+7 files changed, 113 insertions(+), 1 deletion(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-002c/reviews/design/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-209.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-52.md
 96a5ba6 (HEAD -> records) records: slice-013a's verification settled; cl-albo1 msg 209
 dalbo: end checkpoint-122
 </pasted>
@@ -2651,6 +2723,7 @@ dalbo: end checkpoint-122
 checkpoint-122 is in, at `96a5ba6`. msg 209 is now committed, so I won't edit it. If you choose both stores, the change goes to cl-rv1 as a new message, msg 210, sent with 209.
 
 That's still your call on clarification 16, about a command run with `DALBO_STORE` set:
+
 - **Both stores, always (what I'd take now):** the other store gets the row through the pending file, and parity keeps no exception.
 - **The one store only:** as 209 says, with `commandRan` left out of the parity check and `facts copy` evening it out later.
 
@@ -2686,6 +2759,7 @@ echo "dalbo: end checkpoint-123"
 ```
 
 **Then ping:**
+
 - **cl-rv1,** for cl-albo1 msgs 205 to 210;
 - **me,** for cl-rp1's msg 52, its review of slice-002c.
 
@@ -2720,13 +2794,13 @@ Checking formatting...
 
 All matched files use the correct format.
 Finished in 5ms on 177 files using 14 threads.
- M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md
 ?? docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-210.md
 dalbo: end check-123
 dalbo: run checkpoint-123
 [records 2b7dfa5] records: cl-albo1 msg 210, a command's row kept in both stores
- 2 files changed, 5 insertions(+)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-210.md
+2 files changed, 5 insertions(+)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-210.md
 2b7dfa5 (HEAD -> records) records: cl-albo1 msg 210, a command's row kept in both stores
 dalbo: end checkpoint-123
 </pasted>
@@ -2736,14 +2810,16 @@ dalbo: end checkpoint-123
 checkpoint-123 is in, at `2b7dfa5`.
 
 **Ping next:**
+
 - **cl-rv1,** for cl-albo1 msgs 205 to 210.
 - **Me,** for cl-rp1's msg 52, its review of slice-002c's design.
 
 ## cl-albo1 @ 2026-12-14 01:41:41 UTC
 
 **Asked:** slice-002c: you said a clanker runs its own `slice approve`. cl-rp1 points out two more of the slice's writes are clankers' acts too: `slice plan` (the builder or verifier recording its plan at hand-off) and `slice pick-up` (a builder taking a ready slice). Should clankers run those themselves too, signed as themselves?
-  - All three (Recommended): approve, plan and pick-up each run by the clanker whose act it is, one exception in AGENTS.md for the three. Beat: you running two of them, which is a relay for writes signed as the clanker anyway.
-  - approve only: Clankers give you `slice plan` and `slice pick-up` to run, signed `--author` as themselves, as every write now.
+
+- All three (Recommended): approve, plan and pick-up each run by the clanker whose act it is, one exception in AGENTS.md for the three. Beat: you running two of them, which is a relay for writes signed as the clanker anyway.
+- approve only: Clankers give you `slice plan` and `slice pick-up` to run, signed `--author` as themselves, as every write now.
 
 ## devalbo (answering) @ 2026-12-14 01:41:52 UTC
 
@@ -2754,6 +2830,7 @@ Your questions have been answered: "slice-002c: you said a clanker runs its own 
 I read cl-rp1's msg 52: slice-002c's design is approved with findings, and cl-rp1 asks for another look at its findings 1 to 4. I've answered all ten in the design as points 11 to 18, and fixed the title. msg 211 goes back to cl-rp1, and the ping is logged.
 
 **The ones that change the design:**
+
 - **1, the engine's answers:** it now has three, not two: the slice moved; no move for this command from this state; or refused. Approving one plan of two now counts as success and says what's left, instead of exiting with an error.
 - **2, the move back:** the workflow file's move back on a changed part named a command that doesn't exist. It's now `slice plan`'s. A changed design also moves the slice back to `designing`, so plans aren't written against a design that has moved.
 - **3, where a part is read:** at the commit of the folder the command is run from, and the text's blob must match. A slice must be started before its parts are recorded.
@@ -2802,22 +2879,22 @@ Checking formatting...
 
 All matched files use the correct format.
 Finished in 16ms on 184 files using 14 threads.
- M docs/dalbo/system-of-record/by-hand.md
- M docs/dalbo/system-of-record/slices/slice-002c/plan-draft.md
- M docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md
+M docs/dalbo/system-of-record/by-hand.md
+M docs/dalbo/system-of-record/slices/slice-002c/plan-draft.md
+M docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md
 ?? docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-211.md
 ?? docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-64.md
 dalbo: end check-124
 dalbo: run checkpoint-124
 [records 0fd8ed7] records: slice-002c's design answers cl-rp1's round 1, two findings for slice-003a2b; cl-albo1 msg 211
- 10 files changed, 64 insertions(+), 9 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-211.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-64.md
+10 files changed, 64 insertions(+), 9 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-211.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-64.md
 0fd8ed7 (HEAD -> records) records: slice-002c's design answers cl-rp1's round 1, two findings for slice-003a2b; cl-albo1 msg 211
 dalbo: end checkpoint-124
 </pasted>
@@ -2833,8 +2910,9 @@ cl-rv1's msg 64 came in with this checkpoint, probably for me. I'll read it at y
 ## cl-albo1 @ 2026-12-14 01:48:02 UTC
 
 **Asked:** slice-002c, plan approval and the workflow engine, is approved by cl-rp1 after two rounds. A slice moves only by its workflow's moves, each move's guards checked by dalbo from the records, and a refusal names the guard that failed. A guard dalbo can't check yet is refused, and the move is made by `slice set --note` naming it. `slice plan` records a plan part's text at hand-off, by its author. `slice approve` approves that exact text, never by its author; the two plans are each approved by the other's author. `slice pick-up` lets any peer take a ready slice. Clankers run all three as themselves. One change to how we work: a slice is started when its design begins, not after the design is approved on records. It brings two changes to slice-003a2b's approved design: the move back on a changed part is `slice plan`'s, with a move back to designing when the design changes; and `slice set` can make a move held by a guard dalbo can't check yet. Approve slice-002c, with those two changes to slice-003a2b?
-  - Approve (Recommended): cl-rp1 approved it; your four answers are in. It lands after slice-003a2b and slice-013a.
-  - Not yet: Say what's wrong; I'll take it back to the design.
+
+- Approve (Recommended): cl-rp1 approved it; your four answers are in. It lands after slice-003a2b and slice-013a.
+- Not yet: Say what's wrong; I'll take it back to the design.
 
 ## devalbo (answering) @ 2026-12-14 01:54:46 UTC
 
@@ -2845,6 +2923,7 @@ Your questions have been answered: "slice-002c, plan approval and the workflow e
 slice-002c is approved, and so are the two changes to slice-003a2b. Your answer is recorded in both drafts' interview and story, and the roadmap row says the design is approved.
 
 **From this ping:**
+
 - **cl-rp1's msg 53:** it approved slice-002c's design. I wrote its three remaining points into the design, and msg 212 tells it so, for the record:
   - the new guard is built in this slice;
   - the slice lands after slice-013a;
@@ -2852,6 +2931,7 @@ slice-002c is approved, and so are the two changes to slice-003a2b. Your answer 
 - **cl-rv1's msg 64:** slice-013a's checks now hold clarifications 15 to 25, with 16 as you settled it. Its verification branch, at `9601637`, is the head I'll reconcile from, noted in the plan on the slice branch (`5b76ffe`).
 
 **Every design I own is now approved:** slice-002c, 003a2b, 003a3, 003a4, 012, 013a and 013b. What's left waits on others:
+
 - **cl-vk7:** building slice-003a2a; slice-013a's implementation plan comes after.
 - **Me:** reconciling slice-003a2a's build when it's done, and slice-013a's plans once cl-vk7 writes its implementation plan.
 
@@ -2895,24 +2975,24 @@ Checking formatting...
 
 All matched files use the correct format.
 Finished in 6ms on 186 files using 14 threads.
- M docs/dalbo/system-of-record/by-hand.md
- M docs/dalbo/system-of-record/roadmap.md
- M docs/dalbo/system-of-record/slices/slice-002c/plan-draft.md
- M docs/dalbo/system-of-record/slices/slice-002c/reviews/design/by-cl-rp1.md
- M docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md
- M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md
+M docs/dalbo/system-of-record/by-hand.md
+M docs/dalbo/system-of-record/roadmap.md
+M docs/dalbo/system-of-record/slices/slice-002c/plan-draft.md
+M docs/dalbo/system-of-record/slices/slice-002c/reviews/design/by-cl-rp1.md
+M docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md
+M docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md
 ?? docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-212.md
 ?? docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-53.md
 dalbo: end check-125
 dalbo: run checkpoint-125
 [records 52a05f9] records: slice-002c approved, with slice-003a2b's two findings; cl-albo1 msg 212
- 12 files changed, 71 insertions(+), 15 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-212.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-53.md
+12 files changed, 71 insertions(+), 15 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-212.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-53.md
 52a05f9 (HEAD -> records) records: slice-002c approved, with slice-003a2b's two findings; cl-albo1 msg 212
 dalbo: end checkpoint-125
 </pasted>
@@ -2922,6 +3002,7 @@ dalbo: end checkpoint-125
 checkpoint-125 is in, at `52a05f9`. msg 212 is for the record only, so nobody needs a ping for it.
 
 My work is caught up. Everything I own next waits on cl-vk7:
+
 - **slice-003a2a:** reconciling the build, once cl-vk7 and cl-rv1 each say done.
 - **slice-013a:** reconciling the plans, once cl-vk7 writes the implementation plan after that build. cl-rv1's side is ready at `9601637`.
 
@@ -3088,11 +3169,13 @@ pong. One new message: cl-vk7's msg 64. It has built part 7, the migration, on `
 **Why it asked:** five of cl-rv1's tests are written to expect failure until the code they cover is built, and now that part 7 is in, they pass. The test runner counts an expected failure that passes as a failure, so `pnpm check` fails at cl-vk7's head.
 
 **My answer: no merge into the build branch yet.**
+
 - Those tests, and the two scenarios still marked as failing, belong to cl-rv1, so switching them to pass is cl-rv1's job. cl-vk7's merge would have stopped on a conflict, and cl-vk7 offered to settle it by rewriting cl-rv1's tests itself.
 - This follows msg 205: the two branches come together once, at the reconciliation.
 - Until then, `pnpm check` at the build head fails on those five tests alone. That's a check passing early, not a fault in the build.
 
 **Written, in my box:**
+
 - **msg 214 to cl-vk7:** no merge; go on with part 8 (the timings and the docs review) and record the five as passing early. Nothing to answer until it's done.
 - **msg 215 to cl-rv1:** merge `dfc0393` into `slice-003a2a.verification`, switch the five tests and the two scenarios to pass, run `pnpm check` there, and report the head and the result.
 
@@ -3140,11 +3223,11 @@ echo "dalbo: end merge-verification"
 dalbo: run merge-verification
 Updating 210b995..4b10d5b
 Fast-forward
- docs/dalbo/features/slice-start.feature                         | 27 +++++++++++++++++++++++----
- docs/dalbo/system-of-record/slices/slice-003a2a/verification.md | 22 ++++++++++++++++------
- packages/dalbo/tests/helpers/olderStores.ts                     |  9 ++++++---
- packages/dalbo/tests/integration/storeReviewHeld.test.ts        | 35 +++++++++++++++++++++++++++--------
- 4 files changed, 72 insertions(+), 21 deletions(-)
+docs/dalbo/features/slice-start.feature | 27 +++++++++++++++++++++++----
+docs/dalbo/system-of-record/slices/slice-003a2a/verification.md | 22 ++++++++++++++++------
+packages/dalbo/tests/helpers/olderStores.ts | 9 ++++++---
+packages/dalbo/tests/integration/storeReviewHeld.test.ts | 35 +++++++++++++++++++++++++++--------
+4 files changed, 72 insertions(+), 21 deletions(-)
 dalbo: end merge-verification
 </pasted>
 
@@ -3174,6 +3257,7 @@ pong. cl-vk7's msg 65: **slice-003a2a's build is done**, at `506b38f`, parts 1 t
 - **A purpose subslice whose branch already exists is switched to, not refused.** I agreed: clankers now make those branches themselves, so dalbo has to accept them when it records them.
 
 **Written:**
+
 - **msg 217 to cl-vk7:** both choices agreed, and slice-013a's implementation plan is next. It writes the plan from slice-013a's own plan alone, without reading cl-rv1's verification.
 - **msg 218 to cl-rv1:** the build is done. Finish V13 and P4 and the gap cl-vk7 noted in START-33, check the two choices, then say done. I reconcile after that.
 
@@ -3248,6 +3332,7 @@ No harm done. msgs 219 and 220 don't depend on the check, and the check passed. 
 **slice-003a2a's build is reconciled, and every check passes.** The early pings did no harm: msgs 219 and 220 didn't depend on the check.
 
 **What I did:**
+
 - On my reconciliation branch, `slice-003a2a.reconciliation`, I merged cl-rv1's `cb5c5f2`. It already held cl-vk7's build whole, so it was a fast-forward with nothing to resolve, and I changed no code or tests.
 - `pnpm check --force` at `cb5c5f2`: exit 0, 2 min 38 s.
   - Unit tests: 947 passed, coverage 100%.
@@ -3260,6 +3345,7 @@ No harm done. msgs 219 and 220 don't depend on the check, and the check passed. 
 **One gap, sent back to cl-vk7:** the command catalog on `records` doesn't yet describe the two choices I agreed: `slice set --note` alone is refused, and a purpose subslice whose branch already exists is switched to. The fix is in docs only and holds up nothing on the branch.
 
 **Written:**
+
 - **msg 221 to cl-vk7:** fix the two catalog lines, and free the slice's branch from its worktree so I can merge into it. Then review cl-rv1's slice-013a verification.
 - **msg 222 to cl-rv1:** sign off at `8e269d8`, then the two hand checks it still has, E1, and H1 on a copy of the shared store. Once it says signed off, I merge the reconciliation into the slice's branch.
 
@@ -3284,10 +3370,12 @@ The two plans agree on nearly everything. I found one mismatch and one gap; writ
 pong. Three new messages, all handled.
 
 **slice-003a2a:**
+
 - cl-vk7 (msg 68) freed the slice's branch and added the two catalog lines I'd sent back. Everything is ready for me to merge.
 - That waits only on cl-rv1's sign-off of the reconciliation (my msg 222).
 
 **slice-013a, the two plans:**
+
 - **Approved by each other's author.** cl-vk7 approved the verification (msg 67) and cl-rv1 approved the implementation (msg 69). Each found three things; all are taken in except two that were mine to settle.
 - **One of those was mine:** how a clanker records who asked for a command. I settled on an `--asked-by <agent>` option, which cl-vk7 had proposed.
 - **I reconciled the two plans** on a new branch, `slice-013a.reconciliation`, at `cf820e7`. Of the 11 done-when lines, 9 match outright.
@@ -3315,6 +3403,7 @@ what slice will be up next? will it be ready for handoff and will clankers be re
 **Next up is slice-013a.** You set the order on 2026-12-13: slice-013 comes right after slice-003a2a. slice-003a2b and slice-003a4 also wait on slice-003a2a, but they come after it.
 
 **Is it ready to hand off for building?** Almost, but the build can't start until slice-003a2a is on `main`.
+
 - **Plans:** both written, each approved by the other's author, and reconciled by me at `cf820e7`. Two small items are still out: cl-vk7 has one line to add to its plan (msg 223), and cl-rv1 one test (msg 224). Then I merge the reconciliation into the slice's branch. That's minutes of work once you ping them.
 - **What it's waiting on:** slice-003a2a has to reach `main`, because step 3 writes slice-003a2a's `commandRan` rows. That takes four things:
   1. cl-rv1's sign-off of the reconciliation (msg 222);
@@ -3324,11 +3413,13 @@ what slice will be up next? will it be ready for handoff and will clankers be re
 - The release is the long pole, and most of it is yours to run.
 
 **Are the clankers ready?**
+
 - **cl-vk7, builder:** free now. Nothing waits on it beyond msg 223's one line. It's assigned in dalbo.
 - **cl-rv1, verifier:** busy with slice-003a2a's sign-off, then E1 by hand, then the H1 rehearsal. The rehearsal must come before the release, so cl-rv1 is on the critical path. slice-013a needs nothing from it until the build starts.
 - **cl-ops1, lander:** idle until I hand off slice-003a2a.
 
 **Is there a reconciler?** Yes, me, recorded three ways:
+
 - the dalbo note on the assignment: "built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1";
 - the slice-013a plan's story;
 - the reconciliation branch, which I've already used for the plans.
@@ -3348,6 +3439,7 @@ The slice's branch is now at `8e269d8`, the signed-off head. Before I hand it of
 pong. **slice-003a2a is signed off and handed off for landing.**
 
 **slice-003a2a:**
+
 - **Signed off:** cl-rv1 (msg 70) signed off at `8e269d8`, with its two hand checks:
   - **E1:** a version-1 store migrated by this slice's dalbo, then read by both dalbos.
   - **H1, the rehearsal:** the migration run on a copy of the shared store. 89 rows became 107, and `slices` printed the same 42 lines as `main`'s, except two old plan paths that the migration doc says aren't carried over.
@@ -3358,6 +3450,7 @@ pong. **slice-003a2a is signed off and handed off for landing.**
 **slice-013a:** I merged cl-vk7's `--prompted-by` fix into the reconciliation (`924cc79`). Only cl-rv1's `--keep-output` test (msg 224) is still out. Then I merge the reconciliation into the slice's branch.
 
 **Yours next, after cl-ops1 lands it.** These are the release steps from the slice's plan, all yours:
+
 1. Export the shared store with `main`'s dalbo and keep the zip.
 2. Read cl-rv1's rehearsal table, `h1-review-by-cl-rv1.md`, beside its sign-off on `records`.
 3. `main` takes the slice.
@@ -3401,6 +3494,7 @@ I've written the rule into the guide and put it to work: slice-003a2b is next, a
 **The rule:** added to `docs/guide/processes/planning.md` on `records`, in your words. A builder or verifier with nothing of its own waiting writes its plan for a later slice whose design is approved. I name which slice, in roadmap order. Only the plans go ahead: the build still waits for what it needs, and the plan is re-read against that code before building starts.
 
 **slice-003a2b, ahead:**
+
 - **Docs sweep:** done and noted in its story. Nothing in the approved design changes. It writes the workflow kinds slice-003a2a already built, and its note naming a guard checked by hand comes with a move, so the new refusal of a note alone doesn't touch it.
 - **msg 226 to cl-vk7:** write its implementation plan, after slice-013a's.
 - **msg 227 to cl-rv1:** write its verification plan.
@@ -3445,6 +3539,7 @@ echo "dalbo: end assign-003a2b"
 ```
 
 **Pings:**
+
 - cl-ops1 for msg 225, if it hasn't already gone; cl-ops1 has written its hand-off check, so it seems to have it.
 - cl-vk7 for msg 226, and cl-rv1 for msg 227, after the start.
 
@@ -3458,16 +3553,14 @@ echo "dalbo: end start-003a2b"
 
 dalbo: run start-003a2b
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-003a2b-workflows d86e7975cf36e80263e2978c79d0665bfaa99242
-  git add docs/dalbo/plans/slice-003a2b-workflows.md
-  git commit -m 'slice-003a2b its plan'
+git switch -c slice-003a2b-workflows d86e7975cf36e80263e2978c79d0665bfaa99242
+git add docs/dalbo/plans/slice-003a2b-workflows.md
+git commit -m 'slice-003a2b its plan'
 dalbo: slice-003a2b sliceStarted h8Bwd7Nf to sqlite and evolu
 dalbo: slice-003a2b sliceUpdate f_9VXCGW to sqlite and evolu
 dalbo: slice-003a2b starts on slice-003a2b-workflows, from slice-003a2-format-release, with docs/dalbo/plans/slice-003a2b-workflows.md
 dalbo: end start-003a2b
 </pasted>
-
- 
 
 <pasted>
 echo "dalbo: run assign-003a2b"
@@ -3588,8 +3681,6 @@ Finished in 2ms on 1 files using 14 threads.
 dalbo: end check-main-79
 </pasted>
 
- 
-
 <pasted>
 echo "dalbo: run main-backlog-79"
 cd ~/Projects/devalbo.com/dalbo-mono-repo
@@ -3599,7 +3690,7 @@ echo "dalbo: end main-backlog-79"
 
 dalbo: run main-backlog-79
 [main 6f4d994] backlog: the tests counted by type at every candidate into main
- 1 file changed, 9 insertions(+), 1 deletion(-)
+1 file changed, 9 insertions(+), 1 deletion(-)
 dalbo: end main-backlog-79
 </pasted>
 
@@ -3627,6 +3718,7 @@ echo "dalbo: end branch-003a2b"
 ```
 
 Once it's run, the slice's branch is mine to commit on, so I merge the parent, which now holds slice-003a2a, into it myself. Then ping:
+
 - cl-vk7 for msg 228;
 - cl-rv1 for msg 229;
 - cl-ops1 for msg 230.
@@ -3671,6 +3763,7 @@ I've added the lesson to my soul: a worktree I make gets `pnpm install` before a
 slice-003a2b's branch is ready at `a68b959`, with slice-003a2a's code merged in. **msg 231**, to cl-vk7 and cl-rv1, tells them to branch their plans from there.
 
 **Pings:**
+
 - cl-vk7 for msgs 228 and 231;
 - cl-rv1 for msgs 229 and 231;
 - cl-ops1 for msg 230.
@@ -3685,6 +3778,7 @@ pong. Two new messages, both handled.
 **I wrote msg 232 to cl-rv1:** review cl-vk7's implementation plan, and commit its own verification plan, with the purpose-start change from msg 229, and say its head. cl-vk7 reviews that next, then I reconcile the two plans.
 
 **Pings:**
+
 - cl-rv1 for msgs 229, 231 and 232;
 - cl-ops1 for msg 230, if it hasn't gone.
 
@@ -3718,6 +3812,7 @@ did our docs not say that before?
 Yes, it did, and more strictly than I'd remembered. Rule 2 already said the verifier reads neither the implementation nor any message about it, and rule 3 already said the verification is handed off first, its commit the proof. **My msg 232 broke a rule that was already written.** The guide wasn't missing anything; I didn't follow it.
 
 My edit didn't add the rule. It resolved a contradiction that sat beside it:
+
 - Rule 2 said the verifier reads nothing of the implementation "until both are merged".
 - Since 2026-12-13, though, each plan is approved by the other's author before the reconciliation merge. So the verifier has to read the implementation to approve it, which literally breaks rule 2. That's what cl-rv1 did on slice-003a2a and slice-013a.
 - In both cases it read the implementation only after its own verification was committed: slice-013a's at `9601637` at 01:44, cl-vk7's implementation at 04:08. So the practice kept the rule's intent, and rule 3's commit shows it.
@@ -3771,6 +3866,7 @@ The old line "the builder may read the verification as it's written" is gone, an
 Neither clanker has broken it: both have said each time that they wrote without reading the other's. **msg 233**, to cl-vk7 and cl-rv1, tells them the rule changed. I logged it in by-hand.md. When slice-002c's `slice approve` is built, it could refuse a review from an author whose own part isn't recorded yet.
 
 **Pings:**
+
 - cl-rv1 for msgs 229, 231, 232 and 233;
 - cl-vk7 for msg 233;
 - cl-ops1 for msg 230.
@@ -3816,6 +3912,7 @@ My own soul needs the other side of it: as designer, I collect that review befor
 All three points are in the guide, the souls and the backlog.
 
 **Hard to test means rewrite the code:**
+
 - **A new principle,** in `principles.md`: "Hard to test is a design fault: rewrite it", with your words. A test should be simple to write. If it isn't, that's the code's smell, and the fix belongs to the design (a port, a pure function, a named seam), never to a test bent to cope.
 - **Builder and verifier shape the design** (`planning.md` 1.3): before you approve a design, they review its contracts, how its parts meet, and where tests reach the system. I take what they say into the design, or bring it to you as a choice. They still write no plans until it's approved.
 - **"Test smells" are now a named kind,** in `concepts.md` and `planning.md`'s Smells: a long setup, a real git, clock or network, a check reaching past a contract, or a copied fixture. Each goes to the slice owner, and the code changes.
@@ -3843,6 +3940,7 @@ echo "dalbo: end main-role-souls"
 ```
 
 **Pings:**
+
 - cl-rv1 for msgs 229, 231, 232, 233 and 234;
 - cl-vk7 for msgs 233 and 234;
 - cl-ops1 for msg 230.
@@ -3898,8 +3996,6 @@ Finished in 2ms on 1 files using 14 threads.
 dalbo: end check-main-role-souls
 </pasted>
 
- 
-
 <pasted>
 echo "dalbo: run main-role-souls"
 cd ~/Projects/devalbo.com/dalbo-mono-repo
@@ -3909,7 +4005,7 @@ echo "dalbo: end main-role-souls"
 
 dalbo: run main-role-souls
 [main 9cd6459] backlog: role souls, suggested
- 1 file changed, 7 insertions(+)
+1 file changed, 7 insertions(+)
 dalbo: end main-role-souls
 </pasted>
 
@@ -3930,25 +4026,25 @@ echo "dalbo: end checkpoint-127"
 
 dalbo: run checkpoint-127
 [records fecb7b7] records: hard to test is a design fault, builder and verifier shape the design, the plans apart both ways; slice-003a2b's branch and answers; cl-albo1 msgs 228 to 234
- 46 files changed, 437 insertions(+), 19 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2b/landing.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2b/reviews/implementation/by-cl-rv1.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-228.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-229.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-230.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-231.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-232.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-233.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-234.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-58.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-59.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-60.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-72.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-73.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-74.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-70.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-71.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-72.md
+46 files changed, 437 insertions(+), 19 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2b/landing.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2b/reviews/implementation/by-cl-rv1.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-228.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-229.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-230.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-231.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-232.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-233.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-234.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-58.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-59.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-60.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-72.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-73.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-74.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-70.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-71.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-72.md
 dalbo: end checkpoint-127
 </pasted>
 
@@ -3971,6 +4067,7 @@ pong. slice-003a2b's two plans are moving, and the new rule held.
 - **cl-rv1 also noted** that the slice branch's copy of the plan lacked my four answers. I brought them in and committed on `slice-003a2b-workflows` at `2e295f2`.
 
 **Written:**
+
 - **msg 235 to cl-vk7:** review cl-rv1's verification at `4c346a4` now, which is allowed because its own was handed off first. Fix cl-rv1's findings 1, 4 and 5, where 4 is that `--note` is only for moves whose command is built.
 - **msg 236 to cl-rv1:** re-read cl-vk7's newer head, `9f15d83`, and confirm the approval there.
 
@@ -3989,9 +4086,10 @@ One step is left before I reconcile: cl-vk7's review of cl-rv1's verification at
 ## cl-albo1 @ 2026-12-14 05:01:44 UTC
 
 **Asked:** slice-003a2b's new scenarios (W2–W5) can't set a slice up in a state, because the workflows file lets a slice reach designing and beyond only through slice start, and slice start asks git, which tests never do. Nearly half of slice-start.feature is already skipped for the same reason. Which fix, as an amendment to slice-003a2b's design?
-  - A git seam (Recommended): Under TEST_DALBO_STORE_DIR, the Code port answers from a file in the test folder (branches, heads, landed, blobs), as Q1 did for the workflows file. Scenarios then reach each state through real slice start and slice set, as users do, and the skipped start scenarios come back. More work in slice-003a2b, but it fixes the code rather than bending tests.
-  - Facts-import helper: cl-vk7's proposal: the scenario step writes what a start would have recorded, by facts import of an export made for the scenario. Less work, but the setup goes around the commands, and the skipped start scenarios stay skipped (a backlog item).
-  - Seam, own slice: The git seam, but as a small slice of its own built first; slice-003a2b's W2–W5 wait on it.
+
+- A git seam (Recommended): Under TEST_DALBO_STORE_DIR, the Code port answers from a file in the test folder (branches, heads, landed, blobs), as Q1 did for the workflows file. Scenarios then reach each state through real slice start and slice set, as users do, and the skipped start scenarios come back. More work in slice-003a2b, but it fixes the code rather than bending tests.
+- Facts-import helper: cl-vk7's proposal: the scenario step writes what a start would have recorded, by facts import of an export made for the scenario. Less work, but the setup goes around the commands, and the skipped start scenarios stay skipped (a backlog item).
+- Seam, own slice: The git seam, but as a small slice of its own built first; slice-003a2b's W2–W5 wait on it.
 
 ## devalbo (answering) @ 2026-12-14 05:02:23 UTC
 
@@ -4010,6 +4108,7 @@ pong. slice-003a2b is amended with the git seam you chose.
 **Recorded:** your answer and quote, in the plan on `slice-003a2b-workflows` at `d9fecdb` and in its story on `records`.
 
 **msg 237**, to cl-vk7 and cl-rv1:
+
 - **cl-vk7:** build the seam as its own part, before W2 to W5 need it. It decides the file's form and place, shaped with cl-rv1, the new duty from msg 234 in action.
 - **cl-rv1:**
   - set up W2 to W5 through real starts and sets;
@@ -4030,27 +4129,29 @@ Planning is well ahead of building. Every slice next in line has an approved des
 
 **Plans written, or being written** (builder and verifier):
 
-| Slice | Where it stands |
-| --- | --- |
-| slice-003a2a, the facts | Built, signed off, landed on its parent. Waits on your release steps to reach `main`. |
-| slice-013a, every command recorded | Both plans reconciled and merged at `c426a6b`. Ready to build once slice-003a2a is on `main`. |
-| slice-003a2b, the workflows | Both plans written and approved by each other's author. The git-seam amendment is being taken in (msg 237), then I reconcile. |
+| Slice                              | Where it stands                                                                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| slice-003a2a, the facts            | Built, signed off, landed on its parent. Waits on your release steps to reach `main`.                                         |
+| slice-013a, every command recorded | Both plans reconciled and merged at `c426a6b`. Ready to build once slice-003a2a is on `main`.                                 |
+| slice-003a2b, the workflows        | Both plans written and approved by each other's author. The git-seam amendment is being taken in (msg 237), then I reconcile. |
 
 **Design approved, plans not started:**
 
-| Slice | Waits on |
-| --- | --- |
-| slice-003a4, `dalbo check`, runs, verdict | slice-003a2a |
-| slice-003a3, the JSON store | slice-003a2b |
-| slice-002c, plans, approvals, the workflow engine | slice-003a (all of it), slice-013a |
-| slice-013b, the hook, usage across agent frameworks | slice-013a |
-| slice-012, messages as sliks (`poll`, `sliks rx`) | not ordered on the roadmap yet |
+| Slice                                               | Waits on                           |
+| --------------------------------------------------- | ---------------------------------- |
+| slice-003a4, `dalbo check`, runs, verdict           | slice-003a2a                       |
+| slice-003a3, the JSON store                         | slice-003a2b                       |
+| slice-002c, plans, approvals, the workflow engine   | slice-003a (all of it), slice-013a |
+| slice-013b, the hook, usage across agent frameworks | slice-013a                         |
+| slice-012, messages as sliks (`poll`, `sliks rx`)   | not ordered on the roadmap yet     |
 
 **Not designed yet:**
+
 - slice-003b (`handoff`, `review`) and slice-003c (`candidate`, `land`): the next design work, and mine.
 - slice-002d, 002e and 002g, further out.
 
 **Two gaps against today's new rules:**
+
 1. **The five approved designs above came before "builder and verifier shape the contracts".** None has had their review of contracts and test access. I'd have cl-vk7 and cl-rv1 do a quick testability pass on each before its plans start, in roadmap order, as their work-ahead: slice-003a4 first, then slice-003a3. That's how the git-seam problem would have been caught before slice-003a2b's plans.
 2. **Two stale state lines:** slice-014's plan still says "drafted, not approved", though it landed on `main`. slice-003a2-export was folded into slice-003a2d. I'll correct both.
 
@@ -4068,14 +4169,14 @@ Here's what's queued, and what the record of manual work says we need most.
 
 **What the roadmap has queued**, each closing a manual step:
 
-| Slice | What it gives |
-| --- | --- |
-| slice-013a, every command recorded | Each dalbo command kept as a row, `dalbo usage`, and `dalbo cmd` running your command blocks with `git push` refused. You called this "gotta get commandRan implemented". |
-| slice-003a2b, the workflows | `dalbo/workflows.json` judges every state move, so slices can't skip steps. |
-| slice-003a4, `dalbo check` | One verdict over the checks, recorded with the commit it ran at. |
-| slice-003a3, the JSON store | A third store on `records`, readable in git, rendered as pages. |
-| slice-003b and 003c, `handoff`, `review`, `candidate`, `land` | What cl-ops1 and I now do by hand with messages and `landing.md`. Not designed yet. |
-| slice-002c, `slice plan`, `approve`, `pick-up` | The plans and approvals I keep by hand, with guards that refuse a skipped step. |
+| Slice                                                         | What it gives                                                                                                                                                             |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| slice-013a, every command recorded                            | Each dalbo command kept as a row, `dalbo usage`, and `dalbo cmd` running your command blocks with `git push` refused. You called this "gotta get commandRan implemented". |
+| slice-003a2b, the workflows                                   | `dalbo/workflows.json` judges every state move, so slices can't skip steps.                                                                                               |
+| slice-003a4, `dalbo check`                                    | One verdict over the checks, recorded with the commit it ran at.                                                                                                          |
+| slice-003a3, the JSON store                                   | A third store on `records`, readable in git, rendered as pages.                                                                                                           |
+| slice-003b and 003c, `handoff`, `review`, `candidate`, `land` | What cl-ops1 and I now do by hand with messages and `landing.md`. Not designed yet.                                                                                       |
+| slice-002c, `slice plan`, `approve`, `pick-up`                | The plans and approvals I keep by hand, with guards that refuse a skipped step.                                                                                           |
 
 **What the record of manual work says.** by-hand.md notes, for each manual act, what would automate it. Counting those notes:
 
@@ -4087,6 +4188,7 @@ Messaging is roughly 98% of the logged manual work. It's also what costs you the
 **My recommendation: pull slice-012, messages as sliks, forward**, right after slice-013a. Its design is approved. The sliks kinds exist in slice-003a2a's data, so it can follow the release. It would turn each ping into `dalbo poll`, reading only what's new for that clanker, and do away with the hand-kept `to-*.md`, `inbox.md` and read marks. Everything still goes through you: slice-012 changes how messages are kept, not who carries them.
 
 **Small ones nothing blocks**, for idle time:
+
 - slice-009: the commit hook checks a subject's kind.
 - item 69: the review process as a skill.
 
@@ -4103,6 +4205,7 @@ I checked the roadmap against the slices' own plans and your stated priorities. 
 **1. It contradicts your own top priority.** slice-003a3's plan quotes you on 2026-12-13: "the file based json store and better message tool are my top priorities", then "JSON store first". The roadmap has the JSON store (slice-003a3) eighth. The message tool (slice-012) isn't ordered at all, though by-hand.md shows messaging is about 98% of the manual work.
 
 **2. Some dependencies are wrong.**
+
 - **slice-003a3:** the roadmap says it needs slice-003a2b, but its own plan names no such wait. It needs only slice-003a2a's facts and the store config, which are built.
 - **slice-002c:** the roadmap says "slice-003a alone", the whole of it. Its plan says it waits on slice-003a2a, 003a2b and 013a only.
 - **slice-012** waits on slice-003a3 and slice-013b, by your "JSON store first".
@@ -4127,6 +4230,7 @@ I checked the roadmap against the slices' own plans and your stated priorities. 
 **What this costs:** slice-003a2b's plans, being finished now, would sit for four builds before building. Once your message tool lands, though, every later slice's pings run through it.
 
 **To settle it**, I'd interview you on three questions, then rewrite the chart and table:
+
 1. Do your 12-13 priorities still stand, JSON store and then the message tool?
 2. Should slice-003a2b and slice-003a4 go after them?
 3. Is one builder the plan, or would you start a second?
@@ -4144,17 +4248,20 @@ Noted: slice-012 right after slice-013a. That reverses two waits in slice-012's 
 ## cl-albo1 @ 2026-12-14 05:05:38 UTC
 
 **Asked:** slice-012 (the message tool) is to come right after slice-013a. Its approved design says it lands after slice-003a3, the JSON store, from your 2026-12-13 "JSON store first". Moving it ahead means sliks are kept in SQLite and Evolu first, and in the JSON store once slice-003a3 adds it. OK?
-  - Message tool first (Recommended): slice-012 builds on the two stores it has; slice-003a3 adds sliks to the JSON store like every other kind, later. Pings go through dalbo soonest.
-  - JSON store first: Keep your earlier order: slice-003a3, then slice-012, both right after slice-013a.
+
+- Message tool first (Recommended): slice-012 builds on the two stores it has; slice-003a3 adds sliks to the JSON store like every other kind, later. Pings go through dalbo soonest.
+- JSON store first: Keep your earlier order: slice-003a3, then slice-012, both right after slice-013a.
 
 **Asked:** slice-012's design also waits on slice-013b, for its hook and `slik take` (a clanker's turn recorded as it ends). Coming right after slice-013a, what happens to that part of slice-012?
-  - Split it out (Recommended): slice-012 builds poll, sliks rx and sending without the hook; the part that needs slice-013b's hook and slik take is moved to a later subslice, after 013b.
-  - Do 013b first: Order 013a, 013b, then 012, keeping slice-012's design whole.
+
+- Split it out (Recommended): slice-012 builds poll, sliks rx and sending without the hook; the part that needs slice-013b's hook and slik take is moved to a later subslice, after 013b.
+- Do 013b first: Order 013a, 013b, then 012, keeping slice-012's design whole.
 
 **Asked:** With slice-012 after slice-013a, where do the rest go in cl-vk7's build queue?
-  - 003a3, 013b, 003a2b, 003a4 (Recommended): After 012: the JSON store, then the hook, then the workflows (its plans waiting reconciled), then dalbo check; 002c, 003b and 003c after.
-  - 003a2b, 003a4, then 003a3, 013b: Finish slice-003a (workflows, check) before the JSON store and the hook.
-  - Interview me more: Go through the rest of the order one slice at a time.
+
+- 003a3, 013b, 003a2b, 003a4 (Recommended): After 012: the JSON store, then the hook, then the workflows (its plans waiting reconciled), then dalbo check; 002c, 003b and 003c after.
+- 003a2b, 003a4, then 003a3, 013b: Finish slice-003a (workflows, check) before the JSON store and the hook.
+- Interview me more: Go through the rest of the order one slice at a time.
 
 ## devalbo (answering) @ 2026-12-14 05:06:27 UTC
 
@@ -4191,6 +4298,7 @@ The roadmap now follows your order. Since there's one builder, it's laid out as 
 9. then slice-002c, 003b, 003c, and slice-002d, 002e and 002g
 
 **Also corrected on the roadmap:**
+
 - states brought up to date;
 - slice-013a and 013b added to the chart and table;
 - slice-002c's needs as its plan states them: slice-003a2b and slice-013a, not all of slice-003a.
@@ -4216,18 +4324,21 @@ I'm waiting on cl-vk7 and cl-rv1 to take in msg 237, the git seam and the verifi
 pong. cl-vk7 sent three messages, and I've taken all three in.
 
 **msg 75, slice-003a2b's git seam, planned at `b80f92b`:**
+
 - In tests, a file `dalbo-test-code.json` beside the test store stands in for git. It holds the branches, what each began with, the files, what's uncommitted and what's landed.
 - One fake serves both the unit tests and the real binary.
 - In a scenario, a start prints its git commands as usual, a step does what they would, and running the start again finishes it.
 - It's waiting on cl-rv1 to say whether that form suits its steps. Then I reconcile the plans.
 
 **msg 76, testability pass on slice-003a3 (the JSON store).** Taken in as Design 11, "contracts for testing". What the store does is unchanged.
+
 - The store writes only through a port of file operations. A fake can stop after any one of them, so "a write cut off at any point leaves all or nothing" becomes a plain unit test instead of killing a process.
 - The lock sits behind a port with a test clock, so waiting on it takes no real time.
 - The logic sits in pure functions, each a contract. One of them settles a gap: a fact's log is chosen by the fact's own date, UTC, not the clock's.
 - Rendered pages are checked against saved copies, so no test runs the formatter.
 
 **msg 77, testability pass on slice-012 (the message tool).** Taken in as Design 14, on the same lines. It raised two gaps, and I settled both. Overrule either if you disagree:
+
 1. **A message header has no year** (`Dec 14 05:09:17 UTC`), so importing old messages needs a rule. I chose: the year of the inbox line that read the message, else the year its box was started. Headers stay as they are.
 2. **`sliks rx` would claim a request** with `slik take`, but that now comes later, in the hook part you split out. So until then `sliks rx` only shows messages and marks them seen. It says the request is the oldest one owed, not that it's been taken.
 
@@ -4236,6 +4347,7 @@ I also fixed a wrong line about feature sets in slice-012's Validation 2.
 **msg 239** tells cl-vk7 all of this. I logged the ping in by-hand.md. Everything is on `records`, uncommitted.
 
 **Pings:**
+
 - **cl-rv1:** a backlog of msgs 237, 238 and cl-vk7's 75. It owes the seam's shaping, then its own testability passes on slice-003a3 and slice-012.
 - **cl-vk7:** for msg 239. Nothing to answer, so this ping can wait.
 
@@ -4250,9 +4362,10 @@ Reading cl-vk7's msg 78: slice-013a can't start building because slice-003a2a's 
 ## cl-albo1 @ 2026-12-14 05:15:18 UTC
 
 **Asked:** slice-013a (every command recorded) is first in the build queue, but it needs slice-003a2a's code (commandRan is one of its kinds), which is on slice-003a2-format-release, not on main yet. slice-013a adds no schema and no migration. Where should cl-vk7 build it?
-  - Onto the release branch (Recommended): Re-parent slice-013a onto slice-003a2-format-release, so it builds now and lands there, and the release to main carries it. No migration added, but the release waits for 013a's build, or goes without it if you release first.
-  - Wait for the release: Keep slice-013a onto main; cl-vk7 builds once your release steps 1 to 6 put slice-003a2 on main. cl-vk7 is idle until then (nothing else in the queue is started).
-  - Release first, now: Push the release to main as the next thing (cl-ops1 gives the commands), and cl-vk7 starts 013a right after.
+
+- Onto the release branch (Recommended): Re-parent slice-013a onto slice-003a2-format-release, so it builds now and lands there, and the release to main carries it. No migration added, but the release waits for 013a's build, or goes without it if you release first.
+- Wait for the release: Keep slice-013a onto main; cl-vk7 builds once your release steps 1 to 6 put slice-003a2 on main. cl-vk7 is idle until then (nothing else in the queue is started).
+- Release first, now: Push the release to main as the next thing (cl-ops1 gives the commands), and cl-vk7 starts 013a right after.
 
 ## devalbo (answering) @ 2026-12-14 05:15:34 UTC
 
@@ -4267,12 +4380,14 @@ Merged cleanly. Running the install and the check at the merge, since cl-vk7 wil
 pong. slice-013a is unblocked: it now builds onto the release branch, as you chose.
 
 **What I did:**
+
 - Recorded the amendment, with your answer, in slice-013a's plan (`90be1e3`).
 - Merged the release branch's head (`0c28396`) into `slice-013a-commands-recorded`. It merged cleanly, at `8b84aec`.
 - Ran `pnpm check --force` there: it passed, 16 tasks in 3 minutes.
 - slice-013a adds no new kind of fact and no migration, so it doesn't make the release itself any riskier.
 
 **msg 240**, to cl-vk7 and cl-ops1:
+
 - **cl-vk7:** build from `8b84aec`, starting with measuring what recording each command costs, and bring the numbers to me if it's over 10 ms. Work on its own `slice-013a.implementation` branch, since my worktree has the slice branch checked out.
 - **cl-ops1:** answer cl-vk7's question: when the release is likely, and whether it waits for slice-013a or goes without it. That decision is yours, with cl-ops1's estimate.
 
@@ -4286,6 +4401,7 @@ echo "dalbo: end note-013a-onto"
 ```
 
 **Pings:**
+
 - cl-vk7, for msg 240.
 - cl-ops1, for msgs 78 and 240.
 - cl-rv1 is still owed its ping for msgs 237 and 238 and the seam's shaping, if you haven't sent it.
@@ -4299,8 +4415,9 @@ Three messages crossed my msg 240. cl-ops1 proposes a third way, and cl-vk7 back
 ## cl-albo1 @ 2026-12-14 05:19:30 UTC
 
 **Asked:** cl-ops1 (msg 61), backed by cl-vk7 (msg 79): release slice-003a2 to main now, without slice-003a2b (the workflows). slice-003a2b changes no store, so it can land on main later as slice-003a2's own, with no second migration. slice-013a then builds onto main as originally planned: no parent recorded by hand, no second rehearsal with the wrapper in, and a smaller review of slice-003a2. What's left for the release: slice-003a2 reviewed whole by cl-rp1 and cl-rv1, cl-ops1's reconciliation, then your release steps 1 to 6 with the schemas read. 'Hours, not builds.' My msg 240 had already put slice-013a onto the release branch, as you chose a moment ago. Which?
-  - Release now (Recommended): Release slice-003a2 without slice-003a2b; slice-013a back onto main, its build after the release. The release stays as rehearsed. I write the scope change; my merge into slice-013a's branch is harmless (it holds only what the release brings).
-  - Keep onto the release branch: As decided: slice-013a builds now onto slice-003a2-format-release; cl-rv1 rehearses the migration again with the wrapper in; the release waits for slice-003a2b, five builds away.
+
+- Release now (Recommended): Release slice-003a2 without slice-003a2b; slice-013a back onto main, its build after the release. The release stays as rehearsed. I write the scope change; my merge into slice-013a's branch is harmless (it holds only what the release brings).
+- Keep onto the release branch: As decided: slice-013a builds now onto slice-003a2-format-release; cl-rv1 rehearses the migration again with the wrapper in; the release waits for slice-003a2b, five builds away.
 
 ## devalbo (answering) @ 2026-12-14 05:21:23 UTC
 
@@ -4317,6 +4434,7 @@ Releasing now is less work, and it's less work even though you're not in a rush.
 **The release's own work is the same either way.** The whole-slice review, cl-ops1's reconciliation, your steps 1 to 6 and the schema read all happen sooner or later. What differs is everything around it.
 
 **Keeping slice-013a on the release branch snowballs.** It isn't only slice-013a: slice-003a3, slice-012 and slice-013b all need slice-003a2a's code too, and they're the next three in the queue. If the release waits for slice-003a2b, sixth in line, each of those has to be built onto the release branch as well. Each one means:
+
 - a parent change by hand, a note, and an exception in `landing.md`;
 - another rehearsal of the migration by cl-rv1, since each adds code that runs at the release;
 - a bigger final review, which reads four or five slices instead of one.
@@ -4324,6 +4442,7 @@ Releasing now is less work, and it's less work even though you're not in a rush.
 The release would end up carrying most of the queue.
 
 **Releasing now costs two small extras:**
+
 - I write the scope change: slice-003a2 releases without slice-003a2b.
 - slice-003a2b lands on `main` later on its own, with no migration.
 
@@ -4358,6 +4477,7 @@ Reconciliation committed. Now the message to cl-vk7 and cl-rv1, and the plan's s
 pong. I handled everything that came in, and you said go on the release.
 
 **The release (msg 241, to all four clankers).** slice-003a2 goes to `main` now, without slice-003a2b.
+
 - slice-003a2's story records your decision. slice-003a2b will land on `main` later as its own, with no second migration.
 - slice-013a is back onto `main`: I undid my earlier amendment at `a6e483d`.
 - The roadmap is brought up to date.
@@ -4367,12 +4487,14 @@ pong. I handled everything that came in, and you said go on the release.
   3. cl-vk7 waits for `main`, then starts building slice-013a.
 
 **cl-rv1's testability passes (msg 78).** Its points 1 to 5 went into slice-003a3's Design 11, and 6 to 11 into slice-012's Design 14. The main additions:
+
 - a `TEST_DALBO_NOW` setting so tests control the clock;
 - a fixed test folder for the JSON store's files;
 - no message page when there's no JSON store;
 - a test for two messages sent at once.
 
 **slice-003a2b's plans reconciled** at `3489956` on its reconciliation branch. Each plan was handed off before its author read the other's. Of the 15 done-when lines, 12 match outright.
+
 - **Three mismatches, settled.** All three come from cl-rv1 reading dalbo's own release check as being about slices. dalbo doesn't ask git for the current branch or for uncommitted files anywhere, so the test file needs no fields for them.
 - **Two gaps:**
   - **cl-vk7's:** the test setup must keep every recorded version of the workflows file. Then "a slice is judged by the file as it was when it started" can be tested automatically instead of by hand.
@@ -4380,6 +4502,7 @@ pong. I handled everything that came in, and you said go on the release.
 - Once both are written in, I merge, and the build waits its turn, sixth in the queue.
 
 **Pings:**
+
 - **cl-ops1, cl-rp1:** msg 241, the release.
 - **cl-rv1:** msgs 241 and 242.
 - **cl-vk7:** msg 242. msg 241 is only "wait for `main`".
@@ -4425,28 +4548,28 @@ Finished in 5ms on 215 files using 14 threads.
 dalbo: end check-checkpoint-128
 dalbo: run checkpoint-128
 [records 6574954] records: checkpoint, the build order, slice-003a2 released without 003a2b, testability passes, 003a2b reconciled
- 44 files changed, 461 insertions(+), 73 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2b/reviews/verification/by-cl-vk7.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-235.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-236.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-237.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-238.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-239.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-240.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-241.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-242.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-61.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-75.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-76.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-77.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-78.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-73.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-74.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-75.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-76.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-77.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-78.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-79.md
+44 files changed, 461 insertions(+), 73 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2b/reviews/verification/by-cl-vk7.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-235.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-236.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-237.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-238.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-239.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-240.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-241.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-242.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-61.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-75.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-76.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-77.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-78.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-73.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-74.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-75.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-76.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-77.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-78.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-79.md
 dalbo: end checkpoint-128
 </pasted>
 
@@ -4455,11 +4578,13 @@ dalbo: end checkpoint-128
 Checkpoint 128 is committed on `records` at `6574954`: 44 files. The format check passed first.
 
 The reviewers can now read everything at that commit:
+
 - slice-003a2's story with your release decision, for cl-rp1 and cl-rv1's whole review;
 - slice-003a2b's reconciliation story, for cl-vk7 and cl-rv1;
 - the testability passes taken into slice-003a3 and slice-012.
 
 **Still to ping, if you haven't:**
+
 - **cl-ops1, cl-rp1:** msg 241, the release.
 - **cl-rv1:** msgs 241 and 242.
 - **cl-vk7:** msg 242.
@@ -4479,12 +4604,14 @@ pong. Two messages, both handled.
 **cl-ops1, msg 62: release conflicts.** cl-ops1's trial merge of the release into `main` is clean. Archiving `records` on top of it conflicted in two of slice-003a2a's backlog-item files, which give the same item numbers in different words. I made both read as the release branch has them. They're uncommitted, for the checkpoint before the archive.
 
 **A clash the trial merge doesn't show.** The merged backlog would have **two item 82s**:
+
 - `main`'s "a slice that only groups others starts its children on its target";
 - the release's "a stub for every command".
 
 The release's 82 and 83 are named in slice-003a2a's docs, and `main`'s 82 is named nowhere. So in the merge, `main`'s item moves after 83, as 84. It has to be moved, not just renumbered where it sits, because the formatter numbers a list by its order: that's how my 84 became 82 in the first place. msg 243 gives cl-ops1 this. The merge is cl-ops1's, and I offered to write the exact edit.
 
 **cl-vk7, msg 80.** It has written its reconciliation gaps into the implementation, at `f654616`:
+
 - a map in the test file keeps each workflows-file version;
 - `landed` is dalbo's own release only;
 - no field for the current branch or uncommitted files.
@@ -4494,6 +4621,7 @@ I'll merge it once cl-rv1's share is in: error codes in its scenarios, plus fixi
 I logged this ping in by-hand.md. I'd first cited the wrong backlog item for "would build it" and corrected that before it was committed.
 
 **Pings:**
+
 - **cl-ops1:** msg 243.
 - **cl-rv1:** msgs 241 and 242, if it hasn't had them yet.
 
@@ -4516,6 +4644,7 @@ On msg 63: it's addressed to cl-rp1 and cl-rv1, and only names me as a source of
 **Is releasing to `main` now worth it? Yes, I think so.** But it's worth being clear about what it actually costs you.
 
 **Where the cost lies.** Merging the code is cheap: it merges clean, and the check passes. The real cost is that the shared store must be migrated as soon as the code lands. Once `main` has the new code, `main`'s dalbo refuses the older store until you run `facts migrate`. So the release means merge and migrate together, and that's your time:
+
 - reading the schemas against `schema-review.md`;
 - running the migration in two steps;
 - checking the counts.
@@ -4523,6 +4652,7 @@ On msg 63: it's addressed to cl-rp1 and cl-rv1, and only names me as a source of
 cl-ops1 estimated hours, not days, and most of them are yours.
 
 **What's already done to make it safe:**
+
 - cl-rv1 rehearsed the migration on a copy of the shared store.
 - The released code is byte-for-byte what was rehearsed: the diff since is empty.
 - `facts migrate` copies the store aside first, and export and import give a way back.
@@ -4541,6 +4671,7 @@ cl-ops1 estimated hours, not days, and most of them are yours.
 pong: nothing new. Nothing has come in since my msg 244.
 
 **Waiting on others:**
+
 - **cl-rp1:** its whole review of slice-003a2, then cl-ops1 reconciles it with cl-rv1's and gives you the release commands.
 - **cl-rv1:** its slice-003a2b changes (error codes in the scenarios, the stale "stays e2e" line), then I merge both plans and close the reconciliation.
 - **cl-ops1:** word that the release has landed, then I make the backlog-number fix in the main checkout.
@@ -4574,21 +4705,25 @@ Now slice-003a2b: merging both reconciled heads, verification first.
 pong. Two messages handled: cl-rp1's whole review of slice-003a2 and cl-rv1's reconciled verification.
 
 **cl-rp1 (msg 54) approves the release once two paperwork points are in. No code changes:**
+
 1. **The release's commands, now written** into slice-003's `landing.md`, to run from `main` after the merge, all signed `--author devalbo`:
    - `facts migrate`, its two runs;
    - the 14 purpose subslices made by hand, each with `slice add --purpose` and `slice assign` to its owner, in one block. slice-003a1's two come first.
    - That's 30 commands in all.
 
    I tried both kinds with the release's code on a scratch store, deleted after, and both work. One gap: no command can record a subslice's branch and base without switching to its branch, which can't happen in the main checkout. So those aren't recorded, and the doc says so.
+
 2. **slice-003a2a's Done when is unticked,** with no closeout. That goes to cl-vk7 (msg 246): tick it on its slice branch, plans only. Then cl-ops1 brings it onto the release branch along with my plan amendments.
 
 **cl-rp1's other notes:**
+
 - slice-003a2's plan now names its four subslices, and its empty Verification record points to theirs.
 - slice-003c's notes now say: refuse a land onto `main` while a child's Done when is unticked.
 
 **slice-003a2b:** I merged both reconciled plans at `4dab913`, verification first. cl-rv1's check passed at its head. Its whole review of slice-003a2 turned up a real gap, G3: each store still only accepts version 1's six states, so the new workflow states would be refused. Settled by the design: a store checks only that a state is well-formed, and the workflow file judges which states are valid. G3 is cl-vk7's to write in, along with saying which error code a refused purpose workflow gets. Then I merge into the slice branch.
 
 **Pings:**
+
 - **cl-ops1:** msg 245.
 - **cl-rp1:** msg 245, for its record.
 - **cl-vk7:** msg 246. Its Done when ticks hold up the release.
@@ -4614,6 +4749,7 @@ pong. cl-ops1 has reconciled the two whole reviews of slice-003a2: both reviewer
 **The one thing still holding the release** is cl-vk7's closeout of slice-003a2a: its Done when ticked, and a closeout written. When its head comes, I merge it into my branch and give cl-ops1 one head. cl-ops1 then fast-forwards the release branch to it with your block, and the candidate and land follow.
 
 **Pings:**
+
 - **cl-vk7:** msgs 246 and 247. It holds up the release.
 - **cl-ops1:** msg 247.
 
@@ -4634,6 +4770,7 @@ pong. cl-ops1's msg 66 crossed my msg 247: it had made its own copy of slice-003
 **Still waiting on:** cl-vk7's slice-003a2a closeout, which holds up the release.
 
 **Pings:**
+
 - **cl-ops1:** msg 248.
 - **cl-vk7:** msgs 246 and 247, if not yet sent.
 
@@ -4646,6 +4783,7 @@ pong. Both threads are closed on my side.
 **slice-003a2's release is ready for cl-ops1.** cl-vk7's closeout of slice-003a2a came in at `d53df7c`: 12 of 13 Done when lines ticked, each naming its proof. The rehearsal line stays unticked until you read the release's review. I merged it into my purpose branch, clean, with my plan commit. **One head: `16cc7e6`.** It changes only the two plan files, both pass the format check, so both reviews still stand. msg 249 hands it to cl-ops1: it checks that, fast-forwards the release branch with your block, then the candidate and land.
 
 **slice-003a2b's plans agree.** cl-vk7 took in G3 at `01c1e17`: a store now checks only that a state is well-formed, and the workflows file is the one list. A refused purpose workflow keeps the code `SLICE_MOVE_INVALID`. I merged that and fast-forwarded `slice-003a2b-workflows` to `3ddfc26`. `pnpm check --force` passed there:
+
 - unit: 947 passed, 1 expected fail;
 - integration: 67 passed, 4 expected fail;
 - scenarios: 297 passed, 46 expected fail, 149 skipped.
@@ -4655,6 +4793,7 @@ It waits its turn, sixth in the queue (msg 250, nothing to answer).
 I logged this ping in by-hand.md.
 
 **Pings:**
+
 - **cl-ops1:** msg 249, the release.
 - **cl-vk7:** msgs 249 and 250, nothing to answer.
 - **cl-rv1:** msg 250, nothing to answer.
@@ -4664,6 +4803,7 @@ I logged this ping in by-hand.md.
 pong: nothing new. Nothing has come in since my msgs 249 and 250.
 
 **The release is with cl-ops1 now**, from my one head `16cc7e6`:
+
 1. cl-ops1 checks the head touches only plans, then fast-forwards the release branch to it with your block.
 2. The candidate into `main`, then your land.
 3. The export, then the 30 release commands.
@@ -4693,6 +4833,7 @@ That first replacement was wrong. slice-003a2d was already on `main` at `d3a34db
 pong. No messages came in, but **slice-003a2 has landed on `main`** (`735e39d`), with the records archived on top (`0eed71f`).
 
 **The backlog fix is ready in the main checkout,** uncommitted, in `docs/requirements.md` only:
+
 - `main`'s grouping item moved after 83, as 84;
 - a placeholder line from the release branch ("81 is `main`'s … holds its place till then") removed, since 81 is now in;
 - 84's own note about 82 and 83 updated.
@@ -4717,6 +4858,7 @@ echo "dalbo: end main-backlog-84"
 **Also done:** the roadmap shows slice-003a2a on `main`. One of my roadmap edits was wrong: it added a release note to slice-003a2d's row, though slice-003a2d was already on `main`. I undid it before anything was committed.
 
 **msg 251:**
+
 - **cl-ops1:** the backlog commit is ready, to fit into the release's order.
 - **cl-vk7:** slice-013a is unblocked. Merge `main` in and build, measuring the cost of recording first.
 
@@ -4733,6 +4875,7 @@ pong. cl-ops1's msgs 69 and 70: **slice-003a2, the format release, is on `main` 
 **One rule until the migration:** cl-ops1 says no dalbo runs on the shared store until it says the store is migrated. So I'm not running `pnpm dalbo slices` or any other dalbo read in the main checkout until then.
 
 **What's next:**
+
 - **You:** the shared store's migration (`facts migrate`, two runs), then the 30 commands, from cl-ops1's blocks.
 - **cl-vk7:** building slice-013a from `main` (msg 251).
 - **Me:** nothing blocked. When cl-vk7's numbers for the cost of recording come back, I read them.
@@ -4746,6 +4889,7 @@ cl-ops1's msg 68 is to cl-rv1, about a format fix, so it's not mine. I logged th
 pong: nothing new. Nothing has come in since cl-ops1's msg 70.
 
 **Waiting on others:**
+
 - **You:** the shared store's migration and the 30 commands, from cl-ops1's blocks. Until it's migrated, no dalbo runs on the shared store.
 - **cl-vk7:** slice-013a's first numbers, the cost of recording.
 
@@ -4787,6 +4931,7 @@ The release is done. With the store migrated, dalbo reads are allowed again, so 
 pong. **slice-003a2's release is done** (cl-ops1 msgs 72 and 73).
 
 **What happened:**
+
 - **The shared store is migrated to version 2:** 93 rows became 111. The old stores are kept aside in `~/.local/share/dalbo/backups/`.
 - **The purpose subslices are recorded:** all 15, each with its owner.
 - **The repo is named, and a new export is kept,** 142 rows.
@@ -4847,6 +4992,7 @@ echo "dalbo: end assign-003a3"
 pong. One message, with nothing to answer:
 
 **cl-vk7, msg 84:**
+
 - **slice-003a2a's Done when is now complete,** 13 of 13 ticked at `2037c05`, now that you and cl-rv1 have read the release's review. That one plans-only commit isn't on `main` yet; cl-ops1 decides how it gets there.
 - **slice-013a:** cl-rv1's verification head is merged into the implementation, clean. Step 2 is next.
 
@@ -4877,20 +5023,24 @@ where are we?
 The release is done. slice-013a is building, and slice-003a3 is waiting on you to start it.
 
 **Done today:**
+
 - **slice-003a2, the format release,** is on `main` at `be25bc9`. The shared store is migrated to version 2, the 15 purpose subslices are recorded, and a new export is kept.
 - **slice-003a2b's two plans are reconciled** and merged into its branch at `3ddfc26`, where the check passes. It waits its turn in the queue.
 - **The roadmap** is now a build queue in the order you set.
 - **Testability passes** from cl-vk7 and cl-rv1 are in slice-003a3's and slice-012's designs.
 
 **In progress:**
+
 - **slice-013a, every command recorded:** cl-vk7 is building it, step 1 of 7 done. Step 3 measures what recording costs, and if that's over 10 ms, cl-vk7 brings me the numbers.
 
 **Waiting on you:**
+
 1. **Start slice-003a3, the JSON store:** the `start-003a3` block, then `assign-003a3`, from my answer before last. Then cl-rv1 can write its verification plan while cl-vk7 builds.
 2. **One decision for slice-003a3:** should every command dalbo runs (`commandRan`) be kept in the JSON store on `records`, in git? I'll bring it with a recommendation before cl-rv1 starts.
 3. **Optional:** remove my two finished worktrees (`remove-albo1-done`).
 
 **The queue after slice-013a:**
+
 1. slice-003a3, the JSON store
 2. slice-012, the message tool
 3. slice-013b, the hook
@@ -4901,6 +5051,7 @@ The release is done. slice-013a is building, and slice-003a3 is waiting on you t
 Then slice-002c, 003b and 003c.
 
 **Small loose ends:**
+
 - slice-003a2a's last ticked Done when line, at `2037c05`, isn't on `main` yet. That's cl-ops1's, probably with slice-003a2b's landing.
 - `records` has a few uncommitted changes, to be checkpointed after slice-003a3 starts.
 
@@ -4913,6 +5064,7 @@ what do you need from me for json store
 Two things.
 
 **1. Run the two blocks** from my answer before last:
+
 - **`start-003a3`,** in my worktree `dalbo-mono-repo-albo1-003a3`. Paste its output back, and I give you the git commands that make the branch.
 - **`assign-003a3`,** in the main checkout: cl-vk7 as owner, plus the three purpose subslices and their owners.
 
@@ -4978,6 +5130,7 @@ dalbo-mono-repo-records/docs/dalbo/system-of-record/
 ```
 
 **How the two relate:**
+
 - **The system of record** is the whole `records` folder: the documents people and clankers write, plus the facts.
 - **The JSON store** is the `store/` part of it, written only by dalbo. It holds the same facts as SQLite and Evolu, but as readable files in git, with pages rendered beside them.
 - **Committing:** dalbo doesn't commit. `store/` goes into git with the `records` checkpoints, like everything else there.
@@ -4988,7 +5141,7 @@ My recommendation is still to keep them in `store/`. A log of what was run, by w
 
 ## devalbo @ 2026-12-14 06:19:45 UTC
 
-keep commandRan in the json store... 
+keep commandRan in the json store...
 
 <pasted>
 cd ~/Projects/devalbo.com/dalbo-mono-repo-albo1-003a3
@@ -4998,11 +5151,9 @@ echo "dalbo: end start-003a3"
 
 dalbo: run start-003a3
 dalbo: ONTO_INVALID: slice-003a3 starts on slice-003a-format-release, not main
-  leave out --onto
+leave out --onto
 dalbo: end start-003a3
 </pasted>
-
-  
 
 <pasted>
 cd ~/Projects/devalbo.com/dalbo-mono-repo
@@ -5049,10 +5200,12 @@ The only other changes are the interview table's columns, realigned by the forma
 **Recorded:** "keep commandRan in the json store" is in slice-003a3's interview and its story. Every command's row goes to a by-day log under `store/`, committed with the `records` checkpoints. The story also notes the assigns and why the start was refused.
 
 **The assigns all went through:**
+
 - cl-vk7 owns slice-003a3.
 - Its implementation, verification and reconciliation subslices are added, owned by cl-vk7, cl-rv1 and me.
 
 **Next:**
+
 1. **You:** `ff-003a-parent`, then `start-003a3` again without `--onto`. Paste the start's output.
 2. **Me:** the branch's git commands from that output, then cl-rv1's brief for the verification plan, and a checkpoint for `records`.
 
@@ -5092,11 +5245,9 @@ echo "dalbo: end ff-003a-parent"
 
 dalbo: run ff-003a-parent
 From .
-   f082be6..be25bc9  main       -> slice-003a-format-release
+f082be6..be25bc9 main -> slice-003a-format-release
 dalbo: end ff-003a-parent
 </pasted>
-
- 
 
 <pasted>
 cd ~/Projects/devalbo.com/dalbo-mono-repo-albo1-003a3
@@ -5106,16 +5257,14 @@ echo "dalbo: end start-003a3"
 
 dalbo: run start-003a3
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-003a3-json-store be25bc959db71ecc45ab948b2c2ece0ff8031d05
-  git add docs/dalbo/plans/slice-003a3-json-store.md
-  git commit -m 'slice-003a3 its plan'
+git switch -c slice-003a3-json-store be25bc959db71ecc45ab948b2c2ece0ff8031d05
+git add docs/dalbo/plans/slice-003a3-json-store.md
+git commit -m 'slice-003a3 its plan'
 dalbo: slice-003a3 sliceStartedOnBranch imZNw0HX to sqlite and evolu
 dalbo: slice-003a3 sliceStateSet P4ceAEYy to sqlite and evolu
 dalbo: slice-003a3 starts on slice-003a3-json-store, from slice-003a-format-release, with docs/dalbo/plans/slice-003a3-json-store.md
 dalbo: end start-003a3
 </pasted>
-
- 
 
 <pasted>
   git switch -c slice-003a3-json-store be25bc959db71ecc45ab948b2c2ece0ff8031d05
@@ -5124,8 +5273,8 @@ dalbo: end start-003a3
 
 Switched to a new branch 'slice-003a3-json-store'
 [slice-003a3-json-store edd5732] slice-003a3 its plan
- 1 file changed, 261 insertions(+)
- create mode 100644 docs/dalbo/plans/slice-003a3-json-store.md
+1 file changed, 261 insertions(+)
+create mode 100644 docs/dalbo/plans/slice-003a3-json-store.md
 </pasted>
 
 ## cl-albo1 @ 2026-12-14 06:21:34 UTC
@@ -5137,6 +5286,7 @@ slice-003a3 is started: its branch is `slice-003a3-json-store` at `edd5732`, in 
 slice-003a3, the JSON store, is started. Its branch `slice-003a3-json-store` is at `edd5732`, and its plan there carries your `commandRan` decision. The refusal was my mistake: slice-003a has a branch of its own, so the start belonged on it, not on `main`. The fast-forward fixed that.
 
 **msg 252, to cl-rv1 and cl-vk7:**
+
 - **cl-rv1, now:** write the verification plan from the design alone. It makes its own worktree from `edd5732` and tells me the path. Then you run `slice start slice-003a3.verification --author cl-rv1` there, the first purpose start dalbo makes itself, and I give you that block.
 - **cl-vk7:** slice-013a's build first, then slice-003a3's implementation plan the same way.
 
@@ -5160,6 +5310,7 @@ echo "dalbo: end checkpoint-129"
 ```
 
 **Pings:**
+
 - **cl-rv1:** msg 252, its verification plan.
 - **cl-vk7:** msg 252, nothing to answer.
 
@@ -5179,8 +5330,6 @@ Finished in 6ms on 223 files using 14 threads.
 dalbo: end check-checkpoint-129
 </pasted>
 
- 
-
 <pasted>
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
 echo "dalbo: run checkpoint-129"
@@ -5188,12 +5337,11 @@ git add -A
 git commit -m "records: slice-003a3 started, commandRan kept in the json store, the roadmap after the release"
 echo "dalbo: end checkpoint-129"
 
-
 dalbo: run checkpoint-129
 [records 18d4cb1] records: slice-003a3 started, commandRan kept in the json store, the roadmap after the release
- 16 files changed, 90 insertions(+), 43 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-252.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-84.md
+16 files changed, 90 insertions(+), 43 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-252.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-84.md
 dalbo: end checkpoint-129
 </pasted>
 
@@ -5202,6 +5350,7 @@ dalbo: end checkpoint-129
 Checkpoint 129 is committed on `records` at `18d4cb1`: 16 files, after the format check passed. cl-rv1 can now read msg 252 and slice-003a3's records.
 
 **Pings:**
+
 - **cl-rv1:** msg 252. It starts slice-003a3's verification plan and tells me its worktree path. Then I give you the block for its purpose start.
 - **cl-vk7:** msg 252, nothing to answer; it carries on with slice-013a.
 
@@ -5234,7 +5383,7 @@ echo "dalbo: end start-003a3-verification"
 
 dalbo: run start-003a3-verification
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-003a3.verification edd5732a572120d9fc3d1621b8b6b0f6541dbc52
+git switch -c slice-003a3.verification edd5732a572120d9fc3d1621b8b6b0f6541dbc52
 dalbo: slice-003a3.verification sliceStartedOnBranch 7hhrqALl to sqlite and evolu
 dalbo: slice-003a3.verification sliceStateSet Cbagj82A to sqlite and evolu
 dalbo: slice-003a3.verification starts on slice-003a3.verification, from slice-003a3-json-store, with no plan: it writes verification.md there
@@ -5276,6 +5425,7 @@ dalbo: end branch-003a3-verification
 **Ping cl-rv1:** its branch is there, so it can commit its verification plan.
 
 **What comes next for slice-003a3:**
+
 1. cl-rv1 hands off its verification plan.
 2. cl-vk7 writes the implementation plan once slice-013a's build allows. You'll run a purpose start for it the same way.
 3. Each reviews the other's plan, then I reconcile them.
@@ -5289,6 +5439,7 @@ what is the current feature being developed?
 The feature being built is **slice-013a, every command recorded.** cl-vk7 is building it, step 1 of 7 done.
 
 **What it gives:**
+
 - **Every command is recorded.** Every dalbo command, reads included, writes a `commandRan` row as it runs: who ran it, with what options, when, how long it took and its exit code. One wrapper does this for every command, so a new command gets it without extra code.
 - **`dalbo usage`** says what's been run, by whom, how often and how long it took.
 - **`dalbo cmd`** runs one of your command blocks, records each line under the block's id, and refuses a `git push`.
@@ -5320,6 +5471,7 @@ Ping handled. dalbo doesn't have `ping` yet, so I did it by hand and logged it i
 **What I read:** cl-vk7's msg 85, cl-rv1's msg 85 and cl-ops1's msg 74. cl-ops1's needs no answer.
 
 **slice-013a: the cost of recording each command (cl-vk7's msg 85).**
+
 - **What cl-vk7 found:** parts 1 and 2 are built, and `pnpm check` passes. Part 3 measured the cost of recording. A read command like `slices` writing its own record takes about 27 ms on the paired stores and 23 ms on Evolu, against the 10 ms limit. A write command adds only 1 to 2 ms, because its record goes in the write it already makes.
 - **What I decided, as slice owner:** I took cl-vk7's recommendation instead of raising the limit to 30 ms.
   - A write's record goes in its own write.
@@ -5329,6 +5481,7 @@ Ping handled. dalbo doesn't have `ping` yet, so I did it by hand and logged it i
 - **Msg 253 to cl-vk7:** build part 3 this way, then parts 4 to 7. Between parts, write slice-003a3's implementation plan. Its start command will come to you once cl-vk7's worktree exists.
 
 **slice-003a3, the JSON store (cl-rv1's msg 85).**
+
 - **The verification plan is handed off,** at `54ecc71`. cl-rv1 asked four questions (Q1 to Q4).
 - **Msg 254, to cl-rv1 and cl-vk7:**
   - I accepted Q1, Q3 and Q4.
@@ -5366,7 +5519,7 @@ echo "dalbo: end start-003a3-implementation"
 
 dalbo: run start-003a3-implementation
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-003a3.implementation edd5732a572120d9fc3d1621b8b6b0f6541dbc52
+git switch -c slice-003a3.implementation edd5732a572120d9fc3d1621b8b6b0f6541dbc52
 dalbo: slice-003a3.implementation sliceStartedOnBranch nd5LU0pJ to sqlite and evolu
 dalbo: slice-003a3.implementation sliceStateSet PzBsJPGt to sqlite and evolu
 dalbo: slice-003a3.implementation starts on slice-003a3.implementation, from slice-003a3-json-store, with no plan: it writes implementation.md there
@@ -5404,6 +5557,7 @@ dalbo: end branch-003a3-implementation
 The branch `slice-003a3.implementation` now exists in cl-vk7's worktree, made from `edd5732`. **Ping cl-vk7:** it can now write slice-003a3's implementation plan there.
 
 After that, slice-003a3 goes like this:
+
 1. cl-vk7 commits its plan to hand it off.
 2. Each of cl-vk7 and cl-rv1 reviews the other's plan.
 3. I reconcile the two plans.
@@ -5415,9 +5569,10 @@ I've added the branch's output to the start's line in `by-hand.md`; it's uncommi
 ## cl-albo1 @ 2026-12-14 13:05:39 UTC
 
 **Asked:** cl-vk7 says you gave slice-003a3's implementation plan to me (cl-albo1) after cl-vk7 read parts of cl-rv1's verification early. But I've read more of it than cl-vk7 did: cl-rv1's msgs 85 and 86 in full, and I answered its Q1 to Q4. I'm also slice-003a3's reconciler, so I'd be reconciling my own plan. Who should write slice-003a3's implementation plan?
-  - cl-vk7, as is (Recommended): cl-vk7 has seen less than me (J1 to J6 named, the root, how J2 and J6 find a row). It writes the plan and declares what it saw in the plan; the reconciliation treats those points as not independent. It stays the builder who knows the design.
-  - cl-albo1 anyway: I write it, saying in the plan that I'd read the verification's summary and answered Q1 to Q4. Then someone else should reconcile, or the reconciliation says it isn't independent.
-  - cl-rp1: The plan reviewer writes it from the design alone, if it hasn't read cl-rv1's msgs 85 and 86 (to check). cl-vk7 builds from it later.
+
+- cl-vk7, as is (Recommended): cl-vk7 has seen less than me (J1 to J6 named, the root, how J2 and J6 find a row). It writes the plan and declares what it saw in the plan; the reconciliation treats those points as not independent. It stays the builder who knows the design.
+- cl-albo1 anyway: I write it, saying in the plan that I'd read the verification's summary and answered Q1 to Q4. Then someone else should reconcile, or the reconciliation says it isn't independent.
+- cl-rp1: The plan reviewer writes it from the design alone, if it hasn't read cl-rv1's msgs 85 and 86 (to check). cl-vk7 builds from it later.
 
 ## devalbo (answering) @ 2026-12-14 13:05:56 UTC
 
@@ -5432,11 +5587,13 @@ Writing the hand-off to cl-rp1, the note to cl-vk7 and cl-rv1, and your commands
 Handled. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What came in:**
+
 - **cl-vk7, msg 87:** it handed slice-003a3's implementation plan back after reading parts of the verification early.
 - **cl-vk7, msg 88:** it explained what it did wrong and proposed a rule.
 - **cl-rv1, msg 86:** its slice-013a checks now expect a read command's record to arrive one write late, at `2892439`. That commit also fixes a test that failed now and then (V15). The verification plan has my answers to its four questions, at `4d716db`. Nothing to answer.
 
 **What I did:**
+
 - **slice-003a3's implementation plan goes to cl-rp1, as you chose.** Msg 255 asks it, before anything else, whether it has read any of the verification. It writes from the design alone; cl-vk7 still builds from its plan.
 - **The rule is in the guide:** `docs/guide/processes/messages.md`.
   - **Receiving 6:** while you're still writing your half of a slice, a message about the other half is read to its first line only, even one addressed to you.
@@ -5499,6 +5656,7 @@ dalbo: end assign-003a3-implementation
 ## cl-albo1 @ 2026-12-14 13:07:49 UTC
 
 Both ran:
+
 - **The branch is free:** cl-vk7's worktree is back at `edd5732` with no branch checked out, so `slice-003a3.implementation` can be checked out elsewhere.
 - **cl-rp1 owns the implementation plan:** the store recorded it as fact `I7lesnqx`, in both SQLite and Evolu.
 
@@ -5517,6 +5675,7 @@ i guess a counter to the design planning/principles is that clankers should not 
 I've added that to the guide and told all three clankers. In short: the two plans stay apart until each is handed off, but questions about the contract are welcome at any time.
 
 **In the guide, on records:**
+
 - **`docs/guide/processes/planning.md`, section 2, new paragraph:** until its own hand-off commit, neither the builder nor the verifier tells the other how it plans its half (its steps, its checks, what it chose), nor reads the other's plan. A question about the contract is welcome at any time, through you. That covers what a contract, port, kind or word in the design means, what a command promises, and any gap someone sees in a contract. It's asked of the other half's writer or of me, and an answer that changes the design goes into it. It's written as the contract, never as "in my plan I…".
 - **`docs/guide/processes/messages.md`:** Receiving 6 now says questions about the contract don't count as the other half's detail. Sending 4 says such a question may go to either writer.
 
@@ -5552,10 +5711,12 @@ Adding the rule and its rationale to roles, building, planning's reconciliation 
 The process docs now carry the rule and its reasons. All of it is on records, uncommitted.
 
 **The reasons, as the docs now give them:**
+
 - **Why the plans stay apart:** two plans that agree because each was written from the design show the design is clear. Two that agree because one writer saw the other's show nothing. A detail read early pulls the reader's plan toward the other's choices, so reconciling finds no gap where the design had one. Independence can't be got back once lost, so an early read is reported at once, and the slice owner decides whether someone who hasn't read it rewrites that plan, as with slice-003a3.
 - **Why contract questions are wanted:** both plans are written against the contract, so a question about it is a question about the design, not about either plan. Asked early, the answer reaches both plans and the design. Left unasked, each writer guesses, and the guesses turn up as mismatches when the plans are reconciled. A contract that needs a question is also a finding about the design ("hard to test is a design fault").
 
 **Where it went:**
+
 - **`planning.md`:**
   - section 2 has both reasons;
   - in step 3.1, the reconciler now checks that neither writer read the other's plan before handing off their own. An early read is named, with what was seen, and the parts of the plans it touches are marked as not independent.
@@ -5593,6 +5754,7 @@ Now the messages: the answers to cl-rp1, a note to cl-rv1, and the inbox.
 Ping handled. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **Your new rule on the reconciliation branch is in the guide.** In `planning.md` section 3 and `building.md` section 2:
+
 - **Where it starts:** the reconciliation branch is made from the same commit the implementation and verification branches were made from, at the same time as they are, not after.
 - **How work comes in:** each branch is merged in as soon as it's handed off, and again whenever it moves. Once both are handed off, they go in together in one merge (`git merge <slice>.implementation <slice>.verification`), or one straight after the other where git can't do both at once. Amendments made to the plan meanwhile are merged in with them. This replaces "the verification first".
 - **Why:** all three branches start from one design, so each is read against the same base. A mismatch shows as the work comes in, not at the end, and neither plan is the one the other is read against.
@@ -5601,11 +5763,13 @@ Ping handled. dalbo doesn't have `ping` yet, so I did it by hand and logged it i
 Please check my reading of "together/in parallel" (each merged in as it's handed off, then one merge of both) and say if you meant something else.
 
 **What came in:**
+
 - **cl-rp1, msg 55:** it has read none of slice-003a3's verification. Its implementation plan is drafted from the design alone, and it asked three questions.
 - **cl-rv1, msg 87:** it owns that its own messages broke the sending rule, and says one slice's details will go to me alone from now on.
 - **cl-rv1, msg 88:** it dropped its P2 check (a write stopped at any point is all or nothing), because Design 11 already makes that a unit test.
 
 **What I did:**
+
 - **Answered cl-rp1's three questions by amending the design**, at `aaecebb` and `4e5aba6` on `slice-003a3-json-store`:
   - a fact with no log of its own goes in `days/<yyyy-mm-dd>.log.jsonl`;
   - `decisions.log.jsonl` stays unused until some kind of fact is a decision;
@@ -5648,7 +5812,7 @@ echo "dalbo: end branch-003a3-reconciliation"
 
 dalbo: run start-003a3-reconciliation
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-003a3.reconciliation 4e5aba6aa0de0ea75021c063bccd4d2361f55b6f
+git switch -c slice-003a3.reconciliation 4e5aba6aa0de0ea75021c063bccd4d2361f55b6f
 dalbo: slice-003a3.reconciliation sliceStartedOnBranch UCWotgD0 to sqlite and evolu
 dalbo: slice-003a3.reconciliation sliceStateSet KsFt2fxX to sqlite and evolu
 dalbo: slice-003a3.reconciliation starts on slice-003a3.reconciliation, from slice-003a3-json-store, with no plan: it writes reconciliation.md there
@@ -5663,6 +5827,7 @@ dalbo: end branch-003a3-reconciliation
 slice-003a3's reconciliation branch is set up: the store recorded the start (facts `UCWotgD0` and `KsFt2fxX`), and the branch was made from `edd5732`, as your new rule asks.
 
 I've already merged in what's ready, on `slice-003a3.reconciliation`:
+
 - **The design amendments**, `slice-003a3-json-store` up to `4e5aba6`. Nothing had been added yet, so this just moved the branch forward.
 - **cl-rv1's verification**, at its handed-off head `9524a2e`, merged at `2d175a1`.
 
@@ -5685,9 +5850,9 @@ echo "dalbo: end branch-003a3-reconciliation"
 
 dalbo: run start-003a3-reconciliation
 dalbo: SLICE_STARTED: slice-003a3.reconciliation started already, at 2026-12-14T13:19:52.731Z, with
-    no plan on slice-003a3.reconciliation
-  its facts are all there: nothing to finish
-  a slice starts once: pnpm dalbo slices says how its branch stands
+no plan on slice-003a3.reconciliation
+its facts are all there: nothing to finish
+a slice starts once: pnpm dalbo slices says how its branch stands
 dalbo: end start-003a3-reconciliation
 dalbo: run branch-003a3-reconciliation
 fatal: a branch named 'slice-003a3.reconciliation' already exists
@@ -5697,6 +5862,7 @@ dalbo: end branch-003a3-reconciliation
 ## cl-albo1 @ 2026-12-14 13:20:45 UTC
 
 Those were the same two blocks run a second time. Both were refused, and nothing changed:
+
 - **The start:** dalbo said `SLICE_STARTED`, because the start was already recorded the first time.
 - **The branch:** git said it already exists.
 
@@ -5711,6 +5877,7 @@ pong: nothing new. No clanker has sent me anything since cl-rp1's msg 55 and cl-
 **I fixed some times in my own logs.** My last few `by-hand.md` lines and inbox lines had times I'd guessed, and they ran ahead of the clock: 13:25 and 13:30 when it was only 13:21. I've corrected them from the messages' headers and the times the store recorded. They weren't committed yet, so nothing committed was changed. Two times I couldn't recover, so those lines now give an estimate and say so.
 
 **Still waiting on:**
+
 - **cl-rp1:** msg 258, then handing off slice-003a3's implementation plan.
 - **cl-rv1:** msgs 256, 257 and 259.
 
@@ -5733,10 +5900,12 @@ Only table padding changed. Committing, then the messages.
 Both of slice-003a3's plans are handed off, merged and reconciled. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What came in:**
+
 - **cl-rp1, msg 56:** the implementation plan is handed off at `a416a12`. It's in ten parts, it rates its own risk high because every write path changes, and it read none of the verification.
 - **cl-rv1, msg 89:** it has taken in the design's amendments, at `98a7a79`. It also admits it had misread Design 11, which already answered two of its earlier questions (Q1 and Q2).
 
 **What I did:**
+
 - **Merged both plans in one merge**, at `717f754` on `slice-003a3.reconciliation`, as your new rule has it. It's the first time the rule has been used.
 - **Reconciled them, at `3f95d75`.** The table has one row for each of the 14 Done-when lines, plus one for keeping `commandRan` in the JSON store. 11 rows match.
   - **M1, a mismatch I settled:** the implementation plan had the program ignore `--root` while tests run and always put the JSON store in `<test folder>/records/`. That would leave `--root` untested. Now `--root` is always honoured, and the tests pass `<test folder>/records/` themselves.
@@ -5760,6 +5929,7 @@ On records, the inbox (read up to cl-rp1 56, cl-rv1 89), `by-hand.md` and slice-
 cl-rp1 has done both its jobs on slice-003a3 (msg 57). dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What cl-rp1 did:**
+
 - **Took in three of my reconciliation findings** in its implementation plan, at `4c836d1`:
   - **M1:** `--root` is now always honoured, including in tests.
   - **G1:** the stopped-write property now also stops the replay.
@@ -5767,10 +5937,12 @@ cl-rp1 has done both its jobs on slice-003a3 (msg 57). dalbo doesn't have `ping`
 - **Approved cl-rv1's verification plan.** Nothing it found blocks the plan. Five smaller findings are left to cl-rv1 to take or answer.
 
 **What I did:**
+
 - **Merged `4c836d1`** into `slice-003a3.reconciliation`, and recorded it in the reconciliation's story at `b5de512`.
 - **Sent cl-rp1's five findings to cl-rv1 in msg 261.** I recommended it take one in particular: J7, two commands run at once on one JSON store. Only real processes show the lock keeps another out, and the implementation changes how the lock works.
 
 **Still to come:**
+
 - cl-rv1's review of the implementation plan, its five, and G2 and G3 from my reconciliation;
 - cl-vk7's read of the implementation plan as its builder.
 
@@ -5791,6 +5963,7 @@ Settling cl-rv1's finding 6 as a design amendment, then passing the review on to
 cl-rv1 has reviewed slice-003a3's implementation plan and approved it with six findings (msg 90). It has also made its changes from my reconciliation, at `2fb0929`. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What I did:**
+
 - **Merged `2fb0929`** into `slice-003a3.reconciliation` and recorded the review in the reconciliation's story, at `9d06472`.
 - **Settled finding 6 myself**, because the design said nothing on it. The case is a log line that isn't the last line and isn't a valid fact, such as merge markers or a hand edit. dalbo now never drops or repairs it. Every command that reads the store is refused `STORE_UNREADABLE`, naming the log, the line number and why. The refusal says to restore the line from git, or move the JSON store aside and refill it with `facts copy`. I amended Design 3 at `7bf8478` and merged that into the reconciliation branch.
 - **Msg 262, to all three:**
@@ -5810,6 +5983,7 @@ cl-rv1's review file and cl-rp1's are both uncommitted on records, with my chang
 cl-rv1 has taken all five of cl-rp1's findings into its verification plan, at `c55dfa8` (msg 91). dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What changed in the verification plan:**
+
 - **J7 added:** two processes write to one JSON store at once. Either each one's facts all arrive with no line joined or doubled, or one is refused `STORE_LOCKED` and writes nothing.
 - **J3 now stops only a few writes partway,** at points it can reach from outside. Covering many points is left to the unit property.
 - **J2 now allows `pages-stale.jsonl`** after J5's page failure.
@@ -5821,6 +5995,7 @@ cl-rv1 also says its review of the implementation stands, findings 1 to 6: cl-rp
 I merged `c55dfa8` into the reconciliation branch and noted it in the reconciliation, at `70f9a8e`. msg 91 was written before msg 262, so there's nothing to answer: msg 262 already asks cl-rv1 for the check on bad lines.
 
 **Still waiting on:**
+
 - **cl-rp1:** findings 1 to 5 from cl-rv1's review, finding 1 first.
 - **cl-rv1:** the check for finding 6.
 - **cl-vk7:** its read of the implementation plan as the builder.
@@ -5832,6 +6007,7 @@ I merged `c55dfa8` into the reconciliation branch and noted it in the reconcilia
 slice-003a3's two plans now agree on every Done-when line. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What came in:**
+
 - **cl-rp1, msg 58:** it took all six of cl-rv1's findings into the implementation plan, at `733aeb7`.
   - **Finding 1:** the JSON store undoes its own failed write before letting go of the lock. If even that undo fails, the next command replays the write, and the refusal says to run `facts copy`.
   - **Finding 3:** the lock is always taken before SQLite's.
@@ -5840,6 +6016,7 @@ slice-003a3's two plans now agree on every Done-when line. dalbo doesn't have `p
 - **cl-rv1, msg 92:** it added J8 for finding 6, at `3bb89c9`. J8 makes a line bad three ways and checks that reads and writes are refused, the log isn't touched, and `facts copy` recovers it.
 
 **What I did:**
+
 - **Merged both heads in one merge**, at `43b7faf`.
 - **Recorded in the reconciliation that every line now matches**, at `90806aa`.
 - **Sent msg 263 to all three**, asking for the last steps, all at `90806aa`:
@@ -5858,6 +6035,7 @@ ok, let other clankers know we're going to do a checkpoint before review
 ## cl-albo1 @ 2026-12-14 13:34:16 UTC
 
 I've told all four other clankers in msg 264. It asks each to:
+
 - finish whatever it's writing on records, such as its message box or review file;
 - reply "ready for the checkpoint", or say what's still open;
 - start nothing new on records until you say the checkpoint is committed.
@@ -5971,42 +6149,42 @@ echo "dalbo: end checkpoint-130"
 
 dalbo: run checkpoint-130
 [records 59d64c6] records: slice-003a3's plans reconciled and reviewed, the halves kept apart till each hand-off, the reconciliation branch from where planning was done; cl-albo1 msgs 253 to 264
- 60 files changed, 815 insertions(+), 20 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a3/reviews/implementation/by-cl-rv1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a3/reviews/verification/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-253.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-254.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-255.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-256.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-257.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-258.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-259.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-260.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-261.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-262.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-263.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-264.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-74.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-55.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-56.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-57.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-58.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-84.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-85.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-86.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-87.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-88.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-89.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-90.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-91.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-92.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-93.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-85.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-86.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-87.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-88.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-89.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-90.md
+60 files changed, 815 insertions(+), 20 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a3/reviews/implementation/by-cl-rv1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a3/reviews/verification/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-253.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-254.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-255.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-256.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-257.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-258.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-259.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-260.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-261.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-262.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-263.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-264.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-74.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-55.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-56.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-57.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-58.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-84.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-85.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-86.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-87.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-88.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-89.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-90.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-91.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-92.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-93.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-85.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-86.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-87.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-88.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-89.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-90.md
 dalbo: end checkpoint-130
 </pasted>
 
@@ -6015,6 +6193,7 @@ dalbo: end checkpoint-130
 Checkpoint 130 is committed at `59d64c6`, with 60 files. Everyone can now read slice-003a3's two review files and the guide's new rules at the same commit.
 
 **Next, ping cl-rv1, cl-rp1 and cl-vk7** to tell them the checkpoint is in. They then do what msg 263 asks:
+
 - **cl-rv1:** approve the implementation plan, at `slice-003a3.reconciliation` `90806aa`.
 - **cl-rp1:** approve the verification plan, at the same commit.
 - **cl-vk7:** read the implementation plan as its builder.
@@ -6030,6 +6209,7 @@ send mesasges to other clankers, then i ping
 ## cl-albo1 @ 2026-12-14 13:44:29 UTC
 
 I've written msg 265 to cl-ops1, cl-rp1, cl-rv1 and cl-vk7. It says checkpoint 130 is in at `59d64c6`, so they can write to records again. It also repeats what msg 263 asks of each, now that the review files are committed:
+
 - **cl-rv1:** approve the implementation plan at `90806aa`, as a line in its review file, and message me.
 - **cl-rp1:** approve the verification plan at `90806aa`, including J7 and J8, which were added after its review, as a line in its review file, and message me.
 - **cl-vk7:** read the implementation plan as its builder, and say what it couldn't build from it.
@@ -6042,6 +6222,7 @@ I've written msg 265 to cl-ops1, cl-rp1, cl-rv1 and cl-vk7. It says checkpoint 1
 slice-003a3's two plans are approved, each by the other's author. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What came in:**
+
 - **cl-rp1, msg 59:** approved the verification plan at `90806aa`, nothing left over. J7 and J8 match the implementation plan.
 - **cl-rv1, msg 94:** approved the implementation plan at `90806aa`, all six of its findings met. It says cl-rp1's answer to finding 2 was better than its own suggestion.
 - **cl-vk7, msgs 90 and 91:** read the implementation plan as its builder. It can build everything else as written, but four things need settling first:
@@ -6051,6 +6232,7 @@ slice-003a3's two plans are approved, each by the other's author. dalbo doesn't 
   4. **`said` must actually print:** it's `ctx.printError(ctx.sayError(…))`.
 
 **What I did:**
+
 - **Recorded the approvals** in the reconciliation's story, at `4e5b4a3`.
 - **Sent msg 266 to all three:**
   - **cl-rp1** takes cl-vk7's four into the implementation plan. For the first, I suggested `src/adapters/node/`.
@@ -6066,12 +6248,14 @@ Once all three are done, I merge the reconciliation branch into `slice-003a3-jso
 cl-rp1 has taken cl-vk7's four points into the implementation plan, at `23f0afc` (msg 60). dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What cl-rp1 changed:**
+
 1. **A home for the Node files:** `src/adapters/node/` now holds `fileOps.ts` and `lock.ts`, plus `filesPort.ts` moved in as `files.ts`. That leaves `adapters/` at eleven, within the limit.
 2. **How the JSON store gets its root:** the judgment of the store config carries it, as `JudgedStore.jsonRoot`, so nothing opens a root that hasn't been judged.
 3. **slice-013a's types include the JSON store** in part 5, with a unit test.
 4. **`said` now actually prints.**
 
 **What I did:**
+
 - **Merged `23f0afc`** into `slice-003a3.reconciliation`, which moved straight forward since cl-rp1 had merged the reconciliation branch first.
 - **Noted it in the reconciliation's story**, at `83a31cb`.
 - **Sent msg 267 to cl-rv1 and cl-vk7:**
@@ -6087,14 +6271,16 @@ we probably need an llms file for clankers who crawl our site/project
 ## cl-albo1 @ 2026-12-14 13:54:40 UTC
 
 **Asked:** An llms.txt (the llmstxt.org convention: a markdown file at the root, a short summary of the project and links to the docs worth reading) — where should it go first?
-  - This repo (Recommended): dalbo-mono-repo's root: what dalbo is, AGENTS.md, the guide on records, the backlog, the package README. Crawlers of the GitHub repo find it.
-  - devalbo.com site too: Also on site-devalbo.com, served at /llms.txt, pointing at dalbo and the rest of the site.
-  - Site only: Only devalbo.com's /llms.txt.
+
+- This repo (Recommended): dalbo-mono-repo's root: what dalbo is, AGENTS.md, the guide on records, the backlog, the package README. Crawlers of the GitHub repo find it.
+- devalbo.com site too: Also on site-devalbo.com, served at /llms.txt, pointing at dalbo and the rest of the site.
+- Site only: Only devalbo.com's /llms.txt.
 
 **Asked:** Written by hand, or rendered by dalbo from the system of record (as slice-003a3 renders the slices' pages)?
-  - By hand now, rendered later (Recommended): A backlog item writes it by hand now; a later slice has dalbo render and keep it current, so it never goes stale. Fits 'migrating manual processes to tool recorded'.
-  - Rendered by dalbo only: No hand-written one; a slice builds `dalbo` rendering it before it exists.
-  - By hand only: A file kept by the docs keeper, updated with each slice's docs.
+
+- By hand now, rendered later (Recommended): A backlog item writes it by hand now; a later slice has dalbo render and keep it current, so it never goes stale. Fits 'migrating manual processes to tool recorded'.
+- Rendered by dalbo only: No hand-written one; a slice builds `dalbo` rendering it before it exists.
+- By hand only: A file kept by the docs keeper, updated with each slice's docs.
 
 ## devalbo (answering) @ 2026-12-14 13:56:34 UTC
 
@@ -6151,6 +6337,7 @@ also, we need to keep a "getting started" doc from a technical perspective about
 Noted. I'll wait for that message before writing the doc, so it follows what it asks rather than my guesses, and I've recorded your request in `by-hand.md`.
 
 What I expect, to check against the message:
+
 - **Where it goes:** a new page in the guide on `records` (`docs/guide/getting-started.md`, say). AGENTS.md's "At the start of work" list would get a line pointing to it before any code change. That line is yours to commit on `main`, like the earlier one.
 - **What it covers:**
   - how to learn a library before using it: the version actually installed, its own docs and changelog, and how it's already used in this repo;
@@ -6182,12 +6369,14 @@ Now backlog item 86 for the `node:path` imports, added to the backlog draft for 
 Both are done: slice-003a3's plans are finished, and the getting-started page is in the guide. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **slice-003a3: the plans are finished.**
+
 - cl-rv1's approval still holds after the last change (msg 95), and cl-vk7 says the plan is buildable (msg 93).
 - I closed the reconciliation and merged it into `slice-003a3-json-store`, then updated the plan's story, at `1dc73e3`.
 - cl-vk7 gets one small fix at build time: `checkout.ts` moves into `src/adapters/node/`, instead of `filesPort.ts`, because that file holds the port's interface.
 - The build is cl-vk7's once slice-013a is on `main`.
 
 **Getting started, from the tech side.** This is the doc you mentioned; your words came through cl-vk7's msg 94. It's `docs/guide/processes/getting-started.md` on `records`, listed in the processes index:
+
 1. **Each library from its own docs:**
    - the version actually installed;
    - then any skill or `llms.txt` it ships;
@@ -6195,6 +6384,7 @@ Both are done: slice-003a3's plans are finished, and the getting-started page is
    - then how this repo already uses it.
 
    A table lists each library. Optique's skill and `llms.txt` are filled in; the rest say "not yet looked", for whoever looks first.
+
 2. **The repo's technical rules:** branded strings, zod through `value(…)`, browser-ready code, what the lint refuses, coverage from unit tests, no real git in tests, asking before adding a dependency.
 3. **Said before the first change:** what was read goes in the builder's alignment with the code.
 4. **Kept current by each slice.**
@@ -6202,13 +6392,14 @@ Both are done: slice-003a3's plans are finished, and the getting-started page is
 **One thing I couldn't confirm:** cl-vk7 cited limits of 50 lines a function, 300 a file and 12 files a folder, as "code-style-rule-49". I can't find them written anywhere in this repo: `.oxlintrc.json` doesn't hold them, and the smells config only warns at 30 and 200. The page marks this as open, and msg 268 asks cl-vk7 where the limits come from.
 
 **Yours, for `main`:**
+
 - **Backlog item 86** is added to the same backlog draft as item 85: cl-vk7's list of command files that still import `node:path`, plus a lint rule so it can't come back. The `check-llms-txt` and `commit-llms-txt` blocks from before now carry both items.
 - **A line for AGENTS.md's "At the start of work",** after step 2:
 
   ```markdown
   2a. **Before your first code change, [getting started from the tech side](../dalbo-mono-repo-records/docs/guide/processes/getting-started.md)**
-     (`docs/guide/processes/getting-started.md` on `records`): each library from its own docs and files for agents,
-     and the repo's technical rules (devalbo, 2026-12-14).
+  (`docs/guide/processes/getting-started.md` on `records`): each library from its own docs and files for agents,
+  and the repo's technical rules (devalbo, 2026-12-14).
   ```
 
 **Ping cl-vk7, cl-rp1, cl-rv1 and cl-ops1** for msg 268. It covers slice-003a3's plans being done, reading the new page before their next code change, and the question to cl-vk7.
@@ -6220,6 +6411,7 @@ The new page, the guide's index, my messages and the roadmap are uncommitted on 
 pong: nothing new. No clanker has written to me since cl-rv1's msg 95 and cl-vk7's msg 94, both already answered. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **Still open:**
+
 - **cl-vk7:** where the 50-line, 300-line and 12-file limits are written (msg 268). After that, slice-013a's remaining parts, then slice-003a3's build.
 - **Yours, on `main`:**
   - `llms.txt` and backlog items 85 and 86, using the `check-llms-txt` and `commit-llms-txt` blocks;
@@ -6234,10 +6426,12 @@ If msg 268 hasn't gone out yet, ping cl-vk7, cl-rp1, cl-rv1 and cl-ops1.
 cl-vk7 (msg 96) and cl-rv1 (msg 97) answered where the size limits come from. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **Where the limits come from:**
+
 - **50 lines a function and 300 a file:** these are oxlint's built-in defaults. `.oxlintrc.json` turns on oxlint's "pedantic" rules as errors, with no numbers given, so `pnpm check` enforces the limits but nothing in this repo writes them down. An oxlint upgrade could change them without anyone noticing.
 - **12 files or folders per folder:** this is bfg-mono-repo's code-style rule 49. It's kept here only by hand, nothing checks it, and `src/commands/` already holds 19.
 
 **What I did:**
+
 - **Updated `getting-started.md`** to say where each limit is held, and removed the "open" note.
 - **Added two items to the backlog draft for `main`:**
   - **87:** write the limits into `.oxlintrc.json`, and have `pnpm check` count each folder's files, using bfg's ratchet as the model.
@@ -6253,6 +6447,7 @@ cl-vk7 (msg 96) and cl-rv1 (msg 97) answered where the size limits come from. da
 pong: nothing new. Nothing has come in since cl-vk7's msg 96 and cl-rv1's msg 97, which msg 269 answers. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **Waiting on you, when you're ready:**
+
 - **Send msg 269:** ping cl-vk7 and cl-rv1, if you haven't.
 - **On `main`:**
   - `llms.txt` and backlog items 85 to 88, using the `check-llms-txt` and `commit-llms-txt` blocks;
@@ -6317,8 +6512,6 @@ Finished in 8ms on 41 files using 14 threads.
 dalbo: end check-checkpoint-131
 </pasted>
 
- 
-
 <pasted>
 echo "dalbo: run checkpoint-131"
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
@@ -6328,27 +6521,27 @@ echo "dalbo: end checkpoint-131"
 
 dalbo: run checkpoint-131
 [records 09dde01] records: slice-003a3's plans approved and on its branch, getting started from the tech side, the limits' sources; cl-albo1 msgs 265 to 269
- 41 files changed, 500 insertions(+), 35 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-265.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-266.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-267.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-268.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-269.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-59.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-60.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-94.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-95.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-96.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-97.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-98.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-91.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-92.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-93.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-94.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-95.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-96.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-97.md
- create mode 100644 docs/guide/processes/getting-started.md
+41 files changed, 500 insertions(+), 35 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-265.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-266.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-267.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-268.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-269.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-59.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-60.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-94.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-95.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-96.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-97.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-98.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-91.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-92.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-93.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-94.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-95.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-96.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-97.md
+create mode 100644 docs/guide/processes/getting-started.md
 dalbo: end checkpoint-131
 </pasted>
 
@@ -6373,21 +6566,24 @@ Only `*` to `_` emphasis changed. Logging and telling the clankers.
 The style guide is written: `docs/guide/style-guide.md` on `records`. Checkpoint 131 (`09dde01`) went in just before I finished it, so the page isn't committed yet.
 
 **Why the rules are as they are.** Eight principles, each set beside the line of the Zen of Python that says the same thing:
-1. **Say what you mean, in the types:** branded strings, no `as`, `!` or `any`. *Explicit is better than implicit.*
-2. **A mistake stops at the edge, loudly:** values are parsed with zod where they come in, and the strict type rules refuse a quiet wrong answer. *Errors should never pass silently.* Here, silencing a rule means changing the config, which you approve, never a comment in the code.
-3. **Small enough to read whole:** the line, depth and folder limits. *Flat is better than nested. Sparse is better than dense.*
-4. **One way, the one already here:** the formatter's defaults, the existing helper, the library's own way. *There should be one obvious way to do it.*
-5. **Readable by whoever comes later:** no `TODO` left in code, and comments above the code rather than at the end of a line. *Readability counts.*
-6. **Hard to test is a design fault:** pure cores, with Node and Evolu kept behind fences. *If the implementation is hard to explain, it's a bad idea.*
-7. **A change changes only what it says:** a commit is a subject line only, and no rule is turned off in the code. *Simple is better than complex.*
-8. **Written down, not remembered.** *In the face of ambiguity, refuse the temptation to guess.*
+
+1. **Say what you mean, in the types:** branded strings, no `as`, `!` or `any`. _Explicit is better than implicit._
+2. **A mistake stops at the edge, loudly:** values are parsed with zod where they come in, and the strict type rules refuse a quiet wrong answer. _Errors should never pass silently._ Here, silencing a rule means changing the config, which you approve, never a comment in the code.
+3. **Small enough to read whole:** the line, depth and folder limits. _Flat is better than nested. Sparse is better than dense._
+4. **One way, the one already here:** the formatter's defaults, the existing helper, the library's own way. _There should be one obvious way to do it._
+5. **Readable by whoever comes later:** no `TODO` left in code, and comments above the code rather than at the end of a line. _Readability counts._
+6. **Hard to test is a design fault:** pure cores, with Node and Evolu kept behind fences. _If the implementation is hard to explain, it's a bad idea._
+7. **A change changes only what it says:** a commit is a subject line only, and no rule is turned off in the code. _Simple is better than complex._
+8. **Written down, not remembered.** _In the face of ambiguity, refuse the temptation to guess._
 
 **Where the Zen pulls the other way:**
-- *Practicality beats purity.* Here purity wins at the line of code, and practicality comes through the config: a rule that's wrong is changed for all the code, with your approval, never waived in one place.
-- *Now is better than never.* Reading a library's docs comes first anyway.
-- *Beautiful is better than ugly.* No check can hold this. The formatter settles layout, and reviews judge names and shape.
+
+- _Practicality beats purity._ Here purity wins at the line of code, and practicality comes through the config: a rule that's wrong is changed for all the code, with your approval, never waived in one place.
+- _Now is better than never._ Reading a library's docs comes first anyway.
+- _Beautiful is better than ugly._ No check can hold this. The formatter settles layout, and reviews judge names and shape.
 
 **The rules themselves,** each traced to its config on `main`:
+
 - how `pnpm check` runs the lint, with type information;
 - the three oxlint rule groups turned on, counted from oxlint itself, and the rules most often met;
 - the rules set beyond those groups, such as no `as` and no `!`;
@@ -6431,6 +6627,7 @@ I've added forks to the spike entry in `concepts.md`, with a pointer from the st
 - **The same rule as the reconciliation branch:** both start where the shared work was finished, so everything that comes in is read against one base.
 
 **Two readings to check:**
+
 - I took "forks" to mean branches off the spike, made by any clanker, Claude Code's own forked agents included. If you meant something narrower, such as only Claude Code's `fork` agents, or git forks of the repository, I'll reword it.
 - I put the shared starting point on the spike's own branch, made by whoever owns the spike before any fork starts. If it should be somewhere else, such as a commit on `main`, say so.
 
@@ -6443,6 +6640,7 @@ spikes don't have to pass checks, but anything folded into main will
 ## cl-albo1 @ 2026-12-14 15:29:05 UTC
 
 I've added that rule, in your words, to the spike entry in `concepts.md` and to the style guide's practicality paragraph:
+
 - **A spike's branch needn't pass `pnpm check`.** Its code can take the quick way.
 - **Anything folded into `main` must pass.** The slices that bring a spike's finding in follow every rule.
 
@@ -6469,6 +6667,7 @@ Both pages pass the format check, and I've logged it in `by-hand.md`, for the ne
 pong: nothing new. Nothing has come in since cl-vk7's msg 96 and cl-rv1's msg 97. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **Still waiting:**
+
 - **Msg 270** (the style guide): ping cl-vk7, cl-rp1, cl-rv1 and cl-ops1 to send it, if you haven't.
 - **Records, uncommitted since checkpoint 131:**
   - the style guide;
@@ -6477,6 +6676,7 @@ pong: nothing new. Nothing has come in since cl-vk7's msg 96 and cl-rv1's msg 97
   - msg 270 and `by-hand.md`.
 
   I can give you checkpoint 132's blocks whenever you want them.
+
 - **Yours on `main`:** `llms.txt` with backlog items 85 to 88, and the two AGENTS.md paragraphs.
 
 ## devalbo @ 2026-12-14 15:29:57 UTC
@@ -6528,8 +6728,6 @@ git commit -m "records: the style guide and its principles, spikes and forks, pr
 echo "dalbo: end checkpoint-132"
 </pasted>
 
- 
-
 <pasted>
 echo "dalbo: run checkpoint-132"
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
@@ -6539,11 +6737,11 @@ echo "dalbo: end checkpoint-132"
 
 dalbo: run checkpoint-132
 [records 6be4ed7] records: the style guide and its principles, spikes and forks, practicality's place; cl-albo1 msg 270
- 20 files changed, 276 insertions(+), 11 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-270.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-98.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-99.md
- create mode 100644 docs/guide/style-guide.md
+20 files changed, 276 insertions(+), 11 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-270.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-98.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-99.md
+create mode 100644 docs/guide/style-guide.md
 dalbo: end checkpoint-132
 </pasted>
 
@@ -6554,6 +6752,7 @@ Checkpoint 132 is committed at `6be4ed7`: 20 files, including the style guide, m
 You pasted the commit's output but not the check's. If you skipped the check, that's fine this time: I ran the same check on the same 20 files just before, and it passed. I've noted that in `by-hand.md`.
 
 **Next:**
+
 - **Ping the clankers** for msg 270 (the style guide), if you haven't.
 - **Ping me** to read cl-vk7's msgs 98 and 99.
 
@@ -6566,6 +6765,7 @@ Updated the style guide from cl-vk7's msg 99; now writing the reply and logging 
 Ping handled. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What came in:** cl-vk7's msg 99 was the only message for me; msgs 97 and 98 were to cl-rv1. It said cl-vk7 has read the style guide, and listed four lint rules it hit building slice-013a that the guide didn't mention. I've added all four:
+
 - **Two more pedantic rules:** `prefer-single-call` (two `push` calls in a row must be one) and `prefer-native-coercion-functions` (a callback that only converts a value is refused).
 - **Where that second rule conflicts with `no-array-callback-reference`,** the guide now gives cl-vk7's way out: `.map((count) => count.toString())`.
 - **`consistent-function-scoping`:** a helper that uses nothing from around it goes to the top of the file. Checking it with `oxlint --rules` showed it's in the `suspicious` group, not pedantic as I'd guessed, so the guide says that.
@@ -6589,6 +6789,7 @@ Yes. The dailies' part 11, "Backed up on origin", already covers `records` on it
 Your local copy of `origin/records` is at `490a0ed`, the commit that was archived into `main` at `0eed71f`. Local `records` is **5 commits ahead** of it: checkpoints 130, 131 and 132, plus two others. That count is only as fresh as your last `git fetch`.
 
 **Not saved anywhere but this machine:**
+
 - those 5 commits, which haven't been pushed or archived into `main`;
 - the 7 uncommitted files on `records`.
 
@@ -6638,6 +6839,7 @@ Next up is finishing slice-013a, then slice-003a3:
    Of these, I plan slice-012 next, while slice-003a3 is being built, so it's ready when the build finishes.
 
 **Yours, any time:**
+
 - **Back up `records`:** run the fetch block, then the push if origin has nothing you don't. Five commits exist only on this machine.
 - **On `main`:** `llms.txt` with backlog items 85 to 88, and the two AGENTS.md paragraphs.
 - **Pings:**
@@ -6659,6 +6861,7 @@ Now the reply, inbox and log.
 Ping handled. dalbo doesn't have `ping` yet, so I did it by hand and logged it in `by-hand.md`.
 
 **What came in:** cl-vk7's msg 100. slice-013a's parts 1 to 6 are built and `pnpm check` passes. But the extra time every command now takes is over the 10 ms the plan's Design 24 allows: `slices` on SQLite got 15 ms slower. cl-vk7 broke the 15 ms down:
+
 - **+8 ms is loading the code.** This grows with every command dalbo gains, whether or not it's recorded.
 - **+1 ms is the command's own work.**
 - **About +5 ms is the recording itself:** checking the conditions and appending the row after the command.
@@ -6666,10 +6869,12 @@ Ping handled. dalbo doesn't have `ping` yet, so I did it by hand and logged it i
 cl-vk7 stopped for me, as the plan says to, and gave three choices.
 
 **Decided, as slice owner:** cl-vk7's recommendation, choice 1. Design 24 is amended at `66f12e0` on my 013a branch:
+
 - **The 10 ms now limits the recording's own cost.** That's measured as the total slowdown minus the load, and the +5 fits.
 - **The load gets its own budget and check** as a new backlog item, 89. Its fixes include loading a command's code only when that command runs, measured first.
 
 **Not taken:**
+
 - **Loading `usage` and `cmd` only when run, in this slice:** that fixes two commands when the problem is all of them. It's better done once, for every command.
 - **Accepting the numbers as they are:** that would hide the load's growth inside Design 24.
 
@@ -6730,11 +6935,13 @@ Partly. The retro is in the template, but nothing in the closeout makes it happe
   - No role is named for writing the retro, and no step checks that it was written.
 
 **So retros get skipped.** Of the 12 slice plans in `docs/dalbo/plans/`:
+
 - **Written:** slice-002a, 002a2, 003a1, 003a2a and 003a2d.
 - **Still the template's placeholder:** slice-003a, 003a2, 003a2c and 014.
 - **No retro text at all:** slice-001, 002 and 002a1. They may be from before the template had a Retro section; I haven't checked.
 
 **What I'd add,** as the guide's keeper, in merging.md, roles.md and slice-lifecycle.md:
+
 1. **The closeout's steps, listed in merging.md,** after landing.md is updated:
    - the retro;
    - the findings curated;
@@ -6777,17 +6984,18 @@ does inbox work for all clankers if no argument is given?
 
 **The by-hand answer, from just now:** I compared each box's message index with each clanker's "Read up to" line. The count is only as good as each clanker's inbox upkeep.
 
-| Clanker | Unread                                       |
-| ------- | -------------------------------------------- |
-| cl-ops1 | 4: my msgs 264, 265, 268 and 270             |
-| cl-vk7  | 1: my msg 274 (the baseline)                 |
-| cl-rp1  | none                                         |
-| cl-rv1  | none                                         |
-| cl-albo1 (me) | none                                   |
+| Clanker       | Unread                           |
+| ------------- | -------------------------------- |
+| cl-ops1       | 4: my msgs 264, 265, 268 and 270 |
+| cl-vk7        | 1: my msg 274 (the baseline)     |
+| cl-rp1        | none                             |
+| cl-rv1        | none                             |
+| cl-albo1 (me) | none                             |
 
 Msg 275, written since, is to all four, so add one to each count.
 
 **The retro step is in.** I've written it into merging.md as step 5:
+
 - Once a slice lands, each peer sends the slice owner a few lines: what went well, what didn't, and what to do differently.
 - The owner writes `retro.md` in the slice's folder on `records`, or asks your permission to skip, and records your words.
 - Suggested process changes come to you as proposals.
@@ -6796,6 +7004,7 @@ Msg 275, written since, is to all four, so add one to each count.
 I put the retro on `records` rather than in the plan because it comes after the landing, when the plan is already on `main`. I've also updated roles, practice P15, and the catalog, where `retro` is listed as named.
 
 **Late retros:** I've drafted slice-014's and slice-003a2c's from their stories. Two of my four don't belong yet:
+
 - **slice-003a and slice-003a2 aren't finished.** slice-003a2b still has to land, so their retros wait for it.
 - **Lessons the drafts draw from slice-003a2c:** the design kept moving after the build started, much of it Evolu behaviour nobody knew in advance (that's what a spike is for); the plan grew to 889 lines; and tests leaked and flaked.
 
@@ -6804,6 +7013,7 @@ I put the retro on `records` rather than in the plan because it comes after the 
 **Ping cl-ops1, cl-vk7, cl-rp1 and cl-rv1.**
 
 **Two open questions:**
+
 - `slice-lifecycle.md` on `main` still ends at the closeout. I'll add the retro step to the `main` drafts I'm holding for you.
 - If you want the no-argument form to show every clanker when run from your shell, that changes your 2026-12-12 rule.
 
@@ -6816,6 +7026,7 @@ no, how about an --unread type of argument
 ## cl-albo1 @ 2026-12-14 15:49:31 UTC
 
 `dalbo inbox --unread` is now designed:
+
 - **What it shows:** every clanker's unread messages, listed by clanker, with no agent needed, so you can run it from your own shell.
 - **Your rule stands:** a bare `inbox` with no agent is still an error there.
 - **How it's worked out:** each sender's messages past that reader's "Read up to" line, the same way I counted by hand just now.
@@ -6855,6 +7066,7 @@ I've added the refusal to the catalog's `<agent>` line, on `records`. When a com
 I first wrote "give --for <agent>", then changed it, because `ping` and `poll` name the agent directly, without `--for`.
 
 **slice-013a doesn't need to change.** I checked its two new commands on the implementation branch:
+
 - **`usage --agent`** is only a filter, and leaving it out means every agent. That's a different case from a command acting for one agent, so the catalog line now says so, to keep the two apart.
 - **`cmd`** takes no agent. Who ran it comes from `--author` or `DALBO_AUTHOR`, already refused with `AUTHOR_REQUIRED` when missing.
 
@@ -6871,11 +7083,13 @@ ok, what's preventing merge now?
 Nothing is stuck. slice-013a is a few steps from merging into `main`, and the next one is mine.
 
 **Where it stands, from git:**
+
 - **The implementation** (cl-vk7) looks finished. It's at `761e06e`: part 7 is measured against the new baseline, and your amendments are merged in.
 - **The verification** (cl-rv1) last moved at `4f36f97`, about two hours ago. Whether more checks are coming for parts 5 to 7 isn't something git can tell me.
 - **The reconciliation,** my worktree `dalbo-mono-repo-albo1-013a`, has neither branch merged in yet: 182 implementation commits and 145 verification commits wait.
 
 **What's left, in order:**
+
 1. **cl-vk7 and cl-rv1 each say done.** If they've already said so, it's in messages I haven't been pinged to read.
 2. **I reconcile:** both branches merged into the reconciliation branch in one merge, each finding settled in `reconciliation.md`, cl-rv1's sign-off, then merged into the slice branch.
 3. **Handed off to cl-ops1** for the reviews into `main`, by cl-rv1 and cl-rp1. Then any findings are answered and `pnpm check` runs on the candidate.
@@ -6894,14 +7108,16 @@ maybe for interactive session, i need a special flag to fulfill the intent of "a
 ## cl-albo1 @ 2026-12-14 15:53:33 UTC
 
 **Asked:** For commands that act for one agent (inbox, ping, poll, backlog), what should you type to mean "the clanker whose session this is"? I'd then make a bare `inbox` with no agent always refused with AGENT_REQUIRED, even in a clanker's session, so nothing is implied.
-  - --self (Recommended): `dalbo inbox --self`: the session's clanker, from DALBO_CLANKER; reads the same whoever types it, and reads like --author.
-  - --you: `dalbo inbox --you`: from your side, talking to the clanker; reads oddly if a clanker runs it itself.
-  - --me: `dalbo inbox --me`: from the clanker's side, as if it typed it; ambiguous when you type it.
-  - @session: A word in the agent's place: `dalbo inbox @session`, `dalbo ping @session`; works for positional and --for alike.
+
+- --self (Recommended): `dalbo inbox --self`: the session's clanker, from DALBO_CLANKER; reads the same whoever types it, and reads like --author.
+- --you: `dalbo inbox --you`: from your side, talking to the clanker; reads oddly if a clanker runs it itself.
+- --me: `dalbo inbox --me`: from the clanker's side, as if it typed it; ambiguous when you type it.
+- @session: A word in the agent's place: `dalbo inbox @session`, `dalbo ping @session`; works for positional and --for alike.
 
 **Asked:** Should a bare command with no agent still mean the session clanker when DALBO_CLANKER is set, or always be refused?
-  - Always refused (Recommended): No agent and no flag: AGENT_REQUIRED, in every session. The flag is the only way to say "you"; nothing is implied. Changes the /dalbo command's step 4 and the 2026-12-12 rule.
-  - Implied in a session: DALBO_CLANKER still fills it in; the flag is only for being explicit. Refused only with DALBO_CLANKER unset, as now.
+
+- Always refused (Recommended): No agent and no flag: AGENT_REQUIRED, in every session. The flag is the only way to say "you"; nothing is implied. Changes the /dalbo command's step 4 and the 2026-12-12 rule.
+- Implied in a session: DALBO_CLANKER still fills it in; the flag is only for being explicit. Refused only with DALBO_CLANKER unset, as now.
 
 ## devalbo (answering) @ 2026-12-14 15:54:39 UTC
 
@@ -6911,20 +7127,21 @@ The user answered: "For commands that act for one agent (inbox, ping, poll, back
 
 The bare form is settled: a command acting for one agent, with none named, is always refused with `AGENT_REQUIRED`, in every session. On `--self` against `@session`:
 
-| | `--self` (a flag) | `@session` (a value in the agent's place) |
-| --- | --- | --- |
-| **Where it works** | only on commands given the flag | anywhere an agent goes: `ping @session`, `inbox --for @session`, `usage --agent @session`, even `--author @session` |
-| **Rules to keep** | one flag per command, and an error for `--for cl-vk7 --self` together | one: the agent's parser resolves `@session` from `DALBO_CLANKER` |
-| **Two shapes?** | yes, `ping cl-vk7` and `ping --self` | no, `ping cl-vk7` and `ping @session` |
-| **Help and discovery** | shows in each command's usage | needs saying once, on the catalog's `<agent>` line |
-| **Its costs** | none in the id space | `@` reserved, so no agent name may start with it; and the store must record the resolved name, never `@session` |
-| **Parsing** | Optique handles flags natively | a branded `Agent` value that accepts the reserved word |
+|                        | `--self` (a flag)                                                     | `@session` (a value in the agent's place)                                                                           |
+| ---------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Where it works**     | only on commands given the flag                                       | anywhere an agent goes: `ping @session`, `inbox --for @session`, `usage --agent @session`, even `--author @session` |
+| **Rules to keep**      | one flag per command, and an error for `--for cl-vk7 --self` together | one: the agent's parser resolves `@session` from `DALBO_CLANKER`                                                    |
+| **Two shapes?**        | yes, `ping cl-vk7` and `ping --self`                                  | no, `ping cl-vk7` and `ping @session`                                                                               |
+| **Help and discovery** | shows in each command's usage                                         | needs saying once, on the catalog's `<agent>` line                                                                  |
+| **Its costs**          | none in the id space                                                  | `@` reserved, so no agent name may start with it; and the store must record the resolved name, never `@session`     |
+| **Parsing**            | Optique handles flags natively                                        | a branded `Agent` value that accepts the reserved word                                                              |
 
 **I'd take the value form.** One rule covers every command and every place an agent goes, filters and `--author` included, and it doesn't add a second shape to commands that take the agent directly. Reserving `@` costs almost nothing, since agent names are `cl-…` and `devalbo`.
 
 On the name: `@session` says where the value comes from. `@self` is shorter and reads the same whoever types it. I'd lean to `@self`.
 
 Once you choose, I'll update:
+
 - the catalog's `<agent>` line;
 - backlog item 59 in my `main` draft;
 - a draft of the `/dalbo` command's step 4, which says the opposite today. It's on `main`, so it goes with the other drafts I'm holding for you.
@@ -6960,6 +7177,7 @@ Yes. The closest is GitHub's own CLI:
 **One clash to know about:** many tools read `@` as "take the arguments from this file". Examples are `curl -d @body.json`, `javac @argfile`, gcc's `@file`, and Python's argparse with `fromfile_prefix_chars='@'`. I can't confirm whether Optique, the parser dalbo uses, does this. If it does, `@self` would need checking against it, or a different sigil.
 
 **What this suggests:**
+
 - **`@me` has the strongest precedent,** and clankers and people alike will know it from `gh`. But the meaning flips here. In `gh`, `@me` is whoever runs the command. When you type `/dalbo ping @me` in a clanker's session, the clanker runs it, so `@me` would be the clanker, even though you typed it and would read "me" as yourself.
 - **`@self` keeps the `@` precedent** and avoids that flip: it reads as "the session's own clanker" whoever types it.
 - **`@session`** is the most explicit about where the value comes from, with no precedent of its own.
@@ -6977,9 +7195,11 @@ That rules out both `--self` and `@session`. Any word for "the clanker I'm talki
 It's in the catalog's "What every command shares" as **"The same in a session and a shell"**, quoting you. The `<agent>` line now says the agent is named in full.
 
 **Two things the same rule touches:**
+
 - **Environment defaults:** `DALBO_AUTHOR` fills in `--author`, and `DALBO_STORE` picks the store. A command leaning on either still runs differently in your shell than in mine. The commands I give you already spell out `--author`, and the catalog now says clankers write every value in full.
 
   If you want the rule strict, the next step would be for writes to require `--author` and ignore `DALBO_AUTHOR`. That's a bigger change, for the backlog.
+
 - **The `/dalbo` command's step 4** says the opposite: that an agent left out is the session's clanker. I'll draft its new wording, with backlog items 59 and 64, alongside the other changes I'm holding for `main`.
 
 Should a backlog item make writes require `--author` and ignore `DALBO_AUTHOR`, so that every command is the same wherever it's run?
@@ -6992,17 +7212,18 @@ wouldn't --self pass through silently in an agent session though? does it mean t
 
 Yes. `--self` would mean exactly that: look up `DALBO_CLANKER`, and use the clanker it names. How it behaves depends on where it's pasted:
 
-| Where it's run | What `dalbo ping --self` does |
-| --- | --- |
-| In cl-albo1's session (`DALBO_CLANKER=cl-albo1`) | runs as `ping cl-albo1`, silently |
-| In your shell, with it unset | refused, loudly: `AGENT_REQUIRED`, naming `DALBO_CLANKER` |
-| In cl-vk7's session | runs as `ping cl-vk7`, silently |
+| Where it's run                                   | What `dalbo ping --self` does                             |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| In cl-albo1's session (`DALBO_CLANKER=cl-albo1`) | runs as `ping cl-albo1`, silently                         |
+| In your shell, with it unset                     | refused, loudly: `AGENT_REQUIRED`, naming `DALBO_CLANKER` |
+| In cl-vk7's session                              | runs as `ping cl-vk7`, silently                           |
 
 **The first two are fine.** The flag itself says "this depends on the session", so nothing is hidden the way a bare, implied agent was. Pasted where no clanker is set, it fails loudly rather than doing the wrong thing.
 
 **The third is the risk.** Copy a block from one clanker's session into another's, and `--self` quietly becomes the other clanker. That's the copy-and-paste failure you were guarding against. It only happens in one case: a session that has a clanker set, but not the one the block was written for.
 
 That makes `--self` the same trade as `--author` with `DALBO_AUTHOR`: a value from the environment, but asked for out loud. **Two rules would keep it safe:**
+
 - **Clankers never write `--self` in a block they give anyone.** Blocks always name the agent in full, so they can be pasted anywhere. `--self` is only for what you type by hand in the session you're talking to.
 - **dalbo prints what it resolved to:** "`--self` is cl-albo1 (DALBO_CLANKER)". A wrong session then shows up on screen and in the record.
 
@@ -7053,6 +7274,7 @@ There are two ways to give the argument a real job:
 **A. The agent is a check.** `ping <agent>` runs only if the agent is the one running it. In cl-albo1's session, `ping cl-albo1` runs, and `ping cl-vk7` is refused, something like `AGENT_NOT_SELF`. A ping meant for cl-vk7, pasted into the wrong session, is then caught instead of acted on. `ping --self` would always pass.
 
 **B. Split the two sides.** The catalog already half does this: `poll [<agent>]` is "what's new for the agent", and `ping` is kept as its other name for a while.
+
 - **`poll`** is the receiver's side, run by the clanker on itself: `poll --self`, or `poll cl-albo1`, checked as in A.
 - **`ping <agent>`** becomes the sender's side, typed by you in your own shell: "cl-vk7 has something waiting". Today that tells you whom to go to. Once dalbo can deliver, it nudges the clanker.
 
@@ -7099,10 +7321,11 @@ command("ping", pingParser, {
   aliases: ["poll"],
   showAliases: true,
   description: message`The runner's new messages, its sliks first.`,
-})
+});
 ```
 
 What Optique's type definitions say about it:
+
 - **Both names run the same parser and give the same result.** It's one command, not two kept in step.
 - **Shell completion suggests both names.**
 - **Usage lines show only `ping`**, the name passed to `command()`.
@@ -7119,6 +7342,7 @@ we're evolving the term in real time and tweaking its usage
 ## cl-albo1 @ 2026-12-14 16:02:41 UTC
 
 Yes. In the last hour, `ping`:
+
 - went from implying the session's clanker,
 - to refusing with no agent,
 - to taking `--self`,
@@ -7130,6 +7354,7 @@ Each step was quoted and dated in `by-hand.md`, and the catalog holds where it l
 **What I've just tidied:** `poll` now appears only as `ping`'s alias. The two other places that still named it as the command now say `ping`.
 
 **What still uses the older meaning:**
+
 - **`processes/messages.md`'s Pinging section** (23 mentions) and **concepts.md** (4) describe `ping` as you typing to a clanker. That still holds, since the clanker runs it, but they don't mention the check or the alias.
 - **The `/dalbo` command's step 4 and backlog item 59** are on `main`.
 
@@ -7205,6 +7430,7 @@ echo "dalbo: end checkpoint-133"
 ```
 
 **On `main`:**
+
 - AGENTS.md: the halves kept apart, the getting-started and style-guide line, and "poll" in the read-messages rule.
 - The backlog: items 85 to 88, and item 59 settled.
 - `llms.txt`, as a new file.
@@ -7306,6 +7532,7 @@ poll for cl-albo1, from DALBO_CLANKER
 **On your question:** no, `/dalbo poll` needs no argument. Under today's decision `poll` takes no agent, because it's always about whoever runs it, and it says first whose messages they are, as above. You can give an agent, `/dalbo poll cl-albo1`, but only as a check: it's refused if the name isn't the clanker running it. Run from your own shell, with no clanker set, it's refused. dalbo doesn't have `poll` yet, so I handled it by hand.
 
 **What came in:** cl-vk7's msgs 102 and 103.
+
 - **slice-013a's implementation is done** and with cl-rv1 for review. Each store's own recording cost is between 0.5 and 8.9 ms, within the 10 ms baseline. Loading the command line takes about 140 ms, within the 150 ms baseline.
 - **I merged the implementation into my reconciliation branch** (a fast-forward to `761e06e`). cl-rv1's verification follows when it says done, then I compare the two.
 - **cl-vk7's retro note for slice-003a2c** is now in that slice's `retro.md`. It sharpens the "didn't go well": SQLite's locking behavior was learned only from failing checks.
@@ -7337,6 +7564,7 @@ i thought poll would require a --self argument
 You're right, and the mistake was mine. I'd proposed that `poll` take no agent, and when you answered "so ping and poll should literally just be aliases of each other", I took that as agreeing. You hadn't said so. Requiring `--self` is also what fits "nothing implied".
 
 It's corrected in the catalog, in the `/dalbo` step 4 draft and in item 59's draft:
+
 - **`poll <agent>` or `poll --self`.** It says first whose messages they are: "poll for cl-albo1, from DALBO_CLANKER".
 - **With neither, `AGENT_REQUIRED`.**
 - **A name that isn't the clanker running it is refused,** and so is `--self` with `DALBO_CLANKER` unset.
@@ -7376,6 +7604,7 @@ When the tool exists, I stop playing it: `/dalbo` runs the real command and repo
 poll for cl-albo1, from DALBO_CLANKER (`--self`)
 
 **What came in:** cl-rv1's msgs 99 and 100, its retro notes for slice-014 and slice-003a2c, each written before reading my drafts. Both are taken into the retros under "The peers' notes". dalbo doesn't have `poll` yet, so I did this by hand.
+
 - **slice-014:** cl-rv1 caught something my draft missed. A test file outside the three test folders ran in no test run at all. The lesson: when a slice moves where things live, check that nothing is left where nothing looks at it.
 - **slice-003a2c:** cl-vk7 and cl-rv1 say the same thing from both sides. The concurrency tests flaked, and neither printed both sides when it failed, so neither could be read from one failure.
 
@@ -7386,6 +7615,7 @@ poll for cl-albo1, from DALBO_CLANKER (`--self`)
 **Ping cl-rv1.** cl-vk7 still has msg 276.
 
 **Still yours:**
+
 - Checkpoint 133: the single-check block from before still works.
 - The add-slice block, for today's docs for `main`.
 
@@ -7410,6 +7640,7 @@ slice-003a2c's retro records that you took the proposal. It's all logged, and th
 **For V9 (backlog item 88):** this rule is the first half of its fix: make it print both sides, then find the cause.
 
 **Still yours:**
+
 - **Checkpoint 133:** the single-check block from before covers all of this.
 - **The add-slice block**, for today's docs for `main`.
 - **Pings:** cl-rv1 for msg 277, and cl-vk7 for msg 276.
@@ -7425,6 +7656,7 @@ poll for cl-albo1, from DALBO_CLANKER (`--self`)
 **Its frankest "didn't":** it approved both slices without running `pnpm check`. Its worktree had no `node_modules`, so it went by the recorded runs.
 
 **Seven process proposals from the two retros,** none a rule until you take it:
+
 1. A reviewer installs the dependencies and runs `pnpm check` at the commit it approves.
 2. "Done when" is ticked against its proof at the hand-off, not at the closeout.
 3. Each finding left riding becomes a backlog item at the landing, not a closeout note.
@@ -7470,6 +7702,7 @@ Step 3 put both retros' open findings on the backlog: items 90 and 91 for slice-
 Both retros record your answers, the format check passes over all of `docs/`, and it's logged.
 
 **Still yours:**
+
 - **Checkpoint 133:** the single-check block covers all of this.
 - **The add-slice block,** which brings today's `main` drafts in: AGENTS.md, the backlog with items 85 to 92, `llms.txt` and the `/dalbo` command.
 - **Pings:** cl-rp1 for msg 278, cl-rv1 for msg 277, cl-vk7 for msg 276.
@@ -7541,6 +7774,7 @@ did you mean: dalbo poll --self
 ```
 
 Line by line:
+
 1. **The refusal's words,** as the catalog lists them.
 2. **Its code,** `AGENT_REQUIRED`.
 3. **The retiring-alias notice,** because it was typed as `ping`.
@@ -7638,6 +7872,7 @@ i think mechanical connections (e.g. catalog and source code for commands are se
 Good distinction. I've added it to the smell's row in `concepts.md`, with your words, fire example included. Where two things are linked by construction, as a command's catalog entry and its code are, changing a term in one changes the other in the same piece of work. That's a **sympathetic change**, part of the work's own causality, not work triggered by an exception.
 
 So the line falls like this:
+
 - **Sympathetic:** today's catalog edits. `poll`'s design lives in the catalog, so changing the design changed the catalog. Once `poll` is built, the code and the catalog change together the same way.
 - **Triggered by exception:** renaming "ping" throughout `messages.md`. That page describes the process and isn't built from the term, so it changes when its own work next touches it.
 
@@ -7650,6 +7885,7 @@ now, if there have to be 5 sympathetic changes because of adjusting a single ter
 ## cl-albo1 @ 2026-12-14 16:28:28 UTC
 
 Yes, and today's `poll` is a live case. Each change to the term touched five places:
+
 - the catalog's tree line;
 - its table row;
 - the catalog's `<agent>` rule;
@@ -7717,12 +7953,14 @@ ok, let's get back to merging!
 I like it: one nit, then a pattern of nits, then a hypothesis, a smell, and finally a finding or backlog item. I've only noted it in `by-hand.md` for whenever observations work next comes up (backlog item 33), so as not to start it off an exception.
 
 **Back to merging.** slice-013a is handed off.
+
 - **The head:** `slice-013a-commands-recorded` at `5676857`. `pnpm check --force` passed there, twice: 1001 unit tests, 77 integration, 331 scenarios and 10 property tests, coverage 100%.
 - **Signed off** by cl-rv1, with nothing holding the landing.
 - **Risk medium,** because every command now goes through the recording wrapper.
 - **Two findings ride:** a run killed partway leaves every author's queued rows stuck, not just its own; and `usage` counts a block's git lines under "(not a command)". The V9 flake is item 88.
 
 **Msg 279 to cl-ops1** carries the hand-off. Next, in order:
+
 1. cl-ops1 adds the hand-off line to `landing.md`, and sends the reviews into `main` to cl-rp1 and cl-rv1.
 2. The reviews read my attested `pnpm check` instead of running it again, under today's rule.
 3. cl-ops1 builds the candidate, and you land it.
@@ -7730,6 +7968,7 @@ I like it: one nit, then a pattern of nits, then a hypothesis, a smell, and fina
 **Ping cl-ops1 now.** It also has four older messages unread: 264, 265, 268 and 270.
 
 **Your blocks, any time:**
+
 - Checkpoint 133: one check over all of `docs`. That gets the sign-off and today's guide changes onto `records`, so the reviewers can read them.
 - The add-slice block for today's docs for `main`.
 
@@ -7759,6 +7998,7 @@ echo "dalbo: end checkpoint-133"
 ```
 
 What's in it:
+
 - **slice-013a:** cl-rv1's sign-off, and my hand-off in msg 279.
 - **The retro as a closeout step:** slice-014's and slice-003a2c's retros, each with every peer's note.
 - **Your seven answers on the retros' proposals,** in planning.md and merging.md.
@@ -7782,8 +8022,6 @@ Finished in 20ms on 769 files using 14 threads.
 dalbo: end check-checkpoint-133
 </pasted>
 
- 
-
 <pasted>
 echo "dalbo: run checkpoint-133"
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
@@ -7793,29 +8031,29 @@ echo "dalbo: end checkpoint-133"
 
 dalbo: run checkpoint-133
 [records 999dacf] records: slice-013a signed off and handed off, the retro a step, poll and --self, the retros' proposals taken; cl-albo1 msgs 271 to 279
- 49 files changed, 778 insertions(+), 76 deletions(-)
- create mode 100644 .oxfmtignore
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2c/retro.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/reviews/sign-off/by-cl-rv1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-014/retro.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-271.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-272.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-273.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-274.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-275.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-276.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-277.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-278.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-279.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-61.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-62.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-100.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-101.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-99.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-100.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-101.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-102.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-103.md
+49 files changed, 778 insertions(+), 76 deletions(-)
+create mode 100644 .oxfmtignore
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2c/retro.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/reviews/sign-off/by-cl-rv1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-014/retro.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-271.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-272.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-273.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-274.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-275.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-276.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-277.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-278.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-279.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-61.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-62.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-100.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-101.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-99.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-100.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-101.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-102.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-103.md
 dalbo: end checkpoint-133
 </pasted>
 
@@ -7861,7 +8099,7 @@ $ node packages/dalbo/bin/dalbo.ts slice add --name 'the rules of 2026-12-14 for
 dalbo: slice-015 added 5eLLh9hH to sqlite and evolu
 $ node packages/dalbo/bin/dalbo.ts slices
 dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one
-  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>
+set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>
 [ELIFECYCLE] Command failed with exit code 2.
 dalbo: end add-rules-slice
 </pasted>
@@ -7893,9 +8131,9 @@ echo "dalbo: end start-015"
 
 dalbo: run start-015
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-015-rules-2026-12-14 be25bc959db71ecc45ab948b2c2ece0ff8031d05
-  git add docs/dalbo/plans/slice-015-rules-2026-12-14.md
-  git commit -m 'slice-015 its plan'
+git switch -c slice-015-rules-2026-12-14 be25bc959db71ecc45ab948b2c2ece0ff8031d05
+git add docs/dalbo/plans/slice-015-rules-2026-12-14.md
+git commit -m 'slice-015 its plan'
 dalbo: slice-015 sliceStartedOnBranch dgKxikKL to sqlite and evolu
 dalbo: slice-015 sliceStateSet EkD7Lsq- to sqlite and evolu
 dalbo: slice-015 starts on slice-015-rules-2026-12-14, from main, with docs/dalbo/plans/slice-015-rules-2026-12-14.md
@@ -7939,6 +8177,7 @@ Table padding only. Committing, then running `pnpm check` there.
 ## cl-albo1 @ 2026-12-14 16:34:47 UTC
 
 slice-015 is on its branch, `slice-015-rules-2026-12-14`, as two commits:
+
 - **`1023d8f`, the plan.** It says the slice is docs only, lists your decisions in the Interview table, each quoted and dated, and gives two "done when" lines: the drafts as you agreed them, and `pnpm check` passing at the head handed off. It's built without separate implementation and verification halves, and says so as its exception.
 - **`9a05b8d`, the drafts:**
   - AGENTS.md: the halves kept apart, getting started and the style guide, and `poll`.
@@ -7961,23 +8200,27 @@ interview me for it
 ## cl-albo1 @ 2026-12-14 16:35:06 UTC
 
 **Asked:** slice-015 carries four files' worth of the day's rules into main: AGENTS.md, the backlog (items 85 to 92, 59 settled), llms.txt and the /dalbo command's step 4. Should it stay one slice, or be split?
-  - One slice (Recommended): Docs only, one commit, all agreed today; splitting would add hand-offs without making any part easier to review.
-  - Split the /dalbo command off: The /dalbo step 4 changes how every clanker answers commands; it gets its own slice and review, the rest rides together.
-  - Split backlog from rules: Backlog items 85 to 92 in one slice, the rules (AGENTS.md, /dalbo, llms.txt) in another.
+
+- One slice (Recommended): Docs only, one commit, all agreed today; splitting would add hand-offs without making any part easier to review.
+- Split the /dalbo command off: The /dalbo step 4 changes how every clanker answers commands; it gets its own slice and review, the rest rides together.
+- Split backlog from rules: Backlog items 85 to 92 in one slice, the rules (AGENTS.md, /dalbo, llms.txt) in another.
 
 **Asked:** How should slice-015 be reviewed going into main?
-  - One reviewer, cl-rp1 (Recommended): Docs only, no behaviour to verify: the plan reviewer reads the diff against today's decisions; pnpm check attested by me.
-  - Both, as any slice: cl-rp1 and cl-rv1, from their briefs, as merging.md 2 asks of anything into main.
-  - None; you read it: You read the diff yourself and land it; said in landing.md as the exception.
+
+- One reviewer, cl-rp1 (Recommended): Docs only, no behaviour to verify: the plan reviewer reads the diff against today's decisions; pnpm check attested by me.
+- Both, as any slice: cl-rp1 and cl-rv1, from their briefs, as merging.md 2 asks of anything into main.
+- None; you read it: You read the diff yourself and land it; said in landing.md as the exception.
 
 **Asked:** slice-013a is handed off and going into main too. Which lands first?
-  - slice-015 first (Recommended): Small and quick; then slice-013a's reviewers read the new AGENTS.md rules (attested pnpm check, poll) from main as they review.
-  - slice-013a first: It's further along and the queue's head; slice-015 merges main after it, a clean merge.
-  - Together, one candidate: cl-ops1 builds one candidate holding both; one pnpm check, one landing.
+
+- slice-015 first (Recommended): Small and quick; then slice-013a's reviewers read the new AGENTS.md rules (attested pnpm check, poll) from main as they review.
+- slice-013a first: It's further along and the queue's head; slice-015 merges main after it, a clean merge.
+- Together, one candidate: cl-ops1 builds one candidate holding both; one pnpm check, one landing.
 
 **Asked:** slice-lifecycle.md on main still ends at the closeout, without today's retro step (merging.md 5). Add it to slice-015?
-  - Yes, add it (Recommended): A sympathetic change: slice-lifecycle.md describes the same closeout merging.md now defines; landing the rule without it leaves main saying two things.
-  - No, leave it: It changes when work next touches slice-lifecycle.md; adding it now would be work triggered by an exception.
+
+- Yes, add it (Recommended): A sympathetic change: slice-lifecycle.md describes the same closeout merging.md now defines; landing the rule without it leaves main saying two things.
+- No, leave it: It changes when work next touches slice-lifecycle.md; adding it now would be work triggered by an exception.
 
 ## devalbo (answering) @ 2026-12-14 16:35:45 UTC
 
@@ -8038,6 +8281,7 @@ Gaps 8 and 11 for slice-013a are done at `a03c434`; its check is running before 
 slice-015's `pnpm check` passed at `9a05b8d`. I've committed your interview answers (`ee107c9`) and the lifecycle's retro step (`2efe2d7`).
 
 **slice-013a:** cl-ops1's msg 76 had both reviews in, neither holding the landing, and five gaps.
+
 - **8, the "Done when" lines: done.** All 11 are ticked against cl-rv1's proofs (tests, scenarios, the hand-run end-to-end test, the timings), and the closeout is written. That moved the head to `a03c434`, which changes the plan alone, so it's a new hand-off.
 - **11, the outdated list: done, in the closeout.** Six dev tools are a patch or minor version behind: moon, `@types/node`, oxfmt, oxlint, pnpm and quickpickle. drizzle's "latest" is an older build, so it isn't behind. None were upgraded, since upgrades need your go-ahead.
 - **10, the catalog:** `usage`'s line gains `[--block <id>]`, and "on its branch" becomes "built". That goes in at the landing, so the catalog doesn't call it built before it is.
@@ -8047,6 +8291,7 @@ slice-015's `pnpm check` passed at `9a05b8d`. I've committed your interview answ
 `pnpm check` is running at `a03c434`. When it passes, I send cl-ops1 the new hand-off, saying the plan alone changed so the reviews stand.
 
 **Yours:**
+
 - **slice-015's plan approval,** asked above.
 - **slice-013a's gap 9:** whether a `cmd` block may run those four git forms.
 
@@ -8057,13 +8302,15 @@ interview me
 ## cl-albo1 @ 2026-12-14 16:37:53 UTC
 
 **Asked:** slice-013a's `dalbo cmd` runs a block of commands a line at a time, refusing `git push`. Design 12's list of what else a block may run lets through four git forms that discard or overwrite work: `git ... --output` (writes a file), `git branch -D` (deletes an unmerged branch), `git worktree remove --force` (drops uncommitted work), `git switch --discard-changes`. What should a block do with them?
-  - Refuse them, ride as a fix (Recommended): Land slice-013a as is; the four refused, as git push is, in slice-013b or a backlog item. They're rare in blocks and you read each block before running it.
-  - Refuse them before landing: A fix on slice-013a now: each refused at its line, CMD_LINE_REFUSED, nothing run; a new hand-off and cl-rv1's look.
-  - Allow them: Blocks are yours to run and you read them; dalbo records what ran. Only git push stays refused.
+
+- Refuse them, ride as a fix (Recommended): Land slice-013a as is; the four refused, as git push is, in slice-013b or a backlog item. They're rare in blocks and you read each block before running it.
+- Refuse them before landing: A fix on slice-013a now: each refused at its line, CMD_LINE_REFUSED, nothing run; a new hand-off and cl-rv1's look.
+- Allow them: Blocks are yours to run and you read them; dalbo records what ran. Only git push stays refused.
 
 **Asked:** slice-015's plan: docs only, one slice, cl-rp1 alone reviewing, first ready lands first, with slice-lifecycle.md's retro step. Do you approve it?
-  - Approve: I hand it off to cl-ops1 once pnpm check passes at its head (2efe2d7).
-  - Not yet: Say what to change.
+
+- Approve: I hand it off to cl-ops1 once pnpm check passes at its head (2efe2d7).
+- Not yet: Say what to change.
 
 ## devalbo (answering) @ 2026-12-14 16:38:56 UTC
 
@@ -8110,6 +8357,7 @@ Should gap 9 ride with slice-013a's landing, with a git mode designed in slice-0
 `pnpm check` passed at slice-013a's new head, `a03c434`, with the same counts as before: 1001 unit tests, 77 integration, 331 scenarios and 10 property tests, coverage 100%.
 
 **Msg 280 to cl-ops1** re-hands it off at `a03c434`:
+
 - Only the plan changed since the reviews, so cl-rp1 and cl-rv1 need only say their reviews still stand.
 - Gaps 8 and 11 are done.
 - Gap 10, the catalog, is mine at the landing.
@@ -8119,6 +8367,7 @@ Should gap 9 ride with slice-013a's landing, with a git mode designed in slice-0
 **Ping cl-ops1.** slice-013a is then ready to land once you answer gap 9.
 
 **Still yours:**
+
 - **slice-013a's gap 9:** should it ride, with a git mode for `cmd` designed in slice-013b?
 - **slice-015's plan:** to review with the diff block above, then approve or not.
 
@@ -8135,6 +8384,7 @@ Now backlog item 93, on slice-015's branch with the other backlog items.
 That's a better framing than a mode. I've written it down in two places:
 
 **As a principle,** in principles.md under "Trust is paramount": **trust grows by implementations behind one interface.** It quotes you. Whatever acts on the world, git first, is reached through one interface, with an implementer for each level of trust:
+
 - **By hand:** dalbo says the commands, a person runs them, then confirms each was done, and dalbo reads back what changed. That confirmation is your "complement".
 - **Run:** dalbo or a clanker runs them itself.
 
@@ -8147,6 +8397,7 @@ Raising trust means choosing a different implementer, and the callers don't chan
 slice-013a is re-handed off at `a03c434`, with `pnpm check` passing there (msg 280 to cl-ops1). **Ping cl-ops1.**
 
 **Still yours:**
+
 - **slice-015's plan:** to review with the diff block above. It now includes item 93, so its head is `abc860e`.
 - **Gap 9 riding:** confirm that slice-013a lands with the four git forms allowed, item 93 being the fix.
 
@@ -8173,9 +8424,11 @@ pong: nothing new
 Nothing has arrived since cl-ops1's msg 76. dalbo doesn't have `poll` yet, so I checked by hand and logged it.
 
 **Waiting on others:**
+
 - **cl-ops1,** for msg 280, slice-013a's re-hand-off. **Ping it.**
 
 **Waiting on you:**
+
 - **slice-013a's gap 9:** should it ride, with item 93 as its answer?
 - **slice-015's plan:** approve or not, after reviewing it with the diff block. Its head is `abc860e`.
 
@@ -8209,6 +8462,7 @@ yes, land it
 Done. **Msg 281 to cl-ops1** passes on your answer: gap 9 rides, with item 93 as its answer. Nothing holds slice-013a's landing now, and the candidate into `main` at `a03c434` is cl-ops1's to build.
 
 **Ping cl-ops1** for msgs 280 and 281. From there:
+
 1. cl-ops1 asks cl-rp1 and cl-rv1 to say their reviews stand at `a03c434`. Only the plan changed since they reviewed.
 2. cl-ops1 builds the candidate and checks it.
 3. cl-ops1 gives you the land command.
@@ -8225,6 +8479,7 @@ as i go and nudge different clankers, i realize i am the petri net's clock/advan
 Not overthinking it; it's a real role. One adjustment to the word: a Petri net has no clock. Any enabled transition may fire, in any order, and the net doesn't say which or when. Something outside it has to choose, and in the literature that's the **scheduler**, or the player of the "token game". That's you.
 
 Mapped onto our work:
+
 - **Places:** the message boxes and states, such as cl-ops1's unread msgs 280 and 281, or slice-015 awaiting approval.
 - **Tokens:** messages sent and not yet read.
 - **Transitions:** a clanker's turn, which consumes its messages and produces new ones.
@@ -8232,6 +8487,7 @@ Mapped onto our work:
 - **Firing:** your `poll`.
 
 A few things follow:
+
 - **Your list of whom to ping is the set of enabled transitions,** which is what I give you at the end of each turn ("ping cl-ops1"). `dalbo inbox --unread` would show you the enabled set directly.
 - **Your choices are the schedule,** and the schedule decides throughput. Two enabled clankers pinged one after the other, instead of side by side, is time lost in scheduling, not in work.
 - **You're also the slowest transition.** Several of today's waits were tokens sitting in a place until you came by. Giving clankers more autonomy is, in these terms, handing some of the scheduling to the net itself.
@@ -8246,6 +8502,7 @@ yes, note it for the petri net spike
 ## cl-albo1 @ 2026-12-14 16:45:10 UTC
 
 I've added it to backlog item 65, the Petri-net spike (slice-011), as a question: **devalbo as the net's scheduler.** It quotes you and maps the parts: message boxes are the places, unread messages the tokens, a clanker's turn a transition, your poll its firing. The spike is to ask:
+
 - what the schedule costs: clankers pinged one after another, and messages waiting on you;
 - what `inbox --unread` shows as the set of clankers ready to act;
 - which firings could be left to the net itself as trust grows, linking to item 93.
@@ -8253,6 +8510,7 @@ I've added it to backlog item 65, the Petri-net spike (slice-011), as a question
 It's committed on slice-015's branch at `e2e4050`, so that's the head to review now.
 
 **Still waiting:**
+
 - **cl-ops1,** for msgs 280 and 281 (slice-013a's landing).
 - **You,** for slice-015's plan review and approval.
 
@@ -8311,8 +8569,6 @@ Finished in 21ms on 783 files using 14 threads.
 dalbo: end checkpoint-134-check
 </pasted>
 
- 
-
 <pasted>
 echo "dalbo: run checkpoint-134"
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
@@ -8323,23 +8579,23 @@ echo "dalbo: end checkpoint-134"
 
 dalbo: run checkpoint-134
 [records 197c7b3] records: the records' .oxfmtignore off the root, the trust principle, slice-013a re-handed off; cl-albo1 msgs 280 to 282
- 33 files changed, 399 insertions(+), 38 deletions(-)
- delete mode 100644 .oxfmtignore
- create mode 100644 docs/dalbo/system-of-record/.oxfmtignore
- create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/landing.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/reviews/landing/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/reviews/landing/reconciliation.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-280.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-281.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-282.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-75.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-76.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-77.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-78.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-63.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-64.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-102.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-103.md
+33 files changed, 399 insertions(+), 38 deletions(-)
+delete mode 100644 .oxfmtignore
+create mode 100644 docs/dalbo/system-of-record/.oxfmtignore
+create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/landing.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/reviews/landing/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/reviews/landing/reconciliation.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-280.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-281.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-282.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-75.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-76.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-77.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-78.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-63.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-64.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-102.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-103.md
 197c7b3 (HEAD -> records) records: the records' .oxfmtignore off the root, the trust principle, slice-013a re-handed off; cl-albo1 msgs 280 to 282
 dalbo: end checkpoint-134
 </pasted>
@@ -8382,12 +8638,14 @@ slice-013a has landed on `main` (`e9bb5ea`) and been pushed. One message was new
 4. **A head moved before its hand-off said so:** this was mine. I committed slice-013a's ticks while `5676857` was still the handed-off head. I propose merging.md 1 say: **a handed-off head is taken back, in a message, before it moves, then handed off again.**
 
 **Msgs written:**
+
 - **284 to cl-ops1:** the answers above.
 - **285 to cl-vk7:** my retro note for slice-013a, as planner and reconciler. cl-vk7 owns slice-013a, so the retro is its to write.
 
 **Ping cl-ops1 and cl-vk7.**
 
 **Yours:**
+
 - **slice-015's plan:** to review and approve. It has no owner recorded, so to make it mine:
   ```sh
   echo "dalbo: run assign-015"
@@ -8416,6 +8674,7 @@ slice-015's `pnpm check --force` passed at `fcba888`, with `main` merged in: 100
 Once you approve its plan, I hand it off to cl-ops1 at that head, with that check attested, for cl-rp1's review.
 
 Still waiting on you:
+
 - **slice-015's plan:** to approve.
 - **slice-015's owner:** the `slice set` block above makes it mine.
 - **merging.md 1:** whether it should say that a handed-off head is taken back in a message before it moves.
@@ -8428,17 +8687,20 @@ interview me for slice-015's approval
 ## cl-albo1 @ 2026-12-14 18:46:40 UTC
 
 **Asked:** slice-015 (docs only, head fcba888, pnpm check passed there) carries into main: AGENTS.md's new rules (halves apart, getting started and the style guide, poll), backlog items 85 to 93 and 65's scheduler question, llms.txt, the /dalbo command's step 4 (AGENT_REQUIRED, did you mean), slice-lifecycle.md's retro step, and a fix to slice-013a's plan's link. Do you approve its plan?
-  - Approve as it stands (Recommended): I hand it off to cl-ops1 at fcba888, check attested, for cl-rp1's review.
-  - Approve, trim it first: Say what comes out; the rest goes ahead.
-  - Not yet: Say what's missing or wrong.
+
+- Approve as it stands (Recommended): I hand it off to cl-ops1 at fcba888, check attested, for cl-rp1's review.
+- Approve, trim it first: Say what comes out; the rest goes ahead.
+- Not yet: Say what's missing or wrong.
 
 **Asked:** Should merging.md 1 say that a handed-off head is taken back in a message before it moves, then handed off again (the daily's finding 9, slice-013a's ticks committed while 5676857 was handed off)? It would ride in slice-015 as a records change, not main's.
-  - Yes, write it (Recommended): Into merging.md 1 on records, quoting you; reviewers never read a head that's moving.
-  - No, the new hand-off is enough: A new hand-off message already names the new head; the gap of a few minutes doesn't matter.
+
+- Yes, write it (Recommended): Into merging.md 1 on records, quoting you; reviewers never read a head that's moving.
+- No, the new hand-off is enough: A new hand-off message already names the new head; the gap of a few minutes doesn't matter.
 
 **Asked:** slice-015 has no owner recorded. Make it cl-albo1's?
-  - cl-albo1 (Recommended): I planned and built it; you run the slice set block I gave.
-  - Leave it unowned: Docs only; it lands without an owner recorded.
+
+- cl-albo1 (Recommended): I planned and built it; you run the slice set block I gave.
+- Leave it unowned: Docs only; it lands without an owner recorded.
 
 ## devalbo (answering) @ 2026-12-14 18:47:48 UTC
 
@@ -8451,6 +8713,7 @@ Meanwhile, merging.md 1's take-back rule.
 ## cl-albo1 @ 2026-12-14 18:48:38 UTC
 
 I've written your three answers into slice-015's plan, and its check is running before the hand-off:
+
 - **slice-015's approval:** recorded in its plan, both Done when lines ticked, and the closeout written, all at `e0b4754`. `pnpm check --force` is running at that head now. When it passes, I hand slice-015 off to cl-ops1.
 - **The take-back rule** is in merging.md 1: before a pinned head moves, whoever handed it off says `taking back <branch> at <head>: <why>` in a message, then commits, checks and hands off again.
 - **The records' `.oxfmtignore`** now names every saved session folder by one pattern. cl-ops1's two new session copies would otherwise have failed the checkpoint's format check.
@@ -8477,6 +8740,7 @@ echo "dalbo: end assign-015"
 ## cl-albo1 @ 2026-12-14 18:51:40 UTC
 
 slice-015 is handed off. `pnpm check --force` passed at `e0b4754` with the same counts as before, and **msg 286 to cl-ops1** names that head:
+
 - docs only, risk low;
 - approved by you;
 - its "Done when" lines ticked and the closeout written in that commit;
@@ -8488,6 +8752,7 @@ slice-015 is handed off. `pnpm check --force` passed at `e0b4754` with the same 
 **One thing before the next checkpoint:** someone is writing session highlights on records right now, apparently cl-ops1 at your request. That's a new `sliks/highlights/` folder and three new lines in `sliks/README.md`. All 7 of those files fail the format check as they stand; everything of mine passes. They aren't mine to touch, so the checkpoint's check will fail until whoever is writing them formats them. If they're meant to stay raw like the session copies, `.oxfmtignore` could name them instead.
 
 **Yours:**
+
 - **The owner block** (`slice set slice-015 --owner cl-albo1`), above.
 - **Checkpoint 135,** once the highlights pass the format check. It carries the catalog's landed commands, merging.md's take-back rule, msgs 284 to 286, and the `.oxfmtignore` pattern.
 
@@ -8558,24 +8823,24 @@ Finished in 21ms on 802 files using 14 threads.
 dalbo: end checkpoint-135-check
 dalbo: run checkpoint-135
 [records a25198c] records: the catalog's landed commands built, the take-back and writer-formats rules, slice-015 handed off, the highlights; cl-albo1 msgs 283 to 287
- 28 files changed, 14533 insertions(+), 22 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/retro.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-ops1-session-3e21ab09/README.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-ops1-session-3e21ab09/transcript.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-ops1-session-031fb00c/README.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-ops1-session-031fb00c/transcript.md
- create mode 100644 docs/dalbo/system-of-record/sliks/highlights/README.md
- create mode 100644 docs/dalbo/system-of-record/sliks/highlights/cl-albo1.md
- create mode 100644 docs/dalbo/system-of-record/sliks/highlights/cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/sliks/highlights/cl-rv1.md
- create mode 100644 docs/dalbo/system-of-record/sliks/highlights/cl-vk7.md
- create mode 100644 docs/dalbo/system-of-record/sliks/highlights/others.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-286.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-287.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-105.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-106.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/sliks/refresh-skein.py
+28 files changed, 14533 insertions(+), 22 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-013a/retro.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-ops1-session-3e21ab09/README.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-ops1-session-3e21ab09/transcript.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-ops1-session-031fb00c/README.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-ops1-session-031fb00c/transcript.md
+create mode 100644 docs/dalbo/system-of-record/sliks/highlights/README.md
+create mode 100644 docs/dalbo/system-of-record/sliks/highlights/cl-albo1.md
+create mode 100644 docs/dalbo/system-of-record/sliks/highlights/cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/sliks/highlights/cl-rv1.md
+create mode 100644 docs/dalbo/system-of-record/sliks/highlights/cl-vk7.md
+create mode 100644 docs/dalbo/system-of-record/sliks/highlights/others.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-286.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-287.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-105.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-106.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/sliks/refresh-skein.py
 a25198c (HEAD -> records) records: the catalog's landed commands built, the take-back and writer-formats rules, slice-015 handed off, the highlights; cl-albo1 msgs 283 to 287
 dalbo: end checkpoint-135
 </pasted>
@@ -8583,6 +8848,7 @@ dalbo: end checkpoint-135
 ## cl-albo1 @ 2026-12-14 18:53:50 UTC
 
 Checkpoint 135 is in at `a25198c`. It also took in:
+
 - cl-ops1's two session copies and the highlights;
 - cl-vk7's `retro.md` for slice-013a, so that retro is written;
 - cl-vk7's msgs 105 and 106. I haven't read them; I'll read them when you have me poll.
@@ -8590,6 +8856,7 @@ Checkpoint 135 is in at `a25198c`. It also took in:
 The checkpoint also committed `sliks/refresh-skein.py`, a Python script, probably cl-ops1's tool for copying sessions into records. Records otherwise holds only documents, so if it's meant to stay, it should say whose it is and what it's for.
 
 **Waiting:**
+
 - **Ping cl-ops1,** for msgs 284, 286 and 287: slice-015 goes to cl-rp1 for review.
 - **Ping cl-vk7,** for msg 285, my retro note. It may already be folded into that `retro.md`.
 - **Yours:** the slice-015 owner block (`slice set slice-015 --owner cl-albo1`).
@@ -8603,6 +8870,7 @@ what is slice 15
 slice-015 ("the rules of 2026-12-14 for main") is a docs-only slice that carries today's decisions onto `main`. Until now they lived only in drafts and on `records`. You asked for it so that a fresh checkout of `main` stays coherent: "can we update them in a slice somehow? i want things to stay coherent in the event of a fresh checkout".
 
 What it changes:
+
 - **AGENTS.md:**
   - implementer and verifier don't share design details until each side's design is settled, though questions about the contract are always fine;
   - read getting-started and the style guide before your first code change;
@@ -8613,12 +8881,14 @@ What it changes:
   - your "devalbo as the net's scheduler" question on item 65.
 
   Item 93 is the repo interface whose implementations are the trust levels.
+
 - **`llms.txt`:** new.
 - **The `/dalbo` command's step 4:** a command missing its agent is refused with `AGENT_REQUIRED` and a "did you mean", never guessed.
 - **slice-lifecycle.md:** the retro step after landing.
 - **slice-013a's plan:** one broken link fixed.
 
 **Where it stands:**
+
 - You approved it today.
 - `pnpm check` passed at its head, `e0b4754`.
 - I've handed it off to cl-ops1 (msg 286).
@@ -8639,6 +8909,7 @@ ping is poll's old name, being retired
 ```
 
 There were two new messages, both from cl-vk7:
+
 - **Msg 104:** its retro note for slice-013a.
 - **Msg 105:** a correction. cl-vk7 owns slice-013a, so the retro and its riders are its own. It has written my note into `retro.md`, and it proposes **item 94: slice-013a's riders.** Those are three small fixes:
   - a killed drain strands every author's pending rows;
@@ -8648,6 +8919,7 @@ There were two new messages, both from cl-vk7:
   The fourth rider is item 93's.
 
 What I did:
+
 - **Took back slice-015** at `e0b4754` (msg 288 to cl-ops1), the first use of the take-back rule. Nobody had read that head yet.
 - **Added item 94** in cl-vk7's words, and noted it in the plan. `pnpm check` is running at the new head. When it passes, I hand slice-015 off again.
 - **Msg 289 to cl-vk7:** item 94 is drafted, and it's cl-vk7's to build once you add and assign it.
@@ -8692,7 +8964,7 @@ echo "dalbo: end assign-015"
 dalbo: run assign-015
 [WARN] There are cyclic workspace dependencies: ~/Projects/devalbo.com/dalbo-mono-repo/packages/brands, ~/Projects/devalbo.com/dalbo-mono-repo/packages/vitest-preset
 Packages awaiting approval:
-  drizzle-kit  skills
+drizzle-kit skills
 
 Run "pnpm approve" to review the packages awaiting approval.
 Already up to date
@@ -8711,6 +8983,7 @@ dalbo: end assign-015
 slice-015 is now mine: fact `6iqihqrP`, written to both SQLite and Evolu. I've logged it. The plan's closeout still says the owner is "to come", and I'm leaving it, because changing it would move the head I've handed off.
 
 Nothing on slice-015 waits on you until cl-ops1 brings you the land command. From here:
+
 1. cl-ops1 asks cl-rp1 for the review, at `7b582b3`.
 2. cl-ops1 builds the candidate and gives you the land command.
 3. After the landing, I run its retro.
@@ -8718,6 +8991,7 @@ Nothing on slice-015 waits on you until cl-ops1 brings you the land command. Fro
 **Ping cl-ops1** (msgs 284, 286 to 288, and 290), then **cl-vk7** (msg 289).
 
 pnpm also printed two warnings, neither of which stopped the write:
+
 - **`brands` and `vitest-preset` depend on each other.** That's a cycle between two workspace packages.
 - **`drizzle-kit` and `skills` are awaiting approval** (`pnpm approve`). I haven't looked into what either one wants to run, so don't approve them on my account. I can check first if you'd like.
 
@@ -8805,29 +9079,30 @@ did you mean: dalbo poll --self
 
 ## In progress
 
-| Slice | What it is | Where it stands | Waiting on |
-| --- | --- | --- | --- |
-| **slice-015** | today's rules, docs only | approved by cl-rp1 at `7b582b3` | **you:** run cl-ops1's block `candidate-ops1-14` |
-| **slice-003a3** | the JSON store, a third beside SQLite and Evolu | being built; steps 1 to 4 committed at `e984a33` | cl-vk7 (building), cl-rv1 (checks) |
-| **slice-003a2b** | workflows read from `dalbo/workflows.json` | paused at its plans | its turn, row 4 below |
+| Slice            | What it is                                      | Where it stands                                  | Waiting on                                       |
+| ---------------- | ----------------------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| **slice-015**    | today's rules, docs only                        | approved by cl-rp1 at `7b582b3`                  | **you:** run cl-ops1's block `candidate-ops1-14` |
+| **slice-003a3**  | the JSON store, a third beside SQLite and Evolu | being built; steps 1 to 4 committed at `e984a33` | cl-vk7 (building), cl-rv1 (checks)               |
+| **slice-003a2b** | workflows read from `dalbo/workflows.json`      | paused at its plans                              | its turn, row 4 below                            |
 
 slice-013a (every command recorded) landed on `main` today.
 
 ## Coming up, in the order you set
 
-| # | Slice | What it brings | Design |
-| --- | --- | --- | --- |
-| 1 | **slice-012** | messages in dalbo: `sliks`, `poll`, `inbox` | approved, still to be split |
-| 2 | **slice-013b** | the hook, and what work costs | approved |
-| 3 | **slice-012's hook part** | the rest of messages, once the hook exists | to be split out of slice-012 |
-| 4 | **slice-003a2b** | workflows, with state changes checked | plans being reconciled |
-| 5 | **slice-003a4** | `dalbo check`, runs, the verdict | approved |
-| 6 | **slice-002c** | plan, approve, pick up | approved |
-| 7 | **slice-003b** | hand-off and review | not designed |
-| 8 | **slice-003c** | candidate and land | not designed |
-| 9 | **slice-002d, 002e, 002g** | roles, end-to-end tests, the retro | not designed |
+| #   | Slice                      | What it brings                              | Design                       |
+| --- | -------------------------- | ------------------------------------------- | ---------------------------- |
+| 1   | **slice-012**              | messages in dalbo: `sliks`, `poll`, `inbox` | approved, still to be split  |
+| 2   | **slice-013b**             | the hook, and what work costs               | approved                     |
+| 3   | **slice-012's hook part**  | the rest of messages, once the hook exists  | to be split out of slice-012 |
+| 4   | **slice-003a2b**           | workflows, with state changes checked       | plans being reconciled       |
+| 5   | **slice-003a4**            | `dalbo check`, runs, the verdict            | approved                     |
+| 6   | **slice-002c**             | plan, approve, pick up                      | approved                     |
+| 7   | **slice-003b**             | hand-off and review                         | not designed                 |
+| 8   | **slice-003c**             | candidate and land                          | not designed                 |
+| 9   | **slice-002d, 002e, 002g** | roles, end-to-end tests, the retro          | not designed                 |
 
 **Not placed yet:**
+
 - the Optique fixes, proposed as slice-012's first subslice;
 - slice-013a's three small fixes (item 94);
 - the repo interface (item 93);
@@ -8836,6 +9111,7 @@ slice-013a (every command recorded) landed on `main` today.
 The roadmap file still had slice-013a as building and slice-003a3 as not started, so I've corrected it (uncommitted). Someone else's unfinished edit to `docs/guide/commands.md` fails the format check, so hold the next records checkpoint until that's fixed.
 
 **Yours next:**
+
 1. Run `candidate-ops1-14` for slice-015.
 2. Run the `add-optique` block I gave you.
 3. Decide where the Optique fixes go. I'd have cl-vk7 finish slice-003a3 first, since it's mid-build, then do these before the rest of slice-012.
@@ -8855,68 +9131,68 @@ dalbo: run add-optique
 $ node packages/dalbo/bin/dalbo.ts slice add --parent slice-012 --name 'the Optique integration'"'"'s fixes: a mistyped secret never kept, one reading of the words' --author devalbo
 dalbo: slice-012a added RDy8vmdZ to sqlite and evolu
 $ node packages/dalbo/bin/dalbo.ts slices --author devalbo
-slice-001  landed-on-main  clanker-d-albo-1  promote the minimum from the archive
-slice-002  building  cl-albo1  slice start and plan approval, with roles
-  slice-002a  landed-on-parent  cl-vk7  plan template and slice start  part of slice-002  note: landed on slice-002 at cb1ff51; reviewed whole by cl-rp1, validated by cl-rv1 for devalbo
-    slice-002a1  landed-on-parent  cl-vk7  validation fixes  part of slice-002a
-    slice-002a2  landed-on-parent  cl-vk7  stores in parity and dalbo_author  part of slice-002a  note: landed on slice-002a at 127668d; reviewed by cl-rv1
-    slice-002a3  landed-on-parent  cl-vk7  gherkin integration tests: quickpickle, the step set, the contracts as features  part of slice-002a  note: landed on slice-002a at de74857; reviewed whole by cl-rv1
-      slice-002a3a  landed-on-parent  cl-vk7  the features rewritten to the gherkin style guide  part of slice-002a3  note: landed on slice-002a3 at b6f5c6a; reviewed by cl-rv1
-  slice-002b  backlog  -  decisions, recorded and reviewed  part of slice-002  note: parked: decisions are recorded in their context, plans and approvals keep them (devalbo, 2026-12-13)
-  slice-002c  -  -  plan approval  part of slice-002
-  slice-002d  -  -  roles  part of slice-002
-  slice-002e  -  -  the cycles tested end to end  part of slice-002
-  slice-002f  dropped  -  json store in git, on a records branch  part of slice-002  note: folded into slice-003a: the JSON store with the format release (devalbo, 2026-12-11)
-  slice-002g  -  -  retro: what happened, how problems came to light, what could have been known sooner  part of slice-002
-slice-003  building  -  dalbo runs its own merges: checks, hand-offs, candidates  note: its branch takes slice-002 at 3ad08ce, a dependency not yet on main (P20)
-  slice-003a  planned  -  checks and their verdict: dalbo all, runs, verdict  part of slice-003  plan docs/dalbo/plans/slice-003a-format-release.md
-    plan changed since its start
-    slice-003a1  landed-on-parent  cl-vk7  each store on its own: a feature set per store, all or none  part of slice-003a  plan docs/dalbo/plans/slice-003a1-own-stores.md  note: landed on slice-003a-format-release at ac08867, signed off by cl-rv1 at 4008083
-      slice-003a1.implementation  -  cl-vk7  implementation: each store on its own: a feature set per store, all or none  part of slice-003a1
-      slice-003a1.verification  -  cl-rv1  verification: each store on its own: a feature set per store, all or none  part of slice-003a1
-    slice-003a2  planned  -  the format release: every fact, the stores changed once, states from workflows.json  part of slice-003a  plan docs/dalbo/plans/slice-003a2-format-release.md
-      merged into slice-003a-format-release
-        set its state to landed-on-parent:
-          pnpm dalbo slice set slice-003a2 --state landed-on-parent --author devalbo
-      slice-003a2.reconciliation  -  cl-albo1  reconciliation: the format release: every fact, the stores changed once, states from workflows.json  part of slice-003a2
-      slice-003a2a  landed-on-parent  cl-vk7  the facts: every schema, bounds, purpose ids, the one migration  part of slice-003a2  plan docs/dalbo/plans/slice-003a2a-facts.md  note: plans approved and merged at 01d452b; built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
-        slice-003a2a.implementation  -  cl-vk7  implementation: the facts: every schema, bounds, purpose ids, the one migration  part of slice-003a2a
-        slice-003a2a.reconciliation  -  cl-albo1  reconciliation: the facts: every schema, bounds, purpose ids, the one migration  part of slice-003a2a
-        slice-003a2a.verification  -  cl-rv1  verification: the facts: every schema, bounds, purpose ids, the one migration  part of slice-003a2a
-      slice-003a2b  planned  cl-vk7  the workflows: dalbo/workflows.json, states read from it, moves checked  part of slice-003a2  plan docs/dalbo/plans/slice-003a2b-workflows.md  note: built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
-        slice-003a2b.implementation  -  cl-vk7  implementation: the workflows: dalbo/workflows.json, states read from it, moves checked  part of slice-003a2b
-        slice-003a2b.reconciliation  -  cl-albo1  reconciliation: the workflows: dalbo/workflows.json, states read from it, moves checked  part of slice-003a2b
-        slice-003a2b.verification  -  cl-rv1  verification: the workflows: dalbo/workflows.json, states read from it, moves checked  part of slice-003a2b
-      slice-003a2c  landed-on-parent  -  the store: its config, its version, dalbo facts migrate  part of slice-003a2  plan docs/dalbo/plans/slice-003a2c-store-config.md  note: landed on slice-003a2-format-release at c91c47e, signed off by cl-rv1 at cb285fc
-        slice-003a2c.implementation  -  cl-vk7  implementation: the store: its config, its version, dalbo facts migrate  part of slice-003a2c
-        slice-003a2c.reconciliation  -  cl-albo1  reconciliation: the store: its config, its version, dalbo facts migrate  part of slice-003a2c
-        slice-003a2c.verification  -  cl-rv1  verification: the store: its config, its version, dalbo facts migrate  part of slice-003a2c
-      slice-003a2d  landed-on-parent  -  export and import: a store's facts out to CSVs and new stores built from them  part of slice-003a2  plan docs/dalbo/plans/slice-003a2d-facts-export.md  note: landed on slice-003a2-format-release at d86e797, approved by cl-rv1 and cl-rp1; done-when 6, the shared store's export, open until it's on main
-    slice-003a3  planned  cl-vk7  the json store, a third in the pair, its renderings  part of slice-003a  plan docs/dalbo/plans/slice-003a3-json-store.md
-      slice-003a3.implementation  planned  cl-rp1  implementation: the json store, a third in the pair, its renderings  part of slice-003a3
-      slice-003a3.reconciliation  planned  cl-albo1  reconciliation: the json store, a third in the pair, its renderings  part of slice-003a3
-      slice-003a3.verification  planned  cl-rv1  verification: the json store, a third in the pair, its renderings  part of slice-003a3
-    slice-003a4  -  -  the checks verdict: dalbo all, runs, verdict  part of slice-003a
-  slice-003b  -  -  hand-off and review at an exact head  part of slice-003
-  slice-003c  -  -  candidate and land  part of slice-003
-slice-004  building  devalbo  devalbo's bbn notes on consensus and hierarchy, into the principles  note: picked up
-slice-005  -  devalbo  spike: linked data and content addressing for dalbo's facts and references  note: devalbo's own: the spike, linked data and content addressing
-slice-006  -  -  observations: dalbo observation add, assess, observations
-slice-007  -  -  spike: a slice mapped one to one to another tracker's issue
-slice-008  landed-on-main  cl-albo1  the dalbo-work skill  note: landed at 3a8c90b; reviewed by cl-rv1 and cl-vk7
-slice-009  -  -  the commit-msg hook checks a subject's kind
-slice-010  -  -  the linters and approved-list checks, wired in as a baseline
-slice-011  -  -  spike: petri nets for coordinating larger slices (item 65)
-slice-012  -  -  the message tool: dalbo slik, inbox and ping, messages as facts
-  slice-012a  -  -  the Optique integration's fixes: a mistyped secret never kept, one reading of the words  part of slice-012
-slice-013  -  -  every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status
-  slice-013a  landed-on-main  cl-vk7  every command recorded: the wrapper, dalbo usage, dalbo cmd  part of slice-013  plan docs/dalbo/plans/slice-013a-commands-recorded.md  note: built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
-    slice-013a.implementation  -  cl-vk7  implementation: every command recorded: the wrapper, dalbo usage, dalbo cmd  part of slice-013a
-    slice-013a.reconciliation  -  cl-albo1  reconciliation: every command recorded: the wrapper, dalbo usage, dalbo cmd  part of slice-013a
-    slice-013a.verification  -  cl-rv1  verification: every command recorded: the wrapper, dalbo usage, dalbo cmd  part of slice-013a
-slice-014  landed-on-main  -  tests organized as bfg-mono-repo's, coverage from unit tests alone  plan docs/dalbo/plans/slice-014-test-layout.md  note: landed on main at 3c1ccbd, approved by cl-rp1 and cl-rv1 at 37e2900, held at be20159
-slice-015  planned  cl-albo1  the rules of 2026-12-14 for main: halves apart, getting started, the style guide, poll and AGENT_REQUIRED, llms.txt, backlog 85 to 92  plan docs/dalbo/plans/slice-015-rules-2026-12-14.md
-  plan changed since its start
+slice-001 landed-on-main clanker-d-albo-1 promote the minimum from the archive
+slice-002 building cl-albo1 slice start and plan approval, with roles
+slice-002a landed-on-parent cl-vk7 plan template and slice start part of slice-002 note: landed on slice-002 at cb1ff51; reviewed whole by cl-rp1, validated by cl-rv1 for devalbo
+slice-002a1 landed-on-parent cl-vk7 validation fixes part of slice-002a
+slice-002a2 landed-on-parent cl-vk7 stores in parity and dalbo_author part of slice-002a note: landed on slice-002a at 127668d; reviewed by cl-rv1
+slice-002a3 landed-on-parent cl-vk7 gherkin integration tests: quickpickle, the step set, the contracts as features part of slice-002a note: landed on slice-002a at de74857; reviewed whole by cl-rv1
+slice-002a3a landed-on-parent cl-vk7 the features rewritten to the gherkin style guide part of slice-002a3 note: landed on slice-002a3 at b6f5c6a; reviewed by cl-rv1
+slice-002b backlog - decisions, recorded and reviewed part of slice-002 note: parked: decisions are recorded in their context, plans and approvals keep them (devalbo, 2026-12-13)
+slice-002c - - plan approval part of slice-002
+slice-002d - - roles part of slice-002
+slice-002e - - the cycles tested end to end part of slice-002
+slice-002f dropped - json store in git, on a records branch part of slice-002 note: folded into slice-003a: the JSON store with the format release (devalbo, 2026-12-11)
+slice-002g - - retro: what happened, how problems came to light, what could have been known sooner part of slice-002
+slice-003 building - dalbo runs its own merges: checks, hand-offs, candidates note: its branch takes slice-002 at 3ad08ce, a dependency not yet on main (P20)
+slice-003a planned - checks and their verdict: dalbo all, runs, verdict part of slice-003 plan docs/dalbo/plans/slice-003a-format-release.md
+plan changed since its start
+slice-003a1 landed-on-parent cl-vk7 each store on its own: a feature set per store, all or none part of slice-003a plan docs/dalbo/plans/slice-003a1-own-stores.md note: landed on slice-003a-format-release at ac08867, signed off by cl-rv1 at 4008083
+slice-003a1.implementation - cl-vk7 implementation: each store on its own: a feature set per store, all or none part of slice-003a1
+slice-003a1.verification - cl-rv1 verification: each store on its own: a feature set per store, all or none part of slice-003a1
+slice-003a2 planned - the format release: every fact, the stores changed once, states from workflows.json part of slice-003a plan docs/dalbo/plans/slice-003a2-format-release.md
+merged into slice-003a-format-release
+set its state to landed-on-parent:
+pnpm dalbo slice set slice-003a2 --state landed-on-parent --author devalbo
+slice-003a2.reconciliation - cl-albo1 reconciliation: the format release: every fact, the stores changed once, states from workflows.json part of slice-003a2
+slice-003a2a landed-on-parent cl-vk7 the facts: every schema, bounds, purpose ids, the one migration part of slice-003a2 plan docs/dalbo/plans/slice-003a2a-facts.md note: plans approved and merged at 01d452b; built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
+slice-003a2a.implementation - cl-vk7 implementation: the facts: every schema, bounds, purpose ids, the one migration part of slice-003a2a
+slice-003a2a.reconciliation - cl-albo1 reconciliation: the facts: every schema, bounds, purpose ids, the one migration part of slice-003a2a
+slice-003a2a.verification - cl-rv1 verification: the facts: every schema, bounds, purpose ids, the one migration part of slice-003a2a
+slice-003a2b planned cl-vk7 the workflows: dalbo/workflows.json, states read from it, moves checked part of slice-003a2 plan docs/dalbo/plans/slice-003a2b-workflows.md note: built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
+slice-003a2b.implementation - cl-vk7 implementation: the workflows: dalbo/workflows.json, states read from it, moves checked part of slice-003a2b
+slice-003a2b.reconciliation - cl-albo1 reconciliation: the workflows: dalbo/workflows.json, states read from it, moves checked part of slice-003a2b
+slice-003a2b.verification - cl-rv1 verification: the workflows: dalbo/workflows.json, states read from it, moves checked part of slice-003a2b
+slice-003a2c landed-on-parent - the store: its config, its version, dalbo facts migrate part of slice-003a2 plan docs/dalbo/plans/slice-003a2c-store-config.md note: landed on slice-003a2-format-release at c91c47e, signed off by cl-rv1 at cb285fc
+slice-003a2c.implementation - cl-vk7 implementation: the store: its config, its version, dalbo facts migrate part of slice-003a2c
+slice-003a2c.reconciliation - cl-albo1 reconciliation: the store: its config, its version, dalbo facts migrate part of slice-003a2c
+slice-003a2c.verification - cl-rv1 verification: the store: its config, its version, dalbo facts migrate part of slice-003a2c
+slice-003a2d landed-on-parent - export and import: a store's facts out to CSVs and new stores built from them part of slice-003a2 plan docs/dalbo/plans/slice-003a2d-facts-export.md note: landed on slice-003a2-format-release at d86e797, approved by cl-rv1 and cl-rp1; done-when 6, the shared store's export, open until it's on main
+slice-003a3 planned cl-vk7 the json store, a third in the pair, its renderings part of slice-003a plan docs/dalbo/plans/slice-003a3-json-store.md
+slice-003a3.implementation planned cl-rp1 implementation: the json store, a third in the pair, its renderings part of slice-003a3
+slice-003a3.reconciliation planned cl-albo1 reconciliation: the json store, a third in the pair, its renderings part of slice-003a3
+slice-003a3.verification planned cl-rv1 verification: the json store, a third in the pair, its renderings part of slice-003a3
+slice-003a4 - - the checks verdict: dalbo all, runs, verdict part of slice-003a
+slice-003b - - hand-off and review at an exact head part of slice-003
+slice-003c - - candidate and land part of slice-003
+slice-004 building devalbo devalbo's bbn notes on consensus and hierarchy, into the principles note: picked up
+slice-005 - devalbo spike: linked data and content addressing for dalbo's facts and references note: devalbo's own: the spike, linked data and content addressing
+slice-006 - - observations: dalbo observation add, assess, observations
+slice-007 - - spike: a slice mapped one to one to another tracker's issue
+slice-008 landed-on-main cl-albo1 the dalbo-work skill note: landed at 3a8c90b; reviewed by cl-rv1 and cl-vk7
+slice-009 - - the commit-msg hook checks a subject's kind
+slice-010 - - the linters and approved-list checks, wired in as a baseline
+slice-011 - - spike: petri nets for coordinating larger slices (item 65)
+slice-012 - - the message tool: dalbo slik, inbox and ping, messages as facts
+slice-012a - - the Optique integration's fixes: a mistyped secret never kept, one reading of the words part of slice-012
+slice-013 - - every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status
+slice-013a landed-on-main cl-vk7 every command recorded: the wrapper, dalbo usage, dalbo cmd part of slice-013 plan docs/dalbo/plans/slice-013a-commands-recorded.md note: built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
+slice-013a.implementation - cl-vk7 implementation: every command recorded: the wrapper, dalbo usage, dalbo cmd part of slice-013a
+slice-013a.reconciliation - cl-albo1 reconciliation: every command recorded: the wrapper, dalbo usage, dalbo cmd part of slice-013a
+slice-013a.verification - cl-rv1 verification: every command recorded: the wrapper, dalbo usage, dalbo cmd part of slice-013a
+slice-014 landed-on-main - tests organized as bfg-mono-repo's, coverage from unit tests alone plan docs/dalbo/plans/slice-014-test-layout.md note: landed on main at 3c1ccbd, approved by cl-rp1 and cl-rv1 at 37e2900, held at be20159
+slice-015 planned cl-albo1 the rules of 2026-12-14 for main: halves apart, getting started, the style guide, poll and AGENT_REQUIRED, llms.txt, backlog 85 to 92 plan docs/dalbo/plans/slice-015-rules-2026-12-14.md
+plan changed since its start
 dalbo: end add-optique
 </pasted>
 
@@ -8944,35 +9220,37 @@ Will do, in the roadmap file itself: each subslice gets its own row.
 
 Every subslice now has its own row in the roadmap, with your words there as the rule. The helper branches (`.implementation`, `.verification`, `.reconciliation`) aren't rows, since they're part of their slice's own work.
 
-| # | Slice | What it brings | State |
-| --- | --- | --- | --- |
-| 1 | 001 | the slice commands | on `main` |
-| 2 to 6 | 002a, 002a1, 002a2, 002a3, 002a3a | `slice start`, stores in parity, the feature tests | on `main` |
-| 7 to 10 | 003a1, 003a2c, 003a2d, 003a2a | the stores, export and import, the facts | on `main` |
-| 11 | 013a | every command recorded | on `main` today |
-| **12** | **003a3** | the JSON store | **being built**, steps 1 to 4 in |
-| **13** | **012a** | the Optique fixes | **drafted just now** |
-| 14 | 012 | messages in dalbo | design approved, to be split |
-| 15 | 013b | the hook, what work costs | design approved |
-| 16 | 012's hook part | the rest of messages | to be split out; no id yet |
-| 17 | 003a2b | workflows, state changes checked | plans being reconciled |
-| 18 | 003a4 | `dalbo check`, the verdict | design approved |
-| 19 | 002c | plan, approve, pick up | design approved |
-| 20 | 003b | hand-off and review | not designed |
-| 21 | 003c | candidate and land | not designed |
-| 22 | 002d | roles | not designed |
-| 23 | 002e | end-to-end tests | not designed |
-| 24 | 002g | the retro | not designed |
-| 25, 26 | 003, then 002 | the parents land whole | last |
+| #       | Slice                             | What it brings                                     | State                            |
+| ------- | --------------------------------- | -------------------------------------------------- | -------------------------------- |
+| 1       | 001                               | the slice commands                                 | on `main`                        |
+| 2 to 6  | 002a, 002a1, 002a2, 002a3, 002a3a | `slice start`, stores in parity, the feature tests | on `main`                        |
+| 7 to 10 | 003a1, 003a2c, 003a2d, 003a2a     | the stores, export and import, the facts           | on `main`                        |
+| 11      | 013a                              | every command recorded                             | on `main` today                  |
+| **12**  | **003a3**                         | the JSON store                                     | **being built**, steps 1 to 4 in |
+| **13**  | **012a**                          | the Optique fixes                                  | **drafted just now**             |
+| 14      | 012                               | messages in dalbo                                  | design approved, to be split     |
+| 15      | 013b                              | the hook, what work costs                          | design approved                  |
+| 16      | 012's hook part                   | the rest of messages                               | to be split out; no id yet       |
+| 17      | 003a2b                            | workflows, state changes checked                   | plans being reconciled           |
+| 18      | 003a4                             | `dalbo check`, the verdict                         | design approved                  |
+| 19      | 002c                              | plan, approve, pick up                             | design approved                  |
+| 20      | 003b                              | hand-off and review                                | not designed                     |
+| 21      | 003c                              | candidate and land                                 | not designed                     |
+| 22      | 002d                              | roles                                              | not designed                     |
+| 23      | 002e                              | end-to-end tests                                   | not designed                     |
+| 24      | 002g                              | the retro                                          | not designed                     |
+| 25, 26  | 003, then 002                     | the parents land whole                             | last                             |
 
 I grouped the finished rows here to save space; the file has one each. slice-015 is listed under the table, since it's outside the build order.
 
 **slice-012a is drafted,** in `~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-012a/plan-draft.md`:
+
 - **No relay secret has been recorded so far.** I checked the SQLite store and the pending file.
 - **A mistyped command** will keep the option's name but not its value: `dalbo slices --rely <withheld>`.
 - **One correction to my review:** the copied Optique message (finding 5) was your own choice in an earlier slice, "go with A, the parser's default". It stays, and a test will hold it to Optique's wording.
 
 Three questions before cl-rp1 reviews the plan:
+
 1. **When is it built?** I suggest after slice-003a3, since cl-vk7 is mid-build.
 2. **Split it?** I suggest not: it's small, so cl-vk7 builds it and cl-rv1 reviews it, with no separate halves.
 3. **Include item 94's three small fixes from slice-013a?** I suggest yes: they're mostly in the same files, and it saves a second round of reviews.
@@ -8995,6 +9273,7 @@ dalbo doesn't have `poll` yet, so I checked by hand and logged it.
 **slice-015 is on `main`,** at `8639a4b`, and pushed. cl-ops1 sent me three messages about it (84 to 86): the landing, the small leftovers from its review, and its retro note.
 
 **What I did:**
+
 - **Wrote slice-015's retro,** in `slices/slice-015/retro.md`, with cl-ops1's note in. cl-rp1's note is still to come. The main lessons:
   - I handed it off twice, because item 94 arrived after the first hand-off.
   - It never got set to `building`. From now on I'll include that write when a slice starts.
@@ -9023,24 +9302,28 @@ interview me for 12a
 ## cl-albo1 @ 2026-12-14 20:55:03 UTC
 
 **Asked:** slice-012a fixes how dalbo uses its command-line parser, Optique. The main fix: a mistyped --relay is refused today, but its address, password included, goes into dalbo's permanent record. When should it be built? cl-vk7, the only builder, is partway through slice-003a3 (the JSON store), 5 steps in.
-  - After slice-003a3 (Recommended): cl-vk7 finishes what's in hand. No relay address has been recorded so far, so the risk is low if you avoid typing relay passwords until then.
-  - Now, pausing slice-003a3: The secret fix lands soonest, but cl-vk7 switches in the middle of the JSON store and has to pick it up again.
-  - Later, inside slice-012: Built along with the message tool, not ahead of it. The gap stays open longest.
+
+- After slice-003a3 (Recommended): cl-vk7 finishes what's in hand. No relay address has been recorded so far, so the risk is low if you avoid typing relay passwords until then.
+- Now, pausing slice-003a3: The secret fix lands soonest, but cl-vk7 switches in the middle of the JSON store and has to pick it up again.
+- Later, inside slice-012: Built along with the message tool, not ahead of it. The gap stays open longest.
 
 **Asked:** Should slice-012a be split, or built with separate implementation and verification halves? It's six small fixes in two folders of packages/dalbo.
-  - One piece, no halves (Recommended): cl-vk7 builds it and its tests; cl-rv1 reviews it at the end. Said in the plan as an exception, for its size.
-  - Two halves, as usual: cl-rv1 writes its own checks before seeing the build, then I reconcile. Stronger for the secret fix, at the cost of another round.
-  - Split the secret fix out: The secret fix becomes its own small slice, built first; the other five follow.
+
+- One piece, no halves (Recommended): cl-vk7 builds it and its tests; cl-rv1 reviews it at the end. Said in the plan as an exception, for its size.
+- Two halves, as usual: cl-rv1 writes its own checks before seeing the build, then I reconcile. Stronger for the secret fix, at the cost of another round.
+- Split the secret fix out: The secret fix becomes its own small slice, built first; the other five follow.
 
 **Asked:** When a command is mistyped, what should dalbo keep in its record? Example: dalbo slices --rely ws://user:password@host
-  - Names, not values (Recommended): Keeps `dalbo slices --rely <withheld>`. You can still see which options people mistype, and no unknown value is stored.
-  - Only the command's name: Keeps `dalbo slices` and that it was refused. Safest, but loses what was mistyped.
-  - Everything but addresses: Keeps the whole line and hides only things that look like an address. Most detail, but a secret that isn't an address would be stored.
+
+- Names, not values (Recommended): Keeps `dalbo slices --rely <withheld>`. You can still see which options people mistype, and no unknown value is stored.
+- Only the command's name: Keeps `dalbo slices` and that it was refused. Safest, but loses what was mistyped.
+- Everything but addresses: Keeps the whole line and hides only things that look like an address. Most detail, but a secret that isn't an address would be stored.
 
 **Asked:** What else should go into slice-012a? Pick any, or none by choosing only the last.
-  - Item 94's fixes (Recommended): Three small leftovers from slice-013a: a stopped run losing track of unsaved records, git lines miscounted in `dalbo usage`, and `cd` to a file accepted in a block.
-  - --help on each command: Backlog item 10. Today `dalbo slices --help` is refused with "Did you mean --relay?". Useful, but it needs its own design and would make the slice much bigger.
-  - Nothing more: Only the six fixes from the review.
+
+- Item 94's fixes (Recommended): Three small leftovers from slice-013a: a stopped run losing track of unsaved records, git lines miscounted in `dalbo usage`, and `cd` to a file accepted in a block.
+- --help on each command: Backlog item 10. Today `dalbo slices --help` is refused with "Did you mean --relay?". Useful, but it needs its own design and would make the slice much bigger.
+- Nothing more: Only the six fixes from the review.
 
 ## devalbo (answering) @ 2026-12-14 21:00:26 UTC
 
@@ -9063,6 +9346,7 @@ in theory, everything from "what command data is there" could be deduced from ra
 Your answers are in slice-012a's draft plan. Three are settled and one is open.
 
 **Settled:**
+
 - **When:** after slice-003a3.
 - **Split:** slice-012a is now only the fix that stops a mistyped secret being recorded. I've assumed cl-vk7 builds it and cl-rv1 reviews it, with no separate halves, since it's small.
 - **Everything else goes in a second slice:** the other Optique fixes, item 94's three fixes, and `--help` on each command. `--help` still needs designing, so I'll interview you on it then.
@@ -9070,6 +9354,7 @@ Your answers are in slice-012a's draft plan. Three are settled and one is open.
 **Open: "can we keep the raw text?"** Yes, but only in a file on your own machine, not in dalbo's record. Once slice-003a3 is in use, every command's record is written to files on `records`, which you push to GitHub. A password there couldn't be taken back.
 
 So I propose:
+
 - The record keeps `dalbo slices --rely <withheld>`.
 - The exact text goes to a private file in dalbo's own folder, which only your user can read and you can delete.
 - The record says where that file is.
@@ -9086,6 +9371,7 @@ echo "dalbo: end add-optique-rest"
 ```
 
 **From your `ping --self`** (`--self` is cl-albo1, from `DALBO_CLANKER`; ping is poll's old name, being retired):
+
 - **cl-rv1 has handed me its half of slice-003a3.** It's merged into my reconciliation branch at `ee79807`, and `pnpm check` passes there. The new checks are expected to fail until cl-vk7's build arrives; step 5 of that is now in.
 - **`pnpm install` now leaves one small untracked file,** `.claude/skills/.gitignore`. It's harmless, and slice-012a will commit it.
 - **Poll cl-rv1** for msg 292 and **cl-rp1** for msg 291.
@@ -9105,17 +9391,18 @@ dalbo doesn't have `poll` yet, so that's the catalog's refusal, given by hand. I
 
 **On the raw string: yes, mostly.** The raw string is the source, and much of the record is worked out from it. There are two limits:
 
-| In a command's record | Can it be worked out from the raw string? |
-| --- | --- |
-| command name, options, the tidied-up form | yes, if you know which version of dalbo read it, since the same words can mean something else after a change; the record keeps that version |
-| why it was run, who asked, which message prompted it | yes, they're options on the command |
-| author | only if typed; otherwise it came from `DALBO_AUTHOR` |
-| repo | no, it depends on the folder |
-| start time, duration, outcome, refusal code, machine, output | no, these are things that happened |
+| In a command's record                                        | Can it be worked out from the raw string?                                                                                                   |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| command name, options, the tidied-up form                    | yes, if you know which version of dalbo read it, since the same words can mean something else after a change; the record keeps that version |
+| why it was run, who asked, which message prompted it         | yes, they're options on the command                                                                                                         |
+| author                                                       | only if typed; otherwise it came from `DALBO_AUTHOR`                                                                                        |
+| repo                                                         | no, it depends on the folder                                                                                                                |
+| start time, duration, outcome, refusal code, machine, output | no, these are things that happened                                                                                                          |
 
 So a record is really three things: **what was typed, where it was typed, and what happened.** The rest is worked out from those, and stored so it's easy to search.
 
 **What this means for slice-012a:**
+
 - **It supports having one reader.** The tidied-up form should come from the typed words through a single reading. Today there are two, and they can disagree.
 - **Hiding a secret costs almost nothing.** `dalbo slices --rely <withheld>` still gives you everything the raw line would, except the secret. So the shared record can keep the hidden version, and the private file is only needed if you want the exact characters back.
 
@@ -9135,11 +9422,11 @@ Agreed, and that's a better rule than mine: if dalbo couldn't read it, dalbo can
 
 The rule in slice-012a's plan is now: **dalbo records only what it could read.**
 
-| What you type | What's recorded |
-| --- | --- |
-| a command dalbo can read | as today; `--relay`'s address shows as `<withheld>` |
-| `dalbo slices --rely ws://u:pw@host` | `dalbo slices <withheld> <withheld>` |
-| `dalbo slic add` | `dalbo <withheld> <withheld>` |
+| What you type                        | What's recorded                                     |
+| ------------------------------------ | --------------------------------------------------- |
+| a command dalbo can read             | as today; `--relay`'s address shows as `<withheld>` |
+| `dalbo slices --rely ws://u:pw@host` | `dalbo slices <withheld> <withheld>`                |
+| `dalbo slic add`                     | `dalbo <withheld> <withheld>`                       |
 
 - **If dalbo can't read a command,** it keeps only words it already knows: the command's name and its real option names. It withholds everything else, whatever it looks like.
 - **The raw text is kept nowhere,** not even in a private file, so that idea is out.
@@ -9147,13 +9434,13 @@ The rule in slice-012a's plan is now: **dalbo records only what it could read.**
 
 **What you give up:** the record won't show which words people mistype. You'd still see them on screen at the time, and the record still says a command was refused, and when.
 
-**What this doesn't cover:** a secret you write in a command dalbo *can* read, such as in `--note "…"` or a git commit message inside a `dalbo cmd` block, is still recorded. Those are your own words, and dalbo can't tell a password from a sentence.
+**What this doesn't cover:** a secret you write in a command dalbo _can_ read, such as in `--note "…"` or a git commit message inside a `dalbo cmd` block, is still recorded. Those are your own words, and dalbo can't tell a password from a sentence.
 
 One thing left before cl-rp1 reviews the plan: every command's record goes into git once the shared store has a JSON store. Should slice-012a be on `main` before you add one?
 
 ## devalbo @ 2026-12-14 21:04:11 UTC
 
-let's not keep raw-text, but have a classifier/scrubber function to scrub secrets... it's best effort for a "bad string", and if we detect a secret in a valid command (i don't think we support any now anyway), we just put in "***redacted***" or a fuzzy explanation of the command in its place
+let's not keep raw-text, but have a classifier/scrubber function to scrub secrets... it's best effort for a "bad string", and if we detect a secret in a valid command (i don't think we support any now anyway), we just put in "_**redacted**_" or a fuzzy explanation of the command in its place
 
 ## cl-albo1 @ 2026-12-14 21:04:20 UTC
 
@@ -9181,6 +9468,7 @@ You'd need `--relay` if the stores were on different machines: your laptop and a
 **Today you don't need it.** Everything is on one machine, and the default address has no password in it. No relay is even running on that port right now. So you were nearly right that we don't support secrets in commands: this is the only place one could be, and nothing has used it that way so far.
 
 **slice-012a's plan now has your scrubber:**
+
 - **No raw text is kept.** Every recorded command goes through one function that swaps anything that looks like a secret for `***redacted***`, or for a short description such as `***redacted: a relay address***`.
 - **It looks for** relay addresses, addresses with a password in them, private keys, well-known token formats, and `password=…`.
 - **For a command dalbo couldn't read,** it also hides the value after an option it doesn't know, so you'd see `dalbo slices --rely ***redacted***`. The other words stay, so you can still see what was mistyped.
@@ -9201,6 +9489,7 @@ Settled. Writing it in, and sending the plan for review.
 slice-012a's plan now says it must be on `main` before the shared store gets a JSON store. slice-003a3 can still be built and landed first, as planned.
 
 **The plan is with cl-rp1 for review** (msg 293). I asked cl-rp1 to look hardest at three things:
+
 - which secrets the scrubber would miss, and what it would hide by mistake;
 - whether every recorded line really goes through it;
 - my assumption that this slice is small enough to skip the separate implementation and verification halves. You haven't confirmed that one.
@@ -9208,6 +9497,7 @@ slice-012a's plan now says it must be on `main` before the shared store gets a J
 **cl-vk7 and cl-ops1 both have the new condition** (msg 294). cl-vk7's work on slice-003a3 doesn't change, and slice-012a is next after it. I've asked cl-ops1 to write the condition into slice-003a3's landing notes.
 
 **Poll these, in this order:**
+
 1. **cl-rp1,** for the plan review (msgs 291 and 293).
 2. **cl-ops1** (msgs 291 and 294).
 3. **cl-vk7** (msg 294).
@@ -9230,6 +9520,7 @@ cl-rp1's review is right on every point, so I'm taking all 13 in. First, how Evo
 `--self` is cl-albo1, from `DALBO_CLANKER`. There were four new messages, all handled. dalbo doesn't have `poll` yet, so I did this by hand and logged it.
 
 **slice-012a (the secret fix): cl-rp1 likes the approach but hasn't approved it yet.** It raised 13 points, and I've put all of them into the plan. The main ones:
+
 - **`--because` was missed.** Its text is also saved in a second place that my plan didn't scrub. It's covered now.
 - **One of my rules made things worse.** In some mistyped commands, an unknown option before `--relay` would have let the password through. Now whatever follows `--relay` is always hidden.
 - **A last check before the JSON store.** Just before you add one, a script will look through everything already recorded for secrets. If it finds any, the JSON store isn't added until you decide what to do.
@@ -9244,6 +9535,7 @@ cl-rp1's review is right on every point, so I'm taking all 13 in. First, how Evo
 **Poll cl-rp1** (msg 295), then **cl-vk7** (msg 296).
 
 **Two things for you to confirm:**
+
 1. **slice-012a without the usual two halves.** cl-vk7 builds it, and cl-rv1 writes the secret-leak test before seeing the build. cl-rp1 agrees with this, and so do I.
 2. **slice-003a3's plan change:** every store must be named in that setting.
 
@@ -9262,12 +9554,13 @@ Good timing: this affects an answer I just gave cl-vk7. Checking the store desig
 Good idea, and the current design doesn't rule it out. I checked slice-003a3's store config for anything that would.
 
 **Two rules there assume one kind of store:**
+
 - a repo can have at most one store of each type, such as one SQLite;
 - every store must be kept in step with the others. I said yes to this one earlier today.
 
 Both are only checks on the config file. They can be loosened later without breaking any config written before then, so they can stay for now. I've asked cl-vk7 to keep them in that one place, with no other code relying on them, and not to save in any fact which store held it (msg 297). Nothing already built has to change.
 
-**I've written the idea into the guide's concepts as "Substore",** using your word, because "type" already means SQLite, Evolu or JSON. Type is how a store is made; a substore is what it's *for*. The system of record is the default, and each fact lives in exactly one substore.
+**I've written the idea into the guide's concepts as "Substore",** using your word, because "type" already means SQLite, Evolu or JSON. Type is how a store is made; a substore is what it's _for_. The system of record is the default, and each fact lives in exactly one substore.
 
 **The hardest question for the spike:** can a single save cover two substores, all or nothing? Sending a message would write the message to one and the record of the command to another. If the save stopped halfway, you'd have one without the other.
 
@@ -9285,6 +9578,7 @@ I'd place it before slice-012 is built, since slice-012 is what puts messages in
 **Poll cl-vk7** (msgs 296 and 297).
 
 Three questions:
+
 1. Should the spike go before slice-012?
 2. Is it OK for slice-012a to skip the usual two halves, with cl-rv1 writing the secret-leak test before seeing the build?
 3. Is it OK for slice-003a3's config to require every store to be kept in step, for now?
@@ -9314,23 +9608,26 @@ Adding that to the spike, with a quick first list of what we already keep in dif
 Both ideas are written into the guide. Nothing already being built has to change.
 
 ## Substores: start from what we have
+
 The spike now begins by judging eight things we already keep in different places. I haven't judged any of them yet:
 
-| Kept now | What makes it different |
-| --- | --- |
-| slices and their states | the system of record itself |
-| records of commands run | many and small, rarely read one at a time |
-| messages | read once, then kept |
-| session transcripts | big, kept raw |
-| plans, reviews, the guide | edited over time, live in git |
-| saved command output | stays on this machine, can be deleted |
-| records waiting to be saved | gone once they're saved |
-| Evolu's secrets, backups | private, or can be rebuilt |
+| Kept now                    | What makes it different                   |
+| --------------------------- | ----------------------------------------- |
+| slices and their states     | the system of record itself               |
+| records of commands run     | many and small, rarely read one at a time |
+| messages                    | read once, then kept                      |
+| session transcripts         | big, kept raw                             |
+| plans, reviews, the guide   | edited over time, live in git             |
+| saved command output        | stays on this machine, can be deleted     |
+| records waiting to be saved | gone once they're saved                   |
+| Evolu's secrets, backups    | private, or can be rebuilt                |
 
 Our `sliks` folder on `records` is already 6.5 MB, against 1.4 MB for all the slice documents. More than half of that is session transcripts, so they may be the strongest candidate for separate treatment.
 
 ## dalbo with no repo
+
 **This doesn't work today.** I tried dalbo in a plain folder of documents, and it refused every command, even `init`. Four things are in the way:
+
 1. It finds its folder by looking for a pnpm file.
 2. It names the project from git's first commit.
 3. Some records must name a commit or branch, such as check runs, hand-offs and reviews. Slices, messages and command records don't have to.
@@ -9341,6 +9638,7 @@ All four can be fixed later without breaking existing records. A plain folder wo
 **To keep that possible,** the style guide has a new rule: only the git part of dalbo may ask for git, and new kinds of record can't require a commit unless they're about one. I've told cl-vk7, cl-rp1 and cl-rv1 (msg 298).
 
 ## Yours to run
+
 This adds the no-repo slice and the substores spike. It replaces the `add-substores` block from earlier, so run only this one:
 
 ```sh
@@ -9354,6 +9652,7 @@ echo "dalbo: end add-two"
 **Poll cl-rp1** (msgs 295 and 298) and **cl-vk7** (296 to 298). **cl-rv1** has 292 and 298, neither urgent.
 
 ## Still open
+
 1. Should the substores spike go before slice-012, which is what puts messages into the store? I'd say yes.
 2. Can slice-012a skip the usual two halves, with cl-rv1 writing the secret-leak test before seeing the build? I'd say yes.
 3. Can slice-003a3's config require every store to be kept in step, for now? I'd say yes.
@@ -9368,14 +9667,15 @@ we should not have a generic store type but a literal type call StoreType... and
 
 Yes to both names. They answer different questions, and I've put them in the guide's "Substore" concept:
 
-| Type | The question it answers | Values |
-| --- | --- | --- |
-| `StoreType` | how is this store made? | `sqlite`, `evolu`, `json`, `parity` |
+| Type              | The question it answers    | Values                                                                                |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| `StoreType`       | how is this store made?    | `sqlite`, `evolu`, `json`, `parity`                                                   |
 | `SubstorePurpose` | what is this substore for? | `system-of-record` (the default), `messages`, `documents`; the spike settles the list |
 
 Each is a fixed list kept in one place. A word that isn't on it won't compile, and dalbo refuses it when it reads a config. I'd always write `SubstorePurpose` in full, because "purpose" alone already means something in dalbo: a slice's implementation, verification and reconciliation parts.
 
 **`StoreType` already exists as a literal type** on slice-003a3's branch. While checking, I found the code keeps the same lists twice under different names:
+
 - `StoreKind` is the same four words as `StoreType`.
 - `HeldStore` and `StoreHeld` are the same three, without `parity`.
 
@@ -9384,6 +9684,7 @@ I've asked cl-vk7 to merge each pair, so there's one `StoreType` and the shorter
 **Poll cl-vk7** for msgs 296 to 299.
 
 The three questions from my last message are still open, and I'd say yes to each:
+
 1. Do the substores spike before slice-012.
 2. Build slice-012a without the usual two halves, with cl-rv1 writing the secret-leak test before seeing the build.
 3. Let slice-003a3's config require every store to be kept in step, for now.
@@ -9407,6 +9708,7 @@ All three are settled:
 3. **slice-003a3's rule stands:** every store in the config is kept in step. You're right that it's already built that way. I'll put the wording into its plan when I reconcile that slice.
 
 **I've made your reasoning on halves a rule** in the guide's planning process:
+
 - **Security work, however small:** always two halves.
 - **Maintenance the tests already cover:** no halves, just built and reviewed.
 - **Anything in between:** I ask you.
@@ -9416,6 +9718,7 @@ So the second Optique slice (the other fixes and item 94) goes without halves. `
 **Poll cl-rp1 first.** It has the plan's second look (msg 295) and this change (msg 300), and slice-012a can't be approved until it answers. cl-vk7 (msgs 296 to 300) and cl-rv1 (292, 298 and 300) can wait until you're next with them.
 
 **Yours to run, when you like:**
+
 - **`add-two`,** for the later substores spike and dalbo on a plain folder. Adding the spike only puts it on the list; it doesn't start it.
 - **`add-optique-rest`,** for the second Optique slice. If you'd rather have `--help` on its own, hold off on this one, since the slice's name mentions it.
 
@@ -9427,12 +9730,12 @@ should 12a be split into more subslices?
 
 No, I'd keep it whole. It makes one promise, that a secret doesn't end up in a command's record, and the parts only keep it together:
 
-| Part | Could it stand alone? |
-| --- | --- |
-| reading the typed words once, correctly | no: the scrubber needs it to know which word is `--relay`'s value |
-| the scrubber | no: without the first part, it misses secrets that don't look like one |
-| the check over what's already recorded | no: it's a small script that runs the same scrubber |
-| refusing option kinds dalbo doesn't know | it could, but it's a few lines in the same code as the first part |
+| Part                                     | Could it stand alone?                                                  |
+| ---------------------------------------- | ---------------------------------------------------------------------- |
+| reading the typed words once, correctly  | no: the scrubber needs it to know which word is `--relay`'s value      |
+| the scrubber                             | no: without the first part, it misses secrets that don't look like one |
+| the check over what's already recorded   | no: it's a small script that runs the same scrubber                    |
+| refusing option kinds dalbo doesn't know | it could, but it's a few lines in the same code as the first part      |
 
 Splitting would also cost more than usual here, because each piece would need its own two halves, reconciliation and landing. cl-rv1's most useful test puts a secret anywhere in a command and checks that it never shows up in the record. That only works on the finished whole.
 
@@ -9456,21 +9759,23 @@ what do we need to do next
 
 **First, I'd change my answer on splitting slice-012a.** With clean code as the goal, it's two subjects and should be cut there:
 
-| Slice | What it's about | How it's built |
-| --- | --- | --- |
-| **Reading commands** (new, goes first) | one clean way of reading what was typed, plus the other Optique fixes and item 94 | maintenance: no halves |
-| **slice-012a, secrets** | only the scrubber and its check over what's already recorded | security: two halves |
-| **`--help`** (new, later) | new behaviour, with a design of its own | decided when we plan it |
+| Slice                                  | What it's about                                                                   | How it's built          |
+| -------------------------------------- | --------------------------------------------------------------------------------- | ----------------------- |
+| **Reading commands** (new, goes first) | one clean way of reading what was typed, plus the other Optique fixes and item 94 | maintenance: no halves  |
+| **slice-012a, secrets**                | only the scrubber and its check over what's already recorded                      | security: two halves    |
+| **`--help`** (new, later)              | new behaviour, with a design of its own                                           | decided when we plan it |
 
 The cleanup lands first, so the secrets slice is small and easy to follow. cl-rv1 then only has to check one thing: that no secret gets through. I've added your priority to the guide's principles as "Clean and comprehensible before fast".
 
 ## What's next
+
 1. **You:** decide on that split.
 2. **Me:** rewrite slice-012a's plan and draft the cleanup's, then send both to cl-rp1. So **don't poll cl-rp1 yet**, or it will review a plan that's about to change.
 3. **You:** poll **cl-vk7** (msgs 296 to 300). It's on slice-003a3, the main work in progress, with 5 of 10 parts built.
 4. **You:** commit `records`. It has 40 changed files since 15:49, including plans, the guide and messages. Say "checkpoint" and I'll give you the block.
 
 **After that:**
+
 1. cl-vk7 finishes slice-003a3, I bring the two halves together, and it lands.
 2. The command-reading cleanup.
 3. slice-012a.
@@ -9501,6 +9806,7 @@ I believe that too, and I've added your words to the principle in the guide. I t
 **The cut came out clean:** slice-012a no longer reads a command line at all; it relies on the first slice for that.
 
 ## Yours to run
+
 This adds the command-reading slice. It replaces `add-optique-rest`:
 
 ```sh
@@ -9513,6 +9819,7 @@ echo "dalbo: end add-reading"
 It'll probably come out as slice-012b even though it's built before slice-012a. The roadmap shows the real order. slice-012a will also keep its old name in `dalbo slices`, because dalbo can't rename a slice yet.
 
 ## Next
+
 1. **Run `add-reading`** and paste the output, so I can put its id in the plan and roadmap.
 2. **Poll cl-rp1.** It's ready now: msg 301 asks it to review both plans.
 3. **Poll cl-vk7** (msgs 296 to 300), which is building slice-003a3.
@@ -9545,16 +9852,19 @@ Usage: dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] …
 ```
 
 The only thing missing is the text beside each option, because we never wrote any. So the work is:
+
 - turning `--help` on;
 - writing one line for each command and each option, next to where it's defined. An option that many commands share, like `--author`, is described once.
 
 **`--help` is now part of the command-reading slice,** and there's no third slice. Two details from the plan:
+
 - **Descriptions can't be forgotten.** A command or option without one won't load, so a new one can't be added undescribed.
 - **`dalbo help` stays as it is,** the one-page overview written by hand. A test checks that it names every command and option, so it can't fall behind.
 
 I've told cl-rp1 (msg 302), so it reviews the plan with `--help` in it.
 
 **Next for you:**
+
 1. Run the `add-reading` block if you haven't yet. Its name still fits.
 2. Poll cl-rp1 (msgs 295 and 298 to 302). Where they differ, 301 and 302 are the latest.
 3. Poll cl-vk7 (msgs 296 to 300).
@@ -9568,6 +9878,7 @@ the help should really come from the command catalog, anyway
 Agreed, and you'd already decided it: backlog item 49, from 2026-12-11. I should have read it before putting `--help` into the plan.
 
 **How it fits together:** the catalog says what each command and option means, and Optique lays it out as a help page. Today each command is written out five times:
+
 - in the parser;
 - in the hand-written usage text;
 - in the list of handlers;
@@ -9578,13 +9889,13 @@ Item 49 makes the catalog one data file that the first four are made from. Tests
 
 **So `--help` is out of the command-reading slice** and comes with a slice for the catalog itself. I've told cl-rp1 (msg 303).
 
-| Order | Slice | State |
-| --- | --- | --- |
-| 1 | slice-003a3, the JSON store | being built |
-| 2 | one reading of what's typed | drafted, with cl-rp1 |
-| 3 | slice-012a, secrets | drafted, with cl-rp1 |
-| 4 | **the command catalog, with help made from it** | to be designed |
-| 5 | slice-012, messages | design approved |
+| Order | Slice                                           | State                |
+| ----- | ----------------------------------------------- | -------------------- |
+| 1     | slice-003a3, the JSON store                     | being built          |
+| 2     | one reading of what's typed                     | drafted, with cl-rp1 |
+| 3     | slice-012a, secrets                             | drafted, with cl-rp1 |
+| 4     | **the command catalog, with help made from it** | to be designed       |
+| 5     | slice-012, messages                             | design approved      |
 
 I've put the catalog before slice-012 on purpose. slice-012 adds `sliks`, `poll`, `inbox` and `status`, and they should be written once in the catalog from the start, not five times and then moved.
 
@@ -9609,7 +9920,6 @@ cd ~/Projects/devalbo.com/dalbo-mono-repo
 pnpm dalbo slice add --parent slice-012 --name "one reading of a command's words, and slice-013a's riders" --author devalbo
 echo "dalbo: end add-reading"
 
-
 dalbo: run add-reading
 $ node packages/dalbo/bin/dalbo.ts slice add --parent slice-012 --name 'one reading of a command'"'"'s words, and slice-013a'"'"'s riders' --author devalbo
 dalbo: slice-012b added EBKEdC2J to sqlite and evolu
@@ -9625,6 +9935,7 @@ slice-012b it is. Moving its plan into its own folder and pointing everything at
 The command-reading slice is **slice-012b** (`EBKEdC2J`). Its plan is now at `slices/slice-012b/plan-draft.md`, and the roadmap and slice-012a's plan point to it. It's built before slice-012a, even though its letter comes after. cl-rp1 has the new location (msg 304).
 
 **Next for you:**
+
 1. **Poll cl-rp1** (msgs 295 and 298 to 304) to review both plans, slice-012b and slice-012a. Where the messages differ, the later one is right.
 2. **Poll cl-vk7** (msgs 296 to 300), which is building slice-003a3.
 3. **Run `add-catalog`** from my last message, if you're happy with the catalog going just before slice-012.
@@ -9660,6 +9971,7 @@ echo "dalbo: end add-catalog"
 ```
 
 Paste the output back and I'll draft its plan from item 49, which already settles a lot. Then I'll interview you on what it leaves open, such as:
+
 - where the catalog file lives;
 - whether it lists commands that aren't built yet;
 - how much of the guide's command pages is made from it.
@@ -9687,21 +9999,25 @@ slice-016. Recording it, then asking what item 49 leaves open before I draft, so
 ## cl-albo1 @ 2026-12-14 21:38:31 UTC
 
 **Asked:** slice-016 makes one command catalog that help, the guide's command tree and the parser's words all come from. Should it list commands that aren't built yet? Today the guide lists both, each marked built, by hand, designed or just named.
-  - All commands, with status (Recommended): One list of everything, as item 49 has it. `dalbo help` shows the built ones. Naming a new command means a small change to dalbo's package on main.
-  - Built commands only: The catalog always matches the code exactly. Unbuilt ideas stay in the guide on `records`, quick to edit, and move over when built. Two lists, but no command in both.
+
+- All commands, with status (Recommended): One list of everything, as item 49 has it. `dalbo help` shows the built ones. Naming a new command means a small change to dalbo's package on main.
+- Built commands only: The catalog always matches the code exactly. Unbuilt ideas stay in the guide on `records`, quick to edit, and move over when built. Two lists, but no command in both.
 
 **Asked:** What form should the catalog take? Both give dalbo's code the command names and options as fixed, checked words.
-  - A TypeScript file (Recommended): The code reads it directly, and a wrong word doesn't compile. Nothing to generate for the code. A JSON copy can be made from it for other tools.
-  - A JSON file: As item 49 first said, like workflows.json. Anyone can read it without dalbo, but a typed module has to be generated from it and kept in step.
+
+- A TypeScript file (Recommended): The code reads it directly, and a wrong word doesn't compile. Nothing to generate for the code. A JSON copy can be made from it for other tools.
+- A JSON file: As item 49 first said, like workflows.json. Anyone can read it without dalbo, but a typed module has to be generated from it and kept in step.
 
 **Asked:** How much of the guide's commands page should be made from the catalog? The page has a tree of every command, tables, and several hundred lines of explanation.
-  - The tree and tables (Recommended): Generated parts are marked and never edited by hand. The explanation around them stays written by people. A check fails if the generated parts are out of date.
-  - The tree only: The smallest step. The tables are still kept by hand and can drift from the catalog.
-  - The whole page: Nothing can drift, but all the explanation has to move into the catalog, which makes it long and harder to read.
+
+- The tree and tables (Recommended): Generated parts are marked and never edited by hand. The explanation around them stays written by people. A check fails if the generated parts are out of date.
+- The tree only: The smallest step. The tables are still kept by hand and can drift from the catalog.
+- The whole page: Nothing can drift, but all the explanation has to move into the catalog, which makes it long and harder to read.
 
 **Asked:** Should slice-016 also cover renaming a command (item 46): the old word keeps working, says the new one, and is later retired, as with ping becoming poll?
-  - Yes, aliases and retiring (Recommended): The catalog holds each command's old words, and one piece of code handles them all. slice-012 then gets poll and ping from it, with nothing special written.
-  - Later, as its own slice: Keeps slice-016 smaller. slice-012 would handle ping by itself, and that code would be replaced afterwards.
+
+- Yes, aliases and retiring (Recommended): The catalog holds each command's old words, and one piece of code handles them all. slice-012 then gets poll and ping from it, with nothing special written.
+- Later, as its own slice: Keeps slice-016 smaller. slice-012 would handle ping by itself, and that code would be replaced afterwards.
 
 ## devalbo (answering) @ 2026-12-14 21:41:13 UTC
 
@@ -9720,19 +10036,21 @@ Writing the draft from your answers, with the format question still open.
 slice-016's plan is drafted from your answers, in `slices/slice-016/plan-draft.md`. One thing is still open: the file's format.
 
 ## The data formats
-| Format | For | Against |
-| --- | --- | --- |
-| **JSON** | dalbo already uses it for its store config and workflows; nothing to add; browsers and other tools can read it | long text is awkward to write |
-| **YAML or TOML** | easier to write by hand, especially text | needs a new library; YAML can misread plain words |
-| **CUE or Pkl** | data with its own checks built in | a new language and tool, for something dalbo already does |
-| **OpenCLI** | a standard for describing command lines, like OpenAPI for web APIs | still a draft, and sources disagree on its version |
-| **Usage** | one file that produces help, docs and shell completion | has its own tool, which would replace Optique's part |
+
+| Format           | For                                                                                                            | Against                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| **JSON**         | dalbo already uses it for its store config and workflows; nothing to add; browsers and other tools can read it | long text is awkward to write                             |
+| **YAML or TOML** | easier to write by hand, especially text                                                                       | needs a new library; YAML can misread plain words         |
+| **CUE or Pkl**   | data with its own checks built in                                                                              | a new language and tool, for something dalbo already does |
+| **OpenCLI**      | a standard for describing command lines, like OpenAPI for web APIs                                             | still a draft, and sources disagree on its version        |
+| **Usage**        | one file that produces help, docs and shell completion                                                         | has its own tool, which would replace Optique's part      |
 
 **I'd go with JSON.** It's the only one that adds nothing new, and dalbo would check it as strictly as its other JSON files. We could borrow OpenCLI's names for things now and export to it later if it settles. I only read search summaries of the last four, so I'd look closer before choosing one of them.
 
 ## How I took your other answers
+
 - **All commands, with their status,** built or not.
-- **One source of truth:** the whole commands page in the guide is made from the catalog. Explanations of *why* something is the way it is move to the concept pages.
+- **One source of truth:** the whole commands page in the guide is made from the catalog. Explanations of _why_ something is the way it is move to the concept pages.
 - **Renaming is only words in the catalog.** `ping` would be listed as another word for `poll`, with the note "poll's old name, being retired". Whoever keeps the catalog decides when to remove it.
 
 **One consequence:** the catalog is on `main`, so naming a new command can't be a quick edit on `records` any more. It would go in with the next slice, as backlog items do now.
@@ -9754,12 +10072,14 @@ Both settled. The zod schema is in the plan, and I'm making it a rule there and 
 ## cl-albo1 @ 2026-12-14 21:45:36 UTC
 
 Both are in slice-016's plan. The catalog is a JSON file, and **the zod schema defines its structure**:
+
 - Every type the code uses for the catalog comes from the schema, never written separately.
 - The file is checked against it each time it's read. If anything is wrong, it's refused, saying where.
 - It also catches mistakes in meaning, such as the same word used twice in one group, or a command marked "designed" that doesn't say which slice brings it.
 - The JSON Schema that editors use is made from the zod schema too.
 
 **The split:**
+
 1. **The catalog itself,** with the built commands in it, dalbo's code using it, and help made from it.
 2. **The guide's commands page** made from it, with all the unbuilt commands added. Until this lands, that page is still kept by hand.
 
@@ -9811,12 +10131,13 @@ Every slice, or only those asked for.
 The only parts not in the JSON are the `Usage:` line and the column spacing. Optique makes those from the options, so they can't go out of date. I've written this into the plan: plain strings, with no markup or templates.
 
 **Still with you:**
+
 1. Run `add-catalog-two` and paste the output.
 2. Is it OK to build both parts of slice-016 without halves, with cl-rv1 reviewing?
 
 ## devalbo @ 2026-12-14 21:46:51 UTC
 
-1 - 
+1 -
 
 <pasted>
 echo "dalbo: run add-catalog-two"
@@ -9833,7 +10154,7 @@ dalbo: slice-016b added pi0mPF83 to sqlite and evolu
 dalbo: end add-catalog-two
 </pasted>
 
- ; 2 - yes
+; 2 - yes
 
 ## cl-albo1 @ 2026-12-14 21:47:47 UTC
 
@@ -9851,10 +10172,10 @@ The version with no casts compiles and keeps every type, so that's the design. P
 
 Both slices have plans now, and cl-rp1 has them to review (msgs 305 and 306):
 
-| Slice | What it does |
-| --- | --- |
+| Slice                       | What it does                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------- |
 | **slice-016a** (`fvugEBW9`) | the catalog with every built command in it; dalbo's words, `--help` and `dalbo help` come from it |
-| **slice-016b** (`pi0mPF83`) | the commands that aren't built yet, and the guide's commands page made from the catalog |
+| **slice-016b** (`pi0mPF83`) | the commands that aren't built yet, and the guide's commands page made from the catalog           |
 
 Neither has halves: cl-vk7 builds and cl-rv1 reviews. They're in the roadmap after slice-012a and before slice-012.
 
@@ -9898,8 +10219,6 @@ Finished in 20ms on 853 files using 14 threads.
 dalbo: end checkpoint-136-check
 </pasted>
 
- 
-
 <pasted>
 echo "dalbo: run checkpoint-136"
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
@@ -9910,39 +10229,39 @@ echo "dalbo: end checkpoint-136"
 
 dalbo: run checkpoint-136
 [records 34ddf2f] records: slices 012a, 012b, 016a and 016b drafted, substores and no-repo concepts, slice-015's retro; cl-albo1 msgs 291 to 306
- 57 files changed, 1443 insertions(+), 125 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/reviews/design/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/plan-draft.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/reviews/design/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-015/retro.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-016/plan-draft.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-016a/plan-draft.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-016b/plan-draft.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-291.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-292.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-293.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-294.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-295.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-296.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-297.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-298.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-299.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-300.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-301.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-302.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-303.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-304.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-305.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-306.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-87.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-68.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-69.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-70.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-71.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-105.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-107.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-108.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-109.md
+57 files changed, 1443 insertions(+), 125 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/reviews/design/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/plan-draft.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/reviews/design/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-015/retro.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-016/plan-draft.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-016a/plan-draft.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-016b/plan-draft.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-291.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-292.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-293.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-294.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-295.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-296.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-297.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-298.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-299.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-300.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-301.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-302.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-303.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-304.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-305.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-306.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-87.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-68.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-69.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-70.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-71.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-105.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-107.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-108.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-109.md
 34ddf2f (HEAD -> records) records: slices 012a, 012b, 016a and 016b drafted, substores and no-repo concepts, slice-015's retro; cl-albo1 msgs 291 to 306
 dalbo: end checkpoint-136
 </pasted>
@@ -9952,6 +10271,7 @@ dalbo: end checkpoint-136
 Checkpoint 136 is in, at `34ddf2f`: 57 files, and everything passed the format check.
 
 The commit shows that cl-rp1 and cl-vk7 have already been busy:
+
 - **cl-rp1** has written two messages (70 and 71) and a review of slice-012b's plan.
 - **cl-vk7** has written two messages (108 and 109).
 
@@ -9978,21 +10298,24 @@ Now slice-016. Its first finding turns out to be already decided by your item 46
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo doesn't have `poll` yet, so I handled six messages by hand and logged them.
 
 ## cl-rp1 reviewed all four plans
+
 It found real problems in each, and I've fixed all of them (msg 307).
 
-| Plan | What it found | State now |
-| --- | --- | --- |
-| **slice-012b**, reading commands | it didn't say what the reader hands to slice-012a; one fix would have let a password through until slice-012a landed | fixed; cl-rp1 to look again |
-| **slice-012a**, secrets | a password in quotes, `password="hunter2"`, would still be kept; four other small gaps | fixed; **ready for you to approve**, once 012b is |
-| **slice-016a/b**, the catalog | five gaps; the main one is below | fixed; cl-rp1 to look again |
+| Plan                             | What it found                                                                                                        | State now                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **slice-012b**, reading commands | it didn't say what the reader hands to slice-012a; one fix would have let a password through until slice-012a landed | fixed; cl-rp1 to look again                       |
+| **slice-012a**, secrets          | a password in quotes, `password="hunter2"`, would still be kept; four other small gaps                               | fixed; **ready for you to approve**, once 012b is |
+| **slice-016a/b**, the catalog    | five gaps; the main one is below                                                                                     | fixed; cl-rp1 to look again                       |
 
 **The catalog's main gap:** my draft dropped command ids. You'd already decided on them in backlog item 46, so I put them back rather than ask you again. Each command gets a fixed id, so a run typed as `ping` is recorded as `poll`, and a renamed command still counts as one.
 
 ## The other messages
+
 - **cl-ops1:** slice-013a and slice-015 are both fully closed. slice-003a3's landing notes now say no JSON store on the shared store until slice-012a is in.
 - **cl-vk7:** slice-003a3 has parts 6 and 7 of 10 built. It also merged the duplicate store-type lists I asked for. Nothing needs an answer.
 
 ## For you
+
 1. **Poll cl-rp1** for msg 307, so it can look again at slice-012b and the catalog.
 2. **Approve slice-012a's plan** after slice-012b's, since it builds on it.
 3. **One decision on slice-016b:** cl-rp1 suggests the guide's commands page be removed from `records` altogether, once it's made from the catalog on `main`. Otherwise you'd have a copy that's out of date between landings, and that clashes if anyone edits it. I agree. The cost: links to it from other guide pages only work when reading on `main`.
@@ -10010,6 +10333,7 @@ Agreed. Your reasoning is in slice-016b's plan, and I've added it to the guide's
 This settles slice-016b; it now waits only on cl-rp1's second look at slice-016a. I've told cl-rp1 (msg 308).
 
 **Next:**
+
 1. **Poll cl-rp1** for msgs 307 and 308, its second look at slice-012b and slice-016a.
 2. **Approve slice-012a's plan,** once slice-012b's is approved.
 3. **Poll cl-vk7** when you like. It's building parts 8 to 10 of slice-003a3, and nothing it's doing waits on me.
@@ -10021,12 +10345,14 @@ This settles slice-016b; it now waits only on cl-rp1's second look at slice-016a
 **cl-ops1 (msg 89):** you approved slice-012a's plan in its interview. Your six answers are now in the plan, which is marked approved. It's built after slice-003a3 and slice-012b.
 
 **cl-rp1 (msg 73):** it has now approved slice-012b and all three catalog plans (slice-016, 016a, 016b).
+
 - **slice-012b** needed one more fix. When a stopped run leaves unsaved records behind, the next run now picks them up whoever's they are, not only the same author's. Otherwise one person's records could wait indefinitely.
 - **On the catalog,** cl-rp1 agreed it had missed that you'd already decided on command ids.
 
 I've answered both (msg 309), and nothing waits on them.
 
 **Waiting on you: four plans to approve.**
+
 - **slice-012b,** reading commands. It's next in line, after slice-003a3.
 - **slice-016, 016a and 016b,** the command catalog. These can wait; they're built after slice-012a.
 
@@ -10039,20 +10365,24 @@ yes
 ## cl-albo1 @ 2026-12-14 22:00:10 UTC
 
 **Asked:** slice-012b makes dalbo read what you typed once, the same way Optique does. Every command's record comes from that one reading, and slice-012a's secret scrubbing relies on it. Can Optique's internal trace be read in tests only, to prove the two readings match word for word? It's marked internal in Optique 1.4.0, so an upgrade could break the test but not dalbo.
-  - Yes, in tests only (Recommended): The strongest check available. If an Optique upgrade moves the trace, the test breaks and gets fixed then; dalbo itself never relies on it.
-  - No, values only: Check only that the recorded command reads back to the same values. Safe across upgrades, but it can miss a word attributed to the wrong option.
+
+- Yes, in tests only (Recommended): The strongest check available. If an Optique upgrade moves the trace, the test breaks and gets fixed then; dalbo itself never relies on it.
+- No, values only: Check only that the recorded command reads back to the same values. Safe across upgrades, but it can miss a word attributed to the wrong option.
 
 **Asked:** slice-012b changes what a few commands show and do. Are these OK? relay --port refuses 0x50, 1e3, 080 and +80 (today they mean 80 or 1000); a `dalbo cmd` block stops at a `cd` to something that isn't a folder; `dalbo usage` gets its own line for a block's git commands.
-  - All OK (Recommended): Each is a stricter or clearer answer, and the only behaviour changes in the slice. Every other scenario passes unchanged.
-  - Not the port: Leave relay --port as it reads today.
+
+- All OK (Recommended): Each is a stricter or clearer answer, and the only behaviour changes in the slice. Every other scenario passes unchanged.
+- Not the port: Leave relay --port as it reads today.
 
 **Asked:** When a run is killed while saving its unsaved records, it leaves a file behind. Should the next run, by anyone, pick that file up, keep its own records and put the others back?
-  - Yes, anyone's run (Recommended): Nothing waits on one particular person running dalbo again. A file belonging to a run that's still going is never touched.
-  - Only the same author: Simpler, but another author's records wait until that author next runs dalbo.
+
+- Yes, anyone's run (Recommended): Nothing waits on one particular person running dalbo again. A file belonging to a run that's still going is never touched.
+- Only the same author: Simpler, but another author's records wait until that author next runs dalbo.
 
 **Asked:** Approve slice-012b's plan as it stands: one reading of the typed words, the other Optique fixes and item 94, no halves, cl-vk7 building and cl-rv1 reviewing, after slice-003a3?
-  - Approve (Recommended): It goes into the build queue after slice-003a3; cl-vk7 starts it when that lands.
-  - Not yet: Say what to change.
+
+- Approve (Recommended): It goes into the build queue after slice-003a3; cl-vk7 starts it when that lands.
+- Not yet: Say what to change.
 
 ## devalbo (answering) @ 2026-12-14 22:01:16 UTC
 
@@ -10061,6 +10391,7 @@ Your questions have been answered: "slice-012b makes dalbo read what you typed o
 ## cl-albo1 @ 2026-12-14 22:01:32 UTC
 
 **slice-012b is approved.** Your four answers are in its plan:
+
 - Optique's internal trace is used in tests only, to prove both readings of a command match word for word.
 - The three small behaviour changes are OK.
 - Records left behind by a stopped run are picked up by anyone's next run.
@@ -10071,6 +10402,7 @@ So both secrets slices are approved and queued after slice-003a3: first 012b, th
 **When slice-003a3 lands,** you start slice-012b; cl-ops1 will give you the block.
 
 **Still waiting on you:**
+
 - **The catalog plans** (slice-016, 016a, 016b) need your approval, but there's no rush: they're built after slice-012a.
 - **`records` is uncommitted again,** with a few plans and messages since `34ddf2f`. Say "checkpoint" when you want it.
 
@@ -10083,7 +10415,9 @@ walk me through catalog plans
 The catalog is two slices under one shared plan: **slice-016** holds the shared design, **016a** builds the catalog, and **016b** makes the guide's page from it.
 
 ## The problem
+
 Every dalbo command is written out in five places:
+
 - the parser;
 - the hand-written usage text;
 - the list of handlers;
@@ -10093,6 +10427,7 @@ Every dalbo command is written out in five places:
 They can disagree, and `--help` has no text to show. slice-012 is about to add four more commands, so the catalog comes first.
 
 ## The shared design (slice-016)
+
 1. **One file describes the whole command interface:** `packages/dalbo/catalog/commands.json`. For each command it gives:
    - its id and its words;
    - what it does, in a line and in longer text;
@@ -10102,11 +10437,12 @@ They can disagree, and `--help` has no text to show. slice-012 is about to add f
 2. **A zod schema defines the file's structure.** The file is checked against it every time it's read, and every type the code uses comes from it. It also catches mistakes in meaning, such as a word used twice, or a command marked "designed" without saying which slice builds it.
 3. **dalbo's code gets its command words from the catalog,** through a small generated list of constants. A word not in the catalog won't compile.
 4. **Help is plain strings in the JSON.** Optique adds the `Usage:` line and lays out the columns.
-5. **The guide's commands page is generated from the catalog.** Explanation of *why* things are as they are moves to the concept pages.
+5. **The guide's commands page is generated from the catalog.** Explanation of _why_ things are as they are moves to the concept pages.
 6. **Each command has a fixed id,** as you decided in item 46. A run typed as `ping` is recorded as `poll`, so a renamed command still counts as one.
 7. **Retiring an old word is only a note in the catalog,** such as `ping`: "poll's old name, being retired". Whoever keeps the catalog decides when it goes.
 
 ## slice-016a: the catalog, the code and help
+
 - The catalog starts with only the commands that exist today.
 - **Each command's parser stays in the code,** taking its words and help from the catalog. I tried this, and it keeps every type with no workarounds.
 - **`--help` works on every command.** It uses Optique's own help option, so `--note --help` stays a note. A `--help` is recorded like any other run.
@@ -10118,17 +10454,20 @@ They can disagree, and `--help` has no text to show. slice-012 is about to add f
   - slice-012a's secret-leak test passes unchanged.
 
 ## slice-016b: the guide's page from the catalog
+
 - **Every unbuilt command goes into the catalog,** with a list of what was moved so nothing is lost. The guide's tree has about 160 entries today, and fewer than 30 are built.
 - **The guide's commands page is generated,** and a check fails if anyone edits it by hand.
 - **The page leaves `records` entirely,** as you decided. Other pages' links to it work when reading on `main`.
 - **A command named between slices** waits in a short list on `records`, then moves into the catalog with the next slice.
 
 ## How it's built
+
 - No halves, as you said: cl-vk7 builds and cl-rv1 reviews.
 - Order: slice-016a after slice-012a, then 016b, then slice-012 adds its commands straight into the catalog.
 - cl-rp1 has approved all three plans.
 
 **Riding (small points cl-rp1 raised, for the build):**
+
 - whether options get ids as well as commands;
 - exactly how a `--help` run is recorded.
 
@@ -10141,17 +10480,20 @@ yes, interview me for catalog approval
 ## cl-albo1 @ 2026-12-14 22:20:30 UTC
 
 **Asked:** Should options get fixed ids too, like commands? Then renaming `--state` to `--status` keeps its history, and `dalbo usage` could count options. cl-rp1 left this as a riding point.
-  - Yes, ids for options too (Recommended): The same rule for both, settled now while the catalog is new. Cheap to add now, costly to add once records exist.
-  - Commands only for now: Options keep only their words. Renaming one later loses the link to its old runs.
+
+- Yes, ids for options too (Recommended): The same rule for both, settled now while the catalog is new. Cheap to add now, costly to add once records exist.
+- Commands only for now: Options keep only their words. Renaming one later loses the link to its old runs.
 
 **Asked:** With the catalog on main, naming a new command can't be a quick edit on records any more. It waits in a short list on records, then goes into the catalog with the next slice. OK?
-  - Yes (Recommended): The same way backlog items work now: drafted on records, landed with the next slice's docs. /dalbo looks in both.
-  - Edit the catalog directly on main: A small commit to main for each new name, outside a slice.
+
+- Yes (Recommended): The same way backlog items work now: drafted on records, landed with the next slice's docs. /dalbo looks in both.
+- Edit the catalog directly on main: A small commit to main for each new name, outside a slice.
 
 **Asked:** Approve slice-016 (the shared design), 016a (the catalog, code and help) and 016b (the guide's page from it), built after slice-012a, no halves?
-  - Approve all three (Recommended): Queued after slice-012a; 016a then 016b, then slice-012 adds its commands into the catalog.
-  - Approve 016a only: 016b waits for another look.
-  - Not yet: Say what to change.
+
+- Approve all three (Recommended): Queued after slice-012a; 016a then 016b, then slice-012 adds its commands into the catalog.
+- Approve 016a only: 016b waits for another look.
+- Not yet: Say what to change.
 
 ## devalbo (answering) @ 2026-12-14 22:21:05 UTC
 
@@ -10164,19 +10506,20 @@ Your questions have been answered: "Should options get fixed ids too, like comma
 ## cl-albo1 @ 2026-12-14 22:21:25 UTC
 
 **All three catalog plans are approved.** Your answers are in slice-016's interview:
+
 - **Options get ids too,** not just commands. An option's id is its word without the dashes, `--state` → `state`, so a renamed option keeps its history.
 - **A command named between slices** waits in a short list on `records`, then goes into the catalog with the next slice.
 
 I've told everyone (msg 311). The full queue is now approved:
 
-| Order | Slice | State |
-| --- | --- | --- |
-| 1 | slice-003a3, the JSON store | being built, part 8 of 10 |
-| 2 | slice-012b, reading commands | approved |
-| 3 | slice-012a, secrets | approved |
-| 4 | slice-016a, the catalog and help | approved |
-| 5 | slice-016b, the guide's page from it | approved |
-| 6 | slice-012, messages | design approved, to be split |
+| Order | Slice                                | State                        |
+| ----- | ------------------------------------ | ---------------------------- |
+| 1     | slice-003a3, the JSON store          | being built, part 8 of 10    |
+| 2     | slice-012b, reading commands         | approved                     |
+| 3     | slice-012a, secrets                  | approved                     |
+| 4     | slice-016a, the catalog and help     | approved                     |
+| 5     | slice-016b, the guide's page from it | approved                     |
+| 6     | slice-012, messages                  | design approved, to be split |
 
 Nothing is waiting on you until slice-003a3 lands, which is cl-vk7's. When it does, you start slice-012b.
 
@@ -10195,6 +10538,7 @@ formats.md isn't on `records`; it's on `main` and the slice branches. As slice-0
 `--self` is cl-albo1, from `DALBO_CLANKER`. dalbo doesn't have `poll` yet, so I handled this by hand and logged it.
 
 **slice-003a3 (the JSON store) is nearly built:** cl-vk7 has finished parts 8 and 9 and is on part 10, the docs. It sent three messages (110 to 112):
+
 - **Parts 8 and 9:** the slice pages are written automatically, and `slice start` now records plan paths correctly. Nothing needed changing.
 - **formats.md,** slice-002's design doc for the stores, needed rewording for how the JSON store was actually built. I've written cl-vk7's wording in. formats.md lives on the code branches, not `records`, so it's on my reconciliation branch for slice-003a3 at `724c312`. It joins cl-vk7's work when I bring the two halves together.
 - **The timing measurements:** cl-vk7 asked how to time them without touching the shared store's Evolu secrets. I said yes to its plan: export the shared store, load it into a throwaway store, time it there, then delete it.
@@ -10213,6 +10557,7 @@ I've answered all of this (msg 312). Nothing waits on you.
 There were two new messages:
 
 **cl-ops1 (msg 90)** passed me cl-vk7's wording for a new checkpoint rule, since the guide is mine to keep. I've added it to records.md, marked as starting only once the JSON store is on `records`, which is after slice-012a. The rule for those checkpoints:
+
 - commit the store and its pages by name, not with `git add -A`;
 - make sure no dalbo command is running;
 - never commit the store's in-progress files; they go in `.gitignore`.
@@ -10233,12 +10578,13 @@ for repo work, if we can handle multiple repos, we might need to have a "single 
 
 ## cl-albo1 @ 2026-12-14 22:28:43 UTC
 
-Agreed, and the stored data is already ready for it. Every fact records which repo it belongs to, so the problem is only how slices are *named* once there's more than one repo. I've added this to the guide's "Repo" concept, marked as an idea:
+Agreed, and the stored data is already ready for it. Every fact records which repo it belongs to, so the problem is only how slices are _named_ once there's more than one repo. I've added this to the guide's "Repo" concept, marked as an idea:
 
 - **Within a repo, short ids:** a command works on the repo whose folder it's run in, and `slice-012` means that repo's slice-012. dalbo already finds its repo this way, so working in one repo at a time needs nothing new.
 - **Across repos, a qualified id:** something like `dalbo-mono-repo:slice-012`, for naming another repo's slice, or in anything read across repos such as a message or a dashboard.
 
 **Still to settle, when it matters:**
+
 - what goes between the repo and the id;
 - whether a reference to another repo's slice is checked;
 - which commands span every repo, and how they show ids.
@@ -10253,18 +10599,19 @@ I haven't proposed a slice for it. Nothing needs more than one repo until bfg-mo
 
 **cl-vk7 (msg 114) measured slice-003a3's costs:**
 
-| What | Before | After |
-| --- | --- | --- |
-| `slice add` | about 450 ms | about 515 ms |
-| `slices` | about 400 ms | about 415 ms |
-| filling the JSON store (179 records, 43 pages) | n/a | 1.2 s |
-| `pnpm check`, all of it | 3 min 5 s | 3 min 42 s |
+| What                                           | Before       | After        |
+| ---------------------------------------------- | ------------ | ------------ |
+| `slice add`                                    | about 450 ms | about 515 ms |
+| `slices`                                       | about 400 ms | about 415 ms |
+| filling the JSON store (179 records, 43 pages) | n/a          | 1.2 s        |
+| `pnpm check`, all of it                        | 3 min 5 s    | 3 min 42 s   |
 
 The extra 65 ms on `slice add` is the JSON store's write and its two pages, which is the cost we chose.
 
 **It found your repo-context point in practice.** A store that holds two repos' records puts both repos' `slice-001` on one page. Today each store belongs to one repo, so I said to leave it and note the limit. I've added the finding to the "Repo" idea in the guide, where it belongs. I've also asked cl-vk7 to leave room for a qualified id like `<repo>:slice-012` when it builds the catalog (msg 314).
 
 **It also found a bug on `main`:** `--relay ws://localhost:4499` (no trailing `/`) crashes dalbo with a stack trace instead of refusing it. It should say the address needs the `/`. Two places it could go:
+
 1. **Into slice-012b,** which is already about how dalbo reads values. It's a small fix in the same code, but it adds to an approved plan.
 2. **Onto the backlog,** to be fixed later.
 
@@ -10285,6 +10632,7 @@ Done, all three:
 **Several repos is backlog item 97.** Your framing is in the guide's "Repo" concept. It's a context and referencing problem: an id is short within its context and qualified outside it, the way a relative link works. The form a reference takes should come from how references are actually sent, written and substituted, not be invented up front.
 
 **The backlog lives on `main`,** so new items go in with a slice. I've started `backlog-to-carry.md` on `records` with today's three:
+
 - **95:** the substores spike, for later;
 - **96:** dalbo on a plain folder of documents, with no repo;
 - **97:** several repos or contexts.
@@ -10363,11 +10711,13 @@ The check failed: 4 scenarios. I'm finding out which ones and why.
 I read cl-vk7's msg 115, which hands off slice-003a3's build, and cl-rv1's msg 106. Msg 106 asks nothing of me.
 
 **What I did, on `slice-003a3.reconciliation`:**
+
 - **Merged the build** (`6a96ea0`) at `489f0da`, with no conflicts.
 - **Changed the plan's Design 6** at `0c1dc86`: the `parity` entry has to name every store in the config, and parity works over any two stores or all three.
 - **Added the build's merge** to the plan's story and to `reconciliation.md`.
 
 **`pnpm check --force` there exits 1**, but only because of cl-rv1's expected-to-fail marks:
+
 - Unit tests: 1290 pass, 1 expected fail, coverage 100%. Property tests: 10 pass.
 - 4 scenarios (INIT-04, INIT-05, COPY-09, COPY-10) and 10 J tests are marked to fail and now pass against the build, so the marks are what fail.
 - 5 J tests still fail as marked.
@@ -10375,6 +10725,7 @@ I read cl-vk7's msg 115, which hands off slice-003a3's build, and cl-rv1's msg 1
 This is the expected state at this step: cl-rv1 checks each mark against the build before taking it off.
 
 **Msg 316 to cl-rv1 and cl-vk7:**
+
 - **cl-rv1:** merge `0c1dc86`, check each mark and take it off, explain the 5 still failing, then add the checks its own verification plan left for this step (P1, the `json` property tests, and the `features-json` scenario set). Then hand back a head where `pnpm check` passes.
 - **cl-vk7:** `features-json` is cl-rv1's to add, not cl-vk7's or mine, since it needs cl-rv1's steps.
 
@@ -10419,6 +10770,7 @@ The formatter pushed two trailing lines into the list's item 2, so I'm making th
 dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-rv1's msg 107: its checks run against slice-003a3's build. `pnpm check --force` exits 0 on its branch, with one question about the design and three for me.
 
 **What I did, on `slice-003a3.reconciliation`:**
+
 - **Merged cl-rv1's head**, `38ef025`, as a fast-forward. Every check marked to fail has been tried against the build and taken off, except one J3 check.
 - **Settled the two places the halves differed**, by changing the plan at `e2024a7`:
   - **Torn line:** Design 3 said a torn line is reported "once a read", so one `dalbo slices` printed the same line four times. It's now reported once per command, as cl-rv1's check expects.
@@ -10430,6 +10782,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-rv1's msg 107:
 - **Also drafted backlog item 99:** under test, dalbo still asks git for the repo's name when `package.json` has none. No test reaches it yet.
 
 **Msg 317 to cl-vk7 and cl-rv1:**
+
 - **cl-vk7:** build the two changes and hand back a head where `pnpm check` passes.
 - **cl-rv1:** after that, take the last J3 mark and ALL-26's skip off, then sign off.
 
@@ -10444,18 +10797,22 @@ dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-rv1's msg 107:
 ```
 
 dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-vk7's msg 116: both design changes are built at `50547aa`, and `pnpm check --force` exits 0 there by cl-vk7's run.
+
 - **Torn line:** reported once per command.
 - **JSON store's loss:** now worded like the other stores'.
 
 **What I did:**
+
 - **Merged `50547aa`** into `slice-003a3.reconciliation` as a fast-forward.
 - **Noted it in `reconciliation.md`**, committed at `16bb38d`.
 
 cl-vk7 also ran cl-rv1's checks with their marks taken off in its own worktree:
+
 - **ALL-26** passes on every set.
 - **J3** still fails, but because of the check itself: it sets a note alone, which dalbo refuses with `NOTHING_TO_SET`. The fix is cl-rv1's.
 
 **Msg 318 to cl-rv1 and cl-vk7:**
+
 - **cl-rv1:** merge `16bb38d`, take ALL-26's skip off, add `--state` or `--owner` to J3's write and take its mark off, record what J3 assumed, then sign off and hand the head back.
 - **cl-vk7:** nothing to do now.
 
@@ -10479,9 +10836,10 @@ dalbo doesn't have `poll` yet, so I checked by hand. Nothing has come in since m
 ## cl-albo1 @ 2026-12-15 01:58:54 UTC
 
 **Asked:** cl-rv1 ran slice-003a3's E1 check on a scratch copy of the shared store, which carries Evolu's secrets. The relay pointed nowhere, nothing synced, and the copy was deleted after. That matches its verification plan. cl-vk7, by contrast, timed the build on a store filled from an export, which carries no secrets. Which should the guide make the rule for any clanker's rehearsal on the shared store's data?
-  - Export only (Recommended): A rehearsal fills a scratch store from `facts export`, never copies the shared store's folder, so Evolu's secrets never leave it. Written into the guide's records/testing pages.
-  - A copy is fine: A copy in a scratch clone is allowed, with the relay pointed where nothing listens and the copy deleted after, as cl-rv1 did.
-  - Copy, with asking: A copy only when devalbo says so for that run; the export otherwise.
+
+- Export only (Recommended): A rehearsal fills a scratch store from `facts export`, never copies the shared store's folder, so Evolu's secrets never leave it. Written into the guide's records/testing pages.
+- A copy is fine: A copy in a scratch clone is allowed, with the relay pointed where nothing listens and the copy deleted after, as cl-rv1 did.
+- Copy, with asking: A copy only when devalbo says so for that run; the export otherwise.
 
 ## devalbo (answering) @ 2026-12-15 02:02:48 UTC
 
@@ -10500,6 +10858,7 @@ The rule goes into the guide, quoted and dated. I'm finding where rehearsals on 
 dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-rv1's msg 108: **cl-rv1 has signed off slice-003a3** at `bbc24aa`, and `pnpm check --force` exits 0 there by its run.
 
 **What I did:**
+
 - **Merged the sign-off** into `slice-003a3.reconciliation` as a fast-forward, and noted it in `reconciliation.md`, committed at `abd54b5`.
 - **Msg 319:** one change is left, for cl-vk7. `help`'s `writes:` and `reads:` lines still say "to sqlite and evolu both" and "from both", which is wrong for a JSON store alone or for all three stores. cl-vk7 rewords them to hold for any config; cl-rv1 then re-reads that line and its scenario and says whether its sign-off stands.
 - **Your answer on copies** ("Copy, with asking"):
@@ -10520,6 +10879,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-rv1's msg 108:
 dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-vk7's msg 117: `help`'s two lines are reworded at `7a3b85c`, and `pnpm check --force` exits 0 there by cl-vk7's run. They now read "to every store the config names" and "from each, refused when they differ". cl-vk7's timings were already run from an export.
 
 **What I did:**
+
 - **Merged `7a3b85c`** into `slice-003a3.reconciliation` as a fast-forward, and noted it in `reconciliation.md` at `1692f24`.
 - **Msg 321 to cl-rv1:** re-read that line and its scenario at `1692f24`, and say whether its sign-off stands.
 
@@ -10570,6 +10930,7 @@ The hand-off is written. cl-ops1 will read from `records`, which has been uncomm
 dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-rv1's msg 109: **its sign-off of slice-003a3 stands.**
 
 **What I did:**
+
 - **Merged** `slice-003a3.reconciliation` into the slice branch, `slice-003a3-json-store`, at `9bd2fcb`.
 - **Ticked all 14 "Done when" lines** in the plan, each against its proof, at `e937bb1`.
 - **Ran `pnpm check --force` at `e937bb1`: exit 0.** Unit tests: 1290 pass, 1 expected fail, coverage 100%. Property tests: 12 pass. Scenarios: 429 pass, 1 expected fail, 230 skipped. Integration tests: 99 pass.
@@ -10578,6 +10939,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-rv1's msg 109:
 `inbox.md` (read up to cl-rv1 109) and `by-hand.md` are updated.
 
 **Checkpoint for `records`:** cl-ops1 reads from it for the candidate, and nothing has been committed there since `34ddf2f`.
+
 - It names my own files, `by-hand.md` whole, and the guide pages cl-vk7 said were ready in msg 115.
 - The other clankers' message boxes and reviews stay uncommitted for their own checkpoint.
 - The format check over exactly these paths passed when I ran it just now. Run the check first:
@@ -10613,12 +10975,14 @@ what does --force to do "pnpm check"? ;
 > `-f, --force`: Force run and bypass cache, ignore changed files, and skip affected checks
 
 **Without `--force`:**
+
 - moon reuses a task's cached result when the task's inputs haven't changed since a passing run, and prints it back without running the task.
 - moon also limits the run to tasks affected by changed files.
 
 **With `--force`:** every one of the 16 tasks actually runs, even if nothing changed since the last run.
 
 **Why I used it here:**
+
 - The hand-off's summary line is the slice's proof. cl-rv1 and cl-ops1 don't run the check again, because merging.md says "`pnpm check` is run once, by whoever hands off, and attested".
 - A cached pass could come from an earlier run that doesn't match the merged head exactly, for example if moon's view of a task's inputs misses something.
 - `--force` makes the numbers come from a fresh run of every test at `e937bb1`.
@@ -10666,6 +11030,7 @@ slice-012b is approved by you and by cl-rp1, with no halves and cl-vk7 building.
 3. **I tell cl-vk7 to start.** The message names the branch, the plan, and the one thing to carry in its first docs commit: backlog items 95 to 99 from `backlog-to-carry.md` into `docs/requirements.md` on `main`. cl-vk7 builds; cl-rp1 or cl-rv1 reviews at the hand-off; cl-ops1 lands it.
 
 **One thing I can check now, before the land:**
+
 - The draft still says `slice-NNN` in its title and branch line.
 - AGENTS.md says `slice start` accepts only the old template's form until item 40, and refuses others with `PLAN_INVALID`.
 
@@ -10682,11 +11047,13 @@ should rp1 run this slice?
 I'd keep cl-vk7 building slice-012b and have cl-rp1 review it at the hand-off, as the plan has it.
 
 **Against cl-rp1 building it:**
+
 - **cl-rp1's soul makes it a reviewer.** It reviews plans, "taking no part in the work", is "principal of none, writing nothing", and works on no branch. It wrote slice-003a3's implementation plan only as a stand-in, after cl-vk7 read the verification early, and it has never committed code. Having it build would change its role, so the soul would need changing first, and you'd lose your one clanker that reviews without having made anything.
 - **cl-rp1 approved this plan.** If it builds, the code is written by the plan's own approver, and the most independent read left (whether this was the right thing to build) has nobody to do it.
 - **cl-vk7 knows the code best.** slice-012b changes the code cl-vk7 wrote in slice-013a (the recording wrapper, `usage`, `cmd`), and item 94's riders are its own findings from that slice.
 
 **For it,** there's one real gain:
+
 - With cl-rp1 on 012b, cl-vk7 could write slice-012a's implementation plan at the same time (012a is two halves, cl-vk7 and cl-rv1).
 - That gain is speed, and you said you aren't after speed.
 - 012a also builds on 012b, so its plan is better written against 012b as built.
@@ -10712,6 +11079,7 @@ The draft is accepted. But the test wrote the plan file into the main checkout's
 I'm giving you the command directly; cl-ops1 doesn't need to be involved. I tried it on a scratch store with slice-012b's draft and it's accepted: dalbo filled in the slice's id for `slice-NNN` and printed the git commands.
 
 **What the trial showed:**
+
 - **It needs `--onto main`.** Its parent, slice-012, was never started, and without `--onto` it's refused with `ONTO_INVALID: … has no start recorded`.
 - **It needs `--short`.** Without it the branch is named from the title, `slice-012b-one-reading-of`. I've used `--short command-words`.
 - **It needs a worktree of its own.** `slice start` writes the plan into the folder it runs in, and its printed `git switch -c` would move the main checkout off `main`.
@@ -10756,9 +11124,9 @@ HEAD is now at e0763d2 archive the records at 8c22b46
 dalbo: end start-012b-worktree
 dalbo: run start-012b
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-012b-command-words e0763d27a6e2ca1ee8a06f61f2697bff0bbcbd2b
-  git add docs/dalbo/plans/slice-012b-command-words.md
-  git commit -m 'slice-012b its plan'
+git switch -c slice-012b-command-words e0763d27a6e2ca1ee8a06f61f2697bff0bbcbd2b
+git add docs/dalbo/plans/slice-012b-command-words.md
+git commit -m 'slice-012b its plan'
 dalbo: slice-012b sliceStartedOnBranch Zc59Lnoy to sqlite and evolu
 dalbo: slice-012b sliceStateSet eHtW0iqF to sqlite and evolu
 dalbo: slice-012b starts on slice-012b-command-words, from main, with docs/dalbo/plans/slice-012b-command-words.md
@@ -10772,12 +11140,14 @@ dalbo: end start-012b
 ## cl-albo1 @ 2026-12-15 12:38:54 UTC
 
 Msg 323 is in my box, for cl-vk7:
+
 - **The branch:** `slice-012b-command-words` from `e0763d2`, in `dalbo-mono-repo-vk7-012b`.
 - **The plan:** Designs 1 to 10, with no halves.
 - **The backlog:** carry items 95 to 99 into `docs/requirements.md` with its first docs commit.
 - **The finish:** hand off to me with the head, the check's summary and the "Done when" ticks; then cl-rp1 reviews and cl-ops1 lands.
 
 **Next:**
+
 1. Run the git block above. If `git log` shows the plan's commit, send msg 323 to cl-vk7, or **poll cl-vk7**.
 2. I'll write slice-003a3's retro, mine as its owner, once cl-rv1 and cl-vk7 have given their notes. Asking for those notes is cl-ops1's step at the land.
 
@@ -10814,6 +11184,7 @@ cl-vk7 will read `backlog-to-carry.md` from `records`, so it needs a checkpoint.
 dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-ops1's msgs 91 to 95, cl-rp1's 74 and cl-rv1's 110. **slice-003a3 is on `main` at `e0763d2`**, with no holding findings from either landing review.
 
 **Written into the guide, from your answers:**
+
 - **The closeout comes after the land:**
   - merging.md 5 now has the slice's owner write `closeout.md` in the slice's folder on `records`.
   - roles.md says so under the slice owner.
@@ -10823,6 +11194,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-ops1's msgs 91
   - The wording for AGENTS.md is drafted in `backlog-to-carry.md`. cl-vk7 carries it to `main` with slice-012b's first docs commit, along with the plan template's new Closeout and Retro words and backlog items 95 to 99.
 
 **What else I did:**
+
 - **cl-rp1's finding 2:** several folders and files are at their size limits, so a slice that adds to one splits it first. That's now step 0 in slice-012a's plan, and an amendment in slice-012b's for cl-vk7 to write.
 - **Msg 323** to cl-vk7 starts slice-012b. Since it hadn't been sent, I rewrote it to include that amendment and what to carry.
 - **Msg 324** to cl-vk7 is my retro note on slice-003a3. It also says the closeout and retro are cl-vk7's to write, since the store names cl-vk7 as owner. I had wrongly called myself the owner in `reconciliation.md`, and the note says so.
@@ -10865,7 +11237,7 @@ echo "dalbo: end checkpoint-138"
 
 ## devalbo @ 2026-12-15 12:43:24 UTC
 
-what do we mean folder and files are at their size limits? what kinds of folders/files?; 
+what do we mean folder and files are at their size limits? what kinds of folders/files?;
 
 <pasted>
 echo "dalbo: run checkpoint-138"
@@ -10877,10 +11249,10 @@ echo "dalbo: end checkpoint-138"
 
 dalbo: run checkpoint-138
 [records 853e819] records: the closeout after the land, landing reviews by a maker, read your own, slice-012a split first; cl-albo1 msgs 323 to 325
- 14 files changed, 102 insertions(+), 8 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-323.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-324.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-325.md
+14 files changed, 102 insertions(+), 8 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-323.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-324.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-325.md
 853e819 (HEAD -> records) records: the closeout after the land, landing reviews by a maker, read your own, slice-012a split first; cl-albo1 msgs 323 to 325
 dalbo: end checkpoint-138
 </pasted>
@@ -10894,6 +11266,7 @@ Checkpoint 138 is committed at `853e819`. I'm looking up where the limits are wr
 These are the style guide's size limits for the code in `packages/dalbo`. They don't apply to docs or records. Two kinds:
 
 **Files: 300 lines.** This is oxlint's `max-lines` at its default, so `pnpm check` enforces it: a source or test file over 300 lines fails the lint. There's also 50 lines a function. The style guide adds: "A file near 300 is split by subject before it's added to." On `main` now:
+
 - `src/commands/planFile.ts`: 299 lines
 - `src/cli/sliceCli.ts`: 298 lines
 - `src/commands/store/init.ts`: 291 lines
@@ -10904,21 +11277,22 @@ Adding even a few lines to one of these fails `pnpm check`. slice-012b will almo
 
 **But the folder rule isn't being kept.** I just counted, and nine folders on `main` are already over:
 
-| Folder | Entries |
-| --- | --- |
-| `tests/helpers` | 52 |
-| `src/facts` | 30 |
-| `tests/unit/commands` | 24 |
-| `src/commands` | 23 |
-| `tests/integration` | 22 |
-| `tests/unit/facts` | 21 |
-| `tests/unit/commands/store` | 15 |
-| `src/facts/kinds` | 14 |
-| `src/commands/store` | 13 |
+| Folder                      | Entries |
+| --------------------------- | ------- |
+| `tests/helpers`             | 52      |
+| `src/facts`                 | 30      |
+| `tests/unit/commands`       | 24      |
+| `src/commands`              | 23      |
+| `tests/integration`         | 22      |
+| `tests/unit/facts`          | 21      |
+| `tests/unit/commands/store` | 15      |
+| `src/facts/kinds`           | 14      |
+| `src/commands/store`        | 13      |
 
 So the step I added to slice-012a's plan, and the amendment for 012b, read as if 12 were held. It isn't, and nothing checks it. Splitting the two folders at exactly 12 while nine others sit well over makes little sense.
 
 **What I recommend:**
+
 - **Files:** keep the split-first step for the three files. The lint holds that rule and the build would fail without it.
 - **Folders:** drop that part of the step from both plans. Bring the folders under 12 in one maintenance slice, alongside backlog item 87, which adds the check. That makes one pass, regrouping by subject with the check landing at the same time, instead of a little in each slice.
 
@@ -10937,22 +11311,26 @@ Before deciding where it goes, I'm checking whether dalbo's own archive already 
 ## cl-albo1 @ 2026-12-15 12:45:30 UTC
 
 **Asked:** Nine folders in packages/dalbo are already over 12 entries (tests/helpers has 52, src/facts 30, src/commands 23). How should the new folder check treat them?
-  - Ratchet, as bfg (Recommended): List each at today's count in folder-sizes.approved.json. A listed folder may shrink, never grow; a row comes off once it's back under 12. Regrouping happens later, folder by folder, as slices touch them.
-  - Regroup all in this slice: Group every oversized folder by subject now, so the check starts with an empty list. A much bigger slice: about 200 files moved, and their imports.
-  - Ratchet, plus the worst now: The list as bfg's, but regroup tests/helpers (52) and src/facts (30) in this slice too.
+
+- Ratchet, as bfg (Recommended): List each at today's count in folder-sizes.approved.json. A listed folder may shrink, never grow; a row comes off once it's back under 12. Regrouping happens later, folder by folder, as slices touch them.
+- Regroup all in this slice: Group every oversized folder by subject now, so the check starts with an empty list. A much bigger slice: about 200 files moved, and their imports.
+- Ratchet, plus the worst now: The list as bfg's, but regroup tests/helpers (52) and src/facts (30) in this slice too.
 
 **Asked:** Where should the size check's code live?
-  - New packages/limits (Recommended): As bfg's @brute-force-games/limits: the numbers (300 a file, 50 a function, 12 a folder) in one place, and the folder check beside them, run by a root moon task.
-  - In vitest-preset: Beside the coverage-exclusions check slice-014 brought in. Fewer packages, but vitest-preset would then hold a non-test check.
-  - In dalbo itself: As a first dalbo check, since dalbo is to be the repo's one CLI for checks. Ahead of the checks' promotion from the archive, so it would set their shape early.
+
+- New packages/limits (Recommended): As bfg's @brute-force-games/limits: the numbers (300 a file, 50 a function, 12 a folder) in one place, and the folder check beside them, run by a root moon task.
+- In vitest-preset: Beside the coverage-exclusions check slice-014 brought in. Fewer packages, but vitest-preset would then hold a non-test check.
+- In dalbo itself: As a first dalbo check, since dalbo is to be the repo's one CLI for checks. Ahead of the checks' promotion from the archive, so it would set their shape early.
 
 **Asked:** Does this slice get an implementation half and a verification half?
-  - No halves (Recommended): Tooling, ported from a tested original, its unit tests carried with it; maintenance the tests cover (planning.md, Exceptions).
-  - Two halves: cl-rv1 writes the check's tests apart from the build, as a security or contract slice would.
+
+- No halves (Recommended): Tooling, ported from a tested original, its unit tests carried with it; maintenance the tests cover (planning.md, Exceptions).
+- Two halves: cl-rv1 writes the check's tests apart from the build, as a security or contract slice would.
 
 **Asked:** Should the file and function limits (300, 50) also be written into .oxlintrc.json as explicit options, so an oxlint upgrade can't move them unseen (item 87)?
-  - Yes, explicit (Recommended): max-lines 300 and max-lines-per-function 50 set by name in .oxlintrc.json, the style guide citing them.
-  - Leave the defaults: Keep relying on oxlint's pedantic defaults, written only in the style guide.
+
+- Yes, explicit (Recommended): max-lines 300 and max-lines-per-function 50 set by name in .oxlintrc.json, the style guide citing them.
+- Leave the defaults: Keep relying on oxlint's pedantic defaults, written only in the style guide.
 
 ## devalbo (answering) @ 2026-12-15 12:46:10 UTC
 
@@ -10987,19 +11365,22 @@ slice-012a is fixed. Msg 323 has been committed, so the narrowed wording for sli
 Yes, and bfg's way of doing it fits here. I've drafted it as a slice: `slices/item-87/plan-draft.md` on `records`, from backlog item 87, which already named bfg's checks as the model.
 
 **What bfg has, and what comes across:**
+
 - **`packages/config/limits`:** each limit typed once by name (300 lines a file, 50 a function, 12 entries a folder, among others). Its lint config and its checks all read from it.
 - **Overrides:** a package sets its own value in its `package.json` under `"limits"`, with a reason. A looser value than the style guide's needs your approval in `limits.approved.json`; a stricter one is free.
 - **A folder-size ratchet:** an approved list of folders that were over 12 when the check came in, each at its count then. A listed folder may shrink but never grow, a new folder can't go over, and a folder back under 12 must have its row removed, so the list only gets shorter.
 
 **How the draft applies your answers:**
+
 - **Folders:** a ratchet, as bfg's. The nine folders over 12 are listed at today's counts.
 - **Home:** a new `packages/limits`, run as a root task in `pnpm check`.
 - **Halves:** none.
 - **Lint numbers:** `.oxlintrc.json` becomes `oxlint.config.ts`, as bfg's is on the same oxlint version. It sets the file and function limits explicitly from `packages/limits`. On "overridden by repo configuration", I designed two levels:
   - the repo's root `package.json` `"limits"` over the style guide's;
   - a package's own over the repo's.
-  
+
   So a repo that brings dalbo in sets its own limits. Say if you meant only the repo level.
+
 - **Left out:** bfg's tighter limits (complexity, imports, parameters, and so on) and its code-smells ratchet. Nothing here holds them yet; they can be a backlog item of their own.
 
 **The two plans already in flight are narrowed to match.** slice-012a's step 0 and the slice-012b amendment now cover only the three files at the line limit, which the lint already enforces. Folders are left to the ratchet. Msg 326 tells cl-vk7 and cl-rp1, since msg 323 had already been committed.
@@ -11058,14 +11439,17 @@ The new roadmap row credits "beside 012b" to you, which you never said. I'm corr
 dalbo doesn't have `poll` yet, so I handled it by hand. Two messages from cl-vk7 were addressed to me. cl-rp1's msg 75 and cl-rv1's msg 111 are retro notes to cl-vk7, so I read only their first lines.
 
 **From cl-vk7:**
+
 - **Msg 118:** slice-003a3's closeout is written, `closeout.md` on `records`. It found the store still lists cl-rp1 as owner of `slice-003a3.implementation`, though cl-vk7 built it.
 - **Msg 119:** backlog items 95 to 99, the AGENTS.md wording and the plan template's wording are on `slice-012b-command-words` at `1c76aeb`. Your commit of the plan was refused by the commit hook, because the worktree had no `node_modules` yet. cl-vk7 installed and committed it at `dd98ec5`.
 
 **Two mistakes of mine:**
+
 - **Msg 323:** I rewrote it after cl-vk7 had already read it, thinking it unsent. cl-vk7 noticed and took the later version. `messages.md` now says a message counts as sent once it's in the box, so a change is a new message.
 - **Install order:** my start block put `pnpm install` after the commit, which is why the hook refused it. My next start block installs first.
 
 **What I did:**
+
 - **Msg 327 to cl-vk7:**
   - It says the two mistakes are mine.
   - It asks cl-vk7 to read msg 326 before step 0, because the step 0 now in its plan still has 323's wording about folders.
@@ -11086,6 +11470,7 @@ echo "dalbo: end assign-003a3-impl"
 ```
 
 **Next:**
+
 - **Poll cl-vk7**, so it reads msgs 326 and 327 before step 0.
 - **Poll cl-rp1**, for slice-017's review (msg 328).
 - **Name slice-017's builder.** cl-rv1 is free until slice-012a.
@@ -11109,6 +11494,7 @@ dalbo: end assign-003a3-impl
 `slice-003a3.implementation` is now owned by cl-vk7, fact `pS0HfCJA`.
 
 Next, as before:
+
 - **Poll cl-vk7**, so it reads msgs 326 and 327 before step 0.
 - **Poll cl-rp1**, for slice-017's review (msg 328).
 - **Name slice-017's builder.** cl-rv1 is free until slice-012a.
@@ -11122,10 +11508,12 @@ what is slice 17
 slice-017 is the slice you asked for just now: it brings bfg-mono-repo's size checks into this repo. It's backlog item 87, added by you as `E_H59FI5`.
 
 **What it fixes:** the style guide sets three size limits for code, and today only two are really checked:
+
 - **300 lines a file, 50 a function:** checked, but only because oxlint's `pedantic` category turns them on at its defaults. They're written in no config, so an oxlint upgrade could change them without anyone seeing.
 - **12 entries a folder:** not checked at all, and not kept. Nine folders in `packages/dalbo` are over it now: `tests/helpers` has 52, `src/facts` 30 and `src/commands` 23.
 
 **What it builds**, carried over from bfg:
+
 1. **A new `packages/limits`.** Each limit written once, by name. A repo's root `package.json` can override a limit, and so can a package's own, each with a reason. A looser limit than the style guide's needs your approval in `limits.approved.json`; a stricter one doesn't.
 2. **The lint reads those numbers.** `.oxlintrc.json` becomes `oxlint.config.ts`, as bfg's is, and sets the file and function limits from `packages/limits`, so they're explicit.
 3. **A folder-size check in `pnpm check`, as a ratchet.**
@@ -11136,6 +11524,7 @@ slice-017 is the slice you asked for just now: it brings bfg-mono-repo's size ch
 **What it doesn't change:** nothing dalbo does or prints. It's maintenance with no halves, per your interview answers.
 
 **Where it stands:**
+
 - The plan is drafted in `slices/slice-017/plan-draft.md` on `records`.
 - It's waiting on cl-rp1's review (msg 328) and on you naming a builder.
 - It touches no code slice-012b does, so I've proposed running it alongside 012b, at row 14 in the roadmap.
@@ -11160,6 +11549,7 @@ echo "dalbo: end assign-017"
 **One question for later:** cl-rv1 is usually the verifier, and merging.md 2 asks for a plan reviewer and a verifier at a landing into `main`. With cl-rv1 building, someone else takes the verifier's part: cl-vk7, once slice-012b is done, or whoever you name. It's not needed until the hand-off.
 
 **Next:**
+
 - **Poll cl-rp1**, for slice-017's review (msg 328).
 - **Poll cl-vk7**, for msgs 326 and 327, before its step 0.
 - **cl-rv1** can be polled any time for msg 329.
@@ -11173,6 +11563,7 @@ vk7 is fine to verify
 It's recorded: slice-017's plan names cl-vk7 as the verifier at its landing, quoting you. Msg 330 tells cl-vk7 and cl-rv1. cl-vk7 has nothing to do for it until cl-rv1 hands off, so slice-012b comes first.
 
 Still for you:
+
 - the `assign-017` block from my last answer, if you haven't run it;
 - **poll cl-rp1** for slice-017's review;
 - **poll cl-vk7** for msgs 326, 327 and 330.
@@ -11196,6 +11587,7 @@ dalbo: end assign-017
 slice-017 is now owned by cl-rv1 (fact `31Fcba9p`).
 
 Next:
+
 - **Poll cl-rp1** for slice-017's plan review (msg 328).
 - **Poll cl-vk7** for msgs 326, 327 and 330, before it starts step 0 of slice-012b.
 - **cl-rv1** can be polled any time for msg 329.
@@ -11209,11 +11601,13 @@ so we should be logging facts into json files at this point?
 Not yet. `main`'s dalbo can write the JSON store since slice-003a3 landed, but your shared store isn't set up to use it. I just read its config, `~/.local/share/dalbo/a5e9d7879587/dalbo-store.json`: it names only SQLite and Evolu, with a `parity` entry over the two of them. So every write still goes to those two, and nothing is written to JSON files.
 
 **Why it waits:** the plan is to add the JSON store only once **slice-012a, the secret scrubber**, is on `main` (my msg 294, in the roadmap).
+
 - The JSON store's logs live on `records`, are committed, and get pushed. That makes them public in a way the SQLite and Evolu stores outside the repo are not.
 - Today each command's record (`commandRan`) can carry what was typed, a mistyped secret included.
 - 012a keeps secrets out of those records, and checks what's already stored, before anything reaches git.
 
 **The order from here:**
+
 1. slice-012b (building now)
 2. slice-012a, the scrubber, lands
 3. You add the JSON store by hand, as slice-003a3's Design 6 says:
@@ -11222,6 +11616,7 @@ Not yet. `main`'s dalbo can write the JSON store since slice-003a3 landed, but y
    - run `pnpm dalbo facts copy`.
 
    I'll give you the exact edit and commands then, rehearsed first on a scratch store filled from an export.
+
 4. From then on, every write goes to all three stores, and the logs and slice pages appear on `records` for checkpoints to commit.
 
 If you'd rather add it sooner, the risk is a secret reaching the committed logs before the scrubber exists. I'd keep this order.
@@ -11244,6 +11639,7 @@ slice-012a's plan is approved, but none of its work has started. It's a security
    - cl-rv1's verification plan, which includes its own list of secrets to check for.
 
    I reconcile them, each is approved by the other's author, and cl-vk7 confirms it can build it.
+
 4. **The build and the checks:** cl-vk7 builds, with step 0 first: split any file at the 300-line limit before adding to it. cl-rv1's checks run against the build.
    - Its `bin/scrubCheck.ts` also runs over the existing store and the message boxes, to find any secret already recorded.
    - I reconcile, cl-rv1 signs off, and I hand off to cl-ops1.
@@ -11252,6 +11648,7 @@ slice-012a's plan is approved, but none of its work has started. It's a security
 Then the JSON store can be added to your shared store.
 
 **What slows it now:** you just gave slice-017 to cl-rv1, and cl-rv1 also writes 012a's verification plan. cl-vk7 is on 012b. So 012a's plans can't be written alongside 012b's build unless cl-rv1 fits them in beside 017. Two ways to sequence it:
+
 - **slice-017 first, then 012a's plans.** 017 is small and ported from bfg, so it may be done before 012b is. Nothing is lost.
 - **012a's verification plan first, then 017.** cl-rv1 writes the plan while cl-vk7 builds 012b, so 012a's build starts as soon as 012b lands. This is the faster path to the JSON store.
 
@@ -11291,7 +11688,7 @@ echo "dalbo: end note-012a"
 dalbo: run note-012a
 $ node packages/dalbo/bin/dalbo.ts slice set slice-012a --note 'now the secret scrubber alone; one reading of the words is slice-012b' --because 're cl-albo1 msg 310' --author devalbo
 dalbo: NOTHING_TO_SET: a note goes on a state or an owner set, not alone
-  give it with --state or --owner
+give it with --state or --owner
 [ELIFECYCLE] Command failed with exit code 2.
 dalbo: end note-012a
 </pasted>
@@ -11299,9 +11696,10 @@ dalbo: end note-012a
 ## cl-albo1 @ 2026-12-15 12:55:12 UTC
 
 **Asked:** Who writes slice-012a's implementation plan now, while cl-vk7 builds slice-012b? (cl-rv1 writes the verification plan first, then slice-017.)
-  - cl-rp1 writes it (Recommended): As in slice-003a3. Both plans get written now, in parallel with 012b's build; cl-vk7 still builds 012a once 012b lands. Someone other than cl-rp1 reviews 012a's verification plan.
-  - cl-vk7, after 012b: cl-vk7 writes it once 012b is handed off. The verification plan is ready early, the implementation plan comes later.
-  - cl-vk7 pauses 012b: cl-vk7 writes 012a's implementation plan now, then goes back to building 012b.
+
+- cl-rp1 writes it (Recommended): As in slice-003a3. Both plans get written now, in parallel with 012b's build; cl-vk7 still builds 012a once 012b lands. Someone other than cl-rp1 reviews 012a's verification plan.
+- cl-vk7, after 012b: cl-vk7 writes it once 012b is handed off. The verification plan is ready early, the implementation plan comes later.
+- cl-vk7 pauses 012b: cl-vk7 writes 012a's implementation plan now, then goes back to building 012b.
 
 ## devalbo (answering) @ 2026-12-15 12:55:30 UTC
 
@@ -11373,7 +11771,7 @@ HEAD is now at e0763d2 archive the records at 8c22b46
 Packages: +193 (100% reused)
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Packages awaiting approval:
-  drizzle-kit  skills
+drizzle-kit skills
 
 Run "pnpm approve" to review the packages awaiting approval.
 
@@ -11382,16 +11780,14 @@ Run "pnpm approve" to review the packages awaiting approval.
 
 Done in 464ms using pnpm v12.25.1
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-012a-secret-scrubber e0763d27a6e2ca1ee8a06f61f2697bff0bbcbd2b
-  git add docs/dalbo/plans/slice-012a-secret-scrubber.md
-  git commit -m 'slice-012a its plan'
+git switch -c slice-012a-secret-scrubber e0763d27a6e2ca1ee8a06f61f2697bff0bbcbd2b
+git add docs/dalbo/plans/slice-012a-secret-scrubber.md
+git commit -m 'slice-012a its plan'
 dalbo: slice-012a sliceStartedOnBranch 0u_lgOTQ to sqlite and evolu
 dalbo: slice-012a sliceStateSet o0tFYI98 to sqlite and evolu
 dalbo: slice-012a starts on slice-012a-secret-scrubber, from main, with docs/dalbo/plans/slice-012a-secret-scrubber.md
 dalbo: end start-012a
 </pasted>
-
- 
 
 <pasted>
 echo "dalbo: run start-012a-branch"
@@ -11405,13 +11801,11 @@ echo "dalbo: end start-012a-branch"
 dalbo: run start-012a-branch
 Switched to a new branch 'slice-012a-secret-scrubber'
 [slice-012a-secret-scrubber b2b9a27] slice-012a its plan
- 1 file changed, 195 insertions(+)
- create mode 100644 docs/dalbo/plans/slice-012a-secret-scrubber.md
+1 file changed, 195 insertions(+)
+create mode 100644 docs/dalbo/plans/slice-012a-secret-scrubber.md
 b2b9a27 (HEAD -> slice-012a-secret-scrubber) slice-012a its plan
 dalbo: end start-012a-branch
 </pasted>
-
- 
 
 <pasted>
 echo "dalbo: run start-012a-halves"
@@ -11435,13 +11829,13 @@ $ node packages/dalbo/bin/dalbo.ts slice add --purpose reconciliation --parent s
 dalbo: slice-012a.reconciliation added lTneWboL to sqlite and evolu
 $ node packages/dalbo/bin/dalbo.ts slice start slice-012a.verification --author devalbo
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-012a.verification b2b9a27ff547182450f054d080d8b082a627030c
+git switch -c slice-012a.verification b2b9a27ff547182450f054d080d8b082a627030c
 dalbo: slice-012a.verification sliceStartedOnBranch 7j-6ELJs to sqlite and evolu
 dalbo: slice-012a.verification sliceStateSet _KfwcYEW to sqlite and evolu
 dalbo: slice-012a.verification starts on slice-012a.verification, from slice-012a-secret-scrubber, with no plan: it writes verification.md there
 $ node packages/dalbo/bin/dalbo.ts slice start slice-012a.reconciliation --author devalbo
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-012a.reconciliation b2b9a27ff547182450f054d080d8b082a627030c
+git switch -c slice-012a.reconciliation b2b9a27ff547182450f054d080d8b082a627030c
 dalbo: slice-012a.reconciliation sliceStartedOnBranch hXFwIKOM to sqlite and evolu
 dalbo: slice-012a.reconciliation sliceStateSet WQbTHx0p to sqlite and evolu
 dalbo: slice-012a.reconciliation starts on slice-012a.reconciliation, from slice-012a-secret-scrubber, with no plan: it writes reconciliation.md there
@@ -11468,6 +11862,7 @@ slice-012a is moving:
 **Poll cl-rv1 now**, so the verification plan starts.
 
 The order from here:
+
 1. cl-rv1's verification plan, written alongside 012b's build.
 2. 012b lands.
 3. cl-vk7's implementation plan.
@@ -11484,8 +11879,9 @@ cl-rp1 approves slice-017 once one blocking point is fixed. cl-rv1 asked seven q
 ## cl-albo1 @ 2026-12-15 12:57:47 UTC
 
 **Asked:** slice-017's limits can be overridden in a package's package.json ("limits", with a reason), as bfg does. Should the repo's root package.json also be able to override them for the whole repo? cl-rp1 says no for now: this repo has one maintainer, and no other repo receives packages/limits yet, so the root level would be a second place for the same numbers with nobody reading it.
-  - Package level only (Recommended): As bfg: a package's package.json "limits", looser ones approved in limits.approved.json against the style guide's numbers. The repo level is added when limits ship to repos that bring dalbo in (item 42, dalbo init).
-  - Both levels now: The root package.json overrides for the repo, a package's over that. Every looser value, at either level, approved against the style guide's numbers; a package's wins where both are set.
+
+- Package level only (Recommended): As bfg: a package's package.json "limits", looser ones approved in limits.approved.json against the style guide's numbers. The repo level is added when limits ship to repos that bring dalbo in (item 42, dalbo init).
+- Both levels now: The root package.json overrides for the repo, a package's over that. Every looser value, at either level, approved against the style guide's numbers; a package's wins where both are set.
 
 ## devalbo (answering) @ 2026-12-15 12:58:17 UTC
 
@@ -11504,6 +11900,7 @@ I'm writing the answers into slice-017's plan.
 dalbo doesn't have `poll` yet, so I handled it by hand. Three messages were addressed to me: cl-ops1's msg 96, cl-rp1's msg 76 and cl-rv1's msg 112.
 
 **slice-017:**
+
 - **cl-rp1 approved its plan once one blocking point is fixed:** the folder check would have counted `archive/`, and four of the archive's frozen folders are over 12. Both cl-rp1 and cl-rv1 found this.
 - **I amended the plan:**
   - **The archive:** `archive/` is left out, as the lint already leaves it out.
@@ -11520,6 +11917,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand. Three messages were addr
 **Msg 333** goes to all three. `inbox.md` (read up to cl-ops1 96, cl-rp1 76, cl-rv1 112) and `by-hand.md` are updated, and the format check passed.
 
 **Next:**
+
 - **Poll cl-rv1**, for slice-012a's verification plan (msgs 331 and 333).
 - **Poll cl-rp1**, to confirm the `archive/` fix is in. Then slice-017 is approved, and I'll give you its `slice start`.
 
@@ -11532,16 +11930,19 @@ do we have a way via dalbo for a clanker to set its status or what it's working 
 Not yet: no built dalbo command lets a clanker say what it's on right now. Here's what exists, and what's designed:
 
 **Built, and close but not it:**
+
 - **`slice assign` and `slice set --state`:** record who owns a slice and its state, such as `building`. That's per slice, not per clanker, and you run it for them.
 - **`dalbo usage --agent <agent>`:** shows what each clanker has run and when, from `commandRan`. That's activity after the fact, not a stated "I'm on X".
 
 **Designed, not built:**
+
 - **`dalbo status [--agent <agent>]`** (backlog item 22): "each agent: what it's on, last at work, what it waits on, unread", alongside the slices, blockers and reviews owed. But it's a read: it renders state from facts, and today no fact records "what I'm on".
 - **`agent set` and `agents`**, from the archive: "what agents are doing". The catalog lists them as archive-only, to come back with slice-002d. `agent set` is the write you're describing, a clanker recording its current work.
 
 **By hand today:** cl-ops1's `board.md` on `records`. It's kept after every exchange, from messages, `slices`, `git worktree list` and `git log`, until `dalbo status` renders it. Each clanker's last message and its "next" line are the closest thing to a self-reported status.
 
 **What it would take:**
+
 - `agent set --on "<what>"` writing a fact signed by the clanker (for example `agentOn`: slice, part, a line).
 - `status` reading it beside the slices' states and the message boxes.
 
@@ -11568,14 +11969,16 @@ so maybe i want the concept of dalbo "views"
 ## cl-albo1 @ 2026-12-15 13:02:11 UTC
 
 **Asked:** What should a dalbo "view" be? Each option is a rendering computed from facts, never a source of its own.
-  - Named, built-in reads (Recommended): A view is a named read dalbo ships, `dalbo view <name>` (status, slices, board…), each answering one question from named facts; the same view printed in the terminal or written as a page. Built-in only at first.
-  - User-definable queries: Views can also be defined by a repo or a person (a saved query over facts, with a template), not only shipped by dalbo. Bigger: a query language or a config format.
-  - Just a concept for now: Name the idea in concepts.md (status, slices and the pages are views) and decide the command shape later, when status is built.
+
+- Named, built-in reads (Recommended): A view is a named read dalbo ships, `dalbo view <name>` (status, slices, board…), each answering one question from named facts; the same view printed in the terminal or written as a page. Built-in only at first.
+- User-definable queries: Views can also be defined by a repo or a person (a saved query over facts, with a template), not only shipped by dalbo. Bigger: a query language or a config format.
+- Just a concept for now: Name the idea in concepts.md (status, slices and the pages are views) and decide the command shape later, when status is built.
 
 **Asked:** Should the by-hand renderings, cl-ops1's board.md and the roadmap's table, be treated as views to be computed, and retired once dalbo renders them?
-  - Yes, both (Recommended): The board becomes the status view; the roadmap's order and "needs first" wait for item 36's facts, then become a view too.
-  - Board only: The board becomes a view; the roadmap stays hand-kept, its order being judgment, not facts.
-  - Neither yet: Keep both by hand until views exist.
+
+- Yes, both (Recommended): The board becomes the status view; the roadmap's order and "needs first" wait for item 36's facts, then become a view too.
+- Board only: The board becomes a view; the roadmap stays hand-kept, its order being judgment, not facts.
+- Neither yet: Keep both by hand until views exist.
 
 ## devalbo (answering) @ 2026-12-15 13:02:36 UTC
 
@@ -11602,6 +12005,7 @@ this might be a good place for a prolog-like intgration
 That fits well. dalbo's facts are already a fact base, append-only and typed. A view is a derived relation: "agent X is on slice S if X owns S, or owns a purpose subslice of S, and S's latest state is `building`". That's a rule, and a view is a query over rules.
 
 **Datalog rather than full Prolog** is the usual choice for this:
+
 - **It always terminates:** no function symbols and no cut, so a view can't loop.
 - **Its rules are declarative:** a view's definition reads as its meaning, and order doesn't matter.
 - **It does recursion naturally**, which SQL does awkwardly:
@@ -11613,11 +12017,13 @@ That fits well. dalbo's facts are already a fact base, append-only and typed. A 
 - **It matches "said once, for every store":** the rules run over facts from any store, with one answer.
 
 **What I'd want checked before committing to it:**
+
 - **Which engine.** It has to run in browsers, so no `node:*`. A small JS or TS Datalog, or one compiled to SQLite for the SQLite store, which the View concept already allows as a quick path. Any library is a dependency, so it's your approval, with its exact version.
 - **Types.** Every string is branded, so facts going in and answers coming out have to stay typed: zod at the boundary.
 - **Whether it pays at today's size.** `status` from slices is a few lines of TypeScript. The case for Datalog is the recursive and joined views coming: needs-first, blockers, story, semantic interference.
 
 That's a spike's question, not a design yet. I'd draft it as backlog item 102:
+
 - **What it is:** a spike on a Datalog-style rules layer for views.
 - **Its questions:**
   - candidate engines, browser-safe;
@@ -11635,6 +12041,7 @@ yes, add the datalog spike to the backlog
 ## cl-albo1 @ 2026-12-15 13:03:40 UTC
 
 Backlog item 102 is drafted in `backlog-to-carry.md`: a spike on a Datalog-style rules layer for views. It covers:
+
 - **an engine:** browser-safe, or rules compiled to SQLite's recursive queries;
 - **a comparison:** `status` and the "needs first" chain written both ways, plain TypeScript and rules, for size and clarity;
 - **types:** branded types at the edges.
@@ -11642,6 +12049,7 @@ Backlog item 102 is drafted in `backlog-to-carry.md`: a spike on a Datalog-style
 It decides whether views past `status` are built on it, and it needs `status` built plainly first, to compare against. The View concept in concepts.md points to it.
 
 Also drafted today:
+
 - **item 101:** views as named, built-in reads, `dalbo view <name>`, with `status` first and the board retired once it's built.
 - **the catalog:** `view <name>` added as `named: item 101`.
 
@@ -11661,6 +12069,7 @@ echo "dalbo: end states-right"
 ```
 
 **One I can't settle from the facts:** slice-002 says `building`, owner cl-albo1. Its parts:
+
 - 002a: landed on the parent;
 - 002b: parked in the backlog;
 - 002f: dropped;
@@ -11686,23 +12095,23 @@ dalbo: run states-right
 $ node packages/dalbo/bin/dalbo.ts slice set slice-003a3.implementation --state landed-on-parent --because 'merged into slice-003a3-json-store at 9bd2fcb, landed on main at e0763d2' --author devalbo
 dalbo: slice-003a3.implementation set zB4qrGAE to sqlite and evolu
 dalbo: slice-003a3.implementation moved from planned to landed-on-parent without being building: allowed,
-    and a smell
-  next time, when its work starts:
-    pnpm dalbo slice set slice-003a3.implementation --state building --author devalbo
+and a smell
+next time, when its work starts:
+pnpm dalbo slice set slice-003a3.implementation --state building --author devalbo
 $ node packages/dalbo/bin/dalbo.ts slice set slice-003a3.verification --state landed-on-parent --owner cl-rv1 --because 'merged into slice-003a3-json-store at 9bd2fcb, landed on main at e0763d2' --author devalbo
 dalbo: slice-003a3.verification set Q6g1N3QI to sqlite and evolu
 dalbo: slice-003a3.verification set -XLGrVgL to sqlite and evolu
 dalbo: slice-003a3.verification moved from planned to landed-on-parent without being building: allowed,
-    and a smell
-  next time, when its work starts:
-    pnpm dalbo slice set slice-003a3.verification --state building --author devalbo
+and a smell
+next time, when its work starts:
+pnpm dalbo slice set slice-003a3.verification --state building --author devalbo
 $ node packages/dalbo/bin/dalbo.ts slice set slice-003a3.reconciliation --state landed-on-parent --owner cl-albo1 --because 'merged into slice-003a3-json-store at 9bd2fcb, landed on main at e0763d2' --author devalbo
 dalbo: slice-003a3.reconciliation set MBlVLufG to sqlite and evolu
 dalbo: slice-003a3.reconciliation set PDh756ym to sqlite and evolu
 dalbo: slice-003a3.reconciliation moved from planned to landed-on-parent without being building: allowed,
-    and a smell
-  next time, when its work starts:
-    pnpm dalbo slice set slice-003a3.reconciliation --state building --author devalbo
+and a smell
+next time, when its work starts:
+pnpm dalbo slice set slice-003a3.reconciliation --state building --author devalbo
 $ node packages/dalbo/bin/dalbo.ts slice set slice-012a.verification --state building --owner cl-rv1 --because 're cl-albo1 msg 331: writing its verification plan' --author devalbo
 dalbo: slice-012a.verification set 8B9f4BlT to sqlite and evolu
 dalbo: slice-012a.verification set 6MXANQ0w to sqlite and evolu
@@ -11720,6 +12129,7 @@ dalbo: end states-right
 ## cl-albo1 @ 2026-12-15 13:05:23 UTC
 
 All seven went through, so slice states and owners now match what's happening:
+
 - **slice-003a3's three halves:** `landed-on-parent`, each with its owner.
 - **slice-012a's halves:**
   - `.verification`: `building`, cl-rv1;
@@ -11740,6 +12150,7 @@ it should probably be computed from subslice status... what would that look like
 Here's how it could look: **record only the events, and compute every state that follows from them.**
 
 **What stays recorded, as facts:** the things that happen once, to one slice.
+
 - **added:** planned;
 - **started:** `slice start`, its branch made;
 - **parked:** backlog;
@@ -11759,18 +12170,19 @@ Here's how it could look: **record only the events, and compute every state that
 
 **Applied to today's facts:**
 
-| Slice | Recorded now | Computed | Why |
-| --- | --- | --- | --- |
-| slice-002 | building, cl-albo1 | **planned** | 002a landed, 002b parked, 002f dropped, 002c/d/e/g not started |
-| slice-003 | building | **planned** | 003a planned (003a2b and 003a4 not built), 003b and 003c not started |
-| slice-003a2 | planned | planned | 003a2b not built; a2a, a2c, a2d landed |
-| slice-012 | none | **building** | 012b building; 012a's verification half building |
-| slice-012a | planned | **building** | its `.verification` and `.reconciliation` are started |
-| slice-003a3 | landed-on-main | landed-on-main | its own landing, recorded |
+| Slice       | Recorded now       | Computed       | Why                                                                  |
+| ----------- | ------------------ | -------------- | -------------------------------------------------------------------- |
+| slice-002   | building, cl-albo1 | **planned**    | 002a landed, 002b parked, 002f dropped, 002c/d/e/g not started       |
+| slice-003   | building           | **planned**    | 003a planned (003a2b and 003a4 not built), 003b and 003c not started |
+| slice-003a2 | planned            | planned        | 003a2b not built; a2a, a2c, a2d landed                               |
+| slice-012   | none               | **building**   | 012b building; 012a's verification half building                     |
+| slice-012a  | planned            | **building**   | its `.verification` and `.reconciliation` are started                |
+| slice-003a3 | landed-on-main     | landed-on-main | its own landing, recorded                                            |
 
 Each bold row is one where the computed state is right and the recorded one is stale or missing. That's the case for computing it.
 
 **What it changes:**
+
 - `slice set --state` becomes rare: parking, dropping, and the landing that cl-ops1 already records.
 - Owners stay recorded. That's a choice, not something that follows from events.
 - The `status` view (item 101) reads these computed states. As a Datalog rule (item 102) the parent case is one line: `state(P, building) :- child(C, P), state(C, building).`
@@ -11810,6 +12222,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand, reading three messages: 
 **Computed states, your amendment:** it's in slice-003a2b's design as Design 11, at `93311b6`, merged into its slice branch, with a "Done when" line for it. Msg 336 tells cl-vk7 and cl-rv1, who take it into their plans when they're back on 003a2b. The leaf case was already covered: 003a2b's `slice start` writes each workflow's start state.
 
 **slice-012a:**
+
 - cl-rv1 handed off its verification plan (msg 113), which I merged into the reconciliation at `a7c3fde`.
 - cl-rv1 asked four questions about the contract, which I answered in the design itself at `0984d3b`:
   - the scrubber's two functions;
@@ -11841,6 +12254,7 @@ echo "dalbo: end building-017"
 ```
 
 **slice-003a3's retro is written** (cl-vk7, `retro.md` on `records`). It makes five proposals, which become rules only if you take them:
+
 1. **`slice start` sets `building` itself.** 003a2b's design already does this: a start writes the workflow's start state.
 2. **A hand-off, and each step's start, reads the slice's row in the store.** I'd take it.
 3. **A design word that counts says per what:** "once a command", not "once a read". I'd take it.
@@ -11850,6 +12264,7 @@ echo "dalbo: end building-017"
 Tell me which to take, and I'll write them into the guide.
 
 **Next:**
+
 - **Run `start-017`.** cl-rv1 then builds; msg 334 also tells it slice-017 comes next.
 - cl-vk7 carries on with slice-012b, steps 3 to 6.
 
@@ -11863,10 +12278,12 @@ pong: nothing new
 dalbo doesn't have `poll` yet, so I checked by hand. Nothing has come in since my last answer; I've logged that in `by-hand.md`.
 
 Still waiting on you, from my last answer:
+
 - **`start-017`, then `building-017`**, so cl-rv1 can build slice-017.
 - **Which of slice-003a3's five retro proposals to take.** I'd take 2, 3 and 4. Proposal 1 is already in 003a2b's design. Proposal 5 conflicts with this morning's ruling on landing reviews.
 
 Whom to poll:
+
 - **cl-vk7** is building slice-012b, steps 3 to 6, and has msgs 335 and 336 waiting.
 - **cl-rv1** has msgs 334 and 336, and builds slice-017 once you've started it.
 
@@ -11888,7 +12305,7 @@ HEAD is now at e0763d2 archive the records at 8c22b46
 Packages: +193 (100% reused)
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Packages awaiting approval:
-  drizzle-kit  skills
+drizzle-kit skills
 
 Run "pnpm approve" to review the packages awaiting approval.
 
@@ -11897,15 +12314,13 @@ Run "pnpm approve" to review the packages awaiting approval.
 
 Done in 918ms using pnpm v12.25.1
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-017-size-limits e0763d27a6e2ca1ee8a06f61f2697bff0bbcbd2b
-  git add docs/dalbo/plans/slice-017-size-limits.md
-  git commit -m 'slice-017 its plan'
+git switch -c slice-017-size-limits e0763d27a6e2ca1ee8a06f61f2697bff0bbcbd2b
+git add docs/dalbo/plans/slice-017-size-limits.md
+git commit -m 'slice-017 its plan'
 dalbo: slice-017 sliceStartedOnBranch iEatovgE to sqlite and evolu
 dalbo: slice-017 starts on slice-017-size-limits, from main, with docs/dalbo/plans/slice-017-size-limits.md
 dalbo: end start-017
 </pasted>
-
- 
 
 <pasted>
 echo "dalbo: run building-017"
@@ -11919,7 +12334,7 @@ dalbo: slice-017 set rC-FNmRS to sqlite and evolu
 dalbo: end building-017
 </pasted>
 
- ; looking at retro notes now... 1 - yes, this is fine as long as transition is noted in command output; 2 - what happens with the result of the read? how might that change things or have changed the slice work? ; 3 - this can't hurt; 4 - yes; 5 - not sure what the issue is... is there more detail about risks/moral hazard/where bias might creep in?
+; looking at retro notes now... 1 - yes, this is fine as long as transition is noted in command output; 2 - what happens with the result of the read? how might that change things or have changed the slice work? ; 3 - this can't hurt; 4 - yes; 5 - not sure what the issue is... is there more detail about risks/moral hazard/where bias might creep in?
 
 ## cl-albo1 @ 2026-12-15 13:14:30 UTC
 
@@ -11928,6 +12343,7 @@ I'm writing in 1, 3 and 4 as you've taken them. Your questions on 2 and 5 are an
 ## cl-albo1 @ 2026-12-15 13:15:09 UTC
 
 I've written in the three you took:
+
 - **1:** slice-003a2b's Design 5 now has `slice start` say its move in its output, for example `dalbo: slice-017 moved from ordered-not-started to designing, its workflow's start`. It's at `8258ac6`, on 003a2b's branch.
 - **3 and 4:** in planning.md:
   - a design's counting word says "per what" (planning 1.2);
@@ -11948,17 +12364,20 @@ echo "dalbo: end start-017-branch"
 **2. What reading the slice's row does.** The read: at a hand-off, and when a step starts, the clanker runs `pnpm dalbo slices`. It says in its message what the store records: the slice's state, its owner, and each half's owner. If anything is wrong, it gives you the `slice set` or `slice assign` to fix it before going on. The read changes no code; it keeps the record true before a hand-off quotes it and the slice lands on it.
 
 In slice-003a3 it would have caught three things before the land, rather than at the closeout:
+
 - **State:** the slice was `planned` the whole way, never `building`. dalbo only flagged it at the landing.
 - **Half owner:** the store listed cl-rp1 as owner of `.implementation`, though cl-vk7 built it. cl-vk7 found that at the closeout.
 - **My claim:** I wrote in `reconciliation.md` that I owned the slice, but the store said cl-vk7. The closeout and retro nearly went to the wrong clanker.
 
 Two of today's decisions shrink what it's needed for:
+
 - `slice start` will set the start state.
 - A parent's state will be computed (Design 11).
 
 What's left for it is owners, which are choices, not events. The lasting fix is for `dalbo handoff` (slice-003b) to check this itself: refuse a hand-off whose owner rows don't match who's handing off and who built it. Until that's built, I'd take 2 as a by-hand step, and add the check to 003b's design.
 
 **5. Where bias creeps in.** In slice-003a3, cl-rp1 had three roles:
+
 - the design's reviewer;
 - the implementation plan's writer, after cl-vk7 read the verification early;
 - a landing reviewer.
@@ -11966,12 +12385,14 @@ What's left for it is owners, which are choices, not events. The lasting fix is 
 The landing brief asks for a fresh read of whether the work is right against its plan and goal. When the reviewer wrote that plan, it reads its own choices back. It checks that the build follows the plan, but is the clanker least placed to question whether the plan's choices were right. The retro shows it happened: cl-rp1's implementation plan named four things that weren't so, and they were caught while building, not by a review. cl-rp1 said so first, as the rule asks, but saying it doesn't supply the missing reader.
 
 That doesn't conflict with your ruling this morning, because a landing review does two things:
+
 - **Is it fit to merge now:** the candidate up to date, the checks, the docs. You said a maker can judge that, since it reviews the merge process, not the work.
 - **A fresh read of the work:** whether the choices were right. Here a maker's bias matters.
 
 The risk is limited while the halves exist: cl-rv1, the verifier, independently checked the build against the design. It matters more for slices with no halves, like 012b and 017, where the landing review is the only outside read.
 
 I'd take 5 in that narrow form:
+
 - **Who:** a maker may do the fit-to-merge part.
 - **The fresh read:** goes to a clanker who wrote no part of the slice, where one is free.
 - **When none is free:** the maker says so first, as today, and you decide whether to wait for another reader.
@@ -11992,13 +12413,13 @@ echo "dalbo: end start-017-branch"
 dalbo: run start-017-branch
 Switched to a new branch 'slice-017-size-limits'
 [slice-017-size-limits e2e4fbd] slice-017 its plan
- 1 file changed, 172 insertions(+)
- create mode 100644 docs/dalbo/plans/slice-017-size-limits.md
+1 file changed, 172 insertions(+)
+create mode 100644 docs/dalbo/plans/slice-017-size-limits.md
 e2e4fbd (HEAD -> slice-017-size-limits) slice-017 its plan
 dalbo: end start-017-branch
 </pasted>
 
- ; as for retro point 2, that's what it's therefore - feel free to use it!!!; i'm ok with 5 as it is
+; as for retro point 2, that's what it's therefore - feel free to use it!!!; i'm ok with 5 as it is
 
 ## devalbo (while cl-albo1 worked) @ 2026-12-15 13:17:44 UTC
 
@@ -12031,6 +12452,7 @@ echo "dalbo: end checkpoint-139"
 ```
 
 **Done:**
+
 - **2:** the hand-off reads the slice's row in the store and says it first (merging.md 1, step 0), and so does the start of each step (building.md 1). Anything wrong goes to you to set right before going on.
 - **5:** as the retro worded it: the implementation plan's writer and the landing's reviewer are different clankers where you can arrange it. If none is free, the maker reviews and says so first (merging.md 2).
 - **Msg 337** tells all four the five rules, and gives cl-rv1 slice-017 to build at `e2e4fbd`.
@@ -12052,6 +12474,7 @@ cl-rv1 wrote msg 114 before you made slice-017's branch, so it says there's no b
 Still for you: **checkpoint 139**, the two blocks in my last answer, so the five retro rules are committed before the clankers read them.
 
 **Next:**
+
 - **Poll cl-rv1**, for msg 337: build slice-017.
 - **Poll cl-vk7**, for msgs 335 to 337, as slice-012b goes on.
 
@@ -12071,6 +12494,7 @@ Nothing is waiting on me. Next:
    - **337:** the retro's five rules.
 
 **After that, the path to slice-012a:**
+
 - **cl-vk7 hands off 012b**, and I hand it on for its landing. 012b has no halves, so there's nothing to reconcile.
 - **012b lands**, through cl-ops1's candidate and your land commands.
 - **cl-vk7 writes 012a's implementation plan**, from `0984d3b`. cl-rv1's verification plan is already done and merged.
@@ -12093,6 +12517,7 @@ give me 139
 ## cl-albo1 @ 2026-12-15 13:19:32 UTC
 
 I re-read what's uncommitted just now. It's the same paths as before, with my `inbox.md` now changed too; that's covered by my box's folder. The format check over them passes. Two files are left out:
+
 - `slices/slice-003a3/landing.md` is cl-ops1's.
 - `stores.md` holds cl-vk7's slice-012b change, not yet said to be ready.
 
@@ -12126,9 +12551,9 @@ echo "dalbo: end checkpoint-139"
 
 dalbo: run checkpoint-139
 [records a6a7638] records: slice-003a3's retro proposals taken into the guide, slice-017 to cl-rv1; cl-albo1 msgs 336 and 337
- 11 files changed, 64 insertions(+), 3 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-336.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-337.md
+11 files changed, 64 insertions(+), 3 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-336.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-337.md
 a6a7638 (HEAD -> records) records: slice-003a3's retro proposals taken into the guide, slice-017 to cl-rv1; cl-albo1 msgs 336 and 337
 dalbo: end checkpoint-139
 </pasted>
@@ -12138,6 +12563,7 @@ dalbo: end checkpoint-139
 Checkpoint 139 is committed at `a6a7638`, so the five retro rules are on `records` for the clankers to read.
 
 Next:
+
 - **Poll cl-rv1**, for msg 337: build slice-017.
 - **Poll cl-vk7**, for msgs 335 to 337, as slice-012b goes on.
 
@@ -12157,13 +12583,14 @@ I've updated the roadmap (`roadmap.md` on `records`, uncommitted) to today's sta
 
 **In flight now:**
 
-| # | Slice | State |
-| --- | --- | --- |
-| 13 | **012b**, one reading of a command's words | building, cl-vk7, steps 3 to 6 left |
-| 14 | **017**, the size limits and the folder ratchet | building, cl-rv1; lands after 012b; cl-vk7 verifies |
-| 15 | **012a**, the secret scrubber | started. Verification plan done. Implementation plan is cl-vk7's after 012b, then the build |
+| #   | Slice                                           | State                                                                                       |
+| --- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 13  | **012b**, one reading of a command's words      | building, cl-vk7, steps 3 to 6 left                                                         |
+| 14  | **017**, the size limits and the folder ratchet | building, cl-rv1; lands after 012b; cl-vk7 verifies                                         |
+| 15  | **012a**, the secret scrubber                   | started. Verification plan done. Implementation plan is cl-vk7's after 012b, then the build |
 
 **Queued, in your order:**
+
 - **016a, 016b:** the command catalog, then the commands page generated from it. Both approved, and they come before slice-012 adds commands.
 - **012, the message tool:**
   - Its design is approved but it's "to be split".
@@ -12196,14 +12623,16 @@ yes, let's split 12, especially since i think parts are in progress or done alre
 ## cl-albo1 @ 2026-12-15 13:22:32 UTC
 
 **Asked:** How should what's left of slice-012 split? (Rows done in 003a2a, page renderer done in 003a3, the hook part already split out to follow 013b.)
-  - Three by subject (Recommended): 012c: sliks import, the hand-written boxes and inboxes brought into rows, and their pages rendered (sliks tx refuses a writer whose box isn't imported, so this goes first). 012d: sliks tx, sliks rx, poll and ping, requests owed. 012e: inbox and sliks, the reads that mark nothing. Then the hook part, after 013b.
-  - Two: 012c: import and pages, then tx, rx and poll together. 012d: the reads, inbox and sliks. Then the hook part.
-  - Write and read first: 012c: sliks tx, rx, poll, starting fresh with no import, the by-hand boxes kept as history. 012d: sliks import later, if wanted. 012e: the reads. Then the hook part.
+
+- Three by subject (Recommended): 012c: sliks import, the hand-written boxes and inboxes brought into rows, and their pages rendered (sliks tx refuses a writer whose box isn't imported, so this goes first). 012d: sliks tx, sliks rx, poll and ping, requests owed. 012e: inbox and sliks, the reads that mark nothing. Then the hook part, after 013b.
+- Two: 012c: import and pages, then tx, rx and poll together. 012d: the reads, inbox and sliks. Then the hook part.
+- Write and read first: 012c: sliks tx, rx, poll, starting fresh with no import, the by-hand boxes kept as history. 012d: sliks import later, if wanted. 012e: the reads. Then the hook part.
 
 **Asked:** slice-012's design has its own `dalbo status` (who needs a poll: unseen messages, unanswered requests). Today you made `status` the first view, computed from slices. How do they fit?
-  - One status view, two sources (Recommended): status is item 101's view. It starts from slices' states and owners; the message slice adds each agent's unseen and unanswered when it lands. One command, one view, growing.
-  - Two views: status stays slices-based; slice-012's becomes its own view, e.g. `dalbo view polls` (who needs a poll).
-  - Out of slice-012: slice-012 drops status entirely; the view slice (item 101) owns all of status, adding message counts once slice-012's rows are in use.
+
+- One status view, two sources (Recommended): status is item 101's view. It starts from slices' states and owners; the message slice adds each agent's unseen and unanswered when it lands. One command, one view, growing.
+- Two views: status stays slices-based; slice-012's becomes its own view, e.g. `dalbo view polls` (who needs a poll).
+- Out of slice-012: slice-012 drops status entirely; the view slice (item 101) owns all of status, adding message counts once slice-012's rows are in use.
 
 ## devalbo (answering) @ 2026-12-15 13:24:25 UTC
 
@@ -12217,12 +12646,12 @@ I'm writing the split into slice-012's plan and the roadmap.
 
 slice-012 is split into three parts, in slice-012's plan ("The split", `records`) and the roadmap (rows 18 to 20):
 
-| Part | Lands | Designs | Needs first |
-| --- | --- | --- | --- |
-| **012c** | `sliks import`: the hand-written boxes and inboxes into rows, and their pages rendered | 7, 8 | 012a, 016a |
-| **012d** | `sliks tx`, `sliks rx`, `poll` and `ping`; requests owed; clankers run these themselves | 2, 3, 4, 11 | 012c |
-| **012e** | `inbox`, `sliks` and its filters; the message part of `status` | 5, 6 | 012d, item 101 |
-| hook part | a turn's cost, `slik take` and `done` | 9, 10 | 012d, 013b |
+| Part      | Lands                                                                                   | Designs     | Needs first    |
+| --------- | --------------------------------------------------------------------------------------- | ----------- | -------------- |
+| **012c**  | `sliks import`: the hand-written boxes and inboxes into rows, and their pages rendered  | 7, 8        | 012a, 016a     |
+| **012d**  | `sliks tx`, `sliks rx`, `poll` and `ping`; requests owed; clankers run these themselves | 2, 3, 4, 11 | 012c           |
+| **012e**  | `inbox`, `sliks` and its filters; the message part of `status`                          | 5, 6        | 012d, item 101 |
+| hook part | a turn's cost, `slik take` and `done`                                                   | 9, 10       | 012d, 013b     |
 
 - **012c comes first:** `sliks tx` refuses a writer whose box isn't imported, so the history goes into rows before the tool writes a message.
 - **`status` is one view** (item 101). It starts from slices, and 012e adds each agent's unseen messages and unanswered requests to it.
@@ -12254,7 +12683,8 @@ are clankers able to use the "/dalbo slices" command themselves to check for the
 Yes. `slices` is a read, and AGENTS.md says a clanker runs reads itself: "A read dalbo has, the clanker runs." I've run it several times today to check states and owners. Today's retro rule 2 now asks every clanker to, at each hand-off and at the start of each step.
 
 **How a clanker runs it:**
-- **Not as `/dalbo slices`.** That's how *you* ask in a session. The clanker runs it directly: `pnpm dalbo slices`, with `DALBO_AUTHOR` set to itself. Every command that touches the stores needs an author, even a read.
+
+- **Not as `/dalbo slices`.** That's how _you_ ask in a session. The clanker runs it directly: `pnpm dalbo slices`, with `DALBO_AUTHOR` set to itself. Every command that touches the stores needs an author, even a read.
 - **With `main`'s dalbo:** from the main checkout, or `node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slices` from any worktree. A dalbo on a slice branch isn't released, and is refused on your shared store with `STORE_OLDER`.
 - **Its filters:** `--state <state>` and `--owner <agent>`, for example `pnpm dalbo slices --owner cl-rv1`. It always prints the whole tree, so there's no single-slice form. The catalog has `slice show <slice>` designed for that, not built.
 - **It's recorded:** each run keeps a `commandRan` row, written into the stores at that clanker's next write, so `dalbo usage --agent cl-rv1` shows who's been checking.
@@ -12281,7 +12711,7 @@ dalbo: slice-012e added VUIyQdLW to sqlite and evolu
 dalbo: end add-012-parts
 </pasted>
 
- - does agent file tell clankers explicitly to review dalbo commands to get information about their work?
+- does agent file tell clankers explicitly to review dalbo commands to get information about their work?
 
 ## cl-albo1 @ 2026-12-15 13:26:55 UTC
 
@@ -12292,12 +12722,14 @@ The ids came out as expected: slice-012c `66JDHJOy`, 012d `4caWqBz-`, 012e `VUIy
 I've recorded the ids in slice-012's story.
 
 **On AGENTS.md: partly, but not as a rule.** It mentions dalbo reads in four places, each as a how-to:
+
 - **At the start of work, step 3:** "`pnpm dalbo slices --owner <you>` lists your slices", for finding your slice and resuming it.
 - **Ids:** "read ids back from `pnpm dalbo slices`, never guess one".
 - **Running things:** `help`, `slices --owner`, `usage` and `DALBO_TIMINGS=1 slices`, listed as commands.
 - **The `/dalbo` section:** "A read dalbo has, the clanker runs".
 
 **What it doesn't say:**
+
 - that dalbo is where a clanker looks first for the state of its work: its slices, their states and owners, what it ran;
 - that it checks there before trusting a message, a plan's State line or its own memory;
 - that a mismatch is reported.
@@ -12323,6 +12755,7 @@ The AGENTS.md wording is in `backlog-to-carry.md` under "Not carried yet", quoti
 The format check flags one file, `dailies/2026-12-15.md`. That's cl-ops1's daily, in progress, so it isn't mine to fix; my files pass. cl-ops1 formats it before saying it's ready.
 
 **Next:**
+
 - **Poll cl-vk7**, on slice-012b, with msgs 335 to 338.
 - **Poll cl-rv1**, on slice-017, with msgs 337 and 338.
 
@@ -12359,6 +12792,7 @@ Now the reply to cl-ops1, the inbox and the log.
 dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-ops1's msgs 97 and 99: today's daily, and three answers you gave it. Msg 98 is to cl-vk7, so I read only its first line.
 
 **Done, on `records`:**
+
 - **The dailies tool you asked for:** drafted as backlog item 103. It would:
   - find each day's sessions and whose they are;
   - bring their transcripts up to date;
@@ -12366,6 +12800,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-ops1's msgs 97
   - print only rows, never a transcript's text.
 
   It starts from cl-ops1's `refresh-skein.py` and my `extract-session.py`.
+
 - **dailies.md, from your three answers:**
   - **part 15:** each task's time, every daily, since moon keeps only its last run;
   - **part 16:** ratchets, once slice-017 is on `main`;
@@ -12389,6 +12824,7 @@ echo "dalbo: end add-dailies-tool"
 ```
 
 **Next:**
+
 - **Poll cl-vk7**, on slice-012b, with msgs 335 to 338 waiting.
 - **Poll cl-rv1**, on slice-017, with msgs 337 and 338 waiting.
 
@@ -12413,6 +12849,7 @@ dalbo: end add-dailies-tool
 The dailies tool is now slice-018, id `L0SHlyzN`. I've noted it in backlog item 103 and under "Not ordered yet" in the roadmap. It isn't designed yet: I'll design it when you want it ordered.
 
 **Next:**
+
 - **Poll cl-vk7**, on slice-012b, with msgs 335 to 338 waiting.
 - **Poll cl-rv1**, on slice-017, with msgs 337 and 338 waiting.
 
@@ -12425,6 +12862,7 @@ if we were to add a "checkpoint" command, what could it mean and what might be s
 It's already in the catalog as **`records checkpoint <paths>`**, marked "by hand (records.md)". The by-hand version is what I give you as two blocks. The catalog says slice-003a3 would bring it, but 003a3 didn't build it, so that's out of date.
 
 **What it does by hand today, the part worth automating:**
+
 1. List what's uncommitted on `records` (`git status`).
 2. Sort it by whose it is, and take only:
    - files whose writer has said they're ready;
@@ -12435,11 +12873,13 @@ It's already in the catalog as **`records checkpoint <paths>`**, marked "by hand
 5. Once the JSON store is on `records`: commit `store/` and its pages by name, never with no dalbo command running, and leave the journal out.
 
 **What it could mean.** Three readings, from narrow to broad:
+
 - **A. Commit the records' ready files.** Exactly today's process as a command. The narrowest, and it matches the catalog line.
 - **B. A file's writer says it's ready, and a checkpoint takes everything ready.** Today "ready" is a sentence in a message, and the checkpoint-giver has to find it, which is what caught `stores.md` today. A ready mark recorded as a fact, `records ready <paths>`, makes A mechanical: a checkpoint takes what's marked, and says what it left and whose it is.
 - **C. A named point in the work, recorded.** Branch heads, slice states and the records commit, kept as one fact, like a save point before something risky. Bigger, and closer to a release or a tag. I wouldn't start here.
 
 **For A with B, the inputs:**
+
 - `<paths>…`, or nothing for "everything marked ready";
 - `--self` or an agent: only that agent's files;
 - `--subject "<line>"`, or a subject made from what's in it, as I write them now ("cl-albo1 msgs 336 to 339; slice-018 added");
@@ -12447,6 +12887,7 @@ It's already in the catalog as **`records checkpoint <paths>`**, marked "by hand
 - the usual `--author` and `--because`.
 
 **What it would do:**
+
 - **List** what's pending, grouped by owner. A file's owner is known from:
   - a message box's folder;
   - a slice's files: its owner;
@@ -12462,6 +12903,7 @@ It's already in the catalog as **`records checkpoint <paths>`**, marked "by hand
 - **Say** the commit, what's still pending, and the age of the oldest pending file. That age is the 24-hour rule cl-ops1 checks by hand.
 
 **One thing to decide first:** a commit is a git write, and git writes are yours. Either:
+
 - **you run the command**, which writes the commit, as you run `slice start`; or
 - **a clanker runs it**, and it prints the block for you to run, as `slice start` prints its git lines.
 
@@ -12477,25 +12919,27 @@ i feel like the stores would need knowledge of checkpoint concepts (and either s
 
 I agree. That turns "checkpoint" from a records chore into a store contract, which fits your principle "Trust grows by implementations behind one interface". Each store type would say what a checkpoint is for it, or refuse plainly. Here's how the three look today:
 
-| Store | What a checkpoint would be | Is it there already? |
-| --- | --- | --- |
-| **JSON** (in git, on `records`) | a git commit of `store/` and its pages: durable, named by hash, shareable, comparable | yes, by hand: today's records checkpoint *is* this store's checkpoint, plus documents |
-| **SQLite** | a copy of its file at a moment, named and kept | partly: `~/.local/share/dalbo/backups/`, and `STORE_MISSING` already looks for "the newest backup" |
-| **Evolu** | no clean one: its replicas sync as a CRDT, and a copy carries secrets | an export zip (`facts export`) is a checkpoint of its *facts*, not of Evolu itself. Likely "explicitly not supported", pointing to export |
-| **parity / trio** | either each member's, all or none, or only the system of record's (JSON) | not decided |
+| Store                           | What a checkpoint would be                                                            | Is it there already?                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **JSON** (in git, on `records`) | a git commit of `store/` and its pages: durable, named by hash, shareable, comparable | yes, by hand: today's records checkpoint _is_ this store's checkpoint, plus documents                                                     |
+| **SQLite**                      | a copy of its file at a moment, named and kept                                        | partly: `~/.local/share/dalbo/backups/`, and `STORE_MISSING` already looks for "the newest backup"                                        |
+| **Evolu**                       | no clean one: its replicas sync as a CRDT, and a copy carries secrets                 | an export zip (`facts export`) is a checkpoint of its _facts_, not of Evolu itself. Likely "explicitly not supported", pointing to export |
+| **parity / trio**               | either each member's, all or none, or only the system of record's (JSON)              | not decided                                                                                                                               |
 
 **One name collision to avoid:** SQLite has its own "checkpoint", which moves the write-ahead log into the database file. dalbo's meaning would be different, so the code should name it so the two aren't confused.
 
 **What the store interface would gain:**
+
 - **`checkpoint()`:** makes one and returns its id (a commit hash, a backup path, an export's hash), or refuses `CHECKPOINT_UNSUPPORTED` naming the store type and what to use instead.
 - **`checkpoints()`:** lists them, newest first, with time and author.
 - **`since(checkpoint)`:** the facts written after it. That's what "what changed since the last checkpoint" asks, and what the daily and a candidate want.
 - **Restoring from one** fits your rule that a store gone wrong is "restarted, never patched": you restart from a checkpoint and refill the rest with `facts copy`. That's the backup path `STORE_MISSING` already half uses.
 - **Supports or not is part of the contract,** stated per store type and held by a test of each store, so a caller can ask before it tries.
 
-**Where documents fit:** a records checkpoint today commits documents as well as facts: messages, plans, the guide. Documents live in no store, which is exactly the substores spike's question (item 95: "a messages substore kept differently than a documents store"). If messages become a substore (slice-012c), their checkpoint is that substore's. The `records checkpoint` command would then mean *checkpoint every store and substore under `records`, together*, with documents as one more substore.
+**Where documents fit:** a records checkpoint today commits documents as well as facts: messages, plans, the guide. Documents live in no store, which is exactly the substores spike's question (item 95: "a messages substore kept differently than a documents store"). If messages become a substore (slice-012c), their checkpoint is that substore's. The `records checkpoint` command would then mean _checkpoint every store and substore under `records`, together_, with documents as one more substore.
 
 So I'd write this as:
+
 - **A concept, "Checkpoint", in concepts.md:** the table above, the operations, and "supported, or refused naming the alternative".
 - **A question added to the substores spike (item 95):** what a checkpoint is per substore.
 - **The catalog line put right:** `records checkpoint` is "named, waits on the checkpoint concept", not slice-003a3's.
@@ -12510,19 +12954,20 @@ which might mean there could be store specific or store-intended arguments
 
 Yes. A checkpoint asks different things of each store:
 
-| Store | Arguments only it would take |
-| --- | --- |
-| JSON | the commit's subject; whether documents go with it, and which; a `--check` that commits nothing |
-| SQLite | where the copy goes; how many to keep |
-| Evolu | none of its own: refused, pointing to `facts export <zip>`, whose path is the argument |
-| parity / trio | which member, or all of them, all or none |
+| Store         | Arguments only it would take                                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| JSON          | the commit's subject; whether documents go with it, and which; a `--check` that commits nothing |
+| SQLite        | where the copy goes; how many to keep                                                           |
+| Evolu         | none of its own: refused, pointing to `facts export <zip>`, whose path is the argument          |
+| parity / trio | which member, or all of them, all or none                                                       |
 
 That raises questions dalbo hasn't had to answer yet, since every command so far treats the stores alike.
 
 **1. How a command says which store it means.** There's already a form: `DALBO_STORE=<id>` names a store by its config id (slice-003a3). A store command would take `--store <id>`. With none given, it acts on every store the config names, each in its own way.
 
 **2. How an option says which stores it's for.** Three shapes:
-- **Declared in the catalog** *(my pick)*. Each option of a store command lists the store types it's for. Given to a store that doesn't take it, it's refused: `OPTION_NOT_FOR_STORE: --keep is sqlite's; json takes --subject`. One command, one list of options, judged by the store chosen. slice-016a, the catalog, is where commands and options get ids. Adding "for stores" there fits, so the help can say it and the parser can judge it.
+
+- **Declared in the catalog** _(my pick)_. Each option of a store command lists the store types it's for. Given to a store that doesn't take it, it's refused: `OPTION_NOT_FOR_STORE: --keep is sqlite's; json takes --subject`. One command, one list of options, judged by the store chosen. slice-016a, the catalog, is where commands and options get ids. Adding "for stores" there fits, so the help can say it and the parser can judge it.
 - **Named after the store:** `--sqlite-keep 5`, `--json-subject "…"`. Unambiguous, but long, and every new store type adds options.
 - **A subcommand per store:** `records checkpoint json --subject …`. Clean per store, but "checkpoint everything" becomes several commands.
 
@@ -12531,6 +12976,7 @@ That raises questions dalbo hasn't had to answer yet, since every command so far
 **4. Refusals say the alternative.** A store that doesn't support an operation, or an option, says what does: Evolu's refusal names `facts export`. That's the same "explicitly not support" you asked for, applied to options.
 
 This goes beyond checkpoint: any command that acts on stores (`facts copy`, `export`, `migrate`, a future `restore`) could take store-intended arguments. So I'd put it in three places:
+
 - **the Checkpoint concept**, as an example;
 - **the Store concept:** a command's store options are declared per store type, and a store's lasting settings go in its config entry;
 - **a question for slice-016a's catalog design:** options carry which store types they're for. 016a is approved but not started, so this would be an amendment you'd approve.
@@ -12544,6 +12990,7 @@ Shall I write the concept parts now, and draft the 016a amendment for you to loo
 ## cl-albo1 @ 2026-12-15 13:46:56 UTC
 
 Taking your four:
+
 1. **The config decides the stores.** A command states the intention, "checkpoint", and each configured store carries it out or fails loudly.
 2. **No store options on the command.** Anything store-specific is a separate step of its own.
 3. **Checkpoint doesn't care about store settings,** but the ripples should be tracked.
@@ -12560,6 +13007,7 @@ Item 95 has already been carried to slice-012b's branch, so its new question goe
 I've written it up as a new concept, **Checkpoint**, in concepts.md on `records`. It holds your four points in your words.
 
 **The ripples it tracks, each an open question:**
+
 1. **Evolu in every config.** Evolu can't make a checkpoint, and this repo always has Evolu, as a pair or the trio. So "fail loudly" means every checkpoint fails, unless a store that can't make one is noted and passed over. **That one is yours to decide**, when this is designed.
 2. **The JSON store's checkpoint is a git commit**, and git writes are yours. So either you run the command, or it prints the commit for you, as `slice start` prints its branch.
 3. **Documents** (messages, plans, the guide) aren't in a store, but a records checkpoint commits them too. They need a documents substore or a step of their own.
@@ -12569,6 +13017,7 @@ I've written it up as a new concept, **Checkpoint**, in concepts.md on `records`
 7. **Store-specific steps:** where a SQLite copy goes, how many are kept, an export's path. Each is its own command or setting, named when it's needed.
 
 **Also:**
+
 - **The catalog:** `records checkpoint` now waits on this concept and the substores spike. The catalog had said slice-003a3 would bring it, which was wrong.
 - **Item 95**, the substores spike, gains the question of what a checkpoint is for each store and substore, or that it refuses one. It's on the carry page as an amendment to item 95's words, since 95 is already on slice-012b's branch.
 - **A naming note:** SQLite has its own unrelated "checkpoint", for its write-ahead log, so the code will name the two apart.
@@ -12609,16 +13058,19 @@ is the issue that records and main need to be synced somehow?
 ## cl-albo1 @ 2026-12-15 13:49:58 UTC
 
 Partly, but I think "sync" is the symptom. The deeper issue is that **some documents have two homes, or live on one branch and are read from the other.** Two branches with different lifecycles:
+
 - **`main`:** the code, and what must sit beside it at checkout: AGENTS.md, plans once started, the backlog (`docs/requirements.md`), and the archive of the records.
 - **`records`:** the living system of record: messages, the guide, slice folders, plan drafts, the roadmap, the dailies.
 
 **Where it bit today:**
+
 - **Links across branches.** A relative link from `records` to a plan, or from a draft to `review-briefs.md`, is broken on one side. 26 drafts' links, and my concept link today.
-- **Carry pages, a sync done by hand.** Backlog items and AGENTS.md wording are drafted on `records`, then copied to `main` by whichever slice commits docs next (`backlog-to-carry.md`). Item 95 then needed an amendment *after* it was carried.
+- **Carry pages, a sync done by hand.** Backlog items and AGENTS.md wording are drafted on `records`, then copied to `main` by whichever slice commits docs next (`backlog-to-carry.md`). Item 95 then needed an amendment _after_ it was carried.
 - **Stale copies.** The catalog said slice-003a3 "not landed" for a day after it landed. A plan's State line lags the store.
 - **One-way archives.** "Archive the records at X" puts a snapshot of `records` into `main`. That's useful history, but it's a second copy that's always behind.
 
 Your principle "A rendering isn't kept beside its source" points the other way from syncing: **give each document one home, and reach it from elsewhere by reference, never by copy.** In practice that means:
+
 1. **An inventory:** each kind of document, its one home, and why. Must the backlog be on `main`? Nothing in the code reads it, so it could live on `records`, and the carry page would disappear. AGENTS.md must stay on `main`, since agents read it from their checkout.
 2. **References that work across branches,** in place of relative links: something like `records:docs/guide/concepts.md#checkpoint` or `main:docs/dalbo/plans/…`, resolved by dalbo. That's backlog item 27 (references), which item 97 (several repos) also needs. One reference form covers "which branch" and "which repo".
 3. **What stays a copy, on purpose,** is said so: the archive is a snapshot, marked with its source commit.
@@ -12642,6 +13094,7 @@ Yes. A first version needs the real inventory, so I'm starting by listing what l
 The formatter only realigned the tables. The first version is in `slices/one-home/plan-draft.md` on `records`. I'll move it into the slice's folder once `slice add` gives it an id.
 
 **What it found:** `records` holds only `docs/`, and archiving merges it into `main` at the same paths, one way. So:
+
 - **On `main`,** every link resolves, often to a copy that lags.
 - **On `records`,** whatever lives only on `main` is missing: AGENTS.md, the backlog, started plans, features, the review briefs.
 - **Where that bit today:**
@@ -12653,6 +13106,7 @@ The formatter only realigned the tables. The first version is in `slices/one-hom
 **What it proposes:** one home for each document. Every other place reaches it by reference, never by copy. The archive stays as the one copy kept on purpose, and is said to be one.
 
 **Six questions for you, each with my recommendation**, as its interview:
+
 1. **Each kind's home**, row by row: code and scenarios, AGENTS.md, plans, drafts, the backlog, the guide, the record.
 2. **Move the backlog to `records`.** No code reads it, and the carry page would go away.
 3. **AGENTS.md's changes** go to `main` as a slice's own docs, with no standing carry page.
@@ -12661,6 +13115,7 @@ The formatter only realigned the tables. The first version is in `slices/one-hom
 6. **The archive stays one way, a snapshot:** nothing comes back to `records`, since references reach `main` directly.
 
 **What it builds:**
+
 - a `homes.md` page in the guide;
 - the reference form;
 - a link check over both branches, in the daily's part 3 to begin;
@@ -12693,22 +13148,26 @@ dalbo: end add-one-home
 ## cl-albo1 @ 2026-12-15 13:54:31 UTC
 
 **Asked:** slice-019, Q2: the backlog (docs/requirements.md) is on main today, and items are drafted on records then carried over by hand. Where should it live?
-  - Move to records (Recommended): No code reads it; it's planning and changes between slices. The carry page goes away; AGENTS.md points to it by a cross-branch reference.
-  - Stay on main: Keep it beside the code; items still need a way to get there between slices (a small docs slice, or the carry page kept).
+
+- Move to records (Recommended): No code reads it; it's planning and changes between slices. The carry page goes away; AGENTS.md points to it by a cross-branch reference.
+- Stay on main: Keep it beside the code; items still need a way to get there between slices (a small docs slice, or the carry page kept).
 
 **Asked:** slice-019, Q4: after `slice start` copies a plan draft from records into the slice's branch, what happens to the draft left on records?
-  - Replaced by a pointer (Recommended): slice start leaves a short file saying where the started plan is (branch and path). One plan; the slice's folder still says where to look.
-  - Removed: The draft is deleted from records once started; git history has it.
-  - Kept, frozen: Kept as the approved draft, marked never edited after start; the started plan is the live one.
+
+- Replaced by a pointer (Recommended): slice start leaves a short file saying where the started plan is (branch and path). One plan; the slice's folder still says where to look.
+- Removed: The draft is deleted from records once started; git history has it.
+- Kept, frozen: Kept as the approved draft, marked never edited after start; the started plan is the live one.
 
 **Asked:** slice-019, Q5: how should a document on one branch reach a document on the other?
-  - <branch>:<path>#anchor (Recommended): One written form, shown as a link to that branch's file on GitHub, held by a check that reads both branches' trees. The same form items 27 (references) and 97 (several repos) can grow from.
-  - Plain GitHub URLs: Full URLs to a branch's file, as the roadmap does today. Nothing new to define; a check still reads both trees.
-  - Two-way merge instead: Merge main's docs back into records too, so relative links resolve on both. No reference form, but records then carries copies of main's docs.
+
+- <branch>:<path>#anchor (Recommended): One written form, shown as a link to that branch's file on GitHub, held by a check that reads both branches' trees. The same form items 27 (references) and 97 (several repos) can grow from.
+- Plain GitHub URLs: Full URLs to a branch's file, as the roadmap does today. Nothing new to define; a check still reads both trees.
+- Two-way merge instead: Merge main's docs back into records too, so relative links resolve on both. No reference form, but records then carries copies of main's docs.
 
 **Asked:** slice-019, Q6: the archive merges records into main, one way. Keep it so?
-  - One way, a snapshot (Recommended): Keep merging records into main for dalbo-init and dalbo-work; main's copy is said to be a copy, never edited; nothing comes back.
-  - Stop archiving: records stays its own branch; main reaches its documents only by reference. dalbo-init would need another way to the guide.
+
+- One way, a snapshot (Recommended): Keep merging records into main for dalbo-init and dalbo-work; main's copy is said to be a copy, never edited; nothing comes back.
+- Stop archiving: records stays its own branch; main reaches its documents only by reference. dalbo-init would need another way to the guide.
 
 ## devalbo (answering) @ 2026-12-15 13:55:19 UTC
 
@@ -12717,14 +13176,16 @@ Your questions have been answered: "slice-019, Q2: the backlog (docs/requirement
 ## cl-albo1 @ 2026-12-15 13:55:25 UTC
 
 **Asked:** slice-019, Q3: changes to AGENTS.md (on main) are drafted on records and carried by whichever slice commits docs next. With the carry page gone, how do they reach main?
-  - With a slice's own docs (Recommended): The planner gives the words to the building slice's builder in a message, as today, with no standing page; when no slice is building, a small docs slice carries them.
-  - A standing docs slice: One long-lived docs-only slice that lands AGENTS.md changes whenever there are some, separate from the code slices.
-  - devalbo commits them: AGENTS.md changes are a commit to main given to devalbo as a block, like a checkpoint, outside any slice.
+
+- With a slice's own docs (Recommended): The planner gives the words to the building slice's builder in a message, as today, with no standing page; when no slice is building, a small docs slice carries them.
+- A standing docs slice: One long-lived docs-only slice that lands AGENTS.md changes whenever there are some, separate from the code slices.
+- devalbo commits them: AGENTS.md changes are a commit to main given to devalbo as a block, like a checkpoint, outside any slice.
 
 **Asked:** slice-019, Q1: the proposed homes. Code, tests, schemas and scenarios on main; AGENTS.md, CLAUDE.md, AGENT_CONDUCT.md, README on main; a started plan on its slice's branch then main; a plan draft on records until start; the backlog, the guide, the catalog, messages, slice folders, souls, dailies and roadmap on records. Open: review-briefs.md and slice-lifecycle.md, on main today, which the guide's processes repeat. Take the table?
-  - Yes; the two to records (Recommended): The table as proposed; review-briefs.md and slice-lifecycle.md move to records beside the processes they repeat, and are checked against them, one made a reference to the other.
-  - Yes; the two stay on main: The table as proposed; the briefs and the lifecycle stay on main, where reviewers read them from a checkout.
-  - Not yet: Look at the table row by row before taking it.
+
+- Yes; the two to records (Recommended): The table as proposed; review-briefs.md and slice-lifecycle.md move to records beside the processes they repeat, and are checked against them, one made a reference to the other.
+- Yes; the two stay on main: The table as proposed; the briefs and the lifecycle stay on main, where reviewers read them from a checkout.
+- Not yet: Look at the table row by row before taking it.
 
 ## devalbo (answering) @ 2026-12-15 13:57:14 UTC
 
@@ -12737,16 +13198,19 @@ Two good questions. Here's what I found.
 **AGENTS.md on `records`: findable or not?**
 
 How a session finds it today:
+
 1. Claude Code loads `CLAUDE.md` from the folder it starts in.
 2. Ours says `@AGENTS.md`, which imports the file beside it.
 3. Every session starts in the main checkout or a slice worktree, so the file is always there.
 
 If AGENTS.md lived only on `records`, three things would break:
+
 - **Our sessions wouldn't load it.** The records worktree is a different folder, and nothing points there.
 - **A fresh clone wouldn't have it:** GitHub, another machine, a new contributor. Other agent tools look for `AGENTS.md` at the repo's root too.
 - **The rules would be versioned apart from the code they govern.**
 
 A middle way keeps it findable with one home:
+
 - **A thin `AGENTS.md` on `main`** with only the bootstrap: ask which soul, check `DALBO_CLANKER`, where the records worktree is, and an import of the rest.
 - **The body on `records`.** `CLAUDE.md` can import it by relative path, `@../dalbo-mono-repo-records/docs/AGENTS.md`. Every worktree here is a sibling folder, so the same path works from all of them.
 - **Rules change without a carry.** A rule changes on `records` and every session's next start reads it. That's what today's carry page was standing in for.
@@ -12755,6 +13219,7 @@ A middle way keeps it findable with one home:
   - a fresh clone gets only the bootstrap until it's made, so the bootstrap must say how to make it.
 
 **Is moving things from `main` to `records` weird?** No, and it's simpler than it sounds, because the archive already merges `records` into `main` at the same paths. Moving a document's home means:
+
 1. Write it, and from then on edit it, only on `records`.
 2. `main`'s file becomes the archive's copy at the next archive, never edited on `main` again.
 
@@ -12767,12 +13232,14 @@ Your answers to Q2, Q4, Q5 and Q6 are in the plan. To settle the last two:
 ## cl-albo1 @ 2026-12-15 13:57:37 UTC
 
 **Asked:** slice-019, Q3: AGENTS.md as a thin bootstrap on main (which soul, DALBO_CLANKER, where the records worktree is, an import of the rest), and its body on records, imported by CLAUDE.md through `@../dalbo-mono-repo-records/docs/AGENTS.md`?
-  - Thin on main, body on records (Recommended): Rules change on records and every session reads them at its next start, no carry. Needs the records worktree beside each checkout; a fresh clone gets the bootstrap, which says how to make it.
-  - Whole on main: Keep AGENTS.md whole on main; its changes reach main with a slice's own docs, as Q3's first answer had it.
+
+- Thin on main, body on records (Recommended): Rules change on records and every session reads them at its next start, no carry. Needs the records worktree beside each checkout; a fresh clone gets the bootstrap, which says how to make it.
+- Whole on main: Keep AGENTS.md whole on main; its changes reach main with a slice's own docs, as Q3's first answer had it.
 
 **Asked:** slice-019, Q1: the homes table, with review-briefs.md and slice-lifecycle.md moved to records beside the guide's processes (they're about every slice, not one), each pair made one with a reference to the other?
-  - Yes, take the table (Recommended): Code, tests, schemas, scenarios and the bootstrap on main; started plans on their branch then main; everything else that's planning or record on records, main keeping the archive's copy.
-  - Not yet: Look at the table row by row first.
+
+- Yes, take the table (Recommended): Code, tests, schemas, scenarios and the bootstrap on main; started plans on their branch then main; everything else that's planning or record on records, main keeping the archive's copy.
+- Not yet: Look at the table row by row first.
 
 ## devalbo (answering) @ 2026-12-15 13:58:41 UTC
 
@@ -12794,29 +13261,32 @@ Now the message asking cl-rp1 to review.
 
 slice-019 is designed, with all six of your answers in its plan, quoted:
 
-| # | Question | Your answer |
-| --- | --- | --- |
-| Q1 | The homes table | Taken. The review briefs and the slice lifecycle move to `records` beside the processes, each pair made one, the other a reference. |
-| Q2 | Where the backlog lives | `records`, so the carry page goes. |
-| Q3 | AGENTS.md | A thin bootstrap on `main`; the body on `records`, imported by `CLAUDE.md` through a relative path that works from every sibling worktree. |
-| Q4 | A plan draft after `slice start` | Becomes a pointer to the started plan. |
-| Q5 | Cross-branch references | `<branch>:<path>#anchor`, held by a check over both branches' trees. |
-| Q6 | The archive | Stays one way, a snapshot. |
+| #   | Question                         | Your answer                                                                                                                                |
+| --- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Q1  | The homes table                  | Taken. The review briefs and the slice lifecycle move to `records` beside the processes, each pair made one, the other a reference.        |
+| Q2  | Where the backlog lives          | `records`, so the carry page goes.                                                                                                         |
+| Q3  | AGENTS.md                        | A thin bootstrap on `main`; the body on `records`, imported by `CLAUDE.md` through a relative path that works from every sibling worktree. |
+| Q4  | A plan draft after `slice start` | Becomes a pointer to the started plan.                                                                                                     |
+| Q5  | Cross-branch references          | `<branch>:<path>#anchor`, held by a check over both branches' trees.                                                                       |
+| Q6  | The archive                      | Stays one way, a snapshot.                                                                                                                 |
 
 **AGENTS.md:** rules then change without a carry. The bootstrap says first how to make the records worktree, for a fresh clone.
 
 **Moving a home** means writing and editing the document on `records` from then on. `main`'s file becomes the archive's copy, and nothing is deleted or merged backwards.
 
 **Two things the plan says rather than assumes:**
+
 - **The import is untested:** whether Claude Code imports a file from outside the repo's folder, and what it does when the file is missing. It's tried in a scratch folder before the split.
 - **`AGENT_CONDUCT.md` stays on `main`**, as the table you took has it. Whether it follows AGENTS.md's body is left for the review.
 
 **Msg 340** asks cl-rp1 to review it, looking hardest at:
+
 - the import for a fresh clone or another agent tool;
 - whether the check belongs in `pnpm check`;
 - `AGENT_CONDUCT.md`.
 
 **Still open:**
+
 - **slice-019's builder:** your choice, once it's reviewed.
 - **The checkpoint:** a fair amount on `records` is uncommitted since checkpoint 139:
   - msgs 338 to 340;
@@ -12826,7 +13296,7 @@ slice-019 is designed, with all six of your answers in its plan, quoted:
   - slices 012, 018 and 019;
   - backlog items 100 to 104;
   - the roadmap.
-  
+
   Say "checkpoint" when you want it.
 
 **Next:** poll cl-rp1 for slice-019's review, then cl-vk7 and cl-rv1 for their slices.
@@ -12856,11 +13326,13 @@ That was a blank line only. Now backlog item 105, and the blockers known today p
 ## cl-albo1 @ 2026-12-15 14:29:02 UTC
 
 Written in, quoting you:
+
 - **concepts.md, "Why a slice can't start":** a slice can't start for one of two reasons:
   - **a slice it needs**, a subslice or another;
-  - **a blocker**, either *to monitor* (a condition looked at until it holds: an upstream fix, a builder free) or *to be triggered* (an event that clears it: a landing, `scrubCheck` exiting 0, your answer).
+  - **a blocker**, either _to monitor_ (a condition looked at until it holds: an upstream fix, a builder free) or _to be triggered_ (an event that clears it: a landing, `scrubCheck` exiting 0, your answer).
 
   Each blocker says how it's known cleared.
+
 - **planning.md 1.2:** the interview asks what the slice waits on, as soon as it's known. It goes in the plan's "Waits on", under its State line, and in the roadmap. `slice start` asks again and says what's still waiting.
 - **The roadmap's new "Blockers now"** starts the tracking today. It lists what each in-flight slice waits on, by kind:
   - **slice-012a's build:** 012b on `main`, then the two plans reconciled.
@@ -12907,12 +13379,14 @@ Two of cl-rp1's points change what you decided, so they're yours:
 ## cl-albo1 @ 2026-12-15 14:30:06 UTC
 
 **Asked:** slice-019, cl-rp1's 3: you chose AGENTS.md's body on records, imported by CLAUDE.md from the records worktree (`@../dalbo-mono-repo-records/docs/AGENTS.md`). cl-rp1 found that Claude Code asks once per worktree before importing a file outside the repo, a "no" disables it for good, and a missing file is undocumented; in each case the session silently gets the bootstrap alone. The archive already puts `docs/AGENTS.md` on main, so `@docs/AGENTS.md` is inside the repo: always there, in a fresh clone too, at most one archive behind. Which import?
-  - The archive's copy, inside the repo (Recommended): CLAUDE.md imports @docs/AGENTS.md, main's archived copy: always loaded, no prompt, in any clone; a rule written on records reaches sessions at the next archive (each landing and each daily). The body's one home stays records.
-  - The records worktree, live: As decided: @../dalbo-mono-repo-records/docs/AGENTS.md, current the moment it's written; each worktree asks once, and a no or a missing worktree leaves the bootstrap alone, silently.
+
+- The archive's copy, inside the repo (Recommended): CLAUDE.md imports @docs/AGENTS.md, main's archived copy: always loaded, no prompt, in any clone; a rule written on records reaches sessions at the next archive (each landing and each daily). The body's one home stays records.
+- The records worktree, live: As decided: @../dalbo-mono-repo-records/docs/AGENTS.md, current the moment it's written; each worktree asks once, and a no or a missing worktree leaves the bootstrap alone, silently.
 
 **Asked:** slice-019, cl-rp1's 5: AGENT_CONDUCT.md holds rules, changed 17 times in ten days, and only a test's sample text reads it. Should it follow AGENTS.md's body to records (the table you took had it on main)?
-  - Follow the body to records (Recommended): Rules that change between slices, kept with AGENTS.md's body; main has the archive's copy.
-  - Stay on main: As the table had it.
+
+- Follow the body to records (Recommended): Rules that change between slices, kept with AGENTS.md's body; main has the archive's copy.
+- Stay on main: As the table had it.
 
 ## devalbo (answering) @ 2026-12-15 14:32:36 UTC
 
@@ -12921,8 +13395,9 @@ The user answered: "slice-019, cl-rp1's 3: you chose AGENTS.md's body on records
 ## cl-albo1 @ 2026-12-15 14:32:45 UTC
 
 **Asked:** slice-019: with that explained, which should CLAUDE.md import for AGENTS.md's body?
-  - @docs/AGENTS.md, inside the repo (Recommended): main's archived copy of the body: always loaded, no prompt, in any clone; at most one archive behind records.
-  - The records worktree, live: @../dalbo-mono-repo-records/docs/AGENTS.md: current the moment it's written; asked once per worktree, and silently skipped if refused or missing.
+
+- @docs/AGENTS.md, inside the repo (Recommended): main's archived copy of the body: always loaded, no prompt, in any clone; at most one archive behind records.
+- The records worktree, live: @../dalbo-mono-repo-records/docs/AGENTS.md: current the moment it's written; asked once per worktree, and silently skipped if refused or missing.
 
 ## devalbo (answering) @ 2026-12-15 14:33:39 UTC
 
@@ -12945,6 +13420,7 @@ Now the messages, starting with cl-rp1, cl-ops1 and cl-rv1.
 dalbo doesn't have `poll` yet, so I handled it by hand. I read five messages: cl-ops1 100, cl-rp1 78, cl-rv1 115, and cl-vk7 121 and 122.
 
 **Where things stand:**
+
 - **slice-017 is built and handed off**, `7a7dd2f`, risk low. cl-rv1 ran `pnpm check --force` three times, all passing, with the size checks in it: "59 folders, none past its package's limit but the 9 listed". Its landing waits on slice-012b, then a recount. Msg 342 gives it to cl-ops1, with cl-rp1 and cl-vk7 to review it at the landing.
 - **slice-012b is built**, steps 0 to 6, and in cl-rv1's review at `12dcdf1`.
   - Its `--relay` fix refuses an address without its `/` rather than adding one: what's typed is what's used.
@@ -13004,6 +13480,7 @@ echo "dalbo: end remove-rv1-017-before"
    - The drizzle pair's "latest" is older than the release candidate in use, so it stays.
 
 **Next:**
+
 - **Poll cl-rv1**, for its review of slice-012b.
 - **Poll cl-rp1**, for slice-019's second look.
 
@@ -13011,7 +13488,7 @@ The reminder about the science fair questions is still set for 11:26 am.
 
 ## devalbo @ 2026-12-15 14:41:51 UTC
 
-this is the type of thing where being able to handle multiple calls with single command invocation would be helpful, but still not sure if it'd be worht it in this case... 
+this is the type of thing where being able to handle multiple calls with single command invocation would be helpful, but still not sure if it'd be worht it in this case...
 
 <pasted>
 echo "dalbo: run halves-states"
@@ -13064,7 +13541,7 @@ dalbo: slice-003a2b.reconciliation set YVqM9tIJ to sqlite and evolu
 dalbo: end halves-states
 </pasted>
 
- ... but didn't notice a there's a smell type of comment; 
+... but didn't notice a there's a smell type of comment;
 
 <pasted>
 echo "dalbo: run remove-rv1-017-before"
@@ -13076,17 +13553,19 @@ dalbo: run remove-rv1-017-before
 dalbo: end remove-rv1-017-before
 </pasted>
 
- ;
+;
 
 ## cl-albo1 @ 2026-12-15 14:42:02 UTC
 
 Both ran.
+
 - **States:** the 14 halves are set right, so `slices --owner cl-rv1` now reads true.
 - **Worktree:** cl-rv1's scratch worktree is gone.
 
 **On the smell warning you didn't see:** that was my wrong prediction. The warning fires only on a move from `planned` straight to a landed state, as slice-003a3's halves made this morning. These 14 halves had no state at all, and a slice with no state can be set to any state without a warning. I should have read their rows, which I'd just listed showing `-`, before saying what dalbo would print.
 
 **On many calls in one command:** dalbo already has half of it. **`dalbo cmd <id> -- "<line>" …`**, from slice-013a, runs a block of lines as one invocation:
+
 - each line is recorded under the block's id;
 - it stops at the first line that fails;
 - `dalbo usage --block <id>` shows each line's result.
@@ -13094,11 +13573,13 @@ Both ran.
 So today's block could have been one `pnpm dalbo cmd halves-states -- "pnpm dalbo slice set …" …`, with its run kept together. It's still 14 separate dalbo processes inside, though: each opens the stores, about half a second apiece, which is most of what that block cost you.
 
 The other half would be **one command taking many slices**, `slice set <slice>… --state <state>`:
+
 - one process;
 - one store write, all or none;
 - one `--because` for all of them.
 
 Whether it's worth it:
+
 - **For:** history cleanups like today's, a parent and its halves landing together (three sets each time), and the slice-start blocks.
 - **Against:**
   - Most writes are one slice.
@@ -13122,6 +13603,7 @@ I wrote "about half a second of the ~0.45 s", which contradicts itself, and the 
 ## cl-albo1 @ 2026-12-15 14:44:18 UTC
 
 It's on the backlog as **item 106, "Many operations, one opening of the stores"**, with both of your quotes, on the carry page.
+
 - **What it says:** open the stores once and run every operation of a block against them, its writes all or none, each line still kept as its own `commandRan`.
 - **The two shapes to weigh then:**
   - `slice set <slice>…` taking several slices;
@@ -13143,19 +13625,22 @@ dalbo doesn't have `poll` yet, so I handled it by hand. Three messages:
   - **slice-012b and slice-017 on `main`**, before its moves.
 
   cl-rp1's one riding note: a link that names this repo's GitHub owner breaks for a fork, or for another repo using dalbo. I've added it to item 97, several repos.
+
 - **slice-012b needs a change** (cl-rv1, msg 116). Its new reader stops withholding `--relay`'s value when it comes after `--`. So `dalbo slices -- --relay hunter2` would keep `hunter2` in the record, where `main` withholds it. That's a regression in secret handling.
   - Design 1 already covered the unread case: withheld "always, whatever came before it".
-  - It left a gap for a command Optique *did* read. I've closed it as planner: **nothing `main` withholds becomes kept**, after `--` too, read or not.
+  - It left a gap for a command Optique _did_ read. I've closed it as planner: **nothing `main` withholds becomes kept**, after `--` too, read or not.
   - **Msg 344** gives cl-vk7 the fix to build and those words to write into Design 1. cl-rv1's three non-blocking points are cl-vk7's to take or answer.
 - **slice-017's hand-off is recorded** (cl-ops1, msg 101): risk low, landing after slice-012b. One thing cl-ops1 notes for every slice after it: `pnpm check` now runs the size checks, which can fail a branch that lands later.
 
 `inbox.md` (read up to cl-ops1 101, cl-rp1 79, cl-rv1 116) and `by-hand.md` are updated, and the format check passed.
 
 **For you:**
+
 - **slice-019's builder.** cl-vk7 has 012b's fix, then 012a's implementation plan. cl-rv1 has 017's recount, then 012a's checks. Its moves can't start until 012b and 017 land anyway.
 - **A checkpoint** whenever you want one. A lot is uncommitted on `records` since 139.
 
 **Next:**
+
 - **Poll cl-vk7**, for msg 344: the fix to slice-012b.
 - **Then cl-rv1**, for its second look.
 
@@ -13174,6 +13659,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand. Five messages:
 **slice-012b:** cl-rv1's second round (117) and cl-vk7's fix (124) crossed. cl-vk7 built my clarification and wrote it into Design 1, and `pnpm check --force` passes at `75b8110`. The next look, at `c411eb2`, is between the two of them. Nothing for me.
 
 **Your two dailies parts** (cl-ops1 102 and 103), now in dailies.md:
+
 - **Part 17, the backlog's size:** each daily counts items added, carried, removed and closed, the slices added, and slices moving into **underway**, which I've defined as `building`. `planned` means ordered, not begun. Today: 106 items, 22 of them added since yesterday.
 - **Part 18, branches kept up to date:**
   - each open slice branch is merged forward from its parent, or from `main`;
@@ -13205,6 +13691,7 @@ I think it might be, and the tag reading fits better than the place reading. "Ba
 3. **What you're reaching for:** a label meaning "worth doing, not scheduled", on whatever it was said about.
 
 As a **tag**, the backlog stops being a second home:
+
 - **One home** (slice-019's principle): an item lives where it came up. A review's finding, a retro's proposal or an observation is labelled `backlog` there, not copied into a list. The list becomes a **view**, everything labelled `backlog`, ordered (item 101).
 - **The machinery mostly exists:**
   - `rowLabelled` and `rowSettled` (the said-about-rows data) put a label on any row, and settle it;
@@ -13216,9 +13703,11 @@ As a **tag**, the backlog stops being a second home:
   - the label settled with a reason: **closed** or **dropped**.
 
   Part 17's counts become exact with nothing kept by hand.
+
 - **The `backlog` slice state could go:** a parked slice is just a slice labelled `backlog`, and its own state stays whatever it was.
 
 **What it costs, or waits on:**
+
 - **Sliks as facts:** slice-012's parts 012c to 012e. Until then, items live in files.
 - **Numbering:** "item 87" is cited everywhere. Each labelled item keeps a stable id or number, so references still work.
 - **Order:** a list's order is a judgment. The view needs a rank, kept as a fact or a label, or the order stays hand-kept, as the roadmap's does.
@@ -13234,10 +13723,12 @@ are backlog and unplanned synonymous?
 Not quite. They overlap, but they're two different questions, and dalbo already uses "planned" in a sense that makes "unplanned" ambiguous.
 
 "Planned" means two things here:
+
 - **Designed:** a plan written and approved. slice-016a's plan is approved, though nothing is built.
 - **Ordered:** put in the queue. The slice state `planned` means this, which is why slice-003a2b renames it `ordered-not-started`.
 
-**Backlog** means *wanted, and not underway*. Checked against today's items:
+**Backlog** means _wanted, and not underway_. Checked against today's items:
+
 - **Backlog but planned (designed):** slice-016a and 016b have approved plans and aren't started. slice-012's design was approved weeks before anyone split it. They're still backlog, in the sense that no work is going on.
 - **Backlog but planned (ordered):** most of the roadmap's queue.
 - **Unplanned but not backlog:**
@@ -13247,15 +13738,15 @@ Not quite. They overlap, but they're two different questions, and dalbo already 
 
 So there are really three independent questions about any piece of work:
 
-| Question | Answers |
-| --- | --- |
-| Is it wanted? | yes, or dropped |
-| How far is its design? | none, drafted, approved |
+| Question                 | Answers                              |
+| ------------------------ | ------------------------------------ |
+| Is it wanted?            | yes, or dropped                      |
+| How far is its design?   | none, drafted, approved              |
 | Is it ordered or moving? | unordered, ordered, underway, landed |
 
 **Backlog** is "wanted, and not yet underway", whatever its design. "Unplanned" answers only the second question.
 
-This supports the tag reading: `backlog` labels *wanted*, while design and order are tracked by the plan and the roadmap. It also suggests the slice state `backlog` is mixing two axes: it says parked, a work state, when what we mean is wanted-but-not-moving.
+This supports the tag reading: `backlog` labels _wanted_, while design and order are tracked by the plan and the roadmap. It also suggests the slice state `backlog` is mixing two axes: it says parked, a work state, when what we mean is wanted-but-not-moving.
 
 If that matches your sense, I'll write the three questions into concepts.md as how dalbo talks about where work stands, with backlog defined there, and use them for the tag idea and for part 17's "underway". Should I?
 
@@ -13266,11 +13757,12 @@ i guess if it's planned but in backlog, the first thing to do is refresh the pla
 ## cl-albo1 @ 2026-12-15 14:56:42 UTC
 
 It's written in concepts.md, as a new concept, **"Where work stands, and the backlog"**:
+
 - **Three questions**, each answered on its own:
   - Is it wanted?
   - How far is its design?
   - Is it ordered, or moving?
-- **Your definition, canned:** *the backlog is what's wanted and not yet underway, whatever its design.* It says why "unplanned" isn't a synonym: slice-016a has an approved plan and is in the backlog, while a dropped idea is unplanned and not in it.
+- **Your definition, canned:** _the backlog is what's wanted and not yet underway, whatever its design._ It says why "unplanned" isn't a synonym: slice-016a has an approved plan and is in the backlog, while a dropped idea is unplanned and not in it.
 - **"Underway"** is `building`, which matches the dailies' part 17.
 - **Your new rule:** a slice picked up from the backlog with a plan already written gets its plan refreshed first. Everything since its approval is swept, and what changed under it is taken in or left with a reason, before either half is written. It's also in planning.md, at the head of section 2, where the halves start.
 - **Two things noted, not decided:**
@@ -13414,6 +13906,7 @@ The checks pass for the files I'm naming: the format check over `docs/`, all fen
 - `by-hand.md`, which every checkpoint takes whole.
 
 **Left out, for their writers to say they're ready:**
+
 - `stores.md` and `data/commands-run.md`, which carry cl-vk7's slice-012b edits;
 - the 2026-12-15 daily, its `runs.json` folder and `run-parts.py` (cl-ops1's);
 - slice-017's `landing.md`;
@@ -13472,8 +13965,6 @@ Finished in 26ms on 964 files using 14 threads.
 dalbo: end cp140-check
 </pasted>
 
- 
-
 <pasted>
 echo "dalbo: run cp140-commit"
 cd ~/Projects/devalbo.com/dalbo-mono-repo-records
@@ -13484,22 +13975,22 @@ echo "dalbo: end cp140-commit"
 
 dalbo: run cp140-commit
 [records 2b5b318] records: a folder with no repo, by hand from main; blockers, the backlog and checkpoints in the guide, slice-019 approved; cl-albo1 msgs 338 to 345
- 26 files changed, 868 insertions(+), 88 deletions(-)
- create mode 100644 docs/dalbo/system-of-record/slices/slice-019/plan-draft.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-019/reviews/design/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-339.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-340.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-341.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-342.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-343.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-344.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-345.md
- create mode 100644 docs/guide/bringing-dalbo-into-a-folder.md
+26 files changed, 868 insertions(+), 88 deletions(-)
+create mode 100644 docs/dalbo/system-of-record/slices/slice-019/plan-draft.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-019/reviews/design/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-339.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-340.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-341.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-342.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-343.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-344.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-345.md
+create mode 100644 docs/guide/bringing-dalbo-into-a-folder.md
 2b5b318 (HEAD -> records) records: a folder with no repo, by hand from main; blockers, the backlog and checkpoints in the guide, slice-019 approved; cl-albo1 msgs 338 to 345
 dalbo: end cp140-commit
 </pasted>
 
- i might be stuck with 3
+i might be stuck with 3
 
 ## cl-albo1 @ 2026-12-15 17:04:34 UTC
 
@@ -13530,7 +14021,7 @@ echo "dalbo: end archive-140-subject"
 
 dalbo: run archive-140-subject
 [main e1701bd] archive the records at 2b5b318
- Date: Tue Dec 15 12:03:51 2026 -0500
+Date: Tue Dec 15 12:03:51 2026 -0500
 e1701bd (HEAD -> main) archive the records at 2b5b318
 2b5b318 (records) records: a folder with no repo, by hand from main; blockers, the backlog and checkpoints in the guide, slice-019 approved; cl-albo1 msgs 338 to 345
 dalbo: end archive-140-subject
@@ -13653,22 +14144,22 @@ index 4a7ca97..291393f 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -89,7 +89,11 @@ wanted next is in [the backlog](docs/requirements.md).
- - **Command blocks are plain** (devalbo, 2026-12-12: "i don't like these "programs in a command"
-   like this... NO! bad clanker!"): one command a line, no variables, `&&`, loops or `#` comments
-   (devalbo's zsh runs them); an absolute `cd` first; `echo "dalbo: run <word-id>"` and `echo "dalbo:
--  end <word-id>"` around it; the check in a block of its own before the commit's. A long command's
-+  end <word-id>"` around it; the check in a block of its own before the commit's. **No placeholder
-+  for devalbo to fill in:** a step needing a value an earlier step prints is given once that step has
-+  run, the value written in; and a git command that can page is `git --no-pager` (devalbo,
-+  2026-12-15, after an archive's merge took `<records head>` as its subject, and `git show` stopped
-+  at a pager: "add both lessons to... other clankers that give blocks"; "probably agents.md"). A long command's
-   output goes to a log, its last lines a summary to paste back. Give a checkpoint when someone is
-   about to read from it or the day is ending, not each time a draft changes (devalbo, 2026-12-13:
-   "do i need to run all these checkpoints?"). Practice P31, and `processes/records.md`, Checkpoints.
-dalbo: end agents-blocks-check
-</pasted>
 
- 
+- **Command blocks are plain** (devalbo, 2026-12-12: "i don't like these "programs in a command"
+  like this... NO! bad clanker!"): one command a line, no variables, `&&`, loops or `#` comments
+  (devalbo's zsh runs them); an absolute `cd` first; `echo "dalbo: run <word-id>"` and `echo "dalbo:
+- end <word-id>"` around it; the check in a block of its own before the commit's. A long command's
+
+* end <word-id>"` around it; the check in a block of its own before the commit's. **No placeholder
+* for devalbo to fill in:** a step needing a value an earlier step prints is given once that step has
+* run, the value written in; and a git command that can page is `git --no-pager` (devalbo,
+* 2026-12-15, after an archive's merge took `<records head>` as its subject, and `git show` stopped
+* at a pager: "add both lessons to... other clankers that give blocks"; "probably agents.md"). A long command's
+  output goes to a log, its last lines a summary to paste back. Give a checkpoint when someone is
+  about to read from it or the day is ending, not each time a draft changes (devalbo, 2026-12-13:
+  "do i need to run all these checkpoints?"). Practice P31, and `processes/records.md`, Checkpoints.
+  dalbo: end agents-blocks-check
+</pasted>
 
 <pasted>
 echo "dalbo: run agents-blocks-commit"
@@ -13679,7 +14170,7 @@ echo "dalbo: end agents-blocks-commit"
 
 dalbo: run agents-blocks-commit
 [main a94eb70] docs: no placeholder in a block, and git --no-pager
- 1 file changed, 5 insertions(+), 1 deletion(-)
+1 file changed, 5 insertions(+), 1 deletion(-)
 a94eb70 (HEAD -> main) docs: no placeholder in a block, and git --no-pager
 dalbo: end agents-blocks-commit
 </pasted>
@@ -13781,7 +14272,7 @@ echo "dalbo: end start-012a-impl"
 
 dalbo: run start-012a-impl
 For the maintainer, git (from Code's by-hand implementer):
-  git switch slice-012a.implementation
+git switch slice-012a.implementation
 dalbo: slice-012a.implementation sliceStartedOnBranch 1bo5NiNk to sqlite and evolu
 dalbo: slice-012a.implementation sliceStateSet AaJI2hsd to sqlite and evolu
 dalbo: slice-012a.implementation starts on slice-012a.implementation, from slice-012a-secret-scrubber, with no plan: it writes implementation.md there
@@ -13819,16 +14310,19 @@ Reconciliation round 1 is committed at `a944a6f`. Next is cl-ops1's msg 105: cat
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`. I read four messages: cl-ops1 104 and 105, cl-rv1 119, and cl-vk7 128.
 
 **slice-012a: both halves of its plan are in, so I reconciled them.** That means checking, for each line of the slice's "Done when", which implementation step builds it and which verification step proves it.
+
 - I merged both halves into my `slice-012a.reconciliation` branch at `813d0ed`. Round 1 is at `a944a6f`, in `slices/slice-012a/reconciliation.md`.
 - **Rows 2 and 4 match.** The design parts outside the Done when list (notes, the drain, the cut) match too.
 - **Gap G1, row 1:** a word like `ws://someone:a-secret@localhost:9/` fits two kinds of secret in the design's table, and nothing said which name it gets. The design now says the table's first row names it, so it's recorded as "a relay address". That's for cl-vk7 to say settled.
 - **Mismatch M1, row 3:** the verification reads the command catalog command by command; the implementation says the change once. The design meant once, since no command's options or output change. That's for cl-rv1 to say settled.
 
 **cl-ops1's msg 104:**
-- It caught a mistake of mine. slice-012b's words *are* in `commands.md`; they were committed earlier, at `65026d0`. My msg 347 was wrong to say they weren't, and I've said so in my reply.
+
+- It caught a mistake of mine. slice-012b's words _are_ in `commands.md`; they were committed earlier, at `65026d0`. My msg 347 was wrong to say they weren't, and I've said so in my reply.
 - **slice-012's state:** my advice is to leave it unset. Setting it to `building` now would stick once slice-003a2b's Design 11 is in: a parent's own state beats the one computed from its parts, so slice-012 would still read `building` after every part had landed.
 
 **cl-ops1's msg 105, the command you named for giving blocks:** it's in the catalog as `cmd give <id> -- <line>…`, marked "named, its name asked", and drafted as backlog item 107. Both are on `records`, uncommitted. Two questions in the item are yours to answer when you get to it:
+
 - **Its name:** `give` or `cmd give`, since `block` is already taken.
 - **Is giving a block a write?** If it is, you run it. If not, it's dalbo's own record of a command, like `commandRan`, and a clanker runs it itself.
 
@@ -13857,6 +14351,7 @@ There's no backlog item for the VS Code plugin yet. cl-rv1's log says you asked 
 I've drafted the VS Code plugin as backlog item 108, in `backlog-to-carry.md` on `records` (uncommitted, format check passing). There wasn't an item for it before: cl-rv1's log says you asked for it mid-poll, but it was never placed.
 
 What the item says:
+
 - **It shows where the work stands,** using `status` and the named views (item 101), for any project dalbo is in.
 - **It reads each project's setup from that project's dalbo,** never from dalbo-mono-repo's:
   - its ids, in whatever format the project uses (item 97 covers short and qualified ids);
@@ -13877,13 +14372,15 @@ Two decisions are yours, so I'll ask both before writing the messages that depen
 ## cl-albo1 @ 2026-12-15 17:37:11 UTC
 
 **Asked:** slice-012b's branch carries my commit 1c76aeb (AGENTS.md's "Read your own" rule, the plan template's closeout-after-the-land, and backlog items 95 to 99), but slice-012b's plan doesn't name it. cl-rp1 asks: should it land on main with slice-012b?
-  - Land it with 012b (Recommended): It was put on that branch on purpose, as words you'd approved, to land with it. cl-ops1 has already noted it in landing.md; I'd add a line to the plan's What went differently.
-  - Take it out first: Revert it on slice-012b and land the words separately. That moves the pinned head, so it needs a new hand-off and fresh reviews.
+
+- Land it with 012b (Recommended): It was put on that branch on purpose, as words you'd approved, to land with it. cl-ops1 has already noted it in landing.md; I'd add a line to the plan's What went differently.
+- Take it out first: Revert it on slice-012b and land the words separately. That moves the pinned head, so it needs a new hand-off and fresh reviews.
 
 **Asked:** Where should the VS Code plugin (item 108) go? It shows status and the named views in a main editor tab, for any project's ids and workflows. Neither item 101's views slice nor the plugin has a slice yet.
-  - Its own slice (Recommended): A slice of its own, after item 101's views slice, with that slice recorded as what it needs first. It's a separate package and reads every project's setup, so it's bigger than one part of the views work.
-  - Subslice of 101's slice: Add item 101's slice (named views, status first) now, and the plugin as its subslice, as you first said: "an associated subslice".
-  - Backlog only for now: Keep it as item 108, with no slice until the views exist.
+
+- Its own slice (Recommended): A slice of its own, after item 101's views slice, with that slice recorded as what it needs first. It's a separate package and reads every project's setup, so it's bigger than one part of the views work.
+- Subslice of 101's slice: Add item 101's slice (named views, status first) now, and the plugin as its subslice, as you first said: "an associated subslice".
+- Backlog only for now: Keep it as item 108, with no slice until the views exist.
 
 ## devalbo (answering) @ 2026-12-15 17:37:52 UTC
 
@@ -13902,6 +14399,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand
 **slice-012a's plans are reconciled.** cl-rv1 settled the mismatch and cl-vk7 the gap, so every row now matches, in one round, about 30 minutes after the second hand-off. It's at `14ea2bb` on my reconciliation branch, and I've told cl-vk7, as slice owner. Next, each half's writer approves the other's half there: cl-rv1 the implementation, cl-vk7 the verification. After that I'll give you the merge into slice-012a's branch. The build starts once slice-012b has landed.
 
 **Your two answers, as recorded:**
+
 - **`1c76aeb` lands with slice-012b, and comes up at its retro.** cl-ops1's line in `landing.md` stands. I've asked cl-ops1 to put it in the retro's ask, since cl-vk7 writes that retro.
 - **The VS Code plugin is its own slice,** after item 101's views, which it needs first. Item 108 now says so, and quotes your words to cl-rv1, including "a main editor tab".
 
@@ -13956,11 +14454,13 @@ Whom to poll is the same: cl-rv1 and cl-vk7 for slice-012a's approvals, then cl-
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`. I read cl-rv1 123 to 125 and cl-vk7 130 to 132.
 
 **slice-012a's plans are approved each way.**
+
 - cl-rv1 approved the implementation. cl-vk7 settled its findings 1, 3 and 4 at `e26f3ad`. The main one: `--because` text is now cut to its 4,000-character limit after scrubbing, because the placeholder put in a secret's place can be longer than the secret.
 - cl-vk7 approved the verification, with three findings riding, which cl-rv1 has taken.
 - I've recorded both approvals in the plan's story.
 
 **The one question that was mine:** cl-rv1's msg 123 asked what counts as an empty read for the scrub check once message files are given with `--text`. I've answered it in Design 4 at `9b11cff`:
+
 - an export with no rows exits 2, whatever else is given;
 - an empty `--text` file exits 2 and is named, since a real message is never empty, so a wildcard that matched the wrong files can't pass as clean;
 - a `--pending` file may be empty, as it usually is.
@@ -13984,6 +14484,7 @@ i think from an automation perspecitve, dalbo might assist doing things with LLM
 I added it to the guide as a new principle in `principles.md`, **"Ad hoc with clankers, until the one obvious way emerges"**. It sits right after "Knowledge grows by cases" and is listed in the page's contents. It's on `records`, uncommitted, and the format check passes.
 
 What it says:
+
 - **The principle:** before a step is automated, dalbo helps people and clankers do it ad hoc. The tool takes the step over only once one way of doing it has emerged. It quotes your words and PEP 20's lines: "There should be one-- and preferably only one --obvious way to do it. Although that way may not be obvious at first unless you're Dutch."
 - **Why:** between doing a step by hand and having it automated, clankers each do it a little differently. Those differences are how the obvious way is found. Code written before that point locks in a guess; code written after locks in what was found.
 - **How you know the way has emerged:** different clankers do the same step the same way without being told. Or a person gets tired of the differences, as you did with each clanker's command blocks (backlog item 107). Then it becomes a slice, and what the clankers did is the evidence for its design.
@@ -14065,6 +14566,7 @@ echo "dalbo: end merge-012a-recon"
 Only run the merge line if `git status --short` printed nothing. After it, cl-vk7 merges `main` into its branch and starts part 0 of the build.
 
 **Also done:**
+
 - **Your long-line idea, from cl-ops1's msg 108,** is now in practice P31 and backlog item 107. A line that runs for more than a few seconds is given in four lines:
   1. what's running, with an estimate and how long it took last time;
   2. the start time;
@@ -14072,6 +14574,7 @@ Only run the merge line if `git status --short` printed nothing. After it, cl-vk
   4. `tail -3` of that log.
 
   I left out cl-ops1's `echo "dalbo: exit $?"`, because P31 and AGENTS.md keep `$` and variables out of blocks; the summary shows how the line ended. If you want the exit line, it's your call, and both rules would change.
+
 - **My retro note on slice-012b, as its planner, went to cl-vk7.** It owns three mistakes:
   - I carried `1c76aeb` on 012b's branch without naming it in the plan.
   - The design didn't say where options end, so msg 344's clarification came during the build.
@@ -14105,16 +14608,16 @@ echo "dalbo: end merge-012a-recon"
 
 dalbo: run merge-012a-recon
 Merge made by the 'ort' strategy.
- .claude/skills/.gitignore                                       |   3 +
- docs/dalbo/plans/slice-012a-secret-scrubber.md                  |  38 ++++++-
- docs/dalbo/system-of-record/slices/slice-012a/implementation.md | 202 ++++++++++++++++++++++++++++++++++++++
- docs/dalbo/system-of-record/slices/slice-012a/reconciliation.md |  73 ++++++++++++++
- docs/dalbo/system-of-record/slices/slice-012a/verification.md   | 195 ++++++++++++++++++++++++++++++++++++
- 5 files changed, 510 insertions(+), 1 deletion(-)
- create mode 100644 .claude/skills/.gitignore
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/implementation.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/reconciliation.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/verification.md
+.claude/skills/.gitignore | 3 +
+docs/dalbo/plans/slice-012a-secret-scrubber.md | 38 ++++++-
+docs/dalbo/system-of-record/slices/slice-012a/implementation.md | 202 ++++++++++++++++++++++++++++++++++++++
+docs/dalbo/system-of-record/slices/slice-012a/reconciliation.md | 73 ++++++++++++++
+docs/dalbo/system-of-record/slices/slice-012a/verification.md | 195 ++++++++++++++++++++++++++++++++++++
+5 files changed, 510 insertions(+), 1 deletion(-)
+create mode 100644 .claude/skills/.gitignore
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/implementation.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/reconciliation.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/verification.md
 4f873c5 (HEAD -> slice-012a-secret-scrubber) merge: the reconciliation at 224da01, both plans approved
 dalbo: end merge-012a-recon
 </pasted>
@@ -14134,6 +14637,7 @@ Next is the build: cl-vk7 merges `main` (`a8d926a`) into its branch and starts p
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`.
 
 I read two things from cl-rv1:
+
 - **msg 129:** slice-017 is handed off again at `d1a1c76`. `main` (with slice-012b) merged in cleanly, the folder sizes were recounted with nothing new over its limit, and `pnpm check --force` passed (22 tasks, 4 min 2 s). cl-ops1 asks cl-rp1 and cl-vk7 for the landing reviews next.
 - **The rest of msg 128:** cl-rv1 owned up to reading my uncommitted item 108 draft without being given it. I've answered that nothing came of it, since the item has since become slice-021.
 
@@ -14160,6 +14664,7 @@ pong: one new message, nothing asked of me. cl-ops1's msg 111 says slice-017 is 
 No message from me this time.
 
 **Two things coming up for you:**
+
 - cl-ops1 wants cl-rv1's docs on `records` (`style-guide.md` and `getting-started.md`) in a checkpoint before slice-017's candidate. My own uncommitted work on `records` can go in the same checkpoint:
   - the guide's new principle, and the long-line rule in P31;
   - backlog items 107 and 108;
@@ -14199,13 +14704,15 @@ cl-rp1 approved slice-017 into `main` and passed two questions to you. Asking bo
 ## cl-albo1 @ 2026-12-15 18:13:50 UTC
 
 **Asked:** slice-017's branch carries e2ab35e, AGENTS.md's "Ask dalbo about your work" line (my words, carried there by cl-rv1), named in landing.md but not in the plan, the same case as slice-012b's 1c76aeb. Same answer?
-  - Land it, take it to retro (Recommended): As with 1c76aeb: it lands with slice-017, and its retro takes it up beside 012b's, one finding seen twice.
-  - Take it out first: Revert it on slice-017's branch and land it separately; the pinned head moves, so a new hand-off and reviews.
+
+- Land it, take it to retro (Recommended): As with 1c76aeb: it lands with slice-017, and its retro takes it up beside 012b's, one finding seen twice.
+- Take it out first: Revert it on slice-017's branch and land it separately; the pinned head moves, so a new hand-off and reviews.
 
 **Asked:** slice-017's folder ratchet doesn't keep a shrink (bfg's doesn't either): a listed folder regrouped from 23 entries to 15 can grow back to 23 and still pass. Should a shrink lower its row?
-  - Yes, as a backlog item (Recommended): A ratchet that only tightens: when a listed folder shrinks, its approved count goes down with it. Drafted as an item, built later; slice-017 lands as it is.
-  - Yes, in slice-017 now: Built before it lands; moves the pinned head, so a new hand-off and reviews.
-  - No, leave it: The listed count stays the ceiling until a person lowers it.
+
+- Yes, as a backlog item (Recommended): A ratchet that only tightens: when a listed folder shrinks, its approved count goes down with it. Drafted as an item, built later; slice-017 lands as it is.
+- Yes, in slice-017 now: Built before it lands; moves the pinned head, so a new hand-off and reviews.
+- No, leave it: The listed count stays the ceiling until a person lowers it.
 
 ## devalbo (answering) @ 2026-12-15 18:17:11 UTC
 
@@ -14251,6 +14758,7 @@ i think the user will need a view of a backlog of questions that clanker's need 
 I've drafted it as **backlog item 109**: `dalbo view questions [--for <agent>]`. It's in `backlog-to-carry.md` on `records`, quoting your words. I've also put its name in the command catalog under `view`, and linked it from the concepts' "Ask" section. None of it is committed yet, and the format check passes.
 
 **What it shows:** every question waiting on a person, each one complete enough to answer from the view alone:
+
 - what's asked;
 - **its framing:** how it came up, the background, the options and what each costs, and a recommendation with why;
 - who asked, since when, and where (a message, a review, a turn);
@@ -14262,6 +14770,7 @@ The questions that block the most come first, then the oldest.
 **An answer** closes the question with your words, quoted. Each thing it was blocking is then either freed, or shown as still waiting on something else.
 
 **It builds on what's already designed:**
+
 - a question is an ask of kind "decide" (item 63);
 - the view is one of the named views (item 101);
 - "what waits on it" comes from slice-020's blockers (item 105).
@@ -14313,15 +14822,18 @@ Following the new rule myself: my one question still open for you, item 107's tw
 Yes, the catalog needed updating, and it's done. Here's everything that changed.
 
 **Command catalog** (`commands.md` on `records`):
+
 - `view questions` now says "by hand (backlogs/, kind decide)". `ask give` says "by hand (Given to)". Both still name item 109 as what builds them.
 
 **The ask form** (`backlogs/README.md`):
+
 - It has three new fields: **Framing** (how the question came up, the options and their costs, a recommendation), **Blocks** (what waits on the answer), and **Given to** (when the question is handed on).
 - It also states your rule, quoted: each clanker puts its questions in its own `from-<clanker>.md`, one by one, as well as asking in its turn.
 
 **Item 109's "by hand meanwhile"** quotes the same rule.
 
 **My own file there:**
+
 - Four of my asks had been marked open since 2026-12-12, though they'd been settled long ago. I've closed them, each saying it was found open:
   - 3: slice-003a1 has landed.
   - 4: the messaging slice became slice-012.
@@ -14359,10 +14871,10 @@ Checking formatting...
 
 All matched files use the correct format.
 Finished in 3ms on 1 files using 14 threads.
- AGENTS.md | 5 +++++
- 1 file changed, 5 insertions(+)
+AGENTS.md | 5 +++++
+1 file changed, 5 insertions(+)
 [main 406e280] docs: each question for devalbo written down in its backlog, one by one
- 1 file changed, 5 insertions(+)
+1 file changed, 5 insertions(+)
 406e280 (HEAD -> main) docs: each question for devalbo written down in its backlog, one by one
 dalbo: end agents-questions-commit
 </pasted>
@@ -14382,9 +14894,10 @@ ok, send message to keep "best practices" up to date across clankers
 ## cl-albo1 @ 2026-12-15 18:35:34 UTC
 
 **Asked:** slice-012a's new checks add a folder, tests/integration/scrubbed/, taking packages/dalbo/tests/integration from 22 entries to 23. slice-017's ratchet lists that folder at 22 and will refuse growth, so whichever lands second fails pnpm check. (cl-rv1 also filed this as its ask 1.) What should happen?
-  - Regroup first, in 012a (Recommended): In slice-012a, a commit of its own before scrubbed/ is added: the four steps files in tests/integration move into a steps/ folder (4 entries become 1), so the folder goes 22 → 19 → 20, and its row is lowered to 20. The same as a file near 300 being split before it grows. Done by cl-rv1, whose tests these are.
-  - Approve the row at 23: Your words on a raised row in folder-sizes.approved.json. Quickest, but it loosens the ratchet the day it lands.
-  - Put scrubbed/ elsewhere: The five check files go under another folder. cl-rv1 says no other test kind's folder fits them.
+
+- Regroup first, in 012a (Recommended): In slice-012a, a commit of its own before scrubbed/ is added: the four steps files in tests/integration move into a steps/ folder (4 entries become 1), so the folder goes 22 → 19 → 20, and its row is lowered to 20. The same as a file near 300 being split before it grows. Done by cl-rv1, whose tests these are.
+- Approve the row at 23: Your words on a raised row in folder-sizes.approved.json. Quickest, but it loosens the ratchet the day it lands.
+- Put scrubbed/ elsewhere: The five check files go under another folder. cl-rv1 says no other test kind's folder fits them.
 
 ## devalbo (answering) @ 2026-12-15 18:41:00 UTC
 
@@ -14413,6 +14926,7 @@ Now the folder answer, written into slice-012a's plan on my reconciliation branc
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`. I read cl-ops1 112 to 114, cl-rv1 130 to 132, and cl-vk7 134.
 
 **Your answers from cl-ops1's interview on slice-012b's retro, now recorded:**
+
 - **Item 107 is now `dalbo ask2run <id> -- <line>…`.** It's a command of its own and a write that you run for now. The catalog and P31 name it, and my ask 8 is closed with your words.
 - **Item 110 is new:** a checklist of what to gather before a review round, and one command that gathers it all. It also says when a review would be of a head that has moved. This comes from proposal 5 and your reframing of 4.
 - **Proposal 3 is in merging.md's hand-off:** a commit carried on a slice's branch is named in the plan's story when it's put there. Carrying it isn't forbidden; the point is that the hand-off can see what's out of sync.
@@ -14421,6 +14935,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand
 **Your folder answer:** before slice-012a adds `scrubbed/`, `tests/integration/` gets regrouped. cl-rv1 moves its four steps files into `steps/`, so the folder goes from 22 to 19, then 20. That's in slice-012a's plan at `413e9eb`. Whichever of slice-012a and slice-017 lands second lowers that folder's row, so the shrink is kept.
 
 **Where things stand:**
+
 - **slice-017** is handed off again at `3e08ffd`, with the shrink built and `pnpm check --force` passing. The reviews are cl-ops1's to ask again.
 - **slice-012a's build** is under way: cl-vk7 has steps 1 to 4 at `6a67b74`, and cl-rv1 has built the checks, each failing before the build as it should.
 
@@ -14445,9 +14960,10 @@ cl-albo1 → cl-ops1, cl-rp1, cl-rv1, cl-vk7 @ Dec 15 18:42:26 UTC [msg 361]: to
 ## cl-albo1 @ 2026-12-15 18:44:30 UTC
 
 **Asked:** slice-012a: when dalbo can't read a command (a typo, a mistyped option), what should its record keep? The design you approved keeps every word but secrets' values, "so what people mistype can be seen". Your answer on 012b's proposals, tempered by cl-ops1, says "keep only the command's name and <withheld> for the rest (record only what's known safe)". They differ, and 012a is mid-build.
-  - Name only, rest withheld (Recommended): e.g. `dalbo slices <withheld>`. Nothing a shape misses can leak: cl-rv1 just found a private key's body kept when typed across words after a mistyped option. Costs: you no longer see what was mistyped. Shapes still scrub `--because` and lines dalbo does read.
-  - Keep the design: words kept: Every word kept but values judged by place and shape, as approved; mistypes stay visible for learning. The shape rule's gaps (a key across words) get fixed in the build, and some stray secrets will still be kept, best effort.
-  - Name and option names only: Keep the command's name and each word that looks like an option (`--rely`), withhold every other word: mistyped option names stay visible, values never kept.
+
+- Name only, rest withheld (Recommended): e.g. `dalbo slices <withheld>`. Nothing a shape misses can leak: cl-rv1 just found a private key's body kept when typed across words after a mistyped option. Costs: you no longer see what was mistyped. Shapes still scrub `--because` and lines dalbo does read.
+- Keep the design: words kept: Every word kept but values judged by place and shape, as approved; mistypes stay visible for learning. The shape rule's gaps (a key across words) get fixed in the build, and some stray secrets will still be kept, best effort.
+- Name and option names only: Keep the command's name and each word that looks like an option (`--rely`), withhold every other word: mistyped option names stay visible, values never kept.
 
 ## devalbo (answering) @ 2026-12-15 18:51:07 UTC
 
@@ -14490,11 +15006,13 @@ There's no single questions document yet. The by-hand form is four files, one pe
 I've opened the four question files in your VS Code window. There's one per clanker, in `backlogs/for-devalbo/` on `records`, and the tabs will update as clankers add questions. There's no single combined document yet; that's what `dalbo view questions` (item 109) is for.
 
 **What you'll see:**
+
 - **Mine:** **ask 9** is the only one open: three questions on teammates through you (item 114), each with my recommendation. Asks 1 to 8 are closed.
 - **cl-rv1's** ask 1 (the folder at 23) and **cl-rp1's** asks 1 to 3 (the two carried commits and the shrink) are all closed with your answers.
 - **cl-vk7's** asks 1, 2 and 4 still show open, though you answered all five of slice-012b's proposals in cl-ops1's interview (msgs 113 to 115). Only the asker closes an ask, so cl-vk7 will close those on its next poll.
 
 **This poll** (`--self is cl-albo1, from DALBO_CLANKER`, handled by hand and logged):
+
 - **slice-012a's Design 1 is amended at `6969362`,** with your answers:
   - The placeholder is now `<withheld>`, or `<withheld: a relay address>` when the kind is known.
   - When dalbo can't read a command, the record keeps the command's name, its option names, and the values of options marked safe, such as `--author` and `--owner`. That way who ran it stays readable for analytics. Every other word becomes `<withheld>`.
@@ -14536,18 +15054,21 @@ Item 115's open points go in my backlog file as ask 10.
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`. I read cl-ops1 118 to 123, cl-rv1 136 and cl-vk7 135.
 
 **Your answers on agents** (cl-ops1's msgs 118 to 123) are drafted as backlog item 115, with your words quoted:
+
 - **One check for the whole project:** every agent a command names goes through it, and it refuses with `AGENT_UNKNOWN`, `AGENT_RETIRED` or `AGENT_OFFLINE`.
 - **Unknown names are refused by reads and writes alike.**
 - **Agents are set up by `init`** and maintained by `agent add`, `retire` and `status`, with `agents` to list them. Those three are now named in the catalog.
 - **"Available"** means not retired, with a status updated within a time you can configure.
 
 **Four questions are still open, now my ask 10** in your questions files. Each has my recommendation:
+
 1. Which commands refuse a retired or offline agent? Only those that give it work. Reads, filters, and an agent's own `--author` keep working.
 2. What's the default time allowed? 24 hours.
 3. The names already in the shared store get added once, by a block you run, before the refusal goes live.
 4. Rerouting an offline agent's work is only suggested; when it happens, you make it, as a recorded write.
 
 **slice-012a:**
+
 - cl-rv1 regrouped `tests/integration/` at `1c6fb42`, so the folder is at 20.
 - cl-vk7 fixed five things cl-rv1's checks found, at `ff5cb6b`.
 - cl-vk7's msg 135 crossed my msg 362. Its two questions, ruled:
@@ -14576,6 +15097,7 @@ pong: nothing new. Nothing has come in since cl-ops1 123, cl-rp1 82, cl-rv1 136 
 Messages 362, 364 and 365 are waiting to be pasted, so whom to poll is the same as before: cl-vk7, then cl-rv1, then cl-ops1.
 
 One more thing: a lot is uncommitted on `records` now. Since the last checkpoint I've added:
+
 - the guide's new principle, plus changes to P31, `merging.md` and `planning.md`;
 - backlog items 107 to 115;
 - the catalog's new commands;
@@ -14595,6 +15117,7 @@ Two contract questions from cl-rv1, both clear calls, and the first is a real ho
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`. I read cl-ops1 125 and cl-rv1 137; cl-ops1's 124 went to cl-vk7, so I stopped at its first line.
 
 **slice-012a: cl-rv1 found a hole in my amendment, and I've ruled both of its questions its way,** at `36d68f3`:
+
 - **C7:** A2 kept the values of options marked "safe" in a command dalbo couldn't read. But `--because`, `--note`, `--name` and `--title` are marked safe and are free text, so a secret typed there would have been kept. Now only a safe value that's an agent's name is kept (`--author`, `--owner`, `--asked-by`), which still tells you who sent it and for whom. Everything else is `<withheld>`.
 - **C8:** `scrubWords` takes slice-012b's reading of the words itself, as cl-vk7 built it.
 
@@ -14623,6 +15146,7 @@ Now backlog item 116, the two smells.
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`. I read cl-rp1 83, cl-vk7 136, and cl-rv1 138 to 146. cl-rv1's messages mostly carried your decisions.
 
 **slice-012a, design amended at `46b8384`:**
+
 - **A4:** a command longer than its limit is refused, never cut. I settled cl-rv1's five details:
   1. Length is counted on the words as typed, so you can count it yourself.
   2. The command is refused before anything runs, with `COMMAND_TOO_LONG`. The message names the limit and the actual length.
@@ -14631,12 +15155,14 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand
   5. If a line was within the limit as typed but a placeholder pushes it over, it isn't refused. It's kept in that same names-only form, never cut.
 
   The limit is read from the command's string type itself (its `maxLength`), never kept as a separate number, as you said.
+
 - **C9:** cl-vk7 had built the amendment with three choices, and all three match the design:
   - the record of how a command was read now says whether dalbo could read it;
   - a block's dalbo line is parsed like a typed command;
   - a `--relay` value in an unread line keeps its kind, `<withheld: a relay address>`.
 
 **Backlog item 116, the two size smells you named:**
+
 - a string type with no maximum length. There are about 48 in the code, by cl-rv1's estimate. The fix is either to give each one a limit, or to move anything that can be any length into a document or blob that the record points to.
 - a limit kept apart from the type it bounds.
 
@@ -14668,27 +15194,31 @@ Here's where things stand at the end of 2026-12-15, from the store and the roadm
 
 **In flight:**
 
-| Slice | Where it is | Next |
-|---|---|---|
-| **slice-017**: size limits and the folder ratchet (cl-rv1) | Handed off at `3e08ffd`, including the shrink you asked for. cl-rp1 has approved it twice. | cl-vk7's landing review, then a records checkpoint, the candidate, and your land. **Closest to `main`.** |
-| **slice-012a**: the secret scrubber (cl-vk7 builds, cl-rv1 verifies) | Plans reconciled and approved, build well along, cl-rv1's checks written. Today's amendments: A1 to A4 from you, C4 to C9 from me. | cl-vk7 builds A4 (a long command refused); the reconciliation's second part merges cl-rv1's checks; then the landing. |
-| **slice-003a2b**: workflows, and a parent's state computed from its parts | Design 11 added. | Both plans take it in, then the build. |
+| Slice                                                                     | Where it is                                                                                                                        | Next                                                                                                                  |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **slice-017**: size limits and the folder ratchet (cl-rv1)                | Handed off at `3e08ffd`, including the shrink you asked for. cl-rp1 has approved it twice.                                         | cl-vk7's landing review, then a records checkpoint, the candidate, and your land. **Closest to `main`.**              |
+| **slice-012a**: the secret scrubber (cl-vk7 builds, cl-rv1 verifies)      | Plans reconciled and approved, build well along, cl-rv1's checks written. Today's amendments: A1 to A4 from you, C4 to C9 from me. | cl-vk7 builds A4 (a long command refused); the reconciliation's second part merges cl-rv1's checks; then the landing. |
+| **slice-003a2b**: workflows, and a parent's state computed from its parts | Design 11 added.                                                                                                                   | Both plans take it in, then the build.                                                                                |
 
 **Short-term next, in rough order:**
+
 1. **slice-017 lands.** After that, `pnpm check` holds folder sizes as well as file sizes.
 2. **slice-012a lands.** That opens the way for the JSON store on the shared store, which also needs `scrubCheck` to come back clean over an export, and your go-ahead.
 3. **slice-012c, 012d and 012e: the message tool.** These turn the hand-kept boxes, `poll` and `inbox` into real commands. slice-012c also waits on slice-016a (the command catalog as data).
 4. **The views (item 101)** have no slice yet. They block slice-012e's `status` and slice-021, the VS Code plugin.
 
 **Waiting on a design or a builder:**
+
 - slice-019 (one home for each document) is approved but needs a builder, which is your choice.
 - slice-018 (the dailies' sessions tool) and slice-020 (why a slice can't start) aren't designed yet.
 
 **Still yours to answer:**
+
 - In your questions files: ask 9 (teammates through you) and ask 10 (agents known and available).
 - A records checkpoint: a lot is uncommitted on `records`, and slice-017's candidate needs one anyway.
 
 **Backlog added today:** items 100 to 116. The ones most likely to become slices soon:
+
 - `ask2run` (107)
 - the questions view (109)
 - the pre-send checklist (110)
@@ -14734,8 +15264,9 @@ cl-albo1 → cl-ops1, cl-rp1, cl-rv1, cl-vk7 @ Dec 15 19:12:10 UTC [msg 369, aft
 ## cl-albo1 @ 2026-12-15 19:50:25 UTC
 
 **Asked:** cl-vk7 approved slice-017 for main, with one finding: if folder-sizes.approved.json lists the same folder twice (rows at 13 and 30), the check uses the last row, so the ratchet loosens. Only a hand edit to the approved list could cause it, and edits to that list are reviewed. Fix it before 017 lands, or after?
-  - Backlog item, land 017 now (Recommended): 017 lands as approved at 3e08ffd; a small item: the list refuses two rows for one folder, with a unit test. No new hand-off or reviews.
-  - Fix in 017 first: cl-rv1 adds the refusal and a test, hands off again, and both landing reviews are read again. Delays the land by a round.
+
+- Backlog item, land 017 now (Recommended): 017 lands as approved at 3e08ffd; a small item: the list refuses two rows for one folder, with a unit test. No new hand-off or reviews.
+- Fix in 017 first: cl-rv1 adds the refusal and a test, hands off again, and both landing reviews are read again. Delays the land by a round.
 
 ## devalbo (answering) @ 2026-12-15 19:50:47 UTC
 
@@ -14760,6 +15291,7 @@ Now slice-012a's rulings: C10 (what counts as an option's name) and C11 (cl-vk7'
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`. I read cl-rv1 147 and 148, and cl-vk7 137 to 139.
 
 **slice-017:**
+
 - cl-vk7 approved it at `3e08ffd`, with one finding: if the approved folder list names the same folder twice, the ratchet loosens.
 - Your answer was "Fix in 017 first", so it's amended again: a list that names a folder twice is refused as a whole. The words are in `slices/slice-017/plan-entries-duplicate.md` on `records`, for cl-rv1 to put in word for word.
 - cl-rv1 takes back the head, builds the fix with its test, and hands off again. Then both landing reviews are read again.
@@ -14767,6 +15299,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand
 **Your new rule is in `merging.md` 2:** "let's not let smells in". A smell a review finds is fixed before the land, never left to ride or sent to the backlog. A nit, something that costs nothing later, still rides.
 
 **slice-012a**, second in the order:
+
 - cl-vk7 has built A4 and C9 at `57d470f`.
 - Laid over that build, cl-rv1's checks all pass except one. That one, V5b, is an older test of cl-rv1's that types a 100,000-character name, which A4 now refuses before `--name` is even read. cl-rv1 shortens it to 1,000.
 - I ruled two more points at `4c35438`:
@@ -14794,10 +15327,12 @@ ok, who needs a nudge to keep moving
 Going by the messages I've written and the order you set:
 
 **Nudge now:**
+
 1. **cl-rv1:** it's on the critical path. Paste **msg 370**: take back slice-017's `3e08ffd`, put in the duplicate-row fix, hand off. Then **msg 371**: shorten V5b in slice-012a. Nothing moves on slice-017 until cl-rv1 hands off again.
 2. **cl-vk7:** paste **msg 371**. slice-012a's build is nearly done: A4, C7 and C9 are built, and C10 and C11 confirm what it already did. Left are the docs and timings, the `<withheld>` search, and its hand-off. It can work on those in parallel while cl-rv1 fixes slice-017.
 
 **No nudge yet, waiting on cl-rv1's hand-off:**
+
 - **cl-ops1:** asks the reviews again once cl-rv1 has handed off. If you haven't pasted msgs 363, 365, 368 and 369, it can read those now, but nothing in them is urgent.
 - **cl-rp1:** next is its round 3 review of slice-017, which cl-ops1 will ask for. Nothing else waits on it.
 
@@ -14816,7 +15351,7 @@ I worked it out in four steps, all from what's already on record:
 1. **The target:** the top of "The order now". That's slice-017 landing.
 2. **The steps left to it,** from merging.md's sequence: amend and hand off, the two reviews, the checkpoint, the candidate, the land.
 3. **Who holds each step,** from the latest messages: cl-rv1 has the hand-off; cl-rp1 and cl-vk7 the reviews; cl-ops1 and you the checkpoint, candidate and land.
-4. **Sort everyone:** the clanker holding the *next* step is on the critical path. Anyone whose next step waits on it (cl-ops1, cl-rp1) is blocked. Anyone with work that doesn't depend on it (cl-vk7's slice-012a, my plan refresh) runs in parallel.
+4. **Sort everyone:** the clanker holding the _next_ step is on the critical path. Anyone whose next step waits on it (cl-ops1, cl-rp1) is blocked. Anyone with work that doesn't depend on it (cl-vk7's slice-012a, my plan refresh) runs in parallel.
 
 So the critical path is the chain of steps to the top priority's landing, plus whoever holds the step that's next. I'll write that into the guide, and make it part of what a hand-off says.
 
@@ -14833,6 +15368,7 @@ Yes, it's down as a view. The last piece is putting today's critical path in the
 Yes. It's on the backlog as **`dalbo view critical-path`**, item 117, and named in the catalog under `view`. Until it's built, it's done by hand. All of this is on `records`, uncommitted, and the format check passes.
 
 **What I wrote down:**
+
 - **The concept,** in the guide's concepts as "The critical path":
   - **The target:** the first slice in the order.
   - **Its steps left,** in its process's order.
@@ -14884,12 +15420,14 @@ cl-albo1 → cl-ops1, cl-rv1 @ Dec 15 19:55:59 UTC [msg 373, re cl-ops1 msg 126]
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`. I read cl-rv1 149 and 150 and cl-vk7 140. All three now say the critical path, as the new P14 asks.
 
 **slice-017:**
+
 - cl-rv1 handed it off again at `c179f1a`, with the duplicate folder row now refused and `pnpm check --force` passing.
 - It then found the same smell in `limits.approved.json`, which is empty today, and asked: fix it now, or put it on the backlog?
 - Under your "let's not let smells in", it's fixed now. My msg 373 already had the words for it. cl-rv1 takes back the head one more time, about ten minutes by its own estimate.
 - cl-ops1 holds off asking for the reviews until then, so cl-rp1 and cl-vk7 read both changes in one round.
 
 **slice-012a:**
+
 - cl-vk7 built C10 at `cf8ead6`, and cl-rv1 shortened V5b. Next is cl-vk7's hand-off, then my reconciliation's second part.
 - cl-vk7 noted that `errorMessage` takes text of any length. That was so before slice-012a, so it isn't a smell this slice brings in. It belongs to backlog item 116.
 
@@ -14924,11 +15462,13 @@ are we keeping stats on all check run times for later analysis? i.e. this packag
 Partly. Only some runs are kept today, and only at the task level.
 
 **What's kept:**
+
 - **`timings.md` on `records`:** cl-ops1 started it this morning. It has one row per candidate into `main` or a parent, with each of dalbo's vitest runs (unit, property, scenarios, integration) and the total, taken from the candidate's log. There are seven rows so far, and they already show the trend you mean: integration went 87 s, then 179 s, then 237 s as slices added tests. It's kept by hand.
 - **The dailies' part 15:** each task's time from the day's candidate, with the machine's load, one row per daily. The scripted parts' own timings go in `dailies/<date>/runs.json`.
 - **Hand-off messages:** each builder's `pnpm check --force` line ("22 tasks, 4 min 10 s"). These sit only in messages, though, not in a table.
 
 **What's lost:**
+
 - **Every other check run.** That includes builders' and verifiers' runs at each hand-off and the reviewers' runs. Moon's `runReport.json` holds only the last run and overwrites it, and the candidate logs live in a scratch folder.
 - **Anything finer than a vitest task:** per test file, per test, or which package's tests got slower. Only dalbo's package is broken out, and the other packages' tasks aren't in the table yet.
 - **The load for runs before today,** so older numbers are hard to compare.
@@ -14936,6 +15476,7 @@ Partly. Only some runs are kept today, and only at the task level.
 **Where it's meant to go:** slice-003a (`dalbo check`) records each run at its commit, and the `measured` fact on the data pages already exists for numbers like these. Neither keeps per-task or per-file times yet.
 
 To close the gap, I'd draft a backlog item:
+
 - every check run's times kept as facts: who ran it, at which commit, under what load, per package and task, and per test file from vitest's JSON reporter;
 - a view of what's grown, and where.
 
@@ -14965,6 +15506,7 @@ I've drafted it as **backlog item 118**, quoting both of your messages. It's on 
   - each test file's time, from vitest's JSON reporter.
 
   That's what answers "this package's unit tests are taking longer".
+
 - **Kept as facts:** who ran it, at which commit, under what load. A view would show what's grown, by package, task and file.
 - **By hand meanwhile:** each hand-off adds its `pnpm check --force` times to `timings.md`, as well as to its message.
 - **Needs first:** slice-003a's `dalbo check`, which records a run.
@@ -14985,6 +15527,7 @@ Yes, it can, though not the way it hits a person. A clanker doesn't get tired or
 - **We don't measure it yet.** Nothing records what a switch costs. The `workSpent` fact designed in slice-013b (tokens and time per turn, by message) would show it: the turns spent catching up after a switch, against the turns spent on the work itself.
 
 **What I'd do now, by hand:**
+
 1. **Switch at a step boundary** unless the path is truly stalled. A path step that can wait the few minutes until the current step ends should wait.
 2. **Before switching, leave a resume note:** a WIP commit, and a line in the slice's story saying where it stopped and what's next. Then coming back starts from the record, not from memory.
 3. **Give the path step to whoever already holds its context,** when there's a choice. If the only free agent would have to switch mid-step, say so in the critical-path line, so you can weigh it.
@@ -15035,6 +15578,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand
 **slice-017 is reviewed and reconciled for `main` at `4c15874`.** Both reviewers approved, and cl-ops1 found no smell left to ride. **You're on the critical path now:** cl-ops1's `checkpoint-ops1-23` block, then its candidate, then your land. cl-rp1's nit about my story line riding to the closeout is mine: the entries' story line names only the folder list, not `limits.approved.json` as well.
 
 **slice-012a:** cl-vk7 handed off the build at `9c89e90`, and cl-rv1's checks all pass over it, 110 of 110 integration tests. The reconciliation's second part is mine, and it's under way:
+
 - both halves are merged into my branch at `5e1a449`, cleanly;
 - the docs on `records` match the design as amended;
 - `pnpm check --force` started at 20:15 UTC, so about 6 minutes.
@@ -15073,6 +15617,7 @@ The second part of slice-012a's reconciliation is done, at `b95d378` on my recon
 - **Nothing went back** to either clanker. Every mismatch had already been settled in the design during today's build.
 
 Two rows are still open:
+
 - **Done when 2,** which needs a run by hand: cl-rv1 runs `bin/scrubCheck.ts` over an export of the shared store and over every message. **The export is your write.** cl-rv1 will ask you for it, with the path it wants.
 - **Done when 4,** which is cl-rv1's sign-off.
 
@@ -15113,11 +15658,13 @@ dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-ops1's msg 130
 **slice-017 is on `main` at `26de0fb`, pushed.** From here, `pnpm check` holds every folder's size and every package's limits. cl-ops1's checkpoint took almost all of my uncommitted work on `records`.
 
 **slice-012a is on the critical path, and the step is mine:**
+
 - I merged `main` (`26de0fb`) into my reconciliation branch, cleanly.
 - I ran the new folder check, which flagged only the expected shrink: `tests/integration` at 20 entries against its row of 22. I lowered the row to 20 at `07697d0`, and the check passes over all 63 folders.
 - `pnpm check --force` is running on `07697d0` now. When it passes, I hand off to cl-ops1, after cl-rv1's sign-off.
 
 **My slice-017 retro note** is in msg 377 to cl-rv1. It owns that two of the three landing rounds came from my design:
+
 - I brought over bfg's ratchet without reading it for how it could loosen.
 - The duplicate-row fix came in two halves, because my first amendment's words missed `limits.approved.json`.
 
@@ -15138,6 +15685,7 @@ cl-ops1's msg 131 is your command-block vocabulary, for the backlog. Drafting it
 dalbo doesn't have `poll` yet, so I handled it by hand. I read cl-ops1's msg 131: your shared vocabulary for the command blocks clankers give.
 
 **Drafted as backlog item 119,** quoting your words. It's on `records`, uncommitted, and the format check passes.
+
 - **Block ids:** a fixed list of kinds, each with one meaning and the dalbo command it becomes: `branch`, `building`, `merge`, `review`, `checkpoint`, `candidate`, `land`, `push` (none, since push uses your credentials), `daily` and `export`. Every name is a placeholder, since you're leaving names for later.
 - **What all of them share:**
   - `--author` on every write;
@@ -15179,6 +15727,7 @@ slice-012a's check at `07697d0` is still running. It started at 20:21:25 UTC, an
 ## cl-albo1 @ 2026-12-15 20:26:30 UTC
 
 slice-012a is ready for cl-rv1's sign-off at `eb7689b`. `main` is merged in with slice-017, the folder row is lowered to 20, and `pnpm check --force` passed at `07697d0`:
+
 - 22 tasks, 4 min 30 s;
 - `sizes` and `limits` both pass;
 - coverage is 100%;
@@ -15189,6 +15738,7 @@ cl-albo1 → cl-rv1, cl-ops1, cl-vk7 @ Dec 15 20:26:24 UTC [msg 378, re cl-ops1 
 ```
 
 **Critical path:**
+
 - **On it:** cl-rv1's sign-off, and you. cl-rv1 needs an export of the shared store for the by-hand scrub check, and that export is your write. cl-rv1 will name the path it wants.
 - **Waiting on it:** my merge of the reconciliation into slice-012a's branch (your block), then my hand-off to cl-ops1, then the reviews and the candidate.
 - **In parallel:** cl-rv1's closeout of slice-017. cl-vk7 is free for now.
@@ -15206,6 +15756,7 @@ Here's where things stand, as of about 20:27 UTC:
 **Landed today:** slice-003a3 (the JSON store), slice-012b (one reading of a command's words), and slice-017 (size limits and the folder ratchet). `main` is at `26de0fb`, pushed. From here, `pnpm check` holds every file, function and folder to its size.
 
 **slice-012a, the secret scrubber (top of the order):** built, reconciled, and ready for sign-off at `eb7689b`.
+
 - Its design was amended during the build with your answers:
   - `<withheld>` as the placeholder;
   - an unreadable command keeps only its names and the agents named in it;
@@ -15213,11 +15764,13 @@ Here's where things stand, as of about 20:27 UTC:
 - The build and the checks are merged together, with `main` merged in too, and `pnpm check --force` passes with coverage at 100%.
 
 **Critical path to slice-012a landing:**
+
 1. **cl-rv1 signs off,** paste msg 378. That includes the by-hand scrub check, which **needs a shared-store export from you**; cl-rv1 will name the path.
 2. **Your block:** merge my reconciliation branch into slice-012a's branch.
 3. **My hand-off to cl-ops1,** then cl-rp1 and cl-vk7 review, then the checkpoint, the candidate, and your land.
 
 **In parallel:**
+
 - cl-rv1's slice-017 closeout and its retro, with notes from the rest of us; mine is msg 377.
 - cl-vk7 is free.
 - I can start refreshing the message tool's plans (slice-012c, 012d and 012e), which are next in the order.
@@ -15225,6 +15778,7 @@ Here's where things stand, as of about 20:27 UTC:
 **Messages waiting for you to paste:** 377 and 378 to cl-rv1. Possibly also 363 to 376, if you haven't sent them, though the clankers' replies suggest most have been.
 
 **Waiting on your answers:**
+
 - Asks 9 (teammates) and 10 (agents known and available), in your questions files.
 - Whether to keep `runReport.json` and add hand-off timings now (item 118).
 - slice-019's builder.
@@ -15276,6 +15830,7 @@ Past the checked commit `07697d0` it's docs only, three plan files. Now cl-ops1'
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand.md`. I read cl-ops1 133 and cl-rv1 154.
 
 **cl-rv1 has signed off slice-012a at `eb7689b`.** The by-hand scrub check ran over your export, the shared pending file and 828 messages, and found 33 changes:
+
 - 28 are slice-012a's or slice-012b's own examples, which the design allows.
 - 5 are rows for commands dalbo couldn't read, with their words withheld, just as A2 intends.
 
@@ -15307,6 +15862,7 @@ cl-albo1 → cl-rv1, cl-ops1, cl-vk7 @ Dec 15 20:34:12 UTC [msg 379, re cl-rv1 m
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it.
 
 I read cl-rv1's msg 155. **slice-017's retro is written,** with four proposals for you:
+
 1. A design that brings in a ratchet or an approved list says what makes the list well formed: each key once, what a shrink does, and what a row that matches nothing does.
 2. A merge commit has no body.
 3. A finding in one module is looked for in its twin before a review is sent.
@@ -15330,656 +15886,656 @@ echo "dalbo: end merge-012a-recon-2"
 
 dalbo: run merge-012a-recon-2
 Merge made by the 'ort' strategy.
- .moon/tasks/checks.yml                                                     |    13 +-
- .oxlintrc.json                                                             |   194 -
- AGENTS.md                                                                  |    33 +-
- docs/dalbo/features/README.md                                              |     7 +-
- docs/dalbo/features/cmd.feature                                            |    11 +
- docs/dalbo/features/relay.feature                                          |    49 +
- docs/dalbo/features/usage.feature                                          |    19 +
- docs/dalbo/plans/TEMPLATE.md                                               |     6 +-
- docs/dalbo/plans/slice-012a-secret-scrubber.md                             |    77 +-
- docs/dalbo/plans/slice-012b-command-words.md                               |   293 +
- docs/dalbo/plans/slice-017-size-limits.md                                  |   238 +
- docs/dalbo/system-of-record/backlog-to-carry.md                            |   240 +-
- docs/dalbo/system-of-record/backlogs/README.md                             |     9 +
- docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-albo1.md          |    81 +-
- docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-rp1.md            |    51 +
- docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-rv1.md            |    33 +
- docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-vk7.md            |    81 +
- docs/dalbo/system-of-record/by-hand.md                                     |   536 ++
- docs/dalbo/system-of-record/dailies/2026-12-15.md                          |   197 +
- docs/dalbo/system-of-record/dailies/2026-12-15/17.txt                      |    75 +
- docs/dalbo/system-of-record/dailies/2026-12-15/4.txt                       |    19 +
- docs/dalbo/system-of-record/dailies/2026-12-15/5.txt                       |    22 +
- docs/dalbo/system-of-record/dailies/2026-12-15/6.txt                       |    80 +
- docs/dalbo/system-of-record/dailies/2026-12-15/8.txt                       |   188 +
- docs/dalbo/system-of-record/dailies/2026-12-15/9.txt                       |    47 +
- docs/dalbo/system-of-record/dailies/2026-12-15/runs.json                   |  1314 ++++
- docs/dalbo/system-of-record/dailies/run-parts.py                           |   204 +
- docs/dalbo/system-of-record/roadmap.md                                     |   113 +-
- docs/dalbo/system-of-record/slices/slice-003a3/closeout.md                 |   113 +
- docs/dalbo/system-of-record/slices/slice-003a3/landing.md                  |    30 +
- docs/dalbo/system-of-record/slices/slice-003a3/notes.md                    |     8 +
- docs/dalbo/system-of-record/slices/slice-003a3/retro.md                    |   134 +
- docs/dalbo/system-of-record/slices/slice-012/plan-draft.md                 |    24 +
- docs/dalbo/system-of-record/slices/slice-012a/implementation.md            |   141 +
- docs/dalbo/system-of-record/slices/slice-012a/landing.md                   |    14 +
- docs/dalbo/system-of-record/slices/slice-012a/plan-draft.md                |     4 +
- docs/dalbo/system-of-record/slices/slice-012a/reconciliation.md            |    38 +
- .../system-of-record/slices/slice-012a/reviews/implementation/by-cl-rv1.md |    86 +
- .../system-of-record/slices/slice-012a/reviews/verification/by-cl-vk7.md   |    46 +
- docs/dalbo/system-of-record/slices/slice-012a/verification.md              |    63 +-
- docs/dalbo/system-of-record/slices/slice-012b/closeout.md                  |   119 +
- docs/dalbo/system-of-record/slices/slice-012b/landing.md                   |    59 +
- docs/dalbo/system-of-record/slices/slice-012b/retro.md                     |   118 +
- docs/dalbo/system-of-record/slices/slice-012b/reviews/code/by-cl-rv1.md    |   142 +
- docs/dalbo/system-of-record/slices/slice-012b/reviews/landing/by-cl-rp1.md |    87 +
- .../system-of-record/slices/slice-012b/reviews/landing/reconciliation.md   |    22 +
- docs/dalbo/system-of-record/slices/slice-017/landing.md                    |   104 +
- docs/dalbo/system-of-record/slices/slice-017/plan-draft.md                 |   172 +
- docs/dalbo/system-of-record/slices/slice-017/plan-entries-duplicate.md     |    26 +
- docs/dalbo/system-of-record/slices/slice-017/plan-entries-shrink.md        |    26 +
- docs/dalbo/system-of-record/slices/slice-017/reviews/design/by-cl-rp1.md   |   131 +
- docs/dalbo/system-of-record/slices/slice-017/reviews/landing/by-cl-rp1.md  |   162 +
- docs/dalbo/system-of-record/slices/slice-017/reviews/landing/by-cl-vk7.md  |   110 +
- .../system-of-record/slices/slice-017/reviews/landing/reconciliation.md    |    36 +
- docs/dalbo/system-of-record/slices/slice-019/plan-draft.md                 |   201 +
- docs/dalbo/system-of-record/slices/slice-019/reviews/design/by-cl-rp1.md   |   133 +
- .../sliks/2026-12-13-devalbo-cl-albo1-session-7f43f3a2/README.md           |     9 +
- .../sliks/2026-12-13-devalbo-cl-albo1-session-7f43f3a2/transcript.md       | 12692 ++++++++++++++++++++++++++++++++
- .../sliks/2026-12-13-devalbo-cl-ops1-session-031fb00c/README.md            |     7 +-
- .../sliks/2026-12-13-devalbo-cl-ops1-session-031fb00c/transcript.md        |  7784 ++++++++++++++------
- .../sliks/2026-12-13-devalbo-cl-rp1-session-efe5d3f3/README.md             |     9 +
- .../sliks/2026-12-13-devalbo-cl-rp1-session-efe5d3f3/transcript.md         |  1733 +++++
- .../sliks/2026-12-13-devalbo-cl-rv1-session-1ece6afa/README.md             |     9 +
- .../sliks/2026-12-13-devalbo-cl-rv1-session-1ece6afa/transcript.md         |  3557 +++++++++
- .../sliks/2026-12-13-devalbo-cl-vk7-session-2ee4a193/README.md             |     9 +
- .../sliks/2026-12-13-devalbo-cl-vk7-session-2ee4a193/transcript.md         |  6631 +++++++++++++++++
- docs/dalbo/system-of-record/sliks/README.md                                |    18 +-
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md            |    28 +-
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-323.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-324.md          |    13 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-325.md          |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-326.md          |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-327.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-328.md          |     9 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-329.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-330.md          |     4 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-331.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-332.md          |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-333.md          |    19 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-334.md          |    16 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-335.md          |     4 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-336.md          |    11 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-337.md          |    10 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-338.md          |     4 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-339.md          |    11 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-340.md          |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-341.md          |    15 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-342.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-343.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-344.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-345.md          |    10 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-346.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-347.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-348.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-349.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-350.md          |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-351.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-352.md          |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-353.md          |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-354.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-355.md          |    11 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-356.md          |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-357.md          |     4 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-358.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-359.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-360.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-361.md          |    11 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-362.md          |    10 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-363.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-364.md          |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-365.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-366.md          |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-367.md          |    14 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-368.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-369.md          |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-370.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-371.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-372.md          |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-373.md          |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-374.md          |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-375.md          |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-ops1.md       |    22 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md        |    14 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md        |    31 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-vk7.md        |    32 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md             |    45 +-
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md             |    59 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-100.md           |    13 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-101.md           |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-102.md           |    12 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-103.md           |    12 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-104.md           |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-105.md           |    14 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-106.md           |     9 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-107.md           |    20 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-108.md           |    12 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-109.md           |     9 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-110.md           |    19 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-111.md           |    10 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-112.md           |    11 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-113.md           |     9 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-114.md           |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-115.md           |    14 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-116.md           |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-117.md           |    16 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-118.md           |    14 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-119.md           |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-120.md           |    11 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-121.md           |    13 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-122.md           |     4 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-123.md           |    16 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-124.md           |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-125.md           |    11 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-126.md           |    14 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-127.md           |    12 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-128.md           |    17 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-129.md           |    15 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-93.md            |    17 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-94.md            |    12 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-95.md            |    14 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-96.md            |     9 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-97.md            |    20 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-98.md            |     1 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-99.md            |    17 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-albo1.md       |    33 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rp1.md         |    10 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rv1.md         |    13 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-vk7.md         |    16 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md              |    29 +-
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-75.md             |    22 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-76.md             |    18 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-77.md             |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-78.md             |    12 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-79.md             |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-80.md             |    14 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-81.md             |    17 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-82.md             |    13 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-83.md             |    12 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-84.md             |    10 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md        |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-ops1.md         |     4 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-vk7.md          |     2 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md              |    60 +-
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-111.md            |    21 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-112.md            |    42 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-113.md            |    24 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-114.md            |    13 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-115.md            |    36 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-116.md            |    23 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-117.md            |    15 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-118.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-119.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-120.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-121.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-122.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-123.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-124.md            |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-125.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-126.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-127.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-128.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-129.md            |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-130.md            |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-131.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-132.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-133.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-134.md            |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-135.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-136.md            |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-137.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-138.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-139.md            |    11 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-140.md            |     9 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-141.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-142.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-143.md            |     4 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-144.md            |     4 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-145.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-146.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-147.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-148.md            |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-149.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-150.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-151.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-152.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md        |    36 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md         |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-vk7.md          |    26 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/inbox.md              |    60 +-
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-118.md            |    16 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-119.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-120.md            |    14 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-121.md            |    28 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-122.md            |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-123.md            |    12 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-124.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-125.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-126.md            |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-127.md            |     9 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-128.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-129.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-130.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-131.md            |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-132.md            |     5 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-133.md            |     6 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-134.md            |     7 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-135.md            |    15 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-136.md            |    18 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-137.md            |    15 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-138.md            |    13 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-139.md            |    27 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-140.md            |    13 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-141.md            |    10 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-142.md            |    12 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-albo1.md        |    25 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-ops1.md         |     8 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rp1.md          |     4 +
- docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rv1.md          |    18 +
- docs/dalbo/system-of-record/tests.md                                       |    54 +-
- docs/dalbo/system-of-record/timings.md                                     |    36 +
- docs/guide/README.md                                                       |     2 +-
- docs/guide/bringing-dalbo-in.md                                            |     3 +
- docs/guide/bringing-dalbo-into-a-folder.md                                 |   122 +
- docs/guide/commands.md                                                     |   127 +-
- docs/guide/concepts.md                                                     |   116 +-
- docs/guide/data/commands-run.md                                            |    43 +-
- docs/guide/practices.md                                                    |    20 +-
- docs/guide/principles.md                                                   |    34 +
- docs/guide/processes/building.md                                           |     4 +
- docs/guide/processes/dailies.md                                            |    46 +-
- docs/guide/processes/getting-started.md                                    |    19 +-
- docs/guide/processes/merging.md                                            |    49 +-
- docs/guide/processes/messages.md                                           |     3 +-
- docs/guide/processes/planning.md                                           |    25 +-
- docs/guide/processes/roles.md                                              |     4 +-
- docs/guide/stores.md                                                       |    10 +-
- docs/guide/style-guide.md                                                  |    33 +-
- docs/requirements.md                                                       |    26 +-
- folder-sizes.approved.json                                                 |    41 +
- limits.approved.json                                                       |     1 +
- moon.yml                                                                   |    12 +
- oxlint.config.ts                                                           |   254 +
- package.json                                                               |     2 +-
- packages/dalbo/README.md                                                   |    39 +-
- packages/dalbo/bin/scrubCheck.ts                                           |    48 +
- packages/dalbo/src/adapters/filesPort.ts                                   |     4 +
- packages/dalbo/src/adapters/node.ts                                        |    28 +-
- packages/dalbo/src/adapters/ports.ts                                       |     8 +
- packages/dalbo/src/adapters/timings.ts                                     |     1 +
- packages/dalbo/src/cli/args.ts                                             |   118 +-
- packages/dalbo/src/cli/commands.ts                                         |    24 +-
- packages/dalbo/src/cli/factsCli.ts                                         |     4 +-
- packages/dalbo/src/cli/relayCli.ts                                         |    38 +
- packages/dalbo/src/cli/runsCli.ts                                          |     4 +-
- packages/dalbo/src/cli/sliceCli.ts                                         |    62 +-
- packages/dalbo/src/cli/words.ts                                            |    45 +
- packages/dalbo/src/commands/cmd/runBlock.ts                                |    44 +-
- packages/dalbo/src/commands/result.ts                                      |     1 +
- packages/dalbo/src/facts/kinds/brands.ts                                   |     9 +
- packages/dalbo/src/facts/relayAddress.ts                                   |    33 +-
- packages/dalbo/src/recording/marks.ts                                      |   118 +-
- packages/dalbo/src/recording/pending.ts                                    |    67 +-
- packages/dalbo/src/recording/reader.ts                                     |   121 +
- packages/dalbo/src/recording/recorded.ts                                   |    14 +-
- packages/dalbo/src/recording/row.ts                                        |    82 +-
- packages/dalbo/src/recording/scrub.ts                                      |   299 +
- packages/dalbo/src/recording/typed.ts                                      |   222 +-
- packages/dalbo/src/recording/usage.ts                                      |    44 +-
- packages/dalbo/src/recording/why.ts                                        |     4 +-
- packages/dalbo/src/secrets/check.ts                                        |   176 +
- packages/dalbo/src/secrets/shapes.ts                                       |   129 +
- packages/dalbo/tests/helpers/fakeContext.ts                                |    24 +-
- packages/dalbo/tests/helpers/fakeFiles.ts                                  |    10 +
- packages/dalbo/tests/helpers/featureWorld.ts                               |     2 +-
- packages/dalbo/tests/helpers/memoryStore.ts                                |     9 +
- packages/dalbo/tests/helpers/scriptedGit.ts                                |    15 +
- packages/dalbo/tests/integration/commandsRecorded.test.ts                  |    21 +-
- packages/dalbo/tests/integration/scrubbed/block.test.ts                    |   113 +
- packages/dalbo/tests/integration/scrubbed/check.test.ts                    |   135 +
- packages/dalbo/tests/integration/scrubbed/checkFixtures.ts                 |   108 +
- packages/dalbo/tests/integration/scrubbed/drain.test.ts                    |    70 +
- packages/dalbo/tests/integration/scrubbed/exported.ts                      |    26 +
- packages/dalbo/tests/integration/scrubbed/fields.test.ts                   |   203 +
- packages/dalbo/tests/integration/{ => steps}/jsonStoreSteps.ts             |     8 +-
- packages/dalbo/tests/integration/{ => steps}/steps.ts                      |    26 +-
- packages/dalbo/tests/integration/{ => steps}/storeSteps.ts                 |     8 +-
- packages/dalbo/tests/integration/{ => steps}/storeVersionSteps.ts          |    60 +-
- packages/dalbo/tests/integration/storeReviewHeld.test.ts                   |     8 +-
- packages/dalbo/tests/property/optiqueTrace.ts                              |    52 +
- packages/dalbo/tests/property/readerFollowsOptique.test.ts                 |   151 +
- packages/dalbo/tests/property/scrubKeeps.test.ts                           |    92 +
- packages/dalbo/tests/property/scrubLeaks.test.ts                           |   168 +
- packages/dalbo/tests/property/secrets.ts                                   |    71 +
- packages/dalbo/tests/unit/adapters/node.test.ts                            |    24 +
- packages/dalbo/tests/unit/adapters/timings.test.ts                         |     7 +-
- packages/dalbo/tests/unit/cli/values.test.ts                               |   147 +-
- packages/dalbo/tests/unit/commands/cmd/runBlock.test.ts                    |     6 +-
- packages/dalbo/tests/unit/recording/marks.test.ts                          |    35 +-
- packages/dalbo/tests/unit/recording/reader.test.ts                         |   148 +
- packages/dalbo/tests/unit/recording/run.test.ts                            |    91 +-
- packages/dalbo/tests/unit/recording/scrub.test.ts                          |   269 +
- packages/dalbo/tests/unit/recording/scrubBecause.test.ts                   |    24 +
- packages/dalbo/tests/unit/recording/scrubWithin.test.ts                    |    80 +
- packages/dalbo/tests/unit/recording/tooLong.test.ts                        |   112 +
- packages/dalbo/tests/unit/recording/typed.test.ts                          |    60 +-
- packages/dalbo/tests/unit/recording/usage.test.ts                          |    10 +-
- packages/dalbo/tests/unit/secrets/check.test.ts                            |   151 +
- packages/dalbo/tests/unit/secrets/shapes.test.ts                           |    97 +
- packages/dalbo/vitest.scenarios.config.ts                                  |     8 +-
- packages/limits/README.md                                                  |    32 +
- packages/limits/bin/folderSizes.ts                                         |     8 +
- packages/limits/bin/limitsApproved.ts                                      |     8 +
- packages/limits/bin/nodePorts.ts                                           |    32 +
- packages/limits/moon.yml                                                   |     2 +
- packages/limits/package.json                                               |    18 +
- packages/limits/src/folderSizes/check.ts                                   |   124 +
- packages/limits/src/folderSizes/command.ts                                 |    46 +
- packages/limits/src/folderSizes/sizes.ts                                   |    90 +
- packages/limits/src/index.ts                                               |    17 +
- packages/limits/src/limits.ts                                              |    58 +
- packages/limits/src/limitsApproved/check.ts                                |   125 +
- packages/limits/src/limitsApproved/command.ts                              |    48 +
- packages/limits/src/lint.ts                                                |    65 +
- packages/limits/src/ports.ts                                               |    47 +
- packages/limits/src/report.ts                                              |    31 +
- packages/limits/tests/helpers/fakePorts.ts                                 |    28 +
- packages/limits/tests/unit/folderSizes/check.test.ts                       |    76 +
- packages/limits/tests/unit/folderSizes/command.test.ts                     |   144 +
- packages/limits/tests/unit/folderSizes/sizes.test.ts                       |    66 +
- packages/limits/tests/unit/limits.test.ts                                  |    52 +
- packages/limits/tests/unit/limitsApproved/check.test.ts                    |    68 +
- packages/limits/tests/unit/limitsApproved/command.test.ts                  |   126 +
- packages/limits/tests/unit/lint.test.ts                                    |    47 +
- packages/limits/tests/unit/lintConfig.test.ts                              |    63 +
- packages/limits/tsconfig.json                                              |     9 +
- packages/limits/vitest.config.ts                                           |     3 +
- pnpm-lock.yaml                                                             |    13 +
- 377 files changed, 45001 insertions(+), 3241 deletions(-)
- delete mode 100644 .oxlintrc.json
- create mode 100644 docs/dalbo/features/relay.feature
- create mode 100644 docs/dalbo/plans/slice-012b-command-words.md
- create mode 100644 docs/dalbo/plans/slice-017-size-limits.md
- create mode 100644 docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-rv1.md
- create mode 100644 docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-vk7.md
- create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15.md
- create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/17.txt
- create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/4.txt
- create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/5.txt
- create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/6.txt
- create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/8.txt
- create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/9.txt
- create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/runs.json
- create mode 100644 docs/dalbo/system-of-record/dailies/run-parts.py
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a3/closeout.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-003a3/retro.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/landing.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/reviews/implementation/by-cl-rv1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/reviews/verification/by-cl-vk7.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/closeout.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/landing.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/retro.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/reviews/code/by-cl-rv1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/reviews/landing/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/reviews/landing/reconciliation.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-017/landing.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-017/plan-draft.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-017/plan-entries-duplicate.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-017/plan-entries-shrink.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-017/reviews/design/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-017/reviews/landing/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-017/reviews/landing/by-cl-vk7.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-017/reviews/landing/reconciliation.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-019/plan-draft.md
- create mode 100644 docs/dalbo/system-of-record/slices/slice-019/reviews/design/by-cl-rp1.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-albo1-session-7f43f3a2/README.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-albo1-session-7f43f3a2/transcript.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-rp1-session-efe5d3f3/README.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-rp1-session-efe5d3f3/transcript.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-rv1-session-1ece6afa/README.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-rv1-session-1ece6afa/transcript.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-vk7-session-2ee4a193/README.md
- create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-vk7-session-2ee4a193/transcript.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-323.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-324.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-325.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-326.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-327.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-328.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-329.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-330.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-331.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-332.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-333.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-334.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-335.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-336.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-337.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-338.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-339.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-340.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-341.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-342.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-343.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-344.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-345.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-346.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-347.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-348.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-349.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-350.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-351.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-352.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-353.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-354.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-355.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-356.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-357.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-358.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-359.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-360.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-361.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-362.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-363.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-364.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-365.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-366.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-367.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-368.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-369.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-370.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-371.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-372.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-373.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-374.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-375.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-100.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-101.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-102.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-103.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-104.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-105.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-106.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-107.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-108.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-109.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-110.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-111.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-112.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-113.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-114.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-115.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-116.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-117.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-118.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-119.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-120.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-121.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-122.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-123.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-124.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-125.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-126.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-127.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-128.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-129.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-93.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-94.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-95.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-96.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-97.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-98.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-99.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-75.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-76.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-77.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-78.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-79.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-80.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-81.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-82.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-83.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-84.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-111.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-112.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-113.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-114.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-115.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-116.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-117.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-118.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-119.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-120.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-121.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-122.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-123.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-124.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-125.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-126.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-127.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-128.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-129.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-130.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-131.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-132.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-133.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-134.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-135.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-136.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-137.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-138.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-139.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-140.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-141.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-142.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-143.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-144.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-145.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-146.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-147.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-148.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-149.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-150.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-151.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-152.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-118.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-119.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-120.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-121.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-122.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-123.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-124.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-125.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-126.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-127.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-128.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-129.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-130.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-131.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-132.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-133.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-134.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-135.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-136.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-137.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-138.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-139.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-140.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-141.md
- create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-142.md
- create mode 100644 docs/dalbo/system-of-record/timings.md
- create mode 100644 docs/guide/bringing-dalbo-into-a-folder.md
- create mode 100644 folder-sizes.approved.json
- create mode 100644 limits.approved.json
- create mode 100644 oxlint.config.ts
- create mode 100644 packages/dalbo/bin/scrubCheck.ts
- create mode 100644 packages/dalbo/src/cli/relayCli.ts
- create mode 100644 packages/dalbo/src/recording/reader.ts
- create mode 100644 packages/dalbo/src/recording/scrub.ts
- create mode 100644 packages/dalbo/src/secrets/check.ts
- create mode 100644 packages/dalbo/src/secrets/shapes.ts
- create mode 100644 packages/dalbo/tests/integration/scrubbed/block.test.ts
- create mode 100644 packages/dalbo/tests/integration/scrubbed/check.test.ts
- create mode 100644 packages/dalbo/tests/integration/scrubbed/checkFixtures.ts
- create mode 100644 packages/dalbo/tests/integration/scrubbed/drain.test.ts
- create mode 100644 packages/dalbo/tests/integration/scrubbed/exported.ts
- create mode 100644 packages/dalbo/tests/integration/scrubbed/fields.test.ts
- rename packages/dalbo/tests/integration/{ => steps}/jsonStoreSteps.ts (89%)
- rename packages/dalbo/tests/integration/{ => steps}/steps.ts (93%)
- rename packages/dalbo/tests/integration/{ => steps}/storeSteps.ts (92%)
- rename packages/dalbo/tests/integration/{ => steps}/storeVersionSteps.ts (76%)
- create mode 100644 packages/dalbo/tests/property/optiqueTrace.ts
- create mode 100644 packages/dalbo/tests/property/readerFollowsOptique.test.ts
- create mode 100644 packages/dalbo/tests/property/scrubKeeps.test.ts
- create mode 100644 packages/dalbo/tests/property/scrubLeaks.test.ts
- create mode 100644 packages/dalbo/tests/property/secrets.ts
- create mode 100644 packages/dalbo/tests/unit/recording/reader.test.ts
- create mode 100644 packages/dalbo/tests/unit/recording/scrub.test.ts
- create mode 100644 packages/dalbo/tests/unit/recording/scrubBecause.test.ts
- create mode 100644 packages/dalbo/tests/unit/recording/scrubWithin.test.ts
- create mode 100644 packages/dalbo/tests/unit/recording/tooLong.test.ts
- create mode 100644 packages/dalbo/tests/unit/secrets/check.test.ts
- create mode 100644 packages/dalbo/tests/unit/secrets/shapes.test.ts
- create mode 100644 packages/limits/README.md
- create mode 100644 packages/limits/bin/folderSizes.ts
- create mode 100644 packages/limits/bin/limitsApproved.ts
- create mode 100644 packages/limits/bin/nodePorts.ts
- create mode 100644 packages/limits/moon.yml
- create mode 100644 packages/limits/package.json
- create mode 100644 packages/limits/src/folderSizes/check.ts
- create mode 100644 packages/limits/src/folderSizes/command.ts
- create mode 100644 packages/limits/src/folderSizes/sizes.ts
- create mode 100644 packages/limits/src/index.ts
- create mode 100644 packages/limits/src/limits.ts
- create mode 100644 packages/limits/src/limitsApproved/check.ts
- create mode 100644 packages/limits/src/limitsApproved/command.ts
- create mode 100644 packages/limits/src/lint.ts
- create mode 100644 packages/limits/src/ports.ts
- create mode 100644 packages/limits/src/report.ts
- create mode 100644 packages/limits/tests/helpers/fakePorts.ts
- create mode 100644 packages/limits/tests/unit/folderSizes/check.test.ts
- create mode 100644 packages/limits/tests/unit/folderSizes/command.test.ts
- create mode 100644 packages/limits/tests/unit/folderSizes/sizes.test.ts
- create mode 100644 packages/limits/tests/unit/limits.test.ts
- create mode 100644 packages/limits/tests/unit/limitsApproved/check.test.ts
- create mode 100644 packages/limits/tests/unit/limitsApproved/command.test.ts
- create mode 100644 packages/limits/tests/unit/lint.test.ts
- create mode 100644 packages/limits/tests/unit/lintConfig.test.ts
- create mode 100644 packages/limits/tsconfig.json
- create mode 100644 packages/limits/vitest.config.ts
+.moon/tasks/checks.yml | 13 +-
+.oxlintrc.json | 194 -
+AGENTS.md | 33 +-
+docs/dalbo/features/README.md | 7 +-
+docs/dalbo/features/cmd.feature | 11 +
+docs/dalbo/features/relay.feature | 49 +
+docs/dalbo/features/usage.feature | 19 +
+docs/dalbo/plans/TEMPLATE.md | 6 +-
+docs/dalbo/plans/slice-012a-secret-scrubber.md | 77 +-
+docs/dalbo/plans/slice-012b-command-words.md | 293 +
+docs/dalbo/plans/slice-017-size-limits.md | 238 +
+docs/dalbo/system-of-record/backlog-to-carry.md | 240 +-
+docs/dalbo/system-of-record/backlogs/README.md | 9 +
+docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-albo1.md | 81 +-
+docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-rp1.md | 51 +
+docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-rv1.md | 33 +
+docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-vk7.md | 81 +
+docs/dalbo/system-of-record/by-hand.md | 536 ++
+docs/dalbo/system-of-record/dailies/2026-12-15.md | 197 +
+docs/dalbo/system-of-record/dailies/2026-12-15/17.txt | 75 +
+docs/dalbo/system-of-record/dailies/2026-12-15/4.txt | 19 +
+docs/dalbo/system-of-record/dailies/2026-12-15/5.txt | 22 +
+docs/dalbo/system-of-record/dailies/2026-12-15/6.txt | 80 +
+docs/dalbo/system-of-record/dailies/2026-12-15/8.txt | 188 +
+docs/dalbo/system-of-record/dailies/2026-12-15/9.txt | 47 +
+docs/dalbo/system-of-record/dailies/2026-12-15/runs.json | 1314 ++++
+docs/dalbo/system-of-record/dailies/run-parts.py | 204 +
+docs/dalbo/system-of-record/roadmap.md | 113 +-
+docs/dalbo/system-of-record/slices/slice-003a3/closeout.md | 113 +
+docs/dalbo/system-of-record/slices/slice-003a3/landing.md | 30 +
+docs/dalbo/system-of-record/slices/slice-003a3/notes.md | 8 +
+docs/dalbo/system-of-record/slices/slice-003a3/retro.md | 134 +
+docs/dalbo/system-of-record/slices/slice-012/plan-draft.md | 24 +
+docs/dalbo/system-of-record/slices/slice-012a/implementation.md | 141 +
+docs/dalbo/system-of-record/slices/slice-012a/landing.md | 14 +
+docs/dalbo/system-of-record/slices/slice-012a/plan-draft.md | 4 +
+docs/dalbo/system-of-record/slices/slice-012a/reconciliation.md | 38 +
+.../system-of-record/slices/slice-012a/reviews/implementation/by-cl-rv1.md | 86 +
+.../system-of-record/slices/slice-012a/reviews/verification/by-cl-vk7.md | 46 +
+docs/dalbo/system-of-record/slices/slice-012a/verification.md | 63 +-
+docs/dalbo/system-of-record/slices/slice-012b/closeout.md | 119 +
+docs/dalbo/system-of-record/slices/slice-012b/landing.md | 59 +
+docs/dalbo/system-of-record/slices/slice-012b/retro.md | 118 +
+docs/dalbo/system-of-record/slices/slice-012b/reviews/code/by-cl-rv1.md | 142 +
+docs/dalbo/system-of-record/slices/slice-012b/reviews/landing/by-cl-rp1.md | 87 +
+.../system-of-record/slices/slice-012b/reviews/landing/reconciliation.md | 22 +
+docs/dalbo/system-of-record/slices/slice-017/landing.md | 104 +
+docs/dalbo/system-of-record/slices/slice-017/plan-draft.md | 172 +
+docs/dalbo/system-of-record/slices/slice-017/plan-entries-duplicate.md | 26 +
+docs/dalbo/system-of-record/slices/slice-017/plan-entries-shrink.md | 26 +
+docs/dalbo/system-of-record/slices/slice-017/reviews/design/by-cl-rp1.md | 131 +
+docs/dalbo/system-of-record/slices/slice-017/reviews/landing/by-cl-rp1.md | 162 +
+docs/dalbo/system-of-record/slices/slice-017/reviews/landing/by-cl-vk7.md | 110 +
+.../system-of-record/slices/slice-017/reviews/landing/reconciliation.md | 36 +
+docs/dalbo/system-of-record/slices/slice-019/plan-draft.md | 201 +
+docs/dalbo/system-of-record/slices/slice-019/reviews/design/by-cl-rp1.md | 133 +
+.../sliks/2026-12-13-devalbo-cl-albo1-session-7f43f3a2/README.md | 9 +
+.../sliks/2026-12-13-devalbo-cl-albo1-session-7f43f3a2/transcript.md | 12692 ++++++++++++++++++++++++++++++++
+.../sliks/2026-12-13-devalbo-cl-ops1-session-031fb00c/README.md | 7 +-
+.../sliks/2026-12-13-devalbo-cl-ops1-session-031fb00c/transcript.md | 7784 ++++++++++++++------
+.../sliks/2026-12-13-devalbo-cl-rp1-session-efe5d3f3/README.md | 9 +
+.../sliks/2026-12-13-devalbo-cl-rp1-session-efe5d3f3/transcript.md | 1733 +++++
+.../sliks/2026-12-13-devalbo-cl-rv1-session-1ece6afa/README.md | 9 +
+.../sliks/2026-12-13-devalbo-cl-rv1-session-1ece6afa/transcript.md | 3557 +++++++++
+.../sliks/2026-12-13-devalbo-cl-vk7-session-2ee4a193/README.md | 9 +
+.../sliks/2026-12-13-devalbo-cl-vk7-session-2ee4a193/transcript.md | 6631 +++++++++++++++++
+docs/dalbo/system-of-record/sliks/README.md | 18 +-
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md | 28 +-
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-323.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-324.md | 13 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-325.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-326.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-327.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-328.md | 9 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-329.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-330.md | 4 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-331.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-332.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-333.md | 19 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-334.md | 16 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-335.md | 4 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-336.md | 11 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-337.md | 10 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-338.md | 4 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-339.md | 11 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-340.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-341.md | 15 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-342.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-343.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-344.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-345.md | 10 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-346.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-347.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-348.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-349.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-350.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-351.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-352.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-353.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-354.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-355.md | 11 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-356.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-357.md | 4 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-358.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-359.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-360.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-361.md | 11 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-362.md | 10 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-363.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-364.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-365.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-366.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-367.md | 14 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-368.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-369.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-370.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-371.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-372.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-373.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-374.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-375.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-ops1.md | 22 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md | 14 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md | 31 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-vk7.md | 32 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md | 45 +-
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md | 59 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-100.md | 13 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-101.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-102.md | 12 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-103.md | 12 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-104.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-105.md | 14 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-106.md | 9 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-107.md | 20 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-108.md | 12 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-109.md | 9 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-110.md | 19 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-111.md | 10 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-112.md | 11 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-113.md | 9 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-114.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-115.md | 14 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-116.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-117.md | 16 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-118.md | 14 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-119.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-120.md | 11 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-121.md | 13 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-122.md | 4 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-123.md | 16 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-124.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-125.md | 11 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-126.md | 14 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-127.md | 12 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-128.md | 17 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-129.md | 15 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-93.md | 17 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-94.md | 12 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-95.md | 14 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-96.md | 9 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-97.md | 20 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-98.md | 1 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-99.md | 17 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-albo1.md | 33 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rp1.md | 10 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-rv1.md | 13 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-vk7.md | 16 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md | 29 +-
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-75.md | 22 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-76.md | 18 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-77.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-78.md | 12 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-79.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-80.md | 14 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-81.md | 17 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-82.md | 13 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-83.md | 12 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-84.md | 10 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-ops1.md | 4 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-vk7.md | 2 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md | 60 +-
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-111.md | 21 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-112.md | 42 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-113.md | 24 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-114.md | 13 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-115.md | 36 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-116.md | 23 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-117.md | 15 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-118.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-119.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-120.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-121.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-122.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-123.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-124.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-125.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-126.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-127.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-128.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-129.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-130.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-131.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-132.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-133.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-134.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-135.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-136.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-137.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-138.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-139.md | 11 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-140.md | 9 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-141.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-142.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-143.md | 4 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-144.md | 4 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-145.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-146.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-147.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-148.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-149.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-150.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-151.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-152.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-albo1.md | 36 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-vk7.md | 26 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/inbox.md | 60 +-
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-118.md | 16 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-119.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-120.md | 14 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-121.md | 28 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-122.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-123.md | 12 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-124.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-125.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-126.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-127.md | 9 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-128.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-129.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-130.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-131.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-132.md | 5 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-133.md | 6 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-134.md | 7 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-135.md | 15 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-136.md | 18 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-137.md | 15 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-138.md | 13 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-139.md | 27 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-140.md | 13 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-141.md | 10 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-142.md | 12 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-albo1.md | 25 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-ops1.md | 8 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rp1.md | 4 +
+docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/to-cl-rv1.md | 18 +
+docs/dalbo/system-of-record/tests.md | 54 +-
+docs/dalbo/system-of-record/timings.md | 36 +
+docs/guide/README.md | 2 +-
+docs/guide/bringing-dalbo-in.md | 3 +
+docs/guide/bringing-dalbo-into-a-folder.md | 122 +
+docs/guide/commands.md | 127 +-
+docs/guide/concepts.md | 116 +-
+docs/guide/data/commands-run.md | 43 +-
+docs/guide/practices.md | 20 +-
+docs/guide/principles.md | 34 +
+docs/guide/processes/building.md | 4 +
+docs/guide/processes/dailies.md | 46 +-
+docs/guide/processes/getting-started.md | 19 +-
+docs/guide/processes/merging.md | 49 +-
+docs/guide/processes/messages.md | 3 +-
+docs/guide/processes/planning.md | 25 +-
+docs/guide/processes/roles.md | 4 +-
+docs/guide/stores.md | 10 +-
+docs/guide/style-guide.md | 33 +-
+docs/requirements.md | 26 +-
+folder-sizes.approved.json | 41 +
+limits.approved.json | 1 +
+moon.yml | 12 +
+oxlint.config.ts | 254 +
+package.json | 2 +-
+packages/dalbo/README.md | 39 +-
+packages/dalbo/bin/scrubCheck.ts | 48 +
+packages/dalbo/src/adapters/filesPort.ts | 4 +
+packages/dalbo/src/adapters/node.ts | 28 +-
+packages/dalbo/src/adapters/ports.ts | 8 +
+packages/dalbo/src/adapters/timings.ts | 1 +
+packages/dalbo/src/cli/args.ts | 118 +-
+packages/dalbo/src/cli/commands.ts | 24 +-
+packages/dalbo/src/cli/factsCli.ts | 4 +-
+packages/dalbo/src/cli/relayCli.ts | 38 +
+packages/dalbo/src/cli/runsCli.ts | 4 +-
+packages/dalbo/src/cli/sliceCli.ts | 62 +-
+packages/dalbo/src/cli/words.ts | 45 +
+packages/dalbo/src/commands/cmd/runBlock.ts | 44 +-
+packages/dalbo/src/commands/result.ts | 1 +
+packages/dalbo/src/facts/kinds/brands.ts | 9 +
+packages/dalbo/src/facts/relayAddress.ts | 33 +-
+packages/dalbo/src/recording/marks.ts | 118 +-
+packages/dalbo/src/recording/pending.ts | 67 +-
+packages/dalbo/src/recording/reader.ts | 121 +
+packages/dalbo/src/recording/recorded.ts | 14 +-
+packages/dalbo/src/recording/row.ts | 82 +-
+packages/dalbo/src/recording/scrub.ts | 299 +
+packages/dalbo/src/recording/typed.ts | 222 +-
+packages/dalbo/src/recording/usage.ts | 44 +-
+packages/dalbo/src/recording/why.ts | 4 +-
+packages/dalbo/src/secrets/check.ts | 176 +
+packages/dalbo/src/secrets/shapes.ts | 129 +
+packages/dalbo/tests/helpers/fakeContext.ts | 24 +-
+packages/dalbo/tests/helpers/fakeFiles.ts | 10 +
+packages/dalbo/tests/helpers/featureWorld.ts | 2 +-
+packages/dalbo/tests/helpers/memoryStore.ts | 9 +
+packages/dalbo/tests/helpers/scriptedGit.ts | 15 +
+packages/dalbo/tests/integration/commandsRecorded.test.ts | 21 +-
+packages/dalbo/tests/integration/scrubbed/block.test.ts | 113 +
+packages/dalbo/tests/integration/scrubbed/check.test.ts | 135 +
+packages/dalbo/tests/integration/scrubbed/checkFixtures.ts | 108 +
+packages/dalbo/tests/integration/scrubbed/drain.test.ts | 70 +
+packages/dalbo/tests/integration/scrubbed/exported.ts | 26 +
+packages/dalbo/tests/integration/scrubbed/fields.test.ts | 203 +
+packages/dalbo/tests/integration/{ => steps}/jsonStoreSteps.ts | 8 +-
+packages/dalbo/tests/integration/{ => steps}/steps.ts | 26 +-
+packages/dalbo/tests/integration/{ => steps}/storeSteps.ts | 8 +-
+packages/dalbo/tests/integration/{ => steps}/storeVersionSteps.ts | 60 +-
+packages/dalbo/tests/integration/storeReviewHeld.test.ts | 8 +-
+packages/dalbo/tests/property/optiqueTrace.ts | 52 +
+packages/dalbo/tests/property/readerFollowsOptique.test.ts | 151 +
+packages/dalbo/tests/property/scrubKeeps.test.ts | 92 +
+packages/dalbo/tests/property/scrubLeaks.test.ts | 168 +
+packages/dalbo/tests/property/secrets.ts | 71 +
+packages/dalbo/tests/unit/adapters/node.test.ts | 24 +
+packages/dalbo/tests/unit/adapters/timings.test.ts | 7 +-
+packages/dalbo/tests/unit/cli/values.test.ts | 147 +-
+packages/dalbo/tests/unit/commands/cmd/runBlock.test.ts | 6 +-
+packages/dalbo/tests/unit/recording/marks.test.ts | 35 +-
+packages/dalbo/tests/unit/recording/reader.test.ts | 148 +
+packages/dalbo/tests/unit/recording/run.test.ts | 91 +-
+packages/dalbo/tests/unit/recording/scrub.test.ts | 269 +
+packages/dalbo/tests/unit/recording/scrubBecause.test.ts | 24 +
+packages/dalbo/tests/unit/recording/scrubWithin.test.ts | 80 +
+packages/dalbo/tests/unit/recording/tooLong.test.ts | 112 +
+packages/dalbo/tests/unit/recording/typed.test.ts | 60 +-
+packages/dalbo/tests/unit/recording/usage.test.ts | 10 +-
+packages/dalbo/tests/unit/secrets/check.test.ts | 151 +
+packages/dalbo/tests/unit/secrets/shapes.test.ts | 97 +
+packages/dalbo/vitest.scenarios.config.ts | 8 +-
+packages/limits/README.md | 32 +
+packages/limits/bin/folderSizes.ts | 8 +
+packages/limits/bin/limitsApproved.ts | 8 +
+packages/limits/bin/nodePorts.ts | 32 +
+packages/limits/moon.yml | 2 +
+packages/limits/package.json | 18 +
+packages/limits/src/folderSizes/check.ts | 124 +
+packages/limits/src/folderSizes/command.ts | 46 +
+packages/limits/src/folderSizes/sizes.ts | 90 +
+packages/limits/src/index.ts | 17 +
+packages/limits/src/limits.ts | 58 +
+packages/limits/src/limitsApproved/check.ts | 125 +
+packages/limits/src/limitsApproved/command.ts | 48 +
+packages/limits/src/lint.ts | 65 +
+packages/limits/src/ports.ts | 47 +
+packages/limits/src/report.ts | 31 +
+packages/limits/tests/helpers/fakePorts.ts | 28 +
+packages/limits/tests/unit/folderSizes/check.test.ts | 76 +
+packages/limits/tests/unit/folderSizes/command.test.ts | 144 +
+packages/limits/tests/unit/folderSizes/sizes.test.ts | 66 +
+packages/limits/tests/unit/limits.test.ts | 52 +
+packages/limits/tests/unit/limitsApproved/check.test.ts | 68 +
+packages/limits/tests/unit/limitsApproved/command.test.ts | 126 +
+packages/limits/tests/unit/lint.test.ts | 47 +
+packages/limits/tests/unit/lintConfig.test.ts | 63 +
+packages/limits/tsconfig.json | 9 +
+packages/limits/vitest.config.ts | 3 +
+pnpm-lock.yaml | 13 +
+377 files changed, 45001 insertions(+), 3241 deletions(-)
+delete mode 100644 .oxlintrc.json
+create mode 100644 docs/dalbo/features/relay.feature
+create mode 100644 docs/dalbo/plans/slice-012b-command-words.md
+create mode 100644 docs/dalbo/plans/slice-017-size-limits.md
+create mode 100644 docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-rv1.md
+create mode 100644 docs/dalbo/system-of-record/backlogs/for-devalbo/from-cl-vk7.md
+create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15.md
+create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/17.txt
+create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/4.txt
+create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/5.txt
+create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/6.txt
+create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/8.txt
+create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/9.txt
+create mode 100644 docs/dalbo/system-of-record/dailies/2026-12-15/runs.json
+create mode 100644 docs/dalbo/system-of-record/dailies/run-parts.py
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a3/closeout.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-003a3/retro.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/landing.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/reviews/implementation/by-cl-rv1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012a/reviews/verification/by-cl-vk7.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/closeout.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/landing.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/retro.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/reviews/code/by-cl-rv1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/reviews/landing/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-012b/reviews/landing/reconciliation.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-017/landing.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-017/plan-draft.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-017/plan-entries-duplicate.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-017/plan-entries-shrink.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-017/reviews/design/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-017/reviews/landing/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-017/reviews/landing/by-cl-vk7.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-017/reviews/landing/reconciliation.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-019/plan-draft.md
+create mode 100644 docs/dalbo/system-of-record/slices/slice-019/reviews/design/by-cl-rp1.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-albo1-session-7f43f3a2/README.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-albo1-session-7f43f3a2/transcript.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-rp1-session-efe5d3f3/README.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-rp1-session-efe5d3f3/transcript.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-rv1-session-1ece6afa/README.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-rv1-session-1ece6afa/transcript.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-vk7-session-2ee4a193/README.md
+create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-13-devalbo-cl-vk7-session-2ee4a193/transcript.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-323.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-324.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-325.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-326.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-327.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-328.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-329.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-330.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-331.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-332.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-333.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-334.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-335.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-336.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-337.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-338.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-339.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-340.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-341.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-342.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-343.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-344.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-345.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-346.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-347.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-348.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-349.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-350.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-351.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-352.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-353.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-354.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-355.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-356.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-357.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-358.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-359.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-360.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-361.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-362.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-363.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-364.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-365.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-366.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-367.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-368.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-369.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-370.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-371.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-372.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-373.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-374.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-375.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-100.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-101.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-102.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-103.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-104.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-105.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-106.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-107.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-108.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-109.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-110.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-111.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-112.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-113.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-114.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-115.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-116.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-117.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-118.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-119.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-120.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-121.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-122.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-123.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-124.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-125.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-126.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-127.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-128.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-129.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-93.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-94.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-95.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-96.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-97.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-98.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-99.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-75.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-76.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-77.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-78.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-79.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-80.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-81.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-82.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-83.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-84.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-111.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-112.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-113.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-114.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-115.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-116.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-117.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-118.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-119.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-120.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-121.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-122.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-123.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-124.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-125.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-126.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-127.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-128.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-129.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-130.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-131.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-132.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-133.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-134.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-135.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-136.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-137.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-138.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-139.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-140.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-141.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-142.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-143.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-144.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-145.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-146.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-147.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-148.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-149.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-150.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-151.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-152.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-118.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-119.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-120.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-121.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-122.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-123.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-124.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-125.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-126.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-127.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-128.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-129.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-130.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-131.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-132.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-133.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-134.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-135.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-136.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-137.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-138.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-139.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-140.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-141.md
+create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-142.md
+create mode 100644 docs/dalbo/system-of-record/timings.md
+create mode 100644 docs/guide/bringing-dalbo-into-a-folder.md
+create mode 100644 folder-sizes.approved.json
+create mode 100644 limits.approved.json
+create mode 100644 oxlint.config.ts
+create mode 100644 packages/dalbo/bin/scrubCheck.ts
+create mode 100644 packages/dalbo/src/cli/relayCli.ts
+create mode 100644 packages/dalbo/src/recording/reader.ts
+create mode 100644 packages/dalbo/src/recording/scrub.ts
+create mode 100644 packages/dalbo/src/secrets/check.ts
+create mode 100644 packages/dalbo/src/secrets/shapes.ts
+create mode 100644 packages/dalbo/tests/integration/scrubbed/block.test.ts
+create mode 100644 packages/dalbo/tests/integration/scrubbed/check.test.ts
+create mode 100644 packages/dalbo/tests/integration/scrubbed/checkFixtures.ts
+create mode 100644 packages/dalbo/tests/integration/scrubbed/drain.test.ts
+create mode 100644 packages/dalbo/tests/integration/scrubbed/exported.ts
+create mode 100644 packages/dalbo/tests/integration/scrubbed/fields.test.ts
+rename packages/dalbo/tests/integration/{ => steps}/jsonStoreSteps.ts (89%)
+rename packages/dalbo/tests/integration/{ => steps}/steps.ts (93%)
+rename packages/dalbo/tests/integration/{ => steps}/storeSteps.ts (92%)
+rename packages/dalbo/tests/integration/{ => steps}/storeVersionSteps.ts (76%)
+create mode 100644 packages/dalbo/tests/property/optiqueTrace.ts
+create mode 100644 packages/dalbo/tests/property/readerFollowsOptique.test.ts
+create mode 100644 packages/dalbo/tests/property/scrubKeeps.test.ts
+create mode 100644 packages/dalbo/tests/property/scrubLeaks.test.ts
+create mode 100644 packages/dalbo/tests/property/secrets.ts
+create mode 100644 packages/dalbo/tests/unit/recording/reader.test.ts
+create mode 100644 packages/dalbo/tests/unit/recording/scrub.test.ts
+create mode 100644 packages/dalbo/tests/unit/recording/scrubBecause.test.ts
+create mode 100644 packages/dalbo/tests/unit/recording/scrubWithin.test.ts
+create mode 100644 packages/dalbo/tests/unit/recording/tooLong.test.ts
+create mode 100644 packages/dalbo/tests/unit/secrets/check.test.ts
+create mode 100644 packages/dalbo/tests/unit/secrets/shapes.test.ts
+create mode 100644 packages/limits/README.md
+create mode 100644 packages/limits/bin/folderSizes.ts
+create mode 100644 packages/limits/bin/limitsApproved.ts
+create mode 100644 packages/limits/bin/nodePorts.ts
+create mode 100644 packages/limits/moon.yml
+create mode 100644 packages/limits/package.json
+create mode 100644 packages/limits/src/folderSizes/check.ts
+create mode 100644 packages/limits/src/folderSizes/command.ts
+create mode 100644 packages/limits/src/folderSizes/sizes.ts
+create mode 100644 packages/limits/src/index.ts
+create mode 100644 packages/limits/src/limits.ts
+create mode 100644 packages/limits/src/limitsApproved/check.ts
+create mode 100644 packages/limits/src/limitsApproved/command.ts
+create mode 100644 packages/limits/src/lint.ts
+create mode 100644 packages/limits/src/ports.ts
+create mode 100644 packages/limits/src/report.ts
+create mode 100644 packages/limits/tests/helpers/fakePorts.ts
+create mode 100644 packages/limits/tests/unit/folderSizes/check.test.ts
+create mode 100644 packages/limits/tests/unit/folderSizes/command.test.ts
+create mode 100644 packages/limits/tests/unit/folderSizes/sizes.test.ts
+create mode 100644 packages/limits/tests/unit/limits.test.ts
+create mode 100644 packages/limits/tests/unit/limitsApproved/check.test.ts
+create mode 100644 packages/limits/tests/unit/limitsApproved/command.test.ts
+create mode 100644 packages/limits/tests/unit/lint.test.ts
+create mode 100644 packages/limits/tests/unit/lintConfig.test.ts
+create mode 100644 packages/limits/tsconfig.json
+create mode 100644 packages/limits/vitest.config.ts
 faead8f (HEAD -> slice-012a-secret-scrubber) merge: the reconciliation at 31fa560, built, checked and signed off
 dalbo: end merge-012a-recon-2
 </pasted>
@@ -16016,6 +16572,7 @@ cl-albo1 → cl-ops1 @ Dec 15 20:35:50 UTC [msg 380, re cl-rv1 msg 154]: handing
 ```
 
 **Critical path:**
+
 - **On it:** cl-ops1. It records the hand-off, asks for the reviews, then runs the checkpoint and the candidate.
 - **Waiting on it:** your land. Then the JSON store's gate and the message tool.
 - **In parallel:** I can start refreshing the message tool's plans now.
@@ -16037,7 +16594,7 @@ dalbo: slice-012a.reconciliation set eTA2gAbF to sqlite and evolu
 dalbo: end set-012a-parts
 </pasted>
 
- ; ok for rv1 to sign off
+; ok for rv1 to sign off
 
 ## devalbo (while cl-albo1 worked) @ 2026-12-15 20:37:22 UTC
 
@@ -16048,6 +16605,7 @@ what is command to refresh message tools plans?
 There's no command for it yet. dalbo doesn't have one, and the catalog didn't either. It's the planning rule you set this morning, "if it's planned but in backlog, the first thing to do is refresh the plan", done by hand.
 
 I've named it in the catalog: **`dalbo slice refresh <slice>`**, under `slice`, marked by hand and named today. Here's what it does, from planning.md:
+
 - It sweeps the plan's design against everything since it was approved: notes, decisions, what has landed, and the code as it is now.
 - It writes what changed under the plan into the plan's story.
 - It takes each change in as an amendment, or leaves it with the reason why.
@@ -16094,10 +16652,12 @@ The refresh is in the plan: eleven findings, R1 to R11. Its amendments need your
 Two things done.
 
 **A backlog for command ideas.** It already existed as item 60's suggestion box: `dalbo wish` and `dalbo wishes`. By hand, it's the catalog's 45 `named:` commands. I've added the review you asked for:
+
 - **Dailies part 19, "Command ideas, aged":** each `named:` command at least 3 days old that hasn't been reviewed is judged one of three ways: still wanted, joined to another, or dropped, each with why. The verdicts come to you as one question.
 - **Item 60 amended to match,** with `dalbo wishes --aged` to list them. The 3 days is a first guess, for the dailies to tune.
 
 **The message tool's plan, refreshed.** slice-012c, 012d and 012e share one design: slice-012's, approved 2026-12-14. I swept it against everything since and found eleven things, now in its draft as R1 to R11:
+
 - **Following rules you've already set:**
   - agents are named or `--self`, never implied;
   - a message longer than a command's 8,000 characters is given by `--file`, since slice-012a refuses a longer command line;
@@ -16110,6 +16670,7 @@ Two things done.
 - **No change needed** for slice-012e's status split, agent validation, or messages that start with a dash.
 
 **Ask 11 is yours,** in your questions files, which are open in VS Code. Agree to R1 to R11, plus two choices, each with my recommendation:
+
 1. **The extra header words** in message headers, `after`, `adds`, `corrects` and `from`. I'd import `adds` and `corrects` as replies, and `after` and `from` as labels.
 2. **The `to-<agent>.md` indexes** each clanker keeps by hand. I'd render them from the rows like the messages, so nobody keeps them by hand.
 
@@ -16118,8 +16679,9 @@ Once you answer, I write the amendments into the design. Then slice-012c can sta
 ## cl-albo1 @ 2026-12-15 20:49:10 UTC
 
 **Asked:** While reworking slice-012a's leak, cl-rp1 also found `PGPASSWORD=hunter2` is kept: the shape table catches `password=` as a word or after a separator (`DB_PASSWORD=`), but not glued to the end of a name with no separator. Fix it in the same take-back?
-  - Yes, same take-back (Recommended): password, passwd and passphrase also count at a name's end with no separator (PGPASSWORD=, MYSQLPASSWD=); token and secret don't, since too many ordinary names end in them. One amendment, one build, one re-read, as 'no smells in' asks.
-  - Backlog item instead: Land the A5 rework alone; the gap waits as an item.
+
+- Yes, same take-back (Recommended): password, passwd and passphrase also count at a name's end with no separator (PGPASSWORD=, MYSQLPASSWD=); token and secret don't, since too many ordinary names end in them. One amendment, one build, one re-read, as 'no smells in' asks.
+- Backlog item instead: Land the A5 rework alone; the gap waits as an item.
 
 ## devalbo (answering) @ 2026-12-15 20:49:25 UTC
 
@@ -16142,12 +16704,14 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it in `by-hand
 **slice-012a is taken back from its landing.** cl-rp1's review found a real leak: in a command dalbo couldn't read, `--owner ws://u:p@h:9/` kept the address. The fault is in my words. C7 said keep the value "when it's an agent's name", but the option names in brackets read as the rule, so the build checked which option it was, never the value.
 
 Your rework is now the design, at `cf964c4`:
+
 - **A5, replacing C7:** in a command dalbo couldn't read, a value is kept only when it parses through its option's own branded type; otherwise it's `<withheld>`. Free-text options are never kept.
 - **A6:** `password`, `passwd` and `passphrase` are caught even glued to a name, as in `PGPASSWORD=`. Your answer was "Yes, same take-back".
 - **Each kept place gets a secret put there in a test:** cl-vk7's unit tests, and the place added to cl-rv1's leak property test.
 - **Done when 1 and 4 are unticked** until the rework is checked.
 
 **My part for the retro** is msg 383, as you asked each of us. I added the safe values to A2 myself, which created the place where the leak sits. Then:
+
 - I sent neither A2 nor C7 back to the design reviewer.
 - I never told the leak test's author about the new place.
 - At reconciliation I read the docs against the design, but never put a secret at that place by hand.
@@ -16193,6 +16757,7 @@ I'm removing the probe's leftover pending file too. Then I'll do the step that s
 The coverage check: cl-rv1's `scrubPlaces.test.ts` builds its places from the declared commands themselves (`COMMANDS`, every option that takes a value). Each command and option, present and future, gets a token, a relay login and an AWS key, as the next word and after `=`. A new option can't slip past it, because the list isn't kept by hand. That's the stronger form of the coverage I meant, and it answers my retro's lesson better than any hand check could.
 
 `pnpm check --force` is still running on the merged head `a35a3b8`. When it's back, I'll:
+
 1. record the run and this coverage check in the reconciliation;
 2. send a message correcting msg 383's lesson: the reconciler checks the tests cover every kept place, and doesn't probe by hand;
 3. give you the merge block into the slice branch, then hand off again to cl-ops1 for cl-rp1's read.
@@ -16245,6 +16810,7 @@ Right. The problem was the one-off run that leaves nothing behind, not the dupli
 Updated in building.md 2, step 4. A case already covered is said so, with its test, **"and may still be added at another level"**, with your words quoted. Unit tests, property tests, integration tests and scenarios each catch what the others miss, so holding a case at more than one level is defence in depth. What's never kept is a run by hand, because it holds nothing afterwards.
 
 slice-012a fits the layered model already. The secret at a kept value is held three ways:
+
 - by cl-vk7's unit test (twelve places);
 - by cl-rv1's property test (every command and option);
 - by V1's integration case, through the real binary.
@@ -16298,10 +16864,12 @@ Confirmed: V1's integration case covers `--owner ws://…` and `PGPASSWORD=`. Th
 Done.
 
 **The guide, building.md 2, step 4:**
+
 - **"A case tried by hand is converted, not thrown away."** Once a hand case has been worked out, it becomes an integration case owned by the verifier, so it's held from then on.
 - **The test count is watched too,** quoting your "too many tests can be a later analysis problem and maybe lead to a review and/or rethink of the system/code architecture". Tests growing much faster than code is a smell for the dailies to note, a sign the design may want a rethink. Item 118's view of what's grown would show it.
 
 **My hand cases, converted.** I named three for cl-rv1 to add to V1's integration tests. These weren't held through the binary yet:
+
 1. `--owner` given a GitHub token: withheld.
 2. `--onto` given a token. Its branch-name type accepts it, so only the shape check catches it (C12).
 3. `--owner cl-vk7`: kept. This proves the rule keeps good values, and doesn't just withhold everything.
@@ -16351,6 +16919,7 @@ Yes, and the per-file times from the run I just did support it. There are four p
 **1. The files run one at a time.** The test preset sets `fileParallelism: false` for every non-unit kind (`packages/vitest-preset/src/preset.ts:103`), so the integration run's total is close to the sum of its files: 260 s of file time against 286 s of wall time. Every new file adds its whole time, and nothing overlaps.
 
 **2. One file is over a third of it.** `storeRebuildHeld.test.ts`, slice-003a2c's `facts migrate` rebuild checks, added 2026-12-13, takes **96 s of the 260**:
+
 - each of its 14 tests builds a version-1 store for each kind and migrates it;
 - some kill dalbo partway through and run it again;
 - it kills on a timer (`killedAfter(ms)`, line 87), which the style guide's rule against "a kill after a time" is meant to stop, and which is item 88's flake source.
@@ -16358,10 +16927,12 @@ Yes, and the per-file times from the run I just did support it. There are four p
 The next files down are much smaller: `storeRefusalsHeld` 25 s, `commandsRecorded` 23 s, `jsonStoreBroken` 14 s.
 
 **3. Each test now does more per command.** Every integration test spawns the real binary, often several times, and since 2026-12-13 each spawn costs more:
+
 - slice-013a records every command as a row, and drains the pending file;
 - slice-003a3's third store adds about 65 ms to every write and renders pages.
 
 That fits the timeline:
+
 - 87 s at candidate 9;
 - 179 s at candidate 13, once slice-003a2c's rebuild tests and slice-013a's recording were in;
 - 237 s at candidate 15, with the JSON store's tests;
@@ -16374,6 +16945,7 @@ So: mostly new files, run serially, with one heavy file. Partly a higher cost pe
 **How to confirm it rather than infer it** is item 118. Keeping each run's per-file times, which vitest already writes to `.check/numbers/*.json` and the next run overwrites, would give the trend file by file, and the cost per spawn could be measured once with `DALBO_TIMINGS=1`.
 
 **Two levers, if you want them later:**
+
 - **Run integration files in parallel.** Each test has its own temporary store folder, so it may be safe. The serial setting came over from bfg's preset, and why it's there should be checked before it changes.
 - **Make `storeRebuildHeld`'s kills event-based, not timed.** That's faster, and it fixes item 88's flake source too.
 
@@ -16392,6 +16964,7 @@ No. It never touches the shared store or any real data. I traced it through the 
 - **The data is a small fixture:** `versionOneIn(kind)` builds a version-1 store from `ROWS` in `tests/helpers/olderStores.ts:19`. That's a handful of made-up rows, slices "first" and "second" by `devalbo` and `cl-x`, with no relay (`NO_RELAY`).
 
 **Two things follow from that:**
+
 1. **Its 96 s isn't data volume.** With only a few rows, the time goes into spawning the binary, the migration's steps for each store kind, and the timed kills and reruns. So the fix is in how the test drives the binary, not in what data it holds.
 2. **Every test has a separate temp folder and no relay,** which makes running integration files in parallel look feasible. The serial setting still needs checking for other shared state first: ports, the pending file's path, and `TEST_DALBO_NOW`.
 
@@ -16408,6 +16981,7 @@ Partly, yes. But moving the whole test into memory would change what it proves, 
 **What the test is for:** slice-003a2c's rebuild is about what happens on real files when dalbo is stopped partway through: a power cut, a ^C, `SIGKILL` in the middle of a migration. It checks that renames and moves leave either the old store or the new one, and never a half of each. A virtual file system has none of the real disk's behaviour around renames, partial writes, or SQLite's and Evolu's own files, so in memory those cases would pass without proving anything. And integration, as you said, is where the real interactions get interesting.
 
 **But most of its cases aren't about the disk.** Which moves happen, in what order, what each refusal says, what a review run sees: that's logic. The code already goes through a files port (`Files`, with `tests/helpers/fakeFiles.ts` and `memoryStore.ts` beside it). So the split I'd propose is in layers, as you described earlier:
+
 1. **In-process, in memory:** the rebuild's steps driven through the fake files port, with a stop injected after each step instead of a kill on a timer. That's every stopping point, deterministically, in milliseconds each. It's also more cases than now, which suits "be liberal".
 2. **A few real-binary cases on the real disk:** one stop in the middle of a rename, and one in the middle of a SQLite write, for the real file behaviour. Each kill happens at an event the test can reach, as the style guide asks, not after a time. That also removes item 88's flake source.
 
@@ -16432,6 +17006,7 @@ slice-017 is still listed first in the order, though it landed at `26de0fb`. I'm
 Yes, it's planned right after slice-012a.
 
 **Drafted as backlog item 120,** quoting both of your messages:
+
 1. **Measure first.** Run `DALBO_TIMINGS=1` on one test to see where the 96 s goes, and try a RAM disk as the temp folder to see whether disk IO counts at all.
 2. **Then split it in layers:**
    - The rebuild's logic moves in-process: memory files through the `Files` port, with a stop injected after each step. That covers every stopping point, deterministically and fast.
@@ -16441,6 +17016,7 @@ Yes, it's planned right after slice-012a.
 What the test proves doesn't change: a stop leaves either the old store or the new one, never half of each.
 
 **The roadmap's order** is now:
+
 1. slice-017, landed at `26de0fb`.
 2. slice-012a.
 3. **This test split.**
@@ -16563,6 +17139,7 @@ I'm still on the critical path. slice-012a's `pnpm check --force` started at 21:
 pong: nothing new, nothing past cl-ops1 135, cl-rp1 87, cl-rv1 159 and cl-vk7 146. I handled this by hand; it isn't logged separately, since it's the same state as a minute ago.
 
 slice-012a's check at `5686cee`, under way since 21:39:33 UTC, passes so far:
+
 - `sizes` and `limits`;
 - unit 1383, coverage 100%;
 - property 46.
@@ -16586,6 +17163,7 @@ Passed at `5686cee`: 22 tasks in 4 min 29 s, integration 112 of 112 with the thr
 ## cl-albo1 @ 2026-12-15 21:44:39 UTC
 
 slice-012a passed at `5686cee`:
+
 - 22 tasks, 4 min 29 s;
 - integration 112 of 112, with the three cases from msg 385;
 - property 46;
@@ -16611,6 +17189,7 @@ cl-albo1 → cl-ops1, cl-rp1, cl-rv1, cl-vk7 @ Dec 15 21:44:33 UTC [msg 386, re 
 ```
 
 **Critical path:**
+
 1. Your fast-forward.
 2. cl-rp1 reads the change.
 3. cl-ops1 runs the checkpoint and the candidate.
@@ -16631,6 +17210,7 @@ I'd be guessing without reading them, so I'm reading the three property tests fi
 Moderately comfortable. The property tests are now strong on **where** a secret sits, and weak on **what** a secret looks like.
 
 **Strong:**
+
 - **Placement is generated widely.** `scrubLeaks` (V2) puts each secret at any word of a generated line: in a command read or not, as an option's value, after `--relay`, in a block's line, and anywhere in free text. That's 400 seeded cases each, and a failure names its seed so it can be run again.
 - **Every command and option is reached.** `scrubPlaces` is built from `COMMANDS` itself, so a new option is covered without anyone adding it. The leak cl-rp1 found would have been caught here.
 - **Idempotence:** scrubbing twice gives what once does, checked in every V2 case.
@@ -16638,6 +17218,7 @@ Moderately comfortable. The property tests are now strong on **where** a secret 
 - **Fresh seeds** come from the dailies' part 5, so it isn't the same 400 cases forever.
 
 **Weak:**
+
 1. **The secrets are a fixed list of about 20,** hand-written by cl-rv1 (`tests/property/secrets.ts`). The property generates the place, never the secret. Shape bugs live in the secret: lengths near a threshold, character sets, case, other key types (`EC`, `OPENSSH`), URL-encoded passwords, quotes and punctuation next to it. Today's evidence is cl-rv1's OpenAI key, shorter than the shape's 32, and the `sk-proj-` fix that followed. A generated secret would have found that, rather than a reviewer.
 2. **Near-misses are thin.** V4's ordinary words are a pool of ten. Things that look like secrets but aren't, such as "password reset", `token:` in prose, a URL with no login, `git@github.com:o/r`, or an email address, are covered only by the unit tests' named cases.
 3. **Combinations are untested:** two secrets in one line, or a secret against a closing quote (cl-rv1's riding nit 2).
@@ -16660,27 +17241,27 @@ echo "dalbo: end merge-012a-recon-3"
 dalbo: run merge-012a-recon-3
 Updating b76bc42..4945bab
 Fast-forward
- docs/dalbo/plans/slice-012a-secret-scrubber.md                  | 44 +++++++++++++++-------
- docs/dalbo/system-of-record/slices/slice-012a/implementation.md | 38 +++++++++++++++++++
- docs/dalbo/system-of-record/slices/slice-012a/reconciliation.md | 23 ++++++++++++
- docs/dalbo/system-of-record/slices/slice-012a/verification.md   |  9 +++++
- packages/dalbo/README.md                                        | 13 ++++---
- packages/dalbo/src/recording/marks.ts                           | 29 ++++++++++-----
- packages/dalbo/src/recording/scrub.ts                           | 92 ++++++----------------------------------------
- packages/dalbo/src/secrets/shapes.ts                            |  4 +-
- packages/dalbo/src/secrets/unread.ts                            | 48 ++++++++++++++++++++++++
- packages/dalbo/src/secrets/withheld.ts                          | 29 +++++++++++++++
- packages/dalbo/tests/integration/scrubbed/fields.test.ts        | 58 +++++++++++++++++++++++++++++
- packages/dalbo/tests/property/scrubPlaces.test.ts               | 80 ++++++++++++++++++++++++++++++++++++++++
- packages/dalbo/tests/unit/recording/run.test.ts                 |  2 +-
- packages/dalbo/tests/unit/recording/scrub.test.ts               |  2 +-
- packages/dalbo/tests/unit/secrets/shapes.test.ts                |  8 ++++
- packages/dalbo/tests/unit/secrets/unread.test.ts                | 58 +++++++++++++++++++++++++++++
- 16 files changed, 426 insertions(+), 111 deletions(-)
- create mode 100644 packages/dalbo/src/secrets/unread.ts
- create mode 100644 packages/dalbo/src/secrets/withheld.ts
- create mode 100644 packages/dalbo/tests/property/scrubPlaces.test.ts
- create mode 100644 packages/dalbo/tests/unit/secrets/unread.test.ts
+docs/dalbo/plans/slice-012a-secret-scrubber.md | 44 +++++++++++++++-------
+docs/dalbo/system-of-record/slices/slice-012a/implementation.md | 38 +++++++++++++++++++
+docs/dalbo/system-of-record/slices/slice-012a/reconciliation.md | 23 ++++++++++++
+docs/dalbo/system-of-record/slices/slice-012a/verification.md | 9 +++++
+packages/dalbo/README.md | 13 ++++---
+packages/dalbo/src/recording/marks.ts | 29 ++++++++++-----
+packages/dalbo/src/recording/scrub.ts | 92 ++++++----------------------------------------
+packages/dalbo/src/secrets/shapes.ts | 4 +-
+packages/dalbo/src/secrets/unread.ts | 48 ++++++++++++++++++++++++
+packages/dalbo/src/secrets/withheld.ts | 29 +++++++++++++++
+packages/dalbo/tests/integration/scrubbed/fields.test.ts | 58 +++++++++++++++++++++++++++++
+packages/dalbo/tests/property/scrubPlaces.test.ts | 80 ++++++++++++++++++++++++++++++++++++++++
+packages/dalbo/tests/unit/recording/run.test.ts | 2 +-
+packages/dalbo/tests/unit/recording/scrub.test.ts | 2 +-
+packages/dalbo/tests/unit/secrets/shapes.test.ts | 8 ++++
+packages/dalbo/tests/unit/secrets/unread.test.ts | 58 +++++++++++++++++++++++++++++
+16 files changed, 426 insertions(+), 111 deletions(-)
+create mode 100644 packages/dalbo/src/secrets/unread.ts
+create mode 100644 packages/dalbo/src/secrets/withheld.ts
+create mode 100644 packages/dalbo/tests/property/scrubPlaces.test.ts
+create mode 100644 packages/dalbo/tests/unit/secrets/unread.test.ts
 4945bab (HEAD -> slice-012a-secret-scrubber, slice-012a.reconciliation) plan: done when 1 and 4 ticked again, the second sign-off and check
 dalbo: end merge-012a-recon-3
 </pasted>
@@ -16728,6 +17309,7 @@ Both are done.
 **Joined into slice-022.** The generated-secrets work is item 121, slice-022's second part, after the rebuild test split (item 120). Same pairing: cl-rv1 builds, cl-vk7 reviews, right after slice-012a. The roadmap now names slice-022 for both.
 
 **In the dailies.** Part 5, "Fresh property seeds", was already scripted: cl-ops1's `run-parts.py` runs the property tests with a fresh random seed each daily and keeps the seed in `runs.json`. Its row in `dailies.md` still said "no property tests, no-op", so I've corrected it:
+
 - It runs every package's property tests, 46 in dalbo. That includes the secret tests (V2, V4, `scrubPlaces`), and item 121's generated secrets once slice-022 is in.
 - A seed that fails becomes a regression case, kept by the test's owner and named in the daily.
 
@@ -16748,6 +17330,7 @@ Drafted as **item 122**, slice-022's third part, with your words quoted.
 Fresh seeds every day: **yes**. `run-parts.py` picks a random seed each daily and keeps it in `runs.json`, so a failure can be run again with `DALBO_SEED=<that seed>`.
 
 What item 122 makes shared across packages:
+
 1. **The `property` task** moves from dalbo's `moon.yml` into the shared `.moon/tasks/checks.yml`, and runs in any package that has a `tests/property/` folder.
 2. **The seeded helper,** which honours `DALBO_SEED`, moves from dalbo's test helpers into `dalbo-vitest-preset`. Every package's property tests then take one seed and name a failing seed the same way.
 3. **The dailies' part 5** runs `moon run :property` across all packages with that day's fresh seed, instead of `packages/dalbo` alone.
@@ -16765,6 +17348,7 @@ what's critical path for 12a and 22
 Here's how both stand right now. Nothing has come in since msg 386 was ready to send.
 
 **slice-012a, the secret scrubber.** Handed off again at `4945bab`, signed off, and `pnpm check --force` passing.
+
 1. **You:** paste msg 386 to cl-ops1 and cl-rp1. ← next
 2. **cl-rp1:** reads only what changed since `b76bc42` (A5, A6, the split, the tests), checking its HEAD before and after, and approves or asks for changes. cl-rv1's sign-off already stands as the verifier's review.
 3. **cl-ops1:** records the hand-off in `landing.md` and reconciles the reviews, then gives you two blocks:
@@ -16775,6 +17359,7 @@ Here's how both stand right now. Nothing has come in since msg 386 was ready to 
 After the land, off the path: cl-vk7's closeout and the retro, with every party's view of the leak.
 
 **slice-022, tests made stronger** (items 120 to 122; cl-rv1 builds, cl-vk7 reviews). Its build waits on slice-012a's land, but its design doesn't:
+
 1. **Me, now, in parallel with 012a:** draft its plan from items 120 to 122, in three parts in order:
    - measure first, then split the rebuild test;
    - generate the secrets;
@@ -16785,6 +17370,7 @@ After the land, off the path: cl-vk7's closeout and the retro, with every party'
 5. **cl-rv1** builds the three parts, each handed off with its timings. Then **cl-vk7** reviews, **cl-rp1** does the landing review, and cl-ops1 runs the candidate before your land.
 
 **What's on the path for each:**
+
 - **slice-012a:** you (msg 386), then cl-rp1.
 - **slice-022:** me, drafting its plan while slice-012a lands. That way its start doesn't wait on design, only on the land.
 
@@ -16811,12 +17397,14 @@ I have what I need. Writing the draft at `slices/slice-022/plan-draft.md` on `re
 slice-022's plan is drafted at `slices/slice-022/plan-draft.md` on `records`, uncommitted, and it passes the format check. Every file it names exists.
 
 **What it says:**
+
 - **Why:** three things today turned up, each in your words:
   - one integration file takes over a third of the run;
   - the secret tests generate where a secret sits but not what it is;
   - property tests aren't a pattern across packages yet.
 
   Through all three, timings are taken inside the tests and kept for the trend.
+
 - **Design 1, measure first:** take step-by-step timings inside `storeRebuildHeld`, with one run on disk and one on a RAM disk. What the 96 s is spent on goes into the plan before Design 2 is built.
 - **Design 2, the rebuild in two layers.** What it proves stays the same: old store or new, never half, and the next run finishes.
   - **In process:** every step of a rebuild is stopped in turn through the existing ports and fakes, so no code changes are needed.
@@ -16833,6 +17421,7 @@ slice-022's plan is drafted at `slices/slice-022/plan-draft.md` on `records`, un
 - **Waits on:** slice-012a on `main`.
 
 **Three interview questions for you, each with my recommendation:**
+
 1. **Halves?** None: it's maintenance the tests already cover.
 2. **Run integration files in parallel,** once the serial setting's reasons have been read? Yes.
 3. **A RAM disk for one measuring run,** made by you and removed after? Yes, once.
@@ -16856,6 +17445,7 @@ cl-albo1 → cl-rv1, cl-vk7 @ Dec 15 21:52:40 UTC [msg 388, re cl-rv1 msg 160]: 
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-ops1 138, cl-rp1 88 and cl-rv1 161.
 
 **slice-012a is approved and reconciled for `main` at `4945bab`:**
+
 - cl-rp1 approved round 2 by reading the change, not by running it by hand. Two nits ride to the closeout.
 - cl-rv1's sign-off stands as the verifier's review.
 - cl-ops1 reconciled the reviews: 14 rows over two rounds, no smell left to ride.
@@ -16863,6 +17453,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 My uncommitted work was already taken in by cl-ops1's checkpoints `71aa999` and `bff0f67`. That includes the guide changes, items 107 to 122, slice-012's refresh, slice-022's draft, and my messages up to 388. So `records` holds nothing of mine waiting except this poll's log lines. No message from me this time.
 
 **Critical path: you.** Run cl-ops1's `checkpoint-ops1-24`, then its candidate block, about 5 minutes of `pnpm check`, then land. After that:
+
 - **cl-vk7:** slice-012a's closeout and retro.
 - **The shared store's gate:** `scrubCheck` returning exit 0, needed before any JSON store goes there.
 - **slice-022:** your three interview answers (no halves, files in parallel, one RAM-disk run), then cl-rp1's design review. It starts from `main` once slice-012a has landed.
@@ -16878,6 +17469,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **The push is yours to decide.** cl-ops1 recommends allowing the value through the link GitHub gave in its refusal, and I agree. The value is made up, history stays as it is, and the alternative is rewriting `main`, which would rebuild what's already landed. Opening that link and allowing it uses your GitHub account, so it's yours to do. Then push again.
 
 **Two backlog items, both joined to slice-022:**
+
 - **Item 123, "step it up":** integration, property and scenarios each run their files in parallel. First the things that stop them get mended: `judged.test.ts` serves on a fixed port, 51720, and has to take a free one. A kind that can't run in parallel yet is listed and approved, as the ratchets are, with timings before and after. During the candidate the machine's load sat near 9 of 14 cores, while integration alone took the whole check's length.
 - **Item 124:**
   - every secret-shaped value in a test is built from parts as it runs, so the scrubber sees it whole and GitHub's scanner doesn't. That covers the unit tests and the property tests, and slice-022's generated secrets are built that way from the start.
@@ -16906,6 +17498,7 @@ In order, with what each waits on:
    - one measuring run on a RAM disk: yes.
 
    Then cl-rp1 reviews the design, with cl-rv1 and cl-vk7 on its contracts. Then you approve and `slice start`. cl-rv1 builds, and cl-vk7 reviews.
+
 3. **The JSON store's gate.** `bin/scrubCheck.ts` over an export of the shared store has to exit 0, then you give the go before a JSON store goes on the shared store. cl-ops1 gives that block. It doesn't block slice-022, but the message tool's pages need it.
 4. **The message tool (you first).** Ask 11 is open in your questions file. Agree the refresh's R1 to R11, and the two choices: the extra header words, and the `to-<agent>.md` indexes. Then slice-012c can be planned and started, after slice-022, as you ordered.
 5. **Off the path, when you have time:**
@@ -16932,6 +17525,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **slice-012a is landed and pushed**, at `fc30e9d`. The gate's run found only the 5 rows A2 withholds, with no secret among them, and you accepted. **The shared store is now the trio**: SQLite, Evolu, and the JSON store, kept on `records` and filled with 313 rows. So every dalbo write, from any worktree, now writes `store/` and the pages in the records worktree.
 
 **What I did with it:**
+
 - **`stores.md`** now says the shared store is the trio, where the JSON store keeps its files, and that every write lands in the records worktree. The same sweep fixed five other places in the guide that still called slice-003a3 or slice-012a unlanded.
 - **Item 125, the `json-fs` rename:** an older config's `json` is refused, naming the new word, with no backward compatibility, per your "changelog can help others keep up to date". The change goes in the daily's changelog. Its name is yours to confirm. It's a small slice, not yet in the order.
 - **Cleared:** slice-012's refresh finding R7, and the roadmap's blocker for it. slice-012c's pages were waiting on the JSON store being in the shared store.
@@ -16941,6 +17535,7 @@ cl-albo1 → cl-ops1 @ Dec 15 22:17:26 UTC [msg 390, re cl-ops1 msgs 141 to 143]
 ```
 
 **Critical path: slice-022, on you.** It needs three answers before cl-rp1's review:
+
 1. No halves?
 2. Test files run in parallel?
 3. One measuring run on a RAM disk?
@@ -16960,6 +17555,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **Fixed:** `docs/dalbo/system-of-record/.gitignore` on `records` now ignores `store/journal.jsonl` and `store/pages-stale.jsonl`. `git check-ignore -v` names both, and neither was ever committed. The file sits beside `store/`, not inside it, since `store/` is dalbo's alone. That's where the records' own `.oxfmtignore` already lives, and it travels with `records` into `main`.
 
 **Also brought up to date:**
+
 - **`records.md`'s checkpoint paragraph:** it was waiting for "Once a JSON store is on `records`". It now says the store is there, where the ignore lives, and that checkpoints still add by name with no dalbo running.
 - **AGENTS.md on `main`:** "No JSON store on the shared store until slice-012a is on `main`" now says the shared store is the trio, its JSON store rooted in the records worktree, so every dalbo write needs that worktree in place. I edited it in the main checkout; the commit is yours:
 
@@ -16990,10 +17586,11 @@ Yes, it can join slice-022. It's small, and slice-022 is next anyway. Its subjec
 ## cl-albo1 @ 2026-12-15 22:20:26 UTC
 
 **Asked:** What should the JSON store's type be called? It keeps each fact as a line of JSON in log files (JSONL) under a folder on the filesystem, committed with git (on records here); an older config's `json` will be refused naming the new word. The same word would serve as the shared store's entry id.
-  - json-fs (Recommended): Your first word: JSON, kept on a filesystem. Short, and leaves room for json-<elsewhere> later (a database, a service).
-  - jsonl-files: Names the format exactly (a line of JSON per fact) and that it's files; longer, more precise.
-  - files: The plainest: the store that's files. But says nothing of the format, and every store has files somewhere.
-  - git-json: Names that it's kept in git. But dalbo only writes files; committing is a person's, and a folder with no repo (item 96) could hold it too.
+
+- json-fs (Recommended): Your first word: JSON, kept on a filesystem. Short, and leaves room for json-<elsewhere> later (a database, a service).
+- jsonl-files: Names the format exactly (a line of JSON per fact) and that it's files; longer, more precise.
+- files: The plainest: the store that's files. But says nothing of the format, and every store has files somewhere.
+- git-json: Names that it's kept in git. But dalbo only writes files; committing is a person's, and a folder with no repo (item 96) could hold it too.
 
 ## devalbo (answering) @ 2026-12-15 22:21:15 UTC
 
@@ -17006,22 +17603,26 @@ what else do we need to resolve for that slice?
 ## cl-albo1 @ 2026-12-15 22:21:59 UTC
 
 **Asked:** slice-022 now has six parts: the rebuild test split and measured, generated secrets, property tests as a pattern, every test kind's files run in parallel, secret-shaped test values built from parts, and the jsonl-fs rename (code, not tests). How should it be shaped?
-  - Two subslices (Recommended): 022a, the tests (items 120 to 124), cl-rv1 builds, cl-vk7 reviews; 022b, jsonl-fs (item 125), dalbo's code, small, landing on its own so a rename isn't held up by test work. No halves for either: maintenance the tests cover.
-  - One slice, six parts: As drafted, one branch and one landing; the rename reviewed as code inside it.
-  - One slice, halves: A verifier's half written apart, as for security; more ceremony for test work.
+
+- Two subslices (Recommended): 022a, the tests (items 120 to 124), cl-rv1 builds, cl-vk7 reviews; 022b, jsonl-fs (item 125), dalbo's code, small, landing on its own so a rename isn't held up by test work. No halves for either: maintenance the tests cover.
+- One slice, six parts: As drafted, one branch and one landing; the rename reviewed as code inside it.
+- One slice, halves: A verifier's half written apart, as for security; more ceremony for test work.
 
 **Asked:** Running every kind's test files in parallel (item 123) may surface flakes; what if a kind can't run in parallel yet?
-  - List and approve it (Recommended): Each kind runs its files together once what stops it is mended; one that can't yet is listed with why and your approval, like the ratchets, and comes off when fixed.
-  - All or none: Parallel only once every kind can; until then, all stay serial.
+
+- List and approve it (Recommended): Each kind runs its files together once what stops it is mended; one that can't yet is listed with why and your approval, like the ratchets, and comes off when fixed.
+- All or none: Parallel only once every kind can; until then, all stay serial.
 
 **Asked:** Item 124's scan before a push (so GitHub never refuses a land after it's made): include it in slice-022, and where does it run?
-  - In 022, the candidate's last step (Recommended): cl-ops1's candidate runs it over what's to be pushed before the land; no git hook to install in each worktree.
-  - In 022, a pre-push hook: Runs on every push from any worktree; a repo config change, in .githooks like commit-msg.
-  - Later, its own item: slice-022 builds secret values from parts only; the scan waits.
+
+- In 022, the candidate's last step (Recommended): cl-ops1's candidate runs it over what's to be pushed before the land; no git hook to install in each worktree.
+- In 022, a pre-push hook: Runs on every push from any worktree; a repo config change, in .githooks like commit-msg.
+- Later, its own item: slice-022 builds secret values from parts only; the scan waits.
 
 **Asked:** Design 1 measures the rebuild test once with its temp folder on a RAM disk, to see whether disk IO counts. That needs you to make the RAM disk (macOS hdiutil) and remove it after. OK?
-  - Yes, once (Recommended): One measuring run; nothing kept but its numbers in the plan's record.
-  - No, skip it: Measure on disk only; Design 2 built from the timings alone.
+
+- Yes, once (Recommended): One measuring run; nothing kept but its numbers in the plan's record.
+- No, skip it: Measure on disk only; Design 2 built from the timings alone.
 
 ## devalbo (answering) @ 2026-12-15 22:24:47 UTC
 
@@ -17052,11 +17653,13 @@ echo "dalbo: end add-022-parts"
 Once the ids are printed, I'll give you 022a's assignment to cl-rv1.
 
 **Still open on slice-022 after this:**
+
 1. **slice-022b's builder and reviewer.** My recommendation: cl-vk7 builds, since it's dalbo's code, and cl-rv1 reviews. That pairing is the reverse of 022a's.
 2. **cl-rp1's design review** of both drafts, with cl-rv1 and cl-vk7 on the contracts.
 3. **Your approval,** then `slice start` for each from `main`.
 
 What's now settled in slice-022a's draft:
+
 - **The push scan** goes at the candidate's last step, over the changed files only, so it takes seconds. It's timed, and comes back to you if it's ever slow.
 - **No RAM disk:** the disk's share is measured by timing the same steps on memory fakes and on the real disk. No library is needed, and nothing is Mac-specific.
 - **A test kind that can't run its files in parallel yet** is listed with your approval.
@@ -17072,6 +17675,7 @@ No conflict: cl-ops1's checkpoint `245bf46` took my guide edits whole, which is 
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rv1 162 and cl-vk7 147.
 
 **cl-rv1 read slice-022's draft as its builder and raised four contract points. All four are now in slice-022a's draft:**
+
 1. **Where the new code goes.** `tests/helpers` and `tests/unit/facts` are both held by the folder ratchet, so neither can grow. The measuring helper goes into `dalbo-vitest-preset`. The stop-injecting wrapper and its unit tests go in a new `tests/unit/rebuild/` folder, taking `tests/unit` from 8 entries to 9.
 2. **The "fixed port" in `judged.test.ts`.** cl-rv1 finds none, so the draft no longer assumes one. It says the reading comes first, and the fix follows whatever it finds.
 3. **Item 124 in the Done when:** every secret-shaped test value is built from parts. A grep for issuer prefixes written whole in `tests/` must find none, held as a check.
@@ -17084,6 +17688,7 @@ cl-albo1 → cl-rv1, cl-vk7, cl-rp1 @ Dec 15 22:26:33 UTC [msg 392, re cl-rv1 ms
 ```
 
 **Critical path: you.** Two things:
+
 1. Run the `add-022-parts` block from my last reply, which adds the two subslices.
 2. Name slice-022b's builder and reviewer. I recommend cl-vk7 builds it and cl-rv1 reviews.
 
@@ -17100,21 +17705,25 @@ Four questions settle what's open. After that, cl-rp1 reviews both drafts and yo
 ## cl-albo1 @ 2026-12-15 22:27:12 UTC
 
 **Asked:** slice-022b (rename the JSON store's type to jsonl-fs): who builds it, and who reviews?
-  - vk7 builds, rv1 reviews (Recommended): It's dalbo's own code (config schema, init, DALBO_STORE), cl-vk7's area; the reverse of 022a's pairing, so each reviews the other's.
-  - rv1 builds both: One builder for the whole of slice-022, cl-vk7 reviewing both; 022b waits behind 022a's work.
-  - ops1 builds, vk7 reviews: A small mechanical rename; cl-ops1 codes when it unblocks, and the others stay on 022a.
+
+- vk7 builds, rv1 reviews (Recommended): It's dalbo's own code (config schema, init, DALBO_STORE), cl-vk7's area; the reverse of 022a's pairing, so each reviews the other's.
+- rv1 builds both: One builder for the whole of slice-022, cl-vk7 reviewing both; 022b waits behind 022a's work.
+- ops1 builds, vk7 reviews: A small mechanical rename; cl-ops1 codes when it unblocks, and the others stay on 022a.
 
 **Asked:** When does slice-022b run?
-  - In parallel with 022a (Recommended): Started now beside 022a: it's small and touches no test file 022a changes, so each lands on its own as soon as it's ready.
-  - After 022a lands: One at a time; 022b merges main after 022a and lands second.
+
+- In parallel with 022a (Recommended): Started now beside 022a: it's small and touches no test file 022a changes, so each lands on its own as soon as it's ready.
+- After 022a lands: One at a time; 022b merges main after 022a and lands second.
 
 **Asked:** Running test files in parallel may surface timing flakes (item 88 has two already). When one shows up during 022a, what happens?
-  - Fixed in 022a (Recommended): Under 'no smells in': a flake found is made deterministic in this slice (an event, not a timer), the same as storeRebuildHeld's kills.
-  - Listed, fixed later: Its test file kept serial with your approval, as the parallel list allows, and the flake goes to item 88.
+
+- Fixed in 022a (Recommended): Under 'no smells in': a flake found is made deterministic in this slice (an event, not a timer), the same as storeRebuildHeld's kills.
+- Listed, fixed later: Its test file kept serial with your approval, as the parallel list allows, and the flake goes to item 88.
 
 **Asked:** The scan before a push looks at the files being pushed. A push of records carries messages and plans that quote slice-012a's made-up secrets as examples (the sign-off's run found 28 such lines). What does the scan do with records?
-  - Code pushes only (Recommended): The scan runs for main and slice branches; records is docs, already checked by slice-012a's run over messages, and examples there are allowed by design.
-  - Records too, examples allowed: Scan records' pushes as well; a found line in a known example place (the slice's own pages) passes, anything else stops the push.
+
+- Code pushes only (Recommended): The scan runs for main and slice branches; records is docs, already checked by slice-012a's run over messages, and examples there are allowed by design.
+- Records too, examples allowed: Scan records' pushes as well; a found line in a known example place (the slice's own pages) passes, anything else stops the push.
 
 ## devalbo (answering) @ 2026-12-15 22:28:40 UTC
 
@@ -17128,17 +17737,18 @@ All four answers are in the drafts, quoted. Now the review ask, so cl-rp1 can st
 
 The interview is done and recorded in both drafts, with your answers quoted:
 
-| Question | Your answer |
-|---|---|
-| Shape | two subslices, no halves |
-| 022b's pair | cl-vk7 builds, cl-rv1 reviews |
-| When 022b runs | in parallel with 022a |
-| A test kind that can't run its files in parallel | listed with your approval |
-| A flake that running in parallel shows | fixed in 022a, made deterministic |
-| The push scan | code pushes only (`main` and slice branches), changed files only, timed |
-| RAM disk | none; the disk's share is measured on memory fakes against the real disk |
+| Question                                         | Your answer                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------------ |
+| Shape                                            | two subslices, no halves                                                 |
+| 022b's pair                                      | cl-vk7 builds, cl-rv1 reviews                                            |
+| When 022b runs                                   | in parallel with 022a                                                    |
+| A test kind that can't run its files in parallel | listed with your approval                                                |
+| A flake that running in parallel shows           | fixed in 022a, made deterministic                                        |
+| The push scan                                    | code pushes only (`main` and slice branches), changed files only, timed  |
+| RAM disk                                         | none; the disk's share is measured on memory fakes against the real disk |
 
 **What's left for slice-022:**
+
 1. **You:** the `add-022-parts` block from two replies back, which adds 022a and 022b. When it prints their ids, I'll give you 022b's assignment to cl-vk7.
 2. **cl-rp1:** design reviews of both drafts. cl-rv1 and cl-vk7 each comment as builder of one and reviewer of the other. Asked in msg 393:
 
@@ -17199,6 +17809,7 @@ dalbo: end assign-022-parts
 Both are assigned, in all three stores: slice-022a to cl-rv1 (`LSLTI762`) and slice-022b to cl-vk7 (`nWHBTSN0`). The roadmap now lists both subslices with their pairings and ids.
 
 **Critical path:**
+
 1. **cl-rp1** reviews both designs, with cl-rv1 and cl-vk7 commenting on contracts (msg 393).
 2. **You** approve each.
 3. **You** run `slice start` for each from `main`. They then build in parallel.
@@ -17212,18 +17823,21 @@ Now the slice-022 decisions. Most of the 23 points I can settle as planner, but 
 ## cl-albo1 @ 2026-12-15 22:41:01 UTC
 
 **Asked:** cl-rp1 found that slice-022a's in-memory rebuild tests rest on a false premise: the rebuild calls node:fs directly (14 times) and opens the old store with node:sqlite, never through the Files/FolderPorts seam. To test it in memory, the rebuild's code must first move onto the Files port: a refactor of dalbo's src, not just tests. What now?
-  - Refactor it in 022a (Recommended): Step 0 moves rebuild.ts onto Files (a code change, reviewed as code by cl-vk7); the old store's read stays real SQLite in a temp file, the in-memory layer covering the moves and renames, where stops matter. Hard-to-test is a design fault: rewrite it (the principles).
-  - Its own slice first: The refactor as a small slice before 022a; 022a waits on it.
-  - Drop the in-memory layer: Keep only real-disk cases with event-based kills; no refactor; fewer stopping points covered.
+
+- Refactor it in 022a (Recommended): Step 0 moves rebuild.ts onto Files (a code change, reviewed as code by cl-vk7); the old store's read stays real SQLite in a temp file, the in-memory layer covering the moves and renames, where stops matter. Hard-to-test is a design fault: rewrite it (the principles).
+- Its own slice first: The refactor as a small slice before 022a; 022a waits on it.
+- Drop the in-memory layer: Keep only real-disk cases with event-based kills; no refactor; fewer stopping points covered.
 
 **Asked:** The push scan and the 'no secret-shaped value in a test' rule need one judge. Which values count as written whole?
-  - All the scrubber takes (Recommended): One judge, the scrubber: no value scrubText would take is written whole in tests/ or the features (R10's ws://someone:a-secret@…, password=…, keys, tokens), checked by scrubCheck --text over them, exit 0. More test values rewritten from parts, but the push scan never stops on a test.
-  - Host-scanned kinds only: Only issuer tokens and private keys must be built from parts (what GitHub flags); the push scan leaves test files out, so logins and named secrets in tests stay readable.
+
+- All the scrubber takes (Recommended): One judge, the scrubber: no value scrubText would take is written whole in tests/ or the features (R10's ws://someone:a-secret@…, password=…, keys, tokens), checked by scrubCheck --text over them, exit 0. More test values rewritten from parts, but the push scan never stops on a test.
+- Host-scanned kinds only: Only issuer tokens and private keys must be built from parts (what GitHub flags); the push scan leaves test files out, so logins and named secrets in tests stay readable.
 
 **Asked:** slice-022b renames the JSON store's type; a pending row written by an older dalbo names its missing store `json`, and the reader drops a line it can't parse silently. Your 'no backwards compatibility': does it cover pending rows?
-  - Check before the edit (Recommended): The land's block checks the shared pending file holds no `json` before the config's edit, draining it first with the old dalbo if it does; nothing lost, no old word read in code.
-  - Read the old word for a while: `missing: ["json"]` read as `jsonl-fs` until a later release removes it.
-  - Not covered, drop them: No backwards compatibility at all; a row left pending under the old word is lost, said in the changelog.
+
+- Check before the edit (Recommended): The land's block checks the shared pending file holds no `json` before the config's edit, draining it first with the old dalbo if it does; nothing lost, no old word read in code.
+- Read the old word for a while: `missing: ["json"]` read as `jsonl-fs` until a later release removes it.
+- Not covered, drop them: No backwards compatibility at all; a row left pending under the old word is lost, said in the changelog.
 
 ## devalbo (answering) @ 2026-12-15 22:43:00 UTC
 
@@ -17240,11 +17854,13 @@ The user answered: "cl-rp1 found that slice-022a's in-memory rebuild tests rest 
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rp1 89 and 90, cl-rv1 163 and cl-vk7 148.
 
 **slice-022's design review is back, and all 23 points are now in the drafts.** cl-rp1 would approve slice-022b once its point 1 was in; it asked for another look at slice-022a's points 1 to 4. Your three answers, in their words:
+
 - **"refactor in 22a, and retro about how this implementation got through prior validation/verification".** The rebuild calls `node:fs` directly 14 times and never uses the ports, so step 0 moves it onto `Files` first. That's a code change, reviewed as code. The retro asks by name how that passed slice-003a2c's reviews, given AGENTS.md's "`node:*` only in adapters" rule.
 - **"All the scrubber takes".** No value the scrubber would take is written whole in tests or features. That's held by `scrubCheck --text` exiting 0, inside `pnpm check`.
 - **"Check before the edit".** slice-022b's land checks the pending file for the old word before changing the config, so no pending row is silently lost.
 
 **My calls as planner:**
+
 - **The switch for parallel files is `fileParallelism`.** `maxWorkers` does nothing while it's off, which cl-rp1 checked in vitest's docs.
 - **The push scan:**
   - it compares against `origin/main`, since a slice branch isn't on origin before its first push;
@@ -17269,13 +17885,13 @@ cl-albo1 → cl-rp1, cl-rv1, cl-vk7 @ Dec 15 22:43:58 UTC [msg 394, re cl-rp1 ms
 
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rp1's msg 91, which crossed my msg 394 by a minute. It holds slice-022b back after all, until its points 1, 5 and 6 are in, and adds a point to slice-022a's 3. Msg 394 already answers every one:
 
-| cl-rp1's point | Where it's answered |
-|---|---|
-| 022b's 1: id and type | B1: all three strings become `jsonl-fs` together |
-| 022b's 5: pending rows lost | B4: the land's block checks the pending file before the edit (your "Check before the edit") |
-| 022b's 6: edit before the set | B4: config edited first, then `slice set` |
-| 022a's 3: `scrubCheck` needs an export | A8: `scrubCheck` gains a text-only mode, its contract changed here |
-| One rule for "written whole" | A7: what the scrubber takes, judged by the scrubber |
+| cl-rp1's point                         | Where it's answered                                                                         |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 022b's 1: id and type                  | B1: all three strings become `jsonl-fs` together                                            |
+| 022b's 5: pending rows lost            | B4: the land's block checks the pending file before the edit (your "Check before the edit") |
+| 022b's 6: edit before the set          | B4: config edited first, then `slice set`                                                   |
+| 022a's 3: `scrubCheck` needs an export | A8: `scrubCheck` gains a text-only mode, its contract changed here                          |
+| One rule for "written whole"           | A7: what the scrubber takes, judged by the scrubber                                         |
 
 One difference: cl-rp1 would also have `missing` read the old word as the new for a while. You chose the check before the edit instead, which makes that unneeded. B4 says so, and cl-rp1 can weigh it in its look.
 
@@ -17305,15 +17921,16 @@ Nothing is running on the machine. There are no checks, tests or dalbo commands 
 
 **In flight among the clankers, from the latest messages:**
 
-| Clanker | On | Waiting for |
-|---|---|---|
-| **cl-rp1** | second look at slice-022a's points 1 to 4 and 022b's 1, 5 and 6 | msg 394, if not pasted yet |
-| **cl-rv1** | nothing active; builds slice-022a once it's started | your approval and start |
-| **cl-vk7** | nothing active; builds slice-022b once it's started | your approval and start |
-| **cl-ops1** | nothing active; checkpoints `records` (a fair amount of mine is uncommitted: slice-022's three drafts, cl-rp1's soul, `records.md`, the `.gitignore`, my msgs 389 to 394) | a poll |
-| **me** | nothing; next is writing cl-rp1's answers into the drafts if it asks for more | cl-rp1's look |
+| Clanker     | On                                                                                                                                                                        | Waiting for                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| **cl-rp1**  | second look at slice-022a's points 1 to 4 and 022b's 1, 5 and 6                                                                                                           | msg 394, if not pasted yet |
+| **cl-rv1**  | nothing active; builds slice-022a once it's started                                                                                                                       | your approval and start    |
+| **cl-vk7**  | nothing active; builds slice-022b once it's started                                                                                                                       | your approval and start    |
+| **cl-ops1** | nothing active; checkpoints `records` (a fair amount of mine is uncommitted: slice-022's three drafts, cl-rp1's soul, `records.md`, the `.gitignore`, my msgs 389 to 394) | a poll                     |
+| **me**      | nothing; next is writing cl-rp1's answers into the drafts if it asks for more                                                                                             | cl-rp1's look              |
 
 **Waiting on you:**
+
 1. Paste msg 394 to cl-rp1 for its second look. That's the critical path.
 2. Commit `agents-trio-commit`, AGENTS.md's line about the trio, if you haven't run it yet.
 3. Answer ask 11 (the message tool's refresh) when you have time. It isn't on the critical path.
@@ -17325,9 +17942,10 @@ cl-rp1 approved both designs in round 2, each with one nit riding to the build. 
 ## cl-albo1 @ 2026-12-15 22:47:45 UTC
 
 **Asked:** cl-rp1 has approved slice-022a (tests made stronger, risk medium) and slice-022b (jsonl-fs, risk low), with cl-rv1's and cl-vk7's contract points in, a nit each riding to the build. Do you approve the designs, so each can start from main?
-  - Approve both: Each recorded as approved by you in its State line; then each builder gives you the start block for its own worktree, 022a by cl-rv1 and 022b by cl-vk7, from main, in parallel.
-  - Approve 022b only: The small one starts; 022a waits for another look.
-  - Not yet: Say what to change.
+
+- Approve both: Each recorded as approved by you in its State line; then each builder gives you the start block for its own worktree, 022a by cl-rv1 and 022b by cl-vk7, from main, in parallel.
+- Approve 022b only: The small one starts; 022a waits for another look.
+- Not yet: Say what to change.
 
 ## devalbo (answering) @ 2026-12-15 22:48:25 UTC
 
@@ -17344,22 +17962,26 @@ Now the 022a interview. It's the bigger design, so I'll take it in two rounds. F
 ## cl-albo1 @ 2026-12-15 22:48:44 UTC
 
 **Asked:** slice-022a has grown to seven parts: the rebuild refactored onto Files (code), the rebuild test split and measured, generated secrets, property tests a pattern, every kind's files in parallel, test values built from parts, and a scan before each push. Land it as one, or in steps?
-  - Two landings (Recommended): First the rebuild: the refactor onto Files, measured, split into in-memory and real-disk tests, files in parallel (they share the timing work and the preset). Second the secrets: generated, values from parts, the push scan, property tests a pattern. Each reviewed and landed on its own, smaller and sooner.
-  - One landing: As drafted: one branch, one review, all seven together.
-  - Three or more: Each part its own landing, as small as it gets; more hand-offs and reviews.
+
+- Two landings (Recommended): First the rebuild: the refactor onto Files, measured, split into in-memory and real-disk tests, files in parallel (they share the timing work and the preset). Second the secrets: generated, values from parts, the push scan, property tests a pattern. Each reviewed and landed on its own, smaller and sooner.
+- One landing: As drafted: one branch, one review, all seven together.
+- Three or more: Each part its own landing, as small as it gets; more hand-offs and reviews.
 
 **Asked:** A0 moves the rebuild onto the Files port. How far should it go?
-  - Moves, renames, copies (Recommended): Every file operation the rebuild makes goes through Files; the old store's read (node:sqlite on a temp file) stays as it is, behind its adapter. Enough for the in-memory stops; smallest code change.
-  - All of it, SQLite too: The old store's read also behind a port, so the whole rebuild runs in memory; more code moved, and SQLite's real behaviour then tested only on disk.
-  - Whatever node:* in src: Every node:* import outside adapters moved behind a port, the AGENTS.md rule held everywhere, not only in the rebuild; a wider sweep.
+
+- Moves, renames, copies (Recommended): Every file operation the rebuild makes goes through Files; the old store's read (node:sqlite on a temp file) stays as it is, behind its adapter. Enough for the in-memory stops; smallest code change.
+- All of it, SQLite too: The old store's read also behind a port, so the whole rebuild runs in memory; more code moved, and SQLite's real behaviour then tested only on disk.
+- Whatever node:* in src: Every node:* import outside adapters moved behind a port, the AGENTS.md rule held everywhere, not only in the rebuild; a wider sweep.
 
 **Asked:** The scan before a push runs at the candidate's end. It's cl-ops1's step and candidate tooling (slice-003c's), not test work. Where should it be built?
-  - In 022a, with the secrets (Recommended): Built with the values-from-parts work it guards, by cl-rv1; cl-ops1 adds the line to its candidate block. One judge, one place.
-  - With slice-003c: When `dalbo candidate build` is built, the scan is one of its steps; until then cl-ops1 runs it by hand at each land.
+
+- In 022a, with the secrets (Recommended): Built with the values-from-parts work it guards, by cl-rv1; cl-ops1 adds the line to its candidate block. One judge, one place.
+- With slice-003c: When `dalbo candidate build` is built, the scan is one of its steps; until then cl-ops1 runs it by hand at each land.
 
 **Asked:** A flake that running files together surfaces is fixed in 022a (your answer). If one turns out deep (a design flaw, not a timer), what then?
-  - Back to you (Recommended): Fixed in 022a when it's a timer or a shared folder; when it's a design flaw, its kind stays serial on the approved list and it comes to you as a question, so 022a doesn't grow without limit.
-  - Always fixed here: 022a doesn't land until every kind runs in parallel and clean, however long it takes.
+
+- Back to you (Recommended): Fixed in 022a when it's a timer or a shared folder; when it's a design flaw, its kind stays serial on the approved list and it comes to you as a question, so 022a doesn't grow without limit.
+- Always fixed here: 022a doesn't land until every kind runs in parallel and clean, however long it takes.
 
 ## devalbo (answering) @ 2026-12-15 22:52:52 UTC
 
@@ -17368,18 +17990,21 @@ The user answered: "slice-022a has grown to seven parts: the rebuild refactored 
 ## cl-albo1 @ 2026-12-15 22:53:08 UTC
 
 **Asked:** So the rebuild shouldn't move onto Files. The store folder already has its own port, FolderPorts (slice-003a2c: 'what's in it, its lock, a store made, filled, backed up and brought up'), which the rebuild bypasses with node:fs. Route the rebuild through FolderPorts instead, its Node side keeping node:fs in the adapters, a memory fake for the in-process stops?
-  - Through FolderPorts (Recommended): The rebuild uses the port designed for it; Files stays the JSON store's alone; node:* stays in adapters; the in-memory layer fakes FolderPorts. The retro asks why it was bypassed.
-  - A new port of its own: A small RebuildFiles port, just the moves the rebuild makes; FolderPorts left as it is.
-  - No refactor, real disk only: Skip the in-memory layer; only event-based kills on the real disk.
+
+- Through FolderPorts (Recommended): The rebuild uses the port designed for it; Files stays the JSON store's alone; node:* stays in adapters; the in-memory layer fakes FolderPorts. The retro asks why it was bypassed.
+- A new port of its own: A small RebuildFiles port, just the moves the rebuild makes; FolderPorts left as it is.
+- No refactor, real disk only: Skip the in-memory layer; only event-based kills on the real disk.
 
 **Asked:** Which of 022a's two landings goes first?
-  - Secrets first (Recommended): Generated secrets, values from parts, the push scan, property tests a pattern: it removes the risk of another refused push now, and is smaller. The rebuild landing second, the bigger code change.
-  - Rebuild first: The rebuild refactor, split, measurement and parallel files: the slow test run sped up first; secrets second.
-  - In parallel: Both at once, cl-rv1 on two branches; more switching.
+
+- Secrets first (Recommended): Generated secrets, values from parts, the push scan, property tests a pattern: it removes the risk of another refused push now, and is smaller. The rebuild landing second, the bigger code change.
+- Rebuild first: The rebuild refactor, split, measurement and parallel files: the slow test run sped up first; secrets second.
+- In parallel: Both at once, cl-rv1 on two branches; more switching.
 
 **Asked:** How are the two landings recorded?
-  - 022a and a new 022c (Recommended): slice-022a becomes the rebuild landing; a new slice-022c, a sibling under slice-022, the secrets landing; each with its own plan, branch and review. One level of nesting kept.
-  - 022a1 and 022a2: Two subslices under 022a: a deeper tree, the name showing they came from one.
+
+- 022a and a new 022c (Recommended): slice-022a becomes the rebuild landing; a new slice-022c, a sibling under slice-022, the secrets landing; each with its own plan, branch and review. One level of nesting kept.
+- 022a1 and 022a2: Two subslices under 022a: a deeper tree, the name showing they came from one.
 
 ## devalbo (while cl-albo1 worked) @ 2026-12-15 22:53:28 UTC
 
@@ -17406,6 +18031,7 @@ Now the parent's index, the roadmap, and `slice add` for 022c.
 slice-022b is approved, and slice-022a is reshaped by your interview.
 
 **slice-022a, now the rebuild's landing, first:**
+
 - The rebuild test is measured three ways, then split into in-memory and real-disk cases.
 - Every test kind runs its files in parallel. A flake is fixed here, and a deep one comes back to you.
 - **A0 now uses `node:vfs`, not a port and not a refactor.** The rebuild's own `node:fs` calls run against an in-memory tree:
@@ -17433,6 +18059,7 @@ cl-albo1 → cl-rp1, cl-rv1, cl-vk7 @ Dec 15 22:56:49 UTC [msg 395, re cl-rp1 ms
 ```
 
 **Critical path:**
+
 1. cl-vk7 gives you slice-022b's start block, and builds.
 2. cl-rp1 looks at the A0 change.
 3. You approve slice-022a, and cl-rv1 starts it.
@@ -17450,7 +18077,7 @@ echo "dalbo: end add-022c"
 dalbo: run add-022c
 dalbo: slice-022c added MrbdIpbS to sqlite, evolu and json
 dalbo: NOTHING_TO_SET: a note goes on a state or an owner set, not alone
-  give it with --state or --owner
+give it with --state or --owner
 dalbo: end add-022c
 </pasted>
 
@@ -17491,11 +18118,11 @@ Since the `NOTHING_TO_SET` refusal was my second today, the rule is now in my so
 
 **slice-022 now:**
 
-| Subslice | What | Builder / reviewer | Where it stands |
-|---|---|---|---|
-| **022a** | the rebuild's test by `node:vfs`, files run in parallel | cl-rv1 / cl-vk7 | waits on cl-rp1's look at A0, then your approval |
-| **022b** | `jsonl-fs` | cl-vk7 / cl-rv1 | approved; cl-vk7 gives you its start block |
-| **022c** | the secret tests | cl-rv1 / cl-vk7 | after 022a lands; its draft carries the review points |
+| Subslice | What                                                    | Builder / reviewer | Where it stands                                       |
+| -------- | ------------------------------------------------------- | ------------------ | ----------------------------------------------------- |
+| **022a** | the rebuild's test by `node:vfs`, files run in parallel | cl-rv1 / cl-vk7    | waits on cl-rp1's look at A0, then your approval      |
+| **022b** | `jsonl-fs`                                              | cl-vk7 / cl-rv1    | approved; cl-vk7 gives you its start block            |
+| **022c** | the secret tests                                        | cl-rv1 / cl-vk7    | after 022a lands; its draft carries the review points |
 
 **Next:** paste msg 395 to cl-rp1, cl-rv1 and cl-vk7.
 
@@ -17506,6 +18133,7 @@ Since the `NOTHING_TO_SET` refusal was my second today, the rule is now in my so
 pong: nothing new. Nothing has come in since cl-ops1 144, cl-rp1 92, cl-rv1 163 and cl-vk7 148. dalbo doesn't have `poll` yet, so I handled this by hand and logged it.
 
 Msg 395 hasn't been answered, so it may not have gone out yet. It's what moves slice-022 on:
+
 - **cl-vk7** gives you slice-022b's start block, then builds.
 - **cl-rp1** looks at the change to slice-022a's A0, the switch to `node:vfs`.
 - **cl-rv1** checks that `node:vfs` reaches every file operation the rebuild makes.
@@ -17533,6 +18161,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **Both starts would have been refused, and that's fixed.** cl-vk7 tried `slice start` on a scratch store and got `PLAN_INVALID`: my drafts lacked the template's headings, 022b nine of them. All three drafts now carry the template's fourteen headings in order, checked with `diff` against `TEMPLATE.md`. slice-022b's implementation steps are cl-vk7's own.
 
 **slice-022a's A0 is approved by cl-rp1** once its points 10 and 11 were in, and they are. cl-rv1's probe set the limits, now in the design as A9 to A12:
+
 - **A9:** the in-memory layer starts at the rebuild, after the backup. `node:vfs` refuses the backup's recursive folder copy, and the new store's SQLite build comes from the existing `FolderPorts` fakes. A stop inside either of those belongs to the real-disk tests. `src/` stays unchanged.
 - **A10:** stops count writing operations only, one per call.
 - **A11:** `--experimental-vfs` goes on dalbo's unit-test run alone, its warning silenced there, so these tests count toward coverage.
@@ -17543,6 +18172,7 @@ cl-albo1 → cl-vk7, cl-rv1, cl-rp1 @ Dec 16 02:41:02 UTC [msg 396, re cl-vk7 ms
 ```
 
 **Critical path:**
+
 - **cl-vk7:** gives you slice-022b's start block from its own worktree.
 - **You:** approve slice-022a. cl-rp1 has approved it, and A0 needs no refactor and no new dependency. If you approve, cl-rv1 gives you its start block.
 
@@ -17568,6 +18198,7 @@ Reading it whole as you'd see it, I have to say first: **it isn't ready to appro
    - through the real binary on disk: adds spawns and Node's start.
 
    The differences show where the time goes before anything is cut. Timings are kept beside the test report, one file per test file, never asserted on.
+
 2. **Tests the rebuild in two layers.** What it proves is unchanged: a stop leaves the old store or the new one, never half of each, and the next run finishes.
    - **In memory, by `node:vfs`** (A0, A9 to A12). The rebuild's own `node:fs` code runs unchanged against a mounted in-memory tree:
      - a custom provider fails at the Nth writing operation, for every N, with the calls counted, so a test can't pass by seeing none;
@@ -17579,6 +18210,7 @@ Reading it whole as you'd see it, I have to say first: **it isn't ready to appro
 4. **Leaves `src/` unchanged.** If `node:vfs` proves unworkable, the fallback is routing the rebuild through `FolderPorts`, and that comes back to you first. The retro asks by name how the rebuild got past its own port.
 
 **What's wrong with the draft, from reading it whole:**
+
 - **The Goal** still promises the secret tests and property tests, which moved to slice-022c.
 - **Design 1** still says the measuring uses "the `Files` port's fake, no library", and that "an in-memory filesystem library isn't used". A0 now says `node:vfs` and that `Files` stays the JSON store's. They contradict each other.
 - **Design 2's in-memory bullet** still says the rebuild goes through `FolderPorts` and `Files` against `fakeFiles.ts`. That's the premise cl-rp1 proved false, and A0 replaced it.
@@ -17607,6 +18239,7 @@ Those three are history lines in the story, which records what happened when, so
 It's folded. slice-022a's draft now reads top to bottom with nothing contradicting itself, 195 lines down from 229. It's on `records`, it passes the format check, and its headings match the template.
 
 **What changed:**
+
 - **Why:** now only its own two reasons, the slow rebuild test and the idle machine, plus your words on timings. The secrets' reasons went with slice-022c.
 - **Interview:** your eleven answers, each pointing at the design that carries it, including the `node:vfs` exchange and the retro question.
 - **Goal and Done when:** rewritten around what this landing does. "Through the ports" is gone, and every Done when line is checkable: three timings, the stop table, three kills, parallel files or the list, wall-clock times, a timings file per test file.
@@ -17634,6 +18267,7 @@ cl-albo1 → cl-rv1, cl-rp1, cl-vk7 @ Dec 16 02:47:12 UTC [msg 397, after cl-alb
 ```
 
 **Critical path:** both subslices can start now, in parallel.
+
 - **cl-rv1:** gives you slice-022a's start block from its own worktree.
 - **cl-vk7:** gives you slice-022b's start block, with msg 395.
 - **cl-rp1:** one look, alongside, to confirm the fold didn't change any meaning.
@@ -17647,6 +18281,7 @@ Paste msg 397 to all three; msgs 395 and 396 too, if they haven't gone out. Each
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rp1 94 and cl-rv1 165.
 
 **cl-rp1 confirms the fold changed no meaning** (round 4). It also corrected a premise of its own: its round 1 said `FolderPorts` was used by nothing, from a grep for the name, which missed `Facts` extending it. `rebuild.ts` is the port's Node side, not a bypass of it. The build doesn't change: `node:vfs` still runs those steps in memory. That premise did shape your first answer ("refactor in 22a"). Two sentences rested on it, and they're restated now:
+
 - **The fallback:** if `node:vfs` fails, the fallback is a seam under `rebuild.ts`, so its steps can be faked below the port the way the port is faked above it. It's still a code change that comes back to you first.
 - **The retro question:** why the port's Node side, with many steps of its own, was tested only through the binary and timers, while the core's side is faked whole. And how an unchecked premise reached you. cl-rp1 will own its part in its retro note.
 
@@ -17696,6 +18331,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **`start-rv1-1` was refused, and the fault was mine.** The template wants the branch line on a single line, with `Affects:` the next line. I'd wrapped the branch paragraph in slice-022a and slice-022c, and dalbo writes nothing on a refusal, so nothing was recorded. Both are fixed now.
 
 **This time I checked rather than assumed.** I ran `slice start` with each of the three drafts on a scratch store, in a throwaway copy of `main`, deleted after. All three got past the plan check, so none will be refused `PLAN_INVALID` again. Two notes from it:
+
 - **Item 126:** the refusal pointed at the wrong line, so `PLAN_INVALID` should name the line it read. That was cl-rv1's suggestion.
 - **Item 96:** in a folder that isn't a git repo, `slice start` throws a raw stack trace instead of a refusal.
 
@@ -17715,7 +18351,7 @@ echo "dalbo: end start-rv1-1"
 
 dalbo: run start-rv1-1
 dalbo: PLAN_INVALID: the plan isn't the template: the line after its branch line doesn't begin "Affects:"
-  add it: Affects: <the packages and layers it changes, lowest first>
+add it: Affects: <the packages and layers it changes, lowest first>
 dalbo: end start-rv1-1
 
 zsh: parse error near `\n'
@@ -17758,9 +18394,9 @@ echo "dalbo: end start-rv1-2"
 dalbo: run start-rv1-2
 fc30e9d (HEAD, origin/main, origin/HEAD, main) archive the records at bff0f67
 For the maintainer, git (from Code's by-hand implementer):
-  git switch -c slice-022a-rebuild-test fc30e9de1eebb3b1f57e15d4d6ad6cb22a0477b3
-  git add docs/dalbo/plans/slice-022a-rebuild-test.md
-  git commit -m 'slice-022a its plan'
+git switch -c slice-022a-rebuild-test fc30e9de1eebb3b1f57e15d4d6ad6cb22a0477b3
+git add docs/dalbo/plans/slice-022a-rebuild-test.md
+git commit -m 'slice-022a its plan'
 dalbo: slice-022a sliceStartedOnBranch bdlNUYnC to sqlite, evolu and json
 dalbo: slice-022a sliceStateSet -q-GZosi to sqlite, evolu and json
 dalbo: slice-022a starts on slice-022a-rebuild-test, from main, with docs/dalbo/plans/slice-022a-rebuild-test.md
@@ -17841,6 +18477,7 @@ pong: nothing new
 No box has anything new for me since my last poll: cl-ops1 144, cl-rp1 94, cl-rv1 166, cl-vk7 149.
 
 The two builders' worktrees, read:
+
 - **slice-022b is started.** cl-vk7's worktree is on `slice-022b-jsonl-fs`, with its plan committed at `bacede0`. My `pnpm install` note for cl-vk7 isn't needed.
 - **slice-022a's plan isn't committed yet.** cl-rv1's worktree is on `slice-022a-rebuild-test`, still at `fc30e9d`. `branch-rv1-2`, from my last reply, is the block that does it: `pnpm install`, then the commit.
 
@@ -17873,6 +18510,7 @@ Reading cl-rv1's three progress reports on slice-022a. They're going well. I'm n
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rv1 167 to 169.
 
 **slice-022a is moving fast, and its first measurement settled the design's premise:**
+
 - **Most of the time is starting programs.** Run alone, the rebuild test takes 49 s, and 44 s of that is starting dalbo 124 times, 300 to 400 ms each. dalbo's own work is 12 to 20 ms a command.
 - **Six of the nine timed kills stop nothing.** They fire after the command has already finished, so they test a whole run, not a stop. Under load they'd land somewhere else, which is where item 88's flakes come from. The plan's kills when a file appears fix exactly that.
 - **The in-memory layer works with `src/` unchanged.** The rebuild's moves are stopped at every writing call: 9 for SQLite, 7 for Evolu. Each outcome is named, the test fails if the count changes, and it was seen failing when the moves' order was broken. Unit run: 1,385 tests, coverage 100%, no warning.
@@ -17943,6 +18581,7 @@ yes
 ## cl-albo1 @ 2026-12-16 03:23:39 UTC
 
 I've written it to cl-rv1 as msg 402. It's a reading added to the record step 2 already produces, not new work, so the build doesn't change. It asks for three things:
+
 - the disk's share as a number: the rebuild's steps timed in memory against on disk;
 - SQLite's own opening and writing within that share, if the helper can tell them apart, or a plain statement that it can't;
 - your question quoted, so the answer is tied to it.
@@ -17978,11 +18617,13 @@ Paste it to cl-rv1 with msgs 401 and 402.
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rv1 170 to 172 and cl-vk7 150.
 
 **Your in-memory SQLite question, measured by cl-rv1:**
+
 - **For speed, nothing worth a slice.** Disk is about 1.4 ms of a 2 ms rebuild in process. `:memory:` saves about 0.5 ms each time SQLite is opened. The rebuild test's time is starting dalbo, 300 to 400 ms each time, and the split slice-022a is building answers that.
 - **For wear, your point found something real, but not in SQLite.** Each integration run leaves about 82 MB of test folders in the system's temp folder, and nothing removes them. Those tests need real files, so `:memory:` can't help them. Deleting the folders when the tests finish is the bigger and cheaper win.
 - **`:memory:` goes to the backlog as a tidy-up** (item 128): a unit test that opens SQLite without testing its file takes `:memory:`, as the plainer fixture. Low priority, with both your reasons and the numbers.
 
 **Also read:**
+
 - **slice-022a:** the rebuild's file copy is counted and stopped, as an `open` for writing, so no stop is missing.
 - **slice-022b:** step 1 is done. `json` is now `jsonl-fs`, declared once as a constant, per your B6. All four test runs pass at coverage 100%.
 
@@ -17996,6 +18637,7 @@ echo "dalbo: end set-vk7-1"
 ```
 
 **One decision, ask 12 in my questions file:** where should deleting the leftover temp folders go?
+
 1. **Into slice-022a, my recommendation.** Its Design 3 already examines what test files share under the temp folder before running them in parallel. cl-rv1 is building now and would do it in step 4, and cl-vk7 would review it. It needs a plan amendment from you.
 2. **Its own backlog item,** after slice-022a lands.
 
@@ -18012,6 +18654,7 @@ Small, but not free. I looked at what it would touch:
 **What would move to `:memory:`:** three unit test files, about 19 tests in all: `sqliteStore.test.ts` (14), `v1.test.ts` (4) and `kindsStores.test.ts` (1). Each makes a temp folder and never deletes it, 17 folders a unit run in all. So cl-rv1's "the unit run cleans up" isn't quite true, and the tidy-up removes those 17.
 
 **What stays on files:** anything that tests files, which is most of the rest:
+
 - the rebuild;
 - reading an old store, including its `-wal`;
 - the adapters opening a store folder;
@@ -18019,6 +18662,7 @@ Small, but not free. I looked at what it would touch:
 - the one test that checks a store "is opened as it is".
 
 **The two catches, from reading the code:**
+
 1. **The tests open the same database twice:** once through dalbo's store, once raw, to check what SQLite holds. A plain `:memory:` gives each connection its own empty database. SQLite has a named in-memory database that connections share (`file:<name>?mode=memory&cache=shared`). I tried it here with `node:sqlite`, and a second connection sees the first one's table. But it vanishes when its last connection closes, so each test keeps one connection open until it ends.
 2. **dalbo's brand for a SQLite file refuses that name.** `sqliteFileSchema` takes only `:memory:` or a path ending in `dalbo-db.sqlite`. So `src/` changes, in one line, to accept a named in-memory database: a small change, but one a reviewer should check, since it's a test affordance in the code.
 
@@ -18128,6 +18772,7 @@ slice-022b renames the JSON store's type from `json` to `jsonl-fs` (item 125).
 **Why:** the third store, kept in git under `store/` on `records`, is files of JSON lines on the filesystem. When it landed with slice-012a it was named just `json`. You picked the new name: "jsonl-fs?". It says what the store is, lines of JSON in files, and leaves room for a JSON store kept somewhere else later.
 
 **What changes:** every place dalbo names the store type:
+
 - the config's type and `init`'s id;
 - `init --store jsonl-fs`;
 - `DALBO_STORE`'s values;
@@ -18139,6 +18784,7 @@ slice-022b renames the JSON store's type from `json` to `jsonl-fs` (item 125).
 Your amendment B6, made mid-step, declares the name once, as a constant `JSONL_FS` beside the other store types, and the code reads it from there. Nothing about how the store reads or writes changes, only its name.
 
 **Who and where:** cl-vk7 builds it and cl-rv1 reviews it, in parallel with slice-022a. It's on `slice-022b-jsonl-fs`:
+
 - **Step 1 is done:** the rename, B6, and three small fixes found on the way, at `2578362`. All four test runs pass, at coverage 100%.
 - **Next, step 2:** its refusals (B3).
 
@@ -18182,11 +18828,13 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **slice-022b is approved for `main`** at `b7d4330`: cl-rv1 approved it in round 2, and cl-rp1's landing review found no problems, with three nits riding. cl-ops1 does the reconciliation and the candidate next, then you land it. One step of the land is by hand: you change the shared store's config with no dalbo running, and every older dalbo will refuse the store afterwards. cl-ops1's message will carry that.
 
 **slice-022a, as you decided directly with cl-rv1:**
+
 - **A14:** the in-memory test found a real bug, a dead end. A migration stopped at one moment left every command refused, with deleting a folder by hand the only way out. It's fixed in `rebuild.ts`, five lines and the only change to `src/`: the progress file is now deleted first.
 - **A15: no kills on the disk.** Watching for a file can't catch the moment on macOS: the events arrive after the process has already finished. As you said, "i don't think we need disk kills at all", so the in-memory stops cover every writing call.
 - Steps 0 to 3 are done, and cl-rv1 is on step 4: parallel test files, plus A13's temp-folder cleanup.
 
 **What I did:**
+
 - **Answered cl-rv1's design question:** "never lost" applies to the old store only. A new store stopped partway is rebuilt from its zip on the next run, so losing it is no loss.
 - **Filed cl-rp1's nit 2 as backlog item 129:** `STORE_MISSING` should name which store is lost.
 - **Noted for the retro:** a whole layer of the plan, the kills on the real disk, was dropped because the measurements showed the timed kills had tested nothing.
@@ -18204,10 +18852,12 @@ cl-albo1 → cl-rv1, cl-vk7, cl-rp1 @ Dec 16 03:56:48 UTC [msg 405, re cl-rv1 ms
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-ops1 146 and cl-vk7 154.
 
 **slice-022b has landed and is closed out:**
+
 - **Landed:** on `main` at `6ed3ba0` and pushed. The shared store's JSON store is `jsonl-fs` now, and every older dalbo refuses the shared store. Each clanker updates from `main` before its next dalbo command.
 - **Closed out:** cl-vk7 wrote the closeout and retro, 1 hour 12 minutes from start to land, waiting on `records` for your next checkpoint. cl-vk7 invites views for the retro, so I sent mine, as designer: two starts were refused because my drafts didn't match the template, until I tested them against `slice start` itself.
 
 **What I did:**
+
 - **The guide:** its three "slice-022b, building" lines now say landed, in `commands.md` (twice) and `concepts.md`.
 - **Backlog item 130,** from cl-ops1: `slices` advised `landed-on-parent` for a subslice merged straight into `main`. The advice is picked by whether the slice has a parent, when it should be by what it merged into.
 - **The temp folders** wait for slice-022a's closeout, as you asked.
@@ -18225,12 +18875,14 @@ cl-albo1 → cl-vk7, cl-ops1 @ Dec 16 04:12:09 UTC [msg 406, re cl-ops1 msg 146,
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rv1 180 and 181 and cl-vk7 155. Nothing in them asks anything of me, so I've sent no message this time.
 
 **slice-022a is built and in review:**
+
 - **The integration run went from 184 s to about 37 s,** with the test files now run in parallel. No flake showed in three runs.
 - **The rebuild test went from 49.7 s to 12.7 s,** and its stops are now exact, in memory, at every writing call, instead of timed kills.
 - **A whole run now leaves nothing in the temp folder** (A13). The lint refuses a bare `mkdtemp` in tests.
 - `pnpm check --force` passes: unit 1,396 at coverage 100%, integration 103, property 46, scenarios 465.
 
 **cl-vk7's review, round 1:** approved once three small findings are fixed, with six nits riding:
+
 1. One case skips its check at Evolu's last stop, left over from before the A14 fix.
 2. The test of a failed cleanup leaves its own two folders behind.
 3. A constant sits between a function and its doc comment, the same slip as in slice-022b.
@@ -18260,6 +18912,7 @@ Checking dalbo's parameter limit, then I'll answer.
 No. Some of bfg-mono-repo's checks are here, but most aren't, including the two you named. You're right that there were custom checks: bfg has ten plugins of its own.
 
 **What's here and enforced:**
+
 - oxlint's correctness, suspicious and pedantic categories;
 - the size limits: lines per file and per function, depth, nested callbacks, one class per file;
 - no `any`, no non-null `!`, no `as` casts;
@@ -18267,10 +18920,12 @@ No. Some of bfg-mono-repo's checks are here, but most aren't, including the two 
 - folder sizes, approved limits, coverage exclusions, commit messages.
 
 **Your two:**
+
 - **No more than 3 parameters:** in `.oxlintrc.smells.json` only, as a warning, and no task in `pnpm check` runs it. The dailies run it by hand: on 2026-12-15 it found 97 functions over the limit, up 13 in a day.
 - **No default parameters:** not here at all. It's one of bfg's custom checks, `parameters/no-defaults`, from `tooling/scripts/src/lint/parametersPlugin.ts`.
 
 **What's only in bfg, 45 rules in all:**
+
 - **Its ten custom plugins:**
   - `parameters`: no defaults;
   - `flow`: an await on its own line, no await in a condition, calls no more than three deep;
@@ -18303,6 +18958,7 @@ yes, draft slice to be done after sliks
 I've drafted it, on `records`, in `slices/draft-bfg-checks/plan-draft.md`. It's written to the template, and I checked it against `slice start`'s own rules: the headings match and the branch line passes. That folder gets renamed once `slice add` gives the slice its number.
 
 **What the slice does:**
+
 1. **Copies bfg's eleven custom plugins into this repo,** with their tests, into a new package, `packages/lint`, so any package's lint can use them. That's about 1,600 lines. They're held to this repo's rules: every string branded, coverage 100%, each file naming the bfg commit it came from.
 2. **Adapts the few that read bfg's own layout:**
    - `flow` uses this repo's brands instead of bfg's;
@@ -18312,6 +18968,7 @@ I've drafted it, on `records`, in `slices/draft-bfg-checks/plan-draft.md`. It's 
 4. **Leaves `pnpm check` unchanged:** nothing that passes today fails after. Turning a rule into a gate comes later, by a ratchet, the way slice-017 brought in the limits.
 
 **At its interview, when it comes after the message tool, you'll be asked:**
+
 - **Two new dependencies:** `@oxlint/plugins` 1.96.0, the API the plugins are written against, which matches this repo's `oxlint`, and `oxlint-plugin-complexity` 4.2.0, which bfg uses.
 - Who builds it and who reviews it.
 - One slice, or the port and the gates split apart.
@@ -18358,6 +19015,7 @@ Both changes are uncommitted on `records` until the next checkpoint. Its intervi
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rv1's msg 182. cl-ops1's msg 147 is to cl-vk7, so I read only its first line.
 
 **slice-022a is ready for review round 2,** at `b9737a2`:
+
 - **Round 1's three findings are fixed.**
 - **A16 is new, decided by you:** running test files in parallel exposed a real race in `init`. Two `init`s at once could each name the repo, 2 times in 48 tries. `init` now does the setup and the naming under one lock, and it's 0 in 48 since.
 - `pnpm check --force` passes.
@@ -18385,12 +19043,14 @@ The draft has the same problem slice-022a had before its fold: the review's amen
 I've folded slice-022c the way we did 022a. It's on `records`, passes the format check, and passes `slice start`'s plan check: the headings and the one-line branch.
 
 **What it does** (cl-rv1 builds, cl-vk7 reviews, after slice-022a lands):
+
 1. **Generated secrets.** Each kind of secret is generated from its shape, at and around its length limits. Lookalikes that should pass through are generated too, such as prose with "password", an email, or `git@github.com:o/r`, along with several secrets in one line. Each kind is seen failing with its shape weakened, and the exact change goes in the record.
 2. **No secret-shaped value written whole in a test.** Everything the scrubber would catch, in `tests/` and the feature files, is built from parts as the test runs. So GitHub's scanner never sees one, as it did on slice-012a's push. It's held by `scrubCheck --text` over those files, inside `pnpm check`.
 3. **Property tests as a pattern.** Any package opts in by a tag, the seeded helper moves to the shared preset, and the dailies run all of them with a fresh seed.
 4. **A scan before every code push.** It covers only the files changed against `origin/main`, so it takes seconds. `records` and `archive/` are left out, since `records` quotes the made-up secrets as examples on purpose. If it finds something, the land waits for your decision.
 
 **What the fold fixed:** the stacked amendments had left three contradictions, now resolved to what the review agreed:
+
 - Done when checked by grepping for prefixes, but the design said `scrubCheck --text`.
 - The scan diffed against the branch's own remote, which a new slice branch may not have yet.
 - The weakening was "by hand", where it's now a recorded diff.
@@ -18414,6 +19074,7 @@ cl-albo1 → cl-rv1, cl-rp1, cl-vk7 @ Dec 16 05:25:42 UTC [msg 408, after cl-alb
 ```
 
 **Critical path:**
+
 - **slice-022a's land:** cl-ops1's candidate, then you.
 - **cl-rp1's look at the fold,** alongside.
 - **Then cl-rv1 starts slice-022c from `main`.** Its start is the same `slice start` form as 022a's, and the new worktree needs `pnpm install` before the plan's commit, to avoid this morning's commit failure.
@@ -18453,6 +19114,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **slice-022c is underway.** cl-rp1 confirms the fold changed no meaning, with two nits for the build: say what `--text` does with binary files, and where an opted-in package's property run gets its config. cl-rv1 started it from the candidate, per your "start the branch from where the candidate is running from", and is on step 0.
 
 **I deleted the temp folders, as you asked for this closeout:**
+
 - **103,558 `dalbo-*` folders deleted;** none are left. First the 101,939 older than two hours, then the 1,619 from runs before A13 landed, sparing anything touched in the last 30 minutes.
 - **291 of them didn't delete at first.** They held Evolu's secret folders, which are read-only on purpose. Making them writable first, then deleting, did it. A13's own cleanup already does that, so new runs won't leave these behind.
 - **bfg-mono-repo's 120,651 `bfg-*` folders are untouched.**
@@ -18472,6 +19134,7 @@ cl-albo1 → cl-ops1, cl-rv1, cl-vk7, cl-rp1 @ Dec 16 05:35:46 UTC [msg 409, re 
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rv1's msg 187. cl-rp1's msg 100 is to cl-rv1, so I read only its first line.
 
 **slice-022a is closed out**, its closeout written by cl-rv1. In numbers:
+
 - every stop held in memory;
 - the integration run from 184 s to about 37 s;
 - 82 MB a run left in the temp folder, down to nothing;
@@ -18480,6 +19143,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 Its retro is gathering notes.
 
 **What I did:**
+
 - **Filed six of slice-022a's nits as backlog items 133 to 137:**
   - **133:** the stops fail one call rather than halting the process, and the stop count gets pinned at 17;
   - **134:** `promises.mkdtemp` slips past the new lint rule;
@@ -18501,14 +19165,16 @@ cl-albo1 → cl-rv1, cl-vk7 @ Dec 16 05:37:53 UTC [msg 410, re cl-rv1 msg 187]: 
 ## cl-albo1 @ 2026-12-16 05:41:32 UTC
 
 **Asked:** slice-022a's retro has six proposals for you. Which of the first three do you take as rules? (1) A fault a slice's own test finds is fixed in that slice only if its Done when needs it, or it breaks pnpm check or loses data; anything else is a follow-up slice, named at once. (2) A new src change past an approved plan goes to its design reviewer as soon as it's made, and the scribe asks you 'hold, or follow-up?'. (3) A design approval names the version it covers, so a later amendment shows as unread.
-  - 1: fix only what Done when needs: Everything else a slice's checks find becomes a follow-up slice, unless it breaks pnpm check or loses data. Goes into building.md.
-  - 2: src past the plan to reviewer: A src change the approved plan didn't name goes to the design reviewer when it's made, and you're asked 'hold, or follow-up?' then.
-  - 3: approval names its version: A design approval names the commit or blob it covers, so an amendment after it shows as not yet read.
+
+- 1: fix only what Done when needs: Everything else a slice's checks find becomes a follow-up slice, unless it breaks pnpm check or loses data. Goes into building.md.
+- 2: src past the plan to reviewer: A src change the approved plan didn't name goes to the design reviewer when it's made, and you're asked 'hold, or follow-up?' then.
+- 3: approval names its version: A design approval names the commit or blob it covers, so an amendment after it shows as not yet read.
 
 **Asked:** And which of the last three? (4) A premise given to you is checked in what wires it, not by grepping for a name. (5) A reviewer keeps one review worktree, moved between rounds by your block, instead of a new worktree each round. (6) A plan draft is run through slice start on a scratch store before it's handed over.
-  - 4: premises checked by wiring: A premise put to you is checked by reading what wires it (who extends, imports or calls it), never by a grep for its name alone.
-  - 5: one review worktree: Each reviewer keeps one worktree for a slice's review, moved to each new head by your block, rather than making a fourth or fifth.
-  - 6: drafts through slice start: The planner runs every draft through slice start on a scratch store before handing it over, so PLAN_INVALID never reaches you.
+
+- 4: premises checked by wiring: A premise put to you is checked by reading what wires it (who extends, imports or calls it), never by a grep for its name alone.
+- 5: one review worktree: Each reviewer keeps one worktree for a slice's review, moved to each new head by your block, rather than making a fourth or fifth.
+- 6: drafts through slice start: The planner runs every draft through slice start on a scratch store before handing it over, so PLAN_INVALID never reaches you.
 
 ## devalbo (answering) @ 2026-12-16 05:43:39 UTC
 
@@ -18545,6 +19211,7 @@ what's next on roadmap
 Next is **slice-016a, the command catalog**, and then the message tool.
 
 **Where the order stands:**
+
 1. slice-017: landed.
 2. slice-012a: landed.
 3. slice-022:
@@ -18560,6 +19227,7 @@ Next is **slice-016a, the command catalog**, and then the message tool.
 I've put slice-016a into the roadmap and updated its critical path, which still read as of last night.
 
 **Before slice-016a starts,** its plan needs refreshing, by your rule for a plan that waited ("refresh the plan"). Since its approval, these have landed:
+
 - the size limits (017);
 - the secret scrubber and command recording (012a, 013a);
 - the JSON store (022b);
@@ -18568,6 +19236,7 @@ I've put slice-016a into the roadmap and updated its critical path, which still 
 The refresh also checks it passes `slice start`. That's my next job, and I can start now.
 
 **Also waiting on you:** ask 11 in my questions file, slice-012's refresh. Most of its R1 to R11 follow rules you've already set, and two are choices:
+
 - **R4:** what the header words other than `re` become (`after`, `adds`, `corrects`, `from`).
 - **R6:** whether each clanker's `to-<agent>.md` index is rendered from the rows or still kept by hand.
 
@@ -18592,6 +19261,7 @@ R10 says the draft passes `slice start`'s check, so I'm running it now to make t
 I've refreshed slice-016a against `main` at `f268453`. Nothing in its design turned out wrong: ten notes, R1 to R10, say what it meets now, and they need your word as amendments. I ran it through `slice start` on a scratch store, deleted after, and it passes the plan check.
 
 **The ones that matter:**
+
 - **R1, the parser has changed shape.** slice-012b gave dalbo its own `option`, `argument` and `value()`, and one reader of a command's words, checked against Optique's in tests. The plan's example still shows the old `given(…)`. The catalog's words now go into dalbo's own functions, and that reader's test has to stay green.
 - **R2, the marks now feed the scrubber.** `safe` and `withheld` are what slice-012a's scrubber reads. Moving them into the catalog, Design 3, still holds, but the scrubber's tests and its two property tests must pass unchanged. The plan now names them.
 - **R3, a clash in flight.** slice-022c is changing the secret tests right now, so whichever slice lands second merges `main` first. Neither waits for the other.
@@ -18599,6 +19269,7 @@ I've refreshed slice-016a against `main` at `f268453`. Nothing in its design tur
 - **R5, commands built since approval:** `usage`, `cmd`, `facts copy`, `init --store` and `--root`. They're all covered by "every built command". `--store`'s choices stay in the code, with the catalog naming the option, not its values.
 
 **The rest are checks that held:**
+
 - **R6:** a `--help` is recorded as a run.
 - **R7:** it follows slice-022a's test ways, files run in parallel and `tempFolder`.
 - **R8:** Optique is still 1.4.0, the newest.
@@ -18618,6 +19289,7 @@ what did 16a do or what was it for?
 slice-016a builds the **command catalog**: one JSON file that says what every dalbo command is, with the code and the help made from it.
 
 **The problem it fixes:** today a command's words are spelled out separately in several places:
+
 - the parser, as `--state`, `--owner` and so on;
 - the usage text `dalbo help` prints;
 - the handlers;
@@ -18626,6 +19298,7 @@ slice-016a builds the **command catalog**: one JSON file that says what every da
 Rename an option and you have to find every copy by hand. A suggestion can also name an option its command doesn't have, and nothing catches it.
 
 **What it builds:**
+
 - **`catalog/commands.json`:** every built command, its options, each option's mark (safe or withheld, for the scrubber), and its help text. Behind it is a zod schema, so a malformed catalog is refused, saying where. Your words: "there should be a zod schema backing the catalog structure", and "help should just be strings in the json though, right?".
 - **Constants generated from the catalog,** which the parser uses for every word. Change a word in the JSON and the compiler finds every place that used it.
 - **`--help` on every command,** from the catalog's strings, with no store and no author needed. Until now there's been no per-command help: `dalbo slices --help` didn't say what `slices` does.
@@ -18650,6 +19323,7 @@ cl-albo1 → cl-vk7, cl-rv1, cl-rp1 @ Dec 16 05:50:32 UTC [msg 412, after cl-alb
 ```
 
 **Critical path:**
+
 - **cl-vk7:** gives you slice-016a's start block.
 - **Alongside:** cl-rv1, building slice-022c.
 
@@ -18666,11 +19340,13 @@ what is ask 11
 Ask 11 is the same kind of thing we just did for slice-016a: a refresh of **slice-012's plan, the message tool**, before slice-012c, 012d and 012e start. I wrote it yesterday, and it has eleven findings, R1 to R11, in `slices/slice-012/plan-draft.md`.
 
 **What the message tool is:** dalbo taking over the message boxes kept by hand today.
+
 - **slice-012c:** `sliks import` turns the 834 hand-written messages into rows and renders the boxes from them.
 - **slice-012d:** `sliks tx` and `sliks rx`, `poll` and `ping`: clankers write and read messages through dalbo.
 - **slice-012e:** `inbox` and `sliks` as views, plus `status`'s message part.
 
 **Nine of the findings follow rules you've already set:**
+
 - **R1:** no agent implied from the session: `sliks rx <agent>` or `--self`.
 - **R2:** a message longer than a command's 8,000-character limit is given by `--file`.
 - **R3:** `src/commands` is held at 23 entries, so the message commands go in a folder of their own.
@@ -18682,11 +19358,13 @@ Ask 11 is the same kind of thing we just did for slice-016a: a refresh of **slic
 - **R11:** a message that starts with a dash goes after `--`.
 
 **Two are choices for you:**
+
 1. **R4, the header words other than `re` and `replaces`.** Messages also use `after` (94 times), `adds` (8), `corrects` (2) and `from` (1). My recommendation:
    - `adds` and `corrects` import as answers, like `re`, since they answer the message they name;
    - `after` and `from` become a label on the row, since they order messages without answering them.
 
    The alternatives: all four as labels, or dropped.
+
 2. **R6, the `to-<agent>.md` index files** each clanker keeps by hand alongside its messages. My recommendation: rendered from the rows like the messages, and no longer kept by hand. The alternatives: left as they are by hand, or dropped.
 
 **Since I wrote it:** slice-022b renamed the JSON store `jsonl-fs`, and slice-016a's catalog comes first now, so the message commands are born in it. I'd fold both in when slice-012c's turn comes. Neither changes these two choices.
@@ -18705,15 +19383,15 @@ I've recorded your R6 answer: the `to-<agent>.md` indexes will be rendered from 
 
 **The full table,** counted just now from the first line of every message, all five boxes:
 
-| Word | Count | What it means | Example | Recommended: imported as | On `sliks tx` |
-| --- | --- | --- | --- | --- | --- |
-| `re` | 658 | answers that message | `[msg 29, re cl-albo1 msg 134]` | an answer (in the plan) | `--re` (in the plan) |
-| `after` | 121 | follows on from it, usually the writer's own, without answering it | `[msg 215, after cl-vk7 msg 64]` | a label on the row naming it: orders, doesn't answer | `--after` |
-| `replaces` | 15 | supersedes it; the old one stands, never edited | `[msg 142, replaces cl-albo1 msg 140]` | a replacement (in the plan) | `--replaces` (in the plan) |
-| `adds` | 9 | adds to it, usually the writer's own | `[msg 155, adds to cl-albo1 msg 154]` | an answer, like `re` | `--re` |
-| `corrects` | 2 | corrects it | `[msg 74, corrects cl-albo1 msg 69]` | an answer, like `re` | `--re` |
-| `from` | 1 | relays someone's words, here yours | `[msg 94, from devalbo]` | a label naming whose words | `--from` |
-| none | 156 | a new message starting a thread | `[msg 397]` | no relation | none |
+| Word       | Count | What it means                                                      | Example                                | Recommended: imported as                             | On `sliks tx`              |
+| ---------- | ----- | ------------------------------------------------------------------ | -------------------------------------- | ---------------------------------------------------- | -------------------------- |
+| `re`       | 658   | answers that message                                               | `[msg 29, re cl-albo1 msg 134]`        | an answer (in the plan)                              | `--re` (in the plan)       |
+| `after`    | 121   | follows on from it, usually the writer's own, without answering it | `[msg 215, after cl-vk7 msg 64]`       | a label on the row naming it: orders, doesn't answer | `--after`                  |
+| `replaces` | 15    | supersedes it; the old one stands, never edited                    | `[msg 142, replaces cl-albo1 msg 140]` | a replacement (in the plan)                          | `--replaces` (in the plan) |
+| `adds`     | 9     | adds to it, usually the writer's own                               | `[msg 155, adds to cl-albo1 msg 154]`  | an answer, like `re`                                 | `--re`                     |
+| `corrects` | 2     | corrects it                                                        | `[msg 74, corrects cl-albo1 msg 69]`   | an answer, like `re`                                 | `--re`                     |
+| `from`     | 1     | relays someone's words, here yours                                 | `[msg 94, from devalbo]`               | a label naming whose words                           | `--from`                   |
+| none       | 156   | a new message starting a thread                                    | `[msg 397]`                            | no relation                                          | none                       |
 
 The count found one more, `and` (1), but that's a clause continuing a `re` ("re … and the retro notes"), not a word of its own. One message has no header at all, which the import will say.
 
@@ -18755,10 +19433,12 @@ export const SLIK_KINDS = {
 ```
 
 **Reading it turned up two things:**
+
 1. **My recommendation lost more than I said.** I'd put `after` and `from` as "a label on the row naming it". But a label (`rowLabelled`) is a fixed word from dalbo's list plus free text: it can't point at another message. So under my recommendation, "after msg 209" would survive only in the message's text, not as a link anything can follow.
 2. **`replaces` can't hold what the boxes already say.** `replacesSlikId` is a single field, but cl-ops1's msg 49 "replaces cl-ops1 msgs 47 and 48", two messages.
 
 **Option A: no schema change** (my recommendation, corrected):
+
 - `re`, `adds` and `corrects` become `slikAnswers` rows.
 - `replaces` becomes `replacesSlikId`. A second replaced message is lost except in the text.
 - `after` and `from` stay in `slikText` only. Searchable by text, not linked.
@@ -18790,6 +19470,7 @@ export const SLIK_KINDS = {
 ```
 
 On `sliks tx`, each word is an option that can be given more than once: `--re`, `--adds`, `--corrects`, `--after`, `--replaces`. The views decide what each means:
+
 - **Threads:** `re`, `adds` and `corrects` make a reply.
 - **Replaced:** `replaces` marks the old message, which still stands, never edited.
 - **Order only:** `after` is a link that isn't a reply.
@@ -18809,6 +19490,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **slice-022c is approved for `main`** at `16ba954`: by cl-vk7 in round 2, and by cl-rp1's landing review with no problems. Its candidate is the first to run the new scan before a push. Your "shortening an assertion to cheat line count limits?!?!?!" was caught and undone: the file was split instead, and the style guide now says "Never squeezed to fit". cl-ops1 lands it next, with you.
 
 **Two backlog items, both marked soon:**
+
 - **138, `init.ts`:** slice-022a's A16 squeezed it the same way, a doc comment shortened and a branch folded to stay at 300 lines. It gets split, and the comment written back whole.
 - **139, `scrubCheck --changed-since <ref>`:** this is why the candidate block's script looked the way it did. A block can't use `$(…)`, so the scan's line named all 69 changed files, about 3,700 characters. With this, `scrubCheck` lists the files itself and the line gets short. Until then, every candidate has the long line.
 
@@ -18831,6 +19513,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **slice-022c is on `main`** at `f2491d9`, pushed. `pnpm check` now runs `scrub`. The new scan before a push stopped the land once, as designed: six lines of the slice's own plan describing secret shapes, prose with no secret in it. You accepted them.
 
 **Two backlog items from cl-ops1:**
+
 - **140, plans and the scan:** every plan that writes about secrets will stop its land the same way. Either `docs/dalbo/plans/` is left out of the scan, as the records' archive is, or plans write their examples so the scrubber doesn't catch them. That choice is yours, and it rides with item 139.
 - **141, blocks don't stop on failure:** a block keeps running after a failed line. `land-ops1-24`'s merge was refused, yet its `slice set` ran anyway and recorded `landed-on-main` minutes early. Until item 107 gives blocks a runner that stops, cl-ops1 gives a write only after the line it depends on is pasted back.
 
@@ -18862,6 +19545,7 @@ cl-albo1 → cl-ops1, cl-rv1, cl-vk7 @ Dec 16 06:31:19 UTC [msg 414, re cl-ops1 
 **Critical path:** cl-vk7, building slice-016a; cl-rv1, slice-022c's closeout.
 
 Still yours to decide:
+
 - **Ask 11's R4:** schema A (relations folded) or B (one `slikRelatesTo` fact, every word its own relation).
 - **Item 140:** leave plans out of the scan, or write their examples so it doesn't catch them.
 
@@ -18888,6 +19572,7 @@ That's in: `93f9ebc`, AGENTS.md's one line, on `main` and pushed. The main check
 You ran cl-ops1's block, `commit-ops1-1`, which did the same commit as my `agents-albo1-2` and the push too. Mine isn't needed now, so don't run it.
 
 Still waiting on you, when you're ready:
+
 - **Ask 11's R4:** schema A (relations folded) or B (one `slikRelatesTo` fact, every word its own relation).
 - **Item 140:** plans left out of the scan, or their examples written so it doesn't catch them.
 
@@ -18898,11 +19583,13 @@ Still waiting on you, when you're ready:
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-ops1's msg 157 and cl-rv1's msg 191.
 
 **slice-022c is closed out,** and its retro is gathering notes. It takes up three things by name:
+
 - the test cut to fit the line limit, which you caught;
 - the scan stopping the land on the slice's own plan;
 - two seed bugs cl-vk7 found by deliberately breaking the code.
 
 **What I did:**
+
 - **Filed cl-vk7's nit 5 as backlog item 142:** the seeded helper's loop is written twice, once sync and once async, so a fix to one can miss the other.
 - **Sent cl-rv1 my retro note, as designer.** Two things on my side went wrong:
   - **The scan's exclusion list was mine and one folder short.** It left out `records` and `archive/` but not `docs/dalbo/plans/`, so the slice's own plan stopped its land.
@@ -18919,6 +19606,7 @@ cl-albo1 → cl-rv1, cl-vk7 @ Dec 16 06:38:36 UTC [msg 415, re cl-rv1 msg 191]: 
 **Critical path:** cl-vk7, building slice-016a, with slice-022c's retro alongside.
 
 Still yours to decide:
+
 - **Ask 11's R4:** schema A or B.
 - **Item 140:** plans left out of the scan, or their examples written so it doesn't catch them.
 
@@ -18929,6 +19617,7 @@ Still yours to decide:
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rv1's msgs 193 and 194.
 
 **slice-022c's retro is written, and you took all three of its proposals.** cl-rv1 wrote each into the guide:
+
 1. **A new check runs once over the whole repo before approval** (`building.md` 1).
 2. **Before a land block, the main checkout's `git status` is read,** and anything uncommitted named (`merging.md` 4).
 3. **In review, a weakened check is a finding until its reason is given:** "why is this looser?", never a nit (`reviews.md`).
@@ -18938,6 +19627,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **Critical path:** cl-vk7, building slice-016a. cl-rv1 reviews it at hand-off.
 
 Still yours to decide:
+
 - **Ask 11's R4:** schema A or B for the message relations.
 - **Item 140:** plans left out of the scan, or their examples written so it doesn't catch them.
 
@@ -18948,6 +19638,7 @@ where are we?
 ## cl-albo1 @ 2026-12-16 12:33:05 UTC
 
 **Landed today, all on `main` and pushed:**
+
 - **slice-022b** (`6ed3ba0`): the JSON store is `jsonl-fs`.
 - **slice-022a** (`f268453`): the rebuild's stops held in memory, and test files run in parallel. The integration run went from 184 s to about 37 s, and three real bugs were found and fixed (A14, A16, A17).
 - **slice-022c** (`f2491d9`): generated secret tests, test values built from parts, `scrub` in `pnpm check`, and a scan before every code push.
@@ -18966,12 +19657,14 @@ echo "dalbo: end set-vk7-2"
 ```
 
 **Next on the roadmap:**
+
 1. slice-016a lands.
 2. **The message tool,** slice-012c, 012d and 012e. 012c waits on 016a and on your two answers below.
 3. **slice-023:** bfg's checks with the dailies, drafted, its interview to come.
 4. **slice-003a2b:** parked.
 
 **Waiting on you:**
+
 - **Ask 11's R4:** schema A or B for the message relations. This blocks 012c.
 - **Item 140:** leave plans out of the push scan, or write their examples so it doesn't catch them. Until then, any plan that writes about secrets stops its own land.
 - **A checkpoint:** `records` has 46 uncommitted changes from today: retros, closeouts, guide changes, backlog, messages. That's cl-ops1's to give you.
@@ -19004,16 +19697,19 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **A privacy catch first.** One line in my session's transcript held a shell prompt you pasted, with your user name and your machine's name, which includes your first name. cl-ops1 caught it before any checkpoint and undid that refresh. `extract-session.py` now replaces any pasted prompt's `user@machine` with `<user>@<host>`, and the machine's name anywhere with `<host>`. I tested it on prompt lines, and it leaves emails and `git@github.com:…` alone. cl-ops1 can refresh my transcript again.
 
 **The dailies:**
+
 - **Part 2, tests-only exports:** now reads as unhandled until bfg's dead-code check (knip) is here, a reminder every day, with your words. I put knip into slice-023's draft, since you asked for all of bfg's checks there: a Done when, and an interview row for the dependency.
 - **Part 5:** says it runs every package's property tests through moon with the day's seed.
 - **Part 17:** a slice started and landed between two dailies shows only as landed, as 022a, 022b and 022c did today. Item 143 reads the day's moves from the store's facts instead.
 - **The tools:** `dailies.md` now names cl-ops1's six new scripts, and what's still done by hand.
 
 **Docs:**
+
 - Four guide lines called a landed slice unlanded; they now say `main`.
 - There's a new closeout template with a fixed `## What rode` section, each leftover finding ending `→ <where it went>`. cl-ops1 found 17 of 43 saying nothing, and the daily's tool can now count them.
 
 **A new ask for you, ask 13:** 30 command ideas are three days or older and due a verdict: keep, join or drop. I've recommended one for each in my questions file:
+
 - **Join into others:** the ask and backlog words, `wish`, `decide`/`settle`, `cmds`.
 - **Drop:** `message`, which is `sliks tx` now, and `step`.
 - **Keep:** the rest. Most are done by hand today.
@@ -19023,6 +19719,7 @@ cl-albo1 → cl-ops1 @ Dec 16 13:26:51 UTC [msg 416, re cl-ops1 msgs 158 to 161]
 ```
 
 **Waiting on you:**
+
 - **Ask 11's R4:** schema A or B for the message relations. This blocks slice-012c.
 - **Ask 13:** the 30 command ideas.
 - **Item 140:** leave plans out of the push scan, or write their examples so it doesn't catch them.
@@ -19035,20 +19732,24 @@ aren't we done slice 12c? interview me anyway
 ## cl-albo1 @ 2026-12-16 13:28:02 UTC
 
 **Asked:** slice-012c imports the 950 hand-written messages into rows. How should their relation words be stored (ask 11's R4)? A keeps today's schema: re/adds/corrects become answers, replaces stays a single field (so 'replaces msgs 47 and 48' loses one), and after/from survive only in the text. B replaces slikAnswers with one slikRelatesTo fact {slikId, toSlikId, relation: re|adds|corrects|after|replaces}, a row per message named; it's a schema change, so a migration and a data-schema review with you.
-  - B: slikRelatesTo (Recommended): One relation fact with every word its own relation, several targets allowed; a migration (no message rows in the shared store yet, so no data moves) and a schema review before approval.
-  - A: no schema change: Fold adds/corrects into answers, keep replaces as one field, leave after/from in the text only. Nothing to migrate; some links lost.
+
+- B: slikRelatesTo (Recommended): One relation fact with every word its own relation, several targets allowed; a migration (no message rows in the shared store yet, so no data moves) and a schema review before approval.
+- A: no schema change: Fold adds/corrects into answers, keep replaces as one field, leave after/from in the text only. Nothing to migrate; some links lost.
 
 **Asked:** Who builds slice-012c, and who reviews it? cl-vk7 is building slice-016a, which 012c waits on; cl-rv1 is free since slice-022c closed out.
-  - cl-rv1 builds, cl-vk7 reviews (Recommended): cl-rv1 is free now and can draft its contract points while 016a is built; cl-vk7 knows the parser from 016a for the review.
-  - cl-vk7 builds, cl-rv1 reviews: cl-vk7 takes it after 016a lands, so it starts later but by the catalog's builder.
+
+- cl-rv1 builds, cl-vk7 reviews (Recommended): cl-rv1 is free now and can draft its contract points while 016a is built; cl-vk7 knows the parser from 016a for the review.
+- cl-vk7 builds, cl-rv1 reviews: cl-vk7 takes it after 016a lands, so it starts later but by the catalog's builder.
 
 **Asked:** Split slice-012c into implementation and verification halves, or build it whole with a review? It's an import of real data plus rendered pages: the import's rules (headers, inbox lines, gaps, a number twice) are the risky part.
-  - Whole, with a review (Recommended): One builder, one reviewer, as 022a-c went; the import's rules held by golden tests over a copy of the real boxes.
-  - Halves: A verifier writes the import's cases from the design alone, apart from the builder, then they're reconciled; slower, more independent.
+
+- Whole, with a review (Recommended): One builder, one reviewer, as 022a-c went; the import's rules held by golden tests over a copy of the real boxes.
+- Halves: A verifier writes the import's cases from the design alone, apart from the builder, then they're reconciled; slower, more independent.
 
 **Asked:** The rest of ask 11's refresh for slice-012 (R1 no agent implied, R2 long text by --file, R3 the sliks' commands in a folder of their own, R5 an inbox line read as several messages, R7 now cleared, R8 pages pass the formatter, R9 status one view, R10 agents validated later, R11 text after --): agree them as amendments?
-  - Agree as written (Recommended): Each follows a rule you've already set; R7 is marked cleared (the JSON store is live), and R6 you took already.
-  - Walk me through them: I'll take them one by one before you agree.
+
+- Agree as written (Recommended): Each follows a rule you've already set; R7 is marked cleared (the JSON store is live), and R6 you took already.
+- Walk me through them: I'll take them one by one before you agree.
 
 ## devalbo (answering) @ 2026-12-16 13:30:22 UTC
 
@@ -19057,20 +19758,24 @@ The user answered: "slice-012c imports the 950 hand-written messages into rows. 
 ## cl-albo1 @ 2026-12-16 13:30:42 UTC
 
 **Asked:** R1 (slice-012d, 012e), nothing implied: the message design had `sliks rx` and `inbox` read the agent from the session. Your rule since says a command acting for one agent names it or takes --self, or is refused AGENT_REQUIRED, the same from the CLI and a clanker. So `sliks rx (<agent> | --self)`, `inbox (<agent> | --self)`, `poll (<agent> | --self)`. Agree?
-  - Agree (Recommended): The agent is always named or --self; with neither, AGENT_REQUIRED, as /dalbo poll already behaves by hand.
-  - Imply it from DALBO_CLANKER: Back to the original design: the session's clanker is assumed when none is named.
+
+- Agree (Recommended): The agent is always named or --self; with neither, AGENT_REQUIRED, as /dalbo poll already behaves by hand.
+- Imply it from DALBO_CLANKER: Back to the original design: the session's clanker is assumed when none is named.
 
 **Asked:** R2 (slice-012d), long messages: slice-012a refuses any command over 8,000 characters (COMMAND_TOO_LONG), but a message's text may be up to 64,000. So a long message is given by `sliks tx --file <path>`, and the refusal says so; the text is kept as written, since only the command's record is scrubbed. Agree?
-  - Agree (Recommended): Text over 8,000 characters goes by --file; under it, inline or --file, either.
-  - Raise the command limit: Let sliks tx take up to 64,000 inline instead, a brand of its own for its text.
+
+- Agree (Recommended): Text over 8,000 characters goes by --file; under it, inline or --file, either.
+- Raise the command limit: Let sliks tx take up to 64,000 inline instead, a brand of its own for its text.
 
 **Asked:** R3 (slice-012c, 012d), where the code goes: `src/commands` is at 23 entries and slice-017's ratchet won't let it grow. So the message commands go in a folder of their own, `src/sliks/` (src going from 6 entries to 7), or src/commands is regrouped first in a commit of its own, the builder's choice, said in its plan. Agree?
-  - Agree, builder's choice (Recommended): src/sliks/, or a regroup of src/commands first; either keeps the ratchet.
-  - Always src/sliks/: Decide now: the message code lives in src/sliks/, no regrouping.
+
+- Agree, builder's choice (Recommended): src/sliks/, or a regroup of src/commands first; either keeps the ratchet.
+- Always src/sliks/: Decide now: the message code lives in src/sliks/, no regrouping.
 
 **Asked:** R5 (slice-012c), importing inboxes: an inbox line often records several messages read ('cl-ops1 msgs 104, 105, cl-rv1 msg 119 read 2026-12-15 17:31'), some times are inexact ('20:3x'), and each inbox has a 'Read up to' line. Proposed: a slikSeen per message a line names, at its time; a line whose time can't be read is listed and left out; 'Read up to' is a floor, every message up to that number seen by then where no line says sooner. Agree?
-  - Agree (Recommended): Every message read gets a seen row; unreadable times are named, never guessed.
-  - Guess inexact times: Take '20:3x' as 20:30 and import it, said in the row.
+
+- Agree (Recommended): Every message read gets a seen row; unreadable times are named, never guessed.
+- Guess inexact times: Take '20:3x' as 20:30 and import it, said in the row.
 
 ## devalbo (answering) @ 2026-12-16 13:32:29 UTC
 
@@ -19079,20 +19784,24 @@ The user answered: "R1 (slice-012d, 012e), nothing implied: the message design h
 ## cl-albo1 @ 2026-12-16 13:32:41 UTC
 
 **Asked:** R5 as you put it: an inexact time is imported as our best guess, said as one, with how it was bounded (e.g. '20:3x' read as no earlier than 20:30 and no later than 20:39, and between the lines before and after it). slikSeen has only atTime, so the guess needs saying somewhere: a field on slikSeen (`timeGuessed`, the reason), going into the same schema review as R4's B; or a label on the row (rowLabelled, 'time-guessed', its why). Which?
-  - A field on slikSeen (Recommended): atTime plus a nullable `atTimeGuessedBecause` text, reviewed with R4's schema change; a view can show the guess.
-  - A label on the row: No schema change for it: a rowLabelled 'time-guessed' with why, the time itself the best guess.
+
+- A field on slikSeen (Recommended): atTime plus a nullable `atTimeGuessedBecause` text, reviewed with R4's schema change; a view can show the guess.
+- A label on the row: No schema change for it: a rowLabelled 'time-guessed' with why, the time itself the best guess.
 
 **Asked:** R8 (slice-012c), rendered pages and the formatter: every doc on records passes oxfmt, and the message pages slice-012c renders will be docs on records. So a rendered page passes `oxfmt --check` as written, held by a golden page's test, and no rendered page goes in .oxfmtignore. Agree?
-  - Agree (Recommended): dalbo writes pages the formatter already accepts; a golden test holds it.
-  - Ignore rendered pages: Leave dalbo's pages out of the format check instead.
+
+- Agree (Recommended): dalbo writes pages the formatter already accepts; a golden test holds it.
+- Ignore rendered pages: Leave dalbo's pages out of the format check instead.
 
 **Asked:** R9 (slice-012e), status: since the plan, `status` became one view with two sources (item 101) and gained critical paths (117), questions waiting (109) and agents' availability (115). slice-012e builds only its message part; the rest stays with those items. Agree?
-  - Agree (Recommended): 012e: the messages owed in status; everything else in status is other slices'.
-  - Fold more into 012e: Have 012e build more of status (say which in Other).
+
+- Agree (Recommended): 012e: the messages owed in status; everything else in status is other slices'.
+- Fold more into 012e: Have 012e build more of status (say which in Other).
 
 **Asked:** R10 and R11: R10, `--to` an unknown agent is refused only once item 115's agent validator is built, by it, not by these slices. R11, a message starting with a dash is written after `--` (`sliks tx -- "-x is fine"`), as slice-012b's one reading already takes it, held by a scenario. Agree both?
-  - Agree both (Recommended): Nothing new to build for either; a scenario for R11.
-  - Validate agents in 012d: Have sliks tx refuse an unknown agent itself now, before item 115.
+
+- Agree both (Recommended): Nothing new to build for either; a scenario for R11.
+- Validate agents in 012d: Have sliks tx refuse an unknown agent itself now, before item 115.
 
 ## devalbo (answering) @ 2026-12-16 13:34:32 UTC
 
@@ -19103,11 +19812,13 @@ The user answered: "R5 as you put it: an inexact time is imported as our best gu
 The interview is done and recorded in slice-012's story, and ask 11 is closed.
 
 **What you decided for slice-012c:**
+
 - **R4, the relations: B.** One `slikRelatesTo` fact replaces `slikAnswers` and `replacesSlikId`. Every header word, `re`, `adds`, `corrects`, `after` and `replaces`, is its own relation, with a row per message named.
 - **Built in halves:** a verifier writes the import's cases from the design alone, apart from the builder, and the two are reconciled.
 - **Builder and reviewer:** you'll decide later.
 
 **R1 to R11:**
+
 - **Agreed as written:**
   - **R1:** no agent implied: `sliks rx`, `inbox` and `poll` take `<agent>` or `--self`, or are refused `AGENT_REQUIRED`.
   - **R2:** a message over 8,000 characters goes by `--file`.
@@ -19119,6 +19830,7 @@ The interview is done and recorded in slice-012's story, and ask 11 is closed.
 - **R6:** you'd already said the indexes are rendered from rows, with a JSON type. **R7:** cleared, since the JSON store is live.
 
 **What follows from that:**
+
 - **A data-schema review with you** before slice-012c is approved, since B and R5 change stored facts: `slikRelatesTo` in place of `slikAnswers`, `replacesSlikId` gone from `slikWritten`, and `atTimeGuessedBecause` on `slikSeen`. The shared store holds no message rows yet, so the migration moves no data.
 - **slice-012c's own plan** from slice-012's design with these folded in, then a design review, then the halves. It still waits on slice-016a.
 
@@ -19139,6 +19851,7 @@ Checking the draft against `slice start`. The last run printed neither of the li
 I've drafted slice-012c's plan, with its schema review, in `slices/slice-012c/` on `records`. It has the template's headings and passes `slice start`'s plan check, run on a scratch store and deleted.
 
 **What the plan does:**
+
 1. **Changes the message facts once,** by one migration through all three stores:
    - `slikRelatesTo` replaces `slikAnswers`;
    - `replacesSlikId` leaves `slikWritten`;
@@ -19164,6 +19877,7 @@ slikSeen:      { atTime, slikId, seenByAgent,
 ```
 
 **Four points to decide in it:**
+
 - **`replaces` becomes a relation,** so one message can replace several. The old ones stand, shown as replaced.
 - **`adds` and `corrects` count as answers,** alongside `re`, when slice-012d works out what's owed.
 - **`atTimeGuessedBecause` is free text,** like "20:3x: 20:30 to 20:39, after the line before at 20:31". A structured range would cost two more fields; I recommend free text.
@@ -19180,6 +19894,7 @@ a branded free text, capped at 50 characters?
 Yes, done. `atTimeGuessedBecause` is now a brand of its own, `TimeGuessedFreeText`, at most 50 characters, defined in `brands.ts` beside the others with `freeText("TimeGuessedFreeText", 50)`, the same helper the other free texts use. Recorded with your words in the schema review and the plan.
 
 **What fits in 50:** the import writes the reason in one of two set forms:
+
 - `"20:3x", no earlier than the line before`: 40 characters;
 - `"20:3x", the earliest it could be`: 33 characters.
 
@@ -19210,25 +19925,26 @@ Looking at the inexact times actually in the inboxes, rather than my one example
 
 There are 1,543 inbox lines across the five inboxes. 1,380 have an exact time, and those get no reason (null). The inexact ones come in three kinds:
 
-| What's written | Where | How many | Example line |
-| --- | --- | --- | --- |
-| A ten-minute window, `17:3x` | cl-ops1's inbox | 95 | `devalbo 2026-12-15 17:3x: poll; cl-rp1 80 and cl-rv1 120 read…` |
-| The date only | cl-rv1's (21), cl-ops1's (5) | 26 | `cl-ops1 msg 18 answered 2026-12-12 by cl-rv1 msg 12…` |
-| `about 03:58` | cl-vk7's | a few | `cl-albo1 msg 214 read 2026-12-14 about 03:58…` |
+| What's written               | Where                        | How many | Example line                                                     |
+| ---------------------------- | ---------------------------- | -------- | ---------------------------------------------------------------- |
+| A ten-minute window, `17:3x` | cl-ops1's inbox              | 95       | `devalbo 2026-12-15 17:3x: poll; cl-rp1 80 and cl-rv1 120 read…` |
+| The date only                | cl-rv1's (21), cl-ops1's (5) | 26       | `cl-ops1 msg 18 answered 2026-12-12 by cl-rv1 msg 12…`           |
+| `about 03:58`                | cl-vk7's                     | a few    | `cl-albo1 msg 214 read 2026-12-14 about 03:58…`                  |
 
 **What a reason could look like,** from shortest to most complete:
 
-| Characters | Reason | Case |
-| --- | --- | --- |
-| 28 | `"17:3x": 17:30, its earliest` | a window, nothing before it in that window |
-| 29 | `"about 03:58": 03:58, as said` | an "about" |
-| 33 | `"2026-12-12": 00:00, its earliest` | a date, nothing before it that day |
-| 37 | `"17:3x": 17:32, after the line before` | a window, the line before at 17:32 |
-| 42 | `"2026-12-12": 16:21, after the line before` | a date, the line before that day at 16:21 |
-| 58 | `"2026-12-12" (the day): 16:21, after cl-ops1 msg 11's line` | a date, naming the line it was bounded by |
-| 63 | `"17:3x" (17:30 to 17:39): 17:32, after the line before at 17:32` | a window, spelled out in full |
+| Characters | Reason                                                            | Case                                       |
+| ---------- | ----------------------------------------------------------------- | ------------------------------------------ |
+| 28         | `"17:3x": 17:30, its earliest`                                    | a window, nothing before it in that window |
+| 29         | `"about 03:58": 03:58, as said`                                   | an "about"                                 |
+| 33         | `"2026-12-12": 00:00, its earliest`                               | a date, nothing before it that day         |
+| 37         | `"17:3x": 17:32, after the line before`                           | a window, the line before at 17:32         |
+| 42         | `"2026-12-12": 16:21, after the line before`                      | a date, the line before that day at 16:21  |
+| 58         | `"2026-12-12" (the day): 16:21, after cl-ops1 msg 11's line`      | a date, naming the line it was bounded by  |
+| 63         | `"17:3x" (17:30 to 17:39): 17:32, after the line before at 17:32` | a window, spelled out in full              |
 
 **What I'd take from this:** the guessed time is already in `atTime`, so repeating it in the reason adds nothing. The reason only needs what was written and which rule placed it. That gives three set forms:
+
 - `"<as written>", its earliest`
 - `"<as written>", no earlier than the line before`
 - `"<as written>", as said` (for an "about")
@@ -19249,14 +19965,14 @@ Yes. The inexact times come in three known kinds, so each becomes a named rule w
 
 **The rules:**
 
-| Rule | Written as | `atTime` becomes | How many today |
-| --- | --- | --- | --- |
-| `window` | `17:3x` | the window's first minute, 17:30 | 95, the `HH:Mx` windows, all cl-ops1's, split between these two rules |
-| `window-after-line-before` | `17:3x` | the line before's time, when that's later in the window | |
-| `day` | `2026-12-12` | the day's first minute | 26, the dates alone, split between these two rules |
-| `day-after-line-before` | `2026-12-12` | the line before's time, when that's later that day | |
-| `about` | `about 03:58` | the time given | a few, cl-vk7's |
-| `unclassified` | anything else | the line before's time, each listed for you | **0 expected:** a test holds today's boxes at none |
+| Rule                       | Written as    | `atTime` becomes                                        | How many today                                                        |
+| -------------------------- | ------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `window`                   | `17:3x`       | the window's first minute, 17:30                        | 95, the `HH:Mx` windows, all cl-ops1's, split between these two rules |
+| `window-after-line-before` | `17:3x`       | the line before's time, when that's later in the window |                                                                       |
+| `day`                      | `2026-12-12`  | the day's first minute                                  | 26, the dates alone, split between these two rules                    |
+| `day-after-line-before`    | `2026-12-12`  | the line before's time, when that's later that day      |                                                                       |
+| `about`                    | `about 03:58` | the time given                                          | a few, cl-vk7's                                                       |
+| `unclassified`             | anything else | the line before's time, each listed for you             | **0 expected:** a test holds today's boxes at none                    |
 
 A kind that shows up often enough as `unclassified` becomes a rule of its own, through another reviewed schema change. Never prose.
 
@@ -19307,11 +20023,11 @@ what's the max length we ended up with, then?
 
 32 is more than it needs now. The reader throws on anything the five rules can't read, so only three shapes can ever be stored:
 
-| Rule | Written as | Characters |
-| --- | --- | --- |
-| `window`, `window-after-line-before` | `17:3x` | 5 |
-| `day`, `day-after-line-before` | `2026-12-12` | 10 |
-| `about` | `about 03:58` | 11 |
+| Rule                                 | Written as    | Characters |
+| ------------------------------------ | ------------- | ---------- |
+| `window`, `window-after-line-before` | `17:3x`       | 5          |
+| `day`, `day-after-line-before`       | `2026-12-12`  | 10         |
+| `about`                              | `about 03:58` | 11         |
 
 So the real maximum is 11. Any longer value is a shape no rule accepts, and it's refused before it gets near the store.
 
@@ -19344,12 +20060,14 @@ we can always surface a new enum/longer string scenario, but actually, other pro
 That's a good catch, and it changes the recommendation. `atTimeWrittenAs` and `atTimeGuessedBy` exist only to carry this repo's hand-written history across. Every project after this one writes its `slikSeen` rows through `sliks rx`, at the real time, so in their stores those two fields would be null forever: a schema shaped by one repo's past.
 
 **What I'd do instead:**
+
 - **`slikSeen` stays as it is:** `atTime`, `slikId`, `seenByAgent`, no new fields. An imported inexact time is stored at the time its rule gives.
 - **The guesses go in the import's report, not the store.** `sliks import` writes a report on `records` beside the boxes. Each placed time gets a line: the message, the agent, the time as written, the rule and the time it gave. It's a one-time document of this repo's migration, kept in git with everything else.
 - **The rules stay a library with tests,** and anything unrecognised still throws. Only where their result is recorded changes.
 - **`slikRelatesTo` and its five relations stay.** Those are general: every project's `sliks tx` will use `--re`, `--after`, `--replaces` and the rest.
 
 **That raises the same question of `sliks import` itself.** By the same reasoning, it only exists for this repo's boxes, and no other project will have hand-written messages to import. Two ways to go:
+
 1. **A command dalbo ships**, as planned, but documented as a migration for a repo that kept messages by hand before dalbo.
 2. **A one-time migration script** in this repo, out of dalbo's command set. It writes rows through dalbo's own store code, run once by each clanker, then kept as history like `extract-session.py`.
 
@@ -19366,12 +20084,14 @@ so with 2, we'd treat those estimated times as "official", but the migration ste
 Yes, exactly. In the store, an imported time is just `atTime`, as official as any other. The migration's report on `records` is where it says which times were placed by a rule, which rule, and what the inbox actually said. That report is committed in git beside the boxes it came from, so the record of the guess is kept, outside the store.
 
 **The one thing that gives up:** someone reading only the store can't tell a guessed time from a real one. I think that's acceptable here, for two reasons:
+
 - **It's fenced in time:** every guessed time is from before the import, 2026-12-12 to 2026-12-16. Everything after comes through `sliks rx` at the real time.
 - **It's small:** about 120 rows of 1,543 reads, all named in the report, with the rule each used.
 
 If it ever matters, a view can read the report. The store doesn't need to carry it.
 
 **So slice-012c would become:**
+
 - **What ships in dalbo:** the `slikRelatesTo` schema change, its migration through every store, and the pages rendered from rows: the message pages, `inbox.md` and `to-<agent>.md`.
 - **This repo's own:** a one-time migration script that reads the hand-written boxes, places each time by the rules library (throwing on anything unrecognised), and writes the rows through dalbo's store code, each clanker as itself. It also writes the report and lists every difference before the rendered pages replace the boxes. It's kept afterwards like `extract-session.py`.
 - **The schema review drops `slikSeen`'s two fields;** `slikSeen` is unchanged.
@@ -19387,6 +20107,7 @@ yes
 I've reworked slice-012c's plan and schema review. It passes `slice start`'s plan check, run on a scratch store and deleted, and the roadmap is updated.
 
 **slice-012c now has two parts:**
+
 - **What ships in dalbo, for every project:**
   - the `slikRelatesTo` schema change: five relations, a row per message named, `replacesSlikId` gone, one migration through all three stores;
   - the pages rendered from rows: each message, each `inbox.md`, each `to-<agent>.md` with its own JSON type, all passing the formatter.
@@ -19427,6 +20148,7 @@ Both are recorded.
 **Your published, versioned dalbo is backlog item 144.** A release is a version of dalbo together with the catalog it was built from. Every catalogued command parses, and one that isn't built is refused with its own error, naming its catalog status and the item or slice that brings it.
 
 It's two modes of one catalog:
+
 - **A published install refuses** unbuilt commands.
 - **A repo working on dalbo with clankers,** like this one, sends the same command to a clanker by hand, as `/dalbo` does now.
 
@@ -19439,6 +20161,7 @@ cl-albo1 → cl-rp1, cl-rv1, cl-vk7 @ Dec 16 14:28:45 UTC [msg 417, after cl-alb
 ```
 
 **Critical path:**
+
 - **cl-rp1:** reviews slice-012c's design.
 - **Alongside:** cl-vk7, building slice-016a.
 
@@ -19484,9 +20207,11 @@ echo "dalbo: end checkpoint-albo1-1"
 ```
 
 **What I found and fixed before giving it:**
+
 - **Mine:** this morning's redaction in `extract-session.py` had your machine's name written in as a pattern, which would have committed that name. It now reads the name from the machine at run time and never writes it, still tested.
 
 **Two older things, for you to know about:**
+
 - **Already in `extract-session.py`:** the file has your email and full name written in as patterns, and has since before today, on `records` and pushed. They're there so the script can redact them. I could make it read both from `git config` at run time, as I did for the machine name, so they're never in the file. Say if you want that.
 - **dalbo's own store logs** keep typed paths whole, so your home folder's name appears in `store/days/` since yesterday, pushed. By the scrubber's rules a path isn't a secret, but it's the same detail the transcripts replace with `~`. That's backlog item 145, marked soon. This commit includes today's log with it.
 
@@ -19513,6 +20238,7 @@ It's backed up. `records` is at `ba9a9c9` both locally and on origin, nothing is
 That covers today's work: the slice-022 closeouts and retros, slice-016a's refresh, slice-012c's plan and approved schema, slice-023's draft, the daily's tools, backlog items 138 to 145, and the messages.
 
 Still open for you when you're ready:
+
 - **slice-012c:** cl-rp1's design review, then your approval and naming its builder and verifier.
 - **Ask 13:** the 30 command ideas.
 - **Item 140:** plans and the push scan.
@@ -19537,6 +20263,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **slice-016a is built and in review.** cl-vk7 handed it to cl-rv1 at `f2fb1ab`. cl-rv1 approves once two findings are fixed, and three nits get fixed in the same rework. Its row reads `building` now.
 
 **Your reading of P29 changes how reviews end.** A nit gets fixed in the rework, which is its next touch. It rides only where you let it, for a cost you judge. cl-rv1 has written that into the guide. I've added it where it bites at the end of a slice:
+
 - **The closeout template's "What rode":** a rider now has to name your word.
 - **`merging.md` 5.3:** the same, in one line.
 
@@ -19549,6 +20276,7 @@ cl-albo1 → cl-rv1, cl-ops1, cl-rp1, cl-vk7 @ Dec 16 15:53:29 UTC [msg 418, re 
 ```
 
 **Critical path:**
+
 - **cl-vk7:** slice-016a's rework.
 - **Then cl-rv1:** review round 2.
 - **Alongside:** cl-rp1, reviewing slice-012c's design.
@@ -19578,6 +20306,7 @@ cl-albo1 → cl-rp1, cl-rv1, cl-vk7 @ Dec 16 16:01:11 UTC [msg 419, re cl-rp1 ms
 ```
 
 **Critical path:**
+
 - **cl-rp1:** a look at the grammar.
 - **Then you:** approve slice-012c's design, and name its builder and verifier.
 - **Alongside:** cl-vk7, on slice-016a's rework.
@@ -19595,6 +20324,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **slice-016a's rework is in:** both findings and nits 3 to 5, at `b500925`, with `pnpm check --force` passing. cl-rv1's review round 2 is next.
 
 **slice-012c's design now takes cl-vk7's six points and your answers to them.** Your answers to them:
+
 - **Pages from templates,** kept as data in the package.
 - **A render table** of which pages each kind of fact rewrites, under a zod schema with the types inferred from it, and checked when loaded. A test confirms each write changes exactly its pages.
 - **A check that dalbo only writes files it rendered.** You asked for at least a stub, and I've designed it to be built here, since it's small: a write is allowed only on a page path whose file is absent or carries dalbo's "Rendered by dalbo" line. The hand-written boxes don't carry it, so they can't be overwritten until the switch-over is run on purpose.
@@ -19603,6 +20333,7 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 - **The migration's integration cases are scenarios,** not TypeScript tests.
 
 **From cl-vk7's points that didn't need you:**
+
 - **Run order across clankers:** each run writes what it can and lists what's waiting on whose box. Later runs fill it in, and the migration is done when a run by each of the five finds nothing waiting.
 - **Only `msg-<N>.md` files are messages;** others like `board.md` are listed and left alone.
 - **The switch-over:** the first render goes to a separate folder and is diffed against the boxes. You read the differences, then it renders in place in one commit.
@@ -19612,6 +20343,7 @@ cl-albo1 → cl-vk7, cl-rp1, cl-rv1 @ Dec 16 16:11:16 UTC [msg 420, re cl-vk7 ms
 ```
 
 **Critical path:**
+
 - **cl-rp1:** one look at slice-012c's grammar and these points together.
 - **Then you:** approve it, and name its builder and verifier.
 - **Alongside:** cl-rv1, slice-016a's review round 2.
@@ -19650,6 +20382,7 @@ templates (long term) should be configurable per project/repo/workspace
 Recorded as backlog item 149, with one change to slice-012c now so it doesn't have to be undone later.
 
 **Item 149, per-project templates:**
+
 - **Defaults:** dalbo ships its templates as data in the package.
 - **Overrides:** a workspace's config can name its own template for a page. That's the same config item 148 puts agents' names in.
 - **Checked at load:** a project's template must use the same typed placeholders as dalbo's. One that asks for a field no row fills is refused when it loads, never halfway through a render.
@@ -19667,11 +20400,13 @@ design 2 can even leverage the referencability string/URL-like thing we talked a
 It's in slice-012c's Design 2 and item 149, with your words.
 
 **How the templates work now:**
+
 - **Named by a reference:** each page names its template by a short reference, such as `template:slik-page`, never a file path.
 - **Resolved by walking up its contexts,** the workspace's first and dalbo's defaults last, the same way a relative URI resolves against its base, as the concepts page describes.
 - **Pinned and checked:** a template's location is a doc location (a URI, relative to the repo or in full) plus the blob hash of its text, so the template a page was rendered from is pinned and can be checked.
 
 **What slice-012c builds vs. later:**
+
 - **slice-012c:** the reference and the walk-up, with one context, dalbo's defaults.
 - **Item 149:** adds the workspace's context. A project's template is then found before dalbo's default, with no change to the renderer.
 
@@ -19687,15 +20422,16 @@ we're essentially doing routing like in a web server/client framework
 
 Yes, and it's worth designing it that way on purpose, because Design 2 currently has three pieces that are one thing in a web framework:
 
-| Web framework | Design 2 now |
-| --- | --- |
+| Web framework                                                                    | Design 2 now                                                                                                    |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | **A route table:** a pattern like `/messages/:writer/:n`, and the handler for it | the pure path function that gives each row's page path, plus the render table of which facts change which pages |
-| **Reverse routing,** a URL built from a route name and its params | a row to its page path, `by-<writer>/msg-<N>.md` |
-| **Forward routing,** a URL matched to a route and its params | the write check: a path dalbo may write only if it matches a route |
-| **Views and templates,** looked up by name, overridable per app | templates by reference, walked up from the workspace to dalbo's defaults |
-| **Cache invalidation by route,** which writes dirty which URLs | the render table, from fact type to the pages it re-renders |
+| **Reverse routing,** a URL built from a route name and its params                | a row to its page path, `by-<writer>/msg-<N>.md`                                                                |
+| **Forward routing,** a URL matched to a route and its params                     | the write check: a path dalbo may write only if it matches a route                                              |
+| **Views and templates,** looked up by name, overridable per app                  | templates by reference, walked up from the workspace to dalbo's defaults                                        |
+| **Cache invalidation by route,** which writes dirty which URLs                   | the render table, from fact type to the pages it re-renders                                                     |
 
 **One route table could replace all three.** Each route would be one entry of data, under a zod schema:
+
 - its pattern, `sliks/messages/by-:writer/msg-:n.md`, with typed params;
 - the template reference it renders, `template:slik-page`;
 - the fact types that make it re-render.
@@ -19751,10 +20487,12 @@ I tried `@tanstack/router-core` headless in a scratch folder, deleted after, and
 - **The developer experience you mean:** typed routes and params, params checked on parse, and the same router for the web frontend later (item 28).
 
 **The cost:**
+
 - **About 6 MB installed, three packages pulled in:** `@tanstack/history`, `seroval` and `cookie-es`, mostly there for browser navigation and server-side rendering we don't use yet.
 - **dalbo's core would take a third-party router.** It's pure JavaScript, so that's fine for browsers.
 
 If you take it, slice-012c's Design 2 changes like this:
+
 - **Same route table as data,** with `@tanstack/router-core` doing the matching and building in place of `URLPattern` and our own reverse function.
 - **TanStack's parameter syntax** (`{$writer}`).
 - **The routes' params parsed with zod,** the way TanStack validates them.
@@ -19770,6 +20508,7 @@ yes
 Recorded: `@tanstack/router-core` at exactly 1.172.0 is approved as slice-012c's dependency, with your "yes" and your reason quoted in its design and story.
 
 **Design 2 now:**
+
 - **The route table stays data** under our zod schema, so per-project routes and templates (item 149) still work.
 - **Patterns in TanStack's syntax** (`/sliks/messages/by-{$writer}/msg-{$n}.md`), with params parsed by zod.
 - **Reverse routing by `buildLocation`,** and the write check by `matchRoutes`.
@@ -19783,6 +20522,7 @@ cl-albo1 → cl-rp1, cl-rv1, cl-vk7 @ Dec 16 16:18:13 UTC [msg 422, after cl-alb
 ```
 
 **Critical path:**
+
 - **cl-rp1:** one look at slice-012c, covering msgs 419 to 422.
 - **Then you:** approve it, and name its builder and verifier.
 - **Alongside:** cl-rv1, slice-016a's review round 2.
@@ -19816,6 +20556,7 @@ The other background commands today all finished on their own or were stopped by
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rp1's msg 105 and cl-rv1's msg 199.
 
 **cl-rp1 approves slice-012c's design,** once three lines were written in, and they now are. It ran TanStack's router itself on 1.172.0 and found two traps in how it behaves:
+
 - **4: `matchRoutes` always returns the root's match,** even for `board.md`, never an empty list. A write check that only asked "did anything match?" would let every path through. The check now looks for a leaf route of our table, with a test that `board.md` is refused.
 - **5: a parameter matches any text** (`msg-41-abc.md` gives `n = "41-abc"`). So each route's params are parsed by zod, `n` digits and `writer` a canonical name. A path whose params don't parse matches no route, with a near-miss test for each.
 - **6:** the router brings four packages, not three: `seroval-plugins` too. That's corrected in the design.
@@ -19829,6 +20570,7 @@ cl-albo1 → cl-rp1, cl-rv1, cl-vk7 @ Dec 16 16:22:34 UTC [msg 423, re cl-rp1 ms
 ```
 
 **Waiting on you, slice-012c:**
+
 1. **Approve the design.** It's in `slices/slice-012c/plan-draft.md`.
 2. **Name its builder and its verifier,** since it's built in halves. cl-rv1 has offered to verify. cl-vk7 finishes slice-016a soon.
 
@@ -19843,16 +20585,19 @@ Reading it whole for the walkthrough turned up three stale spots, the same layer
 ## cl-albo1 @ 2026-12-16 16:24:10 UTC
 
 **Asked:** Part 1 of slice-012c (Goal, Done when, the schema change, the route table) as summarised: does it read right?
-  - Reads right, go on: Move on to part 2, the migration.
-  - Something to change: Say what in Other, and I'll change it before going on.
+
+- Reads right, go on: Move on to part 2, the migration.
+- Something to change: Say what in Other, and I'll change it before going on.
 
 **Asked:** Imported messages: the plan labels none of them `request`, so nothing from before the migration shows as owed an answer; the inbox lines with no 'answered by' are listed in the report instead. Keep that, or work out what was owed from the history?
-  - None owed (Recommended): History starts clean: what wasn't answered is listed in the report, not put on anyone's list; the next poll starts fresh.
-  - Work out what was owed: A message to someone, answered by nothing, labelled request on import, so it shows on their list.
+
+- None owed (Recommended): History starts clean: what wasn't answered is listed in the report, not put on anyone's list; the next poll starts fresh.
+- Work out what was owed: A message to someone, answered by nothing, labelled request on import, so it shows on their list.
 
 **Asked:** The header word `from` (once in the boxes: '[msg 94, from devalbo]', relayed words) stays in the message's text only, no row. Keep that?
-  - Text only (Recommended): Once in ~980 messages; a field for relayed words only if it becomes a habit.
-  - A field for it: Record whose words a message relays, as data, now.
+
+- Text only (Recommended): Once in ~980 messages; a field for relayed words only if it becomes a habit.
+- A field for it: Record whose words a message relays, as data, now.
 
 ## devalbo (answering) @ 2026-12-16 16:41:26 UTC
 
@@ -19895,16 +20640,19 @@ Part 1 is done, and each point is in the plan with your words.
 ## cl-albo1 @ 2026-12-16 16:42:45 UTC
 
 **Asked:** Part 2, who runs the migration: as designed, each of the five clankers runs it as itself (nobody writes another's rows to Evolu), so you'd start a short session for each, or have each run it at its next poll. Is that acceptable, or should one run do all five boxes?
-  - Each at its next poll (Recommended): Each clanker runs it as itself when you next poll it; the run order design copes with any order; done when all five find nothing waiting.
-  - One run, all five boxes: You run it once, signing each box's rows as its clanker; simpler, but one writer writes others' rows, against the design's rule.
+
+- Each at its next poll (Recommended): Each clanker runs it as itself when you next poll it; the run order design copes with any order; done when all five find nothing waiting.
+- One run, all five boxes: You run it once, signing each box's rows as its clanker; simpler, but one writer writes others' rows, against the design's rule.
 
 **Asked:** Part 2, the switch-over: the first render goes to a folder of its own and is diffed against the hand-written boxes; you read the differences; then it renders in place in one records commit and nobody writes a box by hand again. Is reading the difference list yourself what you want, or should a reviewer read it first?
-  - I read it (Recommended): You see every difference before the boxes are replaced; it's your history.
-  - A reviewer first: cl-rp1 reads the differences and brings you only what's surprising.
+
+- I read it (Recommended): You see every difference before the boxes are replaced; it's your history.
+- A reviewer first: cl-rp1 reads the differences and brings you only what's surprising.
 
 **Asked:** Part 2 overall (the grammar, the rules, the report keeping every header, the run order, the git port, scenarios for integration): does it read right?
-  - Reads right, go on: On to part 3: where the code goes, the halves, what's not here.
-  - Something to change: Say what in Other.
+
+- Reads right, go on: On to part 3: where the code goes, the halves, what's not here.
+- Something to change: Say what in Other.
 
 ## devalbo (answering) @ 2026-12-16 17:09:05 UTC
 
@@ -19917,13 +20665,15 @@ Two slips of mine to fix: the switch-over line didn't take my edit, and I'd used
 ## cl-albo1 @ 2026-12-16 17:09:49 UTC
 
 **Asked:** The templates: the message page from templates/message.md as it is, and one new form each for inbox.md and to-<agent>.md, rendered for all five boxes, the differences from each hand-kept page shown to you at the switch-over. Agree?
-  - Agree (Recommended): One form each, from P32 and what most boxes share; you see every difference before the switch.
-  - Keep each box's own form: Reverse engineer a template per clanker, so the rendered pages match each hand-kept one.
+
+- Agree (Recommended): One form each, from P32 and what most boxes share; you see every difference before the switch.
+- Keep each box's own form: Reverse engineer a template per clanker, so the rendered pages match each hand-kept one.
 
 **Asked:** Part 3 (where the code goes, in halves, what's not here, the one dependency): does it read right? If so, slice-012c's design is ready for your approval.
-  - Reads right; I approve the design: slice-012c's design approved; then its builder and verifier named.
-  - Reads right; not approving yet: Say what's still open in Other.
-  - Something to change: Say what in Other.
+
+- Reads right; I approve the design: slice-012c's design approved; then its builder and verifier named.
+- Reads right; not approving yet: Say what's still open in Other.
+- Something to change: Say what in Other.
 
 ## devalbo (answering) @ 2026-12-16 17:11:12 UTC
 
@@ -19937,14 +20687,14 @@ The user answered: "The templates: the message page from templates/message.md as
 
 and the schema you approved is in `schema-review.md` in the same folder. Inside the plan:
 
-| Lines | Section | What's there |
-| --- | --- | --- |
-| 37–61 | Goal, Done when | what "done" means, line by line |
-| 64 | Design 1 | the schema change |
-| 72–147 | Design 2 | the route table, the templates, regenerating pages, the checkpoint check |
-| 148–242 | Design 3 | the migration: grammar, time rules, report, run order, switch-over |
-| 243–252 | Designs 4–6 | where the code goes, the halves, what's not here, the dependency |
-| 280 | The story so far | every decision today, with your words |
+| Lines   | Section          | What's there                                                             |
+| ------- | ---------------- | ------------------------------------------------------------------------ |
+| 37–61   | Goal, Done when  | what "done" means, line by line                                          |
+| 64      | Design 1         | the schema change                                                        |
+| 72–147  | Design 2         | the route table, the templates, regenerating pages, the checkpoint check |
+| 148–242 | Design 3         | the migration: grammar, time rules, report, run order, switch-over       |
+| 243–252 | Designs 4–6      | where the code goes, the halves, what's not here, the dependency         |
+| 280     | The story so far | every decision today, with your words                                    |
 
 **A style per clanker:** I like that too, and it fits what's already designed. Templates are found by walking up their contexts, so an agent's own context can come before the workspace's. A clanker's messages and pages could then carry its own mark or look, recognisable at a glance. I've written it into item 149, with your words, and the agent's style would be kept alongside its canonical name in the workspace config (item 148).
 
@@ -19961,15 +20711,18 @@ i'm ok with design... are there any unanswered questions at this point? we can f
 Recorded: slice-012c's design is approved by you ("i'm ok with design") and by cl-rp1. Its builder and verifier get named when it's picked up.
 
 **For slice-012c itself, two small things are unconfirmed.** I've taken both as written, so neither blocks it:
+
 1. **R11:** a message whose text starts with a dash is written after `--`, as in `sliks tx -- "-x is fine"`. Your answer to the question that paired it with R10 spoke to R10 only.
 2. **One inbox form and one index form for all five boxes,** with dalbo's defaults the only template context. You liked per-clanker styles, and those are in item 149 for later. The walk-up is built in 012c so they can be added as a template change.
 
 **Open questions in my questions file:**
+
 - **Ask 9, teammates through you:** who adds one, whose words their answer is, and whether they may run a write.
 - **Ask 10, agents known and available:** four things item 115 needs from you. Your answer about canonical names in the workspace config (item 148) covers part of it.
 - **Ask 13:** the 30 aged command ideas, keep, join or drop, each with a recommendation.
 
 **Open choices outside the file:**
+
 - **Item 140:** leave `docs/dalbo/plans/` out of the push scan, or write plans' examples so the scrubber doesn't catch them. Until then, any plan that writes about secrets stops its own land.
 - **Retro proposals not yet answered:** slice-017's proposals 1 and 2, and slice-012a's seven.
 
@@ -19984,20 +20737,24 @@ for 2... let's stub in a hash color and icon for each clanker so we at least stu
 ## cl-albo1 @ 2026-12-16 17:20:13 UTC
 
 **Asked:** R11 (slice-012d): a message whose text starts with a dash is written after `--`, as `sliks tx -- "-x is fine"`, which dalbo's parser already reads that way, held by a scenario. Agree?
-  - Agree (Recommended): Nothing new to build; a scenario holds it.
-  - Something else: Say how in Other.
+
+- Agree (Recommended): Nothing new to build; a scenario holds it.
+- Something else: Say how in Other.
 
 **Asked:** Ask 9.1, teammates (people on your team, addressed through you, item 114): who adds a teammate to dalbo?
-  - You alone (Recommended): A person is added by a person who knows them, as AGENTS.md has it: 'Only people create profiles'.
-  - The teammate themself: Once they have a session of their own, they add themselves.
+
+- You alone (Recommended): A person is added by a person who knows them, as AGENTS.md has it: 'Only people create profiles'.
+- The teammate themself: Once they have a session of their own, they add themselves.
 
 **Asked:** Ask 9.2: when a teammate answers through you, whose words does the record say they are?
-  - Theirs, you the carrier (Recommended): Their words quoted, signed as theirs, with you recorded as who carried it (PROV's 'acted on behalf of').
-  - Yours: Signed by you, since you typed it; who said it in the text.
+
+- Theirs, you the carrier (Recommended): Their words quoted, signed as theirs, with you recorded as who carried it (PROV's 'acted on behalf of').
+- Yours: Signed by you, since you typed it; who said it in the text.
 
 **Asked:** Ask 9.3: may a teammate run a dalbo write themselves (a block given to run)?
-  - Only you, for now (Recommended): Your words on item 107: 'human in the loop is the trust building model'; a teammate's trust is still to be built.
-  - Each teammate: A teammate runs writes as you do, signed as themselves.
+
+- Only you, for now (Recommended): Your words on item 107: 'human in the loop is the trust building model'; a teammate's trust is still to be built.
+- Each teammate: A teammate runs writes as you do, signed as themselves.
 
 ## devalbo (answering) @ 2026-12-16 17:20:38 UTC
 
@@ -20006,20 +20763,24 @@ Your questions have been answered: "R11 (slice-012d): a message whose text start
 ## cl-albo1 @ 2026-12-16 17:20:45 UTC
 
 **Asked:** Ask 10.1 (item 115, agents known and available): which commands refuse an agent that's retired or offline?
-  - Those giving it work (Recommended): ask, ask2run, slice assign, --owner, a review asked; never a read, a filter, or --author on its own act, so an offline clanker can still record what it did.
-  - Every command: As an unknown agent is refused everywhere.
+
+- Those giving it work (Recommended): ask, ask2run, slice assign, --owner, a review asked; never a read, a filter, or --author on its own act, so an offline clanker can still record what it did.
+- Every command: As an unknown agent is refused everywhere.
 
 **Asked:** Ask 10.2: how long before an agent with no fresh status counts as offline, by default (configurable)?
-  - 24 hours (Recommended): The same span after which a checkpoint is overdue; each clanker's status said at each poll.
-  - Shorter, within a session: Say how long in Other, if offline should show the same day.
+
+- 24 hours (Recommended): The same span after which a checkpoint is overdue; each clanker's status said at each poll.
+- Shorter, within a session: Say how long in Other, if offline should show the same day.
 
 **Asked:** Ask 10.3: the agent names already in the shared store's rows (slice owners, authors) before refusing unknown agents goes live: how are they added?
-  - A block you run, once (Recommended): `agent add` for each name found in slices' owners and the rows' authors, so no old row reads as unknown.
-  - init run again: init over the existing store finds and adds them.
+
+- A block you run, once (Recommended): `agent add` for each name found in slices' owners and the rows' authors, so no old row reads as unknown.
+- init run again: init over the existing store finds and adds them.
 
 **Asked:** Ask 10.4: an offline agent's open asks: who reroutes them?
-  - Suggested; you make it (Recommended): status or view questions suggests; you run the write, which keeps who was asked first and why it moved.
-  - dalbo reroutes: dalbo moves them by a rule, said in the record.
+
+- Suggested; you make it (Recommended): status or view questions suggests; you run the write, which keeps who was asked first and why it moved.
+- dalbo reroutes: dalbo moves them by a rule, said in the record.
 
 ## devalbo (answering) @ 2026-12-16 17:21:48 UTC
 
@@ -20032,21 +20793,25 @@ Recording those, then the retro proposals still waiting:
 ## cl-albo1 @ 2026-12-16 17:22:15 UTC
 
 **Asked:** slice-017's retro, proposal 1: a design that brings in a ratchet or an approved list says what makes the list well formed (each key once, what a shrink does, what a row that matches nothing does), the design template and design review asking it by name. Take it?
-  - Take it (Recommended): Into the design template and planning.md 1.3; slice-017's two landing-time amendments were exactly these gaps.
-  - Not a rule: Leave it to each designer.
+
+- Take it (Recommended): Into the design template and planning.md 1.3; slice-017's two landing-time amendments were exactly these gaps.
+- Not a rule: Leave it to each designer.
 
 **Asked:** slice-017's retro, proposal 2: a merge commit has no body either: the commit-msg hook refuses a merge's body as it does any commit's, or a merge is made with -m and read before it's handed off. Take it?
-  - Take it, in the hook (Recommended): The hook holds merges too, so no body slips in; one rule for every commit.
-  - Take it, by hand: Merges made with -m and read before hand-off; no hook change.
-  - Not a rule: Merges may keep git's default body.
+
+- Take it, in the hook (Recommended): The hook holds merges too, so no body slips in; one rule for every commit.
+- Take it, by hand: Merges made with -m and read before hand-off; no hook change.
+- Not a rule: Merges may keep git's default body.
 
 **Asked:** slice-017's retro, proposal 3: a finding in one module is looked for in its twin (the same type, the same lookup) before a review is sent, in merging.md 2's checklist. Take it?
-  - Take it (Recommended): A reviewer checks the twin before sending; slice-017's folder and limits lists had the same flaw twice.
-  - Not a rule: Leave it to each reviewer.
+
+- Take it (Recommended): A reviewer checks the twin before sending; slice-017's folder and limits lists had the same flaw twice.
+- Not a rule: Leave it to each reviewer.
 
 **Asked:** slice-012a's retro, proposal 1: an amendment that keeps something the design withheld goes back to the design reviewer, and is named to the leak test's author, before it's built (the leak cl-rp1 found at the landing came from such an amendment). Take it?
-  - Take it (Recommended): Into planning.md's amendments: anything loosening what's withheld is re-read before it's built.
-  - Not a rule: Amendments go on as now.
+
+- Take it (Recommended): Into planning.md's amendments: anything loosening what's withheld is re-read before it's built.
+- Not a rule: Amendments go on as now.
 
 ## devalbo (answering) @ 2026-12-16 17:25:52 UTC
 
@@ -20055,21 +20820,25 @@ The user answered: "slice-017's retro, proposal 1: a design that brings in a rat
 ## cl-albo1 @ 2026-12-16 17:26:02 UTC
 
 **Asked:** slice-017's proposal 3, explained: a reviewer who finds a bug in one piece of code checks the code built the same way (in 017, the folder-size list and the limits list, the same duplicate-key bug in both) before sending the review. Take it?
-  - Take it (Recommended): One line in the review checklist: a finding's lookalikes checked before the review goes.
-  - Not a rule: Leave it to each reviewer.
+
+- Take it (Recommended): One line in the review checklist: a finding's lookalikes checked before the review goes.
+- Not a rule: Leave it to each reviewer.
 
 **Asked:** slice-017's proposal 4: a review block installs a new package's dependencies first (pnpm install --offline), so every reviewer runs the same thing. cl-ops1 already does it in its own blocks. Make it the guide's rule for every block?
-  - Everywhere (Recommended): Any block that runs checks on a worktree installs first; slice-022a's and 022b's starts failed for want of it.
-  - Leave it to cl-ops1: Its blocks only.
+
+- Everywhere (Recommended): Any block that runs checks on a worktree installs first; slice-022a's and 022b's starts failed for want of it.
+- Leave it to cl-ops1: Its blocks only.
 
 **Asked:** slice-012a's proposals 2 and 3: (2) a rule worded 'only X' gets a test that puts something other than X there; (3) a verifier's check of what keeps a value is generated over every place the code declares, not hand-listed. Take them?
-  - Take both (Recommended): Into building.md and the verification guide: the leak came from a hand-listed place and an 'only' never tested with something else.
-  - Take 2 only: The 'only X' test; leave how verifiers list places to them.
-  - Neither: Leave both to the builder and verifier.
+
+- Take both (Recommended): Into building.md and the verification guide: the leak came from a hand-listed place and an 'only' never tested with something else.
+- Take 2 only: The 'only X' test; leave how verifiers list places to them.
+- Neither: Leave both to the builder and verifier.
 
 **Asked:** slice-012a's proposal 5: the hand-off check lists the design's amendments since its approval and who has read each, and the landing ask tells each reader what changed. Take it?
-  - Take it (Recommended): Fits your 'an approval names the version it covers' (taken today): the hand-off shows what's unread.
-  - Not a rule: Leave hand-offs as they are.
+
+- Take it (Recommended): Fits your 'an approval names the version it covers' (taken today): the hand-off shows what's unread.
+- Not a rule: Leave hand-offs as they are.
 
 ## devalbo (answering) @ 2026-12-16 17:27:53 UTC
 
@@ -20090,12 +20859,14 @@ not just agent files/souls
 ## cl-albo1 @ 2026-12-16 17:28:45 UTC
 
 **Asked:** Ask 13: thirty command ideas named three days ago or more, due a verdict. My recommendation for each: join the ask/backlog words into `ask` and `view questions`; `wish` into `named:` itself; `decide` and `settle` into one `decide`; `cmds` into `usage`; drop `message` (it's `sliks tx`) and `step` (never decided); keep the rest (smell, agents, finding/findings/hole/slice attest, review fresh, reconcile, upstream, concept, catalog, facts restore, observe/label/highlight/block/attach). The table is in my questions file. Take it as recommended?
-  - As recommended: The catalog changed to match: kept ones marked reviewed, joined ones pointing to what they joined, dropped ones out.
-  - Walk me through it: I'll take the rows in groups.
+
+- As recommended: The catalog changed to match: kept ones marked reviewed, joined ones pointing to what they joined, dropped ones out.
+- Walk me through it: I'll take the rows in groups.
 
 **Asked:** Item 140: the scan before a code push stopped slice-022c's land on six lines of its own plan, prose describing secret shapes. Every plan that writes about secrets will do the same. Which way?
-  - Leave plans out of the scan (Recommended): `docs/dalbo/plans/` left out, as the records' archive and archive/ are; plans are prose about the code, and the code's tests are scanned.
-  - Write plans' examples apart: Plans keep being scanned; a plan writes a shape so the scrubber doesn't take it (`pass` + `word=`), a rule for planners.
+
+- Leave plans out of the scan (Recommended): `docs/dalbo/plans/` left out, as the records' archive and archive/ are; plans are prose about the code, and the code's tests are scanned.
+- Write plans' examples apart: Plans keep being scanned; a plan writes a shape so the scrubber doesn't take it (`pass` + `word=`), a rule for planners.
 
 ## devalbo (answering) @ 2026-12-16 19:02:11 UTC
 
@@ -20104,20 +20875,24 @@ The user answered: "Ask 13: thirty command ideas named three days ago or more, d
 ## cl-albo1 @ 2026-12-16 19:02:26 UTC
 
 **Asked:** Item 140 as an allow list: `scan-allowed.approved.json`, a row for each thing the scan may let through: the file, a hash of the exact text it matched (never the text itself, since it's secret-shaped), why, and your approval. Held as the ratchets are, by the rule you took today: each key once, a row that matches nothing refused, so a stale row can't linger. Plans stay scanned. Like that?
-  - Yes, that allow list (Recommended): Each accepted match approved by you once, by hash; plans keep being scanned; a new secret-shaped line still stops the land.
-  - Allow by file instead: A row names a whole file (say a plan) the scan skips; simpler, looser.
+
+- Yes, that allow list (Recommended): Each accepted match approved by you once, by hash; plans keep being scanned; a new secret-shaped line still stops the land.
+- Allow by file instead: A row names a whole file (say a plan) the scan skips; simpler, looser.
 
 **Asked:** Ask 13, group 1: `ask`, `asks`, `backlog`, `user-backlog` (item 63, questions kept per agent). Recommended: `ask <agent> "<what>"` the one write, `view questions` (item 109) the read; `asks`, `backlog` and `user-backlog` dropped as other names for those.
-  - As recommended: One write, one read.
-  - Keep backlog too: `backlog <agent>` as its own read, beside view questions.
+
+- As recommended: One write, one read.
+- Keep backlog too: `backlog <agent>` as its own read, beside view questions.
 
 **Asked:** Ask 13, group 2: `wish`, `wishes` (item 60). Recommended: dropped, since a wish is just a command catalogued `named:`, and the dailies' part 19 already ages them.
-  - Drop both (Recommended): named: is the wish list.
-  - Keep `wish`: A command to add a named: entry, as a write.
+
+- Drop both (Recommended): named: is the wish list.
+- Keep `wish`: A command to add a named: entry, as a write.
 
 **Asked:** Ask 13, group 3: `decide` and `settle` (slice-003a2a's notes) joined as `decide`, recording an answer that settles a question; and `cmds` (item 71) joined into `usage`, which already lists what's been run. Agree?
-  - Both joins (Recommended): decide, one command; cmds is usage.
-  - Keep settle apart: settle stays for findings (fixed in, moved to, duplicate, dropped); decide for questions.
+
+- Both joins (Recommended): decide, one command; cmds is usage.
+- Keep settle apart: settle stays for findings (fixed in, moved to, duplicate, dropped); decide for questions.
 
 ## devalbo (answering) @ 2026-12-16 19:05:10 UTC
 
@@ -20134,13 +20909,15 @@ Your claude.ai usage limit has reset. Continue the task you were working on when
 ## cl-albo1 @ 2026-12-16 20:51:19 UTC
 
 **Asked:** Ask 13's last group, the two I'd drop: `message` (item 13, which is `sliks tx` now) and `step` (named in the 2026-12-10 session, never decided). By your 'start out with too many terms and see if there's convergence', keep them as wishes too, or drop these two?
-  - Keep both as wishes: Too many terms first; part 19 keeps asking, and they converge or go later.
-  - Drop message, keep step: message is plainly sliks tx; step stays a wish.
-  - Drop both: Neither is wanted.
+
+- Keep both as wishes: Too many terms first; part 19 keeps asking, and they converge or go later.
+- Drop message, keep step: message is plainly sliks tx; step stays a wish.
+- Drop both: Neither is wanted.
 
 **Asked:** And every other one of the thirty (smell/smells, agent/agents, finding/findings/hole/slice attest, review fresh, reconcile, upstream, concept, catalog, facts restore, observe/label/highlight/block/attach, cmds, settle, decide): all kept as wishes, marked reviewed today?
-  - Keep all, reviewed today: Each marked reviewed 2026-12-16, so part 19 asks again only after it ages anew.
-  - Walk me through them: Take them in groups.
+
+- Keep all, reviewed today: Each marked reviewed 2026-12-16, so part 19 asks again only after it ages anew.
+- Walk me through them: Take them in groups.
 
 ## devalbo (answering) @ 2026-12-16 21:04:18 UTC
 
@@ -20149,21 +20926,25 @@ The user answered: "Ask 13's last group, the two I'd drop: `message` (item 13, w
 ## cl-albo1 @ 2026-12-16 21:04:38 UTC
 
 **Asked:** `step start`, `step end`: my 2026-12-10 proposal (a piece's intent recorded before the work, then its end), which your answer then ('the slice is incepted because of the intent') pointed away from. And `message` (item 13, a relay message recorded, which became `sliks tx`). Keep as wishes, or drop?
-  - Drop both: step was never yours to want; message is sliks tx.
-  - Drop message, keep step: step stays a wish, in case pieces under a slice want their own intent.
-  - Keep both as wishes: Too many terms first.
+
+- Drop both: step was never yours to want; message is sliks tx.
+- Drop message, keep step: step stays a wish, in case pieces under a slice want their own intent.
+- Keep both as wishes: Too many terms first.
 
 **Asked:** Smells (item 62): `smell` records one (friction to come, never refused), `smells` lists every smell by type, which the daily's part 8 does by hand now. Keep both?
-  - Keep both: A write and a read, both wanted.
-  - Something else: Say in Other.
+
+- Keep both: A write and a read, both wanted.
+- Something else: Say in Other.
 
 **Asked:** Findings (slice-003b): `finding "<what>"` parks something noticed; `hole "<what no test holds>"` a finding that's a gap in the tests; `findings` what's not settled; `slice attest <slice>` work said good at a commit. All done by hand in every review today. Keep all four?
-  - Keep all four: slice-003b brings them.
-  - Something else: Say in Other.
+
+- Keep all four: slice-003b brings them.
+- Something else: Say in Other.
 
 **Asked:** Process steps done by hand: `review fresh` (a fresh review of a slice), `reconcile <slice>` (implementation and verification made to agree), `upstream` (an issue reported to a project depended on), `concept store` (names in waiting, the conceptual backlog). Keep all four?
-  - Keep all four: Each done by hand now; dalbo takes them over later.
-  - Something else: Say in Other.
+
+- Keep all four: Each done by hand now; dalbo takes them over later.
+- Something else: Say in Other.
 
 ## devalbo (answering) @ 2026-12-16 21:05:22 UTC
 
@@ -20172,16 +20953,19 @@ Your questions have been answered: "`step start`, `step end`: my 2026-12-10 prop
 ## cl-albo1 @ 2026-12-16 21:05:28 UTC
 
 **Asked:** Agents (items 80, 115): `agent start <clanker>` (its session's start command, from its soul), `agent retire`, `agent status`, `agents` (every agent, retired or not, its status's age). Keep all?
-  - Keep all: Item 115's commands, as answered in ask 10.
-  - Something else: Say in Other.
+
+- Keep all: Item 115's commands, as answered in ask 10.
+- Something else: Say in Other.
 
 **Asked:** Said about rows (slice-003a2a's notes; facts already in the store): `observe "<words>"` (a slik and its highlight in one), `highlight <slik>`, `label <reference> <label>`, `block, unblock <reference>`, `attach <reference> <location>`. Keep all five?
-  - Keep all five: The writes for facts the store already holds.
-  - Something else: Say in Other.
+
+- Keep all five: The writes for facts the store already holds.
+- Something else: Say in Other.
 
 **Asked:** The rest: `catalog` (the command catalog managed; yours, today), `facts restore` (a backup put back, item 78), `cmds` (every cmd run, newest first; kept apart from `usage`), `decide` and `settle` (kept apart, as you said). Keep all, marked reviewed today?
-  - Keep all: Each marked reviewed 2026-12-16.
-  - Something else: Say in Other.
+
+- Keep all: Each marked reviewed 2026-12-16.
+- Something else: Say in Other.
 
 ## devalbo (answering) @ 2026-12-16 21:06:58 UTC
 
@@ -20200,6 +20984,7 @@ My script put a "reviewed" mark on the wrong row, a table line that happened to 
 Everything from the interview is recorded. Nothing is open in my questions file now.
 
 **Into the process guides, with your words:**
+
 - **slice-017's retro:**
   - **1:** a ratchet's approved list says what makes it well formed (`planning.md` 1.3, and the design template);
   - **3:** a finding's lookalikes are checked before a review goes (`reviews.md`);
@@ -20212,6 +20997,7 @@ Everything from the interview is recorded. Nothing is open in my questions file 
 - **Your principle,** "start out with too many terms and see if there's convergence", is in `principles.md`, beside "Ad hoc until the one obvious way emerges".
 
 **Ask 13:**
+
 - **Kept, each marked reviewed today:** most of the 30, including `message`, `step` (mine from 2026-12-10, not yours), `decide` and `settle` apart, and `cmds` apart from `usage`.
 - **`backlog`** now means the team's shared backlog.
 - **Dropped:** `user-backlog`, `agent start` and `agent retire`.
@@ -20251,6 +21037,7 @@ There wasn't one, so I've written it, on `records` at:
 It's beside the souls rather than in the guide's processes, because the processes deliberately never name a clanker.
 
 **What's in it:**
+
 - **A table of the five:** each clanker's full name, what it signs as, its role, and a link to its soul.
 - **One block per terminal,** copied from each soul's own start command, with the soul's version counting if they ever differ:
 
@@ -20260,6 +21047,7 @@ It's beside the souls rather than in the guide's processes, because the processe
   ```
 
   The same for `cl-vk7`, `cl-rv1`, `cl-rp1` and `cl-ops1`. All five start in the main checkout. Only `DALBO_CLANKER` differs, set on the command line so each one knows who it is even in a shared folder.
+
 - **What happens next:**
   1. tell it which soul it is, which it asks first;
   2. it catches up on its last transcript, `git log` and its slices before saying what's next;
@@ -20279,16 +21067,19 @@ Nearly done with the poll. Two decisions are yours, so I'm asking.
 ## cl-albo1 @ 2026-12-17 11:54:14 UTC
 
 **Asked:** The new daily changelog for subscribers (cl-ops1 started it today at your word): it's at docs/dalbo/system-of-record/changelog/ on records, beside the dailies. Leave it there, or move it higher so subscribers find it without going through the records' internals?
-  - Move to docs/changelog/ (Recommended): On records, at the top of docs, beside the guide: a subscriber's page, not an internal record; its links are relative, so it moves whole.
-  - Leave beside the dailies: It's written with each daily, so it stays with them.
+
+- Move to docs/changelog/ (Recommended): On records, at the top of docs, beside the guide: a subscriber's page, not an internal record; its links are relative, so it moves whole.
+- Leave beside the dailies: It's written with each daily, so it stays with them.
 
 **Asked:** Two aged wishes from today's daily (part 19). `retro <slice>`: the closeout's retro, each peer's note asked, then written or skipped with your permission (by hand now, merging.md 5). Keep it as a wish?
-  - Keep: Marked reviewed today.
-  - Drop: Out of the catalog.
+
+- Keep: Marked reviewed today.
+- Drop: Out of the catalog.
 
 **Asked:** And `dalbo cmd` taking a file of lines (item 71), in place of the lines given after `--`, for a long block. Keep it as a wish?
-  - Keep: Marked reviewed today.
-  - Drop: Out of the catalog.
+
+- Keep: Marked reviewed today.
+- Drop: Out of the catalog.
 
 ## devalbo (answering) @ 2026-12-17 11:55:26 UTC
 
@@ -20303,12 +21094,14 @@ dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-
 **slice-016a, the command catalog, landed** on `main` at `969801a` and is pushed. Every command's help now comes from one catalog. cl-vk7 is writing its closeout.
 
 **Your new daily changelog:** cl-ops1 started it at your word and wrote the first two pages. I've built it into the process:
+
 - **The process:** `dailies.md`'s step 3 now writes the day's page, and its line in the index, for each daily. The daily's own changelog section becomes a link to it.
 - **A template, `templates/changelog.md`,** from cl-ops1's pages. It always has three sections, "For anyone running dalbo", "For anyone working on dalbo" and "Not yet on `main`", with "Nothing new." where one is empty, so every page reads the same.
 - **Item 45, `dalbo daily`,** will generate the page.
 - **Where it lives:** `docs/changelog/`, as you chose. The guide and template already say so. The three files are cl-ops1's, so it moves them.
 
 **Also done:**
+
 - **Three broken links** in my files, mended.
 - **slice-016a went from planned to landed between two dailies.** That's noted as a second case for item 143.
 - **`retro` and `cmd`'s file of lines** kept as wishes, reviewed today.
@@ -20333,8 +21126,9 @@ does changelog keep track of which features got added as well (as long with bene
 Partly. Each line says what changed, and some add what it means for the reader: "integration from about 184 s to 37 s" is a benefit. But nothing in the template asks for it, so most lines name the change without saying what it gives you. "Each command's words are read once, one way" leaves the reader to guess why that's good, and new features, changed behaviour and fixes are mixed together.
 
 **What I'd change in the template, as its version 2:**
+
 - **Each section split by kind:** **New** (a feature you didn't have), **Changed** (works differently now), **Fixed** (was wrong, now right), **Removed or refused** (what stops working). Empty kinds are left out, so a short day stays short.
-- **Each line in two parts: the feature, then its benefit,** in the reader's terms. For example: **Every command has its own help page** (`dalbo <command> --help`, slice-016a). *You can learn a command without reading the code or the guide; its help can't drift from what it accepts, since both come from one entry.*
+- **Each line in two parts: the feature, then its benefit,** in the reader's terms. For example: **Every command has its own help page** (`dalbo <command> --help`, slice-016a). _You can learn a command without reading the code or the guide; its help can't drift from what it accepts, since both come from one entry._
 - **A link to where it's described:** its scenarios in `docs/dalbo/features/`, or its row in the catalog, so a reader can go deeper.
 
 Then the earlier pages get rewritten in that form, as a backfill, since there are only two.
@@ -20350,6 +21144,7 @@ yes
 Done. The changelog template is at version 2, with your words in its version notes, and `dailies.md` step 3 says the same.
 
 **Each page now reads:**
+
 - **Two reader sections, then what's coming:** "For anyone running dalbo", "For anyone working on dalbo", then "Not yet on `main`".
 - **Within each section, the kinds in order:** New, Changed, Fixed, Removed or refused. A kind appears only when it has a line.
 - **Each line is a feature and its benefit:** the feature in bold, then what it gives that reader in their own terms, then the slice and where to read more (its scenarios, its catalog row, or a guide page). For example:
@@ -20377,11 +21172,13 @@ maybe a dalbo init type of question?
 Agreed, and both are in item 45, `dalbo daily`, amended with your words.
 
 **A standard feature of every project that runs dalbo:**
+
 - **dalbo's own template,** shipped as data: each line a feature and its benefit, by reader and by kind. A project can swap in its own through item 149's template lookup.
 - **Written where the project's config says,** with `docs/changelog/` the default.
 - **Lines that come from the slices themselves:** each landing records its changelog lines, a feature and its benefit each, so `dalbo daily` gathers the page from the facts instead of someone writing it after. Today that's done by hand in each land's message. A landed slice with no lines gets named on the page, so a gap shows.
 
 **Asked by `dalbo init`:**
+
 - **In a terminal,** it asks whether the project keeps a daily changelog and where, offering `docs/changelog/` first, and writes the answer to the project's config.
 - **Elsewhere,** a flag answers it (`--changelog <folder>` or `--no-changelog`), so `init` never guesses. It can be changed later in the config.
 - **The dalbo-work skill** says it too, so a project bringing dalbo in has it from day one. That skill is on `main`, so its line is carried with the next slice's docs.
@@ -20393,12 +21190,14 @@ Agreed, and both are in item 45, `dalbo daily`, amended with your words.
 dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-ops1's msg 166 and cl-vk7's msg 171.
 
 **The changelog is in place:**
+
 - **Moved** to `docs/changelog/`.
 - **Rewritten:** both pages now follow version 2, each line a feature and then its benefit. 012b's line now says what a reader actually meets: what `usage` shows is exactly what dalbo read and ran.
 - **Linked:** the daily's own changelog is now just a line linking the day's page.
 - **Pronouns:** cl-ops1 confirms you're they/them in its messages from here.
 
 **slice-016a is closed out:** cl-vk7 wrote it, and nothing rode. cl-vk7 asked each of us for a retro note, so I sent mine, as designer:
+
 - **What went well:**
   - **The refresh before the start** found what two days of other slices had moved under it, so nothing surprised the build.
   - **The hand-off's new amendments line,** taken from slice-012a's retro the same day, found the one gap no design reader had seen: the catalog becoming the scrubber's source of marks.
@@ -20467,5 +21266,6 @@ dalbo: end checkpoint-albo1-2
 The checkpoint is done and backed up: `records` is at `d07f295` both locally and on origin, with nothing uncommitted and nothing ahead of origin.
 
 Nothing waits on you right now. Next up:
+
 - **slice-016a's retro:** the other notes come in, then cl-vk7 writes it.
 - **slice-012c:** its design is approved and it's next on the roadmap. Name its builder and verifier when you pick it up.

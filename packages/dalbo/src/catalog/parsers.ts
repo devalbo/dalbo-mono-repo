@@ -22,7 +22,8 @@ import {
   optionIn,
   optionLineIn,
 } from "./ids.ts";
-import { GROUPS, OPTIONS } from "./options.ts";
+import { GROUPS } from "#src/catalog/commands/groups.ts";
+import { OPTIONS } from "./options.ts";
 import type { Catalog } from "./schema.ts";
 
 /**

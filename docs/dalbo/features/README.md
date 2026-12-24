@@ -14,7 +14,7 @@ are developed").
 | Every command, unwritable  | [store-read-only.feature](store-read-only.feature): each store alone, read-only                                           | built (slice-031a, slice-031d)                      |
 | `dalbo slice add`          | [slice-add.feature](slice-add.feature)                                                                                    | built (slice-001, slice-002a)                       |
 | `dalbo slice start`        | [slice-start.feature](slice-start.feature)                                                                                | built (slice-002a)                                  |
-| `dalbo slice start --in`   | [its cases](slice-start-in.feature), [refused](slice-start-in-refused.feature), [stopped](slice-start-in-stopped.feature) | being built (slice-044)                             |
+| `dalbo slice start --in`   | [its cases](slice-start-in.feature), [refused](slice-start-in-refused.feature), [stopped](slice-start-in-stopped.feature) | built (slice-044)                                   |
 | `dalbo slices`             | [slices.feature](slices.feature)                                                                                          | built (slice-001, slice-002a)                       |
 | `dalbo slice set`          | [slice-set.feature](slice-set.feature)                                                                                    | built (slice-001, slice-002a)                       |
 | `dalbo slice assign`       | [slice-assign.feature](slice-assign.feature)                                                                              | built (slice-001, slice-002a)                       |

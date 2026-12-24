@@ -53,7 +53,14 @@ const programsAt = async (kept: FilePath): Promise<void> => {
 /** Two commits, so `main`'s has a parent, and the main checkout on it. */
 const begun = (main: FilePath): State => {
   const files = filesAt(main);
-  const none: State = { commits: {}, branches: {}, folders: [], ran: [], stop: null };
+  const none: State = {
+    commits: {},
+    commitsIn: filePathSchema.parse(`${storeOf(main)}.code`),
+    branches: {},
+    folders: [],
+    ran: [],
+    stop: null,
+  };
   const first = withCommit(none, {
     parent: null,
     subject: fileTextSchema.parse("first"),

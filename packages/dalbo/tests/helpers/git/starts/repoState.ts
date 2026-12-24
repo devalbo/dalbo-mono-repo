@@ -21,7 +21,6 @@ import {
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { toolArgSchema } from "#src/adapters/ports.ts";
-import { storeOf } from "#tests/helpers/sets/storeAt.ts";
 
 /**
  * What the starts' stand-in for git keeps between its runs (slice-044): commits, branches, and the folders git knows, in
@@ -63,6 +62,8 @@ export type Ran = Inferred<typeof ranSchema>;
 
 const stateSchema = z.strictObject({
   commits: z.record(commitSchema, madeSchema),
+  /** The folder each commit's files are put in, by its id: `<the store>.code`, where dalbo reads them. */
+  commitsIn: filePathSchema,
   branches: z.record(branchNameSchema, commitSchema),
   folders: z.array(folderSchema).min(1),
   ran: z.array(ranSchema),
@@ -75,12 +76,10 @@ const stateAt = (kept: FilePath): FilePath => filePathSchema.parse(join(kept, "s
 export const readState = (kept: FilePath): State =>
   stateSchema.parse(JSON.parse(readFileSync(stateAt(kept), "utf8")));
 
-/** Each commit's files where a dalbo with a test's store reads them: `<its store>.code/<commit>/`, git asked for none of them. */
-const commitsPut = ({ commits, folders }: State): void => {
-  const [main] = folders;
-  if (main === undefined) return;
+/** Each commit's files where a dalbo with a test's store reads them: git is asked for none of them. */
+const commitsPut = ({ commits, commitsIn }: State): void => {
   for (const [commit, { files }] of Object.entries(commits)) {
-    const at = join(`${storeOf(main.at)}.code`, commit);
+    const at = join(commitsIn, commit);
     if (existsSync(at)) continue;
     mkdirSync(at, { recursive: true });
     for (const [name, text] of Object.entries(files)) {

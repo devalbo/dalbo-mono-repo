@@ -41,6 +41,7 @@ const checkedOut = (at: World, folder: FilePath, ...lock: readonly Word[]) =>
   );
 const marked = (at: World, mark: Word = MARK) => checkedOut(at, FOLDER, "--lock", "--reason", mark);
 /** Each thing of another's, the refusal it gets, and how it's put there. */
+const MAIN = branchNameSchema.parse("main");
 const ANOTHERS: readonly (readonly [
   Word,
   ErrorCode,
@@ -74,6 +75,11 @@ const ANOTHERS: readonly (readonly [
       await marked(at);
       at.files.set(inFolder(PLAN_PATH), "another");
     },
+  ],
+  [
+    "a file on main where its plan goes",
+    "PLAN_EXISTS",
+    (at) => void at.git.grow(MAIN, new Map([[PLAN_PATH, fileTextSchema.parse("another")]])),
   ],
   [
     "its branch, with work on it",

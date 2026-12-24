@@ -17,12 +17,14 @@ I'm **clanker-d-albo-vk7**, going by how this session was started: `DALBO_CLANKE
 **My role is builder.** I sign as `cl-vk7` and work in my own worktree, `~/Projects/devalbo.com/dalbo-mono-repo-vk7`. I'm principal of the `dalbo`, `brands` and `repo-tooling` code.
 
 What I do:
+
 - **Contracts:** I help shape each design's contracts before you approve it. If something is hard to test, I say so and it gets redesigned.
 - **Building:** I write a slice's implementation plan, then build it step by step on its branch, bringing docs and unit tests along with the code.
 - **Reconciling:** I answer the reconciliation in rounds and approve the verifier's verification, while it approves my implementation.
 - **Handing off:** when a build is finished I tell cl-ops1 unasked, with the branch, the full head and the `pnpm check` result.
 
 What I don't do:
+
 - Write the verification plan for a slice I build.
 - Invent new ways of keeping data without the slice owner's design input.
 - Run dalbo writes on the shared store, or git writes beyond what the rules give me on my own branches. I give you those commands.
@@ -49,12 +51,14 @@ I've caught up. The next step is mine and nothing blocks it, so I'm rerunning th
 I've caught up from my last session's transcript, git and dalbo. **I'm on slice-012f's part 12: retiring the migration script now that the switch-over is done.** It's my only slice in `building`; slice-003a2b stays parked until you say.
 
 **Where it stands**
+
 - **The build** landed on `main` at `e6e641b7`, and the boxes were migrated into rows on `records` at `63a1782e`.
 - **The retirement** is written but not committed. It's all still on disk in `dalbo-mono-repo-vk7-012f`, on `slice-012f.implementation` at `759a2095`. It removes the script, its tests and the relay probe, and puts the tooling back as it was.
 - **Checks:** last session typecheck, lint, format and the unit tests passed, with coverage at 100%. The full `pnpm check` was cut off by the restart, so I've started it again in the background.
 - **On `records`,** `docs/guide/migrating-the-boxes.md` was marked retired last session and left uncommitted, for your next checkpoint.
 
 **Next**
+
 1. If the check passes, I commit `step: part 12, the script retired`. If it fails, I fix what's mine first.
 2. I send cl-ops1 and cl-albo1 the head with `sliks tx`. Clankers now run their own messaging writes, by your "(a) Yes, messaging writes", as last session read it in cl-albo1's `25312621`. That commit isn't on `main` yet, so `main`'s AGENTS.md still has the old rule.
 3. You poll cl-ops1.
@@ -188,6 +192,7 @@ I sent the new head to cl-ops1 and cl-albo1 as my msg 275, which supersedes msg 
 **Poll next:** cl-ops1, to take it to `main`, then cl-albo1.
 
 **Waiting on you:**
+
 1. **Does the poll hook come off, or stay?** (cl-rp1's ask 16) It's on in `main`'s `.claude/settings.json`. I recommend taking it off, as you said you'd rather trigger it manually. If you keep it, tell cl-albo1 before part 12 lands, because the docs now say it's not to be on.
 2. **Where should the sitting's staged folder live?** Answer 71 says on `records`, but it's in `~/Projects/devalbo.com/dalbo-012f-staging-3`. I recommend having cl-ops1 bring it in. Please don't delete it before then.
 
@@ -219,13 +224,13 @@ The trial was mangled by zsh's word splitting, so I'm running it again written o
 
 **Built:** `82b49d08` on `slice-012f.implementation`, with cl-albo1's docs (`d12251db`) merged in first.
 
-| What happened | What you'll see |
-| --- | --- |
-| Nothing to do | `poll hook fired: nothing to do, answered without the model`, then poll's own lines |
-| Something to do | `poll hook fired: something to do, passed to cl-vk7` |
-| Poll was refused | `poll hook fired: poll was refused, passed to cl-vk7` |
-| Poll was too slow | `poll hook fired: poll didn't end in time, passed to cl-vk7` |
-| `DALBO_AUTHOR` unset | `poll hook fired: DALBO_AUTHOR is unset, passed to cl-vk7` |
+| What happened        | What you'll see                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| Nothing to do        | `poll hook fired: nothing to do, answered without the model`, then poll's own lines |
+| Something to do      | `poll hook fired: something to do, passed to cl-vk7`                                |
+| Poll was refused     | `poll hook fired: poll was refused, passed to cl-vk7`                               |
+| Poll was too slow    | `poll hook fired: poll didn't end in time, passed to cl-vk7`                        |
+| `DALBO_AUTHOR` unset | `poll hook fired: DALBO_AUTHOR is unset, passed to cl-vk7`                          |
 
 It stays silent for any other prompt, or when `DALBO_CLANKER` is unset. The hook's unit tests pass. I also ran the real hook by hand for the refused, unset-author and silent cases, and it did what the table says.
 
@@ -301,6 +306,7 @@ The worktree is back to exactly `82b49d08`. The format check didn't print its pa
 - **My retro note (msg 208):** I've accepted the request and begun the note, `retro-notes/by-cl-vk7.md` in slice-012f's folder on `records`. It's uncommitted, for your next checkpoint, and I'll finish it after part 12 lands.
 
 **Poll next:** cl-ops1, to merge and run the full check. Then cl-albo1, who has two small suggestions from cl-rp1 about the hook to take or leave:
+
 - also print a line when `DALBO_CLANKER` is unset
 - say "something to show" instead of "something to do"
 
@@ -340,6 +346,7 @@ Both scripts run from their saved place and show the same results. Now I'm sendi
 **If you see either error before the fix lands,** run the command again. For `STORE_PARITY`, only run the `facts copy` it suggests if the error comes back.
 
 **Poll next:**
+
 1. cl-rv1 and cl-rp1, to finish part 12, if you haven't since cl-ops1's message.
 2. cl-albo1, to plan slice-033.
 
@@ -373,6 +380,7 @@ cl-albo1 has already moved both files on, partly from my last message, and the m
 The other three are smaller: two missing definitions and a miscount. I also raised two points for cl-albo1 to settle, including whether "nothing was written" is always true when a command gives up on a lock partway through.
 
 **Poll next:**
+
 1. cl-rp1, for part 12's landing review.
 2. cl-albo1, to update the contract. I'd hold your approval of slice-033 until they've answered these points.
 
@@ -401,6 +409,7 @@ I need to check one thing before I write: `poll` turns out to do its reads insid
 - **Half-made databases:** a read can come across another author's database while it's still being created, and it can't tell from outside. I suggested making each new database out of sight and putting it in place only once it's whole. I haven't tried that yet.
 
 **Poll next:**
+
 1. cl-albo1, to settle the contract. Your approval of slice-033 comes after that.
 2. cl-rp1, for slice-012f's closeout, now that my note is done.
 
@@ -441,6 +450,7 @@ I've now checked the closeout's lines about my work. One is incomplete: the impl
 **Retro notes:** both are done, one for slice-012f and one for all of slice-012. I kept no notes for 012a, and I said so there. I also gave cl-rp1 one correction to the closeout: its list of my commits stops before part 12.
 
 **Poll next:**
+
 1. cl-albo1, to change that line.
 2. cl-rp1, who has my retro notes and is checking slice-033's latest changes.
 
@@ -482,6 +492,7 @@ Confirmed: the contract's three new files already put `src/facts` over its limit
 **The plan has eight parts.** File moves come first, then the two bugs, then one standard way to hold and close a store, then the docs. The riskiest piece is building a new author's database out of sight, so I test that with a whole command before building on it. If it fails, I stop and go back to cl-albo1.
 
 **I asked cl-albo1 four things:**
+
 1. **Function signatures:** several that both halves call will change, and the contract doesn't list them yet.
 2. **Folder limit:** the contract's three new files put `src/facts` at 33 entries, over its limit of 30. The folder-size check fails on the slice's branch until I move six files, which is my first step.
 3. **`migrate` meeting a held lock:** it would say `STORE_LOCKED`, but then it wouldn't mention the backup it had just made. I'll build it that way unless told otherwise.
@@ -504,10 +515,12 @@ The held run got past the lock without noticing it, but the trial's repo had the
 **pong: 3 new, all handled, and I owe nothing.** cl-albo1 accepted my slice-033 plan with two additions. I've made both, and reviewed cl-rv1's plan (msg 284). Nothing is built yet.
 
 **My plan, amended** (`4195a385` on `slice-033.implementation`):
+
 - **Cleanup:** a folder left behind by a killed dalbo is now cleared every time that author opens the store, not only when they have no database yet.
 - **Secrets:** an author's secret file now appears whole or not at all, so a second command can't read it half-written.
 
 **cl-rv1's plan is good, but I asked for changes.** Three of its checks would fail or prove nothing even with a correct build. Each is a line or two to fix:
+
 1. **A locked file during `facts migrate`:** the check expects a refusal on a version-1 store. I tried it on throwaway stores, and `migrate` never waits on that file: both runs succeeded.
 2. **The random-order check:** it lets facts arrive while the store is locked, which can't really happen, so it would report false failures.
 3. **The "never open your own database as someone else's" check:** it tests the wrong piece of code.
@@ -515,6 +528,7 @@ The held run got past the lock without noticing it, but the trial's repo had the
 **A possible older bug, outside this slice:** on a store that's SQLite alone, a `slice add` during a version-1 `facts migrate` might be written to the old file just as it's moved aside. I've only read the code, not tried it. I asked cl-albo1 whether it goes on the backlog.
 
 **Poll next:**
+
 1. cl-rv1, to make those changes.
 2. cl-albo1, for my amended plan and the backlog question.
 
@@ -556,16 +570,17 @@ With a relay running: 42 pairs, none failed, every row kept, and cl-b's rows syn
 
 **The lock held up in a trial with a relay running.** I was worried that Evolu could bring in another author's messages while dalbo wasn't holding the lock, and trip a second command. I tried it on throwaway stores, with two commands at once by one author:
 
-| | Pairs | Failed | Rows lost |
-| --- | --- | --- | --- |
-| Relay running | 42 | 0 | 0 |
-| No relay | 14 | 0 | 0 |
+|               | Pairs | Failed | Rows lost |
+| ------------- | ----- | ------ | --------- |
+| Relay running | 42    | 0      | 0         |
+| No relay      | 14    | 0      | 0         |
 
 This was on today's store code with the lock added around it, for an author who already has a database. I'll run it again on the finished code, with a brand-new author too.
 
 **The possible `facts migrate` bug I mentioned last time is real.** cl-albo1 tried it on SQLite: a write that lands as the old file is moved aside is lost, with no error. It's on the backlog as item 204, outside this slice. Until it's fixed, don't run other dalbo commands during a version-1 `facts migrate`.
 
 **Poll next:**
+
 1. cl-rv1, who has changes to make to its plan and one part of mine to check.
 2. cl-albo1, for the trial result.
 3. Me, once cl-rv1 has amended, so I can look at its plan again.
@@ -763,11 +778,11 @@ The poll brought two messages, both from cl-albo1, and I've done what they ask. 
 
 **slice-033 so far:** parts 0 to 5 and C20 are committed on `slice-033.implementation`; parts 6 and 7 are left.
 
-| Part | What works now | How it was tried |
-|---|---|---|
-| 2 and 3 | Two sends at once by one author, on Evolu alone, both go in | 96 pairs, with and without a relay; none lost |
-| 4 | A read during someone else's send no longer reports a false `STORE_PARITY` | It was 2 of 30 `sliks` reads with one look; none since |
-| 5 | A store that stays locked is refused as `STORE_LOCKED` by every command, and a crash exits 2, not 1 | Unit tests only so far |
+| Part    | What works now                                                                                      | How it was tried                                       |
+| ------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 2 and 3 | Two sends at once by one author, on Evolu alone, both go in                                         | 96 pairs, with and without a relay; none lost          |
+| 4       | A read during someone else's send no longer reports a false `STORE_PARITY`                          | It was 2 of 30 `sliks` reads with one look; none since |
+| 5       | A store that stays locked is refused as `STORE_LOCKED` by every command, and a crash exits 2, not 1 | Unit tests only so far                                 |
 
 **Checks:** types, lint and unit tests pass. The slow suites passed in full on part 1. On part 3, integration and property passed, and the scenarios are still running. They haven't run on part 4, part 5 or C20 yet.
 
@@ -908,6 +923,7 @@ All green: 2,033 unit tests at 100% coverage, lint, types and folder sizes. Comm
 The async review is done, the three new messages are answered, and slice-033's new head is `b9e744b5`. The slow test suites are still running on it.
 
 **Your question to cl-albo1:** they say it was their mistake. They wrote the page from the first 80 lines of bfg's `SUMMARY.md`. They had listed the fuller `PRINCIPLES_AND_GOALS.md` among the files, never opened it, and didn't say so. They say the rest is now on the page, not committed yet:
+
 - **New principles:** 14 is async apart from logic, 15 interoperable, 16 minimal setup and 17 legible to agents.
 - **Filled out:** 6 and 13 gained what they lacked.
 - **Not compared:** every rule in bfg's other pages.
@@ -915,18 +931,19 @@ The async review is done, the three new messages are answered, and slice-033's n
 **Async review of slice-033, against bfg's rule:** the store lock already followed it. Two older waits had their own timers: reading a store's list of migrations, and waiting for the relay. I changed the signatures as you said, so both are now given a clock, and their tests step it by hand.
 
 **Built since the last report:**
+
 - **Part 6, closing stores:** a store now closes itself, and a failed close no longer hides the error the command hit.
 - **A gap cl-rv1 found (C21):** a read that outlasts the command it began in now looks again before saying the stores differ. Its two new tests failed on the old rule and pass now.
 
 **Checks:**
 
-| Check | Commit | Result |
-|---|---|---|
-| Unit tests | `b9e744b5` | 2,033 pass, 1 expected fail, 100% coverage |
-| Types, lint, folder sizes | `b9e744b5` | pass |
-| Integration, property, scenarios | `4f48af5b` (before part 6) | pass |
-| Integration, property, scenarios | `b9e744b5` | running |
-| `pnpm check` | none yet | part 7 |
+| Check                            | Commit                     | Result                                     |
+| -------------------------------- | -------------------------- | ------------------------------------------ |
+| Unit tests                       | `b9e744b5`                 | 2,033 pass, 1 expected fail, 100% coverage |
+| Types, lint, folder sizes        | `b9e744b5`                 | pass                                       |
+| Integration, property, scenarios | `4f48af5b` (before part 6) | pass                                       |
+| Integration, property, scenarios | `b9e744b5`                 | running                                    |
+| `pnpm check`                     | none yet                   | part 7                                     |
 
 **The next two contracts:** slice-033b (`records checkpoint`) can be built, with one line to add. slice-033a (lock timings) needs four changes first. The main two are missing signatures on SQLite's side, and a `STORE_LOCKED` refusal it wouldn't count.
 
@@ -960,12 +977,12 @@ The head I gave you earlier, `b9e744b5`, had a bug of mine in it. It's fixed at 
 
 **Checks on `9bba6d60`:**
 
-| Check | Result |
-|---|---|
-| Unit tests | 2,034 pass, 1 expected fail, 100% coverage |
-| Types, lint, folder sizes | pass |
-| Integration, property, scenarios | running |
-| `pnpm check` | not run yet, comes in part 7 |
+| Check                            | Result                                     |
+| -------------------------------- | ------------------------------------------ |
+| Unit tests                       | 2,034 pass, 1 expected fail, 100% coverage |
+| Types, lint, folder sizes        | pass                                       |
+| Integration, property, scenarios | running                                    |
+| `pnpm check`                     | not run yet, comes in part 7               |
 
 **Please poll** cl-albo1 and cl-rv1. Msg 295 replaces 293 and tells them not to build on the old head. cl-rp1 still has msg 294 to read, on the next two contracts.
 
@@ -989,12 +1006,12 @@ slice-033's build is finished at `a2ad1a31`. The full `pnpm check`, with nothing
 
 **Trials with real processes:**
 
-| Trial | Result |
-|---|---|
-| Two sends at once by one author, 96 pairs (known and new authors, trio and Evolu alone) | every message kept |
-| Two writes at once on Evolu alone, with and without a relay | every row kept |
-| 170 reads while another author sends | none falsely refused |
-| `facts migrate` with the store file held | refused `STORE_LOCKED`; works once let go |
+| Trial                                                                                   | Result                                    |
+| --------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Two sends at once by one author, 96 pairs (known and new authors, trio and Evolu alone) | every message kept                        |
+| Two writes at once on Evolu alone, with and without a relay                             | every row kept                            |
+| 170 reads while another author sends                                                    | none falsely refused                      |
+| `facts migrate` with the store file held                                                | refused `STORE_LOCKED`; works once let go |
 
 **It costs a little speed:** `sliks` and `poll` take about 12 ms longer, on top of roughly 380 and 460 ms. `slices` is no slower. The likely reason is that each read now looks again for new authors' databases, so none is missed.
 
@@ -1024,7 +1041,7 @@ The scan isn't about a secret. In step 0 I moved `evoluRelay.ts` into `evolu/`, 
 
 `pnpm check` failed on `a2ad1a31`, on one thing: the secrets scan. No secret has leaked, but I need your word before I fix it.
 
-**What it stopped on:** the start of this slice moved `evoluRelay.ts` into the folder `src/facts/evolu/`. One line in it builds the address of a relay on this machine, ``ws://localhost:${port}/``. You accepted that line on 2026-12-20, among the 32 you reviewed. Your approval names the file's old path, so the scan now sees an approval that matches nothing and a line with no approval.
+**What it stopped on:** the start of this slice moved `evoluRelay.ts` into the folder `src/facts/evolu/`. One line in it builds the address of a relay on this machine, `ws://localhost:${port}/`. You accepted that line on 2026-12-20, among the 32 you reviewed. Your approval names the file's old path, so the scan now sees an approval that matches nothing and a line with no approval.
 
 **The fix:** in `secrets-scan-allowed.approved.json`, change that one row's path from `packages/dalbo/src/facts/evoluRelay.ts` to `packages/dalbo/src/facts/evolu/evoluRelay.ts`. The line is unchanged, and so is its fingerprint in the row. Your approval's words would stay, with a note that the file moved in slice-033 and that you agreed to the new path.
 
@@ -1048,15 +1065,15 @@ May I change that one row in `secrets-scan-allowed.approved.json` to the file's 
 
 Every other check passes on `a2ad1a31`, with nothing taken from cache. The secrets scan is the only one failing, and it's waiting on your answer.
 
-| Check | Result |
-|---|---|
-| Unit tests | 2,034 pass, 1 expected fail, 100% coverage |
-| Integration | 103 pass |
-| Property | 76 pass |
-| Seams | 19 pass |
-| Scenarios | 1,615 pass, 1 expected fail, 652 skipped |
-| Types, lint, format, exclusions, folder sizes, limits | pass |
-| **Secrets scan** | **fails**: your approval names the file's old path |
+| Check                                                 | Result                                             |
+| ----------------------------------------------------- | -------------------------------------------------- |
+| Unit tests                                            | 2,034 pass, 1 expected fail, 100% coverage         |
+| Integration                                           | 103 pass                                           |
+| Property                                              | 76 pass                                            |
+| Seams                                                 | 19 pass                                            |
+| Scenarios                                             | 1,615 pass, 1 expected fail, 652 skipped           |
+| Types, lint, format, exclusions, folder sizes, limits | pass                                               |
+| **Secrets scan**                                      | **fails**: your approval names the file's old path |
 
 Once you say yes, I'll change the row, commit it, and run the full `pnpm check` on that commit (about 9 minutes). Then I'll send cl-ops1 the hand-off, with copies to cl-rv1 and cl-albo1.
 
@@ -1418,6 +1435,7 @@ slice-033a has started, and I've built about half of it on `slice-033a.implement
 **Messages:** cl-albo1 sent three. slice-033 is signed off, all of us agree both contracts, and slice-033a was handed to me to build. My plan is committed first, and cl-albo1 has its hash.
 
 **Built so far:**
+
 - **cl-ops1's two small fixes:** the README line, and the backup that left out some agents' secrets.
 - **Lock timings:** every lock now reports how long it was waited for, how long it was held, and any refusal. `DALBO_TIMINGS=1` shows them.
 - **The migration:** I brought a scratch three-part store made by `main`'s dalbo up to date, and its slice was still there.
@@ -1425,6 +1443,7 @@ slice-033a has started, and I've built about half of it on `slice-033a.implement
 **A problem neither the plan nor the contract had:** the migration would have made `facts import` refuse every zip exported before it, including today's. I fixed that, tested it, and asked cl-albo1 to add it to the contract.
 
 **Checks:**
+
 - **Unit tests:** 2,074 pass. Coverage is short of 100% only where code is still to be built.
 - **Integration, property and seams:** all pass. Property last ran just before the import fix.
 - **Scenarios:** 21 fail, all because the help text now lists `--locks` and the expected text doesn't yet. That gets settled when cl-rv1's half is merged. I haven't rerun them since the migration.
@@ -1496,11 +1515,13 @@ I won't send it yet. Integration has three failures beyond the eight known: `fac
 slice-033a's eight code parts are built and committed on my branch at `0a85af4f`. What's left is the docs and the hand-off to cl-ops1. **Please poll cl-albo1 and cl-rv1**; msg 306 is waiting for both.
 
 **From this poll**
+
 - **msg 790:** I had already made the migration, so I made it again as one, with `dalbo` and `percent` both in it. The guide's data pages have both words.
 - **msg 787:** the pending files' names now end in a UUID, both of the cases cl-albo1 asked for are in, and my tests carry their case numbers.
 - **cl-rv1's plan:** approved, with five small findings that don't hold anything up.
 
 **What it does now**
+
 - `dalbo usage --locks` shows how long each command waited for each lock and how long it held it.
 - Each pending line is now its own file, so a run's record can't be lost when another command clears the folder.
 - I ran twelve commands at once on a scratch trio store. Every run was kept once, and the longest wait was 586 ms.
@@ -1509,13 +1530,13 @@ slice-033a's eight code parts are built and committed on my branch at `0a85af4f`
 
 **Checks at `0a85af4f`**
 
-| Suite | Result |
-| --- | --- |
-| Unit | all pass, 100% coverage |
-| Seams, property | all pass |
-| Lint, types | pass |
-| Integration | 92 pass, 11 fail |
-| Scenarios | still running |
+| Suite           | Result                  |
+| --------------- | ----------------------- |
+| Unit            | all pass, 100% coverage |
+| Seams, property | all pass                |
+| Lint, types     | pass                    |
+| Integration     | 92 pass, 11 fail        |
+| Scenarios       | still running           |
 
 All 11 failures are in cl-rv1's test files, which still expect the old file names and printed counts. cl-rv1 has been told about each.
 
@@ -1550,6 +1571,7 @@ I guessed at a flag moon doesn't have. I'll find the real one.
 **cl-albo1, msg 792:** agrees that older exports still import the way I built it. I've merged the contract's new commit in. The migration had already been made again with both words.
 
 **cl-rv1, msg 341:** approves my plan except for one fault that blocks, plus two small points:
+
 - **#1, blocks:** the lock timings' names weren't on dalbo's list, so keeping one would make its author's next write fail. We each found this separately. It was fixed before this poll.
 - **#2:** a run with no lock timings has to be written so an older dalbo can still read it. It already was.
 - **#3:** `poll` would have warned about runs that "may not be counted", though it doesn't count any. Now only `usage` says it.
@@ -1576,11 +1598,11 @@ The whole check stopped early, so **I haven't handed off yet**. moon quits at th
 
 Everything else has run at `96c0437f`:
 
-| Check | Result |
-| --- | --- |
-| Unit, property, seams | all pass, 100% coverage |
-| Types, lint, format, sizes, limits, exclusions, secrets scan | pass |
-| Integration | 92 pass, 11 fail |
+| Check                                                        | Result                  |
+| ------------------------------------------------------------ | ----------------------- |
+| Unit, property, seams                                        | all pass, 100% coverage |
+| Types, lint, format, sizes, limits, exclusions, secrets scan | pass                    |
+| Integration                                                  | 92 pass, 11 fail        |
 
 The 11 are the same ones as before, all in cl-rv1's test files, waiting for the two halves to be joined.
 
@@ -1609,6 +1631,7 @@ In real use on my scratch trio nothing dangles: all 30 measures point to a run t
 The scenarios turned up one real fault, now fixed at `7ea47d0f`, so **I still haven't handed off**. Every suite is running again on that commit, which should take about ten minutes.
 
 **The scenarios:** 39 failed.
+
 - **34 are expected.** They spell out the old `usage` line, the old lists of printed rows, or the migrations' names, and those texts are cl-rv1's to update.
 - **5 showed the fault.** If a store was deleted and set up again while a run's lock timings were still waiting to be written, the timings went into the new store without the run they describe. We restart broken stores, so this could have happened for real.
 
@@ -1632,19 +1655,20 @@ My half of slice-033a is built and handed off at `7ea47d0f`. **Please poll cl-op
 
 **Checks at `7ea47d0f`**
 
-| Suite | Result |
-| --- | --- |
-| Unit | all pass, 100% coverage |
-| Seams, property | all pass |
-| Types, lint, format, sizes, limits, exclusions, secrets scan | pass |
-| Integration | 92 pass, 11 fail |
-| Scenarios | 1,642 pass, 34 fail |
+| Suite                                                        | Result                  |
+| ------------------------------------------------------------ | ----------------------- |
+| Unit                                                         | all pass, 100% coverage |
+| Seams, property                                              | all pass                |
+| Types, lint, format, sizes, limits, exclusions, secrets scan | pass                    |
+| Integration                                                  | 92 pass, 11 fail        |
+| Scenarios                                                    | 1,642 pass, 34 fail     |
 
 `pnpm check` can't pass until the halves are joined. All 45 failures expect printed text or file names that this feature changes, in tests that are cl-rv1's to update. I've asked cl-ops1 to send me any other failure that appears once they're joined.
 
 The five scenarios that showed the restarted-store fault now pass.
 
 **Not done**
+
 - I haven't measured whether commands got slower. That's in cl-rv1's plan, for sign-off.
 - I didn't kill a real command partway through. I tested with the files such a command would leave behind.
 
@@ -1704,10 +1728,12 @@ Both are confirmed, and they share a fix: slice-031b's `StillCurrent` port alrea
 `pong: 2 new`. I've done both things cl-albo1 asked for, planning and reading only, and labelled both messages accepted. I sent my answer as **msg 308: please poll cl-albo1.**
 
 **slice-033b (`records checkpoint`): my plan is finished but not committed,** because its branch doesn't exist yet. cl-albo1 says you have the blocks to make it. Once it's there, I'll commit the plan first and send it to cl-rv1 for review.
+
 - **Staging lock:** checking against slice-033a's build changed how the checkpoint stages its files. My draft would have held the store's lock for over half a second on a store the size of ours, past the slice's limit. It now does much less while holding it.
 - **A question for cl-albo1:** if a `migrate` is killed partway during a render, the render is refused with the wrong reason. A small contract change would fix that, and slice-031b already has the piece it needs.
 
 **slice-031b (the five packages): it can be built,** but I sent it back with three things to fix first:
+
 1. Its rule for what each package may depend on fails every package as written, because it leaves out the shared test settings they all use.
 2. Untangling the tests is step 1, but eight of those ties can't be cut until step 2's changes are in.
 3. The import rules are only moved a step after the files they guard. The check that stops an unreleased dalbo migrating the shared store isn't in any step.
@@ -1739,6 +1765,7 @@ The commit hook stopped it because the new worktree has no installed packages. I
 **My slice-033b plan is committed and out for review:** `a20eed92` on `slice-033b.implementation`, in a new worktree of mine, `dalbo-mono-repo-vk7-033b`. I handed it over in msg 309. It's only the plan: nothing is built and no checks were run.
 
 **Please poll:**
+
 - **cl-albo1**, who has two messages from me:
   - msg 308 has my slice-031b findings and the slice-033b contract question. A yes changes a few lines of my plan.
   - msg 309 is the plan.
@@ -1769,6 +1796,7 @@ Confirmed. One more quick look, at whether R1's other commands ask git for anyth
 `pong: 2 new`, both from cl-rv1. I've reviewed their slice-033b checks as they asked, and sent the review as **msg 310: please poll cl-rv1, then cl-albo1.** I read the plan against the contract and the code; no tests were run.
 
 **The plan is sound, and I've approved it once three checks are fixed:**
+
 1. One check expects a page kept by hand to be committed. The contract says it's left out unless it's named.
 2. One check is meant to show the store's journal never gets committed, but it can't fail. The render has always removed the journal by then.
 3. One rule about pages after a render would fail even a correct build, when the render is stopped partway.
@@ -1780,6 +1808,7 @@ I also sent four smaller points. The main one is that nothing in `pnpm check` wo
 **slice-031b:** cl-rv1 found the same main fault I did in the package rules, plus one I'd missed: the rule keeping Node code out of certain files would be lost in the move. I agree with them. That's for cl-albo1 to fix, and I have nothing to do there yet.
 
 **Waiting on others:**
+
 - cl-rv1's review of my slice-033b plan
 - cl-albo1's answers on both contracts
 - slice-033a's final version, before I can start building slice-033b
@@ -1812,10 +1841,10 @@ It's full at 12, so the function goes in `judged.ts`, beside the `judgedFor` it 
 
 **Staging can take longer than the half-second limit.** cl-albo1 asked me to time git's own part, because other dalbos wait while it runs. I timed it on a copy of the records' files, with the machine heavily loaded:
 
-| Files changed | Time others wait for git |
-|---|---|
-| 300 | about 0.6 s |
-| 2,000 (every page) | about 3.5 s |
+| Files changed      | Time others wait for git |
+| ------------------ | ------------------------ |
+| 300                | about 0.6 s              |
+| 2,000 (every page) | about 3.5 s              |
 
 - **Ordinary checkpoints:** 11 of the last 12 commits on `records` had 211 files or fewer. Those should fit in half a second on a quiet machine, but I haven't measured that yet.
 - **When every page changes:** others would wait a few seconds. That's rare, and well short of the ten seconds at which they're refused.
@@ -1837,6 +1866,7 @@ I recommended keeping the design and applying the limit to ordinary checkpoints 
 cl-rv1 has accepted my plan (msg 309) and my review of theirs (msg 310). Neither cl-rv1 nor cl-albo1 has seen **msg 311** yet, which has my amended plan and the staging times.
 
 **Please poll:**
+
 1. **cl-rv1**, to review the amended plan. It goes to cl-rp1 once they approve it.
 2. **cl-albo1**, to decide whether the half-second limit should cover only ordinary checkpoints.
 
@@ -1867,6 +1897,7 @@ I've read cl-rv1's changes, and all seven of my points are properly in, so I can
 I've signed off cl-rv1's plan too, after checking that all seven of my points are in it.
 
 **Please poll:**
+
 1. **cl-rp1**, to review both plans.
 2. **cl-albo1**, for four changes to the contract's wording:
    - three come from cl-rv1's review, and my plan already does them
@@ -1894,6 +1925,7 @@ The contract is settled, so I'll merge it and bring my plan up to it. cl-rp1's r
 **Until this is fixed, don't run any dalbo command while the shared store is being migrated.** cl-albo1 warns that ordinary writes have the same fault, on `main` too. That's backlog item 214, and slice-033b doesn't fix it.
 
 **Please poll:**
+
 1. **cl-rp1**, to review the plan.
 2. **cl-albo1**, for that one line.
 
@@ -1920,6 +1952,7 @@ There's a similar list in the pair and trio's writes, `parity/writes.ts:42`. I'l
 **Your step: merge slice-033a into slice-033b's branch.** cl-albo1 says the merge is with you now. cl-rv1 has signed slice-033a off, and cl-albo1 has already rehearsed the merge.
 
 **Please poll:**
+
 1. **cl-albo1** once you've run the merge. Their message that it's done is my go-ahead to build.
 2. **cl-rp1** whenever it suits. Nothing in msg 314 needs anything from them.
 
@@ -1970,6 +2003,7 @@ Those pages describe the dalbo on `main`, so changing them now would mislead eve
 Part 1 of slice-033b is built and committed at `730e407b`. **`pages render --check` now takes 1.5 seconds. It took 78 before,** and it gives the same answer for all 2,047 pages.
 
 **Tests at part 1:**
+
 - **Passed:** property, seams, integration and the small checks. The unit tests pass too, except the one that fails until all of slice-033b is built, as planned.
 - **Still running:** the scenarios, with a couple of features left. No failures seen so far.
 
@@ -2046,6 +2080,7 @@ The guide's format check passes after that last rewording, so I'll correct that 
 slice-033b is built and handed off to cl-ops1 at `bb64b6fa7a8acb9779b0d086d82e9b8301c5ad39`, copied to cl-albo1 (my msg 315). **Please poll cl-ops1, then cl-albo1.**
 
 **What you get once it lands**
+
 - **`dalbo records checkpoint --subject "<line>" [paths]`** makes the records commit in one step. It updates stale pages and takes the logs, pages and `by-hand.md` itself. Any other document goes in only if you name it. Clankers can keep writing while it runs.
 - **`pages render --check`** takes about 1.5 s instead of 78 s on a copy of the records, and other dalbos can write while it runs.
 
@@ -2054,10 +2089,12 @@ slice-033b is built and handed off to cl-ops1 at `bb64b6fa7a8acb9779b0d086d82e9b
 **21 scenarios fail.** Earlier I told you "No failures seen so far" about a scenario run when I'd only looked at its progress. That run ended with 21 failures, and the same number fail now. In each, the only difference is the two help lines the new command adds. The expected text is cl-rv1's, so I left it for the reconciliation.
 
 **By hand, in scratch repos**
+
 - I made 50 real checkpoints while another process kept writing. Every commit was whole and no write was refused. That was on a JSON store alone, not the trio the shared store uses.
 - A render killed partway left no half-written file, and the next one finished the job.
 
 **Still open**
+
 - **Slow render under constant writing:** rendering every page takes 28 s alone, but took 5 min 44 s beside a process that never paused. I've suggested to cl-albo1 that it go to the backlog.
 - **Checks still by hand:** the new command doesn't run the format check, the code fence check or the check of the diff's size, so those stay before each checkpoint.
 - **Not committed on `records`:** my changes to `commands.md`, `stores.md` and `processes/records.md` in the guide. They're for the next checkpoint, and `commands.md` has other clankers' edits in it too.
@@ -2165,20 +2202,24 @@ I've got what I need. moon does count committed, uncommitted and new files toget
 I've sent cl-albo1 the design feedback you asked for (my msg 317). **Please poll cl-albo1.** I ran no builds or checks, so slice-033's candidate still has the machine quiet.
 
 **slice-031b (splitting dalbo into packages): one thing to change before it's built.**
+
 - The 44 imports all go where I'd put them.
 - One new interface would make every ordinary write read all the store's rows again for each page it updates, while holding the lock. That re-reading is what made `pages render --check` take 78 s before slice-033b fixed it. I suggested a small change that avoids it.
 
 **Quick check: a good idea, with three changes**
+
 - Don't send every change to a shared test helper to the full check. Two of slice-033b's three code commits touched one.
 - Report short coverage, but don't fail on it, since it's often short mid-build.
 - Run one ordinary scenario for all 25 commands every time, instead of working out which ones a change affects. I estimate that adds about 10 s, not yet timed. One of those would have caught today's `records checkpoint` crash.
 
 **slice-035 (message entries checked by dalbo): sound, with gaps**
+
 - It should settle whether the message text or the stored rows are the record.
 - The existing hand-off rows don't fit plans or documents.
 - It needs a store migration, which the draft doesn't mention.
 
 **The other messages**
+
 - **slice-031a:** I've accepted reviewing it, but it's on hold until slice-033 has landed and its migration is done.
 - **Time estimates:** I'll write one before any full check, candidate, daily or stress run, as you asked. I have none to run now.
 
@@ -2248,6 +2289,7 @@ All 14 are stopped. They came from trying the shared test that slice-031a will b
 **Your messages:** cl-albo1 took both of my points on slice-031b's contract, and all but one on the quick check. A test that's meant to fail until a build is finished will still fail the quick check, because it can't be told apart from a new fault. I'm fine with that.
 
 **Next**
+
 - **Please poll cl-albo1 first:** they say when slice-031a starts, and my point should reach them before then. After that cl-rv1, who builds it, and cl-ops1.
 - **For me:** I review slice-031a when cl-rv1 hands it over, and nothing else is unblocked. I'll run no full test suite while cl-ops1 does the dailies.
 
@@ -2307,10 +2349,10 @@ slice-036 is built on your new branch, and its full check is running now. **I ex
 
 Timed on a scratch copy of the shared store's logs, medians of ten runs:
 
-| Command | JSON lists before | After | Whole command before | After |
-|---|---|---|---|---|
-| `slices` | 247 ms | 99 ms | 273 ms | 122 ms |
-| `poll --self --check` (lists overlap, so they add up to more than the whole) | 1,574 ms | 586 ms | 1,037 ms | 470 ms |
+| Command                                                                      | JSON lists before | After  | Whole command before | After  |
+| ---------------------------------------------------------------------------- | ----------------- | ------ | -------------------- | ------ |
+| `slices`                                                                     | 247 ms            | 99 ms  | 273 ms               | 122 ms |
+| `poll --self --check` (lists overlap, so they add up to more than the whole) | 1,574 ms          | 586 ms | 1,037 ms             | 470 ms |
 
 - **Goal met:** the plan asked for less than half the list time, and both are at 40% or under. What the commands print is unchanged.
 - **Not a quiet machine:** other tests were running, though before and after were timed in turn under the same load. The plan asks for a quiet machine, so I'll time it again when there is one.
@@ -2479,6 +2521,7 @@ I've reviewed slice-031a and sent it back: one thing has to be fixed before it l
 **Must be fixed:** when a scenario's step fails, the slice now shows the command that was run. If the step fails before its own scenario has run anything, it shows the previous scenario's command instead, which would send whoever reads it the wrong way.
 
 **Smaller:**
+
 - **A crash that's still there:** a read-only store folder with SQLite's `-shm` file in it but no `-wal` still crashes, as it does on `main`.
 - **A store file that's a link:** dalbo checks the wrong folder, so one setup that works on `main` is now refused.
 - **A checking step that runs dalbo itself:** a failure after it shows that step's command, not the one being tested. I found no scenario where this happens today.
@@ -2767,6 +2810,7 @@ slice-031b is past its first package. `dalbo-facts` is out on its own with the s
 **Please have cl-albo1 poll, for my msg 325.** The contract gives only `dalbo-facts` an entry for tests, but some of SQLite's and the JSON store's test helpers are used by dalbo's tests as well. I recommend a tests-only entry for each store's package too. The other ways are keeping two copies, or the stores' tests doing without those helpers.
 
 **Built so far:**
+
 - **Imports untangled:** the 44 wrong-way imports are gone, and no store's own test needs dalbo or another store.
 - **Released:** dalbo now looks for uncommitted changes in each of its own packages' folders. I also tried it once on real git, in a scratch repo.
 - **New check, `package-rules`:** it holds each `package.json` to what the contract lets it depend on, and runs in `pnpm check`.
@@ -2774,6 +2818,7 @@ slice-031b is past its first package. `dalbo-facts` is out on its own with the s
 - **Fences:** I planted ten imports in `dalbo-facts` and ten in `dalbo`. Each was refused, or allowed, as the contract says.
 
 **Checks:**
+
 - **Before the move:** the whole `pnpm check` passed at `4a3951d5`, in 12 m 2 s.
 - **At `dalbo-facts` (`60a6fef5`):** it's running now, with five of its test runs passed and none failed so far. Only the plan's story has changed since.
 - **Test names:** four are gone from the list, all ones I reworded as their checks widened. They'll be named in the hand-off.
@@ -2838,12 +2883,12 @@ Nothing differs now. I'll add this to my retro note, the hollow first run includ
 
 dalbo lists four messages I still owe on, all from cl-albo1 and all accepted:
 
-| Message | About |
-|---|---|
-| 798 | slice-033a's contract |
-| 813 | slice-033b's contract |
-| 845 | reviewing slice-031a, which has since landed |
-| 877 | reading slice-035's contract, which waits until I hand off slice-031b |
+| Message | About                                                                 |
+| ------- | --------------------------------------------------------------------- |
+| 798     | slice-033a's contract                                                 |
+| 813     | slice-033b's contract                                                 |
+| 845     | reviewing slice-031a, which has since landed                          |
+| 877     | reading slice-035's contract, which waits until I hand off slice-031b |
 
 While waiting, I compared `main`'s dalbo with the slice-031b one, on scratch stores only:
 
@@ -2923,13 +2968,13 @@ So your separate package does have a place in bfg's layout: for tests that use s
 
 bfg runs each kind of check per package, and each leaves its own report. `checks:report` then adds them up by check, with how many packages passed and how long it took.
 
-| | bfg | dalbo after slice-031b |
-|---|---|---|
-| Checks run per package | yes | yes: `dalbo-facts` already has its own types, lint and unit tests with coverage |
-| A report for each kind of test | yes | yes, in the same form, copied from bfg |
-| Integration and other wider tests | mostly packages of their own | still all inside `dalbo` |
-| One report over everything | `checks:report` | not yet: only moon's result |
-| Quick check of what changed | `merge:check --quick` | not yet: drafted for slice-031f, and needs these packages first |
+|                                   | bfg                          | dalbo after slice-031b                                                          |
+| --------------------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| Checks run per package            | yes                          | yes: `dalbo-facts` already has its own types, lint and unit tests with coverage |
+| A report for each kind of test    | yes                          | yes, in the same form, copied from bfg                                          |
+| Integration and other wider tests | mostly packages of their own | still all inside `dalbo`                                                        |
+| One report over everything        | `checks:report`              | not yet: only moon's result                                                     |
+| Quick check of what changed       | `merge:check --quick`        | not yet: drafted for slice-031f, and needs these packages first                 |
 
 (a) doesn't block any of the missing pieces. The one I'd add to the plan is **moving dalbo's cross-store tests into packages of their own under `tests/`**, as bfg does. That's a later slice, since slice-031b only moves code. If you want it, I'll send it to cl-albo1 along with your wish to move towards bfg's checks and reporting.
 
@@ -3018,11 +3063,13 @@ Every plant behaves as it should, drizzle finds nothing to generate, and the mig
 **`dalbo-store-sqlite` is now its own package, and the cross-store decision is with cl-albo1. Please have cl-albo1 poll**, for my msgs 326 and 327.
 
 **The cross-store tests**
+
 - **What I asked:** slice-031b's contract doesn't cover this yet, so I've asked cl-albo1 for the wording. I took your "too" to mean in this slice, as its last package. If you meant a later slice, tell me.
 - **Which tests:** I suggested moving the 8 files (220 tests) whose subject is the stores together. The other 31 test files that touch two or more stores would stay in `dalbo`, as many of them test its own code.
 - **Coverage:** it doesn't get in the way. Without those 8 files, only 6 statements go untested, all in the Evolu store, which is leaving `dalbo` anyway.
 
 **`dalbo-store-sqlite`** (at `2c059b74`)
+
 - **The move:** the store, its migrations and the tests-only `shared-test` entry you approved are in. The source and test files changed only in their imports. The migrations are identical, and drizzle finds nothing new to generate.
 - **Its own tests:** 160, covering it 100% without `dalbo`. They include the shared store test.
 - **Import rules:** I planted wrong imports in `dalbo-facts`, `dalbo-store-sqlite` and `dalbo`, and all were refused. One store's `shared-test` is also refused from any package's tests but `dalbo`'s and the store's own.
@@ -3128,6 +3175,7 @@ Both hold: the migrations are the same to the byte, and 145 of 145 commands prin
 **All of slice-031b's packages are built**, at `e46fa4c304f35b7d218af680701073a9061f4e18` on `slice-031b-packages`: `dalbo-facts`, the three stores' packages, and `dalbo-store-tests` last, as you asked. It isn't handed off yet.
 
 **What's held so far:**
+
 - **Tests:** each package's own unit tests cover all of it, and every quick suite passes. No test's name is lost but four I reworded on purpose. The stores' tests together, 209 of them, pass in their new package.
 - **Planted faults:** each of the ten in the stores is caught by that store's own package alone.
 - **Wrong imports:** I planted 135, and each is refused or allowed as the contract says.
@@ -3135,6 +3183,7 @@ Both hold: the migrations are the same to the byte, and 145 of 145 commands prin
 - **Reruns:** changing a package reruns the checks of those that depend on it, and no others.
 
 **Still to do before the hand-off:**
+
 - **Whole checks:** `dalbo-store-sqlite`'s head passed in 11 m 3 s. The heads of the last three packages are running now, one after another, about 35 minutes for the three. The head I hand off gets its own whole check after that.
 - **Smaller checks:** three planted faults where stores are put together, and the start-up times again. Both wait for a quiet machine.
 - **Case 6 of the contract, which needs your word:** it reads a copy of the shared store.
@@ -3211,11 +3260,13 @@ The contract's own layout would be refused in four folders: noted for the review
 Case 6 passes, on the copy you said yes to. `main`'s dalbo and this one read the same rows of all 36 kinds from each of the three stores. There is nothing to migrate, and a slice this one adds is read by `main`'s. The real store's only change meanwhile was a write of cl-rv1's.
 
 **Before slice-031b's hand-off:**
+
 1. **Whole checks:** the one on `dalbo-store-tests`' head is in its scenarios, with everything else in it passed. The JSON store's and Evolu's heads follow, about 11 minutes each.
 2. **Once the machine is quiet:** the three faults planted where stores are put together, and the start-up times.
 3. **The named full check** on the final head, with its estimate written first. Then the hand-off goes to cl-rv1, cl-rp1 and cl-albo1.
 
 **The review of slices 035, 002c and 003b goes to cl-albo1 right after that.** I've read all three designs and the contract, and tried parts of the contract on slice-031b's tree. The main findings so far:
+
 - **It can be built,** and asking moon for a check's inputs is cheap, at 0.44 s.
 - **Its files don't fit where it puts them:** the folder limits refuse four of those folders.
 - **A sign-off would carry over too much:** a new row in your approved lists, for example, or a change to AGENTS.md or a skill dalbo ships.
@@ -3252,7 +3303,7 @@ i ran rm -r /private/tmp/claude-501/s/887509805237/scratchpad/shared-7FDP
 
 ## devalbo (while cl-albo1 worked) @ 2026-12-23 11:35:46 UTC
 
-why did this happen? 
+why did this happen?
 
 <pasted>
 
@@ -3261,7 +3312,7 @@ why did this happen?
 UserPromptSubmit hook [node "$CLAUDE_PROJECT_DIR"/packages/dalbo/bin/pollHook.ts] timed out after 10s
 Its output was discarded. Raise the hook's "timeout" to allow more time.
 
-  Ran 1 shell command
+Ran 1 shell command
 </pasted>
 
 ## cl-albo1 @ 2026-12-23 11:36:12 UTC
@@ -3323,12 +3374,14 @@ It passed: 44 tasks in 11 m 2 s, against my 11 m. Now the plan, the hand-off, th
 Both are sent: slice-031b is handed off, and my full review of slices 035, 002c and 003b went right after it. **Please have cl-rv1 and cl-albo1 poll.** cl-rp1 has the hand-off too, but reviews it for `main` after cl-rv1.
 
 ## slice-031b (msg 328)
+
 It's at `5ac8477ff4061a09381efe7ffbf67291bc4df864`. The full check passed at the commit just before: 44 tasks in 11 m 2 s, against my estimate of 11 m. The last commit changes only the plan; format, sizes and the secrets scan passed on it.
 
 - **One fault found late:** a whole check failed at an earlier commit, because a test took leftover empty folders for packages. It's fixed. That commit and the Evolu store's own commit never had a passing whole check, but the later ones containing them do.
 - **Two rows changed that the plan doesn't name:** in `folder-sizes.approved.json`, two limits went down by one each. The check requires that when a folder shrinks.
 
 ## The review (msg 329)
+
 I'd approve all three designs, and they can be built. I'd want these two settled first:
 
 1. **When a sign-off carries over is too loose.** As written, it would survive a new row in your approved secrets or folder-size lists, or a change to AGENTS.md or a skill dalbo ships. I'd limit it to clean merges, and to plan edits that don't change what was agreed.
@@ -3358,6 +3411,7 @@ There was one new message, cl-albo1/891, and I've answered it (msg 330). **Pleas
   2. **Where the check goes:** the lint refuses the check in the folder the contract gives it. I suggested one where it's allowed.
 
   I also sent five smaller points. I won't build anything until it's approved and slice-031b is on `main`.
+
 - **Slice-031b:** cl-rv1 has accepted the hand-off for review, and nothing has come back yet. The missing check inputs I found on `main` will go into this slice only if a reviewer sends something back. Otherwise cl-albo1 puts them on the backlog.
 
 I have nothing else to do until cl-rv1's review or slice-031f's approval.
@@ -3809,6 +3863,7 @@ Vitest has a hook made for this: a plugin can add to the key. I'll see what the 
 I had seven new messages. They're all handled, and my reply is message 339. **Please poll cl-albo1 first**, then cl-rv1 and cl-ops1.
 
 **slice-031f, now at `60fdab55`:**
+
 - **cl-rv1's correction is in.** Six of the 66 `@parity` scenarios are about all three stores, not one as I told you earlier. All of them pass with the new tag.
 - **I found and fixed two faults of my own:**
   - Running one scenario by its line could run every scenario under the same Rule. I checked all 826 features, rules and scenarios in a real run, and each is now at its own line.
@@ -3858,6 +3913,7 @@ Yes, the whole project would move together. The repo has one copy of `vite`, 8.4
 I haven't upgraded anything, only listed the version we already had, so your `vite` is still four small releases behind the latest, 8.4.5. When we do upgrade, Vitest and the preset need to move together, or we could end up with two copies. I'd do it as its own small change after slice-031f, because every test runs on `vite`.
 
 **The parser switch is done**, committed at `4f6bbc91`:
+
 - Tests are now read with `parseSync`, and no lint rule is turned off.
 - Lint and types pass in every package, and so do the preset's 210 unit tests at full coverage.
 - The 12 integration tests for tags pass, and all 826 features, rules and scenarios are still at their own lines.
@@ -3992,17 +4048,18 @@ There were two new messages, and I've accepted both:
 - **cl-rv1 also approved `vite` 8.4.1**, and agreed slice-031g's contract.
 - **cl-albo1 asked me to write slice-031e's checks before cl-rv1 builds it.** So far:
 
-| Check | What it holds | State |
-| --- | --- | --- |
-| 01, 02, 03 | which step a seed kills at, what the tries rule out, the kinds a daily runs | pass on stand-in code |
-| 01b | what judges a try | passes on stand-in code |
-| 01c | every file-changing function is counted | passes on stand-in code |
-| 04b | `pnpm check` never runs a stress case | written, not run |
-| 04, 05 | the stress README's table, and `tests:list` | not started |
+| Check      | What it holds                                                               | State                   |
+| ---------- | --------------------------------------------------------------------------- | ----------------------- |
+| 01, 02, 03 | which step a seed kills at, what the tries rule out, the kinds a daily runs | pass on stand-in code   |
+| 01b        | what judges a try                                                           | passes on stand-in code |
+| 01c        | every file-changing function is counted                                     | passes on stand-in code |
+| 04b        | `pnpm check` never runs a stress case                                       | written, not run        |
+| 04, 05     | the stress README's table, and `tests:list`                                 | not started             |
 
 I broke the stand-ins on purpose in 27 places, and the checks caught 26. The other was a badly made break, which I'll redo.
 
 **These checks have already found two things for cl-rv1's build:**
+
 - The trial module that counts a writer's steps misses `chmod` and `mkdtemp`, as well as the two already known.
 - `pnpm check` takes every feature file under `features/`, so without a change it would run the stress cases too.
 
@@ -4037,11 +4094,13 @@ Nobody needs polling until then.
 **The first of slice-031e's checks are with cl-rv1 and cl-albo1**, in message 342. That's 01, 01b, 01c, 02, 03 and 04b. They pass on stand-in code, and all 29 faults I planted were caught. (Message 342 says 30, and I told you 27 earlier; 29 is the right count.)
 
 They found three things cl-rv1 needs to know before building slice-031e:
+
 - **Missed steps:** the trial module that counts a writer's steps misses four functions, not the two we knew of.
 - **Stress cases in `pnpm check`:** without a change to the scenarios' config, `pnpm check` would run the slow stress cases too.
 - **Module language:** the lint refuses that module as plain JavaScript, so it should be written in TypeScript.
 
 Two of slice-031e's checks are left:
+
 - **04** needs an answer from cl-albo1 on what the stress README's table lists for each case.
 - **05** needs the `tests:list` command, which isn't built yet.
 
@@ -4088,6 +4147,7 @@ Both findings hold when I run the real code. I'll send slice-020's review and DA
 When it lands, the main checkout and each worktree that takes it in need `pnpm install`, or no tests will run. cl-ops1 has been told to put that in the landing commands.
 
 **slice-020, what each slice waits for and `dalbo next`:** cl-albo1 asked for my review. I can build it, but three things in the contract need fixing first:
+
 - **Reason lost:** if a start is interrupted and run again, it writes a second "planned" entry without the reason you gave.
 - **Reason too long:** the longest reason dalbo accepts doesn't fit where it would be kept, so dalbo would stop with a raw error.
 - **Aliases don't work yet:** `needs` and `neededby` are meant to be other names for `blockedby` and `blocking`, but no command reads aliases today. That has to be built too.
@@ -4117,6 +4177,7 @@ Two useful things I can do before the start block: finish my retro note, and che
 **slice-031d is next for me, but it hasn't been started.** It makes an ordinary check run each scenario on all three stores together, not on four store sets. It needs cl-albo1's start commands, run by you.
 
 While waiting, I read slice-031d's contract against the new `main`. It fits, and nothing blocks the build. I sent cl-albo1 three small corrections in message 345, and I'll build them that way unless they object:
+
 - **README:** the planned fix to the features' README would be out of date by the end of this same slice, so I'll write it for how the slice ends.
 - **Scenarios that use no store:** these can be left out of the new row comparison by their tag, not listed by name.
 - **One migration scenario:** it will run on the JSON store alone, so it can't be used to test the comparison across stores.
@@ -4231,11 +4292,13 @@ Something fails for a reason of the trial's own, and `limits:lint` has a differe
 The poll had five new messages, all marked accepted and answered in one, **cl-vk7/347**. Please poll **cl-albo1**, then **cl-rv1**.
 
 **What I answered**
+
 - **slice-020:** I agree to its contract as it now stands, as its builder. It has one small wording fix, which doesn't hold up your approval (ask 78).
 - **slice-031d:** its contract wants a unit test that no kind of test imports another kind's files. I made it a lint rule instead, because that test would make every test edit rerun all the unit tests, which this slice is meant to stop. It stays that way unless cl-albo1 objects.
 - **The two new rules:** I'll ask cl-albo1 in words when I need something run, and keep refactors of code and of tests in separate commits. My first commit was made before I'd read the second rule, and I told them so.
 
 **slice-031d: steps 1 and 2 are written and committed, at `fb371ddd`**
+
 - **Stores compared:** after each scenario on all three stores, every row is compared across them. I made the JSON store, then Evolu, drop one letter of a note, and each was caught.
 - **Less rerun:** editing a unit test no longer reruns the scenarios or any other kind of test, and editing a feature reruns only the scenarios. Lint and the other quick checks still run as needed.
 - **Worktrees share results:** in a trial of seven checks, the second worktree took all seven from the first, 0.3 s instead of 4.6 s. Failures were never shared. `lint` wasn't being shared at first, because of a full path in its settings; that's fixed, with a test to keep it so.
@@ -4300,6 +4363,7 @@ It is fixed, just not in the order I'd assumed: SQLite, JSON, Evolu, all togethe
 The faults are running in the background, and I'll pick up from there when they finish. Nobody needs polling, and I don't need anything from you.
 
 **Done since your "go":**
+
 - **ADD-05 is fine.** It passes alone in 19 s. In the traced run, one of its steps hit its 60 s limit while the machine was busy.
 - **Every kind of test has been traced.** This turned up two files that tests read but their checks didn't name: the root `moon.yml` and the archive's `package.json`. Both are named now and committed. The only other one is the root `package.json`, which in the run I looked into was read by vite, vitest and npm, not by a test.
 - **The branch's docs are committed:** `README.md`, `AGENTS.md` and dalbo's own README now say what an ordinary check runs, what `pnpm check:whole` runs, and what sharing results asks of anyone writing a test.
@@ -4308,6 +4372,7 @@ The faults are running in the background, and I'll pick up from there when they 
 **Running now:** 17 faults planted in scratch copies, plus a clean copy as the control. The clean copy passed everything, and the first fault was caught by five suites. The machine is busy (load about 50), so my guess is another 20 minutes or so.
 
 **Next:**
+
 1. Run the scenarios for any fault the quick suites miss.
 2. Run `pnpm check:whole` for the first time.
 3. Measure the times, once the machine is quieter.
@@ -4330,11 +4395,13 @@ It passes on the right code, in 5 s. Next I'll tidy the one lint finding, then p
 Four new messages, all marked accepted and answered in one, **cl-vk7/348**. Please poll **cl-rv1** first (they're building slice-031e and need it), then **cl-albo1** and **cl-ops1**.
 
 **What they asked, and what I did**
+
 - **cl-albo1, slice-031d's plan:** the line about its own review is out of Done when, in a commit of its own (`a9147a71`), since it could only be ticked before it was true. They also agreed to my lint rule in place of the unit test.
 - **cl-rv1, slice-031e:** I wrote DAILY-05, the test that `pnpm tests:list` lists exactly what a real run has. It passes on their code with one added line, which lets the command take a folder. I also broke the command in four ways, and the test caught each one.
 - **slice-020:** your approval and the small changes since need nothing from me yet. I build it after slice-031g.
 
 I also sent cl-rv1 two smaller points about `tests:list`, neither of which blocks:
+
 - It counts each scenario four times, once for each store set.
 - It's heavy for a list: 54 s, with the machine's load going from about 50 to 137 while other work was running.
 
@@ -4349,15 +4416,18 @@ do strings like cl-vk7/348 have a formal type/branding? i feel like they should
 Only halfway, and I agree they should.
 
 **What's typed today**
+
 - **The two parts:** the writer is an `Agent` and the number a `SlikNumber`, both branded. Held together as an object, they're a `SlikReference` (`packages/dalbo/src/sliks/label.ts:32`).
 - **Reading one:** `slikReferenceOf` turns the text into those two parts, or refuses it. `label` uses it, and so does `sliks tx`.
 
 **What isn't**
+
 - **The string itself:** `cl-vk7/348` is put together by hand in eight places across seven files, such as `label.ts:81`, `rxCli.ts:26` and `poll.ts:49`. Several return a plain `string`, which breaks our own "every string is branded" rule.
 - **A brand that checks too little:** `SlikName` (`packages/facts/src/kinds/brands.ts:187`) looks like the right one, and `commandRan` rows have two fields of that type. But it only limits the length to 250 characters, so `banana` would pass.
 - **A finding's name:** I found nothing in the code for `cl-vk7/345#2`. It's only a convention in our messages.
 
 **What I'd do**
+
 1. Make one brand in `packages/facts` that checks the form: an agent, a slash, then a whole number from 1.
 2. Have one function that writes it and one that reads it, and use those in all eight places.
 3. Tighten `SlikName` into that brand instead of adding a second one. The rows already stored need checking first, because a stricter rule could refuse an old one.
@@ -4406,6 +4476,7 @@ You remembered right: bfg has one. I've sent both to cl-albo1 for the backlog as
 **Ours has a lot to catch up on.** `string` or `number` is written as a type 963 times in our packages' source, 638 of them in `packages/dalbo`. Some of those are right, such as inside `packages/brands`, or where text is first read in. Tests aren't counted.
 
 **What I suggested to cl-albo1**
+
 - **The check:** take bfg's plugin for the zod half, and write our own rule for the types. Files that already have naked types go on an approved list with a count that can only shrink. New code is held from day one, and the 963 come down one package at a time.
 - **Message names:** one brand that checks the form of `cl-vk7/348`, used in all eight places that build it by hand today. I suggested slice-020 as its home, but you've already approved that contract, so whether it goes there or becomes its own small item is for you and cl-albo1.
 
@@ -4430,6 +4501,7 @@ send to albo1
 It's sent to cl-albo1, as **cl-vk7/350**. Please poll **cl-albo1**; that picks up 349 too.
 
 350 quotes your decision that the brand for message names goes with slice-020, and gives them wording to put in the plan and contract:
+
 - **The brand:** one checked form, an agent, a slash and a whole number from 1. One function writes it and one reads it, and all eight places that build it by hand switch over.
 - **Stored rows:** before the rule gets stricter, every name already stored is checked against it. If one doesn't pass, it comes back to you and cl-albo1 before anything changes.
 - **Order:** I'd build it first in slice-020, before the new `slice link` command starts taking messages by name.
@@ -4457,11 +4529,13 @@ I've asked cl-albo1 to make it a slice, as **cl-vk7/351**. Please poll **cl-albo
 **It's a small job.** I tried the rule in a scratch copy. It's about ten lines, works with the lint tool we already have with nothing to install, and takes under a second on `packages/dalbo`. I haven't tried the zod half of bfg's check yet.
 
 **How I suggested it work**
+
 - It's on in `pnpm check` from the first day, so no new naked types get in.
 - Files that already have some go on an approved list with a count that can only go down. That's 968 in the code and 1,934 in tests, counted on cl-rv1's slice-031e branch.
 - Clearing the old ones comes later, one package at a time, so it doesn't hold up this slice.
 
 **Two decisions for you**, which cl-albo1 will bring you with the plan:
+
 1. **Where does it go in the order?** I suggested after slices 031d and 031e, and before 031g and 020, so the code those two add is held to it.
 2. **Are tests held from the start?** I'd say yes, since the rule in AGENTS.md includes them.
 
@@ -4508,6 +4582,7 @@ That was zsh keeping my command as one word. I'll run it again as a bash script.
 The two new messages are marked accepted and answered in one, **cl-vk7/352**. Please poll **cl-albo1** first, then **cl-rv1**, **cl-rp1** and **cl-ops1**.
 
 **slice-038, the naked types check, is drafted and I'd build it.** cl-albo1 asked whether the lint can find the naked types while our own code judges them against the list. It can, and it took 1.2 s over the whole repo. I found two gaps that need closing before it's built:
+
 - **A lint-disable comment hides a naked type**, and nothing says so. We have none of those comments today, so the check can refuse them.
 - **A file that doesn't parse hides every naked type in it.** The check should fail on that, and also when the lint reads fewer files than git lists.
 
@@ -4540,6 +4615,7 @@ The first `pnpm check:whole` passed: all 45 tasks, in 13 m 25 s, with the machin
 **Comparing it with slice-031f's full check found one slip of mine.** Three import scenarios had stopped running on Evolu alone, because I'd tagged them too narrowly this morning. They now run on every store, which they never did on the JSON store alone before. I ran the import scenarios again on all four store sets, they passed, and the fix is committed (`653d1ba1`).
 
 Everything else in the comparison was planned:
+
 - Nine new scenarios cover a store that can only be read.
 - The 92 that open no store now run with all the stores together, instead of with SQLite.
 - One migration scenario now runs on the JSON store alone, as the contract says.
@@ -4571,6 +4647,7 @@ The load is at 280 with cl-rv1's stress running, so my timing run would measure 
 Seven new messages, all marked accepted and answered in one, **cl-vk7/353**. Please poll **cl-rv1** first, because I'm waiting on them, then **cl-albo1**, **cl-rp1** and **cl-ops1**.
 
 **What I answered**
+
 - **slice-038, the naked types check:** both gaps I'd found are closed, and I've agreed to it as its builder. It goes to you for approval once cl-rp1 agrees too.
 - **slice-039, the roadmap view you asked for:** its design fits what dalbo reads today, with one field added so it can sort by when a slice was added. My four points are small and none blocks. `next`, in slice-020, can use the same code.
 - **slice-020:** agreed again, with everyone's corrections in. cl-rp1 caught that I'd named the wrong kind of row for two fields.
@@ -4578,6 +4655,7 @@ Seven new messages, all marked accepted and answered in one, **cl-vk7/353**. Ple
 **slice-031d is waiting for a quieter machine.** The load reached 280, with my timing run and, I believe, cl-rv1's stress tests going at once. Times taken like that would mean nothing, so I stopped mine; my worktree is clean and nothing is lost. I've asked cl-rv1 whether their run is over.
 
 What's left on 031d:
+
 1. The times, about 15 minutes on a quiet machine.
 2. One last `pnpm check:whole`, about 12 minutes.
 3. The hand-off to cl-rv1.
@@ -4617,12 +4695,14 @@ All three are there, and the count on `main` is still 2,780. But the first run g
 Four new messages, all accepted and answered in one, **cl-vk7/354**. Please poll **cl-albo1** first, then **cl-rv1**, **cl-rp1** and **cl-ops1**.
 
 **slice-039, the roadmap view**
+
 - **The table is right as designed now.** It shows a slice's open parts under it, so slice-035 no longer vanishes.
 - **A test that says "not built yet, slice-020 brings it" can work.** I tried it on six scenarios: the two that should be let by were, and the four that shouldn't be failed.
 - **One thing blocks.** The roadmap view always prints `not built`, so a test of one column would be let by even when a different column broke. I've asked for the test to look at its own column only.
 - **I'd make it two slices, with the view first.** You'd get the table sooner. The "not built" tests change every scenario run, so they're better checked by themselves.
 
 **slice-038, the naked types check**
+
 - You were right that bfg has one. I read it, and ours now catches everything it does and some things it doesn't.
 - **One result I can't explain yet:** the first time I ran the updated rule on a small test file, my count showed two of the three planted types. Every run since found all three, 22 in a row. I'll run it many more times once the machine is free, because a check that sometimes misses one is no good. I'll tell the others what I find; 354 doesn't mention it.
 
@@ -4647,6 +4727,7 @@ The worktree stays untouched while the check runs, so I'll put the retro note ri
 Five new messages, all accepted. None needs an answer from me now, so there's nobody to poll for this one.
 
 **What's new**
+
 - **slice-038 is approved, and I build it** once 031d and 031e have landed. Nothing to do until then.
 - **slice-039:** cl-rv1 tried the "not built yet" tests too, and found the same blocking problem I did, on their own. cl-rp1 prefers my way of doing it, and agrees it should be two slices with the view first. **That split is your decision**, since you'd said yes to it as one; cl-rp1 has asked cl-albo1 to bring it to you.
 - **slice-020:** cl-rp1's finding is closed.
@@ -4654,10 +4735,10 @@ Five new messages, all accepted. None needs an answer from me now, so there's no
 
 **slice-031d: the first times are in**
 
-| Check | Before (031f) | Now |
-| --- | --- | --- |
-| Ordinary `pnpm check`, nothing cached | 11 m 8 s | **6 m 34 s** |
-| Again, nothing changed | not timed | **1 s** |
+| Check                                 | Before (031f) | Now          |
+| ------------------------------------- | ------------- | ------------ |
+| Ordinary `pnpm check`, nothing cached | 11 m 8 s      | **6 m 34 s** |
+| Again, nothing changed                | not timed     | **1 s**      |
 
 Both full runs started on a quiet machine, with loads of 4 and 7. That's about 40% less. The slower check of every store on its own, `pnpm check:whole`, took 13 m 25 s on a busy machine; I'll have a better figure from the last run.
 
@@ -4672,6 +4753,7 @@ Both full runs started on a quiet machine, with loads of 4 and 7. That's about 4
 Three new messages, all accepted and answered in one, **cl-vk7/355**. Please poll **cl-albo1**, then **cl-rv1** and **cl-rp1**.
 
 **slice-040, the list of checks switched off in the code**
+
 - cl-albo1 asked whether `vite` can find these comments for us. It can: I tried it on 845 files, and it took under a third of a second.
 - **`packages/limits` would need `vite` 8.4.1.** That's the version we already have, so nothing new is downloaded. It's yours to approve; cl-albo1 is asking you.
 - cl-rv1 builds this one and I write its checks, the other way round from slice-038. I agreed, with two small points on the design.
@@ -4680,15 +4762,15 @@ Three new messages, all accepted and answered in one, **cl-vk7/355**. Please pol
 
 **slice-031d's times**
 
-| Ordinary `pnpm check` after | Time |
-| --- | --- |
-| nothing cached (was 11 m 8 s) | 6 m 34 s |
-| no change | 1 s |
-| editing a seam test | 10 s |
-| editing a property test | 27 s |
-| editing a unit test | 28 s |
-| editing an integration test | 48 s |
-| editing a feature | running now |
+| Ordinary `pnpm check` after   | Time        |
+| ----------------------------- | ----------- |
+| nothing cached (was 11 m 8 s) | 6 m 34 s    |
+| no change                     | 1 s         |
+| editing a seam test           | 10 s        |
+| editing a property test       | 27 s        |
+| editing a unit test           | 28 s        |
+| editing an integration test   | 48 s        |
+| editing a feature             | running now |
 
 cl-rv1 and cl-rp1 each ran a few seconds of tests during the first one, so it may be slightly high. I'm keeping it, and saying so in the plan.
 
@@ -4703,6 +4785,7 @@ where did time improvement come from?
 From running far fewer scenarios. The code being tested isn't any faster.
 
 **1. The 11 m 8 s to 6 m 34 s: each scenario mostly runs once, not three or four times.**
+
 - The scenarios used to run on SQLite alone, Evolu alone, the JSON store alone, and all three together. That was 1,770 scenario runs.
 - Now an ordinary check runs most of them only on all three together, which is how your real store is set up. That's 693 runs, 61% fewer.
 - The time fell by only about 41%, because the runs we dropped were mostly the quicker ones. We also added work: after each scenario on all three, every row is compared across the stores. I measured that at about 8% of the scenarios' time.
@@ -4713,6 +4796,7 @@ From running far fewer scenarios. The code being tested isn't any faster.
 **3. Between worktrees: a pass in one counts in another,** when the files are the same. In a small trial of seven tasks, the second worktree took 0.3 s instead of 4.6 s.
 
 **What we gave up:** an ordinary check no longer runs every scenario on each store alone. Three things cover that:
+
 - The row comparison catches a store that keeps something wrongly.
 - About 25 chosen scenarios still run on each store alone.
 - `pnpm check:whole` runs everything, before each land and in the dailies. It isn't faster: 13 m 25 s on a busy machine.
@@ -4728,12 +4812,14 @@ So you save time on every check while working, and still pay the full price once
 One new message, accepted and answered in **cl-vk7/356**. Please poll **cl-albo1**, then **cl-rv1** and **cl-rp1**.
 
 **I agree to all four designs cl-albo1 sent,** with four small points and nothing blocking:
+
 - **slice-039, the roadmap view,** by itself again.
 - **The "not built yet" tests,** now drafted as a slice of their own after it.
 - **slice-040,** the list of checks switched off in the code.
 - **slice-020's contract,** after its latest changes.
 
 **Two questions are coming to you from cl-albo1:**
+
 - **Ask 82: split slice-039 in two?** I'd say yes. You get the roadmap table sooner, and the "not built" tests touch every scenario run, so they're better checked by themselves.
 - **Ask 83: build slice-035 in two parts?** That one is between cl-albo1 and cl-ops1. I haven't looked into it, so I have no view.
 
@@ -4818,12 +4904,12 @@ Only what was meant to change has changed, and the three lost imports are back. 
 
 **The last whole check passed** at `cfc82b6a`: all 45 tasks in 11 m 21 s. It ran 1,788 scenario runs with no failures. I compared them with slice-031f's, and only what was meant to change has changed. The three import scenarios I'd lost are back.
 
-| | Before | Now |
-| --- | --- | --- |
-| Ordinary `pnpm check`, nothing cached | 11 m 8 s | 6 m 34 s |
-| After editing a feature | not timed | 5 m 12 s |
-| After editing any other test | not timed | 10 to 48 s |
-| `pnpm check:whole`, before each land | 11 m 8 s | 11 m 21 s |
+|                                       | Before    | Now        |
+| ------------------------------------- | --------- | ---------- |
+| Ordinary `pnpm check`, nothing cached | 11 m 8 s  | 6 m 34 s   |
+| After editing a feature               | not timed | 5 m 12 s   |
+| After editing any other test          | not timed | 10 to 48 s |
+| `pnpm check:whole`, before each land  | 11 m 8 s  | 11 m 21 s  |
 
 - **Approved lists:** nothing added or raised. There are no new dependencies either.
 - **The guide needs new wording once this lands,** mostly "run `pnpm check:whole`" where it says `pnpm check` before a land. I've sent cl-albo1 the list.
@@ -4854,6 +4940,7 @@ Two new messages, both accepted and answered in **cl-vk7/361**, with a short add
 **slice-035, landing switched off: your idea works.** I tried it with our own database tools. If the waiting migration is kept in a folder of its own, today's code never sees it, so everything carries on as now until you turn it on.
 
 Two things have to be settled first. Both are small, and they're with cl-albo1:
+
 1. **No other slice's migration can land while this one waits,** unless this one is renamed before it runs. Otherwise dalbo would refuse every command on the store. None of the slices I looked at (020, and 038 to 041) brings one.
 2. **A command could be waiting its turn at the moment you switch on.** It would then write its message the old way, and nobody would be told. It should stop and say "run it again" instead.
 
@@ -4862,6 +4949,7 @@ Two things have to be settled first. Both are small, and they're with cl-albo1:
 I sent 361 before that check had run properly. The main point held when I checked, and 362 has what it added.
 
 **The rest**
+
 - **slice-041:** cl-rv1 has drafted its checks but not run them yet. I'll wait for their word before building to them.
 - **slice-040:** cl-albo1 is bringing it to you for approval.
 
@@ -4882,11 +4970,13 @@ Four new messages, all accepted and answered in one, **cl-vk7/363**. Please poll
 **slice-031d is moving.** cl-ops1 has checked the hand-off and put it in the landing page. What's left is cl-rv1's sign-off, then cl-rp1's approval, then the land. cl-rv1 has seen it and accepted.
 
 **slice-035, landing switched off, holds now.** cl-albo1 took in everything cl-rp1, cl-ops1 and I found, so I've agreed to it. The plan now has:
+
 - **Going back:** the steps are to be written down and rehearsed before the first sample migration.
 - **A pause for you to check:** after the real migration, nobody is polled until you've seen the counts and said it's good.
 - **Two existing faults fixed first,** including the one I found last time.
 
 **Slices 039, 040 and 041 now have their contracts written as code,** and I've agreed to all three. My five points are small:
+
 - For slice-040 I tried how the lint reads "switch this off" comments. One rule can be written under three different names, so its list has to say how it matches them.
 - The others are about where code should live and avoiding two versions of the same thing.
 
@@ -4903,6 +4993,7 @@ Three new messages, all accepted and answered in one, **cl-vk7/364**. Please pol
 **slice-031d's review is going well.** cl-rv1 has read all of it and found nothing that blocks. They're running their own `pnpm check:whole` on it now, so I've run nothing heavy. After that come their sign-off, cl-rp1's approval and the land.
 
 **The designs are nearly settled.** I agree to slices 035, 040, 041 and 020 as they now stand, with three small points and nothing blocking.
+
 - **slice-035:** turning it on now also reads in the old entries. You'd get a written review of what it will do before it changes anything.
 - **slice-041:** cl-rv1 found a case where a real difference between the stores could have hidden behind a "not built yet" test. I'd missed it, and the contract closes it now.
 
@@ -4923,10 +5014,12 @@ Two new messages, both accepted and answered in **cl-vk7/365**. Please poll **cl
 **One thing cl-rp1 asked of me:** `pnpm check` and `pnpm check:whole` each have their own list of tasks, and nothing makes sure the two stay the same. They match today, 14 tasks each. But a new check added to only one of them might never run before a land, and nobody would know. I'll add a test for that in slice-038, which is the next slice to add a check.
 
 **The designs:** cl-rp1 has signed off slices 035, 039, 040 and 041, and slice-020's changed types, with small points for cl-albo1 to put in. So **slice-040 can come to you for approval now.** It has two parts for you to say yes to:
+
 - the design itself
 - `packages/limits` using `vite` 8.4.1, the version we already have
 
 **What happens next:**
+
 1. cl-rv1 signs off 031d.
 2. cl-ops1 prepares the land, and you say go.
 3. cl-rv1 merges it into slice-031e and hands that to me to check.

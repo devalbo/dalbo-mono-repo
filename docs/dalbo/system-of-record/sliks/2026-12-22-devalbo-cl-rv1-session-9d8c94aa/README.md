@@ -4,7 +4,7 @@ From 2026-12-22 (04:05 UTC): cl-rv1's session, kept by cl-ops1 at the 2026-12-22
 
 **Kept here:** `transcript.md`, as it read on screen: devalbo's prompts, cl-rv1's questions and devalbo's answers, and cl-rv1's replies, in order, not cleaned up. Left out: tool calls and their output, system context, thinking. Replaced: devalbo's email addresses (every address but `git@github.com` and `noreply@anthropic.com`), name, and account ids; home-folder paths as `~`; the shell prompt's user and machine. Made by [`refresh-skein.py`](../refresh-skein.py), which runs [`extract-session.py`](../extract-session.py) with cl-rv1's name. **Withheld:** the raw data, which holds personal information, kept where it was captured; its lines and SHA-256 are in each row below.
 
-| Copied (UTC)     | Raw data: lines, SHA-256                                                 | Transcript SHA-256                                                 |
-| ---------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| 2026-12-23 00:25 | 6676, `6025fe0c20c64571bd9785a782d23eedc019cb3f4189a05a8355fcbb2307f292` | `3c6ce43c6202ec0f4d0bf94451ac1c13b4f671e2f85cfb772c64a4cd40d6792a` |
+| Copied (UTC)     | Raw data: lines, SHA-256                                                  | Transcript SHA-256                                                 |
+| ---------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 2026-12-23 00:25 | 6676, `6025fe0c20c64571bd9785a782d23eedc019cb3f4189a05a8355fcbb2307f292`  | `3c6ce43c6202ec0f4d0bf94451ac1c13b4f671e2f85cfb772c64a4cd40d6792a` |
 | 2026-12-23 18:21 | 13827, `cf4ce81bb45f5d2b43914eaa47b4ff65d0235020982fa486a94cd9e0c8df24a7` | `9ccefaa9a8359b8bd9c2580b8744905c2a80c611a56fe5d202d5d5297cd21ced` |

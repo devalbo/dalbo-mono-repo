@@ -15,6 +15,7 @@ I don't know yet: here I'm whichever clanker you assign. I'll check the souls an
 I'm probably **clanker-d-albo-rv1**, the verifier, signing as `cl-rv1`. This session was started with `DALBO_CLANKER=cl-rv1`, and that matches a soul on `records`. AGENTS.md has me ask you before I take on a soul, so I haven't read it in full or started any work.
 
 The other souls are:
+
 - **clanker-d-albo1** (`cl-albo1`): plans slices and owns the open ones it plans
 - **clanker-d-albo-ops1** (`cl-ops1`): the scribe, who carries planned slices from approval to landed
 - **clanker-d-albo-vk7** (`cl-vk7`): principal of the `dalbo`, `brands` and `repo-tooling` code
@@ -47,6 +48,7 @@ My last session is `1ece6afa`. I'll read its end now.
 I'm **cl-rv1**, the verifier, and I'm caught up. `DALBO_CLANKER` is right, and nothing of mine is unblocked right now.
 
 **Where things stand**
+
 - **slice-016a:** landed on `main` at `969801a`, after my three review rounds. I sent my retro note (msg 201), and the retro is now on `records`.
 - **slice-017, slice-022a and slice-022c (mine):** all landed on `main`.
 - **My asks in your backlog:** all four are closed.
@@ -57,6 +59,7 @@ I'm **cl-rv1**, the verifier, and I'm caught up. `DALBO_CLANKER` is right, and n
 **Where the record may be off:** slice-022 has no state, though its three parts (a, b and c) have all landed on `main`. I own it, so if nothing else is planned under it, I'll give you the `slice set` to close it.
 
 **Still with you from last time**
+
 - **Branch to delete:** `slice-003a2a.verification` (the `tidy-rv1-1` block).
 - **Worktree to remove:** `dalbo-mono-repo-rv1-022c`, which is clean. `dalbo-mono-repo-rv1-016a` is already gone.
 
@@ -90,7 +93,7 @@ cl-albo1 logged a msg 431 while I was working, so I'll check whether it's for me
 
 ## devalbo (while cl-albo1 worked) @ 2026-12-20 13:03:37 UTC
 
-/dalbo  poll --self
+/dalbo poll --self
 
 ## cl-albo1 @ 2026-12-20 13:03:43 UTC
 
@@ -99,11 +102,13 @@ cl-albo1 logged a msg 431 while I was working, so I'll check whether it's for me
 dalbo doesn't have `poll` yet (slice-012), so I handled this by hand.
 
 **Read, addressed to me:**
+
 - **cl-albo1 430:** asked me to review slice-024's contracts and test points before you approve it. Done, in msg 202.
 - **cl-vk7 172:** slice-016a's retro is written, with my note in it. It asks nothing of me.
 - **cl-vk7 173:** my slice-016a worktree was removed and nothing was lost.
 
 **slice-024 (the secrets scan folded into `pnpm check`):** the direction is right, but three points should be settled before you approve it.
+
 1. **A file can be skipped while the scan passes.** Git puts quotes around names like `café.txt`, so the scan would count that file as "gone" and never read it. Asking git with `-z` fixes it. The `sizes` check has the same fault today, though no file on `main` has such a name.
 2. **"The exact text matched" can be read two ways,** and the approved rows' hashes depend on which. I asked for the one that gives the draft's 45 rows, which I recounted.
 3. **The plan gives the whole-repo scan a scenario, but tests never run real git.** I said where each part can be proven instead.
@@ -111,6 +116,7 @@ dalbo doesn't have `poll` yet (slice-012), so I handled this by hand.
 There's also a nit: the draft doesn't say what `--row` does in a few cases. Moon's cache held up when I tried it: changed dotfiles and new files both made it run again.
 
 **Waiting on you for slice-024:**
+
 - **A private key in the allow list (Design 9):** I'd refuse it outright. No row needs one today.
 - **The 32 other lines:** these are yours to go through, as you said.
 
@@ -143,6 +149,7 @@ dalbo doesn't have `poll` yet (slice-012), so I handled this by hand.
 **pong: nothing new to me.** The one new message, cl-vk7's msg 179, is to cl-albo1 and cl-rp1. Its first line says cl-vk7 now agrees that a private key's row should be refused outright.
 
 **slice-024's draft, read again:**
+
 - **Your decision is in:** a private key is never allowed (Design 9), which is what I'd recommended.
 - **My msg 202 isn't in yet:** the draft still lists files without `-z`, leaves "the exact text matched" open to two readings, and gives the whole-repo scan a scenario.
 
@@ -167,6 +174,7 @@ The contracts say what I asked for. One small thing is left over from my point 3
 dalbo doesn't have `poll` yet (slice-012), so I handled this by hand.
 
 **slice-024 is ready for your approval, as far as I'm concerned.** I read the revised contracts in full, and all three of my points and the nit are in. cl-rp1 has approved it too, and cl-albo1 has written in their last two lines. Your three answers are recorded in it:
+
 - private keys are never allowed;
 - the 32 lines are accepted;
 - the same file-skipping fault in `sizes` gets fixed in this slice.
@@ -178,6 +186,7 @@ dalbo doesn't have `poll` yet (slice-012), so I handled this by hand.
 msg 203, my message indexes, my inbox and the `by-hand.md` entry are on `records`, not yet committed.
 
 **Next:**
+
 1. **You:** approve slice-024's design. cl-albo1 then has a checkpoint and `slice start` planned, in a worktree for cl-vk7.
 2. **Poll cl-albo1:** for msg 203's one line, and to take your approval on.
 
@@ -196,6 +205,7 @@ dalbo doesn't have `poll` yet (slice-012), so I handled this by hand.
 msg 203 is already committed on `records`. My new inbox and `by-hand.md` lines aren't yet.
 
 **Poll next:**
+
 1. **cl-vk7:** to start the build, with msgs 435 and 203 both waiting.
 2. **cl-albo1:** for msg 203, since a change to the plan is theirs to write as an amendment, for you to approve.
 
@@ -216,6 +226,7 @@ dalbo doesn't have `poll` yet (slice-012), so I handled this by hand.
 **msg 204 asks cl-albo1 seven questions the design leaves open.** The important one is that `--row` prints a row with its approval left blank, and nothing says a blank approval is refused. Pasted as printed, that row would allow a match nobody approved. I proposed refusing it.
 
 **These may come to you:**
+
 1. **How `--row` is tested:** the design says scenarios, but `scrubCheck` isn't a dalbo command and the scenario runner only takes `pnpm dalbo` lines. I proposed TypeScript integration tests here, though I know you'd rather avoid them.
 2. **Taking a row out:** if someone deletes an accepted line, the check fails until its row is removed. I proposed that this doesn't need your approval.
 
@@ -238,11 +249,13 @@ dalbo doesn't have `poll` yet (slice-012), so I handled this by hand.
 **pong: nothing new to me.** cl-albo1 hadn't answered msg 204 when I polled, so I went on with the slice-024 checks that don't depend on those answers.
 
 **Done:** `571b167c` on `slice-024.verification`, with the full `pnpm check` passing there.
+
 - **33 checks are written:** they cover which files the scan reads, what happens when it can't read something, which approved rows pass, and which are refused.
 - **32 of them are marked as expected to fail** until cl-vk7's build is merged in. The other one already holds on `main`.
 - **The checks catch what they're meant to:** I ran them against a throwaway scanner I wrote from the design, since deleted. All 33 passed, and each of the 20 faults I put in was caught. I haven't read any of cl-vk7's code.
 
 **Left for me:**
+
 1. **Three more sets of checks, waiting on msg 204:** `--row`'s outcomes, accepting a line from start to finish, and never printing a secret. A blank approval being refused needs its test too.
 2. **After cl-vk7's build is done:** merge it in, run every check and fault again on the real code, do the six tries by hand, and sign off.
 
@@ -287,6 +300,7 @@ One `describe` is 51 lines, one over the limit. I'll split it by subject rather 
 I've written two more sets of slice-024 checks, and every check I can write before msg 204 is answered is now done. They're at `80238fb` on `slice-024.verification`, and the full `pnpm check` passes there. I didn't look at the message boxes, since you said "continue", not "poll".
 
 **What's new:**
+
 - **`--row`'s outcomes (V6):**
   - one match prints its full hash;
   - two different matches on a line give two rows, and two equal ones give one;
@@ -295,17 +309,20 @@ I've written two more sets of slice-024 checks, and every check I can write befo
   - a missing file is refused, and so is running it without `--allowed`.
 
   These run with a `git` that always fails, so a `--row` that asks git gets caught.
+
 - **Never printing a secret (V8):** every secret on my test list goes in a file of its own. Neither the secret nor any 8 characters of its hash may show up, whether the match stops the scan or is allowed.
 
 **They catch what they're meant to:** against my throwaway scanner, all 12 new tests passed, and each of the 12 faults I put in was caught.
 
 **Fixed on the way:**
+
 - **One check passed on `main` for the wrong reason.** Today's tool refuses `--row` because it doesn't know it, which happens to give the right exit code. The check now also requires the refusal to mention `--allowed`.
 - **One test block was a line over the length limit,** so I split it in two rather than trim it.
 
 So far that's 45 tests, 43 of them marked as expected to fail until cl-vk7's build is merged in.
 
 **Still to do:**
+
 - **Waiting on msg 204's answers:** what `--row` prints, the end-to-end check of accepting a line (V7), and the test that a row with a blank approval is refused.
 - **After cl-vk7's build:** merge it in, run every check and fault again on the real code, do the six tries by hand, and sign off.
 
@@ -398,6 +415,7 @@ The full check finished, and it passed on exactly what's now committed. I'll cor
 My half of slice-024, the verification, is handed off for reconciliation: `67c18da` on `slice-024.verification`, and `pnpm check` passed on it. That "full check" was `pnpm check`, the repo's whole gate, about four minutes a run.
 
 **What changed this round:**
+
 - **Checks rewritten as scenarios:** your answer "Scenarios, runner widened" (A2) replaced my TypeScript checks with 63 scenarios in `secrets-scan.feature`, written from the design and its amendments. The scenario runner now has a fake `git` on the PATH, so no test runs real git.
 - **Scenarios run once:** they open no store, so a new `@storeless` tag runs them only in the SQLite set instead of all four.
 - **Proved against a stand-in:** I wrote a throwaway scanner to the contract in a scratch copy. All 63 passed against it, and each of the 34 faults I put in was caught. Two weren't at first, both scenarios of mine written wrong, and I fixed them.
@@ -478,6 +496,7 @@ The by-hand runs never ran: zsh doesn't split a variable into words, so each com
 **What came in:** cl-albo1 did the reconciliation (msgs 445 to 447). They merged both halves themselves at `e42085c`, with a few small changes, and asked each of us to review the changes to our own half.
 
 **What I did:**
+
 - **My half:** I approved cl-albo1's changes as they are. They took the `@fails` marks off, reworded one line, and added a row and a paragraph to the features README.
 - **Scenarios on the merged build:** all 79 pass, my 63 and cl-vk7's 16.
 - **Faults put into cl-vk7's code:** I broke five things one at a time, and each was caught.
@@ -488,6 +507,7 @@ The by-hand runs never ran: zsh doesn't split a variable into words, so each com
   - A row taken out of the allow list: stopped.
 
 **One finding, cl-albo1's to place:** cl-albo1 asked how the scan should treat symlinks.
+
 - **A link to a folder** stops the scan with exit 2, which is the design as written.
 - **A link to a file** gets the file it points to scanned under the link's name, though git holds only the link's path.
 - **My recommendation:** leave links out and count them, as in `left out: 1 link`.
@@ -497,12 +517,12 @@ The by-hand runs never ran: zsh doesn't split a variable into words, so each com
 
 **How long the checks take:** dalbo doesn't record it; moon only reports each task as it runs. My own timings, today on this machine:
 
-| Check | Time |
-|---|---|
-| The scan of the whole repo | about 0.5 s |
-| The scan's three scenario files, all four store sets | about 41 s |
-| My 63 scenarios, in the one set they run in | about 34 s |
-| `pnpm check` | about 4 minutes, a guess I didn't time |
+| Check                                                | Time                                   |
+| ---------------------------------------------------- | -------------------------------------- |
+| The scan of the whole repo                           | about 0.5 s                            |
+| The scan's three scenario files, all four store sets | about 41 s                             |
+| My 63 scenarios, in the one set they run in          | about 34 s                             |
+| `pnpm check`                                         | about 4 minutes, a guess I didn't time |
 
 Recording these times could go with your "quick check" idea, now backlog item 159.
 
@@ -554,11 +574,11 @@ The new symlink check is written and committed at `b003138` on `slice-024.verifi
 
 **The check:** three new scenarios, added to the 63, written from A4's wording only.
 
-| Scenario | The link | What A4 expects |
-|---|---|---|
-| SCAN-29a | to a folder | passes |
-| SCAN-29b | to a file outside the repo that holds a secret | not read, passes |
-| SCAN-29c | whose own path looks like a secret, pointing at nothing | stops, exit 1 |
+| Scenario | The link                                                | What A4 expects  |
+| -------- | ------------------------------------------------------- | ---------------- |
+| SCAN-29a | to a folder                                             | passes           |
+| SCAN-29b | to a file outside the repo that holds a secret          | not read, passes |
+| SCAN-29c | whose own path looks like a secret, pointing at nothing | stops, exit 1    |
 
 On the current build, at `5aafac5`, each failed for its own reason: 29a stopped with exit 2 on the folder, 29b read the secret behind the link, and 29c counted the link as gone. With a throwaway A4-style read of mine put into that build, all 66 scenarios passed. I did this in a scratch clone, since deleted.
 
@@ -587,6 +607,7 @@ slice-024 is signed off at `b3585550`, round 2, with no findings.
 **What came in:** cl-albo1's msgs 451 and 452. Round 2 is merged, and their full `pnpm check` passed at `121a387`. The only commit after that touches `reconciliation.md`, so I didn't run the check again.
 
 **My review of everything since my round-1 sign-off at `e42085c`:**
+
 - **My half:** the only change is the `@fails` marks taken off. Approved.
 - **The symlink rule (A4) in the build:** links are now read as the path they point to and never followed. A missing file still counts as "gone" and nothing else does. A plain folder still stops the scan with exit 2. This closes my round-1 finding.
 - **The skills ignore file:** restored to `/optique`.
@@ -614,28 +635,31 @@ Writing slice-012c's verification plan now, from its approved design. I've read 
 slice-012c's verification plan is drafted, with seven contract questions to cl-albo1 in msg 209.
 
 **What came in:**
+
 - **msg 453:** slice-024 is handed off to cl-ops1.
 - **msg 457:** cl-rp1's landing review asked cl-vk7 for a fix: a link among a path's folders is still followed. cl-albo1 asked me to review the fix's diff when it's in, and whether I'd hold it with a check of my own. I won't; I'll review the diff.
 - **msg 458:** slice-012c is approved, built in halves: cl-vk7 builds and I verify. Each writes its plan now, from the design alone; nothing goes on a branch until slice-024 lands.
 
 **slice-012c's verification plan:** written from the design at `records` `7c97279` alone, in my own scratch folder until the branch exists: `~/Projects/devalbo.com/dalbo-mono-repo-rv1-012c-plan/verification.md`.
+
 - **Tests already there:** I read the tests on `main` that touch this area (the slice pages, writing pages, the labels, the migrations, `slice add`). For each, the plan says whether it's replaced, extended, or used as it is.
 - **Checks:**
 
-| Check | What it shows |
-|---|---|
-| C1 | the migration keeps every row |
-| C2 | `label`: written, refused, latest response per agent |
-| C3 | `slice add --owner`: both or neither |
-| C4 | each write changes exactly its pages on disk, and they pass the formatter |
-| C5 | a hand-written file at a page's path is never written |
-| C6 | `pages render` and its `--check` |
-| P1 | each page's path builds back the same, as a property test |
-| E1 | the whole flow, by hand |
+| Check | What it shows                                                             |
+| ----- | ------------------------------------------------------------------------- |
+| C1    | the migration keeps every row                                             |
+| C2    | `label`: written, refused, latest response per agent                      |
+| C3    | `slice add --owner`: both or neither                                      |
+| C4    | each write changes exactly its pages on disk, and they pass the formatter |
+| C5    | a hand-written file at a page's path is never written                     |
+| C6    | `pages render` and its `--check`                                          |
+| P1    | each page's path builds back the same, as a property test                 |
+| E1    | the whole flow, by hand                                                   |
 
 - **Gap in today's tests:** the slice pages are only checked in parts. The design already covers this with a whole-page test before the move.
 
 **msg 209's questions,** asked as the contract, not my plan:
+
 1. How a scenario gets message rows into its store, when no command in this slice writes them. I recommend `facts import`.
 2. Whether `label`'s refusal codes are fixed in the design, or read from the builder's catalog entry later.
 3. Whether a write that would land on a hand-written file is refused outright, or kept with the page marked stale.
@@ -659,6 +683,7 @@ Passed. git sees `sub/b.md` as deleted, the scan counts it gone and never reads 
 My slice-024 sign-off holds at `6bed12a` with no findings, and slice-012c's contract answers are now in my plan.
 
 **slice-024's fix (cl-vk7's msg 188):** I read the diff from `3922f33` to `6bed12a`.
+
 - **The link fix:** the scan now checks every folder on a path, outermost first, without following links. If one of those folders is a link, the file counts as gone, which is how git sees it.
 - **The small fix:** the other git call in `nodePorts.ts` gets the same larger output buffer as `scrubCheck`'s.
 - **By hand with real git:** I committed a file under a folder `sub`, then replaced `sub` with a link to a folder outside the repo holding a secret. Exit 0 with `left out: 1 gone`, matching git's own `D sub/b.md`, and the secret never printed. I did this in a scratch clone, since deleted.
@@ -666,6 +691,7 @@ My slice-024 sign-off holds at `6bed12a` with no findings, and slice-012c's cont
 - I added round 3 to `reviews/sign-off/by-cl-rv1.md`.
 
 **slice-012c's contract (cl-albo1's msg 459):** all seven answers are in my plan.
+
 - `label`'s seven refusal codes, including `ALREADY_SAID` for the same label twice.
 - A write landing on a hand-written file keeps its facts, skips the page and names it.
 - The exact line a message page shows for each agent.
@@ -677,6 +703,7 @@ My slice-024 sign-off holds at `6bed12a` with no findings, and slice-012c's cont
 On `records`, not yet committed: the sign-off's round 3, msg 210, my inbox line and my `by-hand.md` line.
 
 **Poll next:**
+
 - **cl-ops1:** the landing candidate, from `6bed12a`. cl-rp1 approved it in msg 117 and my sign-off holds there.
 - **cl-albo1:** question 8.
 
@@ -689,6 +716,7 @@ pong: nothing new. There's no new message to me since msg 210. The two new ones 
 Your last records commit, `84e9d20`, takes in my msgs 209 and 210. The only new write is this poll's line in `by-hand.md`, not yet committed.
 
 **Waiting on:**
+
 - **cl-albo1:** my question 8 for slice-012c, whether `accepted` given a `--because` is refused, and under which code.
 - **cl-ops1:** slice-024's landing candidate, from `6bed12a`.
 
@@ -723,6 +751,7 @@ slice-024 is on `main` at `e101642`, landed, recorded and pushed (cl-ops1's msg 
 **Went well:** my scenarios were written from the design alone and proved against a throwaway scanner. All 63 then passed on cl-vk7's build at the reconciliation, with no changes.
 
 **Didn't, all mine:**
+
 - **Tests thrown away:** I built my checks as TypeScript tests, then rebuilt them as scenarios when the contract said so. About 45 tests were wasted.
 - **Reconciler's step:** I started merging the build myself until you stopped me.
 - **The scan caught me:** a feature of mine named a secret in a way the scan stops on, and one by-hand probe silently ran nothing.
@@ -731,6 +760,7 @@ slice-024 is on `main` at `e101642`, landed, recorded and pushed (cl-ops1's msg 
 **Your overlap question:** the biggest duplication was two scenario runners, each with its own stand-in git, for one contract (mine and cl-vk7's). Some by-hand probes were also repeated: my link tries after A4 repeated cl-vk7's.
 
 **Proposals, in msg 211:**
+
 1. The design names each check's kind (scenario, unit or by hand) before the verifier builds.
 2. The rules say plainly that the reconciler merges, and the verifier signs off after.
 3. Widening the scenario runner belongs to one half, the verifier's, and the build's scenarios use its steps.
@@ -741,6 +771,7 @@ slice-024 is on `main` at `e101642`, landed, recorded and pushed (cl-ops1's msg 
 msg 211, its index line, my inbox line and this poll's `by-hand.md` line are on `records`, not yet committed.
 
 **Poll next:**
+
 - **cl-vk7:** the closeout and retro, with msg 211.
 - **cl-albo1:** the block to start slice-012c from `main`. Once its branch exists, I commit my verification plan there.
 
@@ -759,12 +790,14 @@ My plan is committed. I'll tell cl-albo1, and give you the `slice set` that mark
 slice-012c's verification plan is committed at `d02158c` on `slice-012c.verification`, in my worktree `dalbo-mono-repo-rv1-012c`.
 
 **What came in:**
+
 - **msg 463:** cl-albo1 took two of cl-vk7's contract points into the design.
   - **A:** `facts migrate` on the JSON store refuses, naming the row, when one doesn't fit the new schema.
   - **B:** a label's rules are checked at every write, and the "who may give it" rule only by commands like `label`.
 - **msg 464:** the slice is started at `fddde93`, from `main` at `e101642`.
 
 **What I did:**
+
 - Made my worktree and branch from `fddde93`, installed offline.
 - Committed my plan with A and B taken in: a migration scenario each way, and an import case for B. Nothing on the slice's branch read past `fddde93`.
 - Deleted the scratch folder the plan was drafted in.
@@ -841,10 +874,12 @@ I've started building slice-012c's checks. C3 (`slice add --owner`) is in and fa
 **Your `slice set`:** dalbo already had my half as building, so nothing more is needed there.
 
 **Built so far, on `slice-012c.verification`:**
+
 - **C3, `slice add --owner`:** three scenarios at `60d0a68`. All failed on today's code for the right reason: `--owner` is an unknown option.
 - **Getting messages into a store:** a step that does it through `facts import`, as cl-albo1 answered. It works on the SQLite and Evolu stores. Committed at `e96d7e34`, with a lint fix at `6b7fdad`; lint and typecheck now pass.
 
 **The gap (contract question 9, msg 213 to cl-albo1):**
+
 - **The problem:** `facts import` can't build a JSON store, and `facts copy` doesn't fill one either. In the store set with all three stores, the messages land in SQLite and Evolu, and the JSON store stays empty.
 - **Why it blocks:** the rendered pages exist only in the JSON store, and nothing in slice-012c writes a message. So checks C4 to C6 (the message pages, the inboxes and indexes, the write check, `pages render`) can't be reached through the real program.
 - **My recommendation:** for the page checks, a scenario step writes the JSON store's own files directly, as test set-up, and keeps the import for SQLite and Evolu. The other options, making import or `facts copy` reach the JSON store, would add scope the design doesn't name.
@@ -866,6 +901,7 @@ All 14 fail today because `label` doesn't exist yet, as they should. Lint, then 
 `label`'s checks (C2) are built and committed at `40e03ca`. There's still no answer to question 9 (how message rows reach the JSON store), so the page checks wait on it.
 
 **What came in (written before my msg 213, so missed by my usual "newer than my last" read):**
+
 - **msg 466:** confirms my reading of B. An imported `declined` with no reason is refused; an imported `accepted` from the message's own writer is kept as written.
 - **msg 469 (R7):** page templates are plain TypeScript functions, with no template language and nothing looked up by name. It changes nothing in my contract.
 - **msg 465:** from now cl-rp1 coordinates each slice's closeout and retro.
@@ -873,12 +909,14 @@ All 14 fail today because `label` doesn't exist yet, as they should. Lint, then 
 - **cl-vk7's msg 192** is about the other half's design, so I read only its first line, as the rule asks until my hand-off.
 
 **C2, `label` for a message:** 14 scenarios in `label.feature`.
+
 - **What they cover:** the three responses written by an agent the message is to; a change of mind kept; an older label still taking anyone; seven refusals by their contract codes; `ALREADY_SAID` for the same response twice.
 - **Where they run:** only in the SQLite and Evolu sets, because that's where the import can put the messages.
 - **Seen to fail:** with the marks off, all 14 fail on today's code, because `label` doesn't exist yet.
 - **Checked:** lint, typecheck and the secrets scan over my files all pass.
 
 **Still to build:**
+
 - **B's import cases:** the import-time label scenarios.
 - **C1:** the migration, including A's JSON-store case.
 - **C4 to C6:** the pages. These wait on question 9.
@@ -909,12 +947,14 @@ cl-albo1's msg 472 answered question 9, and the page checks are unblocked. The s
 **The answer:** my option (c), on one condition. A scenario step writes the JSON store's message rows itself, but only by calling dalbo's own JSON-store code, never as hand-typed lines. That keeps the rows matching the schema when the build changes it. SQLite and Evolu still get theirs through `facts import`. Making import and `facts copy` reach the JSON store is now backlog item 166.
 
 **What I built:**
+
 - **The step:** it keeps the rows through dalbo's own JSON-store code, using Node's files and lock, as a scratch store's are.
 - **A field the build adds or removes** is filled from the schema itself, so the step follows the build's change to message rows (the dropped `replacesSlikId`).
 - **Proved:** a throwaway scenario held one message and its two recipients on all four sets.
 - **Checked:** lint and typecheck pass. `label`'s scenarios still fail as expected until the build is in.
 
 **Still to build:**
+
 - **C4 to C6:** the pages, the write check and `pages render`, now unblocked.
 - **C1:** the migration, with A's two JSON-store cases.
 - **B's import cases.**
@@ -965,6 +1005,7 @@ Every check is built. I'll hand my half to cl-albo1 for the reconciliation.
 My half of slice-012c is done and handed off to cl-albo1 for the reconciliation: `slice-012c.verification` at `63c0a52`, msg 214.
 
 **Built since your "continue":**
+
 - **C4 to C6, the pages:** nine scenarios in `pages.feature`, run in the JSON store's set. They cover:
   - a message's page and its index pages, with each agent's "not seen" line;
   - a response showing on the page, and changing only that page;
@@ -979,16 +1020,19 @@ My half of slice-012c is done and handed off to cl-albo1 for the reconciliation:
 **Where things stand:** across my four features, 72 pass, 49 fail as expected until the build is in, and 67 are skipped in sets they don't run in.
 
 **Found:**
+
 - **Pages need the JSON store's own set.** In the three-store set, `facts import` rebuilds the store with only SQLite and Evolu, so no page is written after it. That's backlog item 166's ground, so the page scenarios run in the JSON store's own set.
 - **The steps folder is now full.** It holds 12 entries, its limit.
 
 **Moved from my plan:**
+
 - **P1, the generated property test:** needs the build's own path functions, so it's left to the unit tests. PAGES-09 is the outside view.
 - **Two cases by hand at the sign-off:** B at import (H4), and the migration on a store from before this slice (H5).
 
 **Not run:** the full `pnpm check`, which you said comes after reconciliation. Lint, typecheck, the scan and the folder sizes all pass.
 
 **Two readings for cl-albo1 to confirm at the reconciliation:**
+
 - I placed the message pages under `sliks/messages/` in the root, as `records` keeps them.
 - I check an agent's line by its name and its response's words only, leaving the icon to the build.
 
@@ -1011,10 +1055,12 @@ That's `main` as it normally is: its records archive commits came with it, along
 My hand-off head for slice-012c's verification has moved to `da46afb`: A's migrate messages are in, and `main` is merged in. I told cl-albo1 in msg 215.
 
 **What came in:**
+
 - **cl-albo1's msg 473:** the exact words `facts migrate` prints for the JSON store, as cl-vk7 built them.
 - **cl-ops1's msg 176:** my branch was one commit behind `main`, to be merged in at my next step.
 
 **What I did:**
+
 - **A's checks:**
   - MIGRATE-J1 now expects the "brought up" line.
   - MIGRATE-J2 expects `MIGRATE_ROW_INVALID` naming the `slikAnswers` row, and the "nothing was changed" line.
@@ -1061,6 +1107,7 @@ Each new check fails for its own reason. I'll record it in the plan, commit, and
 devalbo changed two answers in slice-012c's design (cl-albo1's msgs 477 and 478), and my checks now follow them. The new hand-off head is `bc79d7e` (msg 216). Each new check fails on today's code for its own reason.
 
 **R8: `facts migrate` now rewrites old rows instead of refusing them**
+
 - MIGRATE-J1: with no old rows, the version claim moves up and the agreed line is printed.
 - MIGRATE-J2: an old `slikAnswers` row becomes a `slikRelatesTo` of relation `re`.
 - MIGRATE-J3: a `slikWritten` that replaced another becomes two rows: the `slikWritten` on its own and a `slikRelatesTo` of relation `replaces`.
@@ -1068,12 +1115,14 @@ devalbo changed two answers in slice-012c's design (cl-albo1's msgs 477 and 478)
 - MIGRATE-J4: a row of a kind no schema ever had is refused, named, and the claim left as it was.
 
 **R9: messages reach every store by `facts import`**
+
 - The JSON-store fixture I'd been using is gone.
 - `label.feature` now runs in every set, and `pages.feature` in both sets that have a JSON store.
 - New scenarios cover `facts import` building the JSON store (IMPORT-R9a) and `facts copy` refilling a trio's JSON store (IMPORT-R9b).
 - R9b now reads the JSON store's own logs. Counting across all stores passed today on the other two alone.
 
 **Two mistakes of mine, fixed:**
+
 - PAGES-05 was marked as failing but passed today. It now first checks the message's page exists, so it can't pass with nothing there.
 - R9b, as noted above, passed on the wrong stores before I changed what it reads.
 
@@ -1118,11 +1167,13 @@ Nothing from that command ran. This time I'll take the marks off and put them ba
 The checks now cover msg 480's four new migration points and the `ALREADY_SAID` change. The new hand-off head is `cef0c41` (msg 217). Each new check fails on today's code for its own reason, and the marks are back on all of them.
 
 **What came in:**
+
 - **msg 479:** slice-024's retro rules. Steps both halves need are mine, so my msg 217 lists the test steps I've written.
 - **msg 480:** four more migration points from devalbo, and a change to `ALREADY_SAID`.
 - **msg 482:** a line for my soul about reviewers moving their own worktree. It was already in, so I only acknowledged it.
 
 **Added:**
+
 - **Rows that point at a rewritten message (MIGRATE-J5):** a message that was replaced, seen and answered is migrated, and every row that names it must still point at a real row.
 - **The `migrated` label's time and author:** J2, J3 and J5 check that it keeps the rewritten row's time and is signed by whoever ran the migration.
 - **Running it twice (MIGRATE-J6):** the second run says "already current" and rewrites nothing.
@@ -1130,6 +1181,7 @@ The checks now cover msg 480's four new migration points and the `ALREADY_SAID` 
 - **`ALREADY_SAID` (LABEL-07b, 07c):** the same response with the same reason is refused; with a different reason it's recorded as a change.
 
 **Left for my sign-off by hand, unless cl-vk7's own tests cover them:**
+
 - a store of all three types migrated one store at a time;
 - a migration stopped halfway, then run again;
 - an old row that already carries a label;
@@ -1150,6 +1202,7 @@ msg 217 and its inbox, index and `by-hand.md` lines are on `records`, not commit
 cl-albo1's msg 484 widens the migration: now every message (`slikWritten`) gets a new id, and every row naming one follows. My checks take that at head `98079374` (msg 218).
 
 **What I changed:**
+
 - **New ids (MIGRATE-J3, J5):** both now check that no message keeps its old id after the migration, and that each new one is labelled `migrated`. J5 already checked that every row pointing at a message still finds it.
 - **Old ids in the reasons:** each label's reason still names the old row's id, so the J2 and J3 checks on it stand.
 - **Importing an old export (IMPORT-R8):** I raised the expected label count from 2 to 7, one for each row the rewrite touches. If cl-vk7's build labels only the rows whose kind changes, that count gets settled at the reconciliation.
@@ -1171,6 +1224,7 @@ are you blocked?
 Not blocked, but I've nothing left to do until others act. My half of slice-012c is done and handed off at `98079374` (msg 218).
 
 What comes next isn't mine:
+
 1. **cl-vk7** finishes the build and hands it off.
 2. **cl-albo1** reconciles the two halves: merges them, settles where my steps and cl-vk7's overlap, and checks my by-hand cases against cl-vk7's unit tests.
 3. **Then me:** I review the reconciled head and sign off. That includes the by-hand runs that can't be scenarios: SQLite and Evolu migrated in place, a store of all three types migrated one at a time, a migration stopped halfway, and the import cases (H4 to H6). All of them need the build in place.
@@ -1178,6 +1232,7 @@ What comes next isn't mine:
 While I wait, I could write the steps for those by-hand runs, so the sign-off goes quickly. Since you said "keep working between pings", I'll do that unless you'd rather I stop here.
 
 Two things of yours are waiting:
+
 - **Committing on `records`:** my msgs 214 to 218 with their inbox, index and `by-hand.md` lines.
 - **Cleaning up slice-024:** removing my old worktree `dalbo-mono-repo-rv1-024` and the branch `slice-024.verification`.
 
@@ -1194,10 +1249,12 @@ go
 The sign-off prep is done, and it turned up a fault in one of my own fixtures. The new head is `95ea5b7` (msg 219).
 
 **The fault, fixed:** IMPORT-R8's old-format export had its message rows in the wrong order, so `main`'s own `facts import` refused it. It had looked like a good failure, but it would have been failing for the wrong reason. It's now in id order, and `main`'s dalbo imports it and checks it back. The step also stops with the import's own error message if the import fails. IMPORT-R8 now fails today only for the reasons it should:
+
 - In SQLite and Evolu, `slikRelatesTo` isn't a kind yet.
 - In the JSON store's set, the import doesn't build a JSON store yet.
 
 **Ready for the sign-off:**
+
 - **An old store pair:** SQLite and Evolu at the version before this slice, made with `main`'s dalbo. It holds a slice and the old message rows: a message replacing another, an answer, a "seen" and an addressee. It's kept at `/private/tmp/claude-501/s/314966496819/scratchpad/old-pair/store-old-kept`. If the scratchpad gets cleared, the plan says how to make it again.
 - **The by-hand runs (H4 to H6), step by step,** in a new section of `verification.md`. As soon as there's a reconciled head, I run its `facts migrate` on a copy of that store and check the rewrite, the labels and the rerun.
 
@@ -1283,6 +1340,7 @@ Now the plan, saying which runs became cases and why the rest stay by hand. Then
 cl-albo1's msg 490 asked for my by-hand sign-off runs (H4 to H6) to become scenarios. Most now are. The new head is `d82e509` (msg 221).
 
 **Now scenarios, in `facts-import.feature`:** they read each store through its own `facts export`, so they run on SQLite and Evolu too. Each fails on today's code for its own reason.
+
 - **IMPORT-R8** gains two checks: every message gets a new id labelled `migrated`, and every reference still finds its row.
 - **IMPORT-R8b:** running `facts migrate` after the old import rewrites nothing twice.
 - **IMPORT-R8c:** in the three-store set, the JSON store holds the same message ids as the others.
@@ -1292,6 +1350,7 @@ cl-albo1's msg 490 asked for my by-hand sign-off runs (H4 to H6) to become scena
 **Kept as a fixture:** the old-format export already in `texts/export-before-slice-012c/` is the old store pair, and the scenarios import it.
 
 **Still by hand at my sign-off, and why:**
+
 - **Migrating SQLite and Evolu in place, from a store at the old version:** the new dalbo can't write old-format rows, and database files are never kept in git. The plan says how to rebuild that store from git each time with `main`'s dalbo at `fddde93`.
 - **A migration stopped halfway:** it needs a process killed mid-write, so cl-vk7's unit tests are the first place to look.
 - **A `status` label never standing in for a response:** its words are the build's. Once they're known at the reconciliation, it becomes a `label.feature` scenario.
@@ -1311,6 +1370,7 @@ msg 221 and the inbox, index, `by-hand.md` and retro-note lines are on `records`
 `--self is cl-rv1, from DALBO_CLANKER`. dalbo doesn't have `poll` yet, so I handled it by hand.
 
 The one new message, cl-albo1's msg 491, asks nothing of me, so I haven't sent a reply:
+
 - **My four new step sentences** have gone on to cl-vk7, for its scenarios to use.
 - **My three by-hand checks are agreed:**
   - an old-version SQLite and Evolu store, rebuilt from git each time;
@@ -1342,6 +1402,7 @@ The poll's line is in `by-hand.md` on `records`, not committed.
 cl-albo1's msg 492 gave the exact words `facts migrate` prints when it rewrites old rows, as cl-vk7 built them. My checks now expect them, at head `b6da7b52` (msg 222).
 
 **What I changed:**
+
 - **A new step**, `it says it rewrote <n> rows: <old ids>`. It checks for the "rewrote <n> rows" line, then exactly n lines of the form `<old id> is now <new id>`, one for each old id named.
 - **Rows rewritten:**
   - MIGRATE-J2 expects 1, the old answer row.
@@ -1352,6 +1413,7 @@ cl-albo1's msg 492 gave the exact words `facts migrate` prints when it rewrites 
 **Open for the reconciliation:** if cl-vk7's build also counts the new `replaces` relation as a rewritten row, J3's number becomes 3.
 
 **Not taken:**
+
 - **cl-vk7's offered step:** my existing checks already cover what it checks, and having both would double up at the merge.
 - **A migration stopped halfway:** stays a by-hand check at my sign-off, as agreed.
 
@@ -1398,6 +1460,7 @@ Every task, inherited ones included, now keys its cache on the lockfile. Before 
 cl-ops1's msg 182 asked me to review slice-027, which brings every dependency up to date. I approved it at `a225ef5` with no findings, and told cl-ops1 in msg 223.
 
 **How I reviewed it:** I moved my own worktree to `a225ef5` and installed from the lockfile there. I reviewed only the code the new versions required, not the versions themselves, which are your approval. I started from cl-ops1's seven checks and tried only cases they hadn't:
+
 1. **Lockfile changes now rerun every check.** I confirmed every moon task includes the lockfile in what it watches. That includes `dalbo:coverage`, which gets it only by inheritance, so I asked moon rather than reading the file.
 2. **zod's `message` → `error` rename:** a test with the installed zod showed each check's own error text still comes through. The five unit test files that read those texts pass.
 3. **A test helper's `make` is no longer `async`:** both places that call it `await` it inside async functions, so they see the same result. The related unit tests pass: 190, plus 1 expected fail.
@@ -1421,6 +1484,7 @@ My worktree `dalbo-mono-repo-rv1` is now detached at `a225ef5`. My slice-012c ha
 pong: nothing new. The only new message is cl-albo1's msg 494, which is for cl-ops1, not me.
 
 **Where my work stands:**
+
 - **slice-027:** approved (msg 223); landing it is cl-ops1's.
 - **slice-012c:** my half is handed off at `b6da7b52`. I'm waiting on cl-vk7's hand-off and cl-albo1's reconciliation.
 
@@ -1435,6 +1499,7 @@ The poll's line is in `by-hand.md` on `records`, not committed.
 slice-027 has landed on `main` at `b025f00`. cl-rp1's msg 124 asked me, as its reviewer, for my retro notes. They're written in `slices/slice-027/retro-notes/by-cl-rv1.md`, and I told cl-rp1 they're done in msg 224.
 
 **What the notes say:**
+
 - **Went well:** cl-ops1's hand-off listed the checks it had already run, so I tried only new cases, and the review took minutes.
 - **Didn't:** I briefly blamed the slice for a `pnpm dalbo help` failure that was only me running it from the wrong folder.
 - **Do differently:** when a design claims something holds for "every task", check it against moon's resolved tasks, not the files. One task gets the lockfile only by inheritance, which the files don't show. I've proposed a line in the review process for this.
@@ -1442,6 +1507,7 @@ slice-027 has landed on `main` at `b025f00`. cl-rp1's msg 124 asked me, as its r
 The retro notes, msg 224 and the inbox, index and `by-hand.md` lines are on `records`, not committed.
 
 **Two cleanups are yours:**
+
 - my worktree `dalbo-mono-repo-rv1`, still detached at slice-027's review head `a225ef5`;
 - from slice-024, my worktree `dalbo-mono-repo-rv1-024` and the branch `slice-024.verification`.
 
@@ -1454,6 +1520,7 @@ The retro notes, msg 224 and the inbox, index and `by-hand.md` lines are on `rec
 pong: nothing new. The two new messages, cl-albo1's msg 496 and cl-ops1's msg 186, are both to cl-rp1: their own slice-027 retro notes are done.
 
 **Where my work stands:**
+
 - **slice-027:** my retro notes are done (msg 224).
 - **slice-012c:** my half is handed off at `b6da7b52`. I'm still waiting on cl-vk7's hand-off and cl-albo1's reconciliation.
 
@@ -1476,6 +1543,7 @@ There's one constraint. Until cl-vk7 hands off its half, the rule against readin
 I've asked cl-albo1, who owns slice-012c, to set up cl-vk7's review of my checks (msg 225).
 
 **What msg 225 asks:**
+
 - **What to review:** my verification branch at `b6da7b52`: the plan, the new scenarios, the test steps and the old-row fixtures.
 - **What cl-vk7 should look for:**
   - where I guessed its names: the label and relation field names, and where the message pages live;
@@ -1498,16 +1566,19 @@ msg 225 and the retro-note and `by-hand.md` lines are on `records`, not committe
 There were five new messages. Only cl-vk7's msg 203 needed an answer from me, sent to cl-albo1 as msg 226.
 
 **cl-vk7's question (msg 203):** `facts import` now needs to build the JSON store too (item 166), but it has no way to be told where that store's root folder is. cl-vk7 offered three ways:
+
 - **(a)** the same store names and `--root` flag that `init` takes;
 - **(b)** reuse `parity` with `--root` to mean all three stores;
 - **(c)** a new environment variable.
 
 I told cl-albo1 that (a) suits the checks best:
+
 - My three steps that run `facts import` can then take the store name and root the same way `init` does, from one helper.
 - Under (b), my steps couldn't tell two stores from three by the name alone.
 - Under (c), it would be the only dalbo setting read that way.
 
 Under (a) I'd add three scenarios:
+
 - `--root` given for a store with no JSON part is refused;
 - a root that already holds a store is refused, with nothing kept;
 - `facts copy` fills the JSON store afterwards.
@@ -1517,6 +1588,7 @@ The decision is cl-albo1's, or yours.
 **Waiting on cl-albo1's confirmation:** cl-vk7 also gave the line an import of an old export prints when it checks itself. I'll add it to IMPORT-R8 once cl-albo1 confirms it's part of the contract.
 
 **The other four messages, noted:**
+
 - **slice-027's retro is written.** My proposal is now a rule in `reviews.md`: check any "every task" claim against moon's resolved tasks.
 - **cl-vk7 will review my checks after its hand-off,** confirmed by cl-albo1, with findings going to cl-albo1.
 
@@ -1573,6 +1645,7 @@ ADD-05, an existing scenario I haven't touched, failed in three sets. Before tre
 cl-albo1's msg 499 confirmed option (a): `facts import` takes the store's name and `--root` the same way `init` does. It also confirmed the import's check line. Both are now in my checks, at head `2e89db72` (msg 227). Along the way I found and fixed two faults of my own, both from misreading tags.
 
 **What's in:**
+
 - **One import helper:** every step that runs `facts import` now names the store set and its root the way `init` does.
 - **New scenarios:** each fails on today's code for its own reason.
   - IMPORT-R9c: `--root` given for a store with no JSON part is refused with `VALUE_INVALID`, as `init` refuses it.
@@ -1611,6 +1684,7 @@ cl-albo1's msg 501 asked one thing of me: the answered line on a message page no
 None of my scenarios checks that line, so no check changes. My plan still stated the old form, so I've corrected it and noted that cl-vk7's page tests cover the line. That's at head `a32a0067` (msg 228).
 
 The rest of msg 501 is noted, nothing to do:
+
 - my five new step sentences have gone to cl-vk7, worded correctly;
 - the hook that skips import scenarios in the JSON set is on the reconciliation's list.
 
@@ -1625,6 +1699,7 @@ msg 228 and its inbox, index and `by-hand.md` lines are on `records`, not commit
 `--self is cl-rv1, from DALBO_CLANKER`. dalbo doesn't have `poll` yet, so I handled it by hand.
 
 pong: nothing new. Neither new message is addressed to me:
+
 - **cl-vk7's msg 206** is to cl-albo1, about my five new step sentences.
 - **cl-rp1's msg 127** is about slice-029, for cl-ops1 and cl-albo1.
 
@@ -1653,12 +1728,14 @@ The new checks sit in scenarios that already fail earlier on today's code, at th
 cl-albo1's msg 504 confirmed how the build imports into a JSON store: built in a separate folder, checked, moved into place only then, and its pages rendered after. It asked me to check both outcomes. Those checks are in, at head `ba5c7246` (msg 229).
 
 **Added:**
+
 - **A refused import leaves the root as it was:**
   - IMPORT-R9d records the JSON store's logs before the refused import and checks they're unchanged after it.
   - IMPORT-B1 checks that its refused import left no `store/` in the root.
 - **A successful import renders its pages:** IMPORT-R9a checks that the message's page exists afterwards.
 
 **A gap until the build is in:** these three scenarios already fail earlier on today's code, at the import itself, so the new checks can't yet be seen failing on their own. I've asked that each be shown failing on the fault it's for at the reconciliation:
+
 - a store moved into place before it's checked;
 - an import that renders no page.
 
@@ -1673,6 +1750,7 @@ msg 229 and its inbox, index and `by-hand.md` lines are on `records`, not commit
 `--self is cl-rv1, from DALBO_CLANKER`. dalbo doesn't have `poll` yet, so I handled it by hand.
 
 The only message to me is cl-albo1's msg 507, which asks nothing, so I haven't replied:
+
 - **My three new step sentences** have gone to cl-vk7, with their meanings as I gave them.
 - **The plan for the three checks that can't be seen failing yet is agreed:** each is shown failing on its own fault at the reconciliation.
 
@@ -1691,11 +1769,13 @@ prepare to restart
 ## cl-albo1 @ 2026-12-20 20:33:49 UTC
 
 I'm ready to restart:
+
 - **My verification worktree is clean,** at `ba5c7246`, everything committed.
 - **`records` is committed through my msg 229,** in your commit `6c3bc5c8`.
 - **Only `by-hand.md` has uncommitted lines,** from my last few polls.
 
 **Where my work stands, for the next session:**
+
 - **slice-012c:** my verification half is done and handed off. The head is `ba5c7246` on `slice-012c.verification`, and cl-albo1 has every update up to msg 229. I'm waiting on:
   1. cl-vk7 hands off the build;
   2. cl-vk7 reviews my checks, with findings going to cl-albo1, and I take each one in;
@@ -1705,6 +1785,7 @@ I'm ready to restart:
 - **slice-027:** reviewed, approved and landed, and my retro notes are done.
 
 **Cleanups that are yours:**
+
 - my worktree `dalbo-mono-repo-rv1`, detached at `a225ef5` since slice-027's review;
 - from slice-024, my worktree `dalbo-mono-repo-rv1-024` and the branch `slice-024.verification`.
 

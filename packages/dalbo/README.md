@@ -28,7 +28,7 @@ dalbo slice: a piece of work
   dalbo slice add [--name NAME] [--parent SLICE] [--purpose PURPOSE] [--owner AGENT] [--author AGENT] [--relay URL]
   dalbo slice assign [--note TEXT] [--author AGENT] [--relay URL] [--owner AGENT] SLICE [AGENT]
   dalbo slice set [--state STATE] [--owner AGENT] [--note TEXT] [--author AGENT] [--relay URL] SLICE
-  dalbo slice start [--short NAME] [--onto BRANCH] [--author AGENT] [--relay URL] [(--plan-from FILE | --title TITLE)] SLICE
+  dalbo slice start [--short NAME] [--onto BRANCH] [--in FOLDER] [--author AGENT] [--relay URL] [(--plan-from FILE | --title TITLE)] SLICE
 dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]
 dalbo facts: the facts themselves
   dalbo facts copy [--author AGENT] [--relay URL]
@@ -81,6 +81,14 @@ From the repo's root: `pnpm dalbo <command>`.
   parent's recorded branch, the parent started first (`ONTO_INVALID` else); it records
   `sliceStartedOnBranch` with no plan, and `planned` for a slice with no state, and prints
   `git switch -c` alone, or `git switch` to a branch of its name there already.
+- **With `--in <folder>`, dalbo runs a start's steps itself** (slice-044): it makes the folder as a git worktree, installs
+  what the workspace's `sliceStart.install` says (`dalbo config`; none is shipped, and it says so), writes the plan,
+  makes the branch and commits, then records the start and `building`. It takes no lock while the steps run. Each step's
+  time is kept as a `command-block` run. Stopped anywhere, what was made stays, and the same words typed again go on from
+  there. A folder or a branch that isn't its own is refused with nothing changed, `FOLDER_TAKEN` or `BRANCH_EXISTS`, and a
+  plan's path taken on the branch it starts on, `PLAN_EXISTS`. It never pushes and never removes anything.
+- **A start's last line is what its builder does first,** `git merge <the branch it's from>`, by hand and by `--in`
+  (slice-044).
 - **A slice starts once, from a plan** (`slice start`, slice-002a). The plan is a file written from
   [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in (`--plan-from`), or
   drafted from the template by dalbo with `--title` (slice-002a1; the template's how-to left out,

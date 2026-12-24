@@ -1,5 +1,12 @@
 import { shownWords } from "dalbo-brands";
-import { branchNameSchema, type Commit, commitSchema, filePathSchema } from "dalbo-facts";
+import {
+  type BranchName,
+  branchNameSchema,
+  type Commit,
+  commitSchema,
+  type FilePath,
+  filePathSchema,
+} from "dalbo-facts";
 import { addedFrom } from "./added.ts";
 import { headOf, outputOf, type Runner } from "./runner.ts";
 import type { BranchHas, StartLooks, Worktree } from "./startLooks.contract.ts";
@@ -25,7 +32,23 @@ const worktreeOf = (record: ReturnType<typeof shownWords>, main: boolean): Workt
   };
 };
 
-export const startLooks = ({ git, run }: Runner): StartLooks => {
+/** Whether a branch is there: git ends 1 where it isn't, and any other failure is thrown, never taken for no. */
+const branchThere =
+  ({ run }: Runner) =>
+  async (cwd: FilePath, branch: BranchName) => {
+    const { args, result } = await run(cwd, null, [
+      "show-ref",
+      "--verify",
+      "--quiet",
+      headOf(branch),
+    ]);
+    if (result.code !== 1) outputOf(args, result);
+    return result.code === 0;
+  };
+
+export const startLooks = (runner: Runner): StartLooks => {
+  const { git } = runner;
+  const isThere = branchThere(runner);
   const firstParents: (
     ...asked: Parameters<StartLooks["onLine"]>
   ) => Promise<readonly Commit[]> = async (cwd, branch) =>
@@ -49,15 +72,7 @@ export const startLooks = ({ git, run }: Runner): StartLooks => {
         .map((line) => filePathSchema.parse(line.replace(/^.{1,2} /u, "")));
     },
     branchHas: async (cwd, branch, onto): Promise<BranchHas> => {
-      const { args, result } = await run(cwd, null, [
-        "show-ref",
-        "--verify",
-        "--quiet",
-        headOf(branch),
-      ]);
-      if (result.code === 1) return { is: "not-there" };
-      // any other end is git failing, never an answer
-      outputOf(args, result);
+      if (!(await isThere(cwd, branch))) return { is: "not-there" };
       const [line, own] = await Promise.all([
         git(cwd, "rev-list", "--first-parent", headOf(onto)),
         git(cwd, "rev-list", "--first-parent", headOf(branch)),

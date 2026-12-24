@@ -78,7 +78,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "folder-reach",
-      "most": 300
+      "most": 297
     },
     {
       "package": "packages/dalbo",
@@ -114,7 +114,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "parent-import",
-      "most": 477
+      "most": 473
     },
     {
       "package": "packages/dalbo",
@@ -156,13 +156,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "deep-import",
-      "most": 1037
+      "most": 1036
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 759,
+      "most": 758,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -211,7 +211,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1168,
+      "most": 1167,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
