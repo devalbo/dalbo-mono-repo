@@ -1,8 +1,8 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/commentSmells.ts at 7ce6e0de0. */
 import { defineRule } from "@oxlint/plugins";
-import { readonlyFieldsVisitor } from "#src/lint/immutablePlugin.ts";
-import { DISABLE, EXPECTATION } from "#src/lintDisables/find.ts";
-import { partOf } from "./smells.ts";
+import type { Diagnostic, ESTree } from "@oxlint/plugins";
+import { readonlyFieldsVisitor } from "#src/immutable/immutablePlugin.ts";
+import { partOfLinted } from "./smells.ts";
 
 /**
  * code-smells' rules on what's said beside the code (roadmap slice-221): a `@ts-ignore` or
@@ -13,8 +13,15 @@ import { partOf } from "./smells.ts";
  * files, though").
  */
 
+/** A comment that turns the lint off, and one that has the compiler let an error by, each as oxc gives its text. */
+const DISABLE = /^\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?(?:\s+[\s\S]*)?$/u;
+const EXPECTATION = /^\s*@ts-(?:expect-error|ignore)\b/u;
+
 /** A rule reporting each comment that `matches`, with `message`. */
-const commentRule = (matches: (text: string) => boolean, message: string) =>
+const commentRule = (
+  matches: (text: ESTree.Comment["value"]) => boolean,
+  message: NonNullable<Diagnostic["message"]>,
+) =>
   defineRule({
     create: (context) => ({
       Program: () => {
@@ -40,7 +47,7 @@ const MUTABLE_TAG = /@mutable\b/gu;
 /** Each `@mutable` tag outside tests; each field and list without `readonly` in them. */
 const mutableRule = defineRule({
   create: (context) => {
-    if (partOf(context.filename) === "tests") {
+    if (partOfLinted(context) === "tests") {
       return readonlyFieldsVisitor(context);
     }
     return {

@@ -1,9 +1,9 @@
 /** From bfg-mono-repo's tooling/scripts/src/lint/immutablePlugin.ts at 7ce6e0de0. */
 import { definePlugin, defineRule } from "@oxlint/plugins";
-import type { Context, ESTree, Visitor } from "@oxlint/plugins";
+import type { Context, Diagnostic, ESTree, Visitor } from "@oxlint/plugins";
 
 /**
- * Data is copied, never written onto in place (docs/style-guide.md; the user, 2026-11-07,
+ * Data is copied, never written onto in place (bfg's user, 2026-11-07,
  * slice-138: "include them as part of 138"). `Object.assign(target, …)` writes onto `target`, so
  * it's refused unless `target` is a value made right there (an object or array literal, a `new …`,
  * a function or class expression), which nothing else holds, or `globalThis`, whose globals a page
@@ -12,11 +12,14 @@ import type { Context, ESTree, Visitor } from "@oxlint/plugins";
  * into `Object.assign(entry, { n })` on log entries a test still held.
  */
 
+/** What a rule says of a site, as oxlint takes it. */
+type Message = NonNullable<Diagnostic["message"]>;
+
 const MESSAGE =
   "Object.assign writes onto its first argument: copy with a spread ({ ...value, … }), or assign onto a value made right there.";
 
 /** Values made right there, which nothing else holds yet. */
-const FRESH: ReadonlySet<string> = new Set<string>([
+const FRESH: ReadonlySet<unknown> = new Set<unknown>([
   "ObjectExpression",
   "ArrayExpression",
   "NewExpression",
@@ -57,16 +60,16 @@ const noAssignOntoExisting = defineRule({
  * for every field of it; a tag without its reason is refused. Tests are left alone.
  */
 const FIELD_MESSAGE =
-  "A field is readonly unless it's meant to be written in place: add readonly, or make a new object (code-style-rule-51).";
+  "A field is readonly unless it's meant to be written in place: add readonly, or make a new object.";
 const LIST_MESSAGE =
-  "A list type is readonly unless it's meant to be written in place: readonly T[], or make a new list (code-style-rule-51).";
+  "A list type is readonly unless it's meant to be written in place: readonly T[], or make a new list.";
 
 /** Whether `node`, a list type, is already `readonly T[]`. */
 const isReadonlyList = (node: ESTree.TSArrayType): boolean =>
   node.parent.type === "TSTypeOperator" && node.parent.operator === "readonly";
 
 /** Where a list type belongs to a declared type: a field, a type, a parameter or a return. */
-const DECLARED: ReadonlySet<string> = new Set<string>([
+const DECLARED: ReadonlySet<unknown> = new Set<unknown>([
   "TSPropertySignature",
   "TSIndexSignature",
   "TSTypeAliasDeclaration",
@@ -84,7 +87,7 @@ const DECLARED: ReadonlySet<string> = new Set<string>([
  * and returns), a type argument in an expression (`new Map<string, string[]>()`), a cast, or a
  * class's field, its own state.
  */
-const OWNED: ReadonlySet<string> = new Set<string>([
+const OWNED: ReadonlySet<unknown> = new Set<unknown>([
   "VariableDeclarator",
   "CallExpression",
   "NewExpression",
@@ -111,7 +114,7 @@ const isDeclaredList = (node: ESTree.Node): boolean => {
  * 2026-11-17: "i think functions should always be readonly", then "callbacks, too").
  */
 const CALLBACK_MESSAGE =
-  "A field holding a callback is readonly, always: hand a new callback in, never swap one in place (code-style-rule-51).";
+  "A field holding a callback is readonly, always: hand a new callback in, never swap one in place.";
 
 /** Whether `type` is a function's, or a union with one (`(() => void) | undefined`). */
 const holdsFunction = (type: ESTree.TSType | undefined): boolean =>
@@ -122,11 +125,10 @@ const holdsFunction = (type: ESTree.TSType | undefined): boolean =>
 const isCallback = (node: ESTree.TSPropertySignature): boolean =>
   holdsFunction(node.typeAnnotation?.typeAnnotation);
 
-const BARE_TAG_MESSAGE =
-  "@mutable says why it's written in place: @mutable <why> (code-style-rule-51).";
+const BARE_TAG_MESSAGE = "@mutable says why it's written in place: @mutable <why>.";
 
 /** Where a `@mutable` tag may sit: on a field, or on the type every field of which it covers. */
-const TAGGABLE: ReadonlySet<string> = new Set<string>([
+const TAGGABLE: ReadonlySet<unknown> = new Set<unknown>([
   "TSPropertySignature",
   "TSIndexSignature",
   "TSInterfaceDeclaration",
@@ -143,14 +145,14 @@ const MUTABLE_WITH_REASON = /@mutable[ \t]+[^\s*]/u;
 type MutableSaid = "none" | "said" | "bare";
 
 /** What `docblock` says of being written in place: no tag, a tag with its reason, or a bare one. */
-const saidIn = (docblock: string): MutableSaid => {
+const saidIn = (docblock: ESTree.Comment["value"]): MutableSaid => {
   if (!MUTABLE_TAG.test(docblock)) {
     return "none";
   }
   return MUTABLE_WITH_REASON.test(docblock) ? "said" : "bare";
 };
 
-/** readonly-fields' visitor, which code-smells also runs on tests (src/ratchets/codeSmells/). */
+/** readonly-fields' visitor, which code-smells also runs on tests (src/codeSmells/). */
 const readonlyFieldsVisitor = (context: Context): Visitor => {
   /** What `node`'s docblock says of being written in place. */
   const saidOf = (node: ESTree.Node): MutableSaid => {
@@ -171,7 +173,7 @@ const readonlyFieldsVisitor = (context: Context): Visitor => {
     return "none";
   };
   /** Reports `node`, mutable, unless a tag with its reason allows it. */
-  const check = (node: ESTree.Node, message: string): void => {
+  const check = (node: ESTree.Node, message: Message): void => {
     const said = allowanceOf(node);
     if (said !== "said") {
       context.report({ node, message: said === "bare" ? BARE_TAG_MESSAGE : message });
@@ -209,13 +211,13 @@ const readonlyFields = defineRule({ create: readonlyFieldsVisitor });
  * type parameter), whose output the compiler can't prove is its readonly reading.
  */
 const INFERRED_MESSAGE =
-  "A schema's value is readonly all the way down: Inferred<typeof schema> (@brute-force-games/brands), not z.infer or z.output (code-style-rule-52).";
+  "A schema's value is readonly all the way down: Inferred<typeof schema> (dalbo-brands), not z.infer or z.output.";
 
 /** zod's names for a schema's value type. */
-const VALUE_TYPES: ReadonlySet<string> = new Set<string>(["infer", "output"]);
+const VALUE_TYPES: ReadonlySet<unknown> = new Set<unknown>(["infer", "output"]);
 
 /** Whether `name` is `z.<member>` with `member` one of `members`, or any `z.Zod…` when none. */
-const isZodName = (name: ESTree.TSTypeName, members?: ReadonlySet<string>): boolean =>
+const isZodName = (name: ESTree.TSTypeName, members?: ReadonlySet<unknown>): boolean =>
   name.type === "TSQualifiedName" &&
   name.left.type === "Identifier" &&
   name.left.name === "z" &&
@@ -232,8 +234,8 @@ const isInSchemaType = (node: ESTree.Node): boolean => {
 };
 
 /** The type parameters declared by every declaration around `node`. */
-const typeParametersAround = (node: ESTree.Node): ReadonlySet<string> => {
-  const names = new Set<string>();
+const typeParametersAround = (node: ESTree.Node): ReadonlySet<unknown> => {
+  const names = new Set<unknown>();
   for (let above: ESTree.Node | null = node.parent; above !== null; above = above.parent) {
     const declared = "typeParameters" in above ? above.typeParameters : null;
     for (const parameter of declared?.params ?? []) {

@@ -1,124 +1,138 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/check.ts at 7ce6e0de0. */
-import { counted, freeText } from "@brute-force-games/brands";
-import type { Inferred } from "@brute-force-games/brands";
-import { z } from "zod";
-import { filePathSchema } from "#src/brands.ts";
-import type { CheckReport } from "#src/lintDisables/check.ts";
-import type { Diagnostic, Site } from "./counts.ts";
-import { partSchema, smellSchema } from "./smells.ts";
+import { shownWords } from "dalbo-brands";
+import type { ShownWords } from "dalbo-brands";
+import { repoPathSchema } from "dalbo-limits";
+import { smellRowSchema } from "./codeSmells.contract.ts";
+import type {
+  CodeSmellsList,
+  ListToday,
+  SmellRow,
+  SmellSite,
+  SmellsJudged,
+} from "./codeSmells.contract.ts";
 
 /**
- * code-smells' list, tooling/code-smells.approved.json (roadmap slice-221; the user, 2026-11-17:
- * "Today's counts, ratchet", "Gate from the start"): the most of each smell each package's part
- * may hold, a row for each that holds any, set at the day's counts when the check came in. A count
- * past its row, or any where there's no row, fails, naming each site; a count under its row fails
- * too, until the row is lowered to it (or removed, at none), so the list only ratchets down, each
- * owner lowering theirs in the branch that removes the smells ("Owners, over time").
+ * code-smells' list, code-smells.approved.json: the most of each smell each package's part may hold, a row for each that
+ * holds any. A count past its row, or any where there's no row, fails, naming each site; a count under its row fails too,
+ * until the row is lowered to it, or taken out at none: so the list only goes down.
  */
 
-const LIST_FILE = "tooling/code-smells.approved.json";
-
-const rowSchema = z.object({
-  package: filePathSchema,
-  part: partSchema,
-  smell: smellSchema,
-  most: counted("the most of a smell a package's part may hold", z.number().int().positive()),
-});
-type ThresholdRow = Inferred<typeof rowSchema>;
-
-const listSchema = z.object({
-  approval: freeText("who approved the list, and when"),
-  thresholds: z.array(rowSchema),
-});
+export const LIST_FILE = repoPathSchema.parse("code-smells.approved.json");
 
 /** What a count is kept by: a package, its part and a smell. */
-type Counted = Pick<Site, "package" | "part" | "smell">;
+type Counted = Pick<SmellSite, "package" | "part" | "smell">;
 
-/** A count, as the list would hold it. */
-interface CountRow extends Counted {
-  readonly most: number;
-}
+const say = ({ package: folder, part, smell }: Counted) =>
+  shownWords(`${folder} ${part}: ${smell}`);
+/** Its place in the list: by package, then part, then smell, in byte order. */
+const keyOf = ({ package: folder, part, smell }: Counted) =>
+  shownWords(`${folder}\u0000${part}\u0000${smell}`);
+const byKey = (a: Counted, b: Counted) => (keyOf(a) < keyOf(b) ? -1 : 1);
 
-/** One package's part's count of one smell, against its row. */
-interface Tally extends CountRow {
-  readonly sites: readonly Site[];
-}
+/** The sites of each count, by its key. */
+const grouped = (sites: readonly SmellSite[]) => Map.groupBy(sites, keyOf);
 
-const keyOf = ({ package: pkg, part, smell }: Counted): string =>
-  `${pkg}\u0000${part}\u0000${smell}`;
+/** A row for each count of any, at that count. */
+export const rowsAt = (sites: readonly SmellSite[]): readonly SmellRow[] =>
+  [...grouped(sites).values()]
+    .flatMap((each) =>
+      each
+        .slice(0, 1)
+        .map(({ package: folder, part, smell }) =>
+          smellRowSchema.parse({ package: folder, part, smell, most: each.length }),
+        ),
+    )
+    .toSorted(byKey);
 
-const say = ({ package: pkg, part, smell }: Counted): string => `${pkg} ${part}: ${smell}`;
+const byKeyOf = (rows: readonly SmellRow[]): ReadonlyMap<ShownWords, SmellRow> =>
+  new Map(rows.map((row) => [keyOf(row), row]));
 
-/** Every count the sites or the rows name, each with its sites and its row's most (0 with none). */
-const talliesOf = (sites: readonly Site[], rows: readonly ThresholdRow[]): readonly Tally[] => {
-  const grouped = Map.groupBy(sites, keyOf);
-  const most = new Map(rows.map((row) => [keyOf(row), row.most]));
-  const named = new Map<string, Counted>([...rows, ...sites].map((each) => [keyOf(each), each]));
-  return [...named]
-    .map(([key, { package: pkg, part, smell }]) => ({
-      package: pkg,
-      part,
-      smell,
-      sites: grouped.get(key) ?? [],
-      most: most.get(key) ?? 0,
-    }))
-    .toSorted((a, b) => keyOf(a).localeCompare(keyOf(b)));
+/** Each row past what the list has for it, at today's count. */
+const risen = (today: readonly SmellRow[], rows: readonly SmellRow[]): readonly SmellRow[] => {
+  const listed = byKeyOf(rows);
+  return today.filter((row) => row.most > (listed.get(keyOf(row))?.most ?? 0));
 };
 
-/** What the check says of a count past its row: the count, then each site. */
-const pastLines = (tally: Tally): readonly string[] => [
-  `✗ ${say(tally)}: ${String(tally.sites.length)}, past the ${String(tally.most)} ${LIST_FILE} allows`,
-  ...tally.sites.map(({ file, line }) => `    ${file}:${String(line)}`),
-];
+const sitesOf = (row: SmellRow, sites: readonly SmellSite[]): readonly ShownWords[] =>
+  sites
+    .filter((site) => keyOf(site) === keyOf(row))
+    .map(({ file, line }) => shownWords(`    ${file}:${String(line)}`));
 
-/** What the check says of a count under its row. */
-const underLine = (tally: Tally): string =>
-  tally.sites.length === 0
-    ? `✗ ${LIST_FILE} allows ${say(tally)} ${String(tally.most)}, now none: remove its row`
-    : `✗ ${LIST_FILE} allows ${say(tally)} ${String(tally.most)}, now ${String(tally.sites.length)}: lower it to ${String(tally.sites.length)}`;
+/** What's said of each row above today's count. */
+const underLines = (today: readonly SmellRow[], rows: readonly SmellRow[]) => {
+  const now = byKeyOf(today);
+  return rows.flatMap((row) => {
+    const count = now.get(keyOf(row))?.most ?? 0;
+    const to = count === 0 ? "none: take its row out" : `${String(count)}: lower it to that`;
+    return count < row.most
+      ? [shownWords(`✗ ${LIST_FILE} allows ${say(row)} ${String(row.most)}, and there's ${to}`)]
+      : [];
+  });
+};
 
-/** The rows naming a count another row names first. */
-const repeatedRows = (rows: readonly ThresholdRow[]): readonly ThresholdRow[] =>
-  rows.filter((row, at) => rows.findIndex((other) => keyOf(other) === keyOf(row)) !== at);
+export const listedTwice = ({ rows }: CodeSmellsList): readonly ShownWords[] =>
+  rows
+    .filter((row, at) => rows.findIndex((other) => keyOf(other) === keyOf(row)) !== at)
+    .map((row) => shownWords(`✗ ${LIST_FILE} lists ${say(row)} twice`));
 
-/** Every count against the list, and each diagnostic not the plugin's, which the run shouldn't give. */
-const smellsReport = (
-  sites: readonly Site[],
-  rows: readonly ThresholdRow[],
-  strays: readonly Diagnostic[],
-): CheckReport => {
-  const tallies = talliesOf(sites, rows);
-  const past = tallies.filter(({ sites: each, most }) => each.length > most);
-  const under = tallies.filter(({ sites: each, most }) => each.length < most);
-  const repeated = repeatedRows(rows);
-  const lines = [
-    ...past.flatMap((tally) => pastLines(tally)),
-    ...under.map((tally) => underLine(tally)),
-    ...repeated.map((row) => `✗ ${LIST_FILE} lists ${say(row)} twice`),
-    ...strays.map(
-      ({ filename, code, message }) => `✗ ${filename}: ${code}, not a smell: ${message}`,
+export const smellsJudged: SmellsJudged = (sites, list) => {
+  const today = rowsAt(sites);
+  const past = risen(today, list.rows);
+  const under = underLines(today, list.rows);
+  const twice = listedTwice(list);
+  const allowed = byKeyOf(list.rows);
+  const count = `${String(sites.length)} smell${sites.length === 1 ? "" : "s"}`;
+  if (past.length + under.length + twice.length === 0)
+    return {
+      passed: true,
+      lines: [shownWords(`code-smells ✓: ${count}, each count as ${LIST_FILE} has it`)],
+    };
+  return {
+    passed: false,
+    lines: [
+      ...past.flatMap((row) => [
+        shownWords(
+          `✗ ${say(row)}: ${String(row.most)}, past the ${String(allowed.get(keyOf(row))?.most ?? 0)} ${LIST_FILE} allows`,
+        ),
+        ...sitesOf(row, sites),
+      ]),
+      ...under,
+      ...twice,
+      shownWords(
+        `code-smells ✗: ${String(past.length)} past, ${String(under.length)} under, ${String(twice.length)} listed twice, of ${count}`,
+      ),
+    ],
+  };
+};
+
+export const listToday: ListToday = (sites, list) => {
+  const today = rowsAt(sites);
+  const wouldRise = risen(today, list?.rows ?? []);
+  if (list === null || wouldRise.length > 0) return { lowered: null, wouldRise };
+  const listed = byKeyOf(list.rows);
+  return {
+    lowered: {
+      approvedBy: list.approvedBy,
+      rows: today.map((row) => ({ ...listed.get(keyOf(row)), ...row })),
+    },
+    wouldRise,
+  };
+};
+
+/** The list at today's counts, each row that rose with the words that approve it; or one made, approved by them. */
+export const listRaised = (
+  sites: readonly SmellSite[],
+  list: CodeSmellsList | null,
+  approvedBy: CodeSmellsList["approvedBy"],
+): CodeSmellsList => {
+  const today = rowsAt(sites);
+  if (list === null) return { approvedBy, rows: today };
+  const rose = new Set(risen(today, list.rows));
+  const listed = byKeyOf(list.rows);
+  return {
+    approvedBy: list.approvedBy,
+    rows: today.map((row) =>
+      rose.has(row) ? { ...row, approvedBy } : { ...listed.get(keyOf(row)), ...row },
     ),
-  ];
-  const count = `${String(sites.length)} site${sites.length === 1 ? "" : "s"}`;
-  return lines.length === 0
-    ? { passed: true, lines: [`code-smells ✓: ${count}, each count within its threshold`] }
-    : {
-        passed: false,
-        lines: [
-          ...lines,
-          `code-smells ✗: ${String(past.length)} past, ${String(under.length)} under, ${String(repeated.length + strays.length)} other, of ${count}`,
-        ],
-      };
+  };
 };
-
-/** The rows the day's sites set: each count of any, at that count. */
-const rowsAt = (sites: readonly Site[]): readonly CountRow[] =>
-  talliesOf(sites, []).map(({ package: pkg, part, smell, sites: each }) => ({
-    package: pkg,
-    part,
-    smell,
-    most: each.length,
-  }));
-
-export type { CountRow, ThresholdRow };
-export { LIST_FILE, listSchema, rowsAt, smellsReport };

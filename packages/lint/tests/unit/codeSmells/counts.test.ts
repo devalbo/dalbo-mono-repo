@@ -1,67 +1,92 @@
 /** From bfg-mono-repo's tooling/scripts/tests/ratchets/codeSmells/counts.test.ts at 7ce6e0de0. */
-// @vitest-environment node
+import { repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
-import { reportSchema, sitesIn } from "#src/ratchets/codeSmells/counts.ts";
+import { sitesIn } from "#src/codeSmells/counts.ts";
+import { found, printed } from "#tests/helpers/lintOutput.ts";
 
-/** code-smells' sites from oxlint's report (src/ratchets/codeSmells/counts.ts). */
+/** code-smells' sites from what oxlint prints (src/codeSmells/counts.ts). */
 
-/** A diagnostic as oxlint's `--format json` gives it. */
-const diagnostic = (rule: string, filename: string, line?: number) => ({
-  message: "said",
-  code: rule,
-  severity: "warning",
-  filename,
-  labels: line === undefined ? [] : [{ span: { offset: 0, length: 1, line, column: 1 } }],
-});
-
-const PATHS = ["package.json", "p/package.json", "p/src/a.ts", "p/tests/a.test.ts", "docs/x.ts"];
+const pathsOf = (...paths: readonly unknown[]) => paths.map((path) => repoPathSchema.parse(path));
+const FILES = pathsOf("packages/p/src/a.ts", "packages/p/tests/a.test.ts", "root.ts");
+const PATHS = [...pathsOf("package.json", "packages/p/package.json"), ...FILES];
 
 describe("sitesIn", () => {
-  it("puts each of the plugin's sites in its package and part", () => {
-    // Arrange
-    const report = reportSchema.parse({
-      diagnostics: [
-        diagnostic("code-smells(let)", "p/src/a.ts", 3),
-        diagnostic("code-smells(cast)", "p/tests/a.test.ts", 4),
-        diagnostic("code-smells(any)", "docs/x.ts"),
-      ],
-      number_of_files: 3,
-    });
-
+  it("puts each site in its package and part, and one in no package at the root", () => {
     // Act
-    const found = sitesIn(report, PATHS);
+    const read = sitesIn(
+      printed([
+        found("let", "packages/p/src/a.ts", 3),
+        found("cast", "packages/p/tests/a.test.ts", 4),
+        found("any", "root.ts"),
+      ]),
+      FILES,
+      PATHS,
+    );
 
     // Assert
-    expect(found).toStrictEqual({
+    expect(read).toStrictEqual({
+      is: "read",
       sites: [
-        { package: "p", part: "src", smell: "let", file: "p/src/a.ts", line: 3 },
-        { package: "p", part: "tests", smell: "cast", file: "p/tests/a.test.ts", line: 4 },
-        { package: ".", part: "src", smell: "any", file: "docs/x.ts", line: 1 },
+        { package: "packages/p", part: "src", smell: "let", file: "packages/p/src/a.ts", line: 3 },
+        {
+          package: "packages/p",
+          part: "tests",
+          smell: "cast",
+          file: "packages/p/tests/a.test.ts",
+          line: 4,
+        },
+        { package: ".", part: "src", smell: "any", file: "root.ts", line: 1 },
       ],
-      strays: [],
     });
   });
 
-  it("leaves out files git doesn't list, and keeps any other diagnostic as a stray", () => {
+  it("puts a site in the deepest package holding it", () => {
     // Arrange
-    const report = reportSchema.parse({
-      diagnostics: [
-        diagnostic("code-smells(let)", "p/dist/a.js", 1),
-        diagnostic("eslint(no-debugger)", "p/src/a.ts", 2),
-        diagnostic("code-smells(smelly)", "p/src/a.ts", 3),
-      ],
-    });
+    const deep = pathsOf("packages/p/q/package.json", "packages/p/q/a.ts");
 
     // Act
-    const found = sitesIn(report, PATHS);
+    const read = sitesIn(printed([found("let", "packages/p/q/a.ts", 1)]), FILES, [
+      ...PATHS,
+      ...deep,
+    ]);
 
     // Assert
-    expect(found).toStrictEqual({
-      sites: [],
-      strays: [
-        expect.objectContaining({ code: "eslint(no-debugger)" }),
-        expect.objectContaining({ code: "code-smells(smelly)" }),
-      ],
+    expect(read).toMatchObject({ sites: [{ package: "packages/p/q" }] });
+  });
+});
+
+describe("sitesIn, where it can't tell", () => {
+  it.each([
+    ["another rule", { code: "eslint(no-debugger)", filename: "root.ts" }, "root.ts"],
+    ["a smell there isn't", { code: "code-smells(smelly)", filename: "root.ts" }, "root.ts"],
+    ["a file that doesn't parse", {}, "no file named"],
+  ])("won't judge what the lint says of %s", (_what, said, where) => {
+    // Act
+    const read = sitesIn(printed([{ message: "said", labels: [], ...said }]), FILES, PATHS);
+
+    // Assert
+    expect(read).toStrictEqual({
+      is: "not-a-smell",
+      lines: [`✗ ${where}: not a smell: said`],
     });
+  });
+
+  it("says the lint didn't run, where it read fewer files or had fewer rules", () => {
+    // Act
+    const read = sitesIn(printed([], 2, 22), FILES, PATHS);
+
+    // Assert
+    expect(read).toStrictEqual({
+      is: "not-run",
+      lines: ["✗ oxlint ran 22 rules, and not the 23", "✗ oxlint read 2 files, and git lists 3"],
+    });
+  });
+
+  it.each(["", "{}"])("says the lint didn't run, where it printed %j", (text) => {
+    // Act
+    const read = sitesIn(printed(text), FILES, PATHS);
+
+    // Assert
+    expect(read.is).toBe("not-run");
   });
 });

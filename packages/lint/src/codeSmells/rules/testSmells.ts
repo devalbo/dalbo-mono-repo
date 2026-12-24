@@ -1,7 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/testSmells.ts at 7ce6e0de0. */
 import { defineRule } from "@oxlint/plugins";
-import type { ESTree } from "@oxlint/plugins";
-import { partOf } from "./smells.ts";
+import type { Context, ESTree } from "@oxlint/plugins";
+import { partOfLinted } from "./smells.ts";
 
 /**
  * code-smells' rules for tests alone (roadmap slice-221): a section comment crowded against what's
@@ -20,7 +20,7 @@ const isSection = (comment: ESTree.Comment): boolean =>
 const BLANK_BEFORE = /\n[ \t]*\n[ \t]*$/u;
 
 /** Whether `before`, the text ahead of a comment, leaves a blank line or opens a block. */
-const isSpaced = (before: string): boolean =>
+const isSpaced = (before: Context["sourceCode"]["text"]): boolean =>
   BLANK_BEFORE.test(before) || before.trimEnd().endsWith("{");
 
 /**
@@ -31,7 +31,7 @@ const isSpaced = (before: string): boolean =>
 const aaaCrowdedRule = defineRule({
   create: (context) => ({
     Program: () => {
-      if (partOf(context.filename) !== "tests") {
+      if (partOfLinted(context) !== "tests") {
         return;
       }
       const { text } = context.sourceCode;
@@ -45,10 +45,10 @@ const aaaCrowdedRule = defineRule({
 });
 
 /** The names a test is declared by. */
-const TEST_NAMES: ReadonlySet<string> = new Set<string>(["it", "test"]);
+const TEST_NAMES: ReadonlySet<unknown> = new Set<unknown>(["it", "test"]);
 
 /** What may follow a test's name and still declare a test: `it.only`, `test.skip.each(…)`. */
-const MODIFIERS: ReadonlySet<string> = new Set<string>([
+const MODIFIERS: ReadonlySet<unknown> = new Set<unknown>([
   "only",
   "skip",
   "each",
@@ -89,7 +89,7 @@ const bodyOf = (node: ESTree.CallExpression): ESTree.Node | undefined => {
 /** A test with no Arrange, Act or Assert comment anywhere in it. */
 const noAaaRule = defineRule({
   create: (context) => {
-    if (partOf(context.filename) !== "tests") {
+    if (partOfLinted(context) !== "tests") {
       return {};
     }
     const sections = (): readonly ESTree.Comment[] =>

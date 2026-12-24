@@ -1,81 +1,105 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/counts.ts at 7ce6e0de0. */
-import { counted, freeText } from "@brute-force-games/brands";
-import type { Inferred } from "@brute-force-games/brands";
+import { counted, defaultBranded, shownWords } from "dalbo-brands";
+import type { Inferred, ShownWords } from "dalbo-brands";
+import { packagesIn } from "dalbo-limits";
+import type { RepoPath } from "dalbo-limits";
 import { z } from "zod";
-import { filePathSchema, lintRuleSchema } from "#src/brands.ts";
-import { packageOf, packagesIn } from "#src/ratchets/folderSizes/sizes.ts";
-import type { Part, Smell } from "./smells.ts";
-import { PLUGIN_NAME, partOf, smellSchema } from "./smells.ts";
+import { smellSchema, smellSiteSchema } from "./codeSmells.contract.ts";
+import type { SmellSite } from "./codeSmells.contract.ts";
+import { PLUGIN_NAME, partOf } from "#src/codeSmells/rules/smells.ts";
 
 /**
- * code-smells' sites (roadmap slice-221): what oxlint's `--format json` reports with the plugin's
- * rules on, each diagnostic one site, put in its package, by the package.json folders git lists
- * (the root's own for a file outside every package; a check fixture's files are their package's),
- * and in its part, src or tests.
+ * code-smells' sites: what oxlint's `--format json` reports with the plugin's rules on, each diagnostic one site, put in
+ * its package, by the package.json folders git lists (the root for a file in none; a fixture's are its package's), and in
+ * its part. What it printed decides, never its exit code.
  */
 
-/** Where a diagnostic points: the line its first label starts on. */
-const labelSchema = z.object({
-  span: z.object({ line: counted("the line a site starts on", z.number().int().positive()) }),
-});
+export const lintOutputSchema = defaultBranded("SmellsLintOutput", z.string()).schema();
+export type LintOutput = Inferred<typeof lintOutputSchema>;
 
+const line = counted("the line a site starts on", z.number().int().positive());
 const diagnosticSchema = z.object({
-  code: lintRuleSchema,
-  message: freeText("what oxlint says of a site"),
-  filename: filePathSchema,
-  labels: z.array(labelSchema),
+  message: z.string(),
+  // Neither is there where a file doesn't parse.
+  code: z.string().optional(),
+  filename: z.string().optional(),
+  labels: z.array(z.object({ span: z.object({ line }) })),
 });
-type Diagnostic = Inferred<typeof diagnosticSchema>;
+type Diagnostic = z.output<typeof diagnosticSchema>;
+const outputSchema = z.object({
+  diagnostics: z.array(diagnosticSchema),
+  number_of_files: z.number(),
+  number_of_rules: z.number(),
+});
 
-/** oxlint's report, as `--format json` writes it. */
-const reportSchema = z.object({ diagnostics: z.array(diagnosticSchema) });
-type OxlintReport = Inferred<typeof reportSchema>;
-
-/** One smell, where it is. */
-interface Site {
-  readonly package: string;
-  readonly part: Part;
-  readonly smell: Smell;
-  readonly file: string;
-  readonly line: number;
-}
-
-/** What the run found: each smell's site, and each diagnostic that isn't one of the plugin's. */
-interface Found {
-  readonly sites: readonly Site[];
-  readonly strays: readonly Diagnostic[];
-}
+/** Every site found; or why there's no telling, and whether that's a file's doing or the lint's not running as it should. */
+export type SitesRead =
+  | { readonly is: "read"; readonly sites: readonly SmellSite[] }
+  | {
+      readonly is: "not-a-smell" | "not-run";
+      readonly lines: readonly ShownWords[];
+    };
 
 /** A rule's name as oxlint reports one of the plugin's: `code-smells(let)`. */
-const PLUGIN_RULE = new RegExp(`^${PLUGIN_NAME}\\((?<rule>[^)]+)\\)$`, "u");
+const PLUGIN_RULE = new RegExp(String.raw`^${PLUGIN_NAME}\((?<rule>[^)]+)\)$`, "u");
 
-/** The smell `rule` names, if it's one of the plugin's rules. */
-const smellOf = (rule: Diagnostic["code"]): Smell | undefined => {
-  const parsed = smellSchema.safeParse(PLUGIN_RULE.exec(rule)?.groups?.rule);
-  return parsed.success ? parsed.data : undefined;
+const outputIn = (text: LintOutput): z.output<typeof outputSchema> | null => {
+  try {
+    return outputSchema.safeParse(JSON.parse(text)).data ?? null;
+  } catch {
+    return null;
+  }
 };
 
-/** The sites in `report`, among `paths`, the files git lists from the root. */
-const sitesIn = (report: OxlintReport, paths: readonly string[]): Found => {
-  const listed = new Set(paths);
+/** The package `file` is in, the deepest holding it, or `.`. */
+const packageOf = (file: NonNullable<Diagnostic["filename"]>, packages: readonly RepoPath[]) =>
+  packages
+    .filter((folder) => file.startsWith(`${folder}/`))
+    .toSorted((a, b) => b.length - a.length)[0] ?? ".";
+
+/** One diagnostic as a smell's site, or null for anything else the lint said. */
+const siteOf = (
+  { code = "", filename = "", labels }: Diagnostic,
+  packages: readonly RepoPath[],
+): SmellSite | null =>
+  smellSiteSchema.safeParse({
+    package: packageOf(filename, packages),
+    part: partOf(filename),
+    smell: PLUGIN_RULE.exec(code)?.groups?.["rule"],
+    file: filename,
+    line: labels[0]?.span.line ?? 1,
+  }).data ?? null;
+
+/** The sites in what the lint `printed` of `files`, among `paths`, every file git lists. */
+export const sitesIn = (
+  printed: LintOutput,
+  files: readonly RepoPath[],
+  paths: readonly RepoPath[],
+): SitesRead => {
+  const output = outputIn(printed);
+  if (output === null)
+    return { is: "not-run", lines: [shownWords("✗ oxlint didn't print what it found as JSON")] };
   const packages = packagesIn(paths);
-  const inRepo = report.diagnostics.filter(({ filename }) => listed.has(filename));
-  const sites = inRepo.flatMap(({ code, filename, labels }): readonly Site[] => {
-    const smell = smellOf(code);
-    return smell === undefined
+  const each = output.diagnostics.map((found) => ({ found, site: siteOf(found, packages) }));
+  const others = each.flatMap(({ found, site }) =>
+    site === null
+      ? [shownWords(`✗ ${found.filename ?? "no file named"}: not a smell: ${found.message}`)]
+      : [],
+  );
+  const sites = each.map(({ site }) => site).filter((site) => site !== null);
+  if (others.length > 0) return { is: "not-a-smell", lines: others };
+  const smells = smellSchema.options.length;
+  const wrong = [
+    ...(output.number_of_rules === smells
+      ? []
+      : [`✗ oxlint ran ${String(output.number_of_rules)} rules, and not the ${String(smells)}`]),
+    ...(output.number_of_files === files.length
       ? []
       : [
-          {
-            package: packageOf(filename, packages) ?? ".",
-            part: partOf(filename),
-            smell,
-            file: filename,
-            line: labels[0]?.span.line ?? 1,
-          },
-        ];
-  });
-  return { sites, strays: inRepo.filter(({ code }) => smellOf(code) === undefined) };
+          `✗ oxlint read ${String(output.number_of_files)} files, and git lists ${String(files.length)}`,
+        ]),
+  ].map((said) => shownWords(said));
+  return wrong.length > 0
+    ? { is: "not-run", lines: wrong }
+    : { is: "read", sites };
 };
-
-export type { Diagnostic, Found, Site };
-export { reportSchema, sitesIn };

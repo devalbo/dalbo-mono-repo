@@ -1,31 +1,20 @@
 /** From bfg-mono-repo's tooling/scripts/tests/ratchets/codeSmells/typeSmells.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
+import { smelly, tester } from "#tests/helpers/ruleTester.ts";
 import {
   anyRule,
   asConstRule,
   castRule,
   looseShapeRule,
   nonNullRule,
-  rawTypeRule,
   satisfiesRule,
   unknownRule,
   untypedArgumentRule,
-} from "#src/ratchets/codeSmells/typeSmells.ts";
+} from "#src/codeSmells/rules/typeSmells.ts";
 
 /**
- * code-smells' rules on types (src/ratchets/codeSmells/typeSmells.ts): each reports every site of
+ * code-smells' rules on types (src/codeSmells/rules/typeSmells.ts): each reports every site of
  * its smell, and nothing that only looks like one.
  */
-
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
-
-/** A case reporting `sites` sites. */
-const smelly = (name: string, source: string, sites: number) => ({
-  name,
-  code: source,
-  errors: Array.from({ length: sites }, () => ({ message: /./u })),
-});
 
 tester.run("unknown", unknownRule, {
   valid: [
@@ -90,38 +79,6 @@ tester.run("loose-shape", looseShapeRule, {
   invalid: [
     smelly("Record<string, unknown>", "type R = Record<string, unknown>;", 1),
     smelly("object as a type", "const f = (x: object): void => {};", 1),
-  ],
-});
-
-tester.run("raw-type", rawTypeRule, {
-  valid: [
-    { name: "a brand", code: "const f = (path: FilePath): Count => count(path);" },
-    { name: "a type argument", code: "const m = new Map<string, number>();" },
-    { name: "a type alias", code: "type Name = string;" },
-    { name: "a type alias by another name", code: "type Words = ReturnType<typeof String>;" },
-    {
-      name: "another function's return",
-      code: "const f = (path: ReturnType<typeof join>) => path;",
-    },
-  ],
-  invalid: [
-    smelly("a parameter and a return", "const f = (path: string): number => 1;", 2),
-    smelly("a field", "interface A { readonly n: number }", 1),
-    smelly("a variable", "const s: string = t;", 1),
-    smelly("past a union and a list", "const f = (s: readonly (string | undefined)[]) => s;", 1),
-    smelly(
-      "in a type argument, past a list and a union",
-      "type Listed = () => Promise<readonly (string | undefined)[]>;",
-      1,
-    ),
-    smelly("in each type argument", "const m: ReadonlyMap<string, number> = new Map();", 2),
-    smelly("in a record's key", "interface A { readonly by: Record<string, Count> }", 1),
-    smelly(
-      "by another name, a parameter and a return",
-      "const f = (s: ReturnType<typeof String>): ReturnType<typeof Number> => 1;",
-      2,
-    ),
-    smelly("by another name, in a list", "const l: readonly ReturnType<typeof String>[] = [];", 1),
   ],
 });
 

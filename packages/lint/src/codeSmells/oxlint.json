@@ -1,11 +1,9 @@
 {
-  "$schema": "../node_modules/oxlint/configuration_schema.json",
   "plugins": [],
   "categories": {
     "correctness": "off"
   },
-  "jsPlugins": ["./scripts/src/ratchets/codeSmells/smellsPlugin.ts"],
-  "ignorePatterns": ["dist", "gdist", "coverage", "storybook-static"],
+  "jsPlugins": ["../../bin/smellsPlugin.ts"],
   "rules": {
     "code-smells/unknown": "warn",
     "code-smells/any": "warn",
@@ -25,7 +23,6 @@
     "code-smells/stray-re-export": "warn",
     "code-smells/default-export": "warn",
     "code-smells/let": "warn",
-    "code-smells/raw-type": "warn",
     "code-smells/hand-narrowing": "warn",
     "code-smells/aaa-crowded": "warn",
     "code-smells/no-aaa": "warn",

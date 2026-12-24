@@ -1,20 +1,19 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/smellsPlugin.ts at 7ce6e0de0. */
 import { definePlugin } from "@oxlint/plugins";
-import type { Rule } from "@oxlint/plugins";
+import type { Plugin, Rule } from "@oxlint/plugins";
 import { nearFileCapRule, nearFunctionCapRule } from "./capSmells.ts";
 import { lintDisableRule, mutableRule, tsSuppressionRule } from "./commentSmells.ts";
-import type { Smell } from "./smells.ts";
-import { PLUGIN_NAME } from "./smells.ts";
+import type { Smell } from "#src/codeSmells/codeSmells.contract.ts";
 import {
   deepImportRule,
-  defaultExportRule,
   folderReachRule,
-  handNarrowingRule,
-  letRule,
   parentImportRule,
   strayReExportRule,
   subfolderImportRule,
-} from "./sourceSmells.ts";
+} from "./importSmells.ts";
+import type { ManifestAt } from "./manifests.ts";
+import { PLUGIN_NAME } from "./smells.ts";
+import { defaultExportRule, handNarrowingRule, letRule } from "./sourceSmells.ts";
 import { aaaCrowdedRule, noAaaRule } from "./testSmells.ts";
 import {
   anyRule,
@@ -22,7 +21,6 @@ import {
   castRule,
   looseShapeRule,
   nonNullRule,
-  rawTypeRule,
   satisfiesRule,
   unknownRule,
   untypedArgumentRule,
@@ -32,10 +30,10 @@ import {
  * code-smells' oxlint plugin (roadmap slice-221; the user, 2026-11-17: "i'd think a linter or oxfmt
  * would be able to help with a lot of these pattern checks"): one rule per smell, named for it, so
  * oxlint finds each site off the syntax tree and the check counts what it reports. Turned on only
- * in tooling/code-smells.oxlintrc.json; no disable comment names these rules, so none hides a site.
+ * by oxlint.json beside this. A comment that turns the lint off would hide a site, and `naked-types` refuses each.
  */
 
-const RULES: Readonly<Record<Smell, Rule>> = {
+const rulesBy = (manifestAt: ManifestAt): Readonly<Record<Smell, Rule>> => ({
   unknown: unknownRule,
   any: anyRule,
   satisfies: satisfiesRule,
@@ -51,15 +49,16 @@ const RULES: Readonly<Record<Smell, Rule>> = {
   "folder-reach": folderReachRule,
   "parent-import": parentImportRule,
   "subfolder-import": subfolderImportRule,
-  "stray-re-export": strayReExportRule,
+  "stray-re-export": strayReExportRule(manifestAt),
   "default-export": defaultExportRule,
   let: letRule,
-  "raw-type": rawTypeRule,
   "hand-narrowing": handNarrowingRule,
   "aaa-crowded": aaaCrowdedRule,
   "no-aaa": noAaaRule,
-  "near-file-cap": nearFileCapRule,
-  "near-function-cap": nearFunctionCapRule,
-};
+  "near-file-cap": nearFileCapRule(manifestAt),
+  "near-function-cap": nearFunctionCapRule(manifestAt),
+});
 
-export default definePlugin({ meta: { name: PLUGIN_NAME }, rules: RULES });
+/** The plugin, over whatever reads a package.json: Node in `bin/smellsPlugin.ts`, a test's own in the tests. */
+export const smellsPluginBy = (manifestAt: ManifestAt): Plugin =>
+  definePlugin({ meta: { name: PLUGIN_NAME }, rules: rulesBy(manifestAt) });

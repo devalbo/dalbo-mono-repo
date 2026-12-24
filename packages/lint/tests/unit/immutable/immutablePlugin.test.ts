@@ -1,14 +1,11 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/immutable/immutablePlugin.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
-import { noAssignOntoExisting } from "#src/lint/immutablePlugin.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
+import { noAssignOntoExisting } from "#src/immutable/immutablePlugin.ts";
 
 /**
- * no-assign-onto-existing (src/lint/immutablePlugin.ts): `Object.assign` onto anything but an
+ * no-assign-onto-existing (src/immutable/immutablePlugin.ts): `Object.assign` onto anything but an
  * object made right there is refused, as it writes onto a value something else may hold.
  */
-
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 
 tester.run("no-assign-onto-existing", noAssignOntoExisting, {
   valid: [

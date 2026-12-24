@@ -4,6 +4,10 @@
   "description": "Brands: defaultBranded and branded, the brand registry, runtime checks of a value's brand, and the declared leaves (freeText, counted) a schema carries a plain string or number by on purpose.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts"
+  },
   "exports": {
     ".": "./src/index.ts"
   },

@@ -1,14 +1,11 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/immutable/readonlyFields.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
-import { readonlyFields } from "#src/lint/immutablePlugin.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
+import { readonlyFields } from "#src/immutable/immutablePlugin.ts";
 
 /**
- * readonly-fields (src/lint/immutablePlugin.ts): a type's fields, index signatures and list types
+ * readonly-fields (src/immutable/immutablePlugin.ts): a type's fields, index signatures and list types
  * are readonly, unless a disable says one is written in place.
  */
-
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 
 tester.run("readonly-fields", readonlyFields, {
   valid: [

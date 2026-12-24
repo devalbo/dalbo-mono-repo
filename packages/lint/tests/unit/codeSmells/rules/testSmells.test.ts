@@ -1,26 +1,15 @@
 /** From bfg-mono-repo's tooling/scripts/tests/ratchets/codeSmells/testSmells.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
-import { aaaCrowdedRule, noAaaRule } from "#src/ratchets/codeSmells/testSmells.ts";
+import { smelly, tester } from "#tests/helpers/ruleTester.ts";
+import { aaaCrowdedRule, noAaaRule } from "#src/codeSmells/rules/testSmells.ts";
 
 /**
- * code-smells' rules for tests (src/ratchets/codeSmells/testSmells.ts): a section comment with no
+ * code-smells' rules for tests (src/codeSmells/rules/testSmells.ts): a section comment with no
  * blank line before it, unless it opens its block, and a test with no section comment; neither
  * counts outside tests.
  */
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
-
 const TEST_FILE = "/repo/p/tests/a.test.ts";
 const SOURCE_FILE = "/repo/p/src/a.ts";
-
-/** A test's file reporting `sites` sites. */
-const smelly = (name: string, source: string, sites: number) => ({
-  name,
-  code: source,
-  filename: TEST_FILE,
-  errors: Array.from({ length: sites }, () => ({ message: /./u })),
-});
 
 /** A test, its body's lines given, the sections spaced. */
 const SPACED = [
@@ -55,8 +44,13 @@ tester.run("aaa-crowded", aaaCrowdedRule, {
     },
   ],
   invalid: [
-    smelly("Act and Assert crowded", CROWDED, 2),
-    smelly("a joined one crowded", 'it("a", () => {\n  const a = 1;\n  // Act, Assert\n});', 1),
+    smelly("Act and Assert crowded", CROWDED, 2, TEST_FILE),
+    smelly(
+      "a joined one crowded",
+      'it("a", () => {\n  const a = 1;\n  // Act, Assert\n});',
+      1,
+      TEST_FILE,
+    ),
   ],
 });
 
@@ -91,16 +85,18 @@ tester.run("no-aaa", noAaaRule, {
     },
   ],
   invalid: [
-    smelly("a test with none", 'it("a", () => {\n  expect(1).toBe(1);\n});', 1),
+    smelly("a test with none", 'it("a", () => {\n  expect(1).toBe(1);\n});', 1, TEST_FILE),
     smelly(
       "a skipped test of a table, a function expression",
       'test.skip.each([1])("a", function (n) {\n  expect(n).toBe(1);\n});',
       1,
+      TEST_FILE,
     ),
     smelly(
       "a test whose sections are its neighbour's",
       'it("a", () => {\n  expect(1).toBe(1);\n});\nit("b", () => {\n  // Assert\n  expect(1).toBe(1);\n});',
       1,
+      TEST_FILE,
     ),
   ],
 });

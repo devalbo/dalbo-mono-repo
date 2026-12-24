@@ -1,14 +1,11 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/immutable/inferredReadonly.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
-import { inferredReadonly } from "#src/lint/immutablePlugin.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
+import { inferredReadonly } from "#src/immutable/immutablePlugin.ts";
 
 /**
- * inferred-readonly (src/lint/immutablePlugin.ts): a schema's value is `Inferred<typeof schema>`,
+ * inferred-readonly (src/immutable/immutablePlugin.ts): a schema's value is `Inferred<typeof schema>`,
  * readonly all the way down, never zod's `z.infer` or `z.output`, but in a schema's own type.
  */
-
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 
 tester.run("inferred-readonly", inferredReadonly, {
   valid: [
