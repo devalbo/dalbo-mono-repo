@@ -62,6 +62,7 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 | 1, 2 | `70ddb344`          | cl-rv1, its builder | read back against oxlint's own report: 18,223 warnings, each design rule's number the same; 5,936 in 67 design rules, 12,287 layout. The seven smells: 325, rule by rule what `.oxlintrc.smells.json` gives |
 | 1, 2 | the head handed off | cl-rv1              | 27 faults planted: 22 caught, and the five that passed, each a changed number or setting, have cases now                                                                                                    |
 | all  | `aea351e3`          | cl-rv1              | `pnpm check` passed, `main` at `b13771a6` in it: 46 tasks, 725 scenarios, 145 integration, 8 m 17 s. The run before it stopped in seconds, at a test not formatted                                          |
+| all  | `90d42f3c`          | cl-rv1              | `pnpm check` passed, `main` at `2b4a5719` in it, with slice-023c: 46 tasks, 31 cached, 10 m 14 s, the load past 200 for much of it                                                                          |
 
 ## What went differently from the plan, and why
 
