@@ -5,8 +5,7 @@ tasks:
   integration:
     command: "vitest"
     args: ["run", "--config", "vitest.integration.config.ts"]
-    inputs:
-      [
+    inputs: [
         "$DALBO_TEST_RUN",
         "@group(sources)",
         { project: "^", group: "sources" },
@@ -17,6 +16,9 @@ tasks:
         "package.json",
         "vitest.integration.config.ts",
         "/packages/limits/bin/nodePorts.ts",
+        # The dailies' lint, whose rules one of these reads (slice-023d).
+        "/oxlint.dailies.config.ts",
+        "/packages/vitest-preset/src/daily/lintCounts/**/*",
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
