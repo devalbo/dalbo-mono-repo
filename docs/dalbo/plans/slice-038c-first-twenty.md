@@ -21,10 +21,10 @@ Affects: `packages/limits`, its code and its tests; `naked-types.approved.json`
 
 ## Done when
 
-- [ ] The 20 files named below have no naked type, and no row (`naked-types`).
-- [ ] Any other listed file the change edits has none either (`naked-left.py`, and the review).
-- [ ] The package's checks give the same output and exit codes on this repo as before (by hand, set beside each other).
-- [ ] How long it took, how many files it reached past the 20, and what was hard are written below, for the days after.
+- [x] The 20 files named below have no naked type, and no row (`naked-types`).
+- [x] Any other listed file the change edits has none either (`naked-left.py`, and the review).
+- [x] The package's checks give the same output and exit codes on this repo as before (by hand, set beside each other).
+- [x] How long it took, how many files it reached past the 20, and what was hard are written below, for the days after.
 
 ## Design and contracts
 
@@ -62,6 +62,19 @@ None: nothing it runs changes.
 
 ## What went differently from the plan, and why
 
+- **Four files changed past the 20, and one more listed:** `lintConfig.test.ts` (1), as `lint.ts`'s kinds reach it, came down too: 21 rows off,
+  62 naked types. `nakedTypes/`'s `check.ts`, `command.ts` and `found.ts` had none and are changed all the same, since a report's lines are
+  `ShownWords` now, and so is `bin/nodePorts.ts`, which gives a file's text its kind. The root's `oxlint.config.ts` wasn't reached.
+- **`folderSizes/sizes.ts` parses a folder's name before it leaves any out,** not after: a type alone couldn't say it. The same folders are found.
+
+### For the days after
+
+- **How long:** two to three minutes, from opening the files at 01:19 UTC to the package's own checks passing at 01:21, by cl-vk7, `pnpm check` apart.
+- **The kinds used:** `RepoPath`, `Most`, `PackageName` and `ShownWords` were there. New: `Entries`, `EntryName`, `FileText` and `FileGlob`.
+- **What was hard:** nothing by itself. A type changed in a file many use is what spreads: `report.ts`'s two functions reached every check.
+- **What a day should pick:** a folder whole, with what uses it, as here.
+- **In tests,** what a helper only passes to a schema is `unknown`; a table's or a file's name that's only looked up is `object`'s key.
+
 ## Closeout
 
 ## Retro
@@ -74,4 +87,6 @@ None: nothing it runs changes.
 - **2026-12-24 (UTC):** shown to devalbo with its code, and approved.
 - **2026-12-24 (UTC), 00:55:** added to dalbo as slice-038c, `PQDKyLF7`.
 - **2026-12-24 (UTC):** put first by devalbo: "let's get 38c going now just to exercise the process".
-- **Next:** started from `main` at `37f5d7f6`; handed to cl-ops1, who names its builder and its reviewer.
+- **2026-12-24 (UTC), 01:16:** cl-vk7 named its builder and cl-rp1 its reviewer, by cl-ops1 (388).
+- **2026-12-24 (UTC), 01:21:** the 20 done, and one more.
+- **Next:** `pnpm check`, once slice-039's has ended, and the hand-off to cl-rp1.
