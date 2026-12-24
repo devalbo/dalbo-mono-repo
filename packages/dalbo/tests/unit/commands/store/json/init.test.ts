@@ -5,7 +5,7 @@ import { fakeContext, type FakeOptions, workspaceFiles } from "../../../../helpe
 import { FAKE_REPO, NOTHING } from "../../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
-import { jsonPathSchema } from "dalbo-store-json";
+import { jsonPathSchema, type JsonRoot } from "dalbo-store-json";
 import { exportedOf, ZIP } from "../../../../helpers/exportZips.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { CLANKER } from "../../../../helpers/sliceCommands.ts";
@@ -26,7 +26,7 @@ const fakeOn = (more: FakeOptions = {}) =>
 const UNCHANGED = { made: [], jsonMade: [], written: [] };
 
 /** The root the config written names. */
-const rootWritten = ({ layout }: ReturnType<typeof fakeOn>): string | undefined => {
+const rootWritten = ({ layout }: ReturnType<typeof fakeOn>): JsonRoot | undefined => {
   const entry = layout.written[0]?.stores.find(({ type }) => type === JSONL_FS);
   const read = storeEntrySchema.safeParse(entry);
   return read.success && read.data.type === JSONL_FS ? read.data.config.root : undefined;
@@ -138,7 +138,7 @@ describe("dalbo init's root, refused, nothing made", () => {
 });
 
 /** A fake with no store, the zip of a slice's row at `facts.zip`, importing as `store`. */
-const importOn = async (store: string, more: FakeOptions = {}) => {
+const importOn = async (store: unknown, more: FakeOptions = {}) => {
   const fake = fakeOn({ store, authors: [CLANKER], ...more });
   fake.bytes.set(ZIP, await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
   return fake;

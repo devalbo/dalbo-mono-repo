@@ -1,5 +1,5 @@
 import { merge, object } from "@optique/core";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { wordOf } from "../catalog/ids.ts";
 import { nameOf } from "../catalog/parsers.ts";
 import { commandWords } from "../catalog/said.ts";
@@ -22,19 +22,21 @@ import { takeSliks } from "./rx.ts";
 export const CLOSING = "respond to each request, do what they ask, send on what follows";
 
 /** The line under a request still owed: the three responses `label` gives it. */
-const respondLine = ({ writer, number }: NewSliks[number]["page"]): string => {
+const respondLine = ({ writer, number }: NewSliks[number]["page"]): ShownWords => {
   const reason = `${wordOf("reason")} "<why>"`;
   const label = `dalbo ${commandWords("label")} ${writer.agent}/${String(number)}`;
-  return `  respond: ${label} accepted | declined ${reason} | questioned [${reason}]`;
+  return shownWords(`  respond: ${label} accepted | declined ${reason} | questioned [${reason}]`);
 };
 
 /** What `rx` shows: `pong`, each message's lines and its `respond:` line, a blank between, the closing line. */
-export const shownOf = (taken: NewSliks): string => {
-  if (taken.length === 0) return "pong: nothing new";
+export const shownOf = (taken: NewSliks): ShownWords => {
+  if (taken.length === 0) return shownWords("pong: nothing new");
   const each = taken.map(({ page, respond }) =>
     [...messageLines(page), ...(respond ? [respondLine(page)] : [])].join("\n"),
   );
-  return [`pong: ${String(taken.length)} new`, each.join("\n\n"), "", CLOSING].join("\n");
+  return shownWords(
+    [`pong: ${String(taken.length)} new`, each.join("\n\n"), "", CLOSING].join("\n"),
+  );
 };
 
 const rxWords = object({ who: whoWords("sliks rx"), author, relay });

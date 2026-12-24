@@ -151,7 +151,7 @@ Whoever isn't its builder writes them first.
 - **Where the copy can't be read as sections,** cut short say, the refusal says there's none, as for one that can't be read at all.
 - **`poll` and `sliks rx` ask for the message pages' flag before anything else,** for the refusal alone: with nothing new they'd need no setting. `rx` first showed its messages and then refused (cl-vk7/487#1).
 - **`facts import` asks for it before anything's built.** It read it last, for its pages, so it said it was refused with the store made (cl-vk7/487#2).
-- **CONFIG-05's scenarios are `05a` to `05j`:** `05d` now puts the copy back by hand, and `05j`, new, is `slices` going on.
+- **CONFIG-05's scenarios are `05a` to `05k`:** `05d` now puts the copy back by hand, and `05j`, new, is `slices` going on.
 - **`packages/facts` holds each file in a store's folder to a name of `dalbo-db` or `dalbo-store`,** and its test failed on `dalbo-config.backup.json`, the plan's name, from step 2 till `329afa32`: cl-rv1 hadn't run that package's tests before the hand-off. The test takes `dalbo-config` now.
 - **A count in a test helper is `counted`,** never a type borrowed for being a number (cl-vk7/439#2).
 - **What a command runs with, `CommandContext`, is in `configPorts.ts`,** so `ports.ts` isn't changed here.

@@ -1,5 +1,6 @@
 import { JUST_BUILT } from "./judged.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Context } from "../../adapters/ports.ts";
 import {
   type FilePath,
@@ -56,13 +57,13 @@ export interface Imported {
 type Into = Building & { readonly asked: Asked };
 
 /** What's in a folder that holds a store, said; null when it holds none. */
-const heldIn = (seen: StoreSeen): string | null => {
+const heldIn = (seen: StoreSeen): ShownWords | null => {
   const held = [
     ...(seen.config.is === "none" ? [] : ["a config"]),
     ...(seen.sqlite === "absent" ? [] : ["dalbo-db.sqlite"]),
     ...(seen.evolu === "absent" ? [] : ["dalbo-db-evolu"]),
   ];
-  return held.length === 0 ? null : held.join(", ");
+  return held.length === 0 ? null : shownWords(held.join(", "));
 };
 
 /**
@@ -122,14 +123,14 @@ const zipOf = async (
   place: Place,
   zip: FilePath,
 ): Promise<CommandResult<ZipRead>> => {
-  const refused = (why: string): CommandResult<never> =>
+  const refused = (why: ShownWords): CommandResult<never> =>
     failed(
       "IMPORT_INVALID",
       message`${value(zip)} can't be imported: ${why}${lineBreak()}import takes a zip as facts export wrote it, by this dalbo: name another, or export the store again`,
     );
-  if (!(await ctx.files.exists(zip))) return refused("it isn't there");
+  if (!(await ctx.files.exists(zip))) return refused(shownWords("it isn't there"));
   const checked = await checkedZip(await ctx.files.readBytes(zip), ctx.facts.known);
-  if (checked.is === "refused") return refused(checked.why);
+  if (checked.is === "refused") return refused(shownWords(checked.why));
   const read = await rowsAt(ctx, place, checked);
   if (read === null) {
     return failed(
@@ -137,7 +138,7 @@ const zipOf = async (
       message`${value(zip)} was exported by an older dalbo, at ${checked.manifest.version.name}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine(suggested("facts migrate"))}`,
     );
   }
-  if (read.is === "refused") return refused(read.why);
+  if (read.is === "refused") return refused(shownWords(read.why));
   const { rows, ids } = read;
   const files =
     ids.size === 0
