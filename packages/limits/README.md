@@ -66,5 +66,12 @@ only goes down. **No row allows** `@ts-ignore`, `@ts-nocheck`, or a disable comm
 (`src/switchedOff/found.ts`), so one the tool takes no notice of isn't found. Coverage obeys its `start` in a string too, so
 a test makes its sample with `tests/helpers/coverageComment.ts`. The last line says how many of each kind.
 
+**commit-messages** (`node packages/limits/bin/commitMessages.ts`, slice-023g) refuses a commit on this branch whose message
+has any line after its subject, a trailer or a merge's `# Conflicts:` among them, or is empty. It's for what got past the
+`commit-msg` hook, and holds the body alone: the subject's form is the hook's. It reads each commit `HEAD` has and
+`refs/heads/main` hasn't, merges too; on `main` itself, those `origin/main` hasn't, and none with no `origin/main`. It exits 2,
+never passing, where git can't say: no `main`, or a clone without its whole history. A message refused is put right by making
+the commits again, which changes their hashes, so that's the maintainer's.
+
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
-and runs `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
+and runs git: `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
