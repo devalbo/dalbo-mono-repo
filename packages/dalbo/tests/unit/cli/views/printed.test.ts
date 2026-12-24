@@ -9,7 +9,12 @@ import { askedOf, factsOf } from "./asked.ts";
 
 const LONG = "a name that goes on well past the end of any terminal there is ".repeat(3).trim();
 const FACTS = factsOf(
-  { slice: "slice-001", state: "building", owner: "cl-rv1", name: "one | two\nthree\r\nfour" },
+  {
+    slice: "slice-001",
+    state: "building",
+    owner: "cl-rv1",
+    name: "one | two\nthree\r\nfour | five",
+  },
   { slice: "slice-001a", parent: "slice-001", owner: "cl-rv1", name: LONG },
   { slice: "slice-002" },
 );
@@ -23,7 +28,7 @@ describe("the roadmap as a table", () => {
   it("has each column as wide as its widest, a line break a space, and a long name whole", () => {
     expect(roadmapPrinted(answered(), "full", "table", null).split("\n")).toEqual([
       "SLICE         STATE     OWNER   PARTS   WAITS FOR  NAME",
-      "slice-001     building  cl-rv1  1 open  not built  one | two three four",
+      "slice-001     building  cl-rv1  1 open  not built  one | two three four | five",
       `  slice-001a  -         cl-rv1  -       not built  ${LONG}`,
       "slice-002     -         -       -       not built  a name",
       "",
@@ -56,7 +61,7 @@ describe("the roadmap as markdown", () => {
     expect(roadmapPrinted(answered(), "full", "markdown", null).split("\n")).toEqual([
       "| SLICE | STATE | OWNER | PARTS | WAITS FOR | NAME |",
       "| --- | --- | --- | --- | --- | --- |",
-      String.raw`| slice-001 | building | cl-rv1 | 1 open | not built | one \| two three four |`,
+      String.raw`| slice-001 | building | cl-rv1 | 1 open | not built | one \| two three four \| five |`,
       `| ↳ slice-001a | - | cl-rv1 | - | not built | ${LONG} |`,
       "| slice-002 | - | - | - | not built | a name |",
       "",
@@ -81,8 +86,8 @@ describe("nothing to show", () => {
     [{ moreOpen: 0, filtered: false }, "nothing open"],
     [{ moreOpen: 0, filtered: true }, "nothing open for that"],
     [
-      { moreOpen: 3, filtered: true },
-      "nothing being built or owned; 3 more open: view roadmap full",
+      { moreOpen: 1, filtered: true },
+      "nothing being built or owned; 1 more open: view roadmap full",
     ],
   ])("is one line, the same in both formats: %j", ({ moreOpen, filtered }, said) => {
     const answer = {
@@ -103,7 +108,7 @@ describe("--show-grid", () => {
       "┌──────────────┬──────────┬────────────────────────────────┐",
       "│ SLICE        │ STATE    │ NAME                           │",
       "├──────────────┼──────────┼────────────────────────────────┤",
-      "│ slice-001    │ building │ one | two three four           │",
+      "│ slice-001    │ building │ one | two three four | five    │",
       "├──────────────┼──────────┼────────────────────────────────┤",
       "│   slice-001a │ -        │ a name that goes on well past… │",
       "└──────────────┴──────────┴────────────────────────────────┘",

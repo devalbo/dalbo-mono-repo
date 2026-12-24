@@ -145,6 +145,18 @@ describe("those that have ended", () => {
     ]);
   });
 
+  it("aren't asked of where another state is: a part of one is read by its own time", () => {
+    const planned = factsOf(
+      { slice: "slice-001", state: "dropped", added: 1 },
+      { slice: "slice-001a", parent: "slice-001", state: "planned", added: 9 },
+      { slice: "slice-002", state: "planned", added: 5 },
+    );
+    expect(shown(roadmapRowsOf(planned, askedOf({ state: "planned" })))).toEqual([
+      "slice-002",
+      "slice-001a",
+    ]);
+  });
+
   it("need no --all where their state is asked for, but a purpose's part does", () => {
     expect(shown(roadmapRowsOf(facts, askedOf({ state: "landed-on-main" })))).toEqual([
       "slice-004",
@@ -182,7 +194,7 @@ describe("short", () => {
       filtered: true,
       moreOpen: 1,
     });
-    expect(answer({ state: "dropped" })).toEqual({
+    expect(answer({ state: "landed-on-main" })).toEqual({
       is: "nothing-open",
       filtered: true,
       moreOpen: 0,

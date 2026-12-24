@@ -522,6 +522,20 @@ Feature: dalbo view
         """
       And it exits 0
 
+    @slice:039 @test-id:ROAD-07h
+    Scenario: short is of the open alone, whatever state is asked for
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is assigned to cl-rv1
+      And slice-001 is landed-on-main
+      When I run "pnpm dalbo view roadmap --state landed-on-main --author devalbo"
+      Then it prints:
+        """
+        nothing open for that
+        """
+      And it exits 0
+
     @slice:039 @test-id:ROAD-07g
     Scenario: --all goes with full alone
       When I run "pnpm dalbo view roadmap --all --author devalbo"

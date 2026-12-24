@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { terminalWidthSchema } from "../../../../src/pages/views/view.contract.ts";
+import { namedIn } from "../../../../src/cli/args.ts";
+import { COMMANDS } from "../../../../src/cli/commands.ts";
+import { cliWordSchema } from "../../../../src/cli/words.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { workspace } from "../../../helpers/sliceCommands.ts";
 
@@ -44,6 +47,11 @@ describe("dalbo view", () => {
 });
 
 describe("what doesn't go together", () => {
+  it("is kept as a run of view roadmap, and not of view", () => {
+    const words = ["view", "roadmap", "--all"].map((word) => cliWordSchema.parse(word));
+    expect(namedIn(COMMANDS, words)?.name).toBe("view roadmap");
+  });
+
   it.each([
     [["--all"], "`--all` goes with full alone: view roadmap full `--all`"],
     [["short", "--all"], "`--all` goes with full alone: view roadmap full `--all`"],

@@ -23,12 +23,8 @@ import type { JsonStore } from "dalbo-store-json";
 import type { JudgedStore } from "../../src/facts/layout/version.ts";
 import type { Row } from "dalbo-facts/shared-test";
 import { idOf, commitFailing, heldOver, memoryStore, wsAt } from "dalbo-facts/shared-test";
-import {
-  type FakeLayout,
-  fakeLayout,
-  type FakeLayoutOptions,
-  type LayoutPorts,
-} from "./fakeLayout.ts";
+import type { FakeLayout, FakeLayoutOptions, LayoutPorts } from "./fakeLayout.ts";
+import { fakeLayout } from "./fakeLayout.ts";
 import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "./git/scriptedGit.ts";
@@ -45,7 +41,6 @@ export { type FakeCode, gitBlobOf } from "./fakeCode.ts";
 /** Paths as a test writes them, branded. */
 export const path = (raw: string): FilePath => filePathSchema.parse(raw);
 
-/** Unless given: stderr's said as the rest is, and there's no terminal. */
 type GivenAsIs = ContextLockTimes & Pick<Context, "sayError" | "terminalAcross">;
 export interface FakeOptions extends FakeLayoutOptions, Partial<GivenAsIs> {
   /** Files by path, as text. */

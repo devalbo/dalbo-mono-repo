@@ -65,9 +65,9 @@ const isThere = (view: SliceView, { state, all }: RoadmapAsked): boolean => {
   return !isPurposes(view) && (isOpen(view) || (state !== null && ENDED.includes(state)));
 };
 
-/** What `short` shows: what's being built, or has an owner and isn't in the backlog. */
+/** What `short` shows, of the open alone: what's being built, or has an owner and isn't in the backlog. */
 const isShort = ({ state, owner }: SliceView): boolean =>
-  state === "building" || (owner !== null && state !== "backlog");
+  state === "building" || (owner !== null && state !== "backlog" && isOpen({ state }));
 
 const isAskedFor = (view: SliceView, { flavor, owner, state }: RoadmapAsked): boolean =>
   (flavor === "full" || isShort(view)) &&
