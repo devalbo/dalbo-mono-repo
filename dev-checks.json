@@ -52,6 +52,7 @@
   "package-rules": ["root"],
   "test-tags": ["dalbo"],
   "naked-types": ["root"],
+  "commit-messages": ["root"],
   "secrets-scan": ["root"],
   "stress": ["dalbo"],
   "contract": ["brands", "facts", "limits", "store-evolu", "store-json", "store-sqlite"],

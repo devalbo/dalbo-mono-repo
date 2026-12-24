@@ -204,7 +204,7 @@ wanted next is in [the backlog](docs/requirements.md).
   branch being associated with a slice, i don't think it makes sense for a commit to include slice
   ID"). On `records`, which holds every slice's, the slice comes first: `<slice> <kind>: <line>`.
 
-  No body: the `commit-msg` hook refuses one. A commit while work is in progress may fail
+  No body: the `commit-msg` hook refuses one, and `pnpm check`'s `commit-messages` one that got past it (slice-023g). A commit while work is in progress may fail
   `pnpm check` (devalbo, 2026-12-06: "i am ok with WIP commits being broken"); one that's relied
   on passes: the commit a step's verification row names, one named in a relay message to merge or
   branch from, and anything merged into a parent or `main`. Two are relied on without it (devalbo, 2026-12-21): a
@@ -303,7 +303,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, naked types, the secrets scan: every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, naked types, the branch's commit messages, the secrets scan: every package, through moon
 pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d)
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)

@@ -23,6 +23,7 @@ export const DEV_CHECK_TYPES = [
   "package-rules",
   "test-tags",
   "naked-types",
+  "commit-messages",
   "secrets-scan",
   "stress",
   "contract",
