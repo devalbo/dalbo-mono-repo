@@ -42,6 +42,10 @@ run its tests claims: not `pnpm tests:list`, knip, a Vitest a test starts, or on
 - Either one wrong fails the run, naming the file. The pool's own fault, as a home that can't be written, fails none: it says why, and
   Vitest picks its own number.
 
+**A test that starts a program has a minute at least** (slice-031h; `src/inTests/programLimit.ts`): one with less is refused as it
+starts it, by name. `vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS })` gives a file's tests the minute. A program started in a hook, or
+by `exec` through `promisify`, isn't seen, so those are for review.
+
 **Property tests' seed:** `generated(cases, check)` runs a check a case a seed, from `DALBO_SEED` or 1, and names the seed
 that fails, so `DALBO_SEED=<seed>` runs it first; `generatedAsync` for a check that waits; `seededRandom` alone. A package
 runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/property.yml`; slice-022c, Design 3).
