@@ -46,6 +46,13 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
 - **The daily's kinds are one list,** `DAILY_KINDS`, each with its moon task in `DAILY_TASKS` (`src/daily/kinds.ts`): a kind
   joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
   whose kind isn't there fails a test.
+- **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
+  `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, and the seven smells, at their
+  own numbers and never in tests. It prints one JSON object, `dailyLintCountsSchema`, and exits 0 whatever it counted; 2, with nothing on
+  stdout, where oxlint couldn't run, or ran another number of rules than the list has. A rule joins by its name in
+  `src/daily/lintCounts/dailyRules.ts`, under `DESIGN`, counted by folder, or `LAYOUT`, counted as one number; its settings,
+  if it has any, are in `bfgBase.ts` beside it. An upgrade of oxlint with a new rule of bfg's categories fails a test until it's
+  there, or left out with why.
 - **`featureTags`,** a plugin put after quickpickle's, gives a feature's scenarios their tags and their own lines, so
   `a.feature:34` runs that one. `tagsOfFeatures` is their list.
 - **`tagFaults` and `tagsReport`** are the check, run by dalbo's `test-tags` task over every package's tests: a tag not in the

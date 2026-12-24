@@ -61,6 +61,9 @@ tasks:
         "bin/**/*",
         # `pnpm tests:list`, which one of these runs (slice-031e).
         "/packages/vitest-preset/bin/testsList.ts",
+        # `pnpm lint-dailies`, and the settings it reads, which another runs (slice-023b).
+        "/packages/vitest-preset/bin/lintDailies.ts",
+        "/oxlint.dailies.config.ts",
         "package.json",
         "vitest.integration.config.ts",
         "/packages/*/package.json",

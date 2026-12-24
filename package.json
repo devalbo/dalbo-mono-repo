@@ -11,6 +11,7 @@
     "stress": "moon run dalbo:stress --",
     "stress:list": "node packages/dalbo/tests/stress/list.ts",
     "dev-checks:write": "node packages/vitest-preset/bin/devChecks.ts",
+    "lint-dailies": "node packages/vitest-preset/bin/lintDailies.ts",
     "tests:list": "node packages/vitest-preset/bin/testsList.ts",
     "check:times": "node archive/dalbo/bin/dalbo.ts times",
     "check:exceptions": "node archive/dalbo/bin/dalbo.ts exceptions",
