@@ -81,6 +81,7 @@ The check took 0.4 to 1 s in slice-023e.
 | all       | `c8b2554f`                                                          | cl-vk7: `pnpm check`, load 48                                                                                                                                       | failed: `store-tests` didn't typecheck, a package step 2 reaches and I hadn't checked                        |
 | all       | `ddde0ee5`                                                          | cl-vk7: every package's typecheck, and `store-tests`' lint and 209 integration tests                                                                                | passed; `pnpm check` was stopped at 58 s for slice-031h's measuring, and is still to run                     |
 | the merge | slice-023e, with slice-023a and `main` at slices 040 and 023g in it | cl-vk7: the check over the merged code, and the smells' list by `--today`                                                                                           | passed: none written twice, of 183; 10,016 smells, 24 fewer than slice-023e's own. `pnpm check` still to run |
+| all       | `b300b49e`                                                          | cl-vk7: `pnpm check`, with slices 031h, 023a and 023e in it, 14:28 to 14:35 UTC on 2026-12-24, load 9                                                               | passed: 56 tasks, 10 cached, 7 m                                                                             |
 
 ## What went differently from the plan, and why
 
@@ -109,4 +110,5 @@ The check took 0.4 to 1 s in slice-023e.
 - **2026-12-24 (UTC):** added to dalbo; read by cl-vk7, cl-ops1 and cl-rp1, each a yes, with what they found in it.
 - **2026-12-24 (UTC):** approved by devalbo.
 - **2026-12-24 (UTC):** built by cl-vk7 on slice-023e's `bf96d8e3`: 18 to 0, and in `check` and `check:all`.
-- **Next:** the review, by cl-rp1; then one candidate with slice-023e, with `pnpm check:all` on it.
+- **2026-12-24 (UTC):** slices 031h, 023a and 023e merged in, four files in conflict; `pnpm check` passed.
+- **Next:** cl-rp1 reads the merge; devalbo's word on slice-023e's 15 rows; then one candidate with slice-023e, with `pnpm check:all` on it.
