@@ -6,6 +6,7 @@ import { filesOf } from "#src/facts/export/zip.ts";
 import { rowsOfCsv } from "#tests/helpers/commandsRun.ts";
 import { commandSchema } from "#tests/helpers/featureWords.ts";
 import { passed } from "#tests/helpers/jsonStoreHeld.ts";
+import { filesAt } from "./repoState.ts";
 import type { StartRepo } from "./startRepo.ts";
 
 /** What two starts left, compared (slice-044): the plan's Validation, a line of its table each. */
@@ -69,8 +70,12 @@ export const left = async (repo: StartRepo, branch: BranchName) => ({
 });
 export type Left = Awaited<ReturnType<typeof left>>;
 
-/** What a refusal may not change: what git knows, and every row. What ran is left out, as a refusal may ask questions. */
-export const standing = async (repo: StartRepo) => {
+/**
+ * What a refusal may not change: what git knows, every row, and the files on disk in the main checkout and in the folder
+ * asked for. What ran is left out, as a refusal may ask questions.
+ */
+export const standing = async (repo: StartRepo, asked: StartRepo["folder"] = repo.folder) => {
   const { ran: _ran, stop: _stop, ...git } = repo.state();
-  return { git, rows: await rowsKept(repo) };
+  const files = { main: filesAt(repo.main), asked: filesAt(asked) };
+  return { git, rows: await rowsKept(repo), files };
 };
