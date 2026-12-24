@@ -29,6 +29,7 @@ are developed").
 | `dalbo relay`              | [relay.feature](relay.feature)                                                            | built (slice-001); its port's refusals slice-012b's |
 | `dalbo view`               | [view.feature](view.feature): the views, and `view roadmap`                               | built (slice-039)                                   |
 | `dalbo view conflicts`     | [view-conflicts.feature](view-conflicts.feature)                                          | built (slice-048)                                   |
+| `dalbo view questions`     | [view-questions.feature](view-questions.feature)                                          | built (slice-046b)                                  |
 | `bin/scrubCheck.ts`        | [secrets-scan.feature](secrets-scan.feature): the secrets scan, `--repo` and `--row`      | built (slice-024)                                   |
 
 `dalbo help` has none yet. Two contracts are a check's own, not dalbo's, the secrets scan's

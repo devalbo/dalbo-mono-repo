@@ -15,7 +15,7 @@ import type { SliceFacts } from "../../commands/sliceView.ts";
  * The build implements each type as `export const <name>: <Type> = …`, and imports these schemas, never writes them again.
  */
 
-export const viewNameSchema = z.enum(["roadmap", "conflicts"]);
+export const viewNameSchema = z.enum(["roadmap", "conflicts", "questions"]);
 export type ViewName = Inferred<typeof viewNameSchema>;
 export const viewFormatSchema = z.enum(["table", "markdown"]);
 export type ViewFormat = Inferred<typeof viewFormatSchema>;
