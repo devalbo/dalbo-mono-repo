@@ -45,7 +45,9 @@ describe("what's in force of the file and its backup", () => {
       pages: { shown: "false", from: "backup" },
     });
   });
+});
 
+describe("what's in force with no right file and no right backup", () => {
   it("is what's shipped with neither, and with a file of { }", () => {
     const shipped = { looks: { shown: "3", from: "shipped" }, problems: [] };
     expect(judged(ABSENT, ABSENT)).toMatchObject({ ...shipped, inForce: "shipped", keep: null });
@@ -83,9 +85,9 @@ describe("a file that isn't JSON, or isn't sections by name", () => {
     ["", "Unexpected end of JSON input"],
     ["[]", "it isn't sections by name, in { }"],
   ])("%j says %s", (text, why) => {
-    expect(judge(SECTIONS, holding(text), ABSENT).shown.problems).toEqual([
-      { is: "not-json", why: expect.stringContaining(why) },
-    ]);
+    const [problem, ...others] = judge(SECTIONS, holding(text), ABSENT).shown.problems;
+    expect([problem?.is, others]).toEqual(["not-json", []]);
+    expect(problem).toHaveProperty("why", expect.stringContaining(why));
   });
 
   it("names a section with no name", () => {

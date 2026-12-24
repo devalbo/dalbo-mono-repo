@@ -40,7 +40,7 @@ const whyWrong = ({ issues }: z.ZodError, inside: boolean) =>
 const noneFilledIn = <Shape extends z.ZodRawShape>({ name, schema }: ConfigSection<Shape>) => {
   for (const [key, shape] of Object.entries(schema.shape)) {
     const setting = settingNameSchema.parse(`${name}.${key}`);
-    if (z.safeParse(shape, undefined).success) {
+    if (z.strictObject({ [key]: shape }).safeParse({}).success) {
       throw new Error(
         `${setting} would be filled in by its shape, or may be left out: what's shipped is said by shipped() alone`,
       );

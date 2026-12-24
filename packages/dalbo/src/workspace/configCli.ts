@@ -33,6 +33,9 @@ const configWords = merge(
 
 const sectionOf = ({ name }: SettingStanding) => name.slice(0, name.indexOf("."));
 
+/** Whether a setting is the one asked for by its whole name. */
+const isNamed = ({ name }: SettingStanding, asked: unknown) => name === asked;
+
 /** The names nearest `asked`, of the settings and the sections there are. */
 const nearest = (settings: readonly SettingStanding[], asked: Inferred<typeof askedNameSchema>) =>
   findSimilar(asked, [...new Set(settings.flatMap((each) => [each.name, sectionOf(each)]))], {
@@ -47,7 +50,7 @@ const NOWHERE = shownWords(
 export const CONFIG = recorded(nameOf("config"), configWords, async (ctx, { setting }) => {
   const judged = await ctx.workspaceConfig.judged();
   const { settings } = judged.shown;
-  const one = settings.find(({ name }) => `${name}` === setting);
+  const one = settings.find((each) => isNamed(each, setting));
   const several =
     setting === undefined ? settings : settings.filter((each) => sectionOf(each) === setting);
   if (setting !== undefined && one === undefined && several.length === 0) {

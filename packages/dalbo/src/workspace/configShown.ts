@@ -1,5 +1,4 @@
 import type { ConfigShown, SettingStanding } from "./config.contract.ts";
-import { CONFIG_FILE } from "./config.contract.ts";
 import type { ConfigJudged } from "./configPorts.ts";
 import { agedSaid, maybeOlder, problemSaid } from "./configWords.ts";
 
@@ -8,7 +7,13 @@ import { agedSaid, maybeOlder, problemSaid } from "./configWords.ts";
 /** The most a value is given on its line: a longer one is said by what it comes to. */
 const LONGEST = 40;
 
-const NAMES = ["SETTING", "NOW", "SHIPPED", "FROM", "WHAT IT DOES"] as const;
+const HEADED = {
+  name: "SETTING",
+  now: "NOW",
+  shipped: "SHIPPED",
+  from: "FROM",
+  does: "WHAT IT DOES",
+} as const;
 
 const short = (words: SettingStanding["shipped"]) =>
   words.length > LONGEST ? `${words.slice(0, LONGEST - 1)}…` : words;
@@ -27,24 +32,29 @@ const shippedSaid = ({ now, shipped }: SettingStanding) => {
   return now.shown === shipped ? "same" : "different";
 };
 
-const rowOf = (standing: SettingStanding) => [
-  standing.name,
-  nowSaid(standing),
-  shippedSaid(standing),
-  standing.now?.from ?? "-",
-  standing.about.does,
-];
+const rowOf = (standing: SettingStanding) => ({
+  name: standing.name,
+  now: nowSaid(standing),
+  shipped: shippedSaid(standing),
+  from: standing.now?.from ?? "-",
+  does: standing.about.does,
+});
 
 /** The settings, a line each, their columns as wide as their widest. */
 export const settingsTable = (settings: readonly SettingStanding[]) => {
-  const rows = [[...NAMES], ...settings.map((each) => rowOf(each))];
-  const widths = NAMES.map((_name, at) => Math.max(...rows.map((row) => row[at]?.length ?? 0)));
+  const rows = [HEADED, ...settings.map((each) => rowOf(each))];
+  const wide = (column: "name" | "now" | "shipped" | "from") =>
+    Math.max(...rows.map((row) => row[column].length));
+  const [name, now, shipped, from] = [wide("name"), wide("now"), wide("shipped"), wide("from")];
   return rows
     .map((row) =>
-      row
-        .map((cell, at) => cell.padEnd(widths[at] ?? 0))
-        .join("  ")
-        .trimEnd(),
+      [
+        row.name.padEnd(name),
+        row.now.padEnd(now),
+        row.shipped.padEnd(shipped),
+        row.from.padEnd(from),
+        row.does,
+      ].join("  "),
     )
     .join("\n");
 };
@@ -71,9 +81,9 @@ const goingBy = ({ inForce, backup }: ConfigJudged) =>
 /** All that's wrong with the file, a line each, or null when nothing is. */
 export const faultsSaid = (judged: ConfigJudged) => {
   const problems: ConfigShown["problems"] = judged.shown.problems;
-  if (problems.length === 0) return null;
+  if (judged.file === null || problems.length === 0) return null;
   return [
-    `${judged.file ?? CONFIG_FILE} isn't right, and ${goingBy(judged)}:`,
+    `${judged.file} isn't right, and ${goingBy(judged)}:`,
     ...problems.map((problem) => `  ${problemSaid(problem)}`),
     ...(maybeOlder(problems)
       ? ["this dalbo may be older than the file: use main's, or put the name right"]

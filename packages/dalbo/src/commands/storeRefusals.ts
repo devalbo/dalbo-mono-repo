@@ -8,7 +8,6 @@ import { type CommandResult, failed } from "./result.ts";
 import type { Writer } from "./storeAccess.ts";
 import { suggested } from "../catalog/said.ts";
 import { ConfigInvalid } from "../workspace/workspaceConfig.ts";
-import {} from "./store/refusals.ts";
 
 /** What a command says when its stores differ, or one didn't take its write, and what to do. */
 

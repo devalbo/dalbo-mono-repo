@@ -63,6 +63,9 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
   const lock = memoryLock();
   const refusing = new Set<string>();
   const said: Message[] = [];
+  const say = (words: Message) => {
+    said.push(words);
+  };
   let last = memoryFileOps(files, refusing);
   return {
     files,
@@ -82,9 +85,6 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
     ) => {
       last = memoryFileOps(files, refusing);
       if (stopAfter !== undefined) last.stopAfter(stopAfter);
-      const say = (words: Message) => {
-        said.push(words);
-      };
       const ports = {
         ops: last.ops,
         lock: lock.port,

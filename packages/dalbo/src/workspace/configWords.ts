@@ -14,20 +14,13 @@ type Problem = ConfigShown["problems"][number];
 
 /** One thing wrong, as the rest of a line. */
 export const problemSaid = (problem: Problem) => {
-  switch (problem.is) {
-    case "gone":
-      return "it's gone, and there was one";
-    case "not-read":
-      return `it can't be read: ${problem.why}`;
-    case "not-json":
-      return problem.why;
-    case "not-known":
-      return `${problem.found} isn't a section or a setting here`;
-    case "wrong":
-      return `${problem.setting} is ${problem.shown}: ${problem.why}`;
-    case "not-together":
-      return `${problem.section}'s settings don't go together: ${problem.why}`;
-  }
+  if (problem.is === "gone") return "it's gone, and there was one";
+  if (problem.is === "not-read") return `it can't be read: ${problem.why}`;
+  if (problem.is === "not-json") return problem.why;
+  if (problem.is === "not-known") return `${problem.found} isn't a section or a setting here`;
+  return problem.is === "wrong"
+    ? `${problem.setting} is ${problem.shown}: ${problem.why}`
+    : `${problem.section}'s settings don't go together: ${problem.why}`;
 };
 
 /** What's wrong, in one line: the first thing, and how many more. */
@@ -63,7 +56,7 @@ const OLDER_ADVICE =
 const MEND_ADVICE = "nothing was written: put it right, or make it {} for everything as shipped";
 
 /** Refused, with nothing in force: the file wrong or gone, and no backup to go by. */
-export const configInvalidError = ({ shown, file }: ConfigJudged): CommandError => ({
+export const configInvalidError = ({ shown }: ConfigJudged): CommandError => ({
   code: "CONFIG_INVALID",
-  message: message`${text(faultSaid(shown.problems))}, and there's no right copy of it to go by${lineBreak()}${text(maybeOlder(shown.problems) ? OLDER_ADVICE : MEND_ADVICE)}${lineBreak()}${text(file ?? CONFIG_FILE)}, each fault: ${CONFIG_COMMAND}`,
+  message: message`${text(faultSaid(shown.problems))}, and there's no right copy of it to go by${lineBreak()}${text(maybeOlder(shown.problems) ? OLDER_ADVICE : MEND_ADVICE)}${lineBreak()}each fault, by name: ${CONFIG_COMMAND}`,
 });

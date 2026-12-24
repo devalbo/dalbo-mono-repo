@@ -16,7 +16,7 @@ const nowIn = ({ standing }: DeclaredSection, inFile: InFile) =>
 
 describe("a section's settings, over what's shipped", () => {
   it("are as shipped with none in the file, and one that's there is the file's", () => {
-    expect(nowIn(waiting, undefined)).toEqual([
+    expect(nowIn(waiting, {})).toEqual([
       ["3", "shipped"],
       ["30", "shipped"],
       ["null", "shipped"],
@@ -42,10 +42,12 @@ describe("a section's settings, over what's shipped", () => {
       { is: "not-known", found: "testWaiting.look" },
     ]);
     expect(showing.standing({ sizes: { wide: "x" } }).problems).toMatchObject([
-      { is: "wrong", why: expect.stringMatching(/^wide: /u) },
+      { is: "wrong", why: "wide: Invalid input: expected number, received string" },
     ]);
   });
+});
 
+describe("a section's settings held to one another, or not settings at all", () => {
   it("holds one in the file to a shipped one that isn't in it, and says so beside a name not known", () => {
     const together = { is: "not-together", section: "testWaiting", why: "over 100 seconds in all" };
     expect(waiting.standing({ looks: 9 })).toMatchObject({
@@ -94,13 +96,21 @@ describe("a section as it's declared (CONFIG-04)", () => {
   });
 
   it("ships what its own shape takes, each of dalbo's, no two of one name", () => {
-    for (const { standing } of EVERY_SECTION) expect(standing(undefined).problems).toEqual([]);
+    for (const { standing } of EVERY_SECTION) expect(standing({}).problems).toEqual([]);
     const names = EVERY_SECTION.map((each) => each.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(EVERY_SECTION.flatMap(({ standing }) => standing(undefined).settings)).toMatchObject([
+    expect(EVERY_SECTION.flatMap(({ standing }) => standing({}).settings)).toMatchObject([
       { name: "featureFlags.messagePages", comesTo: null },
       { name: "branchNaming.nameRules", comesTo: "6 rules" },
-      { name: "branchNaming.branchKinds", comesTo: expect.stringContaining("main, slice") },
+      {
+        name: "branchNaming.branchKinds",
+        comesTo: "main, slice, candidate, records, squashed, unclassified",
+      },
     ]);
+  });
+
+  it("says none for no branch kinds", () => {
+    const naming = EVERY_SECTION.find((each) => each.name === "branchNaming");
+    expect(naming?.standing({ branchKinds: {} }).settings.at(-1)?.comesTo).toBe("none");
   });
 });

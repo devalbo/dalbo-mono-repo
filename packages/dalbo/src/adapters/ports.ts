@@ -244,7 +244,6 @@ export interface Timings {
   readonly report: () => ShownWords | null;
 }
 
-/** One answer a question offers, and how it's said. */
 export interface Choice<T extends string> {
   readonly value: T;
   readonly words: ShownWords;
@@ -295,7 +294,7 @@ export interface Context extends ContextLockTimes, ContextCheckpoints {
   readonly inRun?: RunId;
 }
 
-/** What a declared command runs with: the context, and its workspace's config, from the folder it runs in (slice-043). */
+/** What a declared command runs with: its workspace's config too, from the folder it runs in (slice-043). */
 export interface CommandContext extends Context {
   readonly workspaceConfig: WorkspaceConfig;
 }

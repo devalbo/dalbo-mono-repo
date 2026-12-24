@@ -1,11 +1,11 @@
 import { formatMessage } from "@optique/core/message";
-import { filePathSchema, storeFolderSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, storeFolderSchema } from "dalbo-facts";
 import { jsonRootSchema } from "dalbo-store-json";
 import { describe, expect, it } from "vitest";
 import type { ConfigFileFound, ConfigShown } from "../../../src/workspace/config.contract.ts";
 import type { ConfigJudged } from "../../../src/workspace/configPorts.ts";
 import { faultsSaid, settingsTable, settingWhole } from "../../../src/workspace/configShown.ts";
-import { usingBackup } from "../../../src/workspace/configWords.ts";
+import { agedSaid, usingBackup } from "../../../src/workspace/configWords.ts";
 import { judge } from "../../../src/workspace/judge.ts";
 import { configOver } from "../../../src/workspace/workspaceConfig.ts";
 import { ABSENT, holding, NOT_READ, SECTIONS } from "./sections.ts";
@@ -19,8 +19,14 @@ const judged = (file: ConfigFileFound, backup: ConfigFileFound): ConfigJudged =>
 });
 const lineOf = (file: ConfigFileFound) =>
   formatMessage(usingBackup(judged(file, holding("{}"))), { quotes: false });
-const settingsOf = (text: string): ConfigShown["settings"] =>
+const settingsOf = (text: unknown): ConfigShown["settings"] =>
   judged(holding(text), ABSENT).shown.settings;
+
+describe("how old the copy is", () => {
+  it("is said for one that's there, and nothing for one that isn't", () => {
+    expect([agedSaid(holding("{}")), agedSaid(ABSENT)]).toEqual([", of Dec 23 18:20 UTC", ""]);
+  });
+});
 
 describe("the line a command says of a file that isn't right", () => {
   it.each([
@@ -66,9 +72,9 @@ describe("dalbo config's words", () => {
 
 describe("a right file whose copy can't be written", () => {
   it("is in force, and that's said", async () => {
-    const said: string[] = [];
+    const said: unknown[] = [];
     const files = {
-      found: (path: string) =>
+      found: (path: FilePath) =>
         Promise.resolve(path.endsWith("/config.json") ? holding("{}") : ABSENT),
       keep: () => Promise.reject(new Error("EACCES")),
     };

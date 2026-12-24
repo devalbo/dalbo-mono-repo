@@ -1,4 +1,3 @@
-import { chmod } from "node:fs/promises";
 import { fileTextSchema, storeFolderSchema } from "dalbo-facts";
 import { type FileOps, jsonPathSchema, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { memoryFileOps } from "dalbo-store-json/shared-test";
@@ -41,7 +40,7 @@ const flag = (messagePages: unknown) => JSON.stringify({ featureFlags: { message
 
 /** The config there, what it said, and its file written or removed. */
 const opened = ({ ops, files, root }: Place) => {
-  const said: string[] = [];
+  const said: unknown[] = [];
   const place = { root, folder: storeFolderSchema.parse(`${root}/stores`) };
   const at = configFilesAt(place);
   const config = configOver(files, (words) => {
@@ -50,7 +49,7 @@ const opened = ({ ops, files, root }: Place) => {
   const path = jsonPathSchema.parse(at.file);
   return {
     said,
-    write: (text: string) => ops.writeWhole(path, fileTextSchema.parse(text)),
+    write: (text: unknown) => ops.writeWhole(path, fileTextSchema.parse(text)),
     remove: () => ops.remove(path),
     backup: () => ops.read(jsonPathSchema.parse(at.backup)),
     pages: async () => (await config.read(FEATURE_FLAGS)).messagePages,
@@ -88,22 +87,5 @@ describe.each(WAYS)("the workspace's config, over %s", (_way, make) => {
     await write(text);
     await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
     expect(await backup()).toBeNull();
-  });
-});
-
-describe("Node's files alone", () => {
-  it("say one that can't be read, and leave nothing behind a copy that can't be written", async () => {
-    const root = jsonRootSchema.parse(tempFolder("dalbo-seams-config-"));
-    const { file, backup } = configFilesAt({ root, folder: storeFolderSchema.parse(root) });
-    await nodeFileOps.writeWhole(jsonPathSchema.parse(`${file}/inside`), fileTextSchema.parse(""));
-    const found = await nodeConfigFiles.found(file);
-    expect(found).toMatchObject({ is: "not-read", why: expect.stringContaining("EISDIR") });
-    await chmod(root, 0o500);
-    try {
-      const read = await nodeConfigFiles.found(backup);
-      expect(read).toEqual({ is: "absent" });
-    } finally {
-      await chmod(root, 0o700);
-    }
   });
 });

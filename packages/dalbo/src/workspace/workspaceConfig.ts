@@ -1,5 +1,5 @@
 import { message, text } from "@optique/core/message";
-import { type FilePath, filePathSchema, STORE_FILES, whyOf } from "dalbo-facts";
+import { filePathSchema, STORE_FILES, whyOf } from "dalbo-facts";
 import type { CommandError } from "../commands/result.ts";
 import { CONFIG_FILE, type ConfigFileFound } from "./config.contract.ts";
 import type {
@@ -53,10 +53,11 @@ export const configOver =
   (files: ConfigFiles, said: ConfigSaid): ConfigAt =>
   (place) => {
     const at = place === null ? null : configFilesAt(place);
-    const found = (path: FilePath | undefined) =>
-      path === undefined ? Promise.resolve(ABSENT) : files.found(path);
     const look = async () => {
-      const [file, backup] = await Promise.all([found(at?.file), found(at?.backup)]);
+      const [file, backup] =
+        at === null
+          ? [ABSENT, ABSENT]
+          : await Promise.all([files.found(at.file), files.found(at.backup)]);
       const judging = judge(EVERY_SECTION, file, backup);
       if (at !== null && judging.keep !== null) {
         await files.keep(at.backup, judging.keep).catch((thrown: unknown) => {
