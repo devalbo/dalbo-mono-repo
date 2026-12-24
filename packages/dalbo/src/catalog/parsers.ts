@@ -24,7 +24,7 @@ import {
 } from "./ids.ts";
 import { GROUPS } from "#src/catalog/commands/groups.ts";
 import { OPTIONS } from "./options.ts";
-import type { Catalog } from "./schema.ts";
+import type { Catalog, CatalogInput } from "./schema.ts";
 
 /**
  * Each parser's words, help and mark from the catalog's entry (slice-016a, Designs 2 and 3, R12):
@@ -35,7 +35,7 @@ import type { Catalog } from "./schema.ts";
 /** `parser` marked as `catalog` marks its option `id`: safe, or withheld with its kind of secret. */
 export const markedIn =
   (catalog: Catalog) =>
-  <P extends Parser>(id: string, parser: P): P => {
+  <P extends Parser>(id: OptionId, parser: P): P => {
     const { mark, secret, word } = optionIn(catalog, id);
     if (mark === "safe") return safe(parser);
     if (secret === undefined)
@@ -54,13 +54,16 @@ const hiddenOf = (id: OptionId): HiddenVisibility => {
   return CATALOG.everyCommand.some((each) => each === id) ? "usage" : false;
 };
 
+/** A line as the catalog's entries write it. */
+type CatalogLine = CatalogInput["commands"][number]["line"];
+
 /** A catalog line as Optique's help shows it. */
-const helpOf = (line: string): Message => [text(line)];
+const helpOf = (line: CatalogLine): Message => [text(line)];
 
 /** Option `id` with a value read through `schema`, needed, its help `line`. */
 const optionLined = <S extends z.ZodType>(
   id: OptionId,
-  line: string,
+  line: CatalogLine,
   schema: S,
   metavar: NonEmptyString,
   placeholder: NoInfer<z.output<S>>,
@@ -128,7 +131,7 @@ export const argumentOf = <C extends CommandId, S extends z.ZodType>(
 export const nameOf = (id: CommandId): CommandName => commandNameSchema.parse(id);
 
 /** A command's longer words, under its options on its page: what its usage line can't say (Design 6). */
-const footerOf = (more: readonly string[]): { readonly footer?: Message } =>
+const footerOf = (more: readonly CatalogLine[]): { readonly footer?: Message } =>
   more.length === 0 ? {} : { footer: more.flatMap((each) => [lineBreak(), text(each)]).slice(1) };
 
 /** Command `id` in its group, read by its word, with its line as its help and its longer words under it. */

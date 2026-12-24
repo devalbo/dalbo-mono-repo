@@ -1,5 +1,6 @@
 import { formatMessage, parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { isRefusal } from "../../../src/cli/args.ts";
 import { COMMANDS, USAGE } from "../../../src/cli/commands.ts";
 import { cliWordSchema } from "../../../src/cli/words.ts";
@@ -70,11 +71,14 @@ describe("a value dalbo can't read", () => {
   });
 });
 
+/** A word of the command line as a test types it. */
+type Word = z.input<typeof cliWordSchema>;
+
 /** Values some schema refuses: empty, a space, a control character, a word no id takes, over every maximum. */
 const REFUSED = ["", " ", "\u0000x", "Not An Agent!", "n".repeat(100_001)];
 
 /** Words each command takes whole, its arguments by their metavar: what a value is refused among. */
-const BASE: Readonly<Record<string, readonly string[]>> = {
+const BASE: Readonly<Record<Word, readonly Word[]>> = {
   "slice add": ["--name", "x"],
   "slice assign": ["slice-001", "devalbo"],
   "slice set": ["slice-001"],
@@ -87,7 +91,7 @@ const BASE: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** A value each metavar takes. */
-const GOOD: Readonly<Record<string, string>> = {
+const GOOD: Readonly<Record<Word, Word>> = {
   AGENT: "devalbo",
   BLOCK: "checkpoint-1",
   BRANCH: "main",
@@ -111,7 +115,7 @@ const GOOD: Readonly<Record<string, string>> = {
   ZIP: "facts.zip",
 };
 
-const parsedBy = (command: Declared, given: readonly string[]) =>
+const parsedBy = (command: Declared, given: readonly Word[]) =>
   parseSync(
     command.options,
     given.map((word) => cliWordSchema.parse(word)),
@@ -127,7 +131,7 @@ describe("every value refused is refused as VALUE_INVALID, dalbo's own (slice-01
         const metavar = leaf.metavar;
         if (metavar === undefined) continue;
         const at = base.indexOf(GOOD[metavar] ?? "");
-        const withValue = (word: string) =>
+        const withValue = (word: Word) =>
           leaf.type === "option"
             ? [...base.filter((each) => each !== leaf.names[0]), leaf.names[0] ?? "", word]
             : base.map((each, index) => (index === at ? word : each));
@@ -171,11 +175,11 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
 });
 
 /** What `slices` says of a relay's address it refuses. */
-const refused = async (address: string) =>
+const refused = async (address: Word) =>
   (await cli(workspace(), "slices", "--author", "devalbo", "--relay", address)).printed;
 
 /** A refusal of a relay's address, and why. */
-const said = (address: string, why: string) =>
+const said = (address: Word, why: Word) =>
   `dalbo: VALUE_INVALID: --relay: ${address} can't be read as URL\n  ${why}`;
 
 describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {

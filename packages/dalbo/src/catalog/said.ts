@@ -1,5 +1,7 @@
 import { type MessageTerm, optionName } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
+import type { z } from "zod";
+import type { cliWordSchema } from "#src/cli/words.ts";
 import { CATALOG } from "./catalog.ts";
 import { GROUPS } from "#src/catalog/commands/groups.ts";
 import { type CommandId, commandIn, entryIn, type OptionId, type OptionOf, wordOf } from "./ids.ts";
@@ -13,11 +15,14 @@ import { type CommandId, commandIn, entryIn, type OptionId, type OptionOf, wordO
 /** How dalbo is run in a suggestion: through the repo's pnpm. */
 const PROGRAM = "pnpm dalbo";
 
+/** A word of a command line as it's given, a slice's id or an agent's among them. */
+type WordGiven = z.input<typeof cliWordSchema>;
+
 /** A part of a suggestion after its command: a value as given, or an option of command `C` with its value. */
-export type Part<C extends CommandId> = string | readonly [OptionOf<C> & OptionId, string];
+export type Part<C extends CommandId> = WordGiven | readonly [OptionOf<C> & OptionId, WordGiven];
 
 /** The author's option as a suggestion ends with it, `asMeOf`'s, only for a command taking `--author`. */
-type AsMeFor<C extends CommandId> = "author" extends OptionOf<C> ? string : never;
+type AsMeFor<C extends CommandId> = "author" extends OptionOf<C> ? WordGiven : never;
 
 /** Command `id`'s words as typed: its group's word, then its own. */
 export const commandWords = (id: CommandId): ShownWords => {
@@ -31,7 +36,7 @@ export const commandWords = (id: CommandId): ShownWords => {
 export const groupWords = (id: (typeof GROUPS)[number]["id"]): ShownWords =>
   shownWords(entryIn(GROUPS, id, "group").word);
 
-const partWords = (part: string | readonly [OptionId, string]): readonly string[] =>
+const partWords = (part: WordGiven | readonly [OptionId, WordGiven]): readonly WordGiven[] =>
   typeof part === "string" ? [part] : [wordOf(part[0]), part[1]];
 
 /**
