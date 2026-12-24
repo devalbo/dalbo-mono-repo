@@ -2,12 +2,13 @@ import { globSync, readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, join } from "node:path";
 import {
+  folderPathSchema,
   limitOverrides,
   overridesOf,
   packageFolderSchema,
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
-import type { PackageLimits } from "./packages/limits/src/index.ts";
+import type { FolderPath, PackageLimits } from "./packages/limits/src/index.ts";
 import { PACKAGE_RULES } from "./packages/limits/src/packageRules/rules.ts";
 import { defineConfig } from "oxlint";
 import type { DummyRuleMap } from "oxlint";
@@ -26,7 +27,7 @@ import type { DummyRuleMap } from "oxlint";
 const WORKSPACE_GLOB = /^ {2}- (?<glob>[^!\s#][^\s#]*)\s*$/u;
 
 /** Each workspace package, by its folder, with the overrides its package.json gives. */
-const workspacePackages = (root: string): readonly PackageLimits[] =>
+const workspacePackages = (root: FolderPath): readonly PackageLimits[] =>
   readFileSync(join(root, "pnpm-workspace.yaml"), "utf8")
     .split("\n")
     .flatMap((line) => WORKSPACE_GLOB.exec(line)?.groups?.["glob"] ?? [])
@@ -46,9 +47,6 @@ const OTHER_SIZES: DummyRuleMap = {
 /** Why a test can't make its own temp folder (slice-022a, A13). */
 const TEMP_FOLDER_RULE =
   "a test's temp folder is made by dalbo-vitest-preset's tempFolder, which removes it at its file's end (slice-022a, A13)";
-
-/** Imports a file may not make, and why, as `no-restricted-imports` takes them. */
-type Fence = { group: string[]; message: string } | { regex: string; message: string };
 
 /**
  * The fences, each written once: an override takes those it holds, since the last to match a file replaces the rest.
@@ -102,7 +100,9 @@ const FENCES = {
     message:
       "dalbo's shared-test is for dalbo-store-tests alone; dalbo's own tests take what they need by its path (slice-031b)",
   },
-} satisfies Readonly<Record<string, Fence>>;
+};
+/** Imports a file may not make, and why, as `no-restricted-imports` takes them. */
+type Fence = (typeof FENCES)[keyof typeof FENCES];
 
 /** The rule that refuses each of `fences`, and the three every package's own code holds. */
 const refusing = (...fences: readonly Fence[]): DummyRuleMap => ({
@@ -140,12 +140,14 @@ const inTests = (...fences: readonly Fence[]): DummyRuleMap => ({
 
 /** The kinds of test, each a folder of its own under a package's `tests/`. */
 const TEST_KINDS = ["unit", "seams", "property", "integration"] as const;
+/** Whose tests: every package's, or one that has fences of its own. */
+type TestsFolder = "packages/*/tests" | "packages/dalbo/tests" | "packages/store-tests/tests";
 
 /**
  * A package's tests under `folder`: `fences`, and no kind from another's folder, nor from what they all share, since a
  * kind's task reruns for its own folder and the helpers alone (slice-031d).
  */
-const testsIn = (folder: string, ...fences: readonly Fence[]) =>
+const testsIn = (folder: TestsFolder, ...fences: readonly Fence[]) =>
   [null, ...TEST_KINDS].map((own) => ({
     files: [own === null ? `${folder}/**/*.ts` : `${folder}/${own}/**/*.ts`],
     rules: inTests(...fences, {
@@ -254,6 +256,6 @@ export default defineConfig({
     // These two put the stores together, so they set up from each store's; the second from dalbo's too.
     ...testsIn("packages/dalbo/tests", FENCES.dalbosTests),
     ...testsIn("packages/store-tests/tests"),
-    ...limitOverrides(workspacePackages(import.meta.dirname)),
+    ...limitOverrides(workspacePackages(folderPathSchema.parse(import.meta.dirname))),
   ],
 });

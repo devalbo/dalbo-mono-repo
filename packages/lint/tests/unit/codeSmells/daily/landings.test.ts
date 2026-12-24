@@ -83,6 +83,8 @@ describe("a landing's kind", () => {
     ["packages/lint/src/immutable/immutablePlugin.ts"],
     ["packages/lint/bin/smellsPlugin.ts"],
     ["packages/limits/src/limits.ts"],
+    ["packages/limits/src/folderSizes/sizes.ts"],
+    ["packages/limits/bin/nodePorts.ts"],
   ])("is classification where it changed %s, its tests with it", (path) => {
     // Act
     const { landings } = dailyOver([
@@ -96,6 +98,7 @@ describe("a landing's kind", () => {
 
   it.each([
     ["packages/lint/src/codeSmells/check.ts"],
+    ["packages/lint/src/codeSmells/command.ts"],
     ["packages/lint/src/codeSmells/daily/report.ts"],
     ["packages/limits/src/lint.ts"],
     ["package.json"],

@@ -40,9 +40,9 @@ export interface Read {
   readonly raised: CodeSmellsDaily["raised"];
 }
 
-/** Each file that decides a count: the rules, what puts a site in its package and part, and the limits the caps read. */
+/** Each file that decides a count: the rules, which files are read, what puts a site in its package and part, and the caps' limits. */
 const DECIDES =
-  /^packages\/(?:lint\/(?:src\/(?:codeSmells\/(?:rules\/|counts\.ts$|oxlint\.json$|codeSmells\.contract\.ts$)|immutable\/)|bin\/smellsPlugin\.ts$)|limits\/src\/limits\.ts$)/u;
+  /^packages\/(?:lint\/(?:src\/(?:codeSmells\/(?:rules\/|counts\.ts$|oxlint\.json$|codeSmells\.contract\.ts$)|immutable\/)|bin\/smellsPlugin\.ts$)|limits\/(?:src\/(?:limits|folderSizes\/sizes)|bin\/nodePorts)\.ts$)/u;
 /** The rules' own tests and fixtures, which go with them. */
 const WITH_RULES = /^packages\/lint\/(?:tests|fixtures)\//u;
 const CODE = /^(?:packages\/.+|[^/]+)\.[cm]?tsx?$/u;

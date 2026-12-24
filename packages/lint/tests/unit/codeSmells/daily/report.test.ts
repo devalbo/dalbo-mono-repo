@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { codeSmellsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
-import { codeSmellsDaily, DAILY_USAGE, logTextSchema } from "#src/codeSmells/daily/command.ts";
+import {
+  codeSmellsDaily,
+  DAILY_USAGE,
+  logTextSchema,
+  LOG_ARGS,
+} from "#src/codeSmells/daily/command.ts";
 import { commitAt, dailyOver, reportOver } from "#tests/helpers/history.ts";
 import { listOf } from "#tests/helpers/smells.ts";
 
@@ -130,4 +135,14 @@ describe("the part's exits", () => {
       expect(answer).toStrictEqual({ exit: 1, lines: [DAILY_USAGE] });
     },
   );
+});
+
+describe("the log it reads", () => {
+  it("is main's own line, and a merge's files by its first parent: without both, a land isn't one landing", () => {
+    // Act
+    const asked = LOG_ARGS.filter((word) => word.includes("first-parent"));
+
+    // Assert
+    expect(asked).toStrictEqual(["--first-parent", "--diff-merges=first-parent"]);
+  });
 });

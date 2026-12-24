@@ -14,6 +14,9 @@ import { PLUGIN_NAME, partOf } from "#src/codeSmells/rules/smells.ts";
  * its part. What it printed decides, never its exit code.
  */
 
+/** A package's TypeScript, its tests' and config files' too, or a file at the root: `naked-types`' files, the archive's not. */
+export const HELD = /^(?:packages\/.+|[^/]+)\.[cm]?tsx?$/u;
+
 export const lintOutputSchema = defaultBranded("SmellsLintOutput", z.string()).schema();
 export type LintOutput = Inferred<typeof lintOutputSchema>;
 
