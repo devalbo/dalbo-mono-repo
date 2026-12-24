@@ -1,5 +1,5 @@
 import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
-import { relayAddressSchema, agentSchema, storeFolderSchema } from "dalbo-facts";
+import { relayAddressSchema, agentSchema, exitCodeSchema, storeFolderSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import {
   type Facts,
@@ -34,12 +34,12 @@ const JUDGED = judgedStoreOf(FOLDER, { is: "current" }, configOf("parity"));
 /** Node's own word for a cache that's off. */
 const NO_FOLDER: Parameters<typeof compileCacheState>[0] = undefined;
 const GIT = toolSchema.parse("git");
-const args = (...raw: string[]) => raw.map((arg) => toolArgSchema.parse(arg));
+const args = (...raw: unknown[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const answering: Processes = {
   ...noProcesses(),
   run: () =>
     Promise.resolve({
-      code: 0,
+      code: exitCodeSchema.parse(0),
       stdout: toolOutputSchema.parse(""),
       stderr: toolOutputSchema.parse(""),
     }),
@@ -76,7 +76,7 @@ describe("dalbo's own timings", () => {
     expect(await store.list("sliceAdded")).toHaveLength(1);
     expect(await store.exclusive(() => Promise.resolve("held"))).toBe("held");
     await store[Symbol.asyncDispose]();
-    const started: string[] = [];
+    const started: unknown[] = [];
     await facts.serveRelay(FOLDER, 4398, (address) => {
       started.push(address);
     });
@@ -141,7 +141,7 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
     const author = agentSchema.parse("agent-a");
     const sqlite = await facts.openSqlite(JUDGED, author);
-    const row = (slice: string) => {
+    const row = (slice: unknown) => {
       const fact = sliceAddedFact({ sliceId: slice });
       return { id: idOf(fact, author), author, fact };
     };

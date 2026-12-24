@@ -1,3 +1,4 @@
+import type { TerminalWidth } from "../pages/views/view.contract.ts";
 import type { OwnFolder } from "../workspace/ownFolders.ts";
 import type { ContextCheckpoints } from "../commits/checkpoint.contract.ts";
 import type { ContextLockTimes } from "../recording/usage/lockTimings.contract.ts";
@@ -8,6 +9,7 @@ import type {
   Blob,
   BranchName,
   Commit,
+  ExitCode,
   PlanPath,
   SliceId,
   SliceState,
@@ -16,9 +18,10 @@ import type {
   Pid,
   Running,
   StoreFolder,
+  Timestamp,
 } from "dalbo-facts";
 import type { Recording } from "./recordingPorts.ts";
-import type { Message } from "@optique/core/message";
+import type { Message, MessageFormatOptions } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
@@ -51,7 +54,7 @@ export const toolOutputSchema = defaultBranded("ToolOutput", z.string()).schema(
 export type ToolOutput = Inferred<typeof toolOutputSchema>;
 
 export interface ProcessOutput {
-  readonly code: number;
+  readonly code: ExitCode;
   readonly stdout: ToolOutput;
   readonly stderr: ToolOutput;
 }
@@ -190,10 +193,10 @@ export interface Environment {
   readonly storeDir: StoreFolder | null;
   /**
    * `TEST_DALBO_STORE_DIR`: the store folder itself, for tests of the real binary, git never asked.
-   * With it, `TEST_DALBO_NOW`, `testNow`: `now`'s time in ms (slice-003a3, Design 11). Tests only.
+   * With it, `TEST_DALBO_NOW`, `testNow`: `now`'s time (slice-003a3, Design 11). Tests only.
    */
   readonly testStoreDir: StoreFolder | null;
-  readonly testNow: number | null;
+  readonly testNow: Timestamp | null;
   /** The Node running dalbo, as `26.14.0`: refused when older than the repo's `.nvmrc`. */
   readonly node: NodeVersion;
   /**
@@ -222,12 +225,10 @@ export type Style = "id" | "free" | "trouble" | "command" | "value" | "option" |
 /** Words styled as `style` says, where the output shows styles; as they are where it doesn't. */
 export type Paint = (style: Style, words: ShownWords) => ShownWords;
 
-/** How a message is said: after `initialWidth` columns of its line, all of it styled as `within`. */
-export interface SayOptions {
-  /** Columns taken already on its first line. */
-  readonly initialWidth?: number;
+/** How a message is said: after `initialWidth` columns of its first line, as Optique counts them, all of it styled as `within`. */
+export interface SayOptions extends Pick<MessageFormatOptions, "initialWidth"> {
   /** Columns its lines after the first are indented by, so they're wrapped that much shorter. */
-  readonly margin?: number;
+  readonly margin?: MessageFormatOptions["initialWidth"];
   readonly within?: Style | null;
 }
 
@@ -244,7 +245,7 @@ export interface Timings {
 }
 
 /** One answer a question offers, and how it's said. */
-export interface Choice<T extends string> {
+export interface Choice<T> {
   readonly value: T;
   readonly words: ShownWords;
 }
@@ -258,10 +259,7 @@ export interface Ask {
   /** Whether there's someone to ask: stdin and stderr both a terminal. */
   readonly inTerminal: boolean;
   /** Asks `question`, the choices numbered, until one is picked. */
-  readonly choose: <T extends string>(
-    question: ShownWords,
-    choices: readonly Choice<T>[],
-  ) => Promise<T>;
+  readonly choose: <const T>(question: ShownWords, choices: readonly Choice<T>[]) => Promise<T>;
   /** Asks `question`, its answer typed, until something is (slice-003a3, chosen 6). */
   readonly text: (question: ShownWords) => Promise<Answer>;
 }
@@ -272,8 +270,8 @@ export interface Context extends ContextLockTimes, ContextCheckpoints {
   /** Where the code is kept: git, through its adapter. */
   readonly code: Code;
   readonly facts: Facts;
-  /** The wall clock, in milliseconds since 1970: for the times dalbo writes. */
-  readonly now: () => number;
+  /** The wall clock, as `Date.now` gives it: for the times dalbo writes. */
+  readonly now: typeof Date.now;
   readonly env: Environment;
   /** Where dalbo's own words go (the terminal, or a test's buffer). */
   readonly print: (words: ShownWords) => void;
@@ -281,6 +279,8 @@ export interface Context extends ContextLockTimes, ContextCheckpoints {
   readonly printError: (words: ShownWords) => void;
   /** dalbo's words styled for where they go: colored on a terminal, plain elsewhere. */
   readonly paint: Paint;
+  /** How many columns the terminal has; null where it isn't one (slice-039's grid). */
+  readonly terminalAcross: TerminalWidth | null;
   /** A message said for where it goes, in the same styles as `paint`. */
   readonly say: Say;
   /** A message said for stderr: colored and wrapped as stderr's own terminal wants, not stdout's. */
