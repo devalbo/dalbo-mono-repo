@@ -1,9 +1,10 @@
 import { merge, object, optional } from "@optique/core";
-import { message, value } from "@optique/core/message";
+import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { type Agent, agentSchema, type FilePath, filePathSchema } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import { argumentOf, nameOf, optionOf } from "#src/catalog/parsers.ts";
+import { suggested } from "#src/catalog/said.ts";
 import { PASSED, refuse } from "#src/cli/args.ts";
 import { author, relay } from "#src/cli/sliceCli.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
@@ -88,7 +89,7 @@ export const VIEW_QUESTIONS = recorded(
     if (whole === null) {
       return refuse(ctx, {
         code: "ASK_NOT_FOUND",
-        message: message`no ask ${value(ask)} in ${value(ASKS_FOLDER)}`,
+        message: message`no ask ${value(ask)} in ${value(ASKS_FOLDER)}${lineBreak()}${commandLine(suggested(VIEW))} lists those there are`,
       });
     }
     ctx.print(shownWords(whole));

@@ -92,6 +92,13 @@ describe("an ask's body, where its heading doesn't say", () => {
     ["- **Answered, 1:** 2026-12-24.", "open"],
     ["- **Answered, 1 and 3:** 2026-12-24.", "open"],
     ["- **Answered 12:** yes.", "open"],
+    ["- **Answered** in part: the second.", "open"],
+    ["- **Answered**, in part: the second.", "open"],
+    ["- **Answered:** in part, the second.", "open"],
+    ["- **Answered** (in part): the second.", "open"],
+    ["- **Answered**, 1: yes.", "open"],
+    ["- **Answered** 2: yes.", "open"],
+    ["- **Answered** 2026-12-24, yes.", "closed"],
     ["  Answered by nobody yet.", "open"],
     ["- **Why:** it's to be Closed soon.", "open"],
   ])("%s: %s", (line, stands) => {
