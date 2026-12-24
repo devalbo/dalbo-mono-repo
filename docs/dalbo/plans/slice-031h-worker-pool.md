@@ -142,8 +142,8 @@ The load is the mean of the one-minute load, read about each 13 s. The load befo
 ## What went differently from the plan, and why
 
 - **Two builders:** cl-ops1 to `de72ba31`, and cl-rv1 from there.
-- **A suite is long from 60 seconds, and not 120.** The sum of its files' times leaves out what each takes to start: `dalbo`'s unit tests
-  sum to about 80 s, so at 120 they never waited, and once ran on 1 worker of 13 for 204 s.
+- **A suite is long from 30 seconds, and not 120.** The sum of its files' times leaves out what each takes to start: `dalbo`'s unit tests
+  sum to 60 to 80 s, so at 120 they never waited, and once ran on 1 worker of 13 for 204 s. At 60 it turned on the run: 58.8 s once, 62.7 another.
 - **No suite waits for more workers than it has files** (cl-vk7/472), and a run of part of a suite never waits, nor for more than 4.
 - **A suite's usual time is kept in a file of its own, by whole runs alone** (cl-rp1/542): it was read from the last report, which a run of
   one file or by `-t` writes over, so the next whole run took itself for short and had 1 worker.

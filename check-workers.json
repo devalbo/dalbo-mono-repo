@@ -1,5 +1,5 @@
 {
   "workspace": "dalbo-mono-repo",
-  "longFromSeconds": 60,
+  "longFromSeconds": 30,
   "leastForLong": 4
 }
