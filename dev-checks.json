@@ -52,6 +52,7 @@
   "package-rules": ["root"],
   "test-tags": ["dalbo"],
   "naked-types": ["root"],
+  "switched-off-checks": ["root"],
   "commit-messages": ["root"],
   "secrets-scan": ["root"],
   "stress": ["dalbo"],

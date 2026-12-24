@@ -4,7 +4,8 @@ import type { Inferred } from "dalbo-brands";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { TestUserConfig, ViteUserConfig } from "vitest/config";
 import { z } from "zod";
-import { refusedByExit, refusingExpectedFailures } from "./expectedFailures.ts";
+import { refusedByExit, refusingExpectedFailures } from "./expected/expectedFailures.ts";
+import { refusingWrittenOff } from "./expected/writtenOff.ts";
 import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
 import type { TestKind } from "./reports.ts";
 import { tagsOfPackage } from "./tags/ofRun.ts";
@@ -73,15 +74,16 @@ export const setupFilesWith = (own: NonNullable<TestUserConfig["setupFiles"]> = 
   ...(typeof own === "string" ? [own] : own),
 ];
 
-/** A run's reporters, `default` unless it names its own, and the one that refuses an expected failure. */
+/** A run's reporters, `default` unless it names its own, and the two that refuse an expected failure and a test written off. */
 const reportersWith = (own: TestUserConfig["reporters"] = "default") => [
   ...(Array.isArray(own) ? own : [own]),
   refusingExpectedFailures(refusedByExit),
+  refusingWrittenOff(refusedByExit),
 ];
 
 /**
  * The settings every run shares, `test` laid over them: its setup files after the cleanup, its
- * reporters beside the one that refuses a test expected to fail, and the list of its package's tags.
+ * reporters beside those that refuse a test expected to fail or written off, and the list of its package's tags.
  */
 export const settingsOf = (root: PackageRoot, test: TestUserConfig): ViteUserConfig =>
   defineConfig({
@@ -90,6 +92,8 @@ export const settingsOf = (root: PackageRoot, test: TestUserConfig): ViteUserCon
       testTimeout: TEST_TIMEOUT_MS,
       hookTimeout: TEST_TIMEOUT_MS,
       tags: tagsOfPackage(root),
+      // One marked `only` skips the rest of its file, and Vitest lets it by unless told, but on a build machine (slice-040).
+      allowOnly: false,
       ...test,
       setupFiles: setupFilesWith(test.setupFiles),
       reporters: reportersWith(test.reporters),

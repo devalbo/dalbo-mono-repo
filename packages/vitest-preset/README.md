@@ -13,8 +13,13 @@ measure, into `.check/coverage/`. **Only unit tests count toward coverage.** Eve
 `packageIntegrationConfig` for `tests/integration/`, `packagePropertyConfig` for `tests/property/`. Each run writes a JSON report of its tests to `.check/numbers/<kind>-tests.json`, which the dailies
 count by kind.
 
-**No test may be expected to fail** (slice-031a; `expectedFailures.ts`): every run asks Vitest of each test it collected, and one
+**No test may be expected to fail** (slice-031a; `src/expected/expectedFailures.ts`): every run asks Vitest of each test it collected, and one
 marked, by `it.fails`, an option, or its `describe`'s, skipped or not, fails the run, named with its file.
+
+**A test skipped where it's written says why by a tag** (slice-040; `src/expected/writtenOff.ts`): one skipped or `todo`, by its own
+name, an option or its `describe`'s, fails the run unless it has a tag the run is told to skip, as `blocked-by:`. A run asked
+for some of its tests, by a name, a line or a tag, isn't held to it, since Vitest gives those left out the same mode. **None is
+marked `only`:** `allowOnly` is false for every run.
 
 A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why.
 
@@ -55,6 +60,13 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
 - **The daily's kinds are one list,** `DAILY_KINDS`, each with its moon task in `DAILY_TASKS` (`src/daily/kinds.ts`): a kind
   joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
   whose kind isn't there fails a test.
+- **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
+  `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, and the seven smells, at their
+  own numbers and never in tests. It prints one JSON object, `dailyLintCountsSchema`, and exits 0 whatever it counted; 2, with nothing on
+  stdout, where oxlint couldn't run, or ran another number of rules than the list has. A rule joins by its name in
+  `src/daily/lintCounts/dailyRules.ts`, under `DESIGN`, counted by folder, or `LAYOUT`, counted as one number; its settings,
+  if it has any, are in `bfgBase.ts` beside it. An upgrade of oxlint with a new rule of bfg's categories fails a test until it's
+  there, or left out with why.
 - **`pnpm dead-code`** (`bin/deadCode.ts`, slice-023c) is the daily's list of what nothing uses, files, exports, types and
   dependencies, and of what only a test uses, by knip run twice. It prints one JSON object, `deadCodeDailySchema`, and exits 0 whatever it
   found; 2, with nothing on stdout, where knip couldn't run. What knip can't see has its line in the root's `knip.jsonc`, with why. A file under a
