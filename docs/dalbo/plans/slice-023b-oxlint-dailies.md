@@ -89,4 +89,5 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 - **2026-12-24 (UTC):** drafted by cl-albo1, put first by devalbo.
 - **2026-12-24 (UTC):** agreed by cl-rp1 and cl-ops1; three libraries taken out; approved by devalbo.
 - **2026-12-24 (UTC):** built by cl-rv1.
+- **2026-12-24:** `main` merged in with slice-023c, and `knip.jsonc` told of the dailies' lint config and its plugin. The config is an entry of the program's, its own export let by, or its two files would be listed as used by tests alone. `pnpm dead-code` then lists two of this slice's, and rightly: `BFG_CATEGORIES` and `BFG_OFF`, exported for a test.
 - **Next:** cl-rp1's review, and the library approved by them; then part 8 of the dailies, cl-ops1's.

@@ -81,6 +81,9 @@ tasks:
         # `pnpm lint-dailies`, and the settings it reads, which another runs (slice-023b).
         "/packages/vitest-preset/bin/lintDailies.ts",
         "/oxlint.dailies.config.ts",
+        # `pnpm dead-code`, and the settings it reads, which another runs (slice-023c).
+        "/packages/vitest-preset/bin/deadCode.ts",
+        "/knip.jsonc",
         "package.json",
         "vitest.integration.config.ts",
         "/packages/*/package.json",

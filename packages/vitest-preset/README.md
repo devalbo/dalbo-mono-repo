@@ -62,6 +62,10 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   `src/daily/lintCounts/dailyRules.ts`, under `DESIGN`, counted by folder, or `LAYOUT`, counted as one number; its settings,
   if it has any, are in `bfgBase.ts` beside it. An upgrade of oxlint with a new rule of bfg's categories fails a test until it's
   there, or left out with why.
+- **`pnpm dead-code`** (`bin/deadCode.ts`, slice-023c) is the daily's list of what nothing uses, files, exports, types and
+  dependencies, and of what only a test uses, by knip run twice. It prints one JSON object, `deadCodeDailySchema`, and exits 0 whatever it
+  found; 2, with nothing on stdout, where knip couldn't run. What knip can't see has its line in the root's `knip.jsonc`, with why. A file under a
+  package's `tests/` that nothing imports isn't listed: each counts as one that's run.
 - **`featureTags`,** a plugin put after quickpickle's, gives a feature's scenarios their tags and their own lines, so
   `a.feature:34` runs that one. `tagsOfFeatures` is their list.
 - **`tagFaults` and `tagsReport`** are the check, run by dalbo's `test-tags` task over every package's tests: a tag not in the
