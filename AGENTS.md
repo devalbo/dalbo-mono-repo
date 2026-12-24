@@ -140,7 +140,10 @@ wanted next is in [the backlog](docs/requirements.md).
   (devalbo, 2026-12-05: "non-branded types should never get committed, even if we don't have a check
   to prevent it"). **`naked-types` holds it** (slice-038b): a `string` or `number` written as a type fails, but in the files
   `naked-types.approved.json` lists, whose counts only go down; it's devalbo's to approve, and a row never goes up without
-  their word.
+  their word. **A listed file you edit at all comes down to none in that change, and its row comes off** (devalbo, 2026-12-24: "if a file with a
+  plain string or number in it is edited at all, it has to go down to zero naked types"). No check holds that: you do it, and reviews
+  call it, the reconciler above all (devalbo: "let's not enforce that rule other than clankers "doing the right thing" about how to
+  handle those files, and calling it on reviews", then "the reconciler should really watch for it").
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
   eventually, so don't want to rely on node only libraries"): `node:*` only in adapters and Node's
   stores, `@evolu/*` only in `packages/store-evolu`; web APIs, and async, in the core.
