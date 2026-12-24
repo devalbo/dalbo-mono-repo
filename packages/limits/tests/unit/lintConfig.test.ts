@@ -16,9 +16,9 @@ import { limitsWith, overridesOf } from "../../src/limits.ts";
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 
 /** The rules that apply to a file of `folder`: the shared ones, then each override for it, in order. */
-const rulesFor = (folder: string) =>
+const rulesFor = (folder: unknown) =>
   config.overrides
-    .filter(({ files }) => files.includes(`${folder}/**`))
+    .filter(({ files }) => files.some((glob) => glob === `${String(folder)}/**`))
     .reduce((rules, { rules: own }) => ({ ...rules, ...own }), config.rules);
 
 const packages = globSync("packages/*/package.json", { cwd: ROOT }).map((path) => ({
