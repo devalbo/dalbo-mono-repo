@@ -1,4 +1,4 @@
-import { agentSchema, branchNameSchema } from "dalbo-facts";
+import { agentSchema, branchNameSchema, fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { startPurpose } from "#src/commands/slicePurpose.ts";
 import { startedFrom } from "#src/commands/starting/startedFrom.ts";
@@ -55,6 +55,23 @@ describe("the commit a start's branch is from", () => {
 });
 
 const PART_IN = path(`${FOLDER}-part`);
+
+describe("a purpose subslice's start by hand", () => {
+  it("gives where its branch began, though its parent's has moved on since", async () => {
+    // Arrange
+    const at = await withPart();
+    const began = at.git.grow(BRANCH, new Map());
+    at.git.branches.set(branchNameSchema.parse(PART), began);
+    const now = at.git.grow(BRANCH, new Map([[path("more.md"), fileTextSchema.parse("more")]]));
+
+    // Act
+    const started = await startPurpose(at.ctx, IN_REPO, WRITE, purposeAsked(PART));
+
+    // Assert
+    expect(started).toMatchObject({ data: { from: began } });
+    expect(began).not.toBe(now);
+  });
+});
 
 describe("a purpose subslice's start by --in", () => {
   it("goes on in its own folder, stopped before its branch was made", async () => {
