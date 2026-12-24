@@ -87,6 +87,7 @@ One is across files of one package six times: `evolu`, `sqlite`, in `dalbo`. The
 - **bfg's `--recurse` is left out:** what it found with it and without was the same, and it would follow a link into the docs left out. Its `/imported/` skip is too: we have no such folder.
 - **Refused, where bfg's didn't look:** a source that doesn't parse, or none at all; linkinator not reading every doc it was given.
 - **`fixtures/` is left out of `doc-links` too,** for its own fixture.
+- **Both fixtures are run by an integration test,** `packages/lint/tests/integration/`, through the real linkinator and parser, as slice-023a's is (cl-rp1/510#3).
 - **`package-rules` reads the root's `package.json` for versions,** so its task names that as an input. Its three have no fixture on disk: a repo stood in, in its unit tests, is theirs, as for its other rules.
 - **The broken link, `role` in the guide's README, now goes to `processes/roles.md`,** as that page links it further down. `records` has the same link, for cl-albo1.
 

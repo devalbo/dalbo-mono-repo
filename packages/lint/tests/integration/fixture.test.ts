@@ -1,36 +1,25 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileTextSchema, repoPathSchema } from "dalbo-limits";
-import type { PortsAt } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import { codeSmellsRun } from "#src/codeSmells/command.ts";
+import { docLinksRun } from "#src/repo/docLinks.ts";
+import { spelledOnceRun } from "#src/repo/spelledOnce.ts";
+import { fixtureAt, listing } from "#tests/helpers/fixtures.ts";
+import { linksAt } from "../../bin/linkinatorAt.ts";
 import { lintAt } from "../../bin/oxlintAt.ts";
 
 /**
- * The fixture, through the real oxlint, its config, the plugin and the command (slice-023a; cl-rp1/510#3). Git's list
- * alone is stood in, since no test runs git.
+ * Each fixture through the real tool and the command (slice-023a, slice-023e; cl-rp1/510#3): oxlint with its config and
+ * the plugin, linkinator, and the parser. Git's list alone is stood in, since no test runs git.
  */
-
-const FIXTURE = join(import.meta.dirname, "..", "..", "fixtures", "code-smells");
-const LISTED = [
-  "code-smells.approved.json",
-  "packages/p/package.json",
-  "packages/p/src/twice.ts",
-].map((path) => repoPathSchema.parse(path));
-
-const onDisk: PortsAt = (root) => ({
-  readText: (path) => {
-    const at = join(root, path);
-    return existsSync(at) ? fileTextSchema.parse(readFileSync(at, "utf8")) : null;
-  },
-  listPaths: () => LISTED,
-});
 
 describe("code-smells over its fixture", () => {
   it("counts what's there, and refuses each count that isn't its row's", () => {
     // Act
-    const answer = codeSmellsRun([FIXTURE], {
-      portsAt: onDisk,
+    const answer = codeSmellsRun([fixtureAt("code-smells")], {
+      portsAt: listing(
+        "code-smells.approved.json",
+        "packages/p/package.json",
+        "packages/p/src/twice.ts",
+      ),
       lintAt,
       writeList: () => {
         throw new Error("the check writes no list");
@@ -50,5 +39,41 @@ describe("code-smells over its fixture", () => {
         "code-smells ✗: 2 past, 1 under, 0 listed twice, of 3 smells",
       ],
     });
+  });
+});
+
+describe("doc-links over its fixture", () => {
+  it("names the file and the heading that aren't there", () => {
+    // Act
+    const { passed, lines } = docLinksRun([fixtureAt("doc-links")], {
+      portsAt: listing("README.md"),
+      linksAt,
+    });
+
+    // Assert
+    expect({ passed, lines: lines.toSorted() }).toStrictEqual({
+      passed: false,
+      lines: [
+        "doc-links ✗: 2 broken: point each at where it went, or take it out",
+        "✗ README.md: README.md#gone: no such heading in it",
+        "✗ README.md: gone.md: not there",
+      ],
+    });
+  });
+});
+
+describe("closed-sets-spelled-once over its fixture", () => {
+  it("names the set, and both packages that spell it out", () => {
+    // Act
+    const { passed, lines } = spelledOnceRun(
+      [fixtureAt("closed-sets-twice")],
+      listing("packages/ids/src/sides.ts", "packages/room/src/seats.ts"),
+    );
+
+    // Assert
+    expect(passed).toBe(false);
+    expect(lines[0]).toBe(
+      '✗ ["first","second"]: packages/ids/src/sides.ts:3, packages/room/src/seats.ts:3',
+    );
   });
 });

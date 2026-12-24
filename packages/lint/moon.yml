@@ -1,7 +1,7 @@
 tags: ["library"]
 layer: "library"
 tasks:
-  # The real oxlint and plugin over the fixture, so what they find of it is held (slice-023a).
+  # The real tools over the fixtures, so what they find of each is held (slice-023a, slice-023e).
   integration:
     command: "vitest"
     args: ["run", "--config", "vitest.integration.config.ts"]
