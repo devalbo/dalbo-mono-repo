@@ -1,3 +1,4 @@
+import type { TerminalWidth } from "../pages/views/view.contract.ts";
 import type { OwnFolder } from "../workspace/ownFolders.ts";
 import type { ContextCheckpoints } from "../commits/checkpoint.contract.ts";
 import type { ContextLockTimes } from "../recording/usage/lockTimings.contract.ts";
@@ -281,6 +282,8 @@ export interface Context extends ContextLockTimes, ContextCheckpoints {
   readonly printError: (words: ShownWords) => void;
   /** dalbo's words styled for where they go: colored on a terminal, plain elsewhere. */
   readonly paint: Paint;
+  /** How many columns the terminal has; null where it isn't one (slice-039's grid). */
+  readonly terminalAcross: TerminalWidth | null;
   /** A message said for where it goes, in the same styles as `paint`. */
   readonly say: Say;
   /** A message said for stderr: colored and wrapped as stderr's own terminal wants, not stdout's. */

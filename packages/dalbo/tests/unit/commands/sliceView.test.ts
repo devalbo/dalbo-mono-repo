@@ -68,6 +68,7 @@ describe("slices", () => {
       owner: CLANKER,
       note: "halfway",
       at: "2026-12-05T23:00:12.000Z",
+      added: "2026-12-05T23:00:00.000Z",
     });
   });
 });
@@ -90,6 +91,7 @@ describe("slices: what's shown", () => {
         owner: "clanker-d-albo-1",
         note: "taken",
         at: "2026-12-05T23:12:20.614Z",
+        added: null,
       },
     ]);
   });

@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { terminalWidthSchema } from "../../../../src/pages/views/view.contract.ts";
+import { cli } from "../../../helpers/cli.ts";
+import { workspace } from "../../../helpers/sliceCommands.ts";
+
+/** `dalbo view` (slice-039; ROAD-06 to 08 as units): what's asked, and what doesn't go together. */
+
+const NAME =
+  "a name that goes on well past the end of any terminal there is, and then some more of it";
+const world = async (options: Parameters<typeof workspace>[0] = {}) => {
+  const fake = workspace(options);
+  await cli(fake, "slice", "add", "--name", NAME, "--owner", "cl-rv1");
+  return fake;
+};
+const gridTop = async (options: Parameters<typeof workspace>[0]) => {
+  const { printed } = await cli(await world(options), "view", "roadmap", "--show-grid");
+  return printed.join("\n").split("\n")[0]?.length;
+};
+
+describe("dalbo view", () => {
+  it("alone, lists the views, and needs no author", async () => {
+    expect(await cli(workspace({ author: undefined }), "view")).toEqual({
+      code: 0,
+      printed: ["roadmap  which slices are open, in an order to read them in"],
+    });
+  });
+
+  it("reads this repo's slices", async () => {
+    const { code, printed } = await cli(await world(), "view", "roadmap");
+    expect(code).toBe(0);
+    expect(printed.join("\n")).toContain(`slice-001  -      ${NAME}\n`);
+  });
+
+  it("says why it can't, as any read does: no store's written by nobody", async () => {
+    const { code, printed } = await cli(workspace({ author: undefined }), "view", "roadmap");
+    expect(code).toBe(2);
+    expect(printed.join("\n")).toContain("AUTHOR_REQUIRED");
+  });
+
+  it("draws its grid to the terminal, or to a hundred columns where there's none", async () => {
+    expect(await gridTop({ terminalAcross: terminalWidthSchema.parse(70) })).toBe(70);
+    expect(await gridTop({})).toBe(100);
+  });
+});
+
+describe("what doesn't go together", () => {
+  it.each([
+    [["--all"], "`--all` goes with full alone: view roadmap full `--all`"],
+    [["short", "--all"], "`--all` goes with full alone: view roadmap full `--all`"],
+    [
+      ["full", "--show-grid", "--format", "markdown"],
+      "`--show-grid` is for a table, never with `--format` markdown",
+    ],
+  ])("%j is a usage error", async (words, said) => {
+    const { code, printed } = await cli(await world(), "view", "roadmap", ...words);
+    expect(code).toBe(2);
+    expect(printed[0]).toBe(`dalbo: ${said}`);
+    expect(printed[1]).toMatch(/^usage:/u);
+  });
+
+  it("plan isn't built, and says what brings it", async () => {
+    expect(await cli(workspace(), "view", "roadmap", "plan")).toEqual({
+      code: 2,
+      printed: ["dalbo: NOT_BUILT: view roadmap plan isn't built yet: no slice yet: item 101"],
+    });
+  });
+});

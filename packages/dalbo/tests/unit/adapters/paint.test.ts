@@ -1,7 +1,13 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
-import { colorWanted, paintFor, sayFor, widthWanted } from "../../../src/adapters/paint.ts";
+import {
+  colorWanted,
+  paintFor,
+  sayFor,
+  terminalAcrossOf,
+  widthWanted,
+} from "../../../src/adapters/paint.ts";
 
 /** dalbo's words styled for a terminal (slice-002a1's plan, Design 3), with Node's styleText. */
 
@@ -17,6 +23,12 @@ describe("paint", () => {
   it("wraps messages to a terminal's width, and to none elsewhere", () => {
     expect(widthWanted(true, 100)).toBe(100);
     expect(widthWanted(false, 100)).toBeNull();
+  });
+
+  it("knows a terminal's columns for a grid; none elsewhere, nor where it says it has none", () => {
+    expect(terminalAcrossOf(widthWanted(true, 100))).toBe(100);
+    expect(terminalAcrossOf(widthWanted(false, 100))).toBeNull();
+    expect(terminalAcrossOf(widthWanted(true, 0))).toBeNull();
   });
 
   it("styles each kind of words for a terminal when coloring", () => {

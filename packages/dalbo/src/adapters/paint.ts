@@ -2,6 +2,7 @@ import { styleText } from "node:util";
 import { createMessageFormatter } from "@optique/core/message";
 import type { TerminalFormatter, TerminalTheme } from "@optique/core/terminal";
 import { shownWords } from "dalbo-brands";
+import { type TerminalWidth, terminalWidthSchema } from "../pages/views/view.contract.ts";
 import type { Paint, Say, Style } from "./ports.ts";
 
 /**
@@ -88,6 +89,10 @@ export const colorWanted = (terminal: boolean, noColor: string | null): boolean 
 /** The width to wrap messages to: a terminal's columns; none off a terminal. */
 export const widthWanted = (terminal: boolean, columns: number): number | null =>
   terminal ? columns : null;
+
+/** A terminal's columns, for a grid; none off a terminal, nor on one that says it has none. */
+export const terminalAcrossOf = (width: ReturnType<typeof widthWanted>): TerminalWidth | null =>
+  terminalWidthSchema.safeParse(width).data ?? null;
 
 /** Words styled for a terminal when `colored`; as they are when not. */
 export const paintFor =

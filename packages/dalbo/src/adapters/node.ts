@@ -18,7 +18,7 @@ import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
 import { folderFilesAt } from "./node/committedFiles.ts";
-import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
+import { colorWanted, paintFor, sayFor, terminalAcrossOf, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
 import {
@@ -231,6 +231,13 @@ const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints">
   checkpoints: gitCheckpoints(processes),
 });
 
+/** stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal. */
+const sayOnStderr = (noColor: ReturnType<typeof setIn>): Context["sayError"] =>
+  sayFor(
+    colorWanted(process.stderr.isTTY, noColor),
+    widthWanted(process.stderr.isTTY, process.stderr.columns),
+  );
+
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
@@ -239,11 +246,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   const colored = colorWanted(process.stdout.isTTY, setIn(vars, "NO_COLOR"));
   const paint = paintFor(colored);
   const say = sayFor(colored, widthWanted(process.stdout.isTTY, process.stdout.columns));
-  // stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal.
-  const sayError = sayFor(
-    colorWanted(process.stderr.isTTY, setIn(vars, "NO_COLOR")),
-    widthWanted(process.stderr.isTTY, process.stderr.columns),
-  );
+  const sayError = sayOnStderr(setIn(vars, "NO_COLOR"));
   const timing = setIn(vars, "DALBO_TIMINGS") === null ? null : timingOn(() => performance.now());
   const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
   const env = environmentFrom(vars);
@@ -281,6 +284,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     paint,
     say,
     sayError,
+    terminalAcross: terminalAcrossOf(widthWanted(process.stdout.isTTY, process.stdout.columns)),
     timings: timing?.timings ?? NO_TIMINGS,
     ask: askOver(process.stdin, process.stderr),
   };

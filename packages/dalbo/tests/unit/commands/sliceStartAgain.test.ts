@@ -35,6 +35,7 @@ const view = (branch: BranchSeen | null, started = true): SliceView => ({
   owner: null,
   note: null,
   at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
+  added: null,
 });
 
 /** A workspace with the plan in the working copy (or not), and `main` unless `branches` say. */

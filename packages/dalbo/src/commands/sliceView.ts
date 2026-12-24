@@ -75,6 +75,8 @@ export interface SliceView {
   readonly note: NoteFreeText | null;
   /** When any of its rows was last written. */
   readonly at: Timestamp;
+  /** When it was first added; null for a slice only updated. */
+  readonly added: Timestamp | null;
 }
 
 /** The rows slices are made from (slice-003a2a): each kind of a slice's own. */
@@ -186,7 +188,8 @@ const noteOf = (group: SliceGroup): NoteFreeText | null =>
  * its start, whose plan is the slice's once it has started.
  */
 const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
-  const [added] = group.added.toSorted(newestFirst);
+  const adds = group.added.toSorted(newestFirst);
+  const [added] = adds;
   const [owner] = group.owners.toSorted(newestFirst);
   const started = startOf(firstStartOf(group.starts, id));
   return {
@@ -200,6 +203,7 @@ const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
     owner: owner === undefined ? null : agentSchema.parse(owner.sliceOwner),
     note: noteOf(group),
     at: group.at,
+    added: adds.at(-1)?.atTime ?? null,
   };
 };
 

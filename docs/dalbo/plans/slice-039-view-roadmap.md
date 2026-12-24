@@ -2,7 +2,7 @@
 
 Branch `slice-039-view-roadmap`. Decided by devalbo.
 
-Affects: `packages/dalbo`: `view`, its catalog entries, its parser, `src/views/`; the feature; the README, `commands.md`, `concepts.md`
+Affects: `packages/dalbo`: `view`, its catalog entries, its parser, `src/pages/views/`; the feature; the README, `commands.md`, `concepts.md`
 
 **State: approved** (devalbo, 2026-12-23, asked "do you approve slice-039 as the view alone, with the "not built yet" tests as a separate slice after it, and slice-035 built in two parts?": "yes"), the design and the contract, at blob `786516d3eabc2544457e5b7d6302d9f6a77475e2`. Drafted the same day by cl-albo1. **slice-039** (`4aNQlTu7`), the first of backlog item 101's views. **Approved again with its three versions, `short`, `plan` and `full`,** and started ahead of slice-031g (devalbo, 2026-12-23, asked "Do you approve slice-039 with its three versions, and shall I start it for cl-rv1 now, ahead of 031g, with those two blocks?": "yes"), the plan at blob `e71f683d80d3fddcef02d2143f02030ab64feb2f` and `view.contract.ts` at `8d117207b0dc132b23613f73ec36e8cb7aa0157b`. **Built by cl-rv1.**
 
@@ -25,6 +25,14 @@ devalbo asks how the roadmap looks most days, and cl-albo1 makes the table by ha
 
 ```text
 $ pnpm dalbo view roadmap
+SLICE       STATE     NAME
+slice-031d  building  a scenario runs only where its store matters, …
+slice-031e  building  many dalbos at once, tried hard, each daily
+slice-038   -         a check for naked strings and numbers, …
+
+1 more open: view roadmap full
+not built yet: waits for, order, approved, built by, what you get
+$ pnpm dalbo view roadmap full
 SLICE         STATE     OWNER     PARTS   WAITS FOR  ORDER      APPROVED   BUILT BY   WHAT YOU GET  NAME
 slice-031     -         -         4 open  not built  not built  not built  not built  not built     pnpm check faster: …
   slice-031d  building  cl-albo1  -       not built  not built  not built  not built  not built     a scenario runs only where its store matters, …
@@ -41,7 +49,9 @@ not built yet, in dalbo:
 
 ## Done when
 
-- [ ] `dalbo view roadmap` shows every open slice from its rows, in Design 2's order (ROAD-01, 02).
+- [ ] `dalbo view roadmap` shows what's being built or owned, three columns, and how many more are open (ROAD-07).
+- [ ] `--show-grid` draws lines for a person; `view roadmap plan` is refused, `NOT_BUILT`, naming item 101 (ROAD-08).
+- [ ] `dalbo view roadmap full` shows every open slice from its rows, in Design 2's order (ROAD-01, 02).
 - [ ] A column dalbo can't fill says `not built` in each row, and what brings it under the table (ROAD-03).
 - [ ] Once what brings a column has landed, the view says that column is overdue (ROAD-04).
 - [ ] `--format markdown` gives the same rows and columns as `table` (ROAD-05).
@@ -59,7 +69,7 @@ not built yet, in dalbo:
    - **The order:** `building`, `planned`, no state, `backlog`; a slice takes its place by the first of these that it or an open part, at any depth, is in. Then the one added first, by its `sliceAdded` row, a field more on `SliceView`; one with none, last; then by id. It's an order to read in and not one anybody decided, which is why ORDER is a hole.
    - **`--all` leaves nothing out,** purposes' parts too; the ended ones come after the open, in one group, by when they were added. **`--owner` and `--state` are asked last,** of the rows that would be shown; `--state landed-on-main` needs no `--all`. A state dalbo doesn't know reads as none, as in `slices`.
    - **Nothing to show:** `nothing open`, or with a filter `nothing open for that`, alone, exit 0. **Where `short` has nothing and `full` would,** it says so instead: `nothing being built or owned; 30 more open: view roadmap full`, counted after the filter (cl-rp1/449#6, cl-rv1/445#6, 7).
-   - **From the rows alone:** it asks git nothing, as `slices` does about each branch. The function is pure, in `src/commands/sliceView.ts`, and slice-020's `next` starts from it.
+   - **From the rows alone:** it asks git nothing, as `slices` does about each branch. The function is pure, in `src/pages/views/`, over `src/commands/sliceView.ts`'s rows, and slice-020's `next` starts from it.
 3. **The holes are columns from the first day.** `not built`: dalbo can't know. `-`: dalbo knows there's nothing. A later column that can be filled and hasn't been says `not said`; none here does.
 4. **What brings each hole is in one list** (6). The slice that fills a column takes its line out, in its own work, and its plan says so: slices 020 and 002c do. **The view reads that slice's own state,** by its `sliceAdded` row's id and never its name, since in another repo `slice-020` is some other slice:
 
@@ -73,7 +83,7 @@ not built yet, in dalbo:
 
    It's the view that says so and not a test, since `pnpm check` never reads the shared store.
 
-5. **`--format table|markdown`,** `table` when left out, piped or not, so a person and a clanker see the same. The query gives typed rows and columns, and a format only prints them. `lines` and `json` come when something needs them. In `markdown` a `|` in a name is escaped, a part's id is set in by `↳`, the columns are as narrow as they go, and what's under the table is a list. A line break in a name is a space in both, since `slice add` takes one.
+5. **`--format table|markdown`,** `table` when left out, piped or not. Plain unless `--show-grid` is given ("Flavors"). The query gives typed rows and columns, and a format only prints them. `lines` and `json` come when something needs them. In `markdown` a `|` in a name is escaped, a part's id is set in by `↳`, the columns are as narrow as they go, and what's under the table is a list. A line break in a name is a space in both, since `slice add` takes one.
 6. **One list of what isn't built,** in the code: each column of the view, with the one slice that brings it, its name and its row's id, or the backlog item where there's none yet. The view reads it, and so will the slice after.
 7. **Not here:** a test of what isn't built yet, `NOT_BUILT` for a command, and the daily's check of both, a slice of their own after this one, [slice-041](../slice-041/plan-draft.md); the other views; a page written from it; `status`'s slices part, still a stub; and taking `roadmap.md`'s table out, which waits till the holes are filled.
 
@@ -91,7 +101,8 @@ not built yet, in dalbo:
 
 - **Plain when nothing's asked for, `--show-grid` for a person:** what's printed by default is for a clanker, which reads it whole and pays for each line, so no lines are drawn and no name is cut. `--show-grid` draws lines between the rows and columns, and cuts `short`'s names to the terminal. devalbo, 2026-12-23: "we should probably make command/views clanker friendly by default (assuming they don't care about formatting/info density like people)... so i'd be OK with --show-grid being required since I anticipate clankers giving me command lines anyway". So a command line a clanker gives devalbo has `--show-grid` in it. It's for `--format table`; with `markdown` it's a usage error.
 - **The holes still nag:** in `full`'s columns, and in one line under `short`, with how many more are open.
-- **`plan` is `NOT_BUILT` in dalbo** till the order and what each gives are rows (item 101). By hand, it says when its page and the store differ: one ended and still listed, one being built and not listed.
+- **`plan` is `NOT_BUILT` in dalbo** till the order and what each gives are rows (item 101): `dalbo: NOT_BUILT: view roadmap plan isn't built yet: no slice yet: item 101`, exit 2. **This slice brings the code `NOT_BUILT` for that one alone,** and slice-041, after it, for every other planned command.
+- **dalbo's `short` is in Design 2's order.** The script's follows `roadmap.md`'s within each state (devalbo, 2026-12-23: "slice 5 should move down"), which no row has, so the two differ there and nowhere else till item 101. By hand, it says when its page and the store differ: one ended and still listed, one being built and not listed.
 - **Settled:** `short` is what's meant when none is given, and `full` is Design 2's every open slice. `--owner` and `--state` go with both; `--all` with `full` alone, since the ended ones aren't short; `--show-grid` with both.
 
 ### The cases
@@ -122,7 +133,7 @@ not built yet, in dalbo:
 
 ## Validation
 
-`pnpm dalbo view roadmap` beside cl-albo1's table of the same day: the same slices, but for item 232 and slice-002e's first part, which have no rows of their own.
+`pnpm check:all`. `view roadmap` and `view roadmap full` beside the by-hand script's, the same day: the same slices, `short`'s order apart.
 
 ## Timings
 
@@ -153,4 +164,5 @@ not built yet, in dalbo:
 - **2026-12-23:** the contract check passed, against `main` at `cab91f6f`.
 - **2026-12-23:** the contract signed off by cl-vk7, cl-rv1 and cl-rp1, and cl-rp1's names that say which (374#10): `SliceParts`, `RoadmapHoleListed`, `RoadmapHoleStanding`, in.
 - **2026-12-23:** approved again, and started. Its cases are cl-rv1's, `checks/view.feature` at blob `092aad0f074f96af16cecb8924f459de61ea5185`, so somebody else reads them against the contract before the build is handed off.
+- **2026-12-23, after its start:** read against `main` when devalbo asked whether it was up to date, which cl-albo1 hadn't done. `src/views/` would be a 13th entry in `src/`; `NOT_BUILT` was to come from slice-041, which comes after; the Goal and Done when were from before the flavors. cl-rv1 told, for its own copy.
 - **Next:** cl-rv1 builds it.
