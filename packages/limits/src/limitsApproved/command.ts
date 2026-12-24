@@ -1,3 +1,5 @@
+import { shownWords } from "dalbo-brands";
+import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { packagesIn } from "../folderSizes/sizes.ts";
 import { overridesSchema } from "../limits.ts";
@@ -15,7 +17,7 @@ import type { OwnLimits } from "./check.ts";
  * folder-sizes finds, from git's list of files, read through ports.
  */
 
-export const USAGE = "usage: node packages/limits/bin/limitsApproved.ts [<root>]";
+export const USAGE = shownWords("usage: node packages/limits/bin/limitsApproved.ts [<root>]");
 
 /** As much of a package.json as its limits are read from. */
 const manifestSchema = z.looseObject({
@@ -23,15 +25,15 @@ const manifestSchema = z.looseObject({
   limits: overridesSchema.optional(),
 });
 
-export const limitsApprovedRun = (argv: readonly string[], portsAt: PortsAt): CheckReport => {
+export const limitsApprovedRun = (argv: readonly unknown[], portsAt: PortsAt): CheckReport => {
   if (argv.length > 1) return failing([USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
   const paths = listPaths();
-  if (paths === null) return failing(["✗ git couldn't list the root's files"]);
+  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
   const list = readJson(readText, LIST_FILE, listSchema);
-  if (list.kind === "unusable") return failing([`✗ ${list.why}`]);
+  if (list.kind === "unusable") return failing([shownWords(`✗ ${list.why}`)]);
   const own: OwnLimits[] = [];
-  const unusable: string[] = [];
+  const unusable: ShownWords[] = [];
   for (const folder of packagesIn(paths)) {
     const manifest = readJson(
       readText,
@@ -41,7 +43,7 @@ export const limitsApprovedRun = (argv: readonly string[], portsAt: PortsAt): Ch
     if (manifest.kind === "read") {
       own.push({ name: manifest.value.name, folder, overrides: manifest.value.limits ?? {} });
     } else {
-      unusable.push(`✗ ${manifest.why}`);
+      unusable.push(shownWords(`✗ ${manifest.why}`));
     }
   }
   return unusable.length > 0 ? failing(unusable) : limitsReport(own, list.value.approved);

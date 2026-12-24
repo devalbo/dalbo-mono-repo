@@ -1,3 +1,4 @@
+import { fileTextSchema } from "../../src/ports.ts";
 import type { Ports, PortsAt } from "../../src/ports.ts";
 import { repoPathSchema } from "../../src/report.ts";
 import type { FolderPath, RepoPath } from "../../src/report.ts";
@@ -7,13 +8,16 @@ import type { FolderPath, RepoPath } from "../../src/report.ts";
  * them; or git unable to list them. Nothing here runs git or touches a disk.
  */
 export const fakePorts = (
-  files: Readonly<Record<string, string>>,
+  files: object,
   listed: "git lists them" | "git can't" = "git lists them",
-): Ports => ({
-  readText: (path) => files[path] ?? null,
-  listPaths: () =>
-    listed === "git can't" ? null : Object.keys(files).map((path) => repoPathSchema.parse(path)),
-});
+): Ports => {
+  const texts = new Map<unknown, unknown>(Object.entries(files));
+  return {
+    readText: (path) => fileTextSchema.nullable().parse(texts.get(path) ?? null),
+    listPaths: () =>
+      listed === "git can't" ? null : Object.keys(files).map((path) => repoPathSchema.parse(path)),
+  };
+};
 
 /** The ports at any root, each root asked for kept in `asked`. */
 export const fakePortsAt =
@@ -24,5 +28,5 @@ export const fakePortsAt =
   };
 
 /** Paths, branded as git lists them. */
-export const pathsOf = (...paths: readonly string[]): readonly RepoPath[] =>
+export const pathsOf = (...paths: readonly unknown[]): readonly RepoPath[] =>
   paths.map((path) => repoPathSchema.parse(path));

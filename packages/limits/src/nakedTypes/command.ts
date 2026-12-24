@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { PortsAt, ReadText } from "../ports.ts";
 import { failing, folderPathSchema } from "../report.ts";
@@ -17,7 +18,7 @@ import {
  * the root's own, asked of the lint by the rule in plugin.ts, and judged against the root's list.
  */
 
-export const USAGE = "usage: node packages/limits/bin/nakedTypes.ts [<root>]";
+export const USAGE = shownWords("usage: node packages/limits/bin/nakedTypes.ts [<root>]");
 
 /** What the lint prints of `files` at a root, by the check's own config. */
 export type LintAt = (root: FolderPath, files: readonly RepoPath[]) => LintOutput;
@@ -27,11 +28,11 @@ const HELD = /^(?:packages\/.+|[^/]+)\.[cm]?tsx?$/u;
 
 const listFrom = (readText: ReadText): NakedList | CheckReport => {
   const text = readText(LIST_FILE);
-  if (text === null) return failing([`✗ ${LIST_FILE}: not there`]);
+  if (text === null) return failing([shownWords(`✗ ${LIST_FILE}: not there`)]);
   try {
     return nakedListIn(listTextSchema.parse(text));
   } catch (thrown) {
-    return failing([`✗ ${z.instanceof(Error).parse(thrown).message}`]);
+    return failing([shownWords(`✗ ${z.instanceof(Error).parse(thrown).message}`)]);
   }
 };
 
@@ -44,7 +45,7 @@ export const nakedTypesRun = (
   const root = folderPathSchema.parse(argv[0] ?? ".");
   const { readText, listPaths } = portsAt(root);
   const paths = listPaths();
-  if (paths === null) return failing(["✗ git couldn't list the root's files"]);
+  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
   const list = listFrom(readText);
   if ("passed" in list) return list;
   const files = paths.filter((path) => HELD.test(path));

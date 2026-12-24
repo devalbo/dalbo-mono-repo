@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import { failing, passing, type RepoPath } from "../report.ts";
 import { LIST_FILE } from "./list.ts";
 import type { NakedReport, NakedRow, NakedType } from "./naked.contract.ts";
@@ -47,11 +48,13 @@ export const nakedReport: NakedReport = (found, held, list) => {
   const lines = [
     ...[...byFile].flatMap(([file, naked]) => (listed.has(file) ? [] : unlisted(file, naked))),
     ...list.flatMap((row) => againstRow(row, byFile.get(row.file) ?? [], there.has(row.file))),
-  ];
+  ].map((line) => shownWords(line));
   const files = manyOf(held, "file");
   return lines.length === 0
     ? passing(
-        `naked-types ✓: ${files}, none with a naked type but the ${String(list.length)} listed, ${String(found.length)} in all`,
+        shownWords(
+          `naked-types ✓: ${files}, none with a naked type but the ${String(list.length)} listed, ${String(found.length)} in all`,
+        ),
       )
-    : failing([...lines, `naked-types ✗: ${manyOf(lines, "refusal")}, of ${files}`]);
+    : failing([...lines, shownWords(`naked-types ✗: ${manyOf(lines, "refusal")}, of ${files}`)]);
 };

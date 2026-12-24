@@ -1,3 +1,6 @@
+import { counted, defaultBranded } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
 import type { Most } from "../limits.ts";
 import { repoPathSchema } from "../report.ts";
 import type { RepoPath } from "../report.ts";
@@ -14,10 +17,17 @@ import type { RepoPath } from "../report.ts";
 /** The folders the limit holds in each package. */
 const HELD = ["src", "tests"] as const;
 
+/** How many files and folders a folder holds. */
+const entriesSchema = counted("the entries a folder holds", z.number().int().nonnegative());
+export type Entries = Inferred<typeof entriesSchema>;
+/** One of them, by its name in the folder. */
+const entryNameSchema = defaultBranded("EntryName", z.string().min(1)).schema();
+type EntryName = Inferred<typeof entryNameSchema>;
+
 /** One folder, from the repo's root, how many entries it holds, and the most its package allows. */
 export interface FolderSize {
   readonly folder: RepoPath;
-  readonly entries: number;
+  readonly entries: Entries;
   readonly limit: Most;
 }
 
@@ -28,16 +38,18 @@ export interface HeldPackage {
 }
 
 /** Whether `folder` is one the check leaves out: the root, a fixture's, or the archive's. */
-const leftOut = (folder: string): boolean =>
-  folder === "." || folder.split("/").includes("fixtures") || folder.split("/")[0] === "archive";
+const leftOut = (folder: RepoPath): boolean =>
+  String(folder) === "." ||
+  folder.split("/").includes("fixtures") ||
+  folder.split("/")[0] === "archive";
 
 /** The packages among `paths`: each folder holding a package.json, but those left out. */
 export const packagesIn = (paths: readonly RepoPath[]): readonly RepoPath[] =>
   paths
     .filter((path) => path === "package.json" || path.endsWith("/package.json"))
     .map((path) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "."))
-    .filter((folder) => !leftOut(folder))
-    .map((folder) => repoPathSchema.parse(folder));
+    .map((folder) => repoPathSchema.parse(folder))
+    .filter((folder) => !leftOut(folder));
 
 /** The package `path` is in: the deepest of `packages` holding it. */
 const packageOf = (path: RepoPath, packages: readonly HeldPackage[]): HeldPackage | undefined =>
@@ -46,23 +58,30 @@ const packageOf = (path: RepoPath, packages: readonly HeldPackage[]): HeldPackag
     .toSorted((a, b) => b.folder.length - a.folder.length)[0];
 
 /** The held folder `path` is under in `pkg` (its `src/` or `tests/`), if any. */
-const heldRootOf = (path: RepoPath, pkg: RepoPath): string | undefined =>
-  HELD.map((held) => `${pkg}/${held}`).find((root) => path.startsWith(`${root}/`));
+const heldRootOf = (path: RepoPath, pkg: RepoPath): RepoPath | undefined =>
+  HELD.map((held) => repoPathSchema.parse(`${pkg}/${held}`)).find((root) =>
+    path.startsWith(`${root}/`),
+  );
 
 /** A folder's entries as they're found, and its package's limit. */
 interface Found {
-  readonly entries: Set<string>;
+  readonly entries: Set<EntryName>;
   readonly limit: Most;
 }
 
 /** Records `path`'s entry in each folder from `root` down to its own, each at `limit`. */
-const recordPath = (children: Map<string, Found>, root: string, path: RepoPath, limit: Most) => {
+const recordPath = (
+  children: Map<RepoPath, Found>,
+  root: RepoPath,
+  path: RepoPath,
+  limit: Most,
+) => {
   let folder = root;
   for (const part of path.slice(root.length + 1).split("/")) {
-    const found = children.get(folder) ?? { entries: new Set<string>(), limit };
-    found.entries.add(part);
+    const found = children.get(folder) ?? { entries: new Set<EntryName>(), limit };
+    found.entries.add(entryNameSchema.parse(part));
     children.set(folder, found);
-    folder = `${folder}/${part}`;
+    folder = repoPathSchema.parse(`${folder}/${part}`);
   }
 };
 
@@ -74,7 +93,7 @@ export const folderSizesOf = (
   paths: readonly RepoPath[],
   packages: readonly HeldPackage[],
 ): readonly FolderSize[] => {
-  const children = new Map<string, Found>();
+  const children = new Map<RepoPath, Found>();
   for (const path of paths) {
     const pkg = packageOf(path, packages);
     const root = pkg === undefined ? undefined : heldRootOf(path, pkg.folder);
@@ -82,7 +101,7 @@ export const folderSizesOf = (
   }
   return [...children]
     .map(([folder, { entries, limit }]) => ({
-      folder: repoPathSchema.parse(folder),
+      folder,
       entries: entries.size,
       limit,
     }))

@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { limitsReport, listSchema, packageNameSchema } from "../../../src/limitsApproved/check.ts";
 import { overridesOf } from "../../../src/limits.ts";
+import type { Most } from "../../../src/limits.ts";
 import { repoPathSchema } from "../../../src/report.ts";
 
 /** limits-approved's judging (src/limitsApproved/check.ts; slice-017, Design 4). */
 
-const own = (name: string, limits?: unknown) => ({
+const own = (name: unknown, limits?: unknown) => ({
   name: packageNameSchema.parse(name),
-  folder: repoPathSchema.parse(`packages/${name}`),
+  folder: repoPathSchema.parse(`packages/${String(name)}`),
   overrides: overridesOf({ limits }),
 });
 /** limits.approved.json's rows: one approving long's fileLines at `most`. */
-const rows = (most: number) =>
+const rows = (most: Most) =>
   listSchema.parse({
     approved: [
       { package: "long", limit: "fileLines", most, approvedBy: "devalbo, 2026-12-15: yes" },

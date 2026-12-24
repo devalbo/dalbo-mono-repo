@@ -1,3 +1,5 @@
+import { shownWords } from "dalbo-brands";
+import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { limitsWith, overridesOf } from "../limits.ts";
 import { readJson } from "../ports.ts";
@@ -15,30 +17,30 @@ import type { HeldPackage } from "./sizes.ts";
  * folders allowed past the limit. Git and the files are read through ports; nothing here runs git.
  */
 
-export const USAGE = "usage: node packages/limits/bin/folderSizes.ts [<root>]";
+export const USAGE = shownWords("usage: node packages/limits/bin/folderSizes.ts [<root>]");
 
 /** Each package with its folder limit, from its package.json's `"limits"`, and why any can't be read. */
 const heldPackages = (folders: readonly RepoPath[], read: ReadText) => {
   const held: HeldPackage[] = [];
-  const unusable: string[] = [];
+  const unusable: ShownWords[] = [];
   for (const folder of folders) {
     const json = readJson(read, repoPathSchema.parse(`${folder}/package.json`), z.unknown());
     if (json.kind === "read") {
       held.push({ folder, limit: limitsWith(overridesOf(json.value)).folderEntries });
     } else {
-      unusable.push(`✗ ${json.why}`);
+      unusable.push(shownWords(`✗ ${json.why}`));
     }
   }
   return { held, unusable };
 };
 
-export const folderSizesRun = (argv: readonly string[], portsAt: PortsAt): CheckReport => {
+export const folderSizesRun = (argv: readonly unknown[], portsAt: PortsAt): CheckReport => {
   if (argv.length > 1) return failing([USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
   const paths = listPaths();
-  if (paths === null) return failing(["✗ git couldn't list the root's files"]);
+  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
   const list = readJson(readText, LIST_FILE, listSchema);
-  if (list.kind === "unusable") return failing([`✗ ${list.why}`]);
+  if (list.kind === "unusable") return failing([shownWords(`✗ ${list.why}`)]);
   const { held, unusable } = heldPackages(packagesIn(paths), readText);
   return unusable.length > 0
     ? failing(unusable)

@@ -32,7 +32,7 @@ const saidSchema = z.object({
 });
 
 /** The repo's config, its globs taken a folder deeper, with `without` taken out of every override that has it. */
-const configOf = (without: Fence | null): string => `
+const configOf = (without: Fence | null) => `
 import config from ${JSON.stringify(join(ROOT, "oxlint.config.ts"))};
 const without = ${JSON.stringify(without)};
 const kept = (rules) => {
