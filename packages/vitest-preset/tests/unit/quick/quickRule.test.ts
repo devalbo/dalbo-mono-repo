@@ -49,11 +49,12 @@ const wrongUnder = async (tasks: TasksText): Promise<readonly ShownWords[]> => {
   };
   await held("first", ALL);
   await held("again", []);
-  for (const [file, whose] of CHANGES) {
+  // One after another: each change is on top of the last.
+  await CHANGES.reduce(async (before, [file, whose]) => {
+    await before;
     write(file, "changed\n");
-    // oxlint-disable-next-line no-await-in-loop -- each change is on top of the last
     await held(file, whose);
-  }
+  }, Promise.resolve());
   return wrong;
 };
 

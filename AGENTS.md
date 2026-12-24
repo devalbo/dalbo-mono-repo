@@ -138,7 +138,12 @@ wanted next is in [the backlog](docs/requirements.md).
   and when something wasn't kept, rather than filling it in.
 - **Every string is branded** (`packages/brands`), tests included, moved and archived code too
   (devalbo, 2026-12-05: "non-branded types should never get committed, even if we don't have a check
-  to prevent it").
+  to prevent it"). **`naked-types` holds it** (slice-038b): a `string` or `number` written as a type fails, but in the files
+  `naked-types.approved.json` lists, whose counts only go down; it's devalbo's to approve, and a row never goes up without
+  their word. **A listed file you edit at all comes down to none in that change, and its row comes off** (devalbo, 2026-12-24: "if a file with a
+  plain string or number in it is edited at all, it has to go down to zero naked types"). No check holds that: you do it, and reviews
+  call it, the reconciler above all (devalbo: "let's not enforce that rule other than clankers "doing the right thing" about how to
+  handle those files, and calling it on reviews", then "the reconciler should really watch for it").
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
   eventually, so don't want to rely on node only libraries"): `node:*` only in adapters and Node's
   stores, `@evolu/*` only in `packages/store-evolu`; web APIs, and async, in the core.
@@ -298,7 +303,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, the secrets scan: every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, naked types, the secrets scan: every package, through moon
 pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d)
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)

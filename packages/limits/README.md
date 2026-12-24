@@ -34,5 +34,20 @@ and no fewer, so one store can't come to depend on another, or on `dalbo`. In `d
 `dalbo-vitest-preset` may be there. A package with no row fails, and so does a row with no package. The row's `node`,
 whether its `src/` may use `node:*`, is for the lint.
 
+**naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in
+each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.
+`naked-types.approved.json` lists each file that had some when the check came in, at its count, which only goes down; a file
+that has to have them is in `forGood` too, with why. A file that's moved has its row's path changed in the same commit. The
+finding is a lint plugin of our own, `src/nakedTypes/plugin.ts`, run by itself with the `oxlint.json` beside it, and what it
+prints is judged in `src/nakedTypes/`. A comment that turns the lint off, a file that doesn't parse, or fewer files read
+than git lists, each fails. **What it doesn't see:**
+
+- a type nobody wrote, as a function that gives `` `${writer}/${n}` `` with no result written, which is a plain string;
+- a plain type under another name, where it's used: it's found where it's named;
+- `typeof Number` alone, which is a function's type;
+- in a listed file, one taken out and another put in;
+- TypeScript in a folder at the root beside `packages/`, as `scripts/a.ts`: there's none today, and the root's own files are read;
+- `String` by another way in, as `globalThis.String` or `ReturnType<typeof String.raw>`.
+
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
 and runs `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
