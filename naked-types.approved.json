@@ -1,5 +1,5 @@
 {
-  "approval": "not approved yet: made 2026-12-23 from main at 82b02916, for devalbo to read",
+  "approval": "devalbo, 2026-12-24, asked \"Do you approve slice-038b's list of 2,995 existing plain types in 605 files?\": \"yes\". Made from main at 82b02916.",
   "files": {
     "oxlint.config.ts": 7,
     "packages/brands/src/brand.ts": 9,
