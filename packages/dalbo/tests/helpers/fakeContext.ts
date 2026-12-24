@@ -11,7 +11,6 @@ import type { Agent, DalboFacts, FactId, FactOf, FilePath } from "dalbo-facts";
 import type { StoreFolder, Written } from "dalbo-facts";
 import {
   filePathSchema,
-  fileTextSchema,
   FACTS,
   relayAddressSchema,
   JSONL_FS,
