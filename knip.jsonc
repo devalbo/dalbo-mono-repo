@@ -1,0 +1,157 @@
+// Copied from bfg-mono-repo's knip.jsonc at 7ce6e0de0, as it was but for this line.
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // A type used by an exported declaration in its own file isn't reported (the user, 2026-11-07:
+  // "Yes, types only"): knip follows that use when the type is exported inline, not from an
+  // end-of-file `export type { … }` list, which import/group-exports requires (slice-138).
+  "ignoreExportsUsedInFile": { "type": true, "interface": true },
+  // Dead code across the workspace (bfg-core's knip.jsonc): `pnpm deadcode` fails on any finding
+  // of a kind held at zero. Each package is a workspace of its own (pnpm-workspace.yaml's globs),
+  // checked the same way: its own unused files, exports and dependencies. Exceptions are files
+  // used in ways knip can't follow, each with why.
+  "workspaces": {
+    ".": {
+      "entry": [],
+      "project": [],
+      // Each package's lint finds the root's oxlint.config.ts by searching upward, which knip's
+      // oxlint plugin doesn't follow: named here, its jsPlugins (oxlint-plugin-complexity) count as
+      // used.
+      "oxlint": { "config": ["oxlint.config.ts"] },
+    },
+    // A package's entry is its package.json `exports`; its stories (stories/) are Storybook's, and its
+    // tests run in Vitest (tests/).
+    // A stylesheet's declaration (`ui.module.d.css.ts`) is found by TypeScript beside its
+    // stylesheet (`allowArbitraryExtensions`; docs/package-template.md, "A package with styles"),
+    // never imported, so knip can't follow it: left out of the analysis by a negated `project`
+    // pattern, knip's way for outliers (knip.dev/guides/handling-issues), not `ignore`. An `entry`
+    // pattern works too, but hints "no matches" for every package without styles.
+    "packages/*/*": {
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "!src/**/*.module.d.css.ts",
+        "stories/**/*.{ts,tsx}",
+        "tests/**/*.{ts,tsx}",
+      ],
+    },
+    // The TypeScript settings: no src, only the tests that hold the base to its settings.
+    "packages/config/typescript-config": {
+      "project": ["tests/**/*.ts"],
+    },
+    "games/*": {
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "!src/**/*.module.d.css.ts",
+        "stories/**/*.{ts,tsx}",
+        "tests/**/*.{ts,tsx}",
+      ],
+    },
+    // A site's own games (sites/<site>/games/, docs/folder-structure.md) share the games' blocks, so
+    // the pattern matches a workspace before any site has a game of its own.
+    "{games,sites/*/games}/*/*": {
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "!src/**/*.module.d.css.ts",
+        "stories/**/*.{ts,tsx}",
+        "tests/**/*.{ts,tsx}",
+      ],
+    },
+    // A game's clients, under ui/ (slice-137).
+    "{games,sites/*/games}/*/ui/*": {
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "!src/**/*.module.d.css.ts",
+        "stories/**/*.{ts,tsx}",
+        "tests/**/*.{ts,tsx}",
+      ],
+    },
+    "tooling/*": {
+      "project": ["src/**/*.{ts,tsx}", "stories/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"],
+    },
+    "tests/builders": { "project": ["src/**/*.ts", "tests/**/*.ts", "*.ts"] },
+    "tests/integration/*": { "project": ["**/*.{ts,tsx}"] },
+    "tests/misbehavior/*": { "project": ["**/*.{ts,tsx}"] },
+    "tests/property": { "project": ["**/*.{ts,tsx}"] },
+    "tests/conformance": { "project": ["**/*.{ts,tsx}"] },
+    // A gate fixture is the input its tool is run on, so every file in it is an entry: nothing
+    // imports it, and its Vitest config, `vitest.gate.ts`, is named outside the config search
+    // knip's plugin makes (slice-149).
+    "fixtures/package-gates/*": { "entry": ["**/*.ts"] },
+    // A site's pages its options add as routes (site-setup's siteOptions, slice-333g) live in
+    // src/routes/, which Astro doesn't route itself: astro.config.ts names them, by path.
+    "sites/*": {
+      "entry": ["src/routes/**/*.astro"],
+      "project": [
+        "src/**/*.{ts,tsx,astro}",
+        "!src/**/*.module.d.css.ts",
+        "stories/**/*.{ts,tsx}",
+        "tests/**/*.{ts,tsx}",
+      ],
+    },
+    // site-setup's test fixtures load by path: the record runner's games modules (`--games`),
+    // never imported.
+    // Its optional peers a site installs for its reports (complexity's oxlint plugin and SARIF
+    // viewer) are only named, never imported here; pnpm keeps each a devDependency beside its
+    // peer. Testing Library, a peer too, its own tests import.
+    "sites/setup": {
+      "entry": ["tests/bin/fixtures/**/*.ts"],
+      "ignoreDependencies": ["oxlint-plugin-complexity", "sarif-explorer"],
+      // Its layout, a published entry (`./layouts/BaseLayout.astro`), in the analysis too, so knip
+      // follows the layout's imports.
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "!src/**/*.module.d.css.ts",
+        "stories/**/*.{ts,tsx}",
+        "tests/**/*.{ts,tsx}",
+        "public/layouts/**/*.astro",
+      ],
+    },
+    // bfg-play's e2e (slice-258c): its specs run by their own Vitest config, `vitest.e2e.config.ts`,
+    // outside the config search knip's plugin makes, and its watched launcher by path, from the
+    // site's `e2e:watch` script; nothing imports either.
+    "sites/terminal": {
+      "entry": ["tests/e2e/*.e2e.ts", "tests/e2e/watch/watchRun.ts", "vitest.e2e.config.ts"],
+      "project": ["src/**/*.ts", "bin/**/*.ts", "tests/**/*.ts", "*.ts"],
+    },
+    "tooling/bfgc": {
+      "entry": ["bin/*.ts"],
+      "project": ["src/**/*.ts", "bin/**/*.ts", "tests/**/*.ts", "*.ts"],
+    },
+    // The processes package: its supervisor's entry, and a parent its integration tests start, are
+    // started by path with node, not imported (roadmap slice-197b).
+    "packages/foundation/processes": {
+      "entry": ["src/supervise.ts", "fixtures/parentThatExits.ts"],
+      "project": ["src/**/*.ts", "tests/**/*.ts", "fixtures/**/*.ts"],
+    },
+    "tooling/scripts": {
+      // The root package.json's scripts run docLinks.ts and catalogCheckCommand.ts by path.
+      "entry": [
+        // The commands, run by path from package.json's scripts.
+        "bin/*.ts",
+        // Loaded by path by oxlint (oxlint-config's base `jsPlugins`), not imported.
+        "src/lint/*.ts",
+        // Spawned by path by heavyRunLock.test.ts, as a second process holding a loadlock slot.
+        "tests/integration/checksRun/lockHolder.ts",
+      ],
+      "project": ["src/**/*.ts", "bin/**/*.ts", "tests/**/*.ts", "*.ts"],
+    },
+  },
+  "rules": {
+    // Held at zero: any finding fails `pnpm deadcode`.
+    "files": "error",
+    "dependencies": "error",
+    "devDependencies": "error",
+    "optionalPeerDependencies": "error",
+    "unlisted": "error",
+    "unresolved": "error",
+    "binaries": "error",
+    "enumMembers": "error",
+    "nsExports": "error",
+    "nsTypes": "error",
+    "duplicates": "error",
+    // Off until phase 2: the catalog serves the old repos' packages until they move in, and
+    // `pnpm catalog:check` finds an entry no package.json names, theirs or ours.
+    "catalog": "off",
+    "exports": "error",
+    "types": "error",
+  },
+}
