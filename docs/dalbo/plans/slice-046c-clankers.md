@@ -32,11 +32,11 @@ Whoever most needs a poll is at the top.
 
 ## Done when
 
-- [ ] Each clanker is there once, with its times and its unread: scenarios CLAN-01 and 02.
-- [ ] Those with messages unread come first, the longest since a poll before the rest: CLAN-03.
-- [ ] A poll that found nothing counts at once, and the hook's `--check` never does: CLAN-04 and 05.
-- [ ] A clanker that never polled and has a message is shown, `never`: CLAN-06.
-- [ ] `dalbo status` gives this view: STATUS's scenarios, changed.
+- [x] Each clanker is there once, with its times and its unread: scenarios CLAN-01 and 02.
+- [x] Those with messages unread come first, the longest since a poll before the rest: CLAN-03.
+- [x] A poll that found nothing counts at once, and the hook's `--check` never does: CLAN-04 and 05.
+- [x] A clanker that never polled and has a message is shown, `never`: CLAN-06.
+- [x] `dalbo status` gives this view: STATUS's scenarios, changed.
 
 ## Design and contracts
 
@@ -70,8 +70,12 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step           | Commit                      | Verified by | Came back                                                                                   |
+| -------------- | --------------------------- | ----------- | ------------------------------------------------------------------------------------------- |
+| 1              | `4b65e7cc`                  | cl-vk7      | CLAN-01 to 06, STATUS-01 to 03 and ALL-32c written, and all pass                            |
+| 2, 3           | `cc0a7367`, then `bb71440a` | cl-vk7      | 15 faults planted: 13 caught, one held by CLAN-06b, one a poor plant; nothing to change     |
+| 4              | `bb71440a`                  | cl-rv1      | the README; the words for `records` are in cl-rv1/625 to 627, placed as this lands          |
+| The real store | not done                    |             | a branch's dalbo doesn't open it: it's tried beside `last_polled.py` once this is on `main` |
 
 ## What went differently from the plan, and why
 
@@ -79,6 +83,7 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 - **How long ago is said** in minutes under an hour, then hours and minutes, then days from 24 hours on. A time after now is `0 min`.
 - **`status --agent` prints the headings and that one's line,** since the numbers can't be read without them. With none to show, `status` still says `no agents yet`.
 - **`status`'s own counting went,** `standing` in `src/sliks/queries/views.ts`, as nothing else used it. So that file and its contract came down to no plain types too, and their rows are off the approved list with `statusCli.ts`'s.
+- **Its scenarios are in a feature of their own,** `view-clankers.feature`, and not in `view.feature` (cl-vk7). STATUS-01b and STATUS-02 went: a message to nobody, and an owner with no messages, have no line now.
 
 ## Closeout
 
@@ -93,4 +98,5 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 - **2026-12-24 (UTC), the second version:** agreed by cl-vk7 and cl-rp1, their six in: people left out, whose row a run is, and `status --agent`.
 - **2026-12-24 (UTC):** approved by devalbo, "yes", having seen it with the day's real rows.
 - **2026-12-24 (UTC):** steps 2 and 3 built by cl-rv1, with step 4's README; the contract check passed. On the day's rows in the records' files it gave each clanker the times `last_polled.py` did. Fifteen faults planted, all caught, two of them once a test was added or put right.
-- **Next:** step 1's scenarios, `status.feature`'s rewritten among them; then step 4's pages on `records`, and the command on the real store.
+- **2026-12-24 (UTC):** its scenarios in, by cl-vk7, who says yes to the build; `main` with slice-048, and slice-046b at `7b23d2d4`, merged in (cl-rv1).
+- **Next:** cl-rp1 reads it for `main`; it lands after slice-046b, then the command is tried on the real store.
