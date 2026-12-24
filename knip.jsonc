@@ -1,0 +1,64 @@
+// From bfg-mono-repo's knip.jsonc at 7ce6e0de0, cut to dalbo's folders (slice-023c). Read daily, by `pnpm dead-code`.
+// An exception is for what knip can't see, never to quiet what it finds, and says why.
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // A name used in its own file is in use, and only needn't be exported.
+  "ignoreExportsUsedInFile": true,
+  // The kinds the daily's contract has. The others are off: a type checker finds an unresolved import, say.
+  "include": ["files", "exports", "types", "dependencies", "unlisted"],
+  // A config its own test gives Vitest by its path, so nothing seen takes its export. Not named as a config below: knip
+  // loads those, and it refuses to load without the folder its test gives it.
+  // The dailies' lint config is the same, given to oxlint by its path (slice-023b).
+  "ignoreIssues": {
+    "packages/vitest-preset/tests/unit/expected/planted.config.ts": ["exports"],
+    "packages/vitest-preset/tests/unit/writtenOff/planted.config.ts": ["exports"],
+    "oxlint.dailies.config.ts": ["exports"],
+  },
+  // The archive is a snapshot nobody changes.
+  "ignoreWorkspaces": ["archive/dalbo"],
+  "workspaces": {
+    ".": {
+      // Nothing imports it, and what it imports the daily runs (slice-023b).
+      "entry": ["oxlint.dailies.config.ts!"],
+      "project": ["*.ts"],
+      // The root has no tests of its own: without this, the archive's and those kept in docs/ are read as its.
+      "vitest": { "config": ["vitest.config.ts"], "entry": [] },
+      // Its config names its libraries, so they'd count as used, and nothing here runs it.
+      "stylelint": false,
+      // The first is run by the git hook, .githooks/commit-msg, which knip doesn't read. The second is a plugin that
+      // oxlint.dailies.config.ts names in its `jsPlugins`, as words and not an import (slice-023b).
+      "ignoreDependencies": ["@commitlint/cli", "oxlint-plugin-complexity"],
+    },
+    // What ends in `!` is the program's: the run without tests reads that alone.
+    "packages/*": {
+      // Its configs are named here, not as entries: what an entry exports is listed where nothing takes it.
+      "vitest": { "config": ["vitest*.config.ts"] },
+      "entry": ["bin/**/*.ts!", "tests/**/*.ts"],
+      "project": ["src/**/*.ts!", "bin/**/*.ts!", "shared-test/**/*.ts", "tests/**/*.ts"],
+    },
+    "packages/limits": {
+      "vitest": { "config": ["vitest*.config.ts"] },
+      // The plugin is loaded by its path, from the oxlint.json beside it.
+      "entry": ["bin/**/*.ts!", "src/nakedTypes/plugin.ts!", "tests/**/*.ts"],
+      "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
+    },
+    "packages/vitest-preset": {
+      "vitest": { "config": ["vitest*.config.ts"] },
+      "entry": ["bin/**/*.ts!", "tests/**/*.ts"],
+      "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
+    },
+    "packages/store-tests": {
+      "vitest": { "config": ["vitest*.config.ts"] },
+      "entry": ["tests/**/*.ts"],
+      "project": ["tests/**/*.ts"],
+      // It's all tests, so the run without them would find each of these unused; `!` is that run alone.
+      "ignoreDependencies": [
+        "dalbo!",
+        "dalbo-facts!",
+        "dalbo-store-evolu!",
+        "dalbo-store-json!",
+        "dalbo-store-sqlite!",
+      ],
+    },
+  },
+}
