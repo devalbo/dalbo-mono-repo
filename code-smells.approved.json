@@ -1,5 +1,5 @@
 {
-  "approvedBy": "not approved yet: made by cl-vk7 on 2026-12-24 for devalbo to look at",
+  "approvedBy": "not approved yet: today's counts, made by cl-vk7 on 2026-12-24 for devalbo to look at",
   "rows": [
     {
       "package": ".",
@@ -179,7 +179,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 48
+      "most": 47
     },
     {
       "package": "packages/dalbo",
@@ -197,7 +197,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "near-function-cap",
-      "most": 20
+      "most": 19
     },
     {
       "package": "packages/dalbo",
@@ -395,7 +395,7 @@
       "package": "packages/limits",
       "part": "src",
       "smell": "as-const",
-      "most": 2
+      "most": 6
     },
     {
       "package": "packages/limits",
@@ -407,13 +407,13 @@
       "package": "packages/limits",
       "part": "src",
       "smell": "folder-reach",
-      "most": 36
+      "most": 41
     },
     {
       "package": "packages/limits",
       "part": "src",
       "smell": "hand-narrowing",
-      "most": 1
+      "most": 6
     },
     {
       "package": "packages/limits",
@@ -424,8 +424,14 @@
     {
       "package": "packages/limits",
       "part": "src",
+      "smell": "near-function-cap",
+      "most": 1
+    },
+    {
+      "package": "packages/limits",
+      "part": "src",
       "smell": "parent-import",
-      "most": 52
+      "most": 66
     },
     {
       "package": "packages/limits",
@@ -437,43 +443,43 @@
       "package": "packages/limits",
       "part": "src",
       "smell": "unknown",
-      "most": 28
+      "most": 40
     },
     {
       "package": "packages/limits",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 1
+      "most": 2
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "as-const",
-      "most": 1
+      "most": 5
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "deep-import",
-      "most": 51
+      "most": 74
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 34
+      "most": 51
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 4
+      "most": 18
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "mutable",
-      "most": 2
+      "most": 3
     },
     {
       "package": "packages/limits",
@@ -485,19 +491,19 @@
       "package": "packages/limits",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 39
+      "most": 110
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "parent-import",
-      "most": 54
+      "most": 77
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "unknown",
-      "most": 20
+      "most": 45
     },
     {
       "package": "packages/lint",
@@ -953,7 +959,7 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "folder-reach",
-      "most": 24
+      "most": 26
     },
     {
       "package": "packages/vitest-preset",
@@ -965,7 +971,7 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "let",
-      "most": 13
+      "most": 15
     },
     {
       "package": "packages/vitest-preset",
@@ -977,7 +983,7 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "parent-import",
-      "most": 35
+      "most": 37
     },
     {
       "package": "packages/vitest-preset",
@@ -989,7 +995,7 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "subfolder-import",
-      "most": 17
+      "most": 19
     },
     {
       "package": "packages/vitest-preset",
@@ -1001,7 +1007,7 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 5
+      "most": 6
     },
     {
       "package": "packages/vitest-preset",
@@ -1013,7 +1019,7 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "deep-import",
-      "most": 89
+      "most": 95
     },
     {
       "package": "packages/vitest-preset",
@@ -1031,7 +1037,7 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 15
+      "most": 16
     },
     {
       "package": "packages/vitest-preset",
@@ -1049,19 +1055,19 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 229
+      "most": 243
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "parent-import",
-      "most": 89
+      "most": 95
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "satisfies",
-      "most": 1
+      "most": 2
     },
     {
       "package": "packages/vitest-preset",
@@ -1073,7 +1079,7 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "unknown",
-      "most": 58
+      "most": 62
     }
   ]
 }

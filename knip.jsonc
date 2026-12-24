@@ -11,6 +11,7 @@
   // The dailies' lint config is the same, given to oxlint by its path (slice-023b).
   "ignoreIssues": {
     "packages/vitest-preset/tests/unit/expected/planted.config.ts": ["exports"],
+    "packages/vitest-preset/tests/unit/writtenOff/planted.config.ts": ["exports"],
     "oxlint.dailies.config.ts": ["exports"],
     // A plugin oxlint loads by its path, from packages/lint/src/codeSmells/oxlint.json (slice-023a).
     "packages/lint/bin/smellsPlugin.ts": ["exports"],

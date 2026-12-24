@@ -1,5 +1,4 @@
-import { FENCE, inEach, rows, TEMP_FOLDER, whole } from "./row.ts";
-import type { FenceRow } from "./row.ts";
+import { FENCE, type FenceRow, inEach, rows, TEMP_FOLDER, whole } from "./planted.ts";
 import { KIND_ROWS } from "./kindRows.ts";
 
 /**
@@ -90,6 +89,16 @@ const STORE_ROWS = [
     FENCE["version 1's schemas"],
   ),
   ...rows(["dalbo/src/facts/migrating/planted.ts"], whole("../v1/schemas.ts"), null),
+];
+
+const PARSER_ROWS = [
+  ...rows(
+    ["limits/src/index.ts", "limits/src/planted.ts", "limits/src/packageRules/rules.ts"],
+    whole("vite", "./switchedOff/found.ts", "../switchedOff/found.ts", "#src/switchedOff/found.ts"),
+    FENCE["loads the parser"],
+  ),
+  ...rows(["limits/src/switchedOff/found.ts", LIMITS_BIN], whole("vite"), null),
+  ...rows([LIMITS_BIN], whole("../src/switchedOff/command.ts"), null),
 ];
 
 const PACKAGE_ROWS = [
@@ -218,6 +227,7 @@ const OVERRIDE_ROWS = [
 export const FENCE_ROWS: readonly FenceRow[] = [
   ...NODE_ROWS,
   ...STORE_ROWS,
+  ...PARSER_ROWS,
   ...PACKAGE_ROWS,
   ...TEST_ROWS,
   ...OVERRIDE_ROWS,

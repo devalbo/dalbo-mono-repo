@@ -1,8 +1,7 @@
 import { shownWords } from "dalbo-brands";
-import { parseSync } from "vite";
 import { z } from "zod";
 import { failing } from "../report.ts";
-import type { HeldFile, LintOutput, NakedIn, NakedType } from "./naked.contract.ts";
+import type { LintOutput, NakedIn, NakedType } from "./naked.contract.ts";
 import { nakedTypeSchema } from "./naked.contract.ts";
 
 /**
@@ -49,22 +48,6 @@ const nakedOf = ({ code, message, filename, labels }: Finding, files: ReadonlySe
   );
 };
 
-/** A comment that turns the lint off begins so, as the lint reads one; one that only speaks of it doesn't. */
-const TURNS_OFF = /^\s*(?:oxlint|eslint)-disable/u;
-
-/** Each comment that turns the lint off, by file and line. Parsed only where the text has the words at all. */
-const turnedOffIn = ({ file, text }: HeldFile) =>
-  text.includes("lint-disable")
-    ? parseSync(file, text)
-        .comments.filter(({ value }) => TURNS_OFF.test(value))
-        .map(({ start }) => {
-          const line = text.slice(0, start).split("\n").length;
-          return shownWords(
-            `✗ ${file}:${String(line)}: a comment that turns the lint off, which would hide a naked type: take it out`,
-          );
-        })
-    : [];
-
 const notRead = (lines: Parameters<typeof failing>[0]) =>
   ({
     is: "not-read",
@@ -77,7 +60,7 @@ export const nakedIn: NakedIn = (printed, held) => {
     return notRead([shownWords("✗ the lint didn't print what it found as JSON")]);
   const files = new Set(held.map(({ file }) => file));
   const found: NakedType[] = [];
-  const wrong = held.flatMap((one) => turnedOffIn(one));
+  const wrong: Parameters<typeof failing>[0][number][] = [];
   for (const finding of output.diagnostics) {
     const naked = nakedOf(finding, files);
     if (naked === null) {
