@@ -21,12 +21,12 @@ one command builds a dalbo that runs from anywhere, and it says when it was buil
 
 ## Done when
 
-- [ ] **`pnpm dalbo:build`** writes `packages/dalbo/dist/`, and what's there runs from a folder outside the repo, on each store and on the trio.
-- [ ] **`dalbo --version`** says the time, the commit, and whether it's what landed; run from source, it says so.
-- [ ] **The same source has the same content hash,** built in two folders; a printed word changed, a file of `defaults/`, a migration or the lockfile, each gives another; the time and the commit don't.
-- [ ] **A built dalbo gives its own commit** in what's kept of each run, wherever it's installed.
-- [ ] **One that isn't from what landed, or can't say, is refused** on a store others share.
-- [ ] A broken build fails `pnpm check`.
+- [x] **`pnpm dalbo:build`** writes `packages/dalbo/dist/`, and what's there runs from a folder outside the repo, on each store and on the trio. _Shown by:_ `tests/integration/bins/built.test.ts`, on `sqlite`, `evolu`, `jsonl-fs`, the pair and the trio.
+- [x] **`dalbo --version`** says the time, the commit, and whether it's what landed; run from source, it says so. _Shown by:_ `running.test.ts`; the scenario ALL-40, from source; `built.test.ts`, from a build.
+- [x] **The same source has the same content hash,** built in two folders; a printed word changed, a file of `defaults/`, a migration or the lockfile, each gives another; the time and the commit don't. _Shown by:_ `made.test.ts`; two folders in `built.test.ts`; and by hand, two checkouts with one hash and each of the four changes with another.
+- [x] **A built dalbo gives its own commit** in what's kept of each run, wherever it's installed. _Shown by:_ `built.test.ts`, by the row in the JSON store.
+- [x] **One that isn't from what landed, or can't say, is refused** on a store others share. _Shown by:_ `releasedBuild.test.ts`, `released.test.ts`.
+- [x] A broken build fails `pnpm check`. _Shown by:_ `built.test.ts` is in the `integration` task; with the migrations left out of the build it failed.
 - [ ] The docs in the same commits: the README, the command catalog and the concepts, on `records`.
 
 ## Design and contracts
@@ -83,12 +83,26 @@ The hash's cases by unit test, over a fake folder; one integration test of the r
 
 What the build adds to `pnpm check`, and a start from source and from the build, on a quiet machine if there is one.
 
+- **A start,** `slices` on a throwaway SQLite store, 12 each in turn, load 2: 263 ms from source and 196 ms from the build, medians.
+- **The integration test of the build:** 7.9 s, ten tests, beside the unit tests and the lint.
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step   | Commit     | Verified by | Came back                                           |
+| ------ | ---------- | ----------- | --------------------------------------------------- |
+| faults | `a6e9d755` | cl-rv1      | 15 planted in what's new, one at a time, all caught |
 
 ## What went differently from the plan, and why
+
+- **The code is in `src/workspace/shipped/`, not `src/build/`:** `src/` is at its 12 folders.
+- **What's built is `.mjs`,** so `dist/` needs no `package.json` to be read as modules.
+- **`scrubCheck` is built too,** with `dalbo`, `pollHook` and `commitMsg`: it's one of dalbo's own bins.
+- **A source in no checkout is refused on a shared store.** It was let through as an installed dalbo, and an installed one is a
+  build now, so nothing right is left to let by.
+- **A folder that's named has to be empty.** Only `dist/`, the build's own, is emptied.
+- **The settings a test gives by the environment are in `src/adapters/node/testOnly.ts`,** and the usage's page in
+  `src/catalog/usagePage.ts`: `node.ts` and `commands.ts` would have passed 300 lines.
+- **Left for slice-002e:** `skills/dalbo-work/poll-hook.settings.json` names `bin/pollHook.ts`, which is the source's.
 
 ## Closeout
 
@@ -102,4 +116,5 @@ What the build adds to `pnpm check`, and a start from source and from the build,
 - **2026-12-24 (UTC), the second version:** cl-rp1/512's five and cl-ops1/439's two are in. The moon task is gone, with its cache.
 - **2026-12-24 (UTC):** a yes from cl-rp1; approved by devalbo. The contract passes against `main` at `697e22f1`.
 - **2026-12-24 (UTC):** read against `main` by cl-albo1, Design 14.
-- **Next:** started when cl-ops1 calls for it, from `main` with slices 043 and 040a on it.
+- **2026-12-24 (UTC):** built by cl-rv1, from `main` at `7e2828bb`.
+- **Next:** cl-vk7 reviews it.
