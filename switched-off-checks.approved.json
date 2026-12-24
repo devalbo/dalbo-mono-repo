@@ -2,11 +2,19 @@
   "approved": [
     {
       "kind": "lint-rule-off",
+      "rule": "typescript/no-restricted-types",
+      "file": "oxlint.config.ts",
+      "count": 12,
+      "why": "a plain Map or Set as a type, refused since slice-040a but in the sections still to be cleared, one a count: COLLECTIONS_TO_CLEAR in packages/limits/src/lint/readonlyTypes.ts. A daily clears one and takes its line out, till this row comes off",
+      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve slice-040a's plan, with its counts of 32 and 12 sections?\": \"yes\""
+    },
+    {
+      "kind": "lint-rule-off",
       "rule": "typescript/prefer-readonly-parameter-types",
       "file": "oxlint.config.ts",
-      "count": 1,
-      "why": "off since the lint moved here on 2026-12-05, no reason written. On its way: slice-040a turns it on, and the dailies clear it a section at a time till this row comes off (cl-albo1/1283)",
-      "approvedBy": "devalbo, 2026-12-24, asked by cl-rv1 whether slice-040 can land with the readonly rule still off, with the next slice turning it on: \"yes\""
+      "count": 30,
+      "why": "on since slice-040a, but in the sections of the code still to be cleared, one a count: PARAMETERS_TO_CLEAR in packages/limits/src/lint/readonlyTypes.ts. A daily clears one and takes its line out, till this row comes off",
+      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve slice-040a's plan, with its counts of 32 and 12 sections?\": \"yes\""
     }
   ]
 }

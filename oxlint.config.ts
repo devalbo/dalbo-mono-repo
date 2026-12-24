@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, join } from "node:path";
+import type { DeepReadonly } from "./packages/brands/src/inferred.ts";
 import {
   folderPathSchema,
   limitOverrides,
@@ -9,6 +10,12 @@ import {
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
 import type { FolderPath, PackageLimits } from "./packages/limits/src/index.ts";
+import {
+  COLLECTIONS_TO_CLEAR,
+  PARAMETERS_TO_CLEAR,
+  READONLY_COLLECTIONS,
+  READONLY_PARAMETERS,
+} from "./packages/limits/src/lint/readonlyTypes.ts";
 import { PACKAGE_RULES } from "./packages/limits/src/packageRules/rules.ts";
 import { defineConfig } from "oxlint";
 import type { DummyRuleMap } from "oxlint";
@@ -107,13 +114,20 @@ const FENCES = {
   },
 };
 /** Imports a file may not make, and why, as `no-restricted-imports` takes them. */
-type Fence = (typeof FENCES)[keyof typeof FENCES];
+type Fence = DeepReadonly<(typeof FENCES)[keyof typeof FENCES]>;
+/** A fence as oxlint takes it: a list of its own. */
+const patternOf = (fence: Fence) =>
+  "group" in fence ? { ...fence, group: [...fence.group] } : { ...fence };
 
 /** The rule that refuses each of `fences`, and the three every package's own code holds. */
 const refusing = (...fences: readonly Fence[]): DummyRuleMap => ({
   "no-restricted-imports": [
     "error",
-    { patterns: [...fences, FENCES.otherFolder, FENCES.testsOnly, FENCES.ownTests] },
+    {
+      patterns: [...fences, FENCES.otherFolder, FENCES.testsOnly, FENCES.ownTests].map((fence) =>
+        patternOf(fence),
+      ),
+    },
   ],
 });
 
@@ -138,7 +152,7 @@ const inTests = (...fences: readonly Fence[]): DummyRuleMap => ({
         importNames: ["mkdtemp", "mkdtempSync"],
         message: TEMP_FOLDER_RULE,
       })),
-      patterns: [FENCES.otherFolder, ...fences],
+      patterns: [FENCES.otherFolder, ...fences].map((fence) => patternOf(fence)),
     },
   ],
 });
@@ -185,7 +199,8 @@ export default defineConfig({
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-unnecessary-condition": "error",
-    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/prefer-readonly-parameter-types": ["error", READONLY_PARAMETERS],
+    "typescript/no-restricted-types": ["error", READONLY_COLLECTIONS],
     "typescript/consistent-type-assertions": [
       "error",
       {
@@ -270,5 +285,14 @@ export default defineConfig({
     ...testsIn("packages/dalbo/tests", FENCES.dalbosTests),
     ...testsIn("packages/store-tests/tests"),
     ...limitOverrides(workspacePackages(folderPathSchema.parse(import.meta.dirname))),
+    // One block a section, so taking one out is one fewer switched off (slice-040a, Design 2).
+    ...PARAMETERS_TO_CLEAR.map((section) => ({
+      files: [`${section}/**`],
+      rules: { "typescript/prefer-readonly-parameter-types": "off" as const },
+    })),
+    ...COLLECTIONS_TO_CLEAR.map((section) => ({
+      files: [`${section}/**`],
+      rules: { "typescript/no-restricted-types": "off" as const },
+    })),
   ],
 });

@@ -31,7 +31,7 @@ export const isTestId = ({ tag }: Written): boolean => cut(tag).group === "test-
 export const retiredBy = (tag: Tag, retired: readonly RetiredTag[]): RetiredTag | undefined =>
   retired.find(({ was }) => [tag, cut(tag).group].some((said) => said === String(was)));
 
-const TAKES_SEVERAL: ReadonlySet<string> = new Set(SEVERAL);
+const TAKES_SEVERAL: ReadonlySet<unknown> = new Set(SEVERAL);
 const ON_ITS_OWN: readonly Tagged["on"][] = ["scenario", "examples", "test"];
 
 /** One thing that carries tags: what it's under, outermost first, and the first test under it, if it isn't one. */
@@ -51,12 +51,24 @@ const carryingIn = (tagged: readonly Tagged[]): readonly Carrying[] =>
       .find(({ on, under }) => ON_ITS_OWN.includes(on) && under.includes(one.line)),
   }));
 
+/** A test ID, and where it's written. */
+type IdWritten = Written & { readonly file: TestFile };
+/** The IDs met so far: gives the one met before with the same tag, or keeps this as the first. */
+const idsMet = () => {
+  const met = new Map<Tag, IdWritten>();
+  return (id: IdWritten) => {
+    const first = met.get(id.tag);
+    if (first === undefined) met.set(id.tag, id);
+    return first;
+  };
+};
+
 /** What a tag is judged by: what carries it, those before it on the same way down, and the IDs met so far. */
 interface Judged {
   readonly written: Written;
   readonly carrying: Carrying;
   readonly before: readonly Written[];
-  readonly ids: Map<Tag, Written & { readonly file: TestFile }>;
+  readonly firstWith: ReturnType<typeof idsMet>;
 }
 type Found = Pick<TagFault, "code" | "also"> | null;
 const found = (code: TagFault["code"], also: TagFault["also"] = null): Found => ({ code, also });
@@ -69,14 +81,13 @@ const typeOf = ({ carrying, before }: Judged) => {
 };
 
 const idFault = (judged: Judged): Found => {
-  const { written, carrying, ids } = judged;
+  const { written, carrying, firstWith } = judged;
   const { file, on, firstUnder } = carrying;
   if (!ON_ITS_OWN.includes(on)) {
     return found("ID_TWICE", firstUnder === undefined ? null : { file, line: firstUnder.line });
   }
-  const first = ids.get(written.tag);
+  const first = firstWith({ ...written, file });
   if (first !== undefined) return found("ID_TWICE", { file: first.file, line: first.line });
-  ids.set(written.tag, { ...written, file });
   const place = placeOf(file);
   const form =
     place === "features" ? "feature" : place === "shared-test" ? "shared" : typeOf(judged);
@@ -113,7 +124,7 @@ const faultOf = (
 };
 
 export const tagFaults: TagFaults = (files, commands, retired) => {
-  const ids: Judged["ids"] = new Map();
+  const firstWith = idsMet();
   const inOrder = [...files].toSorted(([one], [other]) => (one < other ? -1 : 1));
   return inOrder.flatMap(([file, read]): readonly TagFault[] => {
     if (read.is === "does-not-parse") {
@@ -126,7 +137,7 @@ export const tagFaults: TagFaults = (files, commands, retired) => {
           ...carrying.above.flatMap(({ tags }) => tags),
           ...carrying.tags.slice(0, index),
         ];
-        const fault = faultOf({ written, carrying, before, ids }, commands, retired);
+        const fault = faultOf({ written, carrying, before, firstWith }, commands, retired);
         return fault === null ? [] : [{ ...fault, file, line: written.line, tag: written.tag }];
       }),
     );

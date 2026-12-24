@@ -32,7 +32,7 @@ export const manifestSchema = z.looseObject({
 /** A package as it is: its folder, and its package.json. */
 export interface PackageAsIs {
   readonly folder: RepoPath;
-  readonly manifest: z.infer<typeof manifestSchema>;
+  readonly manifest: Inferred<typeof manifestSchema>;
 }
 
 /** A range that takes a package from this repo, whatever its name. */

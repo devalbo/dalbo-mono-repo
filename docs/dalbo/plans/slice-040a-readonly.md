@@ -82,10 +82,27 @@ The rule took about 4 s over `packages/`, by itself.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit   | Verified by                                                                                                                                                                                                                                                | Came back                                             |
+| ---- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 1    | this one | `readonlyTypes.test.ts`, through the real oxlint: 7 types refused and 8 let by, planted, and each section let off its own rule alone. Of 10 faults planted in the setting 9 were caught, and the tenth, `$brand` not allowed, once a case for it was added | 31 sections and 12 before step 3, as the plan counted |
+| 2    | this one | `limits` 422 and `vitest-preset` 526 unit tests, each at 100%; no value changed                                                                                                                                                                            | none                                                  |
+| 3    | this one | `store-json` 227 unit tests at 100%                                                                                                                                                                                                                        | 30 sections and 12                                    |
+
+**Step 3's time:** `store-json/src` had one place in one file, a type's name to change. Its file, `logs.ts`, had 13 plain types to
+clear with it, and that was all but a line of the work: a few minutes. So a section a day is right where its files aren't on the
+naked types' list, and otherwise it's as long as those are: `dalbo/src`'s 11 folders have 198.
 
 ## What went differently from the plan, and why
+
+- **The first rule's count is 30, not 31:** the section tried in step 3 is kept cleared. With `packages/lint/src`, once slice-023a
+  is on `main`, it's 31, under the 32 devalbo approved.
+- **More names are allowed, by where they're from** (Design 5): zod's `ZodType` and `$RefinementCtx`, vitest's settings, and
+  JavaScript's `RegExpExecArray`, without which `dalbo/src/secrets` would be a section more.
+- **The rule can't see a field of a mapped type:** `Record<"a", unknown>` passes, and so does a zod object's own output, but for a
+  list in it. It does so with nothing allowed. A case pins it, and the README says it, for reviews.
+- **The lists and settings are in `packages/limits/src/lint/`,** beside the lint's limits, moved there from `src/lint.ts`:
+  `oxlint.config.ts` would have been past its 300 lines, and `limits/src` past its 12 entries.
+- **`oxlint.config.ts` had three places of its own,** outside any section, and they're cleared.
 
 ## Closeout
 
@@ -100,4 +117,5 @@ The rule took about 4 s over `packages/`, by itself.
 - **2026-12-24 (UTC), the third version:** a second rule refuses plain `Map` and `Set`, at devalbo's word.
 - **2026-12-24 (UTC), the fourth version:** cl-rv1, cl-ops1 and cl-rp1 said yes to the third; what each asked for is in, and the sections left are counted.
 - **2026-12-24 (UTC), approved by devalbo:** "yes", asked "Do you approve slice-040a's plan, with its counts of 32 and 12 sections?", at blob `fca5a9c8518f57b813c04752bd92bd7790c54941`.
-- **Next:** added to dalbo; started once slice-040 lands.
+- **2026-12-24 (UTC), built by cl-vk7:** the three steps.
+- **Next:** `pnpm check`, then cl-rv1's review. It takes `main` again once slices 031h, 023a, 023e and 023e1 are there, and `packages/lint/src`'s line with it.
