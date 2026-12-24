@@ -1,108 +1,132 @@
-// Copied from bfg-mono-repo, tooling/scripts/src/packages/conventionCheck.ts, at 7ce6e0de020e62c8178cee8010aaeb97934e9b3f.
-import { freeText } from "@brute-force-games/brands";
-import type { Inferred } from "@brute-force-games/brands";
+/** From bfg-mono-repo's tooling/scripts/src/packages/conventionCheck.ts at 7ce6e0de0. */
+import { type Inferred, nonEmptyFreeText, type ShownWords, shownWords } from "dalbo-brands";
+import { filePathSchema } from "dalbo-facts";
+import { type CheckReport, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
-import { scriptCommandSchema } from "#src/brands.ts";
-import { dependencyNameSchema } from "#src/catalog/catalog.ts";
-import { checkNameSchema } from "#src/checks/names.ts";
-import type { CheckReport } from "#src/lintDisables/check.ts";
-import type { ConventionFinding } from "./conventionFindings.ts";
+import { type ConventionFinding, tsconfigPartSchema } from "./conventionFindings.ts";
+import { conventionTaskSchema, taskRunsSchema } from "./conventions.contract.ts";
 
 /**
- * config-by-convention's approved list, tooling/config-conventions.approved.json (the user,
- * 2026-11-27: "An approved list (Recommended)"): each package's compiler option, or script's
- * command, or its react preset outside the browser preset, that differs from the conventions with
- * the user's word, and why. A finding with no row fails, and so does a row no package needs any
- * more; a missing script has no row to take. The preset row is for React run outside a browser,
- * such as Ink's in a terminal, which wants React's lint and no DOM types (slice-258a; the user,
- * 2026-11-30: "Teach the check a preset row (Recommended)").
+ * config-by-convention's list, config-conventions.approved.json: each way a package differs with devalbo's word, and why.
+ * A finding with no row fails, and so does a row nothing needs any more, so the list only goes down.
  */
 
-const LIST_FILE = "tooling/config-conventions.approved.json";
+export const LIST_FILE = repoPathSchema.parse("config-conventions.approved.json");
 
-const why = freeText("why a package's config differs from the conventions");
-const approvedBy = freeText("the user's words approving it, and when");
+const why = nonEmptyFreeText("why a package's config differs from the conventions");
+const approvedBy = nonEmptyFreeText("the words approving it, whose and when");
 
-const rowSchema = z.discriminatedUnion("kind", [
+const conventionRowSchema = z.discriminatedUnion("kind", [
   z.strictObject({
-    kind: z.literal("compiler-option"),
-    package: dependencyNameSchema,
-    option: freeText("the compiler option a package sets otherwise"),
+    kind: z.literal("tsconfig"),
+    folder: filePathSchema,
+    part: tsconfigPartSchema,
     why,
     approvedBy,
   }),
   z.strictObject({
-    kind: z.literal("script"),
-    package: dependencyNameSchema,
-    script: checkNameSchema,
-    command: scriptCommandSchema,
-    why,
-    approvedBy,
-  }),
-  z.strictObject({
-    kind: z.literal("preset"),
-    package: dependencyNameSchema,
+    kind: z.literal("task"),
+    folder: filePathSchema,
+    task: conventionTaskSchema,
+    /** What it runs in place of the rest's, or null where it hasn't the task. */
+    runs: taskRunsSchema.nullable(),
     why,
     approvedBy,
   }),
 ]);
-type ConventionRow = Inferred<typeof rowSchema>;
+export type ConventionRow = Inferred<typeof conventionRowSchema>;
 
-const listSchema = z.strictObject({ approved: z.array(rowSchema) });
+export const conventionListSchema = z.strictObject({ rows: z.array(conventionRowSchema) });
+export type ConventionList = Inferred<typeof conventionListSchema>;
 
-/** Whether `row` approves `finding`. */
-const approves = (row: ConventionRow, finding: ConventionFinding): boolean => {
-  if (row.package !== finding.name || row.kind !== finding.kind) {
-    return false;
-  }
-  if (row.kind === "preset") {
-    return true;
-  }
-  return row.kind === "compiler-option"
-    ? row.option === finding.what
-    : row.script === finding.what && row.command === finding.command;
+/** The words that approve a list as it's first made. */
+export const approvedBySchema = approvedBy;
+export type ApprovedBy = Inferred<typeof approvedBySchema>;
+
+const runsOf = (differs: Extract<ConventionFinding, { kind: "task" }>["differs"]) =>
+  differs.is === "not-there" ? null : differs.runs;
+
+const approves = (row: ConventionRow, finding: ConventionFinding) => {
+  if (row.folder !== finding.folder) return false;
+  if (row.kind === "tsconfig") return finding.kind === "tsconfig" && row.part === finding.part;
+  return (
+    finding.kind === "task" &&
+    row.task === finding.differs.task &&
+    row.runs === runsOf(finding.differs)
+  );
 };
 
-/** What `row` approves, in words. */
-const rowWords = (row: ConventionRow): CheckReport["lines"][number] => {
-  if (row.kind === "preset") {
-    return `${row.package}'s react preset outside the browser preset`;
-  }
-  return row.kind === "compiler-option"
-    ? `${row.package}'s ${row.option}`
-    : `${row.package}'s ${row.script} as \`${row.command}\``;
+const rowWords = (row: ConventionRow) => {
+  if (row.kind === "tsconfig") return `${row.folder}'s ${row.part}`;
+  return row.runs === null
+    ? `${row.folder} having no ${row.task}`
+    : `${row.folder}'s ${row.task} as \`${row.runs}\``;
 };
 
-/** Every finding against the approved rows: each without one refused, each row unused stale. */
-const conventionsReport = (
-  packages: readonly ConventionFinding["name"][],
+/** The findings no row approves, and the rows nothing needs. */
+export const heldTo = (findings: readonly ConventionFinding[], { rows }: ConventionList) => ({
+  refused: findings.filter((finding) => !rows.some((row) => approves(row, finding))),
+  unneeded: rows.filter((row) => !findings.some((finding) => approves(row, finding))),
+});
+
+/** A run's report: `notes` are what it didn't judge, said either way. */
+export const conventionsReport = (
+  packages: readonly ConventionFinding["folder"][],
   findings: readonly ConventionFinding[],
-  rows: readonly ConventionRow[],
+  list: ConventionList,
+  notes: readonly ShownWords[],
 ): CheckReport => {
-  const refused = findings.filter((finding) => !rows.some((row) => approves(row, finding)));
-  const stale = rows.filter((row) => !findings.some((finding) => approves(row, finding)));
-  const lines = [
-    ...refused.map(({ words }) => words),
-    ...stale.map(
-      (row) =>
-        `✗ ${LIST_FILE} approves ${rowWords(row)}, which no package differs by any more: remove its row`,
-    ),
-  ];
-  return lines.length === 0
-    ? {
-        passed: true,
-        lines: [
-          `config-by-convention ✓: ${String(packages.length)} packages, each by the conventions but the ${String(rows.length)} approved`,
-        ],
-      }
-    : {
-        passed: false,
-        lines: [
-          ...lines,
-          `config-by-convention ✗: ${String(refused.length)} refused, ${String(stale.length)} stale, of ${String(packages.length)} packages`,
-        ],
-      };
+  const { refused, unneeded } = heldTo(findings, list);
+  const passed = refused.length + unneeded.length === 0;
+  const many = `${String(packages.length)} package${packages.length === 1 ? "" : "s"}`;
+  return {
+    passed,
+    lines: [
+      ...refused.map(({ words }) => words),
+      ...unneeded.map((row) =>
+        shownWords(
+          `✗ ${LIST_FILE} approves ${rowWords(row)}, and it doesn't differ there any more: take its row out`,
+        ),
+      ),
+      ...notes,
+      shownWords(
+        passed
+          ? `config-by-convention ✓: ${many}, set up alike but for the ${String(list.rows.length)} approved`
+          : `config-by-convention ✗: ${String(refused.length)} refused, ${String(unneeded.length)} no longer needed, of ${many}`,
+      ),
+    ],
+  };
 };
 
-export type { ConventionRow };
-export { conventionsReport, LIST_FILE, listSchema };
+/** The row each finding would have, none for tests that nothing runs. */
+const rowsFor = (
+  findings: readonly ConventionFinding[],
+  words: ApprovedBy,
+): readonly ConventionRow[] =>
+  findings.flatMap((finding) => {
+    const given = { folder: finding.folder, why: "there as the list was made", approvedBy: words };
+    if (finding.kind === "tests") return [];
+    return [
+      conventionRowSchema.parse(
+        finding.kind === "tsconfig"
+          ? { ...given, kind: "tsconfig", part: finding.part }
+          : {
+              ...given,
+              kind: "task",
+              task: finding.differs.task,
+              runs: runsOf(finding.differs),
+            },
+      ),
+    ];
+  });
+
+/** The list with the rows nothing needs taken out; or, where there's none yet, made of what's there, by `words`. */
+export const listToday = (
+  findings: readonly ConventionFinding[],
+  list: ConventionList | null,
+  words: ApprovedBy | null,
+): ConventionList | null => {
+  if (list === null) return words === null ? null : { rows: rowsFor(findings, words) };
+  const { unneeded } = heldTo(findings, list);
+  return { rows: list.rows.filter((row) => !unneeded.includes(row)) };
+};

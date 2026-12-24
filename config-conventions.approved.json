@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "kind": "tsconfig",
+      "folder": "packages/dalbo",
+      "part": "allowUnreachableCode",
+      "why": "one error under it, slice-023f1's to mend on this branch",
+      "approvedBy": "devalbo, 2026-12-24, of the plan whose Design 6 has these three rows till slice-023f1 takes them out: \"yes, but reserach turbo and maybe another similar kind of runner cache to make sure interface doesn't overfit to moon or turbo or other stuff\""
+    },
+    {
+      "kind": "tsconfig",
+      "folder": "packages/dalbo",
+      "part": "exactOptionalPropertyTypes",
+      "why": "errors under it, slice-023f1's to mend on this branch",
+      "approvedBy": "devalbo, 2026-12-24, of the plan whose Design 6 has these three rows till slice-023f1 takes them out: \"yes, but reserach turbo and maybe another similar kind of runner cache to make sure interface doesn't overfit to moon or turbo or other stuff\""
+    },
+    {
+      "kind": "tsconfig",
+      "folder": "packages/store-tests",
+      "part": "exactOptionalPropertyTypes",
+      "why": "errors under it, slice-023f1's to mend on this branch",
+      "approvedBy": "devalbo, 2026-12-24, of the plan whose Design 6 has these three rows till slice-023f1 takes them out: \"yes, but reserach turbo and maybe another similar kind of runner cache to make sure interface doesn't overfit to moon or turbo or other stuff\""
+    }
+  ]
+}

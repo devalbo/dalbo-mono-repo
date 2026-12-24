@@ -1,43 +1,49 @@
-// Copied from bfg-mono-repo, tooling/scripts/src/packages/conventionTsconfig.ts, at 7ce6e0de020e62c8178cee8010aaeb97934e9b3f.
+/** From bfg-mono-repo's tooling/scripts/src/packages/conventionTsconfig.ts at 7ce6e0de0. */
 import { isDeepStrictEqual } from "node:util";
-import type { Inferred } from "@brute-force-games/brands";
-import { freeText } from "@brute-force-games/brands";
+import { type Inferred, shownWords } from "dalbo-brands";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { z } from "zod";
-import type { DependencyName } from "#src/catalog/catalog.ts";
-import type { WorkspacePackage } from "#src/workspace/workspacePackage.ts";
-import type { ConventionFinding } from "./conventionFindings.ts";
-import { findingWhatSchema } from "./conventionFindings.ts";
+import {
+  type ConventionFinding,
+  type TsconfigPart,
+  tsconfigPartSchema,
+} from "./conventionFindings.ts";
 
 /**
- * config-by-convention's compiler options (the user, 2026-11-24: "Weakens a shared rule"): a
- * package's own tsconfig.json or tsconfig.build.json setting what the base commits to otherwise, a
- * strict flag off, or a `lib` other than its preset's, and extending anything but a preset (a site,
- * site-setup's published tsconfig). One the user approved is in the approved list.
+ * One tsconfig of a package's against the shared one it extends (slice-023f): an option the shared file sets, set otherwise;
+ * a flag of `strict`'s turned off; something else extended, or nothing; and an `include` that isn't every package's.
  */
 
-/** The options the base commits every package to, each at the base's value. */
-const committedSchema = z.enum([
-  "target",
-  "module",
-  "moduleResolution",
-  "verbatimModuleSyntax",
-  "isolatedModules",
-  "erasableSyntaxOnly",
-  "strict",
-  "noFallthroughCasesInSwitch",
-  "noImplicitOverride",
-  "noImplicitReturns",
-  "noUnusedLocals",
-  "noUnusedParameters",
-  "noUncheckedIndexedAccess",
-  "exactOptionalPropertyTypes",
-  "allowUnreachableCode",
-  "allowUnusedLabels",
-  "forceConsistentCasingInFileNames",
-]);
+/** What a tsconfig's `extends` says, one or a list, as it's written. */
+const extendsSchema = z
+  .union([filePathSchema, z.array(filePathSchema)])
+  .optional()
+  .transform((given): readonly FilePath[] => (given === undefined ? [] : [given].flat()));
+
+/** An option's value, as JSON has it. */
+const optionValueSchema = z.json().transform((value) => shownWords(JSON.stringify(value)));
+
+/** A tsconfig as far as it's read. */
+export const tsconfigSchema = z.looseObject({
+  extends: extendsSchema,
+  compilerOptions: z
+    .record(tsconfigPartSchema, optionValueSchema)
+    .default({})
+    .transform((options) =>
+      Object.entries(options).map(([part, value]) => ({
+        part: tsconfigPartSchema.parse(part),
+        value,
+      })),
+    ),
+  include: z.array(filePathSchema).optional(),
+  exclude: z.array(filePathSchema).optional(),
+  files: z.array(filePathSchema).optional(),
+});
+export type Tsconfig = Inferred<typeof tsconfigSchema>;
+export type TsconfigOptions = Tsconfig["compilerOptions"];
 
 /** The flags `strict` turns on, none of which a package turns off. */
-const strictFamilySchema = z.enum([
+const strictFlagSchema = z.enum([
   "noImplicitAny",
   "strictNullChecks",
   "strictFunctionTypes",
@@ -49,155 +55,80 @@ const strictFamilySchema = z.enum([
   "strictBuiltinIteratorReturn",
 ]);
 
-/** A compiler option's name, and its value as a tsconfig gives it. */
-const optionWordsSchema = freeText("a compiler option's value, or one of a list's");
-const optionsSchema = z.record(
-  freeText("a compiler option's name"),
-  z.union([z.boolean(), optionWordsSchema, z.array(optionWordsSchema)]),
-);
-type Options = Inferred<typeof optionsSchema>;
-
-/** A tsconfig as far as the check reads it: what it extends, and the options it sets itself. */
-const tsconfigSchema = z.looseObject({
-  extends: z
-    .union([freeText("a config it extends"), z.array(freeText("a config it extends"))])
-    .optional(),
-  compilerOptions: optionsSchema.optional(),
-});
-type Tsconfig = Inferred<typeof tsconfigSchema>;
-
-/** Which of typescript-config's presets, or a site's base, a tsconfig extends. */
-type Preset = "base" | "browser" | "tests" | "build" | "site" | "own";
-
-/** A package's tsconfigs the check reads, each where the package has it. */
-const tsconfigFileSchema = z.enum(["tsconfig.json", "tsconfig.build.json"]);
-
-/** One of a package's tsconfigs: its file's name and what it says. */
-interface PackageTsconfig {
-  readonly name: DependencyName;
-  readonly folder: WorkspacePackage["folder"];
-  readonly file: Inferred<typeof tsconfigFileSchema>;
+/** A package's tsconfig, and what it's held to. */
+export interface TsconfigJudged {
+  readonly folder: FilePath;
+  readonly file: FilePath;
   readonly config: Tsconfig;
+  /** The options of the shared files it extends, one after another: the last to set one has it. */
+  readonly held: TsconfigOptions;
+  /** What it extends that's neither shared nor its own package's. */
+  readonly strays: readonly FilePath[];
+  /** The list its `include` has to be, or null where it may be any. */
+  readonly include: readonly FilePath[] | null;
 }
 
-/** The base's options, and each preset's `lib`, read from typescript-config. */
-interface Presets {
-  readonly base: Options;
-  readonly libs: Readonly<Partial<Record<Preset, Options[keyof Options] | undefined>>>;
-}
+const optionIn = (options: TsconfigOptions, name: TsconfigPart) =>
+  options.findLast(({ part }) => part === name)?.value;
 
-/** The preset one of a tsconfig's `extends` names. */
-const presetOf = (
-  extended: Inferred<typeof findingWhatSchema>,
-  folder: PackageTsconfig["folder"],
-): Preset | undefined => {
-  if (extended === "./tsconfig.json") {
-    return "own";
-  }
-  const preset = /tsconfig\.(?<preset>base|browser|tests|build)\.json$/u.exec(extended)?.groups
-    ?.preset;
-  if (preset === "base" || preset === "browser" || preset === "tests" || preset === "build") {
-    return preset;
-  }
-  return folder.startsWith("sites/") && extended === "@brute-force-games/site-setup/tsconfig.json"
-    ? "site"
-    : undefined;
-};
+const STRICT = tsconfigPartSchema.parse("strict");
 
-/** A finding of `tsconfig`'s on `what`, said in `words`. */
-const findingOf = (
-  { name, folder, file }: PackageTsconfig,
-  what: ConventionFinding["what"],
-  words: ConventionFinding["words"],
-): ConventionFinding => ({
-  name,
-  folder,
-  kind: "compiler-option",
-  what,
-  words: `✗ ${folder}/${file}: ${words}`,
-});
-
-/** `tsconfig`'s presets, and each `extends` that names none. */
-const extendsFindings = (tsconfig: PackageTsconfig) => {
-  const extended = [tsconfig.config.extends ?? []].flat();
-  const presets = extended.map((each) => presetOf(each, tsconfig.folder));
-  const strays = extended.filter((_each, at) => presets[at] === undefined);
-  return {
-    presets: presets.filter((each) => each !== undefined),
-    findings: strays.map((each) =>
-      findingOf(
-        tsconfig,
-        findingWhatSchema.parse("extends"),
-        `extends ${each}, not one of typescript-config's presets`,
-      ),
-    ),
-  };
-};
-
-/** The value `options` give `name`, if they set it. */
-const optionIn = (options: Options | undefined, name: Inferred<typeof findingWhatSchema>) =>
-  Object.entries(options ?? {}).find(([key]) => key === name)?.[1];
-
-/** Each option `tsconfig` sets that loosens what the base commits to, or a strict flag off. */
-const optionFindings = (
-  tsconfig: PackageTsconfig,
-  { base }: Presets,
-): readonly ConventionFinding[] =>
-  Object.entries(tsconfig.config.compilerOptions ?? {}).flatMap(([key, value]) => {
-    const option = findingWhatSchema.parse(key);
-    const held = optionIn(base, option);
-    if (committedSchema.safeParse(option).success && !isDeepStrictEqual(value, held)) {
-      return [
-        findingOf(
-          tsconfig,
-          option,
-          `sets ${option} to ${JSON.stringify(value)}, not the base's ${JSON.stringify(held)}`,
-        ),
-      ];
-    }
-    return strictFamilySchema.safeParse(option).success && value === false
-      ? [findingOf(tsconfig, option, `turns ${option} off, which strict holds on`)]
+const optionWords = ({ config, held }: TsconfigJudged) =>
+  config.compilerOptions.flatMap(({ part, value }) => {
+    const shared = optionIn(held, part);
+    if (shared !== undefined)
+      return isDeepStrictEqual(JSON.parse(value), JSON.parse(shared))
+        ? []
+        : [
+            {
+              part,
+              says: `sets ${part} to ${value}, not the shared ${shared}`,
+            },
+          ];
+    return strictFlagSchema.safeParse(part).success &&
+      value === "false" &&
+      optionIn(held, STRICT) === "true"
+      ? [{ part, says: `turns ${part} off, which strict holds on` }]
       : [];
   });
 
-/** `tsconfig`'s own `lib`, if it sets one other than its preset's. */
-const libFindings = (
-  tsconfig: PackageTsconfig,
-  presets: readonly Preset[],
-  { libs }: Presets,
-): readonly ConventionFinding[] => {
-  const lib = optionIn(tsconfig.config.compilerOptions, findingWhatSchema.parse("lib"));
-  const preset = presets.find((each) => libs[each] !== undefined);
-  const expected = preset === undefined ? undefined : libs[preset];
-  return lib === undefined || isDeepStrictEqual(lib, expected)
-    ? []
+const extendsWords = ({ config, strays }: TsconfigJudged) => {
+  const part = tsconfigPartSchema.parse("extends");
+  if (config.extends.length === 0) return [{ part, says: "extends none of the shared files" }];
+  return strays.map((stray) => ({ part, says: `extends ${stray}, not one of the shared files` }));
+};
+
+/** What's type-checked, where the repo has one list for them all: nothing leaves a file out of it. */
+const includeWords = ({ config, include }: TsconfigJudged) => {
+  if (include === null) return [];
+  const others = Object.entries({ exclude: config.exclude, files: config.files }).flatMap(
+    ([key, given]) =>
+      given === undefined
+        ? []
+        : [
+            {
+              part: tsconfigPartSchema.parse(key),
+              says: `has ${key} ${JSON.stringify(given)}, where include alone says what's checked`,
+            },
+          ],
+  );
+  return isDeepStrictEqual(config.include, include)
+    ? others
     : [
-        findingOf(
-          tsconfig,
-          findingWhatSchema.parse("lib"),
-          `sets lib to ${JSON.stringify(lib)}, not its preset's ${JSON.stringify(expected)}`,
-        ),
+        {
+          part: tsconfigPartSchema.parse("include"),
+          says: `includes ${JSON.stringify(config.include ?? null)}, not every package's ${JSON.stringify(include)}`,
+        },
+        ...others,
       ];
 };
 
-/** One tsconfig's findings, and the presets it extends. */
-interface TsconfigReading {
-  readonly presets: readonly Preset[];
-  readonly findings: readonly ConventionFinding[];
-}
-
-/** config-by-convention's findings in one of a package's tsconfigs, and the presets it extends. */
-const tsconfigFindings = (tsconfig: PackageTsconfig, presets: Presets): TsconfigReading => {
-  const extended = extendsFindings(tsconfig);
-  return {
-    presets: extended.presets,
-    findings: [
-      ...extended.findings,
-      ...optionFindings(tsconfig, presets),
-      ...libFindings(tsconfig, extended.presets, presets),
-    ],
-  };
-};
-
-export type { PackageTsconfig, Preset, Presets, Tsconfig };
-export { optionsSchema, tsconfigFileSchema, tsconfigFindings, tsconfigSchema };
+export const tsconfigFindings = (judged: TsconfigJudged): readonly ConventionFinding[] =>
+  [...extendsWords(judged), ...optionWords(judged), ...includeWords(judged)].map(
+    ({ part, says }) => ({
+      kind: "tsconfig",
+      folder: judged.folder,
+      part,
+      words: shownWords(`✗ ${judged.file}: ${says}`),
+    }),
+  );

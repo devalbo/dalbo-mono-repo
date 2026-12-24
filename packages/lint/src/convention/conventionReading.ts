@@ -1,71 +1,186 @@
-// Copied from bfg-mono-repo, tooling/scripts/src/packages/conventionReading.ts, at 7ce6e0de020e62c8178cee8010aaeb97934e9b3f.
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import type { Inferred } from "@brute-force-games/brands";
-import type { CheckReport } from "#src/lintDisables/check.ts";
-import { reasonWords, readJsonWithComments } from "#src/parts.ts";
-import type { Workspace } from "#src/workspace/workspace.ts";
-import { findingWhatSchema } from "./conventionFindings.ts";
-import { optionsSchema, tsconfigFileSchema, tsconfigSchema } from "./conventionTsconfig.ts";
-import type { PackageTsconfig, Presets, Tsconfig } from "./conventionTsconfig.ts";
+/** From bfg-mono-repo's tooling/scripts/src/packages/conventionReading.ts at 7ce6e0de0. */
+import { posix } from "node:path";
+import { defaultBranded, type ShownWords, shownWords } from "dalbo-brands";
+import { type FilePath, filePathSchema } from "dalbo-facts";
+import { fileTextSchema, type JsonRead, type Ports, readJson, repoPathSchema } from "dalbo-limits";
+import { z } from "zod";
+import type { Found } from "./conventionFindings.ts";
+import type { Conventions } from "./conventions.contract.ts";
+import {
+  type Tsconfig,
+  tsconfigFindings,
+  type TsconfigOptions,
+  tsconfigSchema,
+} from "./conventionTsconfig.ts";
 
-/**
- * What config-by-convention reads (roadmap slice-254, piece E): typescript-config's presets, each
- * package's tsconfigs, and the folders the root's oxlint.config.ts gives the react preset, as
- * lint-disables-approved loads it. Each reading is its value, or the line saying why it can't be.
- */
+/** Each package's tsconfigs and the shared ones, read as TypeScript reads them: with comments, and by what each extends. */
 
-/** Where typescript-config's presets are, from the root. */
-const PRESETS_FOLDER = "packages/config/typescript-config";
+const COMMENT = /"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[^]*?\*\//gu;
+const LAST_COMMA = /"(?:\\.|[^"\\])*"|,(?=\s*[}\]])/gu;
 
-/** A reading: its value, or the line saying why it can't be read. */
-type Reading<T> = T | CheckReport["lines"][number];
+/** A quoted text as it is, and nothing in place of the rest. */
+const kept = (found: Parameters<typeof shownWords>[0]) => (found.startsWith('"') ? found : "");
 
-/** A glob of the root's lint, from the root. */
-type Glob = Inferred<typeof findingWhatSchema>;
+/** The same files, each with its comments and its lists' last commas out, so it reads as JSON. */
+export const uncommented =
+  (readText: Ports["readText"]): Ports["readText"] =>
+  (path) => {
+    const text = readText(path);
+    return text === null
+      ? null
+      : fileTextSchema.parse(text.replaceAll(COMMENT, kept).replaceAll(LAST_COMMA, kept));
+  };
 
-/** The tsconfig at `path` from `root`, comments allowed. */
-const tsconfigAt = (root: Glob, path: Glob): Reading<Tsconfig> => {
-  const read = readJsonWithComments(join(root, path), tsconfigSchema);
-  return read.kind === "read"
-    ? read.value
-    : read.unusable.map(({ reason }) => `✗ ${path}: ${reasonWords(reason)}`).join("; ");
+const packageNameSchema = defaultBranded("WorkspacePackageName", z.string().min(1)).schema();
+const manifestSchema = z.looseObject({ name: packageNameSchema.optional() });
+
+/** What's read of a repo's tsconfigs: its files, and its packages' folders. */
+export interface TsconfigsOf {
+  readonly readText: Ports["readText"];
+  readonly paths: readonly FilePath[];
+  readonly folders: readonly FilePath[];
+}
+
+const tsconfigAt = ({ readText }: TsconfigsOf, path: FilePath): JsonRead<Tsconfig> =>
+  readJson(uncommented(readText), repoPathSchema.parse(path), tsconfigSchema);
+
+/** The file a name goes to, `@scope/name/tsconfig.base.json` by the workspace's package of that name; none where it has none. */
+const inPackage = ({ readText, folders }: TsconfigsOf, named: FilePath): FilePath | null => {
+  const read = folders.map((folder) => ({
+    folder,
+    manifest: readJson(
+      readText,
+      repoPathSchema.parse(posix.join(folder, "package.json")),
+      manifestSchema,
+    ),
+  }));
+  const at = read.find(
+    ({ manifest }) =>
+      manifest.kind === "read" &&
+      manifest.value.name !== undefined &&
+      named.startsWith(`${manifest.value.name}/`),
+  );
+  if (at?.manifest.kind !== "read" || at.manifest.value.name === undefined) return null;
+  return filePathSchema.parse(
+    posix.join(at.folder, named.slice(at.manifest.value.name.length + 1)),
+  );
 };
 
-/** `config`'s own `lib`, if it sets one. */
-const libOf = (config: Tsconfig) =>
-  Object.entries(config.compilerOptions ?? {}).find(([key]) => key === "lib")?.[1];
+/** The file `extended` names, as a tsconfig in `folder` says it; as it's written where the workspace hasn't it. */
+const fileOf = (repo: TsconfigsOf, folder: FilePath, extended: FilePath): FilePath => {
+  if (!extended.startsWith(".")) return inPackage(repo, extended) ?? extended;
+  const at = posix.join(folder, extended);
+  return filePathSchema.parse(at.endsWith(".json") ? at : `${at}.json`);
+};
 
-/** typescript-config's base options and each preset's `lib`. */
-const presetsIn = (root: Glob): Reading<Presets> => {
-  const base = tsconfigAt(root, findingWhatSchema.parse(`${PRESETS_FOLDER}/tsconfig.base.json`));
-  const browser = tsconfigAt(
-    root,
-    findingWhatSchema.parse(`${PRESETS_FOLDER}/tsconfig.browser.json`),
+const folderOf = (file: FilePath) => filePathSchema.parse(posix.dirname(file));
+
+/** What `file` settles on, by what it extends first, or the lines saying what can't be read. */
+interface Settled {
+  readonly options: TsconfigOptions;
+  readonly unreadable: readonly ShownWords[];
+}
+const settledAt = (
+  repo: TsconfigsOf,
+  file: FilePath,
+  visiting: readonly FilePath[] = [],
+): Settled => {
+  if (visiting.includes(file))
+    return { options: [], unreadable: [shownWords(`✗ ${file}: extends itself, by way of others`)] };
+  const read = tsconfigAt(repo, file);
+  if (read.kind === "unusable") return { options: [], unreadable: [shownWords(`✗ ${read.why}`)] };
+  const under = read.value.extends.map((each) =>
+    settledAt(repo, fileOf(repo, folderOf(file), each), [...visiting, file]),
   );
-  if (typeof base === "string") {
-    return base;
-  }
-  if (typeof browser === "string") {
-    return browser;
-  }
   return {
-    base: optionsSchema.parse(base.compilerOptions ?? {}),
-    libs: { base: libOf(base), tests: libOf(base), browser: libOf(browser) },
+    options: [...under.flatMap(({ options }) => options), ...read.value.compilerOptions],
+    unreadable: under.flatMap(({ unreadable }) => unreadable),
   };
 };
 
-/** `pkg`'s tsconfig.json and, if it has one, its tsconfig.build.json. */
-const tsconfigsOf = (
-  root: Glob,
-  { name, folder }: Workspace["packages"][number],
-): readonly Reading<PackageTsconfig>[] =>
-  tsconfigFileSchema.options
-    .filter((file) => existsSync(join(root, folder, file)))
-    .map((file) => {
-      const config = tsconfigAt(root, findingWhatSchema.parse(`${folder}/${file}`));
-      return typeof config === "string" ? config : { name, folder, file, config };
-    });
+/** The files judged by their names; a package's file by any other isn't read, so what extends it has gone its own way. */
+const TSCONFIG = /(?:^|\/)tsconfig[^/]*\.json$/u;
 
-export type { Glob, Reading };
-export { presetsIn, tsconfigsOf };
+/** One tsconfig of a package's, by where it is. */
+interface PackageTsconfig {
+  readonly folder: FilePath;
+  readonly file: FilePath;
+}
+interface ReadTsconfig extends PackageTsconfig {
+  readonly config: Tsconfig;
+}
+/** The shared files by their places, and the list each package includes. */
+interface HeldBy {
+  readonly shared: readonly FilePath[];
+  readonly include: Conventions["include"];
+}
+
+/** The shared files `file` comes to, by its own package's others where it extends one; and what else it extends. */
+const extendedBy = (
+  repo: TsconfigsOf,
+  shared: readonly FilePath[],
+  { folder, file, config }: ReadTsconfig,
+): { readonly from: readonly FilePath[]; readonly strays: readonly FilePath[] } => {
+  const each = config.extends.map((written) => {
+    const at = fileOf(repo, folder, written);
+    if (shared.includes(at)) return { from: [at], strays: [] };
+    if (at === file || folderOf(at) !== folder || !TSCONFIG.test(at))
+      return { from: [], strays: [written] };
+    const own = tsconfigAt(repo, at);
+    if (own.kind === "unusable") return { from: [], strays: [written] };
+    // Its own strays are said of it, where it's judged itself.
+    const { from } = extendedBy(repo, shared, { folder, file: at, config: own.value });
+    return { from, strays: [] };
+  });
+  return {
+    from: each.flatMap(({ from }) => from),
+    strays: each.flatMap(({ strays }) => strays),
+  };
+};
+
+/** One tsconfig of a package's, judged. */
+const judgedAt = (
+  repo: TsconfigsOf,
+  { shared, include }: HeldBy,
+  { folder, file }: PackageTsconfig,
+): Found => {
+  const read = tsconfigAt(repo, file);
+  if (read.kind === "unusable") return { findings: [], unreadable: [shownWords(`✗ ${read.why}`)] };
+  const config = read.value;
+  const { from, strays } = extendedBy(repo, shared, { folder, file, config });
+  const settled = from.map((each) => settledAt(repo, each));
+  return {
+    findings: tsconfigFindings({
+      folder,
+      file,
+      config,
+      held: settled.flatMap(({ options }) => options),
+      strays,
+      include: posix.basename(file) === "tsconfig.json" ? include : null,
+    }),
+    unreadable: settled.flatMap(({ unreadable }) => unreadable),
+  };
+};
+
+/** Every package's tsconfigs against the shared ones. A shared file isn't judged itself. */
+export const tsconfigsFound = (
+  repo: TsconfigsOf,
+  folders: readonly FilePath[],
+  { tsconfigs, include }: Pick<Conventions, "tsconfigs" | "include">,
+): Found => {
+  const shared = tsconfigs.map((each) => {
+    const written = filePathSchema.parse(each);
+    return inPackage(repo, written) ?? written;
+  });
+  const each = folders.flatMap((folder) =>
+    repo.paths
+      .filter((path) => folderOf(path) === folder && TSCONFIG.test(path))
+      .filter((path) => !shared.includes(path))
+      .map((file) => judgedAt(repo, { shared, include }, { folder, file })),
+  );
+  const missing = shared.flatMap((file) => settledAt(repo, file).unreadable);
+  return {
+    findings: each.flatMap(({ findings }) => findings),
+    unreadable: [...new Set([...missing, ...each.flatMap(({ unreadable }) => unreadable)])],
+  };
+};

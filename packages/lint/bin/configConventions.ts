@@ -1,15 +1,21 @@
-// Copied from bfg-mono-repo, tooling/scripts/bin/configConventions.ts, at 7ce6e0de020e62c8178cee8010aaeb97934e9b3f.
-import { exitCodeOf, workingFolderOf } from "#src/commandLine/command.ts";
-import { configConventionsRun } from "#src/packages/conventionCommand.ts";
+/** From bfg-mono-repo's tooling/scripts/bin/configConventions.ts at 7ce6e0de0. */
+import { writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { shownWords } from "dalbo-brands";
+import { nodePortsAt } from "dalbo-limits/node-ports";
+import { LIST_FILE } from "#src/convention/conventionCheck.ts";
+import { configConventionsRun } from "#src/convention/conventionCommand.ts";
+import { moonRunner } from "#src/convention/moonRunner.ts";
+import { moonPorts } from "./moonPorts.ts";
 
-/**
- * config-by-convention, `node tooling/scripts/bin/configConventions.ts [<root>]`
- * (src/packages/convention*.ts; roadmap slice-254, piece E).
- */
+/** config-by-convention, `node packages/lint/bin/configConventions.ts` (src/convention/conventionCommand.ts). */
 
-const report = configConventionsRun(
-  process.argv.slice(2),
-  workingFolderOf(process.env, process.cwd()),
-);
-console.log(report.lines.join("\n"));
-process.exitCode = exitCodeOf(report.passed);
+const { exit, lines } = configConventionsRun(process.argv.slice(2), {
+  portsAt: nodePortsAt,
+  runners: [{ name: shownWords("moon"), runner: moonRunner(moonPorts) }],
+  writeList: (root, text) => {
+    writeFileSync(join(resolve(root), LIST_FILE), text);
+  },
+});
+for (const line of lines) process.stdout.write(`${line}\n`);
+process.exitCode = exit;

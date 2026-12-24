@@ -1,37 +1,28 @@
-// Copied from bfg-mono-repo, tooling/scripts/src/packages/conventionFindings.ts, at 7ce6e0de020e62c8178cee8010aaeb97934e9b3f.
-import type { Inferred } from "@brute-force-games/brands";
-import { freeText } from "@brute-force-games/brands";
+/** From bfg-mono-repo's tooling/scripts/src/packages/conventionFindings.ts at 7ce6e0de0. */
+import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import type { FilePath } from "dalbo-facts";
 import { z } from "zod";
-import type { ScriptCommand } from "#src/brands.ts";
-import type { DependencyName } from "#src/catalog/catalog.ts";
-import type { CheckName } from "#src/checks/names.ts";
-import type { CheckReport } from "#src/lintDisables/check.ts";
-import type { WorkspacePackage } from "#src/workspace/workspacePackage.ts";
+import type { TaskDifference } from "./conventions.contract.ts";
 
-/**
- * What config-by-convention finds (roadmap slice-254, piece E; docs/plans/slice-254d-config-by-
- * convention.md): a package's config differing from the conventions, each the rule it breaks and
- * what, in words. The ones a package may be approved for (a compiler option, a script's command)
- * name what an approval matches.
- */
+/** What config-by-convention finds (slice-023f): a package set up otherwise than the rest, and how, in words. */
 
-/** Each kind of finding: the two a package may be approved for, then the two it may not. */
-const findingKindSchema = z.enum(["compiler-option", "script", "script-missing", "preset"]);
-type FindingKind = Inferred<typeof findingKindSchema>;
+/** What of a tsconfig a finding is about: a compiler option by its name, or `extends`, or `include`. */
+export const tsconfigPartSchema = defaultBranded("TsconfigPart", z.string().min(1)).schema();
+export type TsconfigPart = Inferred<typeof tsconfigPartSchema>;
 
-/** What a finding is about: a compiler option's name, a script's, or a folder's. */
-const findingWhatSchema = freeText("the compiler option, script or folder a finding is about");
-
-/** One way a package's config differs from the conventions. */
-interface ConventionFinding {
-  readonly name: DependencyName;
-  readonly folder: WorkspacePackage["folder"];
-  readonly kind: FindingKind;
-  readonly what: CheckName | Inferred<typeof findingWhatSchema>;
-  /** For a script, the command it runs, which an approval names. */
-  readonly command?: ScriptCommand;
-  readonly words: CheckReport["lines"][number];
+interface Said {
+  readonly folder: FilePath;
+  readonly words: ShownWords;
 }
 
-export type { ConventionFinding, FindingKind };
-export { findingWhatSchema };
+/** The first two may have a row that approves them. Tests nothing runs may not: they're run, or taken out. */
+export type ConventionFinding =
+  | (Said & { readonly kind: "tsconfig"; readonly part: TsconfigPart })
+  | (Said & { readonly kind: "task"; readonly differs: TaskDifference })
+  | (Said & { readonly kind: "tests" });
+
+/** What was found, or the lines saying why a part couldn't be read. */
+export interface Found {
+  readonly findings: readonly ConventionFinding[];
+  readonly unreadable: readonly ShownWords[];
+}

@@ -1,276 +1,190 @@
-// Copied from bfg-mono-repo, tooling/scripts/tests/packages/conventionCommand.test.ts, at 7ce6e0de020e62c8178cee8010aaeb97934e9b3f.
-// @vitest-environment node
+/** From bfg-mono-repo's tooling/scripts/tests/packages/conventionCommand.test.ts at 7ce6e0de0. */
+import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { configConventionsRun, USAGE } from "#src/packages/conventionCommand.ts";
+import { configConventionsRun, USAGE } from "#src/convention/conventionCommand.ts";
+import { repoOf } from "#tests/helpers/repoOf.ts";
 import {
-  BASE,
-  BROKEN,
-  CONVENTIONAL,
-  EVERY,
-  keptOf,
+  ALIKE,
+  at,
+  conventionsOver,
+  LIST,
+  listed,
+  LOOSE,
+  OTHERWISE,
   packageAt,
-  PUBLISHED,
-  workspaceWith,
+  runnerOf,
+  runs,
+  settings,
+  TASKS,
 } from "./conventionWorkspaces.ts";
 
-/**
- * config-by-convention over a workspace on disk (src/packages/convention*.ts; roadmap slice-254,
- * piece E): each package's tsconfigs and check scripts, and the root's react preset, against the
- * conventions and the approved list (the workspaces: conventionWorkspaces.ts).
- */
+/** config-by-convention over a made-up repo (src/convention/conventionCommand.ts), its files and its runner stood in. */
 
 describe("config-by-convention, passing", () => {
-  it("passes a workspace keeping every convention, a fixture's package left out", () => {
+  it("passes packages set up alike, with no list there", () => {
     // Act
-    const report = configConventionsRun(["."], workspaceWith(CONVENTIONAL));
+    const answer = conventionsOver(ALIKE).run(".");
 
     // Assert
-    expect(report).toStrictEqual({
-      passed: true,
-      lines: ["config-by-convention ✓: 5 packages, each by the conventions but the 0 approved"],
+    expect(answer).toStrictEqual({
+      exit: 0,
+      lines: ["config-by-convention ✓: 3 packages, set up alike but for the 0 approved"],
     });
+  });
+
+  it("passes each kind a row approves", () => {
+    // Arrange
+    const files = {
+      ...LOOSE,
+      ...listed(
+        { kind: "tsconfig", folder: "tools/saw", part: "strict" },
+        { kind: "task", folder: "tools/saw", task: "types", runs: "check src" },
+        { kind: "task", folder: "apps/one", task: "types", runs: null },
+      ),
+    };
+    const runner = runnerOf([
+      runs("tools/file", "types"),
+      runs("tools/saw", "slow"),
+      runs("tools/saw", "types", "check src"),
+      runs(".", "types"),
+    ]);
+    const most = runnerOf([...runner.tasksIn(at(".")), runs("tools/more", "types")]);
+
+    // Act
+    const { exit, lines } = conventionsOver({ ...files, ...packageAt("tools/more") }, most).run();
+
+    // Assert
+    expect(lines).toStrictEqual([
+      "config-by-convention ✓: 4 packages, set up alike but for the 3 approved",
+    ]);
+    expect(exit).toBe(0);
   });
 });
 
 describe("config-by-convention, refusing", () => {
-  it("refuses each convention broken and a row no package needs, and passes what's approved", () => {
-    // Act
-    const report = configConventionsRun([], workspaceWith(BROKEN));
-
-    // Assert
-    expect(report.lines).toStrictEqual([
-      "✗ p/plain/tsconfig.json: sets strict to false, not the base's true",
-      "✗ p/plain/tsconfig.json: turns noImplicitAny off, which strict holds on",
-      "✗ p/plain: its typecheck script runs `tsc --noEmit`, not the convention's `tsc -p . --noEmit`",
-      "✗ p/published/tsconfig.build.json: extends ./elsewhere.json, not one of typescript-config's presets",
-      "✗ p/published: its pack script runs `pnpm pack`, not the convention's `rm -rf .check/pack && mkdir -p .check/pack && pnpm pack --pack-destination .check/pack --json > .check/pack/pack.json`",
-      "✗ p/screens: the root's lint gives it the react preset, but its tsconfig.json doesn't extend the browser preset",
-      "✗ tooling/config-conventions.approved.json approves @t/gone's lint as `oxlint .`, which no package differs by any more: remove its row",
-      "✗ tooling/config-conventions.approved.json approves @t/gone's target, which no package differs by any more: remove its row",
-      "config-by-convention ✗: 6 refused, 2 stale, of 5 packages",
-    ]);
-  });
-
-  it("refuses a published package missing a script it needs", () => {
-    // Arrange
-    const { pack: _pack, ...rest } = PUBLISHED;
-
-    // Act
-    const report = configConventionsRun(
-      [],
-      workspaceWith({
-        ...CONVENTIONAL,
-        ...packageAt("p/published", { scripts: { ...EVERY, ...rest } }, { extends: BASE }),
-      }),
-    );
-
-    // Assert
-    expect(report.lines).toStrictEqual([
-      "✗ p/published: no pack script, which every published package runs",
-      "config-by-convention ✗: 1 refused, 0 stale, of 5 packages",
-    ]);
-  });
-});
-
-describe("config-by-convention, a react preset outside the browser preset", () => {
-  it("passes one a row approves, and calls a row no package needs stale", () => {
-    // Arrange
-    const approved = {
-      approved: [
-        { kind: "preset", package: "@t/screens", why: "a test's", approvedBy: "a test" },
-        { kind: "preset", package: "@t/gone", why: "a test's", approvedBy: "a test" },
-      ],
-    };
-
-    // Act
-    const report = configConventionsRun(
-      [],
-      workspaceWith({
-        ...CONVENTIONAL,
-        ...packageAt("p/screens", { private: true, scripts: EVERY }, { extends: BASE }),
-        "tooling/config-conventions.approved.json": JSON.stringify(approved),
-      }),
-    );
-
-    // Assert
-    expect(report.lines).toStrictEqual([
-      "✗ tooling/config-conventions.approved.json approves @t/gone's react preset outside the browser preset, which no package differs by any more: remove its row",
-      "config-by-convention ✗: 0 refused, 1 stale, of 5 packages",
-    ]);
-  });
-});
-
-describe("config-by-convention, a package Vite builds", () => {
-  it.each([
-    {
-      build: "vite build && tsc -p tsconfig.build.json --emitDeclarationOnly",
-      lines: ["config-by-convention ✓: 5 packages, each by the conventions but the 0 approved"],
-    },
-    {
-      build: PUBLISHED.build,
-      lines: [
-        "✗ p/published: its build script runs `tsc -p tsconfig.build.json`, not the convention's `vite build && tsc -p tsconfig.build.json --emitDeclarationOnly`",
-        "config-by-convention ✗: 1 refused, 0 stale, of 5 packages",
-      ],
-    },
-  ])("judges its build `$build` by Vite's library build", ({ build, lines }) => {
+  it("refuses one of each kind, and each row nothing needs any more", () => {
     // Arrange
     const files = {
-      ...CONVENTIONAL,
-      ...packageAt(
-        "p/published",
-        { scripts: { ...EVERY, ...PUBLISHED, build } },
-        { extends: BASE },
+      ...LOOSE,
+      "tools/file/tests/slow/a.test.ts": shownWords(""),
+      ...listed(
+        { kind: "tsconfig", folder: "tools/file", part: "strict" },
+        { kind: "task", folder: "tools/file", task: "types", runs: null },
+        { kind: "task", folder: "tools/file", task: "types", runs: "check it" },
       ),
-      "p/published/vite.config.ts": "export default {};\n",
     };
 
     // Act
-    const report = configConventionsRun([], workspaceWith(files));
+    const answer = conventionsOver(files, OTHERWISE).run();
 
     // Assert
-    expect(report.lines).toStrictEqual(lines);
+    expect(answer).toStrictEqual({
+      exit: 1,
+      lines: [
+        "✗ tools/saw/tsconfig.json: sets strict to false, not the shared true",
+        "✗ tools/saw: its types task runs `check src`, not the rest's `check .`",
+        "✗ tools/file/tests/slow: nothing runs it, since tools/file has no slow task",
+        `✗ ${LIST} approves tools/file's strict, and it doesn't differ there any more: take its row out`,
+        `✗ ${LIST} approves tools/file having no types, and it doesn't differ there any more: take its row out`,
+        `✗ ${LIST} approves tools/file's types as \`check it\`, and it doesn't differ there any more: take its row out`,
+        "config-by-convention ✗: 3 refused, 3 no longer needed, of 3 packages",
+      ],
+    });
   });
 });
 
-describe("config-by-convention, the edges of what it reads", () => {
-  it("reads presets setting no options, and a package with no scripts extending nothing", () => {
+describe("config-by-convention, a row for something else", () => {
+  it("takes no row for another package's, another part's or another line's", () => {
     // Arrange
     const files = {
-      ...CONVENTIONAL,
-      "packages/config/typescript-config/tsconfig.base.json": JSON.stringify({}),
-      "packages/config/typescript-config/tsconfig.browser.json": JSON.stringify({
-        extends: "./tsconfig.base.json",
-      }),
-      ...packageAt("p/bare", { private: true }, {}),
+      ...LOOSE,
+      ...listed(
+        { kind: "tsconfig", folder: "tools/saw", part: "target" },
+        { kind: "tsconfig", folder: "apps/one", part: "strict" },
+        { kind: "task", folder: "tools/saw", task: "types", runs: "check it" },
+        { kind: "task", folder: "tools/saw", task: "slow", runs: "check src" },
+      ),
     };
 
     // Act
-    const report = configConventionsRun([], workspaceWith(files));
+    const { lines } = conventionsOver(files, OTHERWISE).run();
 
     // Assert
-    expect(report.lines).toStrictEqual([
-      "✗ p/bare: no typecheck script, which every package runs",
-      "✗ p/bare: no lint script, which every package runs",
-      "✗ p/bare: no layer-rule script, which every package runs",
-      "✗ p/bare: no no-old-repo-paths script, which every package runs",
-      "✗ p/bare: no doc-links script, which every package runs",
-      "config-by-convention ✗: 5 refused, 0 stale, of 6 packages",
-    ]);
-  });
-});
-
-describe("config-by-convention, unreadable", () => {
-  it.each([
-    {
-      what: "no lint config",
-      files: { "oxlint.config.ts": undefined },
-      line: "✗ oxlint.config.ts: not found",
-    },
-    {
-      what: "a lint config with no overrides",
-      files: { "oxlint.config.ts": "export default { rules: {} };\n" },
-      line: "✗ oxlint.config.ts: not a lint config with overrides",
-    },
-    {
-      what: "no base preset",
-      files: { "packages/config/typescript-config/tsconfig.base.json": undefined },
-      line: "✗ packages/config/typescript-config/tsconfig.base.json: not found",
-    },
-    {
-      what: "no browser preset",
-      files: { "packages/config/typescript-config/tsconfig.browser.json": undefined },
-      line: "✗ packages/config/typescript-config/tsconfig.browser.json: not found",
-    },
-    {
-      what: "a package's tsconfig",
-      files: { "p/plain/tsconfig.json": "{" },
-      line: "✗ p/plain/tsconfig.json: unreadable",
-    },
-    {
-      what: "no workspace file",
-      files: { "pnpm-workspace.yaml": undefined },
-      line: "✗ pnpm-workspace.yaml: not found",
-    },
-    {
-      what: "an approved list it can't read",
-      files: { "tooling/config-conventions.approved.json": "{" },
-      line: "✗ tooling/config-conventions.approved.json: unreadable",
-    },
-  ])("refuses $what", ({ files, line }) => {
-    // Act
-    const report = configConventionsRun([], workspaceWith(keptOf({ ...CONVENTIONAL, ...files })));
-
-    // Assert
-    expect(report).toStrictEqual({ passed: false, lines: [line] });
+    expect(lines.at(-1)).toBe(
+      "config-by-convention ✗: 2 refused, 4 no longer needed, of 3 packages",
+    );
   });
 });
 
 describe("config-by-convention, its arguments", () => {
-  it("refuses more than one root", () => {
-    // Act, Assert
-    expect(configConventionsRun(["a", "b"], "/")).toStrictEqual({ passed: false, lines: [USAGE] });
-  });
-});
-
-describe("config-by-convention, an Astro package (slice-421)", () => {
   it.each([
-    {
-      what: "a site Astro builds",
-      files: { "p/published/astro.config.ts": "export default {};\n" },
-      typecheck: "astro sync && tsc -p . --noEmit",
-    },
-    {
-      what: "a package whose .astro files tsc checks",
-      files: { "p/published/tsconfig.astro.json": "{}\n" },
-      typecheck: "tsc -p . --noEmit && tsc -p tsconfig.astro.json --noEmit --runExternalCode",
-    },
-    {
-      what: "a site with both",
-      files: {
-        "p/published/astro.config.ts": "export default {};\n",
-        "p/published/tsconfig.astro.json": "{}\n",
-      },
-      typecheck:
-        "astro sync && tsc -p . --noEmit && tsc -p tsconfig.astro.json --noEmit --runExternalCode",
-    },
-  ])("judges the typecheck of $what by its Astro files", ({ files, typecheck }) => {
-    // Arrange
-    const workspace = {
-      ...CONVENTIONAL,
-      ...packageAt(
-        "p/published",
-        { scripts: { ...EVERY, ...PUBLISHED, typecheck } },
-        { extends: BASE },
-      ),
-      ...files,
-    };
-
+    { argv: ["a", "b"] },
+    { argv: ["--approved-by", "words"] },
+    { argv: ["--today", "--approved-by", ""] },
+    { argv: ["--yesterday"] },
+  ])("is its usage for $argv", ({ argv }) => {
     // Act
-    const report = configConventionsRun([], workspaceWith(workspace));
+    const answer = conventionsOver(ALIKE).run(...argv);
 
     // Assert
-    expect(report.lines).toStrictEqual([
-      "config-by-convention ✓: 5 packages, each by the conventions but the 0 approved",
-    ]);
+    expect(answer).toStrictEqual({ exit: 1, lines: [USAGE] });
   });
 });
 
-describe("config-by-convention, a site Astro builds, its typecheck plain", () => {
-  it("refuses it, naming the convention's", () => {
-    // Arrange
-    const workspace = {
-      ...CONVENTIONAL,
-      ...packageAt("p/published", { scripts: { ...EVERY, ...PUBLISHED } }, { extends: BASE }),
-      "p/published/astro.config.ts": "export default {};\n",
-    };
-
+describe("config-by-convention, what it can't ask", () => {
+  it("exits 2 where git can't list the files", () => {
     // Act
-    const report = configConventionsRun([], workspaceWith(workspace));
+    const answer = configConventionsRun([], {
+      portsAt: repoOf({}, "can't"),
+      runners: [],
+      writeList: () => {
+        throw new Error("the check writes no list");
+      },
+    });
 
     // Assert
-    expect(report.lines[0]).toBe(
-      "✗ p/published: its typecheck script runs `tsc -p . --noEmit`, not the convention's `astro sync && tsc -p . --noEmit`",
-    );
+    expect(answer).toStrictEqual({
+      exit: 2,
+      lines: ["✗ git couldn't list the root's files", "config-by-convention ✗: not judged"],
+    });
   });
+
+  it("exits 2 where the runner can't be asked, in its words, never as nothing to judge", () => {
+    // Act
+    const answer = conventionsOver(ALIKE, runnerOf(null)).run();
+
+    // Assert
+    expect(answer).toStrictEqual({
+      exit: 2,
+      lines: [
+        "✗ planted couldn't say what each package runs: Error: planted: it can't be asked",
+        "config-by-convention ✗: not judged",
+      ],
+    });
+  });
+});
+
+describe("config-by-convention, with a runner it doesn't read", () => {
+  it.each([
+    { what: "shared tasks", said: { tests: [] } },
+    { what: "tests a task runs", said: { sharedTasks: [] } },
+  ])(
+    "stops where $what are listed and no runner it reads is there, naming those it does",
+    ({ said }) => {
+      // Act
+      const answer = conventionsOver(
+        { ...ALIKE, ...settings(said) },
+        runnerOf(TASKS, "elsewhere"),
+      ).run();
+
+      // Assert
+      expect(answer).toStrictEqual({
+        exit: 1,
+        lines: [
+          "✗ config-conventions.json lists tasks, and what runs them here isn't one that's read, which are: planted",
+          "config-by-convention ✗: not judged",
+        ],
+      });
+    },
+  );
 });

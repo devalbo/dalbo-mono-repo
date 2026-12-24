@@ -1,192 +1,117 @@
-// Copied from bfg-mono-repo, tooling/scripts/tests/packages/conventionWorkspaces.ts, at 7ce6e0de020e62c8178cee8010aaeb97934e9b3f.
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+/** From bfg-mono-repo's tooling/scripts/tests/packages/conventionWorkspaces.ts at 7ce6e0de0. */
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { filePathSchema } from "dalbo-facts";
+import { type ConventionPorts, configConventionsRun } from "#src/convention/conventionCommand.ts";
+import {
+  type PackageTask,
+  packageTaskSchema,
+  type TaskRunner,
+} from "#src/convention/conventions.contract.ts";
+import { repoOf } from "#tests/helpers/repoOf.ts";
 
-/**
- * The workspaces conventionCommand.test.ts runs config-by-convention over: typescript-config's
- * presets, the root's lint and approved list, and packages keeping or breaking each convention.
- */
+/** Made-up repos config-by-convention is run over, by names that are no repo of ours: its settings, its shared files and its packages. */
 
-/** A file's path in the workspace, from its root. */
-type RelativePath = Parameters<typeof join>[0];
-
-/** A file's text, as it's written. */
-type FileText = Parameters<typeof writeFileSync>[1];
-
-/** A workspace in a fresh folder holding `files` (path → text). */
-const workspaceWith = (files: Readonly<Record<RelativePath, FileText>>): RelativePath => {
-  const root = mkdtempSync(join(tmpdir(), "bfg-conventions-"));
-  for (const [path, text] of Object.entries(files)) {
-    mkdirSync(join(root, path, ".."), { recursive: true });
-    writeFileSync(join(root, path), text);
-  }
-  return root;
-};
-
-const BASE = "@brute-force-games/typescript-config/tsconfig.base.json";
-const BROWSER = "@brute-force-games/typescript-config/tsconfig.browser.json";
-const BUILD = "@brute-force-games/typescript-config/tsconfig.build.json";
-
-/** The scripts every package runs, as the convention runs them. */
-const EVERY = {
-  typecheck: "tsc -p . --noEmit",
-  lint: "oxlint --type-aware .",
-  "layer-rule": 'pnpm -w exec node tooling/scripts/bin/layers.ts "$PWD"',
-  "no-old-repo-paths": String.raw`! git grep -nE '\.\./(bfg-core|bfg-games|bfg-starter)' -- .`,
-  "doc-links": String.raw`pnpm -w exec linkinator "$PWD/README.md" --markdown --recurse --check-fragments --skip '^https?://(?!127\.0\.0\.1:)'`,
-};
-
-/** The scripts a published package runs besides, as the convention runs them. */
-const PUBLISHED = {
-  build: "tsc -p tsconfig.build.json",
-  "exports-resolve": 'pnpm -w exec node tooling/scripts/bin/exports.ts "$PWD"',
-  pack: "rm -rf .check/pack && mkdir -p .check/pack && pnpm pack --pack-destination .check/pack --json > .check/pack/pack.json",
-  "tarball-contents":
-    'pnpm -w exec node tooling/scripts/bin/tarball.ts "$PWD/.check/pack/pack.json" "$PWD"',
-  "package-lint": 'pnpm -w exec publint run "$PWD"/.check/pack/*.tgz --strict',
-  "types-resolve":
-    'pnpm -w exec attw "$PWD"/.check/pack/*.tgz --profile esm-only --format ascii --config-path "$PWD/.attw.json"',
-  "consumer-installs": 'pnpm -w exec node tooling/scripts/bin/consumer.ts install "$PWD"',
-  "consumer-tree": 'pnpm -w exec node tooling/scripts/bin/consumer.ts tree "$PWD"',
-  "consumer-imports": 'pnpm -w exec node tooling/scripts/bin/consumer.ts imports "$PWD"',
-  "consumer-types": 'pnpm -w exec node tooling/scripts/bin/consumer.ts types "$PWD"',
-};
-
-/** A package.json's scripts, by name. */
-type Scripts = Readonly<Record<RelativePath, RelativePath>>;
-
-/** As much of a package.json as the check reads. */
-interface Manifest {
-  readonly private?: boolean;
-  readonly scripts?: Scripts;
+/** A path or a text as a test writes it. */
+type Written = Parameters<typeof shownWords>[0];
+/** What a JSON file has in it here: none has a number. */
+export interface Json {
+  readonly [key: Written]: Written | boolean | null | Json | readonly (Written | Json)[];
 }
+export type Files = Readonly<Record<Written, ShownWords | null>>;
 
-/** As much of a tsconfig as the check reads. */
-interface Tsconfig {
-  readonly extends?: RelativePath | readonly RelativePath[];
-  readonly compilerOptions?: Readonly<
-    Record<RelativePath, boolean | RelativePath | readonly RelativePath[]>
-  >;
-}
-
-/** A workspace's files, each its path from the root and its text. */
-type Files = Readonly<Record<RelativePath, FileText>>;
-
-/** A package at `folder`: its package.json and tsconfig.json. */
-const packageAt = (folder: RelativePath, manifest: Manifest, tsconfig: Tsconfig): Files => ({
-  [`${folder}/package.json`]: JSON.stringify({
-    name: `@t/${folder.split("/").at(-1) ?? ""}`,
-    ...manifest,
-  }),
-  [`${folder}/tsconfig.json`]: JSON.stringify(tsconfig),
+export const file = (path: Written, text: Json): Files => ({
+  [path]: shownWords(JSON.stringify(text)),
 });
 
-/** `files` without those set to none: a case's files the workspace doesn't have. */
-const keptOf = (files: Readonly<Record<RelativePath, FileText | undefined>>): Files =>
-  Object.fromEntries(
-    Object.entries(files).flatMap(([path, text]): readonly [RelativePath, FileText][] =>
-      text === undefined ? [] : [[path, text]],
-    ),
-  );
+/** A tsconfig.json as every package of the made-up repo has it. */
+export const KEPT = { extends: "../../shared.json", include: ["src"] };
 
-/** typescript-config's presets, the root's lint, and an empty approved list. */
-const ROOT = {
-  "pnpm-workspace.yaml": "packages:\n  - p/*\n  - p/fixtures/*\n  - p/screens/*\n  - sites/*\n",
-  "packages/config/typescript-config/tsconfig.base.json": JSON.stringify({
-    compilerOptions: { target: "ES2025", lib: ["ES2025"], strict: true },
-  }),
-  "packages/config/typescript-config/tsconfig.browser.json": JSON.stringify({
-    extends: "./tsconfig.base.json",
-    compilerOptions: { lib: ["ES2025", "DOM"] },
-  }),
-  "oxlint.config.ts":
-    'export default { overrides: [{ files: ["p/screens/src/react/**", "p/screens/nested/src/**", "sites/site/**", "fixtures/x/**"], rules: { "eslint/func-style": "off" } }, { files: ["**"], rules: {} }] };\n',
-  "tooling/config-conventions.approved.json": JSON.stringify({ approved: [] }),
+/** A package at `folder`: its package.json and its tsconfig.json. */
+export const packageAt = (folder: Written, tsconfig: Json = KEPT): Files => ({
+  ...file(shownWords(`${folder}/package.json`), { name: `@t/${folder.split("/").at(-1) ?? ""}` }),
+  ...file(shownWords(`${folder}/tsconfig.json`), tsconfig),
+});
+
+const SETTINGS: Json = {
+  tsconfigs: ["shared.json"],
+  include: ["src"],
+  sharedTasks: [
+    { task: "types", in: "every" },
+    { task: "slow", in: "some" },
+  ],
+  tests: [{ folder: "tests/slow", by: "slow" }],
+  testFilesEnd: ".test.ts",
 };
 
-/**
- * A workspace keeping every convention: a plain package, a published one, React in a browser one
- * and a site.
- */
-const CONVENTIONAL = {
-  ...ROOT,
-  ...packageAt(
-    "p/plain",
-    { private: true, scripts: { ...EVERY, dev: "astro dev" } },
-    { extends: BASE },
-  ),
-  ...packageAt("p/published", { scripts: { ...EVERY, ...PUBLISHED } }, { extends: BASE }),
-  "p/published/tsconfig.build.json": JSON.stringify({ extends: ["./tsconfig.json", BUILD] }),
-  ...packageAt(
-    "p/screens",
-    { private: true, scripts: EVERY },
-    { extends: BROWSER, compilerOptions: { allowArbitraryExtensions: true } },
-  ),
-  ...packageAt("p/screens/nested", { private: true, scripts: EVERY }, { extends: BROWSER }),
-  ...packageAt(
-    "sites/site",
-    { private: true, scripts: EVERY },
-    { extends: "@brute-force-games/site-setup/tsconfig.json" },
-  ),
-  ...packageAt("p/fixtures/inner", { private: true }, { extends: "elsewhere" }),
+/** The settings file, `changed` in place of what's there. */
+export const settings = (changed: Json = {}): Files =>
+  file("config-conventions.json", { ...SETTINGS, ...changed });
+
+/** Three packages set up alike, in folders of two depths. */
+export const ALIKE: Files = {
+  ...settings(),
+  ...file("shared.json", { compilerOptions: { strict: true, target: "ES2025", lib: ["ES2025"] } }),
+  "pnpm-workspace.yaml": shownWords("packages:\n  - tools/*\n  - apps/one\n"),
+  ...packageAt("tools/saw"),
+  ...packageAt("tools/file"),
+  ...packageAt("apps/one"),
 };
 
-/** A workspace breaking each convention, with one approved row of each kind and one stale. */
-const BROKEN = {
-  ...CONVENTIONAL,
-  ...packageAt(
-    "p/plain",
-    { private: true, scripts: { ...EVERY, typecheck: "tsc --noEmit" } },
-    {
-      extends: BASE,
-      compilerOptions: { strict: false, noImplicitAny: false, lib: ["ES2025", "DOM"] },
-    },
-  ),
-  "p/published/tsconfig.build.json": JSON.stringify({
-    extends: ["./tsconfig.json", "./elsewhere.json"],
-  }),
-  ...packageAt(
-    "p/published",
-    { scripts: { ...EVERY, ...PUBLISHED, pack: "pnpm pack", build: "vite build" } },
-    { extends: BASE },
-  ),
-  ...packageAt("p/screens", { private: true, scripts: EVERY }, { extends: BASE }),
-  "tooling/config-conventions.approved.json": JSON.stringify({
-    approved: [
-      {
-        kind: "compiler-option",
-        package: "@t/plain",
-        option: "lib",
-        why: "a test's",
-        approvedBy: "a test",
-      },
-      {
-        kind: "script",
-        package: "@t/published",
-        script: "build",
-        command: "vite build",
-        why: "a test's",
-        approvedBy: "a test",
-      },
-      {
-        kind: "script",
-        package: "@t/gone",
-        script: "lint",
-        command: "oxlint .",
-        why: "a test's",
-        approvedBy: "a test",
-      },
-      {
-        kind: "compiler-option",
-        package: "@t/gone",
-        option: "target",
-        why: "a test's",
-        approvedBy: "a test",
-      },
-    ],
+export const runs = (
+  folder: Written,
+  task: "types" | "slow" | "other",
+  line = "check .",
+): PackageTask => packageTaskSchema.parse({ folder, task, runs: line });
+
+export const TASKS = [
+  runs("tools/saw", "types"),
+  runs("tools/file", "types"),
+  runs("apps/one", "types"),
+  runs("tools/saw", "slow", "slow ."),
+];
+
+/** A runner in memory: in every repo, or in none, and what it's told each package runs; null where it can't be asked. */
+export const runnerOf = (
+  tasks: readonly PackageTask[] | null,
+  is: "here" | "elsewhere" = "here",
+): TaskRunner => ({
+  isIn: () => is === "here",
+  tasksIn: () => {
+    if (tasks === null) throw new Error("planted: it can't be asked");
+    return tasks;
+  },
+});
+
+/** The approved list's file, and what each row of it has besides. */
+export const LIST = "config-conventions.approved.json";
+export const GIVEN = { why: "a test's", approvedBy: "a test" };
+export const listed = (...rows: readonly Json[]) =>
+  file(LIST, { rows: rows.map((row) => ({ ...row, ...GIVEN })) });
+export const LOOSE = {
+  ...ALIKE,
+  ...packageAt("tools/saw", {
+    extends: "../../shared.json",
+    include: ["src"],
+    compilerOptions: { strict: false },
   }),
 };
+export const OTHERWISE = runnerOf([...TASKS.slice(1), runs("tools/saw", "types", "check src")]);
 
-export type { FileText, RelativePath };
-export { BASE, BROKEN, CONVENTIONAL, EVERY, keptOf, packageAt, PUBLISHED, workspaceWith };
+/** A list as it's written. */
+export const listText = (...rows: readonly Json[]) => `${JSON.stringify({ rows }, null, 2)}\n`;
+
+/** The command over `files`, what it wrote kept. */
+export const conventionsOver = (files: Files, runner: TaskRunner = runnerOf(TASKS)) => {
+  const written: Parameters<ConventionPorts["writeList"]>[1][] = [];
+  const run = (...argv: Parameters<typeof configConventionsRun>[0]) =>
+    configConventionsRun(argv, {
+      portsAt: repoOf(files),
+      runners: [{ name: shownWords("planted"), runner }],
+      writeList: (_root, text) => {
+        written.push(text);
+      },
+    });
+  return { run, written };
+};
+
+export const at = (path: Written) => filePathSchema.parse(path);
