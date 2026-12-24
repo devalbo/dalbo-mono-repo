@@ -1,0 +1,80 @@
+import { globSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { z } from "zod";
+import { devCheckNamesIn } from "../../src/daily/devCheckFiles.ts";
+import { changedIn } from "../../src/quick/changed.ts";
+import { ownerIn, quickInputsSchema } from "../../src/quick/owner.ts";
+import {
+  type PackageName,
+  packageNameSchema,
+  scenarioSpanSchema,
+} from "../../src/quick/quick.contract.ts";
+import { ran } from "./ran.ts";
+
+/** What `pnpm quick` is given: the packages, the checks, what git says changed, and the scenarios' lines (slice-031g). */
+
+export const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
+/** A file's text, from the root; nothing where it isn't there. */
+export const textOf = (path: string): string => {
+  try {
+    return readFileSync(join(ROOT, path), "utf8");
+  } catch {
+    return "";
+  }
+};
+const right = async (command: string, args: readonly string[]): Promise<string> => {
+  const { status, stdout, stderr } = await ran(ROOT, command, args);
+  if (status !== 0) throw new Error(`${command} ${args.join(" ")}: ${stderr}`);
+  return stdout;
+};
+
+const manifestSchema = z.object({
+  name: packageNameSchema,
+  dependencies: z.record(z.string(), z.string()).default({}),
+  devDependencies: z.record(z.string(), z.string()).default({}),
+});
+export const packages = globSync("packages/*/package.json", { cwd: ROOT }).map((file) => {
+  const { name, dependencies, devDependencies } = manifestSchema.parse(JSON.parse(textOf(file)));
+  const uses = new Set(Object.keys({ ...dependencies, ...devDependencies }));
+  return { name, folder: file.split("/").at(1) ?? "", uses };
+});
+const moonFiles = globSync(["moon.yml", ".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT });
+/** Every check, where each runs, and what the root's scripts name. */
+export const names = devCheckNamesIn(
+  Object.fromEntries(
+    [...moonFiles, ".moon/workspace.yml", "package.json", "dev-checks.json"].map((file) => [
+      file,
+      textOf(file),
+    ]),
+  ),
+);
+export const withUnitTests = new Set(names.placesNow["quick-unit"]?.map(String));
+/** The packages with unit tests that use one. */
+export const usersOf = (name: PackageName) =>
+  packages
+    .filter(({ uses, folder }) => uses.has(name) && withUnitTests.has(folder))
+    .map((one) => one.name);
+
+const DIFF = ["diff", "--no-renames", "--no-color", "--no-ext-diff"];
+/** What has changed since a branch parted from `base`, committed or not, new files too. git is only read. */
+export const changedSince = async (base: string) => {
+  const from = (await right("git", ["merge-base", base, "HEAD"])).trim();
+  const [status, untracked, diff] = await Promise.all([
+    right("git", [...DIFF, "--name-status", "-z", from]),
+    right("git", ["ls-files", "--others", "--exclude-standard", "-z"]),
+    right("git", ["-c", "core.quotepath=off", ...DIFF, "--unified=0", from]),
+  ]);
+  return changedIn(status, untracked, diff);
+};
+/** Which package's unit tests a file is for, by moon's own account of their inputs. */
+export const ownerOf = async () =>
+  ownerIn(
+    quickInputsSchema.parse(
+      JSON.parse(await right("moon", ["query", "tasks", "--id", "quick-unit"])),
+    ).tasks,
+  );
+
+const spansSchema = z.record(z.string(), z.array(scenarioSpanSchema));
+/** Every feature's scenarios and their lines, which `dalbo` reads, having quickpickle. */
+export const spansNow = async () =>
+  spansSchema.parse(JSON.parse(await right("node", ["packages/dalbo/tests/tags/spans.ts"])));
