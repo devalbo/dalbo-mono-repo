@@ -66,6 +66,35 @@ describe("the closed sets a source spells out", () => {
   });
 });
 
+describe("a closed set spelled out as a z.union (cl-rp1/553)", () => {
+  it.each([
+    {
+      what: "single literals",
+      text: 'const side = z.union([z.literal("second"), z.literal("first")]).nullable();',
+      members: [["first", "second"]],
+    },
+    {
+      what: "numbers, one within another",
+      text: "const seats = z.union([z.literal(10), z.union([z.literal(9)])]);",
+      members: [[9, 10]],
+    },
+    {
+      what: "a schema among them",
+      text: 'const side = z.union([z.literal("a"), other]);',
+      members: [],
+    },
+    { what: "a list's name", text: "const side = z.union(SIDES);", members: [] },
+    {
+      what: "words and numbers",
+      text: 'const side = z.union([z.literal("a"), z.literal(1)]);',
+      members: [],
+    },
+  ])("is read of $what", ({ text, members }) => {
+    // Act, Assert
+    expect(membersIn(text)).toStrictEqual(members);
+  });
+});
+
 describe("a source that isn't TypeScript", () => {
   it("is told as that, and not as one with no sets", () => {
     // Act

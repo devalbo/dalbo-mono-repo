@@ -3,11 +3,18 @@ import { counted, defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import type { FileText, RepoPath } from "dalbo-limits";
 import { parseSync, Visitor } from "oxc-parser";
-import type { ArrayExpressionElement, Comment, Expression, Span, TSType } from "oxc-parser";
+import type {
+  Argument,
+  ArrayExpressionElement,
+  Comment,
+  Expression,
+  Span,
+  TSType,
+} from "oxc-parser";
 import { z } from "zod";
 
 /**
- * The closed sets a source spells out: a union of literals, a `z.enum` or `z.literal` list or a list of literals. Each set is spelled
+ * The closed sets a source spells out: a union of literals, a `z.enum` or `z.literal` list, a `z.union` of those, or a list of literals. Each set is spelled
  * out once, and everything else derives from that one. Two lists with the same members are one set written twice,
  * unless one says it's a different set that happens to share them: a `distinct set:` comment, with its reason, just
  * above the statement it's in.
@@ -55,12 +62,15 @@ export interface SourceFile {
 /** The marker a list's statement carries when its set only happens to share another's members. */
 const DISTINCT = "distinct set:";
 
+/** What a literal is written as: null, which is in no set, for anything else. */
+type Value = Extract<Expression, { readonly type: "Literal" }>["value"];
+
 /** The value a literal type holds; null, which is in no set, for any other type. */
-const valueOfType = (type: TSType): unknown =>
+const valueOfType = (type: TSType): Value =>
   type.type === "TSLiteralType" && type.literal.type === "Literal" ? type.literal.value : null;
 
 /** The value an array's element holds; null for any that isn't a literal. */
-const valueOfElement = (element: ArrayExpressionElement): unknown =>
+const valueOfElement = (element: ArrayExpressionElement): Value =>
   element?.type === "Literal" ? element.value : null;
 
 /** `expression` without `as …` or `satisfies …` around it. */
@@ -69,12 +79,23 @@ const unwrapped = (expression: Expression): Expression =>
     ? unwrapped(expression.expression)
     : expression;
 
-/** Whether `callee` is `….enum` or `….literal`, as in `z.enum([...])` and `z.literal([...])`. */
-const isListCall = (callee: Expression): boolean =>
-  callee.type === "MemberExpression" &&
-  !callee.computed &&
-  callee.property.type === "Identifier" &&
-  (callee.property.name === "enum" || callee.property.name === "literal");
+/** What `callee` calls: `enum` in `z.enum`; null where it isn't so written. */
+const calledIn = (callee: Expression) =>
+  callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier"
+    ? callee.property.name
+    : null;
+
+/** The values a call lists, `z.enum([...])`, `z.literal(...)` or a `z.union([...])` of those; null for each that isn't a literal. */
+const valuesOf = (call: Argument | ArrayExpressionElement | undefined): readonly Value[] => {
+  if (call?.type !== "CallExpression") return [null];
+  const [first] = call.arguments;
+  const called = calledIn(call.callee);
+  const listed = first?.type === "ArrayExpression" ? first.elements : null;
+  if (called === "union") return listed?.flatMap((each) => valuesOf(each)) ?? [null];
+  if (called === "enum" || called === "literal")
+    return (listed ?? [first ?? null]).map((each) => valueOfElement(each));
+  return [null];
+};
 
 /** The line `offset` is on in `text`. */
 const lineAt = (text: FileText, offset: Span["start"]): ListPlace["line"] =>
@@ -100,7 +121,7 @@ export const closedSetListsIn = ({ path, text }: SourceFile): readonly ClosedSet
   const { program, comments, errors } = parseSync(path, text);
   if (errors.length > 0) return null;
   const found: { readonly start: Span["start"]; readonly members: SetMembers }[] = [];
-  const keep = (start: Span["start"], values: readonly unknown[]): void => {
+  const keep = (start: Span["start"], values: readonly Value[]): void => {
     const read = membersSchema.safeParse(values);
     if (read.success) found.push({ start, members: read.data });
   };
@@ -109,9 +130,7 @@ export const closedSetListsIn = ({ path, text }: SourceFile): readonly ClosedSet
       keep(node.start, node.types.map(valueOfType));
     },
     CallExpression: (node) => {
-      const [first] = node.arguments;
-      if (isListCall(node.callee) && first?.type === "ArrayExpression")
-        keep(node.start, first.elements.map(valueOfElement));
+      keep(node.start, valuesOf(node));
     },
     VariableDeclarator: (node) => {
       const init = node.init === null ? null : unwrapped(node.init);

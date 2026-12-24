@@ -52,6 +52,6 @@ seconds. A run that read no links, or not every doc, fails as not judged.
 
 **closed-sets-spelled-once** (`node packages/lint/bin/closedSetsOnce.ts [<root>]`, `pnpm check`'s
 `closed-sets-spelled-once` task) fails where a closed set, two or more words
-or numbers in a union, a `z.enum` or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
+or numbers in a union, a `z.enum`, a `z.literal`, a `z.union` of those or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
 one and take the others from it. Two sets that only happen to match are told apart by a comment above one:
 `distinct set: <why>`. It found 18 the day it came in, and all were cleared before it joined the check (slice-023e1).

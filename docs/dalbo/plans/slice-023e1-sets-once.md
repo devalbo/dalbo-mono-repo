@@ -89,11 +89,12 @@ The check took 0.4 to 1 s in slice-023e.
 - **A backup's time is any name's end,** not only a time as dalbo writes it: a folder a person renamed is listed as before, and a stricter brand would have stopped `facts migrate` there.
 - **`relayPortSchema` was in `dalbo-facts` already,** so `serveRelay`'s port takes its type from there, `RelayPort`, new.
 - **The tests for `z.literal([…])` are the builder's,** four lines in the tables cl-rv1's cases are in; the reviewer may want its own.
+- **It finds a set in a `z.union` of `z.literal`s too** (cl-rp1/553#2), which bfg's didn't: a planted copy of the exits written so got by.
 - **The guide's words wait for the land,** as the guide says what's on `main`; they're below, for cl-albo1.
 
 ### The guide's words, for when it lands
 
-- **The style guide:** **A closed set is written once** (slice-023e1; `closed-sets-spelled-once`): two or more words or numbers, in a union, a `z.enum`, a `z.literal` or a list. Its home is where its value is made, a list, and its type comes from the list; everywhere else imports it. Some fields picked from a type are a set too: name the picked type once, beside its source. Two sets that mean different things and only happen to match say `distinct set: <why>` in a comment above one, never to quiet a find.
+- **The style guide:** **A closed set is written once** (slice-023e1; `closed-sets-spelled-once`): two or more words or numbers, in a union, a `z.enum`, a `z.literal`, a `z.union` of those or a list. Its home is where its value is made, a list, and its type comes from the list; everywhere else imports it. Some fields picked from a type are a set too: name the picked type once, beside its source. Two sets that mean different things and only happen to match say `distinct set: <why>` in a comment above one, never to quiet a find.
 - **The concepts' checks:** **closed sets, each written once** (`closed-sets-spelled-once`; slices 023e and 023e1): the same words or numbers written out in full in two places in the packages' `src/` fail `pnpm check`, naming every place, since one changed alone is a bug that compiles.
 
 ## Closeout

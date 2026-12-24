@@ -559,7 +559,7 @@
       "package": "packages/lint",
       "part": "src",
       "smell": "unknown",
-      "most": 41,
+      "most": 38,
       "approvedBy": "not approved yet: slice-023e's code, written before the list; made by cl-vk7 on 2026-12-24 for devalbo to look at"
     },
     {
