@@ -1,8 +1,8 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
-import type { StoreChoice } from "../adapters/folderPorts.ts";
-import type { Context } from "../adapters/ports.ts";
+import type { StoreChoice } from "#src/adapters/folderPorts.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   DALBO_RELAY,
@@ -23,17 +23,28 @@ import {
   sharedBaseOf,
   storeFolderSchema,
   storeWhereSchema,
+  type RelayPort,
 } from "dalbo-facts";
-import type { JudgedStore } from "../facts/layout/version.ts";
-import { StoreParityError } from "../facts/parity/gaps.ts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { StoreParityError } from "#src/facts/parity/gaps.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "dalbo-store-json";
 import { isForEveryCommand } from "dalbo-store-sqlite";
-import { closedAfter, refusedBy, slowOrConfig, logUnreadable } from "./store/refusals.ts";
-import { closesSaid } from "../facts/parity/bodyError.ts";
-import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
+import {
+  closedAfter,
+  refusedBy,
+  slowOrConfig,
+  logUnreadable,
+} from "#src/commands/store/refusals.ts";
+import { closesSaid } from "#src/facts/parity/bodyError.ts";
+import {
+  type JudgedWhere,
+  judgedFor,
+  stillCurrentBy,
+  StoreMovedOn,
+} from "#src/commands/store/judged.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
 
 /**
@@ -118,8 +129,11 @@ export interface Writer {
   readonly holds: readonly HeldStore[];
 }
 
+/** What of a writer says which stores its rows go into. */
+export type WriterStores = Pick<Writer, "kind" | "holds">;
+
 /** Where a command runs and as whom: its writer, its store folder, and its relay. */
-export interface Place extends Omit<Writer, "holds" | "kind"> {
+export interface Place extends Omit<Writer, keyof WriterStores> {
   readonly folder: StoreFolder;
   readonly relay: RelayAddress;
 }
@@ -259,9 +273,9 @@ export const writeTo = async (
 export const serveRelay = async (
   ctx: Context,
   from: FilePath,
-  port: Parameters<Context["facts"]["serveRelay"]>[1],
+  port: RelayPort,
   started: (address: RelayAddress) => void,
-): Promise<CommandResult<{ readonly port: typeof port }>> => {
+): Promise<CommandResult<{ readonly port: RelayPort }>> => {
   const root = await rootOf(ctx, from);
   if (!root.success) {
     return root;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { relayAddressSchema } from "../../../src/stores/relayAddress.ts";
 import {
   isNamed,
@@ -11,7 +12,7 @@ import { filePathSchema } from "../../../src/basics/paths.ts";
 import { RELAY_WITH_LOGIN, wsAt } from "../../../shared-test/rows/parts.ts";
 
 /** What's said of an address refused; undefined of one taken. */
-const said = (address: unknown) =>
+const said = (address: z.input<typeof relayAddressSchema>) =>
   relayAddressSchema.safeParse(address).error?.issues.map(({ message }) => message);
 
 describe("where a relay is (slice-012b, Design 10)", () => {

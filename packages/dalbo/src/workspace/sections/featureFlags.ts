@@ -4,7 +4,7 @@ import {
   sectionNameSchema,
   settingDoesFreeTextSchema,
   settingMayBeFreeTextSchema,
-} from "../config.contract.ts";
+} from "#src/workspace/config.contract.ts";
 
 /** What dalbo does or doesn't do yet, on or off (slice-012f, answer 1): each is retired once it's settled. */
 const featureFlagsShape = {

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { tagOf } from "../../../src/tags/tagOf.ts";
-import { storeSetupSchema, testTagSchema } from "../../../src/tags/tags.contract.ts";
+import { storeSetupSchema, TAG_GROUPS, testTagSchema } from "../../../src/tags/tags.contract.ts";
 
 /** The one list: each group's values, and one of each that isn't (slice-031f, TAG-01). */
 
+type Table = Readonly<Record<keyof typeof TAG_GROUPS, readonly unknown[]>>;
 const IDS = ["TX-02", "IMPORT-R9a", "LABEL-08c1", "LABEL-BUILD-01", "SCAN-REPO-11", "START-31b"];
 const TYPED = [
   "U-JOURNAL-TORN",
@@ -14,17 +15,17 @@ const TYPED = [
   "T-MANY",
   "C-A-1",
 ];
-const TAKEN: Readonly<Record<string, readonly string[]>> = {
+const TAKEN: Table = {
   slice: ["012d", "002a3a", "031"],
   "test-id": [...IDS, ...TYPED],
   command: ["sliks-tx", "poll", "commit-msg"],
   "test-type": ["unit", "property", "seams", "integration", "e2e", "stress"],
-  "test-phase": ["check+", "daily+", "by-hand"],
+  "test-phase": ["quick+", "check+", "daily+", "by-hand"],
   "blocked-by": ["slice-002e", "item-12"],
   flaky: ["unknown", "load", "timing", "order", "relay"],
   "store-setup": storeSetupSchema.options,
 };
-const REFUSED: Readonly<Record<string, readonly string[]>> = {
+const REFUSED: Table = {
   slice: ["12", "slice-012", "012D", ""],
   "test-id": ["tx-02", "TX", "U-1a", "02", "X-Y", "TX-02 "],
   command: ["sliks tx", "Poll", "--changed", "tx-"],
@@ -35,8 +36,10 @@ const REFUSED: Readonly<Record<string, readonly string[]>> = {
   "store-setup": ["sqlite", "trio", "with-sqlite:only"],
 };
 
-const pairs = (table: typeof TAKEN) =>
-  Object.entries(table).flatMap(([group, values]) => values.map((value) => `${group}:${value}`));
+const pairs = (table: Table) =>
+  Object.entries(table).flatMap(([group, values]) =>
+    values.map((value) => `${group}:${String(value)}`),
+  );
 
 describe("a tag", () => {
   it.each(pairs(TAKEN))("is taken: %s", (tag) => {

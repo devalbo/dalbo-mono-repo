@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "dalbo-store-json";
-import { CONFIG_FILE } from "../../../src/workspace/config.contract.ts";
-import { cli } from "../../helpers/cli.ts";
-import type { Fake } from "../../helpers/fakeContext.ts";
-import { countOf, ROOT, tx, txWorld } from "../../helpers/across/txWorld.ts";
+import { CONFIG_FILE } from "#src/workspace/config.contract.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { countOf, ROOT, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `CONFIG_INVALID` where slik pages render, and nowhere else (slice-012f, answer 1; cl-rv1's R11): a slik write and
@@ -16,19 +16,32 @@ const REFUSED = `dalbo: CONFIG_INVALID: config.json is wrong, `;
 const OFF =
   "  the slik pages are off: messages, inboxes and indexes aren't rendered (featureFlags.messagePages, config.json)";
 
-/** The trio at `ROOT`, slice-001 added, and the flags file holding `flags`. */
-const flagged = async (flags: unknown): Promise<Fake> => {
+/** The config's texts these cases are over: two that are right, and two that aren't. */
+const TEXTS = {
+  on: '{ "featureFlags": { "messagePages": true } }',
+  off: '{ "featureFlags": { "messagePages": false } }',
+  mistyped: '{ "featureFlags": { "messagePages": "off" } }',
+  wrong: "not the flags",
+};
+
+/** The trio at `ROOT`, slice-001 added, and the config holding the text of that name. */
+const flagged = async (flags: keyof typeof TEXTS): Promise<Fake> => {
   const fake = await txWorld("trio");
   await cli(fake, "slice", "add", "--name", "one");
-  fake.json.files.set(FILE, String(flags));
+  fake.json.files.set(FILE, TEXTS[flags]);
   return fake;
 };
 
 describe("CONFIG_INVALID where slik pages render (R11)", () => {
   it("refuses a slik write over a bad config, nothing written in any store", async () => {
-    const fake = await flagged("not the flags");
+    // Arrange
+    const fake = await flagged("wrong");
     const before = { rows: countOf(fake), files: new Map(fake.json.files) };
+
+    // Act
     const { code, printed } = await tx(fake, "hi", "--to", "cl-rv1");
+
+    // Assert
     expect(code).toBe(2);
     expect(printed[0]).toContain(REFUSED);
     expect(printed[0]).toContain("there's no copy of a right one; {} has everything");
@@ -36,7 +49,10 @@ describe("CONFIG_INVALID where slik pages render (R11)", () => {
   });
 
   it("refuses pages render, and --check, over a bad config", async () => {
-    const fake = await flagged('{ "featureFlags": { "messagePages": "off" } }');
+    // Arrange
+    const fake = await flagged("mistyped");
+
+    // Act, Assert
     for (const words of [
       ["pages", "render"],
       ["pages", "render", "--check"],
@@ -47,7 +63,10 @@ describe("CONFIG_INVALID where slik pages render (R11)", () => {
   });
 
   it("takes a slice's write and a read over the same file: the flags aren't read at the open", async () => {
-    const fake = await flagged("not the flags");
+    // Arrange
+    const fake = await flagged("wrong");
+
+    // Act, Assert
     expect((await cli(fake, "slice", "set", "slice-001", "--state", "building")).code).toBe(0);
     expect((await cli(fake, "slices")).code).toBe(0);
   });
@@ -55,7 +74,10 @@ describe("CONFIG_INVALID where slik pages render (R11)", () => {
 
 describe("pages render with the slik pages off (answer 1)", () => {
   it("says they're off, and a slik write with them off writes no slik page", async () => {
-    const fake = await flagged('{ "featureFlags": { "messagePages": false } }');
+    // Arrange
+    const fake = await flagged("off");
+
+    // Act, Assert
     expect((await tx(fake, "hi", "--to", "cl-rv1")).code).toBe(0);
     expect([...fake.json.files.keys()].filter((path) => path.includes("/sliks/"))).toEqual([]);
     const { code, printed } = await cli(fake, "pages", "render", "--check");
@@ -63,8 +85,13 @@ describe("pages render with the slik pages off (answer 1)", () => {
   });
 
   it("says nothing of them with them on", async () => {
-    const fake = await flagged('{ "featureFlags": { "messagePages": true } }');
+    // Arrange
+    const fake = await flagged("on");
+
+    // Act
     const { printed } = await cli(fake, "pages", "render", "--check");
+
+    // Assert
     expect(printed).not.toContain(OFF);
   });
 });

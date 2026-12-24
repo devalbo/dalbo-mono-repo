@@ -1,8 +1,8 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { Usage } from "../cli/words.ts";
-import type { Context } from "../adapters/ports.ts";
-import type { CommandContext } from "../workspace/configPorts.ts";
+import type { Usage } from "#src/cli/words.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { CommandContext } from "#src/workspace/configPorts.ts";
 import {
   type FilePath,
   StoreLocked,
@@ -14,20 +14,20 @@ import {
   type RepoId,
   repoIdSchema,
 } from "dalbo-facts";
-import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
-import { findRoot } from "../commands/repoRoot.ts";
-import type { CommandError, ErrorCode } from "../commands/result.ts";
-import { lockedError, unwritableError } from "../commands/store/refusals.ts";
-import { bodyError, closeErrorOf } from "../facts/parity/bodyError.ts";
+import type { Joined, Placed, Recording } from "#src/adapters/recordingPorts.ts";
+import { findRoot } from "#src/commands/repoRoot.ts";
+import type { CommandError, ErrorCode } from "#src/commands/result.ts";
+import { lockedError, unwritableError } from "#src/commands/store/refusals.ts";
+import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import { isForEveryCommand } from "dalbo-store-sqlite";
-import { authorOf } from "../commands/storeChoice.ts";
-import { workspaceConfigFrom } from "../workspace/configPlace.ts";
-import type { refuse } from "../cli/args.ts";
-import { ConfigInvalid } from "../workspace/workspaceConfig.ts";
+import { authorOf } from "#src/commands/storeChoice.ts";
+import { workspaceConfigFrom } from "#src/workspace/configPlace.ts";
+import type { refuse } from "#src/cli/args.ts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";
 import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
-import type { LockMeasure, MeasuresWaiting } from "./usage/lockTimings.contract.ts";
+import type { LockMeasure, MeasuresWaiting } from "#src/recording/usage/lockTimings.contract.ts";
 import { commandRow, type Ending, type Ran } from "./row.ts";
 
 /**
@@ -221,8 +221,10 @@ export const runRecorded = async <T>(
     code = await saidWhenHeldOff(inner, refuse, () => body(inner, asked, cwd, ran.usage));
     return code;
   } finally {
-    await run.ended(code, ctx.lockTimes.take()).catch((error: unknown) => {
+    try {
+      await run.ended(code, ctx.lockTimes.take());
+    } catch (error) {
       ctx.printError(shownWords(`dalbo: this command wasn't recorded: ${String(error)}`));
-    });
+    }
   }
 };

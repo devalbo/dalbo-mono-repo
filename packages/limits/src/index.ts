@@ -14,4 +14,9 @@ export {
 } from "./limits.ts";
 export type { LimitName, Limits, Most, Overrides } from "./limits.ts";
 export { limitOverrides, limitRules, packageFolderSchema, sharedLimitRules } from "./lint.ts";
+export { packagesIn } from "./folderSizes/sizes.ts";
+export { fileTextSchema, readJson } from "./ports.ts";
+export type { FileText, JsonRead, ListPaths, Ports, PortsAt, ReadText } from "./ports.ts";
+export { failing, folderPathSchema, passing, repoPathSchema } from "./report.ts";
+export type { CheckReport, FolderPath, RepoPath } from "./report.ts";
 export type { LimitOverride, LimitRules, PackageFolder, PackageLimits } from "./lint.ts";

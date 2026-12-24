@@ -20,12 +20,15 @@ import { path } from "../../helpers/fakeContext.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { tempFolder } from "dalbo-vitest-preset";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { wsAt, scratchFolder } from "dalbo-facts/shared-test";
 import { lockHolder } from "../../helpers/locks/lockHolder.ts";
 
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
+
 const NODE = toolSchema.parse(process.execPath);
-const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
+const args = (...raw: readonly unknown[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const HERE = path(tmpdir());
 
 describe("nodeProcesses", () => {

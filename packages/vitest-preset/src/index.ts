@@ -1,37 +1,55 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ViteUserConfig } from "vitest/config";
-import { ownRunFor, packageManifestSchema, unitFor } from "./preset.ts";
-import type { PackageManifest } from "./preset.ts";
+import { ownRunFor, packageManifestSchema, packageRootSchema, unitFor } from "./preset.ts";
+import type { OwnKind, PackageManifest, PackageRoot } from "./preset.ts";
+import { withWorkers } from "./pool/withWorkers.ts";
 
 /** The package's package.json, read by the preset's schema; a field it lacks is said by zod. */
-export const manifestIn = (root: string): PackageManifest =>
+export const manifestIn = (root: PackageRoot): PackageManifest =>
   packageManifestSchema.parse(JSON.parse(readFileSync(join(root, "package.json"), "utf8")));
 
 /** A package's `vitest.config.ts`: `export default packageConfig(import.meta.dirname);`. */
-export const packageConfig = (root: string): ViteUserConfig => unitFor(root, manifestIn(root));
+export const packageConfig = (given: unknown): ViteUserConfig => {
+  const root = packageRootSchema.parse(given);
+  return withWorkers(root, "unit", unitFor(root, manifestIn(root)));
+};
+
+const ownRun = (given: unknown, kind: OwnKind): ViteUserConfig => {
+  const root = packageRootSchema.parse(given);
+  return withWorkers(root, kind, ownRunFor(kind)(root));
+};
 
 /** A package's `vitest.integration.config.ts`, for its tests/integration. */
-export const packageIntegrationConfig = (root: string): ViteUserConfig =>
-  ownRunFor("integration")(root);
+export const packageIntegrationConfig = (root: unknown): ViteUserConfig =>
+  ownRun(root, "integration");
 
 /** A package's `vitest.property.config.ts`, for its tests/property. */
-export const packagePropertyConfig = (root: string): ViteUserConfig => ownRunFor("property")(root);
+export const packagePropertyConfig = (root: unknown): ViteUserConfig => ownRun(root, "property");
 
 /** A package's `vitest.seams.config.ts`, for its tests/seams: each port's fake and adapter held to one set of cases (slice-012f, answer 14). */
-export const packageSeamsConfig = (root: string): ViteUserConfig => ownRunFor("seams")(root);
+export const packageSeamsConfig = (root: unknown): ViteUserConfig => ownRun(root, "seams");
 
 export {
   coverageMinimumSchema,
   OWN_FOLDERS,
   packageManifestSchema,
+  packageRootSchema,
   settingsOf,
   setupFilesWith,
+  PROGRAM_LIMIT_HELD,
   TEMP_CLEANUP,
   TEST_TIMEOUT_MS,
   workspacePackageNameSchema,
 } from "./preset.ts";
-export type { CoverageMinimum, OwnKind, PackageManifest, WorkspacePackageName } from "./preset.ts";
+export type {
+  CoverageMinimum,
+  OwnKind,
+  PackageManifest,
+  PackageRoot,
+  WorkspacePackageName,
+} from "./preset.ts";
+export { withWorkers } from "./pool/withWorkers.ts";
 export { COVERAGE_FOLDER, testKindSchema, testReportOf } from "./reports.ts";
 export type { TestKind } from "./reports.ts";
 export { configFileSchema, DAILY_KINDS, DAILY_TASKS, kindOfConfig } from "./daily/kinds.ts";
@@ -46,10 +64,13 @@ export {
   timingsSchema,
 } from "./timings.ts";
 export type { StepName, Stopwatch, Timing, Timings } from "./timings.ts";
-export { removeTempFolders, tempFolder, tempPrefixSchema } from "./tempFolders.ts";
-export type { Remove, TempPrefix } from "./tempFolders.ts";
-export { firstSeed, generated, generatedAsync, seededRandom } from "./seeded.ts";
-export type { Random } from "./seeded.ts";
+export { removeTempFolders, tempFolder, tempPrefixSchema } from "./inTests/tempFolders.ts";
+export type { Remove, TempFolder, TempPrefix } from "./inTests/tempFolders.ts";
+export { PROGRAM_LIMIT_MS } from "./inTests/programLimit.ts";
+export { firstSeed, generated, generatedAsync, seededRandom } from "./inTests/seeded.ts";
+export type { Random } from "./inTests/seeded.ts";
+export { notOnceQuick } from "./quick/notOnceQuick.ts";
+export { spansIn } from "./quick/spans.ts";
 export { tagFaults } from "./tags/faults.ts";
 export { testRunOf } from "./tags/forVitest.ts";
 export { taggedInFeature } from "./tags/inFeature.ts";

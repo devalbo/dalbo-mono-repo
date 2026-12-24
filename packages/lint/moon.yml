@@ -1,0 +1,22 @@
+tags: ["library"]
+layer: "library"
+tasks:
+  # The real tools over the fixtures, so what they find of each is held (slice-023a, slice-023e).
+  integration:
+    command: "vitest"
+    args: ["run", "--config", "vitest.integration.config.ts"]
+    inputs:
+      [
+        "$DALBO_TEST_RUN",
+        "@group(sources)",
+        { project: "^", group: "sources" },
+        "bin/**/*",
+        "fixtures/**/*",
+        "tests/integration/**/*",
+        "tests/helpers/**/*",
+        "package.json",
+        "vitest.integration.config.ts",
+        "/packages/limits/bin/nodePorts.ts",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]

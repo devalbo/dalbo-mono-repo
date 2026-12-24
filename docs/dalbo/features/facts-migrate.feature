@@ -25,7 +25,7 @@ Feature: dalbo facts migrate
   Rule: Refused, nothing written
 
     # S12: a folder no dalbo has set up, refused as by any command.
-    @test-id:MIGRATE-01 @store-setup:each
+    @test-id:MIGRATE-01 @store-setup:each @test-phase:quick+
     Scenario: a store not set up
       Given the store hasn't been set up
       When I run "pnpm dalbo facts migrate --author devalbo"

@@ -1,16 +1,13 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { create, type VirtualFileSystem } from "node:vfs";
 import { afterEach, describe, expect, it } from "vitest";
-import { backupPathSchema } from "../../../../src/facts/layout/backup.ts";
-import { rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
-import { timestampSchema, storeFolderSchema } from "dalbo-facts";
-import {
-  type RebuiltStore,
-  reviewHashSchema,
-  type Steps,
-} from "../../../../src/facts/migrating/steps.ts";
-import { StoppingProvider } from "./stoppingProvider.ts";
+import { backupPathSchema } from "#src/facts/layout/backup.ts";
+import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
+import { timestampSchema, storeFolderSchema, fileTextSchema, filePathSchema } from "dalbo-facts";
+import { type RebuiltStore, reviewHashSchema, type Steps } from "#src/facts/migrating/steps.ts";
+import { callNumberSchema, StoppingProvider } from "./stoppingProvider.ts";
 
 /**
  * slice-022a, Design 2 in memory: `rebuild.ts`'s moves, the port's Node side, stopped at each of its
@@ -24,11 +21,13 @@ afterEach(() => {
   for (const mount of mounts.splice(0)) mount.unmount();
 });
 
+type OwnFile = "dalbo-db.sqlite-wal" | "dalbo-db.sqlite" | "dalbo-db-evolu/authors/devalbo.secret";
+
 /** A store's own files, as `rebuild.ts` moves them: SQLite's file and its log, Evolu's folder. */
-const OWN = {
+const OWN: Readonly<Record<RebuiltStore, readonly OwnFile[]>> = {
   sqlite: ["dalbo-db.sqlite-wal", "dalbo-db.sqlite"],
   evolu: ["dalbo-db-evolu/authors/devalbo.secret"],
-} satisfies Record<RebuiltStore, readonly unknown[]>;
+};
 
 const STEPS: Steps = {
   madeAt: timestampSchema.parse("2026-12-16T00:00:00.000Z"),
@@ -46,7 +45,7 @@ const folderWith = async (store: RebuiltStore) => {
   mounts.push(mount);
   const home = join(mount.mountPoint, "home");
   const folder = storeFolderSchema.parse(join(home, "store"));
-  const importing = join(folder, "dalbo-store-importing");
+  const importing = filePathSchema.parse(join(folder, "dalbo-store-importing"));
   for (const [at, word] of [
     [folder, "old"],
     [importing, "new"],
@@ -58,7 +57,11 @@ const folderWith = async (store: RebuiltStore) => {
   }
   writeFileSync(join(folder, "dalbo-store.json"), "the config");
   // node:vfs at 26.14.0 writes a Buffer and refuses a bare Uint8Array: the zips given as Buffers.
-  const made = { oldZip: Buffer.from("old zip"), newZip: Buffer.from("new zip"), review: "r" };
+  const made = {
+    oldZip: Buffer.from("old zip"),
+    newZip: Buffer.from("new zip"),
+    review: fileTextSchema.parse("r"),
+  };
   await rebuildingIn(folder).write({ ...made, steps: STEPS });
   const aside = backupPathSchema.parse(join(home, "backups", "aside"));
   const moves = () => rebuildingIn(folder).moves({ store, aside });
@@ -66,10 +69,9 @@ const folderWith = async (store: RebuiltStore) => {
 };
 
 type Places = Pick<Awaited<ReturnType<typeof folderWith>>, "folder" | "importing" | "aside">;
-type At = Places[keyof Places];
 
 /** What's in `at` of the store's own files: all old, all new, none, or a mix. */
-const wholeAt = (at: At, store: RebuiltStore) => {
+const wholeAt = (at: Places[keyof Places], store: RebuiltStore) => {
   const words = new Set(
     OWN[store].map((name) =>
       existsSync(join(at, name)) ? readFileSync(join(at, name), "utf8") : "none",
@@ -81,7 +83,7 @@ const wholeAt = (at: At, store: RebuiltStore) => {
 /** Each of the store's files not found where it may be: old in the folder or aside, new in importing or the folder. */
 const lostIn = (places: Places, store: RebuiltStore) =>
   OWN[store].flatMap((name) => {
-    const at = (where: At) =>
+    const at = (where: Places[keyof Places]) =>
       existsSync(join(where, name)) ? readFileSync(join(where, name), "utf8") : "none";
     const old = [at(places.folder), at(places.aside)].includes("old");
     const fresh = [at(places.importing), at(places.folder)].includes("new");
@@ -126,22 +128,25 @@ const EXPECTED = {
     "rename dalbo-store-importing/dalbo-db-evolu: partway",
     "rmdir store/dalbo-store-importing: the new store",
   ],
-} satisfies Record<RebuiltStore, readonly unknown[]>;
+};
 
 describe.each(["sqlite", "evolu"] as const)(
   "slice-022a, Design 2: %s's moves stopped at each writing call",
   (store) => {
     it("each stop's outcome named; never old and new mixed, nothing lost; the next run finishes", async () => {
+      // Arrange
       const clean = await folderWith(store);
       clean.provider.stopAt(null);
       await clean.moves();
       const calls = [...clean.provider.writes];
-      const table: unknown[] = [];
+      const table: ShownWords[] = [];
+
+      // Act, Assert
       for (const [index, call] of calls.entries()) {
         const run = await folderWith(store);
-        run.provider.stopAt(index + 1);
+        run.provider.stopAt(callNumberSchema.parse(index + 1));
         await expect(run.moves(), call).rejects.toThrow("stopped");
-        table.push(`${call}: ${namedOf(run, store)}`);
+        table.push(shownWords(`${call}: ${namedOf(run, store)}`));
         expect(outcomeOf(run, store), call).not.toMatch(/half \([^)]*new[^)]*old[^)]*\)/u);
         expect(lostIn(run, store), call).toEqual([]);
         run.provider.stopAt(null);

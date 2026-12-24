@@ -5,8 +5,8 @@ import { STORE_FILES } from "dalbo-facts";
 import { type DocString, Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { rootOf } from "../../../helpers/jsonStoreHeld.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 
 /** `config.json`'s steps (slice-043): edited by hand, as devalbo does it, at any point of a scenario. */
 
@@ -26,7 +26,7 @@ Given("config.json's copy is put back by hand", async (world: Scenario) => {
   await copyFile(world.path(join("store", STORE_FILES.configBackup)), configOf(world));
 });
 
-Then(/^stderr says "(.+)" once$/u, (world: Scenario, words: unknown) => {
+Then(/^stderr says "(.+)" once$/u, (world: Scenario, words: z.input<typeof wordsSchema>) => {
   const said = wordsSchema.parse(words);
   const saying = world.ran.stderr.split("\n").filter((line) => line.includes(said));
   expect(saying, world.ran.stderr).toHaveLength(1);

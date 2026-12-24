@@ -2,12 +2,12 @@ import { lineBreak, message } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { JournalLeft } from "dalbo-store-json";
-import type { ParityGap, StoreParityError } from "../facts/parity/gaps.ts";
+import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import { StoreWriteError, whyOf, type HeldStore } from "dalbo-facts";
 import { type CommandResult, failed } from "./result.ts";
 import type { Writer } from "./storeAccess.ts";
-import { suggested } from "../catalog/said.ts";
-import { ConfigInvalid } from "../workspace/workspaceConfig.ts";
+import { suggested } from "#src/catalog/said.ts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /** What a command says when its stores differ, or one didn't take its write, and what to do. */
 
@@ -19,11 +19,15 @@ export const storesSaid = (stores: readonly HeldStore[]): ShownWords =>
  * A row as a refusal names it: its kind, its slice where it has one, and its id's start
  * (slice-003a2a, V22: a row with no slice is named by its kind and id, never `undefined`).
  */
-export const rowWords = (type: unknown, fact: object, id: unknown): ShownWords => {
+export const rowWords = (
+  type: ParityGap["type"],
+  fact: ParityGap["fact"],
+  id: ParityGap["id"],
+): ShownWords => {
   const ofSlice = OF_A_SLICE.safeParse(fact);
-  const [kind, short] = [String(type), String(id).slice(0, 8)];
+  const short = id.slice(0, 8);
   return shownWords(
-    ofSlice.success ? `${kind} ${ofSlice.data.sliceId} ${short}` : `${kind} ${short}`,
+    ofSlice.success ? `${type} ${ofSlice.data.sliceId} ${short}` : `${type} ${short}`,
   );
 };
 

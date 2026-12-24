@@ -5,6 +5,7 @@ import {
   type DevCheckProblems,
   type DevCheckType,
   devCheckTypeSchema,
+  makesWholeSchema,
 } from "./devCheck.contract.ts";
 
 /** The checks by name, and every way their list, the root's scripts and moon's files disagree (slice-038a, Design 2, 3 and 8). */
@@ -22,18 +23,18 @@ const FULL = [
   { script: "check", other: "check:all", right: "scenarios", wrong: "scenarios-whole" },
   { script: "check:all", other: "check", right: "scenarios-whole", wrong: "scenarios" },
 ] as const;
-const MAKES_WHOLE = ["--force", "DALBO_TEST_RUN=whole"] as const;
 
 const isCheck = (found: Found): boolean => devCheckTypeSchema.safeParse(found).success;
 const checksIn = (found: readonly Found[]): ReadonlySet<DevCheckType> =>
   new Set(found.flatMap((one) => devCheckTypeSchema.safeParse(one).data ?? []));
 
 const wrongNames = ({ scripts, tasks }: Names): readonly DevCheckProblem[] => [
-  ...(["check", "check:all", "daily", "stress"] as const satisfies readonly Script[]).flatMap(
-    (script) =>
-      scripts[script]
-        .filter((found) => !isCheck(found))
-        .map((found) => ({ is: "script-names-no-check", script, found }) as const),
+  ...(
+    ["check", "check:all", "daily", "stress", "quick"] as const satisfies readonly Script[]
+  ).flatMap((script) =>
+    scripts[script]
+      .filter((found) => !isCheck(found))
+      .map((found) => ({ is: "script-names-no-check", script, found }) as const),
   ),
   ...[...new Set(tasks)]
     .filter((found) => !isCheck(found))
@@ -92,9 +93,9 @@ export const devCheckProblems: DevCheckProblems = (names) => {
     ...wrongNames(names),
     ...lost(names),
     ...apart(names),
-    ...MAKES_WHOLE.filter((without) => !words.includes(without)).map(
-      (without) => ({ is: "all-without", without }) as const,
-    ),
+    ...makesWholeSchema.options
+      .filter((without) => !words.includes(without))
+      .map((without) => ({ is: "all-without", without }) as const),
     ...moved(names),
     ...names.otherMoonScripts.map((script) => ({ is: "script-not-looked-at", script }) as const),
   ];

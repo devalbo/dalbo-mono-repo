@@ -7,6 +7,7 @@ import {
   type DeclareSection,
   settingNameSchema,
   settingShownSchema,
+  type SettingStanding,
 } from "./config.contract.ts";
 
 /**
@@ -74,21 +75,19 @@ const wrongAlone = <Shape extends z.ZodRawShape>(
 };
 
 /** What's wrong with settings each right alone: held to one another, those not in the file as shipped. */
-const wrongTogether = <Shape extends z.ZodRawShape>(
-  { name, schema }: ConfigSection<Shape>,
-  settings: unknown,
-): ConfigShown["problems"] => {
-  const read = schema.safeParse(settings);
-  return read.success
+const wrongTogether = (
+  section: Extract<ConfigShown["problems"][number], { is: "not-together" }>["section"],
+  read: z.ZodSafeParseResult<object>,
+): ConfigShown["problems"] =>
+  read.success
     ? []
     : [
         {
           is: "not-together",
-          section: name,
+          section,
           why: whyWrong(new z.ZodError(read.error.issues), false),
         },
       ];
-};
 
 export const declared: DeclareSection = (section) => {
   noneFilledIn(section);
@@ -106,18 +105,18 @@ export const declared: DeclareSection = (section) => {
       const settings = Object.fromEntries(
         [...shipped].map(([key, value]) => [key, given.has(key) ? given.get(key) : value]),
       );
+      const now = schema.safeParse(settings);
       const alone = wrongAlone(section, read.data);
       const problems = alone.some(({ is }) => is === "wrong")
         ? alone
-        : [...alone, ...wrongTogether(section, settings)];
-      const now = schema.safeParse(settings);
-      const standing = keysOf(schema.shape).map((key) => ({
+        : [...alone, ...wrongTogether(name, now)];
+      const standing = keysOf(schema.shape).map((key): SettingStanding => ({
         name: settingNameSchema.parse(`${name}.${key}`),
         about: about[key],
         shipped: shownOf(shipped.get(key)),
         now: {
           shown: shownOf(settings[key]),
-          from: given.has(key) ? ("file" as const) : ("shipped" as const),
+          from: given.has(key) ? "file" : "shipped",
         },
         comesTo: now.success ? (comesTo?.[key]?.(now.data) ?? null) : null,
       }));

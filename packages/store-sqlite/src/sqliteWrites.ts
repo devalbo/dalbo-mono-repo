@@ -12,6 +12,7 @@ import {
   checkKept,
   writtenOf,
   StoreWriteError,
+  type HeldWrite,
 } from "dalbo-facts";
 import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
 
@@ -34,14 +35,14 @@ const insert = (
   author: Agent | null,
   fields: object,
 ): boolean => {
-  const row = new Map<string, unknown>([...Object.entries(fields), ["id", id], ["author", author]]);
+  const row = { ...fields, id, author };
   const columns = Object.entries(getTableColumns(table));
   const names = sql.join(
     columns.map(([, column]) => sql.identifier(column.name)),
     sql`, `,
   );
   const values = sql.join(
-    columns.map(([key, column]) => sql`${column.mapToDriverValue(row.get(key) ?? null)}`),
+    columns.map(([key, column]) => sql`${column.mapToDriverValue(Reflect.get(row, key) ?? null)}`),
     sql`, `,
   );
   const result = db.run(
@@ -82,7 +83,7 @@ export const heldWrites = <S extends FactSchemas<S>>(
   insertAll: (rows: readonly Inserted<S>[]) => FactId[],
   within: () => <R>(body: () => Promise<R>) => Promise<R>,
   author: Agent | null,
-): Pick<SqliteStore<S>, "writeHeld" | "keepHeld"> => {
+): Pick<SqliteStore<S>, HeldWrite> => {
   const held = (rows: readonly Inserted<S>[], then: () => Promise<void>) =>
     within()(async () => {
       const ids = insertAll(rows);

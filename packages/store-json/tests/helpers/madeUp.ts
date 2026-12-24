@@ -1,5 +1,6 @@
 import { idOf, rawRowOf } from "dalbo-facts/shared-test";
 import { type FileText, fileTextSchema } from "dalbo-facts";
+import type { z } from "zod";
 import {
   type PagePath,
   pagePathSchema,
@@ -19,10 +20,13 @@ import { everyPageOf, renderingOf } from "../../shared-test/rendering.ts";
 /** The line a made-up page begins with, which the write check asks of a file there. */
 export const MADE_UP_LINE = "Made up for a test, never by hand.";
 
-export const slicePage = (slice: unknown): PagePath =>
-  pagePathSchema.parse(`slices/${String(slice)}/slice.md`);
-export const messagePage = (writer: unknown, number: unknown): PagePath =>
-  pagePathSchema.parse(`sliks/by-${String(writer)}/msg-${String(number)}.md`);
+/** A part of a made-up page's path, before the path is parsed: a slice, a writer or a number. */
+type Part = z.input<typeof pagePathSchema>;
+
+export const slicePage = (slice: Part): PagePath =>
+  pagePathSchema.parse(`slices/${slice}/slice.md`);
+export const messagePage = (writer: Part, number: Part): PagePath =>
+  pagePathSchema.parse(`sliks/by-${writer}/msg-${number}.md`);
 
 /** A fact as the store holds it: who wrote it, and its id. */
 const held = (
@@ -33,7 +37,7 @@ const held = (
   const typed = { ...fact, type };
   return { ...typed, id: idOf(typed, author), author };
 };
-const message = (number: unknown): PageRow =>
+const message = (number: 1 | 6): PageRow =>
   held(
     "slikWritten",
     rawRowOf("slikWritten", { writtenByAgent: "cl-vk7", slikNumber: number }),
@@ -52,8 +56,8 @@ const slice = (fields: Parameters<typeof rawRowOf>[1]): PageRow =>
 
 export const SLICE_001 = slicePage("slice-001");
 export const SLICE_002 = slicePage("slice-002");
-export const MESSAGE_1 = messagePage("cl-vk7", 1);
-export const MESSAGE_6 = messagePage("cl-vk7", 6);
+export const MESSAGE_1 = messagePage("cl-vk7", "1");
+export const MESSAGE_6 = messagePage("cl-vk7", "6");
 
 /** Rows that make those four pages, a page each. */
 export const MADE_UP_ROWS: readonly PageRow[] = [
@@ -73,7 +77,8 @@ const pageOf = (row: PageRow, all: readonly PageRow[]): readonly PagePath[] => {
           `sliks/answers/by-${String(to["writtenByAgent"])}/msg-${String(to["slikNumber"])}.md`,
         ),
       );
-  if (row["type"] === "slikWritten") return [messagePage(row["writtenByAgent"], row["slikNumber"])];
+  if (row["type"] === "slikWritten")
+    return [messagePage(String(row["writtenByAgent"]), String(row["slikNumber"]))];
   return typeof row["sliceId"] === "string" ? [slicePage(row["sliceId"])] : [];
 };
 

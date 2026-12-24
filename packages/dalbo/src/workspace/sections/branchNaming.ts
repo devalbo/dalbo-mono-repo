@@ -5,7 +5,7 @@ import {
   settingDoesFreeTextSchema,
   settingMayBeFreeTextSchema,
   settingShownSchema,
-} from "../config.contract.ts";
+} from "#src/workspace/config.contract.ts";
 
 /**
  * This repo's branch kinds, and the rules that say a branch's kind by its name: tried in order, the first that matches,

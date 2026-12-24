@@ -1,12 +1,12 @@
 import { merge, object, or, withDefault } from "@optique/core";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
-import { commandOf, flagOf, nameOf } from "../catalog/parsers.ts";
-import { PASSED, settle } from "../cli/args.ts";
-import { author, writeOf } from "../cli/sliceCli.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import { commandOf, flagOf, nameOf } from "#src/catalog/parsers.ts";
+import { PASSED, settle } from "#src/cli/args.ts";
+import { author, writeOf } from "#src/cli/sliceCli.ts";
 import type { PageFound } from "dalbo-store-json";
-import { recorded } from "../recording/recorded.ts";
-import { WHY } from "../recording/why.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
 import { type Rendered, renderPages } from "./render.ts";
 
 /** `--check`'s exit when a page is missing or stale: found, not refused (Design 7). */
@@ -25,9 +25,9 @@ const countsOf = (
 ): ShownWords =>
   shownWords(
     kinds
-      .map((kind) => [kind, pages.filter(({ found }) => found === kind).length] as const)
-      .filter(([kind, count]) => always.includes(kind) || count > 0)
-      .map(([kind, count]) => `${String(count)} ${kind}`)
+      .map((kind) => ({ kind, count: pages.filter(({ found }) => found === kind).length }))
+      .filter(({ kind, count }) => always.includes(kind) || count > 0)
+      .map(({ kind, count }) => `${String(count)} ${kind}`)
       .join(", "),
   );
 

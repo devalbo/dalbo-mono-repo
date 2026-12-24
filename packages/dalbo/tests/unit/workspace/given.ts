@@ -1,4 +1,4 @@
-import { timestampSchema } from "dalbo-facts";
+import { type fileTextSchema, timestampSchema } from "dalbo-facts";
 import { z } from "zod";
 import {
   type ConfigFileFound,
@@ -7,8 +7,8 @@ import {
   sectionNameSchema,
   settingAboutSchema,
   settingShownSchema,
-} from "../../../src/workspace/config.contract.ts";
-import { declared } from "../../../src/workspace/declared.ts";
+} from "#src/workspace/config.contract.ts";
+import { declared } from "#src/workspace/declared.ts";
 
 /**
  * Three sections of the tests' own, since the flag there is today is to be retired (slice-043): one whose settings are held
@@ -52,13 +52,14 @@ const kinds: ConfigSection<typeof kindsShape> = {
 export const SECTIONS = [declared(waiting), declared(pages), declared(kinds)];
 
 /** A file there, holding this text. */
-export const holding = (text: unknown): ConfigFileFound =>
+export const holding = (text: z.input<typeof fileTextSchema>): ConfigFileFound =>
   configFileFoundSchema.parse({
     is: "text",
     text,
     writtenAt: timestampSchema.parse("2026-12-23T18:20:00.000Z"),
   });
 /** The same, of a value written as JSON. */
-export const written = (value: unknown): ConfigFileFound => holding(JSON.stringify(value));
+export const written = (value: z.input<ReturnType<typeof z.json>>): ConfigFileFound =>
+  holding(JSON.stringify(value));
 export const ABSENT = configFileFoundSchema.parse({ is: "absent" });
 export const NOT_READ = configFileFoundSchema.parse({ is: "not-read", why: "EACCES" });

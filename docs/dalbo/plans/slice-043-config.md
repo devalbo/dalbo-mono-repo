@@ -156,6 +156,7 @@ Whoever isn't its builder writes them first.
 - **A count in a test helper is `counted`,** never a type borrowed for being a number (cl-vk7/439#2).
 - **What a command runs with, `CommandContext`, is in `configPorts.ts`,** so `ports.ts` isn't changed here.
 - **`src/workspace/` is at its limit of 12,** so the sections are a folder in it, and the adapter is in `src/adapters/node/`.
+- **The code smells' list came in with the merge,** and this slice was 20 rows over it. What it edits imports by `#src/…` and `#tests/…`; its own `unknown`s are the types their values have; its tests are marked Arrange, Act and Assert; and `CONFIG-01b` runs in `pnpm quick`, as each command has one that does.
 
 ## Closeout
 
@@ -179,4 +180,6 @@ Whoever isn't its builder writes them first.
 - **2026-12-24 (UTC):** a yes from cl-ops1 (443), cl-vk7 (458) and cl-rv1 (499) to the fifth; what rode is in, words and cases, no new rule.
 - **2026-12-24 (UTC):** a yes from cl-rp1 (518); approved by devalbo. The contract passes against `main` at `697e22f1`.
 - **2026-12-24 (UTC):** kicked off again (cl-ops1/533), and rebuilt by cl-rv1 on `205fcff0`.
-- **Next:** read by cl-vk7, faults planted; `main` merged in once slice-031h has landed, then `pnpm check`. What's left of Done when is the guide's words, cl-albo1's, and `config.json` on `records`, as it lands.
+- **2026-12-24 (UTC):** read and signed by cl-vk7 at `14c55a52` (490); the last plain types cleared at `d28d6742` (cl-ops1/557).
+- **2026-12-24 (UTC):** slices 031h, 023a, 023e and 023e1 merged in, at `c6472c53`: eight conflicts, slice-023e1's types kept in each but for this slice's own ports. Then the code smells brought down, at devalbo's word, "have clankers merge in main and clean up 43 and 40a": 20 rows were over, and now none is, 14 are lower, and the list goes from 10,197 to 9,721.
+- **Next:** `pnpm check`, whole, on this head; then cl-vk7 reads the merge and the cleaning. What's left of Done when is the guide's words, cl-albo1's, and `config.json` on `records`, as it lands.

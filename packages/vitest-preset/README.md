@@ -13,17 +13,45 @@ measure, into `.check/coverage/`. **Only unit tests count toward coverage.** Eve
 `packageIntegrationConfig` for `tests/integration/`, `packagePropertyConfig` for `tests/property/`. Each run writes a JSON report of its tests to `.check/numbers/<kind>-tests.json`, which the dailies
 count by kind.
 
-**No test may be expected to fail** (slice-031a; `expectedFailures.ts`): every run asks Vitest of each test it collected, and one
+**No test may be expected to fail** (slice-031a; `src/expected/expectedFailures.ts`): every run asks Vitest of each test it collected, and one
 marked, by `it.fails`, an option, or its `describe`'s, skipped or not, fails the run, named with its file.
+
+**A test skipped where it's written says why by a tag** (slice-040; `src/expected/writtenOff.ts`): one skipped or `todo`, by its own
+name, an option or its `describe`'s, fails the run unless it has a tag the run is told to skip, as `blocked-by:`. A run asked
+for some of its tests, by a name, a line or a tag, isn't held to it, since Vitest gives those left out the same mode. **None is
+marked `only`:** `allowOnly` is false for every run.
 
 A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why.
 
 **A test's temp folder** is `tempFolder("<prefix>-")`: made under the system's temp folder, and removed at its file's end by
-`tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
+`inTests/tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
 fails the file, saying which. **A run's own setup files are added to it,** never put in its place: `settingsOf` adds them, and a run with
 `projects` of its own gives each `setupFilesWith(…)` (slice-031a). The lint refuses `mkdtemp` in a package's `tests/` (slice-022a, A13). **A test's own
 timings:** `stopwatch()` times each step it's given, and `keepTimings` writes them to `.check/numbers/timings/<file>.json`,
 a file per test file, never asserted on (slice-022a, Designs 1 and 4).
+
+**Every run's workers come from one pool, the machine's** (slice-031h; `src/pool/`, from bfg-mono-repo's): `withWorkers` lays them
+over a config, in `packageConfig` and the others here, and in dalbo's scenarios' and stress's configs. A worker is a small file in
+`~/.dalbo/machine/workers-1/`, naming the process that has it, so a killed run's are free again; all of `~/.dalbo/machine/` can be
+deleted at any time. A suite asks by its usual time, its test files' times summed from its last whole run that passed, kept in
+`.check/numbers/<kind>-usual.json`; what each file takes to start isn't in it. A short one never waits, and has one worker at least. A
+long one waits a tenth of its usual time for all it wants, then for its least, however long, and each minute says who holds them. One
+with no usual time yet waits for its least alone. A run of part of a suite, a file or a `-t`, neither sets that time nor goes by it:
+it takes up to a long suite's least, and never waits. None asks for more than its files. It keeps what it starts with, and says it:
+`4 of 13 workers`. Only a run about to run its tests claims: not `pnpm tests:list`, knip, a Vitest a test starts, or one left watching, as a plain `vitest` is only in a person's terminal. `--maxWorkers=` typed is
+what Vitest goes by, and the most the run claims, as for `pnpm stress`.
+
+- **The machine's settings,** `~/.dalbo/settings.json`, `{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }`: the pool's share of the
+  cores, 95 with no file; and the most it ever holds, if it's given.
+- **The workspace's,** `check-workers.json` at the root: `longFromSeconds` and `leastForLong`, and `maxWorkersAllowed`, if it's given, the
+  most all this repo's worktrees hold at once. It's in no task's inputs, on purpose: workers change how long a suite takes, not
+  what it shows.
+- Either one wrong fails the run, naming the file. The pool's own fault, as a home that can't be written, fails none: it says why, and
+  Vitest picks its own number.
+
+**A test that starts a program has a minute at least** (slice-031h; `src/inTests/programLimit.ts`): one with less is refused as it
+starts it, by name. `vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS })` gives a file's tests the minute. A program started in a hook, or
+by `exec` through `promisify`, isn't seen, so those are for review.
 
 **Property tests' seed:** `generated(cases, check)` runs a check a case a seed, from `DALBO_SEED` or 1, and names the seed
 that fails, so `DALBO_SEED=<seed>` runs it first; `generatedAsync` for a check that waits; `seededRandom` alone. A package
@@ -36,16 +64,36 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   filter: `npx vitest run --tagsFilter 'slice:012d'`, `'test-id:TX-02*'`, `'slice:012d && !test-id:TX-02'`. To see what's
   skipped, `npx vitest list --tagsFilter 'blocked-by:*'`; a skipped test that a `shared-test/` declares isn't shown.
 - **A tag can stop a test:** `blocked-by:` anything and `test-phase:by-hand` never run, and `test-phase:daily+` and
-  `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `whole`, or
-  `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
+  `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `quick`,
+  `whole`, or `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
 - **The checks are one list,** `DEV_CHECK_TYPES` (`src/daily/devCheck.contract.ts`): in code a check is named by
   `devCheck("coverage")`, and a word that isn't in the list doesn't compile. `dev-checks.json` at the root is where each
   runs, by moon's files, written by `pnpm dev-checks:write`: a package gone from a check is a line in its
   diff. A package's task that only adds inputs to a shared one doesn't count, as moon runs nothing for it once the tag is
   lost, and passes (slice-038a).
+- **`pnpm quick` is what a change is likeliest to break** (`bin/quick.ts`, slice-031g): every static check, the unit tests of the packages
+  changed since `main`, one ordinary scenario for each command, and each edited test by itself. **What uses a changed package is tested
+  only where its contract changed:** its types, what its entry exports by value, its `shared-test/` and its migrations. That's in moon's graph,
+  `.moon/tasks/quick.yml`: `contract` writes one hash, `.check/contract.sum`, and `quick-unit` waits for it by `cacheStrategy: "outputs"`.
+  - It never says it passed, and names what it left out: `pnpm check` runs all of it. The same types behaving differently, as a list in
+    another order, is what it can't see.
+  - **A command has one scenario tagged `@test-phase:quick+`,** its ordinary use, and one that writes reads back what it wrote. `test-tags`
+    refuses a command with none, or with two.
+  - Its runs are kept in `.check/numbers/quick-runs.jsonl`, for how long it usually takes, and moon's whole output in `quick.log` beside it.
 - **The daily's kinds are one list,** `DAILY_KINDS`, each with its moon task in `DAILY_TASKS` (`src/daily/kinds.ts`): a kind
   joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
   whose kind isn't there fails a test.
+- **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
+  `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, and the seven smells, at their
+  own numbers and never in tests. It prints one JSON object, `dailyLintCountsSchema`, and exits 0 whatever it counted; 2, with nothing on
+  stdout, where oxlint couldn't run, or ran another number of rules than the list has. A rule joins by its name in
+  `src/daily/lintCounts/dailyRules.ts`, under `DESIGN`, counted by folder, or `LAYOUT`, counted as one number; its settings,
+  if it has any, are in `bfgBase.ts` beside it. An upgrade of oxlint with a new rule of bfg's categories fails a test until it's
+  there, or left out with why.
+- **`pnpm dead-code`** (`bin/deadCode.ts`, slice-023c) is the daily's list of what nothing uses, files, exports, types and
+  dependencies, and of what only a test uses, by knip run twice. It prints one JSON object, `deadCodeDailySchema`, and exits 0 whatever it
+  found; 2, with nothing on stdout, where knip couldn't run. What knip can't see has its line in the root's `knip.jsonc`, with why. A file under a
+  package's `tests/` that nothing imports isn't listed: each counts as one that's run.
 - **`featureTags`,** a plugin put after quickpickle's, gives a feature's scenarios their tags and their own lines, so
   `a.feature:34` runs that one. `tagsOfFeatures` is their list.
 - **`tagFaults` and `tagsReport`** are the check, run by dalbo's `test-tags` task over every package's tests: a tag not in the

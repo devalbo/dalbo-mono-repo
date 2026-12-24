@@ -1,7 +1,7 @@
 import { JUST_BUILT } from "./judged.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { type Context } from "../../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -11,23 +11,23 @@ import {
   type StoreFolder,
   type LockHold,
 } from "dalbo-facts";
-import { checkedZip, type Manifest } from "../../facts/export/manifest.ts";
-import type { ZipName } from "../../facts/export/zip.ts";
-import type { Importing } from "../../facts/layout/make.ts";
-import { type Asked, type InitStore, keptBy, setUpFor } from "../../facts/layout/setUp.ts";
-import { madeStoreOf, type StoreSeen } from "../../facts/layout/version.ts";
-import type { StoreConfig } from "../../facts/layout/config.ts";
+import { checkedZip, type Manifest } from "#src/facts/export/manifest.ts";
+import type { ZipName } from "#src/facts/export/zip.ts";
+import type { Importing } from "#src/facts/layout/make.ts";
+import { type Asked, type InitStore, keptBy, setUpFor } from "#src/facts/layout/setUp.ts";
+import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { jsonFilesAt, type JsonRoot, type PageOf } from "dalbo-store-json";
-import { optionNamed, suggested } from "../../catalog/said.ts";
-import { askedFor } from "./init/asked.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
-import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
-import { builtKindOf } from "../storeChoice.ts";
+import { optionNamed, suggested } from "#src/catalog/said.ts";
+import { askedFor } from "#src/commands/store/init/asked.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
+import { builtKindOf } from "#src/commands/storeChoice.ts";
 import { type Building, differing, kindFilesOf } from "./export.ts";
 import { olderRowsOf, rowsOf, type RowsRead, type ZipRows } from "./importRows.ts";
 import { rewriterOf } from "./migrate.ts";
-import { REWRITES } from "../../facts/migrating/steps.ts";
-import { FEATURE_FLAGS } from "../../workspace/sections/featureFlags.ts";
+import { REWRITES } from "#src/facts/migrating/steps.ts";
+import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { slowRefused } from "./refusals.ts";
 
 /**
@@ -199,9 +199,7 @@ const importUnderLock = async (
     entry.type === JSONL_FS ? [{ root: entry.config.root, version: entry.version }] : [],
   );
   // its pages read this flag last, so a wrong config.json at the root is refused before anything's built (slice-043)
-  if (json !== null) {
-    await ctx.facts.configAt({ root: json.root, folder: place.folder }).read(FEATURE_FLAGS);
-  }
+  if (json !== null) await ctx.facts.configAt({ ...place, root: json.root }).read(FEATURE_FLAGS);
   const importing = await ctx.facts.importing(place.folder, json);
   let changed;
   try {

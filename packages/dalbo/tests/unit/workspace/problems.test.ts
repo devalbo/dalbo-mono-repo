@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judge } from "../../../src/workspace/judge.ts";
+import { judge } from "#src/workspace/judge.ts";
 import { ABSENT, holding, NOT_READ, SECTIONS, written } from "./given.ts";
 
 /** CONFIG-02 (slice-043): each way the file can be wrong, by name, and what each setting is where it's right. */
@@ -17,6 +17,7 @@ const settingsOf = (file: ReturnType<typeof written>) =>
 
 describe("CONFIG-02: a file that's right", () => {
   it("has its own settings from the file, and every other as shipped", () => {
+    // Act, Assert
     expect(settingsOf(written({ testWaiting: { looks: 5 } }))).toEqual({
       "testWaiting.looks": ["5", "file", "150 s"],
       "testWaiting.everySeconds": ["30", "shipped", null],
@@ -26,25 +27,31 @@ describe("CONFIG-02: a file that's right", () => {
   });
 
   it("says a setting is from the file though it's set as it's shipped", () => {
+    // Act, Assert
     expect(settingsOf(written({ testPages: { shown: true } }))).toMatchObject({
       "testPages.shown": ["true", "file", null],
     });
   });
 
   it("says what one comes to by another that's set, itself as shipped", () => {
+    // Act, Assert
     expect(settingsOf(written({ testWaiting: { everySeconds: 10 } }))).toMatchObject({
       "testWaiting.looks": ["3", "shipped", "30 s"],
     });
   });
 
   it("replaces a setting that's an object whole, never merged", () => {
+    // Act, Assert
     expect(settingsOf(written({ testKinds: { known: { main: false } } }))).toMatchObject({
       "testKinds.known": ['{"main":false}', "file", null],
     });
   });
 
   it("says what's shipped beside what's set, and what each setting is", () => {
+    // Act
     const { settings } = shownOf(written({ testWaiting: { looks: 5 } }));
+
+    // Assert
     expect(settings[0]).toMatchObject({
       name: "testWaiting.looks",
       shipped: "3",
@@ -101,17 +108,24 @@ const FAULTS = [
 
 describe("CONFIG-02: a file that's wrong, each of the six ways", () => {
   it.each(FAULTS)("%s", (_which, file, problem, words) => {
+    // Act
     const { problems } = shownOf(file);
+
+    // Assert
     expect(problems).toEqual([expect.objectContaining(problem)]);
     expect(JSON.stringify(problems)).toContain(words);
   });
 
   it("gone, where there's a backup", () => {
+    // Act, Assert
     expect(shownOf(ABSENT, written({})).problems).toEqual([{ is: "gone" }]);
   });
 
   it("a section that isn't settings by name is a fault, and its value isn't taken", () => {
+    // Act
     const { shown, inForce } = judge(SECTIONS, written({ testPages: 3 }), ABSENT);
+
+    // Assert
     expect(shown.problems).toHaveLength(1);
     expect(inForce).toBe("nothing");
   });
@@ -131,6 +145,7 @@ describe("CONFIG-02: a file that's wrong twice", () => {
       ["not-together", "wrong"],
     ],
   ])("says both: %s", (_where, file, found) => {
+    // Act, Assert
     expect(
       shownOf(written(file))
         .problems.map(({ is }) => is)

@@ -2,19 +2,20 @@ import type { Message } from "@optique/core/message";
 import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
 import type { StoreUnreadable } from "dalbo-store-json";
 import { RelaySlow } from "dalbo-store-evolu";
-import { ConfigInvalid } from "../../workspace/workspaceConfig.ts";
-import type { BackupPath } from "../../facts/layout/backup.ts";
-import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/config.ts";
-import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
-import { REBUILDS } from "../../facts/migrating/steps.ts";
-import type { LockWaitMs, Repo, RepoId, StoreFolder, StoreLockedOf } from "dalbo-facts";
-import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
+import type { BackupPath } from "#src/facts/layout/backup.ts";
+import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/config.ts";
+import type { OlderWhy, StoreVersion, Unknown } from "#src/facts/layout/version.ts";
+import { REBUILDS } from "#src/facts/migrating/steps.ts";
+import type { FilePath, LockWaitMs, Repo, RepoId, StoreFolder, StoreLockedOf } from "dalbo-facts";
+import { filePathSchema, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
+import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import type { StoreUnwritable } from "dalbo-store-sqlite";
-import { type CommandError, type CommandResult, failed } from "../result.ts";
+import { type CommandError, type CommandResult, failed } from "#src/commands/result.ts";
 import type { JudgedWhere } from "./judged.ts";
-import { suggested } from "../../catalog/said.ts";
+import type { unreleasedOn } from "./released.ts";
+import { suggested } from "#src/catalog/said.ts";
 
 /**
  * What a store folder's refusals say (slice-003a2c, Design 1), each with what to do: the judging's
@@ -156,8 +157,8 @@ export const backupWords = (newest: BackupPath | null): Message =>
   message`${newest === null ? message`there's no backup` : message`the newest backup: ${value(newest)}`}${lineBreak()}or start with an empty store: move ${STORE_FILES.config} aside`;
 
 /** A path in a printed command: in double quotes, `"`, `$`, `` ` `` and `\` escaped (choice 8). */
-export const quoted = (path: unknown): ShownWords =>
-  shownWords(`"${String(path).replaceAll(/["$`\\]/gu, String.raw`\$&`)}"`);
+export const quoted = (path: FilePath): ShownWords =>
+  shownWords(`"${path.replaceAll(/["$`\\]/gu, String.raw`\$&`)}"`);
 
 /**
  * A store lost (Design 1): filled from the others by `facts copy`; Evolu's under new secrets, what a
@@ -208,6 +209,9 @@ export const logUnreadable = (error: StoreUnreadable, asMe: ShownWords): Command
     message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(suggested("facts copy", [], asMe))}`,
   );
 
+/** Why this dalbo isn't released, as the look at it says. */
+type WhyUnreleased = NonNullable<Awaited<ReturnType<typeof unreleasedOn>>>;
+
 /** What an unreleased dalbo is told to do on the shared store (Design 4). */
 const MAIN_ADVICE = message`run main's dalbo on it, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`;
 
@@ -215,17 +219,17 @@ const MAIN_ADVICE = message`run main's dalbo on it, or set ${envVar("DALBO_STORE
  * An older shared store, found by an unreleased dalbo (Design 4): `STORE_OLDER`'s second words,
  * which never name `facts migrate`.
  */
-export const olderUnreleased = (folder: StoreFolder, why: unknown): CommandResult<never> =>
+export const olderUnreleased = (folder: StoreFolder, why: WhyUnreleased): CommandResult<never> =>
   failed(
     "STORE_OLDER",
-    message`the store at ${value(folder)} was made by an older dalbo than this one, which isn't released: ${String(why)}${lineBreak()}${MAIN_ADVICE}`,
+    message`the store at ${value(folder)} was made by an older dalbo than this one, which isn't released: ${why}${lineBreak()}${MAIN_ADVICE}`,
   );
 
 /** `facts migrate` by an unreleased dalbo on the shared store (Design 4). */
-export const unreleasedRefusal = (why: unknown): CommandResult<never> =>
+export const unreleasedRefusal = (why: WhyUnreleased): CommandResult<never> =>
   failed(
     "DALBO_UNRELEASED",
-    message`this dalbo isn't released: ${String(why)}${lineBreak()}run main's dalbo on the shared store, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`,
+    message`this dalbo isn't released: ${why}${lineBreak()}run main's dalbo on the shared store, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`,
   );
 
 /**
@@ -270,8 +274,9 @@ export const refusalFor = (
     );
   }
   if (version.is === "unreadable") {
-    const file = `${folder}/${fileOf(config, version.store)}`;
-    const aside = `mv ${quoted(file)} ${quoted(`${file}-aside-${stamp(where.now())}`)}, then ${suggested("facts copy", [], asMe)}`;
+    const file = filePathSchema.parse(`${folder}/${fileOf(config, version.store)}`);
+    const moved = filePathSchema.parse(`${file}-aside-${stamp(where.now())}`);
+    const aside = `mv ${quoted(file)} ${quoted(moved)}, then ${suggested("facts copy", [], asMe)}`;
     return failed(
       "STORE_UNREADABLE",
       message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? backupWords(newest) : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,

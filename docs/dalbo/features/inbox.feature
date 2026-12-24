@@ -24,7 +24,7 @@ Feature: dalbo inbox --unread
 
   Rule: A line each agent with unseen messages, by name
 
-    @slice:012e @test-id:INBOX-01 @store-setup:each
+    @slice:012e @test-id:INBOX-01 @store-setup:each @test-phase:quick+
     Scenario: three agents, each its count and its oldest, in byte order
       When devalbo runs "pnpm dalbo inbox --unread"
       Then it prints:

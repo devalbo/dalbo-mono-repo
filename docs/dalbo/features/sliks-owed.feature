@@ -23,7 +23,7 @@ Feature: dalbo sliks owed
 
   Rule: A request seen, and not answered, declined or superseded, is owed
 
-    @slice:012d @test-id:OWED-01 @store-setup:each
+    @slice:012d @test-id:OWED-01 @store-setup:each @test-phase:quick+
     Scenario: a request seen and not answered is owed
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx

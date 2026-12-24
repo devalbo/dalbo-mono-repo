@@ -1,8 +1,8 @@
-import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { describe, expect, it } from "vitest";
-import { parityOver } from "../../../src/adapters/parity.ts";
-import type { Facts } from "../../../src/adapters/ports.ts";
-import { slowOrConfig, slowRefused } from "../../../src/commands/store/refusals.ts";
+import { parityOver } from "#src/adapters/parity.ts";
+import type { Facts } from "#src/adapters/ports.ts";
+import { slowOrConfig, slowRefused } from "#src/commands/store/refusals.ts";
 import {
   StoreLocked,
   TEN_SECONDS,
@@ -12,11 +12,11 @@ import {
   relayAddressSchema,
   agentSchema,
 } from "dalbo-facts";
-import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
+import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { wsAt } from "dalbo-facts/shared-test";
-import { configOf } from "../../helpers/storeConfigs.ts";
-import { cli } from "../../helpers/cli.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** A store's close, failing or not, after whatever the command did (slice-033, Design 6; cases 10 and 11, C8). */
 
@@ -55,12 +55,15 @@ describe("a close that fails after a command's refusal (C8)", () => {
   });
 
   it("is thrown with the body's when that's no refusal", async () => {
+    // Arrange
     const broken = new Error("broke");
     const running = slowRefused(async () => {
       await using opened = new AsyncDisposableStack();
       opened.defer(() => Promise.reject(new Error("closing")));
       throw broken;
     });
+
+    // Act, Assert
     await expect(running).rejects.toBeInstanceOf(SuppressedError);
     expect(slowOrConfig(broken)).toBeNull();
   });
@@ -83,7 +86,7 @@ const CHOICE = {
 /** The trio's ports, each store's close logged; Evolu's open fails when `evolu` says, and SQLite's close always. */
 const logging = (evolu: "opens" | "fails") => {
   const { facts } = workspace().ctx;
-  const log: unknown[] = [];
+  const log: ("json" | "sqlite" | "evolu")[] = [];
   const logged = <S extends AsyncDisposable>(name: "json" | "sqlite" | "evolu", store: S): S => ({
     ...store,
     [Symbol.asyncDispose]: () => {

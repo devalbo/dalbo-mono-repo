@@ -4,10 +4,16 @@ import { DatabaseSync } from "node:sqlite";
 import { create } from "node:vfs";
 import { keepTimings, stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { backupPathSchema } from "../../../../src/facts/layout/backup.ts";
-import { rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
-import { timestampSchema, storeFolderSchema } from "dalbo-facts";
-import { reviewHashSchema, type Steps } from "../../../../src/facts/migrating/steps.ts";
+import { backupPathSchema } from "#src/facts/layout/backup.ts";
+import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
+import {
+  timestampSchema,
+  storeFolderSchema,
+  fileTextSchema,
+  type FilePath,
+  filePathSchema,
+} from "dalbo-facts";
+import { reviewHashSchema, type Steps } from "#src/facts/migrating/steps.ts";
 
 /**
  * slice-022a, Design 1, measured in process (cl-albo1 msgs 382 and 402): the rebuild's own steps on a
@@ -26,7 +32,7 @@ const STEPS: Steps = {
 };
 
 /** A store folder under `home`, with SQLite's old files and the new ones built beside it. */
-const seeded = (home: Parameters<typeof join>[0]) => {
+const seeded = (home: FilePath) => {
   const folder = storeFolderSchema.parse(join(home, "store"));
   const importing = join(folder, "dalbo-store-importing");
   mkdirSync(importing, { recursive: true });
@@ -42,14 +48,14 @@ const seeded = (home: Parameters<typeof join>[0]) => {
 const rebuildIn = async (
   watch: ReturnType<typeof stopwatch>,
   where: "memory" | "disk",
-  home: Parameters<typeof join>[0],
+  home: FilePath,
 ) => {
   const { folder, aside } = seeded(home);
   const rebuilding = rebuildingIn(folder);
   const made = {
     oldZip: Buffer.alloc(32 * 1024, 3),
     newZip: Buffer.alloc(32 * 1024, 4),
-    review: "r",
+    review: fileTextSchema.parse("r"),
   };
   await watch.step(`${where}: write`, () => rebuilding.write({ ...made, steps: STEPS }));
   await watch.step(`${where}: moves`, () => rebuilding.moves({ store: "sqlite", aside }));
@@ -57,7 +63,7 @@ const rebuildIn = async (
 };
 
 /** SQLite opened at `path`, a table made, 100 rows written in one transaction, then closed. */
-const sqliteAt = (path: Parameters<typeof join>[0]): void => {
+const sqliteAt = (path: FilePath | ":memory:"): void => {
   const db = new DatabaseSync(path);
   db.exec("create table facts (id integer primary key, body text)");
   const insert = db.prepare("insert into facts (body) values (?)");
@@ -69,16 +75,23 @@ const sqliteAt = (path: Parameters<typeof join>[0]): void => {
 
 describe("slice-022a, Design 1: measured in process (kept, never asserted on)", () => {
   it("times the rebuild's steps in memory and on disk, and SQLite in a file and in :memory:", async () => {
+    // Arrange
     const watch = stopwatch();
+
+    // Act
     for (let run = 0; run < RUNS; run += 1) {
       const mount = create();
       mount.mount();
-      await rebuildIn(watch, "memory", join(mount.mountPoint, `home-${String(run)}`));
+      await rebuildIn(
+        watch,
+        "memory",
+        filePathSchema.parse(join(mount.mountPoint, `home-${String(run)}`)),
+      );
       mount.unmount();
       const disk = tempFolder("dalbo-timed-");
-      await rebuildIn(watch, "disk", disk);
+      await rebuildIn(watch, "disk", filePathSchema.parse(disk));
       await watch.step("sqlite: a temp file", () => {
-        sqliteAt(join(disk, "timed.sqlite"));
+        sqliteAt(filePathSchema.parse(join(disk, "timed.sqlite")));
         return Promise.resolve();
       });
       await watch.step("sqlite: :memory:", () => {
@@ -91,6 +104,8 @@ describe("slice-022a, Design 1: measured in process (kept, never asserted on)", 
       import.meta.filename,
       watch.kept(),
     );
+
+    // Assert
     expect(watch.kept()).toHaveLength(RUNS * 8);
   });
 });

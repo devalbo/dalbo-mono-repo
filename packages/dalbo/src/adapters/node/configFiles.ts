@@ -1,8 +1,12 @@
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { whyOf } from "dalbo-facts";
-import { configFileFoundSchema } from "../../workspace/config.contract.ts";
-import type { ConfigFiles } from "../../workspace/configPorts.ts";
+import { z } from "zod";
+import { configFileFoundSchema } from "#src/workspace/config.contract.ts";
+import type { ConfigFiles } from "#src/workspace/configPorts.ts";
+
+/** Node's "no such file". */
+const missingSchema = z.looseObject({ code: z.literal("ENOENT") });
 
 /** The workspace's config and its backup on Node (slice-043). */
 export const nodeConfigFiles: ConfigFiles = {
@@ -12,7 +16,7 @@ export const nodeConfigFiles: ConfigFiles = {
       const writtenAt = (await stat(path)).mtime.toISOString();
       return configFileFoundSchema.parse({ is: "text", text, writtenAt });
     } catch (thrown) {
-      return thrown instanceof Error && "code" in thrown && thrown.code === "ENOENT"
+      return missingSchema.safeParse(thrown).success
         ? { is: "absent" }
         : configFileFoundSchema.parse({ is: "not-read", why: whyOf(thrown) });
     }

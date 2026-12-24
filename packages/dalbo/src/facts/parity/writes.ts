@@ -14,7 +14,7 @@ import {
 } from "dalbo-facts";
 import { StoreUnreadable, type JsonStore, type JsonWritten, JournalLeft } from "dalbo-store-json";
 import { isForEveryCommand, type SqliteStore } from "dalbo-store-sqlite";
-import { ConfigInvalid } from "../../workspace/workspaceConfig.ts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /**
  * A write through two or three stores at once (slice-003a3, Design 5 and chosen 1): in what order,

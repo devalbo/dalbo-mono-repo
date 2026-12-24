@@ -1,5 +1,5 @@
-import { oldRowsRewriter } from "../facts/migrating/rewrite.ts";
-import { PAGES } from "../pages/pagesMade.ts";
+import { oldRowsRewriter } from "#src/facts/migrating/rewrite.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -23,20 +23,20 @@ import {
   FACTS,
 } from "dalbo-facts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema, nodeLock } from "dalbo-store-sqlite";
-import { holdingLock } from "../facts/layout/lock.ts";
-import { configOf, lookAt } from "../facts/layout/look.ts";
+import { holdingLock } from "#src/facts/layout/lock.ts";
+import { configOf, lookAt } from "#src/facts/layout/look.ts";
 import {
   fillingSqlite,
   importingInto,
   makeJson,
   makeStore,
   writeConfig,
-} from "../facts/layout/make.ts";
-import { backUp, backupsOf } from "../facts/layout/backup.ts";
-import { bringUpIn } from "../facts/layout/bringUp.ts";
-import { knownMigrations } from "../facts/layout/migrations.ts";
-import { rebuildingIn } from "../facts/layout/rebuild.ts";
-import { readOldEvolu, readOldSqlite } from "../facts/migrating/readOld.ts";
+} from "#src/facts/layout/make.ts";
+import { backUp, backupsOf } from "#src/facts/layout/backup.ts";
+import { bringUpIn } from "#src/facts/layout/bringUp.ts";
+import { knownMigrations } from "#src/facts/layout/migrations.ts";
+import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
+import { readOldEvolu, readOldSqlite } from "#src/facts/migrating/readOld.ts";
 import {
   jsonFilesAt,
   rewriteJson,
@@ -44,14 +44,14 @@ import {
   type JsonStore,
   openJsonStore,
 } from "dalbo-store-json";
-import { configOver } from "../workspace/workspaceConfig.ts";
-import { FEATURE_FLAGS } from "../workspace/sections/featureFlags.ts";
-import { nodeConfigFiles } from "./node/configFiles.ts";
-import { timingOf } from "../recording/usage/timingOf.ts";
-import type { FactsTimed } from "../recording/usage/lockTimings.contract.ts";
-import type { JudgedStore } from "../facts/layout/version.ts";
-import { nodeFileOps } from "./node/fileOps.ts";
-import type { Facts, StoreChoice } from "./ports.ts";
+import { configOver } from "#src/workspace/workspaceConfig.ts";
+import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
+import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
+import { timingOf } from "#src/recording/usage/timingOf.ts";
+import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
+import type { Facts, JsonChoice } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
 export interface Stopper {
@@ -85,7 +85,7 @@ const openSqliteOver =
  */
 const openJson = (
   judged: JudgedStore,
-  { author, held, stillCurrent }: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
+  { author, held, stillCurrent }: JsonChoice,
   given: Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;

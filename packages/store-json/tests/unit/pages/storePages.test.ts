@@ -78,7 +78,7 @@ describe("a journal left, the store moved on (case 8)", () => {
     const store = await storage.open(AUTHOR, { stillCurrent: movingAfter(0) });
     storage.files.set(FILES.journal, NEWER_JOURNAL);
     nameStale(storage, FIRST);
-    const run: unknown[] = [];
+    const run: "run"[] = [];
     const staging = store.staging(() => {
       run.push("run");
       return Promise.resolve();

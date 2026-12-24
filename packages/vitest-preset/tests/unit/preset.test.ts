@@ -8,27 +8,34 @@ import {
   packageConfig,
   packageIntegrationConfig,
   packageManifestSchema,
+  packageRootSchema,
   packagePropertyConfig,
   packageSeamsConfig,
   settingsOf,
   setupFilesWith,
+  PROGRAM_LIMIT_HELD,
   TEMP_CLEANUP,
   TEST_TIMEOUT_MS,
   testKindSchema,
   testReportOf,
 } from "../../src/index.ts";
-import { tempFolder } from "../../src/tempFolders.ts";
+import { tempFolder } from "../../src/inTests/tempFolders.ts";
+
+/** The preset's own setup files, in every run. */
+const PRESETS = [TEMP_CLEANUP, PROGRAM_LIMIT_HELD];
 
 /**
  * A package folder, its package.json holding `manifest`; in a folder of its own, since a run looks for a `shared-test/`
  * in every package beside its own, and the system's temp folder has thousands of folders.
  */
-const packageWith = (manifest: object): string => {
+const packageWith = (manifest: object) => {
   const root = join(tempFolder("preset-"), "package");
   mkdirSync(root);
   writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
-  return root;
+  return packageRootSchema.parse(root);
 };
+
+const HERE = packageRootSchema.parse(".");
 
 describe("the package's manifest", () => {
   it("reads its name, minimum and exclusions, none by default", () => {
@@ -104,23 +111,23 @@ describe("the other kinds' runs", () => {
 });
 
 describe("a run's setup files (slice-031a, item 132)", () => {
-  it("come after the cleanup, never in its place, one or many", () => {
+  it("come after the preset's own two, never in their place, one or many", () => {
     const own = ["tests/steps.ts", "tests/more.ts"];
-    expect(settingsOf(".", { setupFiles: own }).test?.setupFiles).toEqual([TEMP_CLEANUP, ...own]);
-    expect(settingsOf(".", { setupFiles: "tests/steps.ts" }).test?.setupFiles).toEqual([
-      TEMP_CLEANUP,
+    expect(settingsOf(HERE, { setupFiles: own }).test?.setupFiles).toEqual([...PRESETS, ...own]);
+    expect(settingsOf(HERE, { setupFiles: "tests/steps.ts" }).test?.setupFiles).toEqual([
+      ...PRESETS,
       "tests/steps.ts",
     ]);
   });
 
-  it("are the cleanup alone when a run has none of its own", () => {
-    expect(settingsOf(".", {}).test?.setupFiles).toEqual([TEMP_CLEANUP]);
-    expect(setupFilesWith()).toEqual([TEMP_CLEANUP]);
+  it("are the preset's two alone when a run has none of its own", () => {
+    expect(settingsOf(HERE, {}).test?.setupFiles).toEqual(PRESETS);
+    expect(setupFilesWith()).toEqual(PRESETS);
   });
 });
 
 describe("the kinds", () => {
-  it("are unit, integration, property, seams, scenarios, those whole apart, and stress, each with a report of its own", () => {
+  it("are unit, integration, property, seams, scenarios, those whole and those quick apart, and stress, each with a report of its own", () => {
     expect(testKindSchema.options).toEqual([
       "unit",
       "integration",
@@ -128,8 +135,9 @@ describe("the kinds", () => {
       "seams",
       "scenarios",
       "scenarios-whole",
+      "scenarios-quick",
       "stress",
     ]);
-    expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(7);
+    expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(8);
   });
 });

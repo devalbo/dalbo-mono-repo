@@ -94,7 +94,7 @@ const inFolder = (
   folder: ReturnType<typeof folderOf>,
 ): readonly PageMade[] => left.filter(({ page }) => folderOf(page) === folder);
 
-const counted = (of: readonly unknown[]) => measureValueSchema.parse(of.length);
+const counted = (of: readonly (PageMade | PagePath)[]) => measureValueSchema.parse(of.length);
 const NONE = counted([]);
 
 /** What a turn did: how many pages it wrote, what's left, and whether the pages are to be made again. */

@@ -25,7 +25,7 @@ Feature: dalbo config
       And it says "branchNaming.branchKinds…shipped…"
       And stderr says nothing of config.json
 
-    @slice:043 @test-id:CONFIG-01b @store-setup:with-json
+    @slice:043 @test-id:CONFIG-01b @store-setup:with-json @test-phase:quick+
     Scenario: one setting changed: that one from the file, the others as shipped
       Given config.json is edited to be:
         """

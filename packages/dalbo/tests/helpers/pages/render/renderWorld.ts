@@ -1,8 +1,8 @@
-import { PAGES } from "../../../../src/pages/pagesMade.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
 import type { Message } from "@optique/core/message";
 import { counted, type ShownWords, shownWords } from "dalbo-brands";
 import type { Random } from "dalbo-vitest-preset";
-import { type StoreMovedOnOf } from "../../../../src/commits/checkpoint.contract.ts";
+import { type StoreMovedOnOf } from "#src/commits/checkpoint.contract.ts";
 import {
   SHARED_LOCK,
   type SharedRenderPorts,
@@ -20,10 +20,10 @@ import {
   type KeptOf,
 } from "dalbo-facts";
 import { z } from "zod";
-import { pagesTouched } from "../../../../src/pages/kinds.ts";
+import { pagesTouched } from "#src/pages/kinds.ts";
 import { factOf, timedBy } from "dalbo-facts/shared-test";
 import { LOCK_FOLDER, memoryFileOps } from "dalbo-store-json/shared-test";
-import { keptAs, keptBySeed, pick } from "../rowsBySeed.ts";
+import { keptAs, keptBySeed, pick } from "#tests/helpers/pages/rowsBySeed.ts";
 import { AUTHOR, FILES, logsText, pathOf, type Records } from "./records.ts";
 
 /**

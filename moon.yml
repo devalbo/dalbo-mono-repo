@@ -41,6 +41,7 @@ tasks:
     args: ["packages/limits/bin/packageRules.ts"]
     inputs:
       [
+        "/package.json",
         "/packages/*/package.json",
         "/packages/limits/{src,bin}/**/*",
         "/packages/brands/src/**/*",
@@ -61,6 +62,66 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each package's code smells, counted in its source and its tests, each count as code-smells.approved.json has it
+  # (slice-023a). A lint of its own, judged by packages/lint, over the files git lists, tracked or not.
+  code-smells:
+    command: "node"
+    args: ["packages/lint/bin/codeSmells.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts}",
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/packages/lint/src/codeSmells/oxlint.json",
+        "/code-smells.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each link in main's docs to a file or a heading that's there (slice-023e). Never cached: a link breaks as what it goes
+  # to is moved, and any file may be linked to.
+  doc-links:
+    command: "node"
+    args: ["packages/lint/bin/docLinks.ts"]
+    options:
+      cache: false
+  # Each closed set, two or more words or numbers, written out in full once in the packages' source (slice-023e1).
+  closed-sets-spelled-once:
+    command: "node"
+    args: ["packages/lint/bin/closedSetsOnce.ts"]
+    inputs:
+      [
+        "/packages/*/src/**/*.{ts,tsx,mts,cts}",
+        "/packages/lint/bin/closedSetsOnce.ts",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # No check switched off in the code but where a row approves it, each at a count that only goes down (slice-040): it reads
+  # git's list of files, tracked or not, and each oxlint config of ours, loaded, with what those load.
+  switched-off-checks:
+    command: "node"
+    args: ["packages/limits/bin/switchedOff.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "!/packages/*/coverage/**/*",
+        "/.oxlintrc*",
+        "/packages/**/*oxlint*",
+        "/packages/*/package.json",
+        "/pnpm-workspace.yaml",
+        "/archive/dalbo/package.json",
+        "/switched-off-checks.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each commit's message on this branch is one line (slice-023g), for what got past the hook. Never cached: what git's
+  # history holds isn't a file moon can name.
+  commit-messages:
+    command: "node"
+    args: ["packages/limits/bin/commitMessages.ts"]
+    options:
+      cache: false
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:

@@ -1,6 +1,6 @@
 import { message, text } from "@optique/core/message";
 import { filePathSchema, STORE_FILES, whyOf } from "dalbo-facts";
-import type { CommandError } from "../commands/result.ts";
+import type { CommandError } from "#src/commands/result.ts";
 import { CONFIG_FILE, type ConfigFileFound } from "./config.contract.ts";
 import type {
   ConfigAt,
@@ -13,7 +13,7 @@ import type {
 import { configInvalidError } from "./configWords.ts";
 import { settingsSchema } from "./declared.ts";
 import { judge, sectionsIn } from "./judge.ts";
-import { SECTIONS } from "./sections/every.ts";
+import { SECTIONS } from "#src/workspace/sections/every.ts";
 
 /**
  * The workspace's config (slice-043): `config.json` under the JSON store's root, and dalbo's copy of the last right one
@@ -57,11 +57,13 @@ export const configOver =
           : await Promise.all([files.found(at.file), files.found(at.backup)]);
       const judging = judge(SECTIONS, file, backup);
       if (at !== null && judging.keep !== null) {
-        await files.keep(at.backup, judging.keep).catch((thrown: unknown) => {
+        try {
+          await files.keep(at.backup, judging.keep);
+        } catch (thrown) {
           said(
             message`dalbo: ${text(CONFIG_FILE)} is right, and its copy, ${text(STORE_FILES.configBackup)}, can't be written: ${text(whyOf(thrown))}. After a slip in it there'd be no right one to put back`,
           );
-        });
+        }
       }
       const judged: ConfigJudged = {
         ...judging,

@@ -1,3 +1,4 @@
+import { THREE_THERE } from "../../../helpers/fakeRebuild.ts";
 import { describe, expect, it } from "vitest";
 import type { StoreConfig } from "../../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
@@ -33,9 +34,9 @@ const seenWith = (older: readonly ("sqlite" | "evolu")[]): StoreSeen => ({
   evolu: "there",
   [JSONL_FS]: "absent",
 });
-const migrated = async (seen: StoreSeen, more: FakeOptions = {}, ...args: readonly string[]) => {
+const migrated = async (seen: StoreSeen, more: FakeOptions = {}) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
-  const done = await cli(fake, "facts", "migrate", ...args);
+  const done = await cli(fake, "facts", "migrate");
   return { fake, code: done.code, words: done.printed.join("\n") };
 };
 const SQLITE_OLDER = seenWith(["sqlite"]);
@@ -207,27 +208,26 @@ describe("facts migrate's failures, each step named, with the backup (MIGRATE_FA
   });
 });
 
+const TWO_THERE = THREE_THERE.slice(1);
+
 describe("facts migrate's backups said (Design 2: over 3; cl-rp1's I)", () => {
   it("lists a store's backups once there are over 3, oldest first, with sizes", async () => {
-    const backupsThere = ["2026-12-10T08-00-00Z", "2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"];
-    const { words } = await migrated(SQLITE_OLDER, { store: "sqlite", backupsThere });
+    const { words } = await migrated(SQLITE_OLDER, { store: "sqlite", backupsThere: THREE_THERE });
     expect(words).toMatch(
       /^dalbo: dalbo-mono-repo has 4 backups of sqlite, each with the store's facts:\n {2}2026-12-10T08-00-00Z {2}1\.3 MB\n(?:.*\n){3} {2}yours to delete, in \/home\/me\/\.local\/share\/dalbo\/backups: the oldest first/mu,
     );
   });
 
   it("lists none at 3, the new one counted", async () => {
-    const backupsThere = ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"];
-    const { words } = await migrated(SQLITE_OLDER, { store: "sqlite", backupsThere });
+    const { words } = await migrated(SQLITE_OLDER, { store: "sqlite", backupsThere: TWO_THERE });
     expect(words).toMatch(/^dalbo: sqlite: current, added /mu);
     expect(words).not.toMatch(/backups of sqlite/u);
   });
 
   it("says Evolu's backups hold its secrets, and an Evolu with no author yet", async () => {
-    const backupsThere = ["2026-12-10T08-00-00Z", "2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"];
     const { words } = await migrated(EVOLU_OLDER, {
       store: "evolu",
-      backupsThere,
+      backupsThere: THREE_THERE,
       evoluAuthors: [],
     });
     expect(words).toMatch(/^dalbo: evolu: current, for no author yet$/mu);
@@ -235,15 +235,18 @@ describe("facts migrate's backups said (Design 2: over 3; cl-rp1's I)", () => {
   });
 
   it("names the whole backup a stopped run left as the store as it was before (V32)", async () => {
-    const backupsThere = ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"];
-    const stopped = { store: "sqlite", backupsThere, stoppedThere: "2026-12-12T08-00-00Z" };
+    const stopped: FakeOptions = {
+      store: "sqlite",
+      backupsThere: TWO_THERE,
+      stoppedThere: "2026-12-12T08-00-00Z",
+    };
     expect((await migrated(SQLITE_OLDER, stopped)).words).toMatch(
       new RegExp(
         `^dalbo: ${BACKUP}-sqlite-2026-12-12T08-00-00Z was left by a run that stopped: it's the store as it was before, the one to keep$`,
         "mu",
       ),
     );
-    const finished = await migrated(SQLITE_OLDER, { store: "sqlite", backupsThere });
+    const finished = await migrated(SQLITE_OLDER, { store: "sqlite", backupsThere: TWO_THERE });
     expect(finished.words).not.toMatch(/a run that stopped/u);
   });
 

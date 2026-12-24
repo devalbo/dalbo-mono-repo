@@ -28,6 +28,7 @@ import {
   type Agent,
   STORE_FILES,
   type StoreFolder,
+  type DatabaseStore,
 } from "dalbo-facts";
 import { bodyError } from "../parity/bodyError.ts";
 import { timingOf } from "../../recording/usage/timingOf.ts";
@@ -183,7 +184,7 @@ const evoluRewritten = async (
  */
 export const bringUpIn = async (
   folder: StoreFolder,
-  store: "sqlite" | "evolu",
+  store: DatabaseStore,
   by: Rewriter,
   given: Making,
 ): Promise<BroughtUp> => {

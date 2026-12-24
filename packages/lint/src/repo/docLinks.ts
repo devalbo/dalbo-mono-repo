@@ -1,0 +1,155 @@
+/** From bfg-mono-repo's tooling/scripts/src/docs/docLinks.ts at 7ce6e0de0. */
+import { defaultBranded, shownWords } from "dalbo-brands";
+import type { Inferred, ShownWords } from "dalbo-brands";
+import { failing, folderPathSchema, passing } from "dalbo-limits";
+import type { CheckReport, FolderPath, PortsAt, RepoPath } from "dalbo-limits";
+import { z } from "zod";
+
+/**
+ * doc-links, `node packages/lint/bin/docLinks.ts [<root>]` (slice-023e): each link in a doc goes to a file, a folder or
+ * a heading that's there, by linkinator, which serves the files to itself and reads nothing on the web. The docs are
+ * those git lists, tracked or new: an ignored one is someone's own copy.
+ */
+
+export const DOC_LINKS_USAGE = shownWords("usage: node packages/lint/bin/docLinks.ts [<root>]");
+
+/** Docs whose links aren't held to: each what it's by, and why. */
+export const LEFT_OUT = [
+  { by: /^archive\//u, why: "a snapshot that isn't changed" },
+  { by: /^docs\/dalbo\/plans\//u, why: "a plan says what was so when it was written" },
+  { by: /^docs\/dalbo\/system-of-record\//u, why: "main's old copy: records has the one kept up" },
+  { by: /(?:^|\/)(?:tests|fixtures)\//u, why: "written to be read by a test, and not followed" },
+] as const;
+
+/**
+ * Every web address is skipped, a dev server's on `localhost` too. `127.0.0.1:` isn't: linkinator serves the files
+ * themselves from there, so skipping it would skip every link in the repo and pass with none read.
+ */
+const SKIPPED = String.raw`^https?://(?!127\.0\.0\.1:)`;
+
+const wordSchema = defaultBranded("LinkinatorWord", z.string()).schema();
+export type LinkinatorWord = Inferred<typeof wordSchema>;
+
+export const linksPrintedSchema = defaultBranded("LinksPrinted", z.string()).schema();
+export type LinksPrinted = Inferred<typeof linksPrintedSchema>;
+
+export interface LinksPorts {
+  readonly portsAt: PortsAt;
+  /** What linkinator prints, given `words`, at a root. */
+  readonly linksAt: (root: FolderPath, words: readonly LinkinatorWord[]) => LinksPrinted;
+}
+
+/** What linkinator says of a link; the docs it's given are there too, with no parent. */
+const linkSchema = z.object({
+  url: z.string(),
+  status: z.coerce.number().optional(),
+  state: z.enum(["OK", "BROKEN", "SKIPPED"]),
+  parent: z.string().optional(),
+});
+type Link = z.output<typeof linkSchema>;
+const printedSchema = z.object({ links: z.array(linkSchema) });
+
+/** How linkinator is asked: a folder's own page counts as there, and a heading has to be. */
+const wordsFor = (docs: readonly RepoPath[]): readonly LinkinatorWord[] =>
+  [
+    ...docs,
+    "--markdown",
+    "--check-fragments",
+    "--directory-listing",
+    "--skip",
+    SKIPPED,
+    "--format",
+    "json",
+  ].map((word) => wordSchema.parse(word));
+
+const linksIn = (printed: LinksPrinted): readonly Link[] | null => {
+  try {
+    return printedSchema.safeParse(JSON.parse(printed)).data?.links ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/** Each path git lists, each folder over one, and the top one, which linkinator calls `./`: what's there on every machine, by its name's own case. */
+const placesIn = (paths: readonly RepoPath[]): ReadonlySet<unknown> =>
+  new Set([
+    ".",
+    ...paths.flatMap((path) => {
+      const parts = path.split("/");
+      return parts.map((_part, index) => parts.slice(0, index + 1).join("/"));
+    }),
+  ]);
+
+/** A link's own path: no heading, no folder's last stroke, and its `%20`s as they're named on disk. */
+const pathOf = ({ url }: Link): unknown => {
+  const path = url.replace(/[#?].*$/u, "").replace(/\/$/u, "");
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+};
+
+/** What's wrong with a broken link: its file answers and its heading isn't in it, it isn't there, or it can't be told. */
+const wrongWith = ({ state, status }: Link): ShownWords => {
+  if (state === "OK")
+    return shownWords("git has nothing of that name: look at its case, or it's ignored");
+  if (status === 200) return shownWords("no such heading in it");
+  return shownWords(
+    status === 404 ? "not there" : `linkinator got ${String(status ?? "no answer")} for it`,
+  );
+};
+
+/**
+ * Linkinator asks this machine's disk. A Mac's takes `readme.md` for `README.md`, and has what git ignores, where GitHub
+ * has neither: so one it found counts only where git lists it (cl-rv1/504#1).
+ */
+const judged = (
+  docs: readonly RepoPath[],
+  links: readonly Link[],
+  places: ReturnType<typeof placesIn>,
+): CheckReport => {
+  const followed = links.filter(({ parent }) => parent !== undefined);
+  const given = links.length - followed.length;
+  if (given !== docs.length || followed.length === 0)
+    return failing([
+      shownWords(
+        `✗ linkinator read ${String(given)} of ${String(docs.length)} docs, and ${String(followed.length)} links: not judged`,
+      ),
+    ]);
+  const broken = links.filter(
+    (link) => link.state === "BROKEN" || (link.state === "OK" && !places.has(pathOf(link))),
+  );
+  return broken.length === 0
+    ? passing(
+        shownWords(
+          `doc-links ✓: ${String(docs.length)} docs, each link to a file or heading that's there`,
+        ),
+      )
+    : failing([
+        ...broken.map((link) =>
+          shownWords(`✗ ${link.parent ?? "a doc itself"}: ${link.url}: ${wrongWith(link)}`),
+        ),
+        shownWords(
+          `doc-links ✗: ${String(broken.length)} broken: point each at where it went, or take it out`,
+        ),
+      ]);
+};
+
+export const docLinksRun = (
+  argv: readonly unknown[],
+  { portsAt, linksAt }: LinksPorts,
+): CheckReport => {
+  if (argv.length > 1) return failing([DOC_LINKS_USAGE]);
+  const root = folderPathSchema.parse(argv[0] ?? ".");
+  const paths = portsAt(root).listPaths();
+  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
+  const docs = paths.filter(
+    (path) => path.endsWith(".md") && !LEFT_OUT.some(({ by }) => by.test(path)),
+  );
+  if (docs.length === 0) return failing([shownWords("✗ no docs to read: not judged")]);
+  const links = linksIn(linksAt(root, wordsFor(docs)));
+  return links === null
+    ? failing([shownWords("✗ linkinator didn't print what it found as JSON")])
+    : judged(docs, links, placesIn(paths));
+};

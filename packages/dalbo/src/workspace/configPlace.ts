@@ -1,9 +1,9 @@
 import type { FilePath } from "dalbo-facts";
-import type { Context } from "../adapters/ports.ts";
-import { type CommandResult, succeeded } from "../commands/result.ts";
-import { configIn } from "../commands/store/judged.ts";
-import { rootOf, storeWhereOf } from "../commands/storeAccess.ts";
-import { jsonRootOf } from "../facts/layout/config.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { configIn } from "#src/commands/store/judged.ts";
+import { rootOf, storeWhereOf } from "#src/commands/storeAccess.ts";
+import { jsonRootOf } from "#src/facts/layout/config.ts";
 import type { ConfigPlace, WorkspaceConfig } from "./configPorts.ts";
 import { ConfigInvalid } from "./workspaceConfig.ts";
 

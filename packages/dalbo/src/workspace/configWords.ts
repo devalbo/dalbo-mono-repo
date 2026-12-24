@@ -1,7 +1,7 @@
 import { lineBreak, text } from "@optique/core/message";
-import { suggested } from "../catalog/said.ts";
-import { type CommandError } from "../commands/result.ts";
-import { timeSaid } from "../pages/templates/sliks.ts";
+import { suggested } from "#src/catalog/said.ts";
+import { type CommandError } from "#src/commands/result.ts";
+import { timeSaid } from "#src/pages/templates/sliks.ts";
 import { CONFIG_FILE, type ConfigShown } from "./config.contract.ts";
 import type { ConfigJudged } from "./configPorts.ts";
 

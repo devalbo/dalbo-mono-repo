@@ -7,11 +7,11 @@ import {
   type PagesGiven,
   pagePortsOf,
 } from "dalbo-store-json/shared-test";
-import { PAGES } from "../../src/pages/pagesMade.ts";
-import { configFileFoundSchema } from "../../src/workspace/config.contract.ts";
-import type { ConfigAt, ConfigFiles } from "../../src/workspace/configPorts.ts";
-import { FEATURE_FLAGS } from "../../src/workspace/sections/featureFlags.ts";
-import { configOver } from "../../src/workspace/workspaceConfig.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
+import { configFileFoundSchema } from "#src/workspace/config.contract.ts";
+import type { ConfigAt, ConfigFiles } from "#src/workspace/configPorts.ts";
+import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
+import { configOver } from "#src/workspace/workspaceConfig.ts";
 import { fileTextSchema } from "dalbo-facts";
 
 /** The JSON store in memory as dalbo opens it, with dalbo's pages and the workspace's config (slices 031b and 043). */

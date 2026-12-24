@@ -13,7 +13,7 @@ const HEADED = {
   shipped: "SHIPPED",
   from: "FROM",
   does: "WHAT IT DOES",
-} as const;
+};
 
 /** A value as it fits its line: half an emoji, where the cut falls inside one, dropped. */
 const short = (words: SettingStanding["shipped"]) => {

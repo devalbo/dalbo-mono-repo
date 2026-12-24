@@ -7,6 +7,8 @@ import {
   type Agent,
   agentSchema,
   repoSchema,
+  type FactTypeName,
+  fileTextSchema,
 } from "dalbo-facts";
 import { classify, type OldRows } from "../../../../src/facts/migrating/classify.ts";
 import { oldFilesOf } from "../../../../src/facts/migrating/oldFiles.ts";
@@ -31,7 +33,9 @@ const BUILDER = agentSchema.parse("clanker-d-albo-1");
 const AT = timestampSchema.parse("2026-12-14T09:00:00.000Z");
 const HASH = reviewHashSchema.parse("0123456789ab");
 
-const stored = async <F extends { readonly type: string }>(
+const stored = async <
+  F extends { readonly type: FactTypeName | "slice" | "sliceUpdate" | "sliceStarted" },
+>(
   { type, ...fields }: F,
   author: Agent = BUILDER,
 ) => ({ ...fields, id: await versionOneIdOf({ type, ...fields }), author });
@@ -75,8 +79,8 @@ describe("steps.json", () => {
 
   it("reads back what it writes, and nothing that isn't its", () => {
     expect(stepsOf(stepsText(steps))).toEqual(steps);
-    expect(stepsOf("{ not json")).toBeNull();
-    expect(stepsOf(JSON.stringify({ ...steps, stores: [] }))).toBeNull();
+    expect(stepsOf(fileTextSchema.parse("{ not json"))).toBeNull();
+    expect(stepsOf(fileTextSchema.parse(JSON.stringify({ ...steps, stores: [] })))).toBeNull();
   });
 
   it("takes a review's hash from the start of new.zip's SHA-256", async () => {

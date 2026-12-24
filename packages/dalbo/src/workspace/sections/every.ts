@@ -1,5 +1,5 @@
-import type { DeclaredSection } from "../config.contract.ts";
-import { declared } from "../declared.ts";
+import type { DeclaredSection } from "#src/workspace/config.contract.ts";
+import { declared } from "#src/workspace/declared.ts";
 import { BRANCH_NAMING } from "./branchNaming.ts";
 import { FEATURE_FLAGS } from "./featureFlags.ts";
 

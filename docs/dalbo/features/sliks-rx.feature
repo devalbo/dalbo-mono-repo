@@ -25,7 +25,7 @@ Feature: dalbo sliks rx
 
   Rule: New messages whole, oldest first, then marked seen
 
-    @slice:012d @test-id:RX-01 @store-setup:each
+    @slice:012d @test-id:RX-01 @store-setup:each @test-phase:quick+
     Scenario: two new messages, printed whole, then each marked seen
       When cl-rv1 runs "pnpm dalbo sliks rx --self"
       Then it prints:

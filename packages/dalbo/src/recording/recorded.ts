@@ -1,9 +1,9 @@
-import type { Usage } from "../cli/words.ts";
+import type { Usage } from "#src/cli/words.ts";
 import { map, type Parser } from "@optique/core";
-import type { Context } from "../adapters/ports.ts";
-import type { CommandContext } from "../workspace/configPorts.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { CommandContext } from "#src/workspace/configPorts.ts";
 import type { FilePath, CommandName } from "dalbo-facts";
-import { type Call, refuse } from "../cli/args.ts";
+import { type Call, refuse } from "#src/cli/args.ts";
 import { checkMarked, knownCommand } from "./marks.ts";
 import { type Refuse, runRecorded } from "./run.ts";
 import type { Why } from "./why.ts";

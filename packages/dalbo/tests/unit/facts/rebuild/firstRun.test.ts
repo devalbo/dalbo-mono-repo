@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { hashIn, migrating, oldRows, rebuildFake } from "../../../helpers/rebuildRuns.ts";
+import { hashIn, migrating, oldRows, rebuildFake } from "#tests/helpers/rebuildRuns.ts";
+import { callNumberSchema } from "./stoppingProvider.ts";
 import { onTree, type Tree, treeOf } from "./onTheTree.ts";
 
 /**
@@ -28,14 +29,17 @@ const sqliteMark = ({ folder }: Tree) => readFileSync(join(folder, "dalbo-db.sql
 
 describe("slice-022a, Design 2: facts migrate's first run on the tree", () => {
   it("stopped at each writing call, leaves the stores, and runs whole again", async () => {
+    // Arrange
     const counted = await fresh();
     counted.tree.provider.stopAt(null);
+
+    // Act, Assert
     expect((await counted.first()).code).toBe(0);
     const calls = counted.tree.provider.writes.length;
     expect(counted.tree.provider.writes.filter((call) => call.startsWith("open"))).toHaveLength(4);
     for (let stop = 1; stop <= calls; stop += 1) {
       const { tree, fake, first } = await fresh();
-      tree.provider.stopAt(stop);
+      tree.provider.stopAt(callNumberSchema.parse(stop));
       await expect(first(), `stop ${String(stop)}`).rejects.toThrow(
         `stopped at writing call ${String(stop)}`,
       );

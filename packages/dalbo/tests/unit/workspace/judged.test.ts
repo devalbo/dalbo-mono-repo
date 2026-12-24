@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judge } from "../../../src/workspace/judge.ts";
+import { judge } from "#src/workspace/judge.ts";
 import { ABSENT, holding, NOT_READ, SECTIONS, written } from "./given.ts";
 
 /** CONFIG-03 (slice-043): what's in force, by the file alone, its backup never gone by, whatever it holds. */
@@ -42,11 +42,15 @@ describe("CONFIG-03: a file that's right is in force, and is kept where the back
     ["a backup that's wrong", WRONG],
     ["a backup that can't be read", NOT_READ],
   ])("%s: kept", (_which, backup) => {
+    // Arrange
     const kept = { inForce: "file", keep: textOf(RIGHT), ...fromFile, problems: [] };
+
+    // Act, Assert
     expect(judged(RIGHT, backup)).toEqual(kept);
   });
 
   it("the backup the same: nothing to keep", () => {
+    // Act, Assert
     expect(judged(RIGHT, RIGHT)).toEqual({
       inForce: "file",
       keep: null,
@@ -56,6 +60,7 @@ describe("CONFIG-03: a file that's right is in force, and is kept where the back
   });
 
   it("{} is everything as shipped, over a backup that sets some", () => {
+    // Act, Assert
     expect(judged(written({}), OLDER)).toEqual({
       inForce: "file",
       keep: "{}",
@@ -67,6 +72,7 @@ describe("CONFIG-03: a file that's right is in force, and is kept where the back
 
 describe("CONFIG-03: no file", () => {
   it("and no backup: everything as shipped, no fault, and nothing kept", () => {
+    // Act, Assert
     expect(judged(ABSENT, ABSENT)).toEqual({
       inForce: "shipped",
       keep: null,
@@ -92,6 +98,7 @@ describe("CONFIG-03: a file that's wrong, or gone where there's a backup: nothin
     ["a name this dalbo doesn't know, and a right backup", NEWER, OLDER, "not-known"],
     ["a name neither knows", NEWER, NEWER, "not-known"],
   ])("%s", (_which, file, backup, problem) => {
+    // Act, Assert
     expect(judged(file, backup)).toEqual({
       inForce: "nothing",
       keep: null,
@@ -102,7 +109,10 @@ describe("CONFIG-03: a file that's wrong, or gone where there's a backup: nothin
   });
 
   it("still lists every setting, with what's shipped, and what none comes to", () => {
+    // Act
     const { settings } = judge(SECTIONS, WRONG, ABSENT).shown;
+
+    // Assert
     expect(settings.map(({ name, shipped: was, comesTo }) => [name, was, comesTo])).toEqual([
       ["testWaiting.looks", "3", null],
       ["testWaiting.everySeconds", "30", null],

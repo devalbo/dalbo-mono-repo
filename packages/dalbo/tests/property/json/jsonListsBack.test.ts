@@ -1,8 +1,8 @@
-import { PAGES } from "../../../src/pages/pagesMade.ts";
-import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { nodeFileOps } from "../../../src/adapters/node/fileOps.ts";
+import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import { NODE_TIMING, factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { nodeLock } from "dalbo-store-sqlite";
 import {
@@ -20,7 +20,7 @@ import {
   TEN_SECONDS,
 } from "dalbo-facts";
 import { jsonRootSchema, openJsonStore } from "dalbo-store-json";
-import { loggedIn, rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { loggedIn, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { generatedAsync, type Random, tempFolder } from "dalbo-vitest-preset";
 
 /**

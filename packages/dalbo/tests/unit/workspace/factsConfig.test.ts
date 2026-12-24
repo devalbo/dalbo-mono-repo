@@ -1,23 +1,17 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { formatMessage, type Message } from "@optique/core/message";
-import {
-  agentSchema,
-  JSONL_FS,
-  relayAddressSchema,
-  STORE_FILES,
-  storeFolderSchema,
-} from "dalbo-facts";
-import { wsAt } from "dalbo-facts/shared-test";
+import { agentSchema, JSONL_FS, STORE_FILES, storeFolderSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { factsGiven } from "../../../shared-test/opening.ts";
-import { factsOver } from "../../../src/adapters/facts.ts";
-import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
-import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
-import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { ConfigInvalid } from "../../../src/workspace/workspaceConfig.ts";
-import { configOf } from "../../helpers/storeConfigs.ts";
+import { factsOver } from "#src/adapters/facts.ts";
+import type { JsonChoice } from "#src/adapters/folderPorts.ts";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
+import { storeConfigSchema } from "#src/facts/layout/config.ts";
+import { judgedStoreOf } from "#src/facts/layout/version.ts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 
 /** The workspace's config as the JSON store reads it, on Node's files (slice-043). */
 
@@ -35,25 +29,27 @@ const placed = async (text: Parameters<typeof writeFile>[1]) => {
   const config = storeConfigSchema.parse({ ...trio, stores });
   return { folder, file, judged: judgedStoreOf(folder, { is: "current" }, config) };
 };
-const CHOICE = {
-  kind: JSONL_FS,
+const CHOICE: JsonChoice = {
   author: agentSchema.parse("agent-a"),
-  relay: relayAddressSchema.parse(wsAt("localhost:9/")),
   held: null,
   stillCurrent: JUST_BUILT,
-} as const;
+};
 
 describe("factsOver, the workspace's config (slice-043)", () => {
   it("reads its flag from config.json there, keeping a copy in the store's folder (slice-043)", async () => {
+    // Arrange
     const { folder, judged } = await placed('{ "featureFlags": { "messagePages": false } }');
     const facts = factsOver(factsGiven());
     await using store = await facts.openJson(judged, CHOICE);
+
+    // Act, Assert
     expect((await store.everyPage(true)).messagePages).toBe(false);
     expect(await readFile(join(folder, STORE_FILES.configBackup), "utf8")).toContain("false");
     expect(await facts.configOf(folder)).toEqual({ is: "none" });
   });
 
   it("says a copy that can't be written once a command, however often a setting is read", async () => {
+    // Arrange
     const { folder, judged } = await placed("{}");
     await mkdir(join(folder, STORE_FILES.configBackup, "inside"), { recursive: true });
     const said: Message[] = [];
@@ -65,18 +61,25 @@ describe("factsOver, the workspace's config (slice-043)", () => {
       }),
     );
     await using store = await facts.openJson(judged, CHOICE);
+
+    // Act
     await store.everyPage(true);
     await store.everyPage(true);
+
+    // Assert
     expect(said.map((words) => formatMessage(words, { quotes: false }))).toEqual([
       expect.stringContaining("config.json is right, and its copy"),
     ]);
   });
 
   it("reads no setting from a file that isn't right, its copy there or not", async () => {
+    // Arrange
     const { file, judged } = await placed("{}");
     await using store = await factsOver(factsGiven()).openJson(judged, CHOICE);
     await store.everyPage(true);
     await writeFile(file, "{");
+
+    // Act, Assert
     await expect(store.everyPage(true)).rejects.toBeInstanceOf(ConfigInvalid);
   });
 });

@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { migrating, oldRows, rebuildFake, reviewed } from "../../../helpers/rebuildRuns.ts";
+import { migrating, oldRows, rebuildFake, reviewed } from "#tests/helpers/rebuildRuns.ts";
+import { callNumberSchema } from "./stoppingProvider.ts";
 import { onTree, type Tree, treeOf } from "./onTheTree.ts";
 
 /**
@@ -22,7 +23,7 @@ type Store = "sqlite" | "evolu";
 const FILES = {
   sqlite: ["dalbo-db.sqlite", "dalbo-db.sqlite-wal"],
   evolu: [join("dalbo-db-evolu", "authors", "devalbo.secret")],
-} satisfies Record<Store, unknown>;
+};
 
 /** The tree, reviewed, and each store before `store` already rebuilt. */
 const fresh = async (store: Store) => {
@@ -82,18 +83,24 @@ describe.each(["sqlite", "evolu"] as const)(
   "slice-022a, Design 2: %s's second run on the tree",
   (store) => {
     it("rebuilds it unstopped: the new in its place, the old aside, current after", async () => {
+      // Arrange
       const { tree, run } = await fresh(store);
+
+      // Act, Assert
       expect((await run()).words).toMatch(DONE[store]);
       expect(placesOf(tree, store)).toMatchObject({ folder: FILES[store].map(() => "new") });
       expect((await run()).words).toBe(`dalbo: ${store}: already current`);
     });
 
     it("stopped at each writing call, holds a store whole, and the next run finishes it", async () => {
+      // Arrange
       const calls = await callsOf(store);
+
+      // Act, Assert
       expect(calls).toBeGreaterThan(10);
       for (let stop = 1; stop <= calls; stop += 1) {
         const { tree, run } = await fresh(store);
-        tree.provider.stopAt(stop);
+        tree.provider.stopAt(callNumberSchema.parse(stop));
         await expect(run(), `stop ${String(stop)}`).rejects.toThrow(
           `stopped at writing call ${String(stop)}`,
         );

@@ -1,15 +1,15 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { nameOf } from "../catalog/parsers.ts";
-import { PASSED, refuse, settle } from "../cli/args.ts";
-import { writeOf } from "../cli/sliceCli.ts";
-import { recorded } from "../recording/recorded.ts";
-import { agentAsked } from "../sliks/agentAsked.ts";
+import { nameOf } from "#src/catalog/parsers.ts";
+import { PASSED, refuse, settle } from "#src/cli/args.ts";
+import { writeOf } from "#src/cli/sliceCli.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { agentAsked } from "#src/sliks/agentAsked.ts";
 import type { Agent } from "dalbo-facts";
-import { changedShown } from "../sliks/reads/changedCli.ts";
-import { owedShown } from "../sliks/reads/owedCli.ts";
-import { receiptsShown } from "../sliks/reads/receiptsCli.ts";
-import { shownOf } from "../sliks/rxCli.ts";
-import { FEATURE_FLAGS } from "../workspace/sections/featureFlags.ts";
+import { changedShown } from "#src/sliks/reads/changedCli.ts";
+import { owedShown } from "#src/sliks/reads/owedCli.ts";
+import { receiptsShown } from "#src/sliks/reads/receiptsCli.ts";
+import { shownOf } from "#src/sliks/rxCli.ts";
+import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { idle, type Polled, pollFor } from "./poll.ts";
 import { pollWords } from "./pollWords.ts";
 

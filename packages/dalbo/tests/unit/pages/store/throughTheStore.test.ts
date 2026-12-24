@@ -9,14 +9,14 @@ import {
   staleIn,
 } from "dalbo-store-json";
 import { sliceIdSchema, agentSchema } from "dalbo-facts";
-import { SLICES_PAGE, slicePageOf } from "../../../../src/pages/paths.ts";
-import { CONFIG_FILE } from "../../../../src/workspace/config.contract.ts";
+import { SLICES_PAGE, slicePageOf } from "#src/pages/paths.ts";
+import { CONFIG_FILE } from "#src/workspace/config.contract.ts";
 import { JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
-import { jsonStorage, pagePortsOver } from "../../../helpers/jsonStores.ts";
-import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
-import { everyPageOver } from "../../../helpers/pages/rendering.ts";
+import { jsonStorage, pagePortsOver } from "#tests/helpers/jsonStores.ts";
+import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
+import { everyPageOver } from "#tests/helpers/pages/rendering.ts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { SLIK_ROWS } from "../slikFixture.ts";
+import { SLIK_ROWS } from "#tests/unit/pages/slikFixture.ts";
 
 /** dalbo's own pages, through the JSON store it gives them to (slice-031b): the store's own tests use made-up ones. */
 
@@ -77,6 +77,7 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
 
 describe("what a staging leaves, and what it says", () => {
   it("gives no slik page with messagePages off", async () => {
+    // Arrange
     const storage = jsonStorage();
     logged(storage.files, EVERY_ROW);
     storage.files.set(
@@ -84,7 +85,11 @@ describe("what a staging leaves, and what it says", () => {
       '{ "featureFlags": { "messagePages": false } }',
     );
     const store = await storage.open(AUTHOR);
+
+    // Act
     const pages = await store.staging((staged) => Promise.resolve(staged.pages));
+
+    // Assert
     expect(pages.filter((page) => page.startsWith("sliks/"))).toEqual([]);
     expect(pages).toContain("slices.md");
   });

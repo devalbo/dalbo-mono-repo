@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { keepTimings, stopwatch } from "dalbo-vitest-preset";
 import { afterAll, describe, expect, it } from "vitest";
-import { AUTHORS, KINDS, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/older/olderStores.ts";
-import { dalbo, spawnTimings } from "../helpers/realDalbo.ts";
+import { AUTHORS, KINDS, ROWS, SPAWNS_MS, versionOneIn } from "#tests/helpers/older/olderStores.ts";
+import { dalbo, spawnTimings } from "#tests/helpers/realDalbo.ts";
 import {
   asideOf,
   migrateEach,
@@ -13,7 +13,7 @@ import {
   snapshotOf,
   storesOfKind,
   zipsUnder,
-} from "../helpers/rebuilt.ts";
+} from "#tests/helpers/rebuilt.ts";
 
 /**
  * slice-003a2a's `facts migrate` (cl-rv1's verification, V12, V14, V15; migration.md

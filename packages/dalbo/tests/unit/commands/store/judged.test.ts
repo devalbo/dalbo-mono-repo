@@ -9,7 +9,13 @@ import {
   judgedStoreOf,
   sqliteWordsSchema,
 } from "../../../../src/facts/layout/version.ts";
-import { type StoreFolder, JSONL_FS, repoIdSchema, storeFolderSchema } from "dalbo-facts";
+import {
+  type StoreFolder,
+  JSONL_FS,
+  repoIdSchema,
+  storeFolderSchema,
+  repoSchema,
+} from "dalbo-facts";
 import { shownWords } from "dalbo-brands";
 import { cli } from "../../../helpers/cli.ts";
 import { jsonPathSchema } from "dalbo-store-json";
@@ -220,7 +226,7 @@ describe("the verdicts said that the config's read leaves out", () => {
     folder: storeFolderSchema.parse("/store"),
     repo: repoIdSchema.parse("0123456789ab"),
     asMe: shownWords(""),
-    repoName: "dalbo-mono-repo",
+    repoName: repoSchema.parse("dalbo-mono-repo"),
     now: () => 0,
   };
   const config = configOf("parity", FAKE_REPO);

@@ -1,5 +1,10 @@
 import { MemoryProvider } from "node:vfs";
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { z } from "zod";
+
+/** Which writing call, the first being 1. */
+export const callNumberSchema = defaultBranded("WritingCallNumber", z.int().min(1)).schema();
+type CallNumber = Inferred<typeof callNumberSchema>;
 
 type TreePath = Parameters<MemoryProvider["unlinkSync"]>[0];
 
@@ -11,10 +16,10 @@ type TreePath = Parameters<MemoryProvider["unlinkSync"]>[0];
 export class StoppingProvider extends MemoryProvider {
   /** The writing calls made so far, each named: `rename dalbo-db.sqlite`. */
   readonly writes: ShownWords[] = [];
-  #stopAt: unknown = null;
+  #stopAt: CallNumber | null = null;
 
   /** Fail at the `n`-th writing call from now (1 for the next), or never with null. */
-  stopAt(n: unknown): void {
+  stopAt(n: CallNumber | null): void {
     this.writes.length = 0;
     this.#stopAt = n;
   }
