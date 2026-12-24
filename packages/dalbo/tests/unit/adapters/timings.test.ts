@@ -8,7 +8,8 @@ import {
   toolOutputSchema,
   toolSchema,
 } from "../../../src/adapters/ports.ts";
-import { NO_TIMINGS, timingOn } from "../../../src/adapters/timings.ts";
+import { compileCacheState } from "../../../src/adapters/node/compileCache.ts";
+import { NO_TIMINGS, timingOn, withCompileCache } from "../../../src/adapters/timings.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { fakeContext, path } from "../../helpers/fakeContext.ts";
 import { idOf, sliceAddedFact, wsAt } from "dalbo-facts/shared-test";
@@ -30,6 +31,8 @@ const stepping = () => {
 
 const FOLDER = storeFolderSchema.parse("/store");
 const JUDGED = judgedStoreOf(FOLDER, { is: "current" }, configOf("parity"));
+/** Node's own word for a cache that's off. */
+const NO_FOLDER: Parameters<typeof compileCacheState>[0] = undefined;
 const GIT = toolSchema.parse("git");
 const args = (...raw: string[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const answering: Processes = {
@@ -45,6 +48,17 @@ const answering: Processes = {
 describe("dalbo's own timings", () => {
   it("say nothing when they aren't asked for", () => {
     expect(NO_TIMINGS.report()).toBeNull();
+  });
+
+  it("say last whether Node's compile cache was on, and nothing when they aren't asked for", () => {
+    const { timings } = timingOn(stepping());
+    expect(withCompileCache(timings, compileCacheState("/cache")).report()).toBe(
+      "dalbo: timings, in ms, 2.0 in all:\n  compile cache: on",
+    );
+    expect(withCompileCache(timings, compileCacheState(NO_FOLDER)).report()).toMatch(
+      /\n {2}compile cache: off$/u,
+    );
+    expect(withCompileCache(NO_TIMINGS, compileCacheState("/cache")).report()).toBeNull();
   });
 
   it("time each store's open, writes, lists and close apart, and pass the rest through", async () => {

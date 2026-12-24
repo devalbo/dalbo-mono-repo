@@ -45,7 +45,9 @@ than git lists, each fails. **What it doesn't see:**
 - a type nobody wrote, as a function that gives `` `${writer}/${n}` `` with no result written, which is a plain string;
 - a plain type under another name, where it's used: it's found where it's named;
 - `typeof Number` alone, which is a function's type;
-- in a listed file, one taken out and another put in.
+- in a listed file, one taken out and another put in;
+- TypeScript in a folder at the root beside `packages/`, as `scripts/a.ts`: there's none today, and the root's own files are read;
+- `String` by another way in, as `globalThis.String` or `ReturnType<typeof String.raw>`.
 
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
 and runs `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.

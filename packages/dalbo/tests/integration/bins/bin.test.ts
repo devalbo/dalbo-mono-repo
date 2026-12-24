@@ -1,7 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { dalbo, freshWorkspace, relayForTests, setUpWorkspace } from "../helpers/realDalbo.ts";
+import { dalbo, freshWorkspace, relayForTests, setUpWorkspace } from "../../helpers/realDalbo.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process: what the unit tests' fakes can't show,

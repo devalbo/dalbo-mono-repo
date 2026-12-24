@@ -1,5 +1,5 @@
 {
-  "approval": "not approved yet: made 2026-12-23 from main at 32870b7d, for devalbo to read",
+  "approval": "not approved yet: made 2026-12-23 from main at 82b02916, for devalbo to read",
   "files": {
     "oxlint.config.ts": 7,
     "packages/brands/src/brand.ts": 9,
@@ -12,9 +12,9 @@
     "packages/brands/tests/unit/brandTypes.test.ts": 1,
     "packages/brands/tests/unit/familyBranded.test.ts": 1,
     "packages/brands/tests/unit/inferred.test.ts": 13,
-    "packages/dalbo/bin/dalbo.ts": 2,
-    "packages/dalbo/bin/pollHook.ts": 1,
-    "packages/dalbo/bin/scrubCheck.ts": 3,
+    "packages/dalbo/bin/run/dalbo.ts": 2,
+    "packages/dalbo/bin/run/pollHook.ts": 1,
+    "packages/dalbo/bin/run/scrubCheck.ts": 3,
     "packages/dalbo/src/adapters/ask.ts": 3,
     "packages/dalbo/src/adapters/folderPorts.ts": 2,
     "packages/dalbo/src/adapters/git.ts": 3,
@@ -180,7 +180,7 @@
     "packages/dalbo/tests/helpers/pages/render/records.ts": 6,
     "packages/dalbo/tests/helpers/pages/render/renderWorld.ts": 17,
     "packages/dalbo/tests/helpers/pages/rowsBySeed.ts": 4,
-    "packages/dalbo/tests/helpers/realDalbo.ts": 22,
+    "packages/dalbo/tests/helpers/realDalbo.ts": 25,
     "packages/dalbo/tests/helpers/rebuildRuns.ts": 7,
     "packages/dalbo/tests/helpers/rebuilt.ts": 26,
     "packages/dalbo/tests/helpers/scenarioOutput.ts": 12,
