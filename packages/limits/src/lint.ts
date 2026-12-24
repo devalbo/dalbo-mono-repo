@@ -2,7 +2,7 @@ import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { LIMITS, limitsWith } from "./limits.ts";
-import type { Limits, Overrides } from "./limits.ts";
+import type { Limits, Most, Overrides } from "./limits.ts";
 
 /**
  * The lint's rules for the style guide's limits (slice-017, Design 2), from bfg-mono-repo's
@@ -16,13 +16,17 @@ import type { Limits, Overrides } from "./limits.ts";
 export const packageFolderSchema = defaultBranded("PackageFolder", z.string().min(1)).schema();
 export type PackageFolder = Inferred<typeof packageFolderSchema>;
 
+/** Files, as a block of the lint's config names them. */
+const fileGlobSchema = defaultBranded("LintedFiles", z.string().min(1)).schema();
+type FileGlob = Inferred<typeof fileGlobSchema>;
+
 /** `max-lines`, as oxlint takes it: a level, and its options. */
-type MaxLines = ["error", { max: number; skipBlankLines: boolean; skipComments: boolean }];
+type MaxLines = ["error", { max: Most; skipBlankLines: boolean; skipComments: boolean }];
 
 /** `max-lines-per-function`, as oxlint takes it. */
 type MaxFunctionLines = [
   "error",
-  { max: number; skipBlankLines: boolean; skipComments: boolean; IIFEs: boolean },
+  { max: Most; skipBlankLines: boolean; skipComments: boolean; IIFEs: boolean },
 ];
 
 /** The two limit rules, as oxlint's config takes them: a type, so it fits its map of rules. */
@@ -51,7 +55,7 @@ export interface PackageLimits {
 
 /** A package's own limit rules, for its files. */
 export interface LimitOverride {
-  files: string[];
+  files: FileGlob[];
   rules: LimitRules;
 }
 
@@ -60,6 +64,6 @@ export const limitOverrides = (packages: readonly PackageLimits[]): LimitOverrid
   packages
     .filter(({ overrides }) => Object.keys(overrides).length > 0)
     .map(({ folder, overrides }) => ({
-      files: [`${folder}/**`],
+      files: [fileGlobSchema.parse(`${folder}/**`)],
       rules: limitRules(limitsWith(overrides)),
     }));

@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import { parseSync } from "vite";
 import { z } from "zod";
 import { failing } from "../report.ts";
@@ -58,16 +59,22 @@ const turnedOffIn = ({ file, text }: HeldFile) =>
         .comments.filter(({ value }) => TURNS_OFF.test(value))
         .map(({ start }) => {
           const line = text.slice(0, start).split("\n").length;
-          return `✗ ${file}:${String(line)}: a comment that turns the lint off, which would hide a naked type: take it out`;
+          return shownWords(
+            `✗ ${file}:${String(line)}: a comment that turns the lint off, which would hide a naked type: take it out`,
+          );
         })
     : [];
 
 const notRead = (lines: Parameters<typeof failing>[0]) =>
-  ({ is: "not-read", report: failing([...lines, "naked-types ✗: not judged"]) }) as const;
+  ({
+    is: "not-read",
+    report: failing([...lines, shownWords("naked-types ✗: not judged")]),
+  }) as const;
 
 export const nakedIn: NakedIn = (printed, held) => {
   const output = outputIn(printed);
-  if (output === null) return notRead(["✗ the lint didn't print what it found as JSON"]);
+  if (output === null)
+    return notRead([shownWords("✗ the lint didn't print what it found as JSON")]);
   const files = new Set(held.map(({ file }) => file));
   const found: NakedType[] = [];
   const wrong = held.flatMap((one) => turnedOffIn(one));
@@ -75,18 +82,24 @@ export const nakedIn: NakedIn = (printed, held) => {
     const naked = nakedOf(finding, files);
     if (naked === null) {
       wrong.push(
-        `✗ ${finding.filename ?? "no file named"}: the lint said something else: ${finding.message}`,
+        shownWords(
+          `✗ ${finding.filename ?? "no file named"}: the lint said something else: ${finding.message}`,
+        ),
       );
     } else {
       found.push(naked);
     }
   }
   if (output.number_of_rules !== 1)
-    wrong.push(`✗ the lint ran ${String(output.number_of_rules)} rules, and not the one`);
-  if (held.length === 0) wrong.push("✗ there's no file to read");
+    wrong.push(
+      shownWords(`✗ the lint ran ${String(output.number_of_rules)} rules, and not the one`),
+    );
+  if (held.length === 0) wrong.push(shownWords("✗ there's no file to read"));
   if (output.number_of_files !== held.length)
     wrong.push(
-      `✗ the lint read ${String(output.number_of_files)} files, and git lists ${String(held.length)}`,
+      shownWords(
+        `✗ the lint read ${String(output.number_of_files)} files, and git lists ${String(held.length)}`,
+      ),
     );
   return wrong.length === 0 ? { is: "read", found } : notRead(wrong);
 };
