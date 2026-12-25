@@ -24,7 +24,7 @@ a package whose TypeScript settings are looser than the base's, or that changes 
 ## Done when
 
 - [x] **`config-by-convention` in `pnpm check`,** each difference refused or on the list. _Shown by:_ the root's task, in `check` and `check:all`; nine differences planted in this repo's own files, each refused.
-- [ ] **`config-conventions.approved.json`,** a row for each difference there is, with why, while this is built; none as it lands, by slice-023f1.
+- [x] **`config-conventions.approved.json`,** a row for each difference there is, with why, while this is built; none as it lands, by slice-023f1. _Shown by:_ three rows at `715f38c9`, none since `447d11a6`.
 - [x] **A row nothing needs any more is refused.** _Shown by:_ `conventionToday.test.ts`, and a row for `brands` planted on the real list.
 - [x] Its fixture fails as it should, for each kind. _Shown by:_ `tests/integration/conventions.test.ts` over `fixtures/config-conventions/`.
 - [x] **It judges a repo that isn't dalbo's:** the same command on bfg-mono-repo's own files gives what bfg's own check gives there of its TypeScript settings, each difference written down with why, and says its tasks weren't judged, since it hasn't moon yet; and on a made-up repo with moon, its packages in folders of other names. _Shown by:_ "On bfg-mono-repo's files", below; and the fixture, a made-up repo with moon whose packages are in folders of other names.

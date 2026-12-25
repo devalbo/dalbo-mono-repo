@@ -21,9 +21,9 @@ the list of exceptions is empty, and no check is impacted.
 
 ## Done when
 
-- [ ] **`config-conventions.approved.json` has no rows,** and the check finds nothing.
+- [x] **`config-conventions.approved.json` has no rows,** and the check finds nothing. _Shown by:_ `config-by-convention ✓: 10 packages, set up alike but for the 0 approved`.
 - [ ] **No check is impacted:** `pnpm check:all` passes with the same checks in it; no approved list has a row more or a count raised; coverage is at 100% still.
-- [ ] **Each listed file it edits has no naked type left:** `scrub.ts` has 10.
+- [x] **Each listed file it edits has no naked type left:** `scrub.ts` has 10. _Shown by:_ `naked-types` passes with six rows off.
 
 ## Design and contracts
 
