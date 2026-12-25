@@ -4,7 +4,7 @@ Branch `slice-023f1-exceptions-cleared`. Decided by devalbo.
 
 Affects: `config-conventions.approved.json`; the `tsconfig.json` of `packages/dalbo` and `packages/store-tests`; `src/recording/scrub.ts`, and five test files, in `packages/dalbo`
 
-**State: approved** 2026-12-24 (UTC) by devalbo: "yes", asked "Do you approve the plans for slices 023f and 023f1?", at blob `3c0a208c7b0e45784882456e17338255401a896e`. Agreed before that by cl-rp1 (508) and cl-ops1 (425). Drafted by cl-albo1. Part of [slice-023f](plan-draft.md), and **follows it immediately, and lands with it** (devalbo, 2026-12-24: "which follows it immediately", "and they land together"): started from slice-023f's branch once that's signed off, by the same builder, and merged back into it. One candidate for both, so `main` never has a row.
+**State: approved** 2026-12-24 (UTC) by devalbo: "yes", asked "Do you approve the plans for slices 023f and 023f1?", at blob `3c0a208c7b0e45784882456e17338255401a896e`. Agreed before that by cl-rp1 (508) and cl-ops1 (425). Drafted by cl-albo1. Part of [slice-023f](slice-023f-config-convention.md), and **follows it immediately, and lands with it** (devalbo, 2026-12-24: "which follows it immediately", "and they land together"): started from slice-023f's branch once that's signed off, by the same builder, and merged back into it. One candidate for both, so `main` never has a row.
 
 ## Why this slice
 
@@ -65,7 +65,7 @@ What the builder went by, on `main` at `6499ecac`: nine errors, the eight and th
 
 - **The two steps are one commit:** `store-tests`' one error is `scrub.ts`'s, so its row goes with `dalbo`'s.
 - **`mustBe` is a test helper more:** a migration that has to be there is itself, or a throw that names it. Before, one that wasn't there gave `undefined`, and `zipWith` took its own default without a word.
-- **`storeVersionSteps.ts` reads the config through a schema,** where it narrowed it by hand: its naked types couldn't go without it, and 10 smells went with them.
+- **`storeVersionSteps.ts` reads the config through a schema,** where it narrowed it by hand: its naked types couldn't go without it. Over the six files, 10 smells fewer.
 
 ## Closeout
 
