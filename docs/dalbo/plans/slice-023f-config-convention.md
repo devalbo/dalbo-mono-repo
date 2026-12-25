@@ -140,6 +140,7 @@ The two are `sites/setup/tsconfig.astro.json` and `tooling/storybook/tsconfig.js
 - **With no list there, there are no rows approved,** so a repo needn't make an empty one.
 - **A test in a folder the settings don't name isn't refused, and that's right:** the unit run takes every folder but the three it leaves to other runs, so it's run. Tried.
 - **`writtenOff.ts` has a small mend for its types,** which the stricter options showed.
+- **One test's planted code went unlinted once `types` was in the base,** and the whole check caught it: its temp folder has no Node types, and with a type library it can't find, the lint's type rules say nothing, and don't say so. `typesLinted.ts` gives it the root's. In a real package, `typecheck` fails for the same thing.
 - **The six files nobody type-checked have no errors.**
 - **What's left for slice-023f1 is nine:** in `dalbo`, `scrub.ts`, `import.test.ts`, `oldRowsSteps.ts` twice, `commands/store/import.test.ts` and `importRows.test.ts` twice, and unreachable code in `storeVersionSteps.ts`; and in `store-tests`, `scrub.ts` again, by its import.
 
