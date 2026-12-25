@@ -19,7 +19,7 @@ export interface Watch {
   readonly look: () => void;
   readonly looks: () => LookedAt["looks"];
   /** Whether each that's there has moved since it was first looked at. */
-  readonly allMoved: () => ReturnType<typeof Boolean>;
+  readonly allMoved: () => boolean;
   /** Those it has ended, by id, till a change has said so. */
   readonly ended: ReadonlyMap<LivingId, TidiedSuite | null>;
   readonly said: () => void;

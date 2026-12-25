@@ -28,8 +28,15 @@ type Workers = Inferred<typeof workersSchema>;
 const waitSchema = counted("milliseconds", z.number().int().nonnegative());
 export type Wait = Inferred<typeof waitSchema>;
 
-/** What a command says as it starts, before any suite. The rest of its row the package works out. */
-export const checkRunStartingSchema = checkRunSchema.pick({ command: true, purpose: true });
+/**
+ * What a command says as it starts, before any suite. The rest of its row the package works out. The workspace is from the repo's own file,
+ * which the command reads as a suite does: this package reads no repo's files (cl-rv1/647#3).
+ */
+export const checkRunStartingSchema = checkRunSchema.pick({
+  command: true,
+  purpose: true,
+  workspace: true,
+});
 export type CheckRunStarting = Inferred<typeof checkRunStartingSchema>;
 /** How a run's id reaches its suites: in their environment, which moon passes on. */
 export const CHECK_RUN_VARIABLE = "DALBO_CHECK_RUN";
@@ -179,6 +186,18 @@ export interface SharedFolderNeeds {
      */
     readonly end: (living: Living) => void;
   };
+  /**
+   * Called each second while this process's loop turns, and never the reason it stays open: the looks of a suite at itself, the keepalives of
+   * one that isn't waiting, and the view as the second ends (cl-rv1/643). What it throws ends the process, failed.
+   */
+  readonly eachSecond: (tick: () => void) => void;
+  /**
+   * Called once as this process ends by itself, and it can wait for nothing: the record is tried once. **Where it's busy, or a signal ended
+   * the process, nothing is said here:** the next change by anyone marks it `gone`, its workers free either way. So `gone` is a process
+   * that isn't there and didn't say how it ended, one that finished among them at times. No signal is handled: a handler would stop the
+   * signal from ending the process (cl-vk7/519).
+   */
+  readonly asItEnds: (work: () => void) => void;
   readonly settings: () => MachineSettings;
   readonly cores: () => Workers;
   readonly newId: { readonly run: () => CheckRunId; readonly suite: () => SuiteId };

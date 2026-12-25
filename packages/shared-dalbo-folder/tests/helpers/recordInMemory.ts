@@ -44,7 +44,8 @@ export const recordInMemory = (): RecordInMemory => {
 
   const ending = ({ id, how, exitCode }: RecordChanges["ended"][number], now: Moment) => {
     const [run, suite] = [runs.get(id), suites.get(id)];
-    if (run !== undefined) runs.set(id, { ...run, endedAt: now, exitCode });
+    if (run !== undefined)
+      runs.set(id, { ...run, endedAt: now, exitCode: exitCode ?? run.exitCode });
     if (suite === undefined) return;
     suites.set(id, { ...suite, endedAt: now, ended: how });
     for (const { worker } of [...workers.values()].filter((each) => each.suite === id)) {

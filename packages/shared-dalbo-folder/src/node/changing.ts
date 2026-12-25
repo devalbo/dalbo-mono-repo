@@ -23,11 +23,10 @@ const endedIn = (
   { id, how, exitCode }: RecordChanges["ended"][number],
   now: Moment,
 ) => {
-  connection.run(shownWords("update check_runs set endedAt = ?, exitCode = ? where id = ?"), [
-    now,
-    exitCode,
-    id,
-  ]);
+  connection.run(
+    shownWords("update check_runs set endedAt = ?, exitCode = coalesce(?, exitCode) where id = ?"),
+    [now, exitCode, id],
+  );
   connection.run(shownWords("update suites set endedAt = ?, ended = ? where id = ?"), [
     now,
     how,

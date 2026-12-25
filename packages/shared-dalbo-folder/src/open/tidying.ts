@@ -1,9 +1,9 @@
-import { tidiedNow } from "#src/decide/tidiedNow.ts";
 import {
   LOOKS_TILL_ABANDONED,
   type SharedFolderNeeds,
   type TidiedSuite,
 } from "#src/sharedDalboFolder.contract.ts";
+import { tried } from "./changed.ts";
 import { watching } from "./watching.ts";
 
 /**
@@ -14,14 +14,9 @@ export const abandonedTidied = (needs: SharedFolderNeeds): readonly TidiedSuite[
   const watch = watching(needs, null);
   const tidied: TidiedSuite[] = [];
   for (;;) {
-    const tried = needs.record.atOnce(({ running }) => {
-      const there = new Set(needs.life.living().map(({ id }) => id));
-      const now = tidiedNow(running, there, watch.ended);
-      return { changes: { ended: now.ended }, answer: now.tidied };
-    });
-    if (tried.is === "done") {
-      watch.said();
-      tidied.push(...tried.answer);
+    const once = tried(needs, watch, (now) => ({ changes: {}, answer: now.tidied }));
+    if (once.is === "done") {
+      tidied.push(...once.answer);
       if (watch.looks() > 0 && (watch.allMoved() || watch.looks() >= LOOKS_TILL_ABANDONED)) {
         return tidied;
       }

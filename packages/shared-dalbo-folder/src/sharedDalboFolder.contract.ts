@@ -26,7 +26,12 @@ const waitSchema = counted("milliseconds", z.number().int().nonnegative());
 export type Wait = Inferred<typeof waitSchema>;
 
 /** What a command says as it starts, before any suite. The rest of its row the package works out. */
-export const checkRunStartingSchema = checkRunSchema.pick({ command: true, purpose: true });
+export const checkRunStartingSchema = checkRunSchema.pick({
+  command: true,
+  purpose: true,
+  /** From the repo's own file, which the command reads. */
+  workspace: true,
+});
 export type CheckRunStarting = Inferred<typeof checkRunStartingSchema>;
 /** How a run's id reaches its suites: in their environment, which moon passes on. */
 export const CHECK_RUN_VARIABLE = "DALBO_CHECK_RUN";
@@ -145,6 +150,8 @@ export interface SharedFolderNeeds {
   readonly record: {
     /** What's running and waiting, read. It waits for nobody, and nobody can stop it, one stopped inside a change among them. */
     readonly running: () => readonly RunAndSuites[];
+    /** A run's suites that have ended, as history has them: whoever ended one, its run's command is told of it (Design 7). */
+    readonly endedOf: (run: CheckRunId) => readonly Suite[];
     /**
      * `work` on what's running and waiting, alone: nobody else changes them till it's done. **Tried once,** and `busy` where another has
      * it. The waiting is the package's own, one loop for a change and for workers both: each look keeps this process alive, looks for
@@ -186,6 +193,18 @@ export interface SharedFolderNeeds {
   readonly pid: () => CheckRun["pid"];
   readonly now: () => Moment;
   readonly pause: (wait: Wait) => void;
+  /**
+   * Called each second while this process's loop turns, and never the reason it stays open: the looks of a suite at itself, the keepalives of
+   * one that isn't waiting, and the view as the second ends (cl-rv1/643). What it throws ends the process, failed.
+   */
+  readonly eachSecond: (tick: () => void) => void;
+  /**
+   * Called once as this process ends by itself, and it can wait for nothing: the record is tried once. **Where it's busy, or a signal ended
+   * the process, nothing is said here:** the next change by anyone marks it `gone`, its workers free either way. So `gone` is a process
+   * that isn't there and didn't say how it ended, one that finished among them at times. No signal is handled: a handler would stop the
+   * signal from ending the process (cl-vk7/519).
+   */
+  readonly asItEnds: (work: () => void) => void;
   readonly say: { readonly line: (line: ShownWords) => void; readonly waiting: SaidWhileWaiting };
 }
 export type OpenSharedDalboFolder = (needs: SharedFolderNeeds) => SharedDalboFolder;

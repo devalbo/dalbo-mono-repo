@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { tempFolder } from "dalbo-vitest-preset";
 import { placesIn, folderPathSchema, type Places } from "#src/node/places.ts";
 import { recordInSqlite } from "#src/node/record.ts";
@@ -20,15 +20,13 @@ export const opened = (places: Places) =>
 /** What a change by nobody in particular does. */
 export const change = (places: Places, changes: RecordChanges) =>
   opened(places).record.atOnce(() => ({ changes, answer: 0 }));
+/** Changes nothing, and finds nothing worth reading. */
+export const NOTHING = shownWords("select 1");
 /** Something done to the file by hand, and then what `asked` finds in it. */
-export const byHand = (
-  { record }: Places,
-  sql: Parameters<typeof shownWords>[0],
-  asked: Parameters<typeof shownWords>[0] = "select 1",
-) => {
+export const byHand = ({ record }: Places, sql: ShownWords, asked: ShownWords = NOTHING) => {
   const connection = openedToChange(record);
-  connection.exec(shownWords(sql));
-  const rows = connection.all(shownWords(asked));
+  connection.exec(sql);
+  const rows = connection.all(asked);
   connection.close();
   return rows;
 };

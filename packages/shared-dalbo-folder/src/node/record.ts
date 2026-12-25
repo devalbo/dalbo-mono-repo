@@ -12,7 +12,7 @@ import {
 import { applied } from "./changing.ts";
 import { recordMade } from "./made.ts";
 import type { Places } from "./places.ts";
-import { runningIn } from "./rows.ts";
+import { endedOf, runningIn } from "./rows.ts";
 import { type Connection, openedToChange, openedToRead } from "./sqlite.ts";
 
 /** The record in SQLite (slice-031h2, Designs 1 and 2): one change at a time, each a transaction, and a read that waits for none. */
@@ -64,6 +64,7 @@ export const recordInSqlite = (
     lastChange: () => lastIn(reading),
     record: {
       running: () => runningIn(reading, places.record),
+      endedOf: (run) => endedOf(reading, places.record, run),
       atOnce: (work) => {
         if (!begun(changing)) return { is: "busy" };
         try {

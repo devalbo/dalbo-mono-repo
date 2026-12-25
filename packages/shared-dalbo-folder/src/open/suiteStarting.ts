@@ -1,4 +1,3 @@
-import { tidiedNow } from "#src/decide/tidiedNow.ts";
 import { workersFor } from "#src/decide/workersFor.ts";
 import { workersInAllOf } from "#src/decide/workersInAll.ts";
 import type { Workers } from "#src/machine.contract.ts";
@@ -18,6 +17,7 @@ import {
   type SuiteId,
   suiteSchema,
 } from "#src/sharedRecord.contract.ts";
+import { tried } from "./changed.ts";
 import { LOOK_MS, type Watch, watching } from "./watching.ts";
 
 /** A suite that starts: it's in the queue at once, and has its workers when it's told how many (slice-031h2, Design 2). */
@@ -101,12 +101,11 @@ const triedAt = (
   needs: SharedFolderNeeds,
   asks: SuiteStarting,
   id: SuiteId,
-  watch: Watch,
+  watch: Pick<Watch, "looks">,
   now: RecordNow,
-): { readonly changes: RecordChanges; readonly answer: Tried } => {
-  const there = new Set(needs.life.living().map((each) => each.id));
-  const { ended, left } = tidiedNow(now.running, there, watch.ended);
-  const { suite, made } = placed(needs, asks, id, { ...now, running: left });
+): { readonly changes: Partial<RecordChanges>; readonly answer: Tried } => {
+  const left = now.running;
+  const { suite, made } = placed(needs, asks, id, now);
   const limits = {
     inAll: workersInAllOf(needs.settings(), needs.cores()),
     workspace: asks.workspace,
@@ -114,19 +113,19 @@ const triedAt = (
   const patient = watch.looks() * LOOK_MS < asks.patienceMs;
   const least = patient ? suite.most : suite.least;
   const got = workersFor({ ...suite, least }, left, aheadOf(suite, left), limits);
-  if (got === "wait") return { changes: { ended, ...made }, answer: { is: got } };
+  if (got === "wait") return { changes: made, answer: { is: got } };
   if (got === "never") {
     const over = [suite.id, ...(made.run === undefined ? [] : [made.run.id])];
     const refused = over.map((each) => ({ id: each, how: REFUSED, exitCode: null }));
     return {
-      changes: { ...made, ended: [...ended, ...refused] },
+      changes: { ...made, ended: refused },
       answer: { is: "refused", line: refusedLine(suite, left, limits) },
     };
   }
   const started = { ...suite, startedAt: needs.now(), had: got.length };
   const workers = got.map((worker) => ({ worker, suite: id, doing: null, doingSince: null }));
   return {
-    changes: { ...made, ended, suite: started, workers },
+    changes: { ...made, suite: started, workers },
     answer: { is: "started", started: { suite: started, workers: got } },
   };
 };
@@ -138,10 +137,9 @@ export const suiteStarted = (needs: SharedFolderNeeds, asks: SuiteStarting): Sta
   needs.life.clearDead();
   const watch = watching(needs, id);
   for (;;) {
-    const tried = needs.record.atOnce((now) => triedAt(needs, asks, id, watch, now));
-    if (tried.is === "done") {
-      const { answer } = tried;
-      watch.said();
+    const once = tried(needs, watch, (now) => triedAt(needs, asks, id, watch, now));
+    if (once.is === "done") {
+      const { answer } = once;
       if (answer.is === "refused") throw new Error(answer.line);
       if (answer.is === "started") return answer.started;
     }

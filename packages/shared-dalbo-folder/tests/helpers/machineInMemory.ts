@@ -3,8 +3,14 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { SETTINGS_UNSET } from "#src/decide/workersInAll.ts";
 import type { MachineSettings, Workers } from "#src/machine.contract.ts";
 import type { Living, SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
-import { checkRunIdSchema, type LivingId, suiteIdSchema } from "#src/sharedRecord.contract.ts";
+import {
+  checkRunIdSchema,
+  type LivingId,
+  type RecordChange,
+  suiteIdSchema,
+} from "#src/sharedRecord.contract.ts";
 import { type LifeInMemory, lifeInMemory } from "./lifeInMemory.ts";
+import { type SecondsInMemory, secondsInMemory } from "./secondsInMemory.ts";
 import { type RecordInMemory, recordInMemory } from "./recordInMemory.ts";
 import { runOf } from "./rows.ts";
 
@@ -18,8 +24,12 @@ export interface MachineInMemory {
   /** SIGKILL, and its change with it. */
   readonly ends: (id: LivingId) => void;
   /** Whether somebody is stopped in the middle of a change: nobody else can make one till they've gone. */
-  readonly busy: () => ReturnType<typeof Boolean>;
+  readonly busy: () => boolean;
   readonly stopsInChange: (id: LivingId) => void;
+  readonly seconds: SecondsInMemory;
+  /** The change each writing of the view showed. */
+  readonly views: () => readonly RecordChange[];
+  readonly writesView: (change: RecordChange) => void;
   readonly cores: Workers;
   readonly settings: MachineSettings;
 }
@@ -32,9 +42,16 @@ export const machineInMemory = (
   const lines: ShownWords[] = [];
   const ended: LivingId[] = [];
   const changing = new Set<LivingId>();
+  const seconds = secondsInMemory(life);
+  const views: RecordChange[] = [];
   return {
     record: recordInMemory(),
     life,
+    seconds,
+    views: () => views,
+    writesView: (change) => {
+      views.push(change);
+    },
     cores,
     settings,
     lines: () => lines,
@@ -57,6 +74,8 @@ export const machineInMemory = (
 
 const recordOn = ({ record, life, busy }: MachineInMemory): SharedFolderNeeds["record"] => ({
   running: record.running,
+  endedOf: (run) =>
+    [...record.suites.values()].filter((suite) => suite.run === run && suite.endedAt !== null),
   atOnce: (work) => {
     if (busy()) return { is: "busy" };
     const { changes, answer } = work({ running: record.running(), change: record.change() });
@@ -85,8 +104,10 @@ export const processOn = (machine: MachineInMemory, pid: Living["pid"]): SharedF
   record: recordOn(machine),
   life: lifeOn(machine, pid),
   lastChange: () => ({ number: machine.record.change(), at: machine.life.now() }),
-  viewShows: () => null,
-  view: () => {},
+  viewShows: () => machine.views().at(-1) ?? null,
+  view: (_running, change) => {
+    machine.writesView(change);
+  },
   settings: () => machine.settings,
   cores: () => machine.cores,
   newId: {
@@ -99,7 +120,15 @@ export const processOn = (machine: MachineInMemory, pid: Living["pid"]): SharedF
   },
   pid: () => pid,
   now: machine.life.now,
-  pause: machine.life.pause,
+  pause: (wait) => {
+    machine.seconds.pause(wait, pid);
+  },
+  eachSecond: (tick) => {
+    machine.seconds.each(pid, tick);
+  },
+  asItEnds: (work) => {
+    machine.seconds.last(pid, work);
+  },
   say: {
     line: machine.says,
     waiting: (waitsFor, running) =>

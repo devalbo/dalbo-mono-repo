@@ -10,7 +10,7 @@ export interface LifeInMemory {
   readonly at: (second: Wait, happens: () => void) => void;
   readonly living: () => readonly Living[];
   /** Its file, held; `moves` is one that keeps itself alive each second, by itself. */
-  readonly holds: (id: LivingId, pid: Living["pid"], moves: ReturnType<typeof Boolean>) => void;
+  readonly holds: (id: LivingId, pid: Living["pid"], moves: boolean) => void;
   readonly keeps: (id: LivingId) => void;
   readonly stops: (id: LivingId) => void;
   readonly goes: (id: LivingId) => void;

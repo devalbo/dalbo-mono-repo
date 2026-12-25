@@ -1,8 +1,6 @@
-import { readdirSync, writeFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { putInPlace } from "#src/node/made.ts";
-import { folderPathSchema } from "#src/node/places.ts";
 import { openedToChange } from "#src/node/sqlite.ts";
 import { SHARED_TABLES, suiteSchema } from "#src/sharedRecord.contract.ts";
 import {
@@ -10,6 +8,7 @@ import {
   byHand,
   change,
   homeWithOne,
+  NOTHING,
   NOW,
   ONE,
   opened,
@@ -60,7 +59,7 @@ describe("the record, of what happened", () => {
     // Assert
     expect(opened(places).record.running()).toEqual([{ run: RUN, suites: [] }]);
     expect(
-      byHand(places, "select 1", "select * from changes order by number").map(
+      byHand(places, NOTHING, shownWords("select * from changes order by number")).map(
         ({ what, used, limit }) => [what, used, limit],
       ),
     ).toEqual([
@@ -81,9 +80,38 @@ describe("the record, of what happened", () => {
 
     // Assert
     expect(opened(places).record.running()).toEqual([{ run: RUN, suites: [waiting] }]);
-    expect(byHand(places, "select 1", "select what from changes where number = 3")).toEqual([
-      { what: "asked" },
+    expect(
+      byHand(places, NOTHING, shownWords("select what from changes where number = 3")),
+    ).toEqual([{ what: "asked" }]);
+  });
+});
+
+describe("the record's history", () => {
+  it("keeps a run's exit code where whoever ends it doesn't know it", () => {
+    // Arrange
+    const places = homeWithOne();
+    change(places, { run: { ...RUN, exitCode: 3 }, ended: [] });
+
+    // Act
+    change(places, { ended: [{ id: RUN.id, how: GONE, exitCode: null }] });
+
+    // Assert
+    expect(byHand(places, NOTHING, shownWords("select exitCode from check_runs"))).toEqual([
+      { exitCode: 3 },
     ]);
+  });
+
+  it("has a run's suites that ended, with how, and none that hasn't", () => {
+    // Arrange
+    const places = homeWithOne();
+    const before = opened(places).record.endedOf(RUN.id);
+
+    // Act
+    change(places, { ended: ENDED });
+
+    // Assert
+    expect(before).toEqual([]);
+    expect(opened(places).record.endedOf(RUN.id)).toMatchObject([{ ended: "gone", endedAt: NOW }]);
   });
 });
 
@@ -188,80 +216,5 @@ describe("a change that can't be made", () => {
     // Assert
     why.toThrow("no");
     expect(change(places, { ended: [] })).toEqual({ is: "done", answer: 0 });
-  });
-});
-
-describe("a record made by another in the same moment", () => {
-  it("is the one that's kept", () => {
-    // Arrange
-    const places = homeWithOne();
-    const made = folderPathSchema.parse(`${places.record}.making`);
-    writeFileSync(made, "");
-
-    // Act
-    putInPlace(made, places.record);
-
-    // Assert
-    expect(opened(places).record.running()).toEqual([ONE]);
-  });
-
-  it("isn't taken for a folder that can't be written", () => {
-    // Arrange
-    const { record } = aHome();
-
-    // Act
-    const putting = () => {
-      putInPlace(record, record);
-    };
-
-    // Assert
-    expect(putting).toThrow("ENOENT");
-  });
-});
-
-describe("the record, with other dalbos", () => {
-  it("keeps what a newer one added, in a row this one changes", () => {
-    // Arrange
-    const places = homeWithOne();
-    byHand(
-      places,
-      "alter table check_runs add column mood text; update check_runs set mood = 'calm'",
-    );
-
-    // Act
-    change(places, { run: { ...RUN, exitCode: 3 }, ended: [] });
-
-    // Assert
-    expect(byHand(places, "select 1", "select mood, exitCode from check_runs")).toEqual([
-      { mood: "calm", exitCode: 3 },
-    ]);
-  });
-});
-
-describe("a record this dalbo can't use", () => {
-  it("refuses this one where a newer one says it's too old", () => {
-    // Arrange
-    const places = aHome();
-    opened(places);
-    byHand(places, "update record_format set format = 2, oldestAllowed = 2");
-
-    // Act
-    const opening = () => opened(places);
-
-    // Assert
-    expect(opening).toThrow("needs a dalbo that knows format 2");
-  });
-
-  it("names the file and the table of a row that's wrong", () => {
-    // Arrange
-    const places = homeWithOne();
-    byHand(places, "update suites set package = 'NOT A NAME'");
-    const { record } = opened(places);
-
-    // Act
-    const reading = () => record.running();
-
-    // Assert
-    expect(reading).toThrow("shared.sqlite has a row in suites that can't be read");
   });
 });

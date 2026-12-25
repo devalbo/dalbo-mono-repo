@@ -1,51 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { Workers } from "#src/machine.contract.ts";
 import { suiteStarted } from "#src/open/suiteStarting.ts";
-import {
-  type SuiteStarting,
-  suiteStartingSchema,
-  type Wait,
-} from "#src/sharedDalboFolder.contract.ts";
-import type { RunAndSuites, Suite } from "#src/sharedRecord.contract.ts";
-import {
-  type MachineInMemory,
-  machineInMemory,
-  processOn,
-} from "#tests/helpers/machineInMemory.ts";
+import type { Wait } from "#src/sharedDalboFolder.contract.ts";
+import type { Suite } from "#src/sharedRecord.contract.ts";
+import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import { another, asking, ME, OTHER, suitesOf } from "#tests/helpers/asking.ts";
 import { having, runOf, upTo } from "#tests/helpers/rows.ts";
 
 /** A suite that starts, on a computer in memory (slice-031h2, Design 2), after cl-rp1's cases 14 to 18, 21 and 40 to 47. */
-
-const ME = 501;
-const OTHER = 77;
-
-const asking = (given: Partial<SuiteStarting> = {}): SuiteStarting =>
-  suiteStartingSchema.parse({
-    package: "dalbo",
-    tests: "unit",
-    run: null,
-    workspace: "dalbo-mono-repo",
-    workspaceMost: null,
-    typed: 0,
-    watching: 0,
-    usualSeconds: null,
-    most: 13,
-    least: 4,
-    patienceMs: 0,
-    ...given,
-  });
-
-/** Another's suite there already, by itself, with the first `many` workers, telling of its progress each second. */
-const another = (machine: MachineInMemory, many: Workers, given: Partial<Suite> = {}) => {
-  const all = having(runOf({ pid: OTHER }), upTo(many), { pid: OTHER, ...given });
-  const [its] = all.suites;
-  if (its === undefined) throw new Error("a run with no suite");
-  machine.record.apply({ run: all.run, ...its, ended: [] }, machine.life.now());
-  machine.life.holds(its.suite.id, OTHER, true);
-  return its.suite.id;
-};
-const suitesOf = (running: readonly RunAndSuites[]) =>
-  running.flatMap(({ suites }) => suites.map(({ suite }) => suite));
 
 describe("a suite that starts", () => {
   it("has all it could use on a quiet computer, and is a run by itself", () => {

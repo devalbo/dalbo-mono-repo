@@ -52,6 +52,20 @@ export const runningIn = (connection: Connection, file: FolderPath): readonly Ru
   }));
 };
 
+/** A run's suites that have ended, first to last. */
+export const endedOf = (
+  connection: Connection,
+  file: FolderPath,
+  run: Suite["run"],
+): readonly Suite[] =>
+  rowsOf(
+    connection,
+    file,
+    "suites",
+    SHARED_TABLES.suites,
+    shownWords("where endedAt is not null order by asked"),
+  ).filter((suite) => suite.run === run);
+
 /** A row put in, or where it's there, its columns of this format written over and any other left as it was. */
 export const written = (
   connection: Connection,
