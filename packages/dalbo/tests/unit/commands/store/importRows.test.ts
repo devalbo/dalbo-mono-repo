@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { shownWords } from "dalbo-brands";
 import type { z } from "zod";
 import type { csvTextSchema } from "#src/facts/export/csv.ts";
-import { mustBe } from "#tests/helpers/mustBe.ts";
+import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { ANY_FACT } from "../../../../src/commands/factsCopy.ts";
 import { FACT_TYPES, type DalboFacts, type FactType, type OldRow } from "dalbo-facts";
 import { columnsOf, kindFilesOf } from "../../../../src/commands/store/export.ts";

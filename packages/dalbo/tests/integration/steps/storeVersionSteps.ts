@@ -5,7 +5,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { mustBe } from "#tests/helpers/mustBe.ts";
+import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { filesOf } from "../../../src/facts/export/zip.ts";
 import { CONFIG_FILE } from "../../../src/facts/layout/config.ts";
 import { JSONL_FS, STORE_FILES } from "dalbo-facts";

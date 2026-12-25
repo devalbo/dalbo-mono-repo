@@ -1,7 +1,7 @@
 import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { mustBe } from "#tests/helpers/mustBe.ts";
+import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import type { z } from "zod";
 import { shownWords } from "dalbo-brands";
 import { type FilePath, agentSchema, filePathSchema, STORE_FILES, FACT_TYPES } from "dalbo-facts";

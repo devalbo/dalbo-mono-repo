@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { shownWords } from "dalbo-brands";
-import { mustBe } from "#tests/helpers/mustBe.ts";
+import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { importFacts } from "../../../../src/commands/store/import.ts";
 import { filesOf, zipOf } from "../../../../src/facts/export/zip.ts";

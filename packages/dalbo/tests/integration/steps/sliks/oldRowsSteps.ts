@@ -4,7 +4,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import type { z } from "zod";
-import { mustBe } from "#tests/helpers/mustBe.ts";
+import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { loggedIn, logsOf } from "../../../helpers/jsonStoreHeld.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
