@@ -58,6 +58,8 @@ None expected to change.
 
 What the builder went by, on `main` at `6499ecac`: nine errors, the eight and the one the design lists. Six listed files are edited, with 66 naked types between them, and all 66 are gone with their rows. The six files nobody type-checked have no errors.
 
+The whole `pnpm check` passed at `51fa246623f732b057f98d8c8bd1c82fc1078147`, 59 tasks, on slices 023f and 023f1 together. `check:all` is the candidate's.
+
 | Step | Commit | Verified by | Came back |
 | ---- | ------ | ----------- | --------- |
 
