@@ -24,10 +24,10 @@ export const VIEW_COMMANDS = [
   {
     id: "status",
     word: "status",
-    line: "each agent the rows name: its messages unseen and owed, and its slices",
+    line: "every clanker and whom to poll, as view clankers gives it",
     more: [
-      "its slices part a stub, the same words on every line, till item 101's view fills it",
-      "--agent gives that agent's line alone; no agents yet when the rows name none",
+      "--agent gives that agent's line alone, whoever it is; no agents yet when there's none to show",
+      "the messages each one owes: sliks owed",
     ],
     options: [
       { option: "agent", needed: false },
@@ -118,5 +118,54 @@ export const VIEW_COMMANDS = [
     reads: ["the repo's stores", "git: main, each branch's head, and how they'd merge"],
     concept: "View",
     contract: "view-conflicts.feature",
+  },
+  {
+    id: "view questions",
+    group: "view",
+    word: "questions",
+    line: "what's asked of a person or a clanker and not answered yet, the oldest first",
+    more: [
+      "read from backlogs/for-<agent>/from-<asker>.md, under the JSON store's root",
+      "an ask named is printed whole, open or closed; what one holds up is cut short in the table",
+      "one with no Kind, Asked or Blocks line is listed under the rest, with what it lacks",
+    ],
+    arguments: [
+      {
+        id: "ask",
+        word: "ASK",
+        kind: "an ask",
+        line: "one ask, by its asker and number, printed whole",
+        needed: false,
+        mark: "safe",
+      },
+    ],
+    options: [
+      { option: "for", needed: false },
+      { option: "author", needed: false },
+      { option: "relay", needed: false },
+    ],
+    refuses: ["ASK_NOT_FOUND", "JSON_STORE_REQUIRED"],
+    reads: ["the asks' files, under the JSON store's root"],
+    concept: "View",
+    contract: "view-questions.feature",
+  },
+  {
+    id: "view clankers",
+    group: "view",
+    word: "clankers",
+    line: "every clanker and whom to poll, whoever most needs it first",
+    more: [
+      "those with a message unread first, the longest since a poll before the rest",
+      "a clanker is shown for 7 days after its last command, or the last message it hasn't read",
+      "a hook's poll --check counts as neither a poll nor doing something",
+    ],
+    options: [
+      { option: "author", needed: false },
+      { option: "relay", needed: false },
+    ],
+    refuses: ["BOX_NOT_IMPORTED"],
+    reads: ["the repo's stores", "the runs not in them yet"],
+    concept: "View",
+    contract: "view-clankers.feature",
   },
 ] as const;
