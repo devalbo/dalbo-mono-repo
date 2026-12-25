@@ -1,5 +1,6 @@
 import type { ShownWords } from "dalbo-brands";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { z } from "zod";
 import type { FolderPath } from "./places.ts";
 
 /** The one file of this package that opens SQLite (slice-031h2, Design 7): the record, and each file that's held as a sign of life. */
@@ -14,6 +15,11 @@ export interface Connection {
   readonly all: (sql: ShownWords) => readonly RawRow[];
   readonly close: () => void;
 }
+
+const BUSY = z.object({ errcode: z.literal(5) });
+/** Whether another has the lock; anything else that's wrong isn't this. */
+export const isBusy = (error: Parameters<typeof BUSY.safeParse>[0]) =>
+  BUSY.safeParse(error).success;
 
 /** Never waited for by SQLite: the package's own loop waits, and keeps itself alive as it does (Design 2). */
 const NEVER = 0;
@@ -42,5 +48,8 @@ const opened = (file: FolderPath, options: Opening): Connection => {
 };
 
 export const openedToChange = (file: FolderPath): Connection => opened(file, { timeout: NEVER });
+/** To see whether it's held now, waiting for nobody. */
+export const openedToLook = (file: FolderPath): Connection =>
+  opened(file, { timeout: NEVER, readOnly: true });
 export const openedToRead = (file: FolderPath): Connection =>
   opened(file, { timeout: A_MOMENT_MS, readOnly: true });
