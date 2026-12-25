@@ -1,8 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "allowUnreachableCode": true,
-    "exactOptionalPropertyTypes": false
-  },
   "include": ["src", "bin", "shared-test", "tests", "*.config.ts"]
 }

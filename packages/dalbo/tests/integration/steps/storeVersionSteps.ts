@@ -1,8 +1,11 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
+import { z } from "zod";
+import { mustBe } from "#tests/helpers/mustBe.ts";
 import { filesOf } from "../../../src/facts/export/zip.ts";
 import { CONFIG_FILE } from "../../../src/facts/layout/config.ts";
 import { JSONL_FS, STORE_FILES } from "dalbo-facts";
@@ -18,6 +21,9 @@ import { makeVersionOne } from "../../helpers/older/versionOne.ts";
  * made, set up, and gone wrong in each way the design names. Each `Given` makes the situation as it
  * would come about, the store's own files written only where no command writes them.
  */
+
+/** A command as its rows are looked for. */
+type Row = Parameters<typeof rowsOf>[1];
 
 /** The scenario's store folder emptied, whatever its set-up made of it, and the JSON store's root. */
 const emptied = async (world: Scenario): Promise<void> => {
@@ -37,7 +43,6 @@ Given("the store is version 1's", async (world: Scenario) => {
   // Version 1 was SQLite and Evolu, made before the JSON store was (slice-003a3): none to make.
   if (store === JSONL_FS) {
     world.context.skip();
-    return;
   }
   world.aboutThePair();
   await makeVersionOne(storeOf(world.folder), store, world.relay);
@@ -92,13 +97,13 @@ When("the store is rebuilt by facts migrate's two runs", async (world: Scenario)
 });
 
 // What a refusal names, in whatever words carry them (where the design gives the names, not the line).
-Then(/^what it prints names (.+)$/u, (world: Scenario, names: string) => {
+Then(/^what it prints names (.+)$/u, (world: Scenario, names: ShownWords) => {
   const shown = `${world.ran.stdout}${world.ran.stderr}`;
   for (const name of names.split(/, | and /u)) expect(shown).toContain(name.replaceAll('"', ""));
 });
 
 // What a view leaves out, by name (slice-013a, cl-rv1's verification: `dalbo usage`'s filters).
-Then(/^what it prints doesn't name (.+)$/u, (world: Scenario, names: string) => {
+Then(/^what it prints doesn't name (.+)$/u, (world: Scenario, names: ShownWords) => {
   const shown = `${world.ran.stdout}${world.ran.stderr}`;
   for (const name of names.split(/, | and /u)) {
     expect(shown).not.toContain(name.replaceAll('"', ""));
@@ -108,7 +113,7 @@ Then(/^what it prints doesn't name (.+)$/u, (world: Scenario, names: string) => 
 // How far a block got, asked after it ran (slice-013a, Design 5's --block; cl-rv1's R6).
 Then(
   /^dalbo usage --block (\S+) names (.+)$/u,
-  async (world: Scenario, id: string, names: string) => {
+  async (world: Scenario, id: ShownWords, names: ShownWords) => {
     const { stdout } = await world.run(`pnpm dalbo usage --block ${id} --author ${MAINTAINER}`);
     for (const name of names.split(/, | and /u)) expect(stdout).toContain(name);
   },
@@ -118,7 +123,7 @@ Then(
  * What's kept of `command`, each of its rows as one line, read back through `facts export` once the
  * maintainer's next write has written its reads in (slice-012a, cl-rv1's V5).
  */
-const keptOf = async (world: Scenario, command: string): Promise<string> => {
+const keptOf = async (world: Scenario, command: Row): Promise<ShownWords> => {
   await world.run(`pnpm dalbo slice add --name kept-in --author ${MAINTAINER}`);
   const zip = join(await freshFolder(), "kept.zip");
   const exported = await world.run(`pnpm dalbo facts export ${zip} --author ${MAINTAINER}`);
@@ -127,15 +132,17 @@ const keptOf = async (world: Scenario, command: string): Promise<string> => {
   if (read.is === "refused") throw new Error(read.why);
   const csv = read.files.find(({ name }) => name === "commandRan.csv");
   const rows = rowsOfCsv(new TextDecoder().decode(csv?.bytes));
-  return rowsOf(rows, command)
-    .map((row) => JSON.stringify(row))
-    .join("\n");
+  return shownWords(
+    rowsOf(rows, command)
+      .map((row) => JSON.stringify(row))
+      .join("\n"),
+  );
 };
 
 // What a command's row keeps, by name: a secret's kind in its place, never the secret (slice-012a, V5).
 Then(
   /^the row kept of (.+?) names (.+)$/u,
-  async (world: Scenario, command: string, names: string) => {
+  async (world: Scenario, command: Row, names: ShownWords) => {
     const kept = await keptOf(world, command);
     for (const name of names.split(/, | and /u)) expect(kept).toContain(name.replaceAll('"', ""));
   },
@@ -143,7 +150,7 @@ Then(
 
 Then(
   /^the row kept of (.+?) doesn't name (.+)$/u,
-  async (world: Scenario, command: string, names: string) => {
+  async (world: Scenario, command: Row, names: ShownWords) => {
     const kept = await keptOf(world, command);
     for (const name of names.split(/, | and /u)) {
       expect(kept).not.toContain(name.replaceAll('"', ""));
@@ -154,7 +161,7 @@ Then(
 // What a block's view leaves out, by name: a secret in one of its lines (slice-012a, V6).
 Then(
   /^dalbo usage --block (\S+) doesn't name (.+)$/u,
-  async (world: Scenario, id: string, names: string) => {
+  async (world: Scenario, id: ShownWords, names: ShownWords) => {
     const { stdout } = await world.run(`pnpm dalbo usage --block ${id} --author ${MAINTAINER}`);
     for (const name of names.split(/, | and /u)) expect(stdout).not.toContain(name);
   },
@@ -165,34 +172,31 @@ Given("dalbo isn't run in a terminal", () => {
   // nothing to do: the binary is started with no terminal, as every scenario's is
 });
 
-/** The config's text as data, changed by `change`, written back. */
-const configChanged = async (
+/** The config as far as these steps read it: whatever else it has is kept as it is. */
+const configSchema = z.looseObject({ stores: z.array(z.looseObject({ type: z.string() })) });
+type Entry = z.infer<typeof configSchema>["stores"][number];
+
+/** The config's stores changed by `change`, and written back. */
+const storesChanged = async (
   world: Scenario,
-  change: (config: Record<string, unknown>) => void,
+  change: (stores: readonly Entry[]) => readonly Entry[],
 ): Promise<void> => {
   const file = join(storeOf(world.folder), CONFIG_FILE);
-  const config: unknown = JSON.parse(await readFile(file, "utf8"));
-  if (typeof config !== "object" || config === null) throw new Error(`${file} isn't an object`);
-  const fields: Record<string, unknown> = { ...config };
-  change(fields);
-  await writeFile(file, `${JSON.stringify(fields, null, 2)}\n`);
+  const config = configSchema.parse(JSON.parse(await readFile(file, "utf8")));
+  const changed = { ...config, stores: change(config.stores) };
+  await writeFile(file, `${JSON.stringify(changed, null, 2)}\n`);
 };
 
-/** Sets `field` of the config's entry of `type`. */
-const entryField = (
-  config: Record<string, unknown>,
-  type: string,
-  field: string,
-  value: unknown,
-): void => {
-  const stores: unknown = config.stores;
-  const entries: unknown[] = Array.isArray(stores) ? stores : [];
-  const entry = entries.find(
-    (each) => typeof each === "object" && each !== null && Reflect.get(each, "type") === type,
-  );
-  expect(entry, `the config has a ${type} entry`).toBeDefined();
-  if (typeof entry === "object" && entry !== null) Reflect.set(entry, field, value);
-};
+/** The entry of `type` with these fields in place of its own. */
+const entryWith =
+  (type: Entry["type"], fields: Partial<Entry>) =>
+  (stores: readonly Entry[]): readonly Entry[] => {
+    expect(
+      stores.map((each) => each.type),
+      `the config has a ${type} entry`,
+    ).toContain(type);
+    return stores.map((each) => (each.type === type ? { ...each, ...fields } : each));
+  };
 
 const UNKNOWN = { name: "20991231235959_from_a_newer_dalbo", hash: "f".repeat(64) };
 
@@ -200,9 +204,7 @@ const UNKNOWN = { name: "20991231235959_from_a_newer_dalbo", hash: "f".repeat(64
 // the set has SQLite, and in the config's Evolu version where it has Evolu alone (Design 1).
 Given("the store has a migration dalbo doesn't know", async (world: Scenario) => {
   if (setStore() === "evolu") {
-    await configChanged(world, (config) => {
-      entryField(config, "evolu", "version", UNKNOWN);
-    });
+    await storesChanged(world, entryWith("evolu", { version: UNKNOWN }));
     return;
   }
   const db = new DatabaseSync(join(storeOf(world.folder), STORE_FILES.sqlite));
@@ -220,21 +222,17 @@ Given("SQLite's file has been lost", async (world: Scenario) => {
 // A config edited by hand: its first store's file, or folder, renamed (Design 1, the schema's
 // refusals). SQLite's entry names a file, Evolu's a folder, and the JSON store's an absolute root
 // (slice-003a3), so whichever the set's first is.
-Given(/^the config's first store is named "(.+)"$/u, async (world: Scenario, name: string) => {
-  await configChanged(world, (config) => {
-    const set = setStore();
-    const type = set === "all-together" ? "sqlite" : set;
-    const named = { sqlite: { file: name }, evolu: { folder: name }, [JSONL_FS]: { root: name } };
-    entryField(config, type, "config", named[type]);
-  });
+Given(/^the config's first store is named "(.+)"$/u, async (world: Scenario, name: ShownWords) => {
+  const set = setStore();
+  const type = set === "all-together" ? "sqlite" : set;
+  const named = { sqlite: { file: name }, evolu: { folder: name }, [JSONL_FS]: { root: name } };
+  await storesChanged(world, entryWith(type, { config: named[type] }));
 });
 
 // slice-022b, B3: a type written by hand, as the JSON store's old one, `json`.
-Given(/^the config's first store's type is "(.+)"$/u, async (world: Scenario, type: string) => {
-  await configChanged(world, (config) => {
-    const stores: unknown = config.stores;
-    const first: unknown = Array.isArray(stores) ? stores[0] : undefined;
-    expect(first, "the config has a store").toBeTypeOf("object");
-    if (typeof first === "object" && first !== null) Reflect.set(first, "type", type);
-  });
+Given(/^the config's first store's type is "(.+)"$/u, async (world: Scenario, type: ShownWords) => {
+  await storesChanged(world, ([first, ...rest]) => [
+    { ...mustBe(first, shownWords("store in the config")), type },
+    ...rest,
+  ]);
 });

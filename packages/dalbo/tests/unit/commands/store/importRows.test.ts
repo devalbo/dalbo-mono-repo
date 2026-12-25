@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { shownWords } from "dalbo-brands";
+import type { z } from "zod";
+import type { csvTextSchema } from "#src/facts/export/csv.ts";
+import { mustBe } from "#tests/helpers/mustBe.ts";
 import { ANY_FACT } from "../../../../src/commands/factsCopy.ts";
 import { FACT_TYPES, type DalboFacts, type FactType, type OldRow } from "dalbo-facts";
 import { columnsOf, kindFilesOf } from "../../../../src/commands/store/export.ts";
@@ -15,11 +19,14 @@ import { REWRITES } from "../../../../src/facts/migrating/steps.ts";
 import { OLD_MESSAGES, REWRITER } from "../../../helpers/older/oldMessages.ts";
 import { CLANKER, DEVALBO, workspace } from "../../../helpers/sliceCommands.ts";
 
+/** A file's text, or a cell of one, before anything has read it. */
+type Text = z.input<typeof csvTextSchema>;
+
 const head = (type: FactType<DalboFacts>) => `${columnsOf(type).join(",")}\r\n`;
 
 /** A zip's kinds' files, each empty but for what's given. */
 const files = (
-  texts: Readonly<Record<string, string | Uint8Array>> = {},
+  texts: Readonly<Record<PropertyKey, Text | Uint8Array>> = {},
 ): ReadonlyMap<ZipName, Uint8Array> =>
   new Map(
     Object.entries({
@@ -33,9 +40,9 @@ const files = (
 
 const { type: _type, ...slice } = sliceAddedFact();
 const sliceLine = (
-  author: string,
-  fields: Partial<Record<string, string>> = {},
-  id: string = idOf(sliceAddedFact(), CLANKER),
+  author: Text,
+  fields: Readonly<Record<PropertyKey, Text>> = {},
+  id: Text = idOf(sliceAddedFact(), CLANKER),
 ) =>
   `${head("sliceAdded")}${id},${author},${Object.values({ ...slice, parentSliceId: "", ...fields }).join(",")}\r\n`;
 
@@ -91,7 +98,7 @@ describe("a zip's rows read back (slice-003a2d)", () => {
 });
 
 /** A zip's files as the dalbo before slice-012c exported them, holding `rows` and `more`. */
-const olderFiles = (rows: readonly OldRow[], more: Readonly<Record<string, string>> = {}) =>
+const olderFiles = (rows: readonly OldRow[], more: Readonly<Record<PropertyKey, Text>> = {}) =>
   new Map(
     Object.entries(olderTexts(rows, more)).map(([name, text]) => [
       zipNameSchema.parse(name),
@@ -100,7 +107,7 @@ const olderFiles = (rows: readonly OldRow[], more: Readonly<Record<string, strin
   );
 
 /** Why an older zip's files are refused; thrown when they're read. */
-const whyRefused = async (given: ReturnType<typeof olderFiles>): Promise<string> => {
+const whyRefused = async (given: ReturnType<typeof olderFiles>) => {
   const read = await olderRowsOf(given, REWRITER);
   if (read.is === "read") throw new Error("read, not refused");
   return read.why;
@@ -119,7 +126,8 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
     expect(held.toSorted()).toEqual(
       [...expected.written.map(({ id }) => id), idOf(sliceAddedFact(), CLANKER)].toSorted(),
     );
-    const count = (type: string) => read.rows.counts.find((each) => each.type === type)?.count;
+    const count = (type: FactType<DalboFacts>) =>
+      read.rows.counts.find((each) => each.type === type)?.count;
     expect([count("slikRelatesTo"), count("rowLabelled"), count("sliceAdded")]).toEqual([2, 7, 1]);
   });
 
@@ -190,7 +198,9 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
   });
 
   it("is refused, IMPORT_OLDER, for a zip from before that", async () => {
-    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: VERSION_1.at(-1) });
+    const zip = await zipWith(olderTexts(OLD_MESSAGES), {
+      version: mustBe(VERSION_1.at(-1), shownWords("migration")),
+    });
     const { code, printed } = await cli(
       into(zip, { known: KNOWN }),
       "facts",
@@ -204,7 +214,7 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
 describe("facts import of a zip from slice-012c's version, with a migration after it", () => {
   it("reads its rows as they are, none rewritten, every id kept", async () => {
     const texts = textsOf(await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
-    const zip = await zipWith(texts, { version: KNOWN.at(-1) });
+    const zip = await zipWith(texts, { version: mustBe(KNOWN.at(-1), shownWords("migration")) });
     const fake = into(zip, { store: "sqlite", known: SINCE });
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip");
     expect([code, printed.at(-1)]).toEqual([0, "dalbo: checked: the store exports as the zip"]);
@@ -212,7 +222,7 @@ describe("facts import of a zip from slice-012c's version, with a migration afte
 });
 
 /** A zip whose one row is a rowLabelled on a message, of `fields`. */
-const labelledZip = (fields: Record<string, unknown>) => {
+const labelledZip = (fields: Record<PropertyKey, unknown>) => {
   const fact = ANY_FACT.parse({
     ...rawRowOf("rowLabelled", { aboutKind: "slikWritten", ...fields }),
     type: "rowLabelled",

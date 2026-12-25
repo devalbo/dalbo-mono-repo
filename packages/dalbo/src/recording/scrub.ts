@@ -38,8 +38,12 @@ import {
 
 export { WITHHELD, withheldAs } from "../secrets/withheld.ts";
 
+/** Plain text, as the shapes are looked for in it, and a place in it. */
+type Text = Parameters<typeof secretsIn>[0];
+type At = Found["start"];
+
 /** Free text, by shape alone (`invokedBecause`, `errorMessage`): plain text, its caller parses it. */
-export const scrubText = (text: string): string =>
+export const scrubText = (text: Text): Text =>
   secretsIn(text, placeholdersIn(text)).reduceRight(
     (scrubbed, { start, end, kind }) =>
       `${scrubbed.slice(0, start)}${withheldAs(kind)}${scrubbed.slice(end)}`,
@@ -73,7 +77,7 @@ export const byShapeAlone = (read: ReadWords): ReadWords =>
 
 /** The words of a command read, each judged by place, then by shape. */
 const judgedRead = (read: ReadWords): readonly CliWord[] => {
-  const out = new Map<number, CliWord>();
+  const out = new Map<At, CliWord>();
   for (const [at, each] of read.entries()) {
     const placed = byPlace(each, read[at - 1]);
     if (placed !== null) out.set(at, placed);
@@ -92,14 +96,14 @@ const judged = (read: ReadWords): readonly CliWord[] =>
   read.some(({ read: was }) => was === false) ? judgedUnread(read) : judgedRead(read);
 
 /** Whether the words are `dalbo cmd`'s, whose positionals after its block's id are lines. */
-const isLineOfCmd = (read: ReadWords, at: number): boolean => {
+const isLineOfCmd = (read: ReadWords, at: At): boolean => {
   const named = read.filter(({ part }) => part.is === "command").map(({ word }) => word);
   const first = read.findIndex(({ part }) => part.is === "positional");
   return named.join(" ") === "cmd" && read[at]?.part.is === "positional" && at > first;
 };
 
 /** A word holding words: a line of `cmd`'s, judged as its own command; any other, by place and shape. */
-const withinWord = (read: ReadWords, at: number, word: CliWord): CliWord => {
+const withinWord = (read: ReadWords, at: At, word: CliWord): CliWord => {
   if (isLineOfCmd(read, at)) return cliWordSchema.parse(scrubLine(commandLineSchema.parse(word)));
   // An option's value given inline: judged alone, its name left outside, so it reads as an option still.
   const inline = startsWithDash(word) ? inlineAt(word) : -1;
@@ -119,9 +123,9 @@ const withinWord = (read: ReadWords, at: number, word: CliWord): CliWord => {
 
 /** A word in the line the shapes read: where it starts and ends there, its text now, and whether it's judged already. */
 interface Cell {
-  readonly start: number;
-  readonly end: number;
-  readonly text: string;
+  readonly start: At;
+  readonly end: At;
+  readonly text: Text;
   readonly judged: boolean;
 }
 
@@ -143,7 +147,7 @@ const cut = (cells: readonly Cell[], { start, end, kind }: Found): readonly Cell
   });
 
 /** The words not judged yet, by shape, over them as one line: a key pasted as many words is taken whole. */
-const byShape = (read: ReadWords, out: ReadonlyMap<number, CliWord>): readonly CliWord[] => {
+const byShape = (read: ReadWords, out: ReadonlyMap<At, CliWord>): readonly CliWord[] => {
   let offset = 0;
   const cells = read.map(({ word }, at): Cell => {
     const placed = out.get(at);
@@ -176,17 +180,15 @@ export const scrubWords = (
   reading: readonly { readonly part: Part; readonly read?: boolean }[],
 ): readonly CliWord[] =>
   judged(
-    words.map((word, at) => ({
-      word,
-      part: reading[at]?.part ?? { is: "positional" },
-      read: reading[at]?.read ?? reading.at(0)?.read,
-    })),
+    words.map((word, at): ReadWord => {
+      const read = reading[at]?.read ?? reading.at(0)?.read;
+      const part = reading[at]?.part ?? { is: "positional" };
+      return { word, part, ...(read === undefined ? {} : { read }) };
+    }),
   );
 
 /** The program words a kept line begins with, and whether dalbo judges the rest as its command. */
-const programOf = (
-  words: readonly CliWord[],
-): { readonly skip: number; readonly dalbo: boolean } => {
+const programOf = (words: readonly CliWord[]): { readonly skip: At; readonly dalbo: boolean } => {
   const [first, second] = words;
   if (first === "dalbo") return { skip: 1, dalbo: true };
   if (first === "pnpm" && second === "dalbo") return { skip: 2, dalbo: true };
