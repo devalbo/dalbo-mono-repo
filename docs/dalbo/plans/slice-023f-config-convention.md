@@ -23,12 +23,12 @@ a package whose TypeScript settings are looser than the base's, or that changes 
 
 ## Done when
 
-- [ ] **`config-by-convention` in `pnpm check`,** each difference refused or on the list.
+- [x] **`config-by-convention` in `pnpm check`,** each difference refused or on the list. _Shown by:_ the root's task, in `check` and `check:all`; nine differences planted in this repo's own files, each refused.
 - [ ] **`config-conventions.approved.json`,** a row for each difference there is, with why, while this is built; none as it lands, by slice-023f1.
-- [ ] **A row nothing needs any more is refused.**
-- [ ] Its fixture fails as it should, for each kind.
-- [ ] **It judges a repo that isn't dalbo's:** the same command on bfg-mono-repo's own files gives what bfg's own check gives there of its TypeScript settings, each difference written down with why, and says its tasks weren't judged, since it hasn't moon yet; and on a made-up repo with moon, its packages in folders of other names.
-- [ ] **Nothing of this repo's is in its code:** no package's name, folder or task. A test reads the check's source for them.
+- [x] **A row nothing needs any more is refused.** _Shown by:_ `conventionToday.test.ts`, and a row for `brands` planted on the real list.
+- [x] Its fixture fails as it should, for each kind. _Shown by:_ `tests/integration/conventions.test.ts` over `fixtures/config-conventions/`.
+- [x] **It judges a repo that isn't dalbo's:** the same command on bfg-mono-repo's own files gives what bfg's own check gives there of its TypeScript settings, each difference written down with why, and says its tasks weren't judged, since it hasn't moon yet; and on a made-up repo with moon, its packages in folders of other names. _Shown by:_ "On bfg-mono-repo's files", below; and the fixture, a made-up repo with moon whose packages are in folders of other names.
+- [x] **Nothing of this repo's is in its code:** no package's name, folder or task. A test reads the check's source for them. _Shown by:_ `ownRepo.test.ts`.
 - [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
 
 ## Design and contracts
@@ -112,14 +112,36 @@ bfg's tests that still apply pass, and each kind of difference planted is refuse
 
 ## Timings
 
-Its time, written here.
+`node packages/lint/bin/configConventions.ts`, ten packages: 1.0 s. It asks moon once and git once.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step           | Commit                                     | Verified by | Came back                                                                                                                                                                                                                                                         |
+| -------------- | ------------------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 to 3         | `715f38c94492d0608a05757bead372af216a6f0a` | cl-vk7      | lint's unit tests, 825; `vitest-preset`'s, 626; lint's integration tests, 5; types, lint, sizes, naked types and smells, no row up                                                                                                                                |
+| 1 to 3, faults | the same                                   | cl-vk7      | nine planted in this repo, one at a time, all refused: an option weakened, `extends` taken out, `include` narrowed, a tsconfig that isn't JSON, a typecheck let fail, a lint that runs something else, a row not needed, a row taken off, and a test no run reads |
+
+**On bfg-mono-repo's files,** a copy of its tree at `7ce6e0de0`, each check run once:
+
+|                 | bfg's own                          | this one         |
+| --------------- | ---------------------------------- | ---------------- |
+| packages judged | 81                                 | 81               |
+| refused         | none                               | two              |
+| approved        | 4 rows, for `scripts` and `preset` | not carried over |
+
+The two are `sites/setup/tsconfig.astro.json` and `tooling/storybook/tsconfig.json`, which set `types` otherwise than the shared one. bfg's looks only at files named `tsconfig.json` or `tsconfig.build.json`, and `types` isn't one of its 17 options; this one looks at each `tsconfig*.json` and every option the shared file sets. None of bfg's 4 rows is about TypeScript. It said that tasks and tests weren't judged, since bfg has no moon yet.
 
 ## What went differently from the plan, and why
+
+- **`moon query projects`, and not `tasks`.** `tasks` gives each task's id and not its package's folder; `projects` gives both, with the tasks as moon has settled them. A project with no tasks has no such word at all, which the fixture found.
+- **The contract has one thing more, `notJudged`,** a folder and why. `archive/dalbo` is one of the workspace's packages, and isn't changed. It's cl-albo1's to agree to, asked as this was written.
+- **`exclude` and `files` in a package's tsconfig are refused,** since either narrows what's type-checked as `include` does.
+- **A shared task that no package has is refused,** or a name mistyped in the settings would hold nothing.
+- **With no list there, there are no rows approved,** so a repo needn't make an empty one.
+- **A test in a folder the settings don't name isn't refused, and that's right:** the unit run takes every folder but the three it leaves to other runs, so it's run. Tried.
+- **`writtenOff.ts` has a small mend for its types,** which the stricter options showed.
+- **The six files nobody type-checked have no errors.**
+- **What's left for slice-023f1 is nine:** in `dalbo`, `scrub.ts`, `import.test.ts`, `oldRowsSteps.ts` twice, `commands/store/import.test.ts` and `importRows.test.ts` twice, and unreachable code in `storeVersionSteps.ts`; and in `store-tests`, `scrub.ts` again, by its import.
 
 ## Closeout
 
@@ -136,4 +158,5 @@ Its time, written here.
 - **2026-12-24 (UTC):** devalbo: it has to work in any repo. Design 9 and the contract. Then moon alone, a repo with turbo being converted; and the runner behind an interface; approved so, once held against other runners, which changed it.
 - **2026-12-24 (UTC):** agreed by cl-ops1 (653) and cl-vk7 (505); cl-rp1's five (591) are in.
 - **2026-12-24 (UTC):** agreed by cl-rp1 (596), the last. **Tried by cl-ops1 (658), for the builder to lean on:** `moon query tasks` run from inside a moon task answers, in 111 ms.
-- **Next:** started, with slice-023f1 straight after it on the same branch.
+- **2026-12-24 (UTC):** built by cl-vk7, steps 1 to 3 and most of 4.
+- **Next:** the docs on `records`, by cl-albo1; then slice-023f1 on this branch, the three rows to none, and `pnpm check`.
