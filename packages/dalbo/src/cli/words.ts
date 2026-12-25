@@ -22,6 +22,17 @@ export type CommandLine = Inferred<typeof commandLineSchema>;
 export const quoted = (word: CliWord): CliWord =>
   /^[^\s"']+$/u.test(word) ? word : cliWordSchema.parse(`"${word.replaceAll('"', '\\"')}"`);
 
+/** One word of a command printed for somebody to paste, quoted for a shell where it needs to be. */
+const shellWordSchema = defaultBranded("ShellWord", z.string()).schema();
+
+/** A word as a shell takes it: as it is when it's safe, else in single quotes, where nothing is read as anything else. */
+export const shellQuoted = (
+  word: z.input<typeof shellWordSchema>,
+): Inferred<typeof shellWordSchema> =>
+  shellWordSchema.parse(
+    /^[\w@%+=:,./~-]+$/u.test(word) ? word : `'${word.replaceAll("'", String.raw`'\''`)}'`,
+  );
+
 /**
  * A command line's words (chosen 7): split on spaces; `"…"` and `'…'` keep spaces, `\"` inside
  * double quotes is a quote; `$`, backticks, `*` and `~` are text. Null when a quote is left open.
