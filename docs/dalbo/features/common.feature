@@ -949,7 +949,7 @@ Feature: Every dalbo command
         """
         Usage: dalbo status [--agent AGENT] [--author AGENT] [--relay URL]
 
-        each agent the rows name: its messages unseen and owed, and its slices
+        every clanker and whom to poll, as view clankers gives it
 
           --agent AGENT               only this agent's: its runs, or its line; every agent's when left out
           --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
@@ -959,7 +959,7 @@ Feature: Every dalbo command
           --asked-by AGENT            who asked for it to be run
           --keep-output               its output kept with the run, whole
 
-        its slices part a stub, the same words on every line, till item 101's view fills it
-        --agent gives that agent's line alone; no agents yet when the rows name none
+        --agent gives that agent's line alone, whoever it is; no agents yet when there's none to show
+        the messages each one owes: sliks owed
         """
       And it exits 0
