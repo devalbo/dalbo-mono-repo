@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { DevCheckType } from "../../../src/daily/devCheck.contract.ts";
+import type { Inferred } from "dalbo-brands";
+import {
+  type checkScriptSchema,
+  type DevCheckType,
+  scriptTextSchema,
+} from "../../../src/daily/devCheck.contract.ts";
+
+type ScriptText = Inferred<typeof scriptTextSchema>;
 import { devCheck } from "../../../src/daily/devChecks.ts";
 import { changed, OURS, saidOf, scripted } from "./asked.ts";
 
@@ -41,7 +48,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
   });
 
   it.each([
-    ["the tasks packages inherit", CHECKS_YML, "lint"],
+    ["the tasks packages inherit", CHECKS_YML, "exclusions"],
     ["a package's own", "packages/dalbo/moon.yml", "test-tags"],
     ["the root's own", "moon.yml", "secrets-scan"],
   ])("don't where a name is changed in %s, said by both its names", (_name, file, name) => {
@@ -51,14 +58,14 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
   });
 
   it("don't where every script and moon file has a new name, and the list the old", () => {
-    const files = changed(CHECKS_YML, "\n  lint:\n", "\n  linted:\n");
-    const said = saidOf(changed("package.json", ":lint ", ":linted ", files));
+    const files = changed(CHECKS_YML, "\n  exclusions:\n", "\n  excluded:\n");
+    const said = saidOf(changed("package.json", ":exclusions ", ":excluded ", files));
     for (const problem of [
-      "script-names-no-check check linted",
-      "script-names-no-check check:all linted",
-      "task-not-listed linted",
-      "no-task lint",
-      "never-run lint",
+      "script-names-no-check check excluded",
+      "script-names-no-check check:all excluded",
+      "task-not-listed excluded",
+      "no-task exclusions",
+      "never-run exclusions",
     ])
       expect(said).toContain(problem);
   });
@@ -106,7 +113,7 @@ describe("DEVCHECK-02: a name that's only added, or only looks like one", () => 
 });
 
 /** A check taken out of the scripts named. */
-const without = (check: string, ...scripts: readonly string[]) =>
+const without = (check: DevCheckType, ...scripts: readonly Inferred<typeof checkScriptSchema>[]) =>
   scripts.reduce(
     (files, name) => scripted(name, (was) => was.replace(` :${check} `, " "), files),
     OURS,
@@ -114,17 +121,17 @@ const without = (check: string, ...scripts: readonly string[]) =>
 
 describe("DEVCHECK-03: a check no script runs", () => {
   it("is found, its task there or not", () => {
-    expect(saidOf(without("sizes", "check", "check:all"))).toEqual(["never-run sizes"]);
+    expect(saidOf(without(devCheck("sizes"), "check", "check:all"))).toEqual(["never-run sizes"]);
   });
 
   it("isn't one that `daily` runs alone, or `stress`", () => {
     // `integration` is in `daily`'s own tasks, and `scenarios` in `check` and no other.
-    expect(saidOf(without("integration", "check", "check:all"))).toEqual([]);
+    expect(saidOf(without(devCheck("integration"), "check", "check:all"))).toEqual([]);
     expect(saidOf(scripted("stress", () => "node a.ts"))).toEqual([]);
   });
 });
 
-const put = (check: string, all: string) =>
+const put = (check: ScriptText, all: ScriptText) =>
   scripted(
     "check:all",
     (was) => was.replace(" :scenarios-whole ", all),
@@ -133,11 +140,13 @@ const put = (check: string, all: string) =>
 
 describe("DEVCHECK-04: what `check` and `check:all` run", () => {
   it("is told apart by a check in one alone, either way", () => {
-    expect(saidOf(without("sizes", "check:all"))).toEqual(["in-one-alone check sizes"]);
-    expect(saidOf(without("sizes", "check"))).toEqual(["in-one-alone check:all sizes"]);
+    expect(saidOf(without(devCheck("sizes"), "check:all"))).toEqual(["in-one-alone check sizes"]);
+    expect(saidOf(without(devCheck("sizes"), "check"))).toEqual(["in-one-alone check:all sizes"]);
   });
-  const FEW = " :scenarios ";
-  const WHOLE = " :scenarios-whole ";
+  const FEW = scriptTextSchema.parse(" :scenarios ");
+  const WHOLE = scriptTextSchema.parse(" :scenarios-whole ");
+  const BOTH = scriptTextSchema.parse(`${FEW}${WHOLE}`);
+  const NONE = scriptTextSchema.parse(" ");
   it.each([
     ["the ordinary scenarios in both", FEW, FEW, ["wrong-scenarios check:all scenarios"]],
     [
@@ -152,10 +161,10 @@ describe("DEVCHECK-04: what `check` and `check:all` run", () => {
       FEW,
       ["wrong-scenarios check scenarios-whole", "wrong-scenarios check:all scenarios"],
     ],
-    ["none in `check`", " ", WHOLE, ["never-run scenarios", "wrong-scenarios check null"]],
-    ["none in `check:all`", FEW, " ", ["wrong-scenarios check:all null"]],
-    ["both of them in `check`", `${FEW}${WHOLE}`, WHOLE, ["wrong-scenarios check scenarios-whole"]],
-    ["both of them in `check:all`", FEW, `${FEW}${WHOLE}`, ["wrong-scenarios check:all scenarios"]],
+    ["none in `check`", NONE, WHOLE, ["never-run scenarios", "wrong-scenarios check null"]],
+    ["none in `check:all`", FEW, NONE, ["wrong-scenarios check:all null"]],
+    ["both of them in `check`", BOTH, WHOLE, ["wrong-scenarios check scenarios-whole"]],
+    ["both of them in `check:all`", FEW, BOTH, ["wrong-scenarios check:all scenarios"]],
   ])("is wrong with %s", (_name, check, all, said) => {
     expect(saidOf(put(check, all))).toEqual(said);
   });

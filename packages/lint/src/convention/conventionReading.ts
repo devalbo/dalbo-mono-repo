@@ -38,7 +38,7 @@ export const uncommented =
     return text === null ? null : without(without(text, COMMENT), LAST_COMMA);
   };
 
-const packageNameSchema = defaultBranded("WorkspacePackageName", z.string().min(1)).schema();
+const packageNameSchema = defaultBranded("PackageNameRead", z.string().min(1)).schema();
 const manifestSchema = z.looseObject({ name: packageNameSchema.optional() });
 
 /** What's read of a repo's tsconfigs: its files, and its packages' folders. */

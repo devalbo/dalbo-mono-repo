@@ -5,8 +5,6 @@ packages:
   # runs it until slice-001's step 6. Its dalbo-brands comes from packages/brands, so the name
   # isn't defined twice. Promotions come from the working copy outside the repo (slice-001's plan).
   - archive/dalbo
-minimumReleaseAgeExclude:
-  - stylelint@18.2.0
 permissions:
   "@optique/core":
     skills: true
