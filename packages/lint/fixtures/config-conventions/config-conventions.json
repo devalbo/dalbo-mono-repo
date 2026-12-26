@@ -1,0 +1,28 @@
+{
+  "tsconfigs": ["shared.json"],
+  "include": ["src", "tests"],
+  "sharedTasks": [
+    {
+      "task": "types",
+      "in": "every"
+    },
+    {
+      "task": "slow",
+      "in": "some"
+    }
+  ],
+  "tests": [
+    {
+      "folder": "tests/slow",
+      "by": "slow"
+    }
+  ],
+  "testFilesEnd": ".test.ts",
+  "notJudged": [
+    {
+      "folder": "old",
+      "why": "kept as it was",
+      "approvedBy": "nobody: a fixture"
+    }
+  ]
+}

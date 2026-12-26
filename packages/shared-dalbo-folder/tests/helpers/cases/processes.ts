@@ -14,7 +14,9 @@ import { type MachineInMemory, processOn } from "#tests/helpers/machineInMemory.
 /** Processes on a computer in memory, each with the one interface, for cl-rp1's cases of slice-031h2 marked M. */
 
 export type Count = z.input<typeof workersSchema>;
-export type Asked = Partial<z.input<typeof suiteStartingSchema>>;
+/** What a suite asks for, any of it left out. */
+export const askedSchema = suiteStartingSchema.partial();
+export type Asked = z.input<typeof askedSchema>;
 
 export const asks = (more: Asked = {}) =>
   suiteStartingSchema.parse({

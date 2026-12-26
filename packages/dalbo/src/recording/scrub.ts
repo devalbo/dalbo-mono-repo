@@ -17,6 +17,8 @@ import {
   withheldAs,
 } from "../secrets/withheld.ts";
 import { type Parser, parseSync } from "@optique/core";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import { commandIn, kindOf } from "./marks.ts";
 import {
   optionIn,
@@ -38,13 +40,20 @@ import {
 
 export { WITHHELD, withheldAs } from "../secrets/withheld.ts";
 
+/** Plain text, as the shapes are looked for in it, and a place in it. */
+const plainTextSchema = defaultBranded("PlainText", z.string()).schema();
+type PlainText = Inferred<typeof plainTextSchema>;
+type At = Found["start"];
+
 /** Free text, by shape alone (`invokedBecause`, `errorMessage`): plain text, its caller parses it. */
-export const scrubText = (text: string): string =>
-  secretsIn(text, placeholdersIn(text)).reduceRight(
+export const scrubText = (given: z.input<typeof plainTextSchema>): PlainText => {
+  const text = plainTextSchema.parse(given);
+  return secretsIn(text, placeholdersIn(text)).reduceRight(
     (scrubbed, { start, end, kind }) =>
-      `${scrubbed.slice(0, start)}${withheldAs(kind)}${scrubbed.slice(end)}`,
+      plainTextSchema.parse(`${scrubbed.slice(0, start)}${withheldAs(kind)}${scrubbed.slice(end)}`),
     text,
   );
+};
 
 /** A word's value put by place, or null when its place isn't a secret's. */
 const byPlace = ({ word, part }: ReadWord, before: ReadWord | undefined): CliWord | null => {
@@ -73,7 +82,7 @@ export const byShapeAlone = (read: ReadWords): ReadWords =>
 
 /** The words of a command read, each judged by place, then by shape. */
 const judgedRead = (read: ReadWords): readonly CliWord[] => {
-  const out = new Map<number, CliWord>();
+  const out = new Map<At, CliWord>();
   for (const [at, each] of read.entries()) {
     const placed = byPlace(each, read[at - 1]);
     if (placed !== null) out.set(at, placed);
@@ -92,14 +101,14 @@ const judged = (read: ReadWords): readonly CliWord[] =>
   read.some(({ read: was }) => was === false) ? judgedUnread(read) : judgedRead(read);
 
 /** Whether the words are `dalbo cmd`'s, whose positionals after its block's id are lines. */
-const isLineOfCmd = (read: ReadWords, at: number): boolean => {
+const isLineOfCmd = (read: ReadWords, at: At): boolean => {
   const named = read.filter(({ part }) => part.is === "command").map(({ word }) => word);
   const first = read.findIndex(({ part }) => part.is === "positional");
   return named.join(" ") === "cmd" && read[at]?.part.is === "positional" && at > first;
 };
 
 /** A word holding words: a line of `cmd`'s, judged as its own command; any other, by place and shape. */
-const withinWord = (read: ReadWords, at: number, word: CliWord): CliWord => {
+const withinWord = (read: ReadWords, at: At, word: CliWord): CliWord => {
   if (isLineOfCmd(read, at)) return cliWordSchema.parse(scrubLine(commandLineSchema.parse(word)));
   // An option's value given inline: judged alone, its name left outside, so it reads as an option still.
   const inline = startsWithDash(word) ? inlineAt(word) : -1;
@@ -119,9 +128,9 @@ const withinWord = (read: ReadWords, at: number, word: CliWord): CliWord => {
 
 /** A word in the line the shapes read: where it starts and ends there, its text now, and whether it's judged already. */
 interface Cell {
-  readonly start: number;
-  readonly end: number;
-  readonly text: string;
+  readonly start: At;
+  readonly end: At;
+  readonly text: PlainText;
   readonly judged: boolean;
 }
 
@@ -135,22 +144,21 @@ const cut = (cells: readonly Cell[], { start, end, kind }: Found): readonly Cell
     if (cell.judged || cell.end <= start || cell.start >= end) return [cell];
     const rest = cell.end > end ? cell.text.slice(end - cell.start) : "";
     if (cell.start <= start) {
-      return [
-        { ...cell, text: `${cell.text.slice(0, start - cell.start)}${withheldAs(kind)}${rest}` },
-      ];
+      const before = cell.text.slice(0, start - cell.start);
+      return [{ ...cell, text: plainTextSchema.parse(`${before}${withheldAs(kind)}${rest}`) }];
     }
-    return rest === "" ? [] : [{ ...cell, text: rest }];
+    return rest === "" ? [] : [{ ...cell, text: plainTextSchema.parse(rest) }];
   });
 
 /** The words not judged yet, by shape, over them as one line: a key pasted as many words is taken whole. */
-const byShape = (read: ReadWords, out: ReadonlyMap<number, CliWord>): readonly CliWord[] => {
+const byShape = (read: ReadWords, out: ReadonlyMap<At, CliWord>): readonly CliWord[] => {
   let offset = 0;
   const cells = read.map(({ word }, at): Cell => {
     const placed = out.get(at);
     const cell = {
       start: offset,
       end: offset + word.length,
-      text: placed ?? word,
+      text: plainTextSchema.parse(placed ?? word),
       judged: placed !== undefined,
     };
     offset += word.length + 1;
@@ -176,17 +184,15 @@ export const scrubWords = (
   reading: readonly { readonly part: Part; readonly read?: boolean }[],
 ): readonly CliWord[] =>
   judged(
-    words.map((word, at) => ({
-      word,
-      part: reading[at]?.part ?? { is: "positional" },
-      read: reading[at]?.read ?? reading.at(0)?.read,
-    })),
+    words.map((word, at): ReadWord => {
+      const read = reading[at]?.read ?? reading.at(0)?.read;
+      const part = reading[at]?.part ?? { is: "positional" };
+      return { word, part, ...(read === undefined ? {} : { read }) };
+    }),
   );
 
 /** The program words a kept line begins with, and whether dalbo judges the rest as its command. */
-const programOf = (
-  words: readonly CliWord[],
-): { readonly skip: number; readonly dalbo: boolean } => {
+const programOf = (words: readonly CliWord[]): { readonly skip: At; readonly dalbo: boolean } => {
   const [first, second] = words;
   if (first === "dalbo") return { skip: 1, dalbo: true };
   if (first === "pnpm" && second === "dalbo") return { skip: 2, dalbo: true };

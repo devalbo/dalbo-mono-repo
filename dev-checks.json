@@ -35,6 +35,7 @@
     "store-evolu",
     "store-json",
     "store-sqlite",
+    "store-tests",
     "vitest-preset"
   ],
   "integration": ["dalbo", "lint", "shared-dalbo-folder", "store-tests"],
@@ -52,6 +53,7 @@
     "store-evolu",
     "store-json",
     "store-sqlite",
+    "store-tests",
     "vitest-preset"
   ],
   "format": ["root"],
@@ -65,6 +67,7 @@
   "closed-sets-spelled-once": ["root"],
   "one-way-to-home": ["root"],
   "vitest-configs-by-preset": ["root"],
+  "config-by-convention": ["root"],
   "switched-off-checks": ["root"],
   "commit-messages": ["root"],
   "secrets-scan": ["root"],

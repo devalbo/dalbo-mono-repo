@@ -76,7 +76,7 @@ describe("the record, of what happened", () => {
     const [waiting] = having(RUN, [], { startedAt: null, had: null }).suites;
 
     // Act
-    change(places, { run: RUN, suite: waiting?.suite, ended: [] });
+    change(places, { run: RUN, ...waiting, ended: [] });
 
     // Assert
     expect(opened(places).record.running()).toEqual([{ run: RUN, suites: [waiting] }]);

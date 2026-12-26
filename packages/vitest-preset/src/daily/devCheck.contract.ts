@@ -28,6 +28,7 @@ export const DEV_CHECK_TYPES = [
   "closed-sets-spelled-once",
   "one-way-to-home",
   "vitest-configs-by-preset",
+  "config-by-convention",
   "switched-off-checks",
   "commit-messages",
   "secrets-scan",

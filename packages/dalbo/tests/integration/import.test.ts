@@ -9,6 +9,8 @@ import {
   STORE_FILES,
   FACT_TYPES,
 } from "dalbo-facts";
+import { shownWords } from "dalbo-brands";
+import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { exportedOf, textsOf, zipWith } from "../helpers/exportZips.ts";
 import { VERSION_4 } from "../helpers/storeConfigs.ts";
 import {
@@ -31,7 +33,7 @@ const [DEVALBO, VK7, ALBO1] = [
 const as = (author: Agent) => ({ DALBO_AUTHOR: author });
 
 /** A store with two authors' rows, exported by the pair: the workspace, and its zip's path. */
-const exported = async () => {
+const exported = async (): Promise<{ readonly workspace: FilePath; readonly zip: FilePath }> => {
   const workspace = await setUpWorkspace();
   for (const { author, name } of [
     { author: DEVALBO, name: "one" },
@@ -115,7 +117,9 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
           author: at % 2 === 0 ? DEVALBO : VK7,
         })),
       ]);
-      const zip = await zipWith(textsOf(fake), { version: VERSION_4.at(-1) });
+      const zip = await zipWith(textsOf(fake), {
+        version: mustBe(VERSION_4.at(-1), shownWords("last migration")),
+      });
       const into = await freshWorkspace();
       await writeFile(join(into, "given.zip"), zip);
       const env = { ...as(ALBO1), DALBO_STORE: "evolu" };

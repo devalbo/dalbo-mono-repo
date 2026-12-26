@@ -111,7 +111,11 @@ const stepped = (random: Random, order: Order, asked: Workers): Order => {
   const added = given.map((kind) => ({
     project,
     workers: [],
-    suite: suiteOf(runOf(RUNS[project]), { ...kind, workspaceMost: ITS_MOST[project], asked }),
+    suite: suiteOf(runOf(RUNS[project]), {
+      ...kind,
+      workspaceMost: ITS_MOST[project] ?? null,
+      asked,
+    }),
   }));
   return { ...order, placed: [...order.placed, ...added] };
 };

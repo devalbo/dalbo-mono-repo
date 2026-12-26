@@ -1,0 +1,19 @@
+{
+  "rows": [
+    {
+      "kind": "tsconfig",
+      "folder": "tools/saw",
+      "part": "target",
+      "why": "made to be needed",
+      "approvedBy": "nobody: a fixture"
+    },
+    {
+      "kind": "task",
+      "folder": "tools/file",
+      "task": "types",
+      "runs": null,
+      "why": "made to be needed no more",
+      "approvedBy": "nobody: a fixture"
+    }
+  ]
+}
