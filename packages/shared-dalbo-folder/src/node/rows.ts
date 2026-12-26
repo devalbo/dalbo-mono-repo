@@ -42,9 +42,13 @@ const rowsOf = <Row>(
   table: Table,
   schema: z.ZodType<Row>,
   which: ShownWords,
+  values: readonly RowValue[] = [],
 ): readonly Row[] => {
   const columns = columnsOf(table).map((column) => quoted(column));
-  const rows = connection.all(shownWords(`select ${columns.join(", ")} from ${table} ${which}`));
+  const rows = connection.all(
+    shownWords(`select ${columns.join(", ")} from ${table} ${which}`),
+    values,
+  );
   return readFrom(file, table, () => rows.map((row) => schema.parse({ ...row })));
 };
 
@@ -79,7 +83,7 @@ export const runningIn = (connection: Connection, file: FolderPath): readonly Ru
   }));
 };
 
-/** A run's suites that have ended, first to last. */
+/** A run's suites that have ended, first to last. No other run's is read, so one that's wrong there stops nobody. */
 export const endedOf = (
   connection: Connection,
   file: FolderPath,
@@ -90,8 +94,9 @@ export const endedOf = (
     file,
     "suites",
     SHARED_TABLES.suites,
-    shownWords("where endedAt is not null order by asked"),
-  ).filter((suite) => suite.run === run);
+    shownWords("where run = ? and endedAt is not null order by asked"),
+    [run],
+  );
 
 /** A row put in, or where it's there, its columns of this format written over and any other left as it was. */
 export const written = (

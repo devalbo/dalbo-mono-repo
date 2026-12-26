@@ -14,7 +14,7 @@ import {
   opened,
   RUN,
 } from "#tests/helpers/recordOnDisk.ts";
-import { having } from "#tests/helpers/rows.ts";
+import { having, runOf } from "#tests/helpers/rows.ts";
 
 /** The record in a real SQLite file (slice-031h2), after cl-rp1's cases 26 to 34. */
 
@@ -112,6 +112,36 @@ describe("the record's history", () => {
     // Assert
     expect(before).toEqual([]);
     expect(opened(places).record.endedOf(RUN.id)).toMatchObject([{ ended: "gone", endedAt: NOW }]);
+  });
+});
+
+describe("28 of slice-031h1: a row of an ended suite that can't be read", () => {
+  const SPOILT = shownWords("update suites set most = -1");
+
+  it("stops nobody where it's another run's", () => {
+    // Arrange
+    const places = homeWithOne();
+    change(places, { ended: ENDED });
+    byHand(places, SPOILT);
+
+    // Act
+    const ended = opened(places).record.endedOf(runOf().id);
+
+    // Assert
+    expect(ended).toEqual([]);
+  });
+
+  it("is said where it's the run's own, with its file and table", () => {
+    // Arrange
+    const places = homeWithOne();
+    change(places, { ended: ENDED });
+    byHand(places, SPOILT);
+
+    // Act
+    const reading = () => opened(places).record.endedOf(RUN.id);
+
+    // Assert
+    expect(reading).toThrow(`${places.record} has a row in suites that can't be read`);
   });
 });
 
