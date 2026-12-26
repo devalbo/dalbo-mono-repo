@@ -1,4 +1,5 @@
-import type { Inferred } from "dalbo-brands";
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import type { timestampSchema, Agent } from "dalbo-facts";
 import type { MessagePage, SlikRows, slikNamedSchema } from "../../pages/sliks.ts";
 import type { SliceRows } from "./changed.ts";
@@ -17,10 +18,12 @@ type SlikNamed = Inferred<typeof slikNamedSchema>;
 /** Every message's writer and addressee and every slice's owner, once each, byte order, `nobody` left out (8, 13). */
 export type AgentsOf = (rows: SlikRows, slices: SliceRows) => readonly Agent[];
 
+export const unseenCountSchema = counted("messages an agent hasn't seen", z.int().min(1));
+
 /** `inbox --unread`'s structure: an agent with unseen messages, its count, its oldest (answer 8). */
 export interface UnreadLine {
   readonly agent: Agent;
-  readonly count: number;
+  readonly count: Inferred<typeof unseenCountSchema>;
   readonly oldest: SlikNamed & { readonly at: Inferred<typeof timestampSchema> };
 }
 export type Unread = readonly UnreadLine[];
@@ -41,12 +44,3 @@ export interface ListedMessage {
 }
 export type Listed = readonly ListedMessage[];
 export type ListedOf = (rows: SlikRows, filter: SliksFilter) => Listed;
-
-/** `status`' message part: each agent `agentsOf` names, its counts; `--agent` is the mount's (answer 16). */
-export interface StandingLine {
-  readonly agent: Agent;
-  readonly unseen: number;
-  readonly owed: number;
-}
-export type Standing = readonly StandingLine[];
-export type StandingOf = (rows: SlikRows, slices: SliceRows) => Standing;

@@ -5,7 +5,7 @@ import {
   type Code,
   type Landed,
   type SliceStartAsked,
-} from "../../src/adapters/ports.ts";
+} from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -20,7 +20,7 @@ import {
 } from "dalbo-facts";
 import type { z } from "zod";
 import { ROOT_COMMIT } from "dalbo-facts/shared-test";
-import { byteOrder, CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
+import { byteOrder, CommitUnknown } from "#src/adapters/node/committedFiles.ts";
 import { landedOver } from "./fakeLanded.ts";
 
 /** A branch as a test writes it. */
@@ -60,6 +60,14 @@ export const gitBlobOf = (text: FileText): Blob =>
       .digest("hex"),
   );
 
+/** What only a start by `--in` asks, which is tried over the git in memory (`startGit.ts`): refused here. */
+const NO_LOOKS: Code["startLooks"] = {
+  worktrees: () => Promise.reject(new Error("the fixed Code has no worktrees")),
+  onLine: () => Promise.reject(new Error("the fixed Code has no lines")),
+  changed: () => Promise.reject(new Error("the fixed Code has no changes")),
+  branchHas: () => Promise.reject(new Error("the fixed Code has no commits")),
+};
+
 /**
  * `Code` answering from fixed state: the repo at /repo, its branches and how they began. A start
  * is recorded; no git is made.
@@ -87,8 +95,9 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
     hashOf: (_cwd, text) => Promise.resolve(gitBlobOf(text)),
     startSlice: (_cwd, asked) => {
       startsAsked.push(asked);
-      return Promise.resolve();
+      return Promise.resolve({ is: "printed" });
     },
+    startLooks: { ...NO_LOOKS },
     hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
     landed: landedOver(state.landed, state.landedAsked),
     filesAt: (_cwd, commit, folder) => {
