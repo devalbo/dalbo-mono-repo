@@ -19,6 +19,7 @@ describe("a run of every package's tests, from the root", () => {
     const { host, suiteStarting } = hostWith();
     const root = packageIn(RULES);
     mkdirSync(join(root, "tests"));
+    writeFileSync(join(root, "vitest.config.ts"), "");
     for (const file of ["a.test.ts", "b.test.ts"]) writeFileSync(join(root, "tests", file), "");
 
     // Act
@@ -28,7 +29,7 @@ describe("a run of every package's tests, from the root", () => {
     // Assert
     expect(config).toMatchObject({
       plugins: [{ name: "dalbo:progress" }],
-      test: { projects: ["packages/*"], maxWorkers: 2 },
+      test: { projects: [{ root, test: { name: "dalbo" } }], maxWorkers: 2 },
     });
     expect(itsOwn.test?.maxWorkers).toBe(2);
     expect(suiteStarting.mock.calls).toMatchObject([
@@ -42,7 +43,7 @@ describe("a run of every package's tests, from the root", () => {
 
     // Act, Assert
     expect(everyPackageWithWorkers(rootOf(packageIn()), host)).toEqual({
-      test: { projects: ["packages/*"] },
+      test: { projects: [] },
     });
   });
 });
@@ -51,7 +52,7 @@ describe("the root's own config", () => {
   it("is a run of every package, with this run's one worker inside a test", () => {
     // Act, Assert
     expect(everyPackageConfig(rootOf(packageIn()))).toEqual({
-      test: { projects: ["packages/*"], maxWorkers: 1 },
+      test: { projects: [], maxWorkers: 1 },
     });
   });
 });

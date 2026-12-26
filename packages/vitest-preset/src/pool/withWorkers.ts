@@ -1,5 +1,6 @@
+import { globSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { basename, dirname } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { ShownWords } from "dalbo-brands";
 import {
   CHECK_RUN_VARIABLE,
@@ -173,7 +174,15 @@ export const withWorkers = (
   );
 
 const EVERY_PACKAGE = nameSchema.parse("every-package");
-const PACKAGES = ["packages/*"];
+/** Each package's own config, as a project by the package's name: they all call themselves `unit`, and Vitest takes a name once. */
+const packagesIn = (repo: PackageRoot) =>
+  globSync("packages/*/vitest.config.ts", { cwd: repo })
+    .toSorted()
+    .map((config) => ({
+      extends: join(repo, config),
+      root: join(repo, dirname(config)),
+      test: { name: basename(dirname(config)) },
+    }));
 /** The files those run, for how many workers to ask for: each project's own config says which, and isn't loaded yet. */
 const THEIR_FILES: ViteUserConfig = { test: { include: ["packages/*/tests/**/*.test.ts"] } };
 
@@ -187,7 +196,7 @@ export const everyPackageWithWorkers = (
   return {
     ...(plugins === undefined ? {} : { plugins }),
     test: {
-      projects: PACKAGES,
+      projects: packagesIn(repo),
       ...(test?.maxWorkers === undefined ? {} : { maxWorkers: test.maxWorkers }),
     },
   };
