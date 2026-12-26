@@ -2,3 +2,5 @@
 dalbo: slice-001 sliceStartedOnBranch … to {{store}}
 dalbo: slice-001 sliceStateSet … to {{store}}
 dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with docs/dalbo/plans/slice-001-validate-slice-start.md
+dalbo: it's in …, on branch slice-001-validate-slice-start, from main at …
+  before the first line of code: git merge main

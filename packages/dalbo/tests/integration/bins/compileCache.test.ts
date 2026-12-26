@@ -156,7 +156,7 @@ describe(
         const workspace = await freshWorkspace();
         await dalboAt(copy.bin, workspace, ["help"]);
         expect((await dalboAt(copy.bin, workspace, ["help"])).stdout).toContain("a piece of work");
-        const file = join(copy.src, "catalog/options.ts");
+        const file = join(copy.src, "catalog/commands/groups.ts");
         const [was, { atime, mtime }] = [await readFile(file, "utf8"), await stat(file)];
         const now = was.replace("a piece of work", "a niece of work");
         expect(now).not.toBe(was);

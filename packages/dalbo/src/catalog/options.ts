@@ -1,7 +1,7 @@
 import { SLIKS_OPTIONS } from "./sliksOptions.ts";
 
 /**
- * The options built commands take, and those every command takes, and the groups (slice-016a,
+ * The options built commands take, and those every command takes (slice-016a,
  * R12): written here as data, checked by the catalog's schema at load and literal to the compiler,
  * so a parser names an entry by its id. A command proposed and not built isn't here: it's in the
  * repo's catalog of proposed commands, held to a looser schema (backlog item 146), until the slice
@@ -170,6 +170,13 @@ export const OPTIONS = [
     mark: "safe",
   },
   {
+    id: "in",
+    word: "--in",
+    kind: "a folder",
+    line: "the folder to start it in: made, installed, and each git step run there",
+    mark: "safe",
+  },
+  {
     id: "plan-from",
     word: "--plan-from",
     kind: "a file",
@@ -254,39 +261,4 @@ export const OPTIONS = [
     mark: "safe",
   },
   ...SLIKS_OPTIONS,
-] as const;
-
-export const GROUPS = [
-  {
-    id: "slice",
-    word: "slice",
-    line: "a piece of work",
-  },
-  {
-    id: "facts",
-    word: "facts",
-    line: "the facts themselves",
-  },
-  {
-    id: "pages",
-    word: "pages",
-    line: "the pages rendered from the rows",
-  },
-  {
-    id: "records",
-    word: "records",
-    line: "the store and its documents, kept in git",
-  },
-  {
-    id: "sliks",
-    word: "sliks",
-    line: "messages: sent, taken in, owed, and what became of them",
-    own: "sliks",
-  },
-  {
-    id: "view",
-    word: "view",
-    line: "questions answered from the facts",
-    own: "view",
-  },
 ] as const;

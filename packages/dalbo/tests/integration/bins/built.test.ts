@@ -61,7 +61,7 @@ beforeAll(async () => {
 /** The build as another repo would have it: `node_modules/dalbo/dist`, its libraries beside it. */
 const installed = async () => {
   const modules = join(tempFolder("dalbo-installed-"), "node_modules");
-  const dist = join(modules, "dalbo", "dist");
+  const dist = filePathSchema.parse(join(modules, "dalbo", "dist"));
   await cp(DIST, dist, { recursive: true });
   for (const { ours, name } of OUTSIDE) {
     await mkdir(join(modules, name, ".."), { recursive: true });
@@ -72,11 +72,15 @@ const installed = async () => {
   return { dist, dalbo: bin("dalbo"), pollHook: bin("pollHook") };
 };
 
-const buildIn = async (dist: ReturnType<typeof join>) =>
+const buildIn = async (dist: FilePath) =>
   buildSchema.parse(JSON.parse(await readFile(join(dist, "build.json"), "utf8")));
 
-const filesIn = async (folder: ReturnType<typeof join>) =>
-  (await readdir(folder, { recursive: true })).toSorted();
+const filesIn = async (folder: FilePath) => (await readdir(folder, { recursive: true })).toSorted();
+
+const onlyFilesIn = async (folder: FilePath) =>
+  (await readdir(folder, { recursive: true, withFileTypes: true })).filter((entry) =>
+    entry.isFile(),
+  );
 
 describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
   it("holds the same, built again in another folder, and says so", async () => {
@@ -91,6 +95,9 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     expect(two).toEqual({ ...one, builtAt: two.builtAt });
     expect(one).toMatchObject({ commit: COMMIT, from: "landed" });
     expect(await filesIn(again)).toEqual(await filesIn(DIST));
+    expect(one.files, "every file but build.json is hashed").toBe(
+      (await onlyFilesIn(DIST)).length - 1,
+    );
     expect(stdout).toContain(`from ${COMMIT}, which landed on main; content ${one.content}`);
   });
 
