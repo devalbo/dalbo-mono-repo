@@ -1,0 +1,50 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { type CheckReport, failing, folderPathSchema, passing, type PortsAt } from "dalbo-limits";
+import { parseSync, type Program } from "oxc-parser";
+import type { SourceFile } from "./closedSetLists.ts";
+
+/** The words a check is given after its own file. */
+export type Argv = Readonly<NodeJS.Process["argv"]>;
+
+/** A check over the syntax tree of some of a repo's files (slice-031h2, Design 7): it names what's wrong in each, and what to do. */
+export interface SyntaxCheck {
+  readonly name: ShownWords;
+  readonly usage: ShownWords;
+  /** Which of git's files it reads. */
+  readonly reads: (path: SourceFile["path"]) => boolean;
+  /** What's wrong in one, a line each. */
+  readonly faultsIn: (program: Program, path: SourceFile["path"]) => readonly ShownWords[];
+  readonly toDo: ShownWords;
+}
+
+const judgedIn = ({ faultsIn }: SyntaxCheck, { path, text }: SourceFile) => {
+  const { program, errors } = parseSync(path, text);
+  return errors.length > 0
+    ? [shownWords("it couldn't be read as TypeScript")]
+    : faultsIn(program, path);
+};
+
+/** `check` over the repo at `argv`'s one word, or here. A run that read no file fails: it judged nothing. */
+export const syntaxCheckRun = (check: SyntaxCheck, argv: Argv, portsAt: PortsAt): CheckReport => {
+  if (argv.length > 1) return failing([check.usage]);
+  const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
+  const paths = listPaths();
+  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
+  const files = paths
+    .filter((path) => check.reads(path))
+    .flatMap((path) => {
+      const text = readText(path);
+      return text === null ? [] : [{ path, text }];
+    });
+  if (files.length === 0)
+    return failing([shownWords(`✗ ${check.name}: no file to read: not judged`)]);
+  const faults = files.flatMap((file) =>
+    judgedIn(check, file).map((fault) => shownWords(`✗ ${file.path}: ${fault}`)),
+  );
+  return faults.length > 0
+    ? failing([
+        ...faults,
+        shownWords(`${check.name} ✗: ${String(faults.length)} found: ${check.toDo}`),
+      ])
+    : passing(shownWords(`${check.name} ✓: ${String(files.length)} files`));
+};

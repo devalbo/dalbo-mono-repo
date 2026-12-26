@@ -1,5 +1,8 @@
 import { expect } from "vitest";
+import { counted, type Inferred } from "dalbo-brands";
 import { type FilePath, relayAddressSchema } from "dalbo-facts";
+import { z } from "zod";
+import type { ErrorCode } from "#src/commands/result.ts";
 import { dalbo, freshWorkspace, type RealRun, storeOf } from "../realDalbo.ts";
 import type { Kind } from "../rebuilt.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "./v1Facts.ts";
@@ -53,13 +56,18 @@ export const AUTHORS = ["devalbo", "cl-x"];
 export const KINDS = ["sqlite", "evolu", "parity"] as const;
 
 /** Each spawn of dalbo is a second or two; a case runs a dozen. */
-export const SPAWNS_MS = 180_000;
+export const SPAWNS_MS = 120_000;
+
+const migrationsSchema = counted("how many of version 1's migrations", z.int().positive());
 
 /**
  * A workspace holding a version-1 store of `kind`, set up by `init`, as a person meets it; SQLite at
  * version 1's first `migrations` alone, when given.
  */
-export const versionOneIn = async (kind: Kind, migrations?: number): Promise<FilePath> => {
+export const versionOneIn = async (
+  kind: Kind,
+  migrations?: Inferred<typeof migrationsSchema>,
+): Promise<FilePath> => {
   const workspace = await freshWorkspace();
   await makeVersionOne(storeOf(workspace), kind, NO_RELAY, migrations, ROWS);
   const set = await dalbo(workspace, ["init", "--store", kind, "--author", "devalbo"]);
@@ -68,7 +76,7 @@ export const versionOneIn = async (kind: Kind, migrations?: number): Promise<Fil
 };
 
 /** `run` was refused, exit 2, with `code` first and `words` after it. */
-export const refusedAs = (run: RealRun, code: string, words = ""): void => {
+export const refusedAs = (run: RealRun, code: ErrorCode, words = ""): void => {
   expect(run.stdout.startsWith(`dalbo: ${code}: `), run.stdout + run.stderr).toBe(true);
   expect(run.stdout).toContain(words);
   expect(run.code).toBe(2);

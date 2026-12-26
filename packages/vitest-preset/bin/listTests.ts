@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { configFileSchema, type KindName, kindOfConfig } from "#src/daily/kinds.ts";
 import type { RepoRoot } from "#src/daily/testsKept/testsKept.contract.ts";
 import { type Listed, listedReportSchema } from "#src/daily/testsListed.ts";
-import { ONLY_LISTS } from "#src/pool/withWorkers.ts";
+import { ONLY_LISTS } from "#src/pool/loadedFor.ts";
 import { changedPathSchema } from "#src/quick/quick.contract.ts";
 import { argumentsOf, ran } from "./ran.ts";
 

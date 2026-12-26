@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { ONLY_LISTS } from "#src/pool/withWorkers.ts";
+import { ONLY_LISTS } from "#src/pool/loadedFor.ts";
 import { type ChangedPath, fileTextSchema } from "#src/quick/quick.contract.ts";
 
 const argumentSchema = defaultBranded("ProgramArgument", z.string()).schema();

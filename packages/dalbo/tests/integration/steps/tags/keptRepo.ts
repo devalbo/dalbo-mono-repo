@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
-import { tempFolder } from "dalbo-vitest-preset";
+import { endsWithSuite, tempFolder } from "dalbo-vitest-preset";
 import type { z } from "zod";
 import type { ToolArg } from "#src/adapters/ports.ts";
 
@@ -91,10 +91,12 @@ export const testsKept = ({ root }: KeptRepo, ...words: readonly ToolArg[]) =>
       join(REPO, "node_modules/.bin"),
       process.env["PATH"] ?? "",
     ].join(delimiter);
-    const child = spawn(process.execPath, [KEPT, ...words], {
-      cwd: root,
-      env: { ...process.env, PATH: path },
-    });
+    const child = endsWithSuite(
+      spawn(process.execPath, [KEPT, ...words], {
+        cwd: root,
+        env: { ...process.env, PATH: path },
+      }),
+    );
     const wrote = { said: "", refused: "" };
     child.stdout.on("data", (text) => {
       wrote.said += String(text);

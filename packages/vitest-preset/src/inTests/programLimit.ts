@@ -17,6 +17,17 @@ export interface Running {
   readonly timeout: Inferred<typeof limitSchema>;
 }
 
+/** The most a test, or a hook by its config, may be let have: a suite's two minutes with nothing done (slice-031h2, Design 12). */
+export const LONGEST_LIMIT_MS: Inferred<typeof limitSchema> = 120_000;
+
+/** Refuses a test let have longer. One with no limit, 0, is held by its suite's progress alone, so it has to tell of its pieces. */
+export const refuseOver = ({ fullTestName, timeout }: Running): void => {
+  if (timeout > LONGEST_LIMIT_MS)
+    throw new Error(
+      `"${String(fullTestName)}" has a limit of ${timeout} ms, and the most is ${LONGEST_LIMIT_MS}: cut it into smaller tests, or make it quicker (slice-031h2)`,
+    );
+};
+
 /** Each way `node:child_process` starts a program. */
 export const STARTS = [
   "exec",
