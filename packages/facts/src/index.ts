@@ -61,7 +61,6 @@ export {
   measureNameSchema,
   type MeasureValue,
   measureValueSchema,
-  mostOf,
   type NoteFreeText,
   noteFreeTextSchema,
   type PlanSource,
@@ -213,3 +212,4 @@ export {
   storeWhereSchema,
 } from "./stores/storeWhere.ts";
 export { StoreWriteError, whyOf } from "./stores/storeWriteError.ts";
+export { mostOf } from "#src/basics/textMost.ts";

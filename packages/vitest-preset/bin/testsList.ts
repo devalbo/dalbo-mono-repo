@@ -2,27 +2,42 @@ import { spawn } from "node:child_process";
 import { globSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { configFileSchema, kindOfConfig } from "../src/daily/kinds.ts";
+import { parseArgs } from "node:util";
+import { kindsNoCheckRuns } from "#src/daily/devCheckFiles.ts";
+import { configFileSchema, kindOfConfig } from "#src/daily/kinds.ts";
 import {
+  listedFromSchema,
   type Listed,
   listedReportSchema,
   listingFaults,
   listingLines,
-} from "../src/daily/testsListed.ts";
-import { ONLY_LISTS } from "../src/pool/loadedFor.ts";
+  loadedSaid,
+} from "#src/daily/testsListed.ts";
+import { ONLY_LISTS } from "#src/pool/loadedFor.ts";
 
 /**
  * `pnpm tests:list` (slice-031e): every test of every kind, by a run of each package's config that skips every body.
  * Not `vitest list`, which has an Outline once and not a row each, and none of a contract suite's.
+ * **`--no-check-runs`** is `pnpm check`'s `tests-load` (slice-047c): only the kinds no check runs, so one of theirs that can't
+ * load fails there, and how many there are in place of each.
  */
 
 /** This repo, or the one given: its own test lists a small one. */
-const ROOT = process.argv[2] ?? join(import.meta.dirname, "..", "..", "..");
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { "no-check-runs": { type: "boolean", default: false } },
+});
+const ROOT = positionals[0] ?? join(import.meta.dirname, "..", "..", "..");
 const NOTHING_HAS = "a name no test has";
 /** Each Vitest takes every core for a moment, so no more. */
 const AT_ONCE = 2;
 
-const configs = globSync("packages/*/vitest*.config.ts", { cwd: ROOT }).toSorted();
+const kinds = values["no-check-runs"]
+  ? kindsNoCheckRuns(readFileSync(join(ROOT, "package.json"), "utf8"))
+  : null;
+const configs = globSync("packages/*/vitest*.config.ts", { cwd: ROOT })
+  .filter((config) => kinds?.includes(kindOfConfig(configFileSchema.parse(config))) ?? true)
+  .toSorted();
 const reports = mkdtempSync(join(tmpdir(), "dalbo-tests-list-"));
 
 const listed = async (
@@ -70,9 +85,15 @@ try {
   };
   await Promise.all(Array.from({ length: AT_ONCE }, working));
   const faults = listingFaults(all);
-  for (const line of faults.length > 0 ? faults : listingLines(all, ROOT))
-    process.stdout.write(`${line}\n`);
-  process.exitCode = faults.length > 0 ? 1 : 0;
+  const { passed, lines } =
+    kinds === null
+      ? {
+          passed: faults.length === 0,
+          lines: faults.length > 0 ? faults : listingLines(all, listedFromSchema.parse(ROOT)),
+        }
+      : loadedSaid(kinds, all);
+  for (const line of lines) process.stdout.write(`${line}\n`);
+  process.exitCode = passed ? 0 : 1;
 } finally {
   rmSync(reports, { recursive: true });
 }

@@ -5,7 +5,7 @@ import { MACHINE_FOLDER, MACHINE_SETTINGS_FILE } from "#src/machine.contract.ts"
 import { RUNNING_FOLDER, SHARED_RECORD, SHARED_VIEW } from "#src/sharedRecord.contract.ts";
 
 /** Where each thing is, under a home (slice-031h2). */
-export const folderPathSchema = defaultBranded("FolderPath", z.string().min(1)).schema();
+export const folderPathSchema = defaultBranded("SharedFolderPath", z.string().min(1)).schema();
 export type FolderPath = Inferred<typeof folderPathSchema>;
 
 export interface Places {

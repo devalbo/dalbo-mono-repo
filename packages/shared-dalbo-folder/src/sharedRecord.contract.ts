@@ -58,7 +58,7 @@ export const checkRunSchema = z.strictObject({
   folder: defaultBranded("CheckedFolder", z.string().min(1)).schema(),
   branch: defaultBranded("CheckedBranch", z.string().min(1)).schema().nullable(),
   /** What it checks: the commit, and 1 where something wasn't committed. Null where nobody asked git, as for a suite by itself. */
-  commit: defaultBranded("CheckedCommit", z.string().regex(/^[0-9a-f]{40}$/u))
+  commit: defaultBranded("CheckRunCommit", z.string().regex(/^[0-9a-f]{40}$/u))
     .schema()
     .nullable(),
   uncommitted: yesOrNoSchema.nullable(),

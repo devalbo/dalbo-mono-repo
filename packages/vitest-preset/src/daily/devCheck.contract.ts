@@ -29,6 +29,8 @@ export const DEV_CHECK_TYPES = [
   "one-way-to-home",
   "vitest-configs-by-preset",
   "config-by-convention",
+  "brand-names",
+  "tests-load",
   "switched-off-checks",
   "commit-messages",
   "secrets-scan",
