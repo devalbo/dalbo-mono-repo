@@ -223,6 +223,11 @@ What `suiteStarting` takes with nothing to wait for, beside today's.
 
 ## What went differently from the plan, and why
 
+- **The view isn't written for progress alone** (cl-albo1/1509): a change writes it, once a second at the most by all the processes there are, and progress is no change. So a suite's progress in it is as of the change it shows.
+- **"More than the heaviest leaves free" is "more than any other suite there needs"** till slice-031h1's `keptFromHeaviest` takes its place: a typed number over that says, once, that it holds the rest back.
+- **Shapes that were written in place have names,** `RecordNow` and `WorkerLimits`, and a change writes what's gone before what it's asked. Nothing anyone calls is changed.
+- **A held file is kept open by the module, not by whoever opened it:** SQLite's connection was collected as garbage, and a running suite's lock went with it.
+
 ## Closeout
 
 ## Retro
