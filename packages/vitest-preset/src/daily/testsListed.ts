@@ -1,5 +1,6 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
+import { writtenTagSchema } from "#src/tags/tags.contract.ts";
 import { DAILY_KINDS, type DailyKind } from "./checksOf.ts";
 import type { KindName } from "./kinds.ts";
 
@@ -20,6 +21,7 @@ export const listedReportSchema = z.object({
         z.object({
           fullName: defaultBranded("ReportedTest", z.string()).schema(),
           status: statusSchema,
+          tags: z.array(writtenTagSchema).default([]),
         }),
       ),
     }),

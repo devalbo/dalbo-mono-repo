@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { listedReportSchema } from "../../src/daily/testsListed.ts";
+import { listedReportSchema } from "#src/daily/testsListed.ts";
 import {
   changedPathSchema,
   type EditedTest,
@@ -9,11 +9,11 @@ import {
   type TaskRan,
   taskRanSchema,
   taskSchema,
-} from "../../src/quick/quick.contract.ts";
-import { tasksRan } from "../../src/quick/ran.ts";
-import { testReportOf } from "../../src/reports.ts";
+} from "#src/quick/quick.contract.ts";
+import { tasksRan } from "#src/quick/ran.ts";
+import { testReportOf } from "#src/reports.ts";
 import { ROOT, textOf } from "./given.ts";
-import { argumentsOf, ran } from "./ran.ts";
+import { argumentsOf, ran } from "../ran.ts";
 
 /** What `pnpm quick` runs: moon's tasks, and the tests that were edited (slice-031g). */
 

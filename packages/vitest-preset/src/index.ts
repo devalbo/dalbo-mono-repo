@@ -76,6 +76,8 @@ export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
 export { PROGRAM_LIMIT_MS } from "./inTests/programLimit.ts";
 export { firstSeed, generated, generatedAsync, seededRandom } from "./inTests/seeded.ts";
 export type { Random } from "./inTests/seeded.ts";
+export { changedTestsKept } from "#src/daily/testsKept/changedTests.ts";
+export type { ChangedTests } from "#src/daily/testsKept/changedTests.ts";
 export { notOnceQuick } from "./quick/notOnceQuick.ts";
 export { spansIn } from "./quick/spans.ts";
 export { tagFaults } from "./tags/faults.ts";
