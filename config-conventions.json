@@ -16,6 +16,10 @@
   ],
   "testFilesEnd": ".test.ts",
   "notJudged": [
-    { "folder": "archive/dalbo", "why": "the archive is a snapshot, and isn't changed" }
+    {
+      "folder": "archive/dalbo",
+      "why": "the archive is a snapshot, and isn't changed",
+      "approvedBy": "devalbo, 2026-12-26: \"yes\", asked whether archive/dalbo, and only that, is left out"
+    }
   ]
 }
