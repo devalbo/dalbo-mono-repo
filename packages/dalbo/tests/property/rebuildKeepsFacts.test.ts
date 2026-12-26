@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { counted, type Inferred } from "dalbo-brands";
 import { relayAddressSchema } from "dalbo-facts";
+import { z } from "zod";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach, readsExpected, readsOf } from "../helpers/rebuilt.ts";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
@@ -29,16 +31,23 @@ const pick = <T>(random: Random, from: readonly T[]): T => {
   return chosen;
 };
 
-const words = (random: Random): string =>
+const words = (random: Random) =>
   Array.from({ length: 1 + random.below(3) }, () =>
     Array.from({ length: 1 + random.below(8) }, () => pick(random, LETTERS)).join(""),
   ).join(" ");
 
+const secondSchema = counted("a second of the hour", z.int().nonnegative());
+type Second = Inferred<typeof secondSchema>;
+
 /** A time on 2026-12-06, to the millisecond, the `n`th apart from every other. */
-const timeOf = (random: Random, n: number): string =>
+const timeOf = (random: Random, n: Second) =>
   new Date(Date.UTC(2026, 11, 6, 1, 0, n, random.below(1000))).toISOString();
 
-const aChange = (random: Random, slice: string, n: number): Authored => {
+const aChange = (
+  random: Random,
+  slice: ReturnType<typeof v1SliceFact>["slice"],
+  n: Second,
+): Authored => {
   const which = random.below(3);
   return {
     author: pick(random, AUTHORS),
@@ -69,12 +78,12 @@ const someRows = (random: Random): readonly Authored[] => {
 };
 
 /** Six cases, each spawning dalbo a dozen times or so. */
-const SPAWNS_MS = 600_000;
+const SPAWNS_MS = 120_000;
 
 describe("P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md)", () => {
   it(
     "every read gives the rows written, and each old store is aside, whole",
-    async () => {
+    async ({ annotate }) => {
       await generatedAsync(6, async (random) => {
         const kind = pick(random, KINDS);
         const rows = someRows(random);
@@ -85,6 +94,7 @@ describe("P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration
         const authors = [...new Set(rows.map((row) => row.author))];
         await migrateEach(workspace, kind);
         expect(await readsOf(workspace, kind, authors)).toEqual(readsExpected(rows, kind, authors));
+        await annotate("one more store rebuilt");
       });
     },
     SPAWNS_MS,

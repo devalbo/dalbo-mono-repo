@@ -190,12 +190,13 @@ const oneCase = async (random: Random): Promise<PendingWorld> => {
 };
 
 describe("P-PENDING: nothing waiting is lost (slice-033a, case 14)", () => {
-  it("whatever order the runs go in, and wherever one is stopped", async () => {
+  it("whatever order the runs go in, and wherever one is stopped", async ({ annotate }) => {
     await generatedAsync(CASES, async (random) => {
       await oneCase(random);
+      await annotate("one more order");
     });
     // It took 45 to 50 seconds in checks that passed (slice-031h).
-  }, 180_000);
+  }, 120_000);
 
   it("a seed gives one order: the same runs end the same", async () => {
     const twice = [seededRandom(7), seededRandom(7)].map(async (random) => {

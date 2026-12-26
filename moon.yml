@@ -96,6 +96,117 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # dalbo's folder in the home folder is reached by dalbo-shared-dalbo-folder alone (slice-031h2, Design 7).
+  one-way-to-home:
+    command: "node"
+    args: ["packages/lint/bin/homeFolder.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "!/packages/*/coverage/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each config Vitest is given is made by a function of the preset's that asks for its workers (slice-031h2, Design 7).
+  vitest-configs-by-preset:
+    command: "node"
+    args: ["packages/lint/bin/vitestConfigs.ts"]
+    inputs:
+      [
+        "/vitest*.config.*",
+        "/packages/*/vitest*.config.*",
+        "/packages/lint/{src/repo,bin}/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each package set up as the rest are, by config-conventions.json, or on config-conventions.approved.json with why
+  # (slice-023f): its tsconfigs, its tasks as moon settles them, and its tests, each run by a task.
+  config-by-convention:
+    command: "node"
+    args: ["packages/lint/bin/configConventions.ts"]
+    inputs:
+      [
+        "/config-conventions.json",
+        "/config-conventions.approved.json",
+        "/tsconfig*.json",
+        "/packages/*/tsconfig*.json",
+        "/packages/*/package.json",
+        "/packages/*/moon.yml",
+        "/packages/*/tests/**/*",
+        "/moon.yml",
+        "/.moon/*.yml",
+        "/.moon/tasks/*.yml",
+        "/packages/lint/bin/configConventions.ts",
+        "/packages/lint/bin/moonPorts.ts",
+        "/packages/lint/src/convention/**/*",
+        "/pnpm-workspace.yaml",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each brand's name is defined in one file of the packages', and written out there (slice-047c): two of one name can't
+  # be loaded together, and nothing says so till something loads both.
+  brand-names:
+    command: "node"
+    args: ["packages/lint/bin/brandNames.ts"]
+    inputs:
+      [
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # The kinds of test no check runs, the stress cases today, are loaded and none is run, so one that can't load fails here
+  # and not at the next daily (slice-047c). It claims no workers.
+  tests-load:
+    command: "node"
+    args: ["packages/vitest-preset/bin/testsList.ts", "--no-check-runs"]
+    inputs:
+      [
+        "/package.json",
+        "/packages/**/*.{ts,feature}",
+        "!/packages/*/coverage/**/*",
+        "/docs/dalbo/features/**/*",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+  # The root's own config files, which no package's typecheck or lint reads (slice-047c).
+  typecheck:
+    command: "tsc"
+    args: ["--noEmit", "-p", "tsconfig.json"]
+    inputs:
+      [
+        "/*.ts",
+        "/tsconfig.json",
+        "/tsconfig.base.json",
+        "/packages/*/{bin,shared-test,src}/**/*.ts",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+  lint:
+    command: "oxlint"
+    args:
+      [
+        "--type-aware",
+        "-c",
+        "oxlint.config.ts",
+        "oxlint.config.ts",
+        "oxlint.dailies.config.ts",
+        "vitest.config.ts",
+      ]
+    inputs:
+      [
+        "/*.ts",
+        "/tsconfig.json",
+        "/tsconfig.base.json",
+        "/packages/*/{bin,shared-test,src}/**/*.ts",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/pnpm-workspace.yaml",
+        "/archive/dalbo/package.json",
+        "/pnpm-lock.yaml",
+      ]
   # No check switched off in the code but where a row approves it, each at a count that only goes down (slice-040): it reads
   # git's list of files, tracked or not, and each oxlint config of ours, loaded, with what those load.
   switched-off-checks:

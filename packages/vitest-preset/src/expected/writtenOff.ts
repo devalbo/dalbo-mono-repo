@@ -83,7 +83,7 @@ const HEADING =
 
 /** Says each such test at a run's end, and has the run fail: `refuse` is told the lines. */
 export const refusingWrittenOff = (refuse: RefuseRun): OfRun => {
-  let filters: Filters = { testNamePattern: undefined, tagsFilter: undefined };
+  let filters: Filters = {};
   let asked: RunAsked = "every-test";
   return {
     onInit: ({ config }) => {

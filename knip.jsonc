@@ -25,8 +25,6 @@
       "project": ["*.ts"],
       // The root has no tests of its own: without this, the archive's and those kept in docs/ are read as its.
       "vitest": { "config": ["vitest.config.ts"], "entry": [] },
-      // Its config names its libraries, so they'd count as used, and nothing here runs it.
-      "stylelint": false,
       // The first is run by the git hook, .githooks/commit-msg, which knip doesn't read. The second is a plugin that
       // oxlint.dailies.config.ts names in its `jsPlugins`, as words and not an import (slice-023b).
       "ignoreDependencies": ["@commitlint/cli", "oxlint-plugin-complexity"],

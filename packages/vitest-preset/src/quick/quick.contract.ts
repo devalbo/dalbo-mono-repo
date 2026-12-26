@@ -41,10 +41,10 @@ export const percentSchema = defaultBranded("Percent", z.number().min(0).max(100
 export const testsSchema = defaultBranded("TestsRun", z.int().nonnegative()).schema();
 export const taskSchema = defaultBranded("MoonTask", z.string().regex(/^[\w-]+:[\w-]+$/u)).schema();
 /** A package's folder in `packages/`, as moon names it: `facts`. */
-export const folderSchema = defaultBranded("PackageFolder", z.string().min(1)).schema();
+export const folderSchema = defaultBranded("QuickPackageFolder", z.string().min(1)).schema();
 export type PackageFolder = Inferred<typeof folderSchema>;
 /** A file's text, or what a program wrote. */
-export const fileTextSchema = defaultBranded("FileText", z.string()).schema();
+export const fileTextSchema = defaultBranded("QuickFileText", z.string()).schema();
 export type FileText = Inferred<typeof fileTextSchema>;
 
 /** A file changed since the parent branch, uncommitted and new ones too, and which of its lines. */

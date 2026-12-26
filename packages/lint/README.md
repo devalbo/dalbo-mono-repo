@@ -1,7 +1,9 @@
 # dalbo-lint
 
 Checks of dalbo's own, copied from bfg-mono-repo's at `7ce6e0de0`, then fitted: **code-smells** (slice-023a), which the lint
-finds and a list judges, two over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e), and bfg's
+finds and a list judges, six over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e),
+**one-way-to-home** and **vitest-configs-by-preset** (slice-031h2), **config-by-convention** (slice-023f) and
+**brand-names** (slice-047c), and bfg's
 eleven lint plugins, which the dailies count and `pnpm check` doesn't run (slice-023d).
 
 **code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
@@ -56,6 +58,52 @@ seconds. A run that read no links, or not every doc, fails as not judged.
 or numbers in a union, a `z.enum`, a `z.literal`, a `z.union` of those or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
 one and take the others from it. Two sets that only happen to match are told apart by a comment above one:
 `distinct set: <why>`. It found 18 the day it came in, and all were cleared before it joined the check (slice-023e1).
+
+**one-way-to-home** (`node packages/lint/bin/homeFolder.ts [<root>]`; slice-031h2) fails where any code outside
+`packages/shared-dalbo-folder`, a test's or a config's too, asks Node for the home folder (`homedir`) or writes a path with
+`.dalbo` as a part of it. That package is the one way there, so nothing else can keep an account of who has which workers.
+A path put together from pieces isn't seen, so that's for review.
+
+**vitest-configs-by-preset** (`node packages/lint/bin/vitestConfigs.ts [<root>]`; slice-031h2) fails where the root's
+`vitest.config.ts`, or a package's `vitest*.config.*`, isn't made by one of `dalbo-vitest-preset`'s functions that ask for
+workers: `packageConfig` and its kin, `everyPackageConfig`, or `withWorkers` round settings of its own. Vitest's
+`mergeConfig` round one of those is let by.
+
+**config-by-convention** (`node packages/lint/bin/configConventions.ts [<root>]`, `pnpm check`'s `config-by-convention` task)
+fails where a package is set up otherwise than the rest, and nobody has said why. It works in any pnpm workspace: what's one
+repo's own is in its `config-conventions.json`, whose shape is `src/convention/conventions.contract.ts`.
+
+| It refuses                                                                                                                                | By                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| a `tsconfig*.json` that sets otherwise what the shared file it extends sets, turns one of `strict`'s flags off, or extends something else | `tsconfigs`                              |
+| a `tsconfig.json` whose `include` isn't every package's, or that has `exclude` or `files`                                                 | `include`, or null where they may differ |
+| a package without a task every package has, or that runs a shared one by another line                                                     | `sharedTasks`, each in `every` or `some` |
+| a folder of tests in a package with no task that runs it, and a test by an ending no run reads                                            | `tests`, `testFilesEnd`                  |
+| a package left out, by `notJudged`, or a task listed, that isn't there                                                                    | the file itself                          |
+
+A package left out by `notJudged` has why, and the words that approve it, as a row of the list does.
+
+Each of the first three can be let by, by a row of `config-conventions.approved.json` with why and the words that
+approve it. A row nothing needs any more is refused, so the list only goes down; `--today` takes such rows out, and
+`--today --approved-by "<their words>"` makes the first list of a repo that has none. Its exits: 0 as it should be, 1 not, 2
+when git or moon couldn't be asked.
+
+- **With no `config-conventions.json`** packages are held to the `tsconfig.base.json` at the root, and the run says that tasks and
+  tests weren't judged.
+- **What each package runs is moon's to say,** by `moon query projects`: it runs none of them. Another runner is one more
+  `TaskRunner`, held to the cases in `tests/unit/convention/taskRunners.test.ts`. A repo whose tasks are listed and that has
+  no runner it reads is a stop.
+- **Whatever changes whether a failure counts is in the line compared:** moon's `allowFailure`, `expectFailure`, `retryCount` and
+  `runInCI`, and what the task sets in its environment. **Its `envFile` and `runFromWorkspaceRoot` aren't,** though either changes how
+  it runs: a review sees those.
+- **What it can't see:** a task's inputs, which rightly differ, so one cut short could let an old pass stand; and an option no
+  shared file sets, but `strict`'s own flags.
+
+**brand-names** (`node packages/lint/bin/brandNames.ts [<root>]`, `pnpm check`'s `brand-names` task) fails where a brand's
+name is given to `defaultBranded` in two files of `packages/`, naming each place: two such files can't be loaded together, and nothing says
+so till something loads both. A name is written out where it's given, so one that's a variable is refused too: a helper gives the schema, and
+its callers write `defaultBranded("SliceName", textUpTo(500)).schema()`. **Two files is the line:** twice in one fails as it loads. `branded` and
+`familyBranded` register nothing they'd clash with, and aren't looked at. A file that can't be read as TypeScript stops it (slice-047c).
 
 ## bfg's plugins, for the dailies
 

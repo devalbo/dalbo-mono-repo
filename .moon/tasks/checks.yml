@@ -26,6 +26,7 @@ tasks:
         { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
+        "*.config.ts",
         "tsconfig.json",
         "/tsconfig.base.json",
         "/packages/*/package.json",
