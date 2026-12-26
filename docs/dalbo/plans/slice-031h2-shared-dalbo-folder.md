@@ -229,6 +229,10 @@ What `suiteStarting` takes with nothing to wait for, beside today's.
 - **A held file is kept open by the module, not by whoever opened it:** SQLite's connection was collected as garbage, and a running suite's lock went with it.
 - **A plain `vitest` at the root had never run with more than one package's config:** each project was called `unit`, and Vitest takes a name once. It's mended with the root's config, each named for its package.
 - **SQLite is fenced in every package that may use Node,** not this one alone: the base rule let `vitest-preset`, `lint` and `limits` open it.
+- **A stress case's step has the longest limit a timer takes, and its test none:** quickpickle times a step out at once where it's given 0, and 60 tries can't fit two minutes. What holds it is that each try is told of, and each command's own 60 seconds.
+- **The limits are held as they're used, not read from the code:** a test's as it starts, a config's hook limit as Vitest settles on it. A limit given to one hook, or to a feature's step, isn't seen, so those are for review; there's none over two minutes today but the stress step's.
+- **`pendingKept.test.ts` isn't cut:** it tells of each of its 300 orders, and took 10 seconds of the two minutes it has now.
+- **A try is told of where a stress case's copy ends** (`StressCase.inACopy`), not in `eachTry`, which has no test to tell it by.
 
 ## Closeout
 
