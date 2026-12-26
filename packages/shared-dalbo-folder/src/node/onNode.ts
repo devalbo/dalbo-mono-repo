@@ -19,10 +19,12 @@ import { viewInFile } from "./view.ts";
 
 /** Everything the package needs, on Node (slice-031h2, Design 6): the record under `home`, this process, and its clock. */
 
+/** Which folder is checked, and at which commit: a suite by itself asks git nothing, and says null. */
+export type Checked = Omit<ReturnType<SharedFolderNeeds["from"]>, "who">;
+
 export interface OnNode {
   readonly home: FolderPath;
-  /** Which folder is checked, and at which commit: a suite by itself asks git nothing, and says null. */
-  readonly checked: Omit<ReturnType<SharedFolderNeeds["from"]>, "who">;
+  readonly checked: Checked;
 }
 
 const A_SECOND_MS = 1000;

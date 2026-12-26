@@ -151,6 +151,11 @@ export interface SharedFolderNeeds {
     /** What's running and waiting, read. It waits for nobody, and nobody can stop it, one stopped inside a change among them. */
     readonly running: () => readonly RunAndSuites[];
     /**
+     * A run's suites that have ended, as history has them, each with how. Whoever ends one that's abandoned is another process, so this is
+     * how its run's command finds out, and says it (Design 7; cl-rv1/654#1).
+     */
+    readonly endedOf: (run: CheckRunId) => readonly Suite[];
+    /**
      * `work` on what's running and waiting, alone: nobody else changes them till it's done. **Tried once,** and `busy` where another has
      * it. The waiting is the package's own, one loop for a change and for workers both: each look keeps this process alive, looks for
      * what's abandoned, and pauses. A test file that can't be told of at once is dropped. Where `work` throws, or the process dies, nothing is written.

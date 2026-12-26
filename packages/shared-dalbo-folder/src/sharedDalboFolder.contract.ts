@@ -25,11 +25,13 @@ type Workers = Inferred<typeof workersSchema>;
 const waitSchema = counted("milliseconds", z.number().int().nonnegative());
 export type Wait = Inferred<typeof waitSchema>;
 
-/** What a command says as it starts, before any suite. The rest of its row the package works out. */
+/**
+ * What a command says as it starts, before any suite. The rest of its row the package works out. The workspace is from the repo's own file,
+ * which the command reads as a suite does: this package reads no repo's files (cl-rv1/647#3).
+ */
 export const checkRunStartingSchema = checkRunSchema.pick({
   command: true,
   purpose: true,
-  /** From the repo's own file, which the command reads. */
   workspace: true,
 });
 export type CheckRunStarting = Inferred<typeof checkRunStartingSchema>;
@@ -150,7 +152,10 @@ export interface SharedFolderNeeds {
   readonly record: {
     /** What's running and waiting, read. It waits for nobody, and nobody can stop it, one stopped inside a change among them. */
     readonly running: () => readonly RunAndSuites[];
-    /** A run's suites that have ended, as history has them: whoever ended one, its run's command is told of it (Design 7). */
+    /**
+     * A run's suites that have ended, as history has them, each with how. Whoever ends one that's abandoned is another process, so this is
+     * how its run's command finds out, and says it (Design 7; cl-rv1/654#1).
+     */
     readonly endedOf: (run: CheckRunId) => readonly Suite[];
     /**
      * `work` on what's running and waiting, alone: nobody else changes them till it's done. **Tried once,** and `busy` where another has
