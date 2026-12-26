@@ -1,6 +1,7 @@
 import { CONFIG_COMMANDS } from "#src/catalog/commands/configCommands.ts";
 import { FACTS_COMMANDS } from "#src/catalog/commands/factsCommands.ts";
-import { EVERY_COMMAND, GROUPS, OPTIONS } from "./options.ts";
+import { GROUPS } from "#src/catalog/commands/groups.ts";
+import { EVERY_COMMAND, OPTIONS } from "./options.ts";
 import { catalogOf } from "./read.ts";
 import { PAGE_COMMANDS } from "#src/catalog/commands/pageCommands.ts";
 import { RUN_COMMANDS } from "#src/catalog/commands/runCommands.ts";

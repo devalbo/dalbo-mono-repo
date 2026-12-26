@@ -1,11 +1,19 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
-import { branchNameSchema, commitSchema, filePathSchema } from "dalbo-facts";
+import { defaultBranded, type Inferred, sentence } from "dalbo-brands";
+import {
+  blobSchema,
+  branchNameSchema,
+  commitSchema,
+  filePathSchema,
+  planPathSchema,
+  sliceIdSchema,
+} from "dalbo-facts";
 import { z } from "zod";
 
 /**
  * slice-044: a slice's start as a list of steps, printed for a person or run by dalbo. By cl-albo1, 2026-12-23. In
  * `packages/dalbo/src/adapters/`, beside `ports.ts`: `Code.startSlice`, which every kind of start goes through today,
- * makes the list, and one of the two `StepsDone` below takes it.
+ * makes the list, and one of the two `DoSteps` below takes it. `dalbo slices` goes through it too, for a branch not made yet,
+ * and only ever prints: the one that runs is handed over by `slice start --in`, at its own call, and by nothing else.
  */
 
 /** A program a step runs, by its name alone, never a path. */
@@ -19,28 +27,51 @@ export const stepWordSchema = defaultBranded(
   z.string().regex(/^[^\0\r\n]*$/u, "one line"),
 ).schema();
 
-/** What a step is for. The order here is the order they're done in. */
+/** A variable a step's program is given beside the session's own: `CI`, so an install never stops to ask. */
+export const stepVariableSchema = defaultBranded(
+  "StepVariable",
+  z.string().regex(/^[A-Z][A-Z0-9_]*$/u),
+).schema();
+
+/** What a step is for. The order here is the order they're done in, both ways. */
 export const startStepKindSchema = z.enum([
   "folder",
   "install",
+  "write-plan",
   "branch",
   "add-plan",
   "commit-plan",
+  /** The folder's mark taken off: from here it's known by its branch. */
+  "unmark-folder",
 ]);
 export type StartStepKind = Inferred<typeof startStepKindSchema>;
 
-/** One step: printed as a line, or run in `at` as it is. */
-export const startStepSchema = z.strictObject({
-  kind: startStepKindSchema,
-  at: filePathSchema,
-  program: stepProgramSchema,
-  words: z.array(stepWordSchema),
-});
+/** One step. A program is printed as a line, or run in `at` as it is; the plan's file is written by dalbo both ways. */
+export const startStepSchema = z.discriminatedUnion("does", [
+  z.strictObject({
+    does: z.literal("run"),
+    kind: startStepKindSchema.exclude(["write-plan"]),
+    at: filePathSchema,
+    program: stepProgramSchema,
+    words: z.array(stepWordSchema),
+    given: z.partialRecord(stepVariableSchema, stepWordSchema),
+  }),
+  /** The plan's text, by its hash: what makes a file there already this start's own. */
+  z.strictObject({
+    does: z.literal("write"),
+    kind: z.literal("write-plan"),
+    at: filePathSchema,
+    path: planPathSchema,
+    blob: blobSchema,
+  }),
+]);
 export type StartStep = Inferred<typeof startStepSchema>;
 
+const PLANS = ["write-plan", "add-plan", "commit-plan"] as const;
+
 /**
- * The steps of one start, each kind once and in order. `branch` is always there; a purpose subslice has no plan, so
- * neither of the plan's two; and `folder` and `install` only with `--in`.
+ * The steps of one start, each kind once and in order. `branch` is always there; a plan's three together or none, as a
+ * purpose subslice has no plan; `folder` only with `--in`, with its mark put on as it's made and taken off last; and an `install` only in a folder that's made.
  */
 export const startStepsSchema = z
   .array(startStepSchema)
@@ -57,11 +88,29 @@ export const startStepsSchema = z
   .refine((steps) => steps.some(({ kind }) => kind === "branch"), "a start makes a branch")
   .refine(
     (steps) =>
-      steps.some(({ kind }) => kind === "add-plan") ===
-      steps.some(({ kind }) => kind === "commit-plan"),
-    "a plan added is committed",
+      [0, PLANS.length].includes(
+        PLANS.filter((plan) => steps.some(({ kind }) => kind === plan)).length,
+      ),
+    "a plan is written, added and committed, or there's none",
+  )
+  .refine(
+    (steps) =>
+      !steps.some(({ kind }) => kind === "install") || steps.some(({ kind }) => kind === "folder"),
+    "an install is in a folder that's made",
+  )
+  .refine(
+    (steps) =>
+      steps.some(({ kind }) => kind === "folder") ===
+      steps.some(({ kind }) => kind === "unmark-folder"),
+    "a folder that's made is marked, and unmarked at the end",
   );
 export type StartSteps = Inferred<typeof startStepsSchema>;
+
+/**
+ * Git's reason for its lock on a worktree, `dalbo slice start slice-038a`: put on in the act that makes the folder, so
+ * no stop falls between the two (cl-ops1/355#1).
+ */
+export const folderMark = sentence("dalbo slice start {slice}", { slice: sliceIdSchema });
 
 /** What `--in` adds to what `slice start` is asked today. */
 export const startInSchema = z.strictObject({
@@ -71,36 +120,61 @@ export const startInSchema = z.strictObject({
   onto: commitSchema,
   /** The workspace's install, from its config; null for none, and then it's said. */
   install: z
-    .strictObject({ program: stepProgramSchema, words: z.array(stepWordSchema) })
+    .strictObject({
+      program: stepProgramSchema,
+      words: z.array(stepWordSchema),
+      given: z.partialRecord(stepVariableSchema, stepWordSchema),
+    })
     .nullable(),
 });
 export type StartIn = Inferred<typeof startInSchema>;
 
 export const stepSaidFreeTextSchema = defaultBranded("StepSaidFreeText", z.string()).schema();
 
-/** What came of the list. */
+/** Where a start stopped: at a step, or at one of its two writes to the store, which come after them all. */
+export const startStoppedAtSchema = z.enum([
+  ...startStepKindSchema.options,
+  "write-start",
+  "write-building",
+]);
+
+/** What came of a start. */
 export const stepsDoneSchema = z.discriminatedUnion("is", [
   /** Handed to a person: today's way, and nothing run. */
   z.strictObject({ is: z.literal("printed") }),
-  /** Every step done; `already` are those an earlier try had done, and weren't done again. */
-  z.strictObject({ is: z.literal("ran"), already: z.array(startStepKindSchema) }),
-  /** A step failed: those after it weren't tried, no row is written, and what was made stays for the next try. */
+  /** All of it done. `already`: what an earlier try had done; never `install`, as half of one looks the same as a whole. */
+  z.strictObject({
+    is: z.literal("ran"),
+    already: z.array(startStoppedAtSchema.exclude(["install", "write-building"])),
+    /** The commit the branch is from: `--onto`'s, or an earlier one on its line that an earlier try started from. */
+    from: commitSchema,
+  }),
+  /** What came after wasn't tried, and what was made stays. Run again as typed, it goes on from here. */
   z.strictObject({
     is: z.literal("stopped"),
-    at: startStepKindSchema,
+    at: startStoppedAtSchema,
     said: stepSaidFreeTextSchema,
   }),
 ]);
 export type StepsDone = Inferred<typeof stepsDoneSchema>;
 
+/**
+ * What's there already, as a start finds it. `own` is what an earlier try of this same start left, known with no row:
+ * a branch by its name, from a commit on `--onto`'s line, with nothing on it or the one commit adding this plan by its
+ * hash; a folder by its being that branch's or, with no branch yet, by this start's mark (`FolderMark`), at a commit on `--onto`'s line
+ * with nothing else changed, and never the main checkout;
+ * the plan by its hash. The own folder's commit, or the own branch's, is the start's: `--onto` isn't looked up afresh.
+ */
+export const foundBeforeSchema = z.enum(["nothing", "own", "another's"]);
+export type FoundBefore = Inferred<typeof foundBeforeSchema>;
+
 /** Takes the list. Two of them: one prints it, one runs it, and neither changes a word of it. */
 export type DoSteps = (steps: StartSteps) => Promise<StepsDone>;
 
-/** The refusals `--in` brings, beside every one `slice start` has today. Each has changed nothing. */
-export const startInRefusalSchema = z.enum([
-  /** The folder is there, and isn't one an earlier try of this start made. */
-  "FOLDER_TAKEN",
-  /** The branch is there with work on it, or checked out in another folder. */
-  "BRANCH_TAKEN",
-]);
+/**
+ * The one refusal `--in` brings: the folder is there and isn't this start's own, or it's gone and git still has it, said
+ * with the command that clears it. Every other is today's, by today's code. `BRANCH_EXISTS` gains
+ * two: this start's own branch checked out in another folder, which it names, and one that has an earlier version of this plan.
+ */
+export const startInRefusalSchema = z.enum(["FOLDER_TAKEN"]);
 export type StartInRefusal = Inferred<typeof startInRefusalSchema>;

@@ -18,8 +18,14 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, type SomeSigned, signAndWriteWith } from "./signing.ts";
 import { factsIn } from "./sliceAdd.ts";
 import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
-import { finishStart, PLANS, partStarted, planFor } from "./slicePlan.ts";
-import { type Again, againOf, firstStart, parentEnded } from "./sliceStartChecks.ts";
+import { finishStart, PLANS, partStarted, planFor, type StartPlace } from "./slicePlan.ts";
+import {
+  type Again,
+  againOf,
+  firstStart,
+  parentEnded,
+  type StartGiven,
+} from "./sliceStartChecks.ts";
 import type { SliceFacts } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import { optionNamed } from "../catalog/said.ts";
@@ -59,6 +65,10 @@ export interface Started {
   readonly signed: SomeSigned;
   readonly branch: BranchName;
   readonly onto: BranchName;
+  /** The commit of `onto` its branch is from. */
+  readonly from: Commit;
+  /** The folder it's started in. */
+  readonly folder: FilePath;
   /** The plan written; none for a purpose subslice's start (slice-003a2a, Design 6). */
   readonly plan: PlanPath | null;
   /** What to know about the start that didn't stop it: its parent ended (Design 10); or null. */
@@ -78,12 +88,20 @@ interface Prepared {
   readonly again: Again | null;
 }
 
+/** What a start gives, its plan among it, and that plan's text. */
+export interface PlannedStart extends StartGiven {
+  readonly plan: PlanPath;
+  readonly planBlob: Blob;
+  readonly from: PlanSource;
+  readonly text: PlanText;
+}
+
 /**
  * The branch it starts on (Design §1, amended): `main` at the top; under a parent, the parent's
  * recorded branch, or `--onto` when the parent has none (as slice-002, started by hand). `--onto`
  * given has to agree with what's recorded.
  */
-const ontoFor = (facts: SliceFacts, asked: StartAsked): CommandResult<BranchName> => {
+export const ontoFor = (facts: SliceFacts, asked: StartAsked): CommandResult<BranchName> => {
   const parent = parentOf(asked.slice);
   const recorded = parent === null ? MAIN : (startOf(facts, parent)?.sliceBranchName ?? null);
   if (recorded === null) {
@@ -102,6 +120,27 @@ const ontoFor = (facts: SliceFacts, asked: StartAsked): CommandResult<BranchName
       );
 };
 
+/** A start's branch, and its plan filled in and hashed, whichever folder it's made in. */
+export const plannedStart = async (
+  ctx: Context,
+  place: StartPlace,
+  onto: BranchName,
+  asked: StartAsked,
+): Promise<CommandResult<PlannedStart>> => {
+  const plan = await planFor(ctx, place, asked);
+  if (!plan.success) return plan;
+  const branch = branchNameSchema.parse(`${asked.slice}-${plan.data.short}`);
+  const text = fillPlan(plan.data.text, asked.slice, branch);
+  return succeeded({
+    branch,
+    onto,
+    plan: planPathSchema.parse(`${PLANS}/${branch}.md`),
+    planBlob: await ctx.code.hashOf(place.root, fileTextSchema.parse(text)),
+    from: plan.data.source,
+    text,
+  });
+};
+
 /**
  * Every check of Design §3 step 1, and the plan filled in and hashed: or the first that fails. A
  * slice started already is matched against its held start (`againOf`), whose branch and plan file
@@ -115,29 +154,17 @@ const prepare = async (
   asked: StartAsked,
 ): Promise<CommandResult<Prepared>> => {
   const can = startable(facts, asked.slice, asMe);
-  if (!can.success) {
-    return can;
-  }
+  if (!can.success) return can;
   const onto = ontoFor(facts, asked);
-  if (!onto.success) {
-    return onto;
-  }
-  const plan = await planFor(ctx, root, from, asked);
-  if (!plan.success) {
-    return plan;
-  }
-  const branch = branchNameSchema.parse(`${asked.slice}-${plan.data.short}`);
-  const planPath = planPathSchema.parse(`${PLANS}/${branch}.md`);
-  const text = fillPlan(plan.data.text, asked.slice, branch);
-  const planBlob = await ctx.code.hashOf(root, fileTextSchema.parse(text));
-  const given = { branch, onto: onto.data, plan: planPath, planBlob, from: plan.data.source };
+  if (!onto.success) return onto;
+  const planned = await plannedStart(ctx, { root, from, folder: root, at: null }, onto.data, asked);
+  if (!planned.success) return planned;
+  const { text, ...given } = planned.data;
   const again =
     can.data === null
-      ? await firstStart(ctx, root, branch, planPath)
+      ? await firstStart(ctx, root, given.branch, given.plan)
       : await againOf(ctx, root, { facts, held: can.data, me }, given);
-  if (!again.success) {
-    return again;
-  }
+  if (!again.success) return again;
   const ontoCommit = await ontoCommitOf(ctx, root, onto.data);
   return ontoCommit.success
     ? succeeded({
@@ -199,6 +226,8 @@ export const startSlice = async (
         signed: written.data.signed,
         branch: prepared.branch,
         onto: prepared.onto,
+        from: done.data,
+        folder: root,
         plan: prepared.plan,
         warning,
       })

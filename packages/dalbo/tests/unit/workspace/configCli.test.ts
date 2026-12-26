@@ -45,6 +45,7 @@ describe("dalbo config", () => {
       expect.stringMatching(
         /^branchNaming\.branchKinds +main, slice, .*… +same +shipped +what each kind/u,
       ),
+      expect.stringMatching(/^sliceStart\.install +null +null +shipped +what installs/u),
     ]);
   });
 

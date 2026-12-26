@@ -1,7 +1,7 @@
 import { formatMessage } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { commitSchema } from "dalbo-facts";
+import { commitSchema, type SliceState } from "dalbo-facts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
@@ -12,7 +12,7 @@ import { TEMPLATE } from "../../helpers/sliceStarting.ts";
 const ADD = ["slice", "add", "--name", "promote the minimum", "--author", "devalbo"] as const;
 
 /** `slice set slice-001 --state <state>`, as devalbo. */
-const setTo = (state: string) => [
+const setTo = (state: SliceState) => [
   "slice",
   "set",
   "slice-001",
@@ -73,7 +73,7 @@ describe("dalbo's command line: slice start under an ended parent", () => {
     const words = ["slice-001a", "--title", "A part", "--onto", "main", "--author", "devalbo"];
     const started = await cli(fake, "slice", "start", ...words);
     expect(started.code).toBe(0);
-    expect(started.printed.at(-1)).toBe(
+    expect(started.printed.at(-2)).toBe(
       "dalbo: slice-001, which slice-001a is part of, is dropped\n  started all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo",
     );
   });
