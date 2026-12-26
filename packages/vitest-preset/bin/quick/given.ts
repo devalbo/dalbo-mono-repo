@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Inferred } from "dalbo-brands";
+import { type Inferred, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { devCheckNamesIn } from "../../src/daily/devCheckFiles.ts";
 import { changedIn } from "../../src/quick/changed.ts";
@@ -86,3 +86,19 @@ const spansSchema = z.record(changedPathSchema, z.array(scenarioSpanSchema));
 /** Every feature's scenarios and their lines, which `dalbo` reads, having quickpickle. */
 export const spansNow = async () =>
   spansSchema.parse(JSON.parse(await right("node", "packages/dalbo/tests/tags/spans.ts")));
+
+const keptExitSchema = z.literal([0, 1, 2]);
+/** The tests a branch has taken out or made weaker, which `dalbo` reads too (slice-047f). One that can't be asked is a throw. */
+export const testsKept = async (base: Inferred<typeof branchSchema>) => {
+  const args = argumentsOf("packages/dalbo/tests/tags/testsKept.ts", base);
+  const { status, stdout, stderr } = await ran(ROOT, "node", args);
+  const exit = keptExitSchema.safeParse(status);
+  if (!exit.success || stdout === "") throw new Error(`tests-kept: ${stderr}`);
+  return {
+    lines: stdout
+      .trimEnd()
+      .split("\n")
+      .map((line) => shownWords(line)),
+    exit: exit.data,
+  };
+};
