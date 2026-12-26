@@ -65,6 +65,11 @@ says what it's for. As it ends it names any of its suites that somebody ended as
 **`pnpm workers:tidy`** ends the suites on this computer that have stopped, frees their workers, and says whose each was; where nothing is
 abandoned it does nothing, so it's always safe to run. It takes up to two minutes, the time a suite has to show it's there.
 
+**No test is let have over two minutes** (slice-031h2; `src/inTests/programLimit.ts`): one with a longer limit is refused as it
+starts, by name, and so is a config whose `hookTimeout` is longer. Cut it into smaller tests. A limit of 0, none, is let be: it's for a test
+that tells of its pieces, as a stress case tells of each try, and the suite's own two minutes hold it. A hook given a limit of its own, and
+a step's in a feature, aren't seen, so those are for review.
+
 **A test that starts a program has a minute at least** (slice-031h; `src/inTests/programLimit.ts`): one with less is refused as it
 starts it, by name. `vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS })` gives a file's tests the minute. A program started in a hook, or
 by `exec` through `promisify`, isn't seen, so those are for review.

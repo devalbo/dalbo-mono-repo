@@ -6,6 +6,7 @@ import {
 } from "dalbo-shared-dalbo-folder";
 import type { Plugin } from "vitest/config";
 import type { Reporter, TestModule, Vitest } from "vitest/node";
+import { LONGEST_LIMIT_MS } from "#src/inTests/programLimit.ts";
 
 /**
  * How far a suite has got, told as Vitest tells it (slice-031h2, Design 12). A part is a file's tests found, a test ended, a
@@ -80,7 +81,13 @@ declare global {
 /** Tells a run's progress, and stops one that Vitest let have more workers than it was given, whichever way it was told to. */
 export const progressTold = (told: Told): Plugin => ({
   name: "dalbo:progress",
-  configureVitest: ({ vitest }) => {
+  configureVitest: ({ vitest, project }) => {
+    const { hookTimeout } = project.config;
+    if (hookTimeout > LONGEST_LIMIT_MS) {
+      throw new Error(
+        `vitest-preset: a hook is let have ${hookTimeout} ms, and the most is ${LONGEST_LIMIT_MS} (slice-031h2)`,
+      );
+    }
     const { maxWorkers, reporters } = vitest.config;
     if (maxWorkers > told.workers) {
       throw new Error(

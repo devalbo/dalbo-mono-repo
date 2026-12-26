@@ -2,7 +2,8 @@ import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "dalbo-facts";
+import type { Inferred } from "dalbo-brands";
+import type { FilePath, relayPortSchema } from "dalbo-facts";
 import {
   codeOf,
   commandsIn,
@@ -13,7 +14,7 @@ import {
   ranIn,
   rowsOf,
   writeIn,
-} from "../helpers/commandsRun.ts";
+} from "#tests/helpers/commandsRun.ts";
 import {
   BIN,
   dalbo,
@@ -21,16 +22,13 @@ import {
   setUpWorkspace,
   setUpWorkspaceIn,
   storeOf,
-} from "../helpers/realDalbo.ts";
-import { noGit } from "../helpers/git/noGit.ts";
+} from "#tests/helpers/realDalbo.ts";
+import { noGit } from "#tests/helpers/git/noGit.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
-/**
- * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of slice-013a, R1 to R4, R8 to
- * R12), as settled in the plan's Designs 15 to 25: read back through `facts export`, as anyone outside dalbo would.
- */
+/** slice-013a's recording, by the real binary on real stores (its R1 to R4, R8 to R12; Designs 15 to 25), read by `facts export`. */
 
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 const AS = { DALBO_AUTHOR: "devalbo" } as const;
 
 /** The fields every row has (the data page, `commandRan`). */
@@ -255,8 +253,9 @@ describe("R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1)
   );
 });
 
+type Port = Inferred<typeof relayPortSchema>;
 /** A port nothing listens on now. */
-const freePort = (): Promise<number> =>
+const freePort = (): Promise<Port> =>
   new Promise((resolve) => {
     const server = createServer();
     server.listen(0, () => {
@@ -268,7 +267,7 @@ const freePort = (): Promise<number> =>
   });
 
 /** `dalbo relay` on `port`, stopped by SIGTERM once it says it's serving. */
-const relayStopped = async (workspace: FilePath, port: number): Promise<void> => {
+const relayStopped = async (workspace: FilePath, port: Port): Promise<void> => {
   const child = spawn(process.execPath, [BIN, "relay", "--port", String(port)], {
     cwd: workspace,
     env: { ...process.env, NO_COLOR: "1", TEST_DALBO_STORE_DIR: storeOf(workspace), ...AS },

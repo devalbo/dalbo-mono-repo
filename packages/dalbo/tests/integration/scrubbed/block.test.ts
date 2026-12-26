@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { type RanRow, ranIn, rowsOf } from "../../helpers/commandsRun.ts";
-import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
-import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "../../helpers/across/secrets.ts";
+import { type RanRow, ranIn, rowsOf } from "#tests/helpers/commandsRun.ts";
+import { dalbo, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
+import { leaked, RELAY_BY_PLACE, type Secret } from "#tests/helpers/across/secrets.ts";
+import { secretWith } from "#tests/helpers/across/secretWith.ts";
+import { toolArgSchema } from "#src/adapters/ports.ts";
 import { exportedRows } from "./exported.ts";
 import { joined } from "dalbo-facts/shared-test";
 
@@ -15,18 +17,14 @@ import { joined } from "dalbo-facts/shared-test";
  * and the same command's row is scrubbed (Design 2).
  */
 
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 const AS = { DALBO_AUTHOR: "devalbo" } as const;
 
-const secret = (word: string): Secret => {
-  const found = SECRETS.find(({ words }) => words.includes(word));
-  if (found === undefined) throw new Error(`${word} isn't on the list`);
-  return found;
-};
-
-const TOKEN = secret(joined("g", "hp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367"));
-const AWS = secret(joined("A", "KIAIOSFODNN7EXAMPLQ"));
-const NAMED = secret(joined("a", "pi_key=4p1K3yV4lue"));
+const TOKEN = secretWith(
+  toolArgSchema.parse(joined("g", "hp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367")),
+);
+const AWS = secretWith(toolArgSchema.parse(joined("A", "KIAIOSFODNN7EXAMPLQ")));
+const NAMED = secretWith(toolArgSchema.parse(joined("a", "pi_key=4p1K3yV4lue")));
 const BY_PLACE: Secret = {
   kind: "a relay address",
   words: [RELAY_BY_PLACE],
@@ -47,13 +45,14 @@ const REFUSED_LINES = [
   `echo 'open quote ${TOKEN.words.join(" ")}`,
 ];
 
-const expectClean = (row: RanRow | undefined, what: string): void => {
+const expectClean = (row: RanRow | undefined): void => {
+  const what = row?.["commandTyped"] ?? row?.["targetsTyped"] ?? "no row";
   expect(row, what).toBeDefined();
   const found = leaked(JSON.stringify(row), ALL);
   expect(found, `${what} holds ${String(found)}`).toBeNull();
 };
 
-const cmdRow = (rows: readonly RanRow[], block: string): RanRow | undefined =>
+const cmdRow = (rows: readonly RanRow[], block: "verify-3 " | "verify-4"): RanRow | undefined =>
   rowsOf(rows, "cmd").find((row) => (row["commandTyped"] ?? "").includes(block));
 
 describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", () => {
@@ -67,19 +66,18 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
       const rows = await ranIn(workspace);
 
       const ran = cmdRow(rows, "verify-3 ");
-      expectClean(ran, "cmd verify-3");
+      expectClean(ran);
       // The echo line by shape alone: the token's word in its place, quoted in the line as a word with
       // spaces is (the contract's third), the rest of the line kept.
       expect(ran?.["commandTyped"]).toMatch(/echo deploy with \\?"?<withheld: a token>\\?"? now/u);
       expect(ran?.["commandTyped"]).toContain("--rely <withheld>");
-      for (const row of rowsOf(rows, "slices"))
-        expectClean(row, `slices: ${row["commandTyped"] ?? ""}`);
+      for (const row of rowsOf(rows, "slices")) expectClean(row);
       for (const run of await exportedRows(workspace, "runStarted")) {
-        expectClean(run, `targetsTyped: ${run["targetsTyped"] ?? ""}`);
+        expectClean(run);
       }
 
       const stopped = cmdRow(rows, "verify-4");
-      expectClean(stopped, "cmd verify-4");
+      expectClean(stopped);
       expect(stopped?.["commandTyped"]).toContain("git push origin main");
       // The commit's message by shape alone: the AWS key taken, the rest of the line kept.
       expect(stopped?.["commandTyped"]).toContain("git commit -m");

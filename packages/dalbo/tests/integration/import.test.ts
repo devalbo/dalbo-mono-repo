@@ -1,7 +1,14 @@
 import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { type FilePath, agentSchema, STORE_FILES, FACT_TYPES } from "dalbo-facts";
+import {
+  type Agent,
+  type FilePath,
+  agentSchema,
+  filePathSchema,
+  STORE_FILES,
+  FACT_TYPES,
+} from "dalbo-facts";
 import { exportedOf, textsOf, zipWith } from "../helpers/exportZips.ts";
 import { VERSION_4 } from "../helpers/storeConfigs.ts";
 import {
@@ -14,16 +21,21 @@ import {
 import { stateSetFact, factOf } from "dalbo-facts/shared-test";
 
 /** Three spawns to write and export, then an import and an export a store. */
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
-const as = (author: string) => ({ DALBO_AUTHOR: author });
+const [DEVALBO, VK7, ALBO1] = [
+  agentSchema.parse("devalbo"),
+  agentSchema.parse("cl-vk7"),
+  agentSchema.parse("cl-albo1"),
+];
+const as = (author: Agent) => ({ DALBO_AUTHOR: author });
 
 /** A store with two authors' rows, exported by the pair: the workspace, and its zip's path. */
-const exported = async (): Promise<{ readonly workspace: FilePath; readonly zip: string }> => {
+const exported = async () => {
   const workspace = await setUpWorkspace();
   for (const { author, name } of [
-    { author: "devalbo", name: "one" },
-    { author: "cl-vk7", name: 'two, with a "quote"\nand a line' },
+    { author: DEVALBO, name: "one" },
+    { author: VK7, name: 'two, with a "quote"\nand a line' },
   ]) {
     const added = await dalbo(
       workspace,
@@ -32,17 +44,13 @@ const exported = async (): Promise<{ readonly workspace: FilePath; readonly zip:
     );
     expect(added).toMatchObject({ code: 0 });
   }
-  const run = await dalbo(
-    workspace,
-    ["facts", "export", "facts.zip", ...viaRelay()],
-    as("devalbo"),
-  );
+  const run = await dalbo(workspace, ["facts", "export", "facts.zip", ...viaRelay()], as(DEVALBO));
   expect(run).toMatchObject({ code: 0 });
-  return { workspace, zip: join(workspace, "facts.zip") };
+  return { workspace, zip: filePathSchema.parse(join(workspace, "facts.zip")) };
 };
 
 /** Every secret Evolu keeps in a store folder: the group's, and each author's. */
-const secretsIn = async (folder: string): Promise<readonly string[]> => {
+const secretsIn = async (folder: FilePath) => {
   const evolu = join(folder, STORE_FILES.evolu);
   const names = await readdir(evolu, { recursive: true });
   return Promise.all(
@@ -64,7 +72,7 @@ describe("facts import, on real stores (slice-003a2d, done-when 2, 3 and 5)", ()
       for (const store of ["sqlite", "evolu", "parity"]) {
         const into = await freshWorkspace();
         await copyFile(zip, join(into, "given.zip"));
-        const env = { ...as("cl-albo1"), DALBO_STORE: store };
+        const env = { ...as(ALBO1), DALBO_STORE: store };
         const run = await dalbo(into, ["facts", "import", "given.zip", ...viaRelay()], env);
         expect(run).toMatchObject({ code: 0, stderr: "" });
         expect(run.stdout).toMatch(
@@ -99,20 +107,18 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
   it(
     "writes every kind into real Evolu, each author's as theirs, and it exports as the zip",
     async () => {
-      const [devalbo, clanker] = ["devalbo", "cl-vk7"].map((raw) => agentSchema.parse(raw));
-      if (devalbo === undefined || clanker === undefined) throw new Error("two authors");
       // Exported on the fake, its manifest at the real dalbo's version, as this dalbo writes it.
       const fake = await exportedOf([
-        { fact: stateSetFact({ note: 'a note, "quoted"\nover two lines' }), author: clanker },
+        { fact: stateSetFact({ note: 'a note, "quoted"\nover two lines' }), author: VK7 },
         ...FACT_TYPES.map((type, at) => ({
           fact: factOf(type),
-          author: at % 2 === 0 ? devalbo : clanker,
+          author: at % 2 === 0 ? DEVALBO : VK7,
         })),
       ]);
       const zip = await zipWith(textsOf(fake), { version: VERSION_4.at(-1) });
       const into = await freshWorkspace();
       await writeFile(join(into, "given.zip"), zip);
-      const env = { ...as("cl-albo1"), DALBO_STORE: "evolu" };
+      const env = { ...as(ALBO1), DALBO_STORE: "evolu" };
       const run = await dalbo(into, ["facts", "import", "given.zip", ...viaRelay()], env);
       expect(run).toMatchObject({ code: 0, stderr: "" });
       const counts = FACT_TYPES.map((type) => `${type === "sliceStateSet" ? 2 : 1} ${type}`);

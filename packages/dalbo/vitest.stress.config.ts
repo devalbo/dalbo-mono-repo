@@ -22,8 +22,13 @@ const FEATURES = join(import.meta.dirname, "..", "..", "docs", "dalbo", "feature
 const parse: ParseGherkin = (text) => parseGherkin(text, false);
 const TAGS = tagsOfFeatures(FEATURES, parse);
 
-/** A case makes all its tries in one step, so nothing here stops one: each command has a bound of its own. */
-const A_CASE_MS = 3_600_000;
+/**
+ * A case makes all its tries in one step, and tells of each: the suite's two minutes with nothing done are what stop it,
+ * and each command's own bound, never the case's length (slice-031h2, Design 12). A step's limit is a timer whatever it's
+ * given, 0 too, so it's the longest a timer takes.
+ */
+const NO_LIMIT_MS = 0;
+const LONGEST_TIMER_MS = 2 ** 31 - 1;
 
 const SETS = {
   "stress-on-sqlite-store": "sqlite",
@@ -33,7 +38,7 @@ const SETS = {
 } as const;
 
 const stressOn = (name: keyof typeof SETS): TestProjectInlineConfiguration => ({
-  plugins: [quickpickle({ stepTimeout: A_CASE_MS }), featureTags(parse)],
+  plugins: [quickpickle({ stepTimeout: LONGEST_TIMER_MS }), featureTags(parse)],
   test: {
     name,
     tags: TAGS,
@@ -43,7 +48,7 @@ const stressOn = (name: keyof typeof SETS): TestProjectInlineConfiguration => ({
       "tests/stress/steps/killedSteps.ts",
     ]),
     env: { DALBO_STRESS_STORES: SETS[name] },
-    testTimeout: A_CASE_MS,
+    testTimeout: NO_LIMIT_MS,
     hookTimeout: 60_000,
   },
 });

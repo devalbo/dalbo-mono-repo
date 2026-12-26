@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { startVitest } from "vitest/node";
-import { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
+import { LONGEST_LIMIT_MS, PROGRAM_LIMIT_MS, type Running } from "#src/inTests/programLimit.ts";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
 import { progressReporter, progressTold, type Told } from "#src/pool/progressTold.ts";
 
@@ -28,12 +28,12 @@ const toldWith = (given: Partial<Told> = {}) => {
 };
 
 /** A Vitest of one file of tests, its progress told to `told` by a plugin each project has. */
-const ranWith = async (told: Told) => {
+const ranWith = async (told: Told, hookTimeout: Running["timeout"] = PROGRAM_LIMIT_MS) => {
   const root = tempFolder("progress-");
   writeFileSync(join(root, "a.test.ts"), TESTS);
   const vitest = await startVitest(
     [],
-    { root, config: false, watch: false, maxWorkers: 1, reporters: [{}], globals: true },
+    { root, config: false, watch: false, maxWorkers: 1, reporters: [{}], hookTimeout },
     { plugins: [progressTold(told), progressTold(told)] },
   );
   await vitest.close();
@@ -75,6 +75,25 @@ describe("a run's progress", () => {
         "this run was given 0 workers, and Vitest settled on 1",
       );
       expect(progressed).not.toHaveBeenCalled();
+    },
+    PROGRAM_LIMIT_MS,
+  );
+});
+
+describe("a config that lets a hook have over two minutes", () => {
+  it(
+    "is stopped, naming both, and two minutes themselves aren't",
+    async () => {
+      // Arrange
+      const { told, progressed } = toldWith();
+
+      // Act, Assert
+      await expect(ranWith(told, LONGEST_LIMIT_MS + 1)).rejects.toThrow(
+        "a hook is let have 120001 ms, and the most is 120000",
+      );
+      expect(progressed).not.toHaveBeenCalled();
+      await ranWith(told, LONGEST_LIMIT_MS);
+      expect(progressed).toHaveBeenCalled();
     },
     PROGRAM_LIMIT_MS,
   );
