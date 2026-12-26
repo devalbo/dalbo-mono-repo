@@ -1,6 +1,7 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { DAILY_KINDS, type KindName } from "./kinds.ts";
+import { DAILY_KINDS, type DailyKind } from "./checksOf.ts";
+import type { KindName } from "./kinds.ts";
 
 /** Every test there is, by its kind, from the JSON reports of runs that skipped every body (slice-031e). */
 
@@ -49,7 +50,7 @@ type Files = ListedReport["testResults"];
 const testsIn = (files: Files) => files.flatMap(({ assertionResults }) => assertionResults).length;
 
 /** A file run by several projects, as a feature is on each store set, is there once for each: how many, and of how many. */
-const headingOf = (kind: KindName | (typeof DAILY_KINDS)[number], files: Files) => {
+const headingOf = (kind: DailyKind, files: Files) => {
   const once = testsIn([...new Map(files.map((file) => [file.name, file])).values()]);
   const many = testsIn(files);
   return once === many
@@ -61,7 +62,7 @@ const headingOf = (kind: KindName | (typeof DAILY_KINDS)[number], files: Files) 
 export const listingLines = (listed: readonly Listed[], from: ListedFrom): readonly ShownWords[] =>
   DAILY_KINDS.flatMap((kind) => {
     const files = listed
-      .filter((one) => one.kind === kind)
+      .filter((one) => String(one.kind) === String(kind))
       .flatMap(({ report }) => report.testResults)
       .toSorted((a, b) => (a.name < b.name ? -1 : 1));
     return [

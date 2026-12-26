@@ -10,6 +10,7 @@ import {
   type TidiedSuite,
 } from "dalbo-shared-dalbo-folder";
 import { z } from "zod";
+import { CACHED } from "#src/daily/checkList.contract.ts";
 
 /**
  * The command that starts a run's suites (slice-031h2, Design 1): `check`, `check:all`, `quick`, `daily` and `stress` each go through
@@ -74,6 +75,13 @@ const abandonedLine = ({ suite }: Abandoned) =>
     `check-run: ${suite.package}:${suite.tests} was ended as abandoned, after ${suite.done} of its parts: not a failed test. Run it again`,
   );
 
+const ALL = wordSchema.parse("check:all");
+const FROM_CACHE = wordSchema.parse(CACHED);
+const ALL_FROM_CACHE = wordSchema.parse("check:all:cached");
+/** What the row calls a run: a `check:all` that takes what passed from the cache isn't a whole check, and would pass for one (slice-047a). */
+const keptAs = (name: RunWord, typed: readonly RunWord[]) =>
+  name === ALL && typed.includes(FROM_CACHE) ? ALL_FROM_CACHE : name;
+
 const commandSchema = z.tuple([wordSchema], wordSchema);
 const givenSchema = z.tuple([wordSchema, z.literal("--"), wordSchema], wordSchema);
 
@@ -91,7 +99,7 @@ export const checkRun = async (
   // Started inside a run, as a `check` by the daily: its suites are that run's.
   if (needs.env[CHECK_RUN_VARIABLE] !== undefined) return needs.run(command, needs.env);
   const starting = checkRunStartingSchema.safeParse({
-    command: name,
+    command: keptAs(name, rest),
     purpose: needs.env[CHECK_PURPOSE_VARIABLE] ?? null,
     workspace: needs.workspace(),
   });

@@ -67,8 +67,6 @@
   "code-smells": ["root"],
   "doc-links": ["root"],
   "closed-sets-spelled-once": ["root"],
-  "one-way-to-home": ["root"],
-  "vitest-configs-by-preset": ["root"],
   "config-by-convention": ["root"],
   "brand-names": ["root"],
   "tests-load": ["root"],
@@ -76,6 +74,8 @@
   "commit-messages": ["root"],
   "secrets-scan": ["root"],
   "stress": ["dalbo"],
+  "one-way-to-home": ["root"],
+  "vitest-configs-by-preset": ["root"],
   "contract": [
     "brands",
     "facts",

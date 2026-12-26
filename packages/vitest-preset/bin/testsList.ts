@@ -3,7 +3,7 @@ import { globSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { kindsNoCheckRuns } from "#src/daily/devCheckFiles.ts";
+import { kindsNoCheckRuns } from "#src/daily/checksOf.ts";
 import { configFileSchema, kindOfConfig } from "#src/daily/kinds.ts";
 import {
   listedFromSchema,
@@ -32,9 +32,7 @@ const NOTHING_HAS = "a name no test has";
 /** Each Vitest takes every core for a moment, so no more. */
 const AT_ONCE = 2;
 
-const kinds = values["no-check-runs"]
-  ? kindsNoCheckRuns(readFileSync(join(ROOT, "package.json"), "utf8"))
-  : null;
+const kinds = values["no-check-runs"] ? kindsNoCheckRuns() : null;
 const configs = globSync("packages/*/vitest*.config.ts", { cwd: ROOT })
   .filter((config) => kinds?.includes(kindOfConfig(configFileSchema.parse(config))) ?? true)
   .toSorted();

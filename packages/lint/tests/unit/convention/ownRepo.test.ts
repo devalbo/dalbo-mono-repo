@@ -1,5 +1,6 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { checkCommandSchema, checksOf } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { conventionsSchema } from "#src/convention/conventions.contract.ts";
@@ -13,26 +14,18 @@ const CONVENTIONS = conventionsSchema.parse(JSON.parse(textOf("config-convention
 const RUN_IN = z
   .record(z.string(), z.array(z.string()))
   .parse(JSON.parse(textOf("dev-checks.json")));
-const { scripts } = z
-  .looseObject({ scripts: z.looseObject({ check: z.string(), "check:all": z.string() }) })
-  .parse(JSON.parse(textOf("package.json")));
 
-const SCRIPTS: readonly ("check" | "check:all")[] = ["check", "check:all"];
-const namedBy = (script: keyof typeof scripts) =>
-  [
-    ...z
-      .string()
-      .parse(scripts[script])
-      .matchAll(/ :(?<task>\S+)/gu),
-  ].map(([, task]) => task ?? "");
+const COMMANDS: readonly ("check" | "check:all")[] = ["check", "check:all"];
 
 describe("this repo's config-conventions.json", () => {
-  it.each(SCRIPTS)("lists each task that `%s` runs in more packages than one", (script) => {
+  it.each(COMMANDS)("lists each task that `%s` runs in more packages than one", (command) => {
     // Arrange
     const listed = CONVENTIONS.sharedTasks.map(({ task }) => z.string().parse(task));
 
     // Act
-    const shared = namedBy(script).filter((task) => (RUN_IN[task] ?? []).length > 1);
+    const shared = checksOf(checkCommandSchema.parse(command))
+      .map(String)
+      .filter((task) => (RUN_IN[task] ?? []).length > 1);
 
     // Assert
     expect(shared.length).toBeGreaterThan(3);

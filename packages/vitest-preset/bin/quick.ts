@@ -78,7 +78,7 @@ if (files.length === 0 && asked.length === 0) {
   say(shownWords(`quick: nothing has changed since ${values.base}`));
 } else {
   begin();
-  const tasks = tasksToRun(names.scripts.check, names.placesNow);
+  const tasks = tasksToRun(names.placesNow);
   const afresh = tasks.filter((task) =>
     asked.some(({ folder }) => task === `${folder}:quick-unit` || task === `${folder}:contract`),
   );
@@ -125,7 +125,7 @@ if (files.length === 0 && asked.length === 0) {
         .map((folder): unknown => JSON.parse(textOf(`${folder}/coverage-summary.json`))),
       changedPathSchema.parse(ROOT),
     ),
-    notRun: testsLeftOut(names.scripts.check, names.placesNow).map((task) => ({
+    notRun: testsLeftOut(names.placesNow).map((task) => ({
       task,
       tests: task === "dalbo:scenarios" ? all - scenarios : null,
     })),

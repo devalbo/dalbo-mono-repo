@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { devCheckPlacesSchema } from "../../../src/daily/devCheck.contract.ts";
-import { type DevCheckFiles, placesIn } from "../../../src/daily/devCheckFiles.ts";
-import { changed, OURS, saidOf, scripted } from "./asked.ts";
+import type { z } from "zod";
+import type { fileTextSchema } from "#src/quick/quick.contract.ts";
+import { devCheckPlacesSchema } from "#src/daily/devCheck.contract.ts";
+import { placesIn } from "#src/daily/devCheckFiles.ts";
+import { changed, OURS, saidOf } from "./asked.ts";
 
 /** How moon's files are read for where each check runs (slice-038a, Design 8), on files made up here. */
 
@@ -14,7 +16,7 @@ tasks:
     command: "vitest"
 `;
 
-type Text = DevCheckFiles[string];
+type Text = z.input<typeof fileTextSchema>;
 /** Which of lint, coverage and sizes one package runs, its moon.yml as given. */
 const runs = (own: Text, shared: Text = SHARED) => {
   const root = 'tasks:\n  format:\n    command: "oxfmt"\n';
@@ -173,17 +175,5 @@ describe("moon's projects", () => {
   it("are right last in their file, or with a comment in them", () => {
     const last = 'projects:\n  globs:\n    # all\n    - "packages/*"\n  sources:\n    root: "."\n';
     expect(saidOf({ ...OURS, [WORKSPACE]: last })).toEqual([]);
-  });
-});
-
-describe("a script that runs moon", () => {
-  // `check` has only ever used `run` (cl-rv1/440#2).
-  it("is read the same by `moon exec` as by `moon run`", () => {
-    const exec = scripted("check", (was) => was.replace("moon run", "moon exec"));
-    expect(saidOf(exec)).toEqual([]);
-    expect(saidOf(scripted("check", (was) => was.replace(":lint", ":lints"), exec))).toEqual([
-      "in-one-alone check:all lint",
-      "script-names-no-check check lints",
-    ]);
   });
 });
