@@ -8,13 +8,21 @@ import { having, runOf, suiteOf, upTo } from "#tests/helpers/rows.ts";
 
 const HERE = runOf();
 const THERE = runOf({ workspace: poolWorkspaceSchema.parse("bfg-mono-repo") });
-const limitsOf = (inAll: Workers) => ({ inAll, workspace: HERE.workspace });
+const limitsOf = (inAll: Workers) => ({
+  inAll,
+  workspace: HERE.workspace,
+  keptFromHeaviest: 4,
+  heaviestFromSeconds: 200,
+});
 const LIMITS = limitsOf(13);
 
 /** One suite here that has the first `many` workers. */
 const taken = (many: Workers, given: Partial<Suite> = {}): RunAndSuites =>
   having(HERE, upTo(many), given);
-const asks = (given: Partial<Suite> = {}) => suiteOf(HERE, given);
+const asks = (given: Partial<Suite> = {}) => ({
+  ...suiteOf(HERE, given),
+  patient: false,
+});
 /** A suite of the other project's, waiting, as the record has it. */
 const waitingThere = (given: Partial<Suite> = {}) => {
   const suite = suiteOf(THERE, given);
@@ -197,7 +205,7 @@ describe("workers, with two projects", () => {
     const running = [having(THERE, upTo(6)), row];
 
     // Act
-    const got = workersFor(asks({ least: 7 }), running, [suite], LIMITS);
+    const got = workersFor(asks({ most: 7, least: 7, typed: 1 }), running, [suite], LIMITS);
 
     // Assert
     expect(got).toEqual([7, 8, 9, 10, 11, 12, 13]);
@@ -209,7 +217,7 @@ describe("workers, with two projects", () => {
     const running = [having(THERE, upTo(4)), row];
 
     // Act
-    const got = workersFor(asks({ least: 6 }), running, [suite], LIMITS);
+    const got = workersFor(asks({ most: 6, least: 6, typed: 1 }), running, [suite], LIMITS);
 
     // Assert
     expect(got).toBe("wait");

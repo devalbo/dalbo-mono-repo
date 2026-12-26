@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { SETTINGS_UNSET } from "#src/decide/workersInAll.ts";
-import { type MachineSettings, machineSettingsSchema } from "#src/machine.contract.ts";
+import { machineHeaviestSchema } from "#src/heaviest.contract.ts";
+import type { MachineSettingsWithHeaviest } from "#src/open/needs.ts";
 import type { Places } from "./places.ts";
 
 /**
@@ -12,7 +13,8 @@ import type { Places } from "./places.ts";
 
 const GONE = z.object({ code: z.literal("ENOENT") });
 /** The same, with what it doesn't know left out. */
-const knownSchema = z.object({ pool: z.object(machineSettingsSchema.shape.pool.shape) });
+const settingsSchema = z.strictObject({ pool: machineHeaviestSchema });
+const knownSchema = z.object({ pool: z.object(machineHeaviestSchema.shape) });
 
 const jsonAt = ({ settings }: Pick<Places, "settings">) => {
   try {
@@ -26,15 +28,15 @@ const jsonAt = ({ settings }: Pick<Places, "settings">) => {
 export const settingsIn = (
   places: Pick<Places, "settings">,
   say: (line: ShownWords) => void,
-): MachineSettings => {
+): MachineSettingsWithHeaviest => {
   const given = jsonAt(places);
   const known = knownSchema.safeParse(given);
   if (!known.success) {
     throw new Error(`${places.settings} can't be used: ${z.prettifyError(known.error)}`);
   }
-  for (const { path, message } of machineSettingsSchema.safeParse(given).error?.issues ?? []) {
+  for (const { path, message } of settingsSchema.safeParse(given).error?.issues ?? []) {
     const where = ["settings", ...path].join(".");
     say(shownWords(`${places.settings}: passed over in ${where}: ${message}`));
   }
-  return machineSettingsSchema.parse(known.data);
+  return settingsSchema.parse(known.data);
 };

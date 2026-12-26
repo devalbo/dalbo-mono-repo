@@ -1,3 +1,4 @@
+import { RECORD_FORMAT_WITH_USUAL_TIMES } from "#src/heaviest.contract.ts";
 import {
   type CheckRunStarting,
   KEEPALIVE_SECONDS,
@@ -5,7 +6,7 @@ import {
   type SharedDalboFolder,
   type SharedFolderNeeds,
 } from "#src/sharedDalboFolder.contract.ts";
-import { type CheckRun, RECORD_FORMAT, suiteSchema } from "#src/sharedRecord.contract.ts";
+import { type CheckRun, suiteSchema } from "#src/sharedRecord.contract.ts";
 import { changed } from "./changed.ts";
 import type { OnceASecond } from "./onceASecond.ts";
 import { watching } from "./watching.ts";
@@ -19,7 +20,7 @@ const rowOf = (needs: SharedFolderNeeds, starting: CheckRunStarting): CheckRun =
   ...starting,
   ...needs.from(),
   id: needs.newId.run(),
-  format: RECORD_FORMAT,
+  format: RECORD_FORMAT_WITH_USUAL_TIMES,
   pid: needs.pid(),
   since: needs.now(),
   endedAt: null,

@@ -42,10 +42,25 @@ const columnsNow = (table: ShownWords) => {
   connection.close();
   return columns;
 };
-const TABLES = Object.entries(FORMAT_1).map(([table, had]) => ({
-  table: shownWords(table),
-  had: had.split(", "),
-}));
+/** What format 2 adds, and nothing in it changes either (slice-031h1). */
+const FORMAT_2 = {
+  usual_times: shownWords(
+    "workspace text! key, package text! key, tests text! key, seconds integer!, at text!",
+  ),
+};
+const tablesOf = (format: Readonly<Record<ShownWords, ShownWords>>) =>
+  Object.entries(format).map(([table, had]) => ({
+    table: shownWords(table),
+    had: had.split(", "),
+  }));
+const TABLES = tablesOf(FORMAT_1);
+
+describe("a record made now, to a dalbo of format 2", () => {
+  it.each(tablesOf(FORMAT_2))("has $table, as it was", ({ table, had }) => {
+    // Act, Assert
+    expect(columnsNow(table)).toEqual(had);
+  });
+});
 
 describe("a record made now, to a dalbo of format 1", () => {
   it.each(TABLES)("has every column it knows in $table, as it was", ({ table, had }) => {

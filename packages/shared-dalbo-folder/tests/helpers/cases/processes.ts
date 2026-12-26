@@ -1,10 +1,10 @@
+import type { SharedDalboFolderWithUsualTimes } from "#src/heaviest.contract.ts";
+import type { FolderNeeds } from "#src/open/needs.ts";
 import { z } from "zod";
 import type { workersSchema } from "#src/machine.contract.ts";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
 import {
   checkRunStartingSchema,
-  type SharedDalboFolder,
-  type SharedFolderNeeds,
   type SuiteProgress,
   suiteStartingSchema,
 } from "#src/sharedDalboFolder.contract.ts";
@@ -45,8 +45,8 @@ export const CHECK = checkRunStartingSchema.parse({
 export const opened = (
   machine: MachineInMemory,
   pid: Count,
-  own: Partial<SharedFolderNeeds> = {},
-): SharedDalboFolder =>
+  own: Partial<FolderNeeds> = {},
+): SharedDalboFolderWithUsualTimes =>
   openSharedDalboFolder({ ...processOn(machine, suiteSchema.shape.pid.parse(pid)), ...own });
 export const pidOf = (pid: Count): Suite["pid"] => suiteSchema.shape.pid.parse(pid);
 

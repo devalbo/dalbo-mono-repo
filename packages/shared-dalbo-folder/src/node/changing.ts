@@ -1,9 +1,11 @@
 import { shownWords } from "dalbo-brands";
 import type { Workers } from "#src/machine.contract.ts";
+import type { RecordChangesWithUsualTimes } from "#src/heaviest.contract.ts";
 import type { RecordChanges } from "#src/sharedDalboFolder.contract.ts";
 import { type LivingId, type Moment, type Suite, suiteSchema } from "#src/sharedRecord.contract.ts";
 import { written } from "./rows.ts";
 import type { Connection } from "./sqlite.ts";
+import { usualTimeWritten } from "./usualTimes.ts";
 
 /** What one change writes, inside its transaction (slice-031h2, Design 2), in the contract's order. */
 
@@ -91,7 +93,7 @@ const kept = (
 
 export const applied = (
   connection: Connection,
-  changes: RecordChanges,
+  changes: RecordChangesWithUsualTimes,
   now: Moment,
   limit: Workers,
 ): void => {
@@ -106,6 +108,7 @@ export const applied = (
     );
   }
   told(connection, changes);
+  usualTimeWritten(connection, changes);
   kept(
     connection,
     [

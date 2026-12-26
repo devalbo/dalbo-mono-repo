@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { SETTINGS_UNSET } from "#src/decide/workersInAll.ts";
-import type { MachineSettings, Workers } from "#src/machine.contract.ts";
+import type { Workers } from "#src/machine.contract.ts";
+import type { FolderNeeds, MachineSettingsWithHeaviest } from "#src/open/needs.ts";
 import type { Living, SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
 import {
   checkRunIdSchema,
@@ -32,12 +33,12 @@ export interface MachineInMemory {
   readonly views: () => readonly RecordChange[];
   readonly writesView: (change: RecordChange) => void;
   readonly cores: Workers;
-  readonly settings: MachineSettings;
+  readonly settings: MachineSettingsWithHeaviest;
 }
 
 export const machineInMemory = (
   cores: Workers = 14,
-  settings: MachineSettings = SETTINGS_UNSET,
+  settings: MachineSettingsWithHeaviest = SETTINGS_UNSET,
 ): MachineInMemory => {
   const life = lifeInMemory();
   const lines: ShownWords[] = [];
@@ -73,8 +74,9 @@ export const machineInMemory = (
   };
 };
 
-const recordOn = ({ record, life, busy }: MachineInMemory): SharedFolderNeeds["record"] => ({
+const recordOn = ({ record, life, busy }: MachineInMemory): FolderNeeds["record"] => ({
   running: record.running,
+  usualTime: record.usualTime,
   endedOf: (run) =>
     [...record.suites.values()].filter((suite) => suite.run === run && suite.endedAt !== null),
   atOnce: (work) => {
@@ -104,7 +106,7 @@ const lifeOn = (
 const BEGAN_AT = momentSchema.parse("2026-12-24T01:00:00.000Z");
 
 /** One process of it, and what the package is given there. */
-export const processOn = (machine: MachineInMemory, pid: Living["pid"]): SharedFolderNeeds => ({
+export const processOn = (machine: MachineInMemory, pid: Living["pid"]): FolderNeeds => ({
   record: recordOn(machine),
   life: lifeOn(machine, pid),
   lastChange: () => ({

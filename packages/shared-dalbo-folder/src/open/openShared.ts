@@ -1,6 +1,6 @@
 import { workersInAllOf } from "#src/decide/workersInAll.ts";
-import type { OpenSharedDalboFolder } from "#src/sharedDalboFolder.contract.ts";
 import type { CheckRun } from "#src/sharedRecord.contract.ts";
+import type { OpenFolder } from "./needs.ts";
 import { runEnded, runStarted } from "./runs.ts";
 import { suiteHere } from "./suiteHere.ts";
 import { viewKept } from "./viewKept.ts";
@@ -8,7 +8,7 @@ import { abandonedTidied } from "./tidying.ts";
 
 /** The one interface to `~/.dalbo`, over whatever it's given (slice-031h2, Design 6). What it holds is this process's own. */
 
-export const openSharedDalboFolder: OpenSharedDalboFolder = (needs) => {
+export const openSharedDalboFolder: OpenFolder = (needs) => {
   const runs = new Map<"run", CheckRun>();
   const shown = viewKept(needs);
   const suite = suiteHere(needs, shown);
@@ -44,6 +44,7 @@ export const openSharedDalboFolder: OpenSharedDalboFolder = (needs) => {
       if (tidied.length > 0) shown.wanted();
       return tidied;
     },
+    usualSeconds: (of) => needs.record.usualTime(of)?.seconds ?? null,
     runningChecks: needs.record.running,
     lastChange: needs.lastChange,
     viewBesideRecord: () => {

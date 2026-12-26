@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { heaviestLimits } from "#src/decide/heaviest.ts";
 import { poolWorkspaceSchema, workersSchema } from "#src/machine.contract.ts";
 import {
   checkRunSchema,
@@ -7,7 +8,7 @@ import {
   suiteSchema,
   takenWorkerSchema,
 } from "#src/sharedRecord.contract.ts";
-import type { WorkersFor } from "#src/sharedDalboFolder.contract.ts";
+import type { WorkersForWithHeaviest } from "#src/heaviest.contract.ts";
 
 /** What's on the computer, written shortly for cl-rp1's cases of the decision (slice-031h2), from the contract alone. */
 
@@ -22,6 +23,11 @@ export interface Asking {
   readonly most: Many;
   readonly typed?: boolean;
   readonly watching?: boolean;
+  /** How long its tests usually take, and their kind: unknown, and `unit`, unless said. */
+  readonly usually?: z.input<typeof suiteSchema>["usualSeconds"];
+  readonly tests?: z.input<typeof suiteSchema>["tests"];
+  /** Still waiting for its most. */
+  readonly patient?: boolean;
   readonly workspace?: z.input<typeof poolWorkspaceSchema>;
   readonly workspaceMost?: Many | null;
   /** The numbers of the workers it has; none, and it waits. */
@@ -40,14 +46,14 @@ export const suiteOf = ({ asked, least, most, has = [], ...rest }: Asking): Suit
     id: idOf("b", asked),
     run: idOf("a", asked),
     package: "dalbo",
-    tests: "unit",
+    tests: rest.tests ?? "unit",
     most,
     least,
     typed: rest.typed === true ? 1 : 0,
     watching: rest.watching === true ? 1 : 0,
     workspaceMost: rest.workspaceMost ?? null,
     asked,
-    usualSeconds: null,
+    usualSeconds: rest.usually ?? null,
     pid: asked,
     askedAt: AT,
     startedAt: has.length === 0 ? null : AT,
@@ -97,13 +103,14 @@ export const numbers = (from: Numbers, to: Numbers): readonly Numbers[] =>
 
 /** The decision, for one of them, where the rest are there: those with no workers that asked before it are the queue. */
 export const decided = (
-  decide: WorkersFor,
+  decide: WorkersForWithHeaviest,
   mine: Asking,
   others: readonly Asking[],
   inAll: Many = 13,
-): ReturnType<WorkersFor> =>
+  keptFromHeaviest: ReturnType<typeof heaviestLimits>["keptFromHeaviest"] = 4,
+): ReturnType<WorkersForWithHeaviest> =>
   decide(
-    suiteOf(mine),
+    { ...suiteOf(mine), patient: mine.patient === true },
     others.map((each) => runOf(each)),
     others
       .filter(({ asked, has = [] }) => asked < mine.asked && has.length === 0)
@@ -112,5 +119,6 @@ export const decided = (
     {
       inAll: workersSchema.parse(inAll),
       workspace: poolWorkspaceSchema.parse(mine.workspace ?? HOME),
+      ...heaviestLimits({ coresPercent: 95, keptFromHeaviest }),
     },
   );

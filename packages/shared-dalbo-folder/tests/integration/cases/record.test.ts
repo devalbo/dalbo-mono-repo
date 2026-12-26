@@ -61,11 +61,11 @@ describe("28: a newer format's column and table, with values in", () => {
   });
 });
 
-describe("29: a record that allows no format under 2", () => {
-  it("refuses a dalbo of format 1, says which folder's to update, and isn't changed", async () => {
+describe("29: a record that allows no format under 3", () => {
+  it("refuses a dalbo of format 2, says which folder's to update, and isn't changed", async () => {
     // Arrange
     const { home } = await withOne();
-    byHand(home, "update record_format set format = 2, oldestAllowed = 2");
+    byHand(home, "update record_format set format = 3, oldestAllowed = 3");
     const before = rowsOf(home, "select * from changes");
 
     // Act

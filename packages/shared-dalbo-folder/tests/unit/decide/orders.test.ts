@@ -2,7 +2,7 @@ import { generated, type Random } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { workersFor } from "#src/decide/workersFor.ts";
 import { poolWorkspaceSchema, type Workers } from "#src/machine.contract.ts";
-import type { WorkersFor } from "#src/sharedDalboFolder.contract.ts";
+import type { WorkersForWithHeaviest } from "#src/heaviest.contract.ts";
 import type { RunAndSuites, Suite } from "#src/sharedRecord.contract.ts";
 import { runOf, suiteOf } from "#tests/helpers/rows.ts";
 
@@ -63,17 +63,22 @@ const runningIn = (placed: readonly Placed[]): readonly RunAndSuites[] =>
   }));
 
 /** Each that waits looks once, the one that asked last first, so its turn is the rule's doing and not the order's. */
-const looked = (order: Order, decide: WorkersFor): Order =>
+const looked = (order: Order, decide: WorkersForWithHeaviest): Order =>
   order.placed.toReversed().reduce((now, each) => {
     if (each.workers.length > 0) return now;
     const queue = now.placed.filter(
       ({ suite, workers }) => workers.length === 0 && suite.asked < each.suite.asked,
     );
     const got = decide(
-      each.suite,
+      { ...each.suite, patient: false },
       runningIn(now.placed),
       queue.map(({ suite }) => suite),
-      { inAll: LIMIT, workspace: runOf(RUNS[each.project]).workspace },
+      {
+        inAll: LIMIT,
+        workspace: runOf(RUNS[each.project]).workspace,
+        keptFromHeaviest: 4,
+        heaviestFromSeconds: 200,
+      },
     );
     if (got === "wait") return now;
     const others = now.placed.filter((one) => one !== each);
@@ -121,7 +126,7 @@ const stepped = (random: Random, order: Order, asked: Workers): Order => {
 };
 
 /** An order of `STEPS`, then no more asking, and each that's going ended in turn, till nobody waits or nothing more happens. */
-const played = (random: Random, decide: WorkersFor): Order => {
+const played = (random: Random, decide: WorkersForWithHeaviest): Order => {
   const after = Array.from({ length: STEPS }, (_, at) => at + 1).reduce(
     (order, asked) => judged(looked(stepped(random, order, asked), decide)),
     EMPTY,
@@ -136,7 +141,7 @@ const played = (random: Random, decide: WorkersFor): Order => {
 const waitingIn = ({ placed }: Order) => placed.filter(({ workers }) => workers.length === 0);
 
 /** What's wrong with `ORDERS` of them: how many went over, and in how many somebody was left waiting. */
-const wrongWith = (decide: WorkersFor) => {
+const wrongWith = (decide: WorkersForWithHeaviest) => {
   const ended: Order[] = [];
   generated(ORDERS, (random) => {
     ended.push(played(random, decide));

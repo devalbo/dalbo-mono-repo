@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
-import type { SharedDalboFolder } from "#src/sharedDalboFolder.contract.ts";
+import type { SharedDalboFolderWithUsualTimes } from "#src/heaviest.contract.ts";
 import { checkRunSchema } from "#src/sharedRecord.contract.ts";
 import { type Checked, needsOnNode, type OnNode } from "./onNode.ts";
 import { folderPathSchema } from "./places.ts";
@@ -11,10 +11,10 @@ import { folderPathSchema } from "./places.ts";
  */
 
 declare global {
-  var dalboSharedFolder: SharedDalboFolder | undefined;
+  var dalboSharedFolder: SharedDalboFolderWithUsualTimes | undefined;
 }
 
-export const onThisProcess = (given: OnNode): SharedDalboFolder => {
+export const onThisProcess = (given: OnNode): SharedDalboFolderWithUsualTimes => {
   globalThis.dalboSharedFolder ??= openSharedDalboFolder(needsOnNode(given));
   return globalThis.dalboSharedFolder;
 };
@@ -28,5 +28,7 @@ const hereAlone = (): Checked => ({
 });
 
 /** `~/.dalbo`, by its one interface: the one place that asks where the home is. */
-export const sharedDalboFolder = (checked: Checked = hereAlone()): SharedDalboFolder =>
+export const sharedDalboFolder = (
+  checked: Checked = hereAlone(),
+): SharedDalboFolderWithUsualTimes =>
   onThisProcess({ home: folderPathSchema.parse(homedir()), checked });

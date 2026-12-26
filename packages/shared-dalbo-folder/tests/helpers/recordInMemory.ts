@@ -1,3 +1,8 @@
+import type {
+  RecordChangesWithUsualTimes,
+  UsualTime,
+  UsualTimesNeeded,
+} from "#src/heaviest.contract.ts";
 import type { RecordChanges } from "#src/sharedDalboFolder.contract.ts";
 import type {
   CheckRun,
@@ -17,7 +22,8 @@ export interface RecordInMemory {
   readonly change: () => RecordChange["number"];
   /** When the last of them was; null where there's been none but its making. */
   readonly changedAt: () => Moment | null;
-  readonly apply: (changes: RecordChanges, now: Moment) => void;
+  readonly usualTime: UsualTimesNeeded["usualTime"];
+  readonly apply: (changes: RecordChangesWithUsualTimes, now: Moment) => void;
 }
 
 /** The changes' numbers: one for each thing that happened, and none for progress. */
@@ -38,11 +44,15 @@ const workersAfter = (
   return [...before.values(), ...taken].map((row) => ({ ...row, ...on.get(row.worker) }));
 };
 
+const keyOf = ({ workspace, package: its, tests }: Parameters<UsualTimesNeeded["usualTime"]>[0]) =>
+  JSON.stringify([workspace, its, tests]);
+
 export const recordInMemory = (): RecordInMemory => {
   const runs = new Map<LivingId, CheckRun>();
   const suites = new Map<LivingId, Suite>();
   const workers = new Map<TakenWorker["worker"], TakenWorker>();
   const happened: Moment[] = [];
+  const usualTimes = new Map<ReturnType<typeof keyOf>, UsualTime>();
 
   const ending = ({ id, how, exitCode }: RecordChanges["ended"][number], now: Moment) => {
     const [run, suite] = [runs.get(id), suites.get(id)];
@@ -59,6 +69,7 @@ export const recordInMemory = (): RecordInMemory => {
     suites,
     change: () => happened.length + 1,
     changedAt: () => happened.at(-1) ?? null,
+    usualTime: (of) => usualTimes.get(keyOf(of)) ?? null,
     running: () =>
       [...runs.values()]
         .filter(({ endedAt }) => endedAt === null)
@@ -72,7 +83,8 @@ export const recordInMemory = (): RecordInMemory => {
             })),
         })),
     apply: (changes, now) => {
-      const { run, suite, progress, ended } = changes;
+      const { run, suite, progress, ended, usualTime } = changes;
+      if (usualTime !== undefined) usualTimes.set(keyOf(usualTime), usualTime);
       if (run !== undefined) runs.set(run.id, run);
       if (suite !== undefined) suites.set(suite.id, suite);
       const its = progress === undefined ? undefined : suites.get(progress.id);

@@ -17,7 +17,7 @@ describe("the view's file", () => {
 
     // Assert
     expect(JSON.parse(readFileSync(places.view, "utf8"))).toMatchObject({
-      recordFormat: { format: 1 },
+      recordFormat: { format: 2 },
       runs: [{ id: RUN.id }],
       suites: ONE.suites.map(({ suite }) => ({ id: suite.id })),
       workers: [{ worker: 1 }, { worker: 2 }],

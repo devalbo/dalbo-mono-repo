@@ -4,7 +4,8 @@ import { onThisProcess } from "#src/node/onThisProcess.ts";
 import { needsOnNode } from "#src/node/onNode.ts";
 import { folderPathSchema } from "#src/node/places.ts";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
-import type { SharedDalboFolder, SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
+import type { FolderNeeds } from "#src/open/needs.ts";
+import type { SharedDalboFolder } from "#src/sharedDalboFolder.contract.ts";
 import { type Act, actingSchema, CHECKED } from "./actingSchema.ts";
 import type { Had } from "./acting.ts";
 import { asks, CHECK, progress } from "./processes.ts";
@@ -23,7 +24,7 @@ if (first?.does === "opens-at") Atomics.wait(CELL, 0, 0, Math.max(0, first.at - 
 const onNode = needsOnNode({ home: folderPathSchema.parse(home), checked: CHECKED });
 /** Whether it stops, as the system would stop it, in the middle of its next change. */
 const next = { stopsInside: false };
-const needs: SharedFolderNeeds = {
+const needs: FolderNeeds = {
   ...onNode,
   record: {
     ...onNode.record,

@@ -10,6 +10,7 @@ import {
   type Suite,
   type TakenWorker,
 } from "#src/sharedRecord.contract.ts";
+import type { TABLES_WITH_USUAL_TIMES } from "#src/heaviest.contract.ts";
 import type { FolderPath } from "./places.ts";
 import type { Connection, RowValue } from "./sqlite.ts";
 
@@ -22,9 +23,9 @@ const columnsOf = (table: Table): readonly ShownWords[] =>
 const quoted = (column: ShownWords) => `"${column}"`;
 
 /** What's read by a table's schema; a row that's wrong throws, naming the file and the table. */
-const readFrom = <Read>(
+export const readFrom = <Read>(
   file: FolderPath,
-  table: keyof typeof SHARED_TABLES,
+  table: keyof typeof TABLES_WITH_USUAL_TIMES,
   read: () => Read,
 ): Read => {
   try {

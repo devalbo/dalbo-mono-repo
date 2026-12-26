@@ -3,7 +3,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { placesIn, folderPathSchema, type Places } from "#src/node/places.ts";
 import { recordInSqlite } from "#src/node/record.ts";
 import { openedToChange } from "#src/node/sqlite.ts";
-import type { RecordChanges } from "#src/sharedDalboFolder.contract.ts";
+import type { RecordChangesWithUsualTimes } from "#src/heaviest.contract.ts";
 import { momentSchema } from "#src/sharedRecord.contract.ts";
 import { having, runOf } from "./rows.ts";
 
@@ -18,7 +18,7 @@ export const opened = (places: Places) =>
     () => 13,
   );
 /** What a change by nobody in particular does. */
-export const change = (places: Places, changes: RecordChanges) =>
+export const change = (places: Places, changes: RecordChangesWithUsualTimes) =>
   opened(places).record.atOnce(() => ({ changes, answer: 0 }));
 /** Changes nothing, and finds nothing worth reading. */
 export const NOTHING = shownWords("select 1");

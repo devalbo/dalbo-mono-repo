@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import type { ShownWords } from "dalbo-brands";
 import { waitingLine } from "#src/say/waiting.ts";
+import type { FolderNeeds } from "#src/open/needs.ts";
 import type { SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
 import {
   checkRunIdSchema,
@@ -48,7 +49,7 @@ const once = () => {
   };
 };
 
-export const needsOnNode = ({ home, checked }: OnNode): SharedFolderNeeds => {
+export const needsOnNode = ({ home, checked }: OnNode): FolderNeeds => {
   const places = placesIn(home);
   mkdirSync(places.folder, { recursive: true });
   const sayOnce = once();

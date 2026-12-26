@@ -45,14 +45,15 @@ describe("29: the README's two lines for a terminal", () => {
     const connection = openedToChange(record);
     connection.all(shownWords("select count(*) from changes"));
     connection.close();
+    const opened = existsSync(`${record}-wal`);
 
     // Act
     const said = await bothIn(home);
 
     // Assert
+    expect(opened).toBe(false);
     expect(said.exits, said.who + said.last).toEqual([0, 0]);
     expect(said.last).toMatch(/^\d+\|\d{4}-\d\d-\d\dT/u);
-    expect(existsSync(`${record}-wal`)).toBe(false);
   });
 
   it("answer with a suite running, and say who has the workers", async () => {

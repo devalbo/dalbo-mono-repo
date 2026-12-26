@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { workersFor } from "#src/decide/workersFor.ts";
-import type { WorkersFor } from "#src/sharedDalboFolder.contract.ts";
+import type { WorkersForWithHeaviest } from "#src/heaviest.contract.ts";
+import { suiteSchema } from "#src/sharedRecord.contract.ts";
 import { decided, numbers } from "#tests/helpers/cases/onTheComputer.ts";
 import { LIMIT, orderRun, startsAmidShortOnes } from "#tests/helpers/cases/orders.ts";
 
 /** cl-rp1's cases 9, 10 and 12 of slice-031h2: thousands of made-up orders, and three faults that they catch. */
 
+const UNIT = suiteSchema.shape.tests.parse("unit");
 const ORDERS = numbers(1, 2000);
-const faultsOf = (decide: WorkersFor, orders: typeof ORDERS) =>
+const faultsOf = (decide: WorkersForWithHeaviest, orders: typeof ORDERS) =>
   orders.flatMap((order) => orderRun(decide, order).faults.map((each) => ({ ...each, order })));
 
 /** Each part a test of its own, so on a busy computer none is long and each says it's done. */
@@ -24,9 +26,9 @@ const ranOf = (order: (typeof ORDERS)[number]) => {
 };
 
 /** The rows as they'd be read by a decision that doesn't look at one thing of them. */
-const queueUnread: WorkersFor = (suite, running, _queue, limits) =>
+const queueUnread: WorkersForWithHeaviest = (suite, running, _queue, limits) =>
   workersFor(suite, running, [], limits);
-const openUnread: WorkersFor = (suite, running, queue, limits) =>
+const openUnread: WorkersForWithHeaviest = (suite, running, queue, limits) =>
   workersFor(
     suite,
     running.map(({ run, suites }) => ({
@@ -36,8 +38,28 @@ const openUnread: WorkersFor = (suite, running, queue, limits) =>
     queue,
     limits,
   );
-const ownLimitUnread: WorkersFor = (suite, running, queue, limits) =>
+const ownLimitUnread: WorkersForWithHeaviest = (suite, running, queue, limits) =>
   workersFor({ ...suite, workspaceMost: null }, running, queue, limits);
+
+const heaviestUnread: WorkersForWithHeaviest = (suite, running, queue, limits) =>
+  workersFor(
+    suite,
+    running.map(({ run, suites }) => ({
+      run,
+      suites: suites.map(({ workers, suite: its }) => ({
+        workers,
+        suite: { ...its, usualSeconds: null, tests: UNIT },
+      })),
+    })),
+    queue,
+    limits,
+  );
+/** One project says that the heaviest are far heavier, and the rest go by the computer's. */
+const byItsOwnSetting: WorkersForWithHeaviest = (suite, running, queue, limits) =>
+  workersFor(suite, running, queue, {
+    ...limits,
+    heaviestFromSeconds: limits.workspace === "site" ? 9000 : limits.heaviestFromSeconds,
+  });
 
 describe("9 and 10: made-up orders", () => {
   it("are in parts that leave none out", () => {
@@ -116,6 +138,8 @@ describe("12: a fault in the decision, one at a time", () => {
   it.each([
     ["a run left open isn't taken out of the limit", openUnread, "stuck"],
     ["a project's own limit isn't counted", ownLimitUnread, "own"],
+    ["26 of slice-031h1: what the heaviest have isn't added up", heaviestUnread, "heaviest"],
+    ["26: who's one of them goes by the asker's own setting", byItsOwnSetting, "heaviest"],
   ])("is caught where %s", (_what, broken, said) => {
     // Arrange
     const orders = ORDERS.slice(0, 300);

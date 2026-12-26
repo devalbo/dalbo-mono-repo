@@ -2,7 +2,8 @@ import { readdirSync } from "node:fs";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { openedToChange } from "#src/node/sqlite.ts";
-import { SHARED_TABLES, suiteSchema } from "#src/sharedRecord.contract.ts";
+import { TABLES_WITH_USUAL_TIMES } from "#src/heaviest.contract.ts";
+import { suiteSchema } from "#src/sharedRecord.contract.ts";
 import {
   aHome,
   byHand,
@@ -153,13 +154,15 @@ describe("the record's file", () => {
     const connection = openedToChange(places.record);
 
     // Act
-    const columns = Object.keys(SHARED_TABLES).map((table) =>
+    const columns = Object.keys(TABLES_WITH_USUAL_TIMES).map((table) =>
       connection.all(shownWords(`pragma table_info(${table})`)).map(({ name }) => name),
     );
 
     // Assert
     connection.close();
-    expect(columns).toEqual(Object.values(SHARED_TABLES).map(({ shape }) => Object.keys(shape)));
+    expect(columns).toEqual(
+      Object.values(TABLES_WITH_USUAL_TIMES).map(({ shape }) => Object.keys(shape)),
+    );
   });
 });
 

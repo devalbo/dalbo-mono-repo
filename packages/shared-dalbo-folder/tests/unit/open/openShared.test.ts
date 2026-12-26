@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
-import { checkRunStartingSchema, type SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
+import type { FolderNeeds } from "#src/open/needs.ts";
+import { checkRunStartingSchema } from "#src/sharedDalboFolder.contract.ts";
 import { another, asking, ME, OTHER, suitesOf } from "#tests/helpers/asking.ts";
 import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
 import { runOf } from "#tests/helpers/rows.ts";
@@ -12,7 +13,7 @@ const CHECK = checkRunStartingSchema.parse({
   purpose: "the candidate of slice-044",
   workspace: "dalbo-mono-repo",
 });
-const opened = (given: Partial<SharedFolderNeeds> = {}) => {
+const opened = (given: Partial<FolderNeeds> = {}) => {
   const machine = machineInMemory();
   const shared = openSharedDalboFolder({ ...processOn(machine, ME), ...given });
   return { machine, shared };
@@ -64,7 +65,9 @@ describe("a run that ends", () => {
     machine.life.at(60, () => {
       machine.seconds.ends(62);
     });
-    openSharedDalboFolder(processOn(machine, OTHER)).suiteStarting(asking({ least: 12 }));
+    openSharedDalboFolder(processOn(machine, OTHER)).suiteStarting(
+      asking({ typed: 1, most: 12, least: 12 }),
+    );
 
     // Act
     const abandoned = shared.checkRunEnding(1);

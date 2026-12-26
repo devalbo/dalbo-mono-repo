@@ -1,24 +1,21 @@
+import { RECORD_FORMAT_WITH_USUAL_TIMES } from "#src/heaviest.contract.ts";
 import { workersFor } from "#src/decide/workersFor.ts";
+import { heaviestLimits } from "#src/decide/heaviest.ts";
 import { workersInAllOf } from "#src/decide/workersInAll.ts";
 import type { Workers } from "#src/machine.contract.ts";
 import { holdsBackLine } from "#src/say/holdsBack.ts";
 import { refusedLine } from "#src/say/refused.ts";
-import type {
-  RecordChanges,
-  RecordNow,
-  SharedFolderNeeds,
-  SuiteStarting,
-} from "#src/sharedDalboFolder.contract.ts";
+import type { RecordChanges, RecordNow, SuiteStarting } from "#src/sharedDalboFolder.contract.ts";
 import {
   type CheckRun,
   checkRunSchema,
-  RECORD_FORMAT,
   type RunAndSuites,
   type Suite,
   type SuiteId,
   suiteSchema,
 } from "#src/sharedRecord.contract.ts";
 import { tried } from "./changed.ts";
+import type { FolderNeeds } from "./needs.ts";
 import { LOOK_MS, type Watch, watching } from "./watching.ts";
 
 /** A suite that starts: it's in the queue at once, and has its workers when it's told how many (slice-031h2, Design 2). */
@@ -37,13 +34,13 @@ type Tried =
   | { readonly is: "wait"; readonly line: ReturnType<typeof holdsBackLine> }
   | { readonly is: "refused"; readonly line: ReturnType<typeof refusedLine> };
 
-const runByItself = (needs: SharedFolderNeeds, { workspace }: SuiteStarting): CheckRun => ({
+const runByItself = (needs: FolderNeeds, { workspace }: SuiteStarting): CheckRun => ({
   ...needs.from(),
   id: needs.newId.run(),
   command: BY_ITSELF,
   purpose: null,
   workspace,
-  format: RECORD_FORMAT,
+  format: RECORD_FORMAT_WITH_USUAL_TIMES,
   pid: needs.pid(),
   since: needs.now(),
   endedAt: null,
@@ -51,7 +48,7 @@ const runByItself = (needs: SharedFolderNeeds, { workspace }: SuiteStarting): Ch
 });
 
 const asked = (
-  needs: SharedFolderNeeds,
+  needs: FolderNeeds,
   { patienceMs: _patience, workspace: _workspace, ...asks }: SuiteStarting,
   of: Pick<Suite, "id" | "run" | "asked">,
 ): Suite => ({
@@ -83,7 +80,7 @@ interface Placed {
 
 /** Its row, as it is, or as it's to be written with this change, its run's with it where it's by itself. */
 const placed = (
-  needs: SharedFolderNeeds,
+  needs: FolderNeeds,
   asks: SuiteStarting,
   id: SuiteId,
   { running, change }: RecordNow,
@@ -99,7 +96,7 @@ const placed = (
 
 /** One try: its row made if it isn't there, what's gone tidied away, and its workers, a wait, or a refusal. */
 const triedAt = (
-  needs: SharedFolderNeeds,
+  needs: FolderNeeds,
   asks: SuiteStarting,
   id: SuiteId,
   watch: Pick<Watch, "looks">,
@@ -107,15 +104,16 @@ const triedAt = (
 ): { readonly changes: Partial<RecordChanges>; readonly answer: Tried } => {
   const left = now.running;
   const { suite, made } = placed(needs, asks, id, now);
+  const settings = needs.settings();
   const limits = {
-    inAll: workersInAllOf(needs.settings(), needs.cores()),
+    inAll: workersInAllOf(settings, needs.cores()),
     workspace: asks.workspace,
+    ...heaviestLimits(settings.pool),
   };
   const patient = watch.looks() * LOOK_MS < asks.patienceMs;
-  const least = patient ? suite.most : suite.least;
-  const got = workersFor({ ...suite, least }, left, aheadOf(suite, left), limits);
+  const got = workersFor({ ...suite, patient }, left, aheadOf(suite, left), limits);
   if (got === "wait") {
-    return { changes: made, answer: { is: got, line: holdsBackLine(suite, left) } };
+    return { changes: made, answer: { is: got, line: holdsBackLine(suite, limits) } };
   }
   if (got === "never") {
     const over = [suite.id, ...(made.run === undefined ? [] : [made.run.id])];
@@ -134,7 +132,7 @@ const triedAt = (
 };
 
 /** Waited for in turn, however long: each look says who it waits for once a minute. */
-export const suiteStarted = (needs: SharedFolderNeeds, asks: SuiteStarting): Started => {
+export const suiteStarted = (needs: FolderNeeds, asks: SuiteStarting): Started => {
   const id = needs.newId.suite();
   needs.life.hold(id);
   needs.life.clearDead();

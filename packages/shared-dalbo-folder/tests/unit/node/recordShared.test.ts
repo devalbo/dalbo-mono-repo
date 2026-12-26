@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { putInPlace } from "#src/node/made.ts";
+import { putInPlace } from "#src/node/formats/made.ts";
 import { folderPathSchema } from "#src/node/places.ts";
 import {
   aHome,
@@ -70,13 +70,13 @@ describe("a record this dalbo can't use", () => {
     // Arrange
     const places = aHome();
     opened(places);
-    byHand(places, shownWords("update record_format set format = 2, oldestAllowed = 2"));
+    byHand(places, shownWords("update record_format set format = 3, oldestAllowed = 3"));
 
     // Act
     const opening = () => opened(places);
 
     // Assert
-    expect(opening).toThrow("needs a dalbo that knows format 2");
+    expect(opening).toThrow("needs a dalbo that knows format 3");
   });
 
   it("names the file and the table of a row that's wrong", () => {
