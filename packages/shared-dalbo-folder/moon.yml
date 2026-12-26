@@ -1,2 +1,19 @@
 tags: ["library"]
 layer: "library"
+tasks:
+  # Real processes on one throwaway record, killed and stopped (slice-031h2).
+  integration:
+    command: "vitest"
+    args: ["run", "--config", "vitest.integration.config.ts"]
+    inputs:
+      [
+        "$DALBO_TEST_RUN",
+        "@group(sources)",
+        { project: "^", group: "sources" },
+        "tests/integration/**/*",
+        "tests/helpers/**/*",
+        "package.json",
+        "vitest.integration.config.ts",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
