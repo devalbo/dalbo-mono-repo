@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { tempFolder } from "../../../src/inTests/tempFolders.ts";
-import { askedBy, filesOf, keepUsual, partAsks, usualOf } from "../../../src/pool/usualTime.ts";
+import { tempFolder } from "#src/inTests/tempFolders.ts";
+import { askedBy, filesOf, keepUsual, partAsks, usualOf } from "#src/pool/usualTime.ts";
 
 /** A suite's usual time, and what it asks for by it (bfg-mono-repo's cases, and slice-031h's). */
 
@@ -46,16 +46,16 @@ const ASKED = [
     asks: { want: 13, least: 4, patience: 12_000 },
   },
   {
-    what: "a share by its time, a short one, and never waits",
+    what: "a share by its time, a short one, and starts with one",
     usual: 60_000,
     files: 34,
-    asks: { want: 7, least: undefined, patience: 0 },
+    asks: { want: 7, least: 1, patience: 0 },
   },
   {
     what: "one, a suite of no time at all",
     usual: 0,
     files: 12,
-    asks: { want: 1, least: undefined, patience: 0 },
+    asks: { want: 1, least: 1, patience: 0 },
   },
 ];
 
@@ -95,8 +95,8 @@ describe("how many files a config runs", () => {
 });
 
 describe("what a run of part of a suite asks", () => {
-  it("is a long suite's least, never waiting, and no more than the files or the pool", () => {
-    expect(partAsks(34, 13, 4)).toEqual({ want: 4, least: undefined, patience: 0 });
+  it("is a long suite's least, starting with one, and no more than the files or the pool", () => {
+    expect(partAsks(34, 13, 4)).toEqual({ want: 4, least: 1, patience: 0 });
     expect(partAsks(2, 13, 4).want).toBe(2);
     expect(partAsks(34, 3, 4).want).toBe(3);
     expect(partAsks(0, 13, 4).want).toBe(1);

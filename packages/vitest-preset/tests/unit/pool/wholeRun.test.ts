@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isWhole, workersTyped } from "../../../src/pool/wholeRun.ts";
+import { isWhole, workersTyped } from "#src/pool/wholeRun.ts";
 
 /** Whether a run is of its whole suite, by what Vitest was given (slice-031h; cl-rp1/542). */
 const QUICK = [
@@ -28,11 +28,29 @@ describe("a run of the whole suite", () => {
   });
 });
 
-describe("the workers a run is given", () => {
-  it("are its `--maxWorkers=`, and none where that's no number of them", () => {
-    expect(workersTyped(["run", "--maxWorkers=6"])).toBe(6);
-    expect(workersTyped(["run", "--maxWorkers=0"])).toBeUndefined();
-    expect(workersTyped(["run", "--maxWorkers=50%"])).toBeUndefined();
-    expect(workersTyped(["run"])).toBeUndefined();
+const PLACES = { cores: 14, none: {} };
+
+describe("the workers somebody typed", () => {
+  it.each([
+    { how: "a number after =", args: ["run", "--maxWorkers=6"], many: 6 },
+    { how: "a number after a space", args: ["run", "--maxWorkers", "6"], many: 6 },
+    { how: "a part of the cores", args: ["run", "--maxWorkers=50%"], many: 7 },
+    { how: "a small part, as one", args: ["run", "--maxWorkers=1%"], many: 1 },
+    { how: "more than all the cores, as all", args: ["run", "--maxWorkers=200%"], many: 14 },
+    { how: "none", args: ["run", "--maxWorkers=0"], many: undefined },
+    { how: "a word", args: ["run", "--maxWorkers=many"], many: undefined },
+    { how: "nothing after it", args: ["run", "--maxWorkers"], many: undefined },
+    { how: "nothing at all", args: ["run"], many: undefined },
+  ])("are $many, by $how", ({ args, many }) => {
+    // Act, Assert
+    expect(workersTyped(args, PLACES.none, PLACES.cores)).toBe(many);
+  });
+
+  it("are VITEST_MAX_WORKERS' before the command's, as Vitest has it", () => {
+    // Arrange
+    const env = { VITEST_MAX_WORKERS: "3" };
+
+    // Act, Assert
+    expect(workersTyped(["run", "--maxWorkers=6"], env, PLACES.cores)).toBe(3);
   });
 });

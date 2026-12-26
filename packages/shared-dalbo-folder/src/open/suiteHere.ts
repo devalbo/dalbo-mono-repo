@@ -37,6 +37,7 @@ export const suiteHere = (needs: SharedFolderNeeds, shown: OnceASecond): SuiteHe
     shown.wanted();
     needs.eachSecond(telling.second);
     needs.asItEnds(() => {
+      telling.atLast();
       finished(needs, started);
       shown.wanted();
       shown.atLast();

@@ -17,6 +17,8 @@ export interface Progress {
   readonly progressed: (now: SuiteProgress) => void;
   readonly waitsForPerson: () => void;
   readonly second: () => void;
+  /** What was said last and not told yet, told: a suite may end within the second. */
+  readonly atLast: () => void;
 }
 /** Before the first part's done. */
 const NOTHING_YET: SuiteProgress = { done: 0, of: 0, files: [] };
@@ -74,6 +76,7 @@ export const progressOf = (needs: SharedFolderNeeds, started: Started): Progress
   const said = () => last.get("said") ?? NOTHING_YET;
   const told = telling(needs, started, said);
   return {
+    atLast: told.atLast,
     progressed: (now) => {
       needs.life.keep(suite.id);
       waiting.clear();

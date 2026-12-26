@@ -9,7 +9,7 @@ import {
   listingFaults,
   listingLines,
 } from "../src/daily/testsListed.ts";
-import { ONLY_LISTS } from "../src/pool/withWorkers.ts";
+import { ONLY_LISTS } from "../src/pool/loadedFor.ts";
 
 /**
  * `pnpm tests:list` (slice-031e): every test of every kind, by a run of each package's config that skips every body.

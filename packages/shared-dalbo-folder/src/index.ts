@@ -16,9 +16,11 @@ export {
 export type {
   CheckRunStarting,
   SharedDalboFolder,
+  SuiteProgress,
+  SuiteStarting,
   TidiedSuite,
 } from "./sharedDalboFolder.contract.ts";
-export { checkRunSchema } from "./sharedRecord.contract.ts";
+export { checkRunSchema, takenWorkerSchema } from "./sharedRecord.contract.ts";
 export type { CheckRun } from "./sharedRecord.contract.ts";
 export { sharedDalboFolder } from "#src/node/onThisProcess.ts";
 export type { Checked } from "#src/node/onNode.ts";
