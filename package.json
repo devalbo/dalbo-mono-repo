@@ -19,6 +19,7 @@
     "lint-dailies": "node packages/vitest-preset/bin/lintDailies.ts",
     "dead-code": "node packages/vitest-preset/bin/deadCode.ts",
     "tests:list": "node packages/vitest-preset/bin/testsList.ts",
+    "tests:kept": "node packages/vitest-preset/bin/testsKept.ts",
     "workers:tidy": "node packages/vitest-preset/bin/workersTidy.ts",
     "format": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore",
     "test": "vitest"
