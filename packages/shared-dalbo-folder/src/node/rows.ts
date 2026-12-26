@@ -1,6 +1,10 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import {
+  type RecordChange,
+  recordChangeSchema,
+  type RecordFormat,
+  recordFormatSchema,
   type RunAndSuites,
   SHARED_TABLES,
   type Suite,
@@ -17,7 +21,21 @@ const columnsOf = (table: Table): readonly ShownWords[] =>
   Object.keys(SHARED_TABLES[table].shape).map((column) => shownWords(column));
 const quoted = (column: ShownWords) => `"${column}"`;
 
-/** What a table has, where `which` holds; a row that's wrong throws, naming the file and the table. */
+/** What's read by a table's schema; a row that's wrong throws, naming the file and the table. */
+const readFrom = <Read>(
+  file: FolderPath,
+  table: keyof typeof SHARED_TABLES,
+  read: () => Read,
+): Read => {
+  try {
+    return read();
+  } catch (error) {
+    const why = z.prettifyError(z.instanceof(z.ZodError).parse(error));
+    throw new Error(`${file} has a row in ${table} that can't be read: ${why}`, { cause: error });
+  }
+};
+
+/** What a table has, where `which` holds. */
 const rowsOf = <Row>(
   connection: Connection,
   file: FolderPath,
@@ -27,11 +45,20 @@ const rowsOf = <Row>(
 ): readonly Row[] => {
   const columns = columnsOf(table).map((column) => quoted(column));
   const rows = connection.all(shownWords(`select ${columns.join(", ")} from ${table} ${which}`));
-  const read = z.array(schema).safeParse(rows.map((row) => ({ ...row })));
-  if (read.success) return read.data;
-  throw new Error(
-    `${file} has a row in ${table} that can't be read: ${z.prettifyError(read.error)}`,
+  return readFrom(file, table, () => rows.map((row) => schema.parse({ ...row })));
+};
+
+/** The record's last change. */
+export const lastIn = (connection: Connection, file: FolderPath): RecordChange => {
+  const [last] = connection.all(
+    shownWords("select number, at from changes order by number desc limit 1"),
   );
+  return readFrom(file, "changes", () => recordChangeSchema.parse({ ...last }));
+};
+
+export const formatIn = (connection: Connection, file: FolderPath): RecordFormat => {
+  const [format] = connection.all(shownWords("select format, oldestAllowed from record_format"));
+  return readFrom(file, "record_format", () => recordFormatSchema.parse({ ...format }));
 };
 
 /** What hasn't ended: each run, its suites, and their workers. */

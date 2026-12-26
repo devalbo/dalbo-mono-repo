@@ -1,11 +1,13 @@
 import { shownWords } from "dalbo-brands";
 import type { Workers } from "#src/machine.contract.ts";
 import type { RecordChanges } from "#src/sharedDalboFolder.contract.ts";
-import type { LivingId, Moment, Suite } from "#src/sharedRecord.contract.ts";
+import { type LivingId, type Moment, type Suite, suiteSchema } from "#src/sharedRecord.contract.ts";
 import { written } from "./rows.ts";
 import type { Connection } from "./sqlite.ts";
 
 /** What one change writes, inside its transaction (slice-031h2, Design 2), in the contract's order. */
+
+const GONE = suiteSchema.shape.ended.unwrap().parse("gone");
 
 type Happened = readonly [
   what: "run-started" | "asked" | "started" | "ended",
@@ -50,6 +52,26 @@ const told = (connection: Connection, { doing = [], progress }: RecordChanges) =
     progress.progressAt,
     progress.id,
   ]);
+};
+
+/**
+ * A suite whose run isn't there ends, and a worker whose suite isn't there, or has ended, is free (Design 7). The database refuses to
+ * make either, so something else wrote it; left there, its worker is in no suite's count and in everybody's way.
+ */
+export const lostFreed = (connection: Connection, now: Moment): void => {
+  connection.run(
+    shownWords(
+      `update suites set endedAt = ?, ended = ? where endedAt is null
+       and run not in (select id from check_runs where endedAt is null)`,
+    ),
+    [now, GONE],
+  );
+  connection.run(
+    shownWords(
+      "delete from workers where suite not in (select id from suites where endedAt is null)",
+    ),
+    [],
+  );
 };
 
 /** A row in `changes` for each thing that happened, with the workers in use once all of it had. */

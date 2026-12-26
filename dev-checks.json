@@ -37,7 +37,7 @@
     "store-sqlite",
     "vitest-preset"
   ],
-  "integration": ["dalbo", "lint", "store-tests"],
+  "integration": ["dalbo", "lint", "shared-dalbo-folder", "store-tests"],
   "property": ["dalbo"],
   "seams": ["dalbo"],
   "scenarios": ["dalbo"],
