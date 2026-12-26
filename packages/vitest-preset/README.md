@@ -92,7 +92,8 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   - **`pnpm tests:kept <folder>`** (`bin/testsKept.ts`) lists every test as `tests:list` does, for a landing and for the daily. It compares them
     with the folder's `tests.json`, names each landing since that changed a file with a test gone, then writes `tests.json` over, and
     `landings/<commit>.json` where that commit has none. No `tests.json` is no tests kept yet. It exits 0, and 2, with nothing written, where it
-    couldn't look: a test file that doesn't load, or a kept file that can't be read.
+    couldn't look: a test file that doesn't load, a kept file that can't be read, or anything not committed, a new file too, as it's
+    kept under the commit's name.
   - **Each commit on the branch's own line is a landing to it,** so it's run on `main`. More than one since the last record, and the older are
     named as having none of their own.
 - **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's

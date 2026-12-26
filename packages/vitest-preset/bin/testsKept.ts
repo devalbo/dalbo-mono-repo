@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
   keptAtLanding,
@@ -30,6 +30,22 @@ const git = async (cwd: typeof ROOT, args: ReturnType<typeof argumentsOf>) => {
   const { status, stdout, stderr } = await ran(changedPathSchema.parse(cwd), "git", args);
   if (status !== 0) throw new Error(`git ${args.join(" ")}: ${stderr}`);
   return stdout;
+};
+
+/**
+ * What isn't committed would be kept under the commit's name, and a landing's record is never written over: so that's refused, a
+ * file git hasn't been told of too. The records themselves may be in the repo, just written.
+ */
+const refuseUncommitted = async (folder: ReturnType<typeof join>) => {
+  const inside = relative(ROOT, resolve(folder));
+  const itsOwn =
+    inside.startsWith("..") || isAbsolute(inside)
+      ? []
+      : ["tests.json", "landings"].map((name) => `:(exclude)${join(inside, name)}`);
+  const asks = argumentsOf("status", "--porcelain", "--untracked-files=all", "--", ".", ...itsOwn);
+  const changed = await git(ROOT, asks);
+  if (changed !== "")
+    throw new Error(`not committed, so it isn't what the commit has:\n${changed.trimEnd()}`);
 };
 
 /** The last record; null where none is kept yet. One that's there and can't be read is a throw, naming it. */
@@ -94,6 +110,7 @@ try {
   if (folder === undefined) throw new Error("name the folder its records are kept in");
   const record = join(folder, "tests.json");
   const was = keptIn(record);
+  await refuseUncommitted(folder);
   const now = await listedNow();
   const { lines, landing } = keptAtLanding(was, now, await landingsSince(was, now));
   mkdirSync(join(folder, "landings"), { recursive: true });

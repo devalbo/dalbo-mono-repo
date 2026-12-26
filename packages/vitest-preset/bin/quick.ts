@@ -135,16 +135,17 @@ if (files.length === 0 && asked.length === 0) {
   });
   const { lines, exit } = quickSaid(run, tookBefore(before, changed));
   for (const line of [...lines, ...tested.lines]) say(line);
+  // A test that failed, before what couldn't be looked at. A test gone is said and fails nothing (slice-047f, Design 4).
+  const ended = exit === 1 ? 1 : Math.max(exit, tested.exit);
   const kept = quickRunKeptSchema.parse({
     at: new Date(started).toISOString(),
     packages: changed,
-    right: exit === 0,
+    right: ended === 0,
     took,
     load: loadavg()[0],
     cached: byMoon.filter(({ how }) => how === "cached").map(({ task }) => task),
     sums,
   });
   appendFileSync(join(NUMBERS, "quick-runs.jsonl"), `${JSON.stringify(kept)}\n`);
-  // A test that failed, before what couldn't be looked at. A test gone is said and fails nothing (slice-047f, Design 4).
-  process.exitCode = exit === 1 ? 1 : Math.max(exit, tested.exit);
+  process.exitCode = ended;
 }

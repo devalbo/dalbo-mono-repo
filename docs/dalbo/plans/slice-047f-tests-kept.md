@@ -155,6 +155,7 @@ So `quick` is about a second longer for it, and the command takes as long as `te
 - **A landing's own record is never written over.** The daily runs at the same commit as the day's last landing, and would have put "nothing gone" in place of what that landing took out.
 - **A landing that went by unrecorded is named** where there's more than one since the last record. With one since, the command can't tell a landing from the daily, and says when the last was kept.
 - **A folder with no Vitest config exits 2,** or every test would read as gone.
+- **With anything not committed it exits 2** (cl-rp1/647#2): what it found would be kept for good under a commit that hasn't got it. A new file git hasn't been told of counts, since Vitest lists it. The folder's own records don't.
 - **`bin/ran.ts` was `bin/quick/ran.ts`:** three commands run programs by it now.
 
 ## Closeout

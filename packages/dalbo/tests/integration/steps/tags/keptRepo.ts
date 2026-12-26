@@ -27,7 +27,7 @@ const { appendFileSync, existsSync, readFileSync } = require("node:fs");
 const at = (name) => __dirname + "/" + name;
 const args = process.argv.slice(2);
 appendFileSync(at("asked.txt"), args.join(" ") + "\\n");
-const answer = args[0] === "rev-parse" ? "head.txt" : args.includes("log") ? "log.txt" : "none.txt";
+const answer = args[0] === "rev-parse" ? "head.txt" : args[0] === "status" ? "status.txt" : args.includes("log") ? "log.txt" : "none.txt";
 if (!existsSync(at(answer))) { process.stderr.write("fatal: not a git repository\\n"); process.exit(128); }
 process.stdout.write(readFileSync(at(answer), "utf8"));
 `;
@@ -54,6 +54,7 @@ export const keptRepo = (): KeptRepo => {
   write("git/git", GIT);
   chmodSync(join(top, "git/git"), 0o755);
   write("git/asked.txt", "");
+  write("git/status.txt", "");
   write("git/package.json", `{ "type": "commonjs" }`);
   write("repo/package.json", `{ "type": "module" }`);
   symlinkSync(join(REPO, "node_modules"), join(root, "node_modules"));

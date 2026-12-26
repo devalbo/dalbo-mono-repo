@@ -58,7 +58,7 @@ describe("pnpm tests:kept, the first time", () => {
     expect(said).toMatch(/3 tests at aaaaaaaa.*none were kept/u);
     expect(said).not.toContain("gone from");
     expect([...recordsIn(repo).keys()]).toEqual([`landings/${FIRST}.json`, "tests.json"]);
-    expect(repo.asked()).toBe("rev-parse HEAD\n");
+    expect(repo.asked()).toBe("status --porcelain --untracked-files=all -- .\nrev-parse HEAD\n");
     for (const name of ["one", "two"])
       expect(existsSync(join(repo.root, "packages", name, "ran.txt"))).toBe(false);
   });
@@ -150,6 +150,13 @@ const REFUSALS: readonly Refusal[] = [
     },
   },
   {
+    how: shownWords("a file isn't committed"),
+    says: /not committed.*\n\?\? packages\/one\/tests\/unit\/new\.test\.ts/u,
+    breaks: ({ write }: KeptRepo) => {
+      write("../git/status.txt", "?? packages/one/tests/unit/new.test.ts\n");
+    },
+  },
+  {
     how: shownWords("its last record can't be read"),
     says: /tests\.json/u,
     breaks: ({ write }: KeptRepo) => {
@@ -157,6 +164,23 @@ const REFUSALS: readonly Refusal[] = [
     },
   },
 ];
+
+describe("pnpm tests:kept, with its records in the repo", () => {
+  it("doesn't take its own for a file that isn't committed", async () => {
+    // Arrange
+    const repo = repoOf();
+    const words = [`${repo.root}/docs/tests`, repo.root].map((word) => toolArgSchema.parse(word));
+
+    // Act
+    const { exit } = await testsKept(repo, ...words);
+
+    // Assert
+    expect(exit).toBe("0");
+    expect(repo.asked()).toContain(
+      "-- . :(exclude)docs/tests/tests.json :(exclude)docs/tests/landings\n",
+    );
+  });
+});
 
 describe("pnpm tests:kept, where it can't look", () => {
   it.each(REFUSALS)("exits 2 where $how, saying so, and writes nothing", async (refusal) => {
