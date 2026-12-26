@@ -248,7 +248,6 @@
     "packages/dalbo/tests/unit/docs/stress/eachTry.test.ts": 7,
     "packages/dalbo/tests/unit/docs/stress/judged.test.ts": 7,
     "packages/dalbo/tests/unit/docs/stress/setting.test.ts": 7,
-    "packages/dalbo/tests/unit/docs/stress/stressApart.test.ts": 8,
     "packages/dalbo/tests/unit/docs/stress/stressCases.test.ts": 1,
     "packages/dalbo/tests/unit/docs/stress/tries.test.ts": 6,
     "packages/dalbo/tests/unit/facts/export/csv.test.ts": 4,
