@@ -14,8 +14,12 @@ const starting = {
 /** What each shape of the contract beside this takes and refuses, tried by the contract check. */
 export const EXAMPLES = {
   checkRunStartingSchema: {
-    takes: [{ command: "check", purpose: null }],
-    refuses: [{ command: "check" }, { command: "", purpose: null }],
+    takes: [{ command: "check", purpose: null, workspace: "dalbo-mono-repo" }],
+    refuses: [
+      { command: "check", purpose: null },
+      { command: "check", workspace: "dalbo-mono-repo" },
+      { command: "", purpose: null, workspace: "dalbo-mono-repo" },
+    ],
   },
   suiteStartingSchema: {
     takes: [

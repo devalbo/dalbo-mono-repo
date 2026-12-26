@@ -1,0 +1,187 @@
+=== slices
+slice-001  landed-on-main  clanker-d-albo-1  promote the minimum from the archive
+slice-002  backlog  cl-albo1  slice start and plan approval, with roles  note: its done parts on main by interim landing; the rest lands last, through dalbo candidate, after slice-003c
+  slice-002a  landed-on-parent  cl-vk7  plan template and slice start  part of slice-002  note: landed on slice-002 at cb1ff51; reviewed whole by cl-rp1, validated by cl-rv1 for devalbo
+    slice-002a1  landed-on-parent  cl-vk7  validation fixes  part of slice-002a
+    slice-002a2  landed-on-parent  cl-vk7  stores in parity and dalbo_author  part of slice-002a  note: landed on slice-002a at 127668d; reviewed by cl-rv1
+    slice-002a3  landed-on-parent  cl-vk7  gherkin integration tests: quickpickle, the step set, the contracts as features  part of slice-002a  note: landed on slice-002a at de74857; reviewed whole by cl-rv1
+      slice-002a3a  landed-on-parent  cl-vk7  the features rewritten to the gherkin style guide  part of slice-002a3  note: landed on slice-002a3 at b6f5c6a; reviewed by cl-rv1
+  slice-002b  backlog  -  decisions, recorded and reviewed  part of slice-002  note: parked: decisions are recorded in their context, plans and approvals keep them (devalbo, 2026-12-13)
+  slice-002c  -  -  plan approval  part of slice-002
+  slice-002d  -  -  roles  part of slice-002
+  slice-002e  -  -  the cycles tested end to end  part of slice-002
+  slice-002f  dropped  -  json store in git, on a records branch  part of slice-002  note: folded into slice-003a: the JSON store with the format release (devalbo, 2026-12-11)
+  slice-002g  -  -  retro: what happened, how problems came to light, what could have been known sooner  part of slice-002
+slice-003  building  -  dalbo runs its own merges: checks, hand-offs, candidates  note: its branch takes slice-002 at 3ad08ce, a dependency not yet on main (P20)
+  slice-003a  planned  -  checks and their verdict: dalbo all, runs, verdict  part of slice-003  plan docs/dalbo/plans/slice-003a-format-release.md
+    plan changed since its start
+    slice-003a1  landed-on-parent  cl-vk7  each store on its own: a feature set per store, all or none  part of slice-003a  plan docs/dalbo/plans/slice-003a1-own-stores.md  note: landed on slice-003a-format-release at ac08867, signed off by cl-rv1 at 4008083
+      slice-003a1.implementation  landed-on-parent  cl-vk7  implementation: each store on its own: a feature set per store, all or none  part of slice-003a1
+      slice-003a1.verification  landed-on-parent  cl-rv1  verification: each store on its own: a feature set per store, all or none  part of slice-003a1
+    slice-003a2  planned  -  the format release: every fact, the stores changed once, states from workflows.json  part of slice-003a  plan docs/dalbo/plans/slice-003a2-format-release.md
+      merged into slice-003a-format-release
+        set its state to landed-on-parent: pnpm dalbo slice set slice-003a2 --state landed-on-parent
+      slice-003a2.reconciliation  -  cl-albo1  reconciliation: the format release: every fact, the stores changed once, states from workflows.json  part of slice-003a2
+      slice-003a2a  landed-on-parent  cl-vk7  the facts: every schema, bounds, purpose ids, the one migration  part of slice-003a2  plan docs/dalbo/plans/slice-003a2a-facts.md  note: plans approved and merged at 01d452b; built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
+        slice-003a2a.implementation  landed-on-parent  cl-vk7  implementation: the facts: every schema, bounds, purpose ids, the one migration  part of slice-003a2a
+        slice-003a2a.reconciliation  landed-on-parent  cl-albo1  reconciliation: the facts: every schema, bounds, purpose ids, the one migration  part of slice-003a2a
+        slice-003a2a.verification  landed-on-parent  cl-rv1  verification: the facts: every schema, bounds, purpose ids, the one migration  part of slice-003a2a
+      slice-003a2b  dropped  cl-vk7  the workflows: dalbo/workflows.json, states read from it, moves checked  part of slice-003a2  plan docs/dalbo/plans/slice-003a2b-workflows.md  note: the petri net, slice-034, takes its place
+        slice-003a2b.implementation  dropped  cl-vk7  implementation: the workflows: dalbo/workflows.json, states read from it, moves checked  part of slice-003a2b
+        slice-003a2b.reconciliation  dropped  cl-albo1  reconciliation: the workflows: dalbo/workflows.json, states read from it, moves checked  part of slice-003a2b
+        slice-003a2b.verification  dropped  cl-rv1  verification: the workflows: dalbo/workflows.json, states read from it, moves checked  part of slice-003a2b
+      slice-003a2c  landed-on-parent  -  the store: its config, its version, dalbo facts migrate  part of slice-003a2  plan docs/dalbo/plans/slice-003a2c-store-config.md  note: landed on slice-003a2-format-release at c91c47e, signed off by cl-rv1 at cb285fc
+        slice-003a2c.implementation  landed-on-parent  cl-vk7  implementation: the store: its config, its version, dalbo facts migrate  part of slice-003a2c
+        slice-003a2c.reconciliation  landed-on-parent  cl-albo1  reconciliation: the store: its config, its version, dalbo facts migrate  part of slice-003a2c
+        slice-003a2c.verification  landed-on-parent  cl-rv1  verification: the store: its config, its version, dalbo facts migrate  part of slice-003a2c
+      slice-003a2d  landed-on-parent  -  export and import: a store's facts out to CSVs and new stores built from them  part of slice-003a2  plan docs/dalbo/plans/slice-003a2d-facts-export.md  note: landed on slice-003a2-format-release at d86e797, approved by cl-rv1 and cl-rp1; done-when 6, the shared store's export, open until it's on main
+    slice-003a3  landed-on-main  cl-vk7  the json store, a third in the pair, its renderings  part of slice-003a  plan docs/dalbo/plans/slice-003a3-json-store.md
+      slice-003a3.implementation  landed-on-parent  cl-vk7  implementation: the json store, a third in the pair, its renderings  part of slice-003a3
+      slice-003a3.reconciliation  landed-on-parent  cl-albo1  reconciliation: the json store, a third in the pair, its renderings  part of slice-003a3
+      slice-003a3.verification  landed-on-parent  cl-rv1  verification: the json store, a third in the pair, its renderings  part of slice-003a3
+    slice-003a4  -  -  the checks verdict: dalbo all, runs, verdict  part of slice-003a
+  slice-003b  -  -  hand-off and review at an exact head  part of slice-003
+  slice-003c  -  -  candidate and land  part of slice-003
+slice-004  backlog  devalbo  devalbo's bbn notes on consensus and hierarchy, into the principles  note: not being built
+slice-005  -  devalbo  spike: linked data and content addressing for dalbo's facts and references  note: devalbo's own: the spike, linked data and content addressing
+slice-006  -  -  observations: dalbo observation add, assess, observations
+slice-007  -  -  spike: a slice mapped one to one to another tracker's issue
+slice-008  landed-on-main  cl-albo1  the dalbo-work skill  note: landed at 3a8c90b; reviewed by cl-rv1 and cl-vk7
+slice-009  -  -  the commit-msg hook checks a subject's kind
+slice-010  -  -  the linters and approved-list checks, wired in as a baseline
+slice-011  -  -  spike: petri nets for coordinating larger slices (item 65)
+slice-012  landed-on-main  -  the message tool: dalbo slik, inbox and ping, messages as facts  note: every part landed on main and closed out: 012a 8ab121b0, 012b a663aabd, 012c 7959d7f5, 012d e30ac829, 012e ae4deda8, 012f f125945f
+  slice-012a  landed-on-main  cl-vk7  the Optique integration's fixes: a mistyped secret never kept, one reading of the words  part of slice-012  plan docs/dalbo/plans/slice-012a-secret-scrubber.md  note: now the secret scrubber alone; one reading of the words is slice-012b
+    slice-012a.implementation  landed-on-parent  cl-vk7  implementation: the Optique integration's fixes: a mistyped secret never kept, one reading of the words  part of slice-012a
+    slice-012a.reconciliation  landed-on-parent  cl-albo1  reconciliation: the Optique integration's fixes: a mistyped secret never kept, one reading of the words  part of slice-012a
+    slice-012a.verification  landed-on-parent  cl-rv1  verification: the Optique integration's fixes: a mistyped secret never kept, one reading of the words  part of slice-012a
+  slice-012b  landed-on-main  cl-vk7  one reading of a command's words, and slice-013a's riders  part of slice-012  plan docs/dalbo/plans/slice-012b-command-words.md
+  slice-012c  landed-on-main  cl-albo1  sliks import: the hand-written boxes into rows, the boxes and inboxes rendered  part of slice-012  plan docs/dalbo/plans/slice-012c-the-sliks-relations.md
+    slice-012c.implementation  landed-on-parent  cl-vk7  implementation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered  part of slice-012c  note: merged into the slice's branch at 5a8f94ab
+    slice-012c.reconciliation  landed-on-parent  cl-albo1  reconciliation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered  part of slice-012c  note: merged into the slice's branch at 5a8f94ab, handed off in cl-albo1 msg 540
+    slice-012c.verification  landed-on-parent  cl-rv1  verification: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered  part of slice-012c  note: signed off at 05885da4, merged at 5a8f94ab
+  slice-012d  landed-on-main  cl-albo1  sliks tx, sliks rx, poll and ping: messages written and read, requests owed  part of slice-012  plan docs/dalbo/plans/slice-012d-sliks-tx-rx-poll.md  note: design approved by devalbo 2026-12-20, plan blob 5e7277b2, contract blob c246fedac; starts once slice-012c lands
+    slice-012d.implementation  landed-on-parent  cl-vk7  implementation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed  part of slice-012d  note: landed with slice-012d on main at e30ac829
+    slice-012d.reconciliation  landed-on-parent  cl-albo1  reconciliation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed  part of slice-012d  note: handed off at 735008b3; landed with slice-012d at e30ac829
+    slice-012d.verification  landed-on-parent  cl-rv1  verification: sliks tx, sliks rx, poll and ping: messages written and read, requests owed  part of slice-012d  note: signed off at e4daf43e; landed with slice-012d at e30ac829
+  slice-012e  landed-on-main  cl-albo1  inbox and sliks, the reads; status's message part  part of slice-012  plan docs/dalbo/plans/slice-012e-inbox-sliks-status.md  note: started on the slice-012d candidate, e30ac829; halves planning
+    slice-012e.implementation  landed-on-parent  cl-vk7  implementation: inbox and sliks, the reads; status's message part  part of slice-012e  note: landed with slice-012e on main at ae4deda8
+    slice-012e.reconciliation  landed-on-parent  cl-albo1  reconciliation: inbox and sliks, the reads; status's message part  part of slice-012e  note: handed off at 8da74c59; landed with slice-012e at ae4deda8
+    slice-012e.verification  landed-on-parent  cl-rv1  verification: inbox and sliks, the reads; status's message part  part of slice-012e  note: signed off at f076b5f0, round 4; landed with slice-012e at ae4deda8
+  slice-012f  landed-on-main  cl-albo1  this repo's hand-written boxes migrated into rows, and the switch-over  part of slice-012  plan docs/dalbo/plans/slice-012f-boxes-migrated.md  note: landed whole on main at f125945f
+    slice-012f.implementation  landed-on-parent  cl-vk7  implementation: this repo's hand-written boxes migrated into rows, and the switch-over  part of slice-012f  note: landed with slice-012f on main at f125945f
+    slice-012f.reconciliation  landed-on-parent  cl-ops1  reconciliation: this repo's hand-written boxes migrated into rows, and the switch-over  part of slice-012f  note: reconciled by cl-ops1 at cb510bab; landed with slice-012f's build on main at e6e641b7
+    slice-012f.verification  landed-on-parent  cl-rv1  verification: this repo's hand-written boxes migrated into rows, and the switch-over  part of slice-012f  note: checks handed off at 973fd1cb; landed with slice-012f's build on main at e6e641b7
+slice-013  -  -  every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status
+  slice-013a  landed-on-main  cl-vk7  every command recorded: the wrapper, dalbo usage, dalbo cmd  part of slice-013  plan docs/dalbo/plans/slice-013a-commands-recorded.md  note: built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
+    slice-013a.implementation  landed-on-parent  cl-vk7  implementation: every command recorded: the wrapper, dalbo usage, dalbo cmd  part of slice-013a
+    slice-013a.reconciliation  landed-on-parent  cl-albo1  reconciliation: every command recorded: the wrapper, dalbo usage, dalbo cmd  part of slice-013a
+    slice-013a.verification  landed-on-parent  cl-rv1  verification: every command recorded: the wrapper, dalbo usage, dalbo cmd  part of slice-013a
+slice-014  landed-on-main  -  tests organized as bfg-mono-repo's, coverage from unit tests alone  plan docs/dalbo/plans/slice-014-test-layout.md  note: landed on main at 3c1ccbd, approved by cl-rp1 and cl-rv1 at 37e2900, held at be20159
+slice-015  landed-on-main  cl-albo1  the rules of 2026-12-14 for main: halves apart, getting started, the style guide, poll and AGENT_REQUIRED, llms.txt, backlog 85 to 92  plan docs/dalbo/plans/slice-015-rules-2026-12-14.md
+slice-016  -  -  the command catalog: every command defined once as data, with help, the guide's tree and the parser's words made from it
+  slice-016a  landed-on-main  cl-vk7  the catalog, with dalbo's parser, code and help on it  part of slice-016  plan docs/dalbo/plans/slice-016a-catalog.md  note: landed at 969801a: the command catalog; catalogBlob's value changes
+  slice-016b  -  -  the guide's commands page from the catalog, with every command not built yet  part of slice-016
+slice-017  landed-on-main  cl-rv1  the size limits written once, the lint reading them, and folders held by a ratchet  plan docs/dalbo/plans/slice-017-size-limits.md
+slice-018  -  -  the dailies' sessions part as a tool: which sessions, whose, what withheld, nothing loaded
+slice-019  -  -  one home for each document, reached from anywhere by reference
+slice-020  backlog  -  why a slice can't start: the slices it needs and its blockers, to monitor or to be triggered  note: linked with slice-032: the D2 spike draws its graph of what a slice needs first
+slice-021  -  -  a VS Code plugin: status and the named views in an editor tab, for any project's setup
+slice-022  landed-on-main  cl-rv1  the rebuild's integration test split: its logic in memory, its power cuts on the real disk, measured first  note: every part landed on main and closed out: 022a f268453, 022b 6ed3ba0, 022c f2491d9
+  slice-022a  landed-on-main  cl-rv1  tests made stronger: the rebuild test split and measured, secrets generated, property tests a pattern, the files run together  part of slice-022  plan docs/dalbo/plans/slice-022a-rebuild-test.md  note: the rebuild's test split and measured, in memory by node:vfs, every kind's files together; the secret tests moved to slice-022c
+  slice-022b  landed-on-main  cl-vk7  the JSON store's type named jsonl-fs  part of slice-022  plan docs/dalbo/plans/slice-022b-jsonl-fs.md  note: builds it, cl-rv1 reviews; in parallel with 022a
+  slice-022c  landed-on-main  cl-rv1  the secret tests: secrets generated, test values built from parts, a scan before a push, property tests a pattern  part of slice-022  plan docs/dalbo/plans/slice-022c-secret-tests.md  note: builds it, cl-vk7 reviews; after slice-022a
+slice-023  -  -  every bfg-mono-repo code check here, run with the dailies
+  slice-023a  landed-on-main  cl-albo1  code smells counted in a list that only goes down, and their trend by landing  part of slice-023  plan docs/dalbo/plans/slice-023a-code-smells.md  note: landed on main at 7a08dcd5
+  slice-023b  landed-on-main  cl-albo1  oxlint's own rules, counted with the dailies  part of slice-023  plan docs/dalbo/plans/slice-023b-oxlint-dailies.md  note: landed on main at 697e22f1
+    slice-023b1  -  cl-albo1  what oxlint's rules flag only goes down  part of slice-023b
+  slice-023c  landed-on-main  cl-albo1  knip finds unused files, exports and dependencies  part of slice-023  plan docs/dalbo/plans/slice-023c-knip.md  note: landed on main at 2b4a5719
+    slice-023c1  -  cl-albo1  what knip finds is cleared, and unused code is gone  part of slice-023c
+  slice-023d  landed-on-main  cl-albo1  bfg's eleven lint plugins, ported with their tests  part of slice-023  plan docs/dalbo/plans/slice-023d-lint-plugins.md  note: landed on main at fc915822
+  slice-023e  landed-on-main  cl-albo1  bfg's repo-wide checks: repeated lists, one version each, package cycles, config by convention, doc links (item 258)  part of slice-023  plan docs/dalbo/plans/slice-023e-repo-checks.md  note: landed on main at 643fbf14
+    slice-023e1  landed-on-main  cl-albo1  each closed set is written once, and pnpm check holds it  part of slice-023e  plan docs/dalbo/plans/slice-023e1-sets-once.md  note: landed on main at 643fbf14
+  slice-023f  building  cl-albo1  each package set up as the rest are, or listed with why (item 258)  part of slice-023  plan docs/dalbo/plans/slice-023f-config-convention.md
+    slice-023f1  -  cl-albo1  no package is an exception to the shared settings  part of slice-023f
+  slice-023g  landed-on-main  cl-albo1  every commit message on a branch is checked, not by the hook alone (item 265)  part of slice-023  plan docs/dalbo/plans/slice-023g-commit-messages.md  note: landed on main at f57d24cf
+  slice-023h  -  cl-albo1  every checker gives a typed result, and history says which landing moved a count  part of slice-023
+  slice-023i  -  cl-albo1  long tests that report no progress are counted, and the dailies clear them  part of slice-023
+slice-024  landed-on-main  cl-vk7  the scan before a push, its files listed itself and its accepted lines approved  plan docs/dalbo/plans/slice-024-the-secrets-scan.md  note: landed at e101642: the secrets scan in pnpm check, over git's files, its accepted lines approved
+  slice-024.implementation  landed-on-parent  cl-vk7  implementation: the scan before a push, its files listed itself and its accepted lines approved  part of slice-024
+  slice-024.reconciliation  landed-on-parent  cl-albo1  reconciliation: the scan before a push, its files listed itself and its accepted lines approved  part of slice-024
+  slice-024.verification  landed-on-parent  cl-rv1  verification: the scan before a push, its files listed itself and its accepted lines approved  part of slice-024
+slice-025  -  -  the secrets scan at the records' checkpoint, before its push
+slice-026  -  -  read commands and rendered pages as routes of one TanStack router
+slice-027  landed-on-main  cl-ops1  every dependency brought up to its latest, as the 2026-12-20 daily found them  plan docs/dalbo/plans/slice-027-deps-latest.md
+slice-028  -  -  spike: jujutsu colocated with git, what dalbo's git use maps to
+slice-029  landed-on-main  cl-ops1  maintenance: slice start's printed commit, merge bodies in the hook, the lifecycle page, the Node check compared whole  plan docs/dalbo/plans/slice-029-maintenance-slice-start.md
+slice-030  landed-on-main  cl-ops1  facts migrate's STORE_REQUIRED naming every store of the config  plan docs/dalbo/plans/slice-030-facts-migrate-s.md
+slice-031  -  -  pnpm check faster: the scenarios made shorter (item 184)
+  slice-031a  landed-on-main  cl-albo1  every store held to one test, and an expected failure says why  part of slice-031  plan docs/dalbo/plans/slice-031a-sounder.md  note: landed on main at 956e2367
+  slice-031b  landed-on-main  cl-albo1  the core behind the store interface, a package a store  part of slice-031  plan docs/dalbo/plans/slice-031b-packages.md  note: landed on main at 787e31c3
+  slice-031c  landed-on-main  cl-albo1  dalbo starts faster  part of slice-031  plan docs/dalbo/plans/slice-031c-start-up.md  note: landed on main at 82b02916
+  slice-031d  landed-on-main  cl-albo1  a scenario runs only where its store matters, results shared  part of slice-031  plan docs/dalbo/plans/slice-031d-faster-runs.md  note: landed on main at 415819e9
+  slice-031e  landed-on-main  cl-albo1  many dalbos at once, tried hard, each daily  part of slice-031  plan docs/dalbo/plans/slice-031e-daily.md  note: landed on main at 33f9c8d3
+  slice-031f  landed-on-main  cl-albo1  one list of the scenario tags, and Vitest filters by it  part of slice-031  plan docs/dalbo/plans/slice-031f-tags.md  note: landed on main at cab91f6f
+  slice-031g  landed-on-main  cl-albo1  pnpm quick: what a change is likeliest to break, in under a minute (item 159)  part of slice-031  plan docs/dalbo/plans/slice-031g-quick.md  note: landed on main at 02fb4193
+  slice-031h  landed-on-main  cl-albo1  checks share the machine's cores, as bfg-mono-repo's do  part of slice-031  plan docs/dalbo/plans/slice-031h-worker-pool.md  note: landed on main at 6890a54a
+    slice-031h1  -  cl-albo1  the heaviest suites leave 4 workers free, so short ones don't wait  part of slice-031h
+    slice-031h2  building  cl-albo1  one package and one record for what this computer's projects share: its check runs, suites and workers  part of slice-031h  plan docs/dalbo/plans/slice-031h2-shared-dalbo-folder.md
+    slice-031h3  -  cl-albo1  model engines shared on this computer as workers are  part of slice-031h
+slice-032  backlog  -  spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186)  note: linked with slice-020: draws the graph of what a slice needs first, which slice-020 reads
+slice-033  landed-on-main  cl-albo1  two dalbo commands at once: database is locked, and a false STORE_PARITY  plan docs/dalbo/plans/slice-033-store-holding.md  note: landed whole on main at c7c83638, with 033a and 033b
+  slice-033.implementation  landed-on-parent  cl-vk7  implementation: two dalbo commands at once: database is locked, and a false STORE_PARITY  part of slice-033
+  slice-033.reconciliation  landed-on-parent  cl-ops1  reconciliation: two dalbo commands at once: database is locked, and a false STORE_PARITY  part of slice-033
+  slice-033.verification  landed-on-parent  cl-rv1  verification: two dalbo commands at once: database is locked, and a false STORE_PARITY  part of slice-033
+  slice-033a  landed-on-parent  cl-albo1  how long dalbo waits for its lock and holds it, shown and kept  part of slice-033  plan docs/dalbo/plans/slice-033a-lock-timings.md
+    slice-033a.implementation  landed-on-parent  cl-vk7  implementation: how long dalbo waits for its lock and holds it, shown and kept  part of slice-033a
+    slice-033a.reconciliation  landed-on-parent  cl-ops1  reconciliation: how long dalbo waits for its lock and holds it, shown and kept  part of slice-033a
+    slice-033a.verification  landed-on-parent  cl-rv1  verification: how long dalbo waits for its lock and holds it, shown and kept  part of slice-033a
+  slice-033b  landed-on-parent  cl-albo1  dalbo records checkpoint: the store committed whole, with dalbo kept out  part of slice-033  plan docs/dalbo/plans/slice-033b-records-checkpoint.md
+    slice-033b.implementation  landed-on-parent  cl-vk7  implementation: dalbo records checkpoint: the store committed whole, with dalbo kept out  part of slice-033b
+    slice-033b.reconciliation  landed-on-parent  cl-ops1  reconciliation: dalbo records checkpoint: the store committed whole, with dalbo kept out  part of slice-033b
+    slice-033b.verification  landed-on-parent  cl-rv1  verification: dalbo records checkpoint: the store committed whole, with dalbo kept out  part of slice-033b
+slice-034  backlog  cl-albo1  a slice's life as a petri net, drawn and checked, a spike of the libraries first (item 207)  note: drafted; waits for devalbo to pick it up
+slice-035  -  cl-albo1  messages that say what they do, in fields dalbo checks (item 208)
+  slice-035a  -  cl-albo1  our message history sorted by the same form, and drawn (item 208)  part of slice-035
+  slice-035b  -  cl-albo1  the rows of what messages do, their migration and the workflows, landed off (item 208)  part of slice-035
+  slice-035c  -  cl-albo1  entries and answers in messages, whose turn it is, and the old entries read in (item 208)  part of slice-035
+  slice-035d  -  cl-albo1  turned on: the samples, the migration once, and the switch taken out (item 208)  part of slice-035
+slice-036  landed-on-main  cl-albo1  the JSON store checks a log again only when it has changed  plan docs/dalbo/plans/slice-036-json-reads.md  note: landed on main at aedd2136
+slice-037  -  cl-albo1  ideas: a note that is found again, and becomes a slice, a task or nothing (item 6)
+slice-038  -  cl-albo1  a check for naked strings and numbers, what's there today listed and only going down
+  slice-038a  landed-on-main  cl-albo1  a check's name is a DevCheckType, and a renamed check is never skipped unseen (item 245)  part of slice-038  plan docs/dalbo/plans/slice-038a-check-names.md  note: landed on main at 32870b7d
+  slice-038b  landed-on-main  cl-albo1  plain strings and numbers refused, those there today listed and only going down (item 235)  part of slice-038  plan docs/dalbo/plans/slice-038b-naked-types.md  note: landed on main at 37f5d7f6
+  slice-038c  landed-on-main  cl-albo1  the first 20 files cleared of naked types  part of slice-038  plan docs/dalbo/plans/slice-038c-first-twenty.md  note: landed on main at b13771a6
+  slice-038d  -  cl-albo1  20 files of the secrets code cleared of naked types  part of slice-038
+slice-039  landed-on-main  cl-albo1  dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101)  plan docs/dalbo/plans/slice-039-view-roadmap.md  note: landed on main at 74aafa2e
+slice-040  landed-on-main  cl-albo1  each check switched off in the code on an approved list, and how many over time (item 237)  plan docs/dalbo/plans/slice-040-switched-off.md  note: landed on main at d5f6d7d8
+  slice-040a  landed-on-main  cl-albo1  the readonly rules on, and the dailies clear them a section at a time  part of slice-040  plan docs/dalbo/plans/slice-040a-readonly.md  note: landed on main at 7e2828bb
+slice-041  -  cl-albo1  a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)
+slice-042  -  cl-albo1  dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187)
+  slice-042a  -  cl-albo1  dalbo monitor: a clanker waits, wakes when it's its turn, and is stopped from anywhere (item 187)  part of slice-042
+  slice-042b  -  cl-albo1  what a clanker is told as it wakes, tried in real sessions, and a workspace's own in its place (item 187)  part of slice-042
+  slice-042c  -  cl-albo1  dalbo monitors: every monitor on one live screen, stopped by a key (item 187)  part of slice-042
+slice-043  landed-on-main  cl-albo1  dalbo config: every setting in one place, its value now and what's shipped (item 185)  plan docs/dalbo/plans/slice-043-config.md  note: landed on main at 7e2828bb
+slice-044  landed-on-main  cl-albo1  slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248)  plan docs/dalbo/plans/slice-044-start-in-one.md  note: landed on main at 09ad20c5
+slice-045  -  cl-albo1  a build has an identity, and checks go by it (item 257)
+  slice-045a  -  cl-albo1  a candidate's check takes the scenarios that passed from the cache (item 252)  part of slice-045
+  slice-045b  landed-on-main  cl-albo1  dalbo is built, and each build says when, from which git hash, and what it holds (item 257)  part of slice-045  plan docs/dalbo/plans/slice-045b-built.md  note: landed on main at 267916e6
+  slice-045c  -  cl-albo1  the scenarios run on what's built, and again only when it or their data changes (item 253)  part of slice-045
+slice-046  -  cl-albo1  views that stay on the screen, and dashboards of them (items 101 and 289)
+  slice-046a  -  cl-albo1  a view stays in place and updates itself: --watch, view roadmap first (item 289)  part of slice-046
+  slice-046b  landed-on-main  cl-albo1  what is outstanding for devalbo, or for any agent: dalbo view questions (item 109)  part of slice-046  plan docs/dalbo/plans/slice-046b-questions.md  note: landed on main at 6499ecac
+  slice-046c  landed-on-main  cl-albo1  each clanker in two lines: dalbo view clankers (item 101)  part of slice-046  plan docs/dalbo/plans/slice-046c-clankers.md  note: landed on main at 6499ecac
+  slice-046d  -  cl-albo1  dashboards: several views on one screen, one of them devalbo's (item 289)  part of slice-046
+  slice-046e  -  cl-albo1  whom to poll, and who owes what: view polls, designqueue and buildqueue (items 209 and 247)  part of slice-046
+  slice-046f  -  cl-albo1  every check running on the machine, its workers and the load, shown and logged: dalbo view checks  part of slice-046
+  slice-046g  -  cl-albo1  what each landing waits for, and whose move it is: dalbo view landing  part of slice-046
+  slice-046h  -  cl-albo1  the open candidate, and what is lining up for the next: dalbo view candidates  part of slice-046
+slice-047  -  cl-albo1  the checks organized: one list, run in stages (items 292, 279, 288)
+  slice-047a  -  cl-albo1  one list of the checks, each with its stage, the runs it's in and its approved list; nothing runs differently  part of slice-047
+  slice-047b  -  cl-albo1  a check runs in stages: all of a stage reports, and a failed one skips those after it (item 292)  part of slice-047
+  slice-047c  building  cl-albo1  what's missing from a check: a name defined twice, every test loaded, the root's config files, dead commands out (items 279 and 288)  part of slice-047  plan docs/dalbo/plans/slice-047c-missing-checks.md
+  slice-047d  -  cl-albo1  the approved lists alike, and a row raised above main's refused without the words that approve it  part of slice-047
+  slice-047e  -  cl-albo1  any level of check over any area of the code, in one command (items 232 and 241)  part of slice-047
+  slice-047f  -  cl-albo1  no test is lost without a word: tests-kept, in pnpm quick and reported by the daily  part of slice-047
+slice-048  landed-on-main  cl-albo1  which branches in flight conflict with main, or with those ahead of them  plan docs/dalbo/plans/slice-048-conflicts.md  note: landed on main at 38bcd916
+  slice-048a  -  cl-albo1  branches in flight tried on each other too  part of slice-048

@@ -130,7 +130,7 @@ the answers quoted.
   item, compare whole"; 5, only above low risk, "2 seems fine... as long as work can be checked afterwards, i think
   that outweighs "process" benefits". In the retro's last section.
 
-### cl-rp1 ask 8: slice-012d's commands are a clanker's own writes (`sliks tx`, `label`, `rx`'s seen marks): may a clanker run them itself, from slice-012f's switch-over on?
+### cl-rp1 ask 8: slice-012d's commands are a clanker's own writes (`sliks tx`, `label`, `rx`'s seen marks): may a clanker run them itself, from slice-012f's switch-over on? - answered 2026-12-20
 
 - **Kind:** decide.
 - **Why:** slice-012d's design review, round 1, point 7. AGENTS.md says "The maintainer runs every dalbo write"; your
@@ -148,7 +148,7 @@ the answers quoted.
 - **Answered** (devalbo, 2026-12-20, to cl-albo1; cl-albo1 msg 508): "(a) Yes, messaging writes". In slice-012d's
   Design 8.
 
-### cl-rp1 ask 9: slice-029's retro proposals 1 to 4: take each, as a guide line or a backlog item, or not?
+### cl-rp1 ask 9: slice-029's retro proposals 1 to 4: take each, as a guide line or a backlog item, or not? - answered 2026-12-20
 
 - **Kind:** decide.
 - **Why:** slice-029's retro (`slices/slice-029/retro.md`), its proposals, P15: not rules until taken.
@@ -165,7 +165,7 @@ the answers quoted.
   but it might not be accurate or could get out of date", then "A suggestion, not a rule"; 3, "Take it"; 4, "Take
   both", the rule and the item. In the retro's last section.
 
-### cl-rp1 ask 10: slice-012d's gaps the drawings showed (A, C to H): confirm my answers? And drawings for every slice?
+### cl-rp1 ask 10: slice-012d's gaps the drawings showed (A, C to H): confirm my answers? And drawings for every slice? - answered 2026-12-20
 
 - **Kind:** decide.
 - **Why:** devalbo, 2026-12-20: "as part of this planning, we should have a flow diagram and state machine for these
@@ -246,7 +246,7 @@ the answers quoted.
   configurations, never re-running existing tests except to analyze specific behavior, and may add cases; 7 and 8 taken.
   In the retro's last section.
 
-### cl-rp1 ask 14: slice-012e's retro proposals 1 to 7: take each, as a guide line or a backlog item, or not?
+### cl-rp1 ask 14: slice-012e's retro proposals 1 to 7: take each, as a guide line or a backlog item, or not? - answered 2026-12-21
 
 - **Kind:** decide.
 - **Why:** slice-012e's retro (`slices/slice-012e/retro.md`), its proposals, P15: not rules until taken.
@@ -270,7 +270,7 @@ the answers quoted.
     key of the rows' own; where it doesn't, the test compares without order.
   - The guide lines go to their writer, cl-albo1, in cl-rp1 msg 194. — closed
 
-### cl-rp1 ask 15: who holds a worktree, and where each purpose branch is checked out?
+### cl-rp1 ask 15: who holds a worktree, and where each purpose branch is checked out? - answered 2026-12-21
 
 - **Kind:** decide.
 - **Why:** devalbo, 2026-12-21: "did we have some worktree confusion? do we need to be clearer about who owns a
@@ -376,7 +376,7 @@ the answers quoted.
   (the false link: S3-1, `slices/slice-012f/rehearsals/by-cl-rp1.md`). Then, of the 25 messages:
   "messages look OK".
 
-### cl-rp1 ask 18: when git or the machine fails, does dalbo throw, or return a typed result?
+### cl-rp1 ask 18: when git or the machine fails, does dalbo throw, or return a typed result? - answered 2026-12-22
 
 - **Why:** you said, 2026-12-22, "i want no-throw in general", and chose "Refusals never throw". slice-023's design lets a
   throw pass only under `// can't happen: <why>`. But some of dalbo's throws are neither a refusal nor impossible: git
@@ -625,6 +625,7 @@ the answers quoted.
 - **Asked:** 2026-12-23, in my session.
 - **Answered in part:** 2026-12-23, devalbo, in my session: "1 - i think i was talking toa clanker about using compiled version as input to cache along with data/config; 2 - this makes sense; 3 - in general, we shouldn't let holes ride, right?" So 2 is taken. 3 is made stronger by it: a hole doesn't ride. 1 is backlog items 252 and 253, the second being what they'd said to cl-albo1; whether 252 goes first is asked again.
 - **Answered in part, 1:** 2026-12-23, devalbo, in my session, asked for item 252 now, a build with its number next as a slice of its own, and 253 after: "yeah, build time, git hash, some type of date/timestamp should be the main build identifiers". Sent to cl-albo1, msg 460. Left open: 3's words for the guide.
+- **Turn:** cl-albo1, to walk devalbo through what's been decided on holes (its ask 101).
 - **3's words, with cl-albo1:** 2026-12-23, devalbo, in my session: "send albo1 the stuff on the holes for the guide, and have it walk me through the decisions again to see if my thinking is consistent". Sent, msg 462. Closed once that walk is done.
 
 ### cl-rp1 ask 31: do you take slice-031c's three retro proposals? - answered 2026-12-24
@@ -778,3 +779,18 @@ the answers quoted.
 - **Done when:** your answer, quoted here; then cl-albo1 puts it in `merging.md`.
 - **Blocks:** nothing. It's slice-045b's one retro proposal.
 - **Asked:** 2026-12-24, in my session.
+- **Turn:** devalbo.
+
+### cl-rp1 ask 43: slices 046b and 046c's retro, two proposals - answered 2026-12-26
+
+- **Kind:** decide.
+- **Framing:** each can be answered by itself. The retro is `slices/slice-046c/retro.md`.
+  - 1: some of our code reads what people have written, as `dalbo view questions` reads whether an ask is answered. Should such a rule be tried on every line already written, while it's being designed? Here we tried the forms we thought of, and it was wrong four times. The cost is a small script, about a minute's work here. The other choice is to leave it to each reader.
+  - 2: should a plan for a new view say how slow is too slow, and who times it before it's handed off? `dalbo view clankers` landed taking 4 to 8 s, since its plan asked for a time and named nobody. The cost is one timed run for each view, on a copy of the day's rows. The other choice is to find slow ones once they're on `main`.
+- **Mine:** yes to both, held by reviews, with no check for either.
+- **Done when:** your answer to each, quoted here and in the retro; then cl-albo1 puts what's taken in `planning.md`.
+- **Blocks:** nothing. Both slices are closed.
+- **Asked:** 2026-12-26, in my session.
+- **Answered in part, 2:** 2026-12-26, devalbo, in my session: "a", yes, held by reviews. Sent to cl-albo1, msg 628. Of 1 they asked "can you give a more concrete/explicit example?", and were given one from slice-046b the same day.
+- **Said back and forth on 1,** 2026-12-26, devalbo, in my session: "shouldn't the asker decide if the question was answered?"; "there might be follow up questions or the question might be misinterpreted"; "question threads/back and forths... are they a kind of skein?"; then, offered three steps to send to cl-albo1, "i think 25 and 63 should turn into subslices as well".
+- **Read as:** 1, not taken as I'd put it. In its place: the asker marks where an ask stands, with whose turn it is, and how the answer was read; code reads those marks and never the prose; and a small slice for that, with backlog items 25 and 63, become subslices. 2, yes. Sent to cl-albo1, msg 629.

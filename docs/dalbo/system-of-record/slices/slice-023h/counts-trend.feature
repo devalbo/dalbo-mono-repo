@@ -34,6 +34,16 @@ Feature: Seeing which landing moved a count
     And it doesn't say "nothing moved"
     And it ends with exit code 0
 
+  @slice:023h @test-id:COUNTS-06
+  Scenario: A smell moved from one file to another in the same package, which the approved list can't show
+
+    Given the first landing counted 2 of "mutable" in "packages/lint/src/a.ts" and 1 in "packages/lint/bin/b.ts"
+    And the second landing counted 1 in "packages/lint/src/a.ts" and 2 in "packages/lint/bin/b.ts"
+    When I ask what moved between them, as above
+    Then it says "up 1: mutable in packages/lint/bin/b.ts, 1 to 2"
+    And it says "down 1: mutable in packages/lint/src/a.ts, 2 to 1"
+    And it ends with exit code 0
+
   @slice:023h @test-id:COUNTS-03
   Scenario Outline: Being told when the two can't simply be compared, because <what's wrong>
 

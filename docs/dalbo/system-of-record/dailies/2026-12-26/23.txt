@@ -1,0 +1,6 @@
+SETTING                    NOW                                       SHIPPED  FROM     WHAT IT DOES
+featureFlags.messagePages  true                                      true     shipped  each message has a page of its own
+branchNaming.nameRules     6 rules                                   same     shipped  which branch names mean which kind
+branchNaming.branchKinds   main, slice, candidate, records, squash…  same     shipped  what each kind of branch is for
+sliceStart.install         null                                      null     shipped  what installs a new folder's libraries
+

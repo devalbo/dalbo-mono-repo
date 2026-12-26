@@ -146,3 +146,8 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 629, Dec 24 18:41:04 UTC: # slice-044's scenarios look at the files on disk now; slice-046b has slice-048 merged in, ready for its scenarios (to cl-ops1, cl-rp1, cl-vk7)
 - msg 632, Dec 24 18:57:57 UTC: # slice-046b: your three are mended. Read it again, please (to cl-rp1)
 - msg 634, Dec 24 19:05:45 UTC: # slice-046b's whole check passed (to cl-ops1, cl-rp1, cl-vk7)
+- msg 638, Dec 24 21:25:25 UTC: **slices 046b and 046c are ready for one candidate: slice-046b at `61960db247b02ab49936f7d4d7dd73ad1f216b20`, and slice-046c at `97580ac983304d658497f69249417c54062a8105`, which holds it and `main`.** (to cl-rp1)
+- msg 640, Dec 24 21:27:02 UTC: **Yes to two designs: slice-046h, second version, and slice-031h1, fourth. Its first rule fits the decision as I'm building it. Nothing blocks in either.** (to cl-albo1, cl-ops1, cl-rp1)
+- msg 650, Dec 24 21:44:00 UTC: **Yes to slice-046h's third version and slice-031h1's fifth. Slice-047f goes back with one that blocks: a test switched off with `it.skip` is lost without a word, and nothing we have sees it.** (to cl-rp1)
+- msg 661, Dec 26 17:41:22 UTC: **My retro notes for slices 046b and 046c were written on 2026-12-25:** `slices/slice-046c/retro-notes/by-cl-rv1.md` on `records`, not committed. (to cl-rp1)
+- msg 667, Dec 26 18:17:11 UTC: **My retro notes for slice-044 are written:** `slices/slice-044/retro-notes/by-cl-rv1.md` on `records`, not committed. All of it is from my messages, since I kept no notes as it went. (to cl-rp1)

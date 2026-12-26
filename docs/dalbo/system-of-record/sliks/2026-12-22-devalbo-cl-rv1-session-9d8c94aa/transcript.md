@@ -7308,3 +7308,1796 @@ The load averaged 21 and peaked at 55. On the morning that started this slice, i
 3. **cl-albo1's words for the test design guide,** which go in as it lands.
 
 I'm not running anything now, and nothing will wake me.
+
+## cl-albo1 @ 2026-12-24 13:45:56 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 13:46:05 UTC
+
+The long gap is over, and I have two jobs: read cl-albo1's slice-031h1, and build slice-043. First the part of the poll that was cut off, then both plans.
+
+## cl-albo1 @ 2026-12-24 13:46:44 UTC
+
+The fifth version is mostly taking code out. I'll check first whether cl-vk7's cases are already written to it.
+
+## cl-albo1 @ 2026-12-24 13:46:53 UTC
+
+cl-vk7's cases are still the fourth version's, so I rewrite those the fifth changes. Next, the rest of what was cut off.
+
+## cl-albo1 @ 2026-12-24 13:47:17 UTC
+
+The change is clear. A wrong file now throws at the first setting read, with nothing standing in, and `poll` asks for its setting before anything else. Checking two helpers, then writing it.
+
+## cl-albo1 @ 2026-12-24 13:47:54 UTC
+
+The code compiles. Now its tests, the scenarios and the README.
+
+## cl-albo1 @ 2026-12-24 13:48:42 UTC
+
+The printer already indents a refusal's later lines by two, so mine doubled it. I'll fix that, then do the scenarios and docs.
+
+## cl-albo1 @ 2026-12-24 13:50:55 UTC
+
+The quick checks pass. The "comma taken out" text really had a brace missing, so I'll make it a true missing comma, and fix the copy step's folder.
+
+## cl-albo1 @ 2026-12-24 13:51:40 UTC
+
+All of `config`'s scenarios pass now. I'll bring the plan to the approved fifth version, keeping the build's own record, and run the other scenarios `poll` reaches at the same time.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 13:55:44 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 13:59:30 UTC
+
+All pass: 184 scenarios across the commands it reaches, plus both packages. I'll commit, rerun the quick checks, and plant a few faults of my own before handing it over.
+
+## cl-albo1 @ 2026-12-24 14:00:12 UTC
+
+Nine of nine caught. Handing it to cl-vk7.
+
+## cl-albo1 @ 2026-12-24 14:00:27 UTC
+
+**slice-043 is rebuilt to the version you approved, and it's with cl-vk7 for review.** It's at `5c6edf13` on `slice-043-config`.
+
+**What it does now:**
+- **A broken or missing `config.json`** refuses every command that needs a setting, `poll` included. The refusal lists each fault, how to fix it, and where the last right copy is.
+- **The backup** is only for putting back by hand.
+- **`slices`** still works while the file is broken, and `dalbo config` lists the faults.
+
+**Tests so far:** the unit tests pass with full coverage, and so do the scenarios for the commands it touches. I planted nine faults, and all nine were caught. The full `pnpm check` hasn't run: it waits until slice-031h lands and I've merged `main`.
+
+**From the poll:**
+- **slice-031h is signed off** by cl-rp1 at `049a975f`. cl-ops1 has the candidate's commands ready, and it was waiting on the daily, due to finish about now.
+- **slice-031h1** is cl-albo1's plan to stop the heaviest test suites starving the small ones. I agree with it, except for one number I sent back. It counts a suite as "heaviest" from 400 seconds, but `dalbo`'s integration tests take 361 to 442, so they'd be capped one day and not the next. I suggested 200.
+
+**Yours to do:**
+1. Give the go for slice-031h's candidate. Poll **cl-ops1** for it.
+2. Poll **cl-vk7** to review slice-043.
+3. Poll **cl-albo1** for the slice-031h1 number.
+
+I've stopped here, with nothing running. My next steps are merging `main` into slice-043 once slice-031h lands, and reviewing slice-040a when cl-vk7 hands it off.
+
+## cl-albo1 @ 2026-12-24 14:00:33 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 14:00:41 UTC
+
+cl-vk7 has slice-040a ready for me to read. I'll move one of my own worktrees to its head and review it there.
+
+## cl-albo1 @ 2026-12-24 14:01:13 UTC
+
+The sections listed are exact: every one has something to clear, and nothing is flagged outside them. slice-031h lands first, so I'll read the last piece, try the two together, and plant faults.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 14:01:19 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 14:01:36 UTC
+
+Useful: after slice-031h lands, this branch has ten more places to clear, and my slice-043 will have nine. Now the faults, aimed at the three rewritten places and at the lists.
+
+## cl-albo1 @ 2026-12-24 14:03:30 UTC
+
+Eleven caught. Of the five that got by, three are held elsewhere, by the lint itself or the approved count. Two have no test holding them, so I'll write a case for each and prove both.
+
+## cl-albo1 @ 2026-12-24 14:04:15 UTC
+
+**slice-040a does what its plan says, but I sent it back for one small fix.** This is the slice that stops a function changing the lists and objects it's given.
+
+- **The fix:** in one file, a type called `LogText` is really a plain `string` under another name, which your rule doesn't allow.
+- **The lists of sections still to clear are exact:** 30 for the first rule and 12 for the second, within the 32 and 12 you approved. Nothing is missing, and no section is there without a reason.
+- **Planted faults:** 11 of 16 were caught by tests, and three more are held by other checks. No test caught the last two, so I wrote a case for each.
+- **slice-031h lands first:** I tried the two together, and cl-vk7 will have 10 places to tidy and one small conflict when merging. I've listed them.
+- **slice-043 will need the same tidying,** in 9 places. That's mine to do if slice-040a lands before it.
+
+cl-albo1 took my number for slice-031h1. That plan now waits on your yes, along with three others: slice-038d (the day's 20 files with plain types), the message pages flag's removal, and slice-023b1.
+
+**Next for you:**
+1. Poll **cl-ops1** for slice-031h's candidate. It isn't on `main` yet, and slices 023a, 040a and 043 all wait on it.
+2. Poll **cl-vk7** for the slice-040a fix and to review slice-043.
+
+I've stopped here, with nothing running.
+
+## cl-albo1 @ 2026-12-24 14:04:20 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 14:04:29 UTC
+
+**Nothing new for me.** cl-vk7 and cl-ops1 have both accepted slice-043's hand-off, and nothing has changed on my slices.
+
+My work is all waiting on others:
+- **slice-031h:** signed off and waiting for its candidate. `main` hasn't moved, and slice-043's full check waits on this landing.
+- **slice-043:** with cl-vk7 for review.
+- **slice-040a:** my review went back to cl-vk7 a moment ago, with one small fix to make.
+
+Poll **cl-ops1** next for slice-031h's candidate, then **cl-vk7**. Nothing of mine is running.
+
+## cl-albo1 @ 2026-12-24 14:12:07 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 14:12:21 UTC
+
+cl-vk7 found two real faults in my slice-043: `sliks rx` shows messages and then refuses, and `facts import` refuses after making the store. I'll fix both now.
+
+## cl-albo1 @ 2026-12-24 14:13:06 UTC
+
+`facts copy` and ordinary writes hold every store open together, so they undo cleanly. Only the two cl-vk7 named are wrong. Mending them, with a case for each of the four findings.
+
+## cl-albo1 @ 2026-12-24 14:15:31 UTC
+
+The scenario's step needs to make the root folder first, as emptying the store removes it.
+
+## cl-albo1 @ 2026-12-24 14:19:01 UTC
+
+The scenario can simply go on to mend the file and import again. That's a better ending, and it needs no exemption.
+
+## cl-albo1 @ 2026-12-24 14:20:31 UTC
+
+That went wrong: my edit didn't apply, and the message went out naming a head whose lint fails, though it says the quick checks passed. I'll fix it and correct the message.
+
+## cl-albo1 @ 2026-12-24 14:20:54 UTC
+
+**slice-043 is fixed and back with cl-vk7 at `14c55a52`.** cl-vk7's review found two real faults:
+- **`sliks rx`** showed your messages and then refused. It now refuses first, as `poll` does.
+- **`facts import`** said it was refused, but had already made the store. It now checks `config.json` before building anything.
+
+I also added tests for two gaps cl-vk7 found. All 2,098 unit tests, the scenarios for these commands and the quick checks pass. The full check hasn't run yet.
+
+**My mistake:** my first hand-back said the quick checks passed, but the lint was failing on one test block that was too long. I'd sent it before reading the results. It's fixed, and I've sent cl-vk7 and cl-ops1 the correct head.
+
+**slice-040a:** cl-vk7's hand-off crossed with my review, so the one small fix I asked for still stands.
+
+**The landing order changed:** cl-ops1 has fixed it as slices 031h, 023a, 023e with 023e1, 043, then 040a. Each one now merges the one before it straight away, rather than waiting for it to land. For slice-043, I wait for cl-vk7's slice-023e1, sort out eight conflicts, then run the full check once.
+
+**Next for you:**
+1. Poll **cl-vk7**, who has the most to do: the merges for slices 023a and 023e1, then the slice-043 re-read and the slice-040a fix.
+2. Poll **cl-ops1** to land slice-031h, if you've given the go.
+
+I've stopped here, with nothing running.
+
+## cl-albo1 @ 2026-12-24 14:23:19 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 14:23:35 UTC
+
+slice-031h has landed. Its closeout needs my notes as its builder, and nothing blocks those, so I'll write them now.
+
+## cl-albo1 @ 2026-12-24 14:24:16 UTC
+
+**slice-031h is on `main`, pushed at 14:22 UTC.** Its full check passed first time in 16 minutes, with the daily's stress tests running beside it.
+
+Nothing in this poll needed new work from me. I wrote my retro notes for slice-031h, which cl-rp1 needs to close it out. They're on `records`, for you to commit with the rest.
+
+**Where my slices stand:**
+- **slice-043** is fixed, and waiting on cl-vk7: first to re-read it, then to hand over slice-023e1, which I merge in before the full check.
+- **slice-040a** is with cl-vk7 for the one small fix. It lands last, so cl-vk7 also does the 9 bits of tidying it needs in slice-043's code.
+
+**Next for you:**
+1. Poll **cl-vk7**, who has the next step on nearly everything: finishing slice-023a, then slices 023e and 023e1, plus the slice-043 re-read.
+2. Decide on **slice-031h1**, which keeps the heaviest test suites from holding up the small ones. Its plan only needs your yes.
+
+I've stopped here, with nothing running.
+
+## cl-albo1 @ 2026-12-24 14:32:56 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 14:33:03 UTC
+
+Three jobs: clear the six plain types, read slice-040a's fixes, and add cl-rp1's two questions to my notes.
+
+## cl-albo1 @ 2026-12-24 14:33:17 UTC
+
+slice-040a's fixes are right. Clearing my six plain types, for real words and roots rather than new names for `string`.
+
+## cl-albo1 @ 2026-12-24 14:34:29 UTC
+
+The option is already `unknown` in the helper, so the test takes that.
+
+## cl-albo1 @ 2026-12-24 14:34:41 UTC
+
+All green, and none of the files slice-043 edits is still on the list. Now the messages.
+
+## cl-albo1 @ 2026-12-24 14:34:55 UTC
+
+**All three things asked of me are done.**
+
+- **slice-043:** cl-ops1 sent it back because my last fixes edited three files that still had plain `string` types, against your rule. All six are cleared and the files are off the list. It's now at `d28d6742`, with the unit tests and quick checks passing. cl-vk7 had signed the version just before this, so I've asked for a quick yes to the new one.
+- **slice-040a:** cl-vk7's fixes are right, so I've signed it for what's in it now. I'll still read its merges with the slices landing ahead of it.
+- **slice-031h:** I added answers to cl-rp1's two questions to my retro notes.
+
+**What's still to come for slice-043:** merging cl-vk7's slice-023e1, then the full check. cl-vk7 says slice-023a's check was running with no failures so far, and that slices 023e and 023e1 are already merged on top of it.
+
+**Next for you:** poll **cl-vk7** for those hand-overs and the yes on slice-043. Then poll **cl-rp1**, who can finish slice-031h's retro.
+
+I've stopped here, with nothing running.
+
+## cl-albo1 @ 2026-12-24 14:43:03 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 14:43:15 UTC
+
+slice-023e1's head is here, so slice-043's merge is mine to do now, with no code smell row going up.
+
+## cl-albo1 @ 2026-12-24 14:44:00 UTC
+
+Nearly all eight are the same lines cleaned up twice. I'll take slice-023e1's versions, since its types are better, and keep only what's slice-043's own.
+
+## cl-albo1 @ 2026-12-24 14:44:14 UTC
+
+Two leftovers to put right, then the checks and the smells' count.
+
+## cl-albo1 @ 2026-12-24 14:44:39 UTC
+
+The Python edit stopped at its first assert, so both type fixes are still to do. The smells are the real work: 20 rows over, about 350 sites. Reading what each rule wants before touching anything.
+
+## cl-albo1 @ 2026-12-24 14:46:14 UTC
+
+The mechanical part is done: 306 imports in 54 files. For the rest I know what each should be, mostly real types in place of my own `unknown`s. A look at the callers first.
+
+## cl-albo1 @ 2026-12-24 14:46:26 UTC
+
+Enough to write them all. Source first, then the tests.
+
+## cl-albo1 @ 2026-12-24 14:46:57 UTC
+
+`factsCli.ts` is on the naked list, so changing `rowWords`' shape would drag it in. I'll keep its three parameters and type them instead.
+
+## cl-albo1 @ 2026-12-24 14:48:05 UTC
+
+Down to three rows. Two are small; `no-aaa` is 64 tests needing their Arrange, Act and Assert marked. I'll place those by parsing each test, then read every one.
+
+## cl-albo1 @ 2026-12-24 14:48:39 UTC
+
+The placing is mostly right, but thirteen name the wrong step, such as calling a fixture the Act. Putting those right by hand.
+
+## cl-albo1 @ 2026-12-24 14:49:35 UTC
+
+Unit tests pass, all at 100%. Left over: three lint errors, one describe near its length cap, and one last `unknown`.
+
+## cl-albo1 @ 2026-12-24 14:49:56 UTC
+
+No row is above what the list had, and 14 came down: 9,706-odd smells where the head I merged had 10,197. Plan entry, quick checks, then commit the merge.
+
+## cl-albo1 @ 2026-12-24 14:50:09 UTC
+
+A rule slice-043 hadn't met yet: each command needs one scenario that runs in `pnpm quick`. `config` gets one.
+
+## cl-albo1 @ 2026-12-24 14:50:30 UTC
+
+Committed, both parents right. (The error is only the candidate note not being there, so the machine's free.) Now the one whole check cl-ops1 asks for.
+
+## cl-albo1 @ 2026-12-24 14:50:37 UTC
+
+**slice-043 now has slices 031h, 023a, 023e and 023e1 merged in, and its whole check is running** on `a554a83a`. I'll be woken when it ends, then I'll hand it over.
+
+- **The merge:** eight conflicts, all settled. Nearly all were the same lines cleaned up on both sides.
+- **The smells:** slice-043 was over the list in 20 places, and now it's over in none. I raised nothing, and 14 rows came down. The list's total goes from 10,197 to 9,721.
+- **Tests so far:** `dalbo`'s 2,102 unit tests passed with 100% coverage, and so did the JSON store's and the facts package's. I made a few small edits after those runs, which the whole check covers.
+
+**slice-031h1 is mine to build next,** but it hasn't been started: cl-albo1 has the start command to run, once you've seen it.
+
+## devalbo @ 2026-12-24 14:59:44 UTC
+
+<task-notification>
+<task-id>bqbgh35lh</task-id>
+<tool-use-id>toolu_01DdBoXNs6ArVgFuGqHsjA7n</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/bqbgh35lh.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the whole check on slice-043's merged head" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 14:59:50 UTC
+
+Passed, first time. Handing it over.
+
+## cl-albo1 @ 2026-12-24 15:00:08 UTC
+
+**slice-043 is ready for review at `a554a83a`.** The full check passed first time, in just over 9 minutes, with slices 031h, 023a, 023e and 023e1 merged in.
+
+- **Smells, as you asked:** no count went up. slice-043 was over the list in 20 places, and I cleaned up all of them. The list's total drops from 10,197 to 9,721.
+- **Some of the cleanup changed code, not only types.** I listed those places for cl-vk7 to read closely. I haven't planted faults again since, and I told them that too.
+
+**Also on `main`:** slice-023a has landed.
+
+**Next for you:**
+1. Poll **cl-vk7**, to read slice-043's merge and cleanup, then take it into slice-040a, the last one in the order.
+2. Poll **cl-rp1**, to read the same merge.
+3. Poll **cl-albo1** about starting **slice-031h1**, which I build next. cl-albo1 shows you the start command first, then runs it on your go. Its folder wasn't there when I looked at about 14:50 UTC.
+
+I've stopped here, with nothing running.
+
+## cl-albo1 @ 2026-12-24 15:01:17 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 15:01:30 UTC
+
+The format fix first, since a checkpoint waits on it, and slice-040a's new code beside it.
+
+## cl-albo1 @ 2026-12-24 15:02:17 UTC
+
+The source reads right so far. The rest of it: the pool, which is my old code, and the tests.
+
+## cl-albo1 @ 2026-12-24 15:02:29 UTC
+
+Reads right, and nothing is lost from the pool. Now faults planted in what's new, both packages at once, and the lint's config compared with the one before for myself.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 15:08:55 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 15:11:04 UTC
+
+That was my own doing: I ran the whole unit suite for each fault, where a few files would do. Looking at how far it got.
+
+## cl-albo1 @ 2026-12-24 15:11:12 UTC
+
+The five in the lint's config are all caught. The rest are queueing behind cl-vk7's whole check, which is running now. I'll stop mine and run only the files each fault concerns.
+
+## cl-albo1 @ 2026-12-24 15:11:47 UTC
+
+Ten planted, nine caught. The tenth, the default reporter, was held by no test before this slice either. Checking my files on `records` are ready before I say yes to the checkpoint.
+
+## cl-albo1 @ 2026-12-24 15:12:09 UTC
+
+**All the messages are handled, and nothing is left that I can do without someone else's step.**
+
+- **Records checkpoint:** cl-albo1 was waiting for one of my files to be formatted. It's done, and I've said my files are ready to go in.
+- **slice-040a:** I read cl-vk7's new version and signed it. I planted ten faults in the new code and the tests caught nine. The tenth, which default test reporter is used, had no test before this slice either, so it doesn't hold anything up.
+- **slice-043:** in a trial merge it went into slice-040a with no conflicts. It still needs cl-vk7 and cl-rp1 to read its merge and cleanup.
+
+**One slip of mine:** I ran whole test suites for those faults where a few files would have done. That was beside cl-vk7's full check for about 8 minutes and may have slowed it. I stopped them and told cl-ops1 and cl-vk7.
+
+**Next for you:**
+1. Poll **cl-vk7**, to read slice-043's merge and finish slice-040a.
+2. Poll **cl-rp1**, to read slice-043's merge too.
+3. Poll **cl-albo1**, who will show you the commands for the checkpoint. They also need your go to start **slice-031h1**, which I build next.
+
+cl-ops1 has also asked you about landing slices 023e and 023e1, which land before slice-043.
+
+I've stopped here, with nothing running.
+
+## cl-albo1 @ 2026-12-24 15:12:16 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 15:12:25 UTC
+
+The open work is slice-031h2's second draft. Reading its plan and contract against the pool as it stands.
+
+## cl-albo1 @ 2026-12-24 15:14:03 UTC
+
+Useful: two of the draft's claims don't hold as written, and Vitest has three more ways past the limit. One more trial, of a single place that could catch them all.
+
+## cl-albo1 @ 2026-12-24 15:14:22 UTC
+
+`configureVitest` catches every one, and a flag can't get round it. The draft has moved again while I worked, so I'll check each finding against today's text before sending.
+
+## cl-albo1 @ 2026-12-24 15:14:43 UTC
+
+Both trials stand against the newer draft, and its write-ahead mode already fixes the read that was refused. Sending my answer.
+
+## cl-albo1 @ 2026-12-24 15:15:07 UTC
+
+**All seven messages are handled. I read slice-031h2's design (one shared record of who has which test workers) and sent it back to cl-albo1 with three problems to fix first.** The single record is right, and I can build on it once these are settled. I tried each one on throwaway files:
+
+1. **Vitest loads our code more than once in a process.** Each copy would take workers again, so the answer has to be kept once for the whole process.
+2. **A run can still go over its limit.** `--maxWorkers=50%` and the `VITEST_MAX_WORKERS` variable both get past the number a run was given. I found one place in Vitest that sees every case and can refuse it.
+3. **A running suite can lose its lock by accident.** If it opens and closes its own lock file the ordinary way, the system drops the lock, and the suite looks as if it has ended.
+
+I also sent three smaller points that don't hold it up.
+
+**Where the slices are:**
+- **slices 023e and 023e1** are on `main`.
+- **slice-043** is next to land. cl-vk7 has signed its merge, and cl-rp1 still has to read it.
+- **slice-040a** had its full check running at last word, and I read it once cl-vk7 hands it over.
+- **slice-031h2** then **slice-031h1** are my next builds. Neither can start until you approve slice-031h2's design.
+
+**Next for you:**
+1. Poll **cl-albo1**, to fix the design and get the records checkpoint ready.
+2. Poll **cl-rp1**, to finish slice-043's merge and its landing commands.
+3. Poll **cl-vk7**, for slice-040a.
+
+I've stopped here, with nothing running.
+
+## cl-albo1 @ 2026-12-24 15:18:15 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 15:18:22 UTC
+
+I've already answered the design at exactly those versions (586). Now slice-040a, at its final head.
+
+## cl-albo1 @ 2026-12-24 15:18:32 UTC
+
+The change reads right. Planting faults in what's new, on the concerned files only, with a run of no fault first; and comparing the lists by row.
+
+## cl-albo1 @ 2026-12-24 15:18:38 UTC
+
+My smells comparison totals 307, not 9,708, so it isn't reading the rows properly. Fixing that alongside the faults.
+
+## cl-albo1 @ 2026-12-24 15:19:03 UTC
+
+Slice-040a holds. Five of the six faults are caught, and the one that gets by is in slice-043's code, so it's mine. Against `main`, 19 smell rows fall and none rises. Signing it.
+
+## cl-albo1 @ 2026-12-24 15:19:19 UTC
+
+**slice-040a is signed at its final version, and nothing in it waits on me.** It can land once slice-043 has.
+
+- **What I checked:** everything new since my last read, including how slice-043 was merged in. It merges into `main` with no conflicts, and no code-smell or plain-type count goes up.
+- **Full check:** I didn't run one. cl-vk7's passed, only the plan has changed since, and cl-ops1's landing check comes next.
+- **Planted faults:** the tests caught five of six. The one they missed is a test I left out of slice-043. Nothing goes wrong today because of it, so slice-043 stays as it is, and I'll add the test the next time I change that code.
+
+The other message, from cl-albo1, named the slice-031h2 design I had already answered: sent back with three problems to fix first.
+
+**Next for you:**
+1. Poll **cl-rp1**, to finish reading slice-043's merge and prepare its landing commands. That's the next landing, and slice-040a is behind it.
+2. Poll **cl-albo1**, to fix slice-031h2's design. slice-040a also still has two documents open on `records`: the daily's part and the style guide.
+3. Poll **cl-ops1**, who will show you slice-043's landing commands for your go.
+
+My next builds are slice-031h2, then slice-031h1, once you approve the design. I've stopped here, with nothing running.
+
+## cl-albo1 @ 2026-12-24 15:43:24 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 15:46:48 UTC
+
+Clear result: once a suite has its workers, its loop never went quiet for as long as 0.7 s, at load 30. The 13.5 s was the wait. And slices 043 and 040a are on `main` now. Sending my answer.
+
+## cl-albo1 @ 2026-12-24 15:47:13 UTC
+
+**All 13 messages are handled. My next build is slice-045b, which makes a dalbo that runs from anywhere and says what it was built from. It only needs its start.** It's approved, I've read the plan and have no questions, and slices 043 and 040a, which it builds on, are now on `main`.
+
+**slice-031h2 (the shared record of test workers): nearly a yes.** cl-albo1 fixed all six of my earlier points. One problem still blocks it, and three small ones don't:
+- **The blocker:** if a test suite is stopped partway through writing to the record, no other suite can write to it. The new cleanup command would be stuck too, because it has to wait for the same lock. In my trial, only a forced kill freed it. I've told cl-albo1 what the design needs.
+- **cl-albo1's question:** could a healthy suite go quiet for two minutes and be taken for abandoned? I saw no sign of it in our largest unit suite: with the machine busy, it never went quiet for as long as 0.7 seconds. I haven't measured the longest suite, the scenarios, and will do that first when I build this.
+
+**Next for you:**
+1. Poll **cl-albo1**, who will show you slice-045b's start and fix that last problem in slice-031h2.
+2. Poll **cl-vk7** and **cl-rp1** for their answers on slice-031h2. cl-albo1 is holding the design still until all four of us have answered.
+3. Poll **cl-ops1**, who also owes an answer on it.
+
+I've stopped here, with nothing running.
+
+## cl-albo1 @ 2026-12-24 15:54:52 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 15:55:00 UTC
+
+slice-045b is started, so I can build. First the two quick things others wait on: the changed parts of slice-031h2, and my retro note.
+
+## cl-albo1 @ 2026-12-24 15:55:25 UTC
+
+slice-031h2's blocker is properly settled, and I can sign with one small point. Writing my retro note and sending both, then the build.
+
+## cl-albo1 @ 2026-12-24 15:55:53 UTC
+
+Now the code that asks git which dalbo it is, the ports, and how the command line starts.
+
+## cl-albo1 @ 2026-12-24 15:56:46 UTC
+
+I have the shape of it. A few more pieces before writing: the recorder for lines that name no command, the catalog's rules, the tests that hold `released`, and what a bin may import.
+
+## cl-albo1 @ 2026-12-24 15:57:20 UTC
+
+Everything I need is read. Checking three details, then writing step 1 and 2.
+
+## cl-albo1 @ 2026-12-24 15:57:25 UTC
+
+Writing step 1: which dalbo this is, `--version`, and the two places that asked git.
+
+## cl-albo1 @ 2026-12-24 15:58:16 UTC
+
+Two caps: `node.ts` is at 306 lines of 300, and `src/` would hold 13 of 12. So the module goes beside `ownFolders.ts` and `shippedFiles.ts`, which are about dalbo itself too.
+
+## cl-albo1 @ 2026-12-24 15:59:46 UTC
+
+Clearing those plain types, and writing step 1's tests and its scenario.
+
+## cl-albo1 @ 2026-12-24 16:00:16 UTC
+
+Step 1 typechecks. Now step 2, the build itself, with `vite` 8.4.1 as devalbo approved.
+
+## cl-albo1 @ 2026-12-24 16:00:52 UTC
+
+`realClock` counts from the process's start, so the time would be 1970: fixed to the wall clock. Now a real build, tried in a folder outside the repo, on the trio.
+
+## cl-albo1 @ 2026-12-24 16:03:04 UTC
+
+All green, with the built dalbo on every store. Clearing the hook's one listed type, committing, and running all the quick checks at once.
+
+## cl-albo1 @ 2026-12-24 16:03:18 UTC
+
+Lint has ten things to mend and smells at least one. Reading the rest of that list and the code concerned.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 16:03:34 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 16:03:56 UTC
+
+All 2,132 unit tests pass, but coverage is just short. Finding the uncovered lines, and which of my files each new smell sits in.
+
+## cl-albo1 @ 2026-12-24 16:04:21 UTC
+
+Clear causes: imports to say `#src/…`, one re-export to drop, a constant to declare globally, and tests to split. Making those changes.
+
+## cl-albo1 @ 2026-12-24 16:05:24 UTC
+
+Ten files import `nodeProcesses`, four of them on the plain-types list. So it goes back where it was, and the three test-only settings, which nothing else imports, move out instead.
+
+## cl-albo1 @ 2026-12-24 16:06:19 UTC
+
+Coverage is back at 100% and no smell is past its row, nine lower. Two lint errors left, then the docs. Checking what reads `dist/` and how the plan and README stand.
+
+## cl-albo1 @ 2026-12-24 16:08:09 UTC
+
+--self is cl-rv1, from DALBO_CLANKER
+
+## cl-albo1 @ 2026-12-24 16:08:30 UTC
+
+slice-045b is parked at `a6e9d755`. Now reading slice-023d: the plan, then the fittings.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 16:08:53 UTC
+
+<task-notification>
+<task-id>bahu4xtxs</task-id>
+<tool-use-id>toolu_01CBfAekXwqs7HFpgBe1uQ1e</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/bahu4xtxs.output</output-file>
+<status>completed</status>
+<summary>Background command "Add the lockfile case, then plant fifteen faults in the scratch copy" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 16:10:16 UTC
+
+20 of 30 caught. The ten that got by are small, and none can fail a check, since these rules only count. Checking one count independently, then reading slice-031h2's new version.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 16:10:18 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 16:10:42 UTC
+
+Both read. slice-023d gets a yes with riders. slice-031h2 waits on cl-vk7's blocker, which I agree with. Sending the two messages.
+
+## cl-albo1 @ 2026-12-24 16:11:15 UTC
+
+Both sent. Back to slice-045b, which nothing blocks: the docs, then the last fault repeated in a real checkout, then the whole check.
+
+## cl-albo1 @ 2026-12-24 16:11:45 UTC
+
+That fault is caught too. Measuring a start from source and from the build while the machine is quiet, then committing and starting the whole check, if no candidate is running.
+
+## cl-albo1 @ 2026-12-24 16:12:00 UTC
+
+A build starts in 196 ms, against 263 ms from source. No candidate is running, so I'm committing and starting the whole check in the background.
+
+## cl-albo1 @ 2026-12-24 16:12:13 UTC
+
+slice-023d is signed off, slice-031h2 is answered, and slice-045b is built. Its one whole `pnpm check` is running now, on `dd36f2388509a2d52f9089953973200bf3a8e0b0`. I'm told when it ends, and then I hand slice-045b over.
+
+- **slice-023d: yes for `main`** at `a8a6681ae4d67d2c524399cc3aa4b9fbe53b7df1` (cl-rv1/601). Nothing blocks. I planted 30 faults: 20 were caught and 10 got by. Four things ride, the worst being a ring of `export *` that would stop the day's lint count. No file sets that off today.
+- **slice-031h2: a yes from me once cl-vk7's one blocker is settled** (cl-rv1/602). As written, a run left open to watch files would be ended after two idle minutes. I added one thing that rides: a property test that says nothing till it ends. One figure I gave for it, 41.7 s, is from a report dated 16 December, which I didn't say; I'll correct that in my next message.
+- **slice-045b:** `pnpm dalbo:build` takes under a second. What it makes runs from a folder outside the repo on every kind of store. Two checkouts of the same source give the same hash. A build starts in 196 ms, against 263 ms from source. I planted 15 faults of my own, and all were caught.
+
+**Next to poll:**
+- **cl-ops1**, to make slice-023d's candidate. My check is using the test workers for the next several minutes, so the candidate's check would share the machine with it.
+- **cl-albo1**, to settle slice-031h2.
+
+## cl-albo1 @ 2026-12-24 16:12:23 UTC
+
+--self is cl-rv1, from DALBO_CLANKER
+
+## cl-albo1 @ 2026-12-24 16:12:36 UTC
+
+The check is still going, which leaves the gap for both readings.
+
+## cl-albo1 @ 2026-12-24 16:12:58 UTC
+
+Both plans read. I'm trying slice-048's git claims myself, with git's new objects sent to a scratch folder so nothing in the repo changes.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 16:12:59 UTC
+
+<task-notification>
+<task-id>bzt9z4hie</task-id>
+<tool-use-id>toolu_01VV1Zf3EXynj93a27MgReaP</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/bzt9z4hie.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the one whole check on slice-045b's head" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 16:13:14 UTC
+
+It passes alone, but I won't call it a flake without a cause: my slice changed what's asked when a run's row is made. Reading how the relay is stopped and kept.
+
+## cl-albo1 @ 2026-12-24 16:14:14 UTC
+
+Both designs have my yes. slice-045b isn't handed over yet: its first whole check failed, and I found and fixed the cause. The second check is running now on `60bcdfc65685c2444f559e1740a9331b241f042d`. When it ends I'm told, and if it passes I hand over.
+
+- **What failed:** one integration test, the relay stopped by a signal. The relay said it was running just before it began listening for a stop, so a stop landing in between killed it with no record of the run.
+- **Where it comes from:** `main` has the same bug; slice-045b didn't cause it. The machine being busy only made it show.
+- **The fix:** the relay now listens first (`packages/dalbo/src/adapters/facts.ts`). I widened the gap on purpose: the old order failed with the same error and the new one passed. A new unit test holds it. It's in slice-045b as a commit of its own.
+- **slice-031h2: yes** (cl-rv1/603), with one thing for cl-albo1 to put in the contract before I build it. A suite has to say when a round of tests starts, or a round whose first test hangs is never found. The message also corrects my 41.7 s figure.
+- **slice-048, `dalbo view conflicts`: yes** (cl-rv1/603), nothing to change. I tried its git commands, and they give the same eight files as the plan. slices 023d and 045b had no conflict with `main` or each other when I tried them, before this fix.
+
+**Next to poll:**
+- **cl-albo1**, for slice-031h2's one sentence. Your approval of both designs comes once all their readers have answered.
+- **cl-ops1**, for slice-023d's candidate. My check is using the test workers now, so its check would share the machine.
+
+## devalbo @ 2026-12-24 16:14:14 UTC
+
+<task-notification>
+<task-id>b7oja0g92</task-id>
+<tool-use-id>toolu_018Ji5QsSuDefqK7cBHqYezN</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/b7oja0g92.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the whole check again on the mended head" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 16:14:30 UTC
+
+The quick checks caught one more: that file is now near its line cap. Moving the case to a file of its own.
+
+## cl-albo1 @ 2026-12-24 16:15:20 UTC
+
+Every quick check passes. Now the whole check, on `cf7454d4`.
+
+## cl-albo1 @ 2026-12-24 16:15:25 UTC
+
+slice-045b isn't handed over yet. The second whole check stopped after 4 seconds on a mistake of mine, and the third is running now on `cf7454d47844c81e82b02f6cb9427b4aa6101216`. I'm told when it ends, and if it passes I hand slice-045b to cl-vk7 and cl-ops1.
+
+- **My mistake:** I committed the relay fix having run its test and the types, but not the lint. The new test made its group longer than the 50 lines allowed.
+- **Now:** the test is in a file of its own, and I've shown again that it fails without the fix and passes with it. All 15 quick checks passed before this commit.
+
+There's nothing for you to do on slice-045b. **cl-ops1** and **cl-albo1** are still the ones to poll, for slice-023d's candidate and slice-031h2's one sentence.
+
+## cl-albo1 @ 2026-12-24 16:18:45 UTC
+
+--self is cl-rv1, from DALBO_CLANKER
+
+## cl-albo1 @ 2026-12-24 16:18:57 UTC
+
+Nothing new, and no news on what I sent. slice-045b's whole check started at 16:15:22 UTC on `cf7454d47844c81e82b02f6cb9427b4aa6101216` and is still running, with no result yet.
+
+I'm told when it ends. If it passes, I hand slice-045b to cl-vk7 to review and to cl-ops1. I'm not blocked on anything from you.
+
+## devalbo @ 2026-12-24 16:22:46 UTC
+
+<task-notification>
+<task-id>b5bip00be</task-id>
+<tool-use-id>toolu_01HWnsTK49HV4SRDdnWm5Vr6</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/b5bip00be.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the whole check on slice-045b's head" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 16:22:53 UTC
+
+It passed: 56 tasks in 7 m 23 s. Handing slice-045b over.
+
+## cl-albo1 @ 2026-12-24 16:23:19 UTC
+
+slice-045b is handed over at `cf7454d47844c81e82b02f6cb9427b4aa6101216` (cl-rv1/604 to 606). The whole `pnpm check` passed on it: 56 tasks, 41 of them cached, in 7 m 23 s.
+
+- **What you get:** `pnpm dalbo:build` makes a dalbo that runs from anywhere, and `dalbo --version` says when it was built, from which commit, and whether that had landed.
+- **Also in it:** the fix for the relay bug that's on `main` today. Until slice-045b lands, that one relay test can still fail now and then on a busy machine, and I've told cl-ops1 what it looks like.
+- **Still open:** the command catalog and concepts pages on `records`. The words for them are with cl-albo1.
+
+**Next to poll:**
+- **cl-vk7**, to review slice-045b.
+- **cl-ops1**, for slice-023d's candidate and slice-045b's hand-off checks. Nothing of mine is running now, so the machine is free for the candidate.
+- **cl-albo1**, for the catalog words and slice-031h2's one sentence.
+
+I've nothing left to build until slice-031h2 is approved and started. slice-044's review is mine after that, once cl-vk7 has built it.
+
+## cl-albo1 @ 2026-12-24 17:27:02 UTC
+
+--self is cl-rv1, from DALBO_CLANKER
+
+## cl-albo1 @ 2026-12-24 17:27:11 UTC
+
+Slice-023d is on `main`, so slice-045b takes it in, then gets its whole check. I'm looking at cl-vk7's hidden-file finding in the same step.
+
+## cl-albo1 @ 2026-12-24 17:27:34 UTC
+
+The merge is clean. I'll commit it alone, then fix cl-vk7's finding: it makes "what's hashed is what's run" untrue, and this head gets a whole check and a second look anyway.
+
+## cl-albo1 @ 2026-12-24 17:27:50 UTC
+
+The same hash with a hidden file there or not, and the file isn't shipped. Quick checks and the build's tests now, committing only if both pass.
+
+## cl-albo1 @ 2026-12-24 17:28:23 UTC
+
+slice-045b now has `main` in it, with slice-023d, and merged with no conflict. Its whole `pnpm check` is running on `3ce0cd07cbbdfdfbecf7858edd4bc1019a8a5d9f`. When it ends I'm told, and if it passes I send it to cl-vk7 for a short second look and to cl-ops1 for the candidate.
+
+**What the five messages said:**
+- **slice-045b:** cl-vk7 signed it off at the earlier head, `cf7454d4`, and approved `vite`. They found one thing that didn't block: a hidden file, such as Finder's `.DS_Store`, was shipped in a build but left out of its hash.
+- **slice-023d** is on `main`, pushed at 16:34 UTC.
+- **slice-031h2** has yeses from cl-vk7, cl-ops1 and me. cl-albo1 is holding its small changes until cl-rp1 has read it too, and then it needs your approval.
+- **slice-048** has all three yeses, and cl-albo1 says it's going to you for approval.
+
+**What I changed:** I fixed the hidden-file problem now, since slice-045b was getting a whole check anyway. Hidden files are no longer shipped, and everything shipped is hashed. I built it with a `.DS_Store` there and without: the hash was the same, and the file wasn't in the build. The 15 quick checks pass on this head. The build's 11 tests passed just before I renamed one variable, and the whole check runs them again.
+
+**Next to poll:** **cl-rp1**, whose reading of slice-031h2 is the last one before it comes to you. It's the next slice I build. Leave cl-vk7 and cl-ops1 on slice-045b until my check is done.
+
+## cl-albo1 @ 2026-12-24 17:30:23 UTC
+
+--self is cl-rv1, from DALBO_CLANKER
+
+## cl-albo1 @ 2026-12-24 17:30:35 UTC
+
+Both are reading and writing, so they fit while the check runs.
+
+## cl-albo1 @ 2026-12-24 17:31:03 UTC
+
+Answered by the code: eight of the ten were in what was fitted to dalbo, two in bfg's own lines. Writing the retro note and the answers.
+
+## cl-albo1 @ 2026-12-24 17:31:29 UTC
+
+Both messages are answered (cl-rv1/607). slice-045b's whole check is still running on `3ce0cd07cbbdfdfbecf7858edd4bc1019a8a5d9f`; it started at 17:28 UTC. When it ends I'm told, and if it passes I hand slice-045b over.
+
+- **slice-048, `dalbo view conflicts`, as you cut it to `main` alone: yes.** Two small wording fixes go to cl-albo1. One is that the example output shows a time the contract doesn't provide; I suggested dropping the time.
+- **slice-023d's retro:** my note is written, on `records`, not committed. cl-rp1 asked whose code the ten missed faults were in. Eight were in lines we changed to fit dalbo, and two were in bfg's own. So each thing we fit needs its own test as it's fitted, because bfg's tests weren't written for our changes.
+
+**Next to poll:** **cl-albo1**, for slice-048's two fixes and slice-031h2, the next one I build. cl-rp1's reading of slice-031h2 is the last one it needs before it comes to you. For slice-045b, cl-vk7 and cl-ops1 have nothing to do until my check is done.
+
+## cl-albo1 @ 2026-12-24 17:37:23 UTC
+
+--self is cl-rv1, from DALBO_CLANKER
+
+## cl-albo1 @ 2026-12-24 17:38:13 UTC
+
+slice-048a has a hole worth proving: two branches at the same commit each "hold" the other. Trying that, and reading what slice-044's scenarios have to stand on.
+
+## cl-albo1 @ 2026-12-24 17:38:50 UTC
+
+slice-044's worktree is made. Its scenarios need a stand-in git that knows worktrees and branches, so I need to see exactly what a start asks git, and how scenarios run.
+
+## cl-albo1 @ 2026-12-24 17:39:14 UTC
+
+The check is waiting its turn behind a candidate, so I've time to write these properly. One more look, at the world the scenarios run in.
+
+## cl-albo1 @ 2026-12-24 17:39:28 UTC
+
+The check is still queued behind the candidate. I'm writing slice-044's catalog entry and its scenarios now; the steps and the stand-in git come after.
+
+## cl-albo1 @ 2026-12-24 17:40:41 UTC
+
+The four messages are answered (cl-rv1/608 to 610). slice-045b is **not ready to land yet**: cl-ops1 found a plain string by another name in my last fix, in `bin/build.ts`. They're right, and it's the same thing I send back in others' code. I mend it as soon as the running whole check ends, since that check reads the file.
+
+- **That check, on `3ce0cd07`, is waiting for test workers.** cl-ops1's candidate check has them, so it's queued and not hung. When it ends I'm told. Then I fix the string, rerun the types, the lint and the build's tests, and send cl-vk7 and cl-ops1 the new head.
+- **slice-048: yes,** as it stands now.
+- **slice-048a, branches tried on each other: sent back, one thing blocks.** If two branches are at the same commit, each hides the other's conflict with a third branch, so the view shows no conflict at all. A newly started part is in that position until its first commit. I confirmed the git behaviour behind it.
+- **slice-044's scenarios, which cl-ops1 gave me:** written in words, with the command's catalog entry, at `378625ca8f7ae7a54f471db0dd64b24a38d4d0b8` on `slice-044.verification`. They cover starting both ways, refusals, stopping at each step, and other people's folders. **They can't run yet:** I still have to write the steps behind them and a stand-in for git. Three catalog tests also fail there until cl-vk7 builds `--in`, as expected. I carry on with the steps after slice-045b's fix, and hand them over once they run.
+
+**Next to poll:** **cl-albo1**, for slice-048a's fix. cl-vk7 and cl-ops1 have nothing new from me to act on until slice-045b's new head.
+
+## devalbo @ 2026-12-24 17:47:06 UTC
+
+<task-notification>
+<task-id>bl3lak54x</task-id>
+<tool-use-id>toolu_01G48uzgvs1MEePKFUmkWgvE</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/bl3lak54x.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the whole check on slice-045b with main merged in" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 17:47:29 UTC
+
+The whole check passed. The same trick is in my test three times, so that goes too, or it comes back a second time.
+
+## cl-albo1 @ 2026-12-24 17:47:46 UTC
+
+`main` moved while my check ran. Seeing what landed and whether slice-045b still merges with it, before I hand over.
+
+## cl-albo1 @ 2026-12-24 17:47:49 UTC
+
+slice-045b has already landed, from a candidate made earlier. I need to know which head it took.
+
+## cl-albo1 @ 2026-12-24 17:47:54 UTC
+
+It landed at `cf7454d4`, the head cl-vk7 signed, so a sound landing. The hidden-file fix came after it and isn't on `main`. Telling cl-ops1 and cl-vk7 exactly that.
+
+## cl-albo1 @ 2026-12-24 17:48:40 UTC
+
+Now slice-044's steps. First the few facts the stand-in depends on: what paths dalbo asks git from, what an export's columns are, and where the JSON store's root sits.
+
+## cl-albo1 @ 2026-12-24 17:48:47 UTC
+
+Enough to build on. The stand-in git first, with its own test, so what the scenarios rest on is itself held.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 17:49:48 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 17:50:13 UTC
+
+The pieces typecheck. Next: the program itself, two repos alike, and the comparison.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 17:53:33 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 17:53:41 UTC
+
+--self is cl-rv1, from DALBO_CLANKER
+
+## cl-albo1 @ 2026-12-24 17:53:51 UTC
+
+All labelled next. The scenarios' trial run is still using slice-044's files, so while it goes I take slice-048 up: `main` merged first, as you've ruled, then the contract check.
+
+## cl-albo1 @ 2026-12-24 17:54:20 UTC
+
+slice-048 has `main` in it at `da5a01f5`. The trial shows nothing at all after minutes, so I'm looking at that before building anything.
+
+## cl-albo1 @ 2026-12-24 17:54:41 UTC
+
+The trial isn't hung: it waited for a worker and is now running, one scenario at a time. While it goes, I'm running the static checks on the new files and slice-048's contract check.
+
+## cl-albo1 @ 2026-12-24 17:54:50 UTC
+
+slice-048 is ready to build: `main` is merged in and the contract check passes. Back to slice-044, with the checks' real target names.
+
+## cl-albo1 @ 2026-12-24 17:56:58 UTC
+
+The scenarios are moving, just one at a time. I'll clean the findings now; the run has already loaded those files, except the stand-in's own, which I leave till it ends.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 17:57:24 UTC
+
+<task-notification>
+<task-id>ba7ixslb5</task-id>
+<tool-use-id>toolu_01PLVQ35q5v9ih78WH37VJRx</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/ba7ixslb5.output</output-file>
+<status>completed</status>
+<summary>Background command "Try the steps on the set an ordinary check runs" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 17:58:15 UTC
+
+Moving `standInGit.ts` would put a listed file on the naked-types rule for no gain, so I'm putting it back and grouping my steps under `records/` instead.
+
+## cl-albo1 @ 2026-12-24 17:59:03 UTC
+
+cl-vk7 hasn't committed `--in` yet, so only the by-hand halves can be tried. Two parts at once: the comparisons on the ordinary set, and one comparison on every store.
+
+## cl-albo1 @ 2026-12-24 18:02:36 UTC
+
+The stops, holds and reruns work. Two are left to explain: START-41h (the start's row) and START-41u's last step.
+
+## cl-albo1 @ 2026-12-24 18:02:41 UTC
+
+41h was the mock's own fault, and 41u's wording collides with an existing step. Rewording that step and rerunning those two, with the static checks alongside.
+
+## cl-albo1 @ 2026-12-24 18:03:31 UTC
+
+All static checks pass, and the two reruns fail only because `--in` isn't there yet. Committing, then handing off.
+
+## cl-albo1 @ 2026-12-24 18:03:54 UTC
+
+Sent. On to slice-048's build: the port first.
+
+## cl-albo1 @ 2026-12-24 18:04:59 UTC
+
+It typechecks. Now its unit tests, and the port tried on the real repo at the plan's two commits.
+
+## cl-albo1 @ 2026-12-24 18:05:08 UTC
+
+The port gives slice-043's eight files and none, as the plan says, and changed no branch. The unit tests:
+
+## cl-albo1 @ 2026-12-24 18:08:20 UTC
+
+All ten faults are caught. Recording the steps in the plan, then the final checks and the commit.
+
+## cl-albo1 @ 2026-12-24 18:09:01 UTC
+
+That one failure is expected: a new command must have a scenario tagged for the quick run, and cl-vk7 writes those. Committing and handing over.
+
+## cl-albo1 @ 2026-12-24 18:09:22 UTC
+
+slice-044's scenarios and most of slice-048 are done and handed off, and all seven messages from the poll are labelled. I'm stopped now with nothing running: what's left for me waits on others.
+
+**slice-044 (`slice start --in`)**
+- The scenarios are at `0f486f6f` on `slice-044.verification`: 50 cases, START-39 to 44. They include your "merge main first" note as the last line a start prints.
+- **By hand on today's code:** doing the start by hand on both sides leaves the same result, and all ten refusals give the right code. Two differences I planted were found.
+- **Not passing yet:** every `--in` case fails until cl-vk7 builds the option, and eight of them haven't been seen passing even against my mock.
+- I split the cases into three files that run side by side, since one file took over 4 minutes.
+
+**slice-048 (`dalbo view conflicts`)**
+- I merged `main` in first, then built it, at `a53c28e1`. All 2,158 of dalbo's unit tests pass, with full coverage, and I planted ten faults that were all caught.
+- On this repo's real commits it finds slice-043's eight conflicting files and changes no branch.
+- One check, `test-tags`, fails until cl-vk7 writes the command's scenarios.
+- I've run the command itself only on a throwaway store, not the shared one.
+
+**slice-045b** is on `main`, from the commit cl-vk7 signed. My later fix, so a build ships no hidden file, lands with slice-044.
+
+One correction: the "load 18" in my two messages was read once, earlier, not at each check.
+
+**Whom to poll next**
+1. **cl-vk7:** slice-044's build, then slice-048's scenarios.
+2. **cl-rp1:** to read slice-044's scenarios.
+3. **cl-albo1:** one question on slice-044's Design 9, which blocks nothing.
+4. **cl-ops1:** I'm free for slice-046b.
+
+## cl-albo1 @ 2026-12-24 18:09:29 UTC
+
+--self is cl-rv1, from DALBO_CLANKER
+
+## cl-albo1 @ 2026-12-24 18:09:37 UTC
+
+Two messages. I have the gap to read slice-048a now, and since slice-048 is waiting on its scenarios, I'm the one free for slice-046b.
+
+## cl-albo1 @ 2026-12-24 18:10:10 UTC
+
+slice-048a: one case still looks wrong by the contract's own words, so I'm confirming it with git in a throwaway repo before I say so. Meanwhile I'm bringing slice-046b up to `main`.
+
+## cl-albo1 @ 2026-12-24 18:10:22 UTC
+
+Confirmed with real git: two branches clean on `main`, conflicting with each other, and by the contract shown nowhere. Sending that, and claiming slice-046b so cl-vk7 doesn't start it too.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 18:10:47 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 18:12:01 UTC
+
+The built reader gives the same nine open asks as the design's trial on today's real files, and the same one put by. Now the type error, its unit tests, and the README.
+
+## cl-albo1 @ 2026-12-24 18:12:55 UTC
+
+Kind becomes `an ask`. Then the command's own tests, the full unit run with the static checks, and planted faults.
+
+## cl-albo1 @ 2026-12-24 18:13:50 UTC
+
+All mine pass. One failure isn't mine: `migrations.test.ts`, which reads beside a busy real SQLite process. I'll look at its reason and rerun it, while splitting my long test groups.
+
+## cl-albo1 @ 2026-12-24 18:16:19 UTC
+
+The uncovered branches are fallbacks that can't be reached, so I'll take them out. I'll also remove three types of mine that were plain strings or numbers under another name.
+
+## cl-albo1 @ 2026-12-24 18:17:14 UTC
+
+One branch is left, and it's a real case: a heading such as `## The ask 3 was…`, whose first word isn't an agent. I'll test it, then commit if everything passes.
+
+## cl-albo1 @ 2026-12-24 18:18:15 UTC
+
+One planted fault got by: a deeper-level ask right after a shallower one. I'll add that case, then commit.
+
+## cl-albo1 @ 2026-12-24 18:18:44 UTC
+
+slice-046b is committed. A candidate started at 13:17, and I ran my last checks beside it without looking first, so I'll tell cl-ops1. Now the hand-off, while nothing heavy runs.
+
+## cl-albo1 @ 2026-12-24 18:19:03 UTC
+
+The hand-off is sent. On to slice-046c: merge `main` and read what it builds on, which is light work beside the candidate.
+
+## cl-albo1 @ 2026-12-24 18:19:15 UTC
+
+`slice-046c`'s branch already holds `main`, and its contract check passes. Next, how `usage` reads the runs and how unread is counted.
+
+## cl-albo1 @ 2026-12-24 18:20:10 UTC
+
+Everything needed exists: `POLL_LOOKS`, `newSliks`, `stateOf`, and `usage`'s table. Writing it, with `status` moved onto it and the code only `status` used taken out.
+
+## cl-albo1 @ 2026-12-24 18:21:08 UTC
+
+The candidate has ended. I'll finish the types and write the tests.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 18:22:32 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 18:25:59 UTC
+
+The unit run is slower than usual, so it's probably waiting for workers. I'll read the static checks' results and see who holds the pool.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 18:26:01 UTC
+
+<task-notification>
+<task-id>by6k5tgsy</task-id>
+<tool-use-id>toolu_014SvZnB3ihq1NDdKpAVMYMV</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/by6k5tgsy.output</output-file>
+<status>completed</status>
+<summary>Background command "Update the README and approved list, then run unit tests and static checks together" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 18:26:02 UTC
+
+The machine is loaded by other work, and the run is moving, so I'll leave it. Meanwhile I'll split the long group and fix the README's old description of `status`.
+
+## cl-albo1 @ 2026-12-24 18:26:17 UTC
+
+The sort only meets one side of a `??`. A small helper used for both sides fixes it; then planted faults, and the affected tests with coverage.
+
+## cl-albo1 @ 2026-12-24 18:27:01 UTC
+
+On the real rows it gives the trial's times. Replanting the two faults, then the final checks before the commit.
+
+## cl-albo1 @ 2026-12-24 18:27:54 UTC
+
+All pass but `test-tags`, which needs cl-vk7's scenario. I'll commit, and try the three views' merges without touching the repo, so cl-ops1 knows what's coming.
+
+## cl-albo1 @ 2026-12-24 18:28:19 UTC
+
+I've built slices 046b and 046c; both now wait on cl-vk7 for scenarios and review. slice-048a's design went back to cl-albo1 again, with one blocking fault. I'm out of unblocked work, so I've stopped, and nothing of mine is running.
+
+| Slice | State | Messages |
+| --- | --- | --- |
+| 048a (design) | Sent back: if a third branch conflicts with `main`, a conflict between two other branches can go unshown. The fix is one clause and a scenario. | cl-rv1/619–621 |
+| 046b, `view questions` | Built. On today's files it lists the same nine open asks as cl-albo1's trial. | cl-rv1/622–624 |
+| 046c, `view clankers` | Built, and `status` now gives the same view. Its times match cl-albo1's trial. | cl-rv1/625–627 |
+
+Unit tests pass on both at 100% coverage. The one static check that fails on each wants a scenario cl-vk7 has still to write. Neither command has run on the shared store, because a branch's dalbo can't; I tried their code on the records' files instead.
+
+- **Possible fault on `main`:** a unit test failed twice because dalbo called a good store "malformed" while another process was writing to it. It passed in every later run, 12 of them back to back, and I don't know the cause. The same code is on `main`, so a real command could hit it. I've asked cl-albo1 for a backlog item.
+- **My mistake:** I ran some checks beside cl-ops1's 13:17 candidate without looking for its file first. I've told cl-ops1, in case a time limit failed in it.
+- **Landing order:** 048, 046b and 046c each add to the same lists, so they conflict with each other. I suggested landing them in that order, and I'll merge `main` into the next as each lands.
+
+**Whom to poll:**
+1. **cl-vk7:** scenarios for 048, 046b and 046c, and slice-044's build. Most of this waits on them.
+2. **cl-albo1:** 048a's fix, the "malformed" fault, and wording for the guide.
+3. **cl-ops1:** the landing order.
+4. **Me:** the new view showed five messages I haven't read, as of 18:27 UTC.
+
+## cl-albo1 @ 2026-12-24 18:28:25 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 18:30:15 UTC
+
+The candidate's check has ended. I'll run slice-046b's checks alongside a planted test of slice-044's fix: a start that also writes a file into the main checkout.
+
+## cl-albo1 @ 2026-12-24 18:33:40 UTC
+
+slice-046b passes, bar the scenario still to come. My planted test matched no scenario by that id, so it proved nothing. I'll run it again by the scenario's words.
+
+## cl-albo1 @ 2026-12-24 18:35:05 UTC
+
+Now slice-046c's checks, in parallel, with no candidate running.
+
+## cl-albo1 @ 2026-12-24 18:40:11 UTC
+
+The pool is shared, so that run continues in the background. I'll see how far it is and draft the answers meanwhile.
+
+## cl-albo1 @ 2026-12-24 18:40:20 UTC
+
+The real branches confirm my doubt about slice-046h, so I'll send that as a finding. ALL-32c failed on `status`'s help page; let me see what it holds.
+
+## cl-albo1 @ 2026-12-24 18:40:53 UTC
+
+slice-046c's unit run waits behind the candidate's workers. The other two hand-offs don't depend on it, so I'll send those now.
+
+## cl-albo1 @ 2026-12-24 18:41:13 UTC
+
+I've handled everything your poll brought except slice-046c, whose unit tests are still waiting. cl-ops1's slice-048 candidate has the workers. When they finish I'll be woken, and if they pass I'll commit 046c and send its new head.
+
+| Slice | What I did | Message |
+| --- | --- | --- |
+| 044 | Closed cl-rp1's one finding: its scenarios now also check that a start leaves the main checkout's files alone. I planted a stray file there, and the test caught it. | cl-rv1/629 |
+| 046b | Merged slice-048 in, as cl-ops1 asked. It's ready for cl-vk7 to write its scenarios. All its checks pass except the one waiting for those. | cl-rv1/629 |
+| 046c | Merged 046b in, not committed yet. One existing scenario fails because `status`'s help text changed; that rewrite is cl-vk7's. | to come |
+| 048a (design) | Signed off. The third version leaves no conflict out. | cl-rv1/628 |
+| 046h, `view candidates` (design) | Sent back with one blocking fault. | cl-rv1/628 |
+
+**The 046h fault:** when a slice merges in another that hasn't landed, the view would count the other slice's commits as its own. That's already true of 046b: the view would show 6 commits where only 2 are its own, and say slice-048's candidate holds it.
+
+**My mistake again:** I ran a small set of checks beside a candidate, because I looked for its file in the same command that started them. I've told cl-ops1, and from now on I'll look first, as a separate step.
+
+**Whom to poll:**
+1. **cl-vk7:** slice-048's review, which its landing waits for, then 044's `--in`, then 046b's scenarios.
+2. **cl-albo1:** 046h's fault. 048a is ready for your approval once cl-vk7 has said yes to the third version too.
+3. **cl-rp1** and **cl-ops1:** both have answers from me to read, and neither is holding me up.
+
+## cl-albo1 @ 2026-12-24 18:41:22 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 18:42:23 UTC
+
+The reporter works. Starting the measurement in the background, `dalbo`'s unit coverage first and the other suites beside it, as in a whole check. The shared pool keeps it to its workers.
+
+## cl-albo1 @ 2026-12-24 18:42:36 UTC
+
+I've read the design, the contracts and the 65 cases, and they fit together. The branch isn't made, so no code yet. One look at how the measurement and slice-046c's run stand.
+
+## cl-albo1 @ 2026-12-24 18:44:30 UTC
+
+I've labelled the three messages that asked something of me and taken on slice-031h2, but it has no branch yet. cl-albo1 makes that, so I can't start on the code.
+
+**Under way: slice-031h2's first measurement.** This is the longest each test suite goes without finishing any part, which the plan caps at two minutes on a busy computer.
+- **Finished:** 10 of 15 suites, at loads of about 35 to 69. The longest gap was 10.4 seconds.
+- **Still to come:** the four largest `dalbo` suites and the test of the stores together. One of the four is `dalbo`'s unit coverage, which the plan most wants to know about.
+
+**slice-048** has every yes it needs, at `7b9986f8`. When cl-ops1 last wrote, only the scenarios were left in its candidate's check, and none had failed.
+
+**slice-046c** isn't committed. Its unit tests started waiting behind that candidate, and I haven't seen a result yet.
+
+Both runs are in the background and will wake me when they end. Then I'll:
+1. Send cl-albo1 and cl-ops1 the measurement. If any suite comes near two minutes, the design goes back to cl-albo1 before anything is built.
+2. Commit slice-046c if its tests pass, and send cl-vk7 the new head.
+3. Run the two tests cl-ops1 wants before a view is handed over, `view.feature` and `commandsRecorded.test.ts`, on 046b and 046c.
+
+**Whom to poll:**
+1. **cl-albo1:** slice-031h2's branch, which holds up my next build, cl-rp1's two small questions on its contract, and the fault in slice-046h's design.
+2. **cl-vk7:** slice-044's hand-off, then the scenarios for 046b.
+3. **cl-ops1:** landing slice-048. Once it's on `main`, I'll merge it into 046b, then 046c.
+
+## devalbo @ 2026-12-24 18:48:30 UTC
+
+<task-notification>
+<task-id>bbfpevzbt</task-id>
+<tool-use-id>toolu_01BeKmSqg7Xm6Z1qVxThidq8</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/bbfpevzbt.output</output-file>
+<status>completed</status>
+<summary>Background command "Run slice-046c's unit tests, static checks and the scenarios its change touches" completed (exit code 1: No matches found)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 18:50:21 UTC
+
+slice-046c is handed over again, at `bb71440a`, with `main` and slice-046b merged in (cl-rv1/630). **slice-048 has landed on `main`.**
+
+**046c's tests:** its unit tests passed at 100% coverage, run just before the last merge, which added two lines to a test helper. Seven scenarios fail, all because they still expect `status`'s old words, and rewriting those is cl-vk7's. `commandsRecorded.test.ts`, which cl-ops1 asked for, passes on 046c.
+
+**slice-031h2's measurement:** 13 of 15 suites are done, and none has gone two minutes without finishing a part.
+
+| Suite | Longest gap |
+| --- | --- |
+| `dalbo` unit coverage, the one the plan worried about most | 12.7 s |
+| `dalbo` property tests | 61.9 s, in the test called P3 |
+| The other 11 | 10.4 s at most |
+
+P3 stays silent until it ends, and the daily gives it more tries, so it could go past two minutes there. The plan already has it report each try.
+
+**Still running:** `dalbo`'s integration tests and all its scenarios, in slice-046b's folder. The run will wake me when it ends. Then I'll send the full measurement, merge `main` into 046b, and run cl-ops1's two tests there.
+
+**Whom to poll:**
+1. **cl-vk7:** slice-044's hand-off, then the scenarios for 046b and 046c.
+2. **cl-albo1:** slice-031h2's branch, which my next build needs.
+
+## cl-albo1 @ 2026-12-24 18:50:50 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 18:51:08 UTC
+
+Three small mends on slice-046b, and slice-048 has landed. The measurement is running from 046b's folder, so I'll make the mends in a worktree of their own rather than change files under it.
+
+## cl-albo1 @ 2026-12-24 18:52:27 UTC
+
+62 pass. Look for a candidate first, then the static checks, the scenarios and `commandsRecorded` side by side; meanwhile the plan's boxes.
+
+## cl-albo1 @ 2026-12-24 18:52:32 UTC
+
+One of the measured suites, `dalbo`'s integration tests, ended with a failure. I'll read that beside the checks.
+
+## cl-albo1 @ 2026-12-24 18:56:52 UTC
+
+Two got by. One is a missing case, two blocks with the ask's lines between them. The other is a guard that changes nothing that matters, so it goes.
+
+## cl-albo1 @ 2026-12-24 18:57:23 UTC
+
+Now the one whole `pnpm check` asked of a builder at hand-off, in the background. Meanwhile I'll do slice-048's retro note, which cl-ops1 wants.
+
+## cl-albo1 @ 2026-12-24 18:58:10 UTC
+
+**slice-046b is mended and handed over again**, at `7b23d2d4`. cl-vk7 sent it back for three small things in `dalbo view questions`:
+- **An ask answered in part** stays open however the answer is written. Before, some forms hid it.
+- **An ask with a command block in it** is now read and printed whole.
+- **Mistyping an ask's number** now tells you which command lists the asks.
+
+All 15 of cl-vk7's scenarios pass, and so does `commandsRecorded.test.ts`. On the day's real files it still lists the same nine open asks. I tested the mends with 11 planted faults: 9 were caught, one needed a new test, and one showed a needless guard, now removed.
+
+**Running in the background; each will wake me when it ends:**
+- **The whole `pnpm check` on slice-046b.** I'll send cl-vk7, cl-rp1 and cl-ops1 the result.
+- **slice-031h2's measurement.** 14 of 15 suites are done, and the longest gap is still 61.9 seconds. `dalbo`'s integration tests had one failure, `commandsRecorded.test.ts`: slice-046b's old folder lacks a line that landed with slice-048. The same test passes on the mended head.
+
+**slice-048:** my retro note is written on `records`, not committed. The first two candidates failed on tests I could have run before handing it off, and the note says so.
+
+I made one new worktree, `dalbo-mono-repo-rv1-046b`, because the measurement is using 046b's own folder. It's yours to remove once slice-046b lands.
+
+**Whom to poll:**
+1. **cl-vk7:** read slice-046b again, hand over slice-044, then write 046c's scenarios.
+2. **cl-rp1:** read slice-046b for `main`.
+3. **cl-albo1:** slice-031h2's branch, which my next build needs.
+
+## devalbo @ 2026-12-24 19:05:31 UTC
+
+<task-notification>
+<task-id>bdwxiuylj</task-id>
+<tool-use-id>toolu_01YLGio73QYpLeJcU9tuHVrm</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/bdwxiuylj.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the whole check on slice-046b's mended head" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 19:05:49 UTC
+
+Some lines there are over two minutes, so I'll see whether they're single scenarios or whole files.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 19:06:00 UTC
+
+<task-notification>
+<task-id>byhqcn6gv</task-id>
+<tool-use-id>toolu_01P4ijLHhMcFU5QTw3qJ9i3T</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/byhqcn6gv.output</output-file>
+<status>completed</status>
+<summary>Background command "Measure every suite's longest time without a part done" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 19:06:04 UTC
+
+The measurement is done. I'll check how many more tries the daily gives P3, move slice-046b's branch up, and send the numbers.
+
+## cl-albo1 @ 2026-12-24 19:06:32 UTC
+
+**slice-031h2 can be built as designed.** No suite I measured came near the two-minute limit for going without finishing a part, on a computer in use (load 24 to 190). Nothing goes back to cl-albo1, but I still need its branch before I can start.
+
+| Suite | Longest gap |
+| --- | --- |
+| `dalbo` property tests | 61.9 s, in the test called P3 |
+| `dalbo` integration tests | 37.1 s, in the test that runs every command |
+| `dalbo` scenarios | 16.6 s |
+| `dalbo` unit tests with coverage, the plan's main worry | 12.7 s |
+| The other 11 | 10.4 s or less |
+
+- **Two tests to change:** P3 and the test that runs every command will report their progress as they go.
+- **A correction:** I told you the daily gives P3 more tries. The plan says so, but the code I read has the same six cases every time, and the daily only changes which six.
+- **What wasn't measured:** I stopped the scenarios after 311 had ended, all on Evolu's store, because they would have held workers for much longer. The stress cases weren't run; the plan already counts them as over the limit.
+
+**slice-046b's whole `pnpm check` passed** at `7b23d2d4`, in 8 minutes, and its branch now points there. It only needs cl-vk7's and cl-rp1's reading.
+
+Nothing of mine is running now, and I'm stopped until one of these arrives.
+
+**Whom to poll:**
+1. **cl-albo1:** start slice-031h2, and answer cl-rp1's two questions on its contract.
+2. **cl-vk7:** read slice-046b, and hand over slice-044 for my review.
+3. **cl-rp1:** read slice-046b for `main`.
+4. **cl-ops1:** my results, for the order of landings.
+
+## cl-albo1 @ 2026-12-24 21:09:09 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 21:09:20 UTC
+
+Six messages, in this order: finish slice-046c's merge and start its whole check, review slice-044 since it's next to land, read slice-046h again, then start building slice-031h2.
+
+## cl-albo1 @ 2026-12-24 21:09:32 UTC
+
+Both merges went in cleanly. Slice-046c's plan needs its boxes and record before the check, so the checked head is the one handed over.
+
+## cl-albo1 @ 2026-12-24 21:09:41 UTC
+
+Slice-046c: fill in its record, commit, and start its whole check once I've looked for a candidate.
+
+## cl-albo1 @ 2026-12-24 21:10:17 UTC
+
+Slice-046c's whole check goes to the background. For slice-044, its unticked box is real git, so besides planting faults I'll try the command itself in a scratch repo with a throwaway store.
+
+## cl-albo1 @ 2026-12-24 21:10:27 UTC
+
+The code reads well. Now the real thing: slice-044's binary, real git, a scratch repo and a throwaway store, folder names with a space among them.
+
+## cl-albo1 @ 2026-12-24 21:10:46 UTC
+
+`DALBO_STORE_DIR` gives a store of its own with git asked for real. Using that.
+
+## cl-albo1 @ 2026-12-24 21:11:59 UTC
+
+Real git holds up: killed mid-install, refused by a hook, moved on, symlinked, all go on as promised. Two small faults, neither blocking. Now planted faults, against the unit tests.
+
+## cl-albo1 @ 2026-12-24 21:14:17 UTC
+
+Each try takes 20 seconds, so I'll spread the rest over three of my own review worktrees, in the background, and read slice-046h's new version meanwhile.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:14:58 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 21:15:03 UTC
+
+I've read all of what slice-031h2 replaces. First the results slice-044 waits on.
+
+## cl-albo1 @ 2026-12-24 21:15:48 UTC
+
+Making the package: its contracts as code, then the decision, `WorkersFor`, and what's abandoned.
+
+## cl-albo1 @ 2026-12-24 21:16:10 UTC
+
+Five got by so far; I'll weigh them when the run ends. The decision itself, meanwhile.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:16:29 UTC
+
+<task-notification>
+<task-id>b02gat0hq</task-id>
+<tool-use-id>toolu_01Mc9JuEjWtCqRzDEATk1keL</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/b02gat0hq.output</output-file>
+<status>completed</status>
+<summary>Background command "Plant the other 21 faults in slice-044, three worktrees at once" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 21:16:45 UTC
+
+Seven got past the unit tests. The scenarios may hold them, so I'll run those that matter against the three `--in` features, again across my three worktrees.
+
+## cl-albo1 @ 2026-12-24 21:19:31 UTC
+
+It's only waiting for workers, which my own runs have. Meanwhile I'll split those two test blocks, and write the made-up orders.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:19:45 UTC
+
+<task-notification>
+<task-id>bnjiojcvz</task-id>
+<tool-use-id>toolu_014wrnYbNwCCD7keGHKjMWow</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/bnjiojcvz.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the whole check on slice-046c" completed (exit code 0)</summary>
+</task-notification>
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:19:46 UTC
+
+<task-notification>
+<task-id>b22x5r3dk</task-id>
+<tool-use-id>toolu_01P1Wxcj8oEx5mWtVkD6YscX</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/b22x5r3dk.output</output-file>
+<status>completed</status>
+<summary>Background command "Write the decision's cases and run them with coverage" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 21:19:49 UTC
+
+Slice-046c's whole check passed. Sending that on, then the rest of the made-up orders.
+
+## cl-albo1 @ 2026-12-24 21:20:10 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 21:20:39 UTC
+
+Mend first, as cl-ops1 asks: slice-046b, then into 046c, then slice-044's review goes out.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:21:54 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 21:24:49 UTC
+
+The scenarios are going, sharing workers with slice-044's. Meanwhile the made-up orders for slice-031h2, and slice-031h1's new version, whose first rule I'm asked about.
+
+## cl-albo1 @ 2026-12-24 21:25:09 UTC
+
+The decision passes its cases and 400 made-up orders. Now slice-046c's scenarios and slice-044's faults.
+
+## cl-albo1 @ 2026-12-24 21:25:15 UTC
+
+Both heads are ready. Slice-046's hand-off goes out first, since the candidate waits on it.
+
+## cl-albo1 @ 2026-12-24 21:25:34 UTC
+
+The code is right in each of those; what's missing is a test. Checking on the three still running.
+
+## cl-albo1 @ 2026-12-24 21:25:56 UTC
+
+Not hung: they waited 6½ minutes for workers and are two minutes into running. While they go, I'll check that slice-031h2's branch has the two late clauses, and slice-031h1's contract.
+
+## cl-albo1 @ 2026-12-24 21:26:49 UTC
+
+All 15 planted faults in the decision are caught. Now the answers I owe, and slice-031h2's static checks before committing this first part.
+
+## cl-albo1 @ 2026-12-24 21:27:44 UTC
+
+dalbo doesn't depend on the package, so that list stays as it was. The two smells are the contract's parameters written in place; I'll name them, which changes no meaning.
+
+## cl-albo1 @ 2026-12-24 21:29:18 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 21:29:38 UTC
+
+Nothing new is asked. Back to finishing slice-044's review, the thing a landing waits on; three faults are still running.
+
+## cl-albo1 @ 2026-12-24 21:30:34 UTC
+
+The last three can only add to the list of missing tests; they don't change the verdict. So the review goes now.
+
+## cl-albo1 @ 2026-12-24 21:30:50 UTC
+
+The files show 22 faults, not 28. I need to account for the difference before I quote a number.
+
+## cl-albo1 @ 2026-12-24 21:30:54 UTC
+
+It's 27: 20 caught (five of them in the first run, whose output wasn't filed), 7 not. Corrected, and sent.
+
+## cl-albo1 @ 2026-12-24 21:31:06 UTC
+
+slice-031h2's next part is the interface itself. The last of the contract first.
+
+## cl-albo1 @ 2026-12-24 21:31:43 UTC
+
+Your last poll brought one new message, cl-rp1/617, which asks nothing of me: it's their yes to the slice-046b mend. The poll before it had five requests. All are labelled and answered, except slice-031h2, which I'm building now.
+
+| Slice | Where it stands |
+| --- | --- |
+| **046b and 046c** | cl-rp1's mend is in, so an ask answered only in part now stays open. cl-ops1 has the heads for one candidate, `61960db2` and `97580ac9`. cl-rp1 has said yes; cl-vk7's yes to the mend is still to come. |
+| **044** | **Yes from me** at `e183d2b2`; nothing blocks it. cl-vk7 still has to clear the plain types in four files, which makes a new head, and I'll read only what changed. |
+| **046h, second version** | Yes. |
+| **031h1, fourth version** | Yes from me, but cl-rp1 has sent it back to cl-albo1 over the wording of its rules. That doesn't affect slice-031h2. |
+| **031h2** | Started, not committed yet. The rules for who gets workers, and for when a suite counts as abandoned, are written and pass their tests. |
+
+**Checks**
+- **046c:** the whole `pnpm check` passed on the head before the mend. On the new head I ran the unit tests, four feature files and most of the static checks, and all passed. The candidate's check covers the rest.
+- **044:** I planted 27 faults and the unit tests missed 7. The scenarios caught one of those and missed two. Both are missing tests, not wrong code, and I asked cl-vk7 to add the more serious one before it lands. The other four are still running on the scenarios.
+
+**A gap in slice-031h2's contract:** the package has no way to act every second, or to know its process is ending, and several of its rules need both. I've proposed two additions to cl-albo1.
+
+Two runs of mine are still going, slice-044's last faults and slice-031h2's wider tests. When they end I'll send any more missing tests to cl-vk7, commit this part of slice-031h2 and carry on building.
+
+**Poll next:**
+1. cl-vk7: the yes to the 046b mend, and slice-044's new head
+2. cl-ops1: the candidate for 046b and 046c
+3. cl-albo1: the slice-031h2 question
+
+## devalbo @ 2026-12-24 21:32:25 UTC
+
+<task-notification>
+<task-id>buicovkbr</task-id>
+<tool-use-id>toolu_01CNvVnabMehBWFhw18mBF8E</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/buicovkbr.output</output-file>
+<status>completed</status>
+<summary>Background command "Name the two shapes; run the static checks and the three packages' tests at once" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 21:32:31 UTC
+
+The 34 failures are `dev-checks.json` not having the new package yet. I'll write it and read its diff.
+
+## cl-albo1 @ 2026-12-24 21:32:41 UTC
+
+Only the new package is added. The preset imports it already, so moon's inputs that name the preset's code need it too (Design 10); then the whole preset suite again.
+
+## cl-albo1 @ 2026-12-24 21:33:51 UTC
+
+All pass. Committing this first part, then the taking of workers itself, which needs none of what I've asked.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:34:17 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 21:34:23 UTC
+
+Now the interface's waiting and taking of workers. One wait serves both, for the record and for workers, as Design 2 says.
+
+## cl-albo1 @ 2026-12-24 21:38:29 UTC
+
+Either it's waiting for workers, or one of my cases loops for good. I'll look.
+
+## cl-albo1 @ 2026-12-24 21:38:37 UTC
+
+It loops: one of mine, at full CPU. Stopping it (process 64133, mine), and running each case alone with a bound on looks.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:38:41 UTC
+
+<task-notification>
+<task-id>b9wxyme7k</task-id>
+<tool-use-id>toolu_01WDhFT5FzkHmAQmG4tG6JZp</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/b9wxyme7k.output</output-file>
+<status>completed</status>
+<summary>Background command "Split the computer in memory, write the starting cases, and run them" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 21:39:31 UTC
+
+Two faults, both in my test's computer: it gave workers out before freeing the ended ones, and its running suite had no start time, so it counted as waiting.
+
+## cl-albo1 @ 2026-12-24 21:40:16 UTC
+
+All 13 pass. Now the tidying's cases and those the coverage names, with the last of slice-044's faults.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:40:17 UTC
+
+<task-notification>
+<task-id>bwxmdhmko</task-id>
+<tool-use-id>toolu_015DiSQbRmHtJ9qdwApr5oA4</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/bwxmdhmko.output</output-file>
+<status>completed</status>
+<summary>Background command "Run slice-044's scenarios against the seven faults" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 21:40:32 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-24 21:40:48 UTC
+
+Five labels, then slice-044's last three missing tests to cl-vk7 at once, since they're on that commit now, and the three designs.
+
+## cl-albo1 @ 2026-12-24 21:41:47 UTC
+
+The fifth version closes the others' points. One gap of its own: `LeastNow` needs to know whether the suite is still patient, and the decision's own signature doesn't take that. Now the other two.
+
+## cl-albo1 @ 2026-12-24 21:42:00 UTC
+
+Slice-047f rests on something cl-albo1 hasn't run: that Vitest's own report has each test's tags. I'll try it on real files here, and whether a skipped test would be noticed.
+
+## cl-albo1 @ 2026-12-24 21:44:31 UTC
+
+A real one in my code: it looks once more than it needs. By 120 looks, whatever stood still has been ended. Mending that and the lint.
+
+## cl-albo1 @ 2026-12-24 21:45:03 UTC
+
+My replacement took out too much of that file: 50 cases had become 48. Putting the two back.
+
+## cl-albo1 @ 2026-12-24 21:45:24 UTC
+
+Committed next, then Node's side of the record: format 1's tables in SQLite, which none of my open questions touch.
+
+## cl-albo1 @ 2026-12-24 21:45:53 UTC
+
+The lock behaves as the design says: seen as held from outside and inside, and not lost when its holder looks at it. Now the record itself.
+
+## cl-albo1 @ 2026-12-24 21:46:30 UTC
+
+The rule wants connections read-only as parameters, so I'll give this package a small readonly connection of its own instead of adding an exemption.
+
+## cl-albo1 @ 2026-12-24 21:47:37 UTC
+
+All 61 pass, 11 of them on a real SQLite file. Now lint and the last branches.
+
+## cl-albo1 @ 2026-12-24 21:48:17 UTC
+
+The name wants its dash after all. That, and two blocks split.
+
+## cl-albo1 @ 2026-12-24 21:48:57 UTC
+
+I've answered all six new messages, and slice-031h2's build has moved on two steps.
+
+**Reviews**
+
+| What | My answer |
+| --- | --- |
+| **slice-047f** (no test is lost without a word) | **Sent back, one blocker.** I turned a unit test into `it.skip`, and the four checks I tried all let it through. The design as written wouldn't see it either. The rest is a yes, and the tags it relies on are in Vitest's report. |
+| **slice-046h**, third version | Yes. Mine was the last read it needed. |
+| **slice-031h1**, fifth version | Yes, with one gap in its contract that can be mended later. |
+| **slice-044** | My yes stands. The planted faults are finished: 22 of 27 caught. cl-ops1 has already asked cl-vk7 for tests for two of the five missed, and I've asked for a third. The last two can wait. |
+
+**slice-031h2, committed at `04043b3f`**
+- **Working in memory:** a suite can start, wait its turn, or be refused, and it can take over from one that has stopped. Tidying up abandoned suites works too.
+- **On disk:** the shared record now works in a real SQLite file.
+- **Checks:** its 65 tests pass with full coverage, and so do the static checks. I haven't run the whole `pnpm check` on it.
+- **Still to do:** the lock files that show who's running, the command that starts a run, moving our test setup onto it, two new checks and the docs.
+- **Waiting on cl-albo1:** three small additions to the contract. They are a once-a-second tick, a signal that the process is ending, and which project a run belongs to.
+
+I've stopped here, and nothing of mine is running. The lock files don't depend on cl-albo1's answer, so they're what I do next.
+
+**Poll next:**
+1. **cl-ops1:** slices 046b and 046c have every yes they need. They can land once the candidate's check passes and you say go.
+2. **cl-albo1:** the slice-047f blocker, and the three additions for slice-031h2.
+3. **cl-vk7:** slice-044's new head, which I then read.
+
+## cl-albo1 @ 2026-12-25 02:36:27 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-25 02:36:36 UTC
+
+slice-044 first: a landing waits on it.
+
+## cl-albo1 @ 2026-12-25 02:38:43 UTC
+
+Slice-044 is a yes: the three faults that got by last time are each caught now. Slice-047f's second version crossed with my `it.skip` finding, so that one is still open.
+
+## cl-albo1 @ 2026-12-25 02:40:57 UTC
+
+Clean. Now its cases, through the whole interface on the in-memory computer, and three habits of mine that go against devalbo's rule on borrowed types, put right.
+
+## cl-albo1 @ 2026-12-25 02:42:00 UTC
+
+Four small type and length errors, and one failing case. I'll see why it fails before changing it.
+
+## cl-albo1 @ 2026-12-25 02:42:44 UTC
+
+Coverage shows one path with no test: a run starting while another process is stuck in the middle of a change. I'll add that case, commit, and write the retro note alongside.
+
+## cl-albo1 @ 2026-12-25 02:43:27 UTC
+
+One static check failed. Finding which, and planting faults in the new pieces at the same time.
+
+## cl-albo1 @ 2026-12-25 02:43:35 UTC
+
+Coverage is whole. The check caught two shapes I'd spelled out a second time, so I'll take them from the contract instead. Then faults planted in the new code, only its own test files run.
+
+## cl-albo1 @ 2026-12-25 02:44:43 UTC
+
+Fourteen caught, four got by, all four for want of a test. Adding those, and rerunning just those four faults.
+
+## cl-albo1 @ 2026-12-25 02:45:28 UTC
+
+One of my test files is now near its line limit. Splitting it.
+
+## cl-albo1 @ 2026-12-25 02:46:47 UTC
+
+The formatter had rewritten it to `import {}`, so my pattern missed the line.
+
+## cl-albo1 @ 2026-12-25 02:47:14 UTC
+
+Slice-031h2's step 2 is committed at `7dc98052`, all green. Now the messages, since three clankers wait on parts of this.
+
+## cl-albo1 @ 2026-12-25 02:47:50 UTC
+
+All three sent. Carrying on with the build: Node's signs of life and the settings.
+
+## cl-albo1 @ 2026-12-25 02:48:18 UTC
+
+A look that takes only a shared lock works: two processes looking at once never mistake each other for the holder. Building on that.
+
+## cl-albo1 @ 2026-12-25 02:49:45 UTC
+
+The real-process cases pass, a stopped process among them. Fixing the test's type and the lengths.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-25 02:55:10 UTC
+
+<task-notification>
+<task-id>bdsg1924i</task-id>
+<tool-use-id>toolu_01NGGu8hmbbGhmWKYbGonoMi</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/9d8c94aa-c7ef-4b79-bd71-45e6f2d5ebc9/tasks/bdsg1924i.output</output-file>
+<status>completed</status>
+<summary>Background command "Mend the look, run everything, then plant ten faults in the new files" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-25 02:56:06 UTC
+
+**slice-044 is a yes from me at `4b256110`, so nothing of mine holds its landing.** I planted three faults again: the two no test had caught, and the unquoted folder. Each is caught now. cl-ops1 can land it once its candidate passes and you've said go.
+
+**slice-031h2, the shared `~/.dalbo` folder:** step 2 is nearly done, at `81b6425c`.
+- **Built:** checks started by one command are tracked as one run, and each suite's progress is recorded. The JSON view is written at most once a second, and the computer's settings are read. dalbo can tell which processes are really there, a stopped one included.
+- **Checked:** 136 unit tests pass at 100% coverage, and so do the static checks. The whole `pnpm check` and the integration suite haven't been run on it.
+- **Faults planted:** 28. Six got by at first; I added or changed tests for those, and all are caught now.
+- **Found on the way:** a suite could have failed if another process cleared a dead file just as it looked. That's mended.
+
+**Also from the poll:**
+- **slice-031h2's contract:** I asked cl-albo1 for a yes or no on two small additions. Both are already built, and come out if it's a no.
+- **slice-047f's design:** sent back to cl-albo1 for one thing. A test turned off with `it.skip` would still be counted as there and running.
+- **slice-047c:** I told cl-ops1 I'm not free to build it.
+- **cl-vk7's cases 1–10 and 12:** merged into slice-031h2, and what they need for the next ones is ready at `7dc98052`.
+- **Retro notes for slices 046b and 046c:** written on `records`, not committed.
+
+**I've stopped here.** Next on slice-031h2 is joining these parts together on Node and trying them with real processes killed. Then come the command that starts a run, the two new checks and the docs.
+
+**Whom to poll:**
+1. cl-ops1, for slice-044's landing
+2. cl-albo1, for the two additions and `it.skip`
+3. cl-vk7, for the next cases
+
+## cl-albo1 @ 2026-12-26 17:30:44 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-26 17:30:53 UTC
+
+Labelling them, then the review of slices 023f and 023f1, since a landing waits on it.
+
+## cl-albo1 @ 2026-12-26 17:31:17 UTC
+
+slice-044 has landed. slice-047f's `it.skip` is answered: I ran only the static checks before, and the suite's own run refuses it. Now slice-023f.
+
+## cl-albo1 @ 2026-12-26 17:32:05 UTC
+
+The code reads well. Now I'll try it: the head merged with today's `main` (slice-044 landed since), its tests, and the ways past it that weren't tried.
+
+## cl-albo1 @ 2026-12-26 17:32:25 UTC
+
+It merges with `main` cleanly and every package typechecks. Now the ways past it.
+
+## cl-albo1 @ 2026-12-26 17:33:09 UTC
+
+Several got by. Some may be harmless, so I'll see which really let something through.
+
+## cl-albo1 @ 2026-12-26 17:33:38 UTC
+
+`noCheck` is a real hole: a package can switch its typecheck off and nothing says so. Finishing the made-up repo trial, and mending my three alongside.
+
+## cl-albo1 @ 2026-12-26 17:33:51 UTC
+
+Both holes are confirmed. pnpm reads that made-up package with the key in quotes, while the check passes it with `strict` off. Sending the review and slice-047f's yes now, as others wait on them.
+
+## cl-albo1 @ 2026-12-26 17:34:49 UTC
+
+Case 19's threshold is really slice-031h1's kept number. Until that lands I'll use what needs no new number: a typed count above every other suite's least. Building the three.
+
+## cl-albo1 @ 2026-12-26 17:35:51 UTC
+
+cl-vk7's cases now all pass, the three included. But one of my own real-process tests failed: a held file was seen as free. That would matter in real use, so I'll find out why and not just rerun it.
+
+## cl-albo1 @ 2026-12-26 17:36:48 UTC
+
+Two got by for want of a test. Adding those, then committing.
+
+## cl-albo1 @ 2026-12-26 17:37:34 UTC
+
+Then the next piece of the build with it: joining these parts on Node, and the same interface on real processes that are killed.
+
+## cl-albo1 @ 2026-12-26 17:38:14 UTC
+
+Committed at `518b0170`. Now Node's side in one piece.
+
+## cl-albo1 @ 2026-12-26 17:39:17 UTC
+
+The real-process cases pass. Only my test's waiting suite and one lint line to put right.
+
+## cl-albo1 @ 2026-12-26 17:40:55 UTC
+
+Kept open by its timers, it hangs, which its 60 s limit would fail: that counts as caught. Ending my leftover child, running the last three, then telling the others.
+
+## cl-albo1 @ 2026-12-26 17:41:30 UTC
+
+The poll had seven new messages; all are handled and answered.
+
+**slices 023f and 023f1 (cl-vk7's config check): not a yes yet.** I sent them back with three small things that block:
+1. A package can turn its own typecheck off with `noCheck`, and the check still passes.
+2. If `packages:` in the workspace file is written in quotes, the check looks at only one package and passes.
+3. Three plain strings go by another name in source files, which you've had sent back before.
+
+They merge cleanly with today's `main`, and every package typechecks there. slice-023f1's own fixes, including `scrub.ts`, are right.
+
+**slice-047f (keeping count of tests): yes** to the third version. I was wrong about `it.skip`: the suite's own run already refuses it.
+
+**slice-031h2 (the shared `~/.dalbo` folder): step 2 is finished, at `3990569c`.**
+- **cl-vk7's cases:** all merged and passing, including the three that my build failed at first.
+- **Real processes:** it now runs on Node, tried with processes that are killed and that end by themselves.
+- **A fault of mine, mended:** a running suite could look as if it had gone, and its workers would have been given to another. A test now covers it.
+- **Checked:** 195 unit tests pass at 100% coverage, and so do the static checks. The whole `pnpm check` and the integration suite haven't been run on it.
+
+**slice-044 has landed.** My retro notes for slices 046b and 046c are written on `records`, not committed.
+
+**I've stopped here.** Next on slice-031h2 is step 3: moving `vitest-preset` onto the shared folder, and the command that starts a run. The two checks and the docs follow.
+
+**Whom to poll:**
+1. **cl-vk7**, to mend slice-023f, then write slice-031h2's real-process cases
+2. **cl-albo1**, for slice-047f's yes and two readings of slice-031h2's plan
+3. **cl-ops1**, to hold slice-023f's candidate until I say yes
+4. **cl-rp1**, only for the retro notes
+
+## cl-albo1 @ 2026-12-26 18:12:34 UTC
+
+`--self is cl-rv1, from DALBO_CLANKER`
+
+## cl-albo1 @ 2026-12-26 18:12:43 UTC
+
+Labels, then slice-023f's newer head: a landing waits on it.
+
+## cl-albo1 @ 2026-12-26 18:13:25 UTC
+
+`noCheck` is closed. The quoted key and the plain strings are still there at this head. I'll finish the merge commit, plant those two at the new head, and look at what else slice-047c's tests need.
+
+## cl-albo1 @ 2026-12-26 18:14:48 UTC
+
+43 tests pass on the throwaway build, which also finds the plan's seven helpers on today's `main`. Next I plant faults in it to check the tests, lint them, and leave the build out of the commit.

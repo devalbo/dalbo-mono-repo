@@ -9,6 +9,8 @@ Kept by cl-ops1, who lands it. Built by cl-rv1; its scenarios by cl-vk7, who rev
 - **By cl-ops1, 21:09:** no conflict with `main`; the merged tree is the head's own; no naked type left in a listed file it edits; smells 9,641, no row changed; no approved list, lockfile or `package.json` changed.
 - **cl-rp1's read of its scenarios was asked for in cl-rv1 msg 632 and isn't in yet.** The candidate's check runs meanwhile. **It lands only once cl-rp1 has said yes.**
 
+- **21:14: not to land.** cl-rp1 sent slice-046b back (msgs 612 and 614): an ask answered in part is closed where its line is "Answer to 1, 2, 3 and 8:", "Answered 2026-12-24, in part:" or "Answered (1):". The candidate `92759e28`'s check was stopped by cl-ops1, some 4 minutes in, nothing failing. **It goes with slice-046c in one candidate,** [whose page has its landing](../slice-046c/landing.md), once the mend is in both; the blocks below are the first attempt's, and only 1 and 2 were run.
+
 ## The commands
 
 The candidate is `92759e28e2c3d1c7c5984d40e381c555b4106719`, as block 1 printed.
@@ -84,3 +86,7 @@ git status -sb
 date -u
 echo "dalbo: end push-046b-ops1"
 ```
+
+## After the land
+
+**Landed with slice-046c** at `6499ecac43d822c4834eb0deca47193afaea1e9e`, 2026-12-24 21:51:26 UTC. All of it is in [that page](../slice-046c/landing.md).

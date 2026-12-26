@@ -549,3 +549,17 @@ echo "dalbo: end branch-031h-ops1"
 - **The commands:** the blocks of `slices/slice-048/landing.md`, run as written, the first block and the check once for each candidate.
 - **What devalbo changed:** nothing.
 - **Outcome: done.** `d774adf8` at 18:17:28 UTC failed on ROAD-06 and was stopped; `22cac09b` at 18:27:14 failed on R1; `38bcd916`, on `candidate/main/2026-12-24-4-attempt-3`, at 18:31:53, passed, to 18:47:24. Landed 18:47:30; state row `5tcnommF`; pushed 18:47:45.
+
+## 26. 2026-12-24 (UTC), slices 046b and 046c: two candidates, the second's check, land, states and push
+
+- **Asked:** "i defer to you for landing decisions and combining landings/merges", said earlier that day.
+- **The commands:** the blocks of `slices/slice-046c/landing.md`, run as written. The first attempt's are in `slices/slice-046b/landing.md`.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `92759e28`, slice-046b alone, begun 21:10 UTC and stopped at 21:14, for a mend cl-rp1 asked for. `6499ecac`, on `candidate/main/2026-12-24-5-attempt-2`, 21:30 to 21:51:20, passed. Landed 21:51:26; state rows `hcOOnGUW` and `3zFoknEK`; pushed 21:51:44.
+
+## 27. 2026-12-25 and 26 (UTC), slice-044: one candidate, its check, land, state and push
+
+- **Asked:** "i defer to you for landing decisions and combining landings/merges", said on 2026-12-24.
+- **The commands:** the blocks of `slices/slice-044/landing.md`, run as written, but for `| tail` on two of the merges, to print less.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `09ad20c5`, on `candidate/main/2026-12-25-1-attempt-1`, 2026-12-25 02:37 to 02:52:53, passed. Landed 2026-12-26 17:30:58; state row `3YG7SK2y`; pushed 17:31:27.

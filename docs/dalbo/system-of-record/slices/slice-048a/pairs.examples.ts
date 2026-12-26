@@ -1,7 +1,7 @@
 const slices = ["slice-045b", "slice-044"];
 const files = ["packages/dalbo/tests/helpers/fakeCode.ts"];
 const main = "fc915822".padEnd(40, "0");
-const eachOther = { is: "with-each-other", slices, mendedBy: null };
+const eachOther = { is: "with-each-other", slices };
 const withMain = { is: "with-main", slice: "slice-043" };
 /** What each shape of the contract beside this takes and refuses, tried by the contract check. */
 export const EXAMPLES = {
@@ -20,8 +20,8 @@ export const EXAMPLES = {
     refuses: [{ main, rows: [] }],
   },
   conflictBetweenSchema: {
-    takes: [withMain, eachOther, { ...eachOther, mendedBy: "slice-044" }],
-    refuses: [{ is: "with-main" }, { is: "with-each-other", slices }],
+    takes: [withMain, eachOther],
+    refuses: [{ is: "with-main" }, { is: "with-each-other" }],
   },
   filesTogetherSchema: {
     takes: [

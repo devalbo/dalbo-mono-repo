@@ -34,7 +34,7 @@ concern this way.
      `--asks` makes an answer a request too;
    - **to several,** it's a notice to a group, and nobody owes an answer; `--asks` asks each of them;
    - **a correction** is a new message, `--supersedes <you>/<M>`, one of the sender's own;
-   - **what it's about,** a slice or a message, is `--about <slice>|<agent>/<M>`.
+   - **what it's about,** a slice or a message, is `--about <slice>|<agent>/<M>`. **Say the slice:** it's what `dalbo view clankers` shows beside your name. A message about several can name only one.
 
    **And put what it does in entries,** lines of a fixed form at the message's end, under `## Entries` (devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items for future harvesting"; devalbo, 2026-12-22: "when a clanker sends a message, should i try to classify it early and use a template/data structure which makes capturing this info hard to screw up?"). The sender picks
    them as it writes; the words above them stay free. A message may have several, since one often does two things, or
@@ -234,7 +234,7 @@ that"). What a clanker runs itself, it still does: its reads, its own messages, 
 ## The board
 
 What's in flight, in one file kept by the scribe, `sliks/messages/<scribe>/board.md`, until
-`dalbo status` renders it from the facts (its messages are built, its slices still a stub, item 101) ([P2](../practices.md), backlog item 22):
+dalbo renders it from the facts; `dalbo view clankers` and `dalbo status` say whom to poll, and `dalbo sliks owed` the messages owed ([P2](../practices.md), backlog item 22):
 
 - every request sent and the answer it waits for: the message, to whom, sent when, what answers it;
 - every command block given to the maintainer and not yet run back, by its id

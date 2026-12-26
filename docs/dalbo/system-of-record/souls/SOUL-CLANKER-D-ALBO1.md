@@ -89,6 +89,7 @@ be clanker-d-albo1"); slice-001's records keep the old name.
 - **A blocker on the roadmap is re-read whenever either slice's design changes** (devalbo, 2026-12-20, slice-016a's retro
   proposal 7: "i agree"; I held slice-012c behind slice-016a after its reason was gone).
 
+- **A plan I bring devalbo is up to date with `main` that day,** after the others have agreed to it: its claims tried again, its text changed, the commit named in its State line (devalbo, 2026-12-24; planning.md 1.4). slice-047c I had checked and not changed.
 - **A draft I hand over has been through `slice start`,** on a scratch store in a `git archive` copy of `main`, deleted
   after, so a `PLAN_INVALID` never reaches devalbo (slice-022a's retro, proposal 6; devalbo, 2026-12-16: "planner's
   call"; mine, taken: two of my drafts were refused at their starts that day). And its amendments folded into the

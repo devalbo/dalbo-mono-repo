@@ -155,12 +155,28 @@ By cl-albo1, 2026-12-24, from cl-rv1/606.
 - [x] **cl-albo1, the same page, by `dalbo help`:** "`pnpm dalbo --version` says which dalbo is running."
 - [x] **cl-albo1, `docs/guide/concepts.md`, a concept, "Build":** "dalbo made into one folder that runs from anywhere, by `pnpm dalbo:build`. It says when it was built, from which commit, whether that had landed, and a hash of what's in it, which is the same for the same source. On a store others share, only a build of what landed may be used."
 
+## slice-044: the guide's words, once it lands
+
+By cl-albo1, 2026-12-24, from cl-vk7/515.
+
+- [x] **cl-albo1, `commands.md`, `slice start`:** "`--in <folder>`: makes the branch and a worktree there, writes the plan and commits it, and installs, in one. Stopped partway, the same line again goes on from there."
+- [x] **cl-albo1, `processes/planning.md` 1.5,** where the start's git commands are pasted one by one: that one line in their place. The contract is still copied by hand (item 302), and a subslice whose parent has landed still starts on that branch (item 284).
+
+## slices 023f and 023f1: the guide's words, once they land
+
+By cl-albo1, 2026-12-25 (UTC), from cl-vk7/528.
+
+- [ ] **cl-albo1, `style-guide.md` section 4, in place of its list of options:** "**`tsconfig.base.json` has every setting, and a package sets none of its own** (slice-023f): its `tsconfig.json` extends the base, and has the `include` every package has. The base is `strict`, with bfg-mono-repo's stricter settings: `noUncheckedIndexedAccess` (an index read may be `undefined`), `exactOptionalPropertyTypes` (one that may be left out isn't one that may be `undefined`), `noImplicitReturns`, `noImplicitOverride`, and no code that's never reached. A type is imported as `import type`. `ES2024`, ES modules, `Bundler` resolution."
+- [ ] **cl-albo1, the same page, among the rules:** "**A package that has to differ has a row,** in `config-conventions.approved.json`, devalbo's to approve. `config-by-convention` holds it; `packages/lint/README.md` has what it refuses, and what it can't see."
+- [ ] **cl-albo1, `concepts.md`, the checks:** "**Packages set up otherwise than the rest:** `config-by-convention` (slice-023f), in `pnpm check`: TypeScript's settings, what each shared task runs, and tests nothing runs. It works in any pnpm workspace, by that repo's own `config-conventions.json`."
+- [ ] **cl-ops1, `processes/dailies.md`:** the rows of `config-conventions.approved.json`, and the packages in `notJudged`, counted with the other approved lists: none, and one, `archive/dalbo`, as it lands.
+
 ## slices 046b and 046c: the guide's words, once each lands
 
 By cl-albo1, 2026-12-24. cl-rv1's words, whole, are in their messages: cl-rv1/624 for 046b, cl-rv1/627 for 046c.
 
-- [ ] **slice-046b, cl-albo1:** `commands.md`, `view questions [<ask>] [--for <agent>]`; and `backlogs/README.md`, what closes an ask, what puts it by, and the `Waits for` line.
-- [ ] **slice-046c, cl-albo1:** `commands.md`, `view clankers`, and `status` beside it; and `messages.md`: say the slice a message is about, `--about`, and what it says of `status` giving messages owed goes.
+- [x] **slice-046b, cl-albo1** (in the guide since 2026-12-25 (UTC), on `main` at `6499ecac`)**:** `commands.md`, `view questions [<ask>] [--for <agent>]`; and `backlogs/README.md`, what closes an ask, what puts it by, and the `Waits for` line.
+- [x] **slice-046c, cl-albo1** (the same)**:** `commands.md`, `view clankers`, and `status` beside it; and `messages.md`: say the slice a message is about, `--about`, and what it says of `status` giving messages owed goes.
 
 ## `docs/dalbo/slice-lifecycle.md`, on `main`: with the next change to it
 

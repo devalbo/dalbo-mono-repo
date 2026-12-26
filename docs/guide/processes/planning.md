@@ -230,6 +230,16 @@ A design found wrong as it's built comes back in at `drafting`.
    signs, and what it waits for. **The user approves the split with the design;** a change to it after is an amendment. By hand, till `slice start` can
    refuse a slice with a phase tied to nothing (backlog item 256).
 
+   **Brought up to date with `main`, once its readers have agreed and before the user is asked** (devalbo, 2026-12-24: "before a plan is
+   brought to me for review (after other clankers have approved) make sure it's up to date with main"). The planner, the same day it's shown:
+   - **reads what has landed since the plan was last read against `main`,** and tries its claims again there: its counts, its files, what it says is
+     or isn't there; and runs the contract check;
+   - **looks at the slices being built** for what they'd change under it (`dalbo view conflicts` names them);
+   - **changes the plan itself, not only the message that shows it,** what it waited for that has landed among them, and names the commit of `main` in
+     its State line;
+   - **sends it back to its readers first** where what they agreed to has changed: the design, the contract or a "Done when". A count or a date put right isn't
+     that, and the user is told what changed.
+
    **Approved** by the user: the design, quoted in the plan's State line. **With its contract, written and agreed first**
    (devalbo, 2026-12-22, asked which comes first, slice-033a having gone one way and slice-031a the other: "Approve after contract (Recommended)"): the planner writes the
    contract and its stubs (2, "The contract is code and a file"), the plan reviewer and its other readers agree it (who builds and who verifies is named at the kickoff: [roles](roles.md), "Two coordinators"), and the
@@ -248,7 +258,7 @@ A design found wrong as it's built comes back in at `drafting`.
 
 **A change to the catalog's shape is a contract change, decided at the design** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 2): a command's
 words, its options, what it prints, its refusals and their order are the contract's, so a change to any of them is
-asked and answered as a contract question, never made at the build. 5. **The build's start, from `main` as it is that minute** (devalbo, 2026-12-24: "whenever a slice starts, it should update to current main first... i thought this could go unsaid"), as soon as it's approved, whoever is free or not (the same day: "don't worry about builder states!!!"). The design coordinator shows the user the commands and runs them at their go: a folder from `main`, never from a hash written in when they were shown, or from its parent's branch; `slice start`, which records it and writes the plan there; the branch, with the plan and the contract as approved in its first commit; and `building`. **Then handed to the build coordinator, never to a builder,** with `git merge main` said as the builder's first step ([building](building.md) 1).
+asked and answered as a contract question, never made at the build. 5. **The build's start, from `main` as it is that minute** (devalbo, 2026-12-24: "whenever a slice starts, it should update to current main first... i thought this could go unsaid"), as soon as it's approved, whoever is free or not (the same day: "don't worry about builder states!!!"). The design coordinator shows the user the commands and runs them at their go: a folder from `main`, never from a hash written in when they were shown, or from its parent's branch; `slice start --in <folder>`, which makes the folder and the branch, installs, commits the plan, and records the start and `building`, in one (slice-044); then the contract as approved, copied in and committed by hand (backlog item 302). A subslice whose parent has landed still starts on the parent's branch unless told `--onto main` (item 284). **Then handed to the build coordinator, never to a builder,** with `git merge main` said as the builder's first step ([building](building.md) 1).
 
 ## 2. The implementation and the verification, apart and at once
 
@@ -402,6 +412,8 @@ as they were begun.
    **A check is designed for any repo, and not this one alone** (devalbo, 2026-12-24: "i want to be able to run these smell checks and other types of checks in projects that import dalbo for usage"): it's given the repo's folder, what's a repo's own is in that repo's settings or list and never in the check's code, and where a repo has no list yet, the check can make its first.
 
    **A slice about speed says two things with its times** (devalbo, 2026-12-24, slice-031g's retro, 1: "i don't think it can hurt"): what ran, beside what should have, and what the slice itself adds to a whole check.
+
+   **The plan of a new view says how slow is too slow, and who times it,** on a copy of the day's rows, before the hand-off (devalbo, 2026-12-26, slices 046b and 046c's retro, cl-rp1's ask 43, 2: "a", yes, held by reviews). It goes in the plan's Timings, with the number and the name of the role. `dalbo view clankers` landed taking 4 to 8 s, its plan having asked for a time with neither. No check holds it: reviews do.
 
    **A tool that reports what happened is designed with its feature file,** each outcome a row, on trial: [test design](../test-design.md#a-scenario-is-for-a-person).
 

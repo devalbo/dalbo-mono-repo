@@ -298,13 +298,15 @@ holds nothing of its own, so it can be changed, dropped or made again at any tim
 - **`status` is the first view made on purpose,** computed from the slices alone to start (devalbo, 2026-12-15: "i think i'd
   rather compute it from slice status info to start"): each agent from the slices and purpose subslices it owns, by state. So the slices' state and owner facts have to be kept as the work moves, or the view says what was, not what is.
   **Built first for its messages** (slice-012e; devalbo, 2026-12-21: "can we build stub for non message parts of
-  status?"): each agent's messages unseen and owed, its slices part a stub of fixed words till item 101's view fills
-  it; with it, `inbox --unread` and `sliks`, the same counts and messages by agent and by message.
+  status?"), and since slice-046c the same as **`dalbo view clankers`:** whom to poll, each clanker's last poll, its messages
+  unread, its last command and the slice it last wrote about. What's owed is `dalbo sliks owed`'s. `inbox --unread` and
+  `sliks` give the messages by agent and by message.
 - **What's rendered by hand until then:** cl-ops1's `board.md` becomes the status view and is retired once it's built
   (devalbo: "Board only"); the roadmap's order stays hand-kept, a judgment, not facts.
 
-**Built,** without the name: `dalbo slices`, the latest of each slice's facts; the JSON store's pages; `status`'s
-messages part, `inbox --unread` and `sliks` (slice-012e). **Designed:** item 101,
+**Built,** without the name: `dalbo slices`, the latest of each slice's facts; the JSON store's pages;
+`inbox --unread` and `sliks` (slice-012e). **By name,** `dalbo view <name>`: `roadmap` (slice-039), `conflicts` (slice-048),
+`questions` (slice-046b) and `clankers` (slice-046c). **Designed:** item 101,
 views named and listed, each with its test, `status` first. **To find out:** item 102, a spike on views as Datalog-style rules over the
 facts (devalbo, 2026-12-15: "this might be a good place for a prolog-like intgration").
 
@@ -1053,9 +1055,9 @@ hand:** [`backlogs/`](../dalbo/system-of-record/backlogs/README.md) on `records`
 (its backlog; `backlogs/for-devalbo/` the user backlog), a file per asker in it;
 **designed:** `dalbo ask`, `asks`, and **`dalbo backlog [<agent>]`**, the query for an agent's
 backlog, the runner's own when none's named, `--all` every agent's (devalbo, 2026-12-12: "we'll
-also need a way to query for each agents backlog via dalbo") (backlog item 63). **The questions waiting on an agent** are its asks of kind decide, each framed whole and with what
-waits on its answer, and one can be handed to another agent to answer: `dalbo view questions` (wish: backlog item
-109).
+also need a way to query for each agents backlog via dalbo") (backlog item 63). **Whoever asked says whether it's answered,** by its mark, and how the answer was read (devalbo, 2026-12-26). **The questions waiting on an agent** are its asks of kind decide, each framed whole and with what
+waits on its answer, and one can be handed to another agent to answer: `dalbo view questions`
+(**built,** slice-046b).
 
 ### Concept store, and sokratic
 

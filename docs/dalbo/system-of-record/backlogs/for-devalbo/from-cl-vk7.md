@@ -373,3 +373,14 @@
 - **Waits on it:** slice-043's hand-off.
 - **Asked:** 2026-12-24, in the session.
 - **Answer:** option 1: "yes" (devalbo, 2026-12-24, in the session, asked "Do you want a broken `config.json` to refuse every command that needs a setting, `poll` included, with the backup kept only for restoring by hand?").
+
+### cl-vk7 ask 17: may I set this repo's install for `slice start --in`? - open
+
+- **Kind:** decide.
+- **Why:** `slice start --in <folder>` landed with slice-044. It installs a new folder's libraries only where `config.json` says how, and this repo's says nothing yet, so a started slice's folder would have no libraries. The file is edited by devalbo or whoever devalbo tells, and is in force at once.
+- **The options:**
+  1. **cl-vk7 sets it** (recommended): `"sliceStart": { "install": { "program": "pnpm", "words": ["install", "--offline", "--frozen-lockfile"], "given": { "CI": "true" } } }`, then runs `dalbo config` and sees exit 0. It's the value the approved plan has.
+  2. **Leave it:** whoever starts a slice installs by hand, and dalbo says that none was run.
+- **Outcome:** `config.json` on `records`.
+- **Waits on it:** nothing is stopped; the next slice started by `--in`.
+- **Asked:** 2026-12-26, in the session.

@@ -1,0 +1,43 @@
+slice-003a3: 4 riders, 2 placed; not said: ["1. **The plan's record lags its state:** the State line, Closeout, Retro and Review are th", "3. **`init` makes a mistyped root:** should `init --root` refuse a root whose parent isn't"]
+slice-012a: 4 riders, 2 placed; not said: ["- **cl-rp1's nits** (msgs 86 and 88): 3, the plan's Verification record, What went differe", "- **cl-rv1's nit 2:** a relay address in free text takes a closing backtick or quote with "]
+slice-012b: 5 riders, 3 placed; not said: ["1. **No `pnpm outdated -r` in the plan:** it was in cl-vk7's msg 121, and is above.", '2. **AGENTS.md and the template ride on this branch** (`1c76aeb`), not named in the plan: ']
+slice-012c: 2 riders, 2 placed
+slice-012d: 0 riders, 0 placed
+slice-012e: 0 riders, 0 placed
+slice-012f: 8 riders, 8 placed
+slice-016a: 0 riders, 0 placed
+slice-017: 7 riders, 3 placed; not said: ['1. **The plan\'s State line** still says "drafted by cl-albo1, 2026-12-15, from devalbo\'s i', "2. **`e2ab35e` rides unnamed in the plan:** landed with it, devalbo's answer; the retro ta", '3. **The ratchet kept no shrink:** the first amendment, built.', "5. **The merge `3e08ffd` has a body,** git's `# Conflicts: AGENTS.md` lines: the retro tak"]
+slice-022a: 14 riders, 9 placed; not said: ['6. **`concepts.md`\'s "on its branch"** (6): now "landed 2026-12-16", with `commands.md`\'s ', "10. **A17 seen by people** (10): in the land's message (cl-ops1 msg 152).", "11. **The catalog's `init` row and `STORE_LOCKED`** (cl-rp1's 2): written at round 2, on `", "12. **Twelve `src` files where the plan said none** (cl-rp1's 3): to the retro.", '- **devalbo:** remove `dalbo-mono-repo-rv1-022a`, `-rv1-022b` (my 022b review worktree) an']
+slice-022b: 3 riders, 3 placed
+slice-022c: 6 riders, 4 placed; not said: ["- **devalbo:** remove `dalbo-mono-repo-rv1-022c`, and cl-vk7's review worktree `dalbo-mono", "- **cl-albo1:** nit 1, if you'd place it."]
+slice-023a: 0 riders, 0 placed
+slice-023b: 1 riders, 1 placed
+slice-023c: 0 riders, 0 placed
+slice-023d: 0 riders, 0 placed
+slice-023e: 0 riders, 0 placed
+slice-023g: 0 riders, 0 placed
+slice-024: 2 riders, 2 placed
+slice-027: 0 riders, 0 placed
+slice-029: 1 riders, 1 placed
+slice-031a: 0 riders, 0 placed
+slice-031b: 5 riders, 5 placed
+slice-031c: 1 riders, 1 placed
+slice-031d: 3 riders, 3 placed
+slice-031e: 4 riders, 4 placed
+slice-031f: 5 riders, 5 placed
+slice-031g: 0 riders, 0 placed
+slice-031h: 0 riders, 0 placed
+slice-033: 5 riders, 5 placed
+slice-036: 0 riders, 0 placed
+slice-038a: 0 riders, 0 placed
+slice-038b: 0 riders, 0 placed
+slice-038c: 0 riders, 0 placed
+slice-039: 5 riders, 5 placed
+slice-040: 0 riders, 0 placed
+slice-043: 0 riders, 0 placed
+slice-044: 5 riders, 5 placed
+slice-045b: 0 riders, 0 placed
+slice-046b: 3 riders, 3 placed
+slice-046c: 3 riders, 3 placed
+slice-048: 2 riders, 2 placed
+98 riders in all, 81 placed, 17 saying nothing of where they went

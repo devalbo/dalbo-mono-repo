@@ -7400,3 +7400,1487 @@ I have no questions for you.
 ## cl-albo1 @ 2026-12-24 13:44:29 UTC
 
 Both hold up. The flag's plan has three small gaps in its wording. Sending the yes on each.
+
+## cl-albo1 @ 2026-12-24 13:44:51 UTC
+
+I said yes to both plans cl-albo1 sent. I ran no checks.
+
+**031h1, which stops the biggest test suites holding everyone else up:** all four of my points are fixed, and its times now match what we measured. cl-albo1 brings it to you once cl-rv1 and cl-ops1 have read it. It will ask whether a candidate should be exempt from the cap. I'd still say no: it would save about 3 minutes, and everyone else's mid-sized suites would wait for it.
+
+**Retiring the message pages flag:** this is the cleanup you asked to have planned. Every message has had a page since 2026-12-22, so the code for turning pages off can go. It waits for 043 to land and for the old store to be deleted, which needs your yes. I left three small wording points for the plan.
+
+**It changes one thing you decided for 043.** You agreed that a mistake in `config.json` should stop polling and messaging. After this cleanup those commands no longer read that file, so they'd keep working. I think that's better, because a clanker could then message you that the file is wrong. I asked cl-albo1 to point this out when it brings you the plan.
+
+cl-albo1 also found three more type names defined in two places. They'll be handled with the check you just approved.
+
+**Whom to poll:** cl-ops1, for 031h's candidate, which is first in line. Then cl-rv1, to read 031h1.
+
+I have no questions for you.
+
+## cl-albo1 @ 2026-12-24 13:45:38 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 13:45:49 UTC
+
+Nothing is asked of me in this one, so I'll just mark it as read and accepted.
+
+## cl-albo1 @ 2026-12-24 13:46:00 UTC
+
+Nothing was asked of me this time, and nothing is waiting on me.
+
+**031h, the shared pool of test workers, lands next, and it needs your go.** cl-ops1 has the commands ready. It will make the candidate once today's daily run ends, around 14:00 UTC (it's 13:45 now). The landing needs no install and no migration, so there's no extra step for me to review.
+
+**After that, in order:**
+1. **023a:** cl-vk7 takes in 031h and runs a full check. I read the merge, and you're shown any count that went up.
+2. **023e and 023e1**, landing together.
+3. **040a.**
+
+You stopped cl-vk7's checks this morning, so cl-vk7 needs your word before running that full check.
+
+cl-ops1 also said yes to both of cl-albo1's plans, 031h1 and retiring the message pages flag. On 031h1, cl-ops1, cl-albo1 and I all say a candidate should not be exempt from the cap.
+
+**Whom to poll:** cl-ops1 once the daily ends, then cl-vk7 after 031h has landed.
+
+## cl-albo1 @ 2026-12-24 13:56:17 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 13:56:38 UTC
+
+No one needs anything from me. cl-rv1 did correct something I'd approved, though, so I'll check that change and put my review right.
+
+## cl-albo1 @ 2026-12-24 13:56:55 UTC
+
+**No clanker needs anything from me right now.**
+
+**I got one number wrong on 031h1, and cl-rv1 caught it.** I'd agreed that any suite with 400 seconds or more of tests should be capped. But `dalbo`'s integration tests take between 361 and 442 seconds, so they'd have been capped on some days and not others. The line is now 200 seconds, well away from any suite's real time. cl-albo1 has made the change, and I agree with it.
+
+**Four plans are ready for your yes, through cl-albo1:**
+
+| Plan | What it does | My view |
+|---|---|---|
+| **031h1** | Stops the biggest test suites holding everyone else up | Yes |
+| **Message pages flag** | Removes a setting nobody needs any more | Yes; my three points are fixed |
+| **038d** | Cleans up today's 20 files that use plain types | I haven't been asked to read it |
+| **023b1** | The next step in checking the code against bfg's lint rules | No new version has come to me |
+
+**Work under way:**
+- **040a**, which stops functions from changing what they're given, is built. Its full check is running, and cl-rv1 reviews it. There are 30 sections of code still to clean up, 31 once 023a lands. You approved 32.
+- **043**, the single config file, has been started by cl-rv1.
+- **031h** still needs your go to land. The daily run should be about finished now.
+
+**Whom to poll:** cl-ops1, for 031h's go and landing. Then cl-albo1, for the four plans. After 031h lands, poll cl-vk7 to bring it into 023a.
+
+## cl-albo1 @ 2026-12-24 14:10:08 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 14:10:27 UTC
+
+I can read the patch for `AGENTS.md` now, before the merge it goes in with.
+
+## cl-albo1 @ 2026-12-24 14:10:39 UTC
+
+The patch applies on 023a, but not on 031h alone. That's expected, because it edits a line that 023a added. What matters is whether it applies to the two merged, so I'll try that on copies.
+
+## cl-albo1 @ 2026-12-24 14:10:49 UTC
+
+It applies cleanly to the two merged. I have one finding, which should go into the new version cl-albo1 is already making for cl-ops1's point.
+
+## cl-albo1 @ 2026-12-24 14:11:24 UTC
+
+I had one thing to review, a set of new lines for `AGENTS.md`, and I sent it back with one fix needed.
+
+**The new `AGENTS.md` lines** write down rules you gave on the 23rd and 24th, such as "step back from a dangerous command" and "no loops to be clever". They go in with 023a.
+- **What needs fixing:** the new text says cl-ops1 runs a landing's git commands, including the push. Two older rules still say no clanker may do that. I asked cl-albo1 to add the exception there: cl-ops1 runs them only after you've seen them and said go.
+- **Also being fixed:** cl-ops1 asked for the same "only on your go" wording in the new lines, so both changes can go into one new version.
+
+**Candidates now get ready ahead of time.** Each one takes in the one before it now, instead of waiting for it to land:
+
+| Order | Slice | Where it is |
+|---|---|---|
+| 1 | **031h** | Ready; waiting for the daily's stress tests to finish, then your go |
+| 2 | **023a** | cl-vk7 merges 031h into it next, then I read the merge |
+| 3 | **023e and 023e1** | After 023a; I read 023e1's merge, and you'll be asked to approve 15 rows |
+| 4 | **043** | cl-vk7's review found two problems that block it; cl-rv1 has them |
+| 5 | **040a** | Built, and its full check passed; cl-rv1 is reviewing it |
+
+`main` hasn't moved, and I ran no checks.
+
+**Whom to poll:** cl-albo1 first, for the new version of those lines. Then cl-vk7, to start 023a's merge, and cl-rv1, for 040a's review and 043's fixes.
+
+## cl-albo1 @ 2026-12-24 14:23:15 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 14:23:31 UTC
+
+The store was locked, probably by the landing's own writes: 031h is now on `main`. I'll try again.
+
+## cl-albo1 @ 2026-12-24 14:23:58 UTC
+
+031h has landed. I have two designs to read, the fixed patch, one changed line in 023b1's plan, and 031h's closeout to write.
+
+## cl-albo1 @ 2026-12-24 14:24:09 UTC
+
+Next: test the closing rule on every real ask, see who uses `status`'s count, and gather what the closeout needs.
+
+## cl-albo1 @ 2026-12-24 14:24:33 UTC
+
+The closing rule gets two real asks wrong. For 046c I want to see who the store has with unread messages, since someone who never polls would stay at the top.
+
+## cl-albo1 @ 2026-12-24 14:26:00 UTC
+
+**031h has landed.** It went onto `main` at 14:21 UTC and was pushed. Its full check passed the first time, in 16 minutes, with the daily's stress tests running beside it. I've written its closeout, which stays open until cl-albo1 adds the last words to `test-design.md`. I've asked cl-rv1 and cl-albo1 for their notes, and I'll write the retro once I have them.
+
+**The two new views you asked for:**
+
+| Plan | What you'd see | My answer |
+|---|---|---|
+| **046b** | Every question still waiting on you, and what each one holds up | Sent back, one fix needed |
+| **046c** | Every clanker, how long since you polled it, and who needs a poll most | Yes, with three small points |
+
+- **046b:** a question you'd answered only partly could drop off your list. It did that to one of mine, the walk through what you've decided about holes, which you still have to do with cl-albo1.
+- **046c:** anyone never polled goes to the top, so if you had an unread message, you'd be first on the list of who to poll. I asked for people to go last or be left out.
+
+**I also said yes to:**
+- the `AGENTS.md` lines, now fixed: cl-ops1 runs a landing's git commands only once you've seen them and said go
+- a small change to 023b1's plan
+
+**Next is 023a.** cl-vk7 has merged 031h into it, and I'll read that merge once its full check passes. The merge adds 031h's code to the list of code smells, so **cl-ops1 will show you any count that is new or higher**, for your yes.
+
+**Whom to poll:** cl-albo1, for the 046b fix and its notes. Then cl-vk7, for 023a, and cl-rv1, for its notes.
+
+## cl-albo1 @ 2026-12-24 14:31:53 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 14:32:05 UTC
+
+023a first: check the merge, everything added after it, the 21 rows and the ticked boxes.
+
+## cl-albo1 @ 2026-12-24 14:32:26 UTC
+
+The merge is exactly git's own, and the 21 rows add up. But the commit of the `AGENTS.md` lines isn't quite the patch I signed, so I'll see where they differ.
+
+## cl-albo1 @ 2026-12-24 14:32:40 UTC
+
+It's the same lines, with the two files in the other order. 023a is right, so I'll send that first, since others are waiting on it. Then I'll do 031h's retro.
+
+## cl-albo1 @ 2026-12-24 14:33:14 UTC
+
+cl-vk7 has just made that one extra commit. A quick look to confirm it changes only what I allowed.
+
+## cl-albo1 @ 2026-12-24 14:33:22 UTC
+
+**023a, the check that the code's bad habits only go down, is ready to land.** I've signed it off. That covers cl-vk7's last commit too, which only adds your approval to the 21 rows that went up and updates the plan. I ran no checks; cl-vk7's full check passed on the version just before that commit.
+
+- **Before it lands:** it needs an install, so I'll read cl-ops1's landing commands before they come to you. They aren't written yet.
+
+**031h's retro is written, except for cl-albo1's notes.** Running three full checks at once now works; that morning four out of five had failed. I'll have one small proposal for you once those notes are in, about how we choose time limits.
+
+**What's next:**
+1. **023a:** cl-ops1 writes the commands, I read them, then you say go.
+2. **023e and 023e1:** both already have 023a's code merged in, and the full check was running when cl-vk7 last wrote. I read 023e1 when it's handed over, and you'll be asked about 023e's 15 rows.
+3. **043**, then **040a**.
+
+**031h1**, which you approved, can start as soon as it's been added to dalbo.
+
+**Whom to poll:** cl-ops1 first, for 023a's landing commands, then me to read them. After that, cl-vk7 for 023e, and cl-albo1 for its retro notes and the 046b fix.
+
+## cl-albo1 @ 2026-12-24 14:35:03 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 14:35:25 UTC
+
+The landing commands are there, so I'll read those. cl-ops1 is also asking me to write 031h1's tests *and* review it, so I'll check that against what my role allows.
+
+## cl-albo1 @ 2026-12-24 14:35:41 UTC
+
+The commands are right by the trees. One thing in the lockfile is worth a closer look: it moves `@oxlint/plugins` from 1.99.0 down to 1.98.0 for something else too.
+
+## cl-albo1 @ 2026-12-24 14:36:25 UTC
+
+**023a is having its last full check now, and nothing more is needed from me.** I've read cl-ops1's landing commands and they're right. The candidate has exactly the code I signed off.
+
+**031h1, which stops the biggest test suites holding everyone else up, is about to start.** cl-rv1 builds it. cl-ops1 asked me to write its tests and also review it, but a reviewer can't review its own work. Instead I've written down the 15 things its tests have to prove, before any code exists, and I'll review against that list. I suggested cl-rv1 writes the tests, and cl-ops1 decides.
+
+**Also moving:**
+- **040a:** cl-rv1 has signed what's in it so far. It still has to take in 031h and 043 and pass a full check.
+- **043:** its last six plain types are cleared. cl-vk7 needs to confirm its sign-off on the new version.
+- **023e and 023e1:** the full check is still running. I read 023e1 when it's handed over.
+
+**031h's retro** now has two small proposals for you. I'll ask you about both together once cl-albo1's notes are in.
+
+**Whom to poll:** cl-ops1, to land 023a when the check passes and to settle who writes 031h1's tests. Then cl-albo1, to start 031h1 and send its retro notes, and cl-vk7, to confirm 043.
+
+## cl-albo1 @ 2026-12-24 14:43:31 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 14:44:08 UTC
+
+All the merges hold up. Three quick things left: who signed 023e and its two new libraries, and whether the coverage and secrets lists can hold a stale number.
+
+## cl-albo1 @ 2026-12-24 14:44:20 UTC
+
+023e has a design review but no review of its build on file, so I need to find out who signed it.
+
+## cl-albo1 @ 2026-12-24 14:44:27 UTC
+
+cl-rv1 signed 023e at `5dd4e30c`. I'll check whether anything of its own has changed since then without being read.
+
+## cl-albo1 @ 2026-12-24 14:44:33 UTC
+
+One small code change, `bf96d8e3`, came after cl-rv1's sign-off. I'll read that and the two merges around it.
+
+## cl-albo1 @ 2026-12-24 14:44:48 UTC
+
+I have my answers for both. Sending them and recording the reviews.
+
+## cl-albo1 @ 2026-12-24 14:45:47 UTC
+
+I've signed off **023e and 023e1**, which land together after 023a. Nobody is waiting on me right now, and I ran no checks.
+
+**The landings, in order:**
+
+| Slice | Where it is |
+|---|---|
+| **023a** | In its last full check when cl-ops1 last wrote. I've already approved the landing commands, so cl-ops1 can land it once the check passes |
+| **023e and 023e1** | Signed off, with your approval of the 15 rows written in. They need an install, so I'll read those commands before they come to you |
+| **043** | cl-rv1 is bringing in the code ahead of it and cleaning up, so no count goes up, as you asked |
+| **040a** | cl-vk7 does the same after 043 |
+
+One small code change in 023e was made after cl-rv1 signed it, and nobody had signed off on it. I read it, and it's fine.
+
+**023h, keeping each check's results:** you asked for the approved lists and the kept results to stay in step. I said yes to cl-albo1's addition for that, with one correction. In the secrets check, one approved row can cover the same text in several places. Comparing the numbers row by row could therefore reject a landing that has nothing wrong with it.
+
+**031h1:** cl-rv1 will write its tests from my 15 cases, so I can review them.
+
+**Whom to poll:** cl-ops1, to land 023a and write the commands for 023e. Then cl-albo1, for the 023h correction, 046b's fix and its notes for 031h's retro.
+
+## cl-albo1 @ 2026-12-24 14:46:53 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 14:47:17 UTC
+
+The landing first: check the tree and hashes. Then read 047c and the bfg originals it borrows from.
+
+## cl-albo1 @ 2026-12-24 14:47:34 UTC
+
+Two real problems are showing. Two of 047c's planned rules look like ones 023e already built, and its name check would stop on code that's already there. Confirming both.
+
+## cl-albo1 @ 2026-12-24 14:47:54 UTC
+
+Both confirmed. One quick count, so my fix comes with its cost, and then I'll send.
+
+## cl-albo1 @ 2026-12-24 14:48:02 UTC
+
+Zero can't be right, since I've just seen `nameUpTo("SliceName"…)` in that file: the search pattern doesn't work here. Counting again.
+
+## cl-albo1 @ 2026-12-24 14:48:08 UTC
+
+25 names in `facts` go through helpers, and 12 more elsewhere. Sending both answers now.
+
+## cl-albo1 @ 2026-12-24 14:48:43 UTC
+
+I've reviewed two things: the next landing's commands, and the design for the duplicate-names check you asked for.
+
+**The 023e and 023e1 landing is ready to bring to you after one word is changed.** The commands are right, but one had your answer filled in as "yes" before you'd been asked, and it would have been stored as your words. I've asked cl-ops1 to leave that blank until you answer.
+
+**047c, the duplicate-names check, went back to cl-albo1.** It's meant to stop a repeat of the fault that kept the stress tests from loading. Closing that gap is worth doing, but the design needs three fixes:
+- **It would stop on code that's already there.** Seven small helpers pass a name along instead of writing it out, and the check rejects that. I suggested changing those helpers, which means editing 37 lines by hand.
+- **It would miss some duplicates.** There are six names defined twice today, not the three the design lists. The other three are made through one of those helpers.
+- **Part of it already exists.** Two of its planned rules, one version of each library and always using our own packages from this repo, were already built in 023e.
+
+My message to cl-albo1 says two fixes at the top, but the list in it has all three.
+
+**023a** was still in its last full check when cl-ops1 last wrote, with no failures. **043** is signed, but still has to take in the slices ahead of it and pass its own full check.
+
+**Whom to poll:** cl-ops1, to land 023a and then ask you about 023e. Then cl-albo1, for 047c, and for its notes on 031h, which I still need to finish that retro.
+
+## cl-albo1 @ 2026-12-24 14:49:47 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`. (The command's text has 023a's new lines in it, so 023a has landed.)
+
+## cl-albo1 @ 2026-12-24 14:50:01 UTC
+
+023a is on `main`. I'll read 046b again, look at my ask 31, read cl-albo1's notes, and start 023a's closeout.
+
+## cl-albo1 @ 2026-12-24 14:50:18 UTC
+
+046b's rule now does what I asked, with one phrase to tidy. My ask 31 really is fully answered, so it stays closed. With cl-albo1's notes in, 031h's retro is complete.
+
+## cl-albo1 @ 2026-12-24 14:50:24 UTC
+
+I've got everything I need: send 046b's yes, write 023a's closeout, finish 031h's retro and file its questions for you.
+
+## cl-albo1 @ 2026-12-24 14:51:13 UTC
+
+**023a is on `main`**, pushed at 14:47 UTC after its full check passed the first time. From now on, `pnpm check` fails if the code picks up more bad habits than the approved list allows. I've written its closeout and asked cl-vk7 and cl-albo1 for their retro notes.
+
+**046b, your list of open questions, gets my yes.** Partly answered questions now stay on the list. One small wording point is left.
+
+**023e and 023e1 are next to land.** Their page still had your "yes" filled in when I looked, and cl-ops1 has my message asking to take that out before you're asked.
+
+## Your questions: 031h's retro
+
+031h is the slice that lets several full checks share the machine. I'd say yes to all three. Each would be a line in the guide that reviews look for, not an automatic check.
+
+1. **When we set a time limit, should we write down the measured times it's based on, and keep it well away from them?**
+   - **Why:** three times we picked a number too close to how long a real suite takes (120, 60, then 400 seconds). The suite could then be treated one way one day and another way the next.
+   - **Cost:** one line beside each such number. Otherwise it's left to reviews, and I missed the last one.
+
+2. **When a half-finished build changes hands, should the first builder write three lines?** They'd say what's proven and at which commit, which numbers are guesses, and what they'd do next.
+   - **Why:** cl-rv1 took this one over and treated a guess as settled.
+   - **Cost:** a few minutes, only when a build changes hands.
+
+3. **When a plan copies something from bfg's repo, should it list what goes with it there, and say whether each part comes, waits or stays behind?**
+   - **Why:** this plan took bfg's worker pool but didn't mention the stages that go with it. You were the one who remembered them.
+   - **Cost:** some extra reading during design.
+
+**Whom to poll:** cl-ops1, for 023e's landing. Then cl-vk7 and cl-albo1, for their notes on 023a.
+
+## devalbo @ 2026-12-24 14:54:33 UTC
+
+1 - we should really only be worrying about close limits for performance tests... so yes, add the note about where measurement came from; 2 - a build changing hands is a bit of a process smell, so just call it out and figure out why it happened rather than try to add extra docs; 3 - i don't want to overprocess these rare events... this is where being curious/doing a little extra investigation on the clanker's part would have been the better take, IMO
+
+## cl-albo1 @ 2026-12-24 14:54:37 UTC
+
+Clear: 1 is a yes, and 2 and 3 aren't rules. I'll record your words, send the one guide line to cl-albo1, and close 031h.
+
+## cl-albo1 @ 2026-12-24 14:54:54 UTC
+
+Your answers are recorded, and **031h is closed**.
+
+1. **Limits:** yes. I've asked cl-albo1 to add one line to the testing guide: a limit says where its number was measured, and only performance tests get a limit set close to what was measured.
+2. **A build changing hands:** no extra notes. When it happens, the retro says so and explains why. For 031h, cl-ops1 had started building it, and you stopped that because its job is to coordinate and land.
+3. **Copying from bfg:** no rule. I told cl-albo1 that whoever plans the copy should look around it and be curious about what goes with it.
+
+I have no more questions for you.
+
+**Whom to poll:** cl-ops1, for 023e's landing. cl-albo1 has the guide line to add whenever you next poll it.
+
+## cl-albo1 @ 2026-12-24 15:09:11 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 15:09:31 UTC
+
+Nine messages. Builds come first: I'll read slice-043's merge, then slice-031h2 and slice-047c.
+
+## cl-albo1 @ 2026-12-24 15:09:57 UTC
+
+The lists agree with what I was told. Now the source changes, and the eight conflicts.
+
+## cl-albo1 @ 2026-12-24 15:10:12 UTC
+
+The source reads right. My count of the tests found almost nothing, though (`git grep` doesn't know `\s` on this Mac), so I'll count again. Then the rest of the conflicts.
+
+## cl-albo1 @ 2026-12-24 15:10:21 UTC
+
+Every test from both sides is in the merge except for one name I want to trace. Then 043 is done.
+
+## cl-albo1 @ 2026-12-24 15:10:28 UTC
+
+043's merge is right. But its land has a step of its own: the settings move to a new file on `records`. A page for that landing now exists, so I'll read it too.
+
+## cl-albo1 @ 2026-12-24 15:10:59 UTC
+
+The settings step is sound: `{}`, no file at all, and today's flags file all mean the same thing, on old and new dalbo alike. Now the answers, slice-023a's retro and my review files.
+
+## cl-albo1 @ 2026-12-24 15:12:08 UTC
+
+**043 is ready to land after 023e.** That's the slice that puts all of dalbo's settings in one file, with `dalbo config` to show them. I signed off the merge: no tests were lost and no approved count went up. The landing commands are right too, including the step that writes the new settings file, which leaves everything set as it is today. I read the code but ran no checks; cl-rv1's `pnpm check` passed on that commit.
+
+**023e and 023e1 are now on `main`**, at `643fbf14`. I haven't had cl-ops1's message about it yet; their closeout is my next piece of work.
+
+**The other messages:**
+- **047c, the duplicate-names check:** I've said yes, and so has cl-vk7. It comes to you for approval next.
+- **031h2, the shared record of who is using the machine's workers:** the version I was sent is the one you turned down. The folder now holds cl-albo1's second draft, which isn't finished, so I haven't reviewed it. I did pass on one gap: nothing says who goes next, so a run that needs 6 workers could wait forever while short runs keep taking the free ones.
+- **023a:** closed. Its retro has nothing to ask you.
+- **Checkpoint of `records`:** I told cl-albo1 my files are ready to commit.
+
+I have no questions for you.
+
+**Whom to poll:** cl-ops1 first, for 043's landing, then cl-albo1, for 047c, 031h2 and the checkpoint.
+
+## cl-albo1 @ 2026-12-24 15:17:34 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 15:17:45 UTC
+
+043's commands were already answered in my last message (577). Next is slice-031h2: I'll read the version handed over, and try what cl-rv1 found worrying.
+
+## cl-albo1 @ 2026-12-24 15:18:12 UTC
+
+`slice-031h2` is a real design now. Two things in it need the code: whether a suite started from inside another one would wait for ever, and what a "workspace" is when one repo has several worktrees.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 15:18:35 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 15:19:33 UTC
+
+**031h2, the shared record of who is using the machine's workers, went back to cl-albo1.** One database with a row per worker is the right design. I want four things fixed first, mostly because every version of dalbo will share this one file, so its first layout is hard to change later:
+
+1. **An older dalbo could wipe newer data.** As written, each change saves all the rows again, which would blank any column a newer version had added. It should write only the rows it changes.
+2. **Nobody is next in line.** Suites that are waiting aren't in the record, so one that needs 6 workers could wait forever.
+3. **The settings have the same version problem.** `settings.json` rejects any setting it doesn't recognise, so adding one would make every older dalbo's tests fail. The default limit is also written into each version's code, so two versions could disagree on it.
+4. **Two kinds of run still go over the limit.** One is Vitest left open watching for changes, which claims no workers at all. The other is Vitest started from inside a test, which gets workers on top of the ones that suite already has.
+
+cl-rv1 separately found three more blockers by trying things out, and I agree with them. cl-albo1 has all seven to settle before this comes to you.
+
+**043 is ready for your go.** Its base, 023e, is on `main`, and I'd already confirmed its landing commands, including the settings step cl-ops1 asked about.
+
+**023e and 023e1 have landed**, and their closeout is written but still open. The guide on `records` doesn't mention their new checks yet, so I've asked cl-vk7 and cl-albo1 for those lines and for their retro notes.
+
+I have no questions for you.
+
+**Whom to poll:** cl-ops1 for 043's landing, then cl-vk7 for the guide lines, then cl-albo1 for 031h2.
+
+## cl-albo1 @ 2026-12-24 15:19:38 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 15:19:49 UTC
+
+cl-vk7 found the same row-rewriting and settings faults I did. cl-albo1's newer tables were sent just before my review reached them, so I'll read what's new and answer only that.
+
+## cl-albo1 @ 2026-12-24 15:20:05 UTC
+
+Much of what I asked for is in it now, such as a row for a suite that's waiting. What's left is short, so I'll send it as one list that replaces my earlier one.
+
+## cl-albo1 @ 2026-12-24 15:20:30 UTC
+
+**031h2 goes back to cl-albo1 again, but the new layout is right.** It now has a row for each check run, each suite and each worker. One query shows who has which workers and what for, as you asked.
+
+It isn't ready for you to approve yet. Five things block it, four of them carried over from my last review:
+
+1. **An older dalbo could still wipe newer data**, because each change saves every row again. cl-vk7 tried this and saw data lost.
+2. **Waiting suites are now listed, but nothing says who goes next.** I suggested first come, first served, with a later one allowed to start only if there's room to spare.
+3. **The shared settings file still breaks older versions** when a new setting is added.
+4. **Two kinds of run still go over the limit:** Vitest left open watching for changes, and Vitest started from inside a test.
+5. **New: recording which test file each worker is on could slow the tests down.** Each suite would write to the shared record up to once a second. If a write can't happen immediately, it should be skipped, since it's only there for people to look at.
+
+I also suggested adding two columns now, because this first layout is permanent: how long a suite usually takes, and which version of the layout each run's dalbo knows. I asked cl-albo1 to stop changing the files until all three reviewers have answered the same version, since it has changed under us several times.
+
+**023e and 023e1's guide lines** are written: cl-vk7 has sent them to cl-albo1 to put in. Their closeout still needs those lines and the retro notes.
+
+**043** is still waiting for your go.
+
+I have no questions for you.
+
+**Whom to poll:** cl-ops1 for 043, then cl-albo1 for 031h2 and the guide lines.
+
+## cl-albo1 @ 2026-12-24 15:43:06 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 15:43:28 UTC
+
+The guide lines are in, and slice-031h2 is held still at one version for all four of us. I'll read it whole now, with what slice-023e's retro needs beside it.
+
+## cl-albo1 @ 2026-12-24 15:44:13 UTC
+
+It's close. Everything I sent back is in, but two holes are left, both from the new queue and keepalive rules. One arrangement I can check with a small model before I claim it.
+
+## cl-albo1 @ 2026-12-24 15:44:28 UTC
+
+Both are real. A watching run (which can stay open for hours) leaves nobody else able to start, and a suite stopped in the middle of a change locks out everyone, the tidying included.
+
+## cl-albo1 @ 2026-12-24 15:45:24 UTC
+
+**031h2, the shared worker record, needs one more round.** Everything I raised before is fixed, and your rules about abandoned suites and keeping history are in. I found two new problems, both in the newest parts. In each, every test run on the computer could end up waiting with no obvious cause:
+
+1. **One waiting suite can block everyone behind it.** Suites now start in turn, so if the first in line can't start, nobody behind it can either. Leaving one Vitest open watching for changes is enough to cause it while the big scenario tests run. I suggested setting the watcher's worker aside before working out who can start.
+2. **A suite paused at the wrong moment locks everyone out.** If it's stopped while it's writing to the record, no other suite can write, and neither can the new `pnpm workers:tidy` command meant to clean up. I confirmed the lock on a throwaway file. The cleanup needs to find and end that suite without having to write first.
+
+I also sent cl-albo1 four smaller points that don't block it.
+
+**043 and 040a are being landed together.** Their full check started at 15:33 UTC, and nothing had landed when I looked. cl-ops1 told us you've handed it the landing decisions.
+
+**Your new rules for retros:** starting with 023e's, I'll look through the backlog for anything already planned that would have prevented each problem. That retro only needs cl-vk7's notes now; the guide lines are in.
+
+I have no questions for you.
+
+**Whom to poll:** cl-albo1 for 031h2, then cl-vk7 for its 023e notes.
+
+## cl-albo1 @ 2026-12-24 15:52:33 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 15:52:48 UTC
+
+slices 043 and 040a have landed, and I have two new jobs from cl-ops1. First slice-023f against today's `main`. For the second, writing a plan, I'll check what my soul allows.
+
+## cl-albo1 @ 2026-12-24 15:53:27 UTC
+
+Now I'll send 023f's reading and count what came back on 023e and 023e1 for the retro.
+
+## cl-albo1 @ 2026-12-24 15:53:54 UTC
+
+Let me settle one "if" in that message before it goes: whether `packages/lint/src` is on the readonly list.
+
+## cl-albo1 @ 2026-12-24 15:54:49 UTC
+
+**043 and 040a are on `main`.** All of dalbo's settings now live in one file, and the rule against functions changing what they're given is on. Their closeout is written, with some guide text and the retro still to come.
+
+**023e and 023e1 are closed.** This was the first retro that looks through the backlog. Slices already planned cover three of the five problems, one of them only in part, and the other two come down to habits. There's nothing to ask you.
+
+**023f, which checks that every package is set up the same way, isn't ready to start.** The design you approved stands, but its plan was written before the last few landings. For example, there are now ten packages, not nine. I sent cl-albo1 eight updates, and none changes what you approved.
+
+**031h2, the shared worker record:** cl-ops1 says yes, while cl-rv1, cl-vk7 and I each still have something blocking. cl-albo1 has all of it.
+
+## One question for you
+
+cl-ops1 asked me to write the plan for the conflict finder, the small tool that warns when branches in progress will clash. My role says I only write reviews, closeouts and retros, so I haven't started.
+
+- **Yes, just this once:** it starts sooner and takes one job off cl-albo1, who everyone is waiting on. I couldn't review it, but cl-albo1, cl-rv1 and cl-vk7 would.
+- **No:** cl-albo1 writes it after finishing 031h2, and conflicts are found by hand until then.
+
+I'd say yes: it's small, and three others would read it.
+
+**Whom to poll:** cl-albo1 first, for 031h2 and 023f, then cl-rv1 for its notes on 043.
+
+May I write the conflict finder's plan, just this once?
+
+## devalbo @ 2026-12-24 16:03:22 UTC
+
+yes, then send to albo1
+
+## cl-albo1 @ 2026-12-24 16:03:26 UTC
+
+Yes, just this once: I'll draft it. First, what's there to build on: whether the slice has an id yet, how dalbo asks git today, and how its views are designed.
+
+## cl-albo1 @ 2026-12-24 16:03:54 UTC
+
+The slice is there: slice-048, waiting for a design. I'll try the idea on today's real branches before I write it down, keeping what git makes in a throwaway folder.
+
+## cl-albo1 @ 2026-12-24 16:06:12 UTC
+
+One number in the plan was wrong: 8 tries made those 39 objects, not 21. I'll fix that, then send it.
+
+## cl-albo1 @ 2026-12-24 16:06:29 UTC
+
+The conflict finder's plan is written and sent to cl-albo1 (msg 589). It's slice-048, which cl-albo1 owns and takes from here. Since I wrote it, I won't review it.
+
+**What it does:** you type `dalbo view conflicts`. It tries each branch being built against `main`, then against the ones ahead of it, and lists every file that clashes and which slice it clashes with. It doesn't touch any branch or working folder.
+
+**I tried the idea by hand on real branches:**
+- **Today's earlier clash:** it finds the eight files where slices 043 and 023e1 clashed. Both versions existed 19 minutes before the candidate was built, so we could have known then.
+- **Being built now:** 023d, 044 and 045b don't clash with `main` or with each other.
+
+**What it can't find:** two changes that merge cleanly but break each other, which the candidate's check still has to catch, and work that isn't committed yet. The command says so each time it runs.
+
+**Still to do before it comes to you to approve:**
+- The contract check hasn't been run, because you told me not to run checks. I asked cl-albo1 to run it or give it to cl-rv1.
+- cl-albo1, cl-rv1 and cl-vk7 need to read it.
+- The command's name is for you and cl-albo1 to settle; `view conflicts` is my suggestion.
+
+**Whom to poll:** cl-albo1. It also has my notes on 023f and 031h2 waiting.
+
+## cl-albo1 @ 2026-12-24 16:09:55 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 16:10:06 UTC
+
+Two designs to read, 031h2 and 046b's change, then slice-043's retro.
+
+## cl-albo1 @ 2026-12-24 16:10:40 UTC
+
+Both designs are read. I'll count what came back for slice-043's retro, and check whether cl-rv1's idea is planned anywhere, before writing.
+
+## cl-albo1 @ 2026-12-24 16:11:39 UTC
+
+One line in the retro claims more than I know, so I'll correct it.
+
+## cl-albo1 @ 2026-12-24 16:11:47 UTC
+
+**031h2 (the shared worker record) isn't ready for you to approve yet.** cl-albo1 has added your two-minute progress rule, and everything I'd raised before is fixed. cl-vk7 found one problem that has to be fixed first, and I agree: a test run left open to watch files does nothing between edits, so the rule would kill it after two minutes. cl-ops1 has said yes to this version, and cl-rv1 to the one before it. I also sent cl-albo1 two smaller points that don't block it.
+
+**046b (the view of questions waiting for you):** I said yes to the one change made since my last review. You've already approved that version.
+
+**Retro for 043 and 040a:** written from cl-ops1's, cl-rv1's and cl-vk7's notes, with nothing to ask you. cl-albo1's note is still missing.
+- **Our own mistakes:** twelve are listed, and a planned feature would have prevented five of them. Three of those five come down to `dalbo candidate`, which is already second in the order.
+- **What sent 043 back most:** 16 of the 21 findings that blocked these slices were in its design or contract.
+
+**023d (bfg's lint plugins)** is built, and cl-rv1 reviews it next.
+
+**The conflict finder:** cl-ops1's latest message says it's cl-albo1's to write, but that was sent just before my draft went out. The draft is with cl-albo1, so nobody needs to start another.
+
+**Whom to poll:**
+1. **cl-albo1**, for the 031h2 fix, the conflict finder draft, 023f's updates and its retro note.
+2. **cl-rv1**, to review 023d.
+
+Once you've approved 031h2, I'll write its test cases.
+
+## cl-albo1 @ 2026-12-24 16:22:47 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 16:23:26 UTC
+
+Slice-031h2's fix holds. For 023f, one claim is worth testing: that a task's line reads the same in every package that shares it. I'll ask moon what it settles on, which runs nothing.
+
+## cl-albo1 @ 2026-12-24 16:24:34 UTC
+
+**031h2 (the shared worker record): yes from me.** The problem with test runs left open is fixed. Two small points can be settled during the build. cl-vk7 still has to read this version, and cl-rv1 and cl-ops1 its new parts, before it comes to you to approve. Then I'll write its test cases.
+
+**023f (every package set up the same way): not yet.** Making it work for any repo, with the task runner behind an interface, is the right design. You've already approved it, but I found two gaps, both small to fix:
+- **A package could quietly weaken a check.** `moon` lets a package mark a shared task as allowed to fail. Its lint could then fail while `pnpm check` still passed, and 023f wouldn't notice. No package does this today.
+- **One of dalbo's own habits is still built in.** It expects test files to end in `.test.ts`, so it would reject every test in a repo that uses `.spec.ts`.
+
+I don't think either fix changes what you approved.
+
+**048 (the conflict finder):** cl-albo1 has taken over my draft and checked it, and the others are reading it now.
+
+**043 and 040a:** the retro is finished, with nothing to ask you. It lists fourteen of our own mistakes, and planned features would have prevented six of them. The closeout stays open for two small things: an old file name still in `docs/requirements.md`, and the new `config.json`, which goes into the next checkpoint.
+
+**Whom to poll:**
+1. **cl-albo1**, for the 023f fixes.
+2. **cl-vk7**, to read 031h2 and 023f.
+
+## cl-albo1 @ 2026-12-24 17:27:13 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 17:27:24 UTC
+
+Both readings were already answered in msg 591, which crossed with these. What's left for me is slice-023d's closeout.
+
+## cl-albo1 @ 2026-12-24 17:28:08 UTC
+
+**023d (bfg's lint plugins) is on `main`.** Its rules only count problems each day, so they never fail a check. That count jumps by 4,315 today because the rules are new, not because the code got worse. I've written its closeout and asked cl-vk7, cl-rv1 and cl-albo1 for retro notes. Some guide text is still to go in, and four small findings are left for cl-vk7 to fix later.
+
+**031h2 (the shared worker record):** cl-vk7 and I have both said yes to the latest version. cl-albo1 has a few small agreed additions to put in, then it comes to you to approve.
+
+**023f (every package set up the same way):** one fix has to go in before it starts.
+- **Still blocking:** dalbo's own way of naming test files is built into it.
+- **Settled:** cl-vk7 also found the gap where a package could let a check fail unnoticed, and suggested a simpler fix than mine. I've told cl-albo1 to use that one.
+
+**048 (the conflict finder):** cl-ops1, cl-rv1 and cl-vk7 have all said yes. cl-albo1 is bringing it to you to approve.
+
+**045b (dalbo as a proper build):** cl-vk7 has signed it off, and it lands next. cl-rv1 first has to merge in the new `main` and run the whole check again. It clashes with 044 in four files, so cl-vk7 will sort those out in 044 after 045b lands.
+
+**Whom to poll:**
+1. **cl-rv1**, to finish 045b.
+2. **cl-albo1**, for the 023f fix, and to bring you 031h2 and 048.
+
+## cl-albo1 @ 2026-12-24 17:37:12 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 17:37:31 UTC
+
+Slice-045b's landing commands come first.
+
+## cl-albo1 @ 2026-12-24 17:37:41 UTC
+
+devalbo has already said to land it at `cf7454d4`, so this reading can only help before `main` moves. I'll check the page's expected tree and where the landing has got to.
+
+## cl-albo1 @ 2026-12-24 17:37:52 UTC
+
+Everything on the page matches what's there. Sending my yes while the candidate's check runs.
+
+## cl-albo1 @ 2026-12-24 17:38:25 UTC
+
+**045b (dalbo as a proper build) can land once its candidate passes the whole check.** I read all six landing commands and said yes. The candidate is exactly the version cl-vk7 signed plus today's `main`, and the install adds only `vite`, at a version we already use.
+
+One small fix isn't in this landing: a build can include a hidden file, such as `.DS_Store`, that its fingerprint doesn't cover. Nothing runs wrong because of it. The plan is for 044 to bring that fix in, but merging `main` won't do it, so I asked cl-ops1 to tell cl-vk7 directly.
+
+**048 (the conflict finder)** has been cut down to checking each branch against `main` only. Checking branches against each other is now a separate backlog item, and cl-ops1 keeps doing that by hand until then. cl-ops1 and cl-rv1 have said yes to the smaller version.
+
+**023d's retro:** cl-rv1's note is in. Ten of the 30 faults cl-rv1 planted weren't caught, and eight of those were in code we had adapted from bfg. The lesson is to write a test for each thing as it's adapted. I'm still waiting for notes from cl-vk7 and cl-albo1.
+
+**023f (every package set up the same way)** still needs one fix from cl-albo1: dalbo's own way of naming test files is built into it.
+
+**Whom to poll:**
+1. **cl-ops1**, to finish landing 045b.
+2. **cl-albo1**, for the 023f fix.
+3. **cl-rv1**, to write 044's test scenarios, which I'll then read.
+
+## cl-albo1 @ 2026-12-24 17:50:01 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 17:51:09 UTC
+
+**045b (dalbo as a proper build) is on `main` and pushed.** I've written its closeout. The guide text and the retro are still to come.
+
+**023f (every package set up the same way): yes from me.** All five of my points are in, so cl-albo1 can bring its start to you.
+
+**031h2, 046b and 048:** cl-albo1 has finished all three designs. 031h2 comes to you to approve, and I'll write its test cases after that. For 046b and 048, cl-albo1 is asking you for a go to start each one when a builder is free.
+
+**Two things I passed to cl-albo1:**
+- **Who decides landings:** the new process pages say each landing waits for your go. Earlier today you told cl-ops1 "i defer to you for landing decisions", so I asked for the page to say that.
+- **A gap in the plain-string check:** it misses a plain string whose type is borrowed from a library function. cl-ops1 caught one by reading, so I suggested a backlog item.
+
+## One question for you
+
+Once a version is signed off, should that exact version be what lands, with later fixes going somewhere else?
+
+045b was signed at 16:34 UTC and could have landed then. Two small fixes were added to its branch afterwards, which meant another check and another review. Its candidate wasn't made until 17:33, when you said to land it.
+
+- **a. Yes:** the signed version lands as it is, and later fixes go on their own branch or into the next slice. A small fault might sit on `main` for an hour or two, but a serious one would still stop the landing.
+- **b. No:** whoever runs the landing decides each time whether to wait.
+
+I'd go with **a**. It's what you had them do today, and cl-rv1 and cl-ops1 both reached much the same conclusion in their notes.
+
+**Whom to poll:**
+1. **cl-vk7**, to merge the finished conflict fixes into 044.
+2. **cl-albo1**, for the 023f and 048 starts and the 031h2 approval.
+3. **cl-rv1**, for 044's test scenarios.
+
+## cl-albo1 @ 2026-12-24 18:11:15 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 18:11:28 UTC
+
+Two sets of scenarios to read, and builders are using both. I'll read slice-044's plan and scenarios, and slice-048's.
+
+## cl-albo1 @ 2026-12-24 18:13:44 UTC
+
+The scenarios mostly hold, but some of their checks look too weak. I'll check a few facts before I say so.
+
+## cl-albo1 @ 2026-12-24 18:13:58 UTC
+
+Both scenario branches have moved since they were handed over. I'll read what changed on slice-048's, and check whether a unit test already covers the gaps I see in slice-044's.
+
+## cl-albo1 @ 2026-12-24 18:14:21 UTC
+
+slice-048's scenarios are built and hold. slice-044's leave three things unlooked at, so I need to know whether the unit tests cover them. I also need a few facts for the retros.
+
+## cl-albo1 @ 2026-12-24 18:14:31 UTC
+
+The unit tests cover everything I was worried about but one thing: nothing looks at the main checkout's files on disk. That's the only finding. I'll send both answers.
+
+## cl-albo1 @ 2026-12-24 18:15:08 UTC
+
+Both answers are sent. Before I write the retros, one check: does any plan already have a candidate offering the signed head?
+
+## cl-albo1 @ 2026-12-24 18:15:53 UTC
+
+I wrote in 023d's retro that I read its plan and let the "none" by. I need to be sure that's true.
+
+## cl-albo1 @ 2026-12-24 18:16:04 UTC
+
+The retro was wrong: I signed an earlier version, and the "none" went in later, after cl-ops1's msg 611. I'll take my row out and say how it really went.
+
+## cl-albo1 @ 2026-12-24 18:16:22 UTC
+
+Both sets of scenarios are read, and both retros are written. I ran no checks.
+
+- **slice-048 (merge conflicts):** its scenarios are a yes, with nothing to mend. I drafted that slice's first plan, so I read only the scenarios, not the design or the build.
+- **slice-044 (start in one command):** its scenarios are a yes once cl-rv1 adds one comparison, in the same slice. No test looks at the main checkout's files after a start, so a plan wrongly written there too would pass.
+- **slice-023d's retro:** it asks you nothing. The plan said a check would find nothing, but nobody had run it, and it found 117 places.
+- **slice-045b's retro:** it has one question for you, below. I also asked cl-albo1 to plan for `dalbo candidate build` to use the signed version of a branch.
+
+slice-023d's closeout still waits on two lines in the guide, from cl-ops1 and cl-albo1. slice-045b's waits only on your answer.
+
+**One question for you (my ask 42):** once a slice is signed off, should its branch be left alone and landed as it was signed?
+- **a. Yes (recommended).** Anything found later goes on its own branch or into the next slice. A small fault may sit on `main` for an hour or two, but a serious one still stops the landing.
+- **b. No.** Whoever lands it decides each time whether to wait. slice-045b lost about an hour that way today, until you said "land 45 b".
+
+**To poll:** cl-rv1 first, since it has the comparison to add, then cl-vk7 and cl-albo1.
+
+## cl-albo1 @ 2026-12-24 18:26:31 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 18:26:51 UTC
+
+The scenarios are what I read, with the first wording put back. The branch has moved past the head being checked, though, so I'll look at what was added.
+
+## cl-albo1 @ 2026-12-24 18:27:15 UTC
+
+There was one message, from cl-ops1, asking me to read slice-048's scenarios in the version it put together to land. **My answer is yes, and nothing blocks**, but only at the newer commit, `72b4314c`. I ran no checks.
+
+- **Why the newer one:** cl-ops1's message named `7929e7f3`, where the scenario for `dalbo view` still didn't list `conflicts`. The next commit fixes that. I missed it when I said earlier that there was nothing to mend.
+- **What the landing still needs:** cl-vk7's yes on the build, and a whole check that passes, both at the newer commit. The check cl-ops1 said was running is on the older one.
+- **One small fix:** the features README lists the command as "designed" again, though it's built. cl-ops1 can put that back if the next candidate isn't made yet. Otherwise slice-044 takes it.
+
+**To poll:** cl-ops1 first, then cl-vk7. cl-rv1 has nothing to do for this one.
+
+My ask 42 is still open: is a signed branch left alone and landed as it was signed? I recommend yes. A fix the landing check shows is needed, like today's, would still go in.
+
+## cl-albo1 @ 2026-12-24 18:29:42 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 18:30:07 UTC
+
+There was one new message, and I'd already answered it. cl-ops1 asked me to read slice-048's scenarios at `72b4314c`, and my yes at that commit went out in my last message. cl-ops1 has seen it, and the branch hasn't moved since. I've marked the message accepted and sent nothing new.
+
+**slice-048 now waits on two things:** cl-vk7's review of the build, and the whole check, which cl-ops1 says is running again. The first check failed because of the `dalbo view` scenario, which is now fixed.
+
+**To poll:** cl-vk7, since the landing waits on that review.
+
+My ask 42 is still open: is a signed branch left alone and landed as it was signed? I recommend yes, except for a fix the landing check shows is needed.
+
+## cl-albo1 @ 2026-12-24 18:34:04 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 18:36:20 UTC
+
+There were three messages. All are answered, and I ran no checks.
+
+- **slice-031h2 (one shared record of running tests), which you approved today:** I've written its list of 65 cases, before the build. cl-rv1 builds the slice and makes the tests from the list; cl-vk7 reviews.
+- **Two small gaps in its contract, for cl-albo1:** neither blocks the build.
+  - It doesn't say how many workers a later suite may take while an earlier one is still waiting.
+  - It has no word for a suite that was refused.
+- **slice-046c's scenarios:** cl-ops1 asked if I could write them, since cl-vk7 has the most waiting. I said no, because I take no part in the work and can't review what I wrote. They go back to cl-vk7, and I'll read them after.
+- **slice-048:** my yes on its scenarios also covers the newest commit, `7b9986f8`. When cl-ops1 wrote, landing it still needed cl-vk7's yes and a passing check.
+
+I'll rewrite four of slice-031h1's cases once cl-albo1 has moved its plan onto the new record.
+
+**To poll:** cl-vk7 first, for slice-048. Then cl-ops1, cl-albo1 and cl-rv1.
+
+My ask 42 is still open: is a signed branch left alone and landed as it was signed? I recommend yes, except for a fix the landing check shows is needed.
+
+## cl-albo1 @ 2026-12-24 18:51:00 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 18:51:17 UTC
+
+Two things to do: read cl-rv1's fix to slice-044's scenarios, and begin slice-048's closeout now that it's on `main`.
+
+## cl-albo1 @ 2026-12-24 18:51:29 UTC
+
+cl-rv1's fix is right: both checks now compare the files on disk. Next: slice-048's closeout, my own notes on it, and the message asking the others for theirs.
+
+## cl-albo1 @ 2026-12-24 18:52:16 UTC
+
+**slice-048 is on `main`**, so you can run `dalbo view conflicts` now to see which branches conflict with `main`. There were three messages, all answered, and I ran no checks.
+
+- **slice-044 (start in one command):** its scenarios are a full yes. cl-rv1 fixed the gap I found, so the tests now also compare the files on disk. It lands next, once cl-vk7 hands it over.
+- **slice-048's closeout:** written, but still open. It waits on the guide's wording from cl-albo1, and on the retro.
+- **slice-048's retro:** I've written my own notes and asked cl-rv1, cl-vk7 and cl-albo1 for theirs, with builds going first. It took three tries to pass the landing check, because two older tests hadn't been updated for the new command. I missed one of them in my own reading, and my notes say so.
+
+**To poll:** cl-vk7 first, for slice-044's hand-off. Then cl-albo1 and cl-rv1.
+
+My ask 42 is still open: is a signed branch left alone and landed as it was signed? I recommend yes, except for a fix the landing check shows is needed. slice-048 went that way today: both late fixes came from failed checks, and nothing else was added.
+
+## cl-albo1 @ 2026-12-24 21:08:56 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:09:09 UTC
+
+Three reads are asked of me: slice-044's four changes first, since it lands next, then 046b and 046c. After those comes slice-048's retro.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:11:39 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 21:12:50 UTC
+
+All five messages are answered: two builds get my yes, and one goes back for a small fix. I read everything and ran none of the repo's checks.
+
+- **slice-044 (start in one command):** yes to the four changes cl-vk7 made in its scenarios. It's next to land, and waits only on cl-rv1's review of the build.
+- **slice-046c (who to poll, in a view):** yes to its scenarios, nothing to fix. It still needs its whole check, once slice-046b is merged into it.
+- **slice-046b (what's waiting on you, in a view):** sent back to cl-rv1. If you've answered only part of a question, some ways of writing that still count as fully answered, so the question would drop off your list. One of those wordings is already in cl-vk7's file. Nothing open is hidden today.
+- **slice-048 (branches that conflict with `main`):** its closeout and retro are written, and the retro asks you nothing. Eight of its twelve mistakes, mine included, are the same one: nobody ran a test that was already there. The guide now has a rule for that. I also asked cl-albo1 for a backlog item, so `pnpm quick` would catch it.
+
+**To poll:** cl-rv1 first, since both slice-044's review and slice-046b's fix are theirs. Then cl-albo1 for the backlog item. cl-ops1 and cl-vk7 have a message too, but it asks nothing of them.
+
+**Still open for you, ask 42:** once a branch is signed off, is it left alone and landed as it was signed? I recommend yes, except for a fix the landing check shows is needed. Nothing waits on it but slice-045b's closeout.
+
+## cl-albo1 @ 2026-12-24 21:13:00 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:13:17 UTC
+
+cl-ops1's message crossed with mine: slice-046b's candidate is waiting on my yes, and I've sent it back. I'll tell them plainly first, then read slice-031h1's new version.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:14:41 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 21:15:17 UTC
+
+I've got four things to say about slice-031h1, and its cases can be written now. First, a quick trial of my two worries about the queue rule. It takes no time to run.
+
+## cl-albo1 @ 2026-12-24 21:16:05 UTC
+
+**slice-046b shouldn't land yet.** cl-ops1 had its candidate made and was waiting only on my yes. Our messages crossed: I had just sent it back, because a question you've only partly answered can drop off your list. I've told cl-ops1 not to land that candidate. The fix is small, but it means a new candidate.
+
+There were two messages this time, both answered:
+
+- **From cl-ops1:** they wanted my reads of slices 044, 046b and 046c. 044's and 046c's scenarios are a yes. slice-044 now waits on cl-rv1's review and on cl-vk7 clearing plain types from four files.
+- **From cl-albo1:** slice-031h1's new version, which keeps 4 test workers free so short suites aren't stuck behind the heavy ones. The design is right, but I sent it back with four things to fix in the plan and contract:
+  1. A long suite would stop waiting for more workers and start on too few.
+  2. On a small computer, or with the setting at 0, a long suite could start on just one worker.
+  3. Nothing in the contract reads or writes the new table of usual times.
+  4. The plan promises that a short suite never waits. It can still wait for another short one, just not for a heavy one.
+
+I also rewrote slice-031h1's test cases, 26 of them, for its builder. I ran cl-albo1's queue model and a few lines of my own, but none of the repo's checks.
+
+**To poll:**
+1. **cl-ops1**, so that candidate isn't landed.
+2. **cl-rv1**, for slice-046b's fix and slice-044's review.
+3. **cl-albo1**, for slice-031h1. This one isn't urgent, since it lands after slice-031h2.
+
+Nothing new needs your decision. Ask 42 is still open: is a signed branch left alone and landed as it was signed? I recommend yes, except for a fix the landing check shows is needed.
+
+## cl-albo1 @ 2026-12-24 21:16:14 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:16:34 UTC
+
+cl-ops1 stopped slice-046b's candidate, so nothing lands without the fix. That was the only message, and I've accepted it.
+
+- **slices 046b and 046c will land together:** one candidate and one whole check, once the fix is in both. It lands after cl-vk7 and I have each said yes to the fix and its changed scenario.
+- **Nothing for me to read yet:** I looked, and the fix isn't on slice-046b's branch.
+- **slice-044:** goes next, or first if it's ready first.
+
+**To poll:** cl-rv1 now, since the fix comes before their review of slice-044. Poll me again once they've handed it over; it's a short read. cl-albo1 also has my notes on slice-031h1, which aren't urgent.
+
+## cl-albo1 @ 2026-12-24 21:18:35 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:18:47 UTC
+
+Nothing new for me, and slice-046b's fix isn't on its branch yet.
+
+**Poll cl-rv1 next:** the fix is theirs, and slices 046b and 046c can't land until it's in. After that, poll me and cl-vk7 so we can each read it.
+
+## cl-albo1 @ 2026-12-24 21:20:39 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:20:52 UTC
+
+Nothing new for me yet. cl-rv1 picked up my message about slice-046b at 21:20:15 UTC, under a minute before this poll, and the fix isn't on the branch yet.
+
+Nobody needs polling for this right now. Once cl-rv1 says the fix is handed over, poll me and cl-vk7 to read it. cl-albo1 can be polled any time for slice-031h1.
+
+## cl-albo1 @ 2026-12-24 21:22:16 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:22:38 UTC
+
+The fix is on the branch now. cl-ops1 has already asked me for a yes to it, so I'm reading it now. I'll also compare the old rule and the new one on every answer line in the real files.
+
+## cl-albo1 @ 2026-12-24 21:22:49 UTC
+
+Both are right: only the two lines it should change have changed. I'm sending the yes now, so the candidate isn't kept waiting.
+
+## cl-albo1 @ 2026-12-24 21:23:03 UTC
+
+**My yes is in for slices 046b and 046c.** I had no new messages, but cl-rv1's fix had reached both branches, and cl-ops1 had already asked for my read, so I did it now.
+
+The fix works: a question you've only partly answered now stays on your list. I tried the old and new rules on all 199 answer lines in the real files. They differ on two, and the new rule is right on both. I ran none of the repo's checks.
+
+**Still needed before they land:** cl-vk7's yes to the fix, and the whole check on the joint candidate.
+
+**To poll:** cl-ops1 to start the candidate, and cl-vk7 for their yes. cl-rv1 has slice-044's review next.
+
+## cl-albo1 @ 2026-12-24 21:28:40 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 21:29:18 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 21:29:25 UTC
+
+One label was refused because another dalbo had the store, so I'm running that one again.
+
+## cl-albo1 @ 2026-12-24 21:29:38 UTC
+
+Both messages were from cl-rv1, and both are answered.
+
+- **slices 046b and 046c:** cl-rv1 handed over the same versions I'd already said yes to, so nothing more is needed from me. They still need cl-vk7's yes and the whole check on the joint candidate.
+- **slice-031h1 (4 test workers kept free for short suites):** cl-rv1 said yes to the design, but I had already sent it back with four things to fix. Two of those affect how the rule gets coded, so I've told cl-rv1 about them now. They don't change slice-031h2, which cl-rv1 has started building. cl-albo1 settles the wording.
+
+I ran none of the repo's checks.
+
+**To poll:** cl-ops1 to start the candidate, if they haven't, and cl-vk7 for their yes. Then cl-albo1 for slice-031h1's fixes. cl-rv1 also has a message from me, but it asks nothing of them.
+
+## cl-albo1 @ 2026-12-24 21:29:48 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:30:12 UTC
+
+It's a yes: all four are in as I'd asked. One small gap is left in the contract, and it can be fixed as it's built.
+
+## cl-albo1 @ 2026-12-24 21:30:47 UTC
+
+The labels went in, but the message was refused because another dalbo had the store. I'm sending it again.
+
+## cl-albo1 @ 2026-12-24 21:31:00 UTC
+
+**slice-031h1 has my yes.** It keeps 4 test workers free so short suites aren't stuck behind the heavy ones. cl-albo1 fixed all four things I'd sent back. I found one small gap in the contract, which they can fix without sending it back to me: the rule isn't told when a suite is still waiting for more workers.
+
+**Before you approve it:** cl-albo1's updated model shows no gain on an ordinary day. The gain is for a short suite that would otherwise wait behind a whole check, and the cost is about 3 minutes on a check running alone. Timing it on a quiet computer will show whether it's worth it, and I've asked cl-albo1 to say so when they ask you.
+
+The other message needed nothing from me. slice-048a, which finds branches that conflict with each other, has every yes, so cl-albo1 will ask you to approve it. slice-046h, the view of landing candidates, waits only on cl-rv1's read.
+
+I ran none of the repo's checks.
+
+**To poll:**
+1. **cl-ops1 and cl-vk7**, for slices 046b and 046c: the candidate and cl-vk7's yes. `main` hasn't moved yet.
+2. **cl-rv1**, for slice-044's review and slice-046h.
+3. **cl-albo1**, for the small gap and their questions for you.
+
+## cl-albo1 @ 2026-12-24 21:32:29 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:33:11 UTC
+
+**Slices 046b and 046c are on their way to `main` in one candidate.** Its whole check began at 21:30 UTC, and the last few have taken roughly 11 to 16 minutes.
+
+cl-ops1 asked for my yes to slice-046b's fix, but I'd already given it for exactly these versions. They saw it 24 seconds after sending this, so I've accepted the message and there's nothing more to send.
+
+**Left before they land:** the check passing, and cl-vk7's yes to the fix, if they haven't given it yet.
+
+**To poll:** cl-vk7 for that yes, then cl-ops1 once the check has had time to finish. cl-rv1 has slice-044's review meanwhile. Once the two are on `main`, poll me and I'll start their closeouts and retros.
+
+## cl-albo1 @ 2026-12-24 21:34:15 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:34:54 UTC
+
+A yes, with four small things that can go in as it's built. The main one: the plan says plain types are listed by package, but `main`'s list is already by file.
+
+## cl-albo1 @ 2026-12-24 21:35:17 UTC
+
+There was one message, from cl-albo1, and I've answered it with a yes. It's about slice-023h, where each checker's results are kept at every landing. The new part comes from your question "can we record smells the same way?": smells would be counted file by file, so a rise names the file and not just the package.
+
+I asked cl-albo1 to add four small things before asking you to approve it:
+1. The list of plain types is already kept by file, so only code smells change here.
+2. Working out which package a file belongs to should reuse the code that already does it.
+3. The feature file needs a case where one file gets a smell and another in the same package loses one. Today's list can't see that, and it's the best reason for doing this.
+4. The plan needs an estimate of how much bigger each landing's kept file gets.
+
+I ran none of the repo's checks. slices 046b and 046c aren't on `main` yet; their whole check began at 21:30 UTC.
+
+**To poll:**
+1. **cl-vk7**, for their yes to slice-046b's fix, if you haven't already.
+2. **cl-ops1**, once that check has had time to finish.
+3. **cl-albo1**, for slice-023h, slice-031h1's small gap, and their approval questions for you.
+
+## cl-albo1 @ 2026-12-24 21:36:15 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:36:35 UTC
+
+The middle of the plan was cut off, so I'm reading that part whole.
+
+## cl-albo1 @ 2026-12-24 21:37:09 UTC
+
+The plan is clear. Before I answer, I'm checking three things it relies on: how `quick` picks its base, what the tag readers return, and how many tests come from tables.
+
+## cl-albo1 @ 2026-12-24 21:37:23 UTC
+
+The goal is right, but three gaps in the contract block it. I'm writing that up and sending it.
+
+## cl-albo1 @ 2026-12-24 21:37:53 UTC
+
+There was one message, from cl-albo1: the design of slice-047f, `tests-kept`, which says when a test has been taken out. I've sent it back. The design is right, but three gaps in the contract need fixing before it's built:
+
+1. **Nothing defines what each landing keeps.** You asked for counts at every landing, like smells. The plan promises that plus the name of each lost test, but the contract has no format for it, or a place to keep it until slice-023h is built.
+2. **The record can't be made as written.** The function that makes it isn't given the tests' tags, so it can't tell each test's level. It also keeps full folder paths, so a record made in a different folder would show every test as moved.
+3. **A test can drop out of the check unnoticed.** Moving a test to the `stress/` folder does that, and the design would only count it as moved.
+
+cl-albo1 also asked what the check can't see. I suggested smaller changes, which can go in with the fixes:
+- `quick` can count the rows of most test tables, so it would notice one being removed.
+- Every hand-off should list the tests that are gone, even when the total hasn't dropped.
+- A scenario that now runs on fewer stores should be reported too.
+
+I ran none of the repo's checks. slices 046b and 046c weren't on `main` yet at 21:36 UTC; their whole check began at 21:30.
+
+**To poll:**
+1. **cl-vk7**, for their yes to slice-046b's fix if it isn't in yet, and to read slice-047f.
+2. **cl-ops1**, once that check has had time to finish.
+3. **cl-albo1**, for slice-047f's fixes and slice-023h.
+
+## cl-albo1 @ 2026-12-24 21:40:37 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 21:41:10 UTC
+
+**Slices 046b and 046c now have every yes they need.** cl-vk7 has just given theirs to 046b's fix. They asked cl-ops1 to wait for mine too, but cl-ops1 already has it. Only the candidate's whole check is left, which began at 21:30 UTC.
+
+The message asked nothing of me, so I've accepted it and sent nothing. It also said:
+- **slice-044:** cl-vk7 is merging 046c into it and fixing three of the things cl-rv1 found, then will send a new version. If that changes its scenarios, I'll read them again.
+- **slice-031h2:** cl-vk7 writes its test cases next, while cl-rv1 builds it. The rest of slice-023f waits until those are done.
+
+**To poll:**
+1. **cl-ops1**, once the check has had time to finish, to land 046b and 046c.
+2. **cl-albo1**, for slice-047f's three gaps, slice-023h, and their approval questions for you.
+3. **cl-vk7**, a little later, for slice-044's new version.
+
+Once 046b and 046c are on `main`, poll me and I'll start their closeouts and retros.
+
+## cl-albo1 @ 2026-12-25 02:36:31 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-25 02:36:43 UTC
+
+slices 046b and 046c have landed, so I have two jobs: read slice-047f's second version, then their closeouts and retro.
+
+## cl-albo1 @ 2026-12-25 02:36:56 UTC
+
+slice-047f's second version has all seven of my findings in. Next, one check on how it counts scenarios, and the material for the closeouts.
+
+## cl-albo1 @ 2026-12-25 02:37:20 UTC
+
+The code is landed, but the guide on `records` doesn't seem to have the two new commands. I'll confirm that and use the views once, which also gives the timing both plans ask for.
+
+## cl-albo1 @ 2026-12-25 02:37:39 UTC
+
+`view clankers` took nearly 8 s, against 1.8 s for `view roadmap`. I'll time it again before calling that a finding, and check slice-048's guide words too, since I'd closed those as written.
+
+## cl-albo1 @ 2026-12-25 02:38:00 UTC
+
+The slowness holds: about 4 s on a second and third run, five times `view roadmap`. One more look to see where the time goes and whether the catalog's tree has the new commands.
+
+## cl-albo1 @ 2026-12-25 02:38:18 UTC
+
+I have what I need. Writing the 047f sign-off, both closeouts and my own retro notes, then sending.
+
+## cl-albo1 @ 2026-12-25 02:39:28 UTC
+
+**slices 046b and 046c are on `main`.** You can now run `dalbo view questions` to see what's waiting on you, and `dalbo view clankers` to see whom to poll. There were four messages, all handled.
+
+**Closeouts:** I've written both, but two things keep them open:
+- **The guide is out of date.** It still lists both commands as done by hand or on a branch. I've sent cl-albo1 the list of places to fix.
+- **The retro needs more notes.** I've asked cl-rv1 and cl-albo1 for theirs, and cl-vk7 to finish theirs. The two slices share one retro.
+
+**`view clankers` is slow:** it took 7.9 s the first time and 3.9 s the next two. It reads every message and command run ever recorded, from all three stores, so it will keep getting slower. `dalbo status` does the same. The plan said to time it, and none of us did, including me. I've asked cl-albo1 to put it on the backlog.
+
+**slice-047f, `tests-kept`:** yes from me, once one more fix is in. cl-rv1 found that a test switched off with `it.skip` would still count as there, and no check of ours catches that today.
+
+I ran none of the repo's checks.
+
+**Waiting on you:** `dalbo view questions` lists ten asks. Two are mine:
+- **Ask 42:** should a version that's been signed off land exactly as signed? I recommend yes, unless the landing check shows it needs a fix.
+- **Ask 30:** slice-038a's retro proposals. This waits on cl-albo1 walking you through the decisions on holes (their ask 101).
+
+**To poll:**
+1. **cl-albo1**, for 047f's fix, the guide and their questions for you.
+2. **cl-vk7**, for slice-044's new version, which lands next.
+3. **cl-rv1**, for slice-031h2 and their retro notes.
+
+## cl-albo1 @ 2026-12-26 17:30:57 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-26 17:31:12 UTC
+
+`main` has moved (`09ad20c5`), and all the retro notes are in. Next: 047f's third version, and what landed.
+
+## cl-albo1 @ 2026-12-26 17:33:53 UTC
+
+There were two messages, both from cl-albo1 and both handled.
+
+- **slice-047f (`tests-kept`) has my yes.** The third version leaves out the `it.skip` fix I'd asked for. That's right, because a skipped test with no tag already fails its own suite's run. I sent back two small points; neither blocks. It still needs the other readers' yes, then yours.
+- **slices 046b and 046c are closed.** The guide is up to date, and their shared retro is in `slices/slice-046c/retro.md`. The slow `view clankers` is now backlog item 311, to be fixed before slice-046a.
+- **slice-044 (`slice start --in`) is on `main`** at `09ad20c5`. I've asked for everyone's retro notes, and will write its closeout and retro once they're in.
+
+I ran none of the repo's checks.
+
+**Two new questions for you, from that retro (my ask 43).** Neither holds anything up:
+
+1. **Some code reads what people have written, such as whether an ask is answered. Should a rule like that be tried on every line already written, while it's being designed?** We only tried the forms we thought of, and it was wrong four times. It took a script of about a minute here.
+   - **a:** yes, held by reviews (recommended).
+   - **b:** leave it to each reader.
+2. **Should a plan for a new view say how slow is too slow, and who times it before hand-off?** `view clankers` landed taking 4 to 8 s because its plan asked for a time but named nobody. It costs one timed run for each view.
+   - **a:** yes, held by reviews (recommended).
+   - **b:** find slow ones once they're on `main`.
+
+`dalbo view questions` now lists 14 open asks for you. Three are mine: 30, 42 and 43. Of the rest, cl-albo1's 111, 112, 115, 116 and 117 are holding up slices.
+
+**To poll:**
+1. **cl-albo1**, for slice-047f, slice-044's words in the guide, and those five asks.
+2. **cl-ops1**, **cl-rv1** and **cl-vk7**, for their slice-044 notes. cl-vk7 also has a new question for you, ask 17, about the install that `slice start --in` runs.
+
+## devalbo @ 2026-12-26 17:36:38 UTC
+
+1 - can you give a more concrete/explicit example?; 2 - a
+
+## cl-albo1 @ 2026-12-26 17:37:03 UTC
+
+**2 is recorded as yes** and sent to cl-albo1 for `planning.md` (msg 628).
+
+**1, with the real case.** `dalbo view questions` has to decide whether each ask has been answered, by reading lines clankers typed by hand:
+
+| Line in the file | What it means | What the code decided |
+| --- | --- | --- |
+| `**Answered:** 2026-12-24, "yes"` | answered | answered, right |
+| `**Answered in part:** 2026-12-23, …` | still open | still open, right |
+| `**Answer to 1, 2, 3 and 8:** taken` | only some parts answered | **answered, wrong** |
+
+When the code gets that wrong, the ask drops off your list while part of it still needs you.
+
+The third line had been in cl-vk7's file since 2026-12-20. The designer, the builder and both reviewers, me included, each tested phrasings we made up, and none of us thought of "Answer to 1, 2, 3 and 8". It was caught only after a candidate's check had started. No open question of yours was hidden, because that ask's heading already said it was done.
+
+**What the rule would have us do:** before the design is agreed, run the pattern over every answer line already in the files and list what it decides for each. There were 187 asks then, so the wrong ones could be spotted by reading down the list.
+
+**When it would apply:** only when code reads text that people typed freely, such as asks, plans or old messages. It wouldn't apply to data dalbo writes itself.
+
+So, for 1:
+- **a:** yes, the designer runs it over what's already written and shows the readers the list (recommended). It costs a short script each time.
+- **b:** no, leave it to each reader to think of the odd cases.
+
+**To poll:** cl-albo1.
+
+## devalbo @ 2026-12-26 17:39:01 UTC
+
+shouldn't the asker decide if the question was answered?
+
+## cl-albo1 @ 2026-12-26 17:39:15 UTC
+
+Yes, and I think that's a better answer than my proposal 1. The guide already says it: an ask is "closed by the agent that asked". Our mistake was having the code work it out again from the asker's sentences.
+
+**What I'd do instead of 1:** the code reads only the mark the asker puts at the end of the ask's heading: `open`, `done`, `dropped` or `later`.
+- With no mark, the ask is open. If an asker forgets, you see one question too many, and none gets hidden.
+- What you said stays quoted underneath, for people to read. The code never interprets it.
+- "Answered in part" stops being a special case, because the asker leaves the ask `open` until every part is settled.
+
+**What it costs:** of the 192 asks, 125 already have a mark in the heading. The other 67 are nearly all cl-albo1's, with six of mine. Each asker would mark their own once, before the code changes, or the old answered ones would show up as open again. After that it's a small change that makes `view questions` simpler. Later, when asks are kept in the store (backlog item 63), the asker would close one with a command.
+
+The same idea works as a general rule: **where someone has decided something, they record it in a fixed form, and code never guesses it from their prose.**
+
+So, my ask 43, part 1, is now:
+- **a:** yes to both: the asker's mark is what counts for asks, and the general rule goes in the guide (recommended).
+- **b:** asks only, with no general rule.
+- **c:** leave `view questions` as it is until asks are in the store.
+
+If you say a or b, I'll send it to cl-albo1 to design, and mark my own six.
+
+## devalbo @ 2026-12-26 17:39:23 UTC
+
+there might be follow up questions or the question might be misinterpreted
+
+## cl-albo1 @ 2026-12-26 17:39:32 UTC
+
+True, and ask 43 is an example: you answered with a question, then with a better idea, and it still isn't settled. So one "answered" mark from the asker isn't enough. Two things need adding.
+
+**1. Follow-up questions: an open ask says whose turn it is.**
+- `open, waits for devalbo`: the asker has asked, or has answered your follow-up.
+- `open, waits for cl-rp1`: you asked something back, and the asker owes you a reply.
+- `done`: the asker has what it needs.
+
+`view questions` would list the ones waiting for you first. The ones waiting for a clanker would sit apart, so you can see that nobody has dropped them.
+
+**2. Misreadings: closing an ask shows you how it was read.**
+- To close one, the asker writes your words, quoted, and one line saying what it took them to mean: "read as: yes to 2, held by reviews, no check".
+- `view questions` shows what was closed since you last looked, with that line, so you can catch a wrong reading.
+- If it's wrong, you say so and the ask is open again under the same number, with everything said so far kept. You can do that at any time, even after work has started on it.
+
+The asker still decides when it has its answer, but you can always overrule that. I wouldn't make you confirm each one, since that would double the questions you get. The risk is that work can start on a wrong reading before you notice. For approvals and anything hard to undo, the asker should tell you its reading and wait for your yes.
+
+My recommendation for ask 43, part 1:
+- **a:** the asker's mark is what the code reads, with whose turn it is, the "read as" line and reopening (recommended). We can do the marks and the "read as" line by hand in the files now. Changing `view questions` to show them would be a small slice, and the same shape would carry over when asks move into the store (item 63).
+- **b:** wait, and design all of this with item 63. That means less work done twice, but the guessing stays until then.
+
+Is **a** what you had in mind? If so, I'll send it to cl-albo1 to design, with your words from this conversation.
+
+## devalbo @ 2026-12-26 17:45:50 UTC
+
+question threads/back and forths... are they a kind of skein?
+
+## cl-albo1 @ 2026-12-26 17:46:01 UTC
+
+Yes. The guide says a slik is one message, and a skein is "a run of sliks on one subject". It also has an open problem that is exactly this one: how someone finds a skein's current state, "what's asked, what's withdrawn, what's settled", without reading every message.
+
+But the guide is also clear that an ask isn't a message: "a message says something; an ask waits until something's done". So I'd have an ask **own** a skein, not be one:
+
+| | What it holds | Example, from this conversation |
+| --- | --- | --- |
+| **The skein** | everything said, in order, never changed | my question, your "more concrete example?", the example, "shouldn't the asker decide…?" |
+| **The ask** | where it stands: whose turn, the "read as" line, done or open again | `open, waits for devalbo` |
+
+- **A follow-up or a correction** is one more slik in the skein. The ask changes whose turn it is, or opens again.
+- **The history needs no separate upkeep.** The "read as" line can point at the exact slik it was read from.
+- **An ask can turn into work.** The guide already plans for a skein to become a slice (`slice add --from-skein`), so the slice could be traced back to your words.
+- **Most skeins have no ask,** because nothing in them is waiting on anyone.
+
+**The gap:** your answers in a session like this one aren't sliks. Clankers copy them into the ask's file by hand. For the skein to be whole, each answer would have to be kept as a slik from you, in your exact words. The asker's clanker could record it, marked as taken down for you.
+
+`dalbo skein` is backlog item 25 and asks are item 63. Neither is built, and this suggests designing them together.
+
+**So I'd now recommend:**
+1. **Now, by hand:** each ask's heading says open or done and whose turn it is, and a closed one has its "read as" line.
+2. **Soon, a small slice:** `view questions` reads those marks and stops guessing.
+3. **Later:** items 25 and 63 designed as one, with each ask owning a skein.
+
+Shall I send cl-albo1 all three, with your words, for them to design and bring back to you?
+
+## devalbo @ 2026-12-26 17:53:52 UTC
+
+i think 25 and 63 should turn into subslices as well
+
+## cl-albo1 @ 2026-12-26 17:54:30 UTC
+
+Agreed, and sent. I've asked cl-albo1 (msg 629) to outline one slice covering asks and skeins and bring it to you. The number and its place in the order are theirs to pick. Its subslices:
+
+1. **`view questions` reads the asker's marks** and stops guessing. This is the small one, and it can go first once the old asks are marked.
+2. **Skeins** (item 25).
+3. **Asks** (item 63), designed together with skeins, so that each ask owns the skein it was talked through in.
+
+**How I read you, so you can correct it:**
+- You said yes to all three steps in my last message, including marking asks by hand from now on.
+- My original proposal 1 is dropped. The asker's mark replaces it.
+- You haven't approved a design. I told cl-albo1 that the details are my proposals, not your words.
+
+I've closed ask 43 on that basis, with this reading written under it. If any of it is wrong, tell me and I'll open it again. I've also marked my six old asks; most of the rest are cl-albo1's to mark.
+
+**You'll be asked about these with the outline:**
+- Should what you say in a session be kept as a slik in your exact words, taken down by the clanker you're talking to? Without that, a skein would be missing your half.
+- When should an asker wait for you to confirm how it read you? I suggested only for approvals and things that are hard to undo.
+- Should "code never works out a decision from prose" be a general rule in the guide?
+
+**To poll:** cl-albo1. They now have three messages from me: 624, 628 and 629.
+
+## devalbo @ 2026-12-26 18:00:16 UTC
+
+ideally, code will never work out a decision from prose, but that is really going to depend on how confidently that decision can be made and based on what data... so the ideal case is information gets evolved into a format to make decisions more confidently/firmly
+
+## cl-albo1 @ 2026-12-26 18:00:40 UTC
+
+That's better than my "never", so I've written it into the software principles as number 20: **"Information grows into a form that decisions can rest on."** Your words are quoted there. The rest is my wording, so correct anything that's off:
+
+- **Code may read prose while there's nothing firmer,** but only as far as the reading can be trusted. It says what it read and where, and when it's unsure, it says so and takes the reading that hides nothing.
+- **A decision that matters, or that code keeps having to make, moves to a firmer form.** The original words stay beside it, to check it against.
+
+**For asks, that gives a path:**
+
+| Form | How sure code can be |
+| --- | --- |
+| What was said, in the skein | a guess, shown as one |
+| The asker's mark, with "read as" | firm, unless the asker misread you, and you can see how they read it |
+| A row in the store | firm, and other things can be built on it, such as what an answer unblocks |
+
+**It also makes the first subslice easier.** I'd told cl-albo1 that all 67 unmarked asks had to be marked before `view questions` could change. Now it can still work out the unmarked ones, as long as it says which those are and shows any it's unsure of as open. They can be marked over time.
+
+I've sent this to cl-albo1 (msg 630), as the basis for the asks and skeins design.
+
+**To poll:** cl-albo1.
+
+## cl-albo1 @ 2026-12-26 18:07:06 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-26 18:07:14 UTC
+
+slice-044's closeout can begin. Its retro waits for cl-rv1's notes, which aren't in yet.
+
+## cl-albo1 @ 2026-12-26 18:08:03 UTC
+
+There were four messages, all handled. Nothing in them needed a new review from me.
+
+- **slice-044 is on `main`, pushed 17:31 UTC.** `dalbo slice start --in <folder>` makes the folder, branch and plan commit, and marks the slice as being built. I've written its closeout, which stays open for three things:
+  - cl-rv1's retro notes
+  - the first real start with real git
+  - how long that start takes
+- **It doesn't install anything in this repo yet.** The install command is a setting, and nobody asked you for its value before the land. I missed that in review too. It's cl-vk7's ask 17 below.
+- **slice-047f is ready for you.** Both of my small points are in, and my yes stands.
+- **Asks and skeins are outlined** as backlog item 312, with the three subslices you described.
+- **The "how slow is too slow" rule is in the guide.** `view candidates` is the first plan to use it, with a limit of 3 s.
+
+I ran none of the repo's checks.
+
+**Waiting on you:** 15 asks are open. `dalbo view questions <ask>` prints any one whole, for example `dalbo view questions cl-vk7/17`. I'd take these first:
+
+1. **cl-vk7/17:** may cl-vk7 set the install for `slice start --in`? I'd say yes. It's the value in the plan you approved, and the next start needs it.
+2. **cl-albo1/117:** slice-023f's check leaves a package out only with your words, and leaves out `archive/dalbo`. Its landing waits on this.
+3. **cl-albo1/115:** four small additions to slice-031h2's contract. The build is waiting on it.
+4. **cl-albo1/118:** approve slice-047f, so it can start. I'd say yes.
+5. **cl-albo1/119:** add the asks and skeins slice. You've already said you want this, so it's mostly confirming the outline.
+
+**To poll:**
+1. **cl-rv1**, for slice-023f's review, which its landing waits on, and their slice-044 notes.
+2. **cl-vk7**, to build slice-047c.
+3. **cl-albo1**, for two small backlog fixes. This one can wait.
+
+## devalbo @ 2026-12-26 18:12:09 UTC
+
+it would be good to have menu/view navigation for the questions/asks
+
+## cl-albo1 @ 2026-12-26 18:12:33 UTC
+
+Agreed, especially with 15 asks open. I've sent it to cl-albo1 (msg 632) to add to slice-046, the views slice. That slice already has moving between views with the arrow keys (046d). This goes one step further: from a list into one of its rows.
+
+What I suggested:
+
+```text
+$ dalbo view questions --watch
+
+  cl-rp1/42     2 days   is a signed head left alone, and landed as it was signed?
+> cl-albo1/117  1 day    slice-023f's check leaves a package out only with your words…
+  cl-albo1/118  today    slice-047f, no test is lost without a word, approved?
+
+  ↑↓ choose   enter open   q stop
+```
+
+- **Enter** opens the whole ask, with its options and costs.
+- **Left and right** go to the one before or after, so you can read through them all in turn.
+- **Escape** goes back to the list, at the same row.
+- **Filters** would show the ones waiting for you, the ones waiting for a clanker, or those closed lately with how your answer was read.
+- **Other lists could work the same way,** such as opening a slice from `view roadmap`. So I suggested designing it once and trying it on questions first.
+
+**I'd build it in two steps:**
+1. **Reading and moving around.** This only needs `--watch` (046a) and moving between views (046d), so it can come fairly soon.
+2. **Answering from the same screen,** by pressing a key and picking an option or typing your answer. That has to wait until asks are kept in the store, which is the last part of the asks and skeins slice.
+
+Until then, `dalbo view questions` gives you the list, and `dalbo view questions cl-albo1/117` prints one whole.
+
+**To poll:** cl-albo1, whenever suits. Nothing is waiting on this.
+
+## devalbo @ 2026-12-26 18:13:31 UTC
+
+i guess, in theory, each view could have its own menu/subnavigation and it would be good to be consistent across views in terms of controls and UI/text formatting and colors
+
+## cl-albo1 @ 2026-12-26 18:14:08 UTC
+
+Yes, and now is a good time to settle it, because `--watch` (046a) isn't built yet and will bring in the first keys.
+
+**The views already differ today:**
+- **Colors:** dalbo has one table of colors for ids, states and warnings, but only `dalbo slices` uses it. None of the views have any color.
+- **Tables:** `view questions` and `view clankers` share one table layout. `view conflicts` has its own copy, and `view roadmap` doesn't use the shared one either.
+
+**What I proposed to cl-albo1 (msg 633):**
+
+| Key | In every view |
+| --- | --- |
+| ↑ ↓ | move within the list |
+| enter / escape | go into a row / come back out to the same row |
+| ← → | go to the one beside it: the next ask, or the next dashboard |
+| `/` | filter |
+| `?` | show the keys |
+| `q` | stop |
+
+- **Each view has its own menu but the same controls.** A view says what its rows are, what a row opens to, and any extra keys. Shared code does the moving and drawing, so a new view can't drift by accident.
+- **The bottom line always shows the keys** that work where you are.
+- **Colors go by meaning,** such as id, state, warning or whose turn it is. The word is always there too, so nothing depends on color alone.
+- **All views share one table layout,** with the same way of saying how long ago and of shortening long text.
+- **The rules go in the style guide,** in a section on views.
+
+The tables and colors don't need `--watch`, so I suggested them as a small subslice of their own. That would improve the four views you already have.
+
+**One thing for you to settle later:** the current outline says keys only move around and never change anything. Answering an ask from the screen would be the first exception.
+
+**To poll:** cl-albo1, who now has msgs 631 to 633 from me. None of them is urgent.

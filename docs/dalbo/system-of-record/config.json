@@ -1,1 +1,9 @@
-{}
+{
+  "sliceStart": {
+    "install": {
+      "program": "pnpm",
+      "words": ["install", "--offline", "--frozen-lockfile"],
+      "given": { "CI": "true" }
+    }
+  }
+}

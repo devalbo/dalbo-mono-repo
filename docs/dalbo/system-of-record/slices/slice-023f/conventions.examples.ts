@@ -8,6 +8,11 @@ const dalbo = {
   tests: [{ folder: "tests/property", by: "property" }],
   testFilesEnd: ".test.ts",
 };
+const archive = {
+  folder: "archive/dalbo",
+  why: "the archive is a snapshot, and isn't changed",
+  approvedBy: 'devalbo, 2026-12-25: "yes"',
+};
 const bfg = {
   tsconfigs: [
     "@brute-force-games/typescript-config/tsconfig.base.json",
@@ -54,9 +59,18 @@ export const EXAMPLES = {
   },
   testFilesEndSchema: { takes: [".test.ts", ".spec.tsx"], refuses: ["test.ts", ".ts"] },
   testsRunBySchema: { takes: dalbo.tests, refuses: [{ folder: "tests/property" }] },
-  conventionsSchema: {
-    takes: [dalbo, bfg],
+  notJudgedSchema: {
+    takes: [archive],
     refuses: [
+      { folder: "archive/dalbo", why: archive.why },
+      { folder: "archive/dalbo", approvedBy: archive.approvedBy },
+      { ...archive, approvedBy: "" },
+    ],
+  },
+  conventionsSchema: {
+    takes: [dalbo, bfg, { ...dalbo, notJudged: [archive] }],
+    refuses: [
+      { ...dalbo, notJudged: ["archive/dalbo"] },
       { ...dalbo, tsconfigs: [] },
       { ...dalbo, include: [] },
       { ...dalbo, react: true },

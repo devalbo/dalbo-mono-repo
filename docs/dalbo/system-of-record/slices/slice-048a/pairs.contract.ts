@@ -1,10 +1,10 @@
 import type { Inferred, ShownWords } from "dalbo-brands";
-import { type FilePath, filePathSchema, type SliceId, sliceIdSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, sliceIdSchema } from "dalbo-facts";
 import { z } from "zod";
 import { conflictsAnswerSchema, type SliceToTry, type TriedMerges } from "../conflicts.contract.ts";
 
 /**
- * slice-048a: `dalbo view conflicts` tries the branches on each other too. By cl-albo1, 2026-12-24, the third version. In
+ * slice-048a: `dalbo view conflicts` tries the branches on each other too. By cl-albo1, 2026-12-24, the fourth version. In
  * `packages/dalbo/src/commits/pairs/`, below slice-048's code, whose answer it adds to: nothing there changes, and no row of the store's is new.
  * **Nothing found is ever left out,** here or in what's shown: the versions that left out what was said elsewhere hid a conflict twice.
  */
@@ -38,8 +38,6 @@ export const conflictBetweenSchema = z.discriminatedUnion("is", [
   z.strictObject({
     is: z.literal("with-each-other"),
     slices: z.tuple([sliceIdSchema, sliceIdSchema]),
-    /** Whose to mend, were they landed in the order typed: the later of the two. Null where no order was typed. */
-    mendedBy: sliceIdSchema.nullable(),
   }),
 ]);
 export type ConflictBetween = Inferred<typeof conflictBetweenSchema>;
@@ -55,10 +53,7 @@ export type FilesTogether = Inferred<typeof filesTogetherSchema>;
  * Turned round, from places with files to files with places. Each file that conflicts anywhere is in one group, and that group has every
  * place it does: so what's said once is the file, and no conflict can be missing. The most files first, then by the first file's name.
  */
-export type FilesGrouped = (
-  found: MergesTried,
-  order: readonly SliceId[] | null,
-) => readonly FilesTogether[];
+export type FilesGrouped = (found: MergesTried) => readonly FilesTogether[];
 
 /** The table and the groups, in words. */
 export type MergesTriedPrinted = (

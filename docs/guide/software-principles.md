@@ -109,6 +109,10 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
     A design says what happens when each part fails, is slow or is gone, and how the rest goes on. It never does so quietly (4): what was met, and what was done about it, is kept where it can be counted, so the next choice rests on it (18).
     A number has a name and one home, where it can be set; one that follows from another is worked out from it, and not written beside it.
     _Here:_ `usage --locks` shows how long commands waited for each other; how hard the stress cases press is one setting, `dalbosAtOnce`, and each case's authors and places follow from it.
+20. **<a id="firmer-decisions"></a>Information grows into a form that decisions can rest on.** (devalbo, 2026-12-26: "ideally, code will never work out a decision from prose, but that is really going to depend on how confidently that decision can be made and based on what data... so the ideal case is information gets evolved into a format to make decisions more confidently/firmly".)
+    What starts as talk may be read by code while there's nothing firmer, and only as far as that can be trusted: it says what it read and from where, and where it isn't sure it says so, and takes the reading that hides nothing (4, 19).
+    A decision that matters, or that code keeps having to make, moves to a firmer form: a mark by whoever decided, then a typed row (1, 5). The words stay beside it, to check it against.
+    _Here:_ `view questions` worked out from its answer's wording whether an ask was closed, and was wrong four times (slices 046b and 046c's retro); next its asker's mark says so, and later a row.
 
 And from [principles.md](principles.md#two-way-doors): **prefer two-way doors.** A choice that can be walked back
 costs little when it's wrong; one that can't is asked first.
@@ -140,19 +144,20 @@ costs little when it's wrong; one that can't is asked first.
 
 ## When in doubt
 
-| Situation                            | Default move                                                           |
-| ------------------------------------ | ---------------------------------------------------------------------- |
-| A type error at a call site          | Fix the type where it's defined; parse or construct, never cast        |
-| Untrusted input arrives              | Parse it at the boundary, with its schema; trust it after              |
-| A value "can't" be missing           | Throw; don't `!` it or default it away                                 |
-| A test is hard to write              | Refactor the code, don't grow the test; find the missing seam          |
-| A change breaks a test               | Decide: wrong code or wrong expectation; never edit it silently        |
-| Code and its tests both need tidying | One, its tests passing; then the other, in a commit of its own (8)     |
-| Code that waits or asks the time     | Give it a clock; step it by hand in tests                              |
-| A check varies with load             | Look first for logic tangled with timing (14)                          |
-| A new operation                      | A command returning a structured result, its adapters injected         |
-| A page that shows and changes things | A view given its data, and the commands there are, met at a button (7) |
-| A limit, or a rule for how to behave | None till something seen calls for it; then with what was seen (18)    |
-| A number in the code                 | A named parameter, or worked out from one (19)                         |
-| A library                            | Portable, strictly typed, maintained; ask first, exact version         |
-| A real decision                      | Write it down, with what was rejected and why, quoted and dated        |
+| Situation                            | Default move                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| A type error at a call site          | Fix the type where it's defined; parse or construct, never cast          |
+| Untrusted input arrives              | Parse it at the boundary, with its schema; trust it after                |
+| A value "can't" be missing           | Throw; don't `!` it or default it away                                   |
+| A test is hard to write              | Refactor the code, don't grow the test; find the missing seam            |
+| A change breaks a test               | Decide: wrong code or wrong expectation; never edit it silently          |
+| Code and its tests both need tidying | One, its tests passing; then the other, in a commit of its own (8)       |
+| Code that waits or asks the time     | Give it a clock; step it by hand in tests                                |
+| A check varies with load             | Look first for logic tangled with timing (14)                            |
+| A new operation                      | A command returning a structured result, its adapters injected           |
+| A page that shows and changes things | A view given its data, and the commands there are, met at a button (7)   |
+| A limit, or a rule for how to behave | None till something seen calls for it; then with what was seen (18)      |
+| A number in the code                 | A named parameter, or worked out from one (19)                           |
+| A library                            | Portable, strictly typed, maintained; ask first, exact version           |
+| Code reads a decision out of prose   | Ask how sure it can be, show what it read, and plan its firmer form (20) |
+| A real decision                      | Write it down, with what was rejected and why, quoted and dated          |

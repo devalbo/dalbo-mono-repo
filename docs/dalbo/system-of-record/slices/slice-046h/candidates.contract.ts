@@ -36,7 +36,7 @@ export const candidateStandingSchema = z.enum([
 ]);
 export type CandidateStanding = Inferred<typeof candidateStandingSchema>;
 
-/** One slice in a candidate: its plan is there. A start puts the plan in the branch's first commit, and no other slice's branch has it unless it took this one in. */
+/** One slice in a candidate: its plan is there. A start puts the plan in the branch's first commit, and no other slice's branch has it unless it took this one in. **Only where `main` hasn't that plan:** where it has, every branch has, so nothing is said by it. */
 export const heldInCandidateSchema = z.strictObject({
   slice: sliceIdSchema,
   /** What its branch has and the candidate hasn't: any at all, and the candidate is of an older head than the slice's now. */
@@ -64,11 +64,13 @@ export type NotJoined = Inferred<typeof notJoinedSchema>;
 /** One slice being built whose branch is here. One whose branch isn't is in `merges.rows`, saying so. */
 export const liningUpSchema = z.strictObject({
   slice: sliceIdSchema,
+  /** Whether a candidate or another's branch can be seen to have it: not where it was started with no plan, or `main` has its plan already. */
+  canBeSeen: z.boolean(),
   head: commitSchema,
   headAt: timestampSchema,
   /** What it has that `main` hasn't, merges left out. One is its plan's alone. */
   commits: commitsAheadSchema,
-  /** The other slices being built whose plan is in it, so their commits are among those: one was merged in before it landed. */
+  /** The other slices being built whose plan is in it, and `main` hasn't it, so their commits are among those: one was merged in before it landed. */
   carries: z.array(sliceIdSchema),
   /** What `main` has that it hasn't: any at all, and `main` is to be merged in. */
   behindMain: commitsAheadSchema,

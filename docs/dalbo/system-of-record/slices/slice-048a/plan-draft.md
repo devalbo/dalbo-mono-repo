@@ -4,7 +4,7 @@ Branch `slice-048a-pairs`. Decided by devalbo.
 
 Affects: `packages/dalbo`: `src/pages/views/`, `src/commits/pairs/`, then the catalog; the README; the guide's `commands.md`
 
-**State: drafted** 2026-12-24 (UTC) by cl-albo1, not approved yet. A part of [slice-048](../slice-048/plan-draft.md) (`K8YfUYZg`), straight after it. In place of backlog item 299.
+**State: drafted** 2026-12-24 (UTC) by cl-albo1, read against `main` at `38bcd916`; not approved yet. A part of [slice-048](../slice-048/plan-draft.md) (`K8YfUYZg`), straight after it. In place of backlog item 299.
 
 ## Why this slice
 
@@ -14,6 +14,8 @@ slice-048 tries each branch on `main` alone. Two branches that conflict with eac
 
 - devalbo, 2026-12-24, of slice-048: "yes, let's just start with comparing candidate branches against main as is at command time"; then of what that left out: "the extra stuff can be a subslice if you can work out all the data needs and dependencies".
 - devalbo, the same day, shown an earlier design: "does this mean it expects a landing order?"
+- devalbo, the same day, shown the day's branches tried on each other: "ops1 can resolve conflicts... we shouldn't overconcern about preventing conflicts, more about detecting them early so they can be resolved".
+- devalbo, then: "we need data from ops1 to see where merge conflict assistance would actually be helpful". Asked of cl-ops1 that day; this waits for the answer. git's part of it, by [conflicts-past.py](conflicts-past.py): of 228 merges since 2026-12-20, 35 conflicted.
 
 ## Goal
 
@@ -46,7 +48,6 @@ A file with more than one place may need mending in each.
 
 - [ ] Two branches that conflict are each shown with the other, and their files once: scenario PAIR-01.
 - [ ] Files that conflict in several places are listed once, with every place: with `main` and with a branch, PAIR-02; with a branch and another that holds it, PAIR-03.
-- [ ] `--in-order` says whose each is to mend, the later one's, and is refused with fewer than two slices typed: PAIR-04 and 05.
 - [ ] **No conflict is ever missing:** two branches at one commit, both conflicting with a third, PAIR-06; and cl-rv1/619's three, PAIR-07. A property test: whatever was found, each file of each conflict is in one group, with that place in it.
 - [ ] slice-048's scenarios pass, with `CONFLICTS` changed to `ON MAIN` in the words they look for, and nothing else of them.
 - [ ] By hand, on the real commits of 2026-12-24: slice-043 with slices 023e1 and 040a lists its eight files once, and not twice.
@@ -57,17 +58,17 @@ The contract is [pairs.contract.ts](pairs.contract.ts), its examples beside it.
 
 1. **What it needs to know, and where each is from.** Nothing new is recorded:
 
-   | What                               | From                        | There now            |
-   | ---------------------------------- | --------------------------- | -------------------- |
-   | which slices are in flight         | the slices' states          | yes                  |
-   | each one's branch                  | the row of its start        | yes                  |
-   | each branch's head, and `main`'s   | git                         | slice-048, `headOf`  |
-   | the files two commits conflict on  | git                         | slice-048, `between` |
-   | each branch's files against `main` | slice-048's own answer      | slice-048            |
-   | the order to land in               | nowhere: typed, or not used | typed                |
+   | What                               | From                   | There now            |
+   | ---------------------------------- | ---------------------- | -------------------- |
+   | which slices are in flight         | the slices' states     | yes                  |
+   | each one's branch                  | the row of its start   | yes                  |
+   | each branch's head, and `main`'s   | git                    | slice-048, `headOf`  |
+   | the files two commits conflict on  | git                    | slice-048, `between` |
+   | each branch's files against `main` | slice-048's own answer | slice-048            |
 
 2. **It needs slice-048 first, and nothing else.** No rows of its own, no other slice, no library.
-3. **No landing order is expected.** Each pair is shown on both rows, neither at fault. **`--in-order` is a "what if":** the slices typed are taken as landing in that order, and each conflict is the later one's to mend. It isn't kept. If an order is recorded one day, as slice-046e's build queue, it can be given in place of typing.
+3. **It finds conflicts early, for cl-ops1 to resolve; it doesn't plan round them** (devalbo, 2026-12-24: "ops1 can resolve conflicts... we shouldn't overconcern about preventing conflicts, more about detecting them early so they can be resolved"). So there's no landing order, typed or kept: each pair is on both rows, neither at fault. `--in-order`, which said whose each was to mend, is taken out, with PAIR-04 and 05; the other scenarios keep their numbers.
+   - **Looked at by cl-ops1** when a build is handed off, when something lands, and when the queue is quiet, and not only as a candidate is made. Tried on the day's six branches: two conflicts, slice-044 with 046b and with 046c, where each alone was clean on `main`.
 4. **Each file is listed once, with every place it conflicts, and nothing is left out.** slice-043's eight files conflict in several places: with slice-023e1; with slice-040a, which had slice-023e1 in it; and with `main` once slice-023e1 had landed. Listed under each, they'd be there three times.
    - **The two versions before this left out what was said elsewhere, and each hid a conflict** (cl-rv1/608#1 and 619#1): one with two branches at one commit, one with a branch that had mended `main`'s. A third clause would have mended the second. Turned round, there's nothing to leave out, so there's no rule to get wrong.
    - **It needs less:** not which branch holds which, so git is asked nothing that slice-048 doesn't ask.
@@ -83,7 +84,7 @@ The contract is [pairs.contract.ts](pairs.contract.ts), its examples beside it.
 
 1. The scenarios, by someone other than the builder.
 2. `MergesTriedOf` and `FilesGrouped`, with their unit tests, and the property test, by whoever writes the scenarios.
-3. The columns, `--in-order`, and the docs.
+3. The columns, and the docs; and on `records`, when it's looked at, in the merging process.
 
 ## Validation
 

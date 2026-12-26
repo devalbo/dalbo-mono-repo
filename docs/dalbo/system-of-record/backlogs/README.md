@@ -21,7 +21,9 @@ devalbo?").
 **Each ask** is a numbered entry, never renumbered:
 
 ```text
-### <agent> ask N: <what, in a line>          open | done <when> | dropped <when>
+### <agent> ask N: <what, in a line>          - open | - done <when> | - dropped <when>
+Turn:       while it's open: who has to speak next, the one asked or the asker
+Read as:    once it's done: what the asker took the answer to mean, beside the words quoted
 Kind:       do, decide, read, review (a review asked: the hand-off, the head, the brief)
 Why:        what it unblocks, and what waits on it
 How:        the steps or the framed command block to run (P31), or what to read and decide
@@ -37,8 +39,19 @@ Given to:   when it's handed to another agent to answer: who, by whom, when, and
 
 **A clanker puts each question it needs answered here, one by one** (devalbo, 2026-12-15: "yes, clankers can put their
 questions in that directory for me, one by one"), as an ask of kind decide in its own `from-<clanker>.md`, framed whole,
-as well as asking in its turn: so every question waiting on devalbo is in one place, `dalbo view questions` by hand
-(backlog item 109), and the answer closes it, quoted.
+as well as asking in its turn: so every question waiting on devalbo is in one place, `dalbo view questions`, and the answer closes it, quoted.
+
+**`dalbo view questions` reads these files** (slice-046b). An ask is closed by its heading ending, after a dash or in
+brackets, in `done`, `closed`, `answered` or `dropped`, with a day after it or nothing; or by a line of its body that begins
+`Answered`, `Answer` or `Closed`. `Answered in part`, or `Answered, 1`, leaves it open. A heading ending `open` keeps it open
+whatever its body says, and `later` puts it by, to be asked another day. `Kind`, `Asked` and `Blocks` are each needed;
+`Blocks` is what waits on the answer, and what the ask itself waits for goes on a `Waits for` line. A go that has waited an
+hour is filed as well, of kind `do`; a landing's isn't, before that.
+
+**Whoever asked marks whether it's answered** (devalbo, 2026-12-26: "shouldn't the asker decide if the question was answered?"; "there
+might be follow up questions or the question might be misinterpreted"). So every heading has its mark, from the day it's asked. A question
+back leaves it `open`, with `Turn:` the asker's. An answer that was misread opens it again, under the same number. The `Answered` lines
+above are how today's `view questions` reads asks with no mark, until it reads the marks alone (backlog item 312).
 
 **Closed by the agent that asked,** when it sees "Done when" met (whoever's asked needn't
 edit anything): marked `done <time>` with what showed it, or `dropped <time>` with why, the time in UTC, as `Asked` is (devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items"), so how long it waited can be read. An ask that's

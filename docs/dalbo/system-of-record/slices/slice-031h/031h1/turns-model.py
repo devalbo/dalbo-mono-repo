@@ -21,7 +21,8 @@ def order(seed, naive):
         if typed: most = least = r.randint(1, 10)
         if watching: most = least = 1
         todo.append(dict(i=i, heavy=kind == "heavy" and not watching, kind=kind, watching=watching, typed=typed, most=most, least=least,
-                         ws=r.choice("ab"), at=r.randint(0, 40), work=r.randint(1, 60), n=0, refused=False, done=False, began=None))
+                         ws=r.choice("ab"), at=r.randint(0, 40), work=r.randint(1, 60), n=0, refused=False, done=False, began=None,
+                         patience=r.randint(1, 12) if kind != "short" and not typed and not watching else 0))
     todo.sort(key=lambda s: (s["at"], s["i"]))
     worst = 0
     for t in range(6000):
@@ -47,7 +48,7 @@ def order(seed, naive):
             def least(x):
                 if x["typed"]: return x["least"]
                 m = min(x["least"], room(x))
-                if not x["heavy"] and not naive: m = min(m, max(1, L - H - opened))
+                if not x["heavy"] and not naive and L > H: m = min(m, max(1, L - H - opened))
                 return m
             def never(x): return room(x) < 1 or (x["typed"] and x["least"] > room(x))
             if never(s): s["refused"] = True; continue
@@ -58,7 +59,8 @@ def order(seed, naive):
             leave = ll + (hl if naive else min(hl, max(0, hfree)))
             n = min(s["most"], free - leave, ownfree(s) - sum(least(x) for x in ahead if x["ws"] == s["ws"] and not (x["heavy"] and not naive and hfree < least(x))))
             if s["heavy"]: n = min(n, hfree - hl)
-            if n >= least(s): s["n"] = n; s["began"] = t
+            wants = min(s["most"], room(s)) if t - s["at"] < s["patience"] else least(s)
+            if n >= wants: s["n"] = n; s["began"] = t
             live = [x for x in todo if x["n"] and not x["done"]]
             assert sum(x["n"] for x in live) <= L, "over the limit"
             assert sum(x["n"] for x in live if x["heavy"]) <= H, "over the heaviest's"
@@ -71,7 +73,7 @@ def order(seed, naive):
 began = time.time()
 for naive in (False, True):
     stuck = orders = 0; waits = []
-    while time.time() - began < (25 if not naive else 40) and orders < 20000:
+    while time.time() - began < (14 if not naive else 20) and orders < 20000:
         n, w = order(FROM + orders, naive); orders += 1; stuck += n > 0; waits += w
     waits.sort()
     print("as it was" if naive else "the new rule", orders, "orders,", stuck, "with a suite stuck; a short suite on 13 waits: middle", waits[len(waits)//2], "19 in 20 under", waits[int(len(waits)*.95)], "worst", waits[-1])

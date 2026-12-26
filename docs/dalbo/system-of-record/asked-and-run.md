@@ -1612,3 +1612,26 @@ that had to be put right. An entry with no outcome is still open.
 - **What devalbo changed:** nothing.
 - **Outcome: done,** 21:08:39 to 21:08:50 UTC: its start `Xc6MZpLq`, its states `IpceBVJu` and `building` `w2jyh8Ok`, in all three stores; `slice-031h2-shared-dalbo-folder` at `38e55544`, which is `main`'s `38bcd916` and the plan and contracts alone.
 - **Would be:** slice-044, with item 284.
+
+## 62. 2026-12-24 (UTC), devalbo: the records committed
+
+- **Asked:** "yes", to the block shown. Not pushed.
+- **The command,** as run: `checkpoint-records-albo1`, one `records checkpoint … docs`. It's whole in `dalbo usage`.
+- **Outcome: done,** 21:14:08 to 21:14:21 UTC: `1d7453f6`, 821 files.
+- **What it was late for:** slice-031h1's third version, the approved one, was written over by the fourth before it was ever committed. **From here, an approved design is committed before its next version is written.**
+- **Would be:** `records checkpoint` as it is.
+
+## 63. 2026-12-24 (UTC), devalbo: the records pushed
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as run: `push-records-albo1`, one `git push` of `records`.
+- **Outcome: done,** 21:15:26 to 21:15:30 UTC: `e4eacc68..1d7453f6`.
+- **Would be:** a push of `records` with its checkpoint, once devalbo's credentials may be used for it.
+
+## 64. 2026-12-24 (UTC), devalbo: slice-047f added, and slice-047c started
+
+- **Asked:** "yes", to the three blocks shown.
+- **The commands,** as run: `add-047-tests-kept-albo1`, `start-047c-albo1`, `branch-047c-albo1`. Whole in `dalbo usage`, but for the git and pnpm lines.
+- **Outcome: done,** 21:35:16 to 21:35:33 UTC. `tests-kept` is slice-047f (`5KWNWsjG`, owner `rgNW33Zv`). slice-047c is on `slice-047c-missing-checks` at `8d1aaee9`, from `main` at `38bcd916`, in `../dalbo-mono-repo-047c` (start `ztAQVo4Q`, building `ILBXUMNT`).
+- **Nothing went wrong:** slice-047 itself was never started, so `--onto main` was right (item 284).
+- **Would be:** `slice start --in <folder>`, slice-044.

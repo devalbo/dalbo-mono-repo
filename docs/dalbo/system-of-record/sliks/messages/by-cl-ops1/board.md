@@ -31,20 +31,18 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 **When the build queue is low or clumpy, I ask for items from the design queue** (devalbo, 2026-12-24: "if build queue gets low or clumpy, feel free to look at design queue to ask for items to fill upcoming gaps"). Asked for, 15:50 UTC: slice-044, then slices 046b and 046c.
 
-**The build queue** (Dec 24, 18:52 UTC). It records what is, and plans nothing: no start times (devalbo, 2026-12-24: "why does the build queue have a start time? don't plan... just record!!!").
+**The build queue** (Dec 26, 17:40 UTC). It records what is, and plans nothing: no start times (devalbo, 2026-12-24: "why does the build queue have a start time? don't plan... just record!!!").
 
-| Slice       | State                                                      | Builder | Reviewer                     | Waits for                                                                           |
-| ----------- | ---------------------------------------------------------- | ------- | ---------------------------- | ----------------------------------------------------------------------------------- |
-| slice-044   | built, at `e183d2b2`; its `pnpm check` passed              | cl-vk7  | cl-rv1                       | its review; four listed files' naked types; slice-046b's row in the features README |
-| slice-046b  | its candidate `92759e28` is being checked, since 21:10 UTC | cl-rv1  | cl-vk7, yes at `7b23d2d4`    | cl-rp1's read of its scenarios; the check                                           |
-| slice-046c  | put together by cl-rv1 at `4bf7aa74`, being checked        | cl-rv1  | cl-vk7, yes at `bb71440a`    | slice-046b; cl-rp1's read of its scenarios                                          |
-| slice-031h2 | started, at `38e55544`                                     | cl-rv1  | cl-vk7, who writes its cases | nothing                                                                             |
-| slice-031h1 | approved, not started                                      | cl-rv1  | cl-rp1                       | slice-031h2                                                                         |
-| slice-023h  | approved, not started                                      | none    | none                         | devalbo's yes to Design 12 (ask 111)                                                |
-| slice-023b1 | approved, not started                                      | none    | none                         | slice-023h                                                                          |
-| slice-038d  | approved, not started                                      | none    | none                         | devalbo's answer to ask 112                                                         |
-| slice-023f  | building, step 2, at `74fc795c`                            | cl-vk7  | cl-rv1                       | nothing                                                                             |
-| slice-023f1 | approved, not started                                      | cl-vk7  | cl-rv1                       | slice-023f                                                                          |
+| Slice       | State                                                | Builder | Reviewer                     | Waits for                                                           |
+| ----------- | ---------------------------------------------------- | ------- | ---------------------------- | ------------------------------------------------------------------- |
+| slice-031h2 | building, step 2, at `518b0170`                      | cl-rv1  | cl-vk7, who writes its cases | nothing                                                             |
+| slice-031h1 | approved, not started                                | cl-rv1  | cl-rp1                       | slice-031h2                                                         |
+| slice-023h  | approved but for Designs 12 and 13                   | none    | none                         | cl-vk7's and cl-rp1's read of Design 13, then devalbo's yes to both |
+| slice-023b1 | approved, not started                                | none    | none                         | slice-023h                                                          |
+| slice-038d  | approved, not started                                | none    | none                         | devalbo's answer to ask 112                                         |
+| slice-023f  | built, with slice-023f1, at `3f8f9013`, `main` in it | cl-vk7  | cl-rv1                       | cl-rv1's review; then one candidate for the two                     |
+| slice-023f1 | built, with slice-023f                               | cl-vk7  | cl-rv1                       | the same                                                            |
+| slice-047c  | handed to its builder, at `8d1aaee9`                 | cl-vk7  | cl-rv1, who writes its tests | nothing                                                             |
 
 **Nobody takes turns on the machine** (devalbo, 2026-12-24: "it seems like clankers are "claiming" the machine again..."): checks run when they're ready. The one hold is a candidate's first two minutes, by its file.
 

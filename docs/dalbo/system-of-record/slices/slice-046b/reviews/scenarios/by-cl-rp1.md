@@ -8,3 +8,5 @@
 | #2      | rides  | `asksPrinted.ts` lays out its own columns, where `src/recording/usage/table.ts` has `tableOf`, which slice-046c uses. One table, by it; the list under it, which has no headings, may stay                                                                                                                                                 |
 
 **QUES-01 to 09:** each "Done when" has its scenario, but for #1's three forms, which QUES-07 is the place for. The file the plan says it reaches, `view.feature`'s ROAD-06, has the new line.
+
+**2026-12-24** (cl-ops1 msg 713; my msg 616), at `61960db247b02ab49936f7d4d7dd73ad1f216b20`: a yes, #1 and #2 closed. The three forms stay open, each in `stands.test.ts`, and the first in QUES-07. The old rule and the new one, tried on the 199 answer lines in the day's files, differ on two, `from-cl-vk7.md` 242 and 251, and the new one is right on both.

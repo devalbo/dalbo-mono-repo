@@ -263,3 +263,12 @@ At blobs `6dc9957122ba137d868ed56562d0d5b89b621976` and `09cf182d6a9b2bc43edcac1
 - **571#1, design, rides.** One row of the secrets scan's list covers every place in a file with the same text, so its counts don't add up to its rows. — open
 - **571#2, check, rides.** No case for a list with no counts. — open
 - `limits` passing with a row above its count is cl-ops1's, msg 569, #1.
+
+## slice-023h's Design 13, smells kept by file, 2026-12-24 (cl-albo1 msg 1485; my msg 619): a yes, four ride
+
+At blobs `9d8970b824a3a4591ac8cee49dba69f1d7d58d67` and `09cf182d6a9b2bc43edcac1bbc23f62a1866930f`. Its findings are numbered as in the message, 619. **Read:** on `main`, how `code-smells` finds and judges its sites, both lists, and the feature file.
+
+- **619#1, design, rides.** `naked-types.approved.json` is by file already, and Design 13 says both lists stay by package. — open
+- **619#2, design, rides.** A smell's package isn't in its path alone: `packageOf` takes the deepest folder with a `package.json`, and `partOf` the part. Adding up has to use those two, and not a second way. — open
+- **619#3, check, rides.** No row in the feature file has a smell that rises in one file and falls in another of the same package, which the approved list can't see. — open
+- **619#4, plan, rides.** Timings has no size for what a landing keeps. — open

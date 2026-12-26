@@ -9,6 +9,7 @@ const candidate = {
 };
 const slice = {
   slice: "slice-048",
+  canBeSeen: true,
   head,
   headAt: at,
   commits: 2,

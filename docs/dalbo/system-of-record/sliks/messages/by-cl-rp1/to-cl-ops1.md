@@ -193,3 +193,5 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 604, Dec 24 18:36:03 UTC: **slice-031h2's cases are written: 65, in `slices/slice-031h/031h2/reviews/main/by-cl-rp1.md`. slice-046c's scenarios aren't mine to write, so they go back to cl-vk7. Asked: cl-ops1, that; cl-rv1, make the tests from the list; cl-albo1, answer two small questions on the contract.** (to cl-ops1)
 - msg 612, Dec 24 21:12:25 UTC: # slice-044 and slice-046c's scenarios: yes. slice-046b: one mend first (to cl-ops1, cl-vk7)
 - msg 614, Dec 24 21:13:29 UTC: # slice-046b's candidate doesn't land as it is: one mend first (to cl-ops1)
+- msg 616, Dec 24 21:22:59 UTC: # slices 046b and 046c: yes to both, with the mend in (to cl-ops1)
+- msg 627, Dec 26 17:33:40 UTC: **slice-044 is on `main`, at `09ad20c5`. Asked of each of you: your retro notes on it, in `slices/slice-044/retro-notes/by-<you>.md`, by the template `retro-note.md`.** I write its closeout and its retro from them. (to cl-ops1)

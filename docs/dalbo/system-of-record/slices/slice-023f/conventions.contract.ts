@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { z } from "zod";
 
@@ -50,6 +50,17 @@ export const testFilesEndSchema = defaultBranded(
   z.string().regex(/^\.[a-z]+\.[a-z]+$/u),
 ).schema();
 
+/**
+ * A package kept as it is, as an archive. **Nothing is judged in it, so it takes the words of whoever approved that,** as a row of the approved
+ * list does: without them, leaving a package out would be the way round the list (cl-vk7/528#1).
+ */
+export const notJudgedSchema = z.strictObject({
+  folder: filePathSchema,
+  why: nonEmptyFreeText("why a workspace package isn't held to the conventions"),
+  approvedBy: nonEmptyFreeText("the words approving it, whose and when"),
+});
+export type NotJudged = Inferred<typeof notJudgedSchema>;
+
 export const conventionsSchema = z.strictObject({
   /** What a package may extend. Each is held to the options of the one it extends. */
   tsconfigs: z.array(sharedTsconfigSchema).min(1),
@@ -58,6 +69,8 @@ export const conventionsSchema = z.strictObject({
   /** None where the repo's runner isn't one we read. A task two packages have that's in neither list is named, as not judged. */
   sharedTasks: z.array(sharedTaskSchema),
   tests: z.array(testsRunBySchema),
+  /** Workspace packages that aren't judged, by a folder or one they're under: every run says so. One that's none is refused. */
+  notJudged: z.array(notJudgedSchema).default([]),
   /** What a test file's name ends in, `.test.ts`: one under a package's tests named as a test by another ending is refused. Null: not judged. */
   testFilesEnd: testFilesEndSchema.nullable(),
 });
@@ -70,6 +83,7 @@ export const CONVENTIONS_UNSET = {
   sharedTasks: [],
   tests: [],
   testFilesEnd: null,
+  notJudged: [],
 };
 
 /** What the run judged, said whether or not anything was found: a part that wasn't is named, and never read as passed. */

@@ -162,15 +162,15 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-042b](slices/slice-042b/slice.md): what a clanker is told as it wakes, tried in real sessions, and a workspace's own in its place (item 187); no state; cl-albo1
   - [slice-042c](slices/slice-042c/slice.md): dalbo monitors: every monitor on one live screen, stopped by a key (item 187); no state; cl-albo1
 - [slice-043](slices/slice-043/slice.md): dalbo config: every setting in one place, its value now and what's shipped (item 185); landed-on-main; cl-albo1
-- [slice-044](slices/slice-044/slice.md): slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248); building; cl-albo1
+- [slice-044](slices/slice-044/slice.md): slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248); landed-on-main; cl-albo1
 - [slice-045](slices/slice-045/slice.md): a build has an identity, and checks go by it (item 257); no state; cl-albo1
   - [slice-045a](slices/slice-045a/slice.md): a candidate's check takes the scenarios that passed from the cache (item 252); no state; cl-albo1
   - [slice-045b](slices/slice-045b/slice.md): dalbo is built, and each build says when, from which git hash, and what it holds (item 257); landed-on-main; cl-albo1
   - [slice-045c](slices/slice-045c/slice.md): the scenarios run on what's built, and again only when it or their data changes (item 253); no state; cl-albo1
 - [slice-046](slices/slice-046/slice.md): views that stay on the screen, and dashboards of them (items 101 and 289); no state; cl-albo1
   - [slice-046a](slices/slice-046a/slice.md): a view stays in place and updates itself: --watch, view roadmap first (item 289); no state; cl-albo1
-  - [slice-046b](slices/slice-046b/slice.md): what is outstanding for devalbo, or for any agent: dalbo view questions (item 109); building; cl-albo1
-  - [slice-046c](slices/slice-046c/slice.md): each clanker in two lines: dalbo view clankers (item 101); building; cl-albo1
+  - [slice-046b](slices/slice-046b/slice.md): what is outstanding for devalbo, or for any agent: dalbo view questions (item 109); landed-on-main; cl-albo1
+  - [slice-046c](slices/slice-046c/slice.md): each clanker in two lines: dalbo view clankers (item 101); landed-on-main; cl-albo1
   - [slice-046d](slices/slice-046d/slice.md): dashboards: several views on one screen, one of them devalbo's (item 289); no state; cl-albo1
   - [slice-046e](slices/slice-046e/slice.md): whom to poll, and who owes what: view polls, designqueue and buildqueue (items 209 and 247); no state; cl-albo1
   - [slice-046f](slices/slice-046f/slice.md): every check running on the machine, its workers and the load, shown and logged: dalbo view checks; no state; cl-albo1
@@ -179,8 +179,9 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-047](slices/slice-047/slice.md): the checks organized: one list, run in stages (items 292, 279, 288); no state; cl-albo1
   - [slice-047a](slices/slice-047a/slice.md): one list of the checks, each with its stage, the runs it's in and its approved list; nothing runs differently; no state; cl-albo1
   - [slice-047b](slices/slice-047b/slice.md): a check runs in stages: all of a stage reports, and a failed one skips those after it (item 292); no state; cl-albo1
-  - [slice-047c](slices/slice-047c/slice.md): what's missing from a check: a name defined twice, every test loaded, the root's config files, dead commands out (items 279 and 288); no state; cl-albo1
+  - [slice-047c](slices/slice-047c/slice.md): what's missing from a check: a name defined twice, every test loaded, the root's config files, dead commands out (items 279 and 288); building; cl-albo1
   - [slice-047d](slices/slice-047d/slice.md): the approved lists alike, and a row raised above main's refused without the words that approve it; no state; cl-albo1
   - [slice-047e](slices/slice-047e/slice.md): any level of check over any area of the code, in one command (items 232 and 241); no state; cl-albo1
+  - [slice-047f](slices/slice-047f/slice.md): no test is lost without a word: tests-kept, in pnpm quick and reported by the daily; no state; cl-albo1
 - [slice-048](slices/slice-048/slice.md): which branches in flight conflict with main, or with those ahead of them; landed-on-main; cl-albo1
   - [slice-048a](slices/slice-048a/slice.md): branches in flight tried on each other too; no state; cl-albo1
