@@ -1,7 +1,8 @@
 tags: ["library"]
 layer: "library"
 tasks:
-  # Real processes on one throwaway record, killed and stopped (slice-031h2).
+  # Real processes on one throwaway record, killed and stopped; and real suites in a made-up repo, which has this one's
+  # scripts, moon's files and the preset's commands copied into it (slice-031h2).
   integration:
     command: "vitest"
     args: ["run", "--config", "vitest.integration.config.ts"]
@@ -15,5 +16,13 @@ tasks:
         "package.json",
         "vitest.integration.config.ts",
         "/packages/*/package.json",
+        "/packages/*/moon.yml",
+        "/packages/vitest-preset/bin/**/*",
+        "/.moon/tasks/*.yml",
+        "/.moon/workspace.yml",
+        "/moon.yml",
+        "/package.json",
+        "/dev-checks.json",
+        "/knip.jsonc",
         "/pnpm-lock.yaml",
       ]

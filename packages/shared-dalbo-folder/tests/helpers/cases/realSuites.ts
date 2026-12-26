@@ -1,0 +1,76 @@
+import { type ChildProcess, spawn } from "node:child_process";
+import { closeSync, openSync, readFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
+import { join } from "node:path";
+import { onTestFinished } from "vitest";
+import type { FolderPath } from "#src/node/places.ts";
+import { REPO, VITEST } from "./madeUpRepo.ts";
+
+/** Real suites and commands under a home made for the test, and what they wrote (slice-031h2, cases marked P). */
+
+/** This computer's cores, and what all its suites may have between them with no settings file. */
+export const CORES = availableParallelism();
+export const IN_ALL = Math.max(1, Math.floor(CORES * 0.95));
+
+export interface Started {
+  readonly child: ChildProcess;
+  /** All it has written so far, to either. */
+  readonly wrote: () => ReturnType<typeof textAt>;
+  readonly ended: Promise<ChildProcess["exitCode"]>;
+}
+type Env = Readonly<NodeJS.ProcessEnv>;
+
+/** A file's text; nothing where it isn't there. */
+type Words = Readonly<Parameters<typeof join>>;
+export const textAt = (...path: Words) => {
+  try {
+    return readFileSync(join(...path), "utf8");
+  } catch {
+    return "";
+  }
+};
+
+/** Nothing of the run this test is in: that has workers, a run and a home of its own. */
+const envUnder = (home: FolderPath, more: Env): NodeJS.ProcessEnv => {
+  const bins = join(REPO, "node_modules", ".bin");
+  return {
+    HOME: home,
+    PATH: `${more["PATH"] ?? ""}:${bins}:${process.env["PATH"] ?? ""}`,
+    TMPDIR: process.env["TMPDIR"],
+    NO_COLOR: "1",
+    ...Object.fromEntries(Object.entries(more).filter(([name]) => name !== "PATH")),
+  };
+};
+
+const FILES_MADE = { many: 0 };
+/** `args` run by Node in `cwd`, what it writes kept in a file under the home. It's stopped with the test. */
+export const started = (
+  home: FolderPath,
+  cwd: FolderPath,
+  [program, ...args]: Words,
+  more: Env = {},
+): Started => {
+  FILES_MADE.many += 1;
+  const file = join(home, `wrote-${FILES_MADE.many}.txt`);
+  const to = openSync(file, "a");
+  const child = spawn(program ?? process.execPath, args, {
+    cwd,
+    env: envUnder(home, more),
+    stdio: ["ignore", to, to],
+  });
+  closeSync(to);
+  onTestFinished(() => void child.kill("SIGKILL"));
+  const ended = new Promise<ChildProcess["exitCode"]>((resolve) => {
+    child.on("close", resolve);
+  });
+  return { child, wrote: () => textAt(file), ended };
+};
+
+/** Vitest in the made-up package, as a person or moon starts it. */
+export const suiteIn = (home: FolderPath, made: FolderPath, args: Words, more: Env = {}): Started =>
+  started(
+    home,
+    made,
+    [process.execPath, VITEST, ...args, "--reporter=default", "--reporter=./settled.mjs"],
+    more,
+  );

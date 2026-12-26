@@ -40,8 +40,9 @@ export const acting = (
   home: FolderPath,
   acts: DeepReadonly<z.input<typeof actingSchema>["acts"]>,
   looksEveryMs: z.input<typeof actingSchema>["looksEveryMs"] = null,
+  cores: z.input<typeof actingSchema>["cores"] = 14,
 ): Acting => {
-  const given = JSON.stringify({ home, acts, looksEveryMs });
+  const given = JSON.stringify({ home, acts, looksEveryMs, cores });
   const child = spawn(process.execPath, ["--expose-gc", ACTS, given], {
     stdio: ["ignore", "pipe", "pipe"],
   });
