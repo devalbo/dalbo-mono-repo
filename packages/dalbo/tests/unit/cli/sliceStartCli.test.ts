@@ -58,6 +58,7 @@ describe("dalbo's command line: slice start", () => {
       ),
       expect.stringMatching(/^dalbo: slice-001 sliceStateSet [\w-]{8} to sqlite and evolu$/u),
       "dalbo: slice-001 starts on slice-001-start-it, from main, with docs/dalbo/plans/slice-001-start-it.md",
+      `dalbo: it's in /repo, on branch slice-001-start-it, from main at ${"a".repeat(40)}\n  before the first line of code: git merge main`,
     ]);
     expect(fake.startsAsked.map((each) => each.branch)).toEqual(["slice-001-start-it"]);
     const again = await cli(
@@ -111,7 +112,7 @@ describe("dalbo's command line: slice start --title", () => {
       "devalbo",
     );
     expect(started.code).toBe(0);
-    expect(started.printed.at(-1)).toBe(
+    expect(started.printed.at(-2)).toBe(
       "dalbo: slice-001 starts on slice-001-drafted-for-me, from main, with docs/dalbo/plans/slice-001-drafted-for-me.md",
     );
   });

@@ -10,7 +10,7 @@ import {
 import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
 import { gitTriedMerges } from "#src/commits/triedMerges.ts";
 import { type ShownWords } from "dalbo-brands";
-import { gitCodeByHand } from "../../../src/adapters/git.ts";
+import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { exitCodeSchema, pidSchema } from "dalbo-facts";
 
 /**

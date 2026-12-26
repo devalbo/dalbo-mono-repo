@@ -104,6 +104,8 @@ What the build adds to `pnpm check`, and a start from source and from the build,
   `src/catalog/usagePage.ts`: `node.ts` and `commands.ts` would have passed 300 lines.
 - **The relay listens for a stop before it says it's there** (`src/adapters/facts.ts`), found by this slice's whole check and there
   before it: a stop that came between the two ended it with no row kept, and test R11 failed.
+- **A hidden file isn't shipped, and every file that is, is hashed** (cl-vk7/505#1): a `.DS_Store` in `defaults/` was copied into the
+  build and left out of its hash. Tried by hand with one there: it isn't in the build, and the hash is as without it.
 - **Left for slice-002e:** `skills/dalbo-work/poll-hook.settings.json` names `bin/pollHook.ts`, which is the source's.
 
 ## Closeout
