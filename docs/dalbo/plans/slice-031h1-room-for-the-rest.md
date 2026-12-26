@@ -102,10 +102,49 @@ None asked for. What each landing's check takes is kept already.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                        | Commit     | Verified by                                                                              | Came back                                                                                  |
+| ------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1                                           | `34d43658` | cl-rv1, the builder: with the next                                                       | its tests first ran with steps 2 and 3                                                     |
+| 2 and 3                                     | `59e93f3a` | cl-rv1: the package's units, whole; its integration, whole, then the two files put right | 288 passed, 100%; 45 of 47 passed, then those two files' 17                                |
+| 4                                           | `b353e5ea` | cl-rv1: the preset's units, whole                                                        | 660 passed, 100%                                                                           |
+| `main` at `d2df25e0`, slice-047f, merged in | `56063fd2` | cl-rv1: `pnpm quick --base main`                                                         | nothing failed: 5,467 unit tests at 100%, 33 scenarios, and the 3 integration files edited |
+
+**Where each of cl-rp1's 30 cases is held** (`slices/slice-031h/031h1/reviews/main/by-cl-rp1.md` on `records`). Files are in `packages/shared-dalbo-folder/tests/`, but where it says the preset's.
+
+| Case                   | Held by                                                                                                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1                      | `unit/cases/heaviest.test.ts`, and at every step of the made-up orders, `unit/cases/orders.test.ts`                                                                                                                                                           |
+| 2, 6                   | `unit/cases/heaviestWaiting.test.ts`: the second waits, and starts on 9 once the first ends or is killed; which counts it waits at, `heaviest.test.ts`                                                                                                        |
+| 3, 4, 8, 9             | `unit/cases/heaviest.test.ts`                                                                                                                                                                                                                                 |
+| 5                      | `heaviestWaiting.test.ts`, by the computer's settings; the file read, `unit/node/settings.test.ts`                                                                                                                                                            |
+| 7                      | `heaviestWaiting.test.ts`                                                                                                                                                                                                                                     |
+| 10, 13                 | `integration/cases/usualTimes.test.ts`, two real worktrees' suites; a busy record, `unit/open/usualTimes.test.ts`                                                                                                                                             |
+| 11                     | `unit/node/usualTimes.test.ts`                                                                                                                                                                                                                                |
+| 12                     | the preset's `tests/unit/pool/withWorkers.test.ts` and `usualTime.test.ts`; the row written over, `unit/node/usualTimes.test.ts`                                                                                                                              |
+| 14                     | by hand: no moon input names `~/.dalbo`; the hashes of two runs, with a time kept between them, are in the hand-off's message                                                                                                                                 |
+| 15                     | `unit/node/usualTimes.test.ts`, the older one's own statements; and by hand, `main`'s dalbo run on this computer's record once it was format 2. That the two are never over 13: the older one's rule is slice-031h2's, and what this one does beside it is 23 |
+| 16 to 18, 20, 22 to 24 | `unit/cases/heaviest.test.ts`                                                                                                                                                                                                                                 |
+| 19                     | `heaviest.test.ts`, and on a clock, `heaviestWaiting.test.ts`                                                                                                                                                                                                 |
+| 21                     | `heaviest.test.ts`; its words, `heaviestWaiting.test.ts`                                                                                                                                                                                                      |
+| 25                     | `unit/cases/orders.test.ts`, with suites killed; `unit/decide/orders.test.ts`, without the heaviest                                                                                                                                                           |
+| 26                     | `orders.test.ts`: the heaviest not summed, and known by the asker's setting; `heaviest.test.ts`: one ahead counted in full, and the cut left out                                                                                                              |
+| 27                     | `unit/node/recovering.test.ts`: 5, 261 and 517 wait, and 11 is thrown                                                                                                                                                                                         |
+| 28                     | `unit/node/record.test.ts`, both halves                                                                                                                                                                                                                       |
+| 29                     | `integration/cases/readme.test.ts`                                                                                                                                                                                                                            |
+| 30                     | `heaviestWaiting.test.ts`                                                                                                                                                                                                                                     |
 
 ## What went differently from the plan, and why
+
+- **Three shapes in the contract have names in the build,** `WhichSuite`, `LeastFrom` and `AskingWithHeaviest` with `LimitsWithHeaviest`, where the contract writes them in place: the smells check counts a shape written in place on a parameter. What they hold is the same.
+- **An older record is brought to format 2 by the first change made to it,** and not as it's opened, so opening one waits for nobody. Till then a read says no usual time is kept.
+- **This computer's own record is at format 2 already,** since this slice's suites ran on it before the landing. It's still open to a dalbo of format 1.
+- **What a typed number is said to hold back** is measured against what's kept free, as slice-031h2's comment foresaw, and no more against what the others there need.
+- **Tests taken out, and why,** the seven that `pnpm quick` names beside `main` at `d2df25e0`:
+  - "refuses a dalbo of format 1": this dalbo is of format 2, so it's "refuses a dalbo of format 2" now, the same test.
+  - The preset's "is none where what's kept can't be read": the file it read is gone. A row that can't be read is `unit/node/usualTimes.test.ts`'.
+  - The preset's "is its files' times summed", "stays as it was where the report is of a run before, or of no files" and "stays as it was where the run failed": the same reports, asked of `wholeRunIn`, which now gives none in place of leaving a file.
+  - The preset's "is guided by the last whole run's time, whatever ran since" and "ends well with no report left, and keeps no time": split into what's asked by a time kept, what a part asks, who tells a time, and ending with no report.
+- **Tests changed since the rule did:** an untyped least of 6, 7 or 12, in the decision's units and `openShared.test.ts`, is typed now, or it's cut to 4 and nothing waits. The made-up order's one that needs all 13 is typed too.
 
 ## Closeout
 
@@ -128,4 +167,5 @@ None asked for. What each landing's check takes is kept already.
 - **2026-12-26 (UTC), the sixth version:** cl-rv1 read it against slice-031h2 as built (697): the timed check would have had no cap, so a second is timed; and the contract's import is from where those three are now.
 - **2026-12-26 (UTC), agreed:** cl-ops1 (755) and cl-rv1 (699), at plan blob `6edd50bd` and contract `827424be`; cl-vk7's three mends put in as its first step.
 - **2026-12-26 (UTC), approved by devalbo:** "yes", told what the model says of each kind of suite, and that the timing decides if it was worth it. **What its second whole check is held to:** slice-031h2's, 17 m 12 s on a quiet computer (cl-ops1/761).
-- **Next:** started; built by whom cl-ops1 names, ahead of slice-023h.
+- **2026-12-26 (UTC), built** by cl-rv1: the three mends, then the rule, then the preset, with `main` and slice-047f merged in.
+- **Next:** cl-rp1's review; then its candidate, checked twice (Design 7).
