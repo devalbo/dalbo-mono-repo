@@ -36,7 +36,7 @@ const aFolder = (pause = waits) => {
 };
 /** Another process, holding the file of `id`. */
 const another = async (home: ReturnType<typeof aFolder>["home"], id: ReturnType<typeof newId>) => {
-  const child = spawn(process.execPath, [HELPER, home, id], {
+  const child = spawn(process.execPath, ["--expose-gc", HELPER, home, id], {
     stdio: ["ignore", "pipe", "inherit"],
   });
   onTestFinished(() => void child.kill("SIGKILL"));

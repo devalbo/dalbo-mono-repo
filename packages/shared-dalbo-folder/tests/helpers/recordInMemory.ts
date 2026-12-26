@@ -15,6 +15,8 @@ export interface RecordInMemory {
   readonly suites: ReadonlyMap<LivingId, Suite>;
   readonly runs: ReadonlyMap<LivingId, CheckRun>;
   readonly change: () => RecordChange["number"];
+  /** When the last of them was; null where there's been none but its making. */
+  readonly changedAt: () => Moment | null;
   readonly apply: (changes: RecordChanges, now: Moment) => void;
 }
 
@@ -40,7 +42,7 @@ export const recordInMemory = (): RecordInMemory => {
   const runs = new Map<LivingId, CheckRun>();
   const suites = new Map<LivingId, Suite>();
   const workers = new Map<TakenWorker["worker"], TakenWorker>();
-  const happened: LivingId[] = [];
+  const happened: Moment[] = [];
 
   const ending = ({ id, how, exitCode }: RecordChanges["ended"][number], now: Moment) => {
     const [run, suite] = [runs.get(id), suites.get(id)];
@@ -56,6 +58,7 @@ export const recordInMemory = (): RecordInMemory => {
     runs,
     suites,
     change: () => happened.length + 1,
+    changedAt: () => happened.at(-1) ?? null,
     running: () =>
       [...runs.values()]
         .filter(({ endedAt }) => endedAt === null)
@@ -76,7 +79,7 @@ export const recordInMemory = (): RecordInMemory => {
       if (its !== undefined) suites.set(its.id, { ...its, ...progress });
       for (const each of ended) ending(each, now);
       for (const row of workersAfter(workers, changes)) workers.set(row.worker, row);
-      happened.push(...happenedIn(changes));
+      happened.push(...happenedIn(changes).map(() => now));
     },
   };
 };

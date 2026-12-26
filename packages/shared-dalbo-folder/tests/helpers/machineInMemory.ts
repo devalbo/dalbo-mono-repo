@@ -6,6 +6,7 @@ import type { Living, SharedFolderNeeds } from "#src/sharedDalboFolder.contract.
 import {
   checkRunIdSchema,
   type LivingId,
+  momentSchema,
   type RecordChange,
   suiteIdSchema,
 } from "#src/sharedRecord.contract.ts";
@@ -99,11 +100,17 @@ const lifeOn = (
   },
 });
 
+/** The record was made long before any of this. */
+const BEGAN_AT = momentSchema.parse("2026-12-24T01:00:00.000Z");
+
 /** One process of it, and what the package is given there. */
 export const processOn = (machine: MachineInMemory, pid: Living["pid"]): SharedFolderNeeds => ({
   record: recordOn(machine),
   life: lifeOn(machine, pid),
-  lastChange: () => ({ number: machine.record.change(), at: machine.life.now() }),
+  lastChange: () => ({
+    number: machine.record.change(),
+    at: machine.record.changedAt() ?? BEGAN_AT,
+  }),
   viewShows: () => machine.views().at(-1) ?? null,
   view: (_running, change) => {
     machine.writesView(change);

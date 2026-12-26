@@ -188,7 +188,7 @@ describe("a suite that could never start", () => {
 
     // Assert
     expect(starting).toThrow(
-      "dalbo:unit needs 13 workers and can never have them: this computer has 13, and dalbo-mono-repo has 13 of them; left open, till somebody closes it: cl-rv1's check in /repo (process 77)",
+      "dalbo:unit needs 13 workers and could have 12 at the most: this computer has 13, and dalbo-mono-repo has 13 of them; left open, till somebody closes it: cl-rv1's check in /repo (process 77)",
     );
     expect(suitesOf(machine.record.running()).map(({ pid }) => pid)).toEqual([OTHER]);
     expect([...machine.record.suites.values()].at(-1)?.ended).toBe("refused");
@@ -225,7 +225,7 @@ describe("a suite refused in a run that's going", () => {
 
     // Assert
     expect(starting).toThrow(
-      "dalbo:unit needs 5 workers and can never have them: this computer has 3",
+      "dalbo:unit needs 5 workers and could have 3 at the most: this computer has 3",
     );
     expect(machine.record.running()).toEqual([{ run, suites: [] }]);
   });

@@ -94,21 +94,22 @@ const comesTrue = (pause: (wait: Wait) => void, isSo: () => boolean) => {
   return false;
 };
 
+/** Kept by the module, for as long as the process is: a connection nobody keeps is collected, and its lock goes with it. */
+const HELD = new Set<Connection>();
+
 export const lifeInFiles = (
   { running }: Places,
   pid: Living["pid"],
   pause: (wait: Wait) => void,
 ): SharedFolderNeeds["life"] => {
   mkdirSync(running, { recursive: true });
-  // Kept, or the lock would go with the connection when it's collected.
-  const held = new Map<LivingId, Connection>();
   const fileOf = (id: LivingId) => folderPathSchema.parse(join(running, `${id}.${pid}`));
   return {
     hold: (id) => {
       const connection = openedToChange(fileOf(id));
       if (!comesTrue(pause, () => locked(connection)))
         throw new Error(`${fileOf(id)} can't be held`);
-      held.set(id, connection);
+      HELD.add(connection);
     },
     keep: (id) => {
       touched(fileOf(id));

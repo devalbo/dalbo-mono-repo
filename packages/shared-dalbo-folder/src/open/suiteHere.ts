@@ -32,7 +32,7 @@ export const suiteHere = (needs: SharedFolderNeeds, shown: OnceASecond): SuiteHe
     return has.progress;
   };
   const starting = (started: Started) => {
-    const telling = progressOf(needs, started, shown);
+    const telling = progressOf(needs, started);
     its.set("suite", { ...started, progress: telling });
     shown.wanted();
     needs.eachSecond(telling.second);

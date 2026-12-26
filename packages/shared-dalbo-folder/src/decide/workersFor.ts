@@ -1,7 +1,7 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Workers } from "#src/machine.contract.ts";
-import type { WorkersFor } from "#src/sharedDalboFolder.contract.ts";
+import type { WorkerLimits, WorkersFor } from "#src/sharedDalboFolder.contract.ts";
 import type { RunAndSuites, TakenWorker } from "#src/sharedRecord.contract.ts";
 
 /** Who starts, and with how many (slice-031h2, Design 6): format 1's rule for good, so an older dalbo and a newer one never decide apart. */
@@ -47,16 +47,29 @@ const takenIn = (running: readonly RunAndSuites[]): Taken => {
   };
 };
 
+/** The most it could ever have: what's left by the computer's limit and by its workspace's own, with each run left open taken out. */
+const roomOf = ({ workspaceMost }: Asking, { open }: Part, roomInAll: Many) =>
+  Math.max(0, Math.min(roomInAll, (workspaceMost ?? Infinity) - open));
+
 /** The fewest a suite can start with, and what its workspace's own limit leaves it; null for one that could never start. */
-const needOf = (
-  { most, least, typed, workspaceMost }: Asking,
-  { taken, open }: Part,
-  roomInAll: Many,
-) => {
-  const itsMost = workspaceMost ?? Infinity;
-  const room = Math.min(roomInAll, itsMost - open);
+const needOf = (suite: Asking, part: Part, roomInAll: Many) => {
+  const { most, least, typed, workspaceMost } = suite;
+  const room = roomOf(suite, part, roomInAll);
   if (room < (typed === 1 ? least : 1)) return null;
-  return { need: Math.min(least, most, room), freeOfItsOwn: itsMost - taken };
+  return {
+    need: Math.min(least, most, room),
+    freeOfItsOwn: (workspaceMost ?? Infinity) - part.taken,
+  };
+};
+
+/** The most `suite` could ever have while these run: what a refusal says beside what it needs. */
+export const mostItCouldHave = (
+  suite: Asking,
+  running: readonly RunAndSuites[],
+  { inAll, workspace }: WorkerLimits,
+): Many => {
+  const { open, byWorkspace } = takenIn(running);
+  return roomOf(suite, byWorkspace.get(workspace) ?? NONE, inAll - open);
 };
 
 export const workersFor: WorkersFor = (suite, running, queue, limits) => {

@@ -1,6 +1,7 @@
 import { workersFor } from "#src/decide/workersFor.ts";
 import { workersInAllOf } from "#src/decide/workersInAll.ts";
 import type { Workers } from "#src/machine.contract.ts";
+import { holdsBackLine } from "#src/say/holdsBack.ts";
 import { refusedLine } from "#src/say/refused.ts";
 import type {
   RecordChanges,
@@ -33,7 +34,7 @@ export interface Started {
 }
 type Tried =
   | { readonly is: "started"; readonly started: Started }
-  | { readonly is: "wait" }
+  | { readonly is: "wait"; readonly line: ReturnType<typeof holdsBackLine> }
   | { readonly is: "refused"; readonly line: ReturnType<typeof refusedLine> };
 
 const runByItself = (needs: SharedFolderNeeds, { workspace }: SuiteStarting): CheckRun => ({
@@ -113,7 +114,9 @@ const triedAt = (
   const patient = watch.looks() * LOOK_MS < asks.patienceMs;
   const least = patient ? suite.most : suite.least;
   const got = workersFor({ ...suite, least }, left, aheadOf(suite, left), limits);
-  if (got === "wait") return { changes: made, answer: { is: got } };
+  if (got === "wait") {
+    return { changes: made, answer: { is: got, line: holdsBackLine(suite, left) } };
+  }
   if (got === "never") {
     const over = [suite.id, ...(made.run === undefined ? [] : [made.run.id])];
     const refused = over.map((each) => ({ id: each, how: REFUSED, exitCode: null }));
@@ -136,12 +139,15 @@ export const suiteStarted = (needs: SharedFolderNeeds, asks: SuiteStarting): Sta
   needs.life.hold(id);
   needs.life.clearDead();
   const watch = watching(needs, id);
+  const said = new Set<"holds back">();
   for (;;) {
     const once = tried(needs, watch, (now) => triedAt(needs, asks, id, watch, now));
     if (once.is === "done") {
       const { answer } = once;
       if (answer.is === "refused") throw new Error(answer.line);
       if (answer.is === "started") return answer.started;
+      if (answer.line !== null && !said.has("holds back")) needs.say.line(answer.line);
+      said.add("holds back");
     }
     watch.look();
     if (watch.looks() % LOOKS_A_MINUTE === 0) {

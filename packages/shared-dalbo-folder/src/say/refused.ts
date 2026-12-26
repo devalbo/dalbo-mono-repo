@@ -1,4 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
+import { mostItCouldHave } from "#src/decide/workersFor.ts";
 import type { WorkerLimits } from "#src/sharedDalboFolder.contract.ts";
 import type { RunAndSuites, Suite } from "#src/sharedRecord.contract.ts";
 
@@ -13,14 +14,17 @@ const openIn = (running: readonly RunAndSuites[]) =>
     );
 
 export const refusedLine = (
-  { package: name, tests, least, workspaceMost }: Suite,
+  suite: Suite,
   running: readonly RunAndSuites[],
-  { inAll, workspace }: WorkerLimits,
+  limits: WorkerLimits,
 ): ShownWords => {
+  const { package: name, tests, least, workspaceMost } = suite;
+  const { inAll, workspace } = limits;
+  const most = mostItCouldHave(suite, running, limits);
   const open = openIn(running);
   const its = workspaceMost === null ? "" : `, and ${workspace} has ${workspaceMost} of them`;
   const left = open.length === 0 ? "" : `; left open, till somebody closes it: ${open.join(", ")}`;
   return shownWords(
-    `${name}:${tests} needs ${least} workers and can never have them: this computer has ${inAll}${its}${left}`,
+    `${name}:${tests} needs ${least} workers and could have ${most} at the most: this computer has ${inAll}${its}${left}`,
   );
 };

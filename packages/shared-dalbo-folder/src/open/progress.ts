@@ -49,7 +49,6 @@ const telling = (
   needs: SharedFolderNeeds,
   { suite, workers }: Started,
   said: () => SuiteProgress,
-  shown: Pick<OnceASecond, "wanted">,
 ): OnceASecond => {
   const doing = new Map<"now", readonly Doing[]>();
   const none = workers.map((worker) => ({ worker, doing: null, doingSince: null }));
@@ -64,21 +63,16 @@ const telling = (
     };
     if (needs.record.atOnce(() => ({ changes, answer: null })).is === "busy") return;
     doing.set("now", now);
-    shown.wanted();
   });
 };
 
-export const progressOf = (
-  needs: SharedFolderNeeds,
-  started: Started,
-  shown: Pick<OnceASecond, "wanted">,
-): Progress => {
+export const progressOf = (needs: SharedFolderNeeds, started: Started): Progress => {
   const { suite } = started;
   const ticks = new Map<"since", LookedAt["looks"]>();
   const waiting = new Set<"person">();
   const last = new Map<"said", SuiteProgress>();
   const said = () => last.get("said") ?? NOTHING_YET;
-  const told = telling(needs, started, said, shown);
+  const told = telling(needs, started, said);
   return {
     progressed: (now) => {
       needs.life.keep(suite.id);
