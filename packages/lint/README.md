@@ -70,6 +70,8 @@ repo's own is in its `config-conventions.json`, whose shape is `src/convention/c
 | a folder of tests in a package with no task that runs it, and a test by an ending no run reads                                            | `tests`, `testFilesEnd`                  |
 | a package left out, by `notJudged`, or a task listed, that isn't there                                                                    | the file itself                          |
 
+A package left out by `notJudged` has why, and the words that approve it, as a row of the list does.
+
 Each of the first three can be let by, by a row of `config-conventions.approved.json` with why and the words that
 approve it. A row nothing needs any more is refused, so the list only goes down; `--today` takes such rows out, and
 `--today --approved-by "<their words>"` makes the first list of a repo that has none. Its exits: 0 as it should be, 1 not, 2

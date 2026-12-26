@@ -134,7 +134,8 @@ The two are `sites/setup/tsconfig.astro.json` and `tooling/storybook/tsconfig.js
 ## What went differently from the plan, and why
 
 - **`moon query projects`, and not `tasks`.** `tasks` gives each task's id and not its package's folder; `projects` gives both, with the tasks as moon has settled them. A project with no tasks has no such word at all, which the fixture found.
-- **The contract has one thing more, `notJudged`,** a folder and why. `archive/dalbo` is one of the workspace's packages, and isn't changed. It's cl-albo1's to agree to, asked as this was written.
+- **The contract has one thing more, `notJudged`,** a folder, why, and the words approving it. `archive/dalbo` is one of the workspace's packages, and isn't changed. cl-albo1 agreed, and added `approvedBy` (cl-albo1/1505#1); the words are devalbo's, ask 117.
+- **`noCheck: false` is in the base** (cl-albo1/1505#2): with it on, a package's typecheck passes over every error in it, and no shared file set it, so it wasn't seen.
 - **`exclude` and `files` in a package's tsconfig are refused,** since either narrows what's type-checked as `include` does.
 - **A shared task that no package has is refused,** or a name mistyped in the settings would hold nothing.
 - **With no list there, there are no rows approved,** so a repo needn't make an empty one.

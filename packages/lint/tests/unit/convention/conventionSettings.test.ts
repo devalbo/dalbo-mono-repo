@@ -54,7 +54,9 @@ describe("what a run didn't judge", () => {
     // Arrange
     const files = {
       ...ALIKE,
-      ...settings({ notJudged: [{ folder: "tools", why: "kept as they were" }] }),
+      ...settings({
+        notJudged: [{ folder: "tools", why: "kept as they were", approvedBy: "nobody: a test" }],
+      }),
       ...packageAt("tools/saw", {}),
     };
 
@@ -91,6 +93,20 @@ describe("what a run didn't judge", () => {
   });
 });
 
+describe("a package left out with nobody's word for it", () => {
+  it("is refused, naming what's missing", () => {
+    // Arrange
+    const files = settings({ notJudged: [{ folder: "tools", why: "kept as they were" }] });
+
+    // Act
+    const { exit, lines } = conventionsOver({ ...ALIKE, ...files }).run();
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(lines.join("\n")).toContain("approvedBy");
+  });
+});
+
 describe("settings that can't be used, or do nothing", () => {
   it.each([
     {
@@ -105,7 +121,9 @@ describe("settings that can't be used, or do nothing", () => {
     },
     {
       what: "a folder left out where no package is",
-      files: settings({ notJudged: [{ folder: "tool", why: "misspelt" }] }),
+      files: settings({
+        notJudged: [{ folder: "tool", why: "misspelt", approvedBy: "nobody: a test" }],
+      }),
       line: "✗ config-conventions.json: notJudged has tool, and no package is there",
     },
     {
@@ -117,8 +135,8 @@ describe("settings that can't be used, or do nothing", () => {
       what: "every package left out",
       files: settings({
         notJudged: [
-          { folder: "tools", why: "one" },
-          { folder: "apps", why: "two" },
+          { folder: "tools", why: "one", approvedBy: "nobody: a test" },
+          { folder: "apps", why: "two", approvedBy: "nobody: a test" },
         ],
       }),
       line: "✗ no package to judge",

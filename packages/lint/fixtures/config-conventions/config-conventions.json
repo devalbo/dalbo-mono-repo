@@ -21,7 +21,8 @@
   "notJudged": [
     {
       "folder": "old",
-      "why": "kept as it was"
+      "why": "kept as it was",
+      "approvedBy": "nobody: a fixture"
     }
   ]
 }
