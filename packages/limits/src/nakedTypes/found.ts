@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { type Inferred, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { failing } from "../report.ts";
 import type { LintOutput, NakedIn, NakedType } from "./naked.contract.ts";
@@ -25,7 +25,7 @@ const outputSchema = z.object({
   number_of_files: z.number(),
   number_of_rules: z.number(),
 });
-type Finding = z.output<typeof findingSchema>;
+type Finding = Inferred<typeof findingSchema>;
 
 const outputIn = (text: LintOutput): z.output<typeof outputSchema> | null => {
   try {

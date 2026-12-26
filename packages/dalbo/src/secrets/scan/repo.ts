@@ -1,3 +1,5 @@
+import { counted, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { z } from "zod";
 import type { FilePath } from "dalbo-facts";
 import { type AllowedRow, allowedAt, type Judged, judged } from "./allowed.ts";
 import { pathsIn } from "./files.ts";
@@ -9,12 +11,15 @@ import { type FileRead, said, type Scanned, type ScanPorts, unread } from "./por
  * has or would add, but the archives, stopping on each match no row of the list allows.
  */
 
+const fileCountSchema = counted("files the scan listed", z.number().int().nonnegative());
+type FileCount = Inferred<typeof fileCountSchema>;
+
 /** The files git lists, read: those with text, and how many were empty or gone. */
 interface FilesRead {
   readonly matches: readonly Match[];
-  readonly read: number;
-  readonly empty: number;
-  readonly gone: number;
+  readonly read: FileCount;
+  readonly empty: FileCount;
+  readonly gone: FileCount;
 }
 
 /** A name git gave that isn't UTF-8 can't be looked for by it, so not finding it isn't its being gone. */
@@ -49,30 +54,35 @@ const filesRead = async (
 };
 
 /** How many files were read, and how many left out, by why. */
-const countLines = ({ read, empty, gone }: FilesRead): readonly string[] => {
+const countLines = ({ read, empty, gone }: FilesRead): readonly ShownWords[] => {
   const left = [
     ...(empty === 0 ? [] : [`${String(empty)} empty`]),
     ...(gone === 0 ? [] : [`${String(gone)} gone`]),
   ];
-  const files = `${String(read)} files read`;
-  return left.length === 0 ? [files] : [files, `left out: ${left.join(", ")}`];
+  const files = shownWords(`${String(read)} files read`);
+  return left.length === 0 ? [files] : [files, shownWords(`left out: ${left.join(", ")}`)];
 };
 
 /** A heading with its lines under it, or nothing when there are none. */
-const under = (heading: string, lines: readonly string[]): readonly string[] =>
+const under = (heading: ShownWords, lines: readonly ShownWords[]): readonly ShownWords[] =>
   lines.length === 0 ? [] : [heading, ...lines];
 
 const judgedLines = (
   { allowed, stopped, refused }: Judged,
   list: FilePath | null,
-): readonly string[] => {
-  const passed = shown(allowed);
-  const stops = shown(stopped);
+): readonly ShownWords[] => {
+  const passed = shown(allowed).map((line) => shownWords(line));
+  const stops = shown(stopped).map((line) => shownWords(line));
   const rows = refused.length === 1 ? "row" : "rows";
   return [
-    ...under(`allowed ${String(passed.length)}:`, passed),
-    ...under(`${String(refused.length)} ${rows} of ${list ?? ""} refused:`, refused),
-    stops.length === 0 ? "nothing it would change" : `it would change ${String(stops.length)}:`,
+    ...under(shownWords(`allowed ${String(passed.length)}:`), passed),
+    ...under(
+      shownWords(`${String(refused.length)} ${rows} of ${list ?? ""} refused:`),
+      refused.map((line) => shownWords(line)),
+    ),
+    shownWords(
+      stops.length === 0 ? "nothing it would change" : `it would change ${String(stops.length)}:`,
+    ),
     ...stops,
   ];
 };
@@ -80,14 +90,14 @@ const judgedLines = (
 /** The scan over the repo, `list` the accepted matches' file, read only when it's given. */
 export const repoScan = async (ports: ScanPorts, list: FilePath | null): Promise<Scanned> => {
   const listed = await ports.gitList();
-  if (listed === null) return unread("git couldn't list the repo's files");
+  if (listed === null) return unread(shownWords("git couldn't list the repo's files"));
   const files = await filesRead(ports, pathsIn(listed));
-  if (typeof files === "string") return unread(`${files} can't be read`);
-  if (files.read === 0) return unread("no file to read, so nothing was looked at");
+  if (typeof files === "string") return unread(shownWords(`${files} can't be read`));
+  if (files.read === 0) return unread(shownWords("no file to read, so nothing was looked at"));
   let rows: readonly AllowedRow[] = [];
   if (list !== null) {
     const allowed = await allowedAt(ports.read, list);
-    if (allowed.is === "unusable") return unread(allowed.why);
+    if (allowed.is === "unusable") return unread(shownWords(allowed.why));
     ({ rows } = allowed);
   }
   const verdict = judged(files.matches, rows);

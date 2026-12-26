@@ -4,7 +4,8 @@ import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "dalbo-facts";
+import { type FreeText, freeTextSchema } from "dalbo-brands";
+import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import {
   AS,
   filesUnder,
@@ -25,9 +26,9 @@ import { BIN, dalbo, storeOf } from "../helpers/realDalbo.ts";
  * Each prints what every process said when it fails (the style guide, 3).
  */
 
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 const LOG = "slices/slice-001/slice.log.jsonl";
-const logOf = (workspace: FilePath): string => join(logsOf(workspace), LOG);
+const logOf = (workspace: FilePath): FilePath => filePathSchema.parse(join(logsOf(workspace), LOG));
 
 /** A JSON store with one slice, its state set: two lines in its log. */
 const withTwoLines = async (): Promise<FilePath> => {
@@ -37,11 +38,12 @@ const withTwoLines = async (): Promise<FilePath> => {
   return workspace;
 };
 
+type Two = readonly [first: FileText, second: FileText];
 /** The log's two lines, as `withTwoLines` left them. */
-const linesOf = async (workspace: FilePath): Promise<readonly [string, string]> => {
+const linesOf = async (workspace: FilePath): Promise<Two> => {
   const [first = "", second = "", ...rest] = (await readFile(logOf(workspace), "utf8")).split("\n");
   expect(rest).toEqual([""]);
-  return [first, second];
+  return [fileTextSchema.parse(first), fileTextSchema.parse(second)];
 };
 
 describe("a write stopped partway (J3)", () => {
@@ -94,11 +96,8 @@ describe("a journal left by a stopped write (J3)", () => {
   );
 
   it.each([
-    ["stopped mid-line", (lines: readonly string[]) => (lines[1] ?? "").slice(0, -10)],
-    [
-      "stopped at a line's end, before its count",
-      (lines: readonly string[]) => `${lines.join("\n")}\n`,
-    ],
+    ["stopped mid-line", ([, second]: Two) => second.slice(0, -10)],
+    ["stopped at a line's end, before its count", (lines: Two) => `${lines.join("\n")}\n`],
   ])(
     "a torn journal, %s, is removed, nothing of it kept",
     async (_, tornOf) => {
@@ -128,9 +127,10 @@ describe("a real write killed (J3)", () => {
           env: { ...shell, ...AS, DALBO_STORE: "", TEST_DALBO_STORE_DIR: storeOf(workspace) },
           stdio: "ignore",
         });
-        const ended = new Promise<string>((resolve) => {
+        const ended = new Promise<FreeText>((resolve) => {
           child.once("exit", (code, signal) => {
-            resolve(`round ${String(round)}: exit ${String(code)}, signal ${String(signal)}`);
+            const how = `exit ${String(code)}, signal ${String(signal)}`;
+            resolve(freeTextSchema.parse(`round ${String(round)}: ${how}`));
           });
         });
         while (child.exitCode === null && !existsSync(journalOf(workspace))) await wait(0);
@@ -177,16 +177,22 @@ describe("commands at once on one store (J7)", () => {
 });
 
 /** Three ways a line before the last goes bad (Design 3, amended at `7bf8478`). */
-const BAD: readonly (readonly [string, (line: string) => string])[] = [
-  ["not JSON", (line) => line.slice(0, -5)],
-  ["JSON not valid for its kind", (line) => line.replace('"sliceName":"one"', '"sliceName":7')],
-  ["a merge's markers", (line) => `<<<<<<< HEAD\n${line}\n=======\n${line}\n>>>>>>> other`],
+const BAD = [
+  { how: "not JSON", broken: (line: FileText) => line.slice(0, -5) },
+  {
+    how: "JSON not valid for its kind",
+    broken: (line: FileText) => line.replace('"sliceName":"one"', '"sliceName":7'),
+  },
+  {
+    how: "a merge's markers",
+    broken: (line: FileText) => `<<<<<<< HEAD\n${line}\n=======\n${line}\n>>>>>>> other`,
+  },
 ];
 
 describe("a bad line before the last (J8)", () => {
   it.each(BAD)(
-    "%s: a read and a write refused, the log, line and ways out named, nothing changed",
-    async (_how, broken) => {
+    "$how: a read and a write refused, the log, line and ways out named, nothing changed",
+    async ({ broken }) => {
       const workspace = await withTwoLines();
       const [first, second] = await linesOf(workspace);
       expect(broken(first)).not.toBe(first);

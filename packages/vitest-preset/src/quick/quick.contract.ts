@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, type CheckExit } from "dalbo-brands";
 import { z } from "zod";
 import type { TAG_GROUPS, TaggedInFile, Tagged, TestFile } from "../tags/tags.contract.ts";
 
@@ -41,10 +41,10 @@ export const percentSchema = defaultBranded("Percent", z.number().min(0).max(100
 export const testsSchema = defaultBranded("TestsRun", z.int().nonnegative()).schema();
 export const taskSchema = defaultBranded("MoonTask", z.string().regex(/^[\w-]+:[\w-]+$/u)).schema();
 /** A package's folder in `packages/`, as moon names it: `facts`. */
-export const folderSchema = defaultBranded("PackageFolder", z.string().min(1)).schema();
+export const folderSchema = defaultBranded("QuickPackageFolder", z.string().min(1)).schema();
 export type PackageFolder = Inferred<typeof folderSchema>;
 /** A file's text, or what a program wrote. */
-export const fileTextSchema = defaultBranded("FileText", z.string()).schema();
+export const fileTextSchema = defaultBranded("QuickFileText", z.string()).schema();
 export type FileText = Inferred<typeof fileTextSchema>;
 
 /** A file changed since the parent branch, uncommitted and new ones too, and which of its lines. */
@@ -126,7 +126,7 @@ export type QuickSaid = (
   before: readonly Inferred<typeof secondsSchema>[],
 ) => {
   readonly lines: readonly ShownWords[];
-  readonly exit: 0 | 1 | 2;
+  readonly exit: CheckExit;
 };
 
 /** The two things it reaches: git, read alone, and moon. */

@@ -4,6 +4,10 @@
   "description": "dalbo's facts kept as JSON lines in git, and the pages beside them: its logs, its journal, and writing the pages it's given. Free of Node, for browsers. Its shared-test entry, for tests alone, is what its tests and dalbo's both set up from.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./shared-test": "./shared-test/index.ts"

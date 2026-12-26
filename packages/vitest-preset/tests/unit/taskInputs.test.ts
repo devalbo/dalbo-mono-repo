@@ -51,6 +51,8 @@ describe("a task's inputs", () => {
       "coverage",
       "integration",
       "integration",
+      "integration",
+      "integration",
       "lint",
       "property",
       "scenarios",
@@ -60,7 +62,9 @@ describe("a task's inputs", () => {
       "typecheck",
     ]);
   });
+});
 
+describe("a task's inputs, for what runs and where", () => {
   it("name which run it is, in every task that runs Vitest", () => {
     const running = FILES.flatMap((file) =>
       tasksIn(read(file))

@@ -106,7 +106,7 @@ increased implementations, which represent trust levels in the systme itself"). 
 reached through an interface with an implementer for each level of trust: **by hand**, dalbo saying the commands and a
 person running them, then confirming each was done, as dalbo reads back what it changed; **run**, dalbo or a clanker
 running them itself. Raising trust is choosing another implementer, the callers unchanged; a low-trust place, as
-production, pins the lowest. dalbo's `Code` port and its by-hand implementer (`adapters/git.ts`) are the first of
+production, pins the lowest. dalbo's `Code` port and its by-hand implementer (`adapters/git/git.ts`) are the first of
 these; backlog item 93 makes the interface the repo's whole and the levels a choice.
 
 ## Ask forgiveness, not permission, except at a one-way door

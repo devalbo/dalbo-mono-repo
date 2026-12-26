@@ -2,7 +2,7 @@ import { type DailyRule, dailyRuleSchema } from "./lintCounts.contract.ts";
 
 /**
  * Every rule the dailies turn on, by its name, under its plugin (slice-023b, Design 4): those bfg-mono-repo's shared lint
- * has on at 7ce6e0de0 that `pnpm check` doesn't hold, and the seven smells the dailies counted before. A rule is added
+ * has on at 7ce6e0de0 that `pnpm check` doesn't hold, its own eleven plugins' among them (slice-023d), and the seven smells the dailies counted before. A rule is added
  * here by hand, an upgrade's too: a test names each that bfg's settings hold and this hasn't.
  */
 
@@ -36,6 +36,29 @@ const DESIGN = {
     prefer-reflect-apply prefer-response-static-json prefer-set-has prefer-spread prefer-string-raw
     prefer-string-trim-start-end prefer-structured-clone prefer-ternary relative-url-style
     require-array-join-separator require-module-attributes text-encoding-identifier-case throw-new-error`,
+  boundaries: `
+    entry-exported-in-tests no-pass-through-in-tests stay-in-package`,
+  "closed-sets": `
+    no-bare-brand no-bare-closed-name no-bare-numeric-name no-enum-as-pattern no-plain-schema-leaf
+    no-string-default no-tag-by-reflection no-unexplained-as-const no-untyped-literal-collection`,
+  comments: `
+    nullable-said-in-docblock time-as-plain-number`,
+  flow: `
+    await-stands-alone calls-nest-three-deep no-await-in-condition`,
+  immutable: `
+    inferred-readonly no-assign-onto-existing readonly-fields`,
+  "named-shapes": `
+    no-unnamed-return-shape`,
+  naming: `
+    no-capitalised-function`,
+  parameters: `
+    no-defaults`,
+  processes: `
+    no-child-process`,
+  "site-paths": `
+    no-root-path`,
+  unwritable: `
+    no-throw throw-fails-loudly`,
   oxc: `
     no-accumulating-spread`,
   import: `
@@ -87,6 +110,8 @@ const DESIGN = {
 
 /** Put right, only blank lines, braces, or the order or grouping of statements change. */
 const LAYOUT = {
+  comments: `
+    no-docblock-between-imports`,
   eslint: `
     arrow-body-style curly default-case-last grouped-accessor-pairs no-duplicate-imports no-lone-blocks one-var
     vars-on-top`,

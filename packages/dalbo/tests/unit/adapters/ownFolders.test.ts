@@ -4,12 +4,12 @@ import { describe, expect, it } from "vitest";
 import { defaultBranded } from "dalbo-brands";
 import { workspacePackageNameSchema } from "dalbo-vitest-preset";
 import { z } from "zod";
-import { OWN_FOLDERS } from "../../../src/workspace/ownFolders.ts";
+import { OWN_FOLDERS } from "#src/workspace/shipped/ownFolders.ts";
 
 /** dalbo's own folders are its package's, and each workspace package its package.json names (slice-031b, case 11). */
 
 const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..");
-const rangeSchema = defaultBranded("DependencyRange", z.string().min(1)).schema();
+const rangeSchema = defaultBranded("OwnRange", z.string().min(1)).schema();
 const manifestSchema = z.looseObject({
   name: workspacePackageNameSchema,
   dependencies: z.record(workspacePackageNameSchema, rangeSchema).default({}),

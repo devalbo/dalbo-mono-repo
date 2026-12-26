@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defaultBranded, nonEmptyFreeText } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import type { DeepReadonly, Inferred } from "dalbo-brands";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { TestUserConfig, ViteUserConfig } from "vitest/config";
 import { z } from "zod";
@@ -73,14 +73,12 @@ export const PROGRAM_LIMIT_HELD = fileURLToPath(
  * A run's setup files: its own, after the preset's two, which they never replace (slice-031a, item 132). For
  * a run's `projects` too, each of which takes nothing from the run's own settings.
  */
-export const setupFilesWith = (own: NonNullable<TestUserConfig["setupFiles"]> = []) => [
-  TEMP_CLEANUP,
-  PROGRAM_LIMIT_HELD,
-  ...(typeof own === "string" ? [own] : own),
-];
+export const setupFilesWith = (
+  own: DeepReadonly<NonNullable<TestUserConfig["setupFiles"]>> = [],
+) => [TEMP_CLEANUP, PROGRAM_LIMIT_HELD, ...(typeof own === "string" ? [own] : own)];
 
 /** A run's reporters, `default` unless it names its own, and the two that refuse an expected failure and a test written off. */
-const reportersWith = (own: TestUserConfig["reporters"] = "default") => [
+const reportersWith = ({ reporters: own = "default" }: TestUserConfig) => [
   ...(Array.isArray(own) ? own : [own]),
   refusingExpectedFailures(refusedByExit),
   refusingWrittenOff(refusedByExit),
@@ -101,7 +99,7 @@ export const settingsOf = (root: PackageRoot, test: TestUserConfig): ViteUserCon
       allowOnly: false,
       ...test,
       setupFiles: setupFilesWith(test.setupFiles),
-      reporters: reportersWith(test.reporters),
+      reporters: reportersWith(test),
     },
   });
 

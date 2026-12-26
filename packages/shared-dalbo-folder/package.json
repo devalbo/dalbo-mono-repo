@@ -1,0 +1,22 @@
+{
+  "name": "dalbo-shared-dalbo-folder",
+  "private": true,
+  "description": "What this computer's projects share, in ~/.dalbo: the one record of which test suites are running and how many workers each has, and the one interface to it.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "dalbo-vitest-preset": "workspace:*"
+  },
+  "coverageMinimum": 100
+}

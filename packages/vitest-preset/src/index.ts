@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { ViteUserConfig } from "vitest/config";
 import { ownRunFor, packageManifestSchema, packageRootSchema, unitFor } from "./preset.ts";
 import type { OwnKind, PackageManifest, PackageRoot } from "./preset.ts";
-import { withWorkers } from "./pool/withWorkers.ts";
+import { everyPackageWithWorkers, withWorkers } from "./pool/withWorkers.ts";
 
 /** The package's package.json, read by the preset's schema; a field it lacks is said by zod. */
 export const manifestIn = (root: PackageRoot): PackageManifest =>
@@ -14,6 +14,10 @@ export const packageConfig = (given: unknown): ViteUserConfig => {
   const root = packageRootSchema.parse(given);
   return withWorkers(root, "unit", unitFor(root, manifestIn(root)));
 };
+
+/** The root's `vitest.config.ts`, a run of every package's unit tests: `export default everyPackageConfig(import.meta.dirname);`. */
+export const everyPackageConfig = (given: ImportMeta["dirname"]): ViteUserConfig =>
+  everyPackageWithWorkers(packageRootSchema.parse(given));
 
 const ownRun = (given: unknown, kind: OwnKind): ViteUserConfig => {
   const root = packageRootSchema.parse(given);
@@ -66,6 +70,7 @@ export {
 export type { StepName, Stopwatch, Timing, Timings } from "./timings.ts";
 export { removeTempFolders, tempFolder, tempPrefixSchema } from "./inTests/tempFolders.ts";
 export type { Remove, TempFolder, TempPrefix } from "./inTests/tempFolders.ts";
+export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
 export { PROGRAM_LIMIT_MS } from "./inTests/programLimit.ts";
 export { firstSeed, generated, generatedAsync, seededRandom } from "./inTests/seeded.ts";
 export type { Random } from "./inTests/seeded.ts";

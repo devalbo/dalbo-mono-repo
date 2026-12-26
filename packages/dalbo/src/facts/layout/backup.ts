@@ -2,11 +2,17 @@ import { existsSync } from "node:fs";
 import { chmod, cp, mkdir, readdir, readFile, rename, stat } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import {
+  type Clock,
+  type FilePath,
+  filePathSchema,
   type LockTiming,
   type LockWait,
+  type Repo,
   type RepoId,
+  type StoreFile,
   type StoreFolder,
   STORE_FILES,
+  type DatabaseStore,
 } from "dalbo-facts";
 import { MAKING } from "dalbo-store-evolu";
 import {
@@ -16,7 +22,7 @@ import {
   type SqliteFile,
   sqliteFileSchema,
 } from "dalbo-store-sqlite";
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Migration } from "./config.ts";
 import { readConfig } from "./configRead.ts";
@@ -25,11 +31,28 @@ import { readConfig } from "./configRead.ts";
 export const backupPathSchema = defaultBranded("BackupPath", z.string().min(1)).schema();
 export type BackupPath = Inferred<typeof backupPathSchema>;
 
+/** A backup's folder's name: whose, of which store, and when. */
+const backupNameSchema = defaultBranded("BackupName", z.string().min(1)).schema();
+type BackupName = Inferred<typeof backupNameSchema>;
+
+/** What a backup's name starts with, before its time. */
+const backupPrefixSchema = defaultBranded("BackupPrefix", z.string().min(1)).schema();
+type BackupPrefix = Inferred<typeof backupPrefixSchema>;
+
+/** The end of a backup's name, its time, UTC, to the second: `2026-12-13T05-30-12Z`; as it is, in one a person renamed. */
+export const backupTimeSchema = defaultBranded("BackupTime", z.string().min(1)).schema();
+export type BackupTime = Inferred<typeof backupTimeSchema>;
+
+const backupBytesSchema = counted("the bytes a backup takes", z.number().int().nonnegative());
+type BackupBytes = Inferred<typeof backupBytesSchema>;
+
+type Now = ReturnType<Clock["now"]>;
+
 /** Whose backups, of which store: found by the repo's id where it has one, else by its name. */
 export interface BackupOf {
-  readonly repo: string;
+  readonly repo: Repo;
   readonly id: RepoId | null;
-  readonly store: "sqlite" | "evolu";
+  readonly store: DatabaseStore;
 }
 
 /**
@@ -38,8 +61,8 @@ export interface BackupOf {
  */
 export interface Backup {
   readonly path: BackupPath;
-  readonly time: string;
-  readonly bytes: number;
+  readonly time: BackupTime;
+  readonly bytes: BackupBytes;
   readonly version: Migration | null;
 }
 
@@ -54,30 +77,34 @@ export interface Backups {
 const PARTIAL = "-partial";
 
 /** Where a store folder's backups are: `backups/` beside it. */
-export const backupsBeside = (folder: StoreFolder): string => join(dirname(folder), "backups");
+export const backupsBeside = (folder: StoreFolder): BackupPath =>
+  backupPathSchema.parse(join(dirname(folder), "backups"));
 
-/** A time in a backup's name, UTC, to the second: `2026-12-13T05-30-12Z`. */
-const timeOf = (ms: number): string =>
-  new Date(ms)
-    .toISOString()
-    .replace(/\.\d+Z$/u, "Z")
-    .replaceAll(":", "-");
+const timeOf = (ms: Now): BackupTime =>
+  backupTimeSchema.parse(
+    new Date(ms)
+      .toISOString()
+      .replace(/\.\d+Z$/u, "Z")
+      .replaceAll(":", "-"),
+  );
 
-const prefixOf = ({ repo, id, store }: BackupOf): string =>
-  `${repo.replaceAll("/", "-")}-${id === null ? "" : `${id}-`}${store}-`;
+const prefixOf = ({ repo, id, store }: BackupOf): BackupPrefix =>
+  backupPrefixSchema.parse(`${repo.replaceAll("/", "-")}-${id === null ? "" : `${id}-`}${store}-`);
 
-const isOf = (of: BackupOf, name: string): boolean =>
+const isOf = (of: BackupOf, name: BackupName): boolean =>
   of.id === null ? name.startsWith(prefixOf(of)) : name.includes(`-${of.id}-${of.store}-`);
 
-const bytesIn = async (path: string): Promise<number> => {
+const bytesIn = async (path: FilePath): Promise<BackupBytes> => {
   const at = await stat(path);
   if (!at.isDirectory()) return at.size;
-  const sizes = await Promise.all((await readdir(path)).map((name) => bytesIn(join(path, name))));
-  return sizes.reduce((sum, size) => sum + size, 0);
+  const sizes = await Promise.all(
+    (await readdir(path)).map((name) => bytesIn(filePathSchema.parse(join(path, name)))),
+  );
+  return backupBytesSchema.parse(sizes.reduce((sum, size) => sum + size, 0));
 };
 
 /** The version of `store` in the config a backup at `path` holds; null with none, or none read. */
-const versionIn = async (path: string, store: BackupOf["store"]): Promise<Migration | null> => {
+const versionIn = async (path: BackupPath, store: BackupOf["store"]): Promise<Migration | null> => {
   const file = join(path, STORE_FILES.config);
   const read = readConfig(existsSync(file) ? await readFile(file, "utf8") : null);
   if (read.is !== "read") return null;
@@ -90,17 +117,24 @@ const versionIn = async (path: string, store: BackupOf["store"]): Promise<Migrat
 /** This repo's backups of one store (choice 8): `-partial` ones apart, never counted. */
 export const backupsOf = async (folder: StoreFolder, of: BackupOf): Promise<Backups> => {
   const at = backupsBeside(folder);
-  const names = existsSync(at) ? (await readdir(at)).filter((name) => isOf(of, name)) : [];
+  const names = existsSync(at)
+    ? (await readdir(at))
+        .map((name) => backupNameSchema.parse(name))
+        .filter((name) => isOf(of, name))
+    : [];
   const whole = names.filter((name) => !name.endsWith(PARTIAL)).toSorted();
   return {
-    at: backupPathSchema.parse(at),
+    at,
     whole: await Promise.all(
-      whole.map(async (name) => ({
-        path: backupPathSchema.parse(join(at, name)),
-        time: name.slice(-"2026-12-13T05-30-12Z".length),
-        bytes: await bytesIn(join(at, name)),
-        version: await versionIn(join(at, name), of.store),
-      })),
+      whole.map(async (name) => {
+        const path = backupPathSchema.parse(join(at, name));
+        return {
+          path,
+          time: backupTimeSchema.parse(name.slice(-"2026-12-13T05-30-12Z".length)),
+          bytes: await bytesIn(filePathSchema.parse(path)),
+          version: await versionIn(path, of.store),
+        };
+      }),
     ),
     partial: names
       .filter((name) => name.endsWith(PARTIAL))
@@ -115,7 +149,7 @@ export const backupsOf = async (folder: StoreFolder, of: BackupOf): Promise<Back
  */
 const sqliteCopied = async (
   file: SqliteFile,
-  into: string,
+  into: FilePath,
   lockWait: LockWait,
   timing: LockTiming,
 ): Promise<void> => {
@@ -131,7 +165,7 @@ const sqliteCopied = async (
 };
 
 /** The first name free from `now` on, a second at a time. */
-const freeName = (at: string, prefix: string, now: number): string => {
+const freeName = (at: BackupPath, prefix: BackupPrefix, now: Now): BackupName => {
   let ms = now;
   while (
     existsSync(join(at, `${prefix}${timeOf(ms)}`)) ||
@@ -139,14 +173,14 @@ const freeName = (at: string, prefix: string, now: number): string => {
   ) {
     ms += 1000;
   }
-  return `${prefix}${timeOf(ms)}`;
+  return backupNameSchema.parse(`${prefix}${timeOf(ms)}`);
 };
 
 /**
  * Where an old store goes when it's rebuilt (slice-003a2a, implementation 5): a backup's name,
  * free from `now` on, among the others, not yet made.
  */
-export const asideFor = (folder: StoreFolder, of: BackupOf, now: number): BackupPath => {
+export const asideFor = (folder: StoreFolder, of: BackupOf, now: Now): BackupPath => {
   const at = backupsBeside(folder);
   return backupPathSchema.parse(join(at, freeName(at, prefixOf(of), now)));
 };
@@ -158,7 +192,7 @@ export const asideFor = (folder: StoreFolder, of: BackupOf, now: number): Backup
 export const backUp = async (
   folder: StoreFolder,
   of: BackupOf,
-  now: number,
+  now: Now,
   lockWait: LockWait,
   timing: LockTiming,
 ): Promise<BackupPath> => {
@@ -167,7 +201,7 @@ export const backUp = async (
   const name = freeName(at, prefixOf(of), now);
   const partial = join(at, `${name}${PARTIAL}`);
   await mkdir(partial);
-  const copy = (file: string) =>
+  const copy = (file: StoreFile) =>
     existsSync(join(folder, file))
       ? cp(join(folder, file), join(partial, file), {
           recursive: true,
@@ -181,7 +215,8 @@ export const backUp = async (
   await copy(STORE_FILES.config);
   if (of.store === "sqlite") {
     const file = sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite));
-    await sqliteCopied(file, join(partial, STORE_FILES.sqlite), lockWait, timing);
+    const into = filePathSchema.parse(join(partial, STORE_FILES.sqlite));
+    await sqliteCopied(file, into, lockWait, timing);
   } else {
     await copy(STORE_FILES.evolu);
     await copy(STORE_FILES.relay);

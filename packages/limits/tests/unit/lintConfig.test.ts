@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import config from "../../../../oxlint.config.ts";
-import { limitRules } from "../../src/lint.ts";
+import { limitRules } from "../../src/lint/limitRules.ts";
 import { limitsWith, overridesOf } from "../../src/limits.ts";
 
 /**

@@ -27,7 +27,7 @@ export const quickInputsSchema = z.object({
     ),
   ),
 });
-export type QuickInputs = z.output<typeof quickInputsSchema>["tasks"];
+export type QuickInputs = Inferred<typeof quickInputsSchema>["tasks"];
 
 /** The root's files, and a package's settings: inputs too, and what they'd change isn't looked at. */
 const SETTINGS = /^(?!docs\/|packages\/[^/]+\/)|\/(?:moon\.yml|package\.json|[^/]*config[^/]*)$/u;

@@ -10,7 +10,9 @@ import {
   type Commit,
   type PlanPath,
   type PlanSource,
+  planSourceSchema,
   type SliceId,
+  type Blob,
 } from "dalbo-facts";
 import { type Again, sourceOf } from "./sliceStartChecks.ts";
 import {
@@ -23,6 +25,7 @@ import {
 import { type CommandError, type CommandResult, failed, succeeded } from "./result.ts";
 import type { StartAsked } from "./sliceStart.ts";
 import { optionNamed } from "../catalog/said.ts";
+import { startedFrom } from "#src/commands/starting/startedFrom.ts";
 
 /**
  * The plan `slice start` starts a slice with: the file `--plan-from` names, or one drafted from the
@@ -44,6 +47,29 @@ export interface SlicePlan {
   readonly source: PlanSource;
 }
 
+/** Where a start is made. */
+export interface StartPlace {
+  /** The checkout it's run in. */
+  readonly root: FilePath;
+  /** The folder a plan's file given is named from. */
+  readonly from: FilePath;
+  /** The folder its branch is made in, which its plan's source is told from: `root`, or `--in`'s. */
+  readonly folder: FilePath;
+  /** The commit `folder` is to be made at, whose template the plan's read against; null, it's there, and has its own. */
+  readonly at: Commit | null;
+}
+
+/** The template in the folder the start is made in: its file, or the one it will have. */
+const templateIn = async (ctx: Context, { root, folder, at }: StartPlace): Promise<PlanText> => {
+  if (at === null) {
+    return planTextSchema.parse(
+      await ctx.files.readText(filePathSchema.parse(join(folder, TEMPLATE))),
+    );
+  }
+  const [file] = await ctx.code.filesAt(root, at, filePathSchema.parse(TEMPLATE));
+  return planTextSchema.parse(file?.text);
+};
+
 /** The plan's text and where it came from: the file given, or the template with the title. */
 /**
  * The template's note on how to use it, to the blank line after: left out of a plan dalbo drafts,
@@ -54,8 +80,8 @@ const HOW_TO = /^How to use this template:[\s\S]*?\r?\n\r?\n/mu;
 
 const draftOf = async (
   ctx: Context,
-  { root, from }: { readonly root: FilePath; readonly from: FilePath },
-  template: { readonly file: FilePath; readonly text: PlanText },
+  { folder, from }: StartPlace,
+  template: PlanText,
   asked: StartAsked,
 ): Promise<CommandResult<{ readonly text: PlanText; readonly source: PlanSource }>> => {
   const { planFrom, title } = asked;
@@ -67,12 +93,12 @@ const draftOf = async (
         )
       : succeeded({
           text: planTextSchema.parse(
-            template.text
+            template
               .replace(UNTITLED, () => `# slice-NNN: ${title}`)
               .replace(HOW_TO, "")
               .replaceAll("<date>", new Date(ctx.now()).toISOString().slice(0, 10)),
           ),
-          source: sourceOf(root, template.file),
+          source: planSourceSchema.parse(TEMPLATE),
         });
   }
   const file = filePathSchema.parse(resolve(from, planFrom));
@@ -84,24 +110,22 @@ const draftOf = async (
   }
   return succeeded({
     text: planTextSchema.parse(await ctx.files.readText(file)),
-    source: sourceOf(root, file),
+    source: sourceOf(folder, file),
   });
 };
 
 /** The plan, read against the template, naming this slice or none yet, and its short name. */
 export const planFor = async (
   ctx: Context,
-  root: FilePath,
-  from: FilePath,
+  place: StartPlace,
   asked: StartAsked,
 ): Promise<CommandResult<SlicePlan>> => {
-  const file = filePathSchema.parse(join(root, TEMPLATE));
-  const template = { file, text: planTextSchema.parse(await ctx.files.readText(file)) };
-  const draft = await draftOf(ctx, { root, from }, template, asked);
+  const template = await templateIn(ctx, place);
+  const draft = await draftOf(ctx, place, template, asked);
   if (!draft.success) {
     return draft;
   }
-  const read = readPlan(template.text, draft.data.text);
+  const read = readPlan(template, draft.data.text);
   if (!read.success) {
     return read;
   }
@@ -154,7 +178,7 @@ export const writePlan = async (
 
 /**
  * After the facts: the plan written into the working copy, unless a start run again found it there,
- * and git asked for the branch, switched to when it's made already.
+ * and git asked for the branch, switched to when it's made already. Gives the commit the branch is from.
  */
 export const finishStart = async (
   ctx: Context,
@@ -162,12 +186,14 @@ export const finishStart = async (
   slice: SliceId,
   prepared: {
     readonly plan: PlanPath;
+    readonly planBlob: Blob;
     readonly text: PlanText;
     readonly branch: BranchName;
+    readonly onto: BranchName;
     readonly ontoCommit: Commit;
     readonly again: Again | null;
   },
-): Promise<CommandResult<null>> => {
+): Promise<CommandResult<Commit>> => {
   const plan =
     prepared.again?.planKept === true
       ? succeeded(null)
@@ -179,10 +205,11 @@ export const finishStart = async (
     slice,
     branch: prepared.branch,
     onto: prepared.ontoCommit,
-    planPath: prepared.plan,
+    plan: { path: prepared.plan, blob: prepared.planBlob },
     made: prepared.again?.made ?? false,
+    into: null,
   });
-  return succeeded(null);
+  return succeeded(await startedFrom(ctx, root, prepared));
 };
 
 /**

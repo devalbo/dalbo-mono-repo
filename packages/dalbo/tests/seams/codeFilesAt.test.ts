@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { gitCodeByHand } from "../../src/adapters/git.ts";
+import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { nodeContext } from "../../src/adapters/node.ts";
 import {
   type ProcessOutput,

@@ -1,0 +1,7 @@
+{
+  "approvedBy": "the fixture's own, never devalbo's",
+  "rows": [
+    { "package": "packages/p", "part": "src", "smell": "cast", "most": 1 },
+    { "package": "packages/p", "part": "src", "smell": "unknown", "most": 1 }
+  ]
+}

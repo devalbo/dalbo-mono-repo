@@ -15,7 +15,7 @@ import {
  * lint's config loads, since this has the parser: a fence in oxlint.config.ts holds it.
  */
 
-type Comment = ReturnType<typeof parseSync>["comments"][number];
+type Comment = Readonly<ReturnType<typeof parseSync>["comments"][number]>;
 type What = SwitchedOffFound["what"];
 /** What one comment switches off, by one tool's reading of it. */
 type Reading = (comment: Comment) => readonly What[];

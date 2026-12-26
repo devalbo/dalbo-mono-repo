@@ -9,7 +9,7 @@ import {
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { evoluFolderSchema } from "dalbo-store-evolu";
-import { agentSchema, JSONL_FS, STORE_FILES } from "dalbo-facts";
+import { agentSchema, JSONL_FS, STORE_FILES, type FilePath, filePathSchema } from "dalbo-facts";
 import { refusingIn, sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { otherDalboIn } from "./otherDalbo.ts";
 import { jsonRootIn, madeIn, openIn, storeFolderIn } from "./realStores.ts";
@@ -24,7 +24,7 @@ const MAKER = agentSchema.parse("agent-a");
  * alone: their folders read only, so it can be put on while SQLite's own lock is held; SQLite's part
  * of the write is then its to undo.
  */
-const refusingFor = (top: string, store: RealStore): SharedStorage["refusing"] => {
+const refusingFor = (top: FilePath, store: RealStore): SharedStorage["refusing"] => {
   const folder = storeFolderIn(top);
   if (store === "sqlite") {
     return (type) => {
@@ -51,7 +51,7 @@ const refusingFor = (top: string, store: RealStore): SharedStorage["refusing"] =
 
 export const freshStorage: FreshStorage = async (store) => {
   if (store === "memory") return memoryStorage();
-  const top = tempFolder("dalbo-shared-");
+  const top = filePathSchema.parse(tempFolder("dalbo-shared-"));
   await madeIn(top, store, MAKER);
   const other = otherDalboIn(top, store);
   return {

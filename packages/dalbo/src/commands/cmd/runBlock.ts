@@ -1,32 +1,27 @@
 import { shownWords } from "dalbo-brands";
-import { type Context, toolArgSchema, toolSchema } from "../../adapters/ports.ts";
+import { type Context, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   factId,
-  cacheIgnoredSchema,
-  commitSchema,
-  durationMsSchema,
-  errorFreeTextSchema,
   type RunId,
   runIdSchema,
-  stageNameSchema,
   mostOf,
   targetsFreeTextSchema,
-  timestampSchema,
-  worktreeNameSchema,
   type DalboFacts,
   type FactOf,
   type RepoId,
 } from "dalbo-facts";
-import { type CliWord, cliWordSchema, type Usage } from "../../cli/words.ts";
-import { type Conditions, conditionsOf } from "../../recording/conditions.ts";
-import { commandRow } from "../../recording/row.ts";
-import { scrubLine, scrubText, WITHHELD } from "../../recording/scrub.ts";
-import { type CommandLine, quoted } from "../../recording/typed.ts";
+import { type CliWord, cliWordSchema, type Usage } from "#src/cli/words.ts";
+import { type Conditions, conditionsOf } from "#src/recording/conditions.ts";
+import type { Refuse } from "#src/recording/run.ts";
+import { commandRow } from "#src/recording/row.ts";
+import { scrubLine, WITHHELD } from "#src/recording/scrub.ts";
+import { quoted } from "#src/recording/typed.ts";
 import { type CommandResult, succeeded } from "../result.ts";
 import { signAndWriteWith } from "../signing.ts";
 import { placeOf, type WriteArgs } from "../storeAccess.ts";
 import type { Block, BlockLine, Step } from "./block.ts";
+import { endedRow, lineAtSchema, stageRow, startedRow, type Stopped } from "./blockRows.ts";
 
 /**
  * A block run (slice-013a, Designs 6 and 11; implementation, chosen 8 and 9): a `command-block`
@@ -35,14 +30,11 @@ import type { Block, BlockLine, Step } from "./block.ts";
  */
 
 /** How dalbo runs a line's own words: `runCli`, given by the command line, which holds it. */
-export type RunLine = (ctx: Context, words: readonly CliWord[], cwd: FilePath) => Promise<number>;
-
-/** Where a block stopped: the line, by its count from 1, and what it exited with. */
-export interface Stopped {
-  readonly at: number;
-  readonly line: CommandLine;
-  readonly code: number;
-}
+export type RunLine = (
+  ctx: Context,
+  words: readonly CliWord[],
+  cwd: FilePath,
+) => Promise<ReturnType<Refuse>>;
 
 /** What a block's run is told: the usage its rows name, and how a dalbo line runs. */
 export interface BlockRunning {
@@ -58,11 +50,6 @@ interface InRun {
   readonly running: BlockRunning;
 }
 
-const timeOf = (ms: number) => timestampSchema.parse(new Date(ms).toISOString());
-
-/** The commit where git isn't asked: under `TEST_DALBO_STORE_DIR`, as dalbo's version is. */
-const NO_COMMIT = commitSchema.parse("0".repeat(40));
-
 /**
  * The block as its run keeps it (`targetsTyped`): its id, then each line, scrubbed (slice-012a), never
  * cut (A4); lines a scrub took past the brand's most, though they came in within it, as A2 keeps
@@ -76,20 +63,6 @@ const targetsOf = (block: Block) => {
     lines.length <= mostOf(targetsFreeTextSchema) ? lines : `${block.name} -- ${WITHHELD}`,
   );
 };
-
-/** A line's stage reached. */
-const stageRow = (
-  runId: RunId,
-  at: number,
-  progress: FactOf<DalboFacts, "runStageReached">["stageProgress"],
-  ms: number,
-): FactOf<DalboFacts, "runStageReached"> => ({
-  type: "runStageReached",
-  atTime: timeOf(ms),
-  runId,
-  stageName: stageNameSchema.parse(`line-${String(at)}`),
-  stageProgress: progress,
-});
 
 /** A git line run in `folder`: what it printed passed on, and its `commandRan`, by git's words. */
 const gitLine = async (ctx: Context, words: readonly CliWord[], folder: FilePath, run: InRun) => {
@@ -158,7 +131,7 @@ const linesRun = async (ctx: Context, cwd: FilePath, lines: readonly BlockLine[]
   const rows: FactOf<DalboFacts>[] = [];
   let folder = cwd;
   for (const [index, { line, step }] of lines.entries()) {
-    const at = index + 1;
+    const at = lineAtSchema.parse(index + 1);
     rows.push(stageRow(run.runId, at, "stage-started", ctx.now()));
     try {
       const ran = await stepRun(ctx, step, folder, run);
@@ -176,41 +149,6 @@ const linesRun = async (ctx: Context, cwd: FilePath, lines: readonly BlockLine[]
   return { rows, stopped: null, thrown: null };
 };
 
-/** A block's outcome: a line couldn't run at all, one failed, or every one passed. */
-const outcomeOf = (
-  stopped: Stopped | null,
-  thrown: { readonly error: unknown } | null,
-): FactOf<DalboFacts, "runEnded">["runOutcome"] => {
-  if (thrown !== null) return "unable-to-run";
-  return stopped === null ? "every-stage-passed" : "failed-at-a-stage";
-};
-
-/** How the run ended: every line passed, failed at one, or a line couldn't run at all. */
-const endedRow = (
-  runId: RunId,
-  startedAt: number,
-  stopped: Stopped | null,
-  thrown: { readonly error: unknown } | null,
-  ms: number,
-): FactOf<DalboFacts, "runEnded"> => ({
-  type: "runEnded",
-  atTime: timeOf(ms),
-  runId,
-  runOutcome: outcomeOf(stopped, thrown),
-  failedAtStage:
-    thrown === null && stopped !== null
-      ? stageNameSchema.parse(`line-${String(stopped.at)}`)
-      : null,
-  errorMessage:
-    thrown === null
-      ? null
-      : errorFreeTextSchema.parse(scrubText(String(thrown.error)).slice(0, 20_000)),
-  durationMs: durationMsSchema.parse(Math.max(0, Math.round(ms - startedAt))),
-  savedByCacheMs: null,
-  reportLocation: null,
-  reportBlob: null,
-});
-
 /**
  * Runs the block from `cwd`, as `args`' author, and writes its run: where it stopped, or null when
  * every line passed. A line that throws is written as `unable-to-run`, then thrown on.
@@ -224,24 +162,16 @@ export const runBlock = async (
 ): Promise<CommandResult<Stopped | null>> => {
   const place = await placeOf(ctx, cwd, args);
   if (!place.success) return place;
-  const { me, repoId, root } = place.data;
+  const { me, repoId } = place.data;
   const startedAt = ctx.now();
   const conditions = await conditionsOf(ctx, running.usage);
-  const started: FactOf<DalboFacts, "runStarted"> = {
-    type: "runStarted",
-    repoId,
-    atTime: timeOf(startedAt),
-    runKind: "command-block",
-    aboutKind: null,
-    aboutId: null,
-    atCommit: ctx.env.testStoreDir === null ? await ctx.code.head(cwd) : NO_COMMIT,
-    stagesLocation: null,
-    stagesBlob: null,
-    targetsTyped: targetsOf(block),
-    cacheIgnored: cacheIgnoredSchema.parse(false),
+  const started = await startedRow(ctx, {
+    place: place.data,
+    cwd,
+    startedAt,
+    targets: targetsOf(block),
     machineName: conditions.machineName,
-    worktreeName: worktreeNameSchema.parse(root.slice(root.lastIndexOf("/") + 1)),
-  };
+  });
   const runId = runIdSchema.parse(await factId(started, me));
   const run: InRun = { runId, repoId, conditions, running };
   const { rows, stopped, thrown } = await linesRun(ctx, cwd, block.lines, run);

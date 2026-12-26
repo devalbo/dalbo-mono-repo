@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import { homeFolderRun } from "#src/repo/homeFolder.ts";
+import { repoOf } from "#tests/helpers/repoOf.ts";
+
+/** one-way-to-home (src/repo/homeFolder.ts). */
+
+/** Not written whole, or this file would be refused by the check it tests. */
+const FOLDER = [".dal", "bo"].join("");
+const ELSEWHERE = "packages/room/src/own.ts";
+const LAST = "one-way-to-home ✗: 1 found: go through dalbo-shared-dalbo-folder, the one way there";
+
+const ASKS = "asks Node for the home folder";
+const NAMES = "names dalbo's folder there:";
+
+const REFUSED = [
+  ["the home folder imported", 'import { homedir } from "node:os";', ASKS],
+  ["it by another name", 'import { homedir as home } from "node:os";', ASKS],
+  ["it asked of all of node:os", 'import * as os from "node:os";\nos.homedir();', ASKS],
+  ["it taken out of node:os", 'const { homedir: home } = await import("node:os");', ASKS],
+  ["it asked by a name in quotes", 'os["homedir"]();', ASKS],
+  ["it imported by one", 'import { "homedir" as home } from "node:os";', ASKS],
+  ["a path in the folder", `const at = "/me/${FOLDER}/x";`, `${NAMES} "/me/${FOLDER}/x"`],
+  ["the folder alone", `join(home, "${FOLDER}");`, `${NAMES} "${FOLDER}"`],
+  ["the folder from ~", `const at = "~${FOLDER}/x";`, `${NAMES} "~${FOLDER}/x"`],
+  ["a path on Windows", `const at = "me\\\\${FOLDER}\\\\x";`, `${NAMES} "me\\${FOLDER}\\x"`],
+  ["a path round a name", `const at = \`\${home}/${FOLDER}/x\`;`, `${NAMES} "/${FOLDER}/x"`],
+];
+
+describe("one-way-to-home", () => {
+  it.each(REFUSED)("refuses %s", (_what, text, fault) => {
+    // Act
+    const report = homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
+
+    // Assert
+    expect(report).toStrictEqual({ passed: false, lines: [`✗ ${ELSEWHERE}: ${fault}`, LAST] });
+  });
+
+  it.each(["packages/room/tests/a.test.ts", "packages/room/vitest.config.mts", "oxlint.config.ts"])(
+    "reads %s too",
+    (path) => {
+      // Act
+      const { passed } = homeFolderRun([], repoOf({ [path]: `"${FOLDER}/x"` }));
+
+      // Assert
+      expect(passed).toBe(false);
+    },
+  );
+
+  it("lets the one package there by, and names that only look like the folder", () => {
+    // Arrange
+    const repo = repoOf({
+      "packages/shared-dalbo-folder/src/places.ts": `"${FOLDER}/x"`,
+      "archive/dalbo/src/a.ts": `"${FOLDER}/x"`,
+      "packages/room/src/a.d.ts": `"${FOLDER}/x"`,
+      [ELSEWHERE]: `import { join } from "node:path"; const all = ["a${FOLDER}", "${FOLDER}-relay/x", 1, os.tmpdir(), os["x"], os[a.b], { "a": 1 }, "homedir"];`,
+    });
+
+    // Act
+    const report = homeFolderRun([], repo);
+
+    // Assert
+    expect(report).toStrictEqual({ passed: true, lines: ["one-way-to-home ✓: 1 files"] });
+  });
+});
+
+describe("what one-way-to-home says", () => {
+  it("names every one in a file, in order", () => {
+    // Arrange
+    const text = `const a = "${FOLDER}";\nconst b = os.homedir();\nconst c = "${FOLDER}";`;
+
+    // Act
+    const { lines } = homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
+
+    // Assert
+    expect(lines.slice(0, 3)).toStrictEqual(
+      [`${NAMES} "${FOLDER}"`, ASKS, `${NAMES} "${FOLDER}"`].map(
+        (fault) => `✗ ${ELSEWHERE}: ${fault}`,
+      ),
+    );
+  });
+});
+
+describe("a run that can't judge", () => {
+  it.each([
+    ["two folders given", ["a", "b"], {}, "usage: node packages/lint/bin/homeFolder.ts [<root>]"],
+    ["no file to read", [], { "README.md": "" }, "✗ one-way-to-home: no file to read: not judged"],
+    [
+      "a file gone since git listed it",
+      [],
+      { [ELSEWHERE]: null },
+      "✗ one-way-to-home: no file to read: not judged",
+    ],
+    [
+      "one that isn't TypeScript",
+      [],
+      { [ELSEWHERE]: "const = ;" },
+      `✗ ${ELSEWHERE}: it couldn't be read as TypeScript`,
+    ],
+  ])("fails with %s", (_what, argv, files, line) => {
+    // Act
+    const { passed, lines } = homeFolderRun(argv, repoOf(files));
+
+    // Assert
+    expect([passed, lines[0]]).toStrictEqual([false, line]);
+  });
+
+  it("fails where git can't list", () => {
+    // Act
+    const report = homeFolderRun([], repoOf({}, "can't"));
+
+    // Assert
+    expect(report).toStrictEqual({
+      passed: false,
+      lines: ["✗ git couldn't list the root's files"],
+    });
+  });
+});

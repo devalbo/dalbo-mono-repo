@@ -43,7 +43,7 @@ const addPurpose = (fake: Fake, fields: Partial<Parameters<typeof asked>[0]> = {
   );
 
 /** The name `slices` shows for a slice. */
-const nameOf = async (fake: Fake, slice: string) => {
+const nameOf = async (fake: Fake, slice: ReturnType<typeof id>) => {
   const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
   return listed.success ? listed.data.find((view) => view.slice === slice)?.name : listed;
 };
@@ -57,8 +57,8 @@ describe("slice add --purpose", () => {
     });
     const named = sliceNameSchema.parse("the build");
     await addPurpose(fake, { purpose: "implementation", name: named });
-    expect(await nameOf(fake, "slice-001.verification")).toBe("verification: first");
-    expect(await nameOf(fake, "slice-001.implementation")).toBe("the build");
+    expect(await nameOf(fake, id("slice-001.verification"))).toBe("verification: first");
+    expect(await nameOf(fake, id("slice-001.implementation"))).toBe("the build");
   });
 
   it("names it by its parent's id when its parent's name would make one over the maximum", async () => {
@@ -66,7 +66,7 @@ describe("slice add --purpose", () => {
     const long = sliceNameSchema.parse("x".repeat(490));
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ name: long }));
     await addPurpose(fake, { purpose: "reconciliation" });
-    expect(await nameOf(fake, "slice-001.reconciliation")).toBe("reconciliation of slice-001");
+    expect(await nameOf(fake, id("slice-001.reconciliation"))).toBe("reconciliation of slice-001");
   });
 
   it("adds a part under it as under any slice, a letter after a dot (ADD-14)", async () => {
@@ -162,7 +162,7 @@ describe("slice start on a purpose subslice", () => {
       slice: "slice-001.verification",
       branch: "slice-001.verification",
       onto: PARENT_HEAD,
-      planPath: null,
+      plan: null,
       made: false,
     });
   });

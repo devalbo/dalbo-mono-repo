@@ -36,8 +36,9 @@ describe("dalbo's command line: a purpose subslice", () => {
     expect(added.printed[0]).toMatch(/^dalbo: slice-001\.verification added /u);
     const started = await cli(fake, "slice", "start", "slice-001.verification", ...AS_DEVALBO);
     expect(started.code).toBe(0);
-    expect(started.printed.at(-1)).toBe(
+    expect(started.printed.slice(-2)).toEqual([
       "dalbo: slice-001.verification starts on slice-001.verification, from slice-001-first, with no plan: it writes verification.md there",
-    );
+      `dalbo: it's in /repo, on branch slice-001.verification, from slice-001-first at ${"b".repeat(40)}\n  before the first line of code: git merge slice-001-first`,
+    ]);
   });
 });

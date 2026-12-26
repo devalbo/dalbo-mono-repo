@@ -35,8 +35,8 @@ const LATE = { ...LATE_FACT, id: idOf(LATE_FACT, AUTHOR), author: AUTHOR };
 const LATE_PAGE = pagePathSchema.parse("slices/slice-050/slice.md");
 
 /** A storage whose logs hold `ROWS`. */
-const holding = (sliksPages = true): JsonStorage => {
-  const storage = jsonStorage(sliksPages);
+const holding = (messagePages = true): JsonStorage => {
+  const storage = jsonStorage(messagePages);
   logged(storage.files, ROWS);
   return storage;
 };
@@ -45,7 +45,7 @@ const nameStale = (storage: JsonStorage, page: PagePath): void => {
 };
 
 /** Passes `times`, then refuses. */
-const movingAfter = (times: number) => {
+const movingAfter = (times: 0 | 1 | 2) => {
   let asked = 0;
   return () => {
     asked += 1;
@@ -78,7 +78,7 @@ describe("a journal left, the store moved on (case 8)", () => {
     const store = await storage.open(AUTHOR, { stillCurrent: movingAfter(0) });
     storage.files.set(FILES.journal, NEWER_JOURNAL);
     nameStale(storage, FIRST);
-    const run: string[] = [];
+    const run: "run"[] = [];
     const staging = store.staging(() => {
       run.push("run");
       return Promise.resolve();
@@ -179,7 +179,7 @@ describe("what a staging leaves, and what it says", () => {
   });
 });
 
-describe("the pages with `sliksPages` off", () => {
+describe("the pages with `messagePages` off", () => {
   it("are those of no message, rendered, staged and written", async () => {
     const storage = holding(false);
     const store = await storage.open(AUTHOR);

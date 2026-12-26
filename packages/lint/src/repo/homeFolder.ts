@@ -1,0 +1,74 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
+import type { PortsAt } from "dalbo-limits";
+import {
+  type ImportSpecifier,
+  type MemberExpression,
+  type PropertyKey,
+  type Span,
+  Visitor,
+} from "oxc-parser";
+import { type Argv, type SyntaxCheck, syntaxCheckRun } from "./syntaxCheck.ts";
+
+/**
+ * one-way-to-home, `node packages/lint/bin/homeFolder.ts [<root>]` (slice-031h2, Design 7): dalbo's folder in the home folder is
+ * reached by dalbo-shared-dalbo-folder alone, so nothing else can keep another account of who has which workers. Refused outside
+ * it: the home folder asked of Node, and a path with that folder in it, tests' and configs' too.
+ */
+
+const CODE = /^(?:[^/]+|packages\/.+)(?<!\.d)\.[cm]?[jt]sx?$/u;
+const ITS_OWN = /^packages\/shared-dalbo-folder\//u;
+/** A part of a path by itself: not `package.dalbo`, nor `.dalbo-relay`. */
+const IN_IT = /(?:^|[/\\~])\.dalbo(?:[/\\]|$)/u;
+const ASKS = "homedir";
+
+/** Whether a member, a key or an import is named so, in quotes or not. */
+const isAsks = (
+  name: ImportSpecifier["imported"] | MemberExpression["property"] | PropertyKey,
+): ReturnType<typeof IN_IT.test> =>
+  (name.type === "Identifier" && name.name === ASKS) ||
+  (name.type === "Literal" && name.value === ASKS);
+
+interface Found {
+  readonly at: Span["start"];
+  readonly fault: ShownWords;
+}
+const inOrder = (found: readonly Found[]): readonly ShownWords[] =>
+  found.toSorted((a, b) => a.at - b.at).map(({ fault }) => fault);
+
+const CHECK: SyntaxCheck = {
+  name: shownWords("one-way-to-home"),
+  usage: shownWords("usage: node packages/lint/bin/homeFolder.ts [<root>]"),
+  reads: (path) => CODE.test(path) && !ITS_OWN.test(path),
+  faultsIn: (program) => {
+    const found: Found[] = [];
+    const asks = ({ start }: Span) => {
+      found.push({ at: start, fault: shownWords("asks Node for the home folder") });
+    };
+    const names = ({ start }: Span, words: Parameters<typeof IN_IT.test>[0]) => {
+      if (IN_IT.test(words))
+        found.push({ at: start, fault: shownWords(`names dalbo's folder there: "${words}"`) });
+    };
+    new Visitor({
+      ImportSpecifier: (node) => {
+        if (isAsks(node.imported)) asks(node);
+      },
+      MemberExpression: (node) => {
+        if (isAsks(node.property)) asks(node);
+      },
+      Property: (node) => {
+        // `const { homedir: home } = await import("node:os")`
+        if (isAsks(node.key)) asks(node);
+      },
+      Literal: (node) => {
+        if (typeof node.value === "string") names(node, node.value);
+      },
+      TemplateElement: (node) => {
+        names(node, node.value.raw);
+      },
+    }).visit(program);
+    return inOrder(found);
+  },
+  toDo: shownWords("go through dalbo-shared-dalbo-folder, the one way there"),
+};
+
+export const homeFolderRun = (argv: Argv, portsAt: PortsAt) => syntaxCheckRun(CHECK, argv, portsAt);

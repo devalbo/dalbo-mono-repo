@@ -99,7 +99,7 @@ is wrong is to find, or write, the expectation it breaks.
      [review](concepts.md#review-and-verdict), [fact and document](concepts.md#fact-and-document),
      [store](concepts.md#store), [system of record](concepts.md#system-of-record-and-the-records-branch)
    - The supporting concepts: [agent](concepts.md#agent-a-person-or-a-clanker),
-     [soul](concepts.md#soul), [role](concepts.md#role), [code region](concepts.md#code-region),
+     [soul](concepts.md#soul), [role](processes/roles.md), [code region](concepts.md#code-region),
      [workflow](concepts.md#workflow), [decision](concepts.md#decision),
      [check run](concepts.md#check-check-run-and-their-outcome), [story](concepts.md#story), [slik and skein](concepts.md#slik-and-skein), [observation](concepts.md#observation), [retention](concepts.md#retention-kept-temporary-and-rederivable), [reference](concepts.md#reference)
 3. **[Commands](commands.md):** every command as a tree, what every command shares, then each:

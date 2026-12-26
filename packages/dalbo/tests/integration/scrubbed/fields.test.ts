@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { type RanRow, ranIn, rowsOf } from "../../helpers/commandsRun.ts";
+import { type RanRow, ranIn, rowsOf } from "#tests/helpers/commandsRun.ts";
 import { commandFreeTextSchema } from "dalbo-facts";
-import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
+import { dalbo, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
 import {
   type Kind,
   leaked,
   RELAY_BY_PLACE,
   type Secret,
   SECRETS,
-} from "../../helpers/across/secrets.ts";
+} from "#tests/helpers/across/secrets.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /**
@@ -19,7 +19,7 @@ import { joined, wsAt } from "dalbo-facts/shared-test";
  * one at `--because`'s 4,000. No part of any is kept, in any field, and the row says what was there.
  */
 
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 const AS = { DALBO_AUTHOR: "devalbo" } as const;
 
 const byPlace: Secret = {
@@ -36,7 +36,7 @@ const KINDS: readonly Kind[] = [
   "a named secret",
 ];
 
-const wordOf = (kind: Kind): string => `<withheld: ${kind}>`;
+const wordOf = (kind: Kind) => `<withheld: ${kind}>`;
 
 const secretOf = (kind: Kind): Secret => {
   const found = SECRETS.find((secret) => secret.kind === kind);
@@ -44,7 +44,7 @@ const secretOf = (kind: Kind): Secret => {
   return found;
 };
 
-const typed = (row: RanRow | undefined): string => row?.["commandTyped"] ?? "";
+const typed = (row: RanRow | undefined) => row?.["commandTyped"] ?? "";
 
 /** A row holds no part of `secrets`, in any field. */
 const expectClean = (row: RanRow | undefined, secrets: readonly Secret[]): void => {
@@ -53,14 +53,25 @@ const expectClean = (row: RanRow | undefined, secrets: readonly Secret[]): void 
   expect(found, `${typed(row).slice(0, 200)}… holds ${String(found)}`).toBeNull();
 };
 
+type Command = "slices" | "slice start" | "cmd";
+type Marker =
+  | "--because"
+  | "--rely"
+  | "—relay"
+  | "--onwer"
+  | "--owner"
+  | "--onto"
+  | "--author devalbo";
+const MISTYPED: readonly Marker[] = ["--rely", "—relay"];
+
 /** The row of the command named `name` whose words hold `marker`. */
-const rowWith = (rows: readonly RanRow[], name: string, marker: string): RanRow | undefined =>
+const rowWith = (rows: readonly RanRow[], name: Command, marker: Marker): RanRow | undefined =>
   rowsOf(rows, name).find((row) => typed(row).includes(marker));
 
 /** Every secret of the list in one `--because`, an ordinary word first, so no address starts it. */
 const NOTES = `notes: ${SECRETS.map(({ words }) => words.join(" ")).join(" and ")}`;
 
-const RUNS: readonly (readonly string[])[] = [
+const RUNS = [
   ["slices", "--relay", RELAY_BY_PLACE],
   ["slices", "--relay", wsAt("localhost:9/")],
   ["slices", "--because", NOTES],
@@ -98,7 +109,7 @@ const expectBecause = (rows: readonly RanRow[]): void => {
 
 /** A mistyped option's value, in a command not read: `<withheld>`, the option kept as typed (A2). */
 const expectMistyped = (rows: readonly RanRow[]): void => {
-  for (const mistyped of ["--rely", "—relay"]) {
+  for (const mistyped of MISTYPED) {
     const row = rowWith(rows, "slices", mistyped);
     expectClean(row, [byPlace]);
     expect(typed(row), mistyped).toContain(`${mistyped} <withheld>`);

@@ -44,32 +44,38 @@ export const storeSetupSchema = z.enum([
 ]);
 export type StoreSetup = Inferred<typeof storeSetupSchema>;
 
-const words = <Brand extends `${"SliceTag" | "CommandTag" | "BlockedBy"}Value` | "TestId">(
-  brand: Brand,
-  form: RegExp,
-  says: ShownWords,
-) => defaultBranded(brand, z.string().regex(form, says)).schema();
+const words = (form: RegExp, says: ShownWords) => z.string().regex(form, says);
 /** Every group, and its values: the one table. A script in the dailies holds the guide's to it. */
 export const TAG_GROUPS = {
-  slice: words("SliceTagValue", new RegExp(`^${SLICE}$`, "u"), shownWords("a slice, as 012d")),
-  "test-id": words(
+  slice: defaultBranded(
+    "SliceTagValue",
+    words(new RegExp(`^${SLICE}$`, "u"), shownWords("a slice, as 012d")),
+  ).schema(),
+  "test-id": defaultBranded(
     "TestId",
-    new RegExp(
-      Object.values(TEST_ID_FORMS)
-        .map((form) => `(?:${form.source})`)
-        .join("|"),
-      "u",
+    words(
+      new RegExp(
+        Object.values(TEST_ID_FORMS)
+          .map((form) => `(?:${form.source})`)
+          .join("|"),
+        "u",
+      ),
+      shownWords("capitals and a number, as TX-02, or U-, P-, S-, I-, E-, T- or C- and words"),
     ),
-    shownWords("capitals and a number, as TX-02, or U-, P-, S-, I-, E-, T- or C- and words"),
-  ),
-  command: words("CommandTagValue", /^[a-z]+(?:-[a-z]+)*$/u, shownWords("a command, as sliks-tx")),
+  ).schema(),
+  command: defaultBranded(
+    "CommandTagValue",
+    words(/^[a-z]+(?:-[a-z]+)*$/u, shownWords("a command, as sliks-tx")),
+  ).schema(),
   "test-type": testTypeSchema,
   "test-phase": testPhaseSchema,
-  "blocked-by": words(
+  "blocked-by": defaultBranded(
     "BlockedByValue",
-    new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u"),
-    shownWords("slice-002e, or item-12"),
-  ),
+    words(
+      new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u"),
+      shownWords("slice-002e, or item-12"),
+    ),
+  ).schema(),
   flaky: z.enum(["unknown", "load", "timing", "order", "relay"]),
   "store-setup": storeSetupSchema,
 } as const;

@@ -12,6 +12,7 @@ import {
   STORE_FILES,
   storeFolderSchema,
   defaultLabelsBlob,
+  repoSchema,
 } from "dalbo-facts";
 import { judgedStoreOf, madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
@@ -101,7 +102,7 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     const short = factsOver(factsGiven({ lockWait: waitOf(20) }));
     using holder = new DatabaseSync(sqliteIn(folder));
     holder.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; CREATE TABLE held (x); COMMIT;");
-    const of: BackupOf = { repo: "a/repo", id: null, store: "sqlite" };
+    const of: BackupOf = { repo: repoSchema.parse("a/repo"), id: null, store: "sqlite" };
     await expect(short.backUp(folder, of, Date.now())).rejects.toThrow(StoreLocked);
     expect((await short.backups(folder, of)).whole).toEqual([]);
     const by = {
