@@ -2,9 +2,9 @@ import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Inferred, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { devCheckNamesIn } from "../../src/daily/devCheckFiles.ts";
-import { changedIn } from "../../src/quick/changed.ts";
-import { ownerIn, quickInputsSchema } from "../../src/quick/owner.ts";
+import { devCheckNamesIn } from "#src/daily/devCheckFiles.ts";
+import { changedIn } from "#src/quick/changed.ts";
+import { ownerIn, quickInputsSchema } from "#src/quick/owner.ts";
 import {
   type branchSchema,
   changedPathSchema,
@@ -13,8 +13,8 @@ import {
   type PackageName,
   packageNameSchema,
   scenarioSpanSchema,
-} from "../../src/quick/quick.contract.ts";
-import { argumentsOf, ran } from "./ran.ts";
+} from "#src/quick/quick.contract.ts";
+import { argumentsOf, ran } from "../ran.ts";
 
 /** What `pnpm quick` is given: the packages, the checks, what git says changed, and the scenarios' lines (slice-031g). */
 
