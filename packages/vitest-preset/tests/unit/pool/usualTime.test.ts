@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
-import { askedBy, filesOf, keepUsual, partAsks, usualOf } from "#src/pool/usualTime.ts";
+import { askedBy, filesOf, partAsks, wholeRunIn } from "#src/pool/usualTime.ts";
 
 /** A suite's usual time, and what it asks for by it (bfg-mono-repo's cases, and slice-031h's). */
 
@@ -119,36 +119,30 @@ const LEFT = JSON.stringify({
   ],
 });
 
-describe("a suite's usual time, kept from its last whole run", () => {
-  it("is its files' times summed", () => {
+describe("what a suite's whole run took", () => {
+  it("is its files' times summed, in seconds", () => {
+    // Arrange
     const root = packageWith(LEFT);
-    keepUsual(root, "unit", 1000);
-    expect([usualOf(root, "unit"), usualOf(root, "seams")]).toEqual([4000, undefined]);
+
+    // Act
+    const took = wholeRunIn(root, "unit", 1000);
+
+    // Assert
+    expect(took).toBe(4);
   });
 
-  it("stays as it was where the report is of a run before, or of no files", () => {
-    const root = packageWith(LEFT);
-    keepUsual(root, "unit", 1000);
-    writeFileSync(join(root, ".check", "numbers", "unit-tests.json"), LEFT.replace("4000", "9000"));
-    keepUsual(root, "unit", 1001);
-    expect(usualOf(root, "unit")).toBe(4000);
-    const none = packageWith('{"startTime": 1000, "success": true, "testResults": []}');
-    keepUsual(none, "unit", 1000);
-    expect(usualOf(none, "unit")).toBeUndefined();
-  });
+  it.each([
+    ["the report is of a run before", LEFT, 1001],
+    ["it ran no files", '{"startTime": 1000, "success": true, "testResults": []}', 1000],
+    ["it failed", LEFT.replace("true", "false"), 1000],
+  ])("is none where %s", (_where, report, since) => {
+    // Arrange
+    const root = packageWith(report);
 
-  it("stays as it was where the run failed", () => {
-    const root = packageWith(LEFT);
-    keepUsual(root, "unit", 1000);
-    const failed = LEFT.replace("true", "false").replace("4000", "1001");
-    writeFileSync(join(root, ".check", "numbers", "unit-tests.json"), failed);
-    keepUsual(root, "unit", 1000);
-    expect(usualOf(root, "unit")).toBe(4000);
-  });
+    // Act
+    const took = wholeRunIn(root, "unit", since);
 
-  it("is none where what's kept can't be read", () => {
-    const root = packageWith(LEFT);
-    writeFileSync(join(root, ".check", "numbers", "unit-usual.json"), "{");
-    expect(usualOf(root, "unit")).toBeUndefined();
+    // Assert
+    expect(took).toBeNull();
   });
 });

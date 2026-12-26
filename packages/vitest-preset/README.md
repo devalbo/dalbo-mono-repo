@@ -38,8 +38,8 @@ own stdin closes needs no more.
 `withWorkers` lays them over a config, in `packageConfig` and the others here, and in dalbo's scenarios' and stress's configs. Who has
 which is `dalbo-shared-dalbo-folder`'s to say, in one record; what's here is what a suite asks for:
 
-- **By its usual time,** its test files' times summed from its last whole run that passed, kept in `.check/numbers/<kind>-usual.json`; what
-  each file takes to start isn't in it. A short one asks for a share by its time, and starts with one or more. A long one waits a tenth of
+- **By its usual time,** its test files' times summed from its last whole run that passed, in any of this computer's worktrees, kept in the
+  shared record (slice-031h1); what each file takes to start isn't in it. A short one asks for a share by its time, and starts with one or more. A long one waits a tenth of
   its usual time for all it wants, then for its least. One with no usual time yet asks for its least at once. None asks for more
   than its files.
 - **A part of a suite,** a file or a `-t`, neither sets that time nor goes by it: it asks for up to a long suite's least, and starts with one or more.
@@ -56,7 +56,8 @@ goes two minutes with nothing done fails, naming the files it was on,** since a 
 piece it does with Vitest's own `annotate`: `it("…", async ({ annotate }) => { await annotate("3 of 40"); })`.
 
 - **The machine's settings,** `~/.dalbo/settings.json`, `{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }`: the share of the
-  cores that all suites may have, 95 with no file; and the most, if it's given.
+  cores that all suites may have, 95 with no file; and the most, if it's given. Two more say what the heaviest suites leave the rest, 4
+  workers with no file: `packages/shared-dalbo-folder/README.md`.
 - **The workspace's,** `check-workers.json` at the root: `longFromSeconds` and `leastForLong`, and `maxWorkersAllowed`, if it's given, the
   most all this repo's worktrees hold at once. It's in no task's inputs, on purpose: workers change how long a suite takes, not
   what it shows.

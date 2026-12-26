@@ -4,7 +4,7 @@ import { basename, dirname, join } from "node:path";
 import type { ShownWords } from "dalbo-brands";
 import {
   CHECK_RUN_VARIABLE,
-  type SharedDalboFolder,
+  type SharedDalboFolderWithUsualTimes,
   sharedDalboFolder,
   type SuiteStarting,
   suiteStartingSchema,
@@ -24,7 +24,7 @@ import {
 import { progressTold } from "./progressTold.ts";
 import { gotLine } from "./said.ts";
 import { checkWorkersIn } from "./settings.ts";
-import { type Asked, askedBy, filesOf, keepUsual, partAsks, usualOf } from "./usualTime.ts";
+import { type Asked, askedBy, filesOf, partAsks, wholeRunIn } from "./usualTime.ts";
 import { isWhole, workersTyped } from "./wholeRun.ts";
 
 /**
@@ -38,8 +38,13 @@ export interface Host extends StartedAs {
   readonly tell: (had: Had) => void;
   readonly cores: Workers;
   readonly shared: () => Pick<
-    SharedDalboFolder,
-    "suiteStarting" | "progressed" | "waitsForPerson" | "workersInAll"
+    SharedDalboFolderWithUsualTimes,
+    | "suiteStarting"
+    | "progressed"
+    | "waitsForPerson"
+    | "workersInAll"
+    | "usualSeconds"
+    | "wholeRunTook"
   >;
   readonly say: (line: ShownWords) => void;
   readonly atExit: (last: () => void) => void;
@@ -63,12 +68,17 @@ export const THIS_HOST: Host = {
   },
 };
 
-/** Its usual time kept as it ends; where it can't be, the one before stays, and no suite fails for it. */
-const kept: typeof keepUsual = (...run) => {
+/** What a whole run took, told as it ends; where there's no telling, the time before stays, and no suite fails for it. */
+const told = (
+  { root, kind }: Suite,
+  since: Parameters<typeof wholeRunIn>[2],
+  tell: SharedDalboFolderWithUsualTimes["wholeRunTook"],
+): void => {
   try {
-    keepUsual(...run);
+    const seconds = wholeRunIn(root, kind, since);
+    if (seconds !== null) tell(seconds);
   } catch {
-    // No report, as where Vitest was stopped, or a folder that can't be written.
+    // No report, as where Vitest was stopped.
   }
 };
 
@@ -84,23 +94,30 @@ interface Suite {
   readonly config: ViteUserConfig;
 }
 
+const { package: nameSchema, tests: testsSchema } = suiteStartingSchema.shape;
 const ONE: Asked = { want: 1, least: 1, patience: 0 };
 
 /** What the suite asks for. A number somebody typed is that many or none; a run a person has open asks for one. */
 const askedFor = ({ repo, name, root, kind, config }: Suite, host: Host): SuiteStarting => {
   const rules = checkWorkersIn(repo);
-  const inAll = host.shared().workersInAll();
+  const shared = host.shared();
+  const inAll = shared.workersInAll();
   const args = host.argv.slice(2);
   const watching = loadedFor(host) === "watching";
   const typed = workersTyped(args, host.env, host.cores);
   const most = Math.min(inAll, rules.maxWorkersAllowed ?? inAll);
-  const usual = usualOf(root, kind);
+  const { workspace } = rules;
+  const usualSeconds = shared.usualSeconds({
+    workspace,
+    package: name,
+    tests: testsSchema.parse(kind),
+  });
   const worksOut = () => {
     if (typed !== undefined) return { want: typed, least: typed, patience: 0 };
     if (watching) return ONE;
     const files = filesOf(root, config);
     return isWhole(kind, args)
-      ? askedBy(usual, files, most, rules)
+      ? askedBy(usualSeconds === null ? undefined : usualSeconds * 1000, files, most, rules)
       : partAsks(files, most, rules.leastForLong);
   };
   const { want, least, patience } = worksOut();
@@ -108,11 +125,11 @@ const askedFor = ({ repo, name, root, kind, config }: Suite, host: Host): SuiteS
     package: name,
     tests: kind,
     run: host.env[CHECK_RUN_VARIABLE] ?? null,
-    workspace: rules.workspace,
+    workspace,
     workspaceMost: rules.maxWorkersAllowed ?? null,
     typed: typed === undefined ? 0 : 1,
     watching: watching ? 1 : 0,
-    usualSeconds: usual === undefined ? null : Math.round(usual / 1000),
+    usualSeconds,
     most: want,
     least,
     patienceMs: Math.round(patience),
@@ -131,7 +148,7 @@ const givenTo = (suite: Suite, host: Host): Workers => {
   host.tell(`${host.pid} ${workers}`);
   if (asks.watching === 0 && isWhole(suite.kind, host.argv.slice(2))) {
     host.atExit(() => {
-      kept(suite.root, suite.kind, since);
+      told(suite, since, shared.wholeRunTook);
     });
   }
   return workers;
@@ -149,17 +166,15 @@ const givenIn = (suite: Suite, host: Host): ViteUserConfig => {
   if (loaded === "inside") return having(config, 1);
   const workers = givenTo(suite, host);
   const { progressed, waitsForPerson } = host.shared();
-  const told = progressTold({
+  const progress = progressTold({
     progressed,
     waitsForPerson,
     workers,
     watching: loaded === "watching",
     stepped: isSteppedThrough(host),
   });
-  return having({ ...config, plugins: [...(config.plugins ?? []), told] }, workers);
+  return having({ ...config, plugins: [...(config.plugins ?? []), progress] }, workers);
 };
-
-const nameSchema = suiteStartingSchema.shape.package;
 
 /** `config` for the package at `root`'s tests of `kind`, with as many workers as it's given, and its progress told. */
 export const withWorkers = (

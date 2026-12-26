@@ -365,7 +365,8 @@ as `commands.md` designs it, writing documents only, never a store's facts or lo
 
 **Every test run on this machine shares one count of workers** (slices 031h, 031h2): each suite says what it got, `4 of 13 workers`, and
 one that waits says each minute who has them. A slow start is that, not a hang; never raise a time limit or `--maxWorkers`
-for it. **A suite with no test done in two minutes fails,** naming what it was on: break it into smaller parts. Say what a run is
+for it. **The heaviest suites leave 4 for the rest** (slice-031h1): the scenarios have 9 of 13 at the most, all worktrees' together, so
+theirs saying `9 of 13 workers` on an idle computer is right. **A suite with no test done in two minutes fails,** naming what it was on: break it into smaller parts. Say what a run is
 for, `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`, so whoever waits for it knows. How many there are, and the rest:
 `packages/vitest-preset/README.md`; who has them now: `packages/shared-dalbo-folder/README.md`.
 

@@ -1,13 +1,16 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CHECK_RUN_VARIABLE } from "dalbo-shared-dalbo-folder";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { ONLY_LISTS, RUN_HAS } from "#src/pool/loadedFor.ts";
+import type { reportSchema } from "#src/pool/usualTime.ts";
 import { withWorkers } from "#src/pool/withWorkers.ts";
 import { CONFIG, hostWith, packageIn, PLAIN, RULES, RUN } from "#tests/helpers/hosts.ts";
 
 /** A run's config, with the workers it asks for and is given (slices 031h, 031h2). */
 
+type Report = z.input<typeof reportSchema>;
 const ID = "7f1c7c52-7d0f-4a52-9c39-0f0a1b2c3d4e";
 
 describe("a run about to run its tests", () => {
@@ -125,45 +128,78 @@ describe("a number somebody typed, and a run a person has open", () => {
   });
 });
 
-describe("a run's time, kept for the next", () => {
-  it("is guided by the last whole run's time, whatever ran since", () => {
+/** A package whose run, given `args`, leaves a report of one file that took a minute: what it told as it ended. */
+const toldBy = (args: NodeJS.Process["argv"], success: Report["success"]) => {
+  const { host, atExit, wholeRunTook } = hostWith({ argv: [...RUN, ...args] });
+  const root = packageIn(RULES);
+  withWorkers(root, "unit", CONFIG, host);
+  const startTime = Date.now();
+  const report: Report = {
+    startTime,
+    success,
+    testResults: [{ startTime, endTime: startTime + 60_000 }],
+  };
+  mkdirSync(join(root, ".check", "numbers"), { recursive: true });
+  writeFileSync(join(root, ".check", "numbers", "unit-tests.json"), JSON.stringify(report));
+  for (const [last] of atExit.mock.calls) last();
+  return wholeRunTook.mock.calls;
+};
+
+describe("a suite's usual time, the computer's own", () => {
+  it.each([
+    ["none kept: its least at once", null, { most: 13, least: 4, patienceMs: 0 }],
+    ["a short one's: a share", 60, { most: 7, least: 1, patienceMs: 0 }],
+    ["a long one's: all, for a tenth of it", 300, { most: 13, least: 4, patienceMs: 30_000 }],
+  ])("says what it asks for, %s", (_what, usual, asks) => {
     // Arrange
-    const root = packageIn(RULES);
-    const numbers = join(root, ".check", "numbers");
-    mkdirSync(numbers, { recursive: true });
-    /** A run given `args` whose one file took `ms`: how many workers it had. */
-    const ran = (args: NodeJS.Process["argv"], ms: ReturnType<typeof Date.now>) => {
-      const { host, atExit } = hostWith({ argv: [...RUN, ...args] });
-      const had = withWorkers(root, "unit", CONFIG, host).test?.maxWorkers;
-      const startTime = Date.now();
-      const testResults = [{ startTime, endTime: startTime + ms }];
-      const report = JSON.stringify({ startTime, success: true, testResults });
-      writeFileSync(join(numbers, "unit-tests.json"), report);
-      atExit.mock.calls[0]?.[0]();
-      return had;
-    };
+    const { host, suiteStarting, usualSeconds } = hostWith();
+    usualSeconds.mockReturnValue(usual);
 
     // Act
-    const each = [
-      ran([], 60_000),
-      ran(["one.test.ts"], 10),
-      ran(["-t", "zzz"], 0),
-      ran([], 60_000),
-    ];
+    withWorkers(packageIn(RULES), "unit", CONFIG, host);
 
     // Assert
-    expect(each).toEqual([13, 4, 4, 7]);
+    expect(usualSeconds.mock.calls).toEqual([
+      [{ workspace: "a-repo", package: "dalbo", tests: "unit" }],
+    ]);
+    expect(suiteStarting.mock.calls).toMatchObject([[{ ...asks, usualSeconds: usual }]]);
+  });
+});
+
+describe("a run of part of a suite, and one that failed", () => {
+  it("doesn't go by the usual time where a part is run", () => {
+    // Arrange
+    const { host, suiteStarting, usualSeconds } = hostWith({ argv: [...RUN, "one.test.ts"] });
+    usualSeconds.mockReturnValue(300);
+
+    // Act
+    withWorkers(packageIn(RULES), "unit", CONFIG, host);
+
+    // Assert
+    expect(suiteStarting.mock.calls).toMatchObject([[{ most: 4, least: 1, patienceMs: 0 }]]);
   });
 
-  it("ends well with no report left, and keeps no time", () => {
+  it.each([
+    ["a whole run that passed", [], true, [[60]]],
+    ["one that failed", [], false, []],
+    ["a file", ["one.test.ts"], true, []],
+    ["a name", ["-t", "zzz"], true, []],
+  ])("has its time told by a whole run that passed alone: %s", (_what, args, success, expected) => {
+    // Act
+    const told = toldBy(args, success);
+
+    // Assert
+    expect(told).toEqual(expected);
+  });
+
+  it("ends well with no report left, and tells no time", () => {
     // Arrange
-    const { host, atExit } = hostWith();
-    const root = packageIn(RULES);
-    withWorkers(root, "unit", CONFIG, host);
+    const { host, atExit, wholeRunTook } = hostWith();
+    withWorkers(packageIn(RULES), "unit", CONFIG, host);
 
     // Act, Assert
     expect(() => atExit.mock.calls[0]?.[0]()).not.toThrow();
-    expect(existsSync(join(root, ".check"))).toBe(false);
+    expect(wholeRunTook).not.toHaveBeenCalled();
   });
 });
 

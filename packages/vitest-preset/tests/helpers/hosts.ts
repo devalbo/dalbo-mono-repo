@@ -21,11 +21,15 @@ type Shared = ReturnType<Host["shared"]>;
 /** A computer that gives each suite all it asks for. */
 export const hostWith = (given: Partial<Host> = {}) => {
   const suiteStarting = vi.fn<Shared["suiteStarting"]>(({ most }) => most);
+  const usualSeconds = vi.fn<Shared["usualSeconds"]>().mockReturnValue(null);
+  const wholeRunTook = vi.fn<Shared["wholeRunTook"]>();
   const [say, atExit] = [vi.fn<Host["say"]>(), vi.fn<Host["atExit"]>()];
   const env: NodeJS.ProcessEnv = { ...given.env };
   const shared = vi.fn<Host["shared"]>().mockReturnValue({
     suiteStarting,
     workersInAll: () => 13,
+    usualSeconds,
+    wholeRunTook,
     progressed: vi.fn<Shared["progressed"]>(),
     waitsForPerson: vi.fn<Shared["waitsForPerson"]>(),
   });
@@ -43,7 +47,7 @@ export const hostWith = (given: Partial<Host> = {}) => {
       env[RUN_HAS] = had;
     },
   };
-  return { host, suiteStarting, shared, say, atExit };
+  return { host, suiteStarting, shared, usualSeconds, wholeRunTook, say, atExit };
 };
 /** A package `dalbo` in a repo, with that repo's settings, if they're given. */
 export const packageIn = (settings?: Readonly<z.input<typeof checkWorkersSchema>>) => {
