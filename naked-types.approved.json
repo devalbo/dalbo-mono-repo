@@ -358,7 +358,6 @@
     "packages/facts/src/stores/store.ts": 2,
     "packages/facts/src/stores/storeWriteError.ts": 1,
     "packages/facts/tests/unit/basics/sliceIds.test.ts": 2,
-    "packages/facts/tests/unit/kinds/brands.test.ts": 4,
     "packages/facts/tests/unit/kinds/kindFields.test.ts": 1,
     "packages/facts/tests/unit/kinds/kinds.test.ts": 2,
     "packages/facts/tests/unit/kinds/lists.test.ts": 1,

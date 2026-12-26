@@ -1,5 +1,6 @@
-import { counted, defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
+import { textUpTo } from "#src/basics/textMost.ts";
 
 /**
  * The brands of the 36 kinds of row (slice-003a2a; `docs/guide/data/` on `records`): every string and
@@ -7,11 +8,6 @@ import { z } from "zod";
  * pattern. Version 1's schemas take the ones they share from here, so each brand is defined once.
  * A value over a maximum is refused in zod's words, which name the maximum.
  */
-
-const mostSchema = counted("the most characters a text may have", z.int().positive());
-
-/** Text of at least one character and at most `max`, as JavaScript counts them. */
-const textUpTo = (max: z.input<typeof mostSchema>) => z.string().min(1).max(mostSchema.parse(max));
 
 // ---- Ids
 
@@ -244,17 +240,6 @@ export type StillOpenFreeText = Inferred<typeof stillOpenFreeTextSchema>;
 export const referenceFreeTextSchema = defaultBranded("ReferenceFreeText", textUpTo(4000)).schema();
 export type ReferenceFreeText = Inferred<typeof referenceFreeTextSchema>;
 export const commandFreeTextSchema = defaultBranded("CommandFreeText", textUpTo(8000)).schema();
-
-/**
- * The most a text brand holds, read from the brand itself, so the two never drift apart (slice-012a,
- * A4; devalbo: "the brand and the size should be coupled").
- */
-export const mostOf = ({
-  maxLength,
-}: Pick<z.ZodString, "maxLength">): z.output<typeof mostSchema> => {
-  if (maxLength === null) throw new Error("a brand with no most has none to read");
-  return mostSchema.parse(maxLength);
-};
 export type CommandFreeText = Inferred<typeof commandFreeTextSchema>;
 export const targetsFreeTextSchema = defaultBranded("TargetsFreeText", textUpTo(8000)).schema();
 export type TargetsFreeText = Inferred<typeof targetsFreeTextSchema>;

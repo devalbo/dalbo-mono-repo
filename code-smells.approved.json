@@ -279,7 +279,7 @@
       "package": "packages/facts",
       "part": "src",
       "smell": "near-file-cap",
-      "most": 2
+      "most": 1
     },
     {
       "package": "packages/facts",
