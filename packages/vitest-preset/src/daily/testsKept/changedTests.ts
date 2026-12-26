@@ -16,10 +16,10 @@ export interface ChangedTests {
   /** Null where it's gone. */
   readonly now: TestFileText | null;
 }
-/** As a command ends: 2 where one couldn't be read, and so nothing was compared. */
-type Kept = Pick<ReturnType<TestsKeptSaid>, "lines"> & {
-  readonly exit: ReturnType<TestsKeptSaid>["exit"] | 2;
-};
+/** distinct set: how this command ends, and not how a lint rule is set. 2 where one couldn't be read, and so nothing was compared; nothing found fails. */
+type Kept = ReturnType<TestsKeptSaid> & { readonly exit: 0 | 2 };
+const SAY_WHY =
+  "say in the hand-off why each went: what it tested went too, or what tests that now";
 
 export const changedTestsKept = (changed: readonly ChangedTests[], parse: ParseGherkin): Kept => {
   const inFeature = writtenInFeature(parse);
@@ -38,5 +38,9 @@ export const changedTestsKept = (changed: readonly ChangedTests[], parse: ParseG
     );
     return { lines, exit: 2 };
   }
-  return testsKeptSaid(kept, new Map(), null);
+  const { lines } = testsKeptSaid(kept, new Map(), null);
+  return {
+    lines: kept.gone.length === 0 ? lines : [...lines, shownWords(`  ${SAY_WHY}`)],
+    exit: 0,
+  };
 };

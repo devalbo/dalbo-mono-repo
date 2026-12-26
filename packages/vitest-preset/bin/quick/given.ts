@@ -87,7 +87,7 @@ const spansSchema = z.record(changedPathSchema, z.array(scenarioSpanSchema));
 export const spansNow = async () =>
   spansSchema.parse(JSON.parse(await right("node", "packages/dalbo/tests/tags/spans.ts")));
 
-const keptExitSchema = z.literal([0, 1, 2]);
+const keptExitSchema = z.literal([0, 2]);
 /** The tests a branch has taken out or made weaker, which `dalbo` reads too (slice-047f). One that can't be asked is a throw. */
 export const testsKept = async (base: Inferred<typeof branchSchema>) => {
   const args = argumentsOf("packages/dalbo/tests/tags/testsKept.ts", base);

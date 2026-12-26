@@ -134,7 +134,7 @@ if (files.length === 0 && asked.length === 0) {
     took,
   });
   const { lines, exit } = quickSaid(run, tookBefore(before, changed));
-  for (const line of [...tested.lines, ...lines]) say(line);
+  for (const line of [...lines, ...tested.lines]) say(line);
   const kept = quickRunKeptSchema.parse({
     at: new Date(started).toISOString(),
     packages: changed,
@@ -145,6 +145,6 @@ if (files.length === 0 && asked.length === 0) {
     sums,
   });
   appendFileSync(join(NUMBERS, "quick-runs.jsonl"), `${JSON.stringify(kept)}\n`);
-  // A test that failed, or tests that are fewer, before what couldn't be looked at.
-  process.exitCode = [exit, tested.exit].includes(1) ? 1 : Math.max(exit, tested.exit);
+  // A test that failed, before what couldn't be looked at. A test gone is said and fails nothing (slice-047f, Design 4).
+  process.exitCode = exit === 1 ? 1 : Math.max(exit, tested.exit);
 }
