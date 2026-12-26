@@ -22,10 +22,10 @@ slice-039 defined a brand's name twice, and no stress case could load for four l
 
 ## Done when
 
-- [ ] A name defined in two files fails `brand-names`, naming both places; today's six are cleared.
-- [ ] A name given as a variable fails it, naming the place; today's seven helpers take a schema in its place.
-- [ ] A stress case that can't load fails `pnpm check`, saying why.
-- [ ] A wrong type, and a broken lint rule, in each of the root's three config files fail it.
+- [x] A name defined in two files fails `brand-names`, naming both places; today's six are cleared. _Shown by:_ planted, and `brand-names ✓: 312 names`. Its tests are cl-rv1's to write.
+- [x] A name given as a variable fails it, naming the place; today's seven helpers take a schema in its place. _Shown by:_ planted.
+- [x] A stress case that can't load fails `pnpm check`, saying why. _Shown by:_ planted, and `testsListed.test.ts`, "the kinds that are only loaded".
+- [x] A wrong type, and a broken lint rule, in each of the root's three config files fail it. _Shown by:_ six planted, one at a time.
 - [ ] `check:times`, `check:exceptions`, `stylelint`, its config and the packages that go with it are gone, and `pnpm install` and `pnpm check` pass without them.
 - [ ] What it adds to a check is measured, and written below.
 
@@ -84,7 +84,16 @@ At a load of about 26, 2026-12-24: the stress cases loaded, 6.8 s; the root's `t
 | Step | Commit | Verified by | Came back |
 | ---- | ------ | ----------- | --------- |
 
+What the builder went by, on `main` at `09ad20c5`: the six names and the seven helpers are the plan's still. 312 names. `tests-load` finds 28 tests, 7 cases on 4 stores.
+
 ## What went differently from the plan, and why
+
+- **`BrandsIn` gives null for a file that doesn't parse,** as `closedSetListsIn` beside it does, and the check stops there. The contract had no answer for one.
+- **`defaultBranded` imported by another name is followed,** and one called as a member of something is seen.
+- **The root has a `tsconfig.json`,** for its three files alone: without one, `tsc` and the type-aware lint had none to go by.
+- **`mostOf`, `textUpTo` and their number are in `packages/facts/src/basics/textMost.ts`:** the helpers' names written out took `brands.ts` past 300 lines.
+- **Two listed test files more came down to no plain types,** since they changed: `brands.test.ts` and `devChecks.test.ts`.
+- **The tests of where each check runs use `exclusions` in place of `lint` where they need one the root hasn't,** since it has a `lint` now.
 
 ## Closeout
 
@@ -98,4 +107,5 @@ At a load of about 26, 2026-12-24: the stress cases loaded, 6.8 s; the root's `t
 - **2026-12-24 (UTC), the second version:** cl-rp1's three that blocked are in: the names given through helpers, three more defined twice, and Design 5, which slice-023e had built.
 - **2026-12-24 (UTC), 21:20:** agreed by all four, then read against `main` at `38bcd916`, seven landings on. Its counts and its contract hold. Said more clearly: how a kind is told from its task; and which slices being built it meets.
 - **2026-12-24 (UTC): approved by devalbo,** with Design 6 changed: `tests-kept` isn't left out, it's a subslice of its own.
-- **Next:** started.
+- **2026-12-26 (UTC):** steps 1 to 5 built by cl-vk7. `brand-names`' tests are cl-rv1's.
+- **Next:** its tests, then the whole check.

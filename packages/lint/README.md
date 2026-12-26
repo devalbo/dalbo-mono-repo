@@ -1,7 +1,7 @@
 # dalbo-lint
 
 Checks of dalbo's own, copied from bfg-mono-repo's at `7ce6e0de0`, then fitted: **code-smells** (slice-023a), which the lint
-finds and a list judges, two over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e), and bfg's
+finds and a list judges, three over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e) and **brand-names** (slice-047c), and bfg's
 eleven lint plugins, which the dailies count and `pnpm check` doesn't run (slice-023d).
 
 **code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
@@ -56,6 +56,12 @@ seconds. A run that read no links, or not every doc, fails as not judged.
 or numbers in a union, a `z.enum`, a `z.literal`, a `z.union` of those or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
 one and take the others from it. Two sets that only happen to match are told apart by a comment above one:
 `distinct set: <why>`. It found 18 the day it came in, and all were cleared before it joined the check (slice-023e1).
+
+**brand-names** (`node packages/lint/bin/brandNames.ts [<root>]`, `pnpm check`'s `brand-names` task) fails where a brand's
+name is given to `defaultBranded` in two files of `packages/`, naming each place: two such files can't be loaded together, and nothing says
+so till something loads both. A name is written out where it's given, so one that's a variable is refused too: a helper gives the schema, and
+its callers write `defaultBranded("SliceName", textUpTo(500)).schema()`. **Two files is the line:** twice in one fails as it loads. `branded` and
+`familyBranded` register nothing they'd clash with, and aren't looked at. A file that can't be read as TypeScript stops it (slice-047c).
 
 ## bfg's plugins, for the dailies
 
