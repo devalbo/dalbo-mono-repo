@@ -133,6 +133,17 @@ One slice, whole: a builder, a reviewer, and its cases by somebody else.
 
 `pnpm quick` with it and without, on a large branch; the command beside `tests:list`, and what it adds to a landing.
 
+Taken 2026-12-26 by cl-vk7, on 14 cores:
+
+| What                                                           | Time                     | Load      |
+| -------------------------------------------------------------- | ------------------------ | --------- |
+| what `quick` runs for it, 41 files changed, three times        | 0.5 to 0.9 s             | about 20  |
+| the same, 335 files, more than any one landing since 12-23     | 0.8 to 1.1 s             | about 20  |
+| `tests:kept`, 6,478 tests                                      | 31 s                     | 26        |
+| `tests:list` and then `tests:kept`, twice, beside other suites | 72 and 90 s, 81 and 65 s | up to 239 |
+
+So `quick` is about a second longer for it, and the command takes as long as `tests:list`, whose run is all but the whole of it. **A landing is longer by that:** half a minute on a quiet computer.
+
 ## Verification record
 
 | Step | Commit | Verified by | Came back |
