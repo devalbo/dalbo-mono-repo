@@ -56,5 +56,5 @@ export const testsKeptSaid: TestsKeptSaid = (compared, landings, counts) => {
     ...compared.weaker.map((each) => weakerLine(each)),
     ...(counts === null ? [] : countLines(counts)),
   ].map((line) => shownWords(line));
-  return { lines, exit: compared.fewer.length === 0 ? 0 : 1 };
+  return { lines };
 };

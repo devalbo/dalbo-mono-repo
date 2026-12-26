@@ -27,6 +27,7 @@ A test can be taken out and nothing says so till the next day, or ever:
 ```text
 tests-kept: 1 fewer integration test in docs/dalbo/features
   gone from docs/dalbo/features/view-conflicts.feature: CONF-06  an unknown slice is refused
+  say in the hand-off why each went: what it tested went too, or what tests that now
 ```
 
 And the daily, of every test there is, with the landings to ask about:
@@ -40,7 +41,7 @@ tests-kept: 5,980 tests at 38bcd916; since fc915822, 37 added, 1 gone, 0 moved
 
 ## Done when
 
-- [ ] A test taken out on a branch is named by `pnpm quick`, of each type there is, and where a package has fewer of any one type than `main` has, `quick` fails: five property tests gone beside ten unit tests more.
+- [ ] A test taken out on a branch is named by `pnpm quick`, of each type there is, and where a package has fewer of any one type than `main` has, that's said first: five property tests gone beside ten unit tests more.
 - [ ] The daily says how many there are of every type in every package, then and now (devalbo: "count tests per package and per type"); a type or a kind of run added and not counted doesn't compile.
 - [ ] One that's there still but at another level, run by fewer runs, or with another `@store-setup`, is named with what it was and is: a check's made the daily's, by hand, or blocked; one moved from `integration/` to `stress/`; `@store-setup:each` made `sqlite-only`. It doesn't fail.
 - [ ] One reworded is named, and one moved to another file, as strong as it was, isn't; neither fails.
@@ -63,7 +64,7 @@ tests-kept: 5,980 tests at 38bcd916; since fc915822, 37 added, 1 gone, 0 moved
 The contract is [testsKept.contract.ts](testsKept.contract.ts), its examples beside it.
 
 1. **One comparison, two lists.** What's gone, moved, added, and where there are fewer. `quick` gives it the tests as written, in the files a branch changed; the daily, every test as Vitest lists it. So the two can't come to different rules.
-2. **Fewer fails; gone is said.** Tried on `main`'s last 30 landings, reading each one's changed files before and after:
+2. **Fewer is said first, then what's gone; neither fails** (amended, 4). Tried on `main`'s last 30 landings, reading each one's changed files before and after:
 
    |                                      |                                                          |
    | ------------------------------------ | -------------------------------------------------------- |
@@ -79,9 +80,11 @@ The contract is [testsKept.contract.ts](testsKept.contract.ts), its examples bes
    - **A table's rows are counted where they're written there,** an Outline's Examples or an `each`'s array: at least 171 of the 327 lines with an `.each` on `main` have theirs (cl-rp1/620#4). A table that's a name or a call counts one, and a row out of it is seen at the landing, which has a name for each.
    - **Its base is the commit where the branch left `main`,** as `quick`'s is already (`git merge-base`), and never `main`'s tip, or each test landed since would read as gone.
    - **A file that doesn't parse** ends `quick` with 2, naming it. The names are `declaringCalls`', under `taggedInTypeScript`, which gives lines and tags alone (cl-rp1/620#7).
-4. **Failing `quick` stops a hand-off, not a land.** Where there are fewer on purpose, the hand-off says why, and the reviewer agrees or not. **The hand-off has the names gone whenever there are any,** fewer or not (cl-rp1/620#5): by the trial, 39 names over 30 landings, in 13 of them. So one taken out while another is added is read before the land, while mending it is cheap. No approved list: one landing in 30 would have had a row, too few for a file to keep. **`pnpm check` hasn't got it,** as devalbo has it: quick, the landing's record, and the daily.
+4. **Amended 2026-12-26: `quick` says it and passes.** devalbo, asked whether it should report without failing: "ok... deleting a test is not a "normal operation" if we're adding code/features... but if we're deleting/refactoring, it could be part of the rework". Before, fewer failed `quick`, and nothing in `check` did: what fails at one step mustn't pass at the next.
+   - **The hand-off says why each test went:** what it tested went too, or which test has it now.
+   - **The reviewer reads it by what the slice is for.** In one that adds, a test gone is out of the ordinary, and one with no reason is sent back. In one that takes code out or reworks it, it can be part of the work. The tool doesn't judge which: it can't tell. **The hand-off has the names gone whenever there are any,** fewer or not (cl-rp1/620#5): by the trial, 39 names over 30 landings, in 13 of them. So one taken out while another is added is read before the land, while mending it is cheap. No approved list: one landing in 30 would have had a row, too few for a file to keep. **`pnpm check` hasn't got it,** as devalbo has it: quick, the landing's record, and the daily.
 5. **Kept at every landing, as smells are, and reported by the daily** (devalbo, 2026-12-24: "test counts should also be recorded every landing as well, like smells"). One command, `pnpm tests:kept <folder>`, run at both:
-   - **At a landing, straight after the land,** in the candidate's folder, which is then `main`'s commit (cl-ops1/720#1). So one that's refused has written nothing, and it's always compared with the landing before: a test gone is that landing's for certain. Where one check lands two slices, both are named. **It stops nothing:** the land is done, its exit 1 says only that there are fewer, with the record written all the same, and `quick` stopped the hand-off before.
+   - **At a landing, straight after the land,** in the candidate's folder, which is then `main`'s commit (cl-ops1/720#1). So one that's refused has written nothing, and it's always compared with the landing before: a test gone is that landing's for certain. Where one check lands two slices, both are named. **It stops nothing:** the land is done, its exit 1 says only that there are fewer, with the record written all the same, and the hand-off had said why.
    - **How long:** `tests:list` takes 44 s on every core, without asking the shared workers. cl-ops1's script took 27 s for the same configs two at a time, so that's tried in step 3 (cl-ops1/720#3).
    - **Two things are kept,** in `dailies/tests/` on `records`: `landings/<commit>.json`, that landing's counts, gone and weaker, for good; and `tests.json`, every name, about 6,000, written over each time, its history git's. Both move to `historic/` with slice-023h, if that's not there first. **None there is none kept:** nothing is worked out for the past.
    - **In the daily,** each of the day's landings with what it moved, and the day's counts first and last. It runs the command once more: with every landing recorded it finds nothing, and if it finds something, a landing went by unrecorded.
@@ -148,4 +151,5 @@ One slice, whole: a builder, a reviewer, and its cases by somebody else.
 - **2026-12-24 (UTC):** designed by cl-albo1, and tried on 30 landings. The outline said only a review would see a test gone; the daily's part 12 sees some, so it's built on.
 - **2026-12-24 (UTC), the second version:** sent back by cl-rp1 (620) and cl-ops1 (720). What a landing keeps has a shape and a place; it's made after the land; the record is given the tags and the root; one that moves and is weaker is said. And what rode.
 - **2026-12-25 (UTC), the third version:** yes to the second from cl-ops1 (725). cl-vk7 (521, 525) sent it back for two: the setup tag's value is kept, not a count of projects; and what's moved is paired one for one. What rode is in. cl-rv1's `it.skip` (647) is held by the suite's run already.
+- **2026-12-26 (UTC), an amendment as it's built:** `quick` says what's gone and doesn't fail (Design 4), by devalbo's "ok".
 - **Next:** read by the other clankers; then brought up to date with `main`, and approved by devalbo.
