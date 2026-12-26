@@ -35,8 +35,10 @@ As agreed, [whole](idea.md): somebody can look in one place to see every check t
       _Shown by:_ `checkRows.test.ts`, "a row", "the daily's kinds" and DEVCHECK-04; `devChecks.test.ts`, DEVCHECK-03.
 - [x] No check's name is in what a script of `package.json` has moon run but `stress`'s, and `DAILY_TASKS`, `QUICK_TASKS` and `DEV_CHECK_TYPES` aren't written out anywhere.
       _Shown by:_ `devChecks.test.ts`, DEVCHECK-03, "a command that isn't the one that reads the list"; under `packages/` the four are only named, in the contract's comments, and written out nowhere.
-- [ ] `pnpm check` stopped by a SIGTERM leaves no moon and no suite running, and its exit isn't 0.
-- [ ] A failed check ends `pnpm check` and `check:all` with an exit that isn't 0, and moon's own words are shown as they are now.
+- [x] `pnpm check` stopped by a SIGTERM leaves no moon and no suite running, and its exit isn't 0.
+      _Shown by:_ this slice's own check stopped while its scenarios ran, 2026-12-26 23:40 UTC: 33 programs under it, none left after 0.4 s, exit 1; `checkProcess.test.ts`, "told to stop".
+- [x] A failed check ends `pnpm check` and `check:all` with an exit that isn't 0, and moon's own words are shown as they are now.
+      _Shown by:_ `checkProcess.test.ts`, "ends as moon does where a check failed"; moon has the terminal itself, `stdio: "inherit"`, as before.
 
 ## Design and contracts
 
@@ -106,11 +108,17 @@ What `pnpm check` takes with everything cached, before and after: over a second 
 
 ## What went differently from the plan, and why
 
-- **A stop is sent to moon's whole group, and not to the program started** (Design 11). The `moon` on the PATH is a small program that starts the real one, and a SIGTERM to it alone left the real moon and its task running, tried 2026-12-26. So `bin/check.ts` starts it as a group of its own, sends SIGTERM, a Ctrl-C and a closed terminal to all of it, and waits till it's empty. **`stress` and `daily` have the same fault still:** no Done-when asks for them (cl-vk7/585).
+- **A stop is sent to moon's whole group, and not to the program started** (Design 11). The `moon` on the PATH is a small program that starts the real one, and a SIGTERM to it alone left the real moon and its task running, tried 2026-12-26. So `bin/check.ts` starts it as a group of its own, sends SIGTERM, a Ctrl-C and a closed terminal to all of it, and waits till it's empty. **`stress` and `daily` have the same fault still:** no Done-when asks for them (cl-vk7/585, asked of cl-albo1).
 - **`packages/lint`'s `ownRepo.test.ts` read the names in `package.json` too,** which Reaches hasn't. It reads the list, and its inputs name it.
 - **`never-run` is `stress`'s alone, and has a problem beside it, `stress-names-another`,** in place of `script-names-no-check`: its script's names are held to the rows that say `stress`, either way.
 - **Two words of the contract's copy in the code:** `moonWordSchema`'s brand is `MoonStartWord`, since `packages/lint` has a `MoonWord`, and `FULL` has a comment, `distinct set:`, that `closed-sets-spelled-once` asks for. No type is changed.
 - **`dev-checks.json` has two rows further down,** in the list's order. Nothing in them is changed.
+
+### Tests gone, by `pnpm quick`'s own list against `main` at `d2df25e0`: 20, and 43 added
+
+- **What they tested can't happen now:** a name changed in `check`'s script, or in every script and moon file but the list; `moon exec` in `check`'s script; `check:all` without `--force`, or without `DALBO_TEST_RUN=whole` (3). `package.json` has no names, and a script that isn't its command is refused whole. What `check:all` is started with has `moonStart.test.ts`.
+- **The same, now said of the rows:** `check` and `check:all` told apart, and the scenarios' two (7), in `checkRows.test.ts`; a check no script runs, and the ones `daily` and `stress` run, in DEVCHECK-03.
+- **Only named anew:** a name the list hasn't, added to moon's files; the inputs named; another script with `moon run` or `moon exec` in it (2).
 
 ### For the guide, as it lands
 
@@ -133,4 +141,5 @@ What `pnpm check` takes with everything cached, before and after: over a second 
 - **2026-12-26 (UTC), amended,** Design 11: a stop passed on to moon, and three constants typed, from cl-rv1's and cl-vk7's reading of slice-047b.
 - **2026-12-26 (UTC), the amendment approved by devalbo:** "yes".
 - **2026-12-26 (UTC), held to `main` again** at `2a13ca37`, slice-031h2 landed: the list and the five commands are the same, by name.
-- **Next:** started, on devalbo's go; its builder and reviewer named by cl-ops1.
+- **2026-12-26 (UTC), built by cl-vk7:** the list, the command, and the docs. Each of the five commands was run on `main` and on the branch with a moon that stands in, some with a word typed after: the names are the same, and every other word. `quick`'s tasks are the same 71, and the 7 it leaves out. 21 faults planted, one at a time, all caught. `main` merged in at `d2df25e0`, slice-047f landed.
+- **Next:** its whole `pnpm check`, then cl-rp1's review.
