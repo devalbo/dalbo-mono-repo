@@ -45,3 +45,31 @@ devalbo, 2026-12-22, of the Petri net slice (item 207): "we might need to add th
 - **Proposed:** two fields on `runStarted`, the machine's load as it began and its number of cores. Every run has them, so a field, not a `measured`.
 - **Why with this slice:** a run past can't be given its load, so it's there from the first check recorded.
 - **For devalbo:** a stored row's shape changes, so it's read field by field and agreed as an amendment before this is built. The rest the net needs: `slices/slice-034/fields.md`.
+
+## `pnpm check` goes through dalbo
+
+devalbo, 2026-12-26, shown that `pnpm check` is `moon run` and a list of names: "and should there be a dalbo string in there somehwere?" cl-albo1 read it as: should it be `dalbo check`? For this slice's design:
+
+**Its place: right after slice-047b** (devalbo, 2026-12-26: "yes"). The design devalbo approved on 2026-12-14 stands till it's changed, and answers most of it: `dalbo check` is what the branch changed, `--all` every check, `pnpm check` runs `dalbo check --all` (Design 18), and `pnpm check:moon` needs no working dalbo (Design 13). cl-albo1 first wrote here, wrongly, that there was no way round a broken dalbo yet.
+
+What has changed since, for its next version, which devalbo approves again:
+
+- **Two lists of checks.** Its `dalbo/checks.json` (Designs 3, 12, 15) has seven; slice-047a's has all 28, in code dalbo can't read. One of them, in one place both read.
+- **"Stage" means two things.** In Design 2 each check is a stage of the run; in slice-047b a stage is a group of checks. One of them needs another word.
+- **"All" means two things.** `dalbo check --all` is every check; `pnpm check:all` is also with no cache, and each scenario on every store. Design 18 has the candidate run the first.
+- **`pnpm quick`,** built since (slice-031g), picks tests by what changed, which Design 5 left to moon.
+- **One check by name, `dalbo check lint`,** is backlog item 287's, and not in the design.
+
+## The frameworks are the command's arguments
+
+devalbo, 2026-12-26, of what's under review, thoroughness and where the risk is: "so these frameworks should map to the check commands/arguments", then "at least 1 and 3". **Agreed the same day:** "yes", asked "Do you agree to `--before` and `--reviewing`, with `--before` replacing `--all`?" cl-albo1's proposal, of which those two and `--all` going are agreed, and the rest is for the design:
+
+- **`dalbo check [<check>…] [--before <step>] [--reviewing <what>] [--in <package or folder>] [--risk <risk>]`.** `--before`: `next-edit`, `review`, `main`, `next-day`, slice-047a's thoroughness. `--reviewing`: its `DevCheckUnderReview`. Each is the list's own enum, so a word added there is an argument here.
+- **Today's four commands are `--before` with nothing else:** `quick`, `check`, `check:all`, `daily`. `stress` is `dalbo check stress`. Left out, `--before next-edit`.
+- **`--all` goes,** which Design 18 has: `--before review` and `--before main` are the two things it could mean. A change to an approved design.
+- **What's narrowed never counts as the step's pass:** it says what it left out, and is kept as partial.
+- **`--risk` waits:** no test says which risk it's for. **`--in`** is slice-047e's.
+- **The steps are an enum,** `next-edit`, `review`, `main`, `next-day`: slice-047a's `THOROUGHNESS` has them as a sentence for a person, and this slice gives each its word, in the same place.
+- **`pnpm check` is `dalbo check --before review`,** and no more `--all` (Design 18).
+- **`--stop-at-first-failure`,** slice-047b's, taken here too (devalbo, 2026-12-26: "can we add a parameter to stop running after 1st failure (it's ok to run all by default)"). Such a run that fails says it stopped.
+- **Not arguments:** a stage, which is only the order, and what a result is held to.

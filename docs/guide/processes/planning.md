@@ -1,6 +1,6 @@
 # Planning a slice
 
-From a slice taken off the backlog to a plan approved whole, ready to build: its design first,
+From an idea, and what done means for it, to a plan approved whole, ready to build: its design first,
 then its implementation and its verification, written apart and at once, then brought together
 (devalbo, 2026-12-12: "i guess with independent implementation and verification, each of those
 sets of changes could be done on their own branches"; then "we should define process first, then
@@ -26,7 +26,7 @@ the rest to the build. A design question that's neither goes to the backlog, not
 
 ## Where it starts, and where it goes
 
-- **In:** a slice taken off the backlog; or, from [building](building.md#2-brought-together), a design found
+- **In:** an idea, from anybody; a slice taken off the backlog, its definition of done agreed; or, from [building](building.md#2-brought-together), a design found
   wrong as it's built, back to 1.4 for an amendment.
 - **How big: "how simple is it to verify?"** (devalbo, 2026-12-23: "unrelated tasks in a slice complicate verification, so prefer lots of smaller pieces and organize them up later"). **What belongs together is one change in how the work goes, checked together,** wherever in the repo it is: "coherent/related verifications in the same parts of the work process, not necessarily repo... updating agent/process docs because of a change in behavior is part of same "change set" or release notes you'd want to send" (devalbo, the same day).
   - **The test: would it be one note to those it touches?** The code, its tests, `AGENTS.md`, the guide and the catalog for one change in behaviour are one slice, and splitting them off is as wrong as adding something else.
@@ -46,8 +46,14 @@ really be included as a mermaid diagram and make sure the text and the flows agr
 
 ```mermaid
 flowchart TD
-  backlog(["A slice off the backlog"]) --> taken["1.1 Taken up: added, an owner, its draft on records<br/>(design coordinator)"]
+  said(["An idea, from anybody"]) --> defined["0.1 What done means, drafted from the user's words<br/>(user, helped by the design coordinator)"]
+  defined --> agreed{"0.2 Is that what done means?<br/>(user)"}
+  agreed -->|"not yet"| defined
+  agreed -->|"put off, or dropped"| off(["The backlog, or dropped"])
+  agreed -->|"yes"| backlog(["Added, and waiting in the backlog"])
+  backlog --> taken["1.1 Taken up: its design's owner named, its draft on records<br/>(design coordinator)"]
   taken --> design["1.2 Interviewed and designed<br/>(planner)"]
+  design -->|"what done means has to change"| defined
   design --> reviewed["1.3 Design reviewed<br/>(plan reviewer)"]
   reviewed --> contract["1.4 Contract written, and agreed by its readers<br/>(planner)"]
   contract --> phases["1.4 Each phase tied to a subslice,<br/>or a step of one<br/>(planner)"]
@@ -81,12 +87,33 @@ flowchart TD
   into --> building(["To building"])
 ```
 
+**The idea as a stage** ([a slice's stages](README.md#a-slices-stages)), 0:
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> said: anybody says it
+  said --> defining: the user takes it up
+  defining --> waiting_yes: the three questions answered
+  waiting_yes --> defining: changes asked
+  waiting_yes --> [*]: agreed
+  said --> put_off: not now
+  waiting_yes --> put_off: not now
+  put_off --> defining: taken up again
+  said --> dropped
+  waiting_yes --> dropped
+  dropped --> [*]
+  state "being defined" as defining
+  state "waiting for the user's yes" as waiting_yes
+  state "put off" as put_off
+```
+
 **The design as a stage** ([a slice's stages](README.md#a-slices-stages)), 1.1 to 1.5:
 
 ```mermaid
 stateDiagram-v2
   direction LR
-  [*] --> waiting: added, with an owner
+  [*] --> waiting: what done means is agreed
   waiting --> drafting: taken up by the planner
   drafting --> waiting_readers: contract checked, handed to its readers
   waiting_readers --> being_read: a reader begins
@@ -102,11 +129,26 @@ stateDiagram-v2
 
 A design found wrong as it's built comes back in at `drafting`.
 
+## 0. The idea
+
+**One question: what's the definition of done?** (devalbo, 2026-12-26). **The user owns this stage; the design coordinator helps administer and track it** (devalbo, the same day: "and me, devalbo, i owns the idea phase, but you help me administer and track it").
+
+1. **Drafted from the user's words,** kept whole and dated, on [its template](../../dalbo/system-of-record/templates/idea.md): what somebody can do then that they can't now; how we'd see that it's so; and what isn't part of it. In words anybody can read, a page at most. What's missing is asked, one question at a time. **No design in it:** no contract, no plan, no code, and nobody is assigned anything.
+2. **Agreed by the user, and by nobody for them.** Then it's a slice, added to dalbo if it isn't yet, and waits in the backlog or its design starts. Or it's put off, or dropped, with why.
+
+**The list of them, and where each stands, is [ideas.md](../../dalbo/system-of-record/ideas.md).** An idea said in the middle of something else goes on it in the same turn.
+
+**What's agreed is held to.** The design turns it into the plan's "Done when", each box one that can be checked, and says where a line of it isn't there. A change to the definition is the user's, whenever it comes, and is kept with why. The closeout says whether what was agreed is so, and not only whether the boxes are ticked.
+
+**Still asked of the user:** whether a small fix, or a day's clearing, needs a yes of its own, or has its definition in one line, agreed with the design. A slice designed before 2026-12-26 isn't sent back for one.
+
 ## 1. The design
 
 **The listed files a slice will edit are counted as it's planned,** with their naked types, since each comes down to none: it's work, and can be more than the change itself.
 
 **A plan names the areas of code it will change, and what those reach** (devalbo, 2026-12-24: "yes, step 1 with next plans"), a few lines under its design: **Changes,** each package, and within `dalbo` each folder of `src/`; **Reaches,** what uses those and could be changed by it, or "nothing outside"; **Crosses,** each slice under way that names the same area. The review holds the change to them.
+
+**It says too what's added, what's reworked and what's taken out,** the tests that go with it among them (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design (at least the bulk of the changes); if it's a surprise at implementation, that's a design/review smell"): **Adds, Reworks, Takes out,** a line each, "nothing" where there's none. The bulk of it, not every line. The design's reviewer asks what's missing from Takes out: what the new thing replaces, and the tests of that. The build's hand-off is read against it ([merging](merging.md) 1), and what's a surprise there is a [process smell](../concepts.md#smell-and-its-types).
 
 **What a new check finds is cleared by a slice right after it, and never left to the backlog** (devalbo, 2026-12-24: "we should work through it while we're bring over the checks functionality"). It's done when the check finds nothing, no other check is impacted, and `pnpm check` holds it. Where it can, it lands with the check.
 
@@ -114,7 +156,8 @@ A design found wrong as it's built comes back in at `drafting`.
 
 **A plan is read against `main` on the day it starts,** its source, tests and callers, by the build coordinator as it hands the slice to its builder; what's out of date comes to the planner before the start (devalbo, the same day; [roles](roles.md)).
 
-1. **Taken up:** added to dalbo with an owner (`slice add`, `slice assign`), and its draft made from the
+1. **Taken up,** once the user has agreed what done means (0). It's in dalbo with no owner (`slice add`, and no `--owner`), since nothing is assigned until its design is complete
+   (devalbo, 2026-12-26: "we shouldn't be assigning ANYTHING until design is complete"); its owner there is set once it is. Its draft is made from the
    template in its folder on `records`, `docs/dalbo/system-of-record/slices/<slice>/`. No branch yet: that's the build's start, 5.
 2. **Interviewed and designed** by the planner, in that draft: every answer that decides it
    a row in its Interview, quoted and dated; the concept sweep run

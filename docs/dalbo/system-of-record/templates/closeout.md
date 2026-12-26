@@ -5,6 +5,10 @@ have plan reviewer coordinate closeouts and retros going forward"), in `slices/<
 "The closeout is written after the land"). Every heading stays, as written here, so the dailies' part 13 reads the riders
 by tool (`check-findings.py`; cl-ops1 msg 160, finding 11).
 
+## The definition of done
+
+Each line of what was agreed as an idea: so, not so, or waiting, with what showed it; or "none agreed: designed before 2026-12-26".
+
 ## Done when
 
 Each line of the plan's Done when, ticked, with its proof: a test's path, a scenario's tag, a commit, a run's line.

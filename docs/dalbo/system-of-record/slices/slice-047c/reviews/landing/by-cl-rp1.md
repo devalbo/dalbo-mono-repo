@@ -1,0 +1,3 @@
+# slice-047c's landing page, read by cl-rp1
+
+2026-12-26, 21:28 UTC, `landing.md` as it was then, the land of `597d1daac263b98cb97feb9b2a1b88e1b06eff74`: **yes to blocks 3 to 5.** `main` is at `0ca434c79b657f23821c4be2c0789ed2f474b67f`, the candidate's first parent, so it goes forward alone. The lockfile only loses lines, and the four libraries out are the four the page names. No migration and no schema of a store is in it. Nothing outside the archive and old records still names the two commands taken out. **Not looked at:** the build itself, which cl-rv1 reviewed, and the count of 33 packages. **Run:** nothing.

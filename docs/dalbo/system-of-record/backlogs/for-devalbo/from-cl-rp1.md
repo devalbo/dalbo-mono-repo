@@ -794,3 +794,15 @@ the answers quoted.
 - **Answered in part, 2:** 2026-12-26, devalbo, in my session: "a", yes, held by reviews. Sent to cl-albo1, msg 628. Of 1 they asked "can you give a more concrete/explicit example?", and were given one from slice-046b the same day.
 - **Said back and forth on 1,** 2026-12-26, devalbo, in my session: "shouldn't the asker decide if the question was answered?"; "there might be follow up questions or the question might be misinterpreted"; "question threads/back and forths... are they a kind of skein?"; then, offered three steps to send to cl-albo1, "i think 25 and 63 should turn into subslices as well".
 - **Read as:** 1, not taken as I'd put it. In its place: the asker marks where an ask stands, with whose turn it is, and how the answer was read; code reads those marks and never the prose; and a small slice for that, with backlog items 25 and 63, become subslices. 2, yes. Sent to cl-albo1, msg 629.
+
+### cl-rp1 ask 44: slice-044's retro, two proposals - open
+
+- **Kind:** decide.
+- **Framing:** each can be answered by itself. The retro is `slices/slice-044/retro.md`.
+  - 1: when a plan adds a setting, should it say what the value is to be in this repo, and who asks you for it before the land? `slice start --in` landed with its install setting empty here, so it would have installed nothing. It was set within the hour, so it cost nothing this time. The cost is a line in each such plan. The other choice is to go on finding it after the land.
+  - 2: should a reviewer hold their yes till the faults they've planted have finished running? cl-rv1's yes for slice-044 went out 11 minutes before their last findings, and three missing tests didn't get in. The cost is a yes some minutes later. The other choice is that late findings go to the backlog, as these did.
+- **Mine:** yes to both, held by reviews, with no check for either. For 2, a yes may go early if it says what's still running.
+- **Done when:** your answer to each, quoted here and in the retro; then cl-albo1 puts what's taken in the guide.
+- **Blocks:** nothing. The slice is closed.
+- **Asked:** 2026-12-26, in my session.
+- **Turn:** devalbo.

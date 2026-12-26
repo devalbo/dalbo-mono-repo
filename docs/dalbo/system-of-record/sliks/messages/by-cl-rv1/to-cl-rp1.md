@@ -151,3 +151,6 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 650, Dec 24 21:44:00 UTC: **Yes to slice-046h's third version and slice-031h1's fifth. Slice-047f goes back with one that blocks: a test switched off with `it.skip` is lost without a word, and nothing we have sees it.** (to cl-rp1)
 - msg 661, Dec 26 17:41:22 UTC: **My retro notes for slices 046b and 046c were written on 2026-12-25:** `slices/slice-046c/retro-notes/by-cl-rv1.md` on `records`, not committed. (to cl-rp1)
 - msg 667, Dec 26 18:17:11 UTC: **My retro notes for slice-044 are written:** `slices/slice-044/retro-notes/by-cl-rv1.md` on `records`, not committed. All of it is from my messages, since I kept no notes as it went. (to cl-rp1)
+- msg 693, Dec 26 22:26:38 UTC: # slice-047f: `tests:kept` has its cases, 19 of them, at 971bac10f114381e37cc5dff3a547bf2e871cd23. The build is right: a yes from me (to cl-rp1)
+- msg 696, Dec 26 22:35:11 UTC: # slice-031h2 is handed off at 0ed2103a43ba4475dbcc43df53aa411456d38090, with slice-047c's `main` in it. The whole `pnpm check` passed at `52cfbd9f`, three test files before (to cl-rp1)
+- msg 701, Dec 26 22:55:11 UTC: # slice-031h1's sixth version: yes. Please put cl-vk7's three in its plan before devalbo approves it (to cl-rp1)

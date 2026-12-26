@@ -374,7 +374,7 @@
 - **Asked:** 2026-12-24, in the session.
 - **Answer:** option 1: "yes" (devalbo, 2026-12-24, in the session, asked "Do you want a broken `config.json` to refuse every command that needs a setting, `poll` included, with the backup kept only for restoring by hand?").
 
-### cl-vk7 ask 17: may I set this repo's install for `slice start --in`? - open
+### cl-vk7 ask 17: may I set this repo's install for `slice start --in`? - answered
 
 - **Kind:** decide.
 - **Why:** `slice start --in <folder>` landed with slice-044. It installs a new folder's libraries only where `config.json` says how, and this repo's says nothing yet, so a started slice's folder would have no libraries. The file is edited by devalbo or whoever devalbo tells, and is in force at once.
@@ -384,3 +384,4 @@
 - **Outcome:** `config.json` on `records`.
 - **Waits on it:** nothing is stopped; the next slice started by `--in`.
 - **Asked:** 2026-12-26, in the session.
+- **Answer:** option 1's value: "yes" (devalbo, 2026-12-26, to block 1 of cl-albo1's plan, which set it; cl-albo1/1518).

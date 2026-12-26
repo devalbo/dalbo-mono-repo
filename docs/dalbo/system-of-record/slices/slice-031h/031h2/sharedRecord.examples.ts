@@ -46,7 +46,7 @@ const change = { number: 212, at: "2026-12-24T15:20:00.000Z" };
 const happened = { ...change, what: "started", run: run.id, suite: suite.id, used: 9, limit: 13 };
 const format = { format: 1, oldestAllowed: 1 };
 const view = {
-  note: "A view of shared.sqlite, which is the record. It may be behind it: see recordChange.",
+  note: "A view of shared.sqlite, which is the record. Everything here, each suite's progress too, is as of recordChange: for what's so now, read the record.",
   recordChange: change,
   recordFormat: format,
   runs: [run],

@@ -37,6 +37,11 @@ def lists(head):
         d = listed(head, name)
         if d is not None:
             got[says] = len(rows(d))
+    conventions = listed(head, 'config-conventions')
+    if conventions is not None:
+        got['packages set up otherwise: rows allowed'] = len(conventions['rows'])
+        p = subprocess.run(['git', 'show', f'{head}:config-conventions.json'], cwd=tree, capture_output=True, text=True)
+        got['packages set up otherwise: not judged'] = len(json.loads(p.stdout)['notJudged'])
     for name, says in (('code-smells', 'code-smells'), ('lint-counts', 'oxlint design rules')):
         d = listed(head, name)
         if d is not None:

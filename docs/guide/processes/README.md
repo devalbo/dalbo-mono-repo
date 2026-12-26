@@ -41,24 +41,30 @@ the group doesn't know yet. Whoever comes to the step asks the slice owner, who 
 
 ## A slice's stages
 
-A slice goes through four stages, and each page below has its own drawn (devalbo, 2026-12-24: "really need to think of these as state machines/workflow diagrams via mermaid"; "these should also be embedded in process docs"). **By hand:** dalbo's own states are still the six `slice set` moves, and `building` is said from the build's start on; these are backlog item 303's.
+A slice goes through five stages, or phases, and each page below has its own drawn (devalbo, 2026-12-24: "really need to think of these as state machines/workflow diagrams via mermaid"; "these should also be embedded in process docs"). **By hand:** dalbo's own states are still the six `slice set` moves, and `building` is said from the build's start on; these are backlog item 303's.
 
 ```mermaid
 stateDiagram-v2
   direction LR
-  [*] --> backlog: slice add
+  [*] --> idea: said by anybody
+  idea --> backlog: the user agrees what done means
   backlog --> design: design start
   design --> build: approved by the user, build start
   build --> landing: signed off, landing start
   landing --> closeout: the user's go and it's on main, closeout start
   closeout --> [*]: closed
+  design --> idea: what done means has to change
   build --> design: the design is wrong
   landing --> build: a conflict, or the candidate's check failed
   design --> backlog: put off
   build --> backlog: put off
 ```
 
-Any stage before it's landed can also go to `dropped`. **Inside each stage it goes the same way:**
+Any stage before it's landed can also go to `dropped`. **The first asks one question, what's the definition of done?** (devalbo, 2026-12-26: "before design, we might need "idea phase", where we start to define when the slice is complete... answer the question "what's the definition of done?""). Each later stage answers to it: the design makes it the plan's "Done when", the build is signed against that, and the closeout goes back to the definition itself.
+
+**Each stage has an owner of its own, named as it starts and never earlier** (devalbo, the same day: "maybe we need the concept of an owner for each phase of a slice"; "we shouldn't be assigning ANYTHING until design is complete"). The owner answers for that stage being finished, and needn't do its work. Who owned the ones before stays on record. **By hand:** dalbo keeps one owner a slice, and can't take one off (backlog items 303 and 314), so what it says of a slice not designed yet names nobody's work.
+
+**Inside each stage but the idea, it goes the same way:**
 
 ```mermaid
 stateDiagram-v2
@@ -81,12 +87,15 @@ stateDiagram-v2
 
 **A start isn't a pick-up:** the start puts a slice in a stage, and somebody picks it up after. **Three of the five are waits,** each for somebody else, and that's whom to poll.
 
-| Stage    | Where it's written                                          | Who works on it   | Who reads it                                     | Whose go             |
-| -------- | ----------------------------------------------------------- | ----------------- | ------------------------------------------------ | -------------------- |
-| design   | [planning](planning.md) 1                                   | planner           | plan reviewer, and whoever builds or lands by it | the user's approval  |
-| build    | [building](building.md), then [merging](merging.md) 1 and 2 | builder, verifier | a reviewer who isn't the builder                 | signed off is enough |
-| landing  | [merging](merging.md) 3 and 4                               | build coordinator | plan reviewer, where 4 says so                   | the user's           |
-| closeout | [merging](merging.md) 5                                     | plan reviewer     | nobody                                           | none                 |
+| Stage    | Where it's written                                          | Who owns it        | Who works on it                            | Who reads it                                     | Whose go                          |
+| -------- | ----------------------------------------------------------- | ------------------ | ------------------------------------------ | ------------------------------------------------ | --------------------------------- |
+| idea     | [planning](planning.md#0-the-idea) 0                        | the user           | the user, helped by the design coordinator | nobody else                                      | the user's                        |
+| design   | [planning](planning.md) 1                                   | design coordinator | planner                                    | plan reviewer, and whoever builds or lands by it | the user's approval               |
+| build    | [building](building.md), then [merging](merging.md) 1 and 2 | build coordinator  | builder, verifier                          | a reviewer who isn't the builder                 | signed off is enough              |
+| landing  | [merging](merging.md) 3 and 4                               | build coordinator  | build coordinator                          | plan reviewer, where 4 says so                   | the user's, on the exact commands |
+| closeout | [merging](merging.md) 5                                     | plan reviewer      | plan reviewer                              | nobody                                           | none                              |
+
+**The build coordinator decides what lands, when, and what lands together** (devalbo, 2026-12-24, told by cl-ops1, 735: "i defer to you for landing decisions and combining landings/merges"). **It shows the user the exact commands, the push among them, and runs them on their go** (devalbo, 2026-12-26, asked whether ordinary slices could land without that: "no").
 
 A slice in halves has its implementation and verification plans written as its build's first part ([planning](planning.md) 2 and 3).
 

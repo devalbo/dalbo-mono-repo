@@ -131,6 +131,8 @@ own): a branch still moving isn't read for the landing until its hand-off names 
    at <full head>; pnpm check passed there (<its summary line>); risk <low|medium|high>; <what it
    changes, the tests searched and run>; <what's left undone, and where it went>.`
    ([P14](../practices.md), what a hand-off says).
+   **It names each test the branch took out, and why:** what it tested went too, or which test has it now. The reviewer reads that against the plan's Takes out and Reworks (devalbo,
+   2026-12-26: "deleting a test is not a "normal operation" if we're adding code/features... but if we're deleting/refactoring, it could be part of the rework"): one the plan has is as expected. **One it hasn't is a surprise:** small, and with its reason, it's agreed or not there; with no reason it's sent back; more than small, it goes to the design's owner before the land, and is written in the retro as a design and review smell. A plan from before 2026-12-26 has no such lines, and is read by what its slice is for. By hand, until slice-047f's `tests-kept` names them.
 
 **A slice with no reconciliation,** one too small for multiple subslices ([building](building.md#exceptions)),
 is still handed off to the scribe for its candidate, by its builder, the same way (devalbo, 2026-12-13:
@@ -157,6 +159,8 @@ retro proposal 6: "Take it (Recommended)"), so a head that moved after it shows 
 comes back with only small findings, the reconciler tells the plan reviewer the head it's at, and the plan reviewer
 reads the slice there while the last fixes go in; at the hand-off it reviews only what changed since, naming both
 heads. The plan reviewer alone: the scribe still reads a head only at its hand-off (1).
+
+**Each review of the code covers the tests taken out or made weaker, and the reason for each** (devalbo, 2026-12-26: "part of review should cover the test removal/reasons"): it names each, agreed or not, or says none went. A reason is tried, not only read: the test said to have the job now fails when what it's for breaks. [The guide for it](../../dalbo/system-of-record/templates/reviews/code.md), 8.
 
 **A line gone from `dev-checks.json` is asked about by name:** a package has lost a check (slice-038a).
 
@@ -394,6 +398,11 @@ was written before its candidate.
 **A formal step: a slice isn't closed out until its retro is written, or skipped with the user's permission** (devalbo, 2026-12-14: "i'd like to add it as a formal step, with the option to skip with the user's permission").
 Before it, the retro was in the plan's template and practice P15 but no step's, and four landed slices kept the
 template's line in place of one (slice-003a, 003a2, 003a2c, 014).
+
+**It says first whether the definition of done agreed as an idea is so,** line by line, with what showed it (cl-rp1/637).
+
+- **A line may need real use to be seen,** after the land. The closeout waits for that, and says what for and whose move it is.
+- **Where a line isn't so, though every box is ticked,** the slice still closes, since one that's landed can't go back, and says plainly what isn't. What's missing goes on [the list of ideas](../../dalbo/system-of-record/ideas.md), naming the slice, and the plan reviewer tells the user in the same turn: whether it's near enough is theirs to say.
 
 1. **A note from each peer, kept as the slice goes** (devalbo, 2026-12-20: "maybe we should create place for retro notes
    to be put early in slice process"; asked whether it replaces the note sent at the end, "Replace the message"): each

@@ -50,6 +50,27 @@ _In use:_ the first four, and stress. _Agreed:_ e2e's folder (slice-002e).
 - **Any kind may use any other's helpers** (devalbo: "nothing prevents steps from leveraging integration or other test type infrastructure!").
 - **A command's integration tests are scenarios, not TypeScript,** but for what a scenario can't say ([building](processes/building.md) 1).
 
+### By what changed, and its risk
+
+**Start a new test from the risk, and then pick its kind** (devalbo, 2026-12-26: "framework 2 is useful in terms of how to guide new test development, because of the risks it helps to minimize/mitigate"). The rows are cl-albo1's, to be put right as we learn what catches what.
+
+| What changed                                                    | The risk                                                       | Tests that matter most                                                                |
+| --------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| logic inside a function                                         | a wrong answer                                                 | unit; property, where there's something that must always hold                         |
+| what a package offers                                           | those who use it break                                         | the tests of every package that uses it                                               |
+| code that talks to git, files, a clock, a store                 | the real one differs from its stand-in                         | one set of cases held by both                                                         |
+| a store's shape, or a migration                                 | facts lost                                                     | integration on every store; property, over made-up stores                             |
+| locks, or several writers                                       | it goes wrong once in many tries                               | stress; and the one bad order made to happen each time                                |
+| a program that starts others                                    | what it started goes on when it's killed                       | integration: it's killed, and what's left running is looked for                       |
+| how a check is run: a script, a task's inputs, a config, a list | it passes and has stopped looking, or passes from an old cache | the check itself on a planted fault; an input changed, and the task seen to run again |
+| what a command says or does                                     | a person is misled                                             | scenarios                                                                             |
+
+**A seam is two things that must agree,** two packages, or a real thing and its stand-in. Its tests go into integration, each naming the pair (devalbo, 2026-12-26: "yes"); until that's built they stay in `tests/seams/`.
+
+### What 100% coverage is for
+
+**So that tests stay in place, or are replaced, as code is refactored or reorganized** (devalbo, 2026-12-26: "the intent for 100% unit test coverage is that tests stay in place or get replaced as code get refactored or reorganized"). Code moved without its tests falls under 100%, and `pnpm check` stops it. It isn't a measure of how good the tests are, and it can't see a test gone whose lines another happens to run, nor any test but a unit test: `tests-kept` (slice-047f) and the code's review are for those.
+
 ## When it runs
 
 Two phases, and the daily runs everything the check does. _In use, since slice-031f: a test tagged `daily+` is left out of a check, and none is yet._

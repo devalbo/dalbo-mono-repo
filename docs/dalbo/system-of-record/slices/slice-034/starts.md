@@ -26,6 +26,7 @@ By cl-albo1, 2026-12-24. **A proposal, nothing decided.** devalbo, that day: "we
 
 ## To settle
 
+- **An idea phase before design, and an owner for each phase** (devalbo, 2026-12-26): in the guide's drawings since that day. What dalbo keeps of it is backlog item 303's. The net has neither yet.
 - Whether a small slice may skip the landing's reader, devalbo's go being a check already. cl-albo1 would let it, but for an install or a store's migration.
 - Where a build's two halves and its reconciling go: inside "being worked on", as a machine of their own.
 - The words typed for each move.

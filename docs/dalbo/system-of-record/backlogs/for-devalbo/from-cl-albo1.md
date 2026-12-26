@@ -1185,12 +1185,14 @@
 - **Blocks:** backlog item 294, which isn't designed yet.
 - **Asked:** 2026-12-24 (UTC), from cl-ops1/560.
 
-### cl-albo1 ask 114: does cl-ops1 still show you a landing's commands before running them? - open
+### cl-albo1 ask 114: does cl-ops1 still show you a landing's commands before running them? - done 2026-12-26
 
 - **Kind:** decide.
 - **Framing:** cl-ops1 says you told it on 2026-12-24 at 15:33 UTC "i defer to you for landing decisions and combining landings/merges". AGENTS.md and the process pages still have your words of the day before, "show me the exact commands first, and run them once i say go". (a) cl-ops1 decides what lands, when and together, and runs it without a go, but still asks you for a row raised or added on an approved list, a new library, a change to a store's shape, and whatever a plan says is yours (recommended, and how cl-ops1 reads it); (b) cl-ops1 decides what and when, and still shows you the commands for a go.
 - **Blocks:** the wording of AGENTS.md, the /dalbo command, `processes/merging.md` and `processes/README.md`. No landing waits.
 - **Asked:** 2026-12-24 (UTC), from cl-rp1/596#1 and cl-ops1/677#1.
+- **Answered:** 2026-12-26, devalbo, asked "Should cl-ops1 land and push ordinary slices without showing you the commands first?": "no".
+- **Read as:** (b): cl-ops1 decides what lands, when and together, and shows devalbo the exact commands, the push among them, and waits for their go. AGENTS.md and the /dalbo command stay as they are.
 
 ### cl-albo1 ask 115: slice-031h2's contract gets four small additions, approved? - done 2026-12-26
 
@@ -1217,13 +1219,14 @@
 - **Answered:** 2026-12-26, devalbo, asked "Do you approve leaving `archive/dalbo`, and only that, out of slice-023f's check?", after being shown the list and its entry: "yes".
 - **Read as:** (a). The contract's `notJudged`, each entry with `approvedBy`, and `archive/dalbo` its one entry. Another package left out is asked for by itself.
 
-### cl-albo1 ask 118: slice-047f, no test is lost without a word, approved? - open
+### cl-albo1 ask 118: slice-047f, no test is lost without a word, approved? - done 2026-12-26
 
 - **Kind:** decide.
 - **Framing:** bfg's `tests-kept`, as you asked for it on 2026-12-24: each test is named and counted by package and type. `pnpm quick` says when a branch has fewer of a type than where it left `main`; each landing keeps the counts, and the daily reports them, starting from none. Fewer of any type in any place fails; a test moved, or made weaker, is said and fails nothing. cl-vk7, cl-rv1, cl-rp1 and cl-ops1 agree to its third version, and it's up to date with `main` at `09ad20c5`. (a) Yes, and it's started (recommended); (b) walk through it first.
 - **Blocks:** slice-047f's start.
-- **Turn:** devalbo.
 - **Asked:** 2026-12-26.
+- **Answered:** 2026-12-26, devalbo, after a walk-through, asked "Do you approve slice-047f's plan and contract?": "yes".
+- **Read as:** (a).
 
 ### cl-albo1 ask 119: a slice added for asks and skeins, with three subslices? - open
 
@@ -1232,3 +1235,66 @@
 - **Blocks:** nothing being built.
 - **Turn:** devalbo.
 - **Asked:** 2026-12-26, from cl-rp1/629.
+
+### cl-albo1 ask 120: slice-047c's contract, two small changes, approved? - done 2026-12-26
+
+- **Kind:** decide.
+- **Framing:** building `brand-names` showed two things the contract hadn't: a file that doesn't parse had no answer, so it would read as one with no names; it now stops the check, naming the file. And the rule for what a name may be was narrower than `packages/brands`' own, so a good name with a colon would have been refused; it's now that rule itself. cl-vk7 and cl-rv1 asked for them. (a) Yes to both (recommended); (b) the contract as it was, with both faults.
+- **Blocks:** slice-047c's landing.
+- **Asked:** 2026-12-26, from cl-vk7/541 and cl-rv1/662.
+- **Answered:** 2026-12-26, devalbo, shown both and asked "Do you approve these two changes to slice-047c's contract?": "yes".
+- **Read as:** (a), at blob `3f86bda3d71bceb06f3e26bb35b851edcef470c7`.
+
+### cl-albo1 ask 121: the first words of slice-031h2's readable JSON, approved? - done 2026-12-26
+
+- **Kind:** decide.
+- **Framing:** the JSON is written when something starts or ends, and not each time a test file finishes, so a suite's progress in it can be minutes old and look like one that hangs. Its first line would say so: "A view of shared.sqlite, which is the record. Everything here, each suite's progress too, is as of recordChange: for what's so now, read the record." The words are fixed by the contract, so they need your yes. (a) Yes (recommended); (b) written each second as progress moves, more writing by every suite.
+- **Blocks:** slice-031h2's landing.
+- **Asked:** 2026-12-26, from cl-rv1/666.
+- **Answered:** 2026-12-26, devalbo: "i approve first line for slice-031h2's JSON file".
+- **Read as:** (a), at blob `6e960b145b243e119336bbed592cd78e44a015b6`.
+
+### cl-albo1 ask 122: slice-047a, one list of the checks, approved? - done 2026-12-26
+
+- **Kind:** decide
+- **Framing:** which checks `pnpm check`, `check:all`, `quick` and `daily` run is written in four places today. This puts them in one list, 25 rows once slice-031h2 is on `main`, each saying what it finds wrong, what it looks at, what it's held to and which commands run it. No check runs that didn't, and none stops. It's the definition of done devalbo agreed on 2026-12-26, and all four readers say yes. Its cost: `quick` no longer takes a new check by itself, so whoever adds one says so in its row. cl-albo1 recommends yes.
+- **Blocks:** slices 047a, 047b, 047g and 003a4, each built on the list.
+- **Asked:** 2026-12-26 (UTC)
+- **Answered:** 2026-12-26, devalbo, asked "Do you approve slice-047a's plan and contract, to start once slice-031h2 is on `main`?": "yes".
+- **Read as:** approved, and started once slice-031h2 is on `main`.
+
+### cl-albo1 ask 123: slice-047a's amendment, a stop passed on to moon, approved? - done 2026-12-26
+
+- **Kind:** decide
+- **Framing:** after devalbo approved slice-047a, two of its readers found two things. `pnpm check` gets a command of ours between slice-031h2's and moon, and the plan didn't say it passes a stop on: stopping a check would leave moon and its tests running. And three constants in the contract are typed another way, so no code smell's count rises. The list and what runs don't change. cl-albo1 recommends yes.
+- **Blocks:** slice-047a's start, and slice-047b's approval.
+- **Asked:** 2026-12-26 (UTC)
+- **Answered:** 2026-12-26, devalbo, asked "Do you approve the change to slice-047a, so that stopping a check also stops moon and its tests?": "yes".
+- **Read as:** Design 11 approved whole, the three constants with it.
+
+### cl-albo1 ask 124: slice-047b, a check in two stages, approved? - done 2026-12-26
+
+- **Kind:** decide
+- **Framing:** `pnpm check` and `check:all` run every static check first, and name all that failed; where any did, no test starts. It's the definition of done devalbo agreed on 2026-12-26, and all four readers say yes. **One thing is more than that definition:** where a suite fails, the others now carry on to their end, so a failing check takes as long as a passing one, and holds its workers as long. In return every failure is named in one run, and what passed is kept in the cache. cl-albo1 recommends yes. **Added at devalbo's word, the same day:** `--stop-at-first-failure`, which ends the rest at the first failure (devalbo, 2026-12-26: "can we add a parameter to stop running after 1st failure (it's ok to run all by default)").
+- **Blocks:** slice-047b's start, after slice-047a.
+- **Asked:** 2026-12-26 (UTC)
+- **Answered:** 2026-12-26, devalbo, after a walk-through, asked "Do you approve slice-047b's plan and contract, with `--stop-at-first-failure` included?": "yes".
+- **Read as:** approved, the tests carrying on past a failure included.
+
+### cl-albo1 ask 125: slice-047g, the kinds of test folded to five, approved? - done 2026-12-26
+
+- **Kind:** decide
+- **Framing:** `seams` stops being a kind of test, a check and a folder: its 104 tests go into `integration`, each naming the two things it holds together, as `checkpoints+its-fake`. `contract` stops being listed as a check, since it only tells `quick` whose tests to run, and no longer fails where it can't tell. It's the definition of done devalbo agreed on 2026-12-26, moved up at their word, and all four readers say yes. None of the 104 goes; one other test is replaced by the same with `seams` out of its name. cl-albo1 recommends yes.
+- **Blocks:** slice-047g's start, after slices 047a and 047f.
+- **Asked:** 2026-12-26 (UTC)
+- **Answered:** 2026-12-26, devalbo, after a walk-through: "ok for 47g plan and contract".
+- **Read as:** approved.
+
+### cl-albo1 ask 126: slice-023h's Design 14, five checkers more, approved? - done 2026-12-26
+
+- **Kind:** decide
+- **Framing:** slice-023h has each checker of ours give its counts in one shape, kept at each landing. Since devalbo approved it, slices 023f, 047c and 031h2 have added five checkers. Four join its list: `config-by-convention`, `brand-names`, `one-way-to-home` and `vitest-configs-by-preset`. The fifth, `tests-load`, counts nothing, and is named as such. The contract is the same. All three readers say yes. cl-albo1 recommends yes.
+- **Blocks:** slice-023h's build, which also waits for slice-031h2.
+- **Asked:** 2026-12-26 (UTC)
+- **Answered:** 2026-12-26, devalbo, asked "Do you approve adding these five checkers to slice-023h's plan?": "yes".
+- **Read as:** approved.

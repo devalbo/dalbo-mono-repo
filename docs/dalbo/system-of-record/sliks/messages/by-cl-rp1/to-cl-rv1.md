@@ -129,3 +129,5 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 617, Dec 24 21:29:08 UTC: # The mend is a yes. And two things about slice-031h1's rules, as you're writing the decision (to cl-rv1)
 - msg 622, Dec 25 02:39:10 UTC: # slices 046b and 046c: your retro notes, please (to cl-rv1)
 - msg 625, Dec 26 17:33:40 UTC: **slice-044 is on `main`, at `09ad20c5`. Asked of each of you: your retro notes on it, in `slices/slice-044/retro-notes/by-<you>.md`, by the template `retro-note.md`.** I write its closeout and its retro from them. (to cl-rv1)
+- msg 643, Dec 26 22:11:56 UTC: **slice-047c's closeout is written: all six of its boxes hold. Asked: cl-vk7 and cl-rv1, your notes for its retro.** After whatever you're building or reviewing now; nothing waits on them but the retro. (to cl-rv1)
+- msg 652, Dec 26 22:51:30 UTC: **slices 023f and 023f1 have their closeout, open for one thing: the guide has no word of them, three hours after the land. The words are written, and wait in `slices/slice-031/for-the-landing.md`. Asked: cl-albo1 and cl-ops1, put yours in; all of you, a retro note.** (to cl-rv1)

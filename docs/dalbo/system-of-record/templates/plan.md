@@ -1,6 +1,6 @@
 # slice-NNN's plan: <what it changes, in one line>
 
-Template: plan, version 7, 2026-12-24T00:20Z.
+Template: plan, version 8, 2026-12-26T20:35Z.
 
 Author: <a name as dalbo's --author takes it (cl-albo1, devalbo)>. Asked by: <who asked>.
 Reviewer: <any peer but the author>.
@@ -15,6 +15,7 @@ reviewer, any peer but the author, with templates/reviews/review.md as the form;
 is ready to pick up, by the reviewer or any peer (formats.md 13, 14).
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 8, 2026-12-26T20:35Z: says what's added, reworked and taken out, tests too (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design").
 - 7, 2026-12-24T00:20Z: says it's one phase to sign, or is planned by the design template (devalbo, 2026-12-23: "maybe post planning of a slice, it should be to take phases and tie them out to subslices for verificatoin/sign off").
 - 6, 2026-12-23T13:45Z: what a checkout runs after the merge, and a count taken again at the start (devalbo, slice-031b's retro, 3 and 4).
 - 5, 2026-12-12T16:45Z: why kept apart from how (practice P11, from bfg-mono-repo): the plan opens
@@ -41,6 +42,10 @@ what real history should show once it holds.>
 ## What it changes, and why
 
 <The change, by path, and the words that asked for it, quoted and dated. A package or a dependency added: who other than the builder approves it, and what each checkout runs after the merge. A count this leans on: the commit it was taken at, and taken again the day the slice starts.>
+
+- **Adds:** <the bulk of it, or "nothing">
+- **Reworks:** <what's there now and is changed or moved, its tests too, or "nothing">
+- **Takes out:** <code, commands and tests that go, and what has their job now, or "nothing">
 
 ## The answers
 

@@ -195,6 +195,7 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
   tested a power cut's durability.
 - **No check is switched off in the code without its row** (slice-040): `switched-off-checks` refuses a comment that hides a lint rule, a type error or coverage, a lint rule set off, and the like, but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve and whose count only goes down. A new tool with a comment of its own that switches it off is added to the check with the tool. `packages/limits/README.md` has each kind.
 - **Write a closed set once, and take the others from it** (slice-023e1; devalbo's list of the ones there were). Where two only happen to match, say `distinct set: <why>` above one. `closed-sets-spelled-once` holds it.
+- **Define a brand's name in one file, and write it out there,** never given as a variable (slice-047c). Where two packages each need one and neither may use the other's, each name says whose it is, as `QuickFileText`. `brand-names`, in `pnpm check`, names both places.
 - **A doc on `records` links to a file on `main` by its path,** as it will be once it's archived there, so `doc-links` holds it (slice-023e). On `records` by itself such a link opens nothing.
 - **A package's code smells only go down** (slice-023a): `code-smells` counts 23 in its source and in its tests, each count held to its row in `code-smells.approved.json`. Import out of a folder by `#src/…` or `#tests/…`, and give each test its Arrange, Act and Assert. Clear one, and the row comes down with it, by `--today`; raising one takes devalbo's words. `packages/lint/README.md` has the 23.
 - **What nothing uses is listed each day,** by `pnpm dead-code`, knip run with the tests and without (slice-023c). It stops nothing. An exception in `knip.jsonc` is for what knip can't see, and says why.
@@ -212,9 +213,15 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
 
 ## 4. The types (`tsconfig.base.json`)
 
-`strict`, with `noUncheckedIndexedAccess` (an index read may be `undefined`), `noUnusedLocals`,
-`noUnusedParameters`, `noFallthroughCasesInSwitch` and `verbatimModuleSyntax` (a type imported as `import type`).
+**`tsconfig.base.json` has every setting, and a package sets none of its own** (slice-023f): its `tsconfig.json` extends the
+base, and has the `include` every package has. The base is `strict`, with bfg-mono-repo's stricter settings:
+`noUncheckedIndexedAccess` (an index read may be `undefined`), `exactOptionalPropertyTypes` (one that may be left out isn't one
+that may be `undefined`), `noImplicitReturns`, `noImplicitOverride`, `noUnusedLocals`, `noUnusedParameters`,
+`noFallthroughCasesInSwitch`, and no code that's never reached. A type is imported as `import type` (`verbatimModuleSyntax`).
 `ES2024`, ES modules, `Bundler` resolution. TypeScript 7.1.2.
+
+**A package that has to differ has a row,** in `config-conventions.approved.json`, devalbo's to approve. `config-by-convention`
+holds it; `packages/lint/README.md` has what it refuses, and what it can't see.
 
 ## 5. The format (`.oxfmtrc.json`)
 

@@ -1635,3 +1635,32 @@ that had to be put right. An entry with no outcome is still open.
 - **Outcome: done,** 21:35:16 to 21:35:33 UTC. `tests-kept` is slice-047f (`5KWNWsjG`, owner `rgNW33Zv`). slice-047c is on `slice-047c-missing-checks` at `8d1aaee9`, from `main` at `38bcd916`, in `../dalbo-mono-repo-047c` (start `ztAQVo4Q`, building `ILBXUMNT`).
 - **Nothing went wrong:** slice-047 itself was never started, so `--onto main` was right (item 284).
 - **Would be:** `slice start --in <folder>`, slice-044.
+
+## 65. 2026-12-26 (UTC), devalbo: the install set, the records committed, and slice-023h started
+
+- **Asked:** "yes", to the three blocks shown.
+- **The commands,** as run: `set-install-albo1`, `checkpoint-records-2-albo1`, `start-023h-albo1`. The third was run in two parts, its lines the same, so the start could be looked at before anything was copied.
+- **Outcome: done,** 18:24:33 to 18:25:13 UTC. `config.json` has `sliceStart.install`, and `dalbo config` reads it. `records` is at `2f72fcd2`, 294 files, not pushed. slice-023h is on `slice-023h-typed-results` at `525fdb055ebeaeb3132215f6b0f11966e5cf1959`, from `main` at `09ad20c5`, in `../dalbo-mono-repo-023h` (start `8HWju4zC`, states `uWnzNiOq` and `cpNPWVlI`, building).
+- **The first real `slice start --in`:** the folder, the install, the plan's commit, the branch and the state in one, with real git. The plan on the branch is the one on `records`, by its hash.
+- **Would be:** the same, with the contract carried by it too, item 302.
+
+## 66. 2026-12-26 (UTC), devalbo: slice-047f started
+
+- **Asked:** "yes", to the block shown.
+- **The commands,** as run: `start-047f-albo1`, in two parts, its lines the same, so the start could be looked at before anything was copied.
+- **Outcome: done,** 18:40:47 to 18:41:03 UTC. slice-047f is on `slice-047f-tests-kept` at `a995545a864b3c7834811ae912e2c84bfe9d10ef`, from `main` at `09ad20c5`, in `../dalbo-mono-repo-047f` (start `fAc6Qmrt`, states `1gi8QG88` and `K715izea`, building). The plan on the branch is the one on `records`, by its hash.
+- **Would be:** the same, with the contract carried by it too, item 302.
+
+## 67. 2026-12-26 (UTC), devalbo: slice-046i, `view queue`, added
+
+- **Asked:** "let's review all the queues we're familiar with and add a slice or subslice to contain the "view queue queuetype" command"; then "yes", to the block shown.
+- **The command,** as run: `add-046-queue-albo1`. It's whole in `dalbo usage`.
+- **Outcome: done,** 18:49:38 to 18:49:40 UTC: slice-046i `yxCrO2YV`, its owner `Sip2-Zzl`, in all three stores.
+- **Would be:** `slice add` as it is.
+
+## 68. 2026-12-26 (UTC), devalbo: add the slice that folds the kinds of test
+
+- **Asked:** "yes; and ... i think we need to escalate this in the build queue after it's designed", of what done means; then "yes", to the block shown.
+- **The command,** shown to devalbo first, as run: block `add-047-kinds-albo1`, one `slice add --parent slice-047 --name … --author cl-albo1 --asked-by devalbo --because …`, with no owner, since it isn't approved. It's whole in `dalbo usage`.
+- **Outcome:** slice-047g, `gYszLdCk`, in all three stores, 20:50 UTC.
+- **Would be:** `slice add` as it is.

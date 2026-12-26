@@ -1,6 +1,6 @@
 # slice-NNN's design: <what it does, in one line>
 
-Template: design, version 5, 2026-12-24T00:20Z.
+Template: design, version 7, 2026-12-26T20:35Z.
 
 Kind: <feature, migration, maintenance or spike: what its verification is about, [concepts](../../../guide/concepts.md#slice)>.
 
@@ -13,6 +13,8 @@ what, never how. It's reviewed by any peer but its author, first, before the oth
 docs/dalbo/system-of-record/templates/reviews/design.md as the reviewer's guide.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 7, 2026-12-26T20:35Z: Affects says what's added, reworked and taken out, tests too (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design").
+- 6, 2026-12-26T19:00Z: the definition of done is the one agreed as an idea, copied and not written again (devalbo, 2026-12-26: "answer the question "what's the definition of done?"").
 - 5, 2026-12-24T00:20Z: "The subslices", each phase tied to what it's verified and signed off by, before approval (devalbo, 2026-12-23: "maybe post planning of a slice, it should be to take phases and tie them out to subslices for verificatoin/sign off").
 - 4, 2026-12-11T00:10Z: a "Definition of done", required; the reviewer any peer but the author, not an
   assigner (slice-002's reviews: devalbo, 2026-12-10, peers, not roles).
@@ -27,8 +29,8 @@ plan's verifier, named by the user.>
 
 ## Definition of done
 
-<Required; approval is refused while it's empty. One line may do: "agent X approves what's been
-done".>
+<Required; approval is refused while it's empty. **Copied from the slice's idea.md as the user agreed to it,** with the date; never
+changed here, since a change is the user's. Under it, each line of it as boxes that can be checked.>
 
 ## The user's answers
 
@@ -92,5 +94,8 @@ lands (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 1: "Table + one
 <Each package and file it reaches, who owns each, and its risk: low, medium or high, and why.>
 
 - **Changes:** <each package, and within `dalbo` each folder of `src/`, as `dalbo/cli`, `store-json`>
+- **Adds:** <the bulk of it, or "nothing">
+- **Reworks:** <what's there now and is changed or moved, its tests too, or "nothing">
+- **Takes out:** <code, commands and tests that go, and what has their job now, or "nothing">
 - **Reaches:** <what uses those and could be changed by it, or "nothing outside">
 - **Crosses:** <each slice under way that names the same area, and which lands first>

@@ -1,6 +1,6 @@
 # Reviewing a design
 
-Template: review guide: design, version 4, 2026-12-11T00:10Z.
+Template: review guide: design, version 5, 2026-12-26T20:35Z.
 
 <!--
 The guide for a design review (bfg-mono-repo's docs/principles/practices/STARTING_A_SLICE.md, "A plan in three"),
@@ -8,6 +8,7 @@ by any peer but its author, before the other plans are approved. The review itse
 docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/design/by-<reviewer>.md.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 5, 2026-12-26T20:35Z: what's added, reworked and taken out (devalbo, 2026-12-26).
 - 4, 2026-12-11T00:10Z: by any peer but the author, not an assigner (slice-002's reviews: devalbo, 2026-12-10, peers, not roles).
 - 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
 - 2, 2026-12-09T04:10Z: review files by-<reviewer>.md, first from-; the slice's sign-off in sign-off/, first verification/.
@@ -26,6 +27,7 @@ Read design.md whole, its definition of done first (refuse it empty), against th
 5. **Enough to verify from:** could someone write the verification plan from this file alone,
    without asking? Each gap is a finding.
 6. **Sub-slices:** each one's contract given, its own design left for when it's picked up.
-7. **Affects:** each package and its owner named; the risk rated, with why.
+7. **Affects:** each package and its owner named; the risk rated, with why. **What's added, reworked and taken out,** tests
+   too: look for what the new thing replaces and the design doesn't say goes. A surprise at the build is this review's miss as well as the design's.
 8. **The rules:** fail loudly, no loose strings, no compatibility shims in dev, no new outside
    dependency without the user, no server unless the user asked.

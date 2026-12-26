@@ -12,23 +12,24 @@ clanker holds which now is in the [souls](../../dalbo/system-of-record/souls/), 
 
 ## At a glance
 
-| Role                                      | What it's for                                 | Planning                                                     | Building                                          | Merging                                                   |
-| ----------------------------------------- | --------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------- | --------------------------------------------------------- |
-| [User](#user)                             | decides what's built and what lands           | approves the design and its amendments, says go to the start | agrees an amendment                               | answers findings, says go to the candidate and the land   |
-| [Slice owner](#slice-owner)               | sees the slice through, and gets it unblocked | first stop for a gap, a hole, a design question              | first stop for a design found wrong, a hole       | sees it landed                                            |
-| [Planner](#planner)                       | says what's wanted, and why                   | interviews, writes the design, keeps the slice's story       | writes amendments in                              |                                                           |
-| [Plan reviewer](#plan-reviewer)           | was this the right thing, in the right shape? | reviews the design                                           |                                                   | reviews what goes into `main`                             |
-| [Builder](#builder)                       | makes it                                      | alignment, the implementation plan                           | the build, its unit tests                         | fixes; hands off a slice with no reconciliation           |
-| [Verifier](#verifier)                     | shows it holds                                | the test analysis, the verification plan                     | integration, e2e and property tests; the sign-off | reviews what goes into `main`; signs off a fix again      |
-| [Design coordinator](#design-coordinator) | gets designs ready, and hands each on         | the order, the design queue, the approval asked, the start   | takes back what needs its design changed          |                                                           |
-| [Build coordinator](#build-coordinator)   | takes a started slice to `main`               | holds the plan to `main` at the kickoff                      | names who does what, clears what's stuck          | sees it land                                              |
-| [Reconciler](#reconciler)                 | makes the two sides agree                     | brings the implementation and verification plans together    | brings the build and the checks together          | hands off                                                 |
-| [Scribe](#scribe)                         | keeps it moving and on record                 | records the order                                            |                                                   | reviews carried, the candidate, the record of the landing |
+| Role                                      | What it's for                                       | Planning                                                                           | Building                                          | Merging                                                   |
+| ----------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------- |
+| [User](#user)                             | owns the ideas; decides what's built and what lands | says what done means; approves the design and its amendments, says go to the start | agrees an amendment                               | answers findings, says go to the candidate and the land   |
+| [Slice owner](#slice-owner)               | sees the slice through, and gets it unblocked       | first stop for a gap, a hole, a design question                                    | first stop for a design found wrong, a hole       | sees it landed                                            |
+| [Planner](#planner)                       | says what's wanted, and why                         | interviews, writes the design, keeps the slice's story                             | writes amendments in                              |                                                           |
+| [Plan reviewer](#plan-reviewer)           | was this the right thing, in the right shape?       | reviews the design                                                                 |                                                   | reviews what goes into `main`                             |
+| [Builder](#builder)                       | makes it                                            | alignment, the implementation plan                                                 | the build, its unit tests                         | fixes; hands off a slice with no reconciliation           |
+| [Verifier](#verifier)                     | shows it holds                                      | the test analysis, the verification plan                                           | integration, e2e and property tests; the sign-off | reviews what goes into `main`; signs off a fix again      |
+| [Design coordinator](#design-coordinator) | gets designs ready, and hands each on               | the order, the design queue, the approval asked, the start                         | takes back what needs its design changed          |                                                           |
+| [Build coordinator](#build-coordinator)   | takes a started slice to `main`                     | holds the plan to `main` at the kickoff                                            | names who does what, clears what's stuck          | sees it land                                              |
+| [Reconciler](#reconciler)                 | makes the two sides agree                           | brings the implementation and verification plans together                          | brings the build and the checks together          | hands off                                                 |
+| [Scribe](#scribe)                         | keeps it moving and on record                       | records the order                                                                  |                                                   | reviews carried, the candidate, the record of the landing |
 
 ## User
 
 The person the work is for. Today one person, for every slice.
 
+- **Owns the idea stage** ([planning](planning.md#0-the-idea) 0; devalbo, 2026-12-26: "i owns the idea phase, but you help me administer and track it"): what an idea is for, what done means for it, and whether it goes on, waits or is dropped.
 - **Decides what's built,** approves each design and its amendments ([planning](planning.md#1-the-design) 1.4),
   and answers a review's findings ([merging](merging.md) 2).
 - **Settles** what a slice owner brings to it.
@@ -41,7 +42,7 @@ The person the work is for. Today one person, for every slice.
 **Shepherds a slice or subslice to completion and integration,** and reaches out to get it unblocked: to the
 slice owner a level up, its parent slice's, or to the user (devalbo, 2026-12-13: "their role is to shepherd the
 slice/subslice to completion/integration and reach out to the user or higher level slice owner to get things
-unblocked"). Every slice and subslice has one: who dalbo's `slices --owner` names.
+unblocked"). **Each stage of a slice has its own owner, named as it starts** ([a slice's stages](README.md#a-slices-stages); devalbo, 2026-12-26): the [user](#user) for the idea, the [design coordinator](#design-coordinator) for the design, the [build coordinator](#build-coordinator) for the build and the landing, the [plan reviewer](#plan-reviewer) for the closeout. **Where the processes say "slice owner", it's the owner of the stage it's in.** dalbo's `slices --owner` names one for the whole slice until backlog item 303 is built.
 
 - **Knows where the slice stands,** from started to landed: which step it's on, who it waits on, and for what.
 - **Is the first stop for what's stuck:** the builder's gap, a hole in the existing tests, a design question
@@ -88,9 +89,10 @@ other's before both are handed off; answers questions about the design's contrac
 
 - **Starts from [test design](../test-design.md)** (devalbo, 2026-12-22): for each promise, the test that fails if it's broken.
 - **Reviews the design** before it's approved ([planning](planning.md#1-the-design) 1.3, [reviews](reviews.md)).
+- **Holds the plan to the definition of done:** each line of it is in "Done when", or the plan says where it is (cl-rp1/637).
 - **Reviews a slice going into `main`,** whole ([merging](merging.md) 2).
 - **Says of each finding** whether it holds the landing, and why, or rides ([P42](../practices.md)).
-- **Coordinates the closeout and the retro** once the slice has landed (devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and retros going forward"): asks each peer to finish its note in `retro-notes/by-<agent>.md`,
+- **Owns the closeout stage: coordinates the closeout and the retro** once the slice has landed, and says whether the definition of done agreed as an idea is so (devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and retros going forward"): asks each peer to finish its note in `retro-notes/by-<agent>.md`,
   writes `closeout.md` and `retro.md` in the slice's folder on `records`, or asks the user's permission to skip the
   retro and says so ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5).
 
@@ -131,6 +133,8 @@ builder nothing of its plan before then; asks about the contract at any time
 
 **Gets designs ready to build, and hands each on once** (devalbo, 2026-12-24: "we also might need roles for what albo1 and ops1 do in planning to design to build handoffs"; the two names are cl-albo1's proposal). Of every slice at once, where a [slice owner](#slice-owner) has one: from a wish on the backlog to the build's start.
 
+- **Helps the user administer and track the ideas** ([planning](planning.md#0-the-idea) 0): keeps each as it's said, in the user's words; drafts what done means and asks what's missing; keeps [the list](../../dalbo/system-of-record/ideas.md); and brings the next one that's ready. It never agrees to one for them.
+- **Owns each slice's design stage,** from the user's yes to what done means, to the user's approval of the design.
 - **Keeps the order, and the design queue, loosely joined:** what's needed soon and what's quick to design both count ([the roadmap](../../dalbo/system-of-record/roadmap.md)): what's designed next, who's to read it, what waits on whom.
 - **Brings each design to devalbo ready:** its contract checked, its readers' yeses in, its subslices with their ids, one question at a time.
 - **Starts it:** the folder, the branch, the plan's commit, `building`, each command shown to devalbo first.
@@ -141,7 +145,7 @@ Names no builder and no reviewer, and doesn't run a landing.
 
 ## Build coordinator
 
-**Takes a started slice to `main`** (devalbo, 2026-12-23: "once you've handed off design and build kickoff to ops1, let it coordinate the build/landing cycles"). Of every slice from its kickoff on.
+**Takes a started slice to `main`** (devalbo, 2026-12-23: "once you've handed off design and build kickoff to ops1, let it coordinate the build/landing cycles"). Of every slice from its kickoff on. **It owns the build stage and the landing's.**
 
 - **Keeps the build queue:** who builds, checks and reviews, named by who's free, and what each does next; what's stuck; which of two that meet lands first.
 - **At each kickoff, and after each land for what's next, it holds the plan and its contracts to `main`** (devalbo, 2026-12-24: "when a slice lands and you're picking the next slice to hand off to builders, review design and contracts to make sure they are up to date with the state of main in case stuff got out of date or sync"): the contract check run again there, and what the plan names, its files, scripts, checks and counts, looked for in it. It says at which commit.

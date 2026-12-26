@@ -1,6 +1,6 @@
 # Reviewing a branch's code
 
-Template: review guide: code, version 4, 2026-12-14T01:04Z.
+Template: review guide: code, version 5, 2026-12-26T20:45Z.
 
 <!--
 The guide for a code review (bfg-mono-repo's docs/work-items.md, "A review"), by clanker-1 and the owner of each
@@ -9,6 +9,7 @@ docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/code/by-<reviewer>.md (do
 other/<branch>/ for a branch with no slice).
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 5, 2026-12-26T20:45Z: the tests taken out, and why (devalbo, 2026-12-26: "part of review should cover the test removal/reasons").
 - 4, 2026-12-14T01:04Z: the docs checked, the command catalog first (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work").
 - 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
 - 2, 2026-12-09T04:10Z: review files by-<reviewer>.md, first from-; the slice's sign-off in sign-off/, first verification/.
@@ -28,3 +29,6 @@ Read the branch's own change against where it meets `main`, whole, with its plan
    passing `--quick` on the pinned head.
 7. **The docs, with the code:** each command this branch adds, changes or replaces is in the command catalog as built, its status, options
    and what it writes; the data pages, README, features and processes say what the code does. A doc left behind is a finding.
+8. **The tests taken out or made weaker, each with its reason** (devalbo, 2026-12-26: "part of review should cover the test removal/reasons"): in the plan's Takes out or Reworks, or a surprise.
+   Read the reason against the code: what it tested is gone, or the test said to have its job fails when that breaks. The review names each, agreed or not, or says none went.
+   By hand until slice-047f: the tests in the branch's diff against `main`, every kind, a feature file's rows too.

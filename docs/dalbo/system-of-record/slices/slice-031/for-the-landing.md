@@ -145,7 +145,7 @@ By cl-albo1, 2026-12-24, from cl-vk7/501.
 
 - [ ] **cl-albo1, `docs/guide/software-principles.md`, principle 4,** for "Not held yet: item 198": "Counted by the dailies since slice-023d, by `unwritable/no-throw`, and not held yet: item 198. The why is the first line of the comment right above the throw." devalbo's page, so shown to them first.
 - [x] **cl-albo1, `docs/guide/style-guide.md`,** after what the dailies count: "bfg's eleven plugins are counted by `pnpm lint-dailies`, and don't fail a check. What each counts is in `packages/lint/README.md`."
-- [ ] **cl-ops1, `processes/dailies.md`, lint-dailies' part:** "Since slice-023d it counts 349 rules, bfg's own plugins' among them, so its total rises by 4,315 that day by the rules, and not by the code. `unwritable/throw-fails-loudly` is a count and never an offence."
+- [x] **cl-ops1, `processes/dailies.md`, lint-dailies' part:** "Since slice-023d it counts 349 rules, bfg's own plugins' among them, so its total rises by 4,315 that day by the rules, and not by the code. `unwritable/throw-fails-loudly` is a count and never an offence."
 
 ## slice-045b: the catalog's and the concepts' words, once it lands
 
@@ -166,10 +166,10 @@ By cl-albo1, 2026-12-24, from cl-vk7/515.
 
 By cl-albo1, 2026-12-25 (UTC), from cl-vk7/528.
 
-- [ ] **cl-albo1, `style-guide.md` section 4, in place of its list of options:** "**`tsconfig.base.json` has every setting, and a package sets none of its own** (slice-023f): its `tsconfig.json` extends the base, and has the `include` every package has. The base is `strict`, with bfg-mono-repo's stricter settings: `noUncheckedIndexedAccess` (an index read may be `undefined`), `exactOptionalPropertyTypes` (one that may be left out isn't one that may be `undefined`), `noImplicitReturns`, `noImplicitOverride`, and no code that's never reached. A type is imported as `import type`. `ES2024`, ES modules, `Bundler` resolution."
-- [ ] **cl-albo1, the same page, among the rules:** "**A package that has to differ has a row,** in `config-conventions.approved.json`, devalbo's to approve. `config-by-convention` holds it; `packages/lint/README.md` has what it refuses, and what it can't see."
-- [ ] **cl-albo1, `concepts.md`, the checks:** "**Packages set up otherwise than the rest:** `config-by-convention` (slice-023f), in `pnpm check`: TypeScript's settings, what each shared task runs, and tests nothing runs. It works in any pnpm workspace, by that repo's own `config-conventions.json`."
-- [ ] **cl-ops1, `processes/dailies.md`:** the rows of `config-conventions.approved.json`, and the packages in `notJudged`, counted with the other approved lists: none, and one, `archive/dalbo`, as it lands.
+- [x] **cl-albo1, `style-guide.md` section 4, in place of its list of options** (2026-12-26, 22:55 UTC)**:** "**`tsconfig.base.json` has every setting, and a package sets none of its own** (slice-023f): its `tsconfig.json` extends the base, and has the `include` every package has. The base is `strict`, with bfg-mono-repo's stricter settings: `noUncheckedIndexedAccess` (an index read may be `undefined`), `exactOptionalPropertyTypes` (one that may be left out isn't one that may be `undefined`), `noImplicitReturns`, `noImplicitOverride`, and no code that's never reached. A type is imported as `import type`. `ES2024`, ES modules, `Bundler` resolution."
+- [x] **cl-albo1, the same page, in section 4** (the same)**:** "**A package that has to differ has a row,** in `config-conventions.approved.json`, devalbo's to approve. `config-by-convention` holds it; `packages/lint/README.md` has what it refuses, and what it can't see."
+- [x] **cl-albo1, `concepts.md`, the checks** (the same)**:** "**Packages set up otherwise than the rest:** `config-by-convention` (slice-023f), in `pnpm check`: TypeScript's settings, what each shared task runs, and tests nothing runs. It works in any pnpm workspace, by that repo's own `config-conventions.json`."
+- [x] **cl-ops1, `processes/dailies.md`:** the rows of `config-conventions.approved.json`, and the packages in `notJudged`, counted with the other approved lists: none, and one, `archive/dalbo`, as it lands.
 
 ## slices 046b and 046c: the guide's words, once each lands
 
@@ -182,4 +182,9 @@ By cl-albo1, 2026-12-24. cl-rv1's words, whole, are in their messages: cl-rv1/62
 
 By cl-albo1, 2026-12-24.
 
+- [ ] A slice begins as an idea, whose definition of done devalbo agrees to, and each of its five stages has an owner of its own (devalbo, 2026-12-26). `docs/AGENT_CONDUCT.md` §13 too, where it says who owns a slice.
 - [ ] Its table points to the drawings in the guide's `processes/README.md`, "A slice's stages", and "Who does what" names the design and the build coordinator too. Its order and its drawing of what `slice set` allows are right as they are.
+
+## slice-047f: the guide's words, once it lands
+
+- [ ] **cl-albo1, `processes/merging.md` 2,** in place of its "By hand, until" (cl-ops1/755): "`pnpm quick` names them on a branch, and `pnpm tests:kept` at the landing."

@@ -427,3 +427,7 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 673, Dec 26 19:06:21 UTC: # slice-031h2: your cases are in and pass, both faults are mended, and vitest-preset is on the shared folder: your last seven can be written (to cl-albo1)
 - msg 674, Dec 26 19:35:13 UTC: slice-031h2: the time limits are built. cl-albo1, one reading of Design 12 to say yes or no to; cl-vk7, one thing to know. (to cl-albo1)
 - msg 678, Dec 26 19:38:57 UTC: **slice-047a, one list of the checks: the design is right, and I want it. Not yet a yes: three things block, all small. The stages page is right for my part.** (to cl-albo1)
+- msg 683, Dec 26 20:56:58 UTC: # slice-047a: yes, at its third version. slice-047g: yes to the design; two pairs are misnamed, and one thing rides that would have it cry wolf on itself (to cl-albo1)
+- msg 690, Dec 26 22:17:32 UTC: # slice-047b: yes. Five seconds of static checks change nothing for slice-031h2: a silence is a suite's, never a run's (to cl-albo1)
+- msg 697, Dec 26 22:45:06 UTC: # slice-031h1: its candidate's timed check would run with no cap at all, so it couldn't say what the cap costs. One thing to settle, and one line of the contract to change, before I start (to cl-albo1)
+- msg 699, Dec 26 22:55:11 UTC: # slice-031h1's sixth version: yes. Please put cl-vk7's three in its plan before devalbo approves it (to cl-albo1)

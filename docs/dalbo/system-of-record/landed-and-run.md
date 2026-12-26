@@ -570,3 +570,18 @@ echo "dalbo: end branch-031h-ops1"
 - **The commands:** the blocks of `slices/slice-023f/landing.md`, run as written, but for `| tail` on the two merges, to print less.
 - **What devalbo changed:** nothing.
 - **Outcome: done.** `0ca434c7`, on `candidate/main/2026-12-26-1-attempt-1`, 18:58 to 19:38:50, passed. Landed 19:39:07; state rows `rtmTFxti` and `LJy8jwJ4`; pushed 19:39:26.
+
+## 29. 2026-12-26 (UTC), the daily's backup: `records` committed and pushed, and four open slices' branches pushed
+
+- **Asked:** "yes", to "Do you want me to run these two blocks, committing the daily's records and pushing `records` and the four slice branches to GitHub?"
+- **The commands:** `checkpoint-1226-ops1` and `push-1226-ops1`, run by cl-ops1 as shown, but that the last `ls-remote` was cut to these branches.
+- **What devalbo changed:** nothing.
+- **Outcome: done,** 19:44:20 to 19:44:39 UTC. `records` at `d8d438f47d5039ebc26b1ad71380a5d9cf1cc9a2`, 138 files, none deleted; origin has the same, and slices 023h, 031h2, 047c and 047f's branches at the local heads. None forced.
+- **Left out:** the other clankers' documents, for cl-albo1's next checkpoint.
+
+## 30. 2026-12-26 (UTC), slice-047c: its candidate and check, then its land, state and push
+
+- **Asked:** the candidate and its check, by "i defer to you for landing decisions and combining landings/merges" (2026-12-24). The land, its state and its push: "yes", to "Once cl-rp1 confirms the commands, do you want me to land slice-047c on `main` with its install, record its state, and push `main` to origin?" cl-rp1 confirmed them in msg 639.
+- **The commands:** the blocks of `slices/slice-047c/landing.md`, run as written, but for `| tail` on the land's merge, to print less.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `597d1daa`, on `candidate/main/2026-12-26-2-attempt-1`, 20:53 to 21:09:43, passed. Landed 21:29:55; state row `9p5GuDty`; pushed 21:30:26.

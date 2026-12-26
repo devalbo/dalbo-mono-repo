@@ -3,8 +3,8 @@ const there = { file: "packages/vitest-preset/src/quick/quick.contract.ts", line
 /** What each shape of the contract beside this takes and refuses, tried by the contract check. */
 export const EXAMPLES = {
   brandNameWrittenSchema: {
-    takes: ["FileText", "PackageFolder"],
-    refuses: ["", "file text", "${name}"],
+    takes: ["FileText", "PackageFolder", "Refusal:Money", "GameStrategyName:coin-race"],
+    refuses: ["", "file text", "${name}", "fileText", "Refusal:"],
   },
   brandPlaceSchema: { takes: [here], refuses: [{ ...here, line: 0 }, { file: here.file }] },
   brandFoundSchema: { takes: [{ name: "FileText", at: here }], refuses: [{ name: "FileText" }] },

@@ -6,6 +6,7 @@ Every kind of document a slice or a clanker writes has its template here (devalb
 | ------------------------- | -------------------------------------------------------------------- | --------------------------------------------------- |
 | A slice's plan, before 40 | `docs/dalbo/plans/TEMPLATE.md` on `main`                             | `slice start` writes it                             |
 | A small slice's plan      | [plan.md](plan.md)                                                   | `slices/<slice>/plan.md`                            |
+| An idea                   | [idea.md](idea.md)                                                   | `slices/<slice>/idea.md`                            |
 | Notes                     | [notes.md](notes.md)                                                 | `slices/<slice>/notes.md`                           |
 | The design                | [design.md](design.md)                                               | `slices/<slice>/design.md`                          |
 | The contract              | [contract.md](contract.md)                                           | `slices/<slice>/contract.md`, on the slice's branch |

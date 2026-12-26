@@ -4,7 +4,7 @@ import {
   machineSettingsSchema,
   poolWorkspaceSchema,
   type workersSchema,
-} from "../../vitest-preset/src/pool/workerPool.contract.ts";
+} from "./machine.contract.ts";
 import type {
   RecordChanges,
   SharedDalboFolder,
@@ -14,7 +14,7 @@ import type {
 import { SHARED_TABLES, type Suite, suiteSchema } from "./sharedRecord.contract.ts";
 
 /**
- * slice-031h1: the heaviest suites leave some workers free. By cl-albo1, 2026-12-24, the fifth version, on slice-031h2's record. In
+ * slice-031h1: the heaviest suites leave some workers free. By cl-albo1, 2026-12-26, the sixth version, on slice-031h2's record. In
  * `packages/shared-dalbo-folder/src/`: what's here is added to that slice's two contracts, and nothing of theirs is changed but
  * `WorkersFor`'s rule, which from here is the one that never changes.
  */

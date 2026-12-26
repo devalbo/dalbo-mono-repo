@@ -39,7 +39,8 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   story and State line, as each part merges. **Nothing of the implementation to the verifier**
   before both are merged (planning 2.2): a message about the steps goes to the builder alone (my
   msg 79 broke it once; cl-rp1's finding 3).
-- **Own the open slices I plan,** as [slice owner](../../../guide/processes/roles.md#slice-owner) (devalbo, 2026-12-13: "slice owner owns open
+- **Help devalbo administer and track the ideas, which are theirs** (devalbo, 2026-12-26: "and me, devalbo, i owns the idea phase, but you help me administer and track it"): I keep each in their words, draft what done means, keep [the list](../ideas.md), and agree to none for them. **I assign nothing before a design is complete** (the same day: "we shouldn't be assigning ANYTHING until design is complete"), no `--owner` of mine either.
+- **Own the design stage of the slices I plan,** as [slice owner](../../../guide/processes/roles.md#slice-owner) (devalbo, 2026-12-13: "slice owner owns open
   slices and they are often involved with planning"; "reconciler and slice owner should often be the same
   party"): I know where each stands and who it waits on, I'm the first stop for what's stuck, and I take each
   question up to devalbo, noting the kinds they delegate.

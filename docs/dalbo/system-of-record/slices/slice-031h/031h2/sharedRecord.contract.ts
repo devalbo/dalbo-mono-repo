@@ -60,7 +60,7 @@ export const checkRunSchema = z.strictObject({
   folder: defaultBranded("CheckedFolder", z.string().min(1)).schema(),
   branch: defaultBranded("CheckedBranch", z.string().min(1)).schema().nullable(),
   /** What it checks: the commit, and 1 where something wasn't committed. Null where nobody asked git, as for a suite by itself. */
-  commit: defaultBranded("CheckedCommit", z.string().regex(/^[0-9a-f]{40}$/u))
+  commit: defaultBranded("CheckRunCommit", z.string().regex(/^[0-9a-f]{40}$/u))
     .schema()
     .nullable(),
   uncommitted: yesOrNoSchema.nullable(),
@@ -191,7 +191,7 @@ export const WHO_HAS_WHAT = "who_has_what";
 export const SHARED_VIEW = "shared.view.json";
 export const sharedViewSchema = z.strictObject({
   note: z.literal(
-    "A view of shared.sqlite, which is the record. It may be behind it: see recordChange.",
+    "A view of shared.sqlite, which is the record. Everything here, each suite's progress too, is as of recordChange: for what's so now, read the record.",
   ),
   /** The record's, as it was when this was made: the view is up to date while the record says the same. */
   recordChange: recordChangeSchema,
