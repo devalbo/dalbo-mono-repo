@@ -41,23 +41,23 @@ tests-kept: 5,980 tests at 38bcd916; since fc915822, 37 added, 1 gone, 0 moved
 
 ## Done when
 
-- [ ] A test taken out on a branch is named by `pnpm quick`, of each type there is, and where a package has fewer of any one type than `main` has, that's said first: five property tests gone beside ten unit tests more.
-- [ ] The daily says how many there are of every type in every package, then and now (devalbo: "count tests per package and per type"); a type or a kind of run added and not counted doesn't compile.
-- [ ] One that's there still but at another level, run by fewer runs, or with another `@store-setup`, is named with what it was and is: a check's made the daily's, by hand, or blocked; one moved from `integration/` to `stress/`; `@store-setup:each` made `sqlite-only`. It doesn't fail.
-- [ ] One reworded is named, and one moved to another file, as strong as it was, isn't; neither fails.
-- [ ] Two files with a test of one name, and one of the two taken out: it's gone, not moved.
-- [ ] A row taken out of a table that's written in the file, an `each`'s or an Outline's, is one fewer in `quick`.
-- [ ] `quick` takes no more than 3 s longer for it, on the largest landing since 2026-12-23.
-- [ ] `pnpm tests:kept <folder>` names every test gone since the last record, of every type, with each landing that changed its file; then writes the new record, and that commit's own, `landingTestsSchema`'s.
-- [ ] On a branch behind `main`, no test that landed since it left is named.
-- [ ] With fewer, the record is written all the same, and the next landing isn't asked about it.
-- [ ] The same tests listed in two folders: nothing moved, nothing gone.
-- [ ] Each landing has its record: its counts by package, level and first run, each test gone and each weaker, under its commit. One refused has none, and changes nothing. The daily shows each landing's.
-- [ ] The daily's own run, after the day's last landing, finds nothing moved; where it does, it says a landing wasn't recorded.
-- [ ] With no file there it finds nothing gone, and records what there is.
-- [ ] A test file that can't load, or a kept file that can't be read, exits 2, naming it, and the record is left as it was.
-- [ ] The daily's part 12 runs it, in place of its two scripts and of `tests.md`.
-- [ ] It runs in a small repo that isn't this one, as `tests:list`'s own test does.
+- [x] A test taken out on a branch is named by `pnpm quick`, of each type there is, and where a package has fewer of any one type than `main` has, that's said first: five property tests gone beside ten unit tests more. _Shown by:_ `changedTests.test.ts`, dalbo's `testsKept.test.ts`, and `pnpm quick` run with a scenario, a row and four property tests taken out; `compared.test.ts`, "five property tests gone beside ten unit tests more".
+- [x] The daily says how many there are of every type in every package, then and now (devalbo: "count tests per package and per type"); a type or a kind of run added and not counted doesn't compile. _Shown by:_ `record.test.ts`, "counts every type in every place, then and now"; a type and a run each added by hand, and neither compiled.
+- [x] One that's there still but at another level, run by fewer runs, or with another `@store-setup`, is named with what it was and is: a check's made the daily's, by hand, or blocked; one moved from `integration/` to `stress/`; `@store-setup:each` made `sqlite-only`. It doesn't fail. _Shown by:_ `weaker.test.ts`; dalbo's `testsKept.test.ts`, "where it's on fewer stores".
+- [x] One reworded is named, and one moved to another file, as strong as it was, isn't; neither fails. _Shown by:_ `changedTests.test.ts`, "one that's reworded" and "a test moved between them".
+- [x] Two files with a test of one name, and one of the two taken out: it's gone, not moved. _Shown by:_ `compared.test.ts`, "that had one of its name already hasn't taken it in: it's gone".
+- [x] A row taken out of a table that's written in the file, an `each`'s or an Outline's, is one fewer in `quick`. _Shown by:_ `written.test.ts` and `writtenInFeature.test.ts`; `changedTests.test.ts`, "ask why for a row out of a table written there".
+- [x] `quick` takes no more than 3 s longer for it, on the largest landing since 2026-12-23. _Shown by:_ Timings: 1.1 s at the most, for 335 files.
+- [x] `pnpm tests:kept <folder>` names every test gone since the last record, of every type, with each landing that changed its file; then writes the new record, and that commit's own, `landingTestsSchema`'s. _Shown by:_ dalbo's `testsKeptCommand.test.ts`, "names the test gone and the landing that took it, keeps both, and exits 0".
+- [x] On a branch behind `main`, no test that landed since it left is named. _Shown by:_ by hand, with slice-031h2 as its base, whose own tests this branch never had: none of them named.
+- [x] With fewer, the record is written all the same, and the next landing isn't asked about it. _Shown by:_ `testsKeptCommand.test.ts`, the same case, and "run once more at the same commit, finds nothing gone".
+- [x] The same tests listed in two folders: nothing moved, nothing gone. _Shown by:_ `record.test.ts`, "is the same from another folder: nothing moved, nothing gone".
+- [x] Each landing has its record: its counts by package, level and first run, each test gone and each weaker, under its commit. One refused has none, and changes nothing. The daily shows each landing's. _Shown by:_ `atLanding.test.ts`, "its own commit, the one before, its counts and what's gone"; `testsKeptCommand.test.ts`. It's run after a land, so one refused has none. The day's page is cl-ops1's.
+- [x] The daily's own run, after the day's last landing, finds nothing moved; where it does, it says a landing wasn't recorded. _Shown by:_ `testsKeptCommand.test.ts`, "finds nothing gone and leaves the landing's record", and "names a landing that went by with no record of its own"; with one landing since, by the page (What went differently).
+- [x] With no file there it finds nothing gone, and records what there is. _Shown by:_ `testsKeptCommand.test.ts`, "the first time".
+- [x] A test file that can't load, or a kept file that can't be read, exits 2, naming it, and the record is left as it was. _Shown by:_ `testsKeptCommand.test.ts`, "where it can't look".
+- [ ] The daily's part 12 runs it, in place of its two scripts and of `tests.md`. _cl-ops1's, at the landing: not ticked here._
+- [x] It runs in a small repo that isn't this one, as `tests:list`'s own test does. _Shown by:_ `testsKeptCommand.test.ts`, every case.
 
 ## Design and contracts
 
@@ -170,4 +170,5 @@ So `quick` is about a second longer for it, and the command takes as long as `te
 - **2026-12-25 (UTC), the third version:** yes to the second from cl-ops1 (725). cl-vk7 (521, 525) sent it back for two: the setup tag's value is kept, not a count of projects; and what's moved is paired one for one. What rode is in. cl-rv1's `it.skip` (647) is held by the suite's run already.
 - **2026-12-26 (UTC), an amendment as it's built:** `quick` says what's gone and doesn't fail (Design 4), by devalbo's "ok".
 - **2026-12-26 (UTC), steps 2 and 3 built, by cl-vk7:** `quick` amended, with cl-rv1's cases in; `main` in, with slice-047c; `pnpm tests:kept`, 31 s for 6,478 tests, tried on this repo and on a small one.
-- **Next:** cl-rv1's cases for `tests:kept`; the boxes and timings; then handed to cl-rp1.
+- **2026-12-26 (UTC), handed to cl-rp1:** cl-rv1's 19 cases for `tests:kept` in, 20 faults planted by them and all caught; no test taken out.
+- **Next:** cl-rp1's review; then a candidate.
