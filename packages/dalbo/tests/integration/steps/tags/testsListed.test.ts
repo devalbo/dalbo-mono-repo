@@ -13,6 +13,7 @@ import { type FilePath, filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { type Tool, type ToolArg, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 
 /**
  * DAILY-05 (slice-031e): `pnpm tests:list` says every test a real run has, an Outline and an `it.each` a row each, and
@@ -22,7 +23,10 @@ import { z } from "zod";
 const HERE = realpathSync(import.meta.dirname);
 const REPO = HERE.slice(0, HERE.indexOf("/packages/"));
 const LISTS = join(REPO, "packages/vitest-preset/bin/testsList.ts");
-const VITEST = join(REPO, "node_modules/.bin/vitest");
+const VITEST = toolSchema.parse(join(REPO, "node_modules/.bin/vitest"));
+const NODE = toolSchema.parse(process.execPath);
+const argsOf = (...args: readonly z.input<typeof toolArgSchema>[]) =>
+  z.array(toolArgSchema).parse(args);
 
 /** As pnpm gives a script its path. */
 const ENV = { ...process.env, PATH: `${dirname(VITEST)}:${process.env["PATH"] ?? ""}` };
@@ -106,11 +110,8 @@ const made = (files: FilesMade): FilePath => {
   return root;
 };
 
-const run = (
-  command: Parameters<typeof execFileSync>[0],
-  args: Parameters<typeof execFileSync>[1],
-  cwd: FilePath,
-) => String(execFileSync(command, args, { cwd, env: ENV }));
+const run = (tool: Tool, args: readonly ToolArg[], cwd: FilePath) =>
+  String(execFileSync(tool, args, { cwd, env: ENV }));
 
 /** A real run's tests of a config, each file with its own, as the list prints them. */
 const reallyRun = (root: FilePath, config: (typeof CONFIGS)[keyof typeof CONFIGS][number]) => {
@@ -118,7 +119,7 @@ const reallyRun = (root: FilePath, config: (typeof CONFIGS)[keyof typeof CONFIGS
   const at = filePathSchema.parse(join(root, dirname(config)));
   run(
     VITEST,
-    ["run", "--config", join(root, config), "--reporter=json", `--outputFile=${report}`],
+    argsOf("run", "--config", join(root, config), "--reporter=json", `--outputFile=${report}`),
     at,
   );
   return reportSchema
@@ -132,7 +133,7 @@ const reallyRun = (root: FilePath, config: (typeof CONFIGS)[keyof typeof CONFIGS
 describe("pnpm tests:list", { timeout: 60_000 }, () => {
   it("says each test a real run has, a row of an Outline or an each its own, and runs none", () => {
     const root = made(FILES);
-    const list = run(process.execPath, [LISTS, root], root).split("\n");
+    const list = run(NODE, argsOf(LISTS, root), root).split("\n");
     expect(existsSync(join(root, "ran.txt"))).toBe(false);
     const unit = CONFIGS.unit.flatMap((config) => reallyRun(root, config));
     const scenarios = CONFIGS.scenarios.flatMap((config) => reallyRun(root, config));
