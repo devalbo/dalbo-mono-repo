@@ -1,5 +1,4 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 
 /**
@@ -9,35 +8,36 @@ import { z } from "zod";
  * A value over a maximum is refused in zod's words, which name the maximum.
  */
 
-/** Text of at least one character and at most `max`, as JavaScript counts them. */
-const textUpTo = (max: number) => z.string().min(1).max(max);
+const mostSchema = counted("the most characters a text may have", z.int().positive());
 
-/** Words a person reads and dalbo never decides by (`…FreeText`), at most `max` characters. */
-const freeText = <B extends string>(name: B, max: number) =>
-  defaultBranded(name, textUpTo(max)).schema();
+/** Text of at least one character and at most `max`, as JavaScript counts them. */
+const textUpTo = (max: z.input<typeof mostSchema>) => z.string().min(1).max(mostSchema.parse(max));
 
 // ---- Ids
 
 /** A row's id: 22 base64url characters, Evolu's id format (factId.ts). */
 const ROW_ID = /^[\w-]{22}$/u;
-const rowIdOf = <B extends string>(name: B) =>
-  defaultBranded(
-    name,
-    z.string().regex(ROW_ID, `${name} is 22 letters, digits, dashes or underscores`),
-  ).schema();
+const rowId = (name: ShownWords) =>
+  z.string().regex(ROW_ID, `${name} is 22 letters, digits, dashes or underscores`);
 
 /** The id of a row of any kind, with its `RowKind` beside it. */
-export const rowIdSchema = rowIdOf("RowId");
+export const rowIdSchema = defaultBranded("RowId", rowId(shownWords("RowId"))).schema();
 export type RowId = Inferred<typeof rowIdSchema>;
-export const slikIdSchema = rowIdOf("SlikId");
+export const slikIdSchema = defaultBranded("SlikId", rowId(shownWords("SlikId"))).schema();
 export type SlikId = Inferred<typeof slikIdSchema>;
-export const runIdSchema = rowIdOf("RunId");
+export const runIdSchema = defaultBranded("RunId", rowId(shownWords("RunId"))).schema();
 export type RunId = Inferred<typeof runIdSchema>;
-export const candidateIdSchema = rowIdOf("CandidateId");
+export const candidateIdSchema = defaultBranded(
+  "CandidateId",
+  rowId(shownWords("CandidateId")),
+).schema();
 export type CandidateId = Inferred<typeof candidateIdSchema>;
-export const mergeRequestIdSchema = rowIdOf("MergeRequestId");
+export const mergeRequestIdSchema = defaultBranded(
+  "MergeRequestId",
+  rowId(shownWords("MergeRequestId")),
+).schema();
 export type MergeRequestId = Inferred<typeof mergeRequestIdSchema>;
-export const blockIdSchema = rowIdOf("BlockId");
+export const blockIdSchema = defaultBranded("BlockId", rowId(shownWords("BlockId"))).schema();
 export type BlockId = Inferred<typeof blockIdSchema>;
 
 /** The purposes a subslice can have, each writing one part of its parent's plan (Design 6). */
@@ -147,44 +147,48 @@ export type RepoName = Inferred<typeof repoNameSchema>;
 
 /** A word of a list a repo keeps (a state, a stage, a label, a measure): lowercase, digits, dashes. */
 const WORD = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
-const wordOf = <B extends string>(name: B) =>
-  defaultBranded(
-    name,
-    z.string().max(250).regex(WORD, `${name} is lowercase letters, digits and single dashes`),
-  ).schema();
+const word = (name: ShownWords) =>
+  z.string().max(250).regex(WORD, `${name} is lowercase letters, digits and single dashes`);
 
 /** A slice's state as its row holds it: a word of the repo's own list. `sliceSchema.ts` has the closed set the moves are made of. */
-export const sliceStateWordSchema = wordOf("SliceState");
+export const sliceStateWordSchema = defaultBranded(
+  "SliceState",
+  word(shownWords("SliceState")),
+).schema();
 export type SliceStateWord = Inferred<typeof sliceStateWordSchema>;
-export const stageNameSchema = wordOf("StageName");
+export const stageNameSchema = defaultBranded("StageName", word(shownWords("StageName"))).schema();
 export type StageName = Inferred<typeof stageNameSchema>;
 /** A stage every run may reach, whatever the repo's list: `line-<n>`, a command block's nth line. */
 export const LINE_STAGE = /^line-[1-9]\d*$/u;
-export const labelSchema = wordOf("Label");
+export const labelSchema = defaultBranded("Label", word(shownWords("Label"))).schema();
 export type Label = Inferred<typeof labelSchema>;
-export const measureNameSchema = wordOf("MeasureName");
+export const measureNameSchema = defaultBranded(
+  "MeasureName",
+  word(shownWords("MeasureName")),
+).schema();
 export type MeasureName = Inferred<typeof measureNameSchema>;
 /**
  * A measure dalbo takes of its own runs, whatever the repo's list (slice-033a): one refused would
  * refuse its author's next write with it, and each one after.
  */
 export const OWN_MEASURE = /^(?:folder|sqlite)-lock-(?:waited|longest-hold|refused)$/u;
-export const workflowNameSchema = wordOf("WorkflowName");
+export const workflowNameSchema = defaultBranded(
+  "WorkflowName",
+  word(shownWords("WorkflowName")),
+).schema();
 export type WorkflowName = Inferred<typeof workflowNameSchema>;
 
-/** A name with no rule but its length: a slice's, a model's, a machine's, a worktree's folder. */
-const nameUpTo = <B extends string>(name: B, max: number) =>
-  defaultBranded(name, textUpTo(max)).schema();
+// Names with no rule but their length: a slice's, a model's, a machine's, a worktree's folder.
 
-export const sliceNameSchema = nameUpTo("SliceName", 500);
+export const sliceNameSchema = defaultBranded("SliceName", textUpTo(500)).schema();
 export type SliceName = Inferred<typeof sliceNameSchema>;
-export const worktreeNameSchema = nameUpTo("WorktreeName", 250);
+export const worktreeNameSchema = defaultBranded("WorktreeName", textUpTo(250)).schema();
 export type WorktreeName = Inferred<typeof worktreeNameSchema>;
-export const modelNameSchema = nameUpTo("ModelName", 250);
+export const modelNameSchema = defaultBranded("ModelName", textUpTo(250)).schema();
 export type ModelName = Inferred<typeof modelNameSchema>;
-export const machineNameSchema = nameUpTo("MachineName", 250);
+export const machineNameSchema = defaultBranded("MachineName", textUpTo(250)).schema();
 export type MachineName = Inferred<typeof machineNameSchema>;
-export const slikNameSchema = nameUpTo("SlikName", 250);
+export const slikNameSchema = defaultBranded("SlikName", textUpTo(250)).schema();
 export type SlikName = Inferred<typeof slikNameSchema>;
 
 /** A command dalbo knows, as its catalog names it: words and spaces (`slice add`). */
@@ -229,34 +233,39 @@ export type DocLocation = Inferred<typeof docLocationSchema>;
 export const planSourceSchema = defaultBranded("PlanSource", textUpTo(2000)).schema();
 export type PlanSource = Inferred<typeof planSourceSchema>;
 
-// ---- Words
+// ---- Words: what a person reads and dalbo never decides by (`…FreeText`)
 
-export const noteFreeTextSchema = freeText("NoteFreeText", 4000);
+export const noteFreeTextSchema = defaultBranded("NoteFreeText", textUpTo(4000)).schema();
 export type NoteFreeText = Inferred<typeof noteFreeTextSchema>;
-export const becauseFreeTextSchema = freeText("BecauseFreeText", 4000);
+export const becauseFreeTextSchema = defaultBranded("BecauseFreeText", textUpTo(4000)).schema();
 export type BecauseFreeText = Inferred<typeof becauseFreeTextSchema>;
-export const stillOpenFreeTextSchema = freeText("StillOpenFreeText", 4000);
+export const stillOpenFreeTextSchema = defaultBranded("StillOpenFreeText", textUpTo(4000)).schema();
 export type StillOpenFreeText = Inferred<typeof stillOpenFreeTextSchema>;
-export const referenceFreeTextSchema = freeText("ReferenceFreeText", 4000);
+export const referenceFreeTextSchema = defaultBranded("ReferenceFreeText", textUpTo(4000)).schema();
 export type ReferenceFreeText = Inferred<typeof referenceFreeTextSchema>;
-export const commandFreeTextSchema = freeText("CommandFreeText", 8000);
+export const commandFreeTextSchema = defaultBranded("CommandFreeText", textUpTo(8000)).schema();
 
 /**
  * The most a text brand holds, read from the brand itself, so the two never drift apart (slice-012a,
  * A4; devalbo: "the brand and the size should be coupled").
  */
-export const mostOf = (schema: { readonly maxLength: number | null }): number => {
-  if (schema.maxLength === null) throw new Error("a brand with no most has none to read");
-  return schema.maxLength;
+export const mostOf = ({
+  maxLength,
+}: Pick<z.ZodString, "maxLength">): z.output<typeof mostSchema> => {
+  if (maxLength === null) throw new Error("a brand with no most has none to read");
+  return mostSchema.parse(maxLength);
 };
 export type CommandFreeText = Inferred<typeof commandFreeTextSchema>;
-export const targetsFreeTextSchema = freeText("TargetsFreeText", 8000);
+export const targetsFreeTextSchema = defaultBranded("TargetsFreeText", textUpTo(8000)).schema();
 export type TargetsFreeText = Inferred<typeof targetsFreeTextSchema>;
-export const errorFreeTextSchema = freeText("ErrorFreeText", 20_000);
+export const errorFreeTextSchema = defaultBranded("ErrorFreeText", textUpTo(20_000)).schema();
 export type ErrorFreeText = Inferred<typeof errorFreeTextSchema>;
-export const mergeMessageFreeTextSchema = freeText("MergeMessageFreeText", 20_000);
+export const mergeMessageFreeTextSchema = defaultBranded(
+  "MergeMessageFreeText",
+  textUpTo(20_000),
+).schema();
 export type MergeMessageFreeText = Inferred<typeof mergeMessageFreeTextSchema>;
-export const slikFreeTextSchema = freeText("SlikFreeText", 64_000);
+export const slikFreeTextSchema = defaultBranded("SlikFreeText", textUpTo(64_000)).schema();
 export type SlikFreeText = Inferred<typeof slikFreeTextSchema>;
 
 // ---- Times and numbers

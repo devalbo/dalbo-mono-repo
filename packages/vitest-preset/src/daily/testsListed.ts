@@ -1,19 +1,25 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { DAILY_KINDS, type KindName } from "./kinds.ts";
 
 /** Every test there is, by its kind, from the JSON reports of runs that skipped every body (slice-031e). */
 
-const words = (brand: string) => defaultBranded(brand, z.string()).schema();
+const statusSchema = defaultBranded("ReportedStatus", z.string()).schema();
+/** The repo's root, taken off each file it lists. */
+export const listedFromSchema = defaultBranded("ListedFrom", z.string().min(1)).schema();
+type ListedFrom = Inferred<typeof listedFromSchema>;
 /** What a report of Vitest's is read for. */
 export const listedReportSchema = z.object({
   testResults: z.array(
     z.object({
-      name: words("ReportedFile"),
-      status: words("ReportedFileStatus"),
-      message: words("ReportedMessage").optional(),
+      name: defaultBranded("ReportedFile", z.string()).schema(),
+      status: defaultBranded("ReportedFileStatus", z.string()).schema(),
+      message: defaultBranded("ReportedMessage", z.string()).schema().optional(),
       assertionResults: z.array(
-        z.object({ fullName: words("ReportedTest"), status: words("ReportedStatus") }),
+        z.object({
+          fullName: defaultBranded("ReportedTest", z.string()).schema(),
+          status: statusSchema,
+        }),
       ),
     }),
   ),
@@ -27,22 +33,23 @@ export interface Listed {
 }
 
 /** What's wrong with a listing: a file that didn't load has no tests in it, and a body that ran wasn't to. */
-export const listingFaults = (listed: readonly Listed[]): readonly string[] =>
-  listed.flatMap(({ kind, report }) =>
-    report.testResults.flatMap(({ name, status, message, assertionResults }) => [
-      ...(status === "failed" ? [`${kind}: ${name} didn't load: ${message ?? ""}`] : []),
-      ...assertionResults
-        .filter((test) => test.status === "passed" || test.status === "failed")
-        .map(({ fullName }) => `${kind}: ${fullName} was run`),
-    ]),
-  );
+export const listingFaults = (listed: readonly Listed[]): readonly ShownWords[] =>
+  listed
+    .flatMap(({ kind, report }) =>
+      report.testResults.flatMap(({ name, status, message, assertionResults }) => [
+        ...(status === "failed" ? [`${kind}: ${name} didn't load: ${message ?? ""}`] : []),
+        ...assertionResults
+          .filter((test) => test.status === "passed" || test.status === "failed")
+          .map(({ fullName }) => `${kind}: ${fullName} was run`),
+      ]),
+    )
+    .map((line) => shownWords(line));
 
 type Files = ListedReport["testResults"];
-const testsIn = (files: Files): number =>
-  files.reduce((sum, { assertionResults }) => sum + assertionResults.length, 0);
+const testsIn = (files: Files) => files.flatMap(({ assertionResults }) => assertionResults).length;
 
 /** A file run by several projects, as a feature is on each store set, is there once for each: how many, and of how many. */
-const headingOf = (kind: KindName | (typeof DAILY_KINDS)[number], files: Files): string => {
+const headingOf = (kind: KindName | (typeof DAILY_KINDS)[number], files: Files) => {
   const once = testsIn([...new Map(files.map((file) => [file.name, file])).values()]);
   const many = testsIn(files);
   return once === many
@@ -51,7 +58,7 @@ const headingOf = (kind: KindName | (typeof DAILY_KINDS)[number], files: Files):
 };
 
 /** A heading and a count for each kind, in the daily's order, then each file with its tests; `from` is the repo's root. */
-export const listingLines = (listed: readonly Listed[], from: string): readonly string[] =>
+export const listingLines = (listed: readonly Listed[], from: ListedFrom): readonly ShownWords[] =>
   DAILY_KINDS.flatMap((kind) => {
     const files = listed
       .filter((one) => one.kind === kind)
@@ -65,4 +72,33 @@ export const listingLines = (listed: readonly Listed[], from: string): readonly 
       ]),
       "",
     ];
-  });
+  }).map((line) => shownWords(line));
+
+/** What a check says of kinds it only loads: how many tests each has, or what's wrong, one that has none among it. */
+export const loadedSaid = (
+  kinds: readonly KindName[],
+  listed: readonly Listed[],
+): { readonly passed: boolean; readonly lines: readonly ShownWords[] } => {
+  const many = kinds.map((kind) => ({
+    kind,
+    tests: testsIn(
+      listed.filter((one) => one.kind === kind).flatMap(({ report }) => report.testResults),
+    ),
+  }));
+  const faults = [
+    ...listingFaults(listed),
+    ...many
+      .filter(({ tests }) => tests === 0)
+      .map(({ kind }) => shownWords(`${kind}: no test was found`)),
+  ];
+  return faults.length > 0
+    ? { passed: false, lines: faults.map((line) => shownWords(`✗ ${line}`)) }
+    : {
+        passed: true,
+        lines: [
+          shownWords(
+            `tests-load ✓: ${many.map(({ kind, tests }) => `${kind}, ${String(tests)} tests`).join("; ")}`,
+          ),
+        ],
+      };
+};

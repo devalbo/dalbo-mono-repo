@@ -20,6 +20,9 @@ describe("DEVCHECK-01: a check named in our code", () => {
   });
 });
 
+/** A script, or a check, as it's written in one. */
+type Name = Parameters<typeof scripted>[0];
+
 const CHECKS_YML = ".moon/tasks/checks.yml";
 
 describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
@@ -41,7 +44,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
   });
 
   it.each([
-    ["the tasks packages inherit", CHECKS_YML, "lint"],
+    ["the tasks packages inherit", CHECKS_YML, "exclusions"],
     ["a package's own", "packages/dalbo/moon.yml", "test-tags"],
     ["the root's own", "moon.yml", "secrets-scan"],
   ])("don't where a name is changed in %s, said by both its names", (_name, file, name) => {
@@ -51,14 +54,14 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
   });
 
   it("don't where every script and moon file has a new name, and the list the old", () => {
-    const files = changed(CHECKS_YML, "\n  lint:\n", "\n  linted:\n");
-    const said = saidOf(changed("package.json", ":lint ", ":linted ", files));
+    const files = changed(CHECKS_YML, "\n  exclusions:\n", "\n  excluded:\n");
+    const said = saidOf(changed("package.json", ":exclusions ", ":excluded ", files));
     for (const problem of [
-      "script-names-no-check check linted",
-      "script-names-no-check check:all linted",
-      "task-not-listed linted",
-      "no-task lint",
-      "never-run lint",
+      "script-names-no-check check excluded",
+      "script-names-no-check check:all excluded",
+      "task-not-listed excluded",
+      "no-task exclusions",
+      "never-run exclusions",
     ])
       expect(said).toContain(problem);
   });
@@ -106,7 +109,7 @@ describe("DEVCHECK-02: a name that's only added, or only looks like one", () => 
 });
 
 /** A check taken out of the scripts named. */
-const without = (check: string, ...scripts: readonly string[]) =>
+const without = (check: Name, ...scripts: readonly Name[]) =>
   scripts.reduce(
     (files, name) => scripted(name, (was) => was.replace(` :${check} `, " "), files),
     OURS,
@@ -124,7 +127,7 @@ describe("DEVCHECK-03: a check no script runs", () => {
   });
 });
 
-const put = (check: string, all: string) =>
+const put = (check: Name, all: Name) =>
   scripted(
     "check:all",
     (was) => was.replace(" :scenarios-whole ", all),

@@ -26,13 +26,15 @@ const VITEST = join(REPO, "node_modules/.bin/vitest");
 /** As pnpm gives a script its path. */
 const ENV = { ...process.env, PATH: `${dirname(VITEST)}:${process.env["PATH"] ?? ""}` };
 
-const words = (brand: string) => defaultBranded(brand, z.string()).schema();
 const reportSchema = z.object({
   testResults: z.array(
     z.object({
-      name: words("ReportedFile"),
+      name: defaultBranded("ListedFile", z.string()).schema(),
       assertionResults: z.array(
-        z.object({ fullName: words("ReportedTest"), status: words("ReportedStatus") }),
+        z.object({
+          fullName: defaultBranded("ListedTest", z.string()).schema(),
+          status: defaultBranded("ListedStatus", z.string()).schema(),
+        }),
       ),
     }),
   ),
@@ -66,7 +68,9 @@ const STEPS = `import { Given } from "quickpickle";
 import { ran } from "./ran.ts";
 Given("it's run", ran);
 `;
-const FILES: Readonly<Record<string, string>> = {
+type Path = Parameters<typeof join>[0];
+type FilesMade = Readonly<Record<Path, Parameters<typeof writeFileSync>[1]>>;
+const FILES: FilesMade = {
   "package.json": `{ "type": "module" }`,
   "packages/one/ran.ts": RAN,
   "packages/one/vitest.config.ts": `export default { test: { include: ["*.test.ts"] } };`,
@@ -84,7 +88,7 @@ const CONFIGS = {
   scenarios: ["packages/two/vitest.scenarios.config.ts"],
 } as const;
 
-const made = (files: Readonly<Record<string, string>>): string => {
+const made = (files: FilesMade): Path => {
   const root = realpathSync(tempFolder("dalbo-tests-listed-"));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -100,11 +104,11 @@ const made = (files: Readonly<Record<string, string>>): string => {
   return root;
 };
 
-const run = (command: string, args: readonly string[], cwd: string): string =>
+const run = (command: Path, args: readonly Path[], cwd: Path) =>
   execFileSync(command, args, { cwd, encoding: "utf8", env: ENV });
 
 /** A real run's tests of a config, each file with its own, as the list prints them. */
-const reallyRun = (root: string, config: string): readonly string[] => {
+const reallyRun = (root: Path, config: Path) => {
   const report = join(root, `${config.replaceAll("/", "-")}.json`);
   const at = join(root, dirname(config));
   run(
