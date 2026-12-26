@@ -34,6 +34,7 @@
     "store-evolu",
     "store-json",
     "store-sqlite",
+    "store-tests",
     "vitest-preset"
   ],
   "integration": ["dalbo", "lint", "store-tests"],
@@ -50,6 +51,7 @@
     "store-evolu",
     "store-json",
     "store-sqlite",
+    "store-tests",
     "vitest-preset"
   ],
   "format": ["root"],
@@ -61,6 +63,7 @@
   "code-smells": ["root"],
   "doc-links": ["root"],
   "closed-sets-spelled-once": ["root"],
+  "config-by-convention": ["root"],
   "brand-names": ["root"],
   "tests-load": ["root"],
   "switched-off-checks": ["root"],

@@ -51,7 +51,7 @@ type Ended = Extract<Fact, { readonly type: "runEnded" }>;
 
 /** Whether the scrubber would change a text judged by its shape alone. */
 const textChanges = (text: CommandLine | Ran["invokedBecause"] | Ended["errorMessage"]): boolean =>
-  text !== null && scrubText(text) !== text;
+  text !== null && !Object.is(scrubText(text), text);
 
 /** Whether it would change a line kept whole (`commandTyped`, `resolvedToCommand`), judged as its program's. */
 const lineChanges = (text: Ran["commandTyped"] | Ran["resolvedToCommand"]): boolean => {

@@ -63,8 +63,8 @@ describe("where each check runs, by its file", () => {
     ]);
     const text = `${OURS[FACTS] ?? ""}tasks:\n  seams:\n    command: "vitest"\n`;
     expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(["runs-elsewhere seams facts new"]);
-    expect(saidOf(changed("packages/store-tests/moon.yml", '"exclusions", ', ""))).toEqual([
-      "runs-elsewhere exclusions store-tests new",
+    expect(saidOf(changed("packages/store-tests/moon.yml", '"contract", ', ""))).toEqual([
+      "runs-elsewhere contract store-tests new",
     ]);
   });
 

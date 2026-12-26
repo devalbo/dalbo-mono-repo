@@ -1,0 +1,117 @@
+/** From bfg-mono-repo's tooling/scripts/tests/packages/conventionWorkspaces.ts at 7ce6e0de0. */
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { filePathSchema } from "dalbo-facts";
+import { type ConventionPorts, configConventionsRun } from "#src/convention/conventionCommand.ts";
+import {
+  type PackageTask,
+  packageTaskSchema,
+  type TaskRunner,
+} from "#src/convention/conventions.contract.ts";
+import { repoOf } from "#tests/helpers/repoOf.ts";
+
+/** Made-up repos config-by-convention is run over, by names that are no repo of ours: its settings, its shared files and its packages. */
+
+/** A path or a text as a test writes it. */
+type Written = Parameters<typeof shownWords>[0];
+/** What a JSON file has in it here: none has a number. */
+export interface Json {
+  readonly [key: Written]: Written | boolean | null | Json | readonly (Written | Json)[];
+}
+export type Files = Readonly<Record<Written, ShownWords | null>>;
+
+export const file = (path: Written, text: Json): Files => ({
+  [path]: shownWords(JSON.stringify(text)),
+});
+
+/** A tsconfig.json as every package of the made-up repo has it. */
+export const KEPT = { extends: "../../shared.json", include: ["src"] };
+
+/** A package at `folder`: its package.json and its tsconfig.json. */
+export const packageAt = (folder: Written, tsconfig: Json = KEPT): Files => ({
+  ...file(shownWords(`${folder}/package.json`), { name: `@t/${folder.split("/").at(-1) ?? ""}` }),
+  ...file(shownWords(`${folder}/tsconfig.json`), tsconfig),
+});
+
+const SETTINGS: Json = {
+  tsconfigs: ["shared.json"],
+  include: ["src"],
+  sharedTasks: [
+    { task: "types", in: "every" },
+    { task: "slow", in: "some" },
+  ],
+  tests: [{ folder: "tests/slow", by: "slow" }],
+  testFilesEnd: ".test.ts",
+};
+
+/** The settings file, `changed` in place of what's there. */
+export const settings = (changed: Json = {}): Files =>
+  file("config-conventions.json", { ...SETTINGS, ...changed });
+
+/** Three packages set up alike, in folders of two depths. */
+export const ALIKE: Files = {
+  ...settings(),
+  ...file("shared.json", { compilerOptions: { strict: true, target: "ES2025", lib: ["ES2025"] } }),
+  "pnpm-workspace.yaml": shownWords("packages:\n  - tools/*\n  - apps/one\n"),
+  ...packageAt("tools/saw"),
+  ...packageAt("tools/file"),
+  ...packageAt("apps/one"),
+};
+
+export const runs = (
+  folder: Written,
+  task: "types" | "slow" | "other",
+  line = "check .",
+): PackageTask => packageTaskSchema.parse({ folder, task, runs: line });
+
+export const TASKS = [
+  runs("tools/saw", "types"),
+  runs("tools/file", "types"),
+  runs("apps/one", "types"),
+  runs("tools/saw", "slow", "slow ."),
+];
+
+/** A runner in memory: in every repo, or in none, and what it's told each package runs; null where it can't be asked. */
+export const runnerOf = (
+  tasks: readonly PackageTask[] | null,
+  is: "here" | "elsewhere" = "here",
+): TaskRunner => ({
+  isIn: () => is === "here",
+  tasksIn: () => {
+    if (tasks === null) throw new Error("planted: it can't be asked");
+    return tasks;
+  },
+});
+
+/** The approved list's file, and what each row of it has besides. */
+export const LIST = "config-conventions.approved.json";
+export const GIVEN = { why: "a test's", approvedBy: "a test" };
+export const listed = (...rows: readonly Json[]) =>
+  file(LIST, { rows: rows.map((row) => ({ ...row, ...GIVEN })) });
+export const LOOSE = {
+  ...ALIKE,
+  ...packageAt("tools/saw", {
+    extends: "../../shared.json",
+    include: ["src"],
+    compilerOptions: { strict: false },
+  }),
+};
+export const OTHERWISE = runnerOf([...TASKS.slice(1), runs("tools/saw", "types", "check src")]);
+
+/** A list as it's written. */
+export const listText = (...rows: readonly Json[]) => `${JSON.stringify({ rows }, null, 2)}\n`;
+
+/** The command over `files`, what it wrote kept. */
+export const conventionsOver = (files: Files, runner: TaskRunner = runnerOf(TASKS)) => {
+  const written: Parameters<ConventionPorts["writeList"]>[1][] = [];
+  const run = (...argv: Parameters<typeof configConventionsRun>[0]) =>
+    configConventionsRun(argv, {
+      portsAt: repoOf(files),
+      runners: [{ name: shownWords("planted"), runner }],
+      writeList: (_root, text) => {
+        written.push(text);
+      },
+    });
+  return { run, written };
+};
+
+export const at = (path: Written) => filePathSchema.parse(path);

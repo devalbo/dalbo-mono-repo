@@ -7,7 +7,7 @@ import {
 
 /** What a run is told of the tests written off, the run stood in (src/expected/writtenOff.ts; slice-040, OFF-05). */
 
-const NO_FILTER = { testNamePattern: undefined, tagsFilter: undefined };
+const NO_FILTER = {};
 
 describe("what a run was asked for", () => {
   it.each([

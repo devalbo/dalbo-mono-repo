@@ -1,9 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "types": ["node"],
-    "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true
-  },
-  "include": ["bin", "src", "shared-test", "tests", "vitest.config.ts"]
+  "include": ["src", "bin", "shared-test", "tests", "*.config.ts"]
 }

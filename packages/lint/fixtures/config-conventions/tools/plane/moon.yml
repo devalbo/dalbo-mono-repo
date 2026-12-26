@@ -1,0 +1,4 @@
+layer: "library"
+workspace:
+  inheritedTasks:
+    exclude: ["types"]

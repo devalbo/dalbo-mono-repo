@@ -1,0 +1,65 @@
+{
+  "projects": [
+    {
+      "id": "file",
+      "source": "tools/file",
+      "tasks": {
+        "types": {
+          "command": "check",
+          "args": ["--all", "."],
+          "options": {
+            "allowFailure": true,
+            "expectFailure": false,
+            "retryCount": 0,
+            "runInCI": true
+          }
+        }
+      }
+    },
+    {
+      "id": "plane",
+      "source": "tools/plane"
+    },
+    {
+      "id": "saw",
+      "source": "tools/saw",
+      "tasks": {
+        "types": {
+          "command": "check",
+          "args": ["--all", "."],
+          "options": {
+            "allowFailure": false,
+            "expectFailure": false,
+            "retryCount": 0,
+            "runInCI": true
+          }
+        }
+      }
+    },
+    {
+      "id": "shop",
+      "source": "apps/web/shop",
+      "tasks": {
+        "slow": {
+          "command": "slow",
+          "options": {
+            "allowFailure": false,
+            "expectFailure": false,
+            "retryCount": 0,
+            "runInCI": true
+          }
+        },
+        "types": {
+          "command": "check",
+          "args": ["--all", "."],
+          "options": {
+            "allowFailure": false,
+            "expectFailure": false,
+            "retryCount": 0,
+            "runInCI": true
+          }
+        }
+      }
+    }
+  ]
+}
