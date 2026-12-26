@@ -24,7 +24,7 @@ const WHERE = [
   ":(glob)docs/dalbo/features/**/*.feature",
 ];
 
-const gitWordsSchema = z.array(defaultBranded("GitWord", z.string()).schema());
+const gitWordsSchema = z.array(defaultBranded("GitWordForKept", z.string()).schema());
 type Words = Readonly<z.input<typeof gitWordsSchema>>;
 /** What git gives, asked to be told of `lines` where it reads some. */
 const git = (words: Words, lines: Words = []) =>

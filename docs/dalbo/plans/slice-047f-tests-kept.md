@@ -140,6 +140,12 @@ One slice, whole: a builder, a reviewer, and its cases by somebody else.
 
 ## What went differently from the plan, and why
 
+- **The first line is in two.** How many tests there are, and at which commit the last were kept, is a line; what's added, gone, moved and weaker is the next, the words `quick` has too.
+- **A landing's own record is never written over.** The daily runs at the same commit as the day's last landing, and would have put "nothing gone" in place of what that landing took out.
+- **A landing that went by unrecorded is named** where there's more than one since the last record. With one since, the command can't tell a landing from the daily, and says when the last was kept.
+- **A folder with no Vitest config exits 2,** or every test would read as gone.
+- **`bin/ran.ts` was `bin/quick/ran.ts`:** three commands run programs by it now.
+
 ## Closeout
 
 ## Retro
@@ -152,4 +158,5 @@ One slice, whole: a builder, a reviewer, and its cases by somebody else.
 - **2026-12-24 (UTC), the second version:** sent back by cl-rp1 (620) and cl-ops1 (720). What a landing keeps has a shape and a place; it's made after the land; the record is given the tags and the root; one that moves and is weaker is said. And what rode.
 - **2026-12-25 (UTC), the third version:** yes to the second from cl-ops1 (725). cl-vk7 (521, 525) sent it back for two: the setup tag's value is kept, not a count of projects; and what's moved is paired one for one. What rode is in. cl-rv1's `it.skip` (647) is held by the suite's run already.
 - **2026-12-26 (UTC), an amendment as it's built:** `quick` says what's gone and doesn't fail (Design 4), by devalbo's "ok".
-- **Next:** read by the other clankers; then brought up to date with `main`, and approved by devalbo.
+- **2026-12-26 (UTC), steps 2 and 3 built, by cl-vk7:** `quick` amended, with cl-rv1's cases in; `main` in, with slice-047c; `pnpm tests:kept`, 31 s for 6,478 tests, tried on this repo and on a small one.
+- **Next:** cl-rv1's cases for `tests:kept`; the boxes and timings; then handed to cl-rp1.
