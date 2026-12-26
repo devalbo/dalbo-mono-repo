@@ -115,6 +115,7 @@ export const withItsScripts = (): MadeUpRepo & { readonly standIns: FolderPath }
   const tags = join(repo.root, "packages", "dalbo", "tests", "tags");
   mkdirSync(tags, { recursive: true });
   writeFileSync(join(tags, "spans.ts"), `process.stdout.write("{}");\n`);
+  writeFileSync(join(tags, "testsKept.ts"), `process.stdout.write("no test gone");\n`);
   const standIns = folderPathSchema.parse(join(repo.root, "stand-ins"));
   mkdirSync(standIns);
   writeFileSync(join(standIns, "git"), STAND_IN_GIT, { mode: 0o755 });
