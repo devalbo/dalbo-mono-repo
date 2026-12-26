@@ -51,15 +51,22 @@ const told = (): Writable => {
   return program.stdin;
 };
 
-/** `child`, which is ended if this process goes before it does. One that never started is as it was. */
+/** One line, to the program that ends what's left. */
+type Tell = (line: z.input<typeof lineSchema>) => void;
+const tellIt: Tell = (line) => {
+  told().write(`${line}\n`);
+};
+
+/** `child`, which is ended if this process goes before it does. One that never started is as it was. `tell` is a test's to give. */
 export const endsWithSuite = <Child extends Pick<ChildProcess, "pid" | "once">>(
   child: Child,
+  tell: Tell = tellIt,
 ): Child => {
   const { pid } = child;
   if (pid === undefined) return child;
-  told().write(`started ${pid}\n`);
+  tell(`started ${pid}`);
   child.once("exit", () => {
-    told().write(`ended ${pid}\n`);
+    tell(`ended ${pid}`);
   });
   return child;
 };

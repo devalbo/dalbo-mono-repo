@@ -94,6 +94,21 @@ describe("a program given to it", () => {
     expect(given.map((one) => one.exitCode)).toEqual([0, 3]);
   });
 
+  it("is told of as it starts, and again as it ends", { timeout: PROGRAM_LIMIT_MS }, async () => {
+    // Arrange
+    const tell = vi.fn<NonNullable<Parameters<typeof endsWithSuite>[1]>>();
+    const child = spawn(process.execPath, ["-e", ""], { stdio: "ignore" });
+
+    // Act
+    endsWithSuite(child, tell);
+    const asItStarts = tell.mock.calls.length;
+    await once(child, "exit");
+
+    // Assert: or its number, by then another program's, is what's killed once the suite goes.
+    expect(asItStarts).toBe(1);
+    expect(tell.mock.calls).toEqual([[`started ${child.pid}`], [`ended ${child.pid}`]]);
+  });
+
   it("is as it was where it never started", () => {
     // Arrange
     const never = { pid: undefined, once: vi.fn<ReturnType<typeof spawn>["once"]>() };
