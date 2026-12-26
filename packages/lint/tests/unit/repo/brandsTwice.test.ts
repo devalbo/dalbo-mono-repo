@@ -1,7 +1,11 @@
 import { repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { brandNameWrittenSchema, brandPlaceSchema } from "#src/repo/brandNames.contract.ts";
+import {
+  brandNameWrittenSchema,
+  brandPlaceSchema,
+  brandTwiceSchema,
+} from "#src/repo/brandNames.contract.ts";
 import { brandsTwice } from "#src/repo/brandNames.ts";
 
 /** The names two files define (slice-047c, Design 1). By cl-rv1, from the contract. */
@@ -78,5 +82,21 @@ describe("the names two files define, said", () => {
         ]),
       ),
     ).toStrictEqual([]);
+  });
+});
+
+describe("a name in two files, as the contract has it", () => {
+  it.each([
+    { places: "two files", second: { file: PRESET, line: 2 }, taken: true },
+    { places: "two lines of one", second: { file: FACTS, line: 2 }, taken: false },
+  ])("is $places: $taken", ({ second, taken }) => {
+    // Act
+    const { success } = brandTwiceSchema.safeParse({
+      name: "FileText",
+      places: [{ file: FACTS, line: 1 }, second],
+    });
+
+    // Assert
+    expect(success).toBe(taken);
   });
 });

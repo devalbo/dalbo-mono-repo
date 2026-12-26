@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandNamesRun } from "#src/repo/brandNames.ts";
+import { BRAND_NAMES_USAGE, brandNamesRun } from "#src/repo/brandNamesRun.ts";
 import { repoOf } from "#tests/helpers/repoOf.ts";
 
 /** brand-names over every package's files (slice-047c, Design 1). By cl-rv1, from the plan and the contract. */
@@ -114,5 +114,13 @@ describe("brand-names, refusing to judge", () => {
     // Assert
     expect(passed).toBe(false);
     expect(lines.join("\n")).toContain(says);
+  });
+
+  it("gives its usage for more than one root", () => {
+    // Act
+    const report = brandNamesRun([".", "more"], repoOf({}));
+
+    // Assert
+    expect(report).toStrictEqual({ passed: false, lines: [BRAND_NAMES_USAGE] });
   });
 });

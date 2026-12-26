@@ -56,7 +56,7 @@ describe("the brands a file defines", () => {
     );
 
     // Assert
-    expect(brands.found).toStrictEqual(
+    expect(brands?.found).toStrictEqual(
       foundSchema.parse([
         ["RegistryTestClash", FILE, 1],
         ["RegistryTestClash", FILE, 2],
@@ -77,8 +77,8 @@ describe("the brands a file defines in the midst of its code", () => {
     );
 
     // Assert
-    expect(brands.found).toHaveLength(2);
-    expect(brands.found).toStrictEqual(
+    expect(brands?.found).toHaveLength(2);
+    expect(brands?.found).toStrictEqual(
       expect.arrayContaining(
         foundSchema.parse([
           ["Outer", FILE, 2],
@@ -96,6 +96,11 @@ describe("what isn't a brand a file defines", () => {
     { what: "a string", text: `const text = 'defaultBranded("FileText", z.string())';` },
     { what: "a template", text: 'const text = `defaultBranded("FileText", z.string())`;' },
     { what: "a name in a registry of its own", text: 'branded("Answer", z.string(), registry);' },
+    {
+      what: "another function of a module's",
+      text: 'z["string"](); brands.branded("Answer", text);',
+    },
+    { what: "a call of what a call gives", text: 'made("one")("Answer", text);' },
     { what: "a family's name", text: 'familyBranded("Answer", z.string());' },
     { what: "the function, passed on and not called", text: "const make = defaultBranded;" },
     { what: "the function's own definition", text: "const defaultBranded = (name, schema) => 1;" },
@@ -103,6 +108,59 @@ describe("what isn't a brand a file defines", () => {
   ])("is $what", ({ text }) => {
     // Act, Assert
     expect(brandsIn(FILE, linesSchema.parse([text]))).toStrictEqual({ found: [], unnamed: [] });
+  });
+});
+
+describe("`defaultBranded` by another way to it", () => {
+  it.each([
+    {
+      what: "imported by another name",
+      lines: [
+        'import { defaultBranded as made } from "dalbo-brands";',
+        'made("FileText", z.string());',
+      ],
+    },
+    {
+      what: "called on the module",
+      lines: [
+        'import * as brands from "dalbo-brands";',
+        'brands.defaultBranded("FileText", text);',
+      ],
+    },
+    {
+      what: "given a template with nothing to fill in",
+      lines: ["", "defaultBranded(`FileText`);"],
+    },
+  ])("is found, $what", ({ lines }) => {
+    // Act
+    const brands = brandsIn(FILE, linesSchema.parse(lines));
+
+    // Assert
+    expect(brands).toStrictEqual({
+      found: foundSchema.parse([["FileText", FILE, 2]]),
+      unnamed: [],
+    });
+  });
+
+  it("is told from another function's import by another name", () => {
+    // Act
+    const brands = brandsIn(
+      FILE,
+      linesSchema.parse([
+        'import { branded as made } from "dalbo-brands";',
+        'made("Answer", text);',
+      ]),
+    );
+
+    // Assert
+    expect(brands).toStrictEqual({ found: [], unnamed: [] });
+  });
+});
+
+describe("a file that doesn't parse", () => {
+  it("gives null, and not a file with no names", () => {
+    // Act, Assert
+    expect(brandsIn(FILE, linesSchema.parse(["const = ;"]))).toBeNull();
   });
 });
 
@@ -114,6 +172,7 @@ describe("a brand's name that isn't written out", () => {
       what: "a template with a part to fill in",
       call: "defaultBranded(`${name}Text`, z.string())",
     },
+    { what: "one that begins with text", call: "defaultBranded(`File${name}`, z.string())" },
     { what: "two joined", call: 'defaultBranded("File" + kind, z.string())' },
     { what: "one of two", call: 'defaultBranded(short ? "Id" : "LongId", z.string())' },
     { what: "a call's answer", call: 'defaultBranded(nameOf("x"), z.string())' },
