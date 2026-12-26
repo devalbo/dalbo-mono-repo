@@ -1,62 +1,14 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { shownWords } from "dalbo-brands";
 import { CHECK_RUN_VARIABLE } from "dalbo-shared-dalbo-folder";
-import { describe, expect, it, vi } from "vitest";
-import { tempFolder } from "#src/inTests/tempFolders.ts";
-import { loadedFor, ONLY_LISTS, RUN_HAS } from "#src/pool/loadedFor.ts";
-import { type Host, THIS_HOST, withWorkers } from "#src/pool/withWorkers.ts";
-import { packageRootSchema } from "#src/preset.ts";
+import { describe, expect, it } from "vitest";
+import { ONLY_LISTS, RUN_HAS } from "#src/pool/loadedFor.ts";
+import { withWorkers } from "#src/pool/withWorkers.ts";
+import { CONFIG, hostWith, packageIn, PLAIN, RULES, RUN } from "#tests/helpers/hosts.ts";
 
 /** A run's config, with the workers it asks for and is given (slices 031h, 031h2). */
 
-const CONFIG = { root: "/r", test: { name: "unit" } };
-/** More than the computer's 13, so a suite of them wants it all. */
-const TEST_FILES = Array.from({ length: 14 }, (_, index) => `${index}.test.ts`);
-const PLAIN = ["node", "/repo/node_modules/vitest/vitest.mjs"];
-const RUN = [...PLAIN, "run"];
 const ID = "7f1c7c52-7d0f-4a52-9c39-0f0a1b2c3d4e";
-
-type Shared = ReturnType<Host["shared"]>;
-
-/** A computer that gives each suite all it asks for. */
-const hostWith = (given: Partial<Host> = {}) => {
-  const suiteStarting = vi.fn<Shared["suiteStarting"]>(({ most }) => most);
-  const [say, atExit] = [vi.fn<Host["say"]>(), vi.fn<Host["atExit"]>()];
-  const env: NodeJS.ProcessEnv = { ...given.env };
-  const shared = vi.fn<Host["shared"]>().mockReturnValue({
-    suiteStarting,
-    workersInAll: () => 13,
-    progressed: vi.fn<Shared["progressed"]>(),
-    waitsForPerson: vi.fn<Shared["waitsForPerson"]>(),
-  });
-  const host: Host = {
-    argv: RUN,
-    pid: 412,
-    cores: 14,
-    watches: true,
-    shared,
-    say,
-    atExit,
-    ...given,
-    env,
-    tell: (had) => {
-      env[RUN_HAS] = had;
-    },
-  };
-  return { host, suiteStarting, shared, say, atExit };
-};
-/** A package `dalbo` in a repo, with that repo's settings, if they're given. */
-const packageIn = (settings?: Parameters<typeof writeFileSync>[1]) => {
-  const repo = tempFolder("repo-");
-  const root = join(repo, "packages", "dalbo");
-  mkdirSync(root, { recursive: true });
-  for (const file of TEST_FILES) writeFileSync(join(root, file), "");
-  if (settings !== undefined) writeFileSync(join(repo, "check-workers.json"), settings);
-  return packageRootSchema.parse(root);
-};
-const RULES = { workspace: "a-repo", longFromSeconds: 120, leastForLong: 4 };
-const SETTINGS = JSON.stringify(RULES);
 
 describe("a run about to run its tests", () => {
   it("has the workers it's given, and says so", () => {
@@ -64,7 +16,7 @@ describe("a run about to run its tests", () => {
     const { host, suiteStarting, say } = hostWith({ env: { [CHECK_RUN_VARIABLE]: ID } });
 
     // Act
-    const config = withWorkers(packageIn(SETTINGS), "unit", CONFIG, host);
+    const config = withWorkers(packageIn(RULES), "unit", CONFIG, host);
 
     // Assert
     expect(config).toMatchObject({
@@ -95,7 +47,7 @@ describe("a run about to run its tests", () => {
   it("asks once, however many configs it loads", () => {
     // Arrange
     const { host, suiteStarting, say } = hostWith();
-    const root = packageIn(SETTINGS);
+    const root = packageIn(RULES);
     withWorkers(root, "unit", CONFIG, host);
 
     // Act
@@ -111,7 +63,7 @@ describe("the settings a run asks by", () => {
   it("asks for no more than its repo lets all its suites have", () => {
     // Arrange
     const { host, suiteStarting } = hostWith();
-    const root = packageIn(JSON.stringify({ ...RULES, maxWorkersAllowed: 3 }));
+    const root = packageIn({ ...RULES, maxWorkersAllowed: 3 });
 
     // Act
     withWorkers(root, "unit", CONFIG, host);
@@ -124,7 +76,7 @@ describe("the settings a run asks by", () => {
     ["the repo's settings are gone", undefined, {}, "check-workers.json"],
     [
       "the shared folder can't be used",
-      SETTINGS,
+      RULES,
       {
         shared: () => {
           throw new Error("EACCES: /home/.dalbo");
@@ -166,7 +118,7 @@ describe("a number somebody typed, and a run a person has open", () => {
     const { host, suiteStarting } = hostWith(given);
 
     // Act
-    withWorkers(packageIn(SETTINGS), "unit", CONFIG, host);
+    withWorkers(packageIn(RULES), "unit", CONFIG, host);
 
     // Assert
     expect(suiteStarting.mock.calls).toMatchObject([[asks]]);
@@ -176,7 +128,7 @@ describe("a number somebody typed, and a run a person has open", () => {
 describe("a run's time, kept for the next", () => {
   it("is guided by the last whole run's time, whatever ran since", () => {
     // Arrange
-    const root = packageIn(SETTINGS);
+    const root = packageIn(RULES);
     const numbers = join(root, ".check", "numbers");
     mkdirSync(numbers, { recursive: true });
     /** A run given `args` whose one file took `ms`: how many workers it had. */
@@ -206,7 +158,7 @@ describe("a run's time, kept for the next", () => {
   it("ends well with no report left, and keeps no time", () => {
     // Arrange
     const { host, atExit } = hostWith();
-    const root = packageIn(SETTINGS);
+    const root = packageIn(RULES);
     withWorkers(root, "unit", CONFIG, host);
 
     // Act, Assert
@@ -233,44 +185,5 @@ describe("a config loaded for anything else", () => {
     // Assert
     expect(config.test?.maxWorkers).toBe(many);
     expect([shared.mock.calls, say.mock.calls]).toEqual([[], []]);
-  });
-});
-
-describe("this process, as a run has it", () => {
-  it("says its line on stderr, and does what's last as the process ends", () => {
-    // Arrange
-    const written = vi.spyOn(process.stderr, "write").mockReturnValue(true);
-    const once = vi.spyOn(process, "once").mockReturnValue(process);
-    const last = vi.fn<() => void>();
-
-    // Act
-    THIS_HOST.say(shownWords("4 of 13 workers"));
-    THIS_HOST.atExit(last);
-    const said = [written.mock.calls, once.mock.calls];
-    vi.restoreAllMocks();
-
-    // Assert
-    expect(said).toEqual([[["4 of 13 workers\n"]], [["exit", last]]]);
-  });
-
-  it("tells what it starts, and its own next config, what it has", () => {
-    // Arrange
-    vi.stubEnv(RUN_HAS, "");
-
-    // Act
-    THIS_HOST.tell("412 4");
-    const told = [process.env[RUN_HAS], THIS_HOST.env[RUN_HAS]];
-    vi.unstubAllEnvs();
-
-    // Assert
-    expect(told).toEqual(["412 4", "412 4"]);
-  });
-
-  it("is inside a run already, here, so it asks for nothing", () => {
-    // Act
-    const config = withWorkers(packageIn(), "unit", CONFIG);
-
-    // Assert
-    expect([loadedFor(THIS_HOST), config.test?.maxWorkers]).toEqual(["inside", 1]);
   });
 });

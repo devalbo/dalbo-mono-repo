@@ -7,8 +7,21 @@ import { LIMIT, orderRun, startsAmidShortOnes } from "#tests/helpers/cases/order
 /** cl-rp1's cases 9, 10 and 12 of slice-031h2: thousands of made-up orders, and three faults that they catch. */
 
 const ORDERS = numbers(1, 2000);
-const faultsOf = (decide: WorkersFor, orders = ORDERS) =>
+const faultsOf = (decide: WorkersFor, orders: typeof ORDERS) =>
   orders.flatMap((order) => orderRun(decide, order).faults.map((each) => ({ ...each, order })));
+
+/** Each part a test of its own, so on a busy computer none is long and each says it's done. */
+const PARTS = numbers(0, 9);
+const partOf = (part: (typeof PARTS)[number]) =>
+  ORDERS.slice((part * ORDERS.length) / PARTS.length, ((part + 1) * ORDERS.length) / PARTS.length);
+
+/** An order as `workersFor` has it run, kept, since both of its cases look at the same ones. */
+const kept = new Map<(typeof ORDERS)[number], ReturnType<typeof orderRun>>();
+const ranOf = (order: (typeof ORDERS)[number]) => {
+  const ran = kept.get(order) ?? orderRun(workersFor, order);
+  kept.set(order, ran);
+  return ran;
+};
 
 /** The rows as they'd be read by a decision that doesn't look at one thing of them. */
 const queueUnread: WorkersFor = (suite, running, _queue, limits) =>
@@ -27,20 +40,30 @@ const ownLimitUnread: WorkersFor = (suite, running, queue, limits) =>
   workersFor({ ...suite, workspaceMost: null }, running, queue, limits);
 
 describe("9 and 10: made-up orders", () => {
-  it("never pass a limit or give one out twice, and leave nobody waiting", () => {
-    // Arrange
-    const orders = ORDERS;
-
-    // Act
-    const faults = faultsOf(workersFor, orders);
-
-    // Assert
-    expect(faults).toEqual([]);
+  it("are in parts that leave none out", () => {
+    // Act, Assert
+    expect(PARTS.flatMap((part) => partOf(part))).toEqual(ORDERS);
   });
+
+  it.each(PARTS)(
+    "never pass a limit or give one out twice, and leave nobody waiting: part %i",
+    (part) => {
+      // Arrange
+      const orders = partOf(part);
+
+      // Act
+      const faults = orders.flatMap((order) =>
+        ranOf(order).faults.map((each) => ({ ...each, order })),
+      );
+
+      // Assert
+      expect(faults).toEqual([]);
+    },
+  );
 
   it("have some refused and some left open, so both are really tried", () => {
     // Arrange
-    const ran = ORDERS.map((order) => orderRun(workersFor, order));
+    const ran = ORDERS.map((order) => ranOf(order));
 
     // Act
     const [refused, open] = [

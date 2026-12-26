@@ -71,8 +71,13 @@ const kept: typeof keepUsual = (...run) => {
   }
 };
 
-/** What's run: a package's tests of a kind, by a config. */
+/** What's run: tests of a kind, by a config. */
 interface Suite {
+  /** The repo's root, where its settings are. */
+  readonly repo: ReturnType<typeof dirname>;
+  /** What the record calls it: the package's folder's name. */
+  readonly name: SuiteStarting["package"];
+  /** The package's folder, or the repo's own for a run of every package. */
   readonly root: PackageRoot;
   readonly kind: TestKind;
   readonly config: ViteUserConfig;
@@ -81,8 +86,8 @@ interface Suite {
 const ONE: Asked = { want: 1, least: 1, patience: 0 };
 
 /** What the suite asks for. A number somebody typed is that many or none; a run a person has open asks for one. */
-const askedFor = ({ root, kind, config }: Suite, host: Host): SuiteStarting => {
-  const rules = checkWorkersIn(dirname(dirname(root)));
+const askedFor = ({ repo, name, root, kind, config }: Suite, host: Host): SuiteStarting => {
+  const rules = checkWorkersIn(repo);
   const inAll = host.shared().workersInAll();
   const args = host.argv.slice(2);
   const watching = loadedFor(host) === "watching";
@@ -99,7 +104,7 @@ const askedFor = ({ root, kind, config }: Suite, host: Host): SuiteStarting => {
   };
   const { want, least, patience } = worksOut();
   return suiteStartingSchema.parse({
-    package: basename(root),
+    package: name,
     tests: kind,
     run: host.env[CHECK_RUN_VARIABLE] ?? null,
     workspace: rules.workspace,
@@ -136,17 +141,12 @@ const having = (config: ViteUserConfig, maxWorkers: Workers): ViteUserConfig => 
   test: { ...config.test, maxWorkers },
 });
 
-/** `config` for the package at `root`'s tests of `kind`, with as many workers as it's given, and its progress told. */
-export const withWorkers = (
-  root: PackageRoot,
-  kind: TestKind,
-  config: ViteUserConfig,
-  host: Host = THIS_HOST,
-): ViteUserConfig => {
+const givenIn = (suite: Suite, host: Host): ViteUserConfig => {
+  const { config } = suite;
   const loaded = loadedFor(host);
   if (loaded === "listing") return config;
   if (loaded === "inside") return having(config, 1);
-  const workers = givenTo({ root, kind, config }, host);
+  const workers = givenTo(suite, host);
   const { progressed, waitsForPerson } = host.shared();
   const told = progressTold({
     progressed,
@@ -156,4 +156,39 @@ export const withWorkers = (
     stepped: isSteppedThrough(host),
   });
   return having({ ...config, plugins: [...(config.plugins ?? []), told] }, workers);
+};
+
+const nameSchema = suiteStartingSchema.shape.package;
+
+/** `config` for the package at `root`'s tests of `kind`, with as many workers as it's given, and its progress told. */
+export const withWorkers = (
+  root: PackageRoot,
+  kind: TestKind,
+  config: ViteUserConfig,
+  host: Host = THIS_HOST,
+): ViteUserConfig =>
+  givenIn(
+    { repo: dirname(dirname(root)), name: nameSchema.parse(basename(root)), root, kind, config },
+    host,
+  );
+
+const EVERY_PACKAGE = nameSchema.parse("every-package");
+const PACKAGES = ["packages/*"];
+/** The files those run, for how many workers to ask for: each project's own config says which, and isn't loaded yet. */
+const THEIR_FILES: ViteUserConfig = { test: { include: ["packages/*/tests/**/*.test.ts"] } };
+
+/** One run of every package's unit tests, from the repo's root: each is a project, and they share the one run's workers. */
+export const everyPackageWithWorkers = (
+  repo: PackageRoot,
+  host: Host = THIS_HOST,
+): ViteUserConfig => {
+  const suite: Suite = { repo, name: EVERY_PACKAGE, root: repo, kind: "unit", config: THEIR_FILES };
+  const { test, plugins } = givenIn(suite, host);
+  return {
+    ...(plugins === undefined ? {} : { plugins }),
+    test: {
+      projects: PACKAGES,
+      ...(test?.maxWorkers === undefined ? {} : { maxWorkers: test.maxWorkers }),
+    },
+  };
 };

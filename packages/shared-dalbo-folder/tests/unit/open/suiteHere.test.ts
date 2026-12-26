@@ -163,6 +163,21 @@ describe("how far a suite has got", () => {
   });
 });
 
+describe("a suite that ends within the second", () => {
+  it("has its last progress told before its end", () => {
+    // Arrange
+    const { machine, shared } = started();
+    shared.progressed({ done: 1, of: 3, files: [] });
+    shared.progressed({ done: 3, of: 3, files: [] });
+
+    // Act
+    machine.seconds.ends(ME);
+
+    // Assert
+    expect([...machine.record.suites.values()]).toMatchObject([{ done: 3, ended: "finished" }]);
+  });
+});
+
 describe("how far a suite has got, where it can't be told", () => {
   it("is dropped where the record is busy, and keeps the suite alive all the same", () => {
     // Arrange

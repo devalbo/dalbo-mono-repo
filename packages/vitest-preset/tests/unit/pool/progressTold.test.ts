@@ -56,6 +56,7 @@ describe("a run's progress", () => {
       // Assert
       const all = progressed.mock.calls.map(([now]) => now);
       expect(all[0]).toEqual({ done: 0, of: 1, files: [] });
+      expect(all.filter(({ done }) => done === 5)).toHaveLength(3);
       expect(all).toContainEqual({ done: 1, of: 3, files: ["a.test.ts"] });
       expect(all.at(-1)).toEqual({ done: 5, of: 5, files: [] });
       expect(waitsForPerson).not.toHaveBeenCalled();
