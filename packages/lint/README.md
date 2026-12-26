@@ -1,7 +1,8 @@
 # dalbo-lint
 
 Checks of dalbo's own, copied from bfg-mono-repo's at `7ce6e0de0`, then fitted: **code-smells** (slice-023a), which the lint
-finds and a list judges, two over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e), and bfg's
+finds and a list judges, three over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e) and
+**config-by-convention** (slice-023f), and bfg's
 eleven lint plugins, which the dailies count and `pnpm check` doesn't run (slice-023d).
 
 **code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
@@ -56,6 +57,36 @@ seconds. A run that read no links, or not every doc, fails as not judged.
 or numbers in a union, a `z.enum`, a `z.literal`, a `z.union` of those or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
 one and take the others from it. Two sets that only happen to match are told apart by a comment above one:
 `distinct set: <why>`. It found 18 the day it came in, and all were cleared before it joined the check (slice-023e1).
+
+**config-by-convention** (`node packages/lint/bin/configConventions.ts [<root>]`, `pnpm check`'s `config-by-convention` task)
+fails where a package is set up otherwise than the rest, and nobody has said why. It works in any pnpm workspace: what's one
+repo's own is in its `config-conventions.json`, whose shape is `src/convention/conventions.contract.ts`.
+
+| It refuses                                                                                                                                | By                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| a `tsconfig*.json` that sets otherwise what the shared file it extends sets, turns one of `strict`'s flags off, or extends something else | `tsconfigs`                              |
+| a `tsconfig.json` whose `include` isn't every package's, or that has `exclude` or `files`                                                 | `include`, or null where they may differ |
+| a package without a task every package has, or that runs a shared one by another line                                                     | `sharedTasks`, each in `every` or `some` |
+| a folder of tests in a package with no task that runs it, and a test by an ending no run reads                                            | `tests`, `testFilesEnd`                  |
+| a package left out, by `notJudged`, or a task listed, that isn't there                                                                    | the file itself                          |
+
+A package left out by `notJudged` has why, and the words that approve it, as a row of the list does.
+
+Each of the first three can be let by, by a row of `config-conventions.approved.json` with why and the words that
+approve it. A row nothing needs any more is refused, so the list only goes down; `--today` takes such rows out, and
+`--today --approved-by "<their words>"` makes the first list of a repo that has none. Its exits: 0 as it should be, 1 not, 2
+when git or moon couldn't be asked.
+
+- **With no `config-conventions.json`** packages are held to the `tsconfig.base.json` at the root, and the run says that tasks and
+  tests weren't judged.
+- **What each package runs is moon's to say,** by `moon query projects`: it runs none of them. Another runner is one more
+  `TaskRunner`, held to the cases in `tests/unit/convention/taskRunners.test.ts`. A repo whose tasks are listed and that has
+  no runner it reads is a stop.
+- **Whatever changes whether a failure counts is in the line compared:** moon's `allowFailure`, `expectFailure`, `retryCount` and
+  `runInCI`, and what the task sets in its environment. **Its `envFile` and `runFromWorkspaceRoot` aren't,** though either changes how
+  it runs: a review sees those.
+- **What it can't see:** a task's inputs, which rightly differ, so one cut short could let an old pass stand; and an option no
+  shared file sets, but `strict`'s own flags.
 
 ## bfg's plugins, for the dailies
 

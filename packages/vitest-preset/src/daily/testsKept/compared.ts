@@ -25,41 +25,28 @@ interface Paired {
 const each = (files: readonly TestsOfFile[]): readonly InFile[] =>
   files.flatMap(({ file, tests }) => tests.map((test) => ({ file, test })));
 /** What two are paired by, each a key of its own. */
-const keyFrom = (
-  ...parts: readonly (InFile["file"] | InFile["test"]["name"] | ReturnType<typeof levelOf>)[]
-) => pairKeySchema.parse(JSON.stringify(parts));
+const keyFrom = (...parts: readonly (InFile["file"] | KeptTest[keyof KeptTest])[]) =>
+  pairKeySchema.parse(JSON.stringify(parts));
 const nameIn = ({ file, test }: InFile) => keyFrom(file, test.name);
-const alike = ({ file, test }: InFile) => keyFrom(file, test.name, levelOf(test));
+/** Its level, its first run and its setup too. */
+const alike = ({ file, test }: InFile) =>
+  keyFrom(file, test.name, test.type, test.runs, test.setup);
 const nameAlone = ({ test }: InFile) => keyFrom(test.name);
-const nameAlike = ({ test }: InFile) => keyFrom(test.name, levelOf(test));
+const nameAlike = ({ test }: InFile) => keyFrom(test.name, test.type, test.runs, test.setup);
 
-/** Its level, its first run and its setup, as one word. */
-const levelOf = ({ type, runs, setup }: KeptTest) => [type, runs, setup].join(" ");
-
-/** The first of each side one for one, and those of the longer that are left. */
-const oneForOne = (was: readonly InFile[], now: readonly InFile[]): Paired => {
-  const many = Math.min(was.length, now.length);
-  const others = now.slice(0, many);
-  return {
-    pairs: was.slice(0, many).flatMap((one, at) => {
-      const other = others[at];
-      return other === undefined ? [] : [{ was: one, now: other }];
-    }),
-    was: was.slice(many),
-    now: now.slice(many),
-  };
-};
-
-/** Paired one for one among those `keyOf` gives one key. */
+/** Paired one for one among those `keyOf` gives one key; what's left of each side stays in its order. */
 const pairedBy = (before: Paired, keyOf: typeof nameIn): Paired => {
   const others = Map.groupBy(before.now, keyOf);
-  const groups = [...Map.groupBy(before.was, keyOf)].map(([key, was]) =>
-    oneForOne(was, others.get(key) ?? []),
-  );
-  const taken = new Set(groups.flatMap(({ pairs }) => pairs.map(({ now }) => now)));
+  const pairs = [...Map.groupBy(before.was, keyOf)].flatMap(([key, was]) => {
+    const now = others.get(key) ?? [];
+    return was.flatMap((one, at) =>
+      now.slice(at, at + 1).map((other) => ({ was: one, now: other })),
+    );
+  });
+  const taken = new Set(pairs.flatMap((pair) => [pair.was, pair.now]));
   return {
-    pairs: [...before.pairs, ...groups.flatMap(({ pairs }) => pairs)],
-    was: groups.flatMap(({ was }) => was),
+    pairs: [...before.pairs, ...pairs],
+    was: before.was.filter((one) => !taken.has(one)),
     now: before.now.filter((one) => !taken.has(one)),
   };
 };
