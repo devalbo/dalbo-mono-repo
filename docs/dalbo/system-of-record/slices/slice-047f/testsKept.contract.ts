@@ -137,7 +137,7 @@ export const testsComparedSchema = z.strictObject({
    */
   weaker: z.array(weakerSchema),
   /**
-   * Each type in each place where more are gone than added: **the one thing that fails.** By type, or ten unit tests more would hide five
+   * Each type in each place where more are gone than added, said first. It doesn't fail (devalbo, 2026-12-26). By type, or ten unit tests more would hide five
    * property tests fewer.
    */
   fewer: z.array(
@@ -210,8 +210,9 @@ export interface LandingHere {
   readonly subject: ShownWords;
 }
 /**
- * Said, with the exit: 0; 1 where any place has fewer; 2, given by the command alone, where it couldn't look, and then nothing's written.
- * **With 0 and with 1 both, the record is written,** or the next landing would be asked about this one's (cl-vk7/521#5).
+ * What's said. Nothing found fails, fewer or not: a person judges it (devalbo, 2026-12-26). The command alone exits 2 where it couldn't look, and
+ * then nothing's written; else the record is, or the next landing would be asked about this one's (cl-vk7/521#5).
+ * Where any test is gone, the last line in `pnpm quick` asks for the hand-off to say why each went.
  * `landings` is empty in `pnpm quick`. The gone are named whether or not there are fewer.
  */
 export type TestsKeptSaid = (
@@ -225,4 +226,4 @@ export type TestsKeptSaid = (
     TestsPlace,
     { readonly was: CountedByType; readonly now: CountedByType }
   > | null,
-) => { readonly lines: readonly ShownWords[]; readonly exit: 0 | 1 };
+) => { readonly lines: readonly ShownWords[] };
