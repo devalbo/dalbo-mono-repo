@@ -227,6 +227,8 @@ What `suiteStarting` takes with nothing to wait for, beside today's.
 - **"More than the heaviest leaves free" is "more than any other suite there needs"** till slice-031h1's `keptFromHeaviest` takes its place: a typed number over that says, once, that it holds the rest back.
 - **Shapes that were written in place have names,** `RecordNow` and `WorkerLimits`, and a change writes what's gone before what it's asked. Nothing anyone calls is changed.
 - **A held file is kept open by the module, not by whoever opened it:** SQLite's connection was collected as garbage, and a running suite's lock went with it.
+- **A plain `vitest` at the root had never run with more than one package's config:** each project was called `unit`, and Vitest takes a name once. It's mended with the root's config, each named for its package.
+- **SQLite is fenced in every package that may use Node,** not this one alone: the base rule let `vitest-preset`, `lint` and `limits` open it.
 
 ## Closeout
 

@@ -322,7 +322,8 @@ wanted next is in [the backlog](docs/requirements.md).
   committing `store/` and the pages is the maintainer's, by `records checkpoint`, other dalbos free to run (slice-033b).
 - **Beliefs and profiles aren't in the new dalbo yet.** When they're back, they're suggested, then
   approved: the maintainer runs the exact command. Only people create profiles.
-- **Don't stop processes you didn't start**, such as a dev server on a port.
+- **Don't stop processes you didn't start**, such as a dev server on a port. The one exception, by devalbo's word (slice-031h2):
+  `pnpm workers:tidy`, which ends only test suites that have stopped, and says whose they were.
 
 ## Running things
 
@@ -339,6 +340,7 @@ pnpm stress                       # many real dalbos at once on throwaway stores
 pnpm tests:list                   # every test of every kind, none run
 pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold, its own plugins' too, by folder, for the dailies: counts, never a failure (slices 023b, 023d)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
+pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)
 pnpm dalbo help                   # every command
 pnpm dalbo:build                  # dalbo built into packages/dalbo/dist/, to run from anywhere; dalbo --version says which build (slice-045b)
@@ -357,9 +359,11 @@ cl-rv1's approval); a command dalbo doesn't have, it does by hand
 as `commands.md` designs it, writing documents only, never a store's facts or logs, and logs it in
 `docs/dalbo/system-of-record/by-hand.md` on `records`.
 
-**Every test run on this machine shares one pool of workers** (slice-031h): each suite says what it got, `4 of 13 workers`, and a
-long one that waits says each minute who holds them. A slow start is that, not a hang; never raise a time limit or `--maxWorkers`
-for it. How big the pool is, and the rest: `packages/vitest-preset/README.md`.
+**Every test run on this machine shares one count of workers** (slices 031h, 031h2): each suite says what it got, `4 of 13 workers`, and
+one that waits says each minute who has them. A slow start is that, not a hang; never raise a time limit or `--maxWorkers`
+for it. **A suite with no test done in two minutes fails,** naming what it was on: break it into smaller parts. Say what a run is
+for, `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`, so whoever waits for it knows. How many there are, and the rest:
+`packages/vitest-preset/README.md`; who has them now: `packages/shared-dalbo-folder/README.md`.
 
 dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone. **A task runs again only when a file
 it names has changed, and this repo's worktrees share what passed** (slice-031d): moon says `cached` beside one that wasn't

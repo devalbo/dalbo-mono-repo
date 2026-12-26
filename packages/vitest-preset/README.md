@@ -30,24 +30,40 @@ fails the file, saying which. **A run's own setup files are added to it,** never
 timings:** `stopwatch()` times each step it's given, and `keepTimings` writes them to `.check/numbers/timings/<file>.json`,
 a file per test file, never asserted on (slice-022a, Designs 1 and 4).
 
-**Every run's workers come from one pool, the machine's** (slice-031h; `src/pool/`, from bfg-mono-repo's): `withWorkers` lays them
-over a config, in `packageConfig` and the others here, and in dalbo's scenarios' and stress's configs. A worker is a small file in
-`~/.dalbo/machine/workers-1/`, naming the process that has it, so a killed run's are free again; all of `~/.dalbo/machine/` can be
-deleted at any time. A suite asks by its usual time, its test files' times summed from its last whole run that passed, kept in
-`.check/numbers/<kind>-usual.json`; what each file takes to start isn't in it. A short one never waits, and has one worker at least. A
-long one waits a tenth of its usual time for all it wants, then for its least, however long, and each minute says who holds them. One
-with no usual time yet waits for its least alone. A run of part of a suite, a file or a `-t`, neither sets that time nor goes by it:
-it takes up to a long suite's least, and never waits. None asks for more than its files. It keeps what it starts with, and says it:
-`4 of 13 workers`. Only a run about to run its tests claims: not `pnpm tests:list`, knip, a Vitest a test starts, or one left watching, as a plain `vitest` is only in a person's terminal. `--maxWorkers=` typed is
-what Vitest goes by, and the most the run claims, as for `pnpm stress`.
+**Every run's workers come from the computer's own count, one for all its projects** (slices 031h, 031h2; `src/pool/`):
+`withWorkers` lays them over a config, in `packageConfig` and the others here, and in dalbo's scenarios' and stress's configs. Who has
+which is `dalbo-shared-dalbo-folder`'s to say, in one record; what's here is what a suite asks for:
 
-- **The machine's settings,** `~/.dalbo/settings.json`, `{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }`: the pool's share of the
-  cores, 95 with no file; and the most it ever holds, if it's given.
+- **By its usual time,** its test files' times summed from its last whole run that passed, kept in `.check/numbers/<kind>-usual.json`; what
+  each file takes to start isn't in it. A short one asks for a share by its time, and starts with one or more. A long one waits a tenth of
+  its usual time for all it wants, then for its least. One with no usual time yet asks for its least at once. None asks for more
+  than its files.
+- **A part of a suite,** a file or a `-t`, neither sets that time nor goes by it: it asks for up to a long suite's least, and starts with one or more.
+- **A number typed** is that many or none: `--maxWorkers=6`, `--maxWorkers=50%`, or `VITEST_MAX_WORKERS`, which Vitest takes first. It
+  waits for them; more than there can be is refused, naming both numbers.
+- **A run a person has open** has one worker till it's closed: a plain `vitest` in a terminal, or one started with `--inspect` or `--inspect-brk`.
+- **A Vitest that a test starts** has one, the worker that's waiting for it, and asks for nothing. `pnpm tests:list` and knip ask for nothing either.
+
+It keeps what it starts with, and says it: `4 of 13 workers`. A suite that waits says each minute who has them. **A Vitest that settles
+on more than it was given is stopped as it starts,** and a folder that can't be used fails the run, naming it: no run goes on uncounted.
+
+**A suite says how far it has got** (`src/pool/progressTold.ts`): a file's tests found, a test ended, the coverage gathered. **One that
+goes two minutes with nothing done fails, naming the files it was on,** since a test that hangs looks the same. A long test says each
+piece it does with Vitest's own `annotate`: `it("…", async ({ annotate }) => { await annotate("3 of 40"); })`.
+
+- **The machine's settings,** `~/.dalbo/settings.json`, `{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }`: the share of the
+  cores that all suites may have, 95 with no file; and the most, if it's given.
 - **The workspace's,** `check-workers.json` at the root: `longFromSeconds` and `leastForLong`, and `maxWorkersAllowed`, if it's given, the
   most all this repo's worktrees hold at once. It's in no task's inputs, on purpose: workers change how long a suite takes, not
   what it shows.
-- Either one wrong fails the run, naming the file. The pool's own fault, as a home that can't be written, fails none: it says why, and
-  Vitest picks its own number.
+- Either one wrong fails the run, naming the file.
+
+**The root's scripts say which run they are** (`bin/checkRun.ts`): `check`, `check:all`, `quick`, `daily` and `stress` each make a run
+in the record, with who, the branch and the commit, and every suite they start is in it. `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`
+says what it's for. As it ends it names any of its suites that somebody ended as abandoned: that isn't a failed test.
+
+**`pnpm workers:tidy`** ends the suites on this computer that have stopped, frees their workers, and says whose each was; where nothing is
+abandoned it does nothing, so it's always safe to run. It takes up to two minutes, the time a suite has to show it's there.
 
 **A test that starts a program has a minute at least** (slice-031h; `src/inTests/programLimit.ts`): one with less is refused as it
 starts it, by name. `vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS })` gives a file's tests the minute. A program started in a hook, or
