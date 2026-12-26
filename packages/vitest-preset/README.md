@@ -109,6 +109,18 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
   whose kind isn't there fails a test. **The kinds no check runs, the stress cases today, are loaded by `pnpm check`'s `tests-load`** and
   none is run (`bin/testsList.ts --no-check-runs`, slice-047c), so one that can't load fails there and not at the next daily.
+- **No test goes without a word** (slice-047f). Two commands compare the tests there were with those there are, by one rule,
+  `src/daily/testsKept/`: what's gone, moved, added, and weaker, which is at another level, run by fewer runs, or of another `store-setup`.
+  Neither fails on what it finds: a person judges it, by what the slice is for.
+  - **`pnpm quick`** reads the test files a branch changed, as written, and loads none. Where a test is gone, its last line asks for the
+    hand-off to say why. A table that's a name or a call counts as one test there.
+  - **`pnpm tests:kept <folder>`** (`bin/testsKept.ts`) lists every test as `tests:list` does, for a landing and for the daily. It compares them
+    with the folder's `tests.json`, names each landing since that changed a file with a test gone, then writes `tests.json` over, and
+    `landings/<commit>.json` where that commit has none. No `tests.json` is no tests kept yet. It exits 0, and 2, with nothing written, where it
+    couldn't look: a test file that doesn't load, a kept file that can't be read, or anything not committed, a new file too, as it's
+    kept under the commit's name.
+  - **Each commit on the branch's own line is a landing to it,** so it's run on `main`. More than one since the last record, and the older are
+    named as having none of their own.
 - **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
   `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, its own eleven plugins' too
   (slice-023d; `packages/lint`, placed by `ownPlugins.ts`), and the seven smells, at their

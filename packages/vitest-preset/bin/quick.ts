@@ -31,6 +31,7 @@ import {
   packages,
   ROOT,
   spansNow,
+  testsKept,
   textOf,
   usersOf,
   withUnitTests,
@@ -55,10 +56,11 @@ const asked = positionals.map((name) => {
     throw new Error(`no package ${name}: ${packages.map((one) => one.name).join(", ")}`);
   return found;
 });
-const [files, owner, spans] = await Promise.all([
+const [files, owner, spans, tested] = await Promise.all([
   changedSince(branchSchema.parse(values.base)),
   ownerOf(),
   spansNow(),
+  testsKept(branchSchema.parse(values.base)),
 ]);
 const reachOf = reachWith((path) => owner(path) !== undefined);
 const inPackages = files.filter(({ path }) => reachOf(path) === "package");
@@ -132,16 +134,18 @@ if (files.length === 0 && asked.length === 0) {
     took,
   });
   const { lines, exit } = quickSaid(run, tookBefore(before, changed));
-  for (const line of lines) say(line);
+  for (const line of [...lines, ...tested.lines]) say(line);
+  // A test that failed, before what couldn't be looked at. A test gone is said and fails nothing (slice-047f, Design 4).
+  const ended = exit === 1 ? 1 : Math.max(exit, tested.exit);
   const kept = quickRunKeptSchema.parse({
     at: new Date(started).toISOString(),
     packages: changed,
-    right: exit === 0,
+    right: ended === 0,
     took,
     load: loadavg()[0],
     cached: byMoon.filter(({ how }) => how === "cached").map(({ task }) => task),
     sums,
   });
   appendFileSync(join(NUMBERS, "quick-runs.jsonl"), `${JSON.stringify(kept)}\n`);
-  process.exitCode = exit;
+  process.exitCode = ended;
 }
