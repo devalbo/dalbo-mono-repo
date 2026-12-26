@@ -412,7 +412,7 @@
       "package": "packages/limits",
       "part": "src",
       "smell": "hand-narrowing",
-      "most": 6
+      "most": 5
     },
     {
       "package": "packages/limits",

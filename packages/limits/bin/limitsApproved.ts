@@ -1,8 +1,9 @@
 import { limitsApprovedRun } from "../src/limitsApproved/command.ts";
 import { nodePortsAt } from "./nodePorts.ts";
+import { printReport } from "./printReport.ts";
 
-/** limits-approved, `node packages/limits/bin/limitsApproved.ts [<root>]` (src/limitsApproved/). */
+/** limits-approved, `node packages/limits/bin/limitsApproved.ts [<root>] [--json]` (src/limitsApproved/). */
 
-const report = limitsApprovedRun(process.argv.slice(2), nodePortsAt);
-for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.exit;
+await printReport({ checker: "limits-approved", measuredBy: [] }, (argv) =>
+  limitsApprovedRun(argv, nodePortsAt),
+);

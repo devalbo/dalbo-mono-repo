@@ -67,7 +67,7 @@ describe("naked-types, over a repo", () => {
     );
     expect(report).toEqual({
       exit: 0,
-      counts: [],
+      counts: [{ of: "string", in: A, many: 1, needsApproval: true }],
       lines: ["naked-types ✓: 6 files, none with a naked type but the 1 listed, 1 in all"],
     });
     expect(HELD).toHaveLength(6);

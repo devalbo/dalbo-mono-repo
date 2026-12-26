@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { FoundIn } from "dalbo-brands";
 import { z } from "zod";
 import { packageRulesRun, USAGE } from "../../../src/packageRules/command.ts";
 import type { PackageRule } from "../../../src/packageRules/rules.ts";
@@ -54,61 +55,83 @@ describe("package-rules, passing", () => {
   });
 });
 
-const refusals: readonly (readonly [what: unknown, manifests: object, ...lines: unknown[]])[] = [
-  [
-    "one its row hasn't",
-    { ...RIGHT, facts: { dependencies: { json: HERE } } },
-    "✗ packages/facts depends on json, which its row in PACKAGE_RULES hasn't",
-  ],
-  [
-    "one its row hasn't, by a version in place of the workspace",
-    { ...RIGHT, facts: { dependencies: { json: "1.0.0" } } },
-    "✗ packages/facts depends on json, which its row in PACKAGE_RULES hasn't",
-    "✗ packages/facts has json by 1.0.0: one of ours is by workspace:*",
-  ],
-  [
-    "one its row hasn't, by a path",
-    { ...RIGHT, facts: { dependencies: { other: "link:../json" } } },
-    "✗ packages/facts depends on other, which its row in PACKAGE_RULES hasn't",
-    "✗ packages/facts has other by link:../json: one of ours is by workspace:*",
-  ],
-  [
-    "one its row hasn't, as a peer",
-    { ...RIGHT, facts: { peerDependencies: { json: HERE } } },
-    "✗ packages/facts depends on json, which its row in PACKAGE_RULES hasn't",
-  ],
-  [
-    "one its row has and it hasn't",
-    { ...RIGHT, json: {} },
-    "✗ packages/json doesn't depend on facts, which its row in PACKAGE_RULES has",
-  ],
-  [
-    "another for its tests alone",
-    { ...RIGHT, facts: { devDependencies: { json: HERE } } },
-    "✗ packages/facts has json in devDependencies: only dalbo-vitest-preset may be there",
-  ],
-  [
-    "a package with no row",
-    { ...RIGHT, extra: {} },
-    "✗ packages/extra (extra) has no row in PACKAGE_RULES",
-  ],
-  [
-    "a package where its row doesn't say",
-    { facts: RIGHT.facts, json: RIGHT.json, moved: { name: "dalbo", ...RIGHT.dalbo } },
-    "✗ dalbo is in packages/moved, and its row in PACKAGE_RULES says packages/dalbo",
-  ],
-  [
-    "a row with no package",
-    { facts: RIGHT.facts, json: RIGHT.json },
-    "✗ PACKAGE_RULES has dalbo, and no package is in packages/dalbo",
-  ],
+/** A repo that's refused: for what, what's counted, and each line said. */
+interface Refused {
+  readonly what: unknown;
+  readonly manifests: object;
+  readonly counted: readonly FoundIn[];
+  readonly lines: readonly unknown[];
+}
+const USED: FoundIn = { of: "used-and-not-in-its-row", in: "packages/facts" };
+const BY: FoundIn = { of: "not-by-workspace", in: "packages/facts" };
+const refusals: readonly Refused[] = [
+  {
+    what: "one its row hasn't",
+    manifests: { ...RIGHT, facts: { dependencies: { json: HERE } } },
+    counted: [USED],
+    lines: ["✗ packages/facts depends on json, which its row in PACKAGE_RULES hasn't"],
+  },
+  {
+    what: "one its row hasn't, by a version in place of the workspace",
+    manifests: { ...RIGHT, facts: { dependencies: { json: "1.0.0" } } },
+    counted: [BY, USED],
+    lines: [
+      "✗ packages/facts depends on json, which its row in PACKAGE_RULES hasn't",
+      "✗ packages/facts has json by 1.0.0: one of ours is by workspace:*",
+    ],
+  },
+  {
+    what: "one its row hasn't, by a path",
+    manifests: { ...RIGHT, facts: { dependencies: { other: "link:../json" } } },
+    counted: [BY, USED],
+    lines: [
+      "✗ packages/facts depends on other, which its row in PACKAGE_RULES hasn't",
+      "✗ packages/facts has other by link:../json: one of ours is by workspace:*",
+    ],
+  },
+  {
+    what: "one its row hasn't, as a peer",
+    manifests: { ...RIGHT, facts: { peerDependencies: { json: HERE } } },
+    counted: [USED],
+    lines: ["✗ packages/facts depends on json, which its row in PACKAGE_RULES hasn't"],
+  },
+  {
+    what: "one its row has and it hasn't",
+    manifests: { ...RIGHT, json: {} },
+    counted: [{ of: "in-its-row-and-not-used", in: "packages/json" }],
+    lines: ["✗ packages/json doesn't depend on facts, which its row in PACKAGE_RULES has"],
+  },
+  {
+    what: "another for its tests alone",
+    manifests: { ...RIGHT, facts: { devDependencies: { json: HERE } } },
+    counted: [{ of: "for-its-tests-alone", in: "packages/facts" }],
+    lines: ["✗ packages/facts has json in devDependencies: only dalbo-vitest-preset may be there"],
+  },
+  {
+    what: "a package with no row",
+    manifests: { ...RIGHT, extra: {} },
+    counted: [{ of: "no-row", in: "packages/extra" }],
+    lines: ["✗ packages/extra (extra) has no row in PACKAGE_RULES"],
+  },
+  {
+    what: "a package where its row doesn't say",
+    manifests: { facts: RIGHT.facts, json: RIGHT.json, moved: { name: "dalbo", ...RIGHT.dalbo } },
+    counted: [{ of: "not-in-its-folder", in: "packages/moved" }],
+    lines: ["✗ dalbo is in packages/moved, and its row in PACKAGE_RULES says packages/dalbo"],
+  },
+  {
+    what: "a row with no package",
+    manifests: { facts: RIGHT.facts, json: RIGHT.json },
+    counted: [{ of: "row-with-no-package", in: "packages/dalbo" }],
+    lines: ["✗ PACKAGE_RULES has dalbo, and no package is in packages/dalbo"],
+  },
 ];
 
 describe("package-rules, refusing", () => {
-  it.each(refusals)("refuses %s", (_what, manifests, ...lines) => {
+  it.each(refusals)("refuses $what", ({ manifests, counted, lines }) => {
     expect(checked(manifests)).toStrictEqual({
       exit: 1,
-      counts: [],
+      counts: counted.map((each) => ({ ...each, many: 1, needsApproval: false })),
       lines: [...lines, `package-rules ✗: ${String(lines.length)} refused`],
     });
   });
@@ -151,7 +174,7 @@ describe("package-rules, a library's version", () => {
     const facts = { dependencies: { zod: "4.6.8" }, devDependencies: { vitest: "5.1.2" } };
 
     // Act
-    const { lines } = checked({ ...RIGHT, facts }, RULES, {
+    const { lines, counts } = checked({ ...RIGHT, facts }, RULES, {
       devDependencies: { vitest: "^5.1.2", oxlint: "1.98.0" },
     });
 
@@ -160,6 +183,10 @@ describe("package-rules, a library's version", () => {
       "✗ vitest is at 2 versions: ^5.1.2 in the root; 5.1.2 in packages/facts: give it one",
       "✗ zod is at 2 versions: 4.6.8 in packages/facts; 4.6.7 in packages/json: give it one",
       "package-rules ✗: 2 refused",
+    ]);
+    expect(counts).toStrictEqual([
+      { of: "versions of vitest", in: ".", many: 1, needsApproval: false },
+      { of: "versions of zod", in: ".", many: 1, needsApproval: false },
     ]);
   });
 });
@@ -175,15 +202,20 @@ describe("package-rules, a ring", () => {
     };
 
     // Act
-    const { lines } = checked(manifests, rules);
+    const { lines, counts } = checked(manifests, rules);
 
     // Assert
     expect(lines).toStrictEqual([
       "✗ a ring in PACKAGE_RULES: facts → json → facts: one of them has to stop using the next",
       "package-rules ✗: 1 refused",
     ]);
+    expect(counts).toStrictEqual([
+      { of: "ring", in: "packages/facts", many: 1, needsApproval: false },
+    ]);
   });
+});
 
+describe("package-rules, more than one ring", () => {
   it("names one of three, and a package that uses itself, and none by way of one with no row", () => {
     // Arrange
     const rules = [

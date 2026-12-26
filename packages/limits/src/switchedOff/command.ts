@@ -18,7 +18,7 @@ import {
  * off in a package's code or the root's own, and each rule an oxlint config of ours turns off, against the root's list.
  */
 
-export const USAGE = shownWords("usage: node packages/limits/bin/switchedOff.ts [<root>]");
+export const USAGE = shownWords("usage: node packages/limits/bin/switchedOff.ts [<root>] [--json]");
 
 /** An oxlint config as its own file gives it, loaded: a TypeScript one is run, as oxlint runs it. */
 export type ConfigAt = (root: FolderPath, file: HeldSource["file"]) => Promise<unknown>;

@@ -5,8 +5,9 @@ import { z } from "zod";
 import { switchedOffRun } from "../src/switchedOff/command.ts";
 import type { ConfigAt } from "../src/switchedOff/command.ts";
 import { nodePortsAt } from "./nodePorts.ts";
+import { printReport, toolIn } from "./printReport.ts";
 
-/** switched-off-checks, `node packages/limits/bin/switchedOff.ts [<root>]` (src/switchedOff/). */
+/** switched-off-checks, `node packages/limits/bin/switchedOff.ts [<root>] [--json]` (src/switchedOff/). */
 
 const moduleSchema = z.object({ default: z.unknown() });
 const jsonSchema = z.string().transform((text): unknown => JSON.parse(text));
@@ -18,6 +19,7 @@ const configAt: ConfigAt = async (root, file) => {
     : moduleSchema.parse(await import(pathToFileURL(at).href)).default;
 };
 
-const report = await switchedOffRun(process.argv.slice(2), nodePortsAt, configAt);
-for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.exit;
+await printReport(
+  { checker: "switched-off-checks", measuredBy: [toolIn(new URL("../", import.meta.url), "vite")] },
+  (argv) => switchedOffRun(argv, nodePortsAt, configAt),
+);

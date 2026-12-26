@@ -1,4 +1,9 @@
-const count = { of: "eslint/max-params", in: "packages/dalbo/src/commands", many: 41 };
+const count = {
+  of: "eslint/max-params",
+  in: "packages/dalbo/src/commands",
+  many: 41,
+  needsApproval: false,
+};
 const result = {
   format: 1,
   checker: "lint-dailies",
@@ -24,10 +29,11 @@ export const EXAMPLES = {
     refuses: ["", "/Users/a", "a/"],
   },
   checkCountSchema: {
-    takes: [count],
+    takes: [count, { ...count, needsApproval: true }],
     refuses: [
       { ...count, many: 0 },
       { ...count, of: "" },
+      { of: count.of, in: count.in, many: count.many },
     ],
   },
   checkResultSchema: {

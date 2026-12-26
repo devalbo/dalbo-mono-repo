@@ -12,7 +12,9 @@ import type { PackageRule } from "./rules.ts";
 
 /** package-rules, `node packages/limits/bin/packageRules.ts [<root>]` (slice-031b, case 2), over git's list of files. */
 
-export const USAGE = shownWords("usage: node packages/limits/bin/packageRules.ts [<root>]");
+export const USAGE = shownWords(
+  "usage: node packages/limits/bin/packageRules.ts [<root>] [--json]",
+);
 
 export const packageRulesRun = (
   argv: readonly unknown[],

@@ -75,11 +75,34 @@ describe("switched-off-checks, over a repo", () => {
   it("passes what's listed, a rule turned off in a config with it", async () => {
     expect(await run(REPO)).toEqual({
       exit: 0,
-      counts: [],
+      counts: [{ of: "lint-rule-off no-eval", in: CONFIG, many: 1, needsApproval: true }],
       lines: [
         "switched-off-checks ✓: 1 approved: 1 lint-rule-off; and 0 @ts-expect-error in tests, each showing a type is refused",
       ],
     });
+  });
+});
+
+describe("what switched-off-checks counts", () => {
+  it("is all it found: what a row allows, what none can, and a refusal shown in a test, apart", async () => {
+    // Arrange
+    const test = "packages/a/tests/unit/a.test.ts";
+    const files = {
+      ...REPO,
+      [A]: "// @ts-ignore\n// @ts-ignore\n",
+      [test]: "// @ts-expect-error a string isn't one\n",
+    };
+
+    // Act
+    const { exit, counts } = await run(files);
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(counts).toStrictEqual([
+      { of: "@ts-expect-error in tests", in: test, many: 1, needsApproval: false },
+      { of: "@ts-ignore", in: A, many: 2, needsApproval: true },
+      { of: "lint-rule-off no-eval", in: CONFIG, many: 1, needsApproval: true },
+    ]);
   });
 });
 

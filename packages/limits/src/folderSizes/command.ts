@@ -17,7 +17,7 @@ import type { HeldPackage } from "./sizes.ts";
  * folders allowed past the limit. Git and the files are read through ports; nothing here runs git.
  */
 
-export const USAGE = shownWords("usage: node packages/limits/bin/folderSizes.ts [<root>]");
+export const USAGE = shownWords("usage: node packages/limits/bin/folderSizes.ts [<root>] [--json]");
 
 /** Each package with its folder limit, from its package.json's `"limits"`, and why any can't be read. */
 const heldPackages = (folders: readonly RepoPath[], read: ReadText) => {

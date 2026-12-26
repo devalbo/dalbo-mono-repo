@@ -44,7 +44,7 @@ describe("messagesJudged, refusing", () => {
     const [, message, follows] = row;
     expect(of("plan: approved", message)).toStrictEqual({
       exit: 1,
-      counts: [],
+      counts: [{ of: "more-than-a-subject", in: ".", many: 1, needsApproval: false }],
       lines: [
         '✗ 22222222 "fix: a" has more than its subject:',
         ...follows,
@@ -56,7 +56,7 @@ describe("messagesJudged, refusing", () => {
   it.each(["", "\n", " \n\t\n"])("refuses an empty message, %j", (message) => {
     expect(of(message)).toStrictEqual({
       exit: 1,
-      counts: [],
+      counts: [{ of: "no-subject", in: ".", many: 1, needsApproval: false }],
       lines: [
         "✗ 11111111 has an empty message",
         "commit-messages ✗: 1 refused of 1 read: a message is one line, with no body and no trailer",

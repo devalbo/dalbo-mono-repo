@@ -1,8 +1,9 @@
 import { folderSizesRun } from "../src/folderSizes/command.ts";
 import { nodePortsAt } from "./nodePorts.ts";
+import { printReport } from "./printReport.ts";
 
-/** folder-sizes, `node packages/limits/bin/folderSizes.ts [<root>]` (src/folderSizes/). */
+/** folder-sizes, `node packages/limits/bin/folderSizes.ts [<root>] [--json]` (src/folderSizes/). */
 
-const report = folderSizesRun(process.argv.slice(2), nodePortsAt);
-for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.exit;
+await printReport({ checker: "folder-sizes", measuredBy: [] }, (argv) =>
+  folderSizesRun(argv, nodePortsAt),
+);

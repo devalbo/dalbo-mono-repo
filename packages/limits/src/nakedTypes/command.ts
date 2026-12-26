@@ -18,7 +18,7 @@ import {
  * the root's own, asked of the lint by the rule in plugin.ts, and judged against the root's list.
  */
 
-export const USAGE = shownWords("usage: node packages/limits/bin/nakedTypes.ts [<root>]");
+export const USAGE = shownWords("usage: node packages/limits/bin/nakedTypes.ts [<root>] [--json]");
 
 /** What the lint prints of `files` at a root, by the check's own config. */
 export type LintAt = (root: FolderPath, files: readonly RepoPath[]) => LintOutput;

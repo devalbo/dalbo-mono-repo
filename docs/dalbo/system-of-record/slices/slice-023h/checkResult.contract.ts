@@ -26,11 +26,17 @@ export const countedCommitSchema = defaultBranded(
   z.string().regex(/^[0-9a-f]{40}$/u),
 ).schema();
 
-/** One line of a result. What there's none of has no line. */
+/**
+ * One line of a result. What there's none of has no line. `needsApproval` is whether what's counted is an exception to a rule, so that the
+ * checker's approved list must have a row for it (named by devalbo's question, 2026-12-26). The checker says it, which knows: false for
+ * each count of a checker with no list, and for one its list leaves out, as `switched-off-checks` does `@ts-expect-error` in tests. It
+ * isn't whether the row is there, nor right: that's the verdict, and what `counts:keep` compares (cl-rv1/703#1).
+ */
 export const checkCountSchema = z.strictObject({
   of: countedOfSchema,
   in: countedInSchema,
   many: counted("how many, one or more", z.number().int().positive()),
+  needsApproval: z.boolean(),
 });
 export type CheckCount = Inferred<typeof checkCountSchema>;
 
@@ -89,7 +95,7 @@ export type CountMoved = Inferred<typeof countMovedSchema>;
 
 /**
  * `pnpm counts:keep <folder>`: every checker run with `--json`, each result read by the shape above and kept as
- * `<folder>/<commit>/<checker>.json`: for each commit that lands, a passed one only where its counts
+ * `<folder>/<commit>/<checker>.json`: for each commit that lands, a passed one only where its counts that need approval
  * add up to that commit's approved list, for a checker that has one (devalbo, 2026-12-24: "and it should make reviewing history more
  * effective"). One counted already at that commit is left. Only a `readFrom` of `commit` is kept there: the others are refused, and
  * where any is, or a list disagrees, or a checker couldn't look, it says which, keeps the rest, and exits 1.

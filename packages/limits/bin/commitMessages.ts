@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { shownWords } from "dalbo-brands";
+import { shownWords, withoutJson } from "dalbo-brands";
 import { commitMessagesRun } from "../src/commitMessages/command.ts";
 import type { GitAt } from "../src/commitMessages/command.ts";
 import { gitPrintedSchema } from "../src/commitMessages/onBranch.ts";
+import { printReport } from "./printReport.ts";
 
-/** commit-messages, `node packages/limits/bin/commitMessages.ts [<root>]` (src/commitMessages/). */
+/** commit-messages, `node packages/limits/bin/commitMessages.ts [<root>] [--json]` (src/commitMessages/). */
 
 const gitAt: GitAt = (root) => (words) => {
   const { status, stdout, stderr, error } = spawnSync("git", words, {
@@ -19,11 +20,10 @@ const gitAt: GitAt = (root) => (words) => {
     : { kind: "failed", why: shownWords(stderr.trim() || `git ${words.join(" ")} failed`) };
 };
 
-const run = commitMessagesRun(process.argv.slice(2), gitAt);
+const run = commitMessagesRun(withoutJson(process.argv.slice(2)).rest, gitAt);
 if (run.kind === "unable") {
   process.stderr.write(`${run.why}\n`);
   process.exitCode = 2;
 } else {
-  for (const line of run.report.lines) process.stdout.write(`${line}\n`);
-  process.exitCode = run.report.exit;
+  await printReport({ checker: "commit-messages", measuredBy: [] }, () => run.report);
 }

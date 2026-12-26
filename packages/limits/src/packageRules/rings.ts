@@ -1,6 +1,6 @@
 import { shownWords } from "dalbo-brands";
-import type { ShownWords } from "dalbo-brands";
 import type { PackageName } from "../limitsApproved/check.ts";
+import type { Refusal } from "./refusal.ts";
 import type { PackageRule } from "./rules.ts";
 
 /**
@@ -24,16 +24,18 @@ const ringFrom = (
 
 /**
  * A ring from each package that comes first by name in one. Of two that share a package, one may go unsaid till the other is
- * put right; with any ring there, there's a line.
+ * put right; with any ring there, there's a line. It's counted in the folder of the package it's told from.
  */
-export const ringLines = (rules: readonly PackageRule[]): readonly ShownWords[] => {
+export const ringsRefused = (rules: readonly PackageRule[]): readonly Refusal[] => {
   const usesOf = new Map(rules.map(({ name, uses }) => [name, uses]));
-  const rings = [...usesOf.keys()]
-    .map((name) => ringFrom([name], usesOf))
-    .filter((ring) => ring.length > 0 && ring.toSorted()[0] === ring[0]);
-  return rings.map((ring) =>
-    shownWords(
-      `✗ a ring in PACKAGE_RULES: ${ring.join(" → ")}: one of them has to stop using the next`,
-    ),
-  );
+  return rules
+    .map(({ name, folder }) => ({ folder, ring: ringFrom([name], usesOf) }))
+    .filter(({ ring }) => ring.length > 0 && ring.toSorted()[0] === ring[0])
+    .map(({ folder, ring }) => ({
+      of: "ring",
+      in: folder,
+      line: shownWords(
+        `✗ a ring in PACKAGE_RULES: ${ring.join(" → ")}: one of them has to stop using the next`,
+      ),
+    }));
 };

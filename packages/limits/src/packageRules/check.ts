@@ -1,15 +1,15 @@
-import { shownWords } from "dalbo-brands";
-import type { ShownWords } from "dalbo-brands";
+import { countsOf, shownWords } from "dalbo-brands";
 import { packageNameSchema } from "../limitsApproved/check.ts";
 import type { PackageName } from "../limitsApproved/check.ts";
 import { failing, passing, repoPathSchema } from "../report.ts";
 import type { CheckReport, RepoPath } from "../report.ts";
 import { HERE, LOCAL } from "./manifest.ts";
 import type { Listed, Manifest } from "./manifest.ts";
-import { ringLines } from "./rings.ts";
+import type { Refusal } from "./refusal.ts";
+import { ringsRefused } from "./rings.ts";
 import { TESTS_ONLY } from "./rules.ts";
 import type { PackageRule } from "./rules.ts";
-import { listedIn, versionLines } from "./versions.ts";
+import { listedIn, versionsRefused } from "./versions.ts";
 
 /**
  * package-rules (slice-031b, case 2): each package's package.json depends on the packages of this repo its row in
@@ -29,34 +29,53 @@ const localIn = (listed: Listed, names: readonly PackageName[]): readonly Packag
     .filter(([name, range]) => LOCAL.test(range) || names.some((known) => known === name))
     .map(([name]) => packageNameSchema.parse(name));
 
+/** Each of ours that's had by anything but the workspace. */
+const notByHere = (folder: RepoPath, manifest: Manifest, names: readonly PackageName[]) =>
+  listedIn(manifest).flatMap((listed) =>
+    localIn(listed, names)
+      .filter((name) => listed[name] !== HERE)
+      .map((name) => ({
+        of: "not-by-workspace",
+        line: `✗ ${folder} has ${name} by ${String(listed[name])}: one of ours is by ${HERE}`,
+      })),
+  );
+
 const differing = (
   { folder, manifest }: PackageAsIs,
   rule: PackageRule,
   names: readonly PackageName[],
-): readonly ShownWords[] => {
+): readonly Refusal[] => {
   const { dependencies, optionalDependencies, peerDependencies, devDependencies } = manifest;
   const used = localIn({ ...dependencies, ...optionalDependencies, ...peerDependencies }, names);
   return [
     ...(folder === rule.folder
       ? []
-      : [`✗ ${rule.name} is in ${folder}, and its row in PACKAGE_RULES says ${rule.folder}`]),
+      : [
+          {
+            of: "not-in-its-folder",
+            line: `✗ ${rule.name} is in ${folder}, and its row in PACKAGE_RULES says ${rule.folder}`,
+          },
+        ]),
     ...used
       .filter((name) => !rule.uses.includes(name))
-      .map((name) => `✗ ${folder} depends on ${name}, which its row in PACKAGE_RULES hasn't`),
+      .map((name) => ({
+        of: "used-and-not-in-its-row",
+        line: `✗ ${folder} depends on ${name}, which its row in PACKAGE_RULES hasn't`,
+      })),
     ...rule.uses
       .filter((name) => !used.includes(name))
-      .map((name) => `✗ ${folder} doesn't depend on ${name}, which its row in PACKAGE_RULES has`),
+      .map((name) => ({
+        of: "in-its-row-and-not-used",
+        line: `✗ ${folder} doesn't depend on ${name}, which its row in PACKAGE_RULES has`,
+      })),
     ...localIn(devDependencies, names)
       .filter((name) => name !== TESTS_ONLY)
-      .map((name) => `✗ ${folder} has ${name} in devDependencies: only ${TESTS_ONLY} may be there`),
-    ...listedIn(manifest).flatMap((listed) =>
-      localIn(listed, names)
-        .filter((name) => listed[name] !== HERE)
-        .map(
-          (name) => `✗ ${folder} has ${name} by ${String(listed[name])}: one of ours is by ${HERE}`,
-        ),
-    ),
-  ].map((line) => shownWords(line));
+      .map((name) => ({
+        of: "for-its-tests-alone",
+        line: `✗ ${folder} has ${name} in devDependencies: only ${TESTS_ONLY} may be there`,
+      })),
+    ...notByHere(folder, manifest, names),
+  ].map(({ of, line }) => ({ of, in: folder, line: shownWords(line) }));
 };
 
 /**
@@ -71,27 +90,37 @@ export const packageRulesReport = (
   const names = [
     ...new Set([...rules.map(({ name }) => name), ...packages.map((each) => each.manifest.name)]),
   ];
-  const lines = [
+  const refused = [
     ...packages.flatMap((each) => {
       const rule = rules.find(({ name }) => name === each.manifest.name);
+      const { folder, manifest } = each;
+      const line = shownWords(`✗ ${folder} (${manifest.name}) has no row in PACKAGE_RULES`);
       return rule === undefined
-        ? [shownWords(`✗ ${each.folder} (${each.manifest.name}) has no row in PACKAGE_RULES`)]
+        ? [{ of: "no-row", in: folder, line }]
         : differing(each, rule, names);
     }),
     ...rules
       .filter(({ name }) => !packages.some((each) => each.manifest.name === name))
-      .map(({ name, folder }) =>
-        shownWords(`✗ PACKAGE_RULES has ${name}, and no package is in ${folder}`),
-      ),
-    ...ringLines(rules),
-    ...versionLines([
-      { at: repoPathSchema.parse("the root"), manifest: root },
+      .map(({ name, folder }) => ({
+        of: "row-with-no-package",
+        in: folder,
+        line: shownWords(`✗ PACKAGE_RULES has ${name}, and no package is in ${folder}`),
+      })),
+    ...ringsRefused(rules),
+    ...versionsRefused([
+      { at: repoPathSchema.parse("."), manifest: root },
       ...packages.map(({ folder, manifest }) => ({ at: folder, manifest })),
     ]),
   ];
-  return lines.length === 0
+  return refused.length === 0
     ? passing(
         shownWords(`package-rules ✓: ${String(packages.length)} packages, each as its row says`),
       )
-    : failing([...lines, shownWords(`package-rules ✗: ${String(lines.length)} refused`)]);
+    : failing(
+        [
+          ...refused.map(({ line }) => line),
+          shownWords(`package-rules ✗: ${String(refused.length)} refused`),
+        ],
+        countsOf(refused, false),
+      );
 };

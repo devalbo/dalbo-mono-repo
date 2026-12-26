@@ -17,7 +17,9 @@ import type { OwnLimits } from "./check.ts";
  * folder-sizes finds, from git's list of files, read through ports.
  */
 
-export const USAGE = shownWords("usage: node packages/limits/bin/limitsApproved.ts [<root>]");
+export const USAGE = shownWords(
+  "usage: node packages/limits/bin/limitsApproved.ts [<root>] [--json]",
+);
 
 /** As much of a package.json as its limits are read from. */
 const manifestSchema = z.looseObject({

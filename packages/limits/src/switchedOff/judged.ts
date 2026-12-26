@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { countsInOrder, countsOf, shownWords } from "dalbo-brands";
 import { failing, passing } from "../report.ts";
 import {
   allowedBy,
@@ -23,8 +23,27 @@ const INSTEAD: Readonly<Record<NeverAllowed, unknown>> = {
 
 const IN_TESTS = /(?:^|\/)(?:tests|shared-test)\//u;
 /** `@ts-expect-error` in a test shows that a wrong type is refused, so it needs no row. */
-const showsARefusal = ({ file, what }: SwitchedOffFound) =>
-  typeof what === "object" && what.kind === "type-error-hidden" && IN_TESTS.test(file);
+const showsARefusal = (one: SwitchedOffFound) =>
+  one.is === "listable" && one.what.kind === "type-error-hidden" && IN_TESTS.test(one.file);
+
+/** What those are counted as, apart from one a row holds. */
+const SHOWS_A_REFUSAL = "@ts-expect-error in tests";
+
+/** What a result counts: each by its file, whether or not a row allows it (slice-023h). */
+const countsFound = (needRow: readonly SwitchedOffFound[], inTests: readonly SwitchedOffFound[]) =>
+  countsInOrder([
+    ...countsOf(
+      needRow.map((one) => ({
+        of: one.is === "listable" ? wordsOf(one.what) : one.what,
+        in: one.file,
+      })),
+      true,
+    ),
+    ...countsOf(
+      inTests.map(({ file }) => ({ of: SHOWS_A_REFUSAL, in: file })),
+      false,
+    ),
+  ]);
 
 const againstRow = (row: SwitchedOffRow, found: readonly SwitchedOffFound[], isThere: boolean) => {
   const { file, count } = row;
@@ -82,9 +101,15 @@ export const switchedOffJudged: SwitchedOffJudged = ({ found, list, held, read }
         shownWords(
           `switched-off-checks ✓: ${needRow.length === 0 ? "" : `${String(needRow.length)} approved: `}${tally}`,
         ),
+        countsFound(needRow, inTests),
       )
-    : failing([
-        ...lines,
-        shownWords(`switched-off-checks ✗: ${String(lines.length)} to put right. Found: ${tally}`),
-      ]);
+    : failing(
+        [
+          ...lines,
+          shownWords(
+            `switched-off-checks ✗: ${String(lines.length)} to put right. Found: ${tally}`,
+          ),
+        ],
+        countsFound(needRow, inTests),
+      );
 };
