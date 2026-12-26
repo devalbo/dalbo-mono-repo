@@ -172,4 +172,5 @@ So `quick` is about a second longer for it, and the command takes as long as `te
 - **2026-12-26 (UTC), an amendment as it's built:** `quick` says what's gone and doesn't fail (Design 4), by devalbo's "ok".
 - **2026-12-26 (UTC), steps 2 and 3 built, by cl-vk7:** `quick` amended, with cl-rv1's cases in; `main` in, with slice-047c; `pnpm tests:kept`, 31 s for 6,478 tests, tried on this repo and on a small one.
 - **2026-12-26 (UTC), handed to cl-rp1:** cl-rv1's 19 cases for `tests:kept` in, 20 faults planted by them and all caught; no test taken out.
-- **Next:** cl-rp1's review; then a candidate.
+- **2026-12-26 (UTC), a yes from cl-rp1** (647) at `ac458b5b`, four riding. In: `tests:kept` refuses what isn't committed, and a `quick` that couldn't look isn't kept as one that went right. `main` merged with slice-031h2: both sides kept in four files, and `ONLY_LISTS` taken from `loadedFor.ts`, where it is now. The guide's words are cl-ops1's.
+- **Next:** cl-rp1 reads what the merge decided by hand; then a candidate.
