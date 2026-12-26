@@ -192,6 +192,32 @@ describe("the shared files", () => {
   });
 });
 
+describe("a tsconfig in a folder of a package's", () => {
+  it.each([
+    { what: "one that sets an option its own way", at: "tests", strict: false, said: 1 },
+    { what: "one as the shared file has it", at: "tests", strict: true, said: 0 },
+    { what: "one in a fixture, made to fail", at: "fixtures/bad", strict: false, said: 0 },
+  ])("is judged by its options, and its include is its own: $what", ({ at, strict, said }) => {
+    // Arrange
+    const path = `tools/saw/${at}/tsconfig.json`;
+    const up = at
+      .split("/")
+      .map(() => "..")
+      .join("/");
+    const tsconfig = {
+      extends: `${up}/../../shared.json`,
+      include: ["x"],
+      compilerOptions: { strict },
+    };
+
+    // Act
+    const { lines } = conventionsOver({ ...ALIKE, ...file(path, tsconfig) }).run();
+
+    // Assert
+    expect(lines.filter((line) => line.includes(path))).toHaveLength(said);
+  });
+});
+
 describe("the shared files, not as they should be", () => {
   it.each([
     {

@@ -17,6 +17,8 @@ import {
   withheldAs,
 } from "../secrets/withheld.ts";
 import { type Parser, parseSync } from "@optique/core";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import { commandIn, kindOf } from "./marks.ts";
 import {
   optionIn,
@@ -39,16 +41,19 @@ import {
 export { WITHHELD, withheldAs } from "../secrets/withheld.ts";
 
 /** Plain text, as the shapes are looked for in it, and a place in it. */
-type Text = Parameters<typeof secretsIn>[0];
+const plainTextSchema = defaultBranded("PlainText", z.string()).schema();
+type PlainText = Inferred<typeof plainTextSchema>;
 type At = Found["start"];
 
 /** Free text, by shape alone (`invokedBecause`, `errorMessage`): plain text, its caller parses it. */
-export const scrubText = (text: Text): Text =>
-  secretsIn(text, placeholdersIn(text)).reduceRight(
+export const scrubText = (given: z.input<typeof plainTextSchema>): PlainText => {
+  const text = plainTextSchema.parse(given);
+  return secretsIn(text, placeholdersIn(text)).reduceRight(
     (scrubbed, { start, end, kind }) =>
-      `${scrubbed.slice(0, start)}${withheldAs(kind)}${scrubbed.slice(end)}`,
+      plainTextSchema.parse(`${scrubbed.slice(0, start)}${withheldAs(kind)}${scrubbed.slice(end)}`),
     text,
   );
+};
 
 /** A word's value put by place, or null when its place isn't a secret's. */
 const byPlace = ({ word, part }: ReadWord, before: ReadWord | undefined): CliWord | null => {
@@ -125,7 +130,7 @@ const withinWord = (read: ReadWords, at: At, word: CliWord): CliWord => {
 interface Cell {
   readonly start: At;
   readonly end: At;
-  readonly text: Text;
+  readonly text: PlainText;
   readonly judged: boolean;
 }
 
@@ -139,11 +144,10 @@ const cut = (cells: readonly Cell[], { start, end, kind }: Found): readonly Cell
     if (cell.judged || cell.end <= start || cell.start >= end) return [cell];
     const rest = cell.end > end ? cell.text.slice(end - cell.start) : "";
     if (cell.start <= start) {
-      return [
-        { ...cell, text: `${cell.text.slice(0, start - cell.start)}${withheldAs(kind)}${rest}` },
-      ];
+      const before = cell.text.slice(0, start - cell.start);
+      return [{ ...cell, text: plainTextSchema.parse(`${before}${withheldAs(kind)}${rest}`) }];
     }
-    return rest === "" ? [] : [{ ...cell, text: rest }];
+    return rest === "" ? [] : [{ ...cell, text: plainTextSchema.parse(rest) }];
   });
 
 /** The words not judged yet, by shape, over them as one line: a key pasted as many words is taken whole. */
@@ -154,7 +158,7 @@ const byShape = (read: ReadWords, out: ReadonlyMap<At, CliWord>): readonly CliWo
     const cell = {
       start: offset,
       end: offset + word.length,
-      text: placed ?? word,
+      text: plainTextSchema.parse(placed ?? word),
       judged: placed !== undefined,
     };
     offset += word.length + 1;

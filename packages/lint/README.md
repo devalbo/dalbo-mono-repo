@@ -83,7 +83,8 @@ when git or moon couldn't be asked.
   `TaskRunner`, held to the cases in `tests/unit/convention/taskRunners.test.ts`. A repo whose tasks are listed and that has
   no runner it reads is a stop.
 - **Whatever changes whether a failure counts is in the line compared:** moon's `allowFailure`, `expectFailure`, `retryCount` and
-  `runInCI`, and what the task sets in its environment.
+  `runInCI`, and what the task sets in its environment. **Its `envFile` and `runFromWorkspaceRoot` aren't,** though either changes how
+  it runs: a review sees those.
 - **What it can't see:** a task's inputs, which rightly differ, so one cut short could let an old pass stand; and an option no
   shared file sets, but `strict`'s own flags.
 

@@ -18,16 +18,29 @@ type GlobsRead =
   | { readonly kind: "read"; readonly globs: readonly WorkspaceGlob[] | null }
   | { readonly kind: "unreadable"; readonly line: Inferred<typeof lineNumberSchema> };
 
-const HEAD = /^packages:/u;
-const HEAD_ALONE = /^packages:\s*(?:#.*)?$/u;
-const NONE = /^packages:\s*\[\s*\]\s*(?:#.*)?$/u;
+/** A setting of the file's, its name bare or in quotes, and what's after it on the line. */
+const SETTING =
+  /^(?:"(?<double>[^"\\]+)"|'(?<single>[^']+)'|(?<bare>[\w.-]+))\s*:(?<after>(?:\s.*)?)$/u;
+const STARTS = /^---\s*(?:#.*)?$/u;
+const NONE = /^\s*\[\s*\]\s*(?:#.*)?$/u;
 const ENTRY =
   /^\s*- +(?:"(?<double>[^"]+)"|'(?<single>[^']+)'|(?<bare>[^\s"'#[{&*!|>][^\s]*))\s*(?:#.*)?$/u;
 const PASSED_BY = /^\s*(?:#.*)?$/u;
 const MORE = /^(?:\s|-|#|$)/u;
 
-/** A line of the file, as `split` gives it. */
-type Line = ReturnType<FileText["split"]>[number];
+const lineSchema = defaultBranded("WorkspaceLine", z.string()).schema();
+type Line = Inferred<typeof lineSchema>;
+
+/** The setting a line begins, and what's after it; none where it's no setting. */
+const settingIn = (line: Line) => {
+  const groups = SETTING.exec(line)?.groups;
+  return groups === undefined
+    ? null
+    : {
+        isPackages: (groups["double"] ?? groups["single"] ?? groups["bare"]) === "packages",
+        after: lineSchema.parse(groups["after"]),
+      };
+};
 
 const globIn = (line: Line) => {
   const groups = ENTRY.exec(line)?.groups;
@@ -35,15 +48,28 @@ const globIn = (line: Line) => {
     .data;
 };
 
+/** The first line that's under no setting and is none itself: with one there, a file with no list can't be told from one not understood. */
+const strayIn = (lines: readonly Line[]) => {
+  const first = lines.findIndex((line) => settingIn(line) !== null);
+  return lines.findIndex(
+    (line, at) =>
+      settingIn(line) === null &&
+      !PASSED_BY.test(line) &&
+      !STARTS.test(line) &&
+      (first === -1 || at < first || !MORE.test(line)),
+  );
+};
+
 /** The `packages:` list, null where the file has none. */
 export const workspaceGlobsIn = (text: FileText): GlobsRead => {
-  const lines = text.split(/\r?\n/u);
-  const named = lines.find((line) => HEAD.test(line));
-  if (named === undefined) return { kind: "read", globs: null };
-  const head = lines.indexOf(named);
-  if (NONE.test(named)) return { kind: "read", globs: [] };
-  if (!HEAD_ALONE.test(named))
-    return { kind: "unreadable", line: lineNumberSchema.parse(head + 1) };
+  const lines = text.split(/\r?\n/u).map((line) => lineSchema.parse(line));
+  const stray = strayIn(lines);
+  if (stray !== -1) return { kind: "unreadable", line: lineNumberSchema.parse(stray + 1) };
+  const head = lines.findIndex((line) => settingIn(line)?.isPackages === true);
+  const after = lines.slice(head, head + 1).map((line) => settingIn(line)?.after)[0];
+  if (head === -1 || after === undefined) return { kind: "read", globs: null };
+  if (NONE.test(after)) return { kind: "read", globs: [] };
+  if (!PASSED_BY.test(after)) return { kind: "unreadable", line: lineNumberSchema.parse(head + 1) };
   const rest = lines.slice(head + 1);
   const end = rest.findIndex((line) => !MORE.test(line));
   const block = (end === -1 ? rest : rest.slice(0, end)).map((line, at) => ({
@@ -58,7 +84,7 @@ export const workspaceGlobsIn = (text: FileText): GlobsRead => {
 };
 
 /** A pattern as a folder's path has it: `./packages/*` is `packages/*`. */
-const matches = (folder: FilePath, glob: Line) =>
+const matches = (folder: FilePath, glob: WorkspaceGlob) =>
   matchesGlob(folder, posix.normalize(glob).replace(/(?<=.)\/$/u, ""));
 
 /** A repo by its files: each one's text, and the list of them. */
@@ -84,7 +110,9 @@ export const workspaceFolders = ({
     };
   if (read.globs === null) return { kind: "read", folders: [ROOT] };
   const taken = read.globs.filter((glob) => !glob.startsWith("!"));
-  const left = read.globs.filter((glob) => glob.startsWith("!")).map((glob) => glob.slice(1));
+  const left = read.globs
+    .filter((glob) => glob.startsWith("!"))
+    .map((glob) => workspaceGlobSchema.parse(glob.slice(1)));
   return {
     kind: "read",
     folders: paths

@@ -169,6 +169,9 @@ describe("the packages, by pnpm-workspace.yaml", () => {
     { yaml: "catalog: {}\n", judged: "1" },
     { yaml: "packages:\n  - a/*\n  - b/*/*\n", judged: "3" },
     { yaml: "packages:\n  - '**'\n", judged: "3" },
+    { yaml: '"packages":\n  - a/*\n', judged: "2" },
+    { yaml: "'packages' :\n  - a/*\n", judged: "2" },
+    { yaml: "# ours\n--- # one\npackages :\n  - a/*\n", judged: "2" },
     { yaml: 'packages: # ours\n- "./a/*/" # both\n\n  # none of b\n', judged: "2" },
     { yaml: "packages:\r\n  - a/*\r\n  - '!a/two'\r\ncatalog:\r\n  - b/*/*\r\n", judged: "1" },
     { yaml: 'catalog:\n  zod: 1\npackages:\n  - "!a/two"\n  - a/*\n', judged: "1" },
@@ -186,6 +189,10 @@ describe("a pnpm-workspace.yaml with none it can judge", () => {
     { yaml: "packages: [a/*]\n", line: "1" },
     { yaml: "packages:\n  - a/*\n  - &all b/*\n", line: "3" },
     { yaml: "catalog: {}\npackages:\n\n  - 'a/*\n", line: "4" },
+    { yaml: "# ours\n{ packages: [a/*] }\n", line: "2" },
+    { yaml: "  packages:\n    - a/*\n", line: "1" },
+    { yaml: 'catalog: {}\n"pack\\x61ges":\n  - a/*\n', line: "2" },
+    { yaml: "catalog: {}\n? packages\n: - a/*\n", line: "2" },
   ])("refuses a form it doesn't read, naming line $line of $yaml", ({ yaml, line }) => {
     // Act
     const answer = judgedBy(yaml);

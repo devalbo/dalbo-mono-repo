@@ -2,10 +2,18 @@
 import { posix } from "node:path";
 import { defaultBranded, type ShownWords, shownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
-import { fileTextSchema, type JsonRead, type Ports, readJson, repoPathSchema } from "dalbo-limits";
+import {
+  type FileText,
+  fileTextSchema,
+  type JsonRead,
+  type Ports,
+  readJson,
+  repoPathSchema,
+} from "dalbo-limits";
 import { z } from "zod";
 import type { Found } from "./conventionFindings.ts";
 import type { Conventions } from "./conventions.contract.ts";
+import { FIXTURE, isIn, packageOf } from "./packageOf.ts";
 import {
   type Tsconfig,
   tsconfigFindings,
@@ -18,17 +26,16 @@ import {
 const COMMENT = /"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[^]*?\*\//gu;
 const LAST_COMMA = /"(?:\\.|[^"\\])*"|,(?=\s*[}\]])/gu;
 
-/** A quoted text as it is, and nothing in place of the rest. */
-const kept = (found: Parameters<typeof shownWords>[0]) => (found.startsWith('"') ? found : "");
+/** A text with each `what` in it out, a quoted text left as it is. */
+const without = (text: FileText, what: typeof COMMENT): FileText =>
+  fileTextSchema.parse(text.replaceAll(what, (found) => (found.startsWith('"') ? found : "")));
 
 /** The same files, each with its comments and its lists' last commas out, so it reads as JSON. */
 export const uncommented =
   (readText: Ports["readText"]): Ports["readText"] =>
   (path) => {
     const text = readText(path);
-    return text === null
-      ? null
-      : fileTextSchema.parse(text.replaceAll(COMMENT, kept).replaceAll(LAST_COMMA, kept));
+    return text === null ? null : without(without(text, COMMENT), LAST_COMMA);
   };
 
 const packageNameSchema = defaultBranded("WorkspacePackageName", z.string().min(1)).schema();
@@ -122,9 +129,9 @@ const extendedBy = (
   { folder, file, config }: ReadTsconfig,
 ): { readonly from: readonly FilePath[]; readonly strays: readonly FilePath[] } => {
   const each = config.extends.map((written) => {
-    const at = fileOf(repo, folder, written);
+    const at = fileOf(repo, folderOf(file), written);
     if (shared.includes(at)) return { from: [at], strays: [] };
-    if (at === file || folderOf(at) !== folder || !TSCONFIG.test(at))
+    if (at === file || !isIn(folder, at) || !TSCONFIG.test(at))
       return { from: [], strays: [written] };
     const own = tsconfigAt(repo, at);
     if (own.kind === "unusable") return { from: [], strays: [written] };
@@ -156,7 +163,7 @@ const judgedAt = (
       config,
       held: settled.flatMap(({ options }) => options),
       strays,
-      include: posix.basename(file) === "tsconfig.json" ? include : null,
+      include: file === posix.join(folder, "tsconfig.json") ? include : null,
     }),
     unreadable: settled.flatMap(({ unreadable }) => unreadable),
   };
@@ -174,8 +181,8 @@ export const tsconfigsFound = (
   });
   const each = folders.flatMap((folder) =>
     repo.paths
-      .filter((path) => folderOf(path) === folder && TSCONFIG.test(path))
-      .filter((path) => !shared.includes(path))
+      .filter((path) => TSCONFIG.test(path) && !FIXTURE.test(path) && !shared.includes(path))
+      .filter((path) => packageOf(repo.folders, path) === folder)
       .map((file) => judgedAt(repo, { shared, include }, { folder, file })),
   );
   const missing = shared.flatMap((file) => settledAt(repo, file).unreadable);
