@@ -27,10 +27,14 @@ As agreed, [whole](idea.md): somebody can look in one place to see every check t
 
 ## Done when
 
-- [ ] Each of the four commands, and `pnpm stress`, starts the checks it started before, compared by name; so does each with a word typed after it, as `pnpm check --force`. `pnpm check:all --cached` starts the same without moon's `--force`.
-- [ ] A made-up check that doesn't say when it runs doesn't compile; one that's in the list and in no moon file, or in a moon file and not the list, fails a test by its name.
-- [ ] A check can't say the daily runs it without the kind of test, or the other way about: neither compiles. A name twice, a kind in two rows or in none, `stress` run by another row, and `scenarios` and `scenarios-whole` changed about each fail a test, by the row.
-- [ ] No check's name is in what a script of `package.json` has moon run but `stress`'s, and `DAILY_TASKS`, `QUICK_TASKS` and `DEV_CHECK_TYPES` aren't written out anywhere.
+- [x] Each of the four commands, and `pnpm stress`, starts the checks it started before, compared by name; so does each with a word typed after it, as `pnpm check --force`. `pnpm check:all --cached` starts the same without moon's `--force`.
+      _Shown by:_ each command of `main` and of the branch run with a moon that stands in, its words compared, the story's last entry; `moonStart.test.ts`, `checkProcess.test.ts`.
+- [x] A made-up check that doesn't say when it runs doesn't compile; one that's in the list and in no moon file, or in a moon file and not the list, fails a test by its name.
+      _Shown by:_ `checkRows.test.ts`, "a row"; `devChecks.test.ts`, DEVCHECK-02.
+- [x] A check can't say the daily runs it without the kind of test, or the other way about: neither compiles. A name twice, a kind in two rows or in none, `stress` run by another row, and `scenarios` and `scenarios-whole` changed about each fail a test, by the row.
+      _Shown by:_ `checkRows.test.ts`, "a row", "the daily's kinds" and DEVCHECK-04; `devChecks.test.ts`, DEVCHECK-03.
+- [x] No check's name is in what a script of `package.json` has moon run but `stress`'s, and `DAILY_TASKS`, `QUICK_TASKS` and `DEV_CHECK_TYPES` aren't written out anywhere.
+      _Shown by:_ `devChecks.test.ts`, DEVCHECK-03, "a command that isn't the one that reads the list"; under `packages/` the four are only named, in the contract's comments, and written out nowhere.
 - [ ] `pnpm check` stopped by a SIGTERM leaves no moon and no suite running, and its exit isn't 0.
 - [ ] A failed check ends `pnpm check` and `check:all` with an exit that isn't 0, and moon's own words are shown as they are now.
 
@@ -101,6 +105,17 @@ What `pnpm check` takes with everything cached, before and after: over a second 
 | ---- | ------ | ----------- | --------- |
 
 ## What went differently from the plan, and why
+
+- **A stop is sent to moon's whole group, and not to the program started** (Design 11). The `moon` on the PATH is a small program that starts the real one, and a SIGTERM to it alone left the real moon and its task running, tried 2026-12-26. So `bin/check.ts` starts it as a group of its own, sends SIGTERM, a Ctrl-C and a closed terminal to all of it, and waits till it's empty. **`stress` and `daily` have the same fault still:** no Done-when asks for them (cl-vk7/585).
+- **`packages/lint`'s `ownRepo.test.ts` read the names in `package.json` too,** which Reaches hasn't. It reads the list, and its inputs name it.
+- **`never-run` is `stress`'s alone, and has a problem beside it, `stress-names-another`,** in place of `script-names-no-check`: its script's names are held to the rows that say `stress`, either way.
+- **Two words of the contract's copy in the code:** `moonWordSchema`'s brand is `MoonStartWord`, since `packages/lint` has a `MoonWord`, and `FULL` has a comment, `distinct set:`, that `closed-sets-spelled-once` asks for. No type is changed.
+- **`dev-checks.json` has two rows further down,** in the list's order. Nothing in them is changed.
+
+### For the guide, as it lands
+
+- **The style guide's "How it's run":** "`pnpm check` runs, through moon, every check whose row in `packages/vitest-preset/src/daily/checkList.contract.ts` says so, and passes only if all do." in place of its first sentence. And "**A check is added in two places, and a test holds them to each other** (slices 038a, 047a): its row in that list, which says what it's for and when it runs, and its task in moon's files." in place of the three.
+- **Merging 3, the full check from the cache:** "`pnpm check:all --cached`" in place of "`check:all`'s line in `package.json` without its `--force`".
 
 ## Closeout
 
