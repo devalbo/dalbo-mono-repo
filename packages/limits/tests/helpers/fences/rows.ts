@@ -71,7 +71,22 @@ const STORE_ROWS = [
     whole("node:sqlite"),
     FENCE["opens SQLite one way"],
   ),
-  ...rows(["store-sqlite/src/sqliteFile.ts"], whole("node:sqlite"), null),
+  // Any other package that may use Node, the shared folder's own but for its one file (slice-031h2).
+  ...rows(
+    [
+      "shared-dalbo-folder/src/node/planted.ts",
+      "vitest-preset/src/planted.ts",
+      "lint/bin/planted.ts",
+      LIMITS_BIN,
+    ],
+    whole("node:sqlite"),
+    FENCE["opens SQLite one way"],
+  ),
+  ...rows(
+    ["store-sqlite/src/sqliteFile.ts", "shared-dalbo-folder/src/node/sqlite.ts"],
+    whole("node:sqlite"),
+    null,
+  ),
   ...rows(
     [
       ...inEach(["facts", "store-json", "store-sqlite"], "src/planted.ts"),

@@ -9,8 +9,8 @@
   "scripts": {
     "dalbo": "node packages/dalbo/bin/dalbo.ts",
     "dalbo:build": "node packages/dalbo/bin/build.ts",
-    "check": "node packages/vitest-preset/bin/checkRun.ts check -- moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :switched-off-checks :commit-messages :secrets-scan",
-    "check:all": "DALBO_TEST_RUN=whole node packages/vitest-preset/bin/checkRun.ts check:all -- moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :switched-off-checks :commit-messages :secrets-scan --force",
+    "check": "node packages/vitest-preset/bin/checkRun.ts check -- moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :one-way-to-home :vitest-configs-by-preset :switched-off-checks :commit-messages :secrets-scan",
+    "check:all": "DALBO_TEST_RUN=whole node packages/vitest-preset/bin/checkRun.ts check:all -- moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :one-way-to-home :vitest-configs-by-preset :switched-off-checks :commit-messages :secrets-scan --force",
     "quick": "node packages/vitest-preset/bin/checkRun.ts quick -- node packages/vitest-preset/bin/quick.ts",
     "daily": "node packages/vitest-preset/bin/checkRun.ts daily -- node packages/vitest-preset/bin/daily.ts",
     "stress": "node packages/vitest-preset/bin/checkRun.ts stress -- moon run dalbo:stress --",

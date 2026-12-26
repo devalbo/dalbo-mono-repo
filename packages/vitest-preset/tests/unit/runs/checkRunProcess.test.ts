@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CHECK_RUN_VARIABLE } from "dalbo-shared-dalbo-folder";
+import { CHECK_RUN_VARIABLE, MACHINE_FOLDER } from "dalbo-shared-dalbo-folder";
 import { describe, expect, it } from "vitest";
 import { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
@@ -9,7 +9,7 @@ import { tempFolder } from "#src/inTests/tempFolders.ts";
 /** The command as a process of its own, under a home made for the test (slice-031h2, Design 1). Outside any repo, so no git is asked. */
 
 const BIN = join(import.meta.dirname, "..", "..", "..", "bin", "checkRun.ts");
-const VIEW = join(".dalbo", "machine", "shared.view.json");
+const VIEW = join(MACHINE_FOLDER, "shared.view.json");
 
 describe("checkRun.ts", () => {
   it.each([

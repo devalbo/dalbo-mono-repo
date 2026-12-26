@@ -1,7 +1,7 @@
 # dalbo-lint
 
 Checks of dalbo's own, copied from bfg-mono-repo's at `7ce6e0de0`, then fitted: **code-smells** (slice-023a), which the lint
-finds and a list judges, two over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e), and bfg's
+finds and a list judges, four over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e), **one-way-to-home** and **vitest-configs-by-preset** (slice-031h2), and bfg's
 eleven lint plugins, which the dailies count and `pnpm check` doesn't run (slice-023d).
 
 **code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
@@ -56,6 +56,16 @@ seconds. A run that read no links, or not every doc, fails as not judged.
 or numbers in a union, a `z.enum`, a `z.literal`, a `z.union` of those or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
 one and take the others from it. Two sets that only happen to match are told apart by a comment above one:
 `distinct set: <why>`. It found 18 the day it came in, and all were cleared before it joined the check (slice-023e1).
+
+**one-way-to-home** (`node packages/lint/bin/homeFolder.ts [<root>]`; slice-031h2) fails where any code outside
+`packages/shared-dalbo-folder`, a test's or a config's too, asks Node for the home folder (`homedir`) or writes a path with
+`.dalbo` as a part of it. That package is the one way there, so nothing else can keep an account of who has which workers.
+A path put together from pieces isn't seen, so that's for review.
+
+**vitest-configs-by-preset** (`node packages/lint/bin/vitestConfigs.ts [<root>]`; slice-031h2) fails where the root's
+`vitest.config.ts`, or a package's `vitest*.config.*`, isn't made by one of `dalbo-vitest-preset`'s functions that ask for
+workers: `packageConfig` and its kin, `everyPackageConfig`, or `withWorkers` round settings of its own. Vitest's
+`mergeConfig` round one of those is let by.
 
 ## bfg's plugins, for the dailies
 

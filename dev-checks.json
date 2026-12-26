@@ -63,6 +63,8 @@
   "code-smells": ["root"],
   "doc-links": ["root"],
   "closed-sets-spelled-once": ["root"],
+  "one-way-to-home": ["root"],
+  "vitest-configs-by-preset": ["root"],
   "switched-off-checks": ["root"],
   "commit-messages": ["root"],
   "secrets-scan": ["root"],

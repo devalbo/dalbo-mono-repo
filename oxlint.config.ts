@@ -216,12 +216,12 @@ export default defineConfig({
     ...OTHER_SIZES,
   },
   overrides: [
-    // Each package's own code, by its row in PACKAGE_RULES: Node only where the row says.
+    // Each package's own code, by its row in PACKAGE_RULES: Node only where the row says, and SQLite in the files named below alone.
     ...PACKAGE_RULES.map(({ folder, node }) => ({
       files: [`${folder}/src/**/*.ts`, `${folder}/bin/**/*.ts`],
-      rules: node ? refusing() : refusing("node"),
+      rules: refusing(node ? "sqlite" : "node"),
     })),
-    { files: ["packages/limits/bin/*.ts"], rules: refusing() },
+    { files: ["packages/limits/bin/*.ts"], rules: refusing("sqlite") },
     // What this file loads of dalbo-limits, whole: its entry, and the packages' rules.
     {
       files: ["*", "lint/*", "packageRules/*"].map((name) => `packages/limits/src/${name}.ts`),

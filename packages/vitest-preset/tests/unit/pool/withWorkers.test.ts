@@ -79,10 +79,10 @@ describe("the settings a run asks by", () => {
       RULES,
       {
         shared: () => {
-          throw new Error("EACCES: /home/.dalbo");
+          throw new Error("EACCES: the shared folder");
         },
       },
-      "/home/.dalbo",
+      "the shared folder",
     ],
   ])("fails where %s, naming it", (_where, settings, given, names) => {
     // Arrange

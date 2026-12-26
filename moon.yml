@@ -96,6 +96,30 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # dalbo's folder in the home folder is reached by dalbo-shared-dalbo-folder alone (slice-031h2, Design 7).
+  one-way-to-home:
+    command: "node"
+    args: ["packages/lint/bin/homeFolder.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "!/packages/*/coverage/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each config Vitest is given is made by a function of the preset's that asks for its workers (slice-031h2, Design 7).
+  vitest-configs-by-preset:
+    command: "node"
+    args: ["packages/lint/bin/vitestConfigs.ts"]
+    inputs:
+      [
+        "/vitest*.config.*",
+        "/packages/*/vitest*.config.*",
+        "/packages/lint/{src/repo,bin}/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
   # No check switched off in the code but where a row approves it, each at a count that only goes down (slice-040): it reads
   # git's list of files, tracked or not, and each oxlint config of ours, loaded, with what those load.
   switched-off-checks:
