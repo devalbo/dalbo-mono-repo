@@ -12,9 +12,11 @@ const ONE = textOf(`it("one", f);`);
 const TWO = textOf(`it("one", f);`, `it("two", f);`);
 const said = (...changed: readonly ChangedTests[]) => {
   const { lines, exit } = changedTestsKept(changed, parseTo());
-  return { text: lines.join("\n"), exit };
+  return { text: lines.join("\n"), last: lines.at(-1)?.trim(), exit };
 };
 
+/** What `quick` says last where any test is gone. */
+const ASKED = "say in the hand-off why each went: what it tested went too, or what tests that now";
 const throwing = () => {
   throw new Error("(1:1)");
 };
@@ -34,20 +36,21 @@ describe("the files a branch changed", () => {
   it.each([
     { how: "a test is", now: ONE },
     { how: "its file is", now: null },
-  ])("fail where $how gone, and it's named", ({ now }) => {
+  ])("pass where $how gone, name it, and ask last for why", ({ now }) => {
     // Arrange
     const changed = { file: A, was: TWO, now };
 
     // Act
-    const { text, exit } = said(changed);
+    const { text, last, exit } = said(changed);
 
     // Assert
-    expect(exit).toBe(1);
+    expect(exit).toBe(0);
+    expect(last).toBe(ASKED);
     expect(text).toContain("two");
     expect(text).toContain(A);
   });
 
-  it("fail for a row out of a table written there", () => {
+  it("ask why for a row out of a table written there", () => {
     // Arrange
     const [was, now] = [
       textOf(`it.each([1, 2, 3])("n %i", f);`),
@@ -55,10 +58,38 @@ describe("the files a branch changed", () => {
     ];
 
     // Act
-    const { exit } = said({ file: A, was, now });
+    const { last, exit } = said({ file: A, was, now });
 
     // Assert
-    expect(exit).toBe(1);
+    expect(exit).toBe(0);
+    expect(last).toBe(ASKED);
+  });
+});
+
+describe("one that's reworded, or run by fewer runs", () => {
+  it("is asked why of, reworded, though there are as many", () => {
+    // Arrange
+    const reworded = { file: A, was: ONE, now: textOf(`it("one, said better", f);`) };
+
+    // Act
+    const { last, exit } = said(reworded);
+
+    // Assert
+    expect(exit).toBe(0);
+    expect(last).toBe(ASKED);
+  });
+
+  it("isn't asked why of, only made weaker", () => {
+    // Arrange
+    const now = textOf(`it("one", { tags: ["test-phase:daily+"] }, f);`);
+
+    // Act
+    const { text, exit } = said({ file: A, was: ONE, now });
+
+    // Assert
+    expect(exit).toBe(0);
+    expect(text).toContain("daily+");
+    expect(text).not.toContain(ASKED);
   });
 });
 
@@ -76,6 +107,7 @@ describe("a test moved between them", () => {
     // Assert
     expect(exit).toBe(0);
     expect(text).not.toContain("two");
+    expect(text).not.toContain(ASKED);
   });
 });
 
@@ -93,6 +125,7 @@ describe("one that can't be read", () => {
     // Assert
     expect(exit).toBe(2);
     expect(text).toContain(B);
+    expect(text).not.toContain(ASKED);
   });
 
   it("read a feature by the parser given, and end 2 where that throws", () => {

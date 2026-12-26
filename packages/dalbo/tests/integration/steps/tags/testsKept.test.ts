@@ -59,7 +59,7 @@ describe("a feature changed on a branch", () => {
     { how: "a row of the first Examples", was: /\| 2 \|\n/u, name: "row <n>" },
     { how: "a row of the last", was: /\| 3 \|\n/u, name: "row <n>" },
     { how: "a scenario", was: /Scenario: plain\n.*\n/u, name: "plain" },
-  ])("fails, and names it, with one fewer: $how", ({ was, name }) => {
+  ])("passes, names it, and asks last for why, with one fewer: $how", ({ was, name }) => {
     // Arrange
     const now = changedTo(was, NONE);
 
@@ -67,7 +67,8 @@ describe("a feature changed on a branch", () => {
     const { text, exit } = said(now);
 
     // Assert
-    expect(exit).toBe(1);
+    expect(exit).toBe(0);
+    expect(text).toMatch(/say in the hand-off why each went: [^\n]*$/u);
     expect(text).toContain(name);
   });
 });
