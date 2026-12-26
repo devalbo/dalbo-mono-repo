@@ -25,6 +25,7 @@ folder: its tests call its functions directly, so counted as unit); **integratio
 | 2026-12-22 | `c7c8363` | 2451 | 724         | 28  | 85       | 3288 |
 | 2026-12-23 | `415819e` | 2800 | 962         | 28  | 85       | 3875 |
 | 2026-12-24 | `3912aa0` | 3633 | 1011        | 28  | 89       | 4761 |
+| 2026-12-26 | `09ad20c` | 4848 | 1132        | 28  | 97       | 6105 |
 
 Unit: dalbo 299, brands 55. Integration: `bin.test.ts` 7, scenarios 86. The first count, so every
 test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tests on `main` then).
@@ -47,7 +48,9 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 2026-12-24: unit dalbo 1969, vitest-preset 526, limits 418, store-json 227, facts 176, store-sqlite 171, store-evolu 85, brands 61; integration 356 tests under `tests/integration/`, 655 scenarios; not in the table, 104 seam tests; counted from `pnpm daily`'s reports at `3912aa0c`, `main`'s head, by `dailies/count-tests.py`. New since the last daily: 49 integration, 32 of them `view.feature`'s (slice-039), 10 `compileCache.test.ts`'s (slice-031c), 4 property, no e2e; none gone.
 
-## Integration, by name (1011)
+2026-12-26: unit dalbo 2325, lint 742 (new on `main` since slice-023d and 023a), vitest-preset 626, limits 433, store-json 227, facts 178, store-sqlite 171, store-evolu 85, brands 61; integration 371 tests under `tests/integration/`, 761 scenarios; not in the table, 104 seam tests; counted from `pnpm daily`'s reports at `09ad20c5`, `main`'s head, by `dailies/count-tests.py`. New since the last daily: 132 integration, most of them scenarios (`config.feature` 24, the three `slice-start-in` features 50, `view-questions` 14, `view-clankers` 9, `view-conflicts` 8), and 8 property; no e2e. **Eleven names gone:** four of the flags file, which slice-043 put `config.json` in place of, and seven of `status.feature`'s, which has seven new names, so reworded. No count of a kind fell.
+
+## Integration, by name (1132)
 
 **`docs/dalbo/features/cmd.feature`**
 
@@ -75,6 +78,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Help > Scenario: help on an older Node (@slice:002a @test-id:ALL-05)
 - Rule: Help > Scenario: help (@command:help @slice:002a @test-id:ALL-06 @test-phase:quick+)
 - Rule: Help > Scenario: a command's help (@slice:016a @test-id:ALL-30)
+- Rule: Which dalbo > Scenario: the version of a dalbo run from its source (@slice:045b @test-id:ALL-40)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: DALBO_AUTHOR names who writes (@slice:002a @test-id:ALL-02a)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: DALBO_AUTHOR names who reads (@slice:002a @test-id:ALL-02b)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: --author over DALBO_AUTHOR, kept in what it suggests (@slice:002a @test-id:ALL-11)
@@ -128,6 +132,33 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: slice-012e's commands' pages, from the catalog (Design 7) > Scenario: inbox's page (@slice:012e @test-id:ALL-32)
 - Rule: slice-012e's commands' pages, from the catalog (Design 7) > Scenario: sliks' page: the group's, with its own command, the list (@slice:012e @test-id:ALL-32b)
 - Rule: slice-012e's commands' pages, from the catalog (Design 7) > Scenario: status' page (@slice:012e @test-id:ALL-32c)
+
+**`docs/dalbo/features/config.feature`**
+
+- Rule: Every setting, with what it is and where that's from > Scenario: no file: every setting as shipped (@command:config @slice:043 @test-id:CONFIG-01a @store-setup:with-json)
+- Rule: Every setting, with what it is and where that's from > Scenario: one setting changed: that one from the file, the others as shipped (@command:config @slice:043 @test-id:CONFIG-01b @store-setup:with-json @test-phase:quick+)
+- Rule: Every setting, with what it is and where that's from > Scenario: a section's name alone: its settings, and no other's (@command:config @slice:043 @test-id:CONFIG-01c @store-setup:with-json)
+- Rule: Every setting, with what it is and where that's from > Scenario: a setting's name: it alone (@command:config @slice:043 @test-id:CONFIG-01d @store-setup:with-json)
+- Rule: Every setting, with what it is and where that's from > Scenario Outline: a name there isn't: refused, the nearest named: featureFlags.messagePage (@command:config @slice:043 @test-id:CONFIG-01e @store-setup:with-json)
+- Rule: Every setting, with what it is and where that's from > Scenario Outline: a name there isn't: refused, the nearest named: featureFlag (@command:config @slice:043 @test-id:CONFIG-01e @store-setup:with-json)
+- Rule: Every setting, with what it is and where that's from > Scenario: no JSON store: as shipped, and told there's nowhere to set one yet (@command:config @slice:043 @test-id:CONFIG-01f @store-setup:without-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: a comma taken out: refused, the fault and the copy named, and no store has anything of it: a message written (@command:config @slice:043 @test-id:CONFIG-05a @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: a comma taken out: refused, the fault and the copy named, and no store has anything of it: the pages checked (@command:config @slice:043 @test-id:CONFIG-05a @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario: a comma taken out: dalbo config says what's wrong, that nobody can say what's in force, and where the copy is, and exits 1 (@command:config @slice:043 @test-id:CONFIG-05b @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: poll and sliks rx, with something new: refused, no message shown, and nothing marked seen: pnpm dalbo poll cl-vk7 (@command:config @slice:043 @test-id:CONFIG-05c @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: poll and sliks rx, with something new: refused, no message shown, and nothing marked seen: pnpm dalbo poll cl-vk7 --check (@command:config @slice:043 @test-id:CONFIG-05c @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: poll and sliks rx, with something new: refused, no message shown, and nothing marked seen: pnpm dalbo sliks rx cl-vk7 (@command:config @slice:043 @test-id:CONFIG-05c @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: poll, with nothing new: refused the same: pnpm dalbo poll cl-vk7 (@command:config @slice:043 @test-id:CONFIG-05i @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: poll, with nothing new: refused the same: pnpm dalbo poll cl-vk7 --check (@command:config @slice:043 @test-id:CONFIG-05i @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario: a command that needs no setting goes on (@command:config @slice:043 @test-id:CONFIG-05j @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario: facts import, to a root whose config.json is wrong: refused, and no store made till it's mended (@command:config @slice:043 @test-id:CONFIG-05k @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario: the copy put back by hand: all is as it was (@command:config @slice:043 @test-id:CONFIG-05d @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: wrong from the first, so there's no right one: refused, and nothing sent: a message written (@command:config @slice:043 @test-id:CONFIG-05e @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: wrong from the first, so there's no right one: refused, and nothing sent: the pages checked (@command:config @slice:043 @test-id:CONFIG-05e @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario: only names this dalbo doesn't know: the refusal says it may be older than the file, and to use main's (@command:config @slice:043 @test-id:CONFIG-05f @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: the file gone, where there was one: refused the same way: pnpm dalbo poll cl-vk7 (@command:config @slice:043 @test-id:CONFIG-05g @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario Outline: the file gone, where there was one: refused the same way: pnpm dalbo sliks tx "is the head right?… (@command:config @slice:043 @test-id:CONFIG-05g @store-setup:with-json)
+- Rule: A wrong file is refused by every command that needs a setting, and its last right copy is only to put back by hand > Scenario: the backup can't be written: said, and the command done (@command:config @slice:043 @test-id:CONFIG-05h @store-setup:with-json)
 
 **`docs/dalbo/features/facts-copy.feature`**
 
@@ -260,10 +291,10 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: The slik pages behind a feature flag, off from the first import to the switch-over (slice-012f, answer 1) > Scenario: the flag off: a message writes no page of its own, and the slice pages are written as before (@command:pages-render @slice:012f @test-id:PAGES-F1 @store-setup:with-json)
 - Rule: The slik pages behind a feature flag, off from the first import to the switch-over (slice-012f, answer 1) > Scenario: the flag off: --check names no slik page, even one missing (@command:pages-render @slice:012f @test-id:PAGES-F1b @store-setup:with-json)
 - Rule: The slik pages behind a feature flag, off from the first import to the switch-over (slice-012f, answer 1) > Scenario: the flag on again: pages render writes the slik pages from the rows (@command:pages-render @slice:012f @test-id:PAGES-F2 @store-setup:with-json)
-- Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: refused, FLAGS_INVALID, where slik pages render: a message written (@command:pages-render @slice:012f @test-id:PAGES-F4 @store-setup:with-json)
-- Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: refused, FLAGS_INVALID, where slik pages render: the pages checked (@command:pages-render @slice:012f @test-id:PAGES-F4 @store-setup:with-json)
-- Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: taken, the flags not read: a write that renders no slik page (@command:pages-render @slice:012f @test-id:PAGES-F4b @store-setup:with-json)
-- Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: taken, the flags not read: a read (@command:pages-render @slice:012f @test-id:PAGES-F4b @store-setup:with-json)
+- Rule: A config that isn't right, with no copy of a right one, refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: refused, CONFIG_INVALID, where slik pages render: a message written (@command:pages-render @slice:012f @test-id:PAGES-F4 @store-setup:with-json)
+- Rule: A config that isn't right, with no copy of a right one, refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: refused, CONFIG_INVALID, where slik pages render: the pages checked (@command:pages-render @slice:012f @test-id:PAGES-F4 @store-setup:with-json)
+- Rule: A config that isn't right, with no copy of a right one, refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: taken, the flags not read: a write that renders no slik page (@command:pages-render @slice:012f @test-id:PAGES-F4b @store-setup:with-json)
+- Rule: A config that isn't right, with no copy of a right one, refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: taken, the flags not read: a read (@command:pages-render @slice:012f @test-id:PAGES-F4b @store-setup:with-json)
 
 **`docs/dalbo/features/pages.feature`**
 
@@ -515,6 +546,65 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused, nothing written > Scenario: out of dropped to a landing (@command:slice-set @slice:002a @test-id:SET-08a)
 - Rule: Refused, nothing written > Scenario: out of a landing (@command:slice-set @slice:002a @test-id:SET-08b)
 
+**`docs/dalbo/features/slice-start-in-refused.feature`**
+
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: a slice not added (@command:slice-start @slice:044)
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: a slice started already (@command:slice-start @slice:044)
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: a slice past planned (@command:slice-start @slice:044)
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: a parent with no start (@command:slice-start @slice:044)
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: another branch than its parent's (@command:slice-start @slice:044)
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: a branch to start on not there (@command:slice-start @slice:044)
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: its branch there, with other work (@command:slice-start @slice:044)
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: a file at its plan's path (@command:slice-start @slice:044)
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: a plan's file that isn't there (@command:slice-start @slice:044)
+- Rule: Each refusal is the same both ways, and changes nothing > Scenario Outline: refused both ways: a purpose subslice given a title (@command:slice-start @slice:044)
+- Rule: Another's folder is never touched > Scenario Outline: a folder that isn't its own: the main checkout, clean, on main (@command:slice-start @slice:044)
+- Rule: Another's folder is never touched > Scenario Outline: a folder that isn't its own: the main checkout, on its own branch (@command:slice-start @slice:044)
+- Rule: Another's folder is never touched > Scenario Outline: a folder that isn't its own: one made by hand, on main's line (@command:slice-start @slice:044)
+- Rule: Another's folder is never touched > Scenario Outline: a folder that isn't its own: one with another slice's mark (@command:slice-start @slice:044)
+- Rule: Another's folder is never touched > Scenario Outline: a folder that isn't its own: a folder that's no worktree (@command:slice-start @slice:044)
+- Rule: Another's folder is never touched > Scenario: a folder that's gone, and git still has it (@command:slice-start @slice:044 @test-id:START-41u)
+
+**`docs/dalbo/features/slice-start-in-stopped.feature`**
+
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: stopped at the folder, then run again (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: stopped at the plan's file, then run again (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: stopped at the branch, then run again (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: stopped at the plan's adding, then run again (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: stopped at the plan's commit, then run again (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: stopped at the mark's removal, then run again (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: stopped at the start's row, then run again (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario: stopped at the install, then run again (@command:slice-start @slice:044 @test-id:START-41b @store-setup:with-json)
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: main moved after the folder was made: the start stays at the commit it began from (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: main moved after the plan's file was written: the start stays at the commit it began from (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario Outline: main moved after the branch was made: the start stays at the commit it began from (@command:slice-start @slice:044)
+- Rule: Stopped anywhere, it's run again as typed > Scenario: its own branch, out in the first folder, asked for in another (@command:slice-start @slice:044 @test-id:START-41m)
+- Rule: Stopped anywhere, it's run again as typed > Scenario: the plan mended since it was committed (@command:slice-start @slice:044 @test-id:START-41n)
+- Rule: Stopped anywhere, it's run again as typed > Scenario: another start of the slice got in while it installed (@command:slice-start @slice:044 @test-id:START-41o @store-setup:with-json)
+
+**`docs/dalbo/features/slice-start-in.feature`**
+
+- Rule: The two ways do the same > Scenario Outline: started both ways: a draft in the main checkout (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario Outline: started both ways: a draft in the folder, there already (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario Outline: started both ways: a draft outside the repo (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario Outline: started both ways: a title (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario Outline: started both ways: a short name given (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario Outline: started both ways: a slice planned already (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario Outline: started both ways: a part, from its parent's branch (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario Outline: started both ways: a part, from the branch --onto names (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario Outline: started both ways: a purpose subslice, with no plan (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario Outline: started both ways: a purpose subslice, its branch there (@command:slice-start @slice:044)
+- Rule: The two ways do the same > Scenario: a difference is found (@command:slice-start @slice:044 @test-id:START-39k)
+- Rule: The two ways do the same > Scenario: a field that differs is found (@command:slice-start @slice:044 @test-id:START-39l)
+- Rule: The two ways do the same > Scenario: the install is run in the new folder, and never stops to ask (@command:slice-start @slice:044 @test-id:START-39m @store-setup:with-json)
+- Rule: The two ways do the same > Scenario: with no install set, none is run, and it says so (@command:slice-start @slice:044 @test-id:START-39n)
+- Rule: Without --in, nothing is run > Scenario: what's printed is what was printed before, and no git step is run (@command:slice-start @slice:044 @test-id:START-42)
+- Rule: A read makes no branch, and an install keeps nobody waiting > Scenario: slices, with a branch not made: its commands, and nothing made (@command:slice-start @slice:044 @test-id:START-43a)
+- Rule: A read makes no branch, and an install keeps nobody waiting > Scenario: another's write while the install runs isn't kept waiting (@command:slice-start @slice:044 @test-id:START-43b @store-setup:with-json)
+- Rule: It ends by telling the builder to merge first > Scenario: said both ways, by hand after the commands (@command:slice-start @slice:044 @test-id:START-44a)
+- Rule: It ends by telling the builder to merge first > Scenario: on another branch, that branch's name (@command:slice-start @slice:044 @test-id:START-44b)
+- Rule: It ends by telling the builder to merge first > Scenario: said again by a start taken up again, when main has moved (@command:slice-start @slice:044 @test-id:START-44c)
+
 **`docs/dalbo/features/slice-start.feature`**
 
 - Rule: Refused, nothing written > Scenario Outline: refused: --plan-from a file that isn't there (@command:slice-start)
@@ -694,13 +784,13 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/status.feature`**
 
-- Rule: A line each agent the rows name, its message part counted, its slices part the stub > Scenario: writers and addressees, each counted, names of two lengths unpadded (@command:status @slice:012e @test-id:STATUS-01 @store-setup:each @test-phase:quick+)
-- Rule: A line each agent the rows name, its message part counted, its slices part the stub > Scenario: a message to nobody names its writer alone (@command:status @slice:012e @test-id:STATUS-01b)
-- Rule: An owner with no messages, one agent, and none > Scenario: a slice's owner with no messages has its line (@command:status @slice:012e @test-id:STATUS-02)
-- Rule: An owner with no messages, one agent, and none > Scenario: --agent: that one line (@command:status @slice:012e @test-id:STATUS-02b)
-- Rule: An owner with no messages, one agent, and none > Scenario: --agent for one the rows don't name: its zero line, no refusal (answer 7) (@command:status @slice:012e @test-id:STATUS-02c)
-- Rule: An owner with no messages, one agent, and none > Scenario: no agent named by the rows: no agents yet (@command:status @slice:012e @test-id:STATUS-02d)
-- Rule: An owner with no messages, one agent, and none > Scenario: nobody isn't an agent's name: --agent nobody refused, though a note to nobody is held (answer 19) (@command:status @slice:012e @test-id:STATUS-02e)
+- Rule: It's the clankers' view > Scenario Outline: Asking how everybody stands, by either name: pnpm dalbo status (@command:status @slice:046c @test-id:STATUS-01 @store-setup:each @test-phase:quick+)
+- Rule: It's the clankers' view > Scenario Outline: Asking how everybody stands, by either name: pnpm dalbo view clankers (@command:status @slice:046c @test-id:STATUS-01 @store-setup:each @test-phase:quick+)
+- Rule: One agent, and none > Scenario: Asking about one clanker alone (@command:status @slice:046c @test-id:STATUS-02b)
+- Rule: One agent, and none > Scenario Outline: Asking about one the view leaves out: one that's done nothing (@command:status @slice:046c @test-id:STATUS-02c)
+- Rule: One agent, and none > Scenario Outline: Asking about one the view leaves out: a person, with a message (@command:status @slice:046c @test-id:STATUS-02c)
+- Rule: One agent, and none > Scenario: Asking before any clanker has worked here (@command:status @slice:046c @test-id:STATUS-02d)
+- Rule: One agent, and none > Scenario: nobody isn't an agent's name: --agent nobody refused, though a note to nobody is held (answer 19) (@command:status @slice:012e @test-id:STATUS-02e)
 - Rule: devalbo's look round, as devalbo and a clanker run it > Scenario: a request and a message for the record, read round, answered (@command:status @slice:012e @test-id:STATUS-03)
 
 **`docs/dalbo/features/store-held.feature`**
@@ -774,6 +864,46 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: the same, of the folder's lock (@command:usage @slice:033 @test-id:LOCKS-09b @store-setup:folder-lock)
 - Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: a store from before, migrated, keeps every row and takes the measures (@command:usage @slice:033 @test-id:LOCKS-10 @store-setup:sqlite-only)
 
+**`docs/dalbo/features/view-clankers.feature`**
+
+- Rule: Each clanker, once, with its times and what it hasn't read > Scenario: Seeing who hasn't read what, before I decide whom to poll (@command:view-clankers @slice:046c @test-id:CLAN-01 @store-setup:each @test-phase:quick+)
+- Rule: Each clanker, once, with its times and what it hasn't read > Scenario: How long ago, from this minute to days (@command:view-clankers @slice:046c @test-id:CLAN-02a)
+- Rule: Each clanker, once, with its times and what it hasn't read > Scenario: What each last wrote about is its last message's, and a slice may have no state (@command:view-clankers @slice:046c @test-id:CLAN-02b)
+- Rule: Whoever most needs a poll is first > Scenario: Polling down the list, from the top (@command:view-clankers @slice:046c @test-id:CLAN-03)
+- Rule: What counts as a poll, and as doing something > Scenario: A poll that found nothing counts at once (@command:view-clankers @slice:046c @test-id:CLAN-04)
+- Rule: What counts as a poll, and as doing something > Scenario: A hook's check isn't the clanker's doing (@command:view-clankers @slice:046c @test-id:CLAN-05)
+- Rule: Who's shown > Scenario: A new clanker nobody has polled yet (@command:view-clankers @slice:046c @test-id:CLAN-06a)
+- Rule: Who's shown > Scenario: A name no longer used drops off after 7 days, and a person is never there (@command:view-clankers @slice:046c @test-id:CLAN-06b)
+- Rule: Who's shown > Scenario: A repo no clanker has worked in yet (@command:view-clankers @slice:046c @test-id:CLAN-06c)
+
+**`docs/dalbo/features/view-conflicts.feature`**
+
+- Rule: Each branch is tried on main as it is now > Scenario: Finding out before I land anything which branches will need a merge put right (@command:view-conflicts @slice:048 @test-id:CONF-01a @test-phase:quick+)
+- Rule: Each branch is tried on main as it is now > Scenario: Looking again after something has landed (@command:view-conflicts @slice:048 @test-id:CONF-01b)
+- Rule: Which slices are tried > Scenario: Asking of one slice, not all of them (@command:view-conflicts @slice:048 @test-id:CONF-02)
+- Rule: Which slices are tried > Scenario: Asking of everything that's being built (@command:view-conflicts @slice:048 @test-id:CONF-03a)
+- Rule: Which slices are tried > Scenario: Asking when nothing is being built (@command:view-conflicts @slice:048 @test-id:CONF-03b)
+- Rule: A branch that couldn't be tried says so, and is never shown as having no conflict > Scenario: A branch that isn't in my clone (@command:view-conflicts @slice:048 @test-id:CONF-04)
+- Rule: A branch that couldn't be tried says so, and is never shown as having no conflict > Scenario: A slice being built that dalbo never saw started (@command:view-conflicts @slice:048 @test-id:CONF-05)
+- Rule: Refused, nothing tried > Scenario: Mistyping a slice (@command:view-conflicts @slice:048 @test-id:CONF-06)
+
+**`docs/dalbo/features/view-questions.feature`**
+
+- Rule: What's still to be answered, the oldest first > Scenario: Sitting down to answer what everybody is waiting on me for (@command:view-questions @slice:046b @test-id:QUES-01 @test-phase:quick+ @store-setup:with-json)
+- Rule: What's still to be answered, the oldest first > Scenario: Not being asked again what I've answered (@command:view-questions @slice:046b @test-id:QUES-02 @store-setup:with-json)
+- Rule: Whose they are > Scenario: Seeing what one clanker has been asked, not everybody (@command:view-questions @slice:046b @test-id:QUES-03a @store-setup:with-json)
+- Rule: Whose they are > Scenario: Finding that nothing waits on anybody (@command:view-questions @slice:046b @test-id:QUES-03b @store-setup:with-json)
+- Rule: One that can't be read whole is shown all the same > Scenario: An ask whose asker left a line out (@command:view-questions @slice:046b @test-id:QUES-04a @store-setup:with-json)
+- Rule: One that can't be read whole is shown all the same > Scenario: The only ask there is can't be read whole (@command:view-questions @slice:046b @test-id:QUES-04b @store-setup:with-json)
+- Rule: One ask, whole > Scenario Outline: Reading an open ask before I answer, or to see what I said (@command:view-questions @slice:046b @test-id:QUES-05 @store-setup:with-json)
+- Rule: One ask, whole > Scenario Outline: Reading an answered ask before I answer, or to see what I said (@command:view-questions @slice:046b @test-id:QUES-05 @store-setup:with-json)
+- Rule: One ask, whole > Scenario: An ask with commands in it for me to run (@command:view-questions @slice:046b @test-id:QUES-05c @store-setup:with-json)
+- Rule: One ask, whole > Scenario: Mistyping an ask's number (@command:view-questions @slice:046b @test-id:QUES-06a @store-setup:with-json)
+- Rule: One ask, whole > Scenario: A store that keeps no files for asks to be in (@command:view-questions @slice:046b @test-id:QUES-06b @store-setup:without-json)
+- Rule: Where an ask stands, beyond open and closed > Scenario: Having answered only the first of two parts (@command:view-questions @slice:046b @test-id:QUES-07 @store-setup:with-json)
+- Rule: Where an ask stands, beyond open and closed > Scenario: An ask its asker has opened again (@command:view-questions @slice:046b @test-id:QUES-08 @store-setup:with-json)
+- Rule: Where an ask stands, beyond open and closed > Scenario: One to be asked another day (@command:view-questions @slice:046b @test-id:QUES-09 @store-setup:with-json)
+
 **`docs/dalbo/features/view.feature`**
 
 - Rule: The open slices, in an order to read in > Scenario: each with its state, its owner, its open parts and its name (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01a)
@@ -818,6 +948,20 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - bin/dalbo.ts: refusals > refuses what validation expects it to, on stdout, with exit code 2
 - bin/dalbo.ts: stores that differ (slice-002a2, Design 1) > refuses every command once a fact is in SQLite alone, naming it and facts copy
 - bin/dalbo.ts: facts copy (slice-002a2, Design 5) > copies what each store is missing, another author's Evolu fact too, and parity holds
+
+**`packages/dalbo/tests/integration/bins/built.test.ts`**
+
+- a build > holds the same, built again in another folder, and says so
+- a build > isn't of what landed with the lockfile changed, though dalbo's own folders aren't
+- a build > is never made in a folder that holds something, which is left as it was
+- a build, installed outside the repo > sets up a store, writes and reads it, and changes nothing of its own: sqlite
+- a build, installed outside the repo > sets up a store, writes and reads it, and changes nothing of its own: evolu
+- a build, installed outside the repo > sets up a store, writes and reads it, and changes nothing of its own: jsonl-fs
+- a build, installed outside the repo > sets up a store, writes and reads it, and changes nothing of its own: parity
+- a build, installed outside the repo > sets up a store, writes and reads it, and changes nothing of its own: trio
+- a build says which it is, installed outside the repo > says which it is, and keeps its commit with what it runs
+- a build says which it is, installed outside the repo > knows it's a build with its build.json gone, and that it can't say which
+- a build's poll hook > starts the dalbo beside it from its poll hook
 
 **`packages/dalbo/tests/integration/bins/compileCache.test.ts`**
 
@@ -1045,6 +1189,16 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - V29: a pair whose two stores hold different rows > refused at the first run, MIGRATE_STORES_DIFFER, nothing changed
 - V5b: a value over its maximum, refused through a command (Design 3) > slice add with a name of 1,000 characters: VALUE_INVALID, both numbers, nothing written (within slice-012a's command most, A4)
 - V12: a store behind version 1's last migration, rebuilt as any version-1 store (cl-vk7's 1) > SQLite at version 1's fourth: reviewed and rebuilt, every row read, the table it lacked as no rows
+
+**`packages/lint/tests/integration/dailiesPlugins.test.ts`**
+
+- the dailies' lint > has on every rule of bfg's eleven plugins, so one that's added is on its list or fails here
+
+**`packages/lint/tests/integration/fixture.test.ts`**
+
+- code-smells over its fixture > counts what's there, and refuses each count that isn't its row's
+- doc-links over its fixture > names the file and the heading that aren't there
+- closed-sets-spelled-once over its fixture > names the set, and both packages that spell it out
 
 **`packages/store-tests/tests/integration/kindsStores.test.ts`**
 
@@ -1315,7 +1469,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Started, its branch read from git > Scenario: the branch it started on is gone (@command:slices @slice:002a @test-id:SLICES-12 @blocked-by:slice-002e)
 - Rule: Started, its branch read from git > Scenario: two starts of one slice (@command:slices @slice:002a @test-id:SLICES-14 @blocked-by:slice-002e)
 
-## Property, by name (89)
+## Property, by name (97)
 
 **`packages/dalbo/tests/property/classifierAccounts.test.ts`**
 
@@ -1379,8 +1533,12 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - the reader follows Optique (slice-012b, Design 1) > inbox: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > status: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > view roadmap: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > view conflicts: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > view questions: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > view clankers: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > view: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > poll: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > config: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > init: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > relay: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > usage: each word's part is the trace's, and both readings read back
@@ -1441,8 +1599,12 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > inbox: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > status: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > view roadmap: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > view conflicts: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > view questions: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > view clankers: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > view: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > poll: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > config: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > init: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > relay: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > usage: no option's value keeps a secret

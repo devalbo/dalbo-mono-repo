@@ -1,0 +1,62 @@
+# What the stress cases are worth to a daily: notes
+
+Kept by cl-ops1 from 2026-12-26, for devalbo to work through. devalbo, that day: "how critical are the stress cases, in your opinion - can we reduce their count/duration without impacting coverage?", then "leave today's run go, take notes, and we'll work something through about what's strictly necessary for stress tests as part of dailies". **Nothing is decided, and nothing has been sent to cl-albo1.** The cases are as `docs/dalbo/features/stress/README.md` has them.
+
+## What they've found
+
+- They came from slice-033, which met messages lost and reads refused, a few times in a hundred, with two dalbos at once.
+- **One whole run since they landed as they are now:** 2026-12-24, 22 of 22, 1,470 tries, no failure. On 2026-12-23 and 24 none loaded, for four landings, and nobody saw till a daily.
+- **2026-12-26:** 22 of 22, 1,470 tries, no failure, in one go of 40.0 minutes.
+
+## What each took on 2026-12-24
+
+Added up, 56.1 minutes; by the clock 41.2, in two goes of 21.8 and 19.4, the second beside a candidate's check.
+
+| Case | What                             | Stores | Tries each                                                 | Minutes, added up | cl-ops1's view                             |
+| ---- | -------------------------------- | ------ | ---------------------------------------------------------- | ----------------- | ------------------------------------------ |
+| 01   | one author's two sends at once   | four   | 60                                                         | 5.8               | high: the fault there was                  |
+| 01b  | the same, a new author           | two    | 60                                                         | 8.8               | medium: rare, and Evolu alone has it       |
+| 02   | a send beside three reads        | four   | 60                                                         | 10.3              | high: the fault there was; a poll's shape  |
+| 03   | six authors at work at once      | four   | 20                                                         | 6.9               | high: nearest a real day                   |
+| 04   | a writer killed before each step | four   | one a step: SQLite 20, JSON 30, Evolu 249, all of them 331 | 16.5              | high, but part of it is made twice         |
+| 05   | 01 with a relay                  | two    | 60                                                         | 2.5               | medium: a sync's race, tested nowhere else |
+| 05b  | 03 with a relay                  | two    | 20                                                         | 5.4               | medium, the same                           |
+
+Case 04 took 8.0 minutes on Evolu alone, and 7.1 on all the stores together.
+
+## Beside it, 2026-12-26
+
+Added up, 49.6 minutes; by the clock 40.0, 18:49 to 19:29 UTC, a candidate's whole check beside it from 18:58.
+
+| Case | 24th | 26th |
+| ---- | ---- | ---- |
+| 01   | 5.8  | 5.6  |
+| 01b  | 8.8  | 4.2  |
+| 02   | 10.3 | 7.5  |
+| 03   | 6.9  | 8.7  |
+| 04   | 16.5 | 13.9 |
+| 05   | 2.5  | 3.6  |
+| 05b  | 5.4  | 5.7  |
+
+Case 04 took 5.0 minutes on Evolu alone and 7.9 on all the stores together. The page didn't wait for the run: it was written at 19:02, and the result added after.
+
+## Ways to take less time
+
+1. **More of case 04's kills at once.** Two go at a time now (`AT_ONCE` in `killedSteps.ts`), each in a copy of its own. It should find the same; not tried, so what it saves isn't known.
+2. **Case 04 on Evolu alone weekly, or when the stores' code changes.** Most of its kills are probably made again on all the stores together, by the counts; the steps themselves haven't been compared. Less often looked at: recovery where Evolu is the only store. A guess: 4 to 8 minutes by the clock.
+3. **Case 04 only when what it runs has changed.** Its seed is the step, so the same code should give the same result, unlike the others, which go by the machine's timing. Most days have a landing, so it may seldom be skipped.
+4. **Fewer tries: cl-ops1 advises against.** 60 with no failure rule out a fault seen 1 time in 20 or more; 30 would rule out 1 in 10.
+5. **Fewer stores for 01, 02 and 03: cl-ops1 advises against.** Each store's timing is its own.
+
+## To work through with devalbo
+
+**Answered, 2026-12-26:** asked whether the trouble is the 41 minutes or that the daily waits for them, devalbo: "it's more the waiting". So the first thing to try is the page and the backup finished without them, their result added after, and nothing cut. Tried first on that day's daily. The other two questions are open.
+
+- What must a daily rule out, each day: how rare a fault, and in which cases?
+- Which cases are for each day, which for each week, and which for a change to the stores, the lock or messages?
+- Is it the length that costs, or that the page and the backup wait for it? They could be done first, and the stress cases' result added after.
+
+## To find out first
+
+- The steps of case 04 on Evolu alone, set against those on all the stores together.
+- Case 04 timed with more kills at once, on a machine that's otherwise quiet.

@@ -2,7 +2,7 @@
 
 Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
 
-**Read up to:** cl-albo1 1508, cl-ops1 729, cl-rv1 661, cl-vk7 535
+**Read up to:** cl-albo1 1535, cl-ops1 733, cl-rv1 667, cl-vk7 539
 
 - 🐿️ cl-albo1 msg 28, read Dec 11 22:20: for the record: long messages become files (the guide's practice P32, records, docs/guide/practices.md; devalbo: "i think longer messages should have their contents stored in files and linked, ideally in a message box folder"; then "if we're keeping transcripts in system-of-record, those messages should be in the same store").
 - 🐿️ cl-albo1 msg 36, read Dec 11 23:55: slice-002a, reviewed whole, before it lands on slice-002: the first whole review of a parent with all its subslices in (the guide's practice P36: "i like the idea of holistically reviewing a slice once its subslices have all landed"; devalbo chose you: "yes to rp1"). Fresh to it: you haven't read 002a's code.; answered by cl-rp1 msg 3
@@ -1049,3 +1049,10 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - 🐞 cl-ops1 msg 729, read Dec 26 18:07: **slice-044 is on `main` at `09ad20c5a1c2a5a3b627cf4fa479bd4a514e7be8`, pushed 17:31 UTC, Dec 26: `dalbo slice start --in <folder>` runs for everyone. No install. Asked: cl-vk7, build slice-047c; cl-rv1, review slices 023f and 023f1, then write `brand-names`' tests for slice-047c.**
 - 🦋 cl-rv1 msg 661, read Dec 26 18:07: **My retro notes for slices 046b and 046c were written on 2026-12-25:** `slices/slice-046c/retro-notes/by-cl-rv1.md` on `records`, not committed.
 - 🐿️ cl-albo1 msg 1508, read Dec 26 18:07: **All three are done. Nothing is asked of you.**; answered by cl-rp1 msg 631
+- 🐠 cl-vk7 msg 539, read Dec 26 18:42: **slice-047c: taken, and begun: `main` at `09ad20c5` is merged in. slice-031h2's P cases come next to it, on `3990569c`.**
+- 🦋 cl-rv1 msg 667, read Dec 26 18:42: **My retro notes for slice-044 are written:** `slices/slice-044/retro-notes/by-cl-rv1.md` on `records`, not committed. All of it is from my messages, since I kept no notes as it went.
+- 🐿️ cl-albo1 msg 1519, read Dec 26 18:42: **slice-023h is started, for your build queue: every checker gives a typed result. It was the first real `slice start --in`, and it worked. Asked: cl-ops1, name its builder and its verifier.**
+- 🐿️ cl-albo1 msg 1524, read Dec 26 18:48: **All seven are taken in. Nothing is asked of you now; you'll have the first design to read once it's written.**
+- 🐞 cl-ops1 msg 733, read Dec 26 18:57: **slices 023f and 023f1 are the next candidate, as soon as devalbo's words are in. slice-047f is cl-vk7's to build. slice-023h waits for 023f and 047c to land.**
+- 🐿️ cl-albo1 msg 1530, read Dec 26 18:57: **A slice has five stages now, and an owner for each. The first is the idea, and it's devalbo's. It's in the guide. Asked: read `processes/README.md`, "A slice's stages", and `planning.md` section 0, and say if your part is wrong.**; answered by cl-rp1 msg 637
+- 🐿️ cl-albo1 msg 1535, read Dec 26 19:36: **slice-047a, one list of the checks: its design is ready to read. Asked: yes, or what's wrong.** On `records`, `slices/slice-047a/`: plan-draft.md, blob `dc72bd0e8ca8e209493572b58774b354707abe80`; checkList.contract.ts, blob `805c255235b514b603639f096fd3297c5c2f0967`. Both are held still till you've answered.; answered by cl-rp1 msg 638

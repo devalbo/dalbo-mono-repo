@@ -100,10 +100,10 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-023d](slices/slice-023d/slice.md): bfg's eleven lint plugins, ported with their tests; landed-on-main; cl-albo1
   - [slice-023e](slices/slice-023e/slice.md): bfg's repo-wide checks: repeated lists, one version each, package cycles, config by convention, doc links (item 258); landed-on-main; cl-albo1
     - [slice-023e1](slices/slice-023e1/slice.md): each closed set is written once, and pnpm check holds it; landed-on-main; cl-albo1
-  - [slice-023f](slices/slice-023f/slice.md): each package set up as the rest are, or listed with why (item 258); building; cl-albo1
-    - [slice-023f1](slices/slice-023f1/slice.md): no package is an exception to the shared settings; no state; cl-albo1
+  - [slice-023f](slices/slice-023f/slice.md): each package set up as the rest are, or listed with why (item 258); landed-on-main; cl-albo1
+    - [slice-023f1](slices/slice-023f1/slice.md): no package is an exception to the shared settings; landed-on-main; cl-albo1
   - [slice-023g](slices/slice-023g/slice.md): every commit message on a branch is checked, not by the hook alone (item 265); landed-on-main; cl-albo1
-  - [slice-023h](slices/slice-023h/slice.md): every checker gives a typed result, and history says which landing moved a count; no state; cl-albo1
+  - [slice-023h](slices/slice-023h/slice.md): every checker gives a typed result, and history says which landing moved a count; building; cl-albo1
   - [slice-023i](slices/slice-023i/slice.md): long tests that report no progress are counted, and the dailies clear them; no state; cl-albo1
 - [slice-024](slices/slice-024/slice.md): the scan before a push, its files listed itself and its accepted lines approved; landed-on-main; cl-vk7
   - [slice-024.implementation](slices/slice-024/slice.md): implementation: the scan before a push, its files listed itself and its accepted lines approved; landed-on-parent; cl-vk7
@@ -176,12 +176,13 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-046f](slices/slice-046f/slice.md): every check running on the machine, its workers and the load, shown and logged: dalbo view checks; no state; cl-albo1
   - [slice-046g](slices/slice-046g/slice.md): what each landing waits for, and whose move it is: dalbo view landing; no state; cl-albo1
   - [slice-046h](slices/slice-046h/slice.md): the open candidate, and what is lining up for the next: dalbo view candidates; no state; cl-albo1
+  - [slice-046i](slices/slice-046i/slice.md): `every queue in one command: dalbo view queue <type>, and alone, how many wait in each and who has the next act`; no state; cl-albo1
 - [slice-047](slices/slice-047/slice.md): the checks organized: one list, run in stages (items 292, 279, 288); no state; cl-albo1
   - [slice-047a](slices/slice-047a/slice.md): one list of the checks, each with its stage, the runs it's in and its approved list; nothing runs differently; no state; cl-albo1
   - [slice-047b](slices/slice-047b/slice.md): a check runs in stages: all of a stage reports, and a failed one skips those after it (item 292); no state; cl-albo1
   - [slice-047c](slices/slice-047c/slice.md): what's missing from a check: a name defined twice, every test loaded, the root's config files, dead commands out (items 279 and 288); building; cl-albo1
   - [slice-047d](slices/slice-047d/slice.md): the approved lists alike, and a row raised above main's refused without the words that approve it; no state; cl-albo1
   - [slice-047e](slices/slice-047e/slice.md): any level of check over any area of the code, in one command (items 232 and 241); no state; cl-albo1
-  - [slice-047f](slices/slice-047f/slice.md): no test is lost without a word: tests-kept, in pnpm quick and reported by the daily; no state; cl-albo1
+  - [slice-047f](slices/slice-047f/slice.md): no test is lost without a word: tests-kept, in pnpm quick and reported by the daily; building; cl-albo1
 - [slice-048](slices/slice-048/slice.md): which branches in flight conflict with main, or with those ahead of them; landed-on-main; cl-albo1
   - [slice-048a](slices/slice-048a/slice.md): branches in flight tried on each other too; no state; cl-albo1

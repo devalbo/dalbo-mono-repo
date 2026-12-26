@@ -1,2 +1,3 @@
 {"atTime":"2026-12-24T03:28:29.792Z","author":"cl-albo1","id":"RYOHW9QZ04zR5PTHMsSySw","parentSliceId":"slice-023f","repoId":"a5e9d7879587","sliceId":"slice-023f1","sliceName":"no package is an exception to the shared settings","type":"sliceAdded"}
 {"atTime":"2026-12-24T03:28:29.792Z","author":"cl-albo1","id":"TlfhIaTGlqsez83exAJ0LQ","note":null,"repoId":"a5e9d7879587","sliceId":"slice-023f1","sliceOwner":"cl-albo1","type":"sliceOwnerSet"}
+{"atCommit":null,"atTime":"2026-12-26T19:39:22.349Z","author":"cl-ops1","id":"LJy8jwJ4Xy9EM4Dy926ouA","note":"landed on main at 0ca434c7, with slice-023f","repoId":"a5e9d7879587","sliceId":"slice-023f1","sliceState":"landed-on-main","stateReason":null,"type":"sliceStateSet"}

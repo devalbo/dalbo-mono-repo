@@ -1,0 +1,39 @@
+read: brands unit, 61 tests timed, run 2026-12-26 18:15 UTC
+read: dalbo integration, 158 tests timed, run 2026-12-26 18:17 UTC
+read: dalbo property, 97 tests timed, run 2026-12-26 18:20 UTC
+read: dalbo scenarios-whole, 2256 tests timed, run 2026-12-26 18:15 UTC
+read: dalbo seams, 104 tests timed, run 2026-12-26 18:20 UTC
+read: dalbo stress, 22 tests timed, run 2026-12-26 18:49 UTC
+read: dalbo unit, 2325 tests timed, run 2026-12-26 18:18 UTC
+read: facts unit, 178 tests timed, run 2026-12-26 18:15 UTC
+read: limits unit, 433 tests timed, run 2026-12-26 18:15 UTC
+read: lint integration, 4 tests timed, run 2026-12-26 18:17 UTC
+read: lint unit, 742 tests timed, run 2026-12-26 18:15 UTC
+read: store-evolu unit, 85 tests timed, run 2026-12-26 18:15 UTC
+read: store-json unit, 227 tests timed, run 2026-12-26 18:15 UTC
+read: store-sqlite unit, 171 tests timed, run 2026-12-26 18:17 UTC
+read: store-tests integration, 209 tests timed, run 2026-12-26 18:16 UTC
+read: vitest-preset unit, 626 tests timed, run 2026-12-26 18:15 UTC
+   1368 s  dalbo stress  Feature: At once, with a relay running Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+   1094 s  dalbo stress  Feature: At once, with a relay running Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+    929 s  dalbo stress  Feature: Messages sent at once Scenario: a new author's two sends at once are both kept (@slice:031e @test-id:STRESS-01b @store-setup:with-evolu)
+    929 s  dalbo stress  Feature: Messages sent at once Scenario: a new author's two sends at once are both kept (@slice:031e @test-id:STRESS-01b @store-setup:with-evolu)
+    896 s  dalbo stress  Feature: Authors at work at once Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03)
+    773 s  dalbo stress  Feature: Messages sent at once Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02)
+    698 s  dalbo stress  Feature: Authors at work at once Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03)
+    646 s  dalbo stress  Feature: Messages sent at once Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02)
+    621 s  dalbo stress  Feature: Messages sent at once Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01)
+    619 s  dalbo stress  Feature: A writer killed partway Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04)
+    604 s  dalbo stress  Feature: Authors at work at once Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03)
+    598 s  dalbo stress  Feature: Authors at work at once Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03)
+    565 s  dalbo stress  Feature: A writer killed partway Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04)
+    488 s  dalbo stress  Feature: Messages sent at once Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02)
+    440 s  dalbo stress  Feature: At once, with a relay running Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+    440 s  dalbo stress  Feature: A writer killed partway Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04)
+    216 s  dalbo stress  Feature: Messages sent at once Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02)
+    210 s  dalbo stress  Feature: A writer killed partway Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04)
+    175 s  dalbo stress  Feature: Messages sent at once Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01)
+    115 s  dalbo stress  Feature: At once, with a relay running Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+    108 s  dalbo stress  Feature: Messages sent at once Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01)
+     89 s  dalbo stress  Feature: Messages sent at once Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01)
+22 tests quiet for 30 s or more; 19 for 2 minutes or more

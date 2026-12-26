@@ -563,3 +563,10 @@ echo "dalbo: end branch-031h-ops1"
 - **The commands:** the blocks of `slices/slice-044/landing.md`, run as written, but for `| tail` on two of the merges, to print less.
 - **What devalbo changed:** nothing.
 - **Outcome: done.** `09ad20c5`, on `candidate/main/2026-12-25-1-attempt-1`, 2026-12-25 02:37 to 02:52:53, passed. Landed 2026-12-26 17:30:58; state row `3YG7SK2y`; pushed 17:31:27.
+
+## 28. 2026-12-26 (UTC), slices 023f and 023f1: one candidate, its check, land, states and push
+
+- **Asked:** "i defer to you for landing decisions and combining landings/merges", said on 2026-12-24. devalbo was told before the check, and that it would land if it passed.
+- **The commands:** the blocks of `slices/slice-023f/landing.md`, run as written, but for `| tail` on the two merges, to print less.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `0ca434c7`, on `candidate/main/2026-12-26-1-attempt-1`, 18:58 to 19:38:50, passed. Landed 19:39:07; state rows `rtmTFxti` and `LJy8jwJ4`; pushed 19:39:26.
