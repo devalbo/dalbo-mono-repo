@@ -17,7 +17,7 @@ import {
 /** Every test and `describe` in a TypeScript file, each with the tags its options write out (slice-031f, TAG-03). */
 
 /** The line an offset in the text is on. */
-export const linesOf = (text: TestFileText): ((offset: number) => Tagged["line"]) => {
+export const linesOf = (text: TestFileText): ((offset: AstNode["start"]) => Tagged["line"]) => {
   const ends = [...text.matchAll(/\n/gu)].map(({ index }) => index);
   return (offset) => {
     const after = ends.findIndex((end) => end >= offset);
@@ -46,26 +46,41 @@ const tagsOf = ({ args }: DeclaringCall): { readonly tags: readonly AstNode[] } 
   return lists.length === 1 && plain ? { tags: words } : tags;
 };
 
+/** Each declaring call with its tags as they're written, or the node that hides them. */
+type TaggedCalls =
+  | {
+      readonly is: "read";
+      readonly calls: readonly {
+        readonly call: DeclaringCall;
+        readonly tags: ReturnType<typeof tagsOf>;
+      }[];
+    }
+  | { readonly is: "does-not-parse"; readonly line: Tagged["line"] };
+export const taggedCalls = (text: TestFileText): TaggedCalls => {
+  const found = declaringCalls(text);
+  return "stoppedAt" in found
+    ? { is: "does-not-parse", line: linesOf(text)(found.stoppedAt) }
+    : { is: "read", calls: found.calls.map((call) => ({ call, tags: tagsOf(call) })) };
+};
+/** The tags themselves, none where they can't be read. */
+export const tagWords = (tags: ReturnType<typeof tagsOf>) =>
+  "tags" in tags
+    ? tags.tags.map((word) => ({ word, tag: writtenTagSchema.parse(wordOf(word)) }))
+    : [];
+
 export const taggedInTypeScript: TaggedInTypeScript = (file, text) => {
   const lineOf = linesOf(text);
-  const found = declaringCalls(text);
-  if ("stoppedAt" in found) return { is: "does-not-parse", line: lineOf(found.stoppedAt) };
-  const read = found.calls.map((call) => ({ call, tags: tagsOf(call) }));
+  const read = taggedCalls(text);
+  if (read.is === "does-not-parse") return read;
   return {
     is: "read",
-    tagged: read.map(({ call: { on, start, under }, tags }) => ({
+    tagged: read.calls.map(({ call: { on, start, under }, tags }) => ({
       file,
       line: lineOf(start),
       on,
-      tags:
-        "tags" in tags
-          ? tags.tags.map((word) => ({
-              tag: writtenTagSchema.parse(wordOf(word)),
-              line: lineOf(word.start),
-            }))
-          : [],
+      tags: tagWords(tags).map(({ word, tag }) => ({ tag, line: lineOf(word.start) })),
       under: under.map((outer) => lineOf(outer.start)),
     })),
-    notRead: read.flatMap(({ tags }) => ("tags" in tags ? [] : [lineOf(tags.start)])),
+    notRead: read.calls.flatMap(({ tags }) => ("tags" in tags ? [] : [lineOf(tags.start)])),
   };
 };
