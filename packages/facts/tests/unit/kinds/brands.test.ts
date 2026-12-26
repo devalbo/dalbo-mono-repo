@@ -1,3 +1,4 @@
+import { type BrandName, brandNameOf } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import {
@@ -30,37 +31,43 @@ import {
   worktreeNameSchema,
 } from "../../../src/kinds/brands.ts";
 import { joined } from "../../../shared-test/rows/parts.ts";
-import { mostOf, type textUpTo } from "#src/basics/textMost.ts";
+import { type MostCharacters, mostOf } from "#src/basics/textMost.ts";
 
 /** Design 7's maximums: each brand, and the longest it takes. */
-type Name = z.input<typeof noteFreeTextSchema>;
-type Length = Parameters<typeof textUpTo>[0];
-const MAXIMUMS: readonly (readonly [Name, z.ZodType, Length, (length: Length) => Name])[] = [
-  ["SliceName", sliceNameSchema, 500, (n) => "x".repeat(n)],
-  ["SliceId", sliceIdSchema, 100, (n) => `slice-${"1".repeat(n - 6)}`],
-  ["NoteFreeText", noteFreeTextSchema, 4000, (n) => "x".repeat(n)],
-  ["BecauseFreeText", becauseFreeTextSchema, 4000, (n) => "x".repeat(n)],
-  ["StillOpenFreeText", stillOpenFreeTextSchema, 4000, (n) => "x".repeat(n)],
-  ["BranchName", branchNameSchema, 250, (n) => "b".repeat(n)],
-  ["WorktreeName", worktreeNameSchema, 250, (n) => "w".repeat(n)],
-  ["MachineName", machineNameSchema, 250, (n) => "m".repeat(n)],
-  ["StageName", stageNameSchema, 250, (n) => "s".repeat(n)],
-  ["Label", labelSchema, 250, (n) => "l".repeat(n)],
-  ["CommandName", commandNameSchema, 250, (n) => "c".repeat(n)],
-  ["RefusalCode", refusalCodeSchema, 250, (n) => "R".repeat(n)],
-  ["DocLocation", docLocationSchema, 2000, (n) => "d".repeat(n)],
-  ["PlanSource", planSourceSchema, 2000, (n) => "p".repeat(n)],
-  ["CommandFreeText", commandFreeTextSchema, 8000, (n) => "x".repeat(n)],
-  ["TargetsFreeText", targetsFreeTextSchema, 8000, (n) => "x".repeat(n)],
-  ["ErrorFreeText", errorFreeTextSchema, 20_000, (n) => "x".repeat(n)],
-  ["MergeMessageFreeText", mergeMessageFreeTextSchema, 20_000, (n) => "x".repeat(n)],
-  ["SlikFreeText", slikFreeTextSchema, 64_000, (n) => "x".repeat(n)],
+const longest = (
+  name: BrandName,
+  schema: z.ZodType,
+  most: MostCharacters,
+  made: (length: MostCharacters) => z.input<typeof noteFreeTextSchema>,
+) => ({ name, schema, most, made });
+const MAXIMUMS = [
+  longest(brandNameOf("SliceName"), sliceNameSchema, 500, (n) => "x".repeat(n)),
+  longest(brandNameOf("SliceId"), sliceIdSchema, 100, (n) => `slice-${"1".repeat(n - 6)}`),
+  longest(brandNameOf("NoteFreeText"), noteFreeTextSchema, 4000, (n) => "x".repeat(n)),
+  longest(brandNameOf("BecauseFreeText"), becauseFreeTextSchema, 4000, (n) => "x".repeat(n)),
+  longest(brandNameOf("StillOpenFreeText"), stillOpenFreeTextSchema, 4000, (n) => "x".repeat(n)),
+  longest(brandNameOf("BranchName"), branchNameSchema, 250, (n) => "b".repeat(n)),
+  longest(brandNameOf("WorktreeName"), worktreeNameSchema, 250, (n) => "w".repeat(n)),
+  longest(brandNameOf("MachineName"), machineNameSchema, 250, (n) => "m".repeat(n)),
+  longest(brandNameOf("StageName"), stageNameSchema, 250, (n) => "s".repeat(n)),
+  longest(brandNameOf("Label"), labelSchema, 250, (n) => "l".repeat(n)),
+  longest(brandNameOf("CommandName"), commandNameSchema, 250, (n) => "c".repeat(n)),
+  longest(brandNameOf("RefusalCode"), refusalCodeSchema, 250, (n) => "R".repeat(n)),
+  longest(brandNameOf("DocLocation"), docLocationSchema, 2000, (n) => "d".repeat(n)),
+  longest(brandNameOf("PlanSource"), planSourceSchema, 2000, (n) => "p".repeat(n)),
+  longest(brandNameOf("CommandFreeText"), commandFreeTextSchema, 8000, (n) => "x".repeat(n)),
+  longest(brandNameOf("TargetsFreeText"), targetsFreeTextSchema, 8000, (n) => "x".repeat(n)),
+  longest(brandNameOf("ErrorFreeText"), errorFreeTextSchema, 20_000, (n) => "x".repeat(n)),
+  longest(brandNameOf("MergeMessageFreeText"), mergeMessageFreeTextSchema, 20_000, (n) =>
+    "x".repeat(n),
+  ),
+  longest(brandNameOf("SlikFreeText"), slikFreeTextSchema, 64_000, (n) => "x".repeat(n)),
 ];
 
 describe("the kinds' brands (slice-003a2a, Design 7)", () => {
   it.each(MAXIMUMS)(
-    "%s takes %i characters at most, and says so past it",
-    (_name, schema, max, of) => {
+    "$name takes $most characters at most, and says so past it",
+    ({ schema, most: max, made: of }) => {
       expect(schema.safeParse(of(max)).success).toBe(true);
       const over = schema.safeParse(of(max + 1));
       expect(over.success).toBe(false);

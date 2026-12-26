@@ -1,4 +1,4 @@
-import { counted, defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred, isBrandName, type ShownWords } from "dalbo-brands";
 import { type FileText, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
 
@@ -7,10 +7,10 @@ import { z } from "zod";
  * tree of the packages' files, so a comment or a string is never one; in `packages/lint/src/repo/`, beside slice-023e1's.
  */
 
-/** A name given to `defaultBranded`, as it's written there. */
+/** A name given to `defaultBranded`, as it's written there: by `packages/brands`' own rule, so any it takes is read here (cl-rv1/662#2). */
 export const brandNameWrittenSchema = defaultBranded(
   "BrandNameWritten",
-  z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/u),
+  z.string().refine((written) => isBrandName(written), { error: "a brand's name" }),
 ).schema();
 export type BrandNameWritten = Inferred<typeof brandNameWrittenSchema>;
 
@@ -36,7 +36,7 @@ export interface BrandsRead {
   readonly found: readonly BrandFound[];
   readonly unnamed: readonly BrandPlace[];
 }
-/** Null where the file doesn't parse, as `closedSetListsIn` gives: it stops the check, and is never a file with no names. */
+/** Null where the file doesn't parse, as `closedSetListsIn` gives: it stops the check, naming the file, and is never a file with no names (cl-vk7/541). */
 export type BrandsIn = (file: Inferred<typeof repoPathSchema>, text: FileText) => BrandsRead | null;
 
 /**

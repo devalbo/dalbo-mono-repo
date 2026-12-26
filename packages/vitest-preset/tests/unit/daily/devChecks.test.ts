@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { DevCheckType } from "../../../src/daily/devCheck.contract.ts";
+import type { Inferred } from "dalbo-brands";
+import {
+  type checkScriptSchema,
+  type DevCheckType,
+  scriptTextSchema,
+} from "../../../src/daily/devCheck.contract.ts";
+
+type ScriptText = Inferred<typeof scriptTextSchema>;
 import { devCheck } from "../../../src/daily/devChecks.ts";
 import { changed, OURS, saidOf, scripted } from "./asked.ts";
 
@@ -19,9 +26,6 @@ describe("DEVCHECK-01: a check named in our code", () => {
     expect(plain).toBe("coverage");
   });
 });
-
-/** A script, or a check, as it's written in one. */
-type Name = Parameters<typeof scripted>[0];
 
 const CHECKS_YML = ".moon/tasks/checks.yml";
 
@@ -109,7 +113,7 @@ describe("DEVCHECK-02: a name that's only added, or only looks like one", () => 
 });
 
 /** A check taken out of the scripts named. */
-const without = (check: Name, ...scripts: readonly Name[]) =>
+const without = (check: DevCheckType, ...scripts: readonly Inferred<typeof checkScriptSchema>[]) =>
   scripts.reduce(
     (files, name) => scripted(name, (was) => was.replace(` :${check} `, " "), files),
     OURS,
@@ -117,17 +121,17 @@ const without = (check: Name, ...scripts: readonly Name[]) =>
 
 describe("DEVCHECK-03: a check no script runs", () => {
   it("is found, its task there or not", () => {
-    expect(saidOf(without("sizes", "check", "check:all"))).toEqual(["never-run sizes"]);
+    expect(saidOf(without(devCheck("sizes"), "check", "check:all"))).toEqual(["never-run sizes"]);
   });
 
   it("isn't one that `daily` runs alone, or `stress`", () => {
     // `integration` is in `daily`'s own tasks, and `scenarios` in `check` and no other.
-    expect(saidOf(without("integration", "check", "check:all"))).toEqual([]);
+    expect(saidOf(without(devCheck("integration"), "check", "check:all"))).toEqual([]);
     expect(saidOf(scripted("stress", () => "node a.ts"))).toEqual([]);
   });
 });
 
-const put = (check: Name, all: Name) =>
+const put = (check: ScriptText, all: ScriptText) =>
   scripted(
     "check:all",
     (was) => was.replace(" :scenarios-whole ", all),
@@ -136,11 +140,13 @@ const put = (check: Name, all: Name) =>
 
 describe("DEVCHECK-04: what `check` and `check:all` run", () => {
   it("is told apart by a check in one alone, either way", () => {
-    expect(saidOf(without("sizes", "check:all"))).toEqual(["in-one-alone check sizes"]);
-    expect(saidOf(without("sizes", "check"))).toEqual(["in-one-alone check:all sizes"]);
+    expect(saidOf(without(devCheck("sizes"), "check:all"))).toEqual(["in-one-alone check sizes"]);
+    expect(saidOf(without(devCheck("sizes"), "check"))).toEqual(["in-one-alone check:all sizes"]);
   });
-  const FEW = " :scenarios ";
-  const WHOLE = " :scenarios-whole ";
+  const FEW = scriptTextSchema.parse(" :scenarios ");
+  const WHOLE = scriptTextSchema.parse(" :scenarios-whole ");
+  const BOTH = scriptTextSchema.parse(`${FEW}${WHOLE}`);
+  const NONE = scriptTextSchema.parse(" ");
   it.each([
     ["the ordinary scenarios in both", FEW, FEW, ["wrong-scenarios check:all scenarios"]],
     [
@@ -155,10 +161,10 @@ describe("DEVCHECK-04: what `check` and `check:all` run", () => {
       FEW,
       ["wrong-scenarios check scenarios-whole", "wrong-scenarios check:all scenarios"],
     ],
-    ["none in `check`", " ", WHOLE, ["never-run scenarios", "wrong-scenarios check null"]],
-    ["none in `check:all`", FEW, " ", ["wrong-scenarios check:all null"]],
-    ["both of them in `check`", `${FEW}${WHOLE}`, WHOLE, ["wrong-scenarios check scenarios-whole"]],
-    ["both of them in `check:all`", FEW, `${FEW}${WHOLE}`, ["wrong-scenarios check:all scenarios"]],
+    ["none in `check`", NONE, WHOLE, ["never-run scenarios", "wrong-scenarios check null"]],
+    ["none in `check:all`", FEW, NONE, ["wrong-scenarios check:all null"]],
+    ["both of them in `check`", BOTH, WHOLE, ["wrong-scenarios check scenarios-whole"]],
+    ["both of them in `check:all`", FEW, BOTH, ["wrong-scenarios check:all scenarios"]],
   ])("is wrong with %s", (_name, check, all, said) => {
     expect(saidOf(put(check, all))).toEqual(said);
   });

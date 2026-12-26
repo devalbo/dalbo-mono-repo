@@ -5,9 +5,10 @@ import { z } from "zod";
 
 const mostSchema = counted("the most characters a text may have", z.int().positive());
 
+export type MostCharacters = z.input<typeof mostSchema>;
+
 /** Text of at least one character and at most `max`, as JavaScript counts them. */
-export const textUpTo = (max: z.input<typeof mostSchema>) =>
-  z.string().min(1).max(mostSchema.parse(max));
+export const textUpTo = (max: MostCharacters) => z.string().min(1).max(mostSchema.parse(max));
 
 /**
  * The most a text brand holds, read from the brand itself, so the two never drift apart (slice-012a,

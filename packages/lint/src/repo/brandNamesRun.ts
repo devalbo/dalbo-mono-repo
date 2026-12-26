@@ -25,13 +25,14 @@ export const brandNamesRun = (
       const text = readText(path);
       return { path, read: text === null ? null : brandsIn(path, text) };
     });
+  const read = files.flatMap((file) => file.read ?? []);
   const unread = files.filter(({ read }) => read === null);
   if (unread.length > 0)
     return failing(
       unread.map(({ path }) => shownWords(`✗ ${path}: it couldn't be read as TypeScript`)),
     );
-  const found = files.flatMap(({ read }) => read?.found ?? []);
+  const found = read.flatMap((each) => each.found);
   if (found.length === 0) return failing([shownWords("✗ no brand is defined: not judged")]);
-  const unnamed = files.flatMap(({ read }) => read?.unnamed ?? []);
+  const unnamed = read.flatMap((each) => each.unnamed);
   return brandNamesSaid(brandsTwice(found), { found, unnamed });
 };

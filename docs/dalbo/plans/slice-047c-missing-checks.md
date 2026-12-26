@@ -22,7 +22,7 @@ slice-039 defined a brand's name twice, and no stress case could load for four l
 
 ## Done when
 
-- [x] A name defined in two files fails `brand-names`, naming both places; today's six are cleared. _Shown by:_ planted, and `brand-names ✓: 312 names`. Its tests are cl-rv1's to write.
+- [x] A name defined in two files fails `brand-names`, naming both places; today's six are cleared. _Shown by:_ planted, and `brand-names ✓: 312 names`. Its 54 tests are cl-rv1's.
 - [x] A name given as a variable fails it, naming the place; today's seven helpers take a schema in its place. _Shown by:_ planted.
 - [x] A stress case that can't load fails `pnpm check`, saying why. _Shown by:_ planted, and `testsListed.test.ts`, "the kinds that are only loaded".
 - [x] A wrong type, and a broken lint rule, in each of the root's three config files fail it. _Shown by:_ six planted, one at a time.
@@ -108,4 +108,5 @@ What the builder went by, on `main` at `09ad20c5`: the six names and the seven h
 - **2026-12-24 (UTC), 21:20:** agreed by all four, then read against `main` at `38bcd916`, seven landings on. Its counts and its contract hold. Said more clearly: how a kind is told from its task; and which slices being built it meets.
 - **2026-12-24 (UTC): approved by devalbo,** with Design 6 changed: `tests-kept` isn't left out, it's a subslice of its own.
 - **2026-12-26 (UTC):** steps 1 to 5 built by cl-vk7. `brand-names`' tests are cl-rv1's.
-- **Next:** its tests, then the whole check.
+- **2026-12-26 (UTC):** cl-rv1's tests are in, and their three findings mended: a branch that never ran, `packages/brands` missing from the root's inputs, and plain strings by another name in three tests. A name is what `packages/brands` says one is, by the contract devalbo approved that day.
+- **Next:** cl-rv1's yes, then the candidate.

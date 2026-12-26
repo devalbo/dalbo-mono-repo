@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { defaultBranded } from "dalbo-brands";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -68,8 +69,9 @@ const STEPS = `import { Given } from "quickpickle";
 import { ran } from "./ran.ts";
 Given("it's run", ran);
 `;
-type Path = Parameters<typeof join>[0];
-type FilesMade = Readonly<Record<Path, Parameters<typeof writeFileSync>[1]>>;
+type FilesMade = Readonly<
+  Record<z.input<typeof filePathSchema>, Parameters<typeof writeFileSync>[1]>
+>;
 const FILES: FilesMade = {
   "package.json": `{ "type": "module" }`,
   "packages/one/ran.ts": RAN,
@@ -88,8 +90,8 @@ const CONFIGS = {
   scenarios: ["packages/two/vitest.scenarios.config.ts"],
 } as const;
 
-const made = (files: FilesMade): Path => {
-  const root = realpathSync(tempFolder("dalbo-tests-listed-"));
+const made = (files: FilesMade): FilePath => {
+  const root = filePathSchema.parse(realpathSync(tempFolder("dalbo-tests-listed-")));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -104,13 +106,16 @@ const made = (files: FilesMade): Path => {
   return root;
 };
 
-const run = (command: Path, args: readonly Path[], cwd: Path) =>
-  execFileSync(command, args, { cwd, encoding: "utf8", env: ENV });
+const run = (
+  command: Parameters<typeof execFileSync>[0],
+  args: Parameters<typeof execFileSync>[1],
+  cwd: FilePath,
+) => String(execFileSync(command, args, { cwd, env: ENV }));
 
 /** A real run's tests of a config, each file with its own, as the list prints them. */
-const reallyRun = (root: Path, config: Path) => {
+const reallyRun = (root: FilePath, config: (typeof CONFIGS)[keyof typeof CONFIGS][number]) => {
   const report = join(root, `${config.replaceAll("/", "-")}.json`);
-  const at = join(root, dirname(config));
+  const at = filePathSchema.parse(join(root, dirname(config)));
   run(
     VITEST,
     ["run", "--config", join(root, config), "--reporter=json", `--outputFile=${report}`],
