@@ -96,6 +96,30 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # dalbo's folder in the home folder is reached by dalbo-shared-dalbo-folder alone (slice-031h2, Design 7).
+  one-way-to-home:
+    command: "node"
+    args: ["packages/lint/bin/homeFolder.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "!/packages/*/coverage/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each config Vitest is given is made by a function of the preset's that asks for its workers (slice-031h2, Design 7).
+  vitest-configs-by-preset:
+    command: "node"
+    args: ["packages/lint/bin/vitestConfigs.ts"]
+    inputs:
+      [
+        "/vitest*.config.*",
+        "/packages/*/vitest*.config.*",
+        "/packages/lint/{src/repo,bin}/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
   # Each package set up as the rest are, by config-conventions.json, or on config-conventions.approved.json with why
   # (slice-023f): its tsconfigs, its tasks as moon settles them, and its tests, each run by a task.
   config-by-convention:

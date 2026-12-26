@@ -1,11 +1,14 @@
 import { appendFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadavg } from "node:os";
 import { join } from "node:path";
+import { counted, type Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { firstSeed, tempFolder } from "dalbo-vitest-preset";
 import { QuickPickleWorld } from "quickpickle";
-import { rootOf } from "../../helpers/jsonStoreHeld.ts";
-import { freshWorkspace, NO_RELAY, storeOf } from "../../helpers/realDalbo.ts";
+import { z } from "zod";
+import { envValueSchema, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
+import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { freshWorkspace, NO_RELAY, storeOf } from "#tests/helpers/realDalbo.ts";
 import { bounded } from "../running/bounded.ts";
 import {
   seedSchema,
@@ -28,18 +31,24 @@ const ROWS = join(".check", "numbers", "stress-rows.jsonl");
 const WITH_JSON: ReadonlySet<StoreSet> = new Set(["jsonl-fs", "all-together"]);
 const WITH_EVOLU: ReadonlySet<StoreSet> = new Set(["evolu", "all-together"]);
 
+type Typed = readonly z.input<typeof toolArgSchema>[];
+/** What a killed writer is given besides, by each variable's name. */
+const environmentSchema = z.record(toolSchema, envValueSchema);
+const countSchema = counted("dalbos at once, or messages", z.int().nonnegative());
+type Count = Inferred<typeof countSchema>;
+
 /** Runs a command in one try's own store, as `--author` says. */
 export type RunHere = (
-  args: readonly string[],
-  more?: Readonly<Record<string, string>>,
+  args: Typed,
+  more?: Readonly<z.input<typeof environmentSchema>>,
 ) => Promise<Ran>;
 export interface OneTry {
   readonly folder: FilePath;
   readonly run: RunHere;
   /** How many messages its relay was given; null where it has none. */
-  readonly relayKept: () => number | null;
+  readonly relayKept: () => Count | null;
   /** The most of its dalbos there were running at any moment. */
-  readonly mostTogether: () => number;
+  readonly mostTogether: () => Count;
 }
 
 export class StressCase extends QuickPickleWorld {
@@ -63,7 +72,7 @@ export class StressCase extends QuickPickleWorld {
   }
 
   /** Makes it, by dalbo's own commands: each has to do what it says. */
-  async startFrom(commands: readonly (readonly string[])[]): Promise<void> {
+  async startFrom(commands: readonly Typed[]): Promise<void> {
     const folder = await freshWorkspace();
     const root = WITH_JSON.has(this.set) ? ["--root", rootOf(folder)] : [];
     const store = this.set === "all-together" ? "trio" : this.set;
@@ -79,7 +88,8 @@ export class StressCase extends QuickPickleWorld {
 
   /**
    * One try's store: the whole workspace copied, as `store.pending.jsonl` is beside the store and not in it, and its
-   * config made to name the copy's JSON store, or every copy would write to the first one's.
+   * config made to name the copy's JSON store, or every copy would write to the first one's. Told of as it ends, so the
+   * suite's progress is each try (slice-031h2, Design 12).
    */
   async inACopy<T>(use: (one: OneTry) => Promise<T>): Promise<T> {
     const folder = filePathSchema.parse(join(tempFolder("dalbo-stress-"), "workspace"));
@@ -92,30 +102,37 @@ export class StressCase extends QuickPickleWorld {
     const run: RunHere = async (args, more) => {
       running += 1;
       most = Math.max(most, running);
-      const ran = await bounded(folder, args, relay?.address ?? NO_RELAY, more);
+      const ran = await bounded(
+        folder,
+        args.map((arg) => toolArgSchema.parse(arg)),
+        relay?.address ?? NO_RELAY,
+        environmentSchema.parse(more ?? {}),
+      );
       running -= 1;
       return ran;
     };
     try {
-      return await use({
+      const made = await use({
         folder,
         run,
         relayKept: () => relay?.kept() ?? null,
         mostTogether: () => most,
       });
+      await this.context.annotate("one more try");
+      return made;
     } finally {
       await relay?.stop();
     }
   }
 
   /** `use`, with as many places at the gate as it runs dalbos at once; more than the setting is refused. */
-  private held<T>(needs: number, use: () => Promise<T>): Promise<T> {
+  private held<T>(needs: Count, use: () => Promise<T>): Promise<T> {
     enoughFor(needs, this.atOnce);
     return holding(Number(process.env["DALBO_STRESS_GATE"]), needs, use);
   }
 
   /** Makes the case's tries, `needs` dalbos at once, and keeps its row, a failed one's too. */
-  make(needs: number, trying: () => Promise<Outcome>, locks?: () => LongestLocks): Promise<void> {
+  make(needs: Count, trying: () => Promise<Outcome>, locks?: () => LongestLocks): Promise<void> {
     return this.held(needs, () => this.timed(trying, locks));
   }
 
@@ -148,7 +165,7 @@ export class StressCase extends QuickPickleWorld {
   }
 
   /** The first try that failed, as it's printed; empty where none did. */
-  get said(): string {
+  get said() {
     if (this.outcome === null) throw new Error("the case has made no try yet");
     return saidOf(this.id, this.set, this.outcome);
   }

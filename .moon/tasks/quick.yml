@@ -40,6 +40,7 @@ tasks:
         "!tests/seams/**/*",
         "bin/**/*",
         "/packages/vitest-preset/src/**/*",
+        "/packages/shared-dalbo-folder/src/**/*",
         "package.json",
         "vitest.config.ts",
         "/packages/*/package.json",

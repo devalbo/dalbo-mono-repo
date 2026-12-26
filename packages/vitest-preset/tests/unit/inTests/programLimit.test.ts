@@ -1,7 +1,16 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { heldToLimit, PROGRAM_LIMIT_MS, type Running } from "../../../src/inTests/programLimit.ts";
+import { startVitest } from "vitest/node";
+import { tempFolder } from "#src/inTests/tempFolders.ts";
+import {
+  heldToLimit,
+  LONGEST_LIMIT_MS,
+  PROGRAM_LIMIT_MS,
+  refuseOver,
+  type Running,
+} from "../../../src/inTests/programLimit.ts";
 import { PROGRAM_LIMIT_HELD } from "../../../src/preset.ts";
 
 /** A test that starts a program has a minute at least (slice-031h, Design 9). */
@@ -27,6 +36,37 @@ describe("a program started", () => {
   });
 });
 
+describe("a test's own limit (slice-031h2, Design 12)", () => {
+  it("is two minutes at most: over it, it's refused, named, with both numbers", () => {
+    // Arrange
+    const over = { fullTestName: "a store > opens", timeout: LONGEST_LIMIT_MS + 1 };
+
+    // Act
+    const refused = () => {
+      refuseOver(over);
+    };
+
+    // Assert
+    expect(refused).toThrow('"a store > opens" has a limit of 120001 ms, and the most is 120000');
+  });
+
+  it.each([
+    { what: "of two minutes", timeout: LONGEST_LIMIT_MS },
+    { what: "of none, held by its suite's progress", timeout: 0 },
+  ])("is let be $what", ({ timeout }) => {
+    // Arrange
+    const test = { fullTestName: "a", timeout };
+
+    // Act
+    const looked = () => {
+      refuseOver(test);
+    };
+
+    // Assert
+    expect(looked).not.toThrow();
+  });
+});
+
 const echoed = () => execFileSync(process.execPath, ["--version"], { encoding: "utf8" });
 
 describe("every run's own tests", () => {
@@ -39,4 +79,46 @@ describe("every run's own tests", () => {
   it("start theirs with a minute given", { timeout: PROGRAM_LIMIT_MS }, () => {
     expect(echoed().trim()).toBe(process.version);
   });
+});
+
+const LONG = `import { it } from "vitest";
+it("too long", () => {}, 120_001);
+it("long enough", () => {}, 120_000);
+it("no limit", () => {}, 0);
+`;
+
+describe("a run with the preset's setup file", () => {
+  it(
+    "fails a test let have over two minutes, however it was given, and no other",
+    { timeout: PROGRAM_LIMIT_MS },
+    async () => {
+      // Arrange
+      const root = tempFolder("limits-");
+      writeFileSync(join(root, "a.test.ts"), LONG);
+      const setupFiles = [PROGRAM_LIMIT_HELD];
+
+      // Act
+      const vitest = await startVitest([], {
+        root,
+        config: false,
+        watch: false,
+        maxWorkers: 1,
+        reporters: [{}],
+        setupFiles,
+      });
+      const [file] = vitest.state.getTestModules();
+      const went = [...(file?.children.allTests() ?? [])].map((test) => ({
+        name: test.name,
+        why: test.result().errors?.map(({ message }) => message) ?? [],
+      }));
+      await vitest.close();
+
+      // Assert
+      expect(went).toEqual([
+        { name: "too long", why: [expect.stringContaining("has a limit of 120001 ms")] },
+        { name: "long enough", why: [] },
+        { name: "no limit", why: [] },
+      ]);
+    },
+  );
 });

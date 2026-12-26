@@ -156,13 +156,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "deep-import",
-      "most": 1033
+      "most": 1020
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 756,
+      "most": 741,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -187,13 +187,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "mutable",
-      "most": 135
+      "most": 132
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "near-file-cap",
-      "most": 7
+      "most": 6
     },
     {
       "package": "packages/dalbo",
@@ -211,7 +211,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1164,
+      "most": 1142,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -987,7 +987,7 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "folder-reach",
-      "most": 26,
+      "most": 24,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -1001,7 +1001,7 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "let",
-      "most": 16,
+      "most": 15,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -1014,7 +1014,7 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "parent-import",
-      "most": 38,
+      "most": 35,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -1034,7 +1034,7 @@
       "package": "packages/vitest-preset",
       "part": "src",
       "smell": "unknown",
-      "most": 72,
+      "most": 71,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -1047,28 +1047,28 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "as-const",
-      "most": 10,
+      "most": 9,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "deep-import",
-      "most": 124,
+      "most": 98,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 65,
+      "most": 52,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "let",
-      "most": 7,
+      "most": 2,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -1093,14 +1093,14 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 299,
+      "most": 259,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "parent-import",
-      "most": 124,
+      "most": 98,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -1119,7 +1119,7 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "unknown",
-      "most": 71,
+      "most": 69,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     }
   ]

@@ -28,6 +28,7 @@ tasks:
         "/packages/*/shared-test/**/*",
         "/docs/dalbo/features/**/*",
         "/packages/vitest-preset/src/**/*",
+        "/packages/shared-dalbo-folder/src/**/*",
         "/packages/brands/src/**/*",
         "src/catalog/**/*",
         "package.json",
@@ -80,6 +81,8 @@ tasks:
         "bin/**/*",
         # `pnpm tests:list`, which one of these runs (slice-031e).
         "/packages/vitest-preset/bin/testsList.ts",
+        # What ends a program a test started, once its suite is gone (slice-031h2).
+        "/packages/vitest-preset/bin/endsLeft.ts",
         # `pnpm lint-dailies`, and the settings it reads, which another runs (slice-023b).
         "/packages/vitest-preset/bin/lintDailies.ts",
         "/oxlint.dailies.config.ts",

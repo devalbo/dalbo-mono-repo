@@ -1,0 +1,137 @@
+import { mkdirSync, readdirSync, rmSync, statSync, utimesSync } from "node:fs";
+import { join } from "node:path";
+import { shownWords } from "dalbo-brands";
+import { z } from "zod";
+import type { Living, SharedFolderNeeds, Wait } from "#src/sharedDalboFolder.contract.ts";
+import {
+  checkRunIdSchema,
+  checkRunSchema,
+  type LivingId,
+  momentSchema,
+} from "#src/sharedRecord.contract.ts";
+import { type FolderPath, folderPathSchema, type Places } from "./places.ts";
+import { type Connection, isBusy, openedToChange, openedToLook } from "./sqlite.ts";
+
+/**
+ * Who's there (slice-031h2, Design 3): each run and suite holds a lock on an empty file of its own, which the system lets go
+ * of however its process ends. **A look only ever shares the lock,** so two who look at once never take each other for a holder.
+ */
+
+/** Between two tries at a lock that somebody's look has for a moment, or for a process that's ending to have gone. */
+const A_MOMENT_MS = 5;
+const TRIES = 2000;
+const GONE = z.object({ code: z.literal("ENOENT") });
+const NO_PROCESS = z.object({ code: z.literal("ESRCH") });
+
+const NAME = /^(?<id>[0-9a-f-]{36})\.(?<pid>[1-9]\d*)$/u;
+const namedSchema = z.object({
+  id: checkRunIdSchema,
+  pid: z.coerce.number().pipe(checkRunSchema.shape.pid),
+});
+
+interface LifeFile extends Omit<Living, "keptAt"> {
+  readonly file: FolderPath;
+}
+
+const filesIn = (running: FolderPath): readonly LifeFile[] =>
+  readdirSync(running).flatMap((name) => {
+    const named = namedSchema.safeParse(NAME.exec(name)?.groups);
+    const file = folderPathSchema.parse(join(running, name));
+    return named.success ? [{ ...named.data, file }] : [];
+  });
+
+/** The file's time set to now; where somebody emptied the folder there's none, and that's no reason to stop a suite. */
+const touched = (file: FolderPath) => {
+  const now = new Date();
+  try {
+    utimesSync(file, now, now);
+  } catch (error) {
+    if (!GONE.safeParse(error).success) throw error;
+  }
+};
+
+const locked = (connection: Connection) => {
+  try {
+    connection.exec(shownWords("begin exclusive"));
+    return true;
+  } catch (error) {
+    if (isBusy(error)) return false;
+    throw error;
+  }
+};
+
+/** Whether a process has it. One that's cleared as it's looked at is nobody's, and so is a file that isn't one of these. */
+const isHeld = (file: FolderPath) => {
+  try {
+    const looking = openedToLook(file);
+    try {
+      looking.all(shownWords("select count(*) from sqlite_master"));
+    } finally {
+      looking.close();
+    }
+    return false;
+  } catch (error) {
+    return isBusy(error);
+  }
+};
+
+/** Whether `pid` is a process now; one we may not signal is one. */
+const isProcess = (pid: Living["pid"]) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return !NO_PROCESS.safeParse(error).success;
+  }
+};
+
+/** Tried till it's so, for 10 seconds; false where it never was. */
+const comesTrue = (pause: (wait: Wait) => void, isSo: () => boolean) => {
+  for (const wait of Array.from({ length: TRIES }, () => A_MOMENT_MS)) {
+    if (isSo()) return true;
+    pause(wait);
+  }
+  return false;
+};
+
+/** Kept by the module, for as long as the process is: a connection nobody keeps is collected, and its lock goes with it. */
+const HELD = new Set<Connection>();
+
+export const lifeInFiles = (
+  { running }: Places,
+  pid: Living["pid"],
+  pause: (wait: Wait) => void,
+): SharedFolderNeeds["life"] => {
+  mkdirSync(running, { recursive: true });
+  const fileOf = (id: LivingId) => folderPathSchema.parse(join(running, `${id}.${pid}`));
+  return {
+    hold: (id) => {
+      const connection = openedToChange(fileOf(id));
+      if (!comesTrue(pause, () => locked(connection)))
+        throw new Error(`${fileOf(id)} can't be held`);
+      HELD.add(connection);
+    },
+    keep: (id) => {
+      touched(fileOf(id));
+    },
+    living: () =>
+      filesIn(running).flatMap((each) => {
+        const its = statSync(each.file, { throwIfNoEntry: false });
+        if (its === undefined || !isHeld(each.file)) return [];
+        return [
+          { id: each.id, pid: each.pid, keptAt: momentSchema.parse(its.mtime.toISOString()) },
+        ];
+      }),
+    clearDead: () => {
+      for (const each of filesIn(running)) {
+        if (!isProcess(each.pid) && !isHeld(each.file)) rmSync(each.file, { force: true });
+      }
+    },
+    end: ({ id, pid: its }) => {
+      if (isProcess(its)) process.kill(its, "SIGKILL");
+      const isEnded = () => !filesIn(running).some((each) => each.id === id && isHeld(each.file));
+      if (!comesTrue(pause, isEnded))
+        throw new Error(`process ${its} was killed, and is still there`);
+    },
+  };
+};

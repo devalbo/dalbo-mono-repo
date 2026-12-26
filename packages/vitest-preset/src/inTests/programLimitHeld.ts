@@ -1,7 +1,7 @@
 import childProcess from "node:child_process";
 import { syncBuiltinESMExports } from "node:module";
-import { type RunnerTestCase, TestRunner } from "vitest";
-import { heldToLimit, STARTS } from "./programLimit.ts";
+import { beforeEach, type RunnerTestCase, TestRunner } from "vitest";
+import { heldToLimit, refuseOver, STARTS } from "./programLimit.ts";
 
 const running = () => TestRunner.getCurrentTest<RunnerTestCase | undefined>();
 
@@ -9,3 +9,8 @@ const running = () => TestRunner.getCurrentTest<RunnerTestCase | undefined>();
 for (const name of STARTS)
   Object.assign(childProcess, { [name]: heldToLimit(childProcess[name], running) });
 syncBuiltinESMExports();
+
+/** And every test to the most one may have (slice-031h2, Design 12). */
+beforeEach(({ task }) => {
+  refuseOver(task);
+});

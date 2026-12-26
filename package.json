@@ -3,19 +3,23 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "imports": {
+    "#packages/*.ts": "./packages/*.ts"
+  },
   "scripts": {
     "dalbo": "node packages/dalbo/bin/dalbo.ts",
     "dalbo:build": "node packages/dalbo/bin/build.ts",
-    "check": "moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :config-by-convention :brand-names :tests-load :switched-off-checks :commit-messages :secrets-scan",
-    "check:all": "DALBO_TEST_RUN=whole moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :config-by-convention :brand-names :tests-load :switched-off-checks :commit-messages :secrets-scan --force",
-    "quick": "node packages/vitest-preset/bin/quick.ts",
-    "daily": "node packages/vitest-preset/bin/daily.ts",
-    "stress": "moon run dalbo:stress --",
+    "check": "node packages/vitest-preset/bin/checkRun.ts check -- moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :one-way-to-home :vitest-configs-by-preset :config-by-convention :brand-names :tests-load :switched-off-checks :commit-messages :secrets-scan",
+    "check:all": "DALBO_TEST_RUN=whole node packages/vitest-preset/bin/checkRun.ts check:all -- moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :one-way-to-home :vitest-configs-by-preset :config-by-convention :brand-names :tests-load :switched-off-checks :commit-messages :secrets-scan --force",
+    "quick": "node packages/vitest-preset/bin/checkRun.ts quick -- node packages/vitest-preset/bin/quick.ts",
+    "daily": "node packages/vitest-preset/bin/checkRun.ts daily -- node packages/vitest-preset/bin/daily.ts",
+    "stress": "node packages/vitest-preset/bin/checkRun.ts stress -- moon run dalbo:stress --",
     "stress:list": "node packages/dalbo/tests/stress/list.ts",
     "dev-checks:write": "node packages/vitest-preset/bin/devChecks.ts",
     "lint-dailies": "node packages/vitest-preset/bin/lintDailies.ts",
     "dead-code": "node packages/vitest-preset/bin/deadCode.ts",
     "tests:list": "node packages/vitest-preset/bin/testsList.ts",
+    "workers:tidy": "node packages/vitest-preset/bin/workersTidy.ts",
     "format": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore",
     "test": "vitest"
   },

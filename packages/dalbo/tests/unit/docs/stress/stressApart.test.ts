@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { dirname, join, matchesGlob } from "node:path";
 import { describe, expect, it } from "vitest";
+import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import { z } from "zod";
 
 /**
@@ -9,8 +10,9 @@ import { z } from "zod";
  */
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..", "..");
-const CASE = join(ROOT, "docs", "dalbo", "features", "stress", "planted.feature");
-const ORDINARY = join(ROOT, "docs", "dalbo", "features", "slices.feature");
+const FEATURES = join(ROOT, "docs", "dalbo", "features");
+const CASE = filePathSchema.parse(join(FEATURES, "stress", "planted.feature"));
+const ORDINARY = filePathSchema.parse(join(FEATURES, "slices.feature"));
 
 const globsSchema = z.object({
   include: z.array(z.string()).optional(),
@@ -24,18 +26,20 @@ const configSchema = z.object({
   }),
 });
 
-const textOf = (file: string) => readFileSync(join(ROOT, file), "utf8");
-/** The tasks `pnpm check` names, from the root's package.json. */
+const textOf = (file: FilePath) => fileTextSchema.parse(readFileSync(join(ROOT, file), "utf8"));
+/** The tasks `pnpm check` names, from the root's package.json, after the `checkRun.ts` it goes through (slice-031h2). */
 const CHECKED = new Set(
   [
     ...(
-      /"check": "moon run (?<tasks>[^"]*)"/u.exec(textOf("package.json"))?.groups?.["tasks"] ?? ""
+      /"check": "(?:[^"]* -- )?moon run (?<tasks>[^"]*)"/u.exec(
+        textOf(filePathSchema.parse("package.json")),
+      )?.groups?.["tasks"] ?? ""
     ).matchAll(/:(?<name>[\w-]+)/gu),
   ].map(({ groups }) => groups?.["name"] ?? ""),
 );
 
 /** Each task in a file that runs Vitest and `pnpm check` runs, by the config it names. */
-const configsIn = (text: string): readonly string[] =>
+const configsIn = (text: FileText) =>
   (text.split(/^tasks:$/mu)[1] ?? "")
     .split(/^ {2}(?=[\w-]+:$)/mu)
     .filter(
@@ -47,21 +51,21 @@ const configsIn = (text: string): readonly string[] =>
     );
 
 const TASK_FILES = globSync([".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT });
-const NAMED = new Set(TASK_FILES.flatMap((file) => configsIn(textOf(file))));
+const NAMED = new Set(TASK_FILES.flatMap((file) => configsIn(textOf(filePathSchema.parse(file)))));
 const CONFIGS = globSync("packages/*/vitest*.config.ts", { cwd: ROOT }).filter((file) =>
   NAMED.has(file.split(/[\\/]/u).at(-1) ?? ""),
 );
 
 /** Whether a config takes a file: one of its own, or its projects', `include` and no `exclude` does. */
-const takes = (config: z.output<typeof configSchema>, folder: string, file: string): boolean => {
+const takes = (config: z.output<typeof configSchema>, folder: FilePath, file: FilePath) => {
   const { projects, ...own } = config.default.test;
-  const matches = (globs: readonly string[] = []) =>
+  const matches = (globs: z.output<typeof globsSchema>["include"] = []) =>
     globs.some((glob) => matchesGlob(file, join(folder, glob)));
   return (projects?.map(({ test }) => test) ?? [own]).some(
     ({ include, exclude }) => matches(include) && !matches(exclude),
   );
 };
-const taking = async (file: string): Promise<readonly string[]> => {
+const taking = async (file: FilePath) => {
   const loaded = await Promise.all(
     CONFIGS.map(async (config) => {
       const module: unknown = await import(join(ROOT, config));
@@ -69,7 +73,7 @@ const taking = async (file: string): Promise<readonly string[]> => {
     }),
   );
   return loaded.flatMap(({ config, read }) =>
-    takes(read, join(ROOT, dirname(config)), file) ? [config] : [],
+    takes(read, filePathSchema.parse(join(ROOT, dirname(config))), file) ? [config] : [],
   );
 };
 

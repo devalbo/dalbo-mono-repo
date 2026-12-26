@@ -1,9 +1,11 @@
 import { writeFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { ranIn, rowsOf, writeIn } from "../../helpers/commandsRun.ts";
-import { pendingFilesOf, pendingTextOf } from "../../helpers/locks/pending/pendingFiles.ts";
-import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
-import { leaked, type Secret, SECRETS } from "../../helpers/across/secrets.ts";
+import { ranIn, rowsOf, writeIn } from "#tests/helpers/commandsRun.ts";
+import { pendingFilesOf, pendingTextOf } from "#tests/helpers/locks/pending/pendingFiles.ts";
+import { dalbo, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
+import { leaked } from "#tests/helpers/across/secrets.ts";
+import { secretWith } from "#tests/helpers/across/secretWith.ts";
+import { toolArgSchema } from "#src/adapters/ports.ts";
 import { joined } from "dalbo-facts/shared-test";
 
 /**
@@ -15,17 +17,11 @@ import { joined } from "dalbo-facts/shared-test";
  * new id in one. Its secret is the write's own to scrub (V1), so it's checked too.
  */
 
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 const AS = { DALBO_AUTHOR: "devalbo" } as const;
 const PLACEHOLDER = "placeholderForTheDrain";
 
-const secret = (word: string): Secret => {
-  const found = SECRETS.find(({ words }) => words.includes(word));
-  if (found === undefined) throw new Error(`${word} isn't on the list`);
-  return found;
-};
-
-const TOKEN = secret(joined("s", "k-ant-api03-AnthropicK3yV4lue"));
+const TOKEN = secretWith(toolArgSchema.parse(joined("s", "k-ant-api03-AnthropicK3yV4lue")));
 
 describe("slice-012a, V10: the drain (Design 4)", () => {
   it(

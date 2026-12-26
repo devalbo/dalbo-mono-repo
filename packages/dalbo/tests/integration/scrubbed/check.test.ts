@@ -1,6 +1,8 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { leaked, type Secret, SECRETS } from "../../helpers/across/secrets.ts";
+import { leaked, SECRETS } from "#tests/helpers/across/secrets.ts";
+import { secretWith } from "#tests/helpers/across/secretWith.ts";
+import { toolArgSchema } from "#src/adapters/ports.ts";
 import {
   type Checked,
   fileIn,
@@ -20,17 +22,15 @@ import { joined, wssAt } from "dalbo-facts/shared-test";
  * change, 2 when it read nothing or was given what it can't read.
  */
 
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 
-const secret = (word: string): Secret => {
-  const found = SECRETS.find(({ words }) => words.includes(word));
-  if (found === undefined) throw new Error(`${word} isn't on the list`);
-  return found;
-};
-
-const TOKEN = secret(joined("g", "hp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367"));
-const NAMED = secret(joined("AWS_S", "ECRET_ACCESS_KEY=wJalrXUtnFEMIK7MDENG"));
-const RELAY = secret(wssAt("r9.example.net/sync?key=Zq81relay"));
+const TOKEN = secretWith(
+  toolArgSchema.parse(joined("g", "hp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367")),
+);
+const NAMED = secretWith(
+  toolArgSchema.parse(joined("AWS_S", "ECRET_ACCESS_KEY=wJalrXUtnFEMIK7MDENG")),
+);
+const RELAY = secretWith(toolArgSchema.parse(wssAt("r9.example.net/sync?key=Zq81relay")));
 const [TOKEN_WORD = "", NAMED_WORD = "", RELAY_WORD = ""] = [TOKEN, NAMED, RELAY].map(
   ({ words }) => words[0],
 );

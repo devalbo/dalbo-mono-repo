@@ -8,7 +8,7 @@ import { dalbo, setUpWorkspace } from "../helpers/realDalbo.ts";
  * Read back through `facts export`, as R1 to R12 are.
  */
 
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 const AS = { DALBO_AUTHOR: "devalbo" } as const;
 
 describe("R13: a read's row reaches the store at its author's next write (Design 24, amended 2026-12-14)", () => {
