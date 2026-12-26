@@ -20,14 +20,13 @@ const isTable = (callee: AstNode) =>
   callee.type === "MemberExpression" &&
   tableSchema.safeParse(wordOf(partOf(callee, "property"))).success;
 
-const headingSchema = z.object({ value: z.object({ cooked: z.string() }) });
+const headingSchema = z.object({ value: z.object({ raw: z.string() }) });
 /** The rows of a table in backquotes: what's put in it, by the columns its first line names. */
-const rowsInText = (table: AstNode) => {
-  const [quasi] = nodesOf(table, "quasi");
-  if (quasi === undefined) return 1;
-  const heading = headingSchema.safeParse(nodesOf(quasi, "quasis")[0]).data?.value.cooked ?? "";
-  return nodesOf(quasi, "expressions").length / heading.split("|").length;
-};
+const rowsInText = (table: AstNode) =>
+  nodesOf(table, "quasi").reduce((rows, quasi) => {
+    const heading = headingSchema.parse(nodesOf(quasi, "quasis")[0]).value.raw;
+    return rows + nodesOf(quasi, "expressions").length / heading.split("|").length;
+  }, 0);
 /** How many tests a declaring call makes of one: a row each of a table written there, and 1 for any other. */
 const rowsOf = ({ callee }: Pick<DeclaringCall, "callee">) => {
   if (callee.type === "TaggedTemplateExpression")
@@ -47,17 +46,17 @@ const titleOf = ({ args: [title] }: DeclaringCall, text: TestFileText) => {
 export const writtenInTypeScript: TestsWritten = (file, text) => {
   const read = taggedCalls(text);
   if (read.is === "does-not-parse") return { is: "does-not-parse", file };
-  const tagsOf = new Map(
-    read.calls.map(({ call, tags }) => [call, tagWords(tags).map(({ tag }) => tag)]),
-  );
-  const tests = [...tagsOf.keys()]
-    .filter(({ on }) => on === "test")
-    .flatMap((call) => {
+  const tests = read.calls
+    .filter(({ call }) => call.on === "test")
+    .flatMap(({ call }) => {
       const all = [...call.under, call];
       const test = {
         name: testNameSchema.parse(all.map((one) => titleOf(one, text)).join(" > ")),
         ...levelOf(
-          all.flatMap((one) => tagsOf.get(one) ?? []),
+          // In the order they're written, so its own come after those of what it's under.
+          read.calls
+            .filter((one) => all.includes(one.call))
+            .flatMap(({ tags }) => tagWords(tags).map(({ tag }) => tag)),
           typeByFolder(file),
         ),
       };

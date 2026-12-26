@@ -29,6 +29,8 @@ export const changedTestsKept = (changed: readonly ChangedTests[], parse: ParseG
       return [(file.endsWith(".feature") ? inFeature : writtenInTypeScript)(file, text)];
     });
   const [was, now] = [readAs("was"), readAs("now")];
+  const tests = (all: typeof was) => all.flatMap((one) => (one.is === "read" ? [one.tests] : []));
+  const kept = compareTests(tests(was), tests(now), placeOf);
   const unread = new Set([...was, ...now].flatMap((one) => (one.is === "read" ? [] : [one.file])));
   if (unread.size > 0) {
     const lines = [...unread].map((file) =>
@@ -36,6 +38,5 @@ export const changedTestsKept = (changed: readonly ChangedTests[], parse: ParseG
     );
     return { lines, exit: 2 };
   }
-  const tests = (all: typeof was) => all.flatMap((one) => (one.is === "read" ? [one.tests] : []));
-  return testsKeptSaid(compareTests(tests(was), tests(now), placeOf), new Map(), null);
+  return testsKeptSaid(kept, new Map(), null);
 };
