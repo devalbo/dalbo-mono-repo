@@ -32,17 +32,21 @@ describe("one-way-to-home", () => {
     const report = homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
 
     // Assert
-    expect(report).toStrictEqual({ passed: false, lines: [`✗ ${ELSEWHERE}: ${fault}`, LAST] });
+    expect(report).toStrictEqual({
+      exit: 1,
+      counts: [],
+      lines: [`✗ ${ELSEWHERE}: ${fault}`, LAST],
+    });
   });
 
   it.each(["packages/room/tests/a.test.ts", "packages/room/vitest.config.mts", "oxlint.config.ts"])(
     "reads %s too",
     (path) => {
       // Act
-      const { passed } = homeFolderRun([], repoOf({ [path]: `"${FOLDER}/x"` }));
+      const { exit } = homeFolderRun([], repoOf({ [path]: `"${FOLDER}/x"` }));
 
       // Assert
-      expect(passed).toBe(false);
+      expect(exit).toBe(1);
     },
   );
 
@@ -59,7 +63,7 @@ describe("one-way-to-home", () => {
     const report = homeFolderRun([], repo);
 
     // Assert
-    expect(report).toStrictEqual({ passed: true, lines: ["one-way-to-home ✓: 1 files"] });
+    expect(report).toStrictEqual({ exit: 0, counts: [], lines: ["one-way-to-home ✓: 1 files"] });
   });
 });
 
@@ -98,10 +102,10 @@ describe("a run that can't judge", () => {
     ],
   ])("fails with %s", (_what, argv, files, line) => {
     // Act
-    const { passed, lines } = homeFolderRun(argv, repoOf(files));
+    const { exit, lines } = homeFolderRun(argv, repoOf(files));
 
     // Assert
-    expect([passed, lines[0]]).toStrictEqual([false, line]);
+    expect([exit, lines[0]]).toStrictEqual([2, line]);
   });
 
   it("fails where git can't list", () => {
@@ -110,7 +114,8 @@ describe("a run that can't judge", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: false,
+      exit: 2,
+      counts: [],
       lines: ["✗ git couldn't list the root's files"],
     });
   });

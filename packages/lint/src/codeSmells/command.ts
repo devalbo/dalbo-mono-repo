@@ -123,8 +123,8 @@ export const codeSmellsRun = (
     };
   if (list.kind === "unusable") return broughtToday(asked, read.sites, null, writeList);
   if (!asked.today) {
-    const { passed, lines } = smellsJudged(read.sites, list.value);
-    return { exit: passed ? 0 : 1, lines };
+    const { exit, lines } = smellsJudged(read.sites, list.value);
+    return { exit, lines };
   }
   const twice = listedTwice(list.value);
   return twice.length > 0

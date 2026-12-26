@@ -76,7 +76,8 @@ describe("doc-links, judging", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: ["doc-links ✓: 2 docs, each link to a file or heading that's there"],
     });
   });
@@ -96,7 +97,8 @@ describe("doc-links, judging", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: [],
       lines: [
         "✗ docs/plan.md: docs/gone.md: not there",
         "✗ docs/plan.md: README.md#gone: no such heading in it",
@@ -106,7 +108,9 @@ describe("doc-links, judging", () => {
       ],
     });
   });
+});
 
+describe("doc-links, a doc not got", () => {
   it("names a doc that linkinator itself couldn't get", () => {
     // Arrange
     const [first] = READ;
@@ -130,7 +134,8 @@ describe("doc-links, refusing to judge", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: false,
+      exit: 2,
+      counts: [],
       lines: [`✗ linkinator read ${said}: not judged`],
     });
   });
@@ -173,7 +178,7 @@ describe("doc-links, a name that can't be decoded", () => {
     const not = run([...READ, odd("docs/10%.txt")], files).report;
 
     // Assert
-    expect(listed.passed).toBe(true);
+    expect(listed.exit).toBe(0);
     expect(not.lines[0]).toBe(
       "✗ README.md: docs/10%.txt: git has nothing of that name: look at its case, or it's ignored",
     );

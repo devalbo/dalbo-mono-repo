@@ -345,7 +345,6 @@
     "packages/facts/tests/unit/labels/responses.test.ts": 4,
     "packages/facts/tests/unit/stores/lockHeld.test.ts": 1,
     "packages/limits/tests/unit/nakedTypes/asked.ts": 9,
-    "packages/limits/tests/unit/nakedTypes/judged.test.ts": 1,
     "packages/limits/tests/unit/nakedTypes/linted.ts": 2,
     "packages/store-evolu/src/evoluReader.ts": 4,
     "packages/store-evolu/src/evoluStore.ts": 3,

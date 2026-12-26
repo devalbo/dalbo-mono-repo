@@ -22,7 +22,8 @@ describe("folder-sizes, passing", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: ["folder-sizes ✓: 2 folders, none past its package's limit but the 1 listed"],
     });
   });
@@ -39,7 +40,8 @@ describe("folder-sizes, refusing", () => {
   it("refuses a folder past its limit and not listed, naming the style guide's rule", () => {
     // Act, Assert
     expect(sizesReport([size("p/src", 13)], [])).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: [],
       lines: [
         "✗ p/src: 13 entries, past 12: group it by subject (the style guide's 12 entries a folder)",
         "folder-sizes ✗: 1 unlisted, 0 grown, 0 shrunk, 0 stale, of 1 folder",

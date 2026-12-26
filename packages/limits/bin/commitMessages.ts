@@ -25,5 +25,5 @@ if (run.kind === "unable") {
   process.exitCode = 2;
 } else {
   for (const line of run.report.lines) process.stdout.write(`${line}\n`);
-  process.exitCode = run.report.passed ? 0 : 1;
+  process.exitCode = run.report.exit;
 }

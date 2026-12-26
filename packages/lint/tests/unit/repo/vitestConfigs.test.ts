@@ -71,7 +71,8 @@ describe("vitest-configs-by-preset", () => {
   it.each(ALLOWED)("lets %s by", (_what, path, text) => {
     // Act, Assert
     expect(vitestConfigsRun([], repoOf({ [path]: text }))).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: ["vitest-configs-by-preset ✓: 1 files"],
     });
   });
@@ -79,7 +80,8 @@ describe("vitest-configs-by-preset", () => {
   it.each(REFUSED)("refuses %s", (_what, text) => {
     // Act, Assert
     expect(vitestConfigsRun([], repoOf({ [ROOMS]: text }))).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: [],
       lines: [
         `✗ ${ROOMS}: ${BY_HAND}`,
         "vitest-configs-by-preset ✗: 1 found: export packageConfig(import.meta.dirname), or withWorkers(…) round its own settings",

@@ -34,7 +34,8 @@ describe("limits-approved, passing", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: [
         "limits-approved ✓: 3 packages, 2 with limits of their own, 1 looser and each approved",
       ],

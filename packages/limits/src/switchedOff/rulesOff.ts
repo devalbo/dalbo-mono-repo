@@ -1,5 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import { failing, passing } from "../report.ts";
+import { failing, passing, unable } from "../report.ts";
 import {
   type CategoriesHeld,
   type HeldSource,
@@ -59,7 +59,7 @@ export const rulesOffIn: RulesOffIn = (config, { file, text }) => {
     ? { is: "read", found }
     : {
         is: "not-in-text",
-        report: failing(
+        report: unable(
           unnamed.map((rule) =>
             shownWords(
               `✗ ${file}: it turns ${rule} off, and its text doesn't name it: write the rule there, where it can be read`,

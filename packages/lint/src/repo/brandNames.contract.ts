@@ -1,5 +1,5 @@
-import { counted, defaultBranded, type Inferred, isBrandName, type ShownWords } from "dalbo-brands";
-import { type FileText, repoPathSchema } from "dalbo-limits";
+import { counted, defaultBranded, type Inferred, isBrandName } from "dalbo-brands";
+import { type CheckReport, type FileText, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
 
 /**
@@ -58,7 +58,4 @@ export type BrandsTwice = (found: readonly BrandFound[]) => readonly BrandTwice[
  * `✗ FileText is defined in packages/facts/src/basics/paths.ts:11 and packages/…:47`, or
  * `✗ packages/facts/src/kinds/brands.ts:17 gives a brand's name as a variable: write it out there`.
  */
-export type BrandNamesSaid = (
-  twice: readonly BrandTwice[],
-  read: BrandsRead,
-) => { readonly passed: boolean; readonly lines: readonly ShownWords[] };
+export type BrandNamesSaid = (twice: readonly BrandTwice[], read: BrandsRead) => CheckReport;

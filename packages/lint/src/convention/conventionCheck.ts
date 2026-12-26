@@ -80,7 +80,8 @@ export const conventionsReport = (
   const passed = refused.length + unneeded.length === 0;
   const many = `${String(packages.length)} package${packages.length === 1 ? "" : "s"}`;
   return {
-    passed,
+    exit: passed ? 0 : 1,
+    counts: [],
     lines: [
       ...refused.map(({ words }) => words),
       ...unneeded.map((row) =>

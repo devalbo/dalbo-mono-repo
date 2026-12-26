@@ -5,7 +5,7 @@ import { packagesIn } from "../folderSizes/sizes.ts";
 import { overridesSchema } from "../limits.ts";
 import { readJson } from "../ports.ts";
 import type { PortsAt } from "../ports.ts";
-import { failing, folderPathSchema, repoPathSchema } from "../report.ts";
+import { unable, folderPathSchema, repoPathSchema } from "../report.ts";
 import type { CheckReport } from "../report.ts";
 import { LIST_FILE, limitsReport, listSchema, packageNameSchema } from "./check.ts";
 import type { OwnLimits } from "./check.ts";
@@ -26,12 +26,12 @@ const manifestSchema = z.looseObject({
 });
 
 export const limitsApprovedRun = (argv: readonly unknown[], portsAt: PortsAt): CheckReport => {
-  if (argv.length > 1) return failing([USAGE]);
+  if (argv.length > 1) return unable([USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
   const paths = listPaths();
-  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
+  if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const list = readJson(readText, LIST_FILE, listSchema);
-  if (list.kind === "unusable") return failing([shownWords(`✗ ${list.why}`)]);
+  if (list.kind === "unusable") return unable([shownWords(`✗ ${list.why}`)]);
   const own: OwnLimits[] = [];
   const unusable: ShownWords[] = [];
   for (const folder of packagesIn(paths)) {
@@ -46,5 +46,5 @@ export const limitsApprovedRun = (argv: readonly unknown[], portsAt: PortsAt): C
       unusable.push(shownWords(`✗ ${manifest.why}`));
     }
   }
-  return unusable.length > 0 ? failing(unusable) : limitsReport(own, list.value.approved);
+  return unusable.length > 0 ? unable(unusable) : limitsReport(own, list.value.approved);
 };

@@ -5,4 +5,4 @@ import { vitestConfigsRun } from "#src/repo/vitestConfigs.ts";
 
 const report = vitestConfigsRun(process.argv.slice(2), nodePortsAt);
 for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.passed ? 0 : 1;
+process.exitCode = report.exit;

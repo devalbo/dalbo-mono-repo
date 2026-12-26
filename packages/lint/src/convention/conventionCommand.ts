@@ -218,11 +218,11 @@ export const configConventionsRun = (
   if (judged.kind === "stopped") return judged.answer;
   const rows = list.kind === "read" ? list.value : null;
   if (asked.today) return broughtToday(asked, judged.findings, rows, writeList);
-  const { passed, lines } = conventionsReport(
+  const { exit, lines } = conventionsReport(
     judged.folders,
     judged.findings,
     rows ?? { rows: [] },
     judged.notes,
   );
-  return { exit: passed ? 0 : 1, lines };
+  return { exit, lines };
 };

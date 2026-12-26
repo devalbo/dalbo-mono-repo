@@ -7,4 +7,4 @@ import { linksAt } from "./linkinatorAt.ts";
 
 const report = docLinksRun(process.argv.slice(2), { portsAt: nodePortsAt, linksAt });
 for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.passed ? 0 : 1;
+process.exitCode = report.exit;

@@ -423,12 +423,6 @@
     {
       "package": "packages/limits",
       "part": "src",
-      "smell": "near-function-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/limits",
-      "part": "src",
       "smell": "parent-import",
       "most": 69,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
@@ -593,13 +587,6 @@
       "part": "tests",
       "smell": "loose-shape",
       "most": 3,
-      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
-    },
-    {
-      "package": "packages/lint",
-      "part": "tests",
-      "smell": "near-function-cap",
-      "most": 1,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
     },
     {

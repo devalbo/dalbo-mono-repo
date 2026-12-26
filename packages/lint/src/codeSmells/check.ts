@@ -86,11 +86,13 @@ export const smellsJudged: SmellsJudged = (sites, list) => {
   const count = `${String(sites.length)} smell${sites.length === 1 ? "" : "s"}`;
   if (past.length + under.length + twice.length === 0)
     return {
-      passed: true,
+      exit: 0,
       lines: [shownWords(`code-smells ✓: ${count}, each count as ${LIST_FILE} has it`)],
+      counts: [],
     };
   return {
-    passed: false,
+    exit: 1,
+    counts: [],
     lines: [
       ...past.flatMap((row) => [
         shownWords(

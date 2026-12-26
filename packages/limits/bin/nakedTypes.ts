@@ -24,4 +24,4 @@ const lintAt: LintAt = (root, files) => {
 
 const report = nakedTypesRun(process.argv.slice(2), nodePortsAt, lintAt);
 for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.passed ? 0 : 1;
+process.exitCode = report.exit;

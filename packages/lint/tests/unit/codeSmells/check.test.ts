@@ -16,17 +16,18 @@ describe("smellsJudged, passing", () => {
 
     // Assert
     expect(judged).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: [`code-smells ✓: 2 smells, each count as ${LIST} has it`],
     });
   });
 
   it("passes no sites and no rows", () => {
     // Act
-    const { passed } = smellsJudged([], listOf());
+    const { exit } = smellsJudged([], listOf());
 
     // Assert
-    expect(passed).toBe(true);
+    expect(exit).toBe(0);
   });
 });
 
@@ -40,7 +41,8 @@ describe("smellsJudged, refusing", () => {
 
     // Assert
     expect(judged).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: [],
       lines: [
         `✗ packages/p src: let: 2, past the 1 ${LIST} allows`,
         "    packages/p/src/a.ts:1",
@@ -92,10 +94,10 @@ describe("smellsJudged, refusing the list", () => {
     const list = listOf(["let", 1], ["let", 1]);
 
     // Act
-    const { passed, lines } = smellsJudged([site("let", 1)], list);
+    const { exit, lines } = smellsJudged([site("let", 1)], list);
 
     // Assert
-    expect(passed).toBe(false);
+    expect(exit).toBe(1);
     expect(lines).toContain(`✗ ${LIST} lists packages/p src: let twice`);
     expect(listedTwice(list)).toHaveLength(1);
   });

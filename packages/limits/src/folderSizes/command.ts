@@ -4,7 +4,7 @@ import { z } from "zod";
 import { limitsWith, overridesOf } from "../limits.ts";
 import { readJson } from "../ports.ts";
 import type { PortsAt, ReadText } from "../ports.ts";
-import { failing, folderPathSchema, repoPathSchema } from "../report.ts";
+import { unable, folderPathSchema, repoPathSchema } from "../report.ts";
 import type { CheckReport, RepoPath } from "../report.ts";
 import { LIST_FILE, listSchema, sizesReport } from "./check.ts";
 import { folderSizesOf, packagesIn } from "./sizes.ts";
@@ -35,14 +35,14 @@ const heldPackages = (folders: readonly RepoPath[], read: ReadText) => {
 };
 
 export const folderSizesRun = (argv: readonly unknown[], portsAt: PortsAt): CheckReport => {
-  if (argv.length > 1) return failing([USAGE]);
+  if (argv.length > 1) return unable([USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
   const paths = listPaths();
-  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
+  if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const list = readJson(readText, LIST_FILE, listSchema);
-  if (list.kind === "unusable") return failing([shownWords(`✗ ${list.why}`)]);
+  if (list.kind === "unusable") return unable([shownWords(`✗ ${list.why}`)]);
   const { held, unusable } = heldPackages(packagesIn(paths), readText);
   return unusable.length > 0
-    ? failing(unusable)
+    ? unable(unusable)
     : sizesReport(folderSizesOf(paths, held), list.value.oversized);
 };

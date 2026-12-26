@@ -22,7 +22,7 @@ export {
 export { packagesIn } from "./folderSizes/sizes.ts";
 export { fileTextSchema, readJson } from "./ports.ts";
 export type { FileText, JsonRead, ListPaths, Ports, PortsAt, ReadText } from "./ports.ts";
-export { failing, folderPathSchema, passing, repoPathSchema } from "./report.ts";
+export { failing, folderPathSchema, passing, repoPathSchema, unable } from "./report.ts";
 export type { CheckReport, FolderPath, RepoPath } from "./report.ts";
 export type {
   LimitOverride,

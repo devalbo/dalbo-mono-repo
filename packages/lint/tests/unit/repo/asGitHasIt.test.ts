@@ -28,10 +28,10 @@ describe("doc-links, a link linkinator found on this disk", () => {
     "is refused where git has no such name: %s",
     (url) => {
       // Act
-      const { passed, lines } = run(url);
+      const { exit, lines } = run(url);
 
       // Assert
-      expect(passed).toBe(false);
+      expect(exit).toBe(1);
       expect(lines[0]).toContain(url);
     },
   );
@@ -49,9 +49,9 @@ describe("doc-links, a link linkinator found on this disk", () => {
     ["./"],
   ])("passes where git lists it, or a file in it: %j", (url) => {
     // Act
-    const { passed } = run(url);
+    const { exit } = run(url);
 
     // Assert
-    expect(passed).toBe(true);
+    expect(exit).toBe(0);
   });
 });

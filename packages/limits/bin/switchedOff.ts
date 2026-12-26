@@ -20,4 +20,4 @@ const configAt: ConfigAt = async (root, file) => {
 
 const report = await switchedOffRun(process.argv.slice(2), nodePortsAt, configAt);
 for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.passed ? 0 : 1;
+process.exitCode = report.exit;

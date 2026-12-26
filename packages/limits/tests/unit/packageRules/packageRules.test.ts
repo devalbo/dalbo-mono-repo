@@ -47,7 +47,8 @@ const linesOf = (argv: readonly unknown[], ports: Ports) =>
 describe("package-rules, passing", () => {
   it("passes each package with what its row names, the tests' settings and what's from outside", () => {
     expect(checked(RIGHT)).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: ["package-rules ✓: 3 packages, each as its row says"],
     });
   });
@@ -106,7 +107,8 @@ const refusals: readonly (readonly [what: unknown, manifests: object, ...lines: 
 describe("package-rules, refusing", () => {
   it.each(refusals)("refuses %s", (_what, manifests, ...lines) => {
     expect(checked(manifests)).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: [],
       lines: [...lines, `package-rules ✗: ${String(lines.length)} refused`],
     });
   });

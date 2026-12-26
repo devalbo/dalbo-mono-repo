@@ -1,7 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/src/docs/docLinks.ts at 7ce6e0de0. */
 import { defaultBranded, shownWords } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
-import { failing, folderPathSchema, passing } from "dalbo-limits";
+import { failing, folderPathSchema, passing, unable } from "dalbo-limits";
 import type { CheckReport, FolderPath, PortsAt, RepoPath } from "dalbo-limits";
 import { z } from "zod";
 
@@ -112,7 +112,7 @@ const judged = (
   const followed = links.filter(({ parent }) => parent !== undefined);
   const given = links.length - followed.length;
   if (given !== docs.length || followed.length === 0)
-    return failing([
+    return unable([
       shownWords(
         `✗ linkinator read ${String(given)} of ${String(docs.length)} docs, and ${String(followed.length)} links: not judged`,
       ),
@@ -140,16 +140,16 @@ export const docLinksRun = (
   argv: readonly unknown[],
   { portsAt, linksAt }: LinksPorts,
 ): CheckReport => {
-  if (argv.length > 1) return failing([DOC_LINKS_USAGE]);
+  if (argv.length > 1) return unable([DOC_LINKS_USAGE]);
   const root = folderPathSchema.parse(argv[0] ?? ".");
   const paths = portsAt(root).listPaths();
-  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
+  if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const docs = paths.filter(
     (path) => path.endsWith(".md") && !LEFT_OUT.some(({ by }) => by.test(path)),
   );
-  if (docs.length === 0) return failing([shownWords("✗ no docs to read: not judged")]);
+  if (docs.length === 0) return unable([shownWords("✗ no docs to read: not judged")]);
   const links = linksIn(linksAt(root, wordsFor(docs)));
   return links === null
-    ? failing([shownWords("✗ linkinator didn't print what it found as JSON")])
+    ? unable([shownWords("✗ linkinator didn't print what it found as JSON")])
     : judged(docs, links, placesIn(paths));
 };

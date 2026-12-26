@@ -6,4 +6,4 @@ import { nodePortsAt } from "./nodePorts.ts";
 
 const report = packageRulesRun(process.argv.slice(2), nodePortsAt, PACKAGE_RULES);
 for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.passed ? 0 : 1;
+process.exitCode = report.exit;

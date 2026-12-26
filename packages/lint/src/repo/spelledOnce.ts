@@ -1,6 +1,6 @@
 /** From bfg-mono-repo's tooling/scripts/src/closedSets/spelledOnce.ts at 7ce6e0de0. */
 import { shownWords } from "dalbo-brands";
-import { failing, folderPathSchema } from "dalbo-limits";
+import { unable, folderPathSchema } from "dalbo-limits";
 import type { CheckReport, PortsAt } from "dalbo-limits";
 import { closedSetListsIn, repeatedSetsIn } from "./closedSetLists.ts";
 import type { ClosedSetList, ListPlace } from "./closedSetLists.ts";
@@ -38,14 +38,18 @@ const spelledOnceReport = (lists: readonly ClosedSetList[]): CheckReport => {
         ),
         `${CHECK} ✗: ${String(repeated.length)} spelled out more than once: keep one and take the others from it, or, for a set that only happens to match, say \`distinct set: <why>\` in a comment above it`,
       ];
-  return { passed, lines: [...said, ...distinct].map((line) => shownWords(line)) };
+  return {
+    exit: passed ? 0 : 1,
+    lines: [...said, ...distinct].map((line) => shownWords(line)),
+    counts: [],
+  };
 };
 
 export const spelledOnceRun = (argv: readonly unknown[], portsAt: PortsAt): CheckReport => {
-  if (argv.length > 1) return failing([SPELLED_ONCE_USAGE]);
+  if (argv.length > 1) return unable([SPELLED_ONCE_USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
   const paths = listPaths();
-  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
+  if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const read = paths
     .filter((path) => SOURCE.test(path))
     .map((path) => {
@@ -54,8 +58,8 @@ export const spelledOnceRun = (argv: readonly unknown[], portsAt: PortsAt): Chec
     });
   const lists = read.flatMap((file) => file.lists ?? []);
   const unread = read.filter((file) => file.lists === null);
-  if (read.length === 0) return failing([shownWords("✗ no package has any source: not judged")]);
+  if (read.length === 0) return unable([shownWords("✗ no package has any source: not judged")]);
   return unread.length > 0
-    ? failing(unread.map(({ path }) => shownWords(`✗ ${path}: it couldn't be read as TypeScript`)))
+    ? unable(unread.map(({ path }) => shownWords(`✗ ${path}: it couldn't be read as TypeScript`)))
     : spelledOnceReport(lists);
 };

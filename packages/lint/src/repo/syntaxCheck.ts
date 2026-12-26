@@ -1,5 +1,12 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { type CheckReport, failing, folderPathSchema, passing, type PortsAt } from "dalbo-limits";
+import {
+  type CheckReport,
+  failing,
+  folderPathSchema,
+  passing,
+  type PortsAt,
+  unable,
+} from "dalbo-limits";
 import { parseSync, type Program } from "oxc-parser";
 import type { SourceFile } from "./closedSetLists.ts";
 
@@ -19,17 +26,17 @@ export interface SyntaxCheck {
 
 const judgedIn = ({ faultsIn }: SyntaxCheck, { path, text }: SourceFile) => {
   const { program, errors } = parseSync(path, text);
-  return errors.length > 0
-    ? [shownWords("it couldn't be read as TypeScript")]
-    : faultsIn(program, path);
+  const read = errors.length === 0;
+  const faults = read ? faultsIn(program, path) : [shownWords("it couldn't be read as TypeScript")];
+  return { read, lines: faults.map((fault) => shownWords(`✗ ${path}: ${fault}`)) };
 };
 
 /** `check` over the repo at `argv`'s one word, or here. A run that read no file fails: it judged nothing. */
 export const syntaxCheckRun = (check: SyntaxCheck, argv: Argv, portsAt: PortsAt): CheckReport => {
-  if (argv.length > 1) return failing([check.usage]);
+  if (argv.length > 1) return unable([check.usage]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
   const paths = listPaths();
-  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
+  if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const files = paths
     .filter((path) => check.reads(path))
     .flatMap((path) => {
@@ -37,14 +44,15 @@ export const syntaxCheckRun = (check: SyntaxCheck, argv: Argv, portsAt: PortsAt)
       return text === null ? [] : [{ path, text }];
     });
   if (files.length === 0)
-    return failing([shownWords(`✗ ${check.name}: no file to read: not judged`)]);
-  const faults = files.flatMap((file) =>
-    judgedIn(check, file).map((fault) => shownWords(`✗ ${file.path}: ${fault}`)),
-  );
+    return unable([shownWords(`✗ ${check.name}: no file to read: not judged`)]);
+  const judged = files.map((file) => judgedIn(check, file));
+  const faults = judged.flatMap(({ lines }) => lines);
+  const said = [
+    ...faults,
+    shownWords(`${check.name} ✗: ${String(faults.length)} found: ${check.toDo}`),
+  ];
+  if (judged.some(({ read }) => !read)) return unable(said);
   return faults.length > 0
-    ? failing([
-        ...faults,
-        shownWords(`${check.name} ✗: ${String(faults.length)} found: ${check.toDo}`),
-      ])
+    ? failing(said)
     : passing(shownWords(`${check.name} ✓: ${String(files.length)} files`));
 };

@@ -74,7 +74,8 @@ describe("switched-off-checks, over a repo", () => {
 
   it("passes what's listed, a rule turned off in a config with it", async () => {
     expect(await run(REPO)).toEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: [
         "switched-off-checks ✓: 1 approved: 1 lint-rule-off; and 0 @ts-expect-error in tests, each showing a type is refused",
       ],
@@ -113,8 +114,8 @@ describe("a rule turned off in two places of one config", () => {
   });
 });
 
-/** Each fails, though all that's switched off is listed. */
-describe("switched-off-checks, with something not as it should be", () => {
+/** Each ends 2, though all that's switched off is listed: what wasn't read is never taken as having nothing in it. */
+describe("switched-off-checks, where something can't be read", () => {
   it.each([
     ["a file that doesn't parse", { ...REPO, [A]: "export const = 1;" }, CONFIGS, A],
     [
@@ -141,23 +142,34 @@ describe("switched-off-checks, with something not as it should be", () => {
       CONFIGS,
       "it turns no-eval off, and its text doesn't name it",
     ],
-    [
-      "a category lowered",
-      REPO,
-      { [CONFIG]: { ...CONFIGS[CONFIG], categories: { ...HELD, pedantic: "warn" } } },
-      "pedantic is at warn",
-    ],
   ])("says %s, and never passes", async (_name, files, configs, words) => {
-    const { passed, lines } = await run(files, configs);
-    expect(passed).toBe(false);
+    const { exit, lines } = await run(files, configs);
+    expect(exit).toBe(2);
     expect(lines[0]).toContain(words);
     expect(lines.at(-1)).toContain("switched-off-checks ✗");
   });
+});
 
-  it("holds the categories of the root's own config alone", async () => {
+describe("the lint's categories", () => {
+  it("fail where one is lowered, which was looked at", async () => {
+    // Arrange
+    const configs = {
+      [CONFIG]: { ...CONFIGS[CONFIG], categories: { ...HELD, pedantic: "warn" } },
+    };
+
+    // Act
+    const { exit, lines } = await run(REPO, configs);
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(lines[0]).toContain("pedantic is at warn");
+    expect(lines.at(-1)).toContain("switched-off-checks ✗");
+  });
+
+  it("are held in the root's own config alone", async () => {
     const other = ".oxlintrc.smells.json";
     const configs = { ...CONFIGS, [other]: { categories: { pedantic: "off" } } };
-    expect(await run({ ...REPO, [other]: "{}" }, configs)).toMatchObject({ passed: true });
+    expect(await run({ ...REPO, [other]: "{}" }, configs)).toMatchObject({ exit: 0 });
   });
 });
 
@@ -173,11 +185,11 @@ describe("switched-off-checks, refused before it reads the code", () => {
     ],
     ["no config at the root", noConfig, `✗ ${CONFIG}: not there, and its categories are held`],
   ])("says %s", async (_name, files, line) => {
-    expect(await run(files)).toEqual({ passed: false, lines: [line] });
+    expect(await run(files)).toEqual({ exit: 2, counts: [], lines: [line] });
   });
 
   it("says its usage when given more than a root, and when git can't list the files", async () => {
-    expect(await runWithNoGit(["a", "b"])).toEqual({ passed: false, lines: [USAGE] });
+    expect(await runWithNoGit(["a", "b"])).toEqual({ exit: 2, counts: [], lines: [USAGE] });
     expect((await runWithNoGit([])).lines).toEqual(["✗ git couldn't list the root's files"]);
   });
 });
