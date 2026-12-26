@@ -1,6 +1,11 @@
 tags: ["library"]
 layer: "library"
 tasks:
+  # One of the unit tests holds this repo's own settings to what its checks run (slice-023f).
+  coverage:
+    inputs: ["/config-conventions.json", "/dev-checks.json", "/package.json"]
+  quick-unit:
+    inputs: ["/config-conventions.json", "/dev-checks.json", "/package.json"]
   # The real tools over the fixtures, so what they find of each is held (slice-023a, slice-023e).
   integration:
     command: "vitest"

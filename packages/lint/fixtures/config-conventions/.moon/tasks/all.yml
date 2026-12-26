@@ -1,0 +1,4 @@
+tasks:
+  types:
+    command: "check"
+    args: ["--all", "."]

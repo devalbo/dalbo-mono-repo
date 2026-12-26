@@ -1,0 +1,25 @@
+{
+  "tsconfigs": ["tsconfig.base.json"],
+  "include": ["src", "bin", "shared-test", "tests", "*.config.ts"],
+  "sharedTasks": [
+    { "task": "typecheck", "in": "every" },
+    { "task": "lint", "in": "every" },
+    { "task": "coverage", "in": "every" },
+    { "task": "exclusions", "in": "every" },
+    { "task": "integration", "in": "some" }
+  ],
+  "tests": [
+    { "folder": "tests/unit", "by": "coverage" },
+    { "folder": "tests/integration", "by": "integration" },
+    { "folder": "tests/property", "by": "property" },
+    { "folder": "tests/seams", "by": "seams" }
+  ],
+  "testFilesEnd": ".test.ts",
+  "notJudged": [
+    {
+      "folder": "archive/dalbo",
+      "why": "the archive is a snapshot, and isn't changed",
+      "approvedBy": "devalbo, 2026-12-26: \"yes\", asked whether archive/dalbo, and only that, is left out"
+    }
+  ]
+}

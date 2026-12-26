@@ -26,6 +26,7 @@ export const DEV_CHECK_TYPES = [
   "code-smells",
   "doc-links",
   "closed-sets-spelled-once",
+  "config-by-convention",
   "switched-off-checks",
   "commit-messages",
   "secrets-scan",
