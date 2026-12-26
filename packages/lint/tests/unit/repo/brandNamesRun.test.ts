@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import { brandNamesRun } from "#src/repo/brandNames.ts";
+import { repoOf } from "#tests/helpers/repoOf.ts";
+
+/** brand-names over every package's files (slice-047c, Design 1). By cl-rv1, from the plan and the contract. */
+
+const TEXT = 'export const text = defaultBranded("FileText", z.string()).schema();\n';
+const FOLDER = 'export const folder = defaultBranded("PackageFolder", z.string()).schema();\n';
+const HELPER = "export const named = (name) => defaultBranded(name, z.string());\n";
+const HERE = "packages/facts/src/paths.ts";
+
+describe("brand-names", () => {
+  it("passes where each name is in one file, saying how many names there are", () => {
+    // Arrange
+    const repo = repoOf({ [HERE]: TEXT + TEXT, "packages/limits/src/folders.ts": FOLDER });
+
+    // Act
+    const { passed, lines } = brandNamesRun([], repo);
+
+    // Assert
+    expect(passed).toBe(true);
+    expect(lines.join("\n")).toMatch(/\b2\b/u);
+  });
+
+  it.each([
+    "packages/limits/src/deep/paths.ts",
+    "packages/limits/tests/unit/paths.test.ts",
+    "packages/limits/tests/helpers/paths.ts",
+    "packages/limits/tests/stress/paths.stress.ts",
+    "packages/limits/shared-test/paths.ts",
+    "packages/limits/bin/paths.ts",
+    "packages/limits/src/paths.tsx",
+    "packages/limits/src/paths.mts",
+    "packages/facts/src/again.ts",
+  ])("refuses a name defined in %s too, naming both places", (there) => {
+    // Arrange
+    const repo = repoOf({ [HERE]: TEXT, [there]: `\n${TEXT}` });
+
+    // Act
+    const { passed, lines } = brandNamesRun([], repo);
+
+    // Assert
+    const [first, second] = [`${HERE}:1`, `${there}:2`].toSorted();
+    expect(passed).toBe(false);
+    expect(lines).toContain(`✗ FileText is defined in ${first} and ${second}`);
+  });
+});
+
+describe("brand-names, of names that aren't written out and of many at once", () => {
+  it("refuses a name given as a variable, though no name is in two files", () => {
+    // Arrange
+    const repo = repoOf({ [HERE]: `${TEXT}${HELPER}` });
+
+    // Act
+    const { passed, lines } = brandNamesRun([], repo);
+
+    // Assert
+    expect(passed).toBe(false);
+    expect(lines).toContain(`✗ ${HERE}:2 gives a brand's name as a variable: write it out there`);
+  });
+
+  it("says every one there is in one run", () => {
+    // Arrange
+    const repo = repoOf({
+      [HERE]: TEXT + FOLDER,
+      "packages/limits/src/paths.ts": TEXT + FOLDER + HELPER + HELPER,
+    });
+
+    // Act
+    const { lines } = brandNamesRun([], repo);
+
+    // Assert
+    const refused = lines.filter((line) => /^✗ (?:FileText|PackageFolder|packages\/)/u.test(line));
+    expect(refused).toHaveLength(4);
+  });
+});
+
+describe("brand-names, of files that aren't a package's own code", () => {
+  it.each([
+    "archive/packages/facts/src/paths.ts",
+    "packages/lint/fixtures/brand-names/packages/ids/src/paths.ts",
+    "packages/facts/README.md",
+    "sites/one/src/paths.ts",
+  ])("passes over %s", (there) => {
+    // Arrange
+    const repo = repoOf({ [HERE]: TEXT, [there]: TEXT + HELPER });
+
+    // Act
+    const { passed } = brandNamesRun([], repo);
+
+    // Assert
+    expect(passed).toBe(true);
+  });
+});
+
+describe("brand-names, refusing to judge", () => {
+  it.each([
+    { where: "git can't list the files", repo: repoOf({}, "can't"), says: "git" },
+    { where: "no package has a file to read", repo: repoOf({}), says: "not judged" },
+    {
+      where: "a file doesn't parse",
+      repo: repoOf({ [HERE]: TEXT, "packages/limits/src/paths.ts": "const = ;" }),
+      says: "packages/limits/src/paths.ts",
+    },
+    {
+      where: "a file is gone since git listed it",
+      repo: repoOf({ [HERE]: TEXT, "packages/limits/src/paths.ts": null }),
+      says: "packages/limits/src/paths.ts",
+    },
+  ])("says so where $where", ({ repo, says }) => {
+    // Act
+    const { passed, lines } = brandNamesRun([], repo);
+
+    // Assert
+    expect(passed).toBe(false);
+    expect(lines.join("\n")).toContain(says);
+  });
+});
