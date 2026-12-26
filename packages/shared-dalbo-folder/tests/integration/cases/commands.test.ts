@@ -1,0 +1,111 @@
+import { chmodSync, mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { folderPathSchema } from "#src/node/places.ts";
+import { rowsOf } from "#tests/helpers/cases/acting.ts";
+import { madeUpRepo, RAN, REPO, withItsScripts } from "#tests/helpers/cases/madeUpRepo.ts";
+import { started, suiteIn, textAt } from "#tests/helpers/cases/realSuites.ts";
+
+/** cl-rp1's cases 20 and 65 of slice-031h2, marked P: the repo's own commands, and a home they can't write in. */
+
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
+
+const aHome = () => folderPathSchema.parse(tempFolder("shared-cases-"));
+const aHomeNobodyCanWriteIn = () => {
+  const home = aHome();
+  mkdirSync(join(home, ".dalbo"));
+  chmodSync(join(home, ".dalbo"), 0o500);
+  return home;
+};
+const PRESET = join(REPO, "packages", "vitest-preset", "bin");
+
+describe("20: a ~/.dalbo that can't be written", () => {
+  it("fails the suite, naming the folder, and runs no test", async () => {
+    // Arrange
+    const [home, { made }] = [aHomeNobodyCanWriteIn(), madeUpRepo()];
+
+    // Act
+    const its = suiteIn(home, made, ["run", "one"]);
+    const exit = await its.ended;
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(its.wrote()).toContain(join(home, ".dalbo", "machine"));
+    expect(textAt(made, RAN)).toBe("");
+  });
+
+  it.each([
+    ["pnpm dead-code, which is knip", "deadCode.ts", `"knipVersion"`],
+    ["pnpm tests:list", "testsList.ts", "leaves a word"],
+  ])("stops %s from nothing: it loads the configs, and runs no suite", async (_name, bin, says) => {
+    // Arrange
+    const [home, { root, made }] = [aHomeNobodyCanWriteIn(), madeUpRepo()];
+
+    // Act
+    const its = started(home, root, [process.execPath, join(PRESET, bin), root]);
+    const exit = await its.ended;
+
+    // Assert
+    expect([exit, its.wrote()]).toEqual([0, expect.stringContaining(says)]);
+    expect(textAt(made, RAN)).toBe("");
+  });
+});
+
+const scriptsSchema = z.object({
+  scripts: z.object({
+    check: z.string(),
+    "check:all": z.string(),
+    quick: z.string(),
+    daily: z.string(),
+    stress: z.string(),
+  }),
+});
+const { scripts } = scriptsSchema.parse(
+  JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")),
+);
+const RUNS = `select command, who, purpose, branch, "commit", uncommitted, endedAt is not null as over from check_runs`;
+const SUITES =
+  "select suites.package, check_runs.command from suites join check_runs on suites.run = check_runs.id";
+const SAID = {
+  branch: "slice-043-made-up",
+  commit: "0123456789abcdef0123456789abcdef01234567",
+  uncommitted: 1,
+  over: 1,
+};
+
+describe("65: the five commands, as package.json has them, with a git and a moon that stand in", () => {
+  it.each<[keyof typeof scripts, 1 | 2]>([
+    ["check", 1],
+    ["check:all", 1],
+    ["quick", 1],
+    ["daily", 2],
+    ["stress", 1],
+  ])("%s makes one run's row, and every suite it starts is in it", async (name, many) => {
+    // Arrange
+    const [home, { root, standIns }] = [aHome(), withItsScripts()];
+    const purpose = "the candidate of slice-043";
+    const env = { PATH: standIns, DALBO_CLANKER: "cl-ops1", DALBO_CHECK_FOR: purpose };
+
+    // Act
+    await started(home, root, ["/bin/sh", "-c", scripts[name]], env).ended;
+
+    // Assert
+    expect(rowsOf(home, RUNS)).toEqual([{ command: name, who: "cl-ops1", purpose, ...SAID }]);
+    expect(rowsOf(home, SUITES)).toEqual(
+      Array.from({ length: many }, () => ({ package: "made", command: name })),
+    );
+  });
+
+  it("has nobody and nothing it's for, where neither variable is set", async () => {
+    // Arrange
+    const [home, { root, standIns }] = [aHome(), withItsScripts()];
+
+    // Act
+    await started(home, root, ["/bin/sh", "-c", scripts.check], { PATH: standIns }).ended;
+
+    // Assert
+    expect(rowsOf(home, RUNS)).toEqual([{ command: "check", who: null, purpose: null, ...SAID }]);
+  });
+});

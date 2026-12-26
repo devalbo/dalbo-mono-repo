@@ -34,6 +34,8 @@ export const actingSchema = z.strictObject({
   home: folderPathSchema,
   acts: z.array(actSchema).min(1),
   looksEveryMs: z.int().positive().nullable().default(null),
+  /** The computer's, as it's to think: 14 unless it's beside a real suite, which counts its own. */
+  cores: z.int().positive().default(14),
 });
 export const CHECKED = {
   folder: checkRunSchema.shape.folder.parse("/repo"),

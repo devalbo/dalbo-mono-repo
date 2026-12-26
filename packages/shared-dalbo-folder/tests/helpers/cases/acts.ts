@@ -13,10 +13,10 @@ import { suiteSchema } from "#src/sharedRecord.contract.ts";
 
 /**
  * A real process that does what it's given, one act after another, and says each with its time, for cl-rp1's cases of
- * slice-031h2 marked P. Every process here has 14 cores, so 13 workers in all, whatever the computer has.
+ * slice-031h2 marked P. Every process here has 14 cores, so 13 workers in all, whatever the computer has, but where it's told.
  */
 
-const { home, acts, looksEveryMs } = actingSchema.parse(JSON.parse(process.argv[2] ?? ""));
+const { home, acts, looksEveryMs, cores } = actingSchema.parse(JSON.parse(process.argv[2] ?? ""));
 const CELL = new Int32Array(new SharedArrayBuffer(4));
 const [first] = acts;
 if (first?.does === "opens-at") Atomics.wait(CELL, 0, 0, Math.max(0, first.at - Date.now()));
@@ -33,7 +33,7 @@ const needs: SharedFolderNeeds = {
         return work(now);
       }),
   },
-  cores: () => 14,
+  cores: () => cores,
   // A look a second takes two minutes to end one that's abandoned: here its looks are as many, and nearer together.
   pause:
     looksEveryMs === null
