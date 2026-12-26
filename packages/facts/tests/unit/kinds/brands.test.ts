@@ -14,7 +14,6 @@ import {
   machineNameSchema,
   measureValueSchema,
   mergeMessageFreeTextSchema,
-  mostOf,
   noteFreeTextSchema,
   planSourceSchema,
   refusalCodeSchema,
@@ -31,9 +30,12 @@ import {
   worktreeNameSchema,
 } from "../../../src/kinds/brands.ts";
 import { joined } from "../../../shared-test/rows/parts.ts";
+import { mostOf, type textUpTo } from "#src/basics/textMost.ts";
 
 /** Design 7's maximums: each brand, and the longest it takes. */
-const MAXIMUMS: readonly (readonly [string, z.ZodType, number, (length: number) => string])[] = [
+type Name = z.input<typeof noteFreeTextSchema>;
+type Length = Parameters<typeof textUpTo>[0];
+const MAXIMUMS: readonly (readonly [Name, z.ZodType, Length, (length: Length) => Name])[] = [
   ["SliceName", sliceNameSchema, 500, (n) => "x".repeat(n)],
   ["SliceId", sliceIdSchema, 100, (n) => `slice-${"1".repeat(n - 6)}`],
   ["NoteFreeText", noteFreeTextSchema, 4000, (n) => "x".repeat(n)],

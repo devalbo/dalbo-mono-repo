@@ -71,8 +71,8 @@ describe("where each check runs, by its file", () => {
   it("has every one of a new package's, and the root's own as root", () => {
     const files = { ...OURS, "packages/planted/moon.yml": 'tags: ["library"]\nlayer: "library"\n' };
     expect(saidOf(files)).toEqual(GIVEN.map((check) => `runs-elsewhere ${check} planted new`));
-    const root = changed("moon.yml", "\ntasks:\n", '\ntasks:\n  lint:\n    command: "oxlint"\n');
-    expect(saidOf(root)).toEqual(["runs-elsewhere lint root new"]);
+    const root = changed("moon.yml", "\ntasks:\n", '\ntasks:\n  coverage:\n    command: "a"\n');
+    expect(saidOf(root)).toEqual(["runs-elsewhere coverage root new"]);
   });
 
   it("is held to dev-checks.json, whichever of the two was changed", () => {
@@ -170,23 +170,27 @@ const saidOrRefused = (files: Files) => {
   }
 };
 
-// moon has `lint` in no package after any of these, does nothing for it, and passes (cl-rp1/443#1, cl-rv1/442#1).
+// moon has `exclusions`, which the root hasn't, in no package after any of these, does nothing for it, and passes (cl-rp1/443#1, cl-rv1/442#1).
 describe("a task every package is given, turned to nothing where it's shared", () => {
   const SHARED = ".moon/tasks/checks.yml";
-  const OXLINT = '  lint:\n    command: "oxlint"\n';
+  const SHARED_ONE = '  exclusions:\n    command: "node"\n';
   it.each([
-    ["made noop", '  lint:\n    command: "noop"\n'],
-    ["with its command gone", "  lint:\n"],
-    ["made noop with words after it", '  lint:\n    command: "noop now"\n'],
+    ["made noop", '  exclusions:\n    command: "noop"\n'],
+    ["with its command gone", "  exclusions:\n"],
+    ["made noop with words after it", '  exclusions:\n    command: "noop now"\n'],
   ])("is gone from them all: %s", (_name, now) => {
-    const said = saidOf(changed(SHARED, OXLINT, now));
-    expect(said).toContain("no-task lint");
-    expect(said).toContain("runs-elsewhere lint brands gone");
-    expect(said).toContain("runs-elsewhere lint dalbo gone");
+    const said = saidOf(changed(SHARED, SHARED_ONE, now));
+    expect(said).toContain("no-task exclusions");
+    expect(said).toContain("runs-elsewhere exclusions brands gone");
+    expect(said).toContain("runs-elsewhere exclusions dalbo gone");
   });
 
   it("is a package's still, where it has a command of its own", () => {
-    const files = changed(SHARED, OXLINT, '  lint:\n    command: "noop"\n');
+    const files = changed(
+      SHARED,
+      '  lint:\n    command: "oxlint"\n',
+      '  lint:\n    command: "noop"\n',
+    );
     const own = `${OURS[FACTS] ?? ""}tasks:\n  lint:\n    command: "oxlint"\n`;
     const said = saidOf({ ...files, [FACTS]: own });
     expect(said).toContain("runs-elsewhere lint brands gone");

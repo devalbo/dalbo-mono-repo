@@ -1,29 +1,43 @@
 import { describe, expect, it } from "vitest";
-import { kindNameSchema } from "../../../src/daily/kinds.ts";
+import type { z } from "zod";
+import { type KindName, kindNameSchema } from "#src/daily/kinds.ts";
 import {
   type Listed,
+  listedFromSchema,
   listedReportSchema,
   listingFaults,
   listingLines,
-} from "../../../src/daily/testsListed.ts";
+  loadedSaid,
+} from "#src/daily/testsListed.ts";
 
 /** `pnpm tests:list` (slice-031e): what it prints, and what it refuses to print, from the runs that skipped every body. */
 
+type Report = z.input<typeof listedReportSchema>["testResults"][number];
+type Name = Report["name"];
+/** What's otherwise than usual: the file's status, what it said, and its tests' status. */
+interface Over {
+  readonly file?: Report["status"];
+  readonly message?: Name;
+  readonly test?: Report["status"];
+}
+
 const listed = (
-  kind: string,
-  files: Readonly<Record<string, readonly string[]>>,
-  over: Readonly<Record<string, string>> = {},
+  kind: z.input<typeof kindNameSchema>,
+  files: Readonly<Record<Name, readonly Name[]>>,
+  over: Over = {},
 ): Listed => ({
   kind: kindNameSchema.parse(kind),
   report: listedReportSchema.parse({
     testResults: Object.entries(files).map(([name, tests]) => ({
       name,
-      status: over["file"] ?? "passed",
-      ...(over["message"] === undefined ? {} : { message: over["message"] }),
-      assertionResults: tests.map((fullName) => ({ fullName, status: over["test"] ?? "skipped" })),
+      status: over.file ?? "passed",
+      ...(over.message === undefined ? {} : { message: over.message }),
+      assertionResults: tests.map((fullName) => ({ fullName, status: over.test ?? "skipped" })),
     })),
   }),
 });
+
+const FROM = listedFromSchema.parse("/r");
 
 describe("the list of every test", () => {
   it("is a heading and a count for each kind, its packages together, then each file's", () => {
@@ -33,7 +47,7 @@ describe("the list of every test", () => {
         listed("stress", { "/repo/s.feature": ["s one"] }),
         listed("unit", { "/repo/a.test.ts": ["a one", "a two"] }),
       ],
-      "/repo",
+      listedFromSchema.parse("/repo"),
     );
     const [unit, , , , , , ...rest] = lines;
     expect(unit).toBe("## unit: 3");
@@ -50,7 +64,7 @@ describe("the list of every test", () => {
 
   it("says how many there are apart, where a file is listed once for each project that has it", () => {
     const both = ["/r/a", "/r/b"].map((file) => listed("scenarios", { [file]: ["x", "y"] }));
-    const lines = listingLines([...both, listed("scenarios", { "/r/a": ["x", "y"] })], "/r");
+    const lines = listingLines([...both, listed("scenarios", { "/r/a": ["x", "y"] })], FROM);
     expect(lines).toContain(
       "## scenarios: 6, which are 4, some listed once for each project that has them",
     );
@@ -58,8 +72,8 @@ describe("the list of every test", () => {
   });
 
   it("keeps the files in order, whichever came first", () => {
-    const one = listingLines([listed("unit", { "/r/a": ["x"], "/r/b": ["y"] })], "/r");
-    expect(listingLines([listed("unit", { "/r/b": ["y"], "/r/a": ["x"] })], "/r")).toEqual(one);
+    const one = listingLines([listed("unit", { "/r/a": ["x"], "/r/b": ["y"] })], FROM);
+    expect(listingLines([listed("unit", { "/r/b": ["y"], "/r/a": ["x"] })], FROM)).toEqual(one);
   });
 });
 
@@ -79,5 +93,42 @@ describe("a list that isn't whole", () => {
     const failed = listed("unit", { "/r/a": ["y"] }, { test: "failed" });
     expect(listingFaults([ran, failed])).toEqual(["unit: x was run", "unit: y was run"]);
     expect(listingFaults([listed("unit", { "/r/a": ["x"] })])).toEqual([]);
+  });
+});
+
+describe("the kinds that are only loaded", () => {
+  const STRESS: readonly KindName[] = [kindNameSchema.parse("stress")];
+
+  it("are said with how many tests each has", () => {
+    // Act
+    const said = loadedSaid(STRESS, [listed("stress", { "/r/a": ["x", "y"], "/r/b": ["z"] })]);
+
+    // Assert
+    expect(said).toEqual({ passed: true, lines: ["tests-load ✓: stress, 3 tests"] });
+  });
+
+  it("fail for a file that can't load, saying why", () => {
+    // Arrange
+    const over = { file: "failed", message: "no such module" };
+
+    // Act
+    const said = loadedSaid(STRESS, [
+      listed("stress", { "/r/a": ["x"] }),
+      listed("stress", { "/r/b": [] }, over),
+    ]);
+
+    // Assert
+    expect(said).toEqual({
+      passed: false,
+      lines: ["✗ stress: /r/b didn't load: no such module"],
+    });
+  });
+
+  it("fail where a kind has no test, as nothing was loaded", () => {
+    // Act
+    const said = loadedSaid(STRESS, []);
+
+    // Assert
+    expect(said).toEqual({ passed: false, lines: ["✗ stress: no test was found"] });
   });
 });

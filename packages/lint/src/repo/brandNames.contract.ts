@@ -36,7 +36,8 @@ export interface BrandsRead {
   readonly found: readonly BrandFound[];
   readonly unnamed: readonly BrandPlace[];
 }
-export type BrandsIn = (file: Inferred<typeof repoPathSchema>, text: FileText) => BrandsRead;
+/** Null where the file doesn't parse, as `closedSetListsIn` gives: it stops the check, and is never a file with no names. */
+export type BrandsIn = (file: Inferred<typeof repoPathSchema>, text: FileText) => BrandsRead | null;
 
 /**
  * A name defined in two files or more, with every place. Twice in one file isn't: loading that file fails by itself, and the

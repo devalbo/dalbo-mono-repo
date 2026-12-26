@@ -96,6 +96,69 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each brand's name is defined in one file of the packages', and written out there (slice-047c): two of one name can't
+  # be loaded together, and nothing says so till something loads both.
+  brand-names:
+    command: "node"
+    args: ["packages/lint/bin/brandNames.ts"]
+    inputs:
+      [
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # The kinds of test no check runs, the stress cases today, are loaded and none is run, so one that can't load fails here
+  # and not at the next daily (slice-047c). It claims no workers.
+  tests-load:
+    command: "node"
+    args: ["packages/vitest-preset/bin/testsList.ts", "--no-check-runs"]
+    inputs:
+      [
+        "/package.json",
+        "/packages/**/*.{ts,feature}",
+        "!/packages/*/coverage/**/*",
+        "/docs/dalbo/features/**/*",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+  # The root's own config files, which no package's typecheck or lint reads (slice-047c).
+  typecheck:
+    command: "tsc"
+    args: ["--noEmit", "-p", "tsconfig.json"]
+    inputs:
+      [
+        "/*.ts",
+        "/tsconfig.json",
+        "/tsconfig.base.json",
+        "/packages/{limits,lint,vitest-preset}/**/*.ts",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+  lint:
+    command: "oxlint"
+    args:
+      [
+        "--type-aware",
+        "-c",
+        "oxlint.config.ts",
+        "oxlint.config.ts",
+        "oxlint.dailies.config.ts",
+        "vitest.config.ts",
+      ]
+    inputs:
+      [
+        "/*.ts",
+        "/tsconfig.json",
+        "/tsconfig.base.json",
+        "/packages/{limits,lint,vitest-preset}/**/*.ts",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/pnpm-workspace.yaml",
+        "/archive/dalbo/package.json",
+        "/pnpm-lock.yaml",
+      ]
   # No check switched off in the code but where a row approves it, each at a count that only goes down (slice-040): it reads
   # git's list of files, tracked or not, and each oxlint config of ours, loaded, with what those load.
   switched-off-checks:
