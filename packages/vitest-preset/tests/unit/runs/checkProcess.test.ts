@@ -15,17 +15,23 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 const BIN = join(import.meta.dirname, "..", "..", "..", "bin", "check.ts");
 const GIVEN = "given.json";
 const REAL = "real.pid";
-/** It writes down what it's given, then does as the case says. */
-const moonThat = (does: "fails" | "passes" | "waits") => `#!${process.execPath}
+/** It writes down what it's given, then does as the case says: one that shrugs is told to stop and says all is well. */
+const moonThat = (does: "fails" | "passes" | "waits" | "shrugs") => `#!${process.execPath}
 const { spawnSync } = require("node:child_process");
 const { writeFileSync } = require("node:fs");
 writeFileSync("${GIVEN}", JSON.stringify({ words: process.argv.slice(2), run: process.env.DALBO_TEST_RUN ?? null }));
 if ("${does}" === "fails") process.exit(3);
+if ("${does}" === "shrugs") {
+  process.on("SIGTERM", () => process.exit(0));
+  setTimeout(() => {}, 30_000);
+  writeFileSync("${REAL}", String(process.pid));
+}
 if ("${does}" === "waits") spawnSync(process.execPath, ["real.js"], { stdio: "inherit" });
 `;
 /** As the real moon: started by a small program that waits for it. Told to stop, it takes a moment over it and says all is well. */
 const REAL_MOON = `const { writeFileSync } = require("node:fs");
-process.on("SIGTERM", () => setTimeout(() => process.exit(0), 300));
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
+  process.on(signal, () => setTimeout(() => process.exit(0), 300));
 setTimeout(() => {}, 30_000);
 writeFileSync("${REAL}", String(process.pid));
 `;
@@ -97,16 +103,21 @@ describe("check.ts", () => {
 });
 
 describe("check.ts, told to stop", () => {
-  it("stops the moon behind the one it started, waits for it, and hasn't passed", async () => {
+  it.each<[NodeJS.Signals, Parameters<typeof moonThat>[0]]>([
+    ["SIGTERM", "waits"],
+    ["SIGINT", "waits"],
+    ["SIGHUP", "waits"],
+    ["SIGTERM", "shrugs"],
+  ])("by %s, ends all of a moon that %s, waits for it, and hasn't passed", async (signal, does) => {
     // Arrange
-    const { folder, child, ended } = started("waits", "check");
+    const { folder, child, ended } = started(does, "check");
     const pid = await vi.waitFor(
       () => pidSchema.parse(readFileSync(join(folder, REAL), "utf8")),
       PROGRAM_LIMIT_MS / 2,
     );
 
     // Act
-    child.kill("SIGTERM");
+    child.kill(signal);
     await ended;
 
     // Assert
