@@ -10,8 +10,8 @@ import {
   scriptNameFoundSchema,
   scriptTextSchema,
 } from "./devCheck.contract.ts";
-import { DAILY_TASKS } from "./kinds.ts";
-import { QUICK_TASKS } from "../quick/tasks.ts";
+import { DAILY_KINDS, DAILY_TASKS, type KindName, kindNameSchema } from "./kinds.ts";
+import { QUICK_TASKS } from "#src/quick/tasks.ts";
 import { heldToEveryPackage, heldToForms } from "./moonForms.ts";
 
 /**
@@ -163,6 +163,18 @@ const keptIn = (files: DevCheckFiles, tasks: ReadonlySet<unknown>): DevCheckPlac
 
 const scriptsSchema = z.object({ scripts: z.record(z.string(), z.string()) });
 const OURS: ReadonlySet<unknown> = new Set(["check", "check:all", "daily", "stress"]);
+
+/**
+ * The kinds of test that no check runs, by package.json's text, so nothing in a check would load them (slice-047c, Design 3).
+ * By what the daily calls each: a check has the scenarios as `scenarios`, and `check:all` as the daily does.
+ */
+export const kindsNoCheckRuns = (packageJson: Text): readonly KindName[] => {
+  const { scripts } = scriptsSchema.parse(JSON.parse(packageJson));
+  const run = new Set(namedIn(textSchema.parse(scripts["check:all"])));
+  return DAILY_KINDS.filter((kind) => !run.has(checkNameFoundSchema.parse(DAILY_TASKS[kind]))).map(
+    (kind) => kindNameSchema.parse(kind),
+  );
+};
 
 /** All `devCheckProblems` is given, from the files. */
 export const devCheckNamesIn = (files: DevCheckFiles): Names => {

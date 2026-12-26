@@ -9,9 +9,11 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { defaultBranded } from "dalbo-brands";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { type Tool, type ToolArg, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 
 /**
  * DAILY-05 (slice-031e): `pnpm tests:list` says every test a real run has, an Outline and an `it.each` a row each, and
@@ -21,18 +23,23 @@ import { z } from "zod";
 const HERE = realpathSync(import.meta.dirname);
 const REPO = HERE.slice(0, HERE.indexOf("/packages/"));
 const LISTS = join(REPO, "packages/vitest-preset/bin/testsList.ts");
-const VITEST = join(REPO, "node_modules/.bin/vitest");
+const VITEST = toolSchema.parse(join(REPO, "node_modules/.bin/vitest"));
+const NODE = toolSchema.parse(process.execPath);
+const argsOf = (...args: readonly z.input<typeof toolArgSchema>[]) =>
+  z.array(toolArgSchema).parse(args);
 
 /** As pnpm gives a script its path. */
 const ENV = { ...process.env, PATH: `${dirname(VITEST)}:${process.env["PATH"] ?? ""}` };
 
-const words = (brand: string) => defaultBranded(brand, z.string()).schema();
 const reportSchema = z.object({
   testResults: z.array(
     z.object({
-      name: words("ReportedFile"),
+      name: defaultBranded("ListedFile", z.string()).schema(),
       assertionResults: z.array(
-        z.object({ fullName: words("ReportedTest"), status: words("ReportedStatus") }),
+        z.object({
+          fullName: defaultBranded("ListedTest", z.string()).schema(),
+          status: defaultBranded("ListedStatus", z.string()).schema(),
+        }),
       ),
     }),
   ),
@@ -66,7 +73,10 @@ const STEPS = `import { Given } from "quickpickle";
 import { ran } from "./ran.ts";
 Given("it's run", ran);
 `;
-const FILES: Readonly<Record<string, string>> = {
+type FilesMade = Readonly<
+  Record<z.input<typeof filePathSchema>, Parameters<typeof writeFileSync>[1]>
+>;
+const FILES: FilesMade = {
   "package.json": `{ "type": "module" }`,
   "packages/one/ran.ts": RAN,
   "packages/one/vitest.config.ts": `export default { test: { include: ["*.test.ts"] } };`,
@@ -84,8 +94,8 @@ const CONFIGS = {
   scenarios: ["packages/two/vitest.scenarios.config.ts"],
 } as const;
 
-const made = (files: Readonly<Record<string, string>>): string => {
-  const root = realpathSync(tempFolder("dalbo-tests-listed-"));
+const made = (files: FilesMade): FilePath => {
+  const root = filePathSchema.parse(realpathSync(tempFolder("dalbo-tests-listed-")));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -100,16 +110,16 @@ const made = (files: Readonly<Record<string, string>>): string => {
   return root;
 };
 
-const run = (command: string, args: readonly string[], cwd: string): string =>
-  execFileSync(command, args, { cwd, encoding: "utf8", env: ENV });
+const run = (tool: Tool, args: readonly ToolArg[], cwd: FilePath) =>
+  String(execFileSync(tool, args, { cwd, env: ENV }));
 
 /** A real run's tests of a config, each file with its own, as the list prints them. */
-const reallyRun = (root: string, config: string): readonly string[] => {
+const reallyRun = (root: FilePath, config: (typeof CONFIGS)[keyof typeof CONFIGS][number]) => {
   const report = join(root, `${config.replaceAll("/", "-")}.json`);
-  const at = join(root, dirname(config));
+  const at = filePathSchema.parse(join(root, dirname(config)));
   run(
     VITEST,
-    ["run", "--config", join(root, config), "--reporter=json", `--outputFile=${report}`],
+    argsOf("run", "--config", join(root, config), "--reporter=json", `--outputFile=${report}`),
     at,
   );
   return reportSchema
@@ -123,7 +133,7 @@ const reallyRun = (root: string, config: string): readonly string[] => {
 describe("pnpm tests:list", { timeout: 60_000 }, () => {
   it("says each test a real run has, a row of an Outline or an each its own, and runs none", () => {
     const root = made(FILES);
-    const list = run(process.execPath, [LISTS, root], root).split("\n");
+    const list = run(NODE, argsOf(LISTS, root), root).split("\n");
     expect(existsSync(join(root, "ran.txt"))).toBe(false);
     const unit = CONFIGS.unit.flatMap((config) => reallyRun(root, config));
     const scenarios = CONFIGS.scenarios.flatMap((config) => reallyRun(root, config));

@@ -1,8 +1,8 @@
 # dalbo-lint
 
 Checks of dalbo's own, copied from bfg-mono-repo's at `7ce6e0de0`, then fitted: **code-smells** (slice-023a), which the lint
-finds and a list judges, three over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e) and
-**config-by-convention** (slice-023f), and bfg's
+finds and a list judges, four over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e),
+**config-by-convention** (slice-023f) and **brand-names** (slice-047c), and bfg's
 eleven lint plugins, which the dailies count and `pnpm check` doesn't run (slice-023d).
 
 **code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
@@ -87,6 +87,12 @@ when git or moon couldn't be asked.
   it runs: a review sees those.
 - **What it can't see:** a task's inputs, which rightly differ, so one cut short could let an old pass stand; and an option no
   shared file sets, but `strict`'s own flags.
+
+**brand-names** (`node packages/lint/bin/brandNames.ts [<root>]`, `pnpm check`'s `brand-names` task) fails where a brand's
+name is given to `defaultBranded` in two files of `packages/`, naming each place: two such files can't be loaded together, and nothing says
+so till something loads both. A name is written out where it's given, so one that's a variable is refused too: a helper gives the schema, and
+its callers write `defaultBranded("SliceName", textUpTo(500)).schema()`. **Two files is the line:** twice in one fails as it loads. `branded` and
+`familyBranded` register nothing they'd clash with, and aren't looked at. A file that can't be read as TypeScript stops it (slice-047c).
 
 ## bfg's plugins, for the dailies
 

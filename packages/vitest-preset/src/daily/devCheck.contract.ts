@@ -27,6 +27,8 @@ export const DEV_CHECK_TYPES = [
   "doc-links",
   "closed-sets-spelled-once",
   "config-by-convention",
+  "brand-names",
+  "tests-load",
   "switched-off-checks",
   "commit-messages",
   "secrets-scan",

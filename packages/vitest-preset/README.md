@@ -82,7 +82,8 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   - Its runs are kept in `.check/numbers/quick-runs.jsonl`, for how long it usually takes, and moon's whole output in `quick.log` beside it.
 - **The daily's kinds are one list,** `DAILY_KINDS`, each with its moon task in `DAILY_TASKS` (`src/daily/kinds.ts`): a kind
   joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
-  whose kind isn't there fails a test.
+  whose kind isn't there fails a test. **The kinds no check runs, the stress cases today, are loaded by `pnpm check`'s `tests-load`** and
+  none is run (`bin/testsList.ts --no-check-runs`, slice-047c), so one that can't load fails there and not at the next daily.
 - **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
   `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, its own eleven plugins' too
   (slice-023d; `packages/lint`, placed by `ownPlugins.ts`), and the seven smells, at their
