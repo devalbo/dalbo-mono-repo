@@ -178,6 +178,28 @@ describe("a suite that ends within the second", () => {
   });
 });
 
+describe("a suite that ends where the folder has gone", () => {
+  it("says it couldn't be told of, and ends as it would have", () => {
+    // Arrange
+    const machine = machineInMemory();
+    const needs = processOn(machine, ME);
+    const gone = new Set<"folder">();
+    const living = () => {
+      if (gone.has("folder")) throw new Error("no such folder");
+      return needs.life.living();
+    };
+    openSharedDalboFolder({ ...needs, life: { ...needs.life, living } }).suiteStarting(asking());
+    gone.add("folder");
+
+    // Act
+    machine.seconds.ends(ME);
+
+    // Assert
+    expect(machine.lines().at(-1)).toBe("not said that it ended: Error: no such folder");
+    expect([...machine.record.suites.values()]).toMatchObject([{ ended: null }]);
+  });
+});
+
 describe("how far a suite has got, where it can't be told", () => {
   it("is dropped where the record is busy, and keeps the suite alive all the same", () => {
     // Arrange

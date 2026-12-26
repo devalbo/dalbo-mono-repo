@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
-import { tempFolder } from "dalbo-vitest-preset";
+import { endsWithSuite, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { needsOnNode } from "#src/node/onNode.ts";
 import { onThisProcess } from "#src/node/onThisProcess.ts";
@@ -33,9 +33,11 @@ const said = () => {
 };
 /** Another process, once it has its workers. */
 const another = async (home: ReturnType<typeof aHome>, then: "stays" | "ends") => {
-  const child = spawn(process.execPath, [HELPER, home, then], {
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+  const child = endsWithSuite(
+    spawn(process.execPath, [HELPER, home, then], {
+      stdio: ["ignore", "pipe", "inherit"],
+    }),
+  );
   onTestFinished(() => void child.kill("SIGKILL"));
   await once(child.stdout, "data");
   return child;

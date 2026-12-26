@@ -193,7 +193,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "near-file-cap",
-      "most": 7
+      "most": 6
     },
     {
       "package": "packages/dalbo",

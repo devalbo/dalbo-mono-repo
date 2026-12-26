@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { existsSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { tempFolder } from "dalbo-vitest-preset";
+import { endsWithSuite, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { lifeInFiles } from "#src/node/life.ts";
 import { folderPathSchema, placesIn } from "#src/node/places.ts";
@@ -36,9 +36,11 @@ const aFolder = (pause = waits) => {
 };
 /** Another process, holding the file of `id`. */
 const another = async (home: ReturnType<typeof aFolder>["home"], id: ReturnType<typeof newId>) => {
-  const child = spawn(process.execPath, ["--expose-gc", HELPER, home, id], {
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+  const child = endsWithSuite(
+    spawn(process.execPath, ["--expose-gc", HELPER, home, id], {
+      stdio: ["ignore", "pipe", "inherit"],
+    }),
+  );
   onTestFinished(() => void child.kill("SIGKILL"));
   await once(child.stdout, "data");
   return child;

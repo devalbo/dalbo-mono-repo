@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as after } from "node:timers/promises";
-import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { endsWithSuite, PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { needsOnNode } from "#src/node/onNode.ts";
 import { folderPathSchema, placesIn } from "#src/node/places.ts";
@@ -126,7 +126,7 @@ describe("49: a dead suite whose number another program has now", () => {
   it("has its workers freed, and that program is never touched", async () => {
     // Arrange
     const home = aHome();
-    const other = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"]);
+    const other = endsWithSuite(spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"]));
     onTestFinished(() => void other.kill("SIGKILL"));
     const dead = acting(home, [{ does: "asks" }, { does: "stays" }]);
     await dead.had("stays");

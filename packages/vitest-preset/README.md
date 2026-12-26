@@ -30,6 +30,10 @@ fails the file, saying which. **A run's own setup files are added to it,** never
 timings:** `stopwatch()` times each step it's given, and `keepTimings` writes them to `.check/numbers/timings/<file>.json`,
 a file per test file, never asserted on (slice-022a, Designs 1 and 4).
 
+**A program a test starts that would run on by itself** is given to `endsWithSuite(spawn(…))`, which gives it back: killed with
+SIGKILL if the suite's process goes before it does, as a killed suite can end nothing itself (slice-031h2). One that ends when its
+own stdin closes needs no more.
+
 **Every run's workers come from the computer's own count, one for all its projects** (slices 031h, 031h2; `src/pool/`):
 `withWorkers` lays them over a config, in `packageConfig` and the others here, and in dalbo's scenarios' and stress's configs. Who has
 which is `dalbo-shared-dalbo-folder`'s to say, in one record; what's here is what a suite asks for:

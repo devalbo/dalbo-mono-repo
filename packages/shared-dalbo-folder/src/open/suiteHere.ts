@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import type { SharedDalboFolder, SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
 import { type LivingId, suiteSchema } from "#src/sharedRecord.contract.ts";
 import { tried } from "./changed.ts";
@@ -37,10 +38,15 @@ export const suiteHere = (needs: SharedFolderNeeds, shown: OnceASecond): SuiteHe
     shown.wanted();
     needs.eachSecond(telling.second);
     needs.asItEnds(() => {
-      telling.atLast();
-      finished(needs, started);
-      shown.wanted();
-      shown.atLast();
+      // Its tests have ended: a folder that's gone by now is said, and fails nothing. Its workers are free either way.
+      try {
+        telling.atLast();
+        finished(needs, started);
+        shown.wanted();
+        shown.atLast();
+      } catch (error) {
+        needs.say.line(shownWords(`not said that it ended: ${String(error)}`));
+      }
     });
     return started.workers.length;
   };

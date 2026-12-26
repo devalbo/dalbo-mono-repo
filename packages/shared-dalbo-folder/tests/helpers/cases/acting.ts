@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { type DeepReadonly, defaultBranded, type Inferred } from "dalbo-brands";
 import { onTestFinished } from "vitest";
 import { z } from "zod";
+import { endsWithSuite } from "dalbo-vitest-preset";
 import { type FolderPath, placesIn } from "#src/node/places.ts";
 import type { Act, actingSchema } from "./actingSchema.ts";
 
@@ -43,9 +44,11 @@ export const acting = (
   cores: z.input<typeof actingSchema>["cores"] = 14,
 ): Acting => {
   const given = JSON.stringify({ home, acts, looksEveryMs, cores });
-  const child = spawn(process.execPath, ["--expose-gc", ACTS, given], {
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  const child = endsWithSuite(
+    spawn(process.execPath, ["--expose-gc", ACTS, given], {
+      stdio: ["ignore", "pipe", "pipe"],
+    }),
+  );
   onTestFinished(() => void child.kill("SIGKILL"));
   const said: Said[] = [];
   const wrong: Wrote[] = [];

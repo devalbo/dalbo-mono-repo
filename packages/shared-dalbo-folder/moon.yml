@@ -1,6 +1,11 @@
 tags: ["library"]
 layer: "library"
 tasks:
+  # What ends a program a test started, once its suite is gone, is the preset's own command.
+  coverage:
+    inputs: ["/packages/vitest-preset/bin/endsLeft.ts"]
+  quick-unit:
+    inputs: ["/packages/vitest-preset/bin/endsLeft.ts"]
   # Real processes on one throwaway record, killed and stopped; and real suites in a made-up repo, which has this one's
   # scripts, moon's files and the preset's commands copied into it (slice-031h2).
   integration:

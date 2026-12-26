@@ -232,6 +232,8 @@ What `suiteStarting` takes with nothing to wait for, beside today's.
 - **A stress case's step has the longest limit a timer takes, and its test none:** quickpickle times a step out at once where it's given 0, and 60 tries can't fit two minutes. What holds it is that each try is told of, and each command's own 60 seconds.
 - **The limits are held as they're used, not read from the code:** a test's as it starts, a config's hook limit as Vitest settles on it. A limit given to one hook, or to a feature's step, isn't seen, so those are for review; there's none over two minutes today but the stress step's.
 - **`pendingKept.test.ts` isn't cut:** it tells of each of its 300 orders, and took 10 seconds of the two minutes it has now.
+- **What a killed suite leaves is ended by a program of the preset's, not by each helper** (cl-vk7/559#1): a relay ran on for good, and so would this package's own real processes have. `endsWithSuite` is given each, and one small program for each test process, which outlives it, ends what's left.
+- **A suite that can't say it ended isn't failed by it:** with the folder gone as its process ended, the last change threw, and a run whose tests had all passed failed. It's said on stderr now; its workers are free either way.
 - **A try is told of where a stress case's copy ends** (`StressCase.inACopy`), not in `eachTry`, which has no test to tell it by.
 
 ## Closeout

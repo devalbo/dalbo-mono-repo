@@ -50,7 +50,7 @@ const suiteWithBoth = () => {
 describe("52: a suite killed", () => {
   it.each([
     ["dalbo", / init --store /u],
-    ["relay", / relay --port /u],
+    ["relay", /^\S+ \S+dalbo\.ts relay --port /u],
   ])(
     "while its test has a real %s running leaves nothing of it a minute after",
     { timeout: PROGRAM_LIMIT_MS + A_MINUTE_MS },

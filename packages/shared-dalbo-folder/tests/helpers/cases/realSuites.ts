@@ -3,6 +3,7 @@ import { closeSync, openSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { onTestFinished } from "vitest";
+import { endsWithSuite } from "dalbo-vitest-preset";
 import type { FolderPath } from "#src/node/places.ts";
 import { REPO, VITEST } from "./madeUpRepo.ts";
 
@@ -53,11 +54,13 @@ export const started = (
   FILES_MADE.many += 1;
   const file = join(home, `wrote-${FILES_MADE.many}.txt`);
   const to = openSync(file, "a");
-  const child = spawn(program ?? process.execPath, args, {
-    cwd,
-    env: envUnder(home, more),
-    stdio: ["ignore", to, to],
-  });
+  const child = endsWithSuite(
+    spawn(program ?? process.execPath, args, {
+      cwd,
+      env: envUnder(home, more),
+      stdio: ["ignore", to, to],
+    }),
+  );
   closeSync(to);
   onTestFinished(() => void child.kill("SIGKILL"));
   const ended = new Promise<ChildProcess["exitCode"]>((resolve) => {
