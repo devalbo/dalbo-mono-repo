@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { shownWords } from "dalbo-brands";
+import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { importFacts } from "../../../../src/commands/store/import.ts";
 import { filesOf, zipOf } from "../../../../src/facts/export/zip.ts";
-import { repoSchema, repoIdSchema } from "dalbo-facts";
+import {
+  type DalboFacts,
+  type FactType,
+  repoIdSchema,
+  repoSchema,
+  type SliceId,
+} from "dalbo-facts";
 import { setUpFor } from "../../../../src/facts/layout/setUp.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { cli } from "../../../helpers/cli.ts";
@@ -37,10 +45,14 @@ const into = (zip: Uint8Array, options: Parameters<typeof workspace>[0] = {}) =>
   return fake;
 };
 
+/** A row as far as it's looked at: not every kind of fact is of a slice. */
+interface Kept {
+  readonly fact: { readonly type: FactType<DalboFacts>; readonly sliceId?: SliceId | null };
+  readonly author: unknown;
+}
+
 /** Each row a store holds: its type, its slice, its author. */
-const held = (
-  rows: ReadonlyMap<unknown, { fact: { type: string; sliceId?: string }; author: unknown }>,
-) =>
+const held = (rows: ReadonlyMap<unknown, Kept>) =>
   [...rows.values()]
     .map(({ fact, author }) => `${fact.type} ${fact.sliceId} ${String(author)}`)
     .toSorted();
@@ -166,10 +178,10 @@ describe("facts import, refused for what its zip holds", () => {
   });
 
   it("is refused, IMPORT_OLDER, for a zip an older dalbo wrote, naming its migration (V31)", async () => {
-    const version = VERSION_1.at(3);
+    const version = mustBe(VERSION_1.at(3), shownWords("fourth migration"));
     const zip = await zipWith(textsOf(await exportedOf(FACTS)), { version });
     expect(await refusal(into(zip))).toBe(
-      `dalbo: IMPORT_OLDER: ${ZIP} was exported by an older dalbo, at ${String(version?.name)}\n  import it with a dalbo at that version, then bring the store up: pnpm dalbo facts migrate`,
+      `dalbo: IMPORT_OLDER: ${ZIP} was exported by an older dalbo, at ${version.name}\n  import it with a dalbo at that version, then bring the store up: pnpm dalbo facts migrate`,
     );
   });
 

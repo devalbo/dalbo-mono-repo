@@ -1,7 +1,10 @@
 import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { type FilePath, agentSchema, STORE_FILES, FACT_TYPES } from "dalbo-facts";
+import { mustBe } from "#tests/helpers/older/mustBe.ts";
+import type { z } from "zod";
+import { shownWords } from "dalbo-brands";
+import { type FilePath, agentSchema, filePathSchema, STORE_FILES, FACT_TYPES } from "dalbo-facts";
 import { exportedOf, textsOf, zipWith } from "../helpers/exportZips.ts";
 import { VERSION_4 } from "../helpers/storeConfigs.ts";
 import {
@@ -16,10 +19,10 @@ import { stateSetFact, factOf } from "dalbo-facts/shared-test";
 /** Three spawns to write and export, then an import and an export a store. */
 const SPAWNS_MS = 180_000;
 const viaRelay = relayForTests();
-const as = (author: string) => ({ DALBO_AUTHOR: author });
+const as = (author: z.input<typeof agentSchema>) => ({ DALBO_AUTHOR: author });
 
 /** A store with two authors' rows, exported by the pair: the workspace, and its zip's path. */
-const exported = async (): Promise<{ readonly workspace: FilePath; readonly zip: string }> => {
+const exported = async (): Promise<{ readonly workspace: FilePath; readonly zip: FilePath }> => {
   const workspace = await setUpWorkspace();
   for (const { author, name } of [
     { author: "devalbo", name: "one" },
@@ -38,11 +41,11 @@ const exported = async (): Promise<{ readonly workspace: FilePath; readonly zip:
     as("devalbo"),
   );
   expect(run).toMatchObject({ code: 0 });
-  return { workspace, zip: join(workspace, "facts.zip") };
+  return { workspace, zip: filePathSchema.parse(join(workspace, "facts.zip")) };
 };
 
 /** Every secret Evolu keeps in a store folder: the group's, and each author's. */
-const secretsIn = async (folder: string): Promise<readonly string[]> => {
+const secretsIn = async (folder: FilePath) => {
   const evolu = join(folder, STORE_FILES.evolu);
   const names = await readdir(evolu, { recursive: true });
   return Promise.all(
@@ -109,7 +112,9 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
           author: at % 2 === 0 ? devalbo : clanker,
         })),
       ]);
-      const zip = await zipWith(textsOf(fake), { version: VERSION_4.at(-1) });
+      const zip = await zipWith(textsOf(fake), {
+        version: mustBe(VERSION_4.at(-1), shownWords("last migration")),
+      });
       const into = await freshWorkspace();
       await writeFile(join(into, "given.zip"), zip);
       const env = { ...as("cl-albo1"), DALBO_STORE: "evolu" };

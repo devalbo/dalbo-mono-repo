@@ -40,8 +40,10 @@ export default {
   overrides: config.overrides.map((one) => ({ ...one, files: one.files.map((glob) => "*/" + glob) })),
 };
 `;
+/** Node's types are the root's: with a type library it can't find, the lint says nothing of any type, and doesn't say so. */
 const TSCONFIG = JSON.stringify({
   extends: join(ROOT, "tsconfig.base.json"),
+  compilerOptions: { typeRoots: [join(ROOT, "node_modules", "@types")] },
   include: ["**/*.ts"],
   exclude: ["node_modules"],
 });

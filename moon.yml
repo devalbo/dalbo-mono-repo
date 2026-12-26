@@ -96,6 +96,30 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each package set up as the rest are, by config-conventions.json, or on config-conventions.approved.json with why
+  # (slice-023f): its tsconfigs, its tasks as moon settles them, and its tests, each run by a task.
+  config-by-convention:
+    command: "node"
+    args: ["packages/lint/bin/configConventions.ts"]
+    inputs:
+      [
+        "/config-conventions.json",
+        "/config-conventions.approved.json",
+        "/tsconfig*.json",
+        "/packages/*/tsconfig*.json",
+        "/packages/*/package.json",
+        "/packages/*/moon.yml",
+        "/packages/*/tests/**/*",
+        "/moon.yml",
+        "/.moon/*.yml",
+        "/.moon/tasks/*.yml",
+        "/packages/lint/bin/configConventions.ts",
+        "/packages/lint/bin/moonPorts.ts",
+        "/packages/lint/src/convention/**/*",
+        "/pnpm-workspace.yaml",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
   # No check switched off in the code but where a row approves it, each at a count that only goes down (slice-040): it reads
   # git's list of files, tracked or not, and each oxlint config of ours, loaded, with what those load.
   switched-off-checks:
