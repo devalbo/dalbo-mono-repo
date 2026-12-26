@@ -34,25 +34,25 @@ one record says which test suites are running on this computer and how many work
 
 ## Done when
 
-- [ ] **One record:** a database with a row a check run, a row a suite in it and a row a worker taken; and a JSON view of it, which holds the record's own last change, its number and time. No slots, and nothing else that says who has what.
-- [ ] **Every version of dalbo shares the one file:** a test holds each format to having all the one before has; an older format's change on a newer file leaves what was added as it was; and a setting an older dalbo doesn't know doesn't stop it.
-- [ ] **The record's last change is one call, or one line in a terminal,** and so is whether the JSON shows it.
-- [ ] **Zod schemas for each table and for the JSON,** the JSON's made of the tables'; the real columns held to them.
-- [ ] **One line of SQL, or one call, shows every worker: who has it, for which command and what purpose, in which suite, and the test file it's on;** and who's waiting, for how many.
-- [ ] **A suite says it's starting and is told its workers.** Nothing outside the package takes or gives back.
-- [ ] **No run of tests goes over the limit:** short ones, watching ones, ones a test starts, ones told a number any way there is, and ones with a folder that can't be used.
-- [ ] **A suite that waits holds nothing, and starts in the end,** however many come after it.
-- [ ] **A suite with no keepalive is abandoned:** its process is ended, then its workers are free. Tried with one hung, one whose command was killed, one stopped, and one stopped inside a change, its first and a later one, where the next suite still starts; with two that wait ten minutes, neither ended; with a worker whose suite can't be found, and a suite whose run can't; and a computer that slept abandons nobody.
-- [ ] **A suite says how far it has got, in numbers, and never goes two minutes without:** one that does fails, naming the test it was on, whether or not anyone waits. Tried with a test that hangs while the suite's loop goes on; with a run left open and idle for ten minutes while another suite waits, which is still there after; with a test that hangs in one of its rounds, which is found; and with a computer that slept.
-- [ ] **Nothing there is today is over that,** on a loaded computer: each stress case tells of each try, and no test's own limit is over two minutes; a check holds the limits.
-- [ ] **A clanker who's stuck can run the same bookkeeping by itself,** `pnpm workers:tidy`, and is told what it did.
-- [ ] **What happened is kept:** who asked, waited, had how many, for how long and how it ended; and from `changes` alone a test shows the limit never passed and each had its turn.
-- [ ] **Only a run of tests asks:** knip and `tests:list` load the same configs, and pass with a folder that can't be used.
-- [ ] **Thousands of made-up orders** of suites starting, ending and being killed, typed numbers, two formats, projects with limits of their own, and watching runs never closed among them. At every step: neither limit is passed; a suite that waits holds nothing; one killed between any two steps leaves a record that can be read. In the end every suite that waited has started or was refused, saying why. A fault put into the decision by hand is caught.
-- [ ] **Real processes killed at random,** with a witness that knows nothing of the record: never over. The same with the transaction taken out goes over, so the witness is seen to work.
-- [ ] **Nothing else can reach `~/.dalbo`:** a path in it, or the home folder asked for, outside the package fails `pnpm check`; so does a Vitest config not made by the preset's own functions.
-- [ ] **No comment in the package excuses a case.**
-- [ ] The docs in the same commits: the package's README, `vitest-preset`'s, `AGENTS.md`'s "Running things", and beside its "Don't stop processes you didn't start", that `pnpm workers:tidy` is the one exception, by devalbo's word.
+- [x] **One record:** a database with a row a check run, a row a suite in it and a row a worker taken; and a JSON view of it, which holds the record's own last change, its number and time. No slots, and nothing else that says who has what.
+- [x] **Every version of dalbo shares the one file:** a test holds each format to having all the one before has; an older format's change on a newer file leaves what was added as it was; and a setting an older dalbo doesn't know doesn't stop it.
+- [x] **The record's last change is one call, or one line in a terminal,** and so is whether the JSON shows it.
+- [x] **Zod schemas for each table and for the JSON,** the JSON's made of the tables'; the real columns held to them.
+- [x] **One line of SQL, or one call, shows every worker: who has it, for which command and what purpose, in which suite, and the test file it's on;** and who's waiting, for how many.
+- [x] **A suite says it's starting and is told its workers.** Nothing outside the package takes or gives back.
+- [x] **No run of tests goes over the limit:** short ones, watching ones, ones a test starts, ones told a number any way there is, and ones with a folder that can't be used.
+- [x] **A suite that waits holds nothing, and starts in the end,** however many come after it.
+- [x] **A suite with no keepalive is abandoned:** its process is ended, then its workers are free. Tried with one hung, one whose command was killed, one stopped, and one stopped inside a change, its first and a later one, where the next suite still starts; with two that wait ten minutes, neither ended; with a worker whose suite can't be found, and a suite whose run can't; and a computer that slept abandons nobody.
+- [x] **A suite says how far it has got, in numbers, and never goes two minutes without:** one that does fails, naming the test it was on, whether or not anyone waits. Tried with a test that hangs while the suite's loop goes on; with a run left open and idle for ten minutes while another suite waits, which is still there after; with a test that hangs in one of its rounds, which is found; and with a computer that slept.
+- [x] **Nothing there is today is over that,** on a loaded computer: each stress case tells of each try, and no test's own limit is over two minutes; a check holds the limits.
+- [x] **A clanker who's stuck can run the same bookkeeping by itself,** `pnpm workers:tidy`, and is told what it did.
+- [x] **What happened is kept:** who asked, waited, had how many, for how long and how it ended; and from `changes` alone a test shows the limit never passed and each had its turn.
+- [x] **Only a run of tests asks:** knip and `tests:list` load the same configs, and pass with a folder that can't be used.
+- [x] **Thousands of made-up orders** of suites starting, ending and being killed, typed numbers, two formats, projects with limits of their own, and watching runs never closed among them. At every step: neither limit is passed; a suite that waits holds nothing; one killed between any two steps leaves a record that can be read. In the end every suite that waited has started or was refused, saying why. A fault put into the decision by hand is caught.
+- [x] **Real processes killed at random,** with a witness that knows nothing of the record: never over. The same with the transaction taken out goes over, so the witness is seen to work.
+- [x] **Nothing else can reach `~/.dalbo`:** a path in it, or the home folder asked for, outside the package fails `pnpm check`; so does a Vitest config not made by the preset's own functions.
+- [x] **No comment in the package excuses a case.**
+- [x] The docs in the same commits: the package's README, `vitest-preset`'s, `AGENTS.md`'s "Running things", and beside its "Don't stop processes you didn't start", that `pnpm workers:tidy` is the one exception, by devalbo's word.
 
 ## Design and contracts
 
@@ -214,12 +214,37 @@ The cases are written by someone other than the builder.
 
 ## Timings
 
-What `suiteStarting` takes with nothing to wait for, beside today's.
+What `suiteStarting` takes with nothing to wait for, beside today's. **1 ms or less** from asking to starting, for the last 25 suites that had nobody to wait for, by the record's own times, to the millisecond, 2026-12-26. The old pool's wasn't timed before it went, so there's nothing to put beside it.
+
+**A whole `pnpm check`, 2026-12-26, at `52cfbd9f`:** 11 m 34 s, 28 of its 70 tasks run and 42 from the cache, the computer's load up to 260 with other suites beside it. By its record: 18 suites, 13 workers the most in use, and the scenarios waited 2 m 41 s and ran 8 m 43 s.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                               | Commit                                     | Verified by                                                                          | Came back                                                                       |
+| ---------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| 1 to 5, and `main` with slice-047c | `52cfbd9f7e3bc40527a0a2af614f99aeba70ad7f` | cl-rv1, the builder: `pnpm check`; then `pnpm quick`, and STRESS-04 by `pnpm stress` | passed, 70 tasks                                                                |
+| the mends since `76a82c8e`         | `5a31f11abb28ec08da9ea195137bba5841f8ee8e` | cl-vk7 (cl-vk7/568, 574), the new dependency too                                     | yes                                                                             |
+| the witness, on the code           | `52cfbd9f7e3bc40527a0a2af614f99aeba70ad7f` | cl-rv1: the transaction taken out by hand, and put back                              | 14 of 13 workers in use; 24 with the workers' key out too. As it is, never over |
+
+**Where each box is shown.** Case numbers are cl-rp1's, in `slices/slice-031h/031h2/reviews/main/by-cl-rp1.md` on `records`; the tests have them in their names.
+
+| Box                                          | Shown by                                                                                                          |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| one record; its last change; one line of SQL | 26, 30 to 32, 35 and 36                                                                                           |
+| every version, one file                      | 21, 28, 29, and `formats.test.ts`: there's one format yet, so what's held is that nothing of it goes              |
+| schemas for the tables and the JSON          | 32; `record.test.ts`, `view.test.ts`                                                                              |
+| told its workers; never over the limit       | 13, 14, 20, 22 to 25                                                                                              |
+| waits, and starts in the end                 | 2, 3, 10, 15, 16                                                                                                  |
+| abandoned, or not                            | 27, 40 to 51, 56, 58                                                                                              |
+| how far it has got; two minutes              | 55 to 61                                                                                                          |
+| nothing there today is over that             | the check above, at that load, stopped no suite; `programLimit.ts` holds a test's limit and a config's hook limit |
+| `pnpm workers:tidy`                          | 50, 51                                                                                                            |
+| what happened is kept                        | 11, 33, 65                                                                                                        |
+| only a run of tests asks                     | 20                                                                                                                |
+| made-up orders, and faults in the decision   | 9 to 12                                                                                                           |
+| killed at random, with a witness             | 25, and the row above                                                                                             |
+| nothing else reaches it                      | 63, each planted (`ef21dde6`)                                                                                     |
+| no comment excuses a case; the docs          | by reading                                                                                                        |
 
 ## What went differently from the plan, and why
 
@@ -234,6 +259,10 @@ What `suiteStarting` takes with nothing to wait for, beside today's.
 - **`pendingKept.test.ts` isn't cut:** it tells of each of its 300 orders, and took 10 seconds of the two minutes it has now.
 - **What a killed suite leaves is ended by a program of the preset's, not by each helper** (cl-vk7/559#1): a relay ran on for good, and so would this package's own real processes have. `endsWithSuite` is given each, and one small program for each test process, which outlives it, ends what's left.
 - **A suite that can't say it ended isn't failed by it:** with the folder gone as its process ended, the last change threw, and a run whose tests had all passed failed. It's said on stderr now; its workers are free either way.
+- **The made-up orders run on the rows in memory,** two formats and kills among them. That a kill at any step leaves a record that can be read is case 27's, on real files.
+- **That each has its turn is read from `changes` on ten real processes** (case 11), and not in the made-up orders: nobody started on workers that one ahead of it needed. Two may start in one moment in either order.
+- **The processes killed at random run in `pnpm check`,** with the package's integration tests, and not in `pnpm stress` alone: it's a minute, and it's the one test that sees the limit from outside the record.
+- **Two brands have names of their own,** `CheckRunCommit`, in the contract, and `SharedFolderPath`: slice-047c's check found `main` had `CheckedCommit` and `FolderPath` already.
 - **A try is told of where a stress case's copy ends** (`StressCase.inACopy`), not in `eachTry`, which has no test to tell it by.
 
 ## Closeout
@@ -252,4 +281,5 @@ What `suiteStarting` takes with nothing to wait for, beside today's.
 - **2026-12-24, agreed by all four,** the seventh version. What rode with it is in: a round's start said as progress (cl-rv1/603#1), P3, the coverage measured first, and one file for a suite started by itself (cl-rp1/590#1).
 - **2026-12-24 (UTC): approved by devalbo,** "yes... add a subslice to include model engines as another resource to be managed down the road". The five changes said to them: a quick run can wait behind a full check till slice-031h1; a waiting suite may end another clanker's frozen one; a test silent for two minutes fails; a run left open takes a worker; its landing needs a quiet computer once.
 - **2026-12-24 (UTC), before its start:** two things cl-rp1 found writing its cases (606), put in the contracts: a suite that starts before one ahead of it takes only what leaves that one its least; and a suite that's refused ends as `refused`. Nothing else changed.
-- **Next:** started, with slice-031h1 right after it.
+- **2026-12-26:** built, and `main` merged with slices 023f and 047c in it; the whole check passes. Handed off by cl-rv1.
+- **Next:** read whole by cl-vk7; then its candidate, on a quiet computer, with slice-031h1 right after it.

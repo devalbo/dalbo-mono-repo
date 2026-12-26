@@ -5,7 +5,7 @@ import { folderPathSchema } from "#src/node/places.ts";
 import { acting, rowsOf } from "#tests/helpers/cases/acting.ts";
 import { CHECKED } from "#tests/helpers/cases/actingSchema.ts";
 
-/** cl-rp1's cases 13, 26, 53 and 54 of slice-031h2, marked P: real processes that start on one record. */
+/** cl-rp1's cases 11, 13, 26, 53 and 54 of slice-031h2, marked P: real processes that start on one record. */
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
@@ -55,6 +55,45 @@ describe("26: twenty suites at once, with no folder there", () => {
     const [suites] = rowsOf(home, "select count(*) as many from suites");
     expect(had).toEqual(TWENTY.map(() => 1));
     expect([made, suites]).toEqual([{ many: 1 }, { many: 20 }]);
+  });
+});
+
+/**
+ * Each that started on workers one ahead of it was waiting for. Another may start in the same moment as one ahead, where that one's
+ * four are left; `used` has its own in it.
+ */
+const STARTED_ON_ANOTHERS = `select started.suite from changes started
+  left join changes mine on mine.suite = started.suite and mine.what = 'asked'
+  where started.what = 'started' and started.used + 4 * (
+    select count(*) from changes ahead where ahead.what = 'asked' and ahead.number < coalesce(mine.number, started.number)
+      and not exists (select 1 from changes its where its.what = 'started' and its.suite = ahead.suite and its.number < started.number)
+  ) > started."limit"`;
+
+describe("11: ten suites that want four each, of thirteen", () => {
+  it("by `changes` alone, never pass the limit, and each has its turn, on nothing one ahead of it needs", async () => {
+    // Arrange
+    const home = aHome();
+    const all = TWENTY.slice(0, 10).map(() =>
+      acting(
+        home,
+        [
+          { does: "asks", asked: { most: 4, least: 4, typed: 1 } },
+          { does: "waits", ms: 200 },
+        ],
+        20,
+      ),
+    );
+
+    // Act
+    await Promise.all(all.map((each) => each.had("waits")));
+
+    // Assert
+    const [seen] = rowsOf(
+      home,
+      `select max(used) as most, sum(what = 'started') as started, sum(what = 'asked') > 3 as waited, count(distinct suite) as suites from changes`,
+    );
+    expect(seen).toEqual({ most: 12, started: 10, waited: 1, suites: 10 });
+    expect(rowsOf(home, STARTED_ON_ANOTHERS)).toEqual([]);
   });
 });
 
