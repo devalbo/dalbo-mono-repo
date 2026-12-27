@@ -56,21 +56,32 @@ const PLACES: readonly (readonly [where: unknown, put: (value: unknown) => unkno
 describe("what an entry exports by value", () => {
   describe.each(PLACES)("%s", (_where, put) => {
     it.each(CHANGES)("is other for %s", (_what, before, after) => {
+      // Act
       const was = written({ it: put(before()) });
+
+      // Assert
       expect(was.refused).toEqual([]);
+
+      // Act, Assert
       expect(written({ it: put(before()) })).toEqual(was);
       expect(written({ it: put(after()) }).text).not.toBe(was.text);
     });
   });
 
   it("is other for an export come, gone or named otherwise, a function too", () => {
+    // Act
     const texts = [{}, { one }, { two: one }, { one, two: one }, { one: 1 }].map(
       (entry) => written(entry).text,
     );
+
+    // Assert
     expect(new Set(texts).size).toBe(texts.length);
   });
+});
 
+describe("what an entry exports, by its keys, its order and what can't be written", () => {
   it("is other for a Map's key, and the same whatever order the exports are in", () => {
+    // Act, Assert
     expect(written({ it: new Map([["a", 1]]) }).text).not.toBe(
       written({ it: new Map([["b", 1]]) }).text,
     );
@@ -78,6 +89,7 @@ describe("what an entry exports by value", () => {
   });
 
   it("refuses what it can't write, by where it is, but for what's named", () => {
+    // Arrange
     class Table {
       readonly rows = 1;
     }
@@ -85,6 +97,8 @@ describe("what an entry exports by value", () => {
     round.again = round;
     const entry = { drawn: { facts: new Table() }, round, fine: 1 };
     const paths = ["drawn.facts", "round.again"].map((path) => exportPathSchema.parse(path));
+
+    // Act, Assert
     expect(written(entry).refused).toEqual(paths);
     expect(valuesWritten(entry, new Set(paths)).refused).toEqual([]);
     expect(valuesWritten(entry, new Set(paths.slice(0, 1))).refused).toEqual(paths.slice(1));
