@@ -9,8 +9,6 @@ const DALBO = shownWords("dalbo");
 const EVOLU = shownWords("@evolu/common");
 const DRIZZLE = shownWords("drizzle-orm");
 type Version = `${bigint}.${bigint}.${bigint}`;
-const words = (each: readonly Parameters<typeof shownWords>[0][]) =>
-  each.map((one) => shownWords(one));
 
 /** Our packages: dalbo, a store it's built with that has a store's own package, and one that isn't in the build. */
 const ours = (dalbos: Readonly<Record<PropertyKey, Version>>) =>
@@ -38,13 +36,13 @@ describe("the libraries a build asks for", () => {
 
   it("are gone by their own names, a path within one too, and what Node brings is passed over", () => {
     // Arrange
-    const asked = words([
+    const asked = [
       "node:fs",
       "drizzle-orm/node-sqlite",
       "drizzle-orm/sqlite-core",
       "@evolu/common/local-first",
       "zod",
-    ]);
+    ].map((each) => shownWords(each));
 
     // Act
     const wrong = librariesWrong(asked, DALBO, ours({ zod: "4.6.7" }));

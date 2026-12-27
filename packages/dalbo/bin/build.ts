@@ -3,7 +3,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } 
 import { basename, join, resolve } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
-import { build } from "vite";
+import { build, type Plugin } from "vite";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { nodeProcesses } from "#src/adapters/node.ts";
 import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
@@ -23,12 +23,17 @@ const BINS = ["dalbo", "pollHook", "commitMsg", "scrubCheck"];
 /** A library that isn't ours, by its name: it's installed beside dalbo, never built in, since Evolu's brings a native file (Design 1). */
 const OUTSIDE = /^(?!dalbo-)(?:@[\w-]+\/)?[\w-]+(?:\/|$)/u;
 
+/** Nothing is built, and `why` is what whoever builds has to put right. */
+const refuse: (why: ShownWords) => never = (why) => {
+  throw new Error(why);
+};
+
 /** Where it's built: `dist/`, emptied first; any other folder has to be empty, since what's there may be anyone's. */
 const emptied = (): FilePath => {
   const out = filePathSchema.parse(resolve(process.argv[2] ?? DIST));
   if (out === DIST) rmSync(DIST, { recursive: true, force: true });
   else if (existsSync(out) && readdirSync(out).length > 0)
-    throw new Error(`dalbo: ${out} isn't empty: name a folder that is, or none for dist/`);
+    refuse(shownWords(`dalbo: ${out} isn't empty: name a folder that is, or none for dist/`));
   return out;
 };
 
@@ -40,7 +45,7 @@ const lockfileCommitted = async (): Promise<boolean> => {
     args.map((arg) => toolArgSchema.parse(arg)),
     PACKAGE,
   );
-  if (ran.code !== 0) throw new Error(`git ${args.join(" ")} failed: ${ran.stderr}`);
+  if (ran.code !== 0) refuse(shownWords(`git ${args.join(" ")} failed: ${ran.stderr}`));
   return ran.stdout === "";
 };
 
@@ -50,14 +55,27 @@ const code = gitCodeByHand(nodeProcesses, silent, (_style, words) => words);
 const out = emptied();
 const from = builtFromOf(await code.landed(PACKAGE), await lockfileCommitted());
 if (from === null)
-  throw new Error("dalbo: a build says which commit it's from: build it in a git checkout");
+  refuse(shownWords("dalbo: a build says which commit it's from: build it in a git checkout"));
 const commit = await code.head(PACKAGE);
 
 // Each file's path is in what's built, as seen from here, so it's always the repo's root (Design 5).
 process.chdir(ROOT);
 const app = join(out, "app", "bin");
-const bundled = await build({
+
+/** Every library what's built asks for as it's run, by the bundler's own list: what isn't one of its own files. */
+const askedFor = new Set<ShownWords>();
+const asking: Plugin = {
+  name: "dalbo-asked-for",
+  generateBundle: (_options, bundle) => {
+    const chunks = Object.values(bundle).filter((each) => each.type === "chunk");
+    const own = new Set(chunks.map(({ fileName }) => fileName));
+    const asked = chunks.flatMap(({ imports, dynamicImports }) => [...imports, ...dynamicImports]);
+    for (const each of asked.filter((name) => !own.has(name))) askedFor.add(shownWords(each));
+  },
+};
+await build({
   configFile: false,
+  plugins: [asking],
   root: ROOT,
   logLevel: "warn",
   define: { DALBO_BUILT: "true" },
@@ -75,14 +93,6 @@ const bundled = await build({
     },
   },
 });
-/** Every library what's built asks for as it's run, by the bundler's own list: what isn't one of its own files. */
-const askedFor = (): readonly ShownWords[] => {
-  if (!("output" in bundled)) throw new Error("dalbo: the bundler didn't say what it made");
-  const chunks = bundled.output.filter((each) => each.type === "chunk");
-  const own = new Set(chunks.map(({ fileName }) => fileName));
-  const asked = chunks.flatMap(({ imports, dynamicImports }) => [...imports, ...dynamicImports]);
-  return [...new Set(asked)].filter((each) => !own.has(each)).map((each) => shownWords(each));
-};
 /** What each package of ours names, by its `package.json`. */
 const ourPackages = () =>
   namedIn(
@@ -91,10 +101,12 @@ const ourPackages = () =>
       .filter((file) => existsSync(file))
       .map((file) => fileTextSchema.parse(readFileSync(file, "utf8"))),
   );
-const wrong = librariesWrong(askedFor(), shownWords("dalbo"), ourPackages());
+const wrong = librariesWrong([...askedFor], shownWords("dalbo"), ourPackages());
 if (wrong !== null)
-  throw new Error(
-    `dalbo: not built: ${wrong.because === "library-not-named" ? "it asks for libraries packages/dalbo/package.json doesn't name" : "packages/dalbo/package.json names libraries at another version than they're tested with"}: ${wrong.libraries.join("; ")}`,
+  refuse(
+    shownWords(
+      `dalbo: not built: ${wrong.because === "library-not-named" ? "it asks for libraries packages/dalbo/package.json doesn't name" : "packages/dalbo/package.json names libraries at another version than they're tested with"}: ${wrong.libraries.join("; ")}`,
+    ),
   );
 
 /** A folder copied but for its hidden files, as Finder's `.DS_Store`: dalbo reads none, and git may not have them. */

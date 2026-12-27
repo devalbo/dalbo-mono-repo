@@ -2867,7 +2867,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 53
+      "most": 51
     },
     {
       "rule": "unwritable/no-throw",

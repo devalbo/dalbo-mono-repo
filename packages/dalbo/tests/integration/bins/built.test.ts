@@ -1,54 +1,28 @@
 import { cp, mkdir, readdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
-import { commitSchema, type FilePath, filePathSchema, fileTextSchema, JSONL_FS } from "dalbo-facts";
+import { type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { toolInputSchema } from "#src/adapters/ports.ts";
-import { buildSchema } from "#src/workspace/shipped/build.contract.ts";
-import { namedIn } from "#src/workspace/shipped/libraries.ts";
+import {
+  buildIn,
+  buildInto,
+  COMMIT,
+  outsideLibraries,
+  PACKAGE,
+} from "#tests/helpers/git/builtDalbo.ts";
 import { noGit } from "#tests/helpers/git/noGit.ts";
 import { AS, type initJson, passed, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { dalboAt, freshWorkspace, relayForTests } from "#tests/helpers/realDalbo.ts";
 
 /**
  * dalbo built for real, by `bin/build.ts`, put in a folder outside the repo, and run there (slice-045b): each test takes a copy of
- * the one build. What the build asks of git a stand-in answers, so no test reaches real git.
+ * the one build.
  */
 
 /** Each test starts a built dalbo several times. */
 const SPAWNS_MS = 120_000;
-const PACKAGE = join(import.meta.dirname, "..", "..", "..");
-const COMMIT = commitSchema.parse("a".repeat(40));
-const BUILD_BIN = filePathSchema.parse(join(PACKAGE, "bin", "build.ts"));
 const viaRelay = relayForTests();
-
-/** All the build asks: whether its files are tracked and committed, the commit, and `main`'s line. Asked anything else, it fails. */
-const standIn = (lockfile: "committed" | "changed") => `#!/bin/sh
-case "$*" in
-  "ls-files --error-unmatch "*) echo there ;;
-  "rev-parse HEAD" | "rev-list --first-parent main") echo ${COMMIT} ;;
-  "status --porcelain -- :(top)pnpm-lock.yaml") ${lockfile === "changed" ? 'echo " M pnpm-lock.yaml"' : ":"} ;;
-  "status --porcelain -- "*) ;;
-  *) exit 1 ;;
-esac
-`;
-
-/** dalbo built into `folder`, by the command itself. */
-const buildInto = async (
-  folder: FilePath,
-  lockfile: Parameters<typeof standIn>[0] = "committed",
-) => {
-  const bin = filePathSchema.parse(tempFolder("dalbo-git-"));
-  await writeFile(join(bin, "git"), standIn(lockfile), { mode: 0o755 });
-  return dalboAt(BUILD_BIN, bin, [folder], { PATH: `${bin}:${process.env["PATH"] ?? ""}` });
-};
-
-/** The libraries that aren't ours, as dalbo's own `package.json` names them: what an install puts beside dalbo (slice-045d). */
-const outside = async () => {
-  const text = fileTextSchema.parse(await readFile(join(PACKAGE, "package.json"), "utf8"));
-  const libraries = [...namedIn([text]).values()].flatMap((named) => [...named.keys()]);
-  return libraries.filter((name) => !name.startsWith("dalbo-"));
-};
 
 /** The one build. */
 const DIST = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
@@ -62,7 +36,8 @@ const installed = async () => {
   const modules = join(tempFolder("dalbo-installed-"), "node_modules");
   const dist = filePathSchema.parse(join(modules, "dalbo", "dist"));
   await cp(DIST, dist, { recursive: true });
-  for (const name of await outside()) {
+  const libraries = await outsideLibraries();
+  for (const name of libraries) {
     await mkdir(join(modules, name, ".."), { recursive: true });
     await symlink(join(PACKAGE, "node_modules", name), join(modules, name));
   }
@@ -70,9 +45,6 @@ const installed = async () => {
     filePathSchema.parse(join(dist, "app", "bin", `${name}.mjs`));
   return { dist, dalbo: bin("dalbo"), pollHook: bin("pollHook") };
 };
-
-const buildIn = async (dist: FilePath) =>
-  buildSchema.parse(JSON.parse(await readFile(join(dist, "build.json"), "utf8")));
 
 const filesIn = async (folder: FilePath) => (await readdir(folder, { recursive: true })).toSorted();
 

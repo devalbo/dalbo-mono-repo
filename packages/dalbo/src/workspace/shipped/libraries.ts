@@ -1,17 +1,20 @@
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { freeText, type ShownWords, shownWords } from "dalbo-brands";
 import type { FileText } from "dalbo-facts";
 import { z } from "zod";
 import type { LibrariesWrong, Named } from "#src/workspace/shipped/builtHere.contract.ts";
 
 /** The outside libraries a build asks for as it's run, and whether dalbo's own `package.json` names each (slice-045d, Design 5). */
 
+const packageNameSchema = freeText("a package's name, ours or anyone's");
 /** What a `package.json` says of its name and what it needs when it's run; its `devDependencies` go with nobody's install. */
 const manifestSchema = z.object({
-  name: z.string().transform((name) => shownWords(name)),
+  name: packageNameSchema.transform((name) => shownWords(name)),
   dependencies: z
     .record(
-      z.string(),
-      z.string().transform((version) => shownWords(version)),
+      packageNameSchema,
+      freeText("a version, a range or a link, as npm takes it").transform((version) =>
+        shownWords(version),
+      ),
     )
     .default({}),
 });

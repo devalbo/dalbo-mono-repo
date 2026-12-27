@@ -1,5 +1,5 @@
 import { counted, defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
-import { type FilePath, type Timestamp, timestampSchema } from "dalbo-facts";
+import { durationMsSchema, type FilePath, type Timestamp, timestampSchema } from "dalbo-facts";
 import { z } from "zod";
 import type { Build } from "#src/workspace/shipped/build.contract.ts";
 
@@ -49,7 +49,7 @@ export type GoneBack = (now: InUse, runs: ReadonlySet<BuildName>, at: Timestamp)
 export const OWN_LIBRARIES = "node_modules";
 
 /** A build's folder is removed this long after it was last in use, or was begun, whichever is later. A build takes seconds, and so does a command. */
-export const REMOVED_AFTER_MS = 3_600_000;
+export const REMOVED_AFTER_MS = durationMsSchema.parse(3_600_000);
 /**
  * The one rule for what's removed, as a build is put in use and at no other time, `--back` neither: a folder in `dist/` whose name is a build's, that isn't in
  * `builds`, was begun an hour ago by its name, and isn't in `left` for less than that. So neither one a command may still run in nor one on its trial.
@@ -89,21 +89,41 @@ export type WhichDalbo = (
  */
 export const DEV_STORE = "packages/dalbo/dist/dev";
 /** What names a store in the shell, or its kind. **All are set aside, whatever they say,** before anything of dalbo is loaded: a try never reaches a store that's named by mistake. */
-export const DEV_SETS_ASIDE = ["DALBO_STORE", "DALBO_STORE_DIR", "TEST_DALBO_STORE_DIR"] as const;
+export const DEV_SETS_ASIDE: readonly ["DALBO_STORE", "DALBO_STORE_DIR", "TEST_DALBO_STORE_DIR"] = [
+  "DALBO_STORE",
+  "DALBO_STORE_DIR",
+  "TEST_DALBO_STORE_DIR",
+];
 /** What names `DEV_STORE` to dalbo, once those are set aside: with the tests' variable the runs waiting to be written would be beside the folder, and outlive it. */
 export const DEV_NAMED_BY = "DALBO_STORE_DIR";
 /** One line on stderr before anything else, so stdout is as the source prints it. */
 export type DevLine = (store: FilePath) => ShownWords;
 
 /** The bins chosen so. `commitMsg` and `scrubCheck` aren't: each is run by path, on the source it checks. */
-export const CHOSEN_BINS = ["dalbo", "pollHook"] as const;
+export const CHOSEN_BINS: readonly ["dalbo", "pollHook"] = ["dalbo", "pollHook"];
 
 const exitSchema = counted("what a trial has to end with", z.number().int().nonnegative());
+/** One thing tried of a build: a bin, what it's given, and what it has to end with. */
+export interface Tried {
+  readonly bin: (typeof CHOSEN_BINS)[number] | "commitMsg" | "scrubCheck";
+  readonly args: readonly (
+    | "--version"
+    | "help"
+    | "init"
+    | "--store"
+    | "trio"
+    | "--root"
+    | "json"
+    | "slices"
+  )[];
+  readonly stdin: "{}" | null;
+  readonly ends: Inferred<typeof exitSchema>;
+}
 /**
  * What's tried of a build, in order, in a throwaway folder with a `pnpm-workspace.yaml`, a `package.json` with a name, a store and an author of its own, whatever the shell
  * has set: **every bin that's built, and all three stores made and read.** `commitMsg` and `scrubCheck` with no words give their usage, 2, and ask no git; one that can't load ends 1.
  */
-export const TRIED = [
+export const TRIED: readonly Tried[] = [
   { bin: "dalbo", args: ["--version"], stdin: null, ends: 0 },
   { bin: "dalbo", args: ["help"], stdin: null, ends: 0 },
   { bin: "dalbo", args: ["init", "--store", "trio", "--root", "json"], stdin: null, ends: 0 },
@@ -111,8 +131,7 @@ export const TRIED = [
   { bin: "pollHook", args: [], stdin: "{}", ends: 0 },
   { bin: "commitMsg", args: [], stdin: null, ends: 2 },
   { bin: "scrubCheck", args: [], stdin: null, ends: 2 },
-] as const;
-export type Tried = typeof TRIED extends readonly (infer Each)[] ? Each : never;
+];
 
 /** Why a build isn't put in use. */
 export type NotUsed =
@@ -142,7 +161,7 @@ export type LibrariesWrong = (
   asked: readonly ShownWords[],
   dalbos: ShownWords,
   named: Named,
-) => Extract<NotUsed, { because: "library-not-named" | "library-differs" }> | null;
+) => Extract<NotUsed, { readonly because: "library-not-named" | "library-differs" }> | null;
 
 /**
  * What came of `pnpm dalbo:build`, or of it with `--back`, which tries those before in the same way, the newest first. **Where a build isn't used, nothing
