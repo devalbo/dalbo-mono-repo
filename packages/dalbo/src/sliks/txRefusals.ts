@@ -8,7 +8,7 @@ import {
   labelSchema,
   type RepoId,
   type RowsRead,
-  SLIK_RELATIONS,
+  type SLIK_RELATIONS,
   type ReferenceFreeText,
   type RowId,
   rowIdSchema,
@@ -146,9 +146,8 @@ export interface About {
  * `SLICE_NOT_FOUND`; a message, `SLIK_NOT_FOUND`; anything else, `REFERENCE_NOT_YET` (item 27).
  */
 export const aboutOf = (
-  rows: RowsRead<DalboFacts, "sliceAdded">,
+  rows: RowsRead<DalboFacts, About["kind"]>,
   repoId: RepoId,
-  written: readonly Written[],
   text: ReferenceFreeText | null,
 ): CommandResult<About | null> => {
   if (text === null) return succeeded(null);
@@ -166,7 +165,7 @@ export const aboutOf = (
       "REFERENCE_NOT_YET",
       message`${value(text)} isn't a slice or a message's writer and number, as cl-vk7/181${lineBreak()}other references wait on item 27`,
     );
-  const found = foundIn(written, text);
+  const found = foundIn(rows.list("slikWritten"), text);
   return found === null
     ? failed("SLIK_NOT_FOUND", message`no message ${value(text)} in the store`)
     : succeeded({ kind: "slikWritten", id: rowIdSchema.parse(found.id) });

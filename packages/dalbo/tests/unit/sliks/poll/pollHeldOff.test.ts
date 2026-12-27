@@ -32,7 +32,7 @@ describe("messages shown, and the lock then another dalbo's", () => {
     // Assert
     expect(code).toBe(2);
     expect(printed[0]).toMatch(/^## new\npong: 2 new\n/u);
-    expect(printed.slice(1)).toEqual([
+    expect(printed.slice(1)).toStrictEqual([
       [
         "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/one for 10 s",
         "  the 2 messages above were shown and aren't marked seen: act on them, and don't poll again for them",
@@ -55,7 +55,7 @@ describe("messages shown, and the lock then another dalbo's", () => {
     expect(printed.at(-1)).toContain(
       "the 1 message above was shown and isn't marked seen: act on it, and don't poll again for it\n  the next poll shows it again",
     );
-    expect(rowsOf(world, "slikSeen")).toEqual([]);
+    expect(rowsOf(world, "slikSeen")).toStrictEqual([]);
   });
 });
 
@@ -69,7 +69,7 @@ describe("the lock another dalbo's before anything's shown", () => {
 
     // Assert
     expect(code).toBe(2);
-    expect(printed).toEqual([
+    expect(printed).toStrictEqual([
       "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/one for more than 10 s\n  run this again once it's done",
     ]);
   });

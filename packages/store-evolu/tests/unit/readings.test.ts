@@ -2,7 +2,7 @@ import { agentSchema, FACTS, storeFolderSchema } from "dalbo-facts";
 import {
   memoryLock,
   memoryStore,
-  readingCases,
+  READING_CASES,
   sliceAddedFact,
   steppedClock,
   timedBy,
@@ -30,9 +30,18 @@ const opened = () => {
   return { store, other };
 };
 
-describe("Evolu, with another author's database beside", () => {
-  readingCases(() => Promise.resolve(opened().store));
+const freshlyOpened = () => Promise.resolve(opened().store);
+describe("Evolu, read as each store is", () => {
+  it.each(READING_CASES)("$says", async ({ tried }) => {
+    // Arrange, Act
+    const { found, wanted } = await tried(freshlyOpened);
 
+    // Assert
+    expect(found).toStrictEqual(wanted);
+  });
+});
+
+describe("Evolu, with another author's database beside", () => {
   it("has another author's rows among what's read, and among what's added", async () => {
     // Arrange
     const { store, other } = opened();
@@ -43,7 +52,7 @@ describe("Evolu, with another author's database beside", () => {
     const added = await store.exclusive(() => store.addedSince("sliceAdded", new Set()));
 
     // Assert
-    expect(read.list("sliceAdded").map(({ author }) => author)).toEqual([OTHER]);
-    expect(added.rows.map(({ author }) => author)).toEqual([OTHER]);
+    expect(read.list("sliceAdded").map(({ author }) => author)).toStrictEqual([OTHER]);
+    expect(added.rows.map(({ author }) => author)).toStrictEqual([OTHER]);
   });
 });

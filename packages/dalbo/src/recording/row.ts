@@ -13,6 +13,7 @@ import {
   mostOf,
   type RunId,
   refusalCodeSchema,
+  type Timestamp,
   timestampSchema,
   type commandOutcomeSchema,
   type FactOf,
@@ -119,7 +120,7 @@ export const scrubbedRow = (
   invokedBecause: becauseOf(fact.invokedBecause),
 });
 
-export const timeOf = (ms: ClockMs) => timestampSchema.parse(new Date(ms).toISOString());
+export const timeOf = (ms: ClockMs): Timestamp => timestampSchema.parse(new Date(ms).toISOString());
 
 /** The run's `commandRan` (`data/commands-run.md`): every field filled, or none, as the row says. */
 export const commandRow = (

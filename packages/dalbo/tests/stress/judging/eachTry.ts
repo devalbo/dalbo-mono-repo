@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import {
   failedTriesSchema,
@@ -71,9 +71,9 @@ export const saidOf = (
   set: StressRow["storeSet"],
   project: Inferred<typeof stressProjectSchema>,
   { tries, failures }: Outcome,
-) => {
+): ShownWords => {
   const [first] = failures;
-  if (first === undefined) return "";
+  if (first === undefined) return shownWords("");
   const faults = first.faults.map(
     ({ is, store, what }) => `  ${is}${store === null ? "" : ` in ${store}`}: ${what}\n`,
   );
@@ -81,6 +81,6 @@ export const saidOf = (
     ({ typed, exit, pastItsBound, stdout, stderr }) =>
       `  ${typed}: ${pastItsBound ? "killed at its bound" : exit === null ? "ended by a signal" : `exit ${exit}`}\n${indented({ stdout, stderr })}`,
   );
-  return `${id} on ${set}: ${failures.length} of ${tries} tries failed, the first at seed ${first.seed}
-${faults.join("")}${ran.join("")}  again: DALBO_SEED=${first.seed} pnpm stress --tagsFilter test-id:${id} --project ${project}`;
+  return shownWords(`${id} on ${set}: ${failures.length} of ${tries} tries failed, the first at seed ${first.seed}
+${faults.join("")}${ran.join("")}  again: DALBO_SEED=${first.seed} pnpm stress --tagsFilter test-id:${id} --project ${project}`);
 };

@@ -23,13 +23,12 @@ import {
 import { join } from "node:path";
 import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import { z } from "zod";
 import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./tables/sqliteTables.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection, writeLocked } from "./sqliteFile.ts";
 import { readsOf, readsUnder } from "#src/tables/sqliteReads.ts";
 import { heldWrites, inserterOver } from "./sqliteWrites.ts";
-import { type Transactions, transactionsOn } from "./transactions.ts";
+import { migrated, type Transactions, transactionsOn } from "./transactions.ts";
 
 /** SQLite's own name for a database in memory, with no file (tests). */
 const IN_MEMORY = ":memory:";
@@ -151,19 +150,6 @@ const refuseVersionOneRows = (client: SqliteConnection): void => {
   if (rows > 0) throw new VersionOneRowsHeld(rows);
 };
 
-/** The schema's migrations run on the file, one held off refused as any lock's is, and any failure said in SQLite's words. */
-const migrated = <S extends FactSchemas<S>>(
-  client: SqliteConnection,
-  { migrations }: SqliteSchema<S>,
-  file: SqliteFile,
-  waitMs: LockWaitMs,
-  timing: LockTiming,
-): void => {
-  lockedWhenBusy(file, waitMs, timing, () => {
-    migrate(drizzle({ client }), { migrationsFolder: migrations });
-  });
-};
-
 /**
  * Makes `file` a store at this dalbo's version: its tables made, or brought up, by the schema's
  * migrations (slice-003a2c, choice 3). Run only by `dalbo init`, and by `facts migrate` to come.
@@ -185,7 +171,7 @@ export const makeSqliteStore = <S extends FactSchemas<S>>(
     client.exec("BEGIN IMMEDIATE; ROLLBACK");
   });
   try {
-    migrated(client, schema, file, waitMs, timing);
+    migrated(client, schema, { file, waitMs, timing });
   } catch (thrown) {
     // refused after all, by one that got in between: never held, so no hold is told
     if (!(thrown instanceof StoreLocked)) letGo();
@@ -244,7 +230,7 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   const held = { locked: false };
   const db = drizzle({ client });
   if (file === MEMORY) {
-    migrated(client, schema, file, waitMs, timing);
+    migrated(client, schema, { file, waitMs, timing });
   }
   const transactions = transactionsOn(client, file, waitMs, timing);
   const { transacted } = transactions;

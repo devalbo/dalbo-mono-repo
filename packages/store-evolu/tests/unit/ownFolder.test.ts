@@ -85,8 +85,8 @@ describe("a database asked by id (slice-033c)", () => {
     const asked = await store.rowsOf("sliceAdded", new Set([NEW, ...second.map(({ id }) => id)]));
 
     // Assert
-    expect(ids).toEqual(new Set(rows.map(({ id }) => id)));
-    expect(asked).toEqual(second);
+    expect(ids).toStrictEqual(new Set(rows.map(({ id }) => id)));
+    expect(asked).toStrictEqual(second);
   });
 });
 

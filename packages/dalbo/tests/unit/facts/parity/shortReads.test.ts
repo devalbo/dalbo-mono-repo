@@ -48,10 +48,11 @@ describe("the combined store, its kinds read together", () => {
 
     // Act
     const read = await parity.readTogether(["sliceAdded", "sliceStateSet"]);
+    const listed = await parity.list("sliceAdded");
 
     // Assert
-    expect(read.list("sliceAdded")).toEqual(await parity.list("sliceAdded"));
-    expect(read.list("sliceStateSet")).toEqual([]);
+    expect(read.list("sliceAdded")).toStrictEqual(listed);
+    expect(read.list("sliceStateSet")).toStrictEqual([]);
     expect(locks).not.toHaveBeenCalled();
   });
 
@@ -66,14 +67,17 @@ describe("the combined store, its kinds read together", () => {
     const read = await parity.readTogether(["sliceAdded"]);
 
     // Assert
-    expect(read.list("sliceAdded")).toEqual([]);
+    expect(read.list("sliceAdded")).toStrictEqual([]);
     expect(locks).not.toHaveBeenCalled();
   });
+});
 
+describe("the combined store's kinds, a write undone as they're read", () => {
   it("haven't a row the first gave and no store has any more", async () => {
     // Arrange
     const { parity, inSqlite, sqlite, evolu } = pair(({ inSqlite: rows }) => {
-      for (const [id, { fact }] of rows) if (fact === TWO) rows.delete(id);
+      const undone = [...rows].filter(([, { fact }]) => fact === TWO);
+      for (const [id] of undone) rows.delete(id);
       return Promise.resolve(null);
     });
     await sqlite.write([ONE, TWO]);
@@ -84,7 +88,7 @@ describe("the combined store, its kinds read together", () => {
 
     // Assert
     expect(inSqlite.size).toBe(1);
-    expect(read.list("sliceAdded").map(({ sliceId }) => sliceId)).toEqual(["slice-001"]);
+    expect(read.list("sliceAdded").map(({ sliceId }) => sliceId)).toStrictEqual(["slice-001"]);
   });
 });
 

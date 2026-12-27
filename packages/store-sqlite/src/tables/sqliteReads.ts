@@ -5,6 +5,7 @@ import {
   type FactSchemas,
   type FactStore,
   type FactType,
+  type FactTypeName,
   factTypeNameSchema,
   type LockTiming,
   type LockWait,
@@ -40,6 +41,23 @@ export interface SqliteReads<S extends FactSchemas<S>> {
 
 const idRowsSchema = z.array(z.object({ id: factIdSchema }));
 
+/** The ids alone of a table's rows. */
+const idsIn = (client: SqliteConnection, type: FactTypeName): ReadonlySet<FactId> => {
+  const rows = client.prepare(`SELECT id FROM "${tableNameOf(type)}"`).all();
+  return new Set(idRowsSchema.parse(rows).map(({ id }) => id));
+};
+
+/** `read` within one read transaction, or the write's it's in. */
+const inOneTransaction = <R>(client: SqliteConnection, read: () => R): R => {
+  if (client.isTransaction) return read();
+  client.exec("BEGIN");
+  try {
+    return read();
+  } finally {
+    client.exec("ROLLBACK");
+  }
+};
+
 export const readsOf = <S extends FactSchemas<S>>(
   client: SqliteConnection,
   db: ReturnType<typeof drizzle>,
@@ -51,11 +69,6 @@ export const readsOf = <S extends FactSchemas<S>>(
       .from(schema.tables[type])
       .all()
       .map((row) => parseStored(schema.facts[type], row));
-  const idsOf = (type: FactType<S>): ReadonlySet<FactId> => {
-    const table = tableNameOf(factTypeNameSchema.parse(type));
-    const rows = client.prepare(`SELECT id FROM "${table}"`).all();
-    return new Set(idRowsSchema.parse(rows).map(({ id }) => id));
-  };
   const rowsOf: SqliteReads<S>["rowsOf"] = (kind, ids) =>
     db
       .select()
@@ -67,17 +80,10 @@ export const readsOf = <S extends FactSchemas<S>>(
   return {
     list,
     rowsOf,
-    together: (kinds) => {
-      if (client.isTransaction) return rowsReadBy<S, (typeof kinds)[number]>(kinds, list);
-      client.exec("BEGIN");
-      try {
-        return rowsReadBy<S, (typeof kinds)[number]>(kinds, list);
-      } finally {
-        client.exec("ROLLBACK");
-      }
-    },
+    together: (kinds) =>
+      inOneTransaction(client, () => rowsReadBy<S, (typeof kinds)[number]>(kinds, list)),
     addedSince: (kind, known) => {
-      const ids = idsOf(kind);
+      const ids = idsIn(client, factTypeNameSchema.parse(kind));
       if ([...known].some((id) => !ids.has(id))) return { is: "whole", rows: list(kind) };
       return { is: "added", rows: rowsOf(kind, new Set([...ids].filter((id) => !known.has(id)))) };
     },

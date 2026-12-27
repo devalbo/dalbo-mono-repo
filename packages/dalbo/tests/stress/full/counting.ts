@@ -6,4 +6,6 @@ const startedBy = process.ppid;
 /** Some hundredths of a second's work between two looks at who started it. */
 const WORK = Buffer.alloc(16 * 1024 * 1024);
 
+// Said once it's there, as whoever started it waits for.
+process.stdout.write("counting\n");
 while (process.ppid === startedBy) createHash("sha256").update(WORK).digest();

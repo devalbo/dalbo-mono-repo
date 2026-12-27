@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { agentSchema, FACTS, TEN_SECONDS } from "dalbo-facts";
-import { factOf, NODE_TIMING, readingCases } from "dalbo-facts/shared-test";
+import { factOf, NODE_TIMING, READING_CASES } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -18,15 +18,22 @@ const ME = agentSchema.parse("agent-a");
 const opened = (file: SqliteFile) =>
   openSqliteStore(DALBO_SQLITE, file, ME, TEN_SECONDS, NODE_TIMING);
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
+const freshlyOpened = () => Promise.resolve(opened(sqliteFileSchema.parse(":memory:")));
 describe("SQLite", () => {
-  readingCases(() => Promise.resolve(opened(sqliteFileSchema.parse(":memory:"))));
+  it.each(READING_CASES)("$says", async ({ tried }) => {
+    // Arrange, Act
+    const { found, wanted } = await tried(freshlyOpened);
+
+    // Assert
+    expect(found).toStrictEqual(wanted);
+  });
 });
 
 describe("SQLite, another connection changing it between two kinds", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("reads both as they stood when the first was", async () => {
     // Arrange
     const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
@@ -42,9 +49,10 @@ describe("SQLite, another connection changing it between two kinds", () => {
 
     // Act
     const read = await store.readTogether(["repoNamed", "agentAdded"]);
+    const left = await store.list("agentAdded");
 
     // Assert
     expect(read.list("agentAdded")).toHaveLength(1);
-    expect(await store.list("agentAdded")).toHaveLength(0);
+    expect(left).toHaveLength(0);
   });
 });

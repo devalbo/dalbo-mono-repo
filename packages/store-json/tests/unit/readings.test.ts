@@ -1,6 +1,6 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { agentSchema } from "dalbo-facts";
-import { factOf, readingCases, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import { factOf, READING_CASES, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { z } from "zod";
 import { describe, expect, it, vi } from "vitest";
 import { jsonStorage } from "#tests/helpers/madeUp.ts";
@@ -12,8 +12,15 @@ const BEFORE = sliceAddedFact();
 /** Rows of three logs, so a write stopped partway can have some of them there. */
 const WRITE = [stateSetFact(), factOf("repoNamed"), factOf("agentAdded")];
 
+const freshlyOpened = () => jsonStorage().open(ME);
 describe("the JSON store", () => {
-  readingCases(() => jsonStorage().open(ME));
+  it.each(READING_CASES)("$says", async ({ tried }) => {
+    // Arrange, Act
+    const { found, wanted } = await tried(freshlyOpened);
+
+    // Assert
+    expect(found).toStrictEqual(wanted);
+  });
 });
 
 const steps = counted("a write's steps done before it stops", z.int().nonnegative());
@@ -21,7 +28,8 @@ const steps = counted("a write's steps done before it stops", z.int().nonnegativ
 /** A store open to read while another's write stops after so many of its file operations, its opening's among them. */
 const besideAStop = async (stopAfter: Inferred<typeof steps>) => {
   const storage = jsonStorage();
-  await (await storage.open(OTHER)).write([BEFORE]);
+  const others = await storage.open(OTHER);
+  await others.write([BEFORE]);
   const reader = await storage.open(ME);
   await storage
     .open(OTHER, { stopAfter })
@@ -45,7 +53,7 @@ describe("a write stopped partway", () => {
       read.list("repoNamed").length,
       read.list("agentAdded").length,
     ];
-    expect([states, names, agents]).toEqual([states, states, states]);
+    expect([states, names, agents]).toStrictEqual([states, states, states]);
   });
 
   it.each(STOPS)("after %i has its rows among what's added since, or none", async (stopAfter) => {
@@ -53,14 +61,16 @@ describe("a write stopped partway", () => {
     const reader = await besideAStop(stopAfter);
 
     // Act
-    const { states, names } = await reader.exclusive(async () => ({
-      states: await reader.addedSince("sliceStateSet", new Set()),
-      names: await reader.addedSince("repoNamed", new Set()),
-    }));
+    const { states, names } = await reader.exclusive(async () => {
+      const inStates = await reader.addedSince("sliceStateSet", new Set());
+      const inNames = await reader.addedSince("repoNamed", new Set());
+      return { states: inStates, names: inNames };
+    });
+    const listed = await reader.list("sliceStateSet");
 
     // Assert
     expect(states.rows).toHaveLength(names.rows.length);
-    expect(await reader.list("sliceStateSet")).toHaveLength(states.rows.length);
+    expect(listed).toHaveLength(states.rows.length);
   });
 });
 
@@ -73,14 +83,17 @@ describe("those stops", () => {
     const read = await Promise.all(readers.map((reader) => reader.readTogether(["repoNamed"])));
 
     // Assert
-    expect(new Set(read.map((rows) => rows.list("repoNamed").length))).toEqual(new Set([0, 1]));
+    expect(new Set(read.map((rows) => rows.list("repoNamed").length))).toStrictEqual(
+      new Set([0, 1]),
+    );
   });
 });
 
 /** A store with a slice in it, each reading of that slice's log counted from here. */
 const counting = async () => {
   const storage = jsonStorage();
-  await (await storage.open(OTHER)).write([BEFORE]);
+  const others = await storage.open(OTHER);
+  await others.write([BEFORE]);
   const store = await storage.open(ME);
   const reads = vi.spyOn(storage.last().ops, "read");
   return {
@@ -137,7 +150,7 @@ describe("a hold's reading, let go", () => {
     );
 
     // Assert
-    expect(added.rows).toEqual([]);
+    expect(added.rows).toStrictEqual([]);
   });
 
   it("is made again by the next hold", async () => {

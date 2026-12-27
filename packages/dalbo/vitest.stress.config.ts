@@ -67,6 +67,7 @@ const stressOn = (name: keyof typeof SETS): TestProjectInlineConfiguration => ({
  * for good there, and all behind it.
  */
 const fullStoreOn = (name: keyof typeof FULL): TestProjectInlineConfiguration => {
+  const { DALBO_STRESS_FULL_AT_ONCE: many = "", DALBO_STRESS_FULL_GATE: gate = "" } = process.env;
   const others = stressOn("stress-on-sqlite-store");
   return {
     ...others,
@@ -78,8 +79,8 @@ const fullStoreOn = (name: keyof typeof FULL): TestProjectInlineConfiguration =>
       sequence: { groupOrder: 1 },
       env: {
         DALBO_STRESS_STORES: FULL[name],
-        DALBO_STRESS_AT_ONCE: process.env["DALBO_STRESS_FULL_AT_ONCE"] ?? "",
-        DALBO_STRESS_GATE: process.env["DALBO_STRESS_FULL_GATE"] ?? "",
+        DALBO_STRESS_AT_ONCE: many,
+        DALBO_STRESS_GATE: gate,
       },
     },
   };

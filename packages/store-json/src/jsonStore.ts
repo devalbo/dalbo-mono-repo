@@ -24,7 +24,7 @@ import {
 } from "dalbo-facts";
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
-import { lookIn, readingsIn, type UnderHold, underHoldOf } from "./jsonLook.ts";
+import { looksIn, readingsIn, type UnderHold, underHoldOf } from "./jsonLook.ts";
 import { type ReadAll, readingAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
 import {
@@ -256,14 +256,14 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
       await ports.stillCurrent();
       return body(hold);
     });
-  const journalThere = async () => (await ports.ops.read(files.journal)) !== null;
-  const replayed = async (): Promise<void> => {
-    if (await journalThere()) await current(() => replayedIn(opened));
+  const halfWritten = async () => {
+    const journal = await ports.ops.read(files.journal);
+    return journal !== null;
   };
-  const looked = async () => {
-    await replayed();
-    return lookIn(schemas, await readAll());
-  };
+  const { replayed, ...asked } = looksIn(opened, {
+    halfWritten,
+    replay: () => current(() => replayedIn(opened)),
+  });
   const { writeHeld, keepHeld } = heldWritesOf(opened);
   await replayed();
   return {
@@ -274,9 +274,8 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     locking: locked,
     write: (facts) => locked((hold) => withPages(writeHeld(facts, hold))),
     keep: (rows) => locked((hold) => withPages(keepHeld(rows, hold))),
-    list: async (type) => (await looked()).list(type),
-    everyRowOf: async (kind, ids) => (await looked()).rowsOf(kind, ids),
-    ...readingsIn(opened, { halfWritten: journalThere, locked: current }),
+    ...asked,
+    ...readingsIn(opened, { halfWritten, locked: current }),
     exclusive,
     ...pagesOf(ports, files, { locking: locked, held }),
     [Symbol.asyncDispose]: () => Promise.resolve(),

@@ -24,7 +24,7 @@ describe("what a look tells", () => {
     const telling = looks.map((look) => tells(look, timed));
 
     // Assert
-    expect(telling).toEqual(told);
+    expect(telling).toStrictEqual(told);
   });
 
   it("isn't yet what's timed as it begins, or after", () => {
@@ -35,6 +35,6 @@ describe("what a look tells", () => {
     const telling = times.map((timed) => tells(SECOND, timed));
 
     // Assert
-    expect(telling).toEqual([false, false]);
+    expect(telling).toStrictEqual([false, false]);
   });
 });

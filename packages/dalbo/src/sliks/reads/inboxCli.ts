@@ -10,7 +10,7 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import type { Unread } from "../queries/views.contract.ts";
 import { unread } from "../queries/views.ts";
-import { importedOf, SLIK_KINDS } from "../rx.ts";
+import { importedOf, SLIK_KINDS } from "./imported.ts";
 import { boxFiles } from "./boxes.ts";
 import { SLICE_KINDS, sliceRowsOf } from "./changedCli.ts";
 

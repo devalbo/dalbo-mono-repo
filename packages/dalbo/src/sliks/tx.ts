@@ -157,7 +157,7 @@ const checked = (
   const written = rows.list("slikWritten");
   const relations = relationsOf(asked, written, me);
   if (!relations.success) return relations;
-  const about = aboutOf(rows, repoId, written, asked.about);
+  const about = aboutOf(rows, repoId, asked.about);
   if (!about.success) return about;
   const box = boxFilesRefusal(
     files,
@@ -182,9 +182,9 @@ const making = async (
     0,
     ...written.filter((row) => String(row.writtenByAgent) === me).map((row) => row.slikNumber),
   );
-  const sentTo = (to: readonly Agent[], after: readonly Sent[]): Sent => ({
+  const sentTo = (to: readonly Agent[], after: ReturnType<Many<Sent>["indexOf"]>): Sent => ({
     writer: me,
-    number: slikNumberSchema.parse(highest + after.length + 1),
+    number: slikNumberSchema.parse(highest + after + 1),
     firstLine: linesOf(text).firstLine,
     at,
     to,
@@ -193,12 +193,12 @@ const making = async (
     about,
   });
   const [first, ...rest] = addresseesOf(asked);
-  const one = sentTo(first, []);
-  const all = rest.reduce<Many<Sent>>((sent, to) => [...sent, sentTo(to, sent)], [one]);
+  const one = sentTo(first, 0);
+  const others = rest.map((to, before) => sentTo(to, before + 1));
   const withText = { ...asked, text };
   const [head, ...tail] = await factsOf(writing, withText, one);
-  const more = await Promise.all(all.slice(1).map((each) => factsOf(writing, withText, each)));
-  return { facts: [head, ...tail, ...more.flat()], extra: all };
+  const more = await Promise.all(others.map((each) => factsOf(writing, withText, each)));
+  return { facts: [head, ...tail, ...more.flat()], extra: [one, ...others] };
 };
 
 /** `dalbo sliks tx`: the messages sent, each as written, or the first refusal, nothing written. */
@@ -208,10 +208,14 @@ export const sendSliks = (
   args: WriteArgs,
   asked: TxAsked,
 ): Promise<CommandResult<SignedWith<readonly Sent[]>>> =>
-  checkAndWrite(ctx, from, args, {
-    kinds: ["slikWritten", "sliceAdded"],
-    // The boxes' files before the rows, as every read lists them (slice-033, C20).
-    first: ({ root }) => boxFiles(ctx, root),
-    check: (read) => Promise.resolve(checked(read, asked)),
-    make: (found, writing) => making(asked, found, writing),
-  });
+  checkAndWrite(
+    ctx,
+    { from, args },
+    {
+      kinds: ["slikWritten", "sliceAdded"],
+      // The boxes' files before the rows, as every read lists them (slice-033, C20).
+      first: ({ root }) => boxFiles(ctx, root),
+      check: (read) => Promise.resolve(checked(read, asked)),
+      make: (found, writing) => making(asked, found, writing),
+    },
+  );

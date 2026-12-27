@@ -42,7 +42,7 @@ export type Before<B, R> =
 
 /** What to write, in one write, all or none, and the command's answer; `facts` null where it found nothing to write, or refuses. */
 export interface Decided<S extends FactSchemas<S>, R> {
-  readonly facts: readonly [FactOf<S>, ...FactOf<S>[]] | null;
+  readonly facts: readonly [FactOf<S>, ...(readonly FactOf<S>[])] | null;
   readonly answer: R;
 }
 
@@ -88,7 +88,8 @@ export const shortHoldsOver = <S extends FactSchemas<S>>(
   const readOnly: ReadsOnly<S> = async ({ begins, first, kinds }) => {
     if (begins === "after-the-write-under-way") await store.exclusive(() => Promise.resolve());
     const had = await first();
-    return { first: had, rows: await store.readTogether(kinds) };
+    const rows = await store.readTogether(kinds);
+    return { first: had, rows };
   };
   return {
     readOnly,
@@ -100,7 +101,9 @@ export const shortHoldsOver = <S extends FactSchemas<S>>(
         const at = now();
         const all = await broughtUp(command.kinds, rows, store.addedSince);
         const { facts, answer } = await command.decide(all, at, first, next.found);
-        return { answer, written: facts === null ? null : await store.write(facts) };
+        if (facts === null) return { answer, written: null };
+        const written = await store.write(facts);
+        return { answer, written };
       });
     },
   };

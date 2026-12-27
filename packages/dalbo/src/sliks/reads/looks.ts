@@ -18,10 +18,12 @@ import { type LookedFor, type Ran, sinceOf, type Told } from "../queries/since.t
  */
 
 /** The repo's runs whose rows wait to be written, the pending file's and its drains', as a write sees them: read before the rows, since one leaves here for the store. */
-export const runsWaiting = async (ctx: Context, repoId: RepoId): Promise<readonly Ran[]> =>
-  (await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId)))
+export const runsWaiting = async (ctx: Context, repoId: RepoId): Promise<readonly Ran[]> => {
+  const waiting = await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId));
+  return waiting
     .filter(({ fact }) => fact.repoId === repoId)
     .map(({ author, fact }) => ({ author, ran: fact }));
+};
 
 /** Every run of the repo: those kept, and those waiting. */
 export const runsOf = (
@@ -34,15 +36,12 @@ export const runsOf = (
 ];
 
 /** What `agent`'s look tells: from its last, up to when this run of it began. */
-export const toldTo = (
-  ctx: Context,
-  runs: readonly Ran[],
-  agent: Agent,
-  lookedFor: LookedFor,
-): Told => ({
-  from: sinceOf(runs, agent, lookedFor),
-  until: ctx.recording?.startedAt ?? timeOf(ctx.now()),
-});
+export const toldTo =
+  (ctx: Context, runs: readonly Ran[]) =>
+  (agent: Agent, lookedFor: LookedFor): Told => ({
+    from: sinceOf(runs, agent, lookedFor),
+    until: ctx.recording?.startedAt ?? timeOf(ctx.now()),
+  });
 
 /** The relay's word, given apart or inline (`--relay=…`). */
 const RELAY = wordOf("relay");

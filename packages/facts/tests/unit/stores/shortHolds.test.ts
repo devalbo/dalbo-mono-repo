@@ -12,7 +12,10 @@ import { marksOf, type ReadThenWrite, shortHoldsOver } from "#src/stores/shortHo
 
 const [ME, OTHER] = [agentSchema.parse("agent-a"), agentSchema.parse("agent-b")];
 const AT = timestampSchema.parse("2026-12-27T17:00:00.000Z");
-const [ONE, TWO] = ["slice-001", "slice-002"].map((sliceId) => sliceAddedFact({ sliceId }));
+const [ONE, TWO] = [
+  sliceAddedFact({ sliceId: "slice-001" }),
+  sliceAddedFact({ sliceId: "slice-002" }),
+];
 
 type Files = "files";
 type Step = "lock" | "unlock" | "first" | "before" | "decide" | "time" | "write";
@@ -23,7 +26,7 @@ const stepsOf = (noted: Noted) => noted.mock.calls.flat();
 const opened = () => {
   const rows = new Map<FactId, Row<DalboFacts>>();
   const inner = memoryStore(FACTS, rows, ME);
-  const noted: Noted = vi.fn(() => null);
+  const noted: Noted = vi.fn<(step: Step) => null>(() => null);
   const store: typeof inner = {
     ...inner,
     write: (facts) => {
@@ -78,9 +81,10 @@ describe("a command that reads and then writes", () => {
 
     // Act
     const done = await calls.readThenWrite(command(noted, () => Promise.resolve(null)));
+    const states = await inner.list("sliceStateSet");
 
     // Assert
-    expect(stepsOf(noted)).toEqual([
+    expect(stepsOf(noted)).toStrictEqual([
       "first",
       "before",
       "lock",
@@ -90,21 +94,19 @@ describe("a command that reads and then writes", () => {
       "unlock",
     ]);
     expect(done.written).toMatchObject({ written: 1 });
-    expect((await inner.list("sliceStateSet")).map(({ atTime }) => atTime)).toEqual([AT]);
+    expect(states.map(({ atTime }) => atTime)).toStrictEqual([AT]);
   });
 
   it("decides by what another wrote since it read, too", async () => {
     // Arrange
     const { calls, noted, other } = opened();
-    await other.write(ONE === undefined ? [] : [ONE]);
+    await other.write([ONE]);
 
     // Act
-    const done = await calls.readThenWrite(
-      command(noted, () => other.write(TWO === undefined ? [] : [TWO])),
-    );
+    const done = await calls.readThenWrite(command(noted, () => other.write([TWO])));
 
     // Assert
-    expect(done.answer).toEqual([1, 2]);
+    expect(done.answer).toStrictEqual([1, 2]);
   });
 });
 
@@ -125,8 +127,8 @@ describe("a command with nothing to write", () => {
     const done = await calls.readThenWrite(asked);
 
     // Assert
-    expect(done).toEqual({ answer: "shown", written: null });
-    expect(stepsOf(noted)).toEqual(["first"]);
+    expect(done).toStrictEqual({ answer: "shown", written: null });
+    expect(stepsOf(noted)).toStrictEqual(["first"]);
   });
 
   it("writes nothing where deciding finds nothing to", async () => {
@@ -142,7 +144,7 @@ describe("a command with nothing to write", () => {
     const done = await calls.readThenWrite(asked);
 
     // Assert
-    expect(done).toEqual({ answer: "nothing", written: null });
+    expect(done).toStrictEqual({ answer: "nothing", written: null });
     expect(stepsOf(noted)).not.toContain("write");
   });
 });
@@ -163,7 +165,7 @@ describe("a command that only reads", () => {
     // Assert
     expect(rows.list("sliceStateSet")).toHaveLength(1);
     expect(first).toBe("files");
-    expect(stepsOf(noted)).toEqual([]);
+    expect(stepsOf(noted)).toStrictEqual([]);
   });
 
   it("asked to, waits for a write under way first, and lets the lock go before it reads", async () => {
@@ -181,7 +183,7 @@ describe("a command that only reads", () => {
     });
 
     // Assert
-    expect(stepsOf(noted)).toEqual(["lock", "unlock", "first"]);
+    expect(stepsOf(noted)).toStrictEqual(["lock", "unlock", "first"]);
   });
 });
 
@@ -199,6 +201,6 @@ describe("the messages marked", () => {
     );
 
     // Assert
-    expect(marks).toEqual([shown]);
+    expect(marks).toStrictEqual([shown]);
   });
 });

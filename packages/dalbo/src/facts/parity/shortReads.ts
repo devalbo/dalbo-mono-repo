@@ -16,7 +16,8 @@ import {
   type Since,
   type StoredOf,
 } from "dalbo-facts";
-import { gapsIn, type ParityGap, StoreParityError } from "./gaps.ts";
+import { gapsIn, type ParityGap } from "./gaps.ts";
+import { refuseGaps } from "./looks.ts";
 import type { ParityParts } from "./writes.ts";
 
 /**
@@ -52,7 +53,10 @@ const storesOf = <S extends FactSchemas<S>>({ sqlite, evolu, json }: ParityParts
     ...(sqlite === null ? [] : [{ ...sqlite, name: SQLITE }]),
     ...(json === null ? [] : [{ ...json, name: JSONL_FS }]),
   ];
-  if (first === null) throw new Error("can't happen: the combined store with Evolu alone");
+  if (first === null) {
+    // can't happen: parity is made of two stores or three, and Evolu is one of them at most
+    throw new Error("can't happen: the combined store with Evolu alone");
+  }
   return {
     first,
     all: [...both, ...inEvolu],
@@ -84,6 +88,9 @@ type GoneOf<S extends FactSchemas<S>> = (
   asked: ReadonlySet<FactId>,
 ) => Promise<ReadonlySet<FactId>>;
 
+const goneIn = (ids: ReadonlySet<FactId>, there: ReadonlySet<FactId>): readonly FactId[] =>
+  [...ids].filter((id) => !there.has(id));
+
 const goneOver =
   <S extends FactSchemas<S>>(
     stores: readonly One<S>[],
@@ -95,28 +102,34 @@ const goneOver =
       compared(kind, stores, (store) => store.everyRowOf(kind, ids));
     const second = await again(asked);
     const left = idsOf(second.gaps);
-    const third = left.size === 0 ? null : await exclusive(() => again(left));
-    if (third !== null && third.gaps.length > 0) throw new StoreParityError(third.gaps);
-    const there = (id: FactId) => (third !== null && left.has(id) ? third : second).ids.has(id);
-    return new Set([...asked].filter((id) => !there(id)));
+    if (left.size === 0) return new Set(goneIn(asked, second.ids));
+    const third = await exclusive(() => again(left));
+    refuseGaps(third.gaps);
+    const agreed = new Set([...asked].filter((id) => !left.has(id)));
+    return new Set([...goneIn(agreed, second.ids), ...goneIn(left, third.ids)]);
   };
+
+/** The store the reads are, by its name in the gaps. */
+interface FirstStore<S extends FactSchemas<S>> {
+  readonly name: HeldStore;
+  readonly readings: Readings<S>;
+}
 
 /** Its kinds read together: the first store's, what no other has any more taken out. */
 const togetherOver =
   <S extends FactSchemas<S>>(
-    first: Readings<S>,
+    first: FirstStore<S>,
     others: readonly One<S>[],
     gone: GoneOf<S>,
-    name: HeldStore,
   ): ReadTogether<S> =>
   async <T extends FactType<S>>(kinds: readonly T[]): Promise<RowsRead<S, T>> => {
-    const read = await first.readTogether(kinds);
+    const read = await first.readings.readTogether(kinds);
     return rowsReadFrom<S, T>(kinds, async (kind) => {
       const rows = read.list(kind);
       const lists = await Promise.all(
         others.map(async (store) => ({ store: store.name, rows: await store.list(kind) })),
       );
-      const gaps = gapsIn(factTypeNameSchema.parse(kind), [{ store: name, rows }, ...lists]);
+      const gaps = gapsIn(factTypeNameSchema.parse(kind), [{ store: first.name, rows }, ...lists]);
       const undone = await gone(kind, idsOf(gaps));
       return undone.size === 0 ? rows : rows.filter(({ id }) => !undone.has(id));
     });
@@ -136,7 +149,7 @@ const addedOver =
         ? store.list(kind)
         : Promise.resolve(since.rows);
     });
-    if (gaps.length > 0) throw new StoreParityError(gaps);
+    refuseGaps(gaps);
     return { is: whole ? "whole" : "added", rows: first };
   };
 
@@ -148,7 +161,11 @@ export const shortReadsOver = <S extends FactSchemas<S>>(
   const { first, all, underTheLock } = storesOf(parts);
   const [reading, ...others] = all;
   return {
-    readTogether: togetherOver(first, others, goneOver(all, exclusive), reading?.name ?? "sqlite"),
+    readTogether: togetherOver(
+      { name: reading?.name ?? "sqlite", readings: first },
+      others,
+      goneOver(all, exclusive),
+    ),
     addedSince: addedOver(underTheLock),
   };
 };

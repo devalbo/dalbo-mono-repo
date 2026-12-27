@@ -96,9 +96,10 @@ const textOf = async (
   const file = filePathSchema.parse(
     given.file.startsWith("/") ? given.file : `${cwd}/${given.file}`,
   );
-  return (await ctx.files.exists(file))
-    ? succeeded(typedTextSchema.parse(await ctx.files.readText(file)))
-    : failed("TEXT_REQUIRED", message`no text: no file at ${value(file)}`);
+  const there = await ctx.files.exists(file);
+  if (!there) return failed("TEXT_REQUIRED", message`no text: no file at ${value(file)}`);
+  const text = await ctx.files.readText(file);
+  return succeeded(typedTextSchema.parse(text));
 };
 
 /**

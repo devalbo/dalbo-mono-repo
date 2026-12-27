@@ -37,12 +37,17 @@ export type { LockHold };
 /** How often a held lock is tried again. */
 const RETRY_MS = 20;
 
+/** Whose lock, and how long it's waited for. */
+interface Wanted {
+  readonly folder: StoreFolder;
+  readonly waitMs: LockWaitMs;
+}
+
 /** The lock taken, tried again every 20 ms until `waitMs` is out; then `StoreLocked`. Its wait told either way. */
 const taken = async (
   port: LockPort,
   { clock, times }: LockTiming,
-  folder: StoreFolder,
-  waitMs: LockWaitMs,
+  { folder, waitMs }: Wanted,
 ): Promise<() => Promise<void>> => {
   const from = clock.now();
   for (;;) {
@@ -67,7 +72,7 @@ const taken = async (
  * it's let go (slice-033a).
  */
 export const holdLock: HoldLockTimed = async (port, timing, folder, body, lockWait) => {
-  const release = await taken(port, timing, folder, lockWait.ms());
+  const release = await taken(port, timing, { folder, waitMs: lockWait.ms() });
   const from = timing.clock.now();
   try {
     return await body(new LockHold(folder));

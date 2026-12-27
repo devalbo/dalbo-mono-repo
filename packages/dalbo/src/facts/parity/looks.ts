@@ -19,9 +19,14 @@ type Look<S extends FactSchemas<S>> = <T extends FactType<S>>(type: T) => Promis
 /** `look` and the stores' own `exclusive`, made the parity store's list and `exclusive`. */
 export type Looks<S extends FactSchemas<S>> = Pick<FactStore<S>, "list" | "exclusive">;
 
+/** Whatever gaps there are, thrown: one place for every look that finds them. */
+export const refuseGaps = (gaps: readonly ParityGap[]): void => {
+  if (gaps.length > 0) throw new StoreParityError(gaps);
+};
+
 /** The look's facts, or its gaps thrown. */
 const agreed = <S extends FactSchemas<S>, T extends FactType<S>>({ rows, gaps }: Looked<S, T>) => {
-  if (gaps.length > 0) throw new StoreParityError(gaps);
+  refuseGaps(gaps);
   return rows;
 };
 

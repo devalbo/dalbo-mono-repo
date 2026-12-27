@@ -1,6 +1,6 @@
 import { appIn } from "./node/app.ts";
 import { type EvoluDatabase, lookOver } from "./evoluLook.ts";
-import type { EvoluSchema, EvoluStoreOptions } from "./evoluStore.ts";
+import type { EvoluSchema } from "./evoluStore.ts";
 import type {
   DalboFacts,
   FactSchemas,
@@ -8,10 +8,11 @@ import type {
   StoredOf,
   Agent,
   FactId,
+  AskedById,
   Look,
   StoredHead,
 } from "dalbo-facts";
-import type { OtherAuthors } from "./given.ts";
+import type { EvoluStoreOptions, OtherAuthors } from "./given.ts";
 
 export { type EvoluFile, evoluAuthorsIn, evoluFileOf, evoluFileSchema } from "./node/files.ts";
 
@@ -91,6 +92,37 @@ const openedOnce = (others: OtherAuthors) => {
   };
 };
 
+/** What each author's database there is now gives, put together. */
+const lookingAtEach = (
+  own: EvoluDatabase<DalboFacts>,
+  others: () => Promise<readonly Look<DalboFacts>[]>,
+): Look<DalboFacts> & AskedById<DalboFacts> => {
+  const eachOf = async <R>(
+    asked: (store: Look<DalboFacts>) => Promise<R>,
+  ): Promise<readonly R[]> => {
+    const theirs = await others();
+    return Promise.all([own, ...theirs].map((store) => asked(store)));
+  };
+  return {
+    list: async (type) => {
+      const lists = await eachOf((store) => store.list(type));
+      return together(lists);
+    },
+    idsOf: async (kind) => {
+      const ids = await eachOf((store) => store.idsOf(kind));
+      return new Set(ids.flatMap((each) => [...each]));
+    },
+    rowsOf: async (kind, ids) => {
+      const lists = await eachOf((store) => store.rowsOf(kind, ids));
+      return together(lists);
+    },
+    everyRowOf: async (kind, ids) => {
+      const lists = await eachOf((store) => store.rowsOf(kind, ids));
+      return lists.flat();
+    },
+  };
+};
+
 /**
  * The runner's own Evolu store, read with every other author's database (cl-rv1's finding 1 on
  * slice-003a2d): a list is what they hold together, synced or not. What Evolu's open gives, alone or
@@ -104,22 +136,11 @@ export const everyEvoluStore = (
   others: OtherAuthors,
 ): EvoluDatabase<DalboFacts> => {
   const theirs = openedOnce(others);
-  /** Every author's database there is now. */
-  const every = async (): Promise<readonly Look<DalboFacts>[]> => [own, ...(await theirs.now())];
-  const rowsOfEach = async <T extends FactType<DalboFacts>>(kind: T, ids: ReadonlySet<FactId>) =>
-    Promise.all((await every()).map((store) => store.rowsOf(kind, ids)));
   return {
     batches: own.batches,
     write: (facts) => own.write(facts),
     keep: (rows) => own.keep(rows),
-    list: async (type) =>
-      together(await Promise.all((await every()).map((store) => store.list(type)))),
-    idsOf: async (kind) => {
-      const ids = await Promise.all((await every()).map((store) => store.idsOf(kind)));
-      return new Set(ids.flatMap((each) => [...each]));
-    },
-    rowsOf: async (kind, ids) => together(await rowsOfEach(kind, ids)),
-    everyRowOf: async (kind, ids) => (await rowsOfEach(kind, ids)).flat(),
+    ...lookingAtEach(own, theirs.now),
     exclusive: (body) => own.exclusive(body),
     [Symbol.asyncDispose]: async () => {
       await using closing = new AsyncDisposableStack();

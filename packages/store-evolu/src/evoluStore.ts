@@ -5,19 +5,15 @@ import {
   type SyncState,
   syncStateToRelaySyncStates,
 } from "@evolu/common/local-first";
-import type { z } from "zod";
 import { appIn } from "./node/app.ts";
 import { type AnyTables, EVOLU_TABLES, type EvoluTables, type FactsEvolu } from "./evoluTables.ts";
-import type { EvoluFolder } from "./node/files.ts";
 import { madeWhole } from "./node/madeWhole.ts";
 import type { EvoluStoreGiven } from "./given.ts";
 import { type EvoluDatabase, lookOver } from "./evoluLook.ts";
 import { writerOver } from "./evoluWriter.ts";
 import {
-  type RelayAddress,
   type Agent,
   type DalboFacts,
-  type durationMsSchema,
   FACTS,
   type FactSchemas,
   type IdOf,
@@ -97,15 +93,6 @@ const syncedOver =
     evolu.requestSync(group.id);
     return waiting;
   };
-
-export interface EvoluStoreOptions {
-  /** The store's folder: each author's database, their secrets and the group's. */
-  readonly folder: EvoluFolder;
-  readonly author: Agent;
-  /** The relay to sync through: `DALBO_RELAY`, but for tests. */
-  readonly relay: RelayAddress;
-  readonly syncWaitMs?: z.input<typeof durationMsSchema>;
-}
 
 /** An author's database keeps only what they wrote. */
 const checkOwn = <S extends FactSchemas<S>>(rows: readonly KeptOf<S>[], author: Agent): void => {

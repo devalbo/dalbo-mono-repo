@@ -88,12 +88,19 @@ type Painted = NonNullable<SliceView["slice" | "state" | "name" | "note"]>;
 const painted = (paint: Paint, style: Style, text: Painted): ShownWords =>
   paint(style, shownWords(text));
 
+/** How a slice's line is styled and said, and what a suggested command takes to run as whoever asked. */
+interface SaidBy {
+  readonly paint: Paint;
+  readonly say: Say;
+  readonly asMe: ShownWords;
+}
+
 /**
  * One slice: id (indented by depth), state, owner, name, then its parent, plan and note; under it,
  * what's wrong with its branch, and a changed plan, each on lines of its own. The id, the state,
  * the name and note (people's words) and what's wrong with its branch styled.
  */
-const sliceLine = (view: SliceView, paint: Paint, say: Say, asMe: ShownWords): ShownWords => {
+const sliceLine = (view: SliceView, { paint, say, asMe }: SaidBy): ShownWords => {
   const trouble = branchNote(view, asMe);
   const changed = planNote(view);
   return shownWords(
@@ -123,5 +130,5 @@ export const renderSlices = (
   shownWords(
     views.length === 0
       ? "dalbo: no slices"
-      : views.map((view) => sliceLine(view, paint, say, asMe)).join("\n"),
+      : views.map((view) => sliceLine(view, { paint, say, asMe })).join("\n"),
   );

@@ -53,37 +53,47 @@ const rowsInOver =
     return rows.map((row) => parseStored(fields, fromEvolu(fields, row)));
   };
 
+/** The ids alone of a kind's rows. */
+const idsInOver =
+  <S extends FactSchemas<S>>(
+    schema: EvoluSchema<S>,
+    evolu: FactsEvolu,
+    group: SharedOwner,
+  ): Look<S>["idsOf"] =>
+  async (kind) => {
+    const tables: AnyTables = schema.tables;
+    const build = createQueryBuilder(tables);
+    const rows = await evolu.loadQuery(
+      build((db) =>
+        db
+          .selectFrom(factTypeNameSchema.parse(kind))
+          .select("id")
+          .where("ownerId", "=", group.id)
+          .where("isDeleted", "is not", 1),
+      ),
+      { cache: false },
+    );
+    return new Set(rows.map(({ id }) => factIdSchema.parse(id)));
+  };
+
 /** One author's database looked at: whole, by its ids alone, or by some of them. */
 export const lookOver = <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   evolu: FactsEvolu,
   group: SharedOwner,
 ): Look<S> & AskedById<S> => {
-  const tables: AnyTables = schema.tables;
-  const build = createQueryBuilder(tables);
   const rowsIn = rowsInOver(schema, evolu, group);
   const rowsOf: RowsOf<S> = async (kind, ids) => {
     const asked = [...ids];
     const parts = Array.from({ length: Math.ceil(asked.length / IDS_A_QUERY) }, (_, at) =>
       rowsIn(kind, asked.slice(at * IDS_A_QUERY, (at + 1) * IDS_A_QUERY)),
     );
-    return (await Promise.all(parts)).flat();
+    const lists = await Promise.all(parts);
+    return lists.flat();
   };
   return {
     list: (kind) => rowsIn(kind, null),
-    idsOf: async (kind) => {
-      const rows = await evolu.loadQuery(
-        build((db) =>
-          db
-            .selectFrom(factTypeNameSchema.parse(kind))
-            .select("id")
-            .where("ownerId", "=", group.id)
-            .where("isDeleted", "is not", 1),
-        ),
-        { cache: false },
-      );
-      return new Set(rows.map(({ id }) => factIdSchema.parse(id)));
-    },
+    idsOf: idsInOver(schema, evolu, group),
     rowsOf,
     // One author's database has one row of an id.
     everyRowOf: rowsOf,

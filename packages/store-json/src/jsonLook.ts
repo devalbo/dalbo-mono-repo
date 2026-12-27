@@ -4,6 +4,7 @@ import {
   type FactSchemas,
   type FactType,
   type LockHold,
+  type AskedById,
   type Look,
   parseStored,
   type Readings,
@@ -74,13 +75,56 @@ export const readingsIn = <S extends FactSchemas<S>>(
   { halfWritten, locked }: Asked,
 ): Readings<S> => {
   const underTheLock = <R>(body: (look: Look<S>) => Promise<R>): Promise<R> =>
-    locked(async (hold) => body(lookIn(schemas, await underHold.read(hold))));
+    locked(async (hold) => {
+      const read = await underHold.read(hold);
+      return body(lookIn(schemas, read));
+    });
   return {
     readTogether: readTogetherOver({
-      look: async () => lookIn(schemas, await readAll()),
+      look: async () => {
+        const read = await readAll();
+        return lookIn(schemas, read);
+      },
       halfWritten,
       underTheLock,
     }),
     addedSince: (kind, known) => underTheLock((look) => addedSinceIn(look)(kind, known)),
+  };
+};
+
+/** A stopped write's journal: whether one's there, and how it's replayed. */
+interface Journal extends Pick<Asked, "halfWritten"> {
+  readonly replay: () => Promise<void>;
+}
+
+/** Its rows as they are now, and what's done of a journal before they're read. */
+interface Looks<S extends FactSchemas<S>> extends Pick<Look<S>, "list">, AskedById<S> {
+  readonly replayed: () => Promise<void>;
+}
+
+/** Its rows read as they are now: a stopped write's journal, where there is one, replayed first. */
+export const looksIn = <S extends FactSchemas<S>>(
+  { schemas, readAll }: Pick<ReadBy<S>, "schemas" | "readAll">,
+  { halfWritten, replay }: Journal,
+): Looks<S> => {
+  const replayed = async (): Promise<void> => {
+    const there = await halfWritten();
+    if (there) await replay();
+  };
+  const looked = async () => {
+    await replayed();
+    const read = await readAll();
+    return lookIn(schemas, read);
+  };
+  return {
+    replayed,
+    list: async (type) => {
+      const look = await looked();
+      return look.list(type);
+    },
+    everyRowOf: async (kind, ids) => {
+      const look = await looked();
+      return look.rowsOf(kind, ids);
+    },
   };
 };

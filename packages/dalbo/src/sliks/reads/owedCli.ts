@@ -10,7 +10,7 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { owed, type Owed } from "../queries/sliks.ts";
-import { importedRowsIn } from "../rx.ts";
+import { importedRowsIn } from "./imported.ts";
 
 /**
  * `dalbo sliks owed <agent>|--self` (slice-012d, Design 3): each direct request the agent has seen

@@ -23,7 +23,7 @@ import {
   writerRefusal,
 } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
-import { checkAndWrite } from "#src/commands/signed/signedCommand.ts";
+import { checkAndWrite, type CheckedWrite } from "#src/commands/signed/signedCommand.ts";
 import type { Signed } from "#src/commands/signing.ts";
 import type { WriteArgs } from "#src/commands/storeAccess.ts";
 
@@ -113,6 +113,27 @@ const labelled = (
   return why === null ? succeeded(slik.id) : refused(why, reference);
 };
 
+/** Its one row, made once its rules let it. */
+const labelling = (asked: LabelAsked): CheckedWrite<LabelKind, null, RowId, null> => ({
+  kinds: ["slikWritten", "slikAddressedTo", "rowLabelled"],
+  first: () => Promise.resolve(null),
+  check: ({ rows, who: { me } }) => Promise.resolve(labelled(rows, asked, me)),
+  make: async (aboutId, { at }) => {
+    const labelsBlob = await defaultLabelsBlob();
+    const fact = FACT.parse({
+      type: "rowLabelled",
+      atTime: at,
+      aboutKind: "slikWritten",
+      aboutId,
+      label: asked.label,
+      labelsBlob,
+      labelledAtEntry: false,
+      labelledBecause: asked.reason,
+    });
+    return { facts: [fact], extra: null };
+  },
+});
+
 /**
  * `dalbo label <slik> <label>` (slice-012c, Design 1 and 7): one `rowLabelled` on a message, by its
  * writer and number, after every rule its definition has: on the repo's list (`LABEL_UNKNOWN`), the
@@ -127,26 +148,6 @@ export const labelSlik = async (
   args: WriteArgs,
   asked: LabelAsked,
 ): Promise<CommandResult<Signed>> => {
-  const { label, reason } = asked;
-  const written = await checkAndWrite(ctx, from, args, {
-    kinds: ["slikWritten", "slikAddressedTo", "rowLabelled"],
-    first: () => Promise.resolve(null),
-    check: ({ rows, who: { me } }) => Promise.resolve(labelled(rows, asked, me)),
-    make: async (aboutId, { at }) => ({
-      facts: [
-        FACT.parse({
-          type: "rowLabelled",
-          atTime: at,
-          aboutKind: "slikWritten",
-          aboutId,
-          label,
-          labelsBlob: await defaultLabelsBlob(),
-          labelledAtEntry: false,
-          labelledBecause: reason,
-        }),
-      ],
-      extra: null,
-    }),
-  });
+  const written = await checkAndWrite(ctx, { from, args }, labelling(asked));
   return written.success ? succeeded(written.data.signed[0]) : written;
 };

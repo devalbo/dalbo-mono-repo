@@ -16,7 +16,8 @@ const PART = 2500;
 
 for (const author of AUTHORS) {
   const facts = await usualRowsOf(author, Number(rows));
-  const kept = [...(await withIds(facts, author))].map(([id, fact]) => ({ id, author, fact }));
+  const named = await withIds(facts, author);
+  const kept = [...named].map(([id, fact]) => ({ id, author, fact }));
   const filled = await withStore(
     nodeContext(process.env),
     filePathSchema.parse(workspace),

@@ -79,7 +79,7 @@ export const showChanged = async (
       first: () => runsWaiting(ctx, repoId),
       kinds: [...SLICE_KINDS, "commandRan"],
     });
-    const told = toldTo(ctx, runsOf(rows, first, repoId), agent, looks);
+    const told = toldTo(ctx, runsOf(rows, first, repoId))(agent, looks);
     return succeeded(changed(sliceRowsOf(rows, repoId), agent, told));
   });
   if (!read.success) return refuse(ctx, read.error);

@@ -10,7 +10,7 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { receipts, type Receipts } from "../queries/sliks.ts";
-import { importedOf, SLIK_KINDS } from "../rx.ts";
+import { importedOf, SLIK_KINDS } from "./imported.ts";
 import { boxFiles } from "./boxes.ts";
 import { POLL_LOOKS } from "../../poll/pollWords.ts";
 import { anyOf, lookedForBy, runsOf, runsWaiting, toldTo } from "./looks.ts";
@@ -69,7 +69,7 @@ export const RECEIPTS = recorded(
       });
       const imported = importedOf(rows, first.files);
       if (!imported.success) return imported;
-      const told = toldTo(ctx, runsOf(rows, first.waiting, repoId), agent, RECEIPTS_LOOKS);
+      const told = toldTo(ctx, runsOf(rows, first.waiting, repoId))(agent, RECEIPTS_LOOKS);
       return succeeded(receipts(imported.data, agent, told));
     });
     if (!read.success) return refuse(ctx, read.error);

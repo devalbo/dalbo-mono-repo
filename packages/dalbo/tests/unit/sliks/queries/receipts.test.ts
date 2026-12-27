@@ -19,7 +19,7 @@ describe("each reader's seen, response and answer (REC-01)", () => {
       labelled("A", "cl-rv1", "accepted", null, 2),
       ...ANSWER,
     );
-    expect(receipts(rows, VK7, toldFrom(null))).toEqual([
+    expect(receipts(rows, VK7, toldFrom(null))).toStrictEqual([
       {
         kind: "reader",
         number: 1,
@@ -33,15 +33,15 @@ describe("each reader's seen, response and answer (REC-01)", () => {
 
   it("gives nothing for a message no reader has done anything with, nor for another's messages", () => {
     const theirs = message("C", "cl-albo1", 1, 0, ["cl-rv1"]);
-    expect(receipts(rowsOf(REQUEST, theirs, seen("C", "cl-rv1", 1)), VK7, toldFrom(null))).toEqual(
-      [],
-    );
+    expect(
+      receipts(rowsOf(REQUEST, theirs, seen("C", "cl-rv1", 1)), VK7, toldFrom(null)),
+    ).toStrictEqual([]);
   });
 
   it("gives a reader once for each message of the agent's, oldest first", () => {
     const second = message("C", "cl-vk7", 2, 4, ["cl-albo1"]);
     const rows = rowsOf(second, REQUEST, seen("C", "cl-albo1", 5), seen("A", "cl-rv1", 6));
-    expect(receipts(rows, VK7, toldFrom(null)).map((line) => line.number)).toEqual([1, 2]);
+    expect(receipts(rows, VK7, toldFrom(null)).map((line) => line.number)).toStrictEqual([1, 2]);
   });
 });
 
@@ -57,7 +57,7 @@ describe("only what's new since the last look (REC-02)", () => {
   });
 
   it("gives nothing when all of it is before since", () => {
-    expect(receipts(rows, VK7, toldFrom(at(3)))).toEqual([]);
+    expect(receipts(rows, VK7, toldFrom(at(3)))).toStrictEqual([]);
   });
 
   it("gives a reader once its answer is new, though its seen and response aren't", () => {
@@ -70,7 +70,7 @@ describe("only what's new since the last look (REC-02)", () => {
 describe("a reader's other labels aren't news (Design 4)", () => {
   it("gives nothing new for a nit a reader puts on the message, its response unchanged", () => {
     const rows = rowsOf(REQUEST, seen("A", "cl-rv1", 1), labelled("A", "cl-rv1", "nit", null, 4));
-    expect(receipts(rows, VK7, toldFrom(at(2)))).toEqual([]);
+    expect(receipts(rows, VK7, toldFrom(at(2)))).toStrictEqual([]);
   });
 });
 
@@ -78,9 +78,9 @@ describe("a message superseded (REC-03)", () => {
   it("gives a line for a message the agent superseded, once, at or after since", () => {
     const newer = message("C", "cl-vk7", 2, 5, ["cl-rv1"], { request: true });
     const rows = rowsOf(REQUEST, newer, relates("C", "A", "supersedes", 5));
-    expect(receipts(rows, VK7, toldFrom(at(5)))).toEqual([
+    expect(receipts(rows, VK7, toldFrom(at(5)))).toStrictEqual([
       { kind: "superseded", number: 1, by: 2 },
     ]);
-    expect(receipts(rows, VK7, toldFrom(at(6)))).toEqual([]);
+    expect(receipts(rows, VK7, toldFrom(at(6)))).toStrictEqual([]);
   });
 });

@@ -70,12 +70,12 @@ describe("the stress README's table", () => {
     const cases = files.flatMap((file) => stressCasesIn(textOf(file)));
     expect(cases.length).toBeGreaterThan(0);
     const rows = stressRowsIn(textOf("README.md"));
-    expect(inOrder(rows)).toEqual(inOrder(cases));
+    expect(inOrder(rows)).toStrictEqual(inOrder(cases));
   });
 
   it("is read by its rows, and a file by its scenarios", () => {
-    expect(stressRowsIn(fileTextSchema.parse(README))).toEqual(CASES);
-    expect(stressCasesIn(fileTextSchema.parse(FEATURE))).toEqual(CASES);
+    expect(stressRowsIn(fileTextSchema.parse(README))).toStrictEqual(CASES);
+    expect(stressCasesIn(fileTextSchema.parse(FEATURE))).toStrictEqual(CASES);
   });
 
   it.each([
@@ -90,7 +90,7 @@ describe("the stress README's table", () => {
     ["other words", README.replace("both kept", "kept")],
   ])("isn't the files' with %s", (_name, readme) => {
     expect(readme).not.toBe(README);
-    expect(inOrder(stressRowsIn(fileTextSchema.parse(readme)))).not.toEqual(CASES);
+    expect(inOrder(stressRowsIn(fileTextSchema.parse(readme)))).not.toStrictEqual(CASES);
   });
 });
 

@@ -5,7 +5,7 @@ import { CHANGED_LOOKS } from "#src/cli/sliceCli.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { type HasBefore, runSigned } from "#src/commands/signed/signedCommand.ts";
 import type { MaybeSigned } from "#src/commands/signing.ts";
-import { shownNotMarked } from "#src/sliks/shownNotMarked.ts";
+import { marksFor, shownNotMarked } from "#src/sliks/marks.ts";
 import type { WriteArgs } from "#src/commands/storeAccess.ts";
 import type { SlikRows } from "#src/pages/sliks.ts";
 import { notYou } from "#src/sliks/agentAsked.ts";
@@ -23,7 +23,7 @@ import { boxFiles } from "#src/sliks/reads/boxes.ts";
 import { SLICE_KINDS, sliceRowsOf } from "#src/sliks/reads/changedCli.ts";
 import { runsOf, runsWaiting, toldTo } from "#src/sliks/reads/looks.ts";
 import { RECEIPTS_LOOKS } from "#src/sliks/reads/receiptsCli.ts";
-import { importedOf, marksFor, SLIK_KINDS } from "#src/sliks/rx.ts";
+import { importedOf, SLIK_KINDS } from "#src/sliks/reads/imported.ts";
 
 /**
  * `dalbo poll` (slice-012d, Design 7; slice-033c, Designs 7 to 10): the four queries through their interfaces alone, read
@@ -73,11 +73,12 @@ const polledOf = (
   if (!imported.success) return imported;
   const sliks = imported.data;
   const runs = runsOf(rows, first.waiting, repoId);
+  const told = toldTo(ctx, runs);
   return succeeded({
     fresh: newSliks(sliks, agent),
     owed: owed(sliks, agent),
-    receipts: receipts(sliks, agent, toldTo(ctx, runs, agent, RECEIPTS_LOOKS)),
-    changed: changed(sliceRowsOf(rows, repoId), agent, toldTo(ctx, runs, agent, CHANGED_LOOKS)),
+    receipts: receipts(sliks, agent, told(agent, RECEIPTS_LOOKS)),
+    changed: changed(sliceRowsOf(rows, repoId), agent, told(agent, CHANGED_LOOKS)),
     lastSeen: lastSeenOf(sliks, agent),
   });
 };
@@ -90,32 +91,39 @@ export const pollFor = (
   { agent, check }: { readonly agent: Agent; readonly check: boolean },
   show: (polled: Polled) => void,
 ): Promise<CommandResult<MaybeSigned<Polled>>> =>
-  runSigned(ctx, from, args, {
-    begins: "after-the-write-under-way",
-    kinds: POLL_KINDS,
-    first: async ({ root, repoId }): Promise<ReadFirst> => ({
-      files: await boxFiles(ctx, root),
-      waiting: await runsWaiting(ctx, repoId),
-    }),
-    before: (read) => {
-      const { me } = read.who;
-      if (agent !== me) return Promise.resolve(notYou("poll", agent, me));
-      const polled = polledOf(ctx, read, agent);
-      if (!polled.success) return Promise.resolve(polled);
-      show(polled.data);
-      return Promise.resolve(
-        succeeded(
-          check || polled.data.fresh.length === 0
-            ? { next: "done", answer: { facts: null, extra: polled.data } }
-            : { next: "hold", found: polled.data },
+  runSigned(
+    ctx,
+    { from, args },
+    {
+      begins: "after-the-write-under-way",
+      kinds: POLL_KINDS,
+      first: async ({ root, repoId }): Promise<ReadFirst> => {
+        const files = await boxFiles(ctx, root);
+        const waiting = await runsWaiting(ctx, repoId);
+        return { files, waiting };
+      },
+      before: (read) => {
+        const { me } = read.who;
+        if (agent !== me) return Promise.resolve(notYou("poll", agent, me));
+        const polled = polledOf(ctx, read, agent);
+        if (!polled.success) return Promise.resolve(polled);
+        show(polled.data);
+        return Promise.resolve(
+          succeeded(
+            check || polled.data.fresh.length === 0
+              ? { next: "done", answer: { facts: null, extra: polled.data } }
+              : { next: "hold", found: polled.data },
+          ),
+        );
+      },
+      decide: ({ rows, at, found }) =>
+        Promise.resolve(
+          succeeded({ facts: marksFor(agent, found.fresh, { rows, at }), extra: found }),
         ),
-      );
+      heldOff: (locked, { fresh }) =>
+        shownNotMarked(
+          locked,
+          fresh.map(({ id }) => id),
+        ),
     },
-    decide: ({ rows, at, found }) =>
-      Promise.resolve(succeeded({ facts: marksFor(agent, found.fresh, rows, at), extra: found })),
-    heldOff: (locked, { fresh }) =>
-      shownNotMarked(
-        locked,
-        fresh.map(({ id }) => id),
-      ),
-  });
+  );

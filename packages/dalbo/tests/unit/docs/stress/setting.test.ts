@@ -60,7 +60,7 @@ describe("the full store's setting", () => {
     const full = fullStoreIn(file);
 
     // Assert
-    expect(full).toEqual(FULL);
+    expect(full).toStrictEqual(FULL);
     expect(settingIn(file, undefined)).toBe(6);
   });
 
@@ -143,7 +143,7 @@ describe("the gate", () => {
 
   it("leaves one that needs every place alone", async () => {
     const moments = await through(6, [2, 6, 2, 2, 6, 1]);
-    expect(moments.filter((one) => one.includes(6))).toEqual([[6], [6]]);
+    expect(moments.filter((one) => one.includes(6))).toStrictEqual([[6], [6]]);
   });
 
   it("gives back the places of one that failed", async () => {

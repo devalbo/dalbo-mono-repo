@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   memoryStore,
-  readingCases,
+  READING_CASES,
   type Row,
   sliceAddedFact,
   stateSetFact,
@@ -16,8 +16,15 @@ import { type LookedAt, READINGS_BEFORE_THE_LOCK, readTogetherOver } from "#src/
 const ME = agentSchema.parse("agent-a");
 const KINDS: readonly FactType<DalboFacts>[] = ["sliceAdded", "sliceStateSet"];
 
+const freshlyOpened = () => Promise.resolve(memoryStore(FACTS, new Map(), ME));
 describe("a store in memory", () => {
-  readingCases(() => Promise.resolve(memoryStore(FACTS, new Map(), ME)));
+  it.each(READING_CASES)("$says", async ({ tried }) => {
+    // Arrange, Act
+    const { found, wanted } = await tried(freshlyOpened);
+
+    // Assert
+    expect(found).toStrictEqual(wanted);
+  });
 });
 
 type Doing = () => Promise<Written | null>;
@@ -29,20 +36,20 @@ interface Beside {
 }
 
 /** Rows read while others write: what's done before each look, by its place, and what's half written as it's asked. */
-const reading = ({ before = [], half = [] }: Beside) => {
+const reading = ({ before, half }: Beside) => {
   const rows = new Map<FactId, Row<DalboFacts>>();
   const store = memoryStore(FACTS, rows, ME);
   const did: ("look" | "half" | "lock")[] = [];
   const done = (what: (typeof did)[number]) => did.filter((one) => one === what).length;
   const lookedAt: LookedAt<DalboFacts> = {
     look: async () => {
-      await before[done("look")]?.();
+      await before?.[done("look")]?.();
       did.push("look");
       return store;
     },
     halfWritten: () => {
       did.push("half");
-      return Promise.resolve(half[done("half") - 1] ?? false);
+      return Promise.resolve(half?.[done("half") - 1] ?? false);
     },
     underTheLock: (body) => {
       did.push("lock");
@@ -67,7 +74,7 @@ describe("kinds read together", () => {
     // Assert
     expect(rows.list("sliceAdded")).toHaveLength(1);
     expect(rows.list("sliceStateSet")).toHaveLength(1);
-    expect(did).toEqual(["look", "half", "look"]);
+    expect(did).toStrictEqual(["look", "half", "look"]);
   });
 
   it("have a write that landed as they were read whole, once a third look finds no more", async () => {
@@ -79,7 +86,9 @@ describe("kinds read together", () => {
     const rows = await made.read();
 
     // Assert
-    expect([rows.list("sliceAdded").length, rows.list("sliceStateSet").length]).toEqual([1, 1]);
+    expect([rows.list("sliceAdded").length, rows.list("sliceStateSet").length]).toStrictEqual([
+      1, 1,
+    ]);
     expect(made.did.filter((one) => one === "look")).toHaveLength(READINGS_BEFORE_THE_LOCK);
     expect(made.did).not.toContain("lock");
   });
@@ -94,16 +103,16 @@ describe("kinds that aren't settled by two looks", () => {
     await read();
 
     // Assert
-    expect(did).toEqual(["look", "half", "look", "half", "look"]);
+    expect(did).toStrictEqual(["look", "half", "look", "half", "look"]);
   });
 
   it("are settled under the lock where something lands at every look, and have it all", async () => {
     // Arrange
-    const [two, three] = ["slice-002", "slice-003"].map((sliceId) => sliceAddedFact({ sliceId }));
-    const landing = [[SLICE], [two], [three]].map(
-      (facts): Doing =>
+    const others = ["slice-002", "slice-003"].map((sliceId) => sliceAddedFact({ sliceId }));
+    const landing = [SLICE, ...others].map(
+      (fact): Doing =>
         () =>
-          made.store.write(facts.flatMap((fact) => fact ?? [])),
+          made.store.write([fact]),
     );
     const made = reading({ before: landing });
 
@@ -130,7 +139,7 @@ describe("what's read together", () => {
     const rows = await made.read();
 
     // Assert
-    expect(rows.list("sliceAdded")).toEqual([]);
+    expect(rows.list("sliceAdded")).toStrictEqual([]);
     expect(rows.list("sliceStateSet")).toHaveLength(1);
   });
 

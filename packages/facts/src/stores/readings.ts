@@ -64,7 +64,10 @@ const readOf = <S extends FactSchemas<S>, T extends FactType<S>>(
 ): RowsRead<S, T> => ({
   list: (kind) => {
     const rows = held[kind];
-    if (rows === undefined) throw new Error(`can't happen: ${kind} wasn't among the kinds read`);
+    if (rows === undefined) {
+      // can't happen: a kind that wasn't named doesn't compile
+      throw new Error(`can't happen: ${kind} wasn't among the kinds read`);
+    }
     return rows;
   },
 });
@@ -87,7 +90,8 @@ export const rowsReadFrom = async <S extends FactSchemas<S>, T extends FactType<
   const held: { -readonly [K in T]?: Held<S, T>[K] } = {};
   await Promise.all(
     kinds.map(async (kind) => {
-      held[kind] = await listed(kind);
+      const rows = await listed(kind);
+      held[kind] = rows;
     }),
   );
   return readOf<S, T>(held);
@@ -105,9 +109,14 @@ export const addedSinceIn =
   <S extends FactSchemas<S>>(look: Look<S>): AddedSince<S> =>
   async (kind, known) => {
     const ids = await look.idsOf(kind);
-    if ([...known].some((id) => !ids.has(id))) return { is: "whole", rows: await look.list(kind) };
+    if ([...known].some((id) => !ids.has(id))) {
+      const whole = await look.list(kind);
+      return { is: "whole", rows: whole };
+    }
     const added = new Set([...ids].filter((id) => !known.has(id)));
-    return { is: "added", rows: added.size === 0 ? [] : await look.rowsOf(kind, added) };
+    if (added.size === 0) return { is: "added", rows: [] };
+    const rows = await look.rowsOf(kind, added);
+    return { is: "added", rows };
   };
 
 /** What was read, brought up to what's there now: a kind with nothing new keeps the very rows it had. */
@@ -133,24 +142,39 @@ export interface LookedAt<S extends FactSchemas<S>> {
   readonly underTheLock: <R>(body: (look: Look<S>) => Promise<R>) => Promise<R>;
 }
 
+/** One more look at what was had, and whether it's all of one moment: nothing new, and no write half there. */
+const lookedAgain = async <S extends FactSchemas<S>, T extends FactType<S>>(
+  { look, halfWritten }: Pick<LookedAt<S>, "look" | "halfWritten">,
+  kinds: readonly T[],
+  had: RowsRead<S, T>,
+) => {
+  const half = await halfWritten();
+  const again = await look();
+  const now = await broughtUp(kinds, had, addedSinceIn(again));
+  return { now, still: !half && kinds.every((kind) => now.list(kind) === had.list(kind)) };
+};
+
+/** How many looks there have been. */
+type Looked = typeof READINGS_BEFORE_THE_LOCK | 1 | 2;
+
+/** What was had, looked at again till nothing's new; or, not settled by the last look, what's new read under the lock. */
+const settledFrom =
+  <S extends FactSchemas<S>, T extends FactType<S>>(at: LookedAt<S>, kinds: readonly T[]) =>
+  async (had: RowsRead<S, T>, looked: Looked): Promise<RowsRead<S, T>> => {
+    if (looked === READINGS_BEFORE_THE_LOCK)
+      return at.underTheLock((held) => broughtUp(kinds, had, addedSinceIn(held)));
+    const { now, still } = await lookedAgain(at, kinds, had);
+    return still ? now : settledFrom(at, kinds)(now, looked === 1 ? 2 : READINGS_BEFORE_THE_LOCK);
+  };
+
 /**
  * `readTogether` for a store that has no transaction to read in: the rows, then what's been added, till there's nothing: that's what there
- * was at the moment between the last two looks, since rows are only added. Not settled by the last, what's new is read under the lock.
+ * was at the moment between the last two looks, since rows are only added.
  */
 export const readTogetherOver =
-  <S extends FactSchemas<S>>({ look, halfWritten, underTheLock }: LookedAt<S>): ReadTogether<S> =>
+  <S extends FactSchemas<S>>(at: LookedAt<S>): ReadTogether<S> =>
   async <T extends FactType<S>>(kinds: readonly T[]) => {
-    const settled = async (
-      had: RowsRead<S, T>,
-      looked: typeof READINGS_BEFORE_THE_LOCK | 1 | 2,
-    ): Promise<RowsRead<S, T>> => {
-      if (looked === READINGS_BEFORE_THE_LOCK)
-        return underTheLock((held) => broughtUp(kinds, had, addedSinceIn(held)));
-      const half = await halfWritten();
-      const now = await broughtUp(kinds, had, addedSinceIn(await look()));
-      const same = kinds.every((kind) => now.list(kind) === had.list(kind));
-      return same && !half ? now : settled(now, looked === 1 ? 2 : READINGS_BEFORE_THE_LOCK);
-    };
-    const first = await look();
-    return settled(await rowsReadFrom<S, T>(kinds, (kind) => first.list(kind)), 1);
+    const first = await at.look();
+    const rows = await rowsReadFrom<S, T>(kinds, (kind) => first.list(kind));
+    return settledFrom(at, kinds)(rows, 1);
   };

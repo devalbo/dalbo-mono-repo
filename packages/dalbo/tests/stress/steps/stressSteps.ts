@@ -110,8 +110,8 @@ When(
   },
 );
 
-Then("each time both are kept, each with a number of its own", noneFailed);
-Then("each time all four exit 0 and say nothing on stderr", noneFailed);
-Then("each time every command's record is kept", noneFailed);
-Then("each time every message is there once, with a number of its own", noneFailed);
-Then("each time nobody is refused", noneFailed);
+/** Each says what a try is judged by, and every try is judged by all of it. */
+Then(
+  /^each time (?:both are kept, each with a number of its own|all four exit 0 and say nothing on stderr|every command's record is kept|every message is there once, (?:with a number of its own|and nobody is refused)|nobody is refused)$/u,
+  noneFailed,
+);

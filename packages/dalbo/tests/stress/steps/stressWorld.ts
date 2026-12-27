@@ -59,6 +59,12 @@ export interface OneTry {
   readonly mostTogether: () => Count;
 }
 
+/** A command of the case's own beginning: it has to do what it says. */
+const done = async (...asked: Parameters<typeof bounded>): Promise<void> => {
+  const ran = await bounded(...asked);
+  if (ran.exit !== 0) throw new Error(`${ran.typed}: ${ran.stdout}${ran.stderr}`);
+};
+
 export class StressCase extends QuickPickleWorld {
   readonly set: StoreSet = storeSetNameSchema.parse(process.env["DALBO_STRESS_STORES"]);
   /** How many dalbos at one store together: `stress.ts` says it, as it says where the gate is. */
@@ -82,19 +88,17 @@ export class StressCase extends QuickPickleWorld {
   /** Makes it, by dalbo's own commands: each has to do what it says. */
   async startFrom(
     commands: readonly Typed[],
-    fill: (folder: FilePath) => Promise<void> = () => Promise.resolve(),
+    fill?: (folder: FilePath) => Promise<void>,
   ): Promise<void> {
     const folder = await freshWorkspace();
     const root = WITH_JSON.has(this.set) ? ["--root", rootOf(folder)] : [];
     const store = this.set === "all-together" ? "trio" : this.set;
     const init = ["init", "--store", store, ...root, "--author", "devalbo"];
     await this.held(1, async () => {
-      for (const args of [init, ...commands]) {
-        const ran = await bounded(folder, args, args === init ? null : NO_RELAY);
-        if (ran.exit !== 0) throw new Error(`${ran.typed}: ${ran.stdout}${ran.stderr}`);
-        // Once there is a store, and before the case's own messages.
-        if (args === init) await fill(folder);
-      }
+      await done(folder, init, null);
+      // Once there is a store, and before the case's own messages.
+      await fill?.(folder);
+      for (const args of commands) await done(folder, args, NO_RELAY);
     });
     this.startedFrom = folder;
   }

@@ -73,7 +73,8 @@ const ON_ALL = stressProjectSchema.parse("stress-on-all-together");
 const ON_EVOLU = stressProjectSchema.parse("stress-on-evolu-store");
 describe("what a case prints", () => {
   it("is nothing where no try failed", async () => {
-    expect(saidOf(STRESS_01, "evolu", ON_EVOLU, await trying(3, 1, () => RIGHT))).toBe("");
+    const outcome = await trying(3, 1, () => RIGHT);
+    expect(saidOf(STRESS_01, "evolu", ON_EVOLU, outcome)).toBe("");
   });
 
   it("is how many failed, the first one's faults and commands, and the line that begins with it", async () => {

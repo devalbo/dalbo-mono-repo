@@ -51,21 +51,24 @@ export const atOnce = async (
       setTimeout(resolve, pause);
     });
   }
-  return (await Promise.all(running)).flat();
+  const ran = await Promise.all(running);
+  return ran.flat();
 };
 
 const ofType = (rows: readonly Row[], type: keyof DalboFacts): readonly Row[] =>
   rows.filter((row) => row.type === type);
-const messageOf = (row: Row) => ({
-  by: row["writtenByAgent"],
-  words: row["slikText"],
-  number: row["slikNumber"],
+const messageOf = ({ writtenByAgent: by, slikText: words, slikNumber: number }: Row) => ({
+  by,
+  words,
+  number,
 });
 
 /** What was in the store every try starts from. */
 const before = new WeakMap<StressCase, HeldRows>();
 const beforeOf = async (world: StressCase): Promise<HeldRows> => {
-  const held = before.get(world) ?? (await heldIn(world.from, world.set));
+  const known = before.get(world);
+  if (known !== undefined) return known;
+  const held = await heldIn(world.from, world.set);
   before.set(world, held);
   return held;
 };
@@ -99,10 +102,11 @@ export const judged = async (
   world: StressCase,
   { folder, relayKept }: OneTry,
   ran: readonly Ran[],
-  { sends, more = [] }: Asked,
+  { sends, more }: Asked,
 ): Promise<Tried> => {
   const was = await beforeOf(world);
-  const added = newIn(await heldIn(folder, world.set), was);
+  const held = await heldIn(folder, world.set);
+  const added = newIn(held, was);
   const [first = []] = was.values();
   const stores = [...added].map(([store, rows]) => ({ store, rows }));
   const messages = sendsTriedSchema.parse({
@@ -118,7 +122,10 @@ export const judged = async (
     run: ran.length,
     kept: stores.map(({ store, rows }) => ({ store, records: ofType(rows, "commandRan").length })),
   });
-  const asked = [...sends.flatMap(({ by, words }) => keptBySending(by, words, TO)), ...more];
+  const asked = [
+    ...sends.flatMap(({ by, words }) => keptBySending(by, words, TO)),
+    ...(more ?? []),
+  ];
   return {
     ran,
     faults: [

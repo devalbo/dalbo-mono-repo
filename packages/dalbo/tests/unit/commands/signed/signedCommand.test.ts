@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { agentSchema } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { failed, succeeded } from "#src/commands/result.ts";
 import { checkAndWrite, type CheckedWrite } from "#src/commands/signed/signedCommand.ts";
 import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
@@ -9,8 +9,7 @@ import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts
 /** A command that refuses or writes, by the store's one call (slice-033c, Design 5): what's said of its write. */
 
 const ME = agentSchema.parse("clanker-d-albo-1");
-const IN_REPO = path("/repo/packages/p");
-const WRITE = { author: ME, relay: null };
+const RUN_IN = { from: path("/repo/packages/p"), args: { author: ME, relay: null } };
 const FACT = sliceAddedFact();
 
 const adding: CheckedWrite<"sliceAdded", null, null, null> = {
@@ -27,12 +26,14 @@ describe("a command that refuses or writes", () => {
     const signed = { fact: FACT, id: idOf(FACT, ME), into: ["sqlite", "evolu"] };
 
     // Act
-    const once = await checkAndWrite(ctx, IN_REPO, WRITE, adding);
-    const again = await checkAndWrite(ctx, IN_REPO, WRITE, adding);
+    const once = await checkAndWrite(ctx, RUN_IN, adding);
+    const again = await checkAndWrite(ctx, RUN_IN, adding);
 
     // Assert
-    expect(once).toEqual(succeeded({ signed: [{ ...signed, written: true }], extra: null }));
-    expect(again).toEqual(succeeded({ signed: [{ ...signed, written: false }], extra: null }));
+    expect(once).toStrictEqual(succeeded({ signed: [{ ...signed, written: true }], extra: null }));
+    expect(again).toStrictEqual(
+      succeeded({ signed: [{ ...signed, written: false }], extra: null }),
+    );
   });
 
   it("says a store's refusal of the write as a refusal, nothing kept", async () => {
@@ -40,7 +41,7 @@ describe("a command that refuses or writes", () => {
     const { ctx, rows } = fakeContext({ files: workspaceFiles(), failing: "evolu" });
 
     // Act
-    const refused = await checkAndWrite(ctx, IN_REPO, WRITE, adding);
+    const refused = await checkAndWrite(ctx, RUN_IN, adding);
 
     // Assert
     expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
@@ -53,16 +54,14 @@ describe("what a command that refuses or writes meets under the lock", () => {
     // Arrange
     const { ctx, rows } = fakeContext({ files: workspaceFiles() });
     const refusal = failed<null>("SLICE_NOT_FOUND", shownWords("gone since"));
-    const answers = [refusal, succeeded(null)];
+    const check = vi.fn<typeof adding.check>();
+    check.mockResolvedValueOnce(succeeded(null)).mockResolvedValueOnce(refusal);
 
     // Act
-    const refused = await checkAndWrite(ctx, IN_REPO, WRITE, {
-      ...adding,
-      check: () => Promise.resolve(answers.pop() ?? refusal),
-    });
+    const refused = await checkAndWrite(ctx, RUN_IN, { ...adding, check });
 
     // Assert
-    expect(refused).toEqual(refusal);
+    expect(refused).toStrictEqual(refusal);
     expect(rows.sqlite.size).toBe(0);
   });
 
@@ -71,7 +70,7 @@ describe("what a command that refuses or writes meets under the lock", () => {
     const { ctx } = fakeContext({ files: workspaceFiles() });
 
     // Act
-    const broken = checkAndWrite(ctx, IN_REPO, WRITE, {
+    const broken = checkAndWrite(ctx, RUN_IN, {
       ...adding,
       make: () => Promise.reject(new Error("a bug")),
     });

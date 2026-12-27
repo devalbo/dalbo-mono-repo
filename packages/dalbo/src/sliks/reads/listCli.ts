@@ -14,7 +14,7 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import type { Listed, SliksFilter } from "../queries/views.contract.ts";
 import { listed, namedSchema } from "../queries/views.ts";
-import { importedRowsIn } from "../rx.ts";
+import { importedRowsIn } from "./imported.ts";
 import { responseSaid } from "./owedCli.ts";
 
 /**

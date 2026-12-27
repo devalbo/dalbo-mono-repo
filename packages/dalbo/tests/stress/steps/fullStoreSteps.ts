@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileTextSchema } from "dalbo-facts";
-import { Given, Then, When } from "quickpickle";
+import { Given, When } from "quickpickle";
 import { whileBusy } from "#tests/stress/full/busy.ts";
 import { filled } from "#tests/stress/full/filled.ts";
 import { keptByPolling, locksRead, type LongestLocks } from "#tests/stress/judging/rowsKept.ts";
 import { type Count, fullStoreIn } from "#tests/stress/judging/setting.ts";
-import { atOnce, judged, noneFailed, sentBy, tryAll, txOf } from "./sendsTried.ts";
+import { atOnce, judged, sentBy, tryAll, txOf } from "./sendsTried.ts";
 import type { StressCase } from "./stressWorld.ts";
 
 /** STRESS-06's steps (slice-033c, Design 15): a store as full as a repo's gets, on a busy computer. */
@@ -52,7 +52,10 @@ When(
             [
               ...pollers.map((by) => ["poll", by, "--author", by]),
               ...sends.map((sent) => txOf(sent)),
-            ].map((args) => async () => [await one.run(args)]),
+            ].map((args) => async () => {
+              const each = await one.run(args);
+              return [each];
+            }),
           );
           const tried = await judged(world, one, ran, { sends, more });
           const usage = await one.run(["usage", "--locks", "--author", EARLIER]);
@@ -65,5 +68,3 @@ When(
     );
   },
 );
-
-Then("each time every message is there once, and nobody is refused", noneFailed);

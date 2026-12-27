@@ -15,7 +15,6 @@ import {
   STORE_FILES,
   realClock,
 } from "dalbo-facts";
-import type { EvoluDatabase } from "#src/evoluLook.ts";
 import type { OtherAuthors } from "#src/given.ts";
 import { memoryStore, type Row, wsAt, sliceAddedFact } from "dalbo-facts/shared-test";
 
@@ -23,7 +22,7 @@ import { memoryStore, type Row, wsAt, sliceAddedFact } from "dalbo-facts/shared-
 
 const VK7 = agentSchema.parse("cl-vk7");
 const RV1 = agentSchema.parse("cl-rv1");
-const databaseOf = (author: Agent): EvoluDatabase<DalboFacts> =>
+const databaseOf = (author: Agent) =>
   memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), author);
 
 /** Another author, there once told, whose open can be made to fail; what was opened and closed, kept. */

@@ -11,7 +11,7 @@ import { WHY } from "#src/recording/why.ts";
 import { boxFiles } from "#src/sliks/reads/boxes.ts";
 import { SLICE_KINDS, sliceRowsOf } from "#src/sliks/reads/changedCli.ts";
 import { runsOf, runsWaiting } from "#src/sliks/reads/looks.ts";
-import { importedOf, SLIK_KINDS } from "#src/sliks/rx.ts";
+import { importedOf, SLIK_KINDS } from "#src/sliks/reads/imported.ts";
 import { type ClankerFacts, clankerRowOf, clankersInOrder, clankersSince } from "./clankersMade.ts";
 import { clankersPrinted } from "./clankersPrinted.ts";
 
@@ -30,10 +30,11 @@ export const showClankers = async (
   const read = await withStore(ctx, cwd, args, async (store, { root, repoId }) => {
     const { rows, first } = await store.readOnly({
       begins: "now",
-      first: async () => ({
-        files: await boxFiles(ctx, root),
-        waiting: await runsWaiting(ctx, repoId),
-      }),
+      first: async () => {
+        const files = await boxFiles(ctx, root);
+        const waiting = await runsWaiting(ctx, repoId);
+        return { files, waiting };
+      },
       kinds: [...SLIK_KINDS, ...SLICE_KINDS, "commandRan", "slikHighlighted"],
     });
     const sliks = importedOf(rows, first.files);
