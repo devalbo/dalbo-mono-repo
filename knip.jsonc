@@ -36,6 +36,13 @@
       "entry": ["bin/**/*.ts!", "tests/**/*.ts"],
       "project": ["src/**/*.ts!", "bin/**/*.ts!", "shared-test/**/*.ts", "tests/**/*.ts"],
     },
+    "packages/dalbo": {
+      "vitest": { "config": ["vitest*.config.ts"] },
+      "entry": ["bin/**/*.ts!", "tests/**/*.ts"],
+      "project": ["src/**/*.ts!", "bin/**/*.ts!", "shared-test/**/*.ts", "tests/**/*.ts"],
+      // Its stores' packages import them, and a built dalbo, all in one file, finds them from here (slice-045d).
+      "ignoreDependencies": ["@evolu/common", "@evolu/nodejs", "drizzle-orm"],
+    },
     "packages/limits": {
       "vitest": { "config": ["vitest*.config.ts"] },
       // The plugin is loaded by its path, from the oxlint.json beside it.
