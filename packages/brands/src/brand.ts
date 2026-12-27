@@ -33,9 +33,6 @@ const brandNameOf = (raw: string): BrandName => {
   return raw;
 };
 
-/** The name of `V`'s brand: `BrandOf<UuidKey>` is `"UuidKey"`. */
-type BrandOf<V> = V extends z.$brand<infer N extends string> ? N : never;
-
 /**
  * `S`, branded `B`: still an `S` (its `.min`, `.optional`, `.extend`), its output `B`'s. Written as
  * zod's own `.brand<B>()` gives it, so a schema zod brands is one with no cast, even while `B` is
@@ -81,5 +78,5 @@ const familyBranded = <F extends string, S extends z.ZodType>(
   return schema.brand<F>();
 };
 
-export type { Branded, BrandOf, Brand, BrandedSchema, BrandName };
+export type { Branded, Brand, BrandedSchema, BrandName };
 export { branded, brandNameOf, defaultBranded, familyBranded, isBrandName };
