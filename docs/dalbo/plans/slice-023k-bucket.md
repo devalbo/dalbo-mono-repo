@@ -56,9 +56,10 @@ One slice, whole: a builder, and a reviewer who isn't the builder, who writes it
 
 2. **Every find is in one of the two, held or for later.** They're told apart by file and by where in it, as a line can have two.
 3. **The four are named in `lint-counts.approved.json`, under `measured`,** with their options, why, and devalbo's words. So adding one, or letting more by, is refused without `--raise --approved-by`, as anything measured is today. The second run's config is made from that list, so they can't differ.
+   **Each says what it's for later for,** `laterFor` (devalbo, 2026-12-27, the contract's fourth version): `scenario-style`, or `junk-drawer` with what's to be looked at. The first three are the one, `valid-expect` the other.
 4. **A smell can be put there whole,** in `code-smells.approved.json`. None is, as this lands. slice-051 puts `folder-reach` there, which is brought to devalbo with that slice.
 5. **`--json` has it beside the rule's own,** `for-later/eslint/new-cap`, with `needsApproval` false. So `counts:keep` and `counts:trend` have it with nothing changed in them, and the shape's `format` stays 1. A rule's own count is what's held.
-6. **`pnpm counts:for-later`** shows it, `--of <rule>` with each line. The two checks' last lines say how many are for later, and that command.
+6. **`pnpm counts:for-later`** shows it by what each is for, the junk drawer last, `--of <rule>` with each line. The two checks' last lines say how many are for later, and that command.
 7. **`pnpm lint-dailies` goes on as it is,** every find of every rule, so its trend isn't broken.
 8. **A rule comes out of the bucket** by its option being taken away. Its finds go back over the rows, which go up by devalbo's words. A line in the README says so, for whoever settles the style for scenario code (item 333).
 9. **A rule of the four with none held** is named in `atNone.ts` as any other, and is then an error with its option. `valid-expect` has one held today.
@@ -104,10 +105,11 @@ Asked for: `lint-counts` before and after, once. More than 2 s added is too slow
 
 ## Verification record
 
-| Step | Commit     | Verified by | Came back                                                                                                                                                                                                                                                  |
-| ---- | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `37802097` | cl-vk7      | `lint-counts` 10,583 held and 1,063 for later; the other static checks pass; of the unit tests 1,092 passed and one failed, which said a find without where it is in its file, mended since. The right code, then nine edits by hand, each as it should be |
-| 1, 2 | `15433db2` | cl-vk7      | `main` merged, with slice-023j. `pnpm check`: every static check passes, and every test; `lint`'s coverage is 97.6% of lines, where 100% is asked, since its new code's tests are the verification's. Fourteen more edits by hand, each as it should be    |
+| Step | Commit     | Verified by | Came back                                                                                                                                                                                                                                                                                                                     |
+| ---- | ---------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `37802097` | cl-vk7      | `lint-counts` 10,583 held and 1,063 for later; the other static checks pass; of the unit tests 1,092 passed and one failed, which said a find without where it is in its file, mended since. The right code, then nine edits by hand, each as it should be                                                                    |
+| 1, 2 | `15433db2` | cl-vk7      | `main` merged, with slice-023j. `pnpm check`: every static check passes, and every test; `lint`'s coverage is 97.6% of lines, where 100% is asked, since its new code's tests are the verification's. Fourteen more edits by hand, each as it should be                                                                       |
+| 5, 6 | `dcf0d0ad` | cl-vk7      | the halves joined at `31414f91`, `laterFor` built, and the bucket's unit tests: 1,148 pass, `lint`'s coverage 100%. The counts are as they were, 10,580 held and 1,063 for later. Five edits by hand to `laterFor` in the list, each refused. Of cl-rv1's 18 integration tests 15 fail, as their lists have no `laterFor` yet |
 
 ## What went differently from the plan, and why
 
