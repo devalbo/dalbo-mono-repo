@@ -54,9 +54,9 @@ describe("where a store is", () => {
     }
   });
 
-  it("keeps each store under a name based on dalbo's, the folder's own as dalbo-store, and the config's copy", () => {
+  it("keeps each store under a name based on dalbo's, the folder's own as dalbo-store and dalbo-pages, and the config's copy", () => {
     expect(
-      Object.values(STORE_FILES).filter((name) => !/^dalbo-(config|db|store)\b/u.test(name)),
+      Object.values(STORE_FILES).filter((name) => !/^dalbo-(config|db|pages|store)\b/u.test(name)),
     ).toEqual([]);
   });
 

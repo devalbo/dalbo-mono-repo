@@ -1,1 +1,4 @@
-{ "dalbosAtOnce": 6 }
+{
+  "dalbosAtOnce": 6,
+  "fullStore": { "rows": 60000, "dalbosAtOnce": 10, "tries": 20 }
+}

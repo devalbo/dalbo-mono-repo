@@ -74,6 +74,8 @@ const repoWith = ({ list, output, check = errorsBut(), git }: Repo) => {
         linted.push(paths);
         return output ?? printed(ONE, 1, DAILY_RULES.length);
       },
+      // As it is where nothing it's given is let by.
+      lintBy: (_root, _config, paths) => printed([], paths.length, 1),
       configAt: (_root, file) => (file === "oxlint.config.ts" ? check : DAILY),
       writeList: (_root, text) => {
         written.push(lintListSchema.parse(JSON.parse(text)));

@@ -10,7 +10,8 @@ import { endsWithin, turnsGone } from "../helpers/across/turns.ts";
  * P-ORDER (slice-033, its contract's cases 6 to 8, 14, 16 and 20; cl-rv1's verification): whatever order
  * lists, a command's `exclusive` and other writers' rows come in, a list gives every row landed before
  * it began, says `STORE_PARITY` only of a kind with a row truly missing, and ends. A row lands whole,
- * under the lock, so none is partway in while `exclusive` is held (C14).
+ * under the lock, so none is partway in while `exclusive` is held (C14). No list is made inside an `exclusive`: a command
+ * has no way to since slice-033c, whose Design 5 gives it the rows it decides by.
  */
 
 const KINDS = ["sliceAdded", "sliceStateSet", "sliceOwnerSet"] as const;
@@ -70,21 +71,15 @@ const judge = (
   expect(gave.filter((slice) => !landed[kind].includes(slice))).toEqual([]);
 };
 
-/** A command's own lists, one after another inside its `exclusive`. */
+/** A command's `exclusive`, held for a while; and a list as it's let go. */
 const bodyOver = async (
   random: Random,
   parity: Stores["parity"],
   listing: (kind: Kind) => Promise<Listed>,
-): Promise<readonly Listed[]> => {
+): Promise<Listed> => {
   await turnsGone(random.below(6));
-  return parity.exclusive(async () => {
-    const inside: Listed[] = [];
-    for (let each = random.below(3); each > 0; each -= 1) {
-      inside.push(await listing(pick(random)));
-      await turnsGone(random.below(4));
-    }
-    return inside;
-  });
+  await parity.exclusive(() => turnsGone(random.below(12)));
+  return listing(pick(random));
 };
 
 const story = async (random: Random): Promise<void> => {
@@ -113,7 +108,7 @@ const story = async (random: Random): Promise<void> => {
   const bodies = async (): Promise<readonly Listed[]> => {
     const all: Listed[] = [];
     for (let each = random.below(3); each > 0; each -= 1) {
-      all.push(...(await bodyOver(random, parity, listing)));
+      all.push(await bodyOver(random, parity, listing));
     }
     return all;
   };

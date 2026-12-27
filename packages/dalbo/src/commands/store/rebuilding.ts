@@ -25,8 +25,8 @@ import type { JudgedWhere } from "./judged.ts";
 import { notReviewed, notStarted, storeChanged } from "./rebuildRefusals.ts";
 import { differingOf, oldZipOf, sameBytes, type ZipRepo, zipFilesOf } from "./rebuildZips.ts";
 import { unreleasedRefusal } from "./refusals.ts";
-import { unreleasedOn } from "./released.ts";
-import { versionsOf } from "./reviewing.ts";
+import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
+import { versionsOf } from "#src/commands/store/migrating/reviewing.ts";
 
 /**
  * `facts migrate`'s second run, `DALBO_STORE=<store> facts migrate --reviewed <hash>` (slice-003a2a,

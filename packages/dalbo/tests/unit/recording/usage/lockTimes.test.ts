@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { timingOn } from "../../../../src/adapters/timings.ts";
 import { type DurationMs, durationMsSchema, isKnown } from "dalbo-facts";
 import { LOCK_MEASURES } from "../../../../src/recording/usage/lockTimings.contract.ts";
@@ -7,7 +8,7 @@ import { takenLocks } from "dalbo-facts/shared-test";
 
 /** A run's waits and holds, gathered (slice-033a). */
 
-const ms = (n: number): DurationMs => durationMsSchema.parse(n);
+const ms = (n: z.input<typeof durationMsSchema>): DurationMs => durationMsSchema.parse(n);
 
 describe("a run's lock times, gathered", () => {
   it("adds the waits up and keeps the longest hold (case 11)", () => {
@@ -58,7 +59,7 @@ describe("a run's lock times, gathered", () => {
 describe("the names a run's measures have", () => {
   it("are dalbo's own, taken whatever a repo's list says", () => {
     const names = Object.values(LOCK_MEASURES).flatMap((each) => Object.values(each));
-    expect(names).toHaveLength(6);
+    expect(names).toHaveLength(9);
     expect(names.map((name) => isKnown(name, [], "measures"))).toEqual(names.map(() => true));
     expect(isKnown("folder-lock-waited", [], "labels")).toBe(false);
     expect(isKnown("slices-list", [], "measures")).toBe(false);

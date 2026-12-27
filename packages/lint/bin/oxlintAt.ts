@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SmellsPorts } from "#src/codeSmells/command.ts";
 import { lintOutputSchema } from "#src/codeSmells/counts.ts";
@@ -28,7 +30,7 @@ export const lintAt: SmellsPorts["lintAt"] = (root, files) =>
   lintOutputSchema.parse(printedBy(root, "-c", CONFIG, "--format", "json", ...files));
 
 /** What lint-counts reads by oxlint: without `--type-aware` the rules that need types don't run, and nothing says so. */
-export const lintRatchetPorts: Pick<LintPorts, "lintAt" | "configAt"> = {
+export const lintRatchetPorts: Pick<LintPorts, "lintAt" | "lintBy" | "configAt"> = {
   lintAt: (root, files) =>
     lintOutputSchema.parse(
       printedBy(
@@ -41,6 +43,16 @@ export const lintRatchetPorts: Pick<LintPorts, "lintAt" | "configAt"> = {
         ...files,
       ),
     ),
+  lintBy: (root, config, files) => {
+    const folder = mkdtempSync(join(tmpdir(), "dalbo-lint-"));
+    const at = join(folder, "oxlint.json");
+    try {
+      writeFileSync(at, config);
+      return lintOutputSchema.parse(printedBy(root, "-c", at, "--format", "json", ...files));
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  },
   configAt: (root, config) =>
     configPrintedSchema.parse(printedBy(root, "-c", config, "--print-config")),
 };

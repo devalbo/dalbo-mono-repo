@@ -1,9 +1,4 @@
-import {
-  createOwnerWebSocketTransport,
-  createQueryBuilder,
-  RelayUrl,
-  type SharedOwner,
-} from "@evolu/common";
+import { createOwnerWebSocketTransport, RelayUrl, type SharedOwner } from "@evolu/common";
 import {
   type EvoluDeps,
   relaySyncStateToStatus,
@@ -11,34 +6,22 @@ import {
   syncStateToRelaySyncStates,
 } from "@evolu/common/local-first";
 import { appIn } from "./node/app.ts";
-import {
-  type AnyTables,
-  EVOLU_TABLES,
-  type EvoluTables,
-  type FactsEvolu,
-  fromEvolu,
-} from "./evoluTables.ts";
-import type { EvoluFolder } from "./node/files.ts";
+import { type AnyTables, EVOLU_TABLES, type EvoluTables, type FactsEvolu } from "./evoluTables.ts";
 import { madeWhole } from "./node/madeWhole.ts";
 import type { EvoluStoreGiven } from "./given.ts";
+import { type EvoluDatabase, lookOver } from "./evoluLook.ts";
 import { writerOver } from "./evoluWriter.ts";
 import {
-  type RelayAddress,
   type Agent,
   type DalboFacts,
   FACTS,
   type FactSchemas,
-  type FactTypeName,
-  factTypeNameSchema,
-  type FieldName,
-  fieldNameSchema,
-  parseStored,
   type IdOf,
   withIds,
   type RepoLists,
   checkFacts,
   checkKept,
-  type FactStore,
+  type KeptOf,
   writtenOf,
 } from "dalbo-facts";
 import { RelaySlow, type TimedWait, type Waited, waitFor } from "./waitFor.ts";
@@ -60,28 +43,6 @@ export const DALBO_EVOLU: EvoluSchema<DalboFacts> = { facts: FACTS, tables: EVOL
 
 /** How long a store waits for the relay before it reads, or before it closes after a write. */
 const SYNC_WAIT_MS = 5000;
-
-/**
- * The rows of the group's own facts in one table: not deleted, which dalbo never does anyway. Read from
- * the file each time, never Evolu's cache, which another process's write doesn't empty (slice-033, Design 4).
- */
-const rowsOf = (
-  evolu: FactsEvolu,
-  tables: AnyTables,
-  group: SharedOwner,
-  type: FactTypeName,
-  fields: readonly FieldName[],
-): Promise<readonly unknown[]> =>
-  evolu.loadQuery(
-    createQueryBuilder(tables)((db) =>
-      db
-        .selectFrom(type)
-        .select(["id", "author", ...fields])
-        .where("ownerId", "=", group.id)
-        .where("isDeleted", "is not", 1),
-    ),
-    { cache: false },
-  );
 
 /** This relay's status for the group: syncing, synced, unreachable, or failed. */
 const relayStatus = (
@@ -109,8 +70,9 @@ const connected = (
     .filter(({ transport }) => transport.label === url)
     .some(({ transport }) => transport.connection.type === "Open");
 
-const OFFLINE: ReadonlySet<string> = new Set(["Disconnected", "Error"]);
-const SETTLED: ReadonlySet<string> = new Set(["Synced", ...OFFLINE]);
+type Status = ReturnType<typeof relaySyncStateToStatus>["type"] | "";
+const OFFLINE: ReadonlySet<Status> = new Set<Status>(["Disconnected", "Error"]);
+const SETTLED: ReadonlySet<Status> = new Set<Status>(["Synced", ...OFFLINE]);
 
 /**
  * Asks Evolu to sync the group, then waits until the relay answers that it's synced, the relay
@@ -132,28 +94,15 @@ const syncedOver =
     return waiting;
   };
 
-export interface EvoluStoreOptions {
-  /** The store's folder: each author's database, their secrets and the group's. */
-  readonly folder: EvoluFolder;
-  readonly author: Agent;
-  /** The relay to sync through: `DALBO_RELAY`, but for tests. */
-  readonly relay: RelayAddress;
-  readonly syncWaitMs?: number;
-}
-
-/** Every fact of a type the group holds, parsed by its schema. */
-export const listerOver =
-  <S extends FactSchemas<S>>(
-    schema: EvoluSchema<S>,
-    evolu: FactsEvolu,
-    group: SharedOwner,
-  ): FactStore<S>["list"] =>
-  async (type) => {
-    const fields = schema.facts[type];
-    const names = Object.keys(fields.shape).map((raw) => fieldNameSchema.parse(raw));
-    const rows = await rowsOf(evolu, schema.tables, group, factTypeNameSchema.parse(type), names);
-    return rows.map((row) => parseStored(fields, fromEvolu(fields, row)));
-  };
+/** An author's database keeps only what they wrote. */
+const checkOwn = <S extends FactSchemas<S>>(rows: readonly KeptOf<S>[], author: Agent): void => {
+  const theirs = rows.find((row) => row.author !== author);
+  if (theirs !== undefined) {
+    throw new Error(
+      `${theirs.fact.type} ${theirs.id.slice(0, 8)} is ${theirs.author}'s: ${author}'s Evolu database keeps only their own rows`,
+    );
+  }
+};
 
 /**
  * The facts in Evolu. Each author is an Evolu app owner with a database of their own,
@@ -166,7 +115,7 @@ export const listerOver =
 export const openEvoluStore = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   options: EvoluStoreGiven,
-): Promise<FactStore<S>> => {
+): Promise<EvoluDatabase<S>> => {
   const { folder, author, clock, syncWaitMs: waitMs = SYNC_WAIT_MS } = options;
   const tables: AnyTables = schema.tables;
   await madeWhole(tables, { folder, author }, options.running);
@@ -197,18 +146,13 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
       return writtenOf(facts, added);
     },
     keep: async (rows) => {
-      const theirs = rows.find((row) => row.author !== author);
-      if (theirs !== undefined) {
-        throw new Error(
-          `${theirs.fact.type} ${theirs.id.slice(0, 8)} is ${theirs.author}'s: ${author}'s Evolu database keeps only their own rows`,
-        );
-      }
+      checkOwn(rows, author);
       checkKept(schema.facts, rows);
       const added = await writeFresh(new Map(rows.map(({ id, fact }) => [id, fact])));
       await synced();
       return writtenOf(rows, added);
     },
-    list: listerOver(schema, evolu, group),
+    ...lookOver(schema, evolu, group),
     exclusive: (body) => body(),
     [Symbol.asyncDispose]: () => opened.disposeAsync(),
   };

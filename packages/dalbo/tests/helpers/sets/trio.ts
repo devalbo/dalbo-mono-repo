@@ -15,7 +15,7 @@ import type { StoreSeen } from "../../../src/facts/layout/version.ts";
 import { jsonStorage } from "../jsonStores.ts";
 import { type JsonStorage, type MemoryFileOps } from "dalbo-store-json/shared-test";
 import { configOf, VERSION_1 } from "../storeConfigs.ts";
-import { heldOver, memoryStore, type Row } from "dalbo-facts/shared-test";
+import { heldOver, memoryStore, type MemoryStore, type Row } from "dalbo-facts/shared-test";
 
 /** `DevParityStore` over stores in memory, two or three of them (slice-003a3, Design 5 and chosen 1). */
 
@@ -79,7 +79,7 @@ export const trioOf = async ({
     exclusive: (body) => asked(atSqlite, () => held.exclusive(body)),
   };
   const alone = memoryStore(FACTS, evoluRows, AUTHOR, { ownRowsOnly: true });
-  const own: FactStore<DalboFacts> = {
+  const own: MemoryStore<DalboFacts> = {
     ...alone,
     write: (facts) => asked(atEvolu, () => alone.write(facts)),
     keep: (rows) => asked(atEvolu, () => alone.keep(rows)),

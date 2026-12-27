@@ -4,3 +4,5 @@
 # is written by people. Added 2026-12-15 (cl-ops1 msg 144: Design 1 said it was ignored, and nothing ignored it).
 store/journal.jsonl
 store/pages-stale.jsonl
+# Which rows' pages are still to be written, a file a write, taken away once they are (slice-033c, Design 13a). Added 2026-12-27, before it's built.
+store/pages-to-write/

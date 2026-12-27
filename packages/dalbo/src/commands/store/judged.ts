@@ -19,7 +19,7 @@ import {
   wrongRepo,
 } from "./refusals.ts";
 import { partwayIn } from "./rebuildRefusals.ts";
-import { unreleasedOn } from "./released.ts";
+import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import {
   type JudgedStore,
   type StoreVersion,

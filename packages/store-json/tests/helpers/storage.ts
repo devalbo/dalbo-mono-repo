@@ -2,6 +2,7 @@ import { FACTS } from "dalbo-facts";
 import {
   type FreshStorage,
   memoryLock,
+  memoryLockOf,
   NODE_TIMING,
   otherHere,
   type SharedStorage,
@@ -23,6 +24,7 @@ import { madeUp } from "./madeUp.ts";
 export const freshStorage: FreshStorage = () => {
   const files: MemoryFileOps["files"] = new Map();
   const lock = memoryLock();
+  const pagesLock = memoryLockOf("pages");
   const refusing: JsonStorage["refusing"] = new Set();
   const given = madeUp();
   const open: SharedStorage["open"] = (author, lockWait) => {
@@ -30,6 +32,7 @@ export const freshStorage: FreshStorage = () => {
     const ports = {
       ops,
       lock: lock.port,
+      pagesLock: pagesLock.port,
       timing: NODE_TIMING,
       lockWait,
       said: () => {},

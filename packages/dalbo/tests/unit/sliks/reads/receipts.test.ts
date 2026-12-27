@@ -9,7 +9,10 @@ import { rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
  */
 
 /** The same fake, its rows and files, its clock at `ms`. */
-const at = (fake: Fake, ms: number): Fake => ({ ...fake, ctx: { ...fake.ctx, now: () => ms } });
+const at = (fake: Fake, ms: 1000 | 2000 | 3000 | 4000 | 5000): Fake => ({
+  ...fake,
+  ctx: { ...fake.ctx, now: () => ms },
+});
 
 /** cl-vk7 sends cl-rv1 two requests; cl-rv1 takes them in at 1 s and answers one at 2 s. */
 const answered = async () => {
@@ -24,7 +27,7 @@ const answered = async () => {
   return at(fake, 3000);
 };
 
-const receipts = (fake: Fake, ...words: readonly string[]) =>
+const receipts = (fake: Fake, ...words: readonly ("cl-vk7" | "cl-rv1" | "--self" | "--author")[]) =>
   cli(fake, "sliks", "receipts", ...words);
 
 const NEWS = [
@@ -37,7 +40,7 @@ describe("sliks receipts", () => {
   it("each reader's seen, response and answer, and what the agent superseded", async () => {
     const fake = await answered();
     const printed = (await receipts(fake, "cl-vk7")).printed.join("\n");
-    expect(printed.split("\n").toSorted()).toEqual(NEWS.split("\n").toSorted());
+    expect(printed.split("\n").toSorted()).toStrictEqual(NEWS.split("\n").toSorted());
   });
 
   it("with --self, said first; run again, no news: the look kept as pending", async () => {
@@ -45,7 +48,7 @@ describe("sliks receipts", () => {
     expect((await receipts(fake, "--self")).printed[0]).toBe(
       "--self is cl-vk7, from DALBO_CLANKER",
     );
-    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).toEqual([
+    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).toStrictEqual([
       "no news on what you sent",
     ]);
   });
@@ -54,7 +57,7 @@ describe("sliks receipts", () => {
     const fake = await answered();
     await receipts(fake, "cl-vk7");
     await tx(at(fake, 4000), "a note", "--to", "nobody");
-    expect((await receipts(at(fake, 5000), "cl-vk7")).printed).toEqual([
+    expect((await receipts(at(fake, 5000), "cl-vk7")).printed).toStrictEqual([
       "no news on what you sent",
     ]);
   });
@@ -67,7 +70,7 @@ describe("sliks receipts, what's a look (SINCE-01, SINCE-02)", () => {
       { ...fake, ctx: { ...fake.ctx, env: { ...fake.ctx.env, clanker: null } } },
       "--self",
     );
-    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toEqual([
+    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toStrictEqual([
       "no news on what you sent",
     ]);
   });
@@ -76,7 +79,7 @@ describe("sliks receipts, what's a look (SINCE-01, SINCE-02)", () => {
     const fake = await answered();
     await receipts(fake, "cl-vk7", "--author", "cl-rv1");
     await receipts(fake, "cl-rv1");
-    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toEqual([
+    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toStrictEqual([
       "no news on what you sent",
     ]);
   });
@@ -86,15 +89,19 @@ describe("sliks receipts, what's a look (SINCE-01, SINCE-02)", () => {
     await receipts(fake, "cl-vk7");
     const [file, lines = ""] = [...fake.files].find(([path]) => path.includes("pending")) ?? [];
     fake.files.set(String(file), lines.replaceAll(/"repoId":"\w+"/gu, '"repoId":"ffffffffffff"'));
-    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toEqual([
+    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toStrictEqual([
       "no news on what you sent",
     ]);
   });
 
-  it("a look at an exact time shows what's at that time (SINCE-03)", async () => {
+  it("what's timed as a look begins is told by the next, and by it alone (SINCE-03)", async () => {
     const fake = await answered();
     await receipts(fake, "cl-vk7");
     await cli(fake, "label", "cl-vk7/3", "accepted", "--author", "cl-rv1");
-    expect((await receipts(fake, "cl-vk7")).printed[0]).toMatch(/your 3/u);
+    // timed as this look begins: the next one's to tell, and told once (slice-033c, Design 7)
+    const asItWas = await receipts(fake, "cl-vk7");
+    const next = await receipts(at(fake, 4000), "cl-vk7");
+    expect(asItWas.printed).toStrictEqual(["no news on what you sent"]);
+    expect(next.printed[0]).toMatch(/your 3/u);
   });
 });

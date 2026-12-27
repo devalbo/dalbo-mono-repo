@@ -1,6 +1,7 @@
 import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import { describe, expect, it } from "vitest";
-import { serveRelay, storeWhereOf, withStore, writeTo } from "../../../src/commands/storeAccess.ts";
+import { serveRelay, storeWhereOf, withStore } from "../../../src/commands/storeAccess.ts";
+import { writeSigned } from "#src/commands/signed/signedCommand.ts";
 import { succeeded } from "../../../src/commands/result.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema, agentSchema } from "dalbo-facts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
@@ -84,10 +85,7 @@ describe("withStore (slice-002a2, Design 1)", () => {
 describe("withStore: stores that differ", () => {
   it("refuses stores that differ, naming each fact and where it's missing, then facts copy", async () => {
     const fake = inWorkspace();
-    await withStore(fake.ctx, IN_REPO, WRITE, async (store) => {
-      await store.write([sliceAddedFact()]);
-      return succeeded(null);
-    });
+    await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [sliceAddedFact()]);
     fake.rows.evolu.clear();
     const listed = await withStore(fake.ctx, IN_REPO, WRITE, async (store) =>
       succeeded(await store.list("sliceAdded")),
@@ -156,14 +154,14 @@ describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002
   });
 });
 
-describe("writeTo", () => {
+describe("a write a store refuses", () => {
   it.each(["sqlite", "evolu"] as const)(
     "names %s when it fails under parity, keeping none in either, and says run it again (V10)",
     async (failing) => {
       const fake = inWorkspace({ failing });
-      const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
-        writeTo(store, [sliceAddedFact()], asMe),
-      );
+      const result = await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [
+        sliceAddedFact(),
+      ]);
       expect(plainResult(result)).toEqual({
         success: false,
         error: {
@@ -177,9 +175,7 @@ describe("writeTo", () => {
 
   it("says copying completes a write Evolu holds, SQLite's COMMIT having failed after it", async () => {
     const fake = inWorkspace({ failingCommit: true });
-    const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
-      writeTo(store, [sliceAddedFact()], asMe),
-    );
+    const result = await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [sliceAddedFact()]);
     expect(plainResult(result)).toEqual({
       success: false,
       error: {

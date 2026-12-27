@@ -1,10 +1,10 @@
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { evoluFolderSchema } from "../../src/node/files.ts";
-import { otherAuthorsIn } from "../../src/otherAuthors.ts";
-import { everyEvoluStore } from "../../src/evoluReader.ts";
-import { DALBO_EVOLU, openEvoluStore } from "../../src/evoluStore.ts";
+import { evoluFolderSchema } from "#src/node/files.ts";
+import { otherAuthorsIn } from "#src/otherAuthors.ts";
+import { everyEvoluStore } from "#src/evoluReader.ts";
+import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
 import {
   relayAddressSchema,
   type DalboFacts,
@@ -12,24 +12,23 @@ import {
   FACTS,
   type Agent,
   agentSchema,
-  type FactStore,
   STORE_FILES,
   realClock,
 } from "dalbo-facts";
-import type { OtherAuthors } from "../../src/given.ts";
+import type { OtherAuthors } from "#src/given.ts";
 import { memoryStore, type Row, wsAt, sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** The other authors' databases, looked for at each list (slice-033, Design 4; cases 4, 5 and 15). */
 
 const VK7 = agentSchema.parse("cl-vk7");
 const RV1 = agentSchema.parse("cl-rv1");
-const databaseOf = (author: Agent): FactStore<DalboFacts> =>
+const databaseOf = (author: Agent) =>
   memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), author);
 
 /** Another author, there once told, whose open can be made to fail; what was opened and closed, kept. */
 const arriving = () => {
   const theirs = databaseOf(RV1);
-  const log: string[] = [];
+  const log: `${"opened" | "closed"} ${Agent}`[] = [];
   const is = { there: false, fails: false };
   const others: OtherAuthors = {
     now: () => Promise.resolve(is.there ? [RV1] : []),

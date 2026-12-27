@@ -1,16 +1,10 @@
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
-import {
-  type Clock,
-  type DurationMs,
-  durationMsSchema,
-  type MeasureValue,
-  type LockHold,
-} from "dalbo-facts";
+import { type Clock, type DurationMs, durationMsSchema, type MeasureValue } from "dalbo-facts";
 import type { FileOps } from "../fileOps.ts";
 import type { JsonFiles } from "../jsonFiles.ts";
 import type { PagePath } from "./pagesOfRows.ts";
-import type { PagesFound, RenderPorts } from "./pagesWritten.ts";
+import type { PagesFound, PagesHold, RenderPorts } from "./pagesWritten.ts";
 
 /** How a render of every page shares the folder's lock: slice-033b's contract, the render's part. */
 
@@ -33,7 +27,8 @@ export type StillCurrent = () => Promise<void>;
 
 /** What a render that lets go is given: the lock to take as often as it needs, and the time. */
 export interface SharedRenderPorts extends RenderPorts {
-  readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
+  /** The pages' lock and then the store's, had together and let go together (slice-033c, Design 13a). */
+  readonly locking: <R>(body: (holding: PagesHold) => Promise<R>) => Promise<R>;
   readonly clock: Clock;
   /** Null when the caller holds the lock already, as `facts import` does: every page in one go, no pause. */
   readonly sharing: RenderSharing | null;
@@ -69,9 +64,11 @@ export type EveryPageShared = (
   check: boolean,
 ) => Promise<PagesFound>;
 
+/** Pages done with, by whoever has the pages' lock. */
+export interface Settled {
+  readonly holding: PagesHold;
+  readonly written: readonly PagePath[];
+  readonly refused: readonly PagePath[];
+}
 /** The names of `written`, those written or found right already, taken out of the stale list, and `refused` put in, the list read again. Under the lock. */
-export type StaleSettled = (
-  ops: FileOps,
-  files: JsonFiles,
-  settled: { readonly written: readonly PagePath[]; readonly refused: readonly PagePath[] },
-) => Promise<void>;
+export type StaleSettled = (ops: FileOps, files: JsonFiles, settled: Settled) => Promise<void>;

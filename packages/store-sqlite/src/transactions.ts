@@ -1,6 +1,8 @@
-import { CommitFailed, type LockWaitMs, type LockTiming } from "dalbo-facts";
-import { type SqliteConnection, writeLocked } from "./sqliteFile.ts";
-import type { SqliteFile } from "./sqliteStore.ts";
+import { CommitFailed, type FactSchemas, type LockWaitMs, type LockTiming } from "dalbo-facts";
+import { drizzle } from "drizzle-orm/node-sqlite";
+import { migrate } from "drizzle-orm/node-sqlite/migrator";
+import { lockedWhenBusy, type SqliteConnection, writeLocked } from "./sqliteFile.ts";
+import type { SqliteFile, SqliteSchema } from "./sqliteStore.ts";
 
 /** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */
 const SAVEPOINT = "dalbo_write";
@@ -78,3 +80,21 @@ export const transactionsOn = (
     }
   },
 });
+
+/** Which file, and what its lock is waited for by. */
+interface Waited {
+  readonly file: SqliteFile;
+  readonly waitMs: LockWaitMs;
+  readonly timing: LockTiming;
+}
+
+/** The schema's migrations run on the file, one held off refused as any lock's is, and any failure said in SQLite's words. */
+export const migrated = <S extends FactSchemas<S>>(
+  client: SqliteConnection,
+  { migrations }: SqliteSchema<S>,
+  { file, waitMs, timing }: Waited,
+): void => {
+  lockedWhenBusy(file, waitMs, timing, () => {
+    migrate(drizzle({ client }), { migrationsFolder: migrations });
+  });
+};

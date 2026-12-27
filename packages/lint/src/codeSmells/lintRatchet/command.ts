@@ -5,16 +5,12 @@ import {
   type FileText,
   fileTextSchema,
   type FolderPath,
-  packagesIn,
   type PortsAt,
   readJson,
-  type RepoPath,
   unable,
 } from "dalbo-limits";
 import { type Argv, type Asked, askedOf, usageOf } from "#src/codeSmells/asked.ts";
-import { HELD, type LintOutput, packageOf } from "#src/codeSmells/counts.ts";
-import { partOf } from "#src/codeSmells/rules/smells.ts";
-import { findsIn } from "#src/lintCounts/lintCounts.ts";
+import { alsoLater } from "#src/codeSmells/bucket/said.ts";
 import {
   LINT_LIST_FILE,
   lintJudged,
@@ -24,14 +20,8 @@ import {
   lintSiteCounts,
   unheldLines,
 } from "./judged.ts";
-import {
-  type LintList,
-  lintListSchema,
-  type LintNow,
-  type LintSite,
-  lintSiteSchema,
-} from "./lintRatchet.contract.ts";
-import { type ConfigPrinted, errorsIn, measuredIn } from "./measured.ts";
+import { type LintList, lintListSchema } from "./lintRatchet.contract.ts";
+import { looked, type Looked, type LookPorts } from "./looked.ts";
 
 /**
  * lint-counts, `node packages/lint/bin/lintRatchet.ts` (slice-023b1): oxlint by the dailies' config over every package's TypeScript, each
@@ -41,52 +31,10 @@ import { type ConfigPrinted, errorsIn, measuredIn } from "./measured.ts";
 
 export const LINT_USAGE = usageOf("lintRatchet.ts");
 
-export interface LintPorts {
+export interface LintPorts extends LookPorts {
   readonly portsAt: PortsAt;
-  /** What oxlint prints of `files` at a root, by the dailies' config there. */
-  readonly lintAt: (root: FolderPath, files: readonly RepoPath[]) => LintOutput;
-  /** One of the root's configs, as oxlint reads it. */
-  readonly configAt: (
-    root: FolderPath,
-    config: "oxlint.config.ts" | "oxlint.dailies.config.ts",
-  ) => ConfigPrinted;
   readonly writeList: (root: FolderPath, text: FileText) => void;
 }
-
-/** Everything found, and what it was found by. */
-interface Looked {
-  readonly sites: readonly LintSite[];
-  readonly now: LintNow;
-}
-
-/** Each file is named, so no `.eslintignore` or the like takes a folder out unseen: given a folder, oxlint reads those too. */
-const looked = (
-  { lintAt, configAt }: LintPorts,
-  root: FolderPath,
-  paths: readonly RepoPath[],
-): Looked => {
-  const files = paths.filter((path) => path.startsWith("packages/") && HELD.test(path));
-  const packages = packagesIn(paths);
-  const daily = configAt(root, "oxlint.dailies.config.ts");
-  const sites = findsIn(lintAt(root, files))
-    .filter(({ mark }) => mark === "design")
-    .map(({ rule, file, line }) =>
-      lintSiteSchema.parse({
-        rule,
-        package: packageOf(file, packages),
-        part: partOf(file),
-        file,
-        line,
-      }),
-    );
-  return {
-    sites,
-    now: {
-      measured: measuredIn(daily),
-      errors: errorsIn(configAt(root, "oxlint.config.ts"), daily),
-    },
-  };
-};
 
 /** The list written at today's counts, or what would have to rise or be measured otherwise. */
 const broughtToday = (
@@ -151,7 +99,8 @@ export const lintRatchetRun = (argv: Argv, ports: LintPorts): CheckReport => {
     return unable([shownWords(`✗ ${list.why}`)]);
   try {
     const found = looked(ports, asked.root, paths);
-    return answered(asked, found, list.kind === "unusable" ? null : list.value, ports);
+    const report = answered(asked, found, list.kind === "unusable" ? null : list.value, ports);
+    return alsoLater(asked, report, found.later);
   } catch (error) {
     return unable(couldntLook(shownWords(String(error))));
   }

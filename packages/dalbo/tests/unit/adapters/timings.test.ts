@@ -154,6 +154,39 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
   });
 });
 
+describe("dalbo's own timings of a command's two readings (slice-033c)", () => {
+  it("times SQLite's kinds read together, and what's been added since", async () => {
+    // Arrange
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const sqlite = await facts.openSqlite(JUDGED, agentSchema.parse("agent-a"));
+
+    // Act
+    const read = await sqlite.readTogether(["sliceAdded"]);
+    const since = await sqlite.exclusive(() => sqlite.addedSince("sliceAdded", new Set()));
+
+    // Assert
+    expect([read.list("sliceAdded"), since.rows]).toStrictEqual([[], []]);
+    expect(timing.timings.report()).toMatch(
+      /\n {2}sqlite readTogether {2}2\.0\n {2}sqlite addedSince sliceAdded {2}2\.0$/u,
+    );
+  });
+
+  it("passes on the wait for a write under way, with no line of its own", async () => {
+    // Arrange
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const sqlite = await facts.openSqlite(JUDGED, agentSchema.parse("agent-a"));
+
+    // Act
+    const waited = sqlite.writeUnderWayEnds();
+
+    // Assert
+    await expect(waited).resolves.toBeUndefined();
+    expect(timing.timings.report()).not.toMatch(/writeUnderWay/u);
+  });
+});
+
 describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a3)", () => {
   it("times its open, its writes under the hold, not the lock's, and its every page", async () => {
     const timing = timingOn(stepping());

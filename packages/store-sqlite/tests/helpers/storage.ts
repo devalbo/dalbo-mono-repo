@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { TEN_SECONDS } from "dalbo-facts";
+import { type FilePath, filePathSchema, TEN_SECONDS } from "dalbo-facts";
 import {
   type FreshStorage,
   NODE_TIMING,
@@ -15,15 +15,16 @@ import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "../../src/sqlite
 
 /** The store in `folder`, opened: what the test and the other dalbo beside it both do. */
 export const openIn =
-  (folder: string): SharedStorage["open"] =>
+  (folder: FilePath): SharedStorage["open"] =>
   (author, lockWait) =>
     Promise.resolve(openSqliteStore(DALBO_SQLITE, sqliteIn(folder), author, lockWait, NODE_TIMING));
 
 /** Made in a folder of its own, the other dalbo a process of its own: SQLite's wait stops who waits. */
 export const freshStorage: FreshStorage = () => {
-  const folder = tempFolder("dalbo-sqlite-");
+  const folder = filePathSchema.parse(tempFolder("dalbo-sqlite-"));
   makeSqliteStore(DALBO_SQLITE, sqliteIn(folder), TEN_SECONDS, NODE_TIMING);
-  const other = otherRunning(join(import.meta.dirname, "otherDalbo.ts"), folder);
+  const main = filePathSchema.parse(join(import.meta.dirname, "otherDalbo.ts"));
+  const other = otherRunning(main, folder);
   return Promise.resolve({
     open: openIn(folder),
     other,

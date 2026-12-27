@@ -1,11 +1,18 @@
 import type { EveryPageShared, SharedRenderPorts, TurnNext } from "./sharing.ts";
-import type { PageMade, PagePath, PageRow, PagesOfRows } from "./pagesOfRows.ts";
+import type { HeldRow, PageMade, PagePath, PagesOfRows } from "./pagesOfRows.ts";
 import { type MeasureValue, measureValueSchema, msSince, FACTS } from "dalbo-facts";
 import type { JsonFiles } from "../jsonFiles.ts";
 import { type LogTexts, logTexts, readIn, readLogs, sameTexts } from "../jsonRead.ts";
 import { replayJournal } from "../jsonWrite.ts";
 import { nextOfTurn } from "./nextOfTurn.ts";
-import { pageAt, type PageFound, type PagesFound, written } from "./pagesWritten.ts";
+import {
+  pageAt,
+  type PageFound,
+  type PagesFound,
+  type PagesHold,
+  written,
+} from "./pagesWritten.ts";
+import { leftNames, seenTo } from "./leftToPage.ts";
 import { staleIn, staleSettled } from "./staleNames.ts";
 
 export { nextOfTurn } from "./nextOfTurn.ts";
@@ -36,7 +43,7 @@ export const rowsOf = (
   { said }: Pick<SharedRenderPorts, "said">,
   files: JsonFiles,
   texts: LogTexts,
-): readonly PageRow[] =>
+): readonly HeldRow[] =>
   readIn(files, FACTS, texts, said).rows.map(({ type, stored }) => ({ type, ...stored }));
 
 /** A render under way: what it goes through, and each page it has written or been refused. */
@@ -104,14 +111,20 @@ interface TurnDone {
   readonly again: boolean;
 }
 
+/** A turn: what's to do, had with the pages' lock and the store's. */
+interface Turn {
+  readonly holding: PagesHold;
+  readonly toDo: ToDo;
+  readonly emptyTurns: MeasureValue;
+}
+
 /** Under the lock, the logs the same as the pages were made from: pages written till the turn's to end, then named. */
 const pagesOfTurn = async (
   render: Rendering,
-  toDo: ToDo,
-  emptyTurns: MeasureValue,
+  { holding, toDo, emptyTurns }: Turn,
 ): Promise<TurnDone> => {
   const { ports, files, settled } = render;
-  const { ops, clock, sharing, said } = ports;
+  const { ops, clock, sharing } = ports;
   const [first] = toDo.left;
   const folder = first === undefined ? "" : folderOf(first.page);
   const wrote: PagePath[] = [];
@@ -132,23 +145,20 @@ const pagesOfTurn = async (
   const onto = (): PageMade | undefined => inFolder(left, folder)[0] ?? left[0];
   for (let page = onto(); page !== undefined && next() === "write a page"; page = onto()) {
     from ??= clock.now();
-    const done = await written(ports, files, page, said);
+    const done = await written({ ...ports, holding }, files, page);
     (done ? wrote : refused).push(page.page);
     settled.set(page.page, done ? "written" : "stale");
     left = left.filter((each) => !settled.has(each.page));
   }
-  await staleSettled(ops, files, { written: [...wrote, ...toDo.right], refused });
+  await staleSettled(ops, files, { holding, written: [...wrote, ...toDo.right], refused });
   return { wrote: counted(wrote), toDo: { ...toDo, left, right: [] }, again: false };
 };
 
 /** One turn, under the lock: the logs looked at again, and pages written only while they're as they were. */
-const turnTaken = async (
-  render: Rendering,
-  toDo: ToDo,
-  emptyTurns: MeasureValue,
-): Promise<TurnDone> => {
+const turnTaken = async (render: Rendering, turn: Turn): Promise<TurnDone> => {
+  const { toDo, emptyTurns } = turn;
   const texts = await textsHeld(render.ports, render.files);
-  if (sameTexts(texts, toDo.texts)) return pagesOfTurn(render, toDo, emptyTurns);
+  if (sameTexts(texts, toDo.texts)) return pagesOfTurn(render, turn);
   const next = nextOfTurn(
     {
       logsChanged: true,
@@ -159,9 +169,9 @@ const turnTaken = async (
     },
     render.ports.sharing,
   );
-  return next === "make them held"
-    ? pagesOfTurn(render, await toDoFrom(render, texts), emptyTurns)
-    : { wrote: NONE, toDo: { ...toDo, texts }, again: true };
+  if (next !== "make them held") return { wrote: NONE, toDo: { ...toDo, texts }, again: true };
+  const made = await toDoFrom(render, texts);
+  return pagesOfTurn(render, { ...turn, toDo: made });
 };
 
 /** What a render came to: what it found, and the pages the logs it last read make, for a staging after it. */
@@ -174,16 +184,22 @@ export interface RenderDone {
 const writtenInTurns = async (render: Rendering): Promise<RenderDone> => {
   const { ports, files, settled, messagePages } = render;
   const { sharing, clock, locking } = ports;
-  let toDo = await toDoFrom(render, await locking(() => textsHeld(ports, files)));
+  // What's left by then is on the pages made from these logs, or later ones: seen to, once they're written (slice-033c, Design 13a).
+  const { texts, left } = await locking(async () => {
+    const read = await textsHeld(ports, files);
+    const names = await leftNames(ports.ops, files);
+    return { texts: read, left: names };
+  });
+  let toDo = await toDoFrom(render, texts);
   let emptyTurns = NONE;
   while (toDo.left.length > 0 || toDo.right.length > 0) {
-    const from = toDo;
-    const empty = emptyTurns;
-    const turn = await locking(() => turnTaken(render, from, empty));
+    const from = { toDo, emptyTurns };
+    const turn = await locking((holding) => turnTaken(render, { ...from, holding }));
     emptyTurns = turn.wrote === 0 ? measureValueSchema.parse(emptyTurns + 1) : NONE;
     toDo = turn.again ? await toDoFrom(render, turn.toDo.texts) : turn.toDo;
     if (!turn.again && toDo.left.length > 0 && sharing !== null) await clock.sleep(sharing.pause);
   }
+  await seenTo(ports.ops, files, left);
   const pages = toDo.pages.map((page) => ({ page, found: settled.get(page) ?? "current" }));
   return { found: { pages, messagePages }, made: toDo };
 };

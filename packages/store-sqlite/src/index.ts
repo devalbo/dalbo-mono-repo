@@ -7,7 +7,7 @@ export {
   type MakeSqliteStoreTimed,
   type OpenSqliteStoreTimed,
 } from "./given.ts";
-export { nodeLock } from "./nodeLock.ts";
+export { nodeLock, nodePagesLock } from "./nodeLock.ts";
 export { type MigrationsUrl, migrationsUrlSchema } from "./openableSqlite.ts";
 export {
   errcodeOf,

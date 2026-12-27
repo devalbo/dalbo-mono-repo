@@ -1,4 +1,5 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
+import type { FileText } from "dalbo-facts";
 import { parseGherkin } from "quickpickle";
 import { z } from "zod";
 import { stressIdSchema, triesSchema } from "./daily.contract.ts";
@@ -10,10 +11,12 @@ import { stressIdSchema, triesSchema } from "./daily.contract.ts";
 
 /** As many tries as the writer takes steps, counted when it's run. */
 const STEP_EACH = "a step each";
+/** As many as `stress.json` says, for the case with a setting of its own (slice-033c). */
+const BY_SETTING = "the setting";
 
 export const stressCaseSchema = z.strictObject({
   id: stressIdSchema,
-  tries: z.union([triesSchema, z.literal(STEP_EACH)]),
+  tries: z.union([triesSchema, z.literal(STEP_EACH), z.literal(BY_SETTING)]),
   title: defaultBranded("StressTitle", z.string().min(1)).schema(),
 });
 export type StressCase = Inferred<typeof stressCaseSchema>;
@@ -23,12 +26,14 @@ type Scenario = NonNullable<Feature["children"][number]["scenario"]>;
 
 const ID = /^@test-id:(?<id>STRESS-.+)$/u;
 const TIMES = /\b(?<tries>\d+) times\b/u;
+const AS_SET = /\bas many times as the setting\b/u;
 const EACH_STEP = /\bbefore each of its steps in turn\b/u;
 
 /** The tries its words say. */
-const triesIn = (steps: readonly string[]): number | typeof STEP_EACH | undefined => {
-  if (steps.some((step) => EACH_STEP.test(step))) return STEP_EACH;
-  const said = steps.map((step) => TIMES.exec(step)?.groups?.["tries"]).find(Boolean);
+const triesIn = (steps: Scenario["steps"]) => {
+  if (steps.some(({ text }) => EACH_STEP.test(text))) return STEP_EACH;
+  if (steps.some(({ text }) => AS_SET.test(text))) return BY_SETTING;
+  const said = steps.map(({ text }) => TIMES.exec(text)?.groups?.["tries"]).find(Boolean);
   return said === undefined ? undefined : Number(said);
 };
 
@@ -37,7 +42,7 @@ const caseOf = ({ name, tags, steps }: Scenario): StressCase => {
   const id = tags.map((tag) => ID.exec(tag.name)?.groups?.["id"]).find(Boolean);
   const read = stressCaseSchema.safeParse({
     id,
-    tries: triesIn(steps.map(({ text }) => text)),
+    tries: triesIn(steps),
     title: name,
   });
   if (!read.success)
@@ -45,7 +50,7 @@ const caseOf = ({ name, tags, steps }: Scenario): StressCase => {
   return read.data;
 };
 
-export const stressCasesIn = (feature: string): readonly StressCase[] =>
+export const stressCasesIn = (feature: FileText): readonly StressCase[] =>
   (parseGherkin(feature, false).feature?.children ?? [])
     .flatMap(({ scenario, rule }) => [
       scenario,
@@ -57,10 +62,10 @@ export const stressCasesIn = (feature: string): readonly StressCase[] =>
 /** A row's first three cells: the ID, the tries and the title. */
 const ROW = /^\| *(?<id>STRESS-\S+) *\| *(?<tries>[^|]+?) *\| *(?<title>[^|]+?) *\|/gmu;
 
-export const stressRowsIn = (readme: string): readonly StressCase[] =>
+export const stressRowsIn = (readme: FileText): readonly StressCase[] =>
   [...readme.matchAll(ROW)].map(({ groups }) =>
     stressCaseSchema.parse({
       ...groups,
-      tries: groups?.["tries"] === STEP_EACH ? STEP_EACH : Number(groups?.["tries"]),
+      tries: /^\d+$/u.test(groups?.["tries"] ?? "") ? Number(groups?.["tries"]) : groups?.["tries"],
     }),
   );

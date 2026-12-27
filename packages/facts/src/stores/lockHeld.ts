@@ -1,6 +1,6 @@
 import type { StoreFolder } from "./storeWhere.ts";
 import { type LockWait, type LockWaitMs, msSince } from "./lockWait.ts";
-import type { HoldLockTimed, LockTiming } from "../basics/lockTiming.ts";
+import type { FolderLock, HoldLockTimed, LockTiming } from "../basics/lockTiming.ts";
 import { StoreLocked } from "./storeLocked.ts";
 
 /**
@@ -12,6 +12,8 @@ import { StoreLocked } from "./storeLocked.ts";
 
 /** Takes the lock if it's free: its release, or null when another holds it. */
 export interface LockPort {
+  /** Which lock it is, as it's timed and refused by. */
+  readonly of: FolderLock;
   readonly tryTake: (folder: StoreFolder) => Promise<(() => Promise<void>) | null>;
 }
 
@@ -37,24 +39,30 @@ export type { LockHold };
 /** How often a held lock is tried again. */
 const RETRY_MS = 20;
 
+/** Whose lock, and how long it's waited for. */
+interface Wanted {
+  readonly folder: StoreFolder;
+  readonly waitMs: LockWaitMs;
+}
+
 /** The lock taken, tried again every 20 ms until `waitMs` is out; then `StoreLocked`. Its wait told either way. */
 const taken = async (
   port: LockPort,
   { clock, times }: LockTiming,
-  folder: StoreFolder,
-  waitMs: LockWaitMs,
+  { folder, waitMs }: Wanted,
 ): Promise<() => Promise<void>> => {
+  const { of: lock } = port;
   const from = clock.now();
   for (;;) {
     const release = await port.tryTake(folder);
     if (release !== null) {
-      times.waited("folder", msSince(clock, from));
+      times.waited(lock, msSince(clock, from));
       return release;
     }
     if (clock.now() >= from + waitMs) {
-      times.waited("folder", msSince(clock, from));
-      times.refused("folder");
-      throw new StoreLocked(folder, waitMs, "folder");
+      times.waited(lock, msSince(clock, from));
+      times.refused(lock);
+      throw new StoreLocked(folder, waitMs, lock);
     }
     await clock.sleep(RETRY_MS);
   }
@@ -67,13 +75,13 @@ const taken = async (
  * it's let go (slice-033a).
  */
 export const holdLock: HoldLockTimed = async (port, timing, folder, body, lockWait) => {
-  const release = await taken(port, timing, folder, lockWait.ms());
+  const release = await taken(port, timing, { folder, waitMs: lockWait.ms() });
   const from = timing.clock.now();
   try {
     return await body(new LockHold(folder));
   } finally {
     await release();
-    timing.times.held("folder", msSince(timing.clock, from));
+    timing.times.held(port.of, msSince(timing.clock, from));
   }
 };
 

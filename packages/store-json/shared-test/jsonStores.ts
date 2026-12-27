@@ -1,21 +1,29 @@
 import type { PageFlags, PagesOfRows } from "../src/pages/pagesOfRows.ts";
 import type { Message } from "@optique/core/message";
 import {
+  type AlarmClock,
   FACTS,
   type DalboFacts,
   type LockHold,
   type RepoLists,
   type Agent,
+  STORE_FILES,
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
 import type { FileOps } from "../src/fileOps.ts";
-import type { RenderPorts } from "../src/pages/pagesWritten.ts";
+import type { PagesHold, RenderPorts } from "../src/pages/pagesWritten.ts";
 import type { StillCurrent } from "../src/pages/sharing.ts";
 import { jsonRootSchema } from "../src/jsonFiles.ts";
 import { type JsonPlace, type JsonStore, openJsonStore } from "../src/jsonStore.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
-import { timedBy, type MemoryLock, memoryLock, steppedClock } from "dalbo-facts/shared-test";
+import {
+  timedBy,
+  type MemoryLock,
+  memoryLock,
+  memoryLockOf,
+  steppedClock,
+} from "dalbo-facts/shared-test";
 
 /** The JSON store in memory, for its tests (slice-003a3, Design 11): its files, one lock, a clock. */
 
@@ -33,6 +41,8 @@ export interface OpenOptions {
   readonly at?: JsonPlace;
   /** Whether its store is still current: passes, unless a test says otherwise. */
   readonly stillCurrent?: StillCurrent;
+  /** What its waits go by: a clock of its own, unless given. */
+  readonly clock?: AlarmClock;
 }
 
 type Refused = Parameters<NonNullable<Parameters<typeof memoryFileOps>[1]>["has"]>[0];
@@ -41,6 +51,8 @@ type Refused = Parameters<NonNullable<Parameters<typeof memoryFileOps>[1]>["has"
 export interface JsonStorage {
   readonly files: MemoryFileOps["files"];
   readonly lock: MemoryLock;
+  /** Whoever writes pages has it. */
+  readonly pagesLock: MemoryLock;
   /** The types whose appends fail, a fault at a write's append. */
   readonly refusing: Set<Refused>;
   /** Everything said, a torn line's words. */
@@ -57,12 +69,16 @@ export interface PagesGiven {
   readonly flags: (ops: FileOps, at: JsonPlace, say: (words: Message) => void) => PageFlags;
 }
 
+/** The pages' lock as whoever writes pages is given it, for a test that writes them itself. */
+export const HOLDING_PAGES: PagesHold = { of: STORE_FILES.pagesLock };
+
 /** Passes: a store just made is still this dalbo's. */
 export const STILL_CURRENT: StillCurrent = () => Promise.resolve();
 
 export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
   const files: JsonStorage["files"] = new Map();
   const lock = memoryLock();
+  const pagesLock = memoryLockOf("pages");
   const refusing: JsonStorage["refusing"] = new Set();
   const said: Message[] = [];
   const say = (words: Message) => {
@@ -72,6 +88,7 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
   return {
     files,
     lock,
+    pagesLock,
     refusing,
     said,
     last: () => last,
@@ -83,6 +100,7 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
         held = null,
         at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER },
         stillCurrent = STILL_CURRENT,
+        clock,
       } = {},
     ) => {
       last = memoryFileOps(files, refusing);
@@ -90,7 +108,8 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
       const ports = {
         ops: last.ops,
         lock: lock.port,
-        timing: timedBy(steppedClock()),
+        pagesLock: pagesLock.port,
+        timing: timedBy(clock ?? steppedClock()),
         lockWait: TEN_SECONDS,
         said: say,
         featureFlags: given.flags(last.ops, at, say),

@@ -1,5 +1,6 @@
 import type { Parser } from "@optique/core";
-import type { z } from "zod";
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import type { ErrorCode } from "../commands/result.ts";
 import type { CliWord, Usage } from "../cli/words.ts";
 import {
@@ -12,6 +13,7 @@ import {
   mostOf,
   type RunId,
   refusalCodeSchema,
+  type Timestamp,
   timestampSchema,
   type commandOutcomeSchema,
   type FactOf,
@@ -57,10 +59,13 @@ export interface Ending {
   readonly refusalCode: ErrorCode | null;
 }
 
-/** When a run started and when its row is made, in the clock's milliseconds. */
+const clockMsSchema = counted("a time by the clock, in its milliseconds", z.number());
+type ClockMs = Inferred<typeof clockMsSchema>;
+
+/** When a run started and when its row is made. */
 export interface Times {
-  readonly startedAt: number;
-  readonly at: number;
+  readonly startedAt: ClockMs;
+  readonly at: ClockMs;
 }
 
 /** How a run's words are read: its name's words, its options, and whether Optique read them. */
@@ -98,7 +103,7 @@ const becauseOf = (because: BecauseFreeText | null): BecauseFreeText | null =>
  * line, is closed first, so it's judged as its command rather than put as `<withheld>` whole;
  * then cut again (cl-rv1's V1, run over the build).
  */
-const drained = (line: string): CommandFreeText => {
+const drained = (line: CommandFreeText): CommandFreeText => {
   const closed = splitWords(commandLineSchema.parse(line)) === null ? `${line}"` : line;
   // An older dalbo's row, cut at 8,000 then, drains as it is: cut again should its scrub lengthen it.
   return commandFreeTextSchema.parse(
@@ -115,7 +120,7 @@ export const scrubbedRow = (
   invokedBecause: becauseOf(fact.invokedBecause),
 });
 
-const timeOf = (ms: number) => timestampSchema.parse(new Date(ms).toISOString());
+export const timeOf = (ms: ClockMs): Timestamp => timestampSchema.parse(new Date(ms).toISOString());
 
 /** The run's `commandRan` (`data/commands-run.md`): every field filled, or none, as the row says. */
 export const commandRow = (
