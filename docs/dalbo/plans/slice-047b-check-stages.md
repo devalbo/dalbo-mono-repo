@@ -106,18 +106,21 @@ By cl-vk7, 2026-12-27 (UTC):
 
 ## Verification record
 
-| Step | Commit              | Verified by                                 | Came back                      |
-| ---- | ------------------- | ------------------------------------------- | ------------------------------ |
-| 1, 2 | the head handed off | cl-vk7: `pnpm check`, and 25 faults planted | two got by, and are caught now |
+| Step                          | Commit               | Verified by                                               | Came back                      |
+| ----------------------------- | -------------------- | --------------------------------------------------------- | ------------------------------ |
+| 1, 2                          | the head handed off  | cl-vk7: `pnpm check`, and 25 faults planted               | two got by, and are caught now |
+| with `main`, slice-047g in it | the head handed back | cl-vk7: `pnpm check`, and four faults planted in the stop | all caught                     |
 
 ## What went differently from the plan, and why
 
 - **The contract is in `src/runs/`,** as `src/daily/` has its twelve entries. `MoonStartOf` moved there from slice-047a's `checkList.contract.ts`: its words are a stage's each, and it says whether the first failure stops it. The two commands' names are a type of their own there, `StagedCommand`, since three functions wrote them out.
 - **A stage that was stopped names no check.** moon writes each suite it was running as `failed`, as if by its own fault; only the report's own `status` tells. So a run told to stop is `failed-unread`, and says so.
-- **A stage passed only where moon wrote a report of it.** So `pnpm check --help`, or a `--query` that matches no check of a stage, ends 1. A `--query` that leaves `tests` nothing did pass before.
+- **A stage passed only where moon wrote a report of it.** So `pnpm check --help`, or a `--query` that matches no check of a stage, ends 1, and the last line says that may be why. A `--query` that leaves `tests` nothing did pass before.
 - **The last run's two reports are removed as one begins,** or a stage that isn't run would leave the last one's there as its own.
 - **The exit is 1 for anything that didn't pass,** and no longer moon's own.
 - **Two faults got by at first,** both in how a stop was tested: the tests waited for the command's output to close, so a moon never told to stop, and one not waited for, both looked right.
+- **A stop that comes between the two stages is heard before the tests are begun.** cl-rv1 found that no test held it (720#1). Trying one showed that the look there couldn't see such a stop: Node hears a signal as its loop goes round, and nothing between the stages let it, so the tests' moon was started and then ended at once. `stoppedByNow` lets it be heard first. The case counts what `check.ts` starts, since a moon ended as it begins never says it began.
+- **`main` merged with slice-047g in it:** `seams` and `contract` are off the list, so the tests that wrote them out don't.
 - **Tests gone, 11 cases by their names, none without its replacement:** in `moonStart.test.ts`, four, the same by stage; in `checkProcess.test.ts`, "starts moon for %s", now "for each stage of %s"; the four stops, now in each stage; and "ends as moon does where a check failed", which held that moon's exit was passed on. It's 1 now, held by "starts no test where a static check failed" and "names the suite that failed".
 
 ## Closeout

@@ -15,11 +15,15 @@ const BIN = join(import.meta.dirname, "..", "..", "..", "bin", "check.ts");
 const GIVEN = "given.jsonl";
 const REAL = "real.pid";
 const TOLD = "real.told";
+const BEGUN = "begun.txt";
 export const REPORT = join(".moon", "cache", "runReport.json");
 export const KEPT = join(".check", "numbers");
 
-/** What moon does in a stage. `silent` says all is well and writes no report; one that `shrugs` is told to stop and says all is well. */
-type Does = "passes" | "fails" | "silent" | "waits" | "shrugs";
+/**
+ * What moon does in a stage. `silent` says all is well and writes no report; one that `shrugs` is told to stop and says all is well. Where
+ * it's `stopped-after`, moon passes, and `check.ts` is told to stop as it reads that report: between this stage and the next.
+ */
+type Does = "passes" | "fails" | "silent" | "waits" | "shrugs" | "stopped-after";
 interface Plan {
   readonly static: Does;
   readonly tests: Does;
@@ -38,7 +42,7 @@ const report = (status) => {
   const actions = [{ label: "RunTask(root:" + stage + ")", status }];
   writeFileSync("${REPORT}", JSON.stringify({ status: "completed", actions }));
 };
-if (does === "passes") report("passed");
+if (does === "passes" || does === "stopped-after") report("passed");
 if (does === "fails") { report("failed"); process.exit(3); }
 if (does === "shrugs") {
   process.on("SIGTERM", (signal) => { writeFileSync("${TOLD}", signal); report("passed"); process.exit(0); });
@@ -56,6 +60,26 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
   });
 setTimeout(() => {}, 30_000);
 writeFileSync("${REAL}", String(process.pid));
+`;
+
+/**
+ * Loaded before `check.ts`: a stop sent to itself as the static stage's kept report is read, so it's always at the same place. And each
+ * program it starts is written down, since a moon that's stopped as it begins never says it began.
+ */
+const STOPS_ITSELF = `import children from "node:child_process";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
+const read = fs.readFileSync;
+fs.readFileSync = (path, ...how) => {
+  if (String(path).endsWith("check-static.json")) process.kill(process.pid, "SIGTERM");
+  return read(path, ...how);
+};
+const start = children.spawn;
+children.spawn = (program, ...how) => {
+  fs.appendFileSync("${BEGUN}", program + "\\n");
+  return start(program, ...how);
+};
+syncBuiltinESMExports();
 `;
 
 const givenSchema = z.object({ words: z.array(z.string()), run: z.string().nullable() });
@@ -80,9 +104,11 @@ export const started = (plan: Plan, ...typed: Parameters<typeof join>) => {
   leftBehind(folder);
   writeFileSync(join(folder, "moon"), moonThat(plan), { mode: 0o755 });
   writeFileSync(join(folder, "real.js"), REAL_MOON);
+  writeFileSync(join(folder, "stops.mjs"), STOPS_ITSELF);
+  const first = plan.static === "stopped-after" ? ["--import", "./stops.mjs"] : [];
   const { DALBO_TEST_RUN: _run, ...env } = process.env;
   const child = endsWithSuite(
-    spawn(process.execPath, [BIN, ...typed], {
+    spawn(process.execPath, [...first, BIN, ...typed], {
       cwd: folder,
       env: { ...env, PATH: [folder, process.env["PATH"]].join(delimiter) },
       stdio: ["ignore", "pipe", "ignore"],
@@ -108,6 +134,8 @@ export const started = (plan: Plan, ...typed: Parameters<typeof join>) => {
     },
     /** A stage's kept report, or null where there's none. */
     kept: (name: "check-static.json" | "check-tests.json") => textAt(join(folder, KEPT, name)),
+    /** Each program `check.ts` started, where the case is `stopped-after`. */
+    begun: () => textAt(join(folder, BEGUN)),
     /** The signal the real moon was told to stop by; null where it was told nothing. */
     told: () => textAt(join(folder, TOLD)),
     /** The real moon's pid, once it has begun. */

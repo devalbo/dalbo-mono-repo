@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { setTimeout as after } from "node:timers/promises";
+import { setImmediate as turned, setTimeout as after } from "node:timers/promises";
 import type { Inferred } from "dalbo-brands";
 import type { moonWordSchema } from "#src/daily/checkList.contract.ts";
 
@@ -35,6 +35,15 @@ export const moonGroup = (env: NodeJS.ProcessEnv) => {
   const stopped = () => stops.length > 0;
   return {
     stopped,
+    /**
+     * And by one that has come and isn't heard yet: Node hears a signal as its loop goes round, and nothing between two stages lets it. The
+     * first turn may end the round it's in; by the second, a whole one has gone by.
+     */
+    stoppedByNow: async () => {
+      await turned();
+      await turned();
+      return stopped();
+    },
     /** Run to its end, and past it where it was told to stop, till all of the group is gone. Null where a signal ended it. */
     run: async (words: readonly Inferred<typeof moonWordSchema>[]) => {
       const moon = spawn("moon", words, { env, stdio: "inherit", detached: true });

@@ -38,7 +38,8 @@ const inStages = async (start: Start) => {
   );
   const ended = async (stage: CheckStage): Promise<StageEnd> => {
     const before = written();
-    const right = !moon.stopped() && (await moon.run(start.words[stage])) === 0 && !moon.stopped();
+    const right =
+      !(await moon.stoppedByNow()) && (await moon.run(start.words[stage])) === 0 && !moon.stopped();
     const wrote = written() !== before;
     if (wrote) copyFileSync(REPORT, KEPT[stage]);
     const report = wrote ? fileTextSchema.parse(readFileSync(KEPT[stage], "utf8")) : null;
