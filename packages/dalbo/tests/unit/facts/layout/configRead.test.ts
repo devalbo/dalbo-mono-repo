@@ -1,24 +1,23 @@
+import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
 import { describe, expect, it } from "vitest";
-import {
-  storeConfigSchema,
-  storeEntrySchema,
-  withStoreAdded,
-} from "../../../../src/facts/layout/config.ts";
+import { storeConfigSchema, storeEntrySchema } from "../../../../src/facts/layout/config.ts";
 import { lineOf, readConfig } from "../../../../src/facts/layout/configRead.ts";
 import { changed, configOf, LEFT_OUT, rawConfigOf } from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
+import { type ShownWords, shownWords } from "dalbo-brands";
 
 const read = (data: unknown): ReturnType<typeof readConfig> => readConfig(JSON.stringify(data));
 
-const linesOf = (data: unknown): readonly string[] => {
+const linesOf = (data: unknown): readonly ShownWords[] => {
   const result = read(data);
-  return result.is === "invalid" ? result.lines : [`not invalid: ${result.is}`];
+  const lines = result.is === "invalid" ? result.lines : [`not invalid: ${result.is}`];
+  return lines.map((line) => shownWords(line));
 };
 
 const ID_WORDS = "lowercase letters, digits and dashes, a letter first";
 
 /** V16: each mistake, and the line that names it. */
-const MISTAKES: readonly (readonly [unknown, string])[] = [
+const MISTAKES = new Map([
   [changed("sqlite", ["relay"], LEFT_OUT), "relay: missing, and should be an object"],
   [changed("sqlite", ["format"], LEFT_OUT), "format: missing, and should be 1"],
   [changed("sqlite", ["format"], "1"), "format: should be 1"],
@@ -76,7 +75,7 @@ const MISTAKES: readonly (readonly [unknown, string])[] = [
     changed("parity", ["stores", 2, "config", "stores"], ["sqlite", "nowhere"]),
     "stores: the parity entry names two or three stores by their ids, one of each type",
   ],
-];
+]);
 
 describe("a store's config, read (slice-003a2c, Design 1)", () => {
   it("takes the design's example, one store of each kind, and a repo of null", () => {
@@ -97,7 +96,7 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
     expect(readConfig("[]")).toMatchObject({ lines: ["the file: should be an object"] });
   });
 
-  it.each(MISTAKES)("names the field and what it should be: %#", (data, line) => {
+  it.each([...MISTAKES])("names the field and what it should be: %#", (data, line) => {
     expect(linesOf(data)).toContain(line);
     for (const each of linesOf(data)) expect(each).not.toMatch(/Invalid|expected|received/u);
   });

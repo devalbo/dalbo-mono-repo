@@ -412,8 +412,8 @@ From the repo's root: `pnpm dalbo <command>`.
      It says each fact copied, and `pnpm dalbo slices` then reads the stores current.
 
   A mistake in the edit is refused, `STORE_CONFIG_INVALID`, saying what; a wrong `root` isn't known to be
-  wrong, so read the path `STORE_MISSING` names before copying. `withStoreAdded` (`src/facts/layout/config.ts`)
-  is the same edit as a function, for the command to come.
+  wrong, so read the path `STORE_MISSING` names before copying. `withStoreAdded` (`tests/helpers/across/storeAdded.ts`)
+  is the same edit as a function, as the tests make it.
 
 - **A config written before slice-022b is put right by hand** (slice-022b, B1 and B3): the JSON store was
   `json` until then, its type and the id `init` gave it. An entry of type `json` is refused,

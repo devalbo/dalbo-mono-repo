@@ -23,14 +23,12 @@ export const catalogLineSchema = defaultBranded(
     .max(400)
     .regex(/^[^\n\r]+$/u, "a line of the catalog is one line"),
 ).schema();
-export type CatalogLine = Inferred<typeof catalogLineSchema>;
 
 /** Longer words, a line an entry, since JSON has no text of several lines. */
 const linesSchema = z.array(catalogLineSchema);
 
 /** An option's id, never changed: its word without its dashes when it was named (`state`). */
 export const optionIdSchema = defaultBranded("OptionId", z.string().regex(WORD)).schema();
-export type OptionId = Inferred<typeof optionIdSchema>;
 
 /** An option's word, as typed: `--state`. */
 export const optionWordSchema = defaultBranded(

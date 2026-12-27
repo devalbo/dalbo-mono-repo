@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withStoreAdded } from "../../../src/facts/layout/config.ts";
+import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
 import { readConfig } from "../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../src/facts/layout/version.ts";
 import {
@@ -12,6 +12,7 @@ import {
   type Agent,
   agentSchema,
 } from "dalbo-facts";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { jsonPathSchema } from "dalbo-store-json";
 import { cli } from "../../helpers/cli.ts";
 import {
@@ -51,13 +52,13 @@ const putIn = async (
   stores: readonly HeldStore[],
   fact: FactOf<DalboFacts>,
   author: Agent,
-): Promise<string> => {
+): Promise<ShownWords> => {
   const id = idOf(fact, author);
   for (const store of stores) {
     if (store !== JSONL_FS) fake.rows[store].set(id, { fact, author });
   }
   if (stores.includes(JSONL_FS)) await (await fake.json.open(author)).keep([{ id, author, fact }]);
-  return id.slice(0, 8);
+  return shownWords(id.slice(0, 8));
 };
 
 /** Every row the JSON store holds of a type: each with whose it is. */

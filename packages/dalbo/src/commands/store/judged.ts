@@ -253,4 +253,4 @@ export const stillCurrentBy =
 /** For a store the command has just built, apart or under its own hold: nothing else can have moved it on. */
 export const JUST_BUILT: StillCurrent = () => Promise.resolve();
 
-export { notSetUp, refusalFor } from "./refusals.ts";
+export { notSetUp } from "./refusals.ts";

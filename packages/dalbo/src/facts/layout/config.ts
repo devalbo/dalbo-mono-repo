@@ -10,8 +10,6 @@ import { repoSchema, type HeldStore, JSONL_FS, repoIdSchema, STORE_FILES } from 
  * is generated from it.
  */
 
-export const CONFIG_FILE = STORE_FILES.config;
-
 /** An entry's id, what `DALBO_STORE` names: lowercase letters, digits and dashes, a letter first. */
 export const storeIdSchema = defaultBranded(
   "StoreId",
@@ -156,18 +154,3 @@ export const CONFIG_JSON_SCHEMA = "schemas/dalbo-store.schema.json";
  * out by the formatter, so the file is held equal to this as JSON, not as text.
  */
 export const configJsonSchema = (): unknown => z.toJSONSchema(storeConfigSchema, { io: "input" });
-
-/**
- * `config` with `entry` added, and its id in the parity entry's list (slice-003a3, Design 6 and
- * 11): the edit a person makes by hand to add a store, as one function, checked by the schema, so
- * a step does it the same way, and the command to come calls it. With no parity entry, one is made
- * over the stores there and the one added.
- */
-export const withStoreAdded = (config: StoreConfig, entry: StoreEntry): StoreConfig => {
-  const held = config.stores.filter((each) => each.type !== "parity");
-  const parity = config.stores.find((each) => each.type === "parity");
-  const over = [...(parity?.config.stores ?? held.map(({ id }) => id)), entry.id];
-  const id = parity?.id ?? storeIdSchema.parse("parity");
-  const stores = [...held, entry, { id, type: "parity", config: { stores: over } }];
-  return storeConfigSchema.parse({ ...config, stores });
-};
