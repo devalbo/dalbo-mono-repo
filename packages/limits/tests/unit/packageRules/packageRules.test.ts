@@ -47,6 +47,7 @@ const linesOf = (argv: readonly unknown[], ports: Ports) =>
 
 describe("package-rules, passing", () => {
   it("passes each package with what its row names, the tests' settings and what's from outside", () => {
+    // Act, Assert
     expect(checked(RIGHT)).toStrictEqual({
       exit: 0,
       counts: [],
@@ -129,6 +130,7 @@ const refusals: readonly Refused[] = [
 
 describe("package-rules, refusing", () => {
   it.each(refusals)("refuses $what", ({ manifests, counted, lines }) => {
+    // Act, Assert
     expect(checked(manifests)).toStrictEqual({
       exit: 1,
       counts: counted.map((each) => ({ ...each, many: 1, needsApproval: false })),
@@ -137,6 +139,7 @@ describe("package-rules, refusing", () => {
   });
 
   it("refuses a package.json that can't be read, git that can't list, and a second root", () => {
+    // Act, Assert
     expect(
       linesOf([], fakePorts({ "package.json": "{}", "packages/facts/package.json": "{" })),
     ).toStrictEqual([
