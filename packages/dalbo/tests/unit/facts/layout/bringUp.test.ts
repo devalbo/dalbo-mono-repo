@@ -129,7 +129,9 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
     const evolu = evoluFolder();
     expect(await bringUpEvolu(DALBO_EVOLU, evolu)).toEqual([]);
   });
+});
 
+describe("Evolu not brought up, one author's database refused (Design 2)", () => {
   it("names the author whose database couldn't be opened", async () => {
     const evolu = evoluFolder();
     const own = await openEvoluStore(DALBO_EVOLU, {

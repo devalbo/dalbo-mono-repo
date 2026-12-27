@@ -67,7 +67,9 @@ describe("DevParityStore over stores in memory", () => {
       { type: "sliceAdded", id: idOf(onlyOther, AGENT_A), missingFrom: "sqlite" },
     ]);
   });
+});
 
+describe("DevParityStore over stores in memory: a write refused, and one exclusive", () => {
   it("says which store refused a write, in the refusal's own words", async () => {
     const rows = emptyRows();
     const { own } = over();
@@ -88,45 +90,47 @@ describe("DevParityStore over stores in memory", () => {
   });
 });
 
+/** The gaps found by a store opened on `stores`, and closed. */
+const gapsSeen = async (stores: Awaited<ReturnType<typeof freshStores>>) => {
+  const parity = await openAs(stores)(AGENT_A);
+  const gaps = await gapsOf(parity);
+  await parity[Symbol.asyncDispose]();
+  return gaps;
+};
+
 describe("DevParityStore on the real stores", () => {
   it("throws for a fact in SQLite alone, one in an Evolu database alone, and one under another author", async () => {
     const stores = await freshStores();
     const sqlite = sqliteAs(stores.sqliteFile, AGENT_A);
     await sqlite.write([sliceAddedFact()]);
     await sqlite[Symbol.asyncDispose]();
-    const parity = await openAs(stores)(AGENT_A);
-    expect(await gapsOf(parity)).toEqual([
+    expect(await gapsSeen(stores)).toEqual([
       { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_A), missingFrom: "evolu" },
     ]);
-    await parity[Symbol.asyncDispose]();
     const onlyEvolu = sliceAddedFact({ sliceId: "slice-002" });
     const other = await evoluAlone(stores.evoluFolder, AGENT_B);
     await other.write([sliceAddedFact(), onlyEvolu]);
     await other[Symbol.asyncDispose]();
-    const again = await openAs(stores)(AGENT_A);
     // The same words by agent-a and agent-b are two rows, each its author's (slice-003a2a, Design 3):
     // agent-a's isn't in Evolu, agent-b's isn't in SQLite.
-    expect(byGapId(await gapsOf(again))).toEqual(
+    expect(byGapId(await gapsSeen(stores))).toEqual(
       byGapId([
         { type: "sliceAdded", id: idOf(onlyEvolu, AGENT_B), missingFrom: "sqlite" },
         { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_B), missingFrom: "sqlite" },
         { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_A), missingFrom: "evolu" },
       ]),
     );
-    await again[Symbol.asyncDispose]();
     // One id held under two authors, as rows kept with their ids can be: its authors differ
     // (cl-rp1's finding 8 on slice-002a).
     const kept = sqliteAs(stores.sqliteFile, AGENT_A);
     const theirs = { id: idOf(onlyEvolu, AGENT_B), author: AGENT_A, fact: onlyEvolu };
     await kept.keep([theirs]);
     await kept[Symbol.asyncDispose]();
-    const third = await openAs(stores)(AGENT_A);
-    expect(await gapsOf(third)).toContainEqual({
+    expect(await gapsSeen(stores)).toContainEqual({
       type: "sliceAdded",
       id: idOf(onlyEvolu, AGENT_B),
       missingFrom: "neither",
     });
-    await third[Symbol.asyncDispose]();
   });
 });
 
@@ -152,7 +156,9 @@ describe("DevParityStore on the real stores: another author's database", () => {
     await parity[Symbol.asyncDispose]();
     expect(process.cwd()).toBe(here);
   });
+});
 
+describe("DevParityStore on the real stores: an author with no database", () => {
   it("leaves out an author with a secret and no database, making no file for them", async () => {
     const stores = await freshStores();
     await (await evoluAlone(stores.evoluFolder, AGENT_A))[Symbol.asyncDispose]();

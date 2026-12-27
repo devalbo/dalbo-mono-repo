@@ -110,7 +110,9 @@ describe("a zip refused for a file in it", () => {
       why: "a file in it is compressed, or named as dalbo never names one",
     });
   });
+});
 
+describe("a zip refused for a file in it that isn't whole", () => {
   it("with a file's bytes changed", () => {
     expect(filesOf(patched(zip, 30 + "slice.csv".length, LETTER_X))).toEqual({
       is: "refused",

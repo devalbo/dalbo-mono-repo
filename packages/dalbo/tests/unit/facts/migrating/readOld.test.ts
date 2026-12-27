@@ -43,7 +43,9 @@ describe("a version-1 SQLite store read for its rebuild", () => {
     expect(old.sliceStarted).toEqual([]);
     expect(await snapshotOf(store)).toEqual(before);
   });
+});
 
+describe("a version-1 SQLite store read for its rebuild, held open or behind", () => {
   it("reads what's in SQLite's -wal too, a writer still holding it open", async () => {
     const store = storeFolder();
     await makeVersionOne(store, "sqlite", NO_RELAY, undefined, VERSION_1_FACTS);

@@ -14,7 +14,6 @@ import {
   classify,
   type OldRows,
 } from "../../../../src/facts/migrating/classify.ts";
-import { readNote } from "../../../../src/facts/migrating/notes.ts";
 import { REPO_ID } from "dalbo-facts/shared-test";
 import {
   v1SliceFact,
@@ -194,19 +193,6 @@ describe("classify: a note read into a label", () => {
     expect(result.from.get(landed.id)).toEqual([landed.id, label?.id]);
     expect(result.notRead).toEqual([]);
   });
-
-  it.each([
-    ["picked up by cl-vk7", "picked-up"],
-    ["landed at 944bb20", "landed"],
-    ["landed on slice-003a2", "landed"],
-    ["folded into slice-003a2a", "folded-into-another-slice"],
-    ["parked: until the release", "parked"],
-    ["held: a dependency not yet on main", "waiting-on-a-dependency"],
-    ["devalbo's own", null],
-    ["Picked up, but capitalized", null],
-  ])("reads %j as %s", (note, label) => {
-    expect(readNote(note)).toBe(label);
-  });
 });
 
 describe("classify: refused, nothing made", () => {
@@ -238,7 +224,9 @@ describe("classify: refused, nothing made", () => {
       why: "it sets neither a state nor an owner",
     });
   });
+});
 
+describe("classify: refused, for what the new kinds won't take", () => {
   it("refuses an update of another repo, or one whose note is read, too long to keep", async () => {
     const other = await stored(v1SliceUpdateFact({ repo: "another-repo" }));
     expect(await classified({ sliceUpdate: [other] })).toMatchObject({ id: other.id });

@@ -50,7 +50,9 @@ describe("DevParityStore on the real stores: the write held open (slice-003a1, V
     expect(await sqlite.list("sliceAdded")).toEqual([]);
     await sqlite[Symbol.asyncDispose]();
   });
+});
 
+describe("DevParityStore on the real stores: SQLite's COMMIT failing (slice-003a1, V10)", () => {
   it.each([
     ["outside exclusive, its own COMMIT", (store: Store) => store.write([sliceAddedFact()])],
     [

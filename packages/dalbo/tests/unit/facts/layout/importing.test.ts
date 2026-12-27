@@ -33,7 +33,9 @@ describe("a store built apart by facts import (slice-003a2d, Designs 3 and 5)", 
     await importing.done();
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
   });
+});
 
+describe("a store built apart by facts import, dropped (slice-003a2d, Designs 3 and 5)", () => {
   it("is dropped, the folder left as it was, and one a stopped import left deleted first", async () => {
     const folder = storeFolder();
     const left = join(folder, STORE_FILES.importing);
@@ -86,7 +88,9 @@ describe("a JSON store built apart by facts import (slice-012c, item 166; msg 50
     await importing.drop();
     expect(readdirSync(into.root)).toEqual([]);
   });
+});
 
+describe("what's built apart, moved into place (slice-012c, item 166; msg 504)", () => {
   it("is copied, then deleted, where it can't be renamed, as across two disks", async () => {
     const folder = storeFolder();
     const from = join(folder, "from");

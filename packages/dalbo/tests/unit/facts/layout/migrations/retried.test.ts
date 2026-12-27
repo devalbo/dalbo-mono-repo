@@ -50,7 +50,9 @@ describe("what's tried again, and for how long (F2)", () => {
       expect(once).toHaveBeenCalledTimes(3);
     }
   });
+});
 
+describe("what's said once the wait is out (F2)", () => {
   it("says it waited, and for what, once the wait is out", async () => {
     const cantOpen = throwing(sqliteError(14, "unable to open database file"));
     const clock = steppedClock();

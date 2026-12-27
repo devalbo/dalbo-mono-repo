@@ -72,7 +72,13 @@ describe(
       await broughtUp(folder, "evolu");
       expect((await broughtUp(folder, "evolu")).ids.size).toBe(0);
     });
+  },
+);
 
+describe(
+  "Evolu's older rows held from a sync, rewritten in place (slice-012c, R8)",
+  { timeout: EVOLU_TIMEOUT_MS },
+  () => {
     it("marks deleted each old row a database holds from a sync, every author's written once", async () => {
       const folder = storeFolder();
       const evolu = evoluIn(folder);

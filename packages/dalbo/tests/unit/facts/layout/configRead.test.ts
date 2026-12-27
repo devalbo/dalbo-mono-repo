@@ -31,6 +31,9 @@ const linesOf = (data: Given) => {
 
 const ID_WORDS = "lowercase letters, digits and dashes, a letter first";
 
+const PARITY_NAMES =
+  "stores: the parity entry names two or three stores by their ids, one of each type";
+
 /** V16: each mistake, and the line that names it. */
 const MISTAKES: readonly (readonly [Given, z.input<typeof configLineSchema>])[] = [
   [changed("sqlite", ["relay"], LEFT_OUT), "relay: missing, and should be an object"],
@@ -70,26 +73,14 @@ const MISTAKES: readonly (readonly [Given, z.input<typeof configLineSchema>])[] 
     changed(JSONL_FS, ["stores", 0, "config"], {}),
     "stores[0].config.root: missing, and should be a string",
   ],
-  [
-    changed("trio", ["stores", 3, "config", "stores"], ["sqlite", "evolu", "sqlite"]),
-    "stores: the parity entry names two or three stores by their ids, one of each type",
-  ],
-  [
-    changed("trio", ["stores", 3, "config", "stores"], ["sqlite"]),
-    "stores: the parity entry names two or three stores by their ids, one of each type",
-  ],
-  [
-    changed("trio", ["stores", 3, "config", "stores"], ["sqlite", "parity"]),
-    "stores: the parity entry names two or three stores by their ids, one of each type",
-  ],
+  [changed("trio", ["stores", 3, "config", "stores"], ["sqlite", "evolu", "sqlite"]), PARITY_NAMES],
+  [changed("trio", ["stores", 3, "config", "stores"], ["sqlite"]), PARITY_NAMES],
+  [changed("trio", ["stores", 3, "config", "stores"], ["sqlite", "parity"]), PARITY_NAMES],
   [
     changed("sqlite", ["stores", 1], { ...configOf("sqlite").stores[0], id: "again" }),
     "stores: one entry of each type at most: sqlite",
   ],
-  [
-    changed("parity", ["stores", 2, "config", "stores"], ["sqlite", "nowhere"]),
-    "stores: the parity entry names two or three stores by their ids, one of each type",
-  ],
+  [changed("parity", ["stores", 2, "config", "stores"], ["sqlite", "nowhere"]), PARITY_NAMES],
 ];
 
 const EVERY_HELD: readonly Held[] = ["sqlite", "evolu", JSONL_FS, "parity", "trio"];

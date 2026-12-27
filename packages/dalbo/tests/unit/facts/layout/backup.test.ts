@@ -146,7 +146,9 @@ describe("a store's backup: its name (choice 8)", () => {
     expect(listed.partial).toHaveLength(1);
     expect(listed.whole[0]?.bytes).toBeGreaterThan(0);
   });
+});
 
+describe("a store's backups, found again (choice 8)", () => {
   it("finds a repo's by its id, its name changed, a store at a time; with no id, by its name", async () => {
     const folder = storeFolder();
     sqliteWith(folder, measureValueSchema.parse(1));

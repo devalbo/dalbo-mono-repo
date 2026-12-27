@@ -60,7 +60,9 @@ describe("the lock, in one process (choice 2)", () => {
     await first.letGo();
     expect(await second).toBe("took it");
   });
+});
 
+describe("the lock, refused in one process (choice 2)", () => {
   it("says, once the wait is out, that another dalbo holds it", async () => {
     const folder = storeFolder();
     const first = await heldHere(folder);

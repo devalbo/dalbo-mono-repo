@@ -85,7 +85,9 @@ describe("a rebuild's files", () => {
     await rebuilding.remove();
     expect(existsSync(rebuilding.at)).toBe(false);
   });
+});
 
+describe("a rebuild's folder for an old store, and its zips", () => {
   it("names the folder an old store goes to as a backup's, free from the time given", async () => {
     const { folder } = await storeFolder();
     const of: BackupOf = {

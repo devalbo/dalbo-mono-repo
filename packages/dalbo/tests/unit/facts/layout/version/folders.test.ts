@@ -85,7 +85,9 @@ describe("a folder's version, by what's in it (Design 1)", () => {
       stores: ["evolu"],
     });
   });
+});
 
+describe("a folder's version, by the stores a command opens (Design 1)", () => {
   it("judges the stores a command opens, and no other (Done when 9)", () => {
     const evoluOlder = seenWith({ config: configAs("parity"), evolu: "there", sqlite: UNREADABLE });
     expect(judge(evoluOlder, VERSION_1, REPO, idsOf("evolu"))).toEqual({ is: "current" });

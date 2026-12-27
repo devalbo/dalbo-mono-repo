@@ -73,7 +73,9 @@ describe("a store's list, from a -wal alone, an empty file, or what isn't one", 
       Object.entries(snapshot(place.folder)).map(([name, at]) => [name, at.split(" ")[0]]),
     ).toEqual([["dalbo-db.sqlite", "0"]]);
   });
+});
 
+describe("a store's list, from what isn't one", () => {
   it("refuses at once, in SQLite's words, what isn't a database or isn't a file (F2)", async () => {
     const place = scratchFolder();
     const file = sqliteIn(place.folder);
