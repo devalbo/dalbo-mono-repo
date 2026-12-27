@@ -121,7 +121,7 @@ describe("what can't be counted is refused", () => {
 });
 
 describe("each find", () => {
-  it("is its rule, which kind it is, its file, and its line, the first where none is said", () => {
+  it("is its rule, which kind it is, its file, its line, and where in it, the first where none is said", () => {
     // Arrange
     const report = printed(
       [warned(PARAMS, "packages/a/src/a.ts", 7), warned("eslint(curly)", "packages/a/src/b.ts")],
@@ -134,8 +134,8 @@ describe("each find", () => {
 
     // Assert
     expect(finds).toStrictEqual([
-      { rule: "eslint/max-params", mark: "design", file: "packages/a/src/a.ts", line: 7 },
-      { rule: "eslint/curly", mark: "layout", file: "packages/a/src/b.ts", line: 1 },
+      { rule: "eslint/max-params", mark: "design", file: "packages/a/src/a.ts", line: 7, at: 0 },
+      { rule: "eslint/curly", mark: "layout", file: "packages/a/src/b.ts", line: 1, at: 0 },
     ]);
   });
 });

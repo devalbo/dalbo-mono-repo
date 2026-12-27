@@ -41,13 +41,20 @@ const read = (file: (typeof FILES)[number]) => shownWords(readFileSync(join(ROOT
 
 describe("a task's inputs", () => {
   it("name, beside its own code, that of the packages it depends on, and every manifest", () => {
+    // Arrange
     const all = FILES.map((file) => [file, read(file)] as const);
+
+    // Assert
     expect(all.flatMap(([file, text]) => lacking(text).map((name) => `${file}: ${name}`))).toEqual(
       [],
     );
+
+    // Arrange
     const readers = all.flatMap(([, text]) =>
       tasksIn(text).flatMap(([name, body]) => (OWN_CODE.test(body) ? [name] : [])),
     );
+
+    // Assert
     expect(readers.toSorted()).toEqual([
       "coverage",
       "integration",
@@ -166,24 +173,31 @@ describe("a checker's inputs", () => {
 
 describe("a task's inputs, for what runs and where", () => {
   it("name which run it is, in every task that runs Vitest", () => {
+    // Arrange
     const running = FILES.flatMap((file) =>
       tasksIn(read(file))
         .filter(([, body]) => RUNS_VITEST.test(body))
         .map(([name, body]) => ({ file, name, named: WHICH_RUN.test(body) })),
     );
+
+    // Assert
     expect(running.length).toBeGreaterThan(5);
     expect(running.filter(({ named }) => !named)).toEqual([]);
   });
 
   // A whole path in what's run is in its hash, so no other worktree would ever take its pass (slice-031d).
   it("and what's run, are never by a whole path", () => {
+    // Arrange
     const whole = [...FILES, "moon.yml"].filter((file) =>
       /\$(?:workspace|project)Root|\$workingDir/u.test(read(file)),
     );
+
+    // Assert
     expect(whole).toEqual([]);
   });
 
   it("are found lacking when either is left out", () => {
+    // Act, Assert
     expect(lacking(task(shownWords('"@group(sources)", "/packages/*/package.json"')))).toEqual([
       "built",
     ]);

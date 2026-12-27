@@ -68,6 +68,22 @@ node packages/lint/bin/lintRatchet.ts --today --raise --approved-by "<their word
 Neither list is edited or merged by hand. Its exits: 0 as the list has it; 1 not, or where a row would rise unasked; 2 where oxlint or git
 couldn't run, or oxlint ran another number of rules than the list has.
 
+**Some finds are for later: counted, and failing nothing** (slice-023k). A rule whose finds in scenario code nobody has judged yet is at
+`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), what it's for later for (`laterFor`), why, and devalbo's words. That's one of a closed set: `scenario-style`, till there's a style settled for scenarios, or `junk-drawer`, which has to say what's to be looked at. oxlint is run once more for each,
+with that option, over the files the rule found something in: what it finds even so is held to its row, and the rest is for later. A smell can be put
+there whole, at `forLater` in `code-smells.approved.json`; none is.
+
+```sh
+pnpm counts:for-later                    # how many, by which rule, why, and in which files
+pnpm counts:for-later --of eslint/new-cap # one rule's, with each line
+```
+
+- **In `--json`** they're beside the rule's own, as `for-later/eslint/new-cap`, so the history has them by name. `lint-dailies` goes on counting every find.
+- **The option goes by a function's name:** one of ours called `Then` is let by too.
+- **The same four are in `src/codeSmells/bucket/bucketed.ts`,** and the list is compared with it. So a rule put in, or an option that lets more by, fails till
+  `lintRatchet.ts --today --raise --approved-by "<their words>"`.
+- **A rule comes out** by taking it from `bucketed.ts`. Its finds go back over their rows, which then rise, by devalbo's words.
+
 **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count by the same config, by folder: each rule bfg-mono-repo has on
 that `pnpm check` didn't hold, its own eleven plugins' too, and the seven smells of size, at their own numbers and never in tests. It prints one JSON object, `dailyLintCountsSchema`, or with
 `--json` the shape every checker has, and exits 0 whatever it counted; 2, with nothing on stdout, where oxlint couldn't run, or ran another number of
@@ -157,25 +173,32 @@ pnpm counts:trend <folder> --between <commit> <commit>   # what moved, and in wh
   a commit is `not counted`, never none; and where its tool's version changed, it says so. The commits are in the order they were counted.
 - What each does is in `tests/features/counts-trend.feature`, run on the real commands.
 
+## A rule's tests
+
+A rule's cases are ordinary tests, by `problemWith` (`tests/helpers/problemWith.ts`): a list the rule lets by and a list it
+refuses, each case with its name and each find with its words, given to `it.each(named(CASES))`. It runs oxlint's own tester on the one
+case, and gives what's wrong, or null. A case says `jsx: true` where its code has JSX and no `filename` says so, and `options` where the
+rule takes them. oxlint's tester is never run outside a test (slice-057a).
+
 ## bfg's plugins, for the dailies
 
 `oxlint.dailies.config.ts` turns these on, all at warn, and `pnpm lint-dailies` counts them by folder with the rest. Each is in
 `src/plugins/`, but `immutable`, in `src/immutable/`. A rule that's added goes on the dailies' list too
 (`src/lintCounts/dailyRules.ts`), or a test fails.
 
-| Plugin         | What its rules count                                                                                                                                                                                                                                  |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `boundaries`   | a relative path out of a package; a test taking by a path into `src/` what the package's entry exports; a file of `tests/` that only passes names on                                                                                                  |
-| `closed-sets`  | a plain string or number in a schema, or under a name that's always a closed set, a place or a count; a pattern that only lists words; a `Set` of words with no type; a tag read by `Reflect.get`; `as const` with no why; zod's `.brand()` used bare |
-| `comments`     | a time typed as a plain number; a docblock saying what `null` or `undefined` means; a docblock between two imports                                                                                                                                    |
-| `flow`         | an `await` inside an expression, or mixed with a choice; calls four deep                                                                                                                                                                              |
-| `immutable`    | `Object.assign` onto what's there; a field or list that isn't `readonly`; `z.infer` in place of `Inferred`                                                                                                                                            |
-| `named-shapes` | a return type written in place                                                                                                                                                                                                                        |
-| `naming`       | a function whose name starts with a capital, and isn't a component                                                                                                                                                                                    |
-| `parameters`   | a parameter with a default                                                                                                                                                                                                                            |
-| `processes`    | `node:child_process` anywhere but a `bin/`, dalbo's adapter for Node and the hold on a test's programs                                                                                                                                                |
-| `site-paths`   | a site's URL written as a root path; dalbo has no site, so it finds none                                                                                                                                                                              |
-| `unwritable`   | `no-throw`: a throw that's a refusal; `throw-fails-loudly`: each that says the world outside failed, a count and never an offence                                                                                                                     |
+| Plugin         | What its rules count                                                                                                                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `boundaries`   | a relative path out of a package; a test taking by a path into `src/` what the package's entry exports; a file of `tests/` that only passes names on                                                                                                                                       |
+| `closed-sets`  | a plain string or number in a schema, or under a name that's always a closed set, a place or a count; a pattern that only lists words; a `Set` of words with no type; a tag read by `Reflect.get`; `as const` with no why; zod's `.brand()` used bare                                      |
+| `comments`     | a time typed as a plain number; a docblock saying what `null` or `undefined` means; a docblock between two imports                                                                                                                                                                         |
+| `flow`         | an `await` inside an expression, or mixed with a choice; calls four deep; a bare `return;` in a function that returns a value anywhere, by how the code is written and not by its types, so a `switch` may return from every case (slice-023j, in place of `typescript/consistent-return`) |
+| `immutable`    | `Object.assign` onto what's there; a field or list that isn't `readonly`; `z.infer` in place of `Inferred`                                                                                                                                                                                 |
+| `named-shapes` | a return type written in place                                                                                                                                                                                                                                                             |
+| `naming`       | a function whose name starts with a capital, and isn't a component                                                                                                                                                                                                                         |
+| `parameters`   | a parameter with a default                                                                                                                                                                                                                                                                 |
+| `processes`    | `node:child_process` anywhere but a `bin/`, dalbo's adapter for Node and the hold on a test's programs                                                                                                                                                                                     |
+| `site-paths`   | a site's URL written as a root path; dalbo has no site, so it finds none                                                                                                                                                                                                                   |
+| `unwritable`   | `no-throw`: a throw that's a refusal; `throw-fails-loudly`: each that says the world outside failed, a count and never an offence                                                                                                                                                          |
 
 **A throw says why it's there, in the comment right above it,** and only two kinds pass `no-throw`:
 

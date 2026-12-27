@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   mkdirSync,
@@ -8,9 +7,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import { defaultBranded } from "dalbo-brands";
+import { filePathSchema } from "dalbo-facts";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { dalboAt } from "#tests/helpers/realDalbo.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -22,11 +24,15 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const HERE = realpathSync(import.meta.dirname);
 const REPO = HERE.slice(0, HERE.indexOf("/packages/"));
-const DEAD_CODE = join(REPO, "packages/vitest-preset/bin/deadCode.ts");
+const DEAD_CODE = filePathSchema.parse(join(REPO, "packages/vitest-preset/bin/deadCode.ts"));
 
-const packageSchema = z.object({ version: z.string() });
+const packageSchema = z.object({ version: defaultBranded("InstalledKnip", z.string()).schema() });
 
-const FILES = {
+/** Each file's text, by its path. */
+type FilesMade = Readonly<
+  Record<z.input<typeof filePathSchema>, Parameters<typeof writeFileSync>[1]>
+>;
+const FILES: FilesMade = {
   "package.json": `{ "name": "small", "private": true, "type": "module" }`,
   "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
   "packages/one/package.json": `{ "name": "one", "type": "module", "exports": "./src/index.ts", "dependencies": { "nobody-imports": "1.0.0" } }`,
@@ -43,10 +49,10 @@ inItsOwnFile();
 `,
   "packages/one/src/alone.ts": "export const alone = 1;\n",
   "packages/one/tests/unit/words.test.ts": `import { onlyTested } from "../../src/words.ts";\nonlyTested();\n`,
-} as const;
+};
 
 const made = () => {
-  const root = realpathSync(tempFolder("dalbo-dead-code-"));
+  const root = filePathSchema.parse(realpathSync(tempFolder("dalbo-dead-code-")));
   for (const [path, text] of Object.entries(FILES)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -55,15 +61,17 @@ const made = () => {
   symlinkSync(join(REPO, "node_modules"), join(root, "node_modules"));
   return root;
 };
-const deadCode = (root: ReturnType<typeof made>) =>
-  spawnSync(process.execPath, [DEAD_CODE, root], { encoding: "utf8" });
+const deadCode = (root: ReturnType<typeof made>) => dalboAt(DEAD_CODE, root, [root]);
 
 describe("pnpm dead-code", () => {
   // `inItsOwnFile` isn't there: it's in use, and only needn't be exported.
-  it("finds one of each, and says which only a test uses", () => {
-    const { status, stdout, stderr } = deadCode(made());
+  it("finds one of each, and says which only a test uses", async () => {
+    // Act
+    const { code, stdout, stderr } = await deadCode(made());
+
+    // Assert
     expect(stderr).toBe("");
-    expect(status).toBe(0);
+    expect(code).toBe(0);
     const knip = join(REPO, "node_modules/knip/package.json");
     const { version } = packageSchema.parse(JSON.parse(readFileSync(knip, "utf8")));
     const at = "packages/one";
@@ -88,11 +96,16 @@ describe("pnpm dead-code", () => {
     });
   });
 
-  it("exits 2, and prints nothing to keep, where knip can't run", () => {
+  it("exits 2, and prints nothing to keep, where knip can't run", async () => {
+    // Arrange
     const root = made();
     writeFileSync(join(root, "knip.jsonc"), "{ not settings");
-    const { status, stdout, stderr } = deadCode(root);
-    expect(status).toBe(2);
+
+    // Act
+    const { code, stdout, stderr } = await deadCode(root);
+
+    // Assert
+    expect(code).toBe(2);
     expect(stdout).toBe("");
     expect(stderr).toContain("dead-code: knip couldn't run, or be read");
   });

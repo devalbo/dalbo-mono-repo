@@ -30,6 +30,7 @@ describe("a changed file", () => {
     ["not-looked-at", "pnpm-lock.yaml"],
     ["not-looked-at", "oxlint.config.ts"],
   ])("is %s: %s", (reach, path) => {
+    // Act, Assert
     expect(reachOf(changedPathSchema.parse(path))).toBe(reach);
   });
 });

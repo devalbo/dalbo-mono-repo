@@ -1,4 +1,3 @@
-import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -13,7 +12,7 @@ import { type FilePath, filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { type Tool, type ToolArg, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
+import { dalboAt } from "#tests/helpers/realDalbo.ts";
 
 /**
  * DAILY-05 (slice-031e): `pnpm tests:list` says every test a real run has, an Outline and an `it.each` a row each, and
@@ -22,14 +21,12 @@ import { type Tool, type ToolArg, toolArgSchema, toolSchema } from "#src/adapter
 
 const HERE = realpathSync(import.meta.dirname);
 const REPO = HERE.slice(0, HERE.indexOf("/packages/"));
-const LISTS = join(REPO, "packages/vitest-preset/bin/testsList.ts");
-const VITEST = toolSchema.parse(join(REPO, "node_modules/.bin/vitest"));
-const NODE = toolSchema.parse(process.execPath);
-const argsOf = (...args: readonly z.input<typeof toolArgSchema>[]) =>
-  z.array(toolArgSchema).parse(args);
+const LISTS = filePathSchema.parse(join(REPO, "packages/vitest-preset/bin/testsList.ts"));
+const VITEST = filePathSchema.parse(join(REPO, "node_modules/vitest/vitest.mjs"));
 
 /** As pnpm gives a script its path. */
-const ENV = { ...process.env, PATH: `${dirname(VITEST)}:${process.env["PATH"] ?? ""}` };
+const { PATH = "" } = process.env;
+const ENV = { PATH: `${join(REPO, "node_modules/.bin")}:${PATH}` };
 
 const reportSchema = z.object({
   testResults: z.array(
@@ -73,9 +70,8 @@ const STEPS = `import { Given } from "quickpickle";
 import { ran } from "./ran.ts";
 Given("it's run", ran);
 `;
-type FilesMade = Readonly<
-  Record<z.input<typeof filePathSchema>, Parameters<typeof writeFileSync>[1]>
->;
+type Path = z.input<typeof filePathSchema>;
+type FilesMade = Readonly<Record<Path, Parameters<typeof writeFileSync>[1]>>;
 const FILES: FilesMade = {
   "package.json": `{ "type": "module" }`,
   "packages/one/ran.ts": RAN,
@@ -89,10 +85,10 @@ const FILES: FilesMade = {
 export default { plugins: [quickpickle()], test: { include: ["*.feature"], setupFiles: ["steps.ts"] } };`,
   "packages/two/listed.feature": FEATURE,
 };
-const CONFIGS = {
+const CONFIGS: Readonly<Record<"unit" | "scenarios", readonly Path[]>> = {
   unit: ["packages/one/vitest.config.ts", "packages/two/vitest.config.ts"],
   scenarios: ["packages/two/vitest.scenarios.config.ts"],
-} as const;
+};
 
 const made = (files: FilesMade): FilePath => {
   const root = filePathSchema.parse(realpathSync(tempFolder("dalbo-tests-listed-")));
@@ -110,18 +106,13 @@ const made = (files: FilesMade): FilePath => {
   return root;
 };
 
-const run = (tool: Tool, args: readonly ToolArg[], cwd: FilePath) =>
-  String(execFileSync(tool, args, { cwd, env: ENV }));
-
 /** A real run's tests of a config, each file with its own, as the list prints them. */
-const reallyRun = (root: FilePath, config: (typeof CONFIGS)[keyof typeof CONFIGS][number]) => {
+const reallyRun = async (root: FilePath, config: Path) => {
   const report = join(root, `${config.replaceAll("/", "-")}.json`);
   const at = filePathSchema.parse(join(root, dirname(config)));
-  run(
-    VITEST,
-    argsOf("run", "--config", join(root, config), "--reporter=json", `--outputFile=${report}`),
-    at,
-  );
+  const args = ["run", "--config", join(root, config), "--reporter=json", `--outputFile=${report}`];
+  const { code, stderr } = await dalboAt(VITEST, at, args, ENV);
+  if (code !== 0) throw new Error(`${config} failed: ${stderr}`);
   return reportSchema
     .parse(JSON.parse(readFileSync(report, "utf8")))
     .testResults.flatMap(({ name, assertionResults }) => [
@@ -130,13 +121,30 @@ const reallyRun = (root: FilePath, config: (typeof CONFIGS)[keyof typeof CONFIGS
     ]);
 };
 
+/** Every test a real run of `configs` has, one config after another. */
+const allRun = async (root: FilePath, configs: readonly Path[]) => {
+  const runs: Awaited<ReturnType<typeof reallyRun>>[] = [];
+  for (const config of configs) runs.push(await reallyRun(root, config));
+  return runs.flat();
+};
+
 describe("pnpm tests:list", { timeout: 60_000 }, () => {
-  it("says each test a real run has, a row of an Outline or an each its own, and runs none", () => {
+  it("says each test a real run has, a row of an Outline or an each its own, and runs none", async () => {
+    // Arrange
     const root = made(FILES);
-    const list = run(NODE, argsOf(LISTS, root), root).split("\n");
-    expect(existsSync(join(root, "ran.txt"))).toBe(false);
-    const unit = CONFIGS.unit.flatMap((config) => reallyRun(root, config));
-    const scenarios = CONFIGS.scenarios.flatMap((config) => reallyRun(root, config));
+
+    // Act
+    const { code, stdout } = await dalboAt(LISTS, root, [root], ENV);
+
+    // Assert
+    const list = stdout.split("\n");
+    expect({ code, ran: existsSync(join(root, "ran.txt")) }).toStrictEqual({ code: 0, ran: false });
+
+    // Act
+    const unit = await allRun(root, CONFIGS.unit);
+    const scenarios = await allRun(root, CONFIGS.scenarios);
+
+    // Assert
     expect(readFileSync(join(root, "ran.txt"), "utf8").split("\n")).toHaveLength(12 + 1);
     expect(list.slice(0, unit.length + 1)).toEqual(["## unit: 9", ...unit]);
     const from = list.indexOf("## scenarios: 4");
@@ -144,13 +152,15 @@ describe("pnpm tests:list", { timeout: 60_000 }, () => {
     expect(scenarios).toHaveLength(1 + 4);
   });
 
-  it("lists nothing and fails where a file doesn't load, naming it", () => {
+  it("lists nothing and fails where a file doesn't load, naming it", async () => {
+    // Arrange
     const root = made({ ...FILES, "packages/one/broken.test.ts": `import "./not-there.ts";\n` });
-    const { status, stdout } = spawnSync(process.execPath, [LISTS, root], {
-      encoding: "utf8",
-      env: ENV,
-    });
-    expect(status).toBe(1);
+
+    // Act
+    const { code, stdout } = await dalboAt(LISTS, root, [root], ENV);
+
+    // Assert
+    expect(code).toBe(1);
     expect(stdout).toMatch(/^unit: .*packages\/one\/broken\.test\.ts didn't load: .*\n$/u);
   });
 });
