@@ -27,6 +27,7 @@ const read = (text: unknown, files = held(A)) => nakedIn(lintOutputSchema.parse(
 
 describe("the lint's output", () => {
   it("is read where it's whole", () => {
+    // Act, Assert
     expect(read(output())).toEqual({
       is: "read",
       found: [{ file: A, line: 1, column: 15, word: "string" }],
@@ -55,7 +56,10 @@ describe("the lint's output", () => {
     ["a finding in no file asked for", output({ diagnostics: [{ ...NAKED, filename: "b.ts" }] })],
     ["a finding with no place", output({ diagnostics: [{ ...NAKED, labels: [] }] })],
   ])("isn't believed: %s", (_name, text) => {
+    // Act
     const said = read(text);
+
+    // Assert
     expect(said).toMatchObject({ is: "not-read", report: { exit: 2 } });
     expect(said.is === "not-read" ? said.report.lines.join("") : "").not.toBe("");
   });
@@ -63,10 +67,13 @@ describe("the lint's output", () => {
 
 describe("a file the lint can't read", () => {
   it("fails, naming it, though the others are read", () => {
+    // Act
     const said = linted({
       "packages/a/src/broken.ts": "export const a: = 1;\n",
       "packages/a/src/whole.ts": "export type A = string;\n",
     });
+
+    // Assert
     expect(said.is).toBe("not-read");
     expect(JSON.stringify(said)).toContain("packages/a/src/broken.ts");
   });

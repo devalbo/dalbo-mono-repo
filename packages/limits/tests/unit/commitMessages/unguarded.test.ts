@@ -41,7 +41,10 @@ const GOOD = String.raw`printf '%s\nfix: a\n\000' ${HEAD}`;
 
 describe("the bin of commit-messages", () => {
   it("exits 0 where each is one line, git asked in the root it's given", () => {
+    // Act
     const { root, status, stdout, asked } = runOver(GOOD);
+
+    // Assert
     expect({ status, stdout }).toStrictEqual({
       status: 0,
       stdout: "commit-messages ✓: 1 read, each one line\n",
@@ -50,7 +53,10 @@ describe("the bin of commit-messages", () => {
   });
 
   it("exits 1 for a body", () => {
+    // Act
     const { status, stdout } = runOver(String.raw`printf '%s\nfix: a\n\nwhy\n\000' ${HEAD}`);
+
+    // Assert
     expect(status).toBe(1);
     expect(stdout).toContain("    why\n");
   });
@@ -59,7 +65,10 @@ describe("the bin of commit-messages", () => {
     ["fails, saying what it said", "echo 'fatal: broken' >&2; exit 128", "fatal: broken"],
     ["has nothing to say", "exit 1", `git log had nothing to say of ${MAIN}..${HEAD}`],
   ])("exits 2 where git %s", (_what, log, why) => {
+    // Act
     const { status, stdout, stderr } = runOver(log);
+
+    // Assert
     expect({ status, stdout, stderr }).toStrictEqual({
       status: 2,
       stdout: "",
@@ -73,7 +82,10 @@ describe("a person's own git", () => {
   it.each(["--no-replace-objects", "--encoding=UTF-8"])(
     "is kept out of what's read, by %s",
     (word) => {
+      // Act
       const { asked } = runOver(GOOD);
+
+      // Assert
       expect(asked.find((line) => line.includes(" log "))).toContain(word);
     },
   );
@@ -81,8 +93,13 @@ describe("a person's own git", () => {
 
 describe("a trailer that says who else wrote it", () => {
   it("is refused", () => {
+    // Arrange
     const message = "fix: a\n\nCo-Authored-By: A Clanker <noreply@example.com>\n";
+
+    // Act
     const { exit } = messagesJudged([branchCommitSchema.parse({ commit: HEAD, message })]);
+
+    // Assert
     expect(exit).toBe(1);
   });
 });

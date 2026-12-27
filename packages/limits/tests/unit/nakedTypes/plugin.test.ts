@@ -19,6 +19,7 @@ const NUMBER = "a naked number: give it its brand";
 
 describe("the rule", () => {
   it("is found by the name the check looks for", () => {
+    // Assert
     expect([plugin.meta.name, Object.keys(plugin.rules)]).toEqual(["brands", ["no-naked-types"]]);
   });
 
@@ -38,6 +39,7 @@ describe("the rule", () => {
     ["type A = B[number | string];", [NUMBER, STRING]],
     ["type A = { [b: number]: C };", [NUMBER]],
   ])("says of %s what it finds", (text, said) => {
+    // Act, Assert
     expect(saidOf(text)).toEqual(said);
   });
 });

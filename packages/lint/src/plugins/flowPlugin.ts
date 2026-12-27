@@ -218,14 +218,53 @@ const awaitStandsAlone = defineRule({
   }),
 });
 
+/**
+ * No bare `return;` in a function that returns a value anywhere (slice-023j; devalbo, 2026-12-27), so a path that gives nothing says
+ * it does. It goes by how the code is written and asks no types, so a `switch` that returns from every case passes, which
+ * `typescript/consistent-return` refused. A function inside another is its own, and a constructor gives nothing back by its nature.
+ */
+
+const BARE_MESSAGE =
+  "A bare return in a function that returns a value: write the function's return type, and `return undefined;`; or, where it gives nothing, call and don't return it.";
+
+/** The function `node` is in, the nearest; null for none. */
+const functionOf = ({ parent }: ESTree.Node): ESTree.Node | null =>
+  parent === null || FUNCTIONS.has(parent.type) ? parent : functionOf(parent);
+
+/** Whether `node`, a function, is a class's constructor. */
+const isConstructor = ({ parent }: ESTree.Node): boolean =>
+  parent?.type === "MethodDefinition" && parent.kind === "constructor";
+
+const noBareReturnBesideValue = defineRule({
+  create: (context) => {
+    const returns: ESTree.ReturnStatement[] = [];
+    return {
+      ReturnStatement: (node) => {
+        returns.push(node);
+      },
+      "Program:exit": () => {
+        const giving = new Set(
+          returns.filter((each) => each.argument !== null).map((each) => functionOf(each)),
+        );
+        for (const node of returns.filter((each) => each.argument === null)) {
+          const its = functionOf(node);
+          if (its !== null && giving.has(its) && !isConstructor(its))
+            context.report({ node, message: BARE_MESSAGE });
+        }
+      },
+    };
+  },
+});
+
 const flowPlugin = definePlugin({
   meta: { name: "flow" },
   rules: {
     "await-stands-alone": awaitStandsAlone,
     "no-await-in-condition": noAwaitInCondition,
     "calls-nest-three-deep": callsNestThreeDeep,
+    "no-bare-return-beside-value": noBareReturnBesideValue,
   },
 });
 
-export { awaitStandsAlone, callsNestThreeDeep, noAwaitInCondition };
+export { awaitStandsAlone, callsNestThreeDeep, noAwaitInCondition, noBareReturnBesideValue };
 export default flowPlugin;
