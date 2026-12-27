@@ -43,29 +43,44 @@ const onlyTheLock = (folder: StoreFolder): void => {
 
 describe("the lock, in one process (choice 2)", () => {
   it("runs its body, gives what it gave, and lets go however it ends", async () => {
+    // Arrange
     const folder = storeFolder();
+
+    // Act, Assert
     expect(await took(folder, 0)).toBe("took it");
     await expect(
       holdingLock(folder, () => Promise.reject(new Error("refused")), TEN_SECONDS, NODE_TIMING),
     ).rejects.toThrow("refused");
     expect(await took(folder, 0)).toBe("took it");
+
+    // Assert
     onlyTheLock(folder);
   });
 
   it("waits for its holder, without stopping it, and is had when it lets go", async () => {
+    // Arrange
     const folder = storeFolder();
     const first = await heldHere(folder);
+
+    // Act, Assert
     await expect(took(folder, 60)).rejects.toThrow(StoreLocked);
+
+    // Act
     const second = took(folder, 5000);
     await first.letGo();
+
+    // Assert
     expect(await second).toBe("took it");
   });
 });
 
 describe("the lock, refused in one process (choice 2)", () => {
   it("says, once the wait is out, that another dalbo holds it", async () => {
+    // Arrange
     const folder = storeFolder();
     const first = await heldHere(folder);
+
+    // Act, Assert
     await expect(took(folder, 40)).rejects.toThrow(
       `another dalbo holds ${join(folder, STORE_FILES.lock)}, still after 40 ms`,
     );
@@ -73,9 +88,12 @@ describe("the lock, refused in one process (choice 2)", () => {
   });
 
   it("refuses at once a lock file that isn't one, which nothing else may open (H)", async () => {
+    // Arrange
     const folder = storeFolder();
     writeFileSync(join(folder, STORE_FILES.lock), "x".repeat(200));
     const started = Date.now();
+
+    // Act, Assert
     await expect(took(folder, 5000)).rejects.toThrow("file is not a database");
     expect(Date.now() - started).toBeLessThan(1000);
   });
@@ -83,23 +101,37 @@ describe("the lock, refused in one process (choice 2)", () => {
 
 describe("the lock, between two processes (choice 2)", () => {
   it("is waited for while another holds it, and had once it lets go", async () => {
+    // Arrange
     const folder = storeFolder();
     const other = await lockHolder(folder);
+
+    // Act, Assert
     try {
       await expect(took(folder, 60)).rejects.toThrow(StoreLocked);
     } finally {
       await other.release();
     }
     expect(await took(folder, 0)).toBe("took it");
+
+    // Assert
     onlyTheLock(folder);
   });
 
   it("is had after its holder is killed, leaving nothing behind", async () => {
+    // Arrange
     const folder = storeFolder();
     const other = await lockHolder(folder);
+
+    // Act, Assert
     await expect(took(folder, 60)).rejects.toThrow(StoreLocked);
+
+    // Arrange
     await other.kill();
+
+    // Act, Assert
     expect(await took(folder, 1000)).toBe("took it");
+
+    // Assert
     onlyTheLock(folder);
   });
 });

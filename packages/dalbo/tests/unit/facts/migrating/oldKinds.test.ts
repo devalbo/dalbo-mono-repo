@@ -67,12 +67,18 @@ const nitsIn = (written: Rewrite["written"]) =>
 
 describe("a row naming the kind an older dalbo had (slice-012c, R8)", () => {
   it("names a kind by three fields, each an enum of the kinds", () => {
+    // Arrange
     const names = ["aboutKind", "blockedByKind", "blockedKind"];
+
+    // Assert
     expect(KIND_NAMING).toStrictEqual(new Set(names.map((name) => fieldNameSchema.parse(name))));
   });
 
   it("rewrites a label on an answer to name the relation made from it, by kind and id", async () => {
+    // Act
     const { written, ids } = await rewriteOld([MESSAGE, OTHER, ANSWER, ON_ANSWER], BY);
+
+    // Assert
     expect(nitsIn(written)).toMatchObject([
       { aboutKind: "slikRelatesTo", aboutId: ids.get(idOf("C")) },
     ]);
@@ -82,7 +88,10 @@ describe("a row naming the kind an older dalbo had (slice-012c, R8)", () => {
 
 describe("a row the rewrite can't write (slice-012c, R8)", () => {
   it("refuses a row with no author it would rewrite, as no store keeps one", async () => {
+    // Arrange
     const orphan = { ...ON_ANSWER, author: null };
+
+    // Act, Assert
     await expect(rewriteOld([MESSAGE, OTHER, ANSWER, orphan], BY)).rejects.toThrow(
       `rowLabelled ${idOf("D")} has no author, so can't be rewritten`,
     );
@@ -91,10 +100,12 @@ describe("a row the rewrite can't write (slice-012c, R8)", () => {
 
 describe("rowWhy, the one check of a row a store holds (slice-012c, R8)", () => {
   it("reads an old row as its older kind had it, and a row naming the old kind as it is now", () => {
+    // Act, Assert
     expect([MESSAGE, ANSWER, ON_ANSWER].map((one) => rowWhy(one))).toEqual([null, null, null]);
   });
 
   it("says why a row can't be read: no kind, or not as its kind has it", () => {
+    // Act, Assert
     expect(rowWhy(row("slikAsked", "E", {}))).toBe("slikAsked isn't a kind this dalbo knows");
     expect(rowWhy(row("slikAnswers", "E", { atTime: at(1) }))).toMatch(
       /^not a valid slikAnswers as an older dalbo wrote it/u,
@@ -107,6 +118,7 @@ describe("rowWhy, the one check of a row a store holds (slice-012c, R8)", () => 
 
 describe("an older dalbo's slikWritten, its columns in that dalbo's order (cl-vk7's review, IMPORT-R8)", () => {
   it("has main's fields at 29b82963 in main's order, so an export main wrote is read", () => {
+    // Assert
     expect(Object.keys(OLD_WRITTEN.shape)).toEqual([
       "repoId",
       "atTime",

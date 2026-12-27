@@ -65,57 +65,85 @@ const textsIn = (
 
 describe("a rebuild's files", () => {
   it("writes the four files new, reads its steps and zips back, and removes them", async () => {
+    // Arrange
     const { folder } = await storeFolder();
     const rebuilding = rebuildingIn(folder);
+
+    // Act, Assert
     expect([await rebuilding.steps(), await rebuilding.zips()]).toEqual([null, null]);
+
+    // Act
     await rebuilding.write({ ...MADE, review: fileTextSchema.parse("an older review") });
     await rebuilding.write(MADE);
+
+    // Assert
     const review = await text(join(rebuilding.at, "review.md"));
     expect([rebuilding.at, review]).toStrictEqual([join(folder, MIGRATING), MADE.review]);
     expect(await Promise.all([rebuilding.steps(), rebuilding.zips()])).toEqual([
       STEPS,
       { oldZip: MADE.oldZip, newZip: MADE.newZip },
     ]);
+
+    // Arrange
     const { rebuilt } = stepsSchema.parse({
       ...STEPS,
       rebuilt: [{ store: "sqlite", aside: "backups/aside" }],
     });
+
+    // Act
     await rebuilding.writeSteps({ ...STEPS, rebuilt });
+
+    // Assert
     expect((await rebuilding.steps())?.rebuilt).toEqual(rebuilt);
+
+    // Act
     await rebuilding.remove();
+
+    // Assert
     expect(existsSync(rebuilding.at)).toBe(false);
   });
 });
 
 describe("a rebuild's folder for an old store, and its zips", () => {
   it("names the folder an old store goes to as a backup's, free from the time given", async () => {
+    // Arrange
     const { folder } = await storeFolder();
     const of: BackupOf = {
       repo: repoSchema.parse("dalbo-mono-repo"),
       id: null,
       store: "sqlite",
     };
+
+    // Act, Assert
     expect(rebuildingIn(folder).aside(of, Date.parse("2026-12-14T09:00:00.000Z"))).toBe(
       join(folder, "..", "backups", "dalbo-mono-repo-sqlite-2026-12-14T09-00-00Z"),
     );
   });
 
   it("reads no zips when one is gone", async () => {
+    // Arrange
     const { folder } = await storeFolder();
     const rebuilding = rebuildingIn(folder);
     await rebuilding.write(MADE);
     await rm(join(rebuilding.at, "new.zip"));
+
+    // Act, Assert
     expect(await rebuilding.zips()).toBeNull();
   });
 });
 
 describe("a rebuild's moves", () => {
   it("puts SQLite's old files aside with the config and both zips, then the new one in", async () => {
+    // Arrange
     const { folder, aside } = await storeFolder();
     await built(folder);
     const rebuilding = rebuildingIn(folder);
     await rebuilding.write(MADE);
+
+    // Act
     await rebuilding.moves({ store: "sqlite", aside });
+
+    // Assert
     const sqlite = await textsIn(aside, "dalbo-db.sqlite", "dalbo-db.sqlite-wal");
     expect(sqlite).toStrictEqual(["old sqlite", "old wal"]);
     const beside = await textsIn(aside, "dalbo-store.json", "old.zip", "new.zip");
@@ -127,9 +155,14 @@ describe("a rebuild's moves", () => {
   });
 
   it("puts Evolu's old folder aside, then the new one in", async () => {
+    // Arrange
     const { folder, aside } = await storeFolder();
     await built(folder);
+
+    // Act
     await rebuildingIn(folder).moves({ store: "evolu", aside });
+
+    // Assert
     expect(await text(join(aside, "dalbo-db-evolu", "authors", "devalbo.secret"))).toBe(
       "old secret",
     );
@@ -140,12 +173,15 @@ describe("a rebuild's moves", () => {
 
 describe("a rebuild's moves, stopped between them (G11)", () => {
   it("stopped between the moves, the old store out and the new not in, makes those left", async () => {
+    // Arrange
     const { folder, aside } = await storeFolder();
     await built(folder);
     const failingSecond = vi
       .fn<Rename>(rename)
       .mockImplementationOnce(rename)
       .mockRejectedValueOnce(new Error("the power went"));
+
+    // Act, Assert
     await expect(
       rebuildingIn(folder, failingSecond).moves({ store: "evolu", aside }),
     ).rejects.toThrow("the power went");
@@ -153,7 +189,11 @@ describe("a rebuild's moves, stopped between them (G11)", () => {
       existsSync(join(folder, "dalbo-db-evolu")),
       existsSync(join(aside, "dalbo-db-evolu")),
     ]).toEqual([false, true]);
+
+    // Act
     await rebuildingIn(folder).moves({ store: "evolu", aside });
+
+    // Assert
     expect(await text(join(folder, "dalbo-db-evolu", "new"))).toBe("new evolu");
     expect(await text(join(aside, "dalbo-db-evolu", "authors", "devalbo.secret"))).toBe(
       "old secret",

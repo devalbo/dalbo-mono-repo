@@ -25,12 +25,14 @@ const TABLE: readonly (readonly [StoreSetup, readonly StoreSet[], readonly Store
 
 describe("the store sets a scenario runs on", () => {
   it("has a row for every tag there is", () => {
+    // Assert
     expect(TABLE.map(([setup]) => setup).toSorted()).toEqual(
       TAG_GROUPS["store-setup"].options.toSorted(),
     );
   });
 
   it.each(TABLE)("%s", (setup, check, whole) => {
+    // Act, Assert
     expect([...setsFor(setup, "check")]).toEqual(check);
     expect([...setsFor(setup, "quick")]).toEqual(check);
     expect([...setsFor(setup, "whole")]).toEqual(whole);
@@ -38,6 +40,7 @@ describe("the store sets a scenario runs on", () => {
   });
 
   it("are by its own tag, with an @ or without, and any where it has none", () => {
+    // Act, Assert
     expect(storeSetupOf(["@slice:031d", "@store-setup:each"])).toBe("each");
     expect(storeSetupOf(["store-setup:none"])).toBe("none");
     expect(storeSetupOf(["@slice:031d"])).toBe("any");

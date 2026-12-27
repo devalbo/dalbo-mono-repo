@@ -51,8 +51,13 @@ const V1_KINDS: readonly (keyof typeof V1_FACTS)[] = ["slice", "sliceUpdate", "s
 
 describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
   it("has its three facts' tables as its five migrations made them, every column and CHECK", () => {
+    // Arrange
     const file = sqliteFileSchema.parse(join(tempFolder("dalbo-v1-"), "dalbo-db.sqlite"));
+
+    // Act
     makeSqliteStore(sqliteUpTo(5), file, TEN_SECONDS, NODE_TIMING);
+
+    // Assert
     const raw = new DatabaseSync(file);
     for (const table of Object.values(V1_SQLITE_TABLES)) {
       const { name, checks } = getTableConfig(table);
@@ -69,6 +74,7 @@ describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
   });
 
   it("keeps its facts in Evolu with the same fields, the id and the author", () => {
+    // Assert
     for (const type of V1_KINDS) {
       expect(Object.keys(V1_EVOLU_TABLES[type]).toSorted()).toEqual(
         [...Object.keys(V1_FACTS[type].shape), "id", "author"].toSorted(),
@@ -95,7 +101,10 @@ const versionOneFile = async (facts: readonly ReturnType<typeof v1SliceFact>[]) 
 
 describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () => {
   it("refuses this dalbo's migrations on a file whose version-1 tables hold a row, changing nothing", async () => {
+    // Arrange
     const file = await versionOneFile([v1SliceFact(), v1SliceFact({ slice: "slice-002" })]);
+
+    // Act, Assert
     expect(() => {
       makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     }).toThrow(VersionOneRowsHeld);
@@ -106,10 +115,15 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
   });
 
   it("migrates one holding none, dropping version 1's tables; and version 1's own schemas pass", async () => {
+    // Arrange
     const held = await versionOneFile([v1SliceFact()]);
     makeSqliteStore(sqliteUpTo(5), held, TEN_SECONDS, NODE_TIMING);
     const empty = await versionOneFile([]);
+
+    // Act
     makeSqliteStore(DALBO_SQLITE, empty, TEN_SECONDS, NODE_TIMING);
+
+    // Assert
     expect(await readMigrations(empty, TEN_SECONDS, NODE_TIMING)).toEqual({
       migrations: VERSION_4,
     });
@@ -132,6 +146,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
 
 describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () => {
   it("refuses a batch with a fact over maxMutationSize before its first upsert, storing none", async () => {
+    // Arrange
     const folder = evoluFolderSchema.parse(join(tempFolder("dalbo-evolu-"), STORE_FILES.evolu));
     // Every kind's text has a maximum since slice-003a2a, so none of the 36 reaches Evolu's
     // 640,000 bytes; version 1's note has none, so the refusal is met through its schema. Evolu
@@ -144,6 +159,8 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
       running: nodeProcesses.running,
     });
     const large = v1SliceUpdateFact({ note: "x".repeat(1_000_000) });
+
+    // Act, Assert
     // The refusal names the fact and both sizes (V20).
     await expect(store.write([v1SliceFact(), large])).rejects.toThrow(
       new RegExp(

@@ -30,14 +30,19 @@ const FACTS = [
 
 describe("a version-1 SQLite store read for its rebuild", () => {
   it("reads SQLite's rows, each with its id and author, its files as they were", async () => {
+    // Arrange
     const store = storeFolder();
     await makeVersionOne(store, "sqlite", NO_RELAY, undefined, FACTS);
     const before = await snapshotOf(store);
+
+    // Act
     const old = await readOldSqlite(
       sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
       TEN_SECONDS,
       NODE_TIMING,
     );
+
+    // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
     expect(slicesOf(old.sliceUpdate)).toEqual(["slice-002 cl-x"]);
     expect(old.sliceStarted).toEqual([]);
@@ -47,6 +52,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
 
 describe("a version-1 SQLite store read for its rebuild, held open or behind", () => {
   it("reads what's in SQLite's -wal too, a writer still holding it open", async () => {
+    // Arrange
     const store = storeFolder();
     await makeVersionOne(store, "sqlite", NO_RELAY, undefined, VERSION_1_FACTS);
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
@@ -57,6 +63,8 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
       TEN_SECONDS,
       NODE_TIMING,
     );
+
+    // Act, Assert
     try {
       await writer.write([v1SliceFact({ slice: "slice-003", name: "third" })]);
       expect(existsSync(`${file}-wal`)).toBe(true);
@@ -67,36 +75,51 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
   });
 
   it("reads a table SQLite hasn't got, behind version 1's last migration, as no rows", async () => {
+    // Arrange
     const store = storeFolder();
     await makeVersionOne(store, "sqlite", NO_RELAY, VERSION_1.length - 4, VERSION_1_FACTS);
+
+    // Act
     const old = await readOldSqlite(
       sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
       TEN_SECONDS,
       NODE_TIMING,
     );
+
+    // Assert
     expect([old.slice.length, old.sliceUpdate, old.sliceStarted]).toEqual([2, [], []]);
   });
 });
 
 describe("a version-1 Evolu store read for its rebuild", () => {
   it("reads Evolu's rows from every author's database, each once, its files as they were", async () => {
+    // Arrange
     const store = storeFolder();
     await makeVersionOne(store, "evolu", NO_RELAY, undefined, FACTS);
     const before = await snapshotOf(store);
+
+    // Act
     const old = await readOldEvolu(evoluFolderSchema.parse(join(store, STORE_FILES.evolu)));
+
+    // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
     expect(slicesOf(old.sliceUpdate)).toEqual(["slice-002 cl-x"]);
     expect(await snapshotOf(store)).toEqual(before);
   });
 
   it("reads a row both authors' databases hold once, as the first author's by name", async () => {
+    // Arrange
     const store = storeFolder();
     const fact = v1SliceFact({ slice: "slice-001", name: "first", plan: null });
     await makeVersionOne(store, "evolu", NO_RELAY, undefined, [
       { author: "devalbo", fact },
       { author: "cl-x", fact },
     ]);
+
+    // Act
     const old = await readOldEvolu(evoluFolderSchema.parse(join(store, STORE_FILES.evolu)));
+
+    // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 cl-x"]);
   });
 });

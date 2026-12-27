@@ -20,18 +20,25 @@ const worked = () => Promise.resolve();
 
 describe("a body's error, its stores closed after it", () => {
   it("is as it is, with no close's, when every close works", async () => {
+    // Arrange
     const thrown = await thrownBy(failing);
+
+    // Act, Assert
     expect([bodyError(thrown), closeErrorOf(thrown)]).toEqual([BODY, null]);
     expect(bodyError("no error")).toBe("no error");
   });
 
   it("is the body's, under every close's, those said in the order they closed", async () => {
+    // Arrange
     const thrown = await thrownBy(failing, "opened first", "opened last");
+
+    // Act, Assert
     expect(bodyError(thrown)).toBe(BODY);
     expect(closeErrorOf(thrown)).toBe("Error: opened last\nError: opened first");
   });
 
   it("is none when the body worked: what's thrown is all the closes'", async () => {
+    // Act, Assert
     expect(closesSaid(await thrownBy(worked, "the only one"))).toBe("Error: the only one");
     expect(closesSaid(await thrownBy(worked, "first", "last"))).toBe("Error: last\nError: first");
   });

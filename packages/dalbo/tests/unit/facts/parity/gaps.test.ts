@@ -40,11 +40,13 @@ const said = (given: readonly ListedIn<Row>[]) =>
 
 describe("gapsIn", () => {
   it("is none when the three hold the same, or nothing", () => {
+    // Act, Assert
     expect(said(lists([row("a")], [row("a")], [row("a")]))).toEqual([]);
     expect(said(lists([], [], []))).toEqual([]);
   });
 
   it("names each store a fact is missing from, whichever holds it", () => {
+    // Act, Assert
     expect(said(lists([row("a"), row("b")], [row("a"), row("c")], [row("a")]))).toEqual([
       "b evolu",
       "b jsonl-fs",
@@ -54,13 +56,19 @@ describe("gapsIn", () => {
   });
 
   it("compares authors store by store, Evolu agreeing with either of two it holds a fact under", () => {
+    // Arrange
     const both = [rowBy("a", A), rowBy("a", B)];
+
+    // Act, Assert
     expect(said(lists([rowBy("a", B)], both, [rowBy("a", A)]))).toEqual(["a neither"]);
     expect(said(lists([rowBy("a", B)], both, [rowBy("a", B)]))).toEqual([]);
   });
 
   it("names the two stores that hold a fact under different authors, and whose each says it is", () => {
+    // Act
     const [gap, ...rest] = gapsIn(TYPE, lists([row("a")], [row("a")], [rowBy("a", null)]));
+
+    // Assert
     expect(rest).toEqual([]);
     expect(gap).toMatchObject({
       missingFrom: "neither",

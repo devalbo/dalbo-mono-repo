@@ -50,12 +50,17 @@ describe(
   { timeout: EVOLU_TIMEOUT_MS },
   () => {
     it("leaves each author's rewritten rows in their own database, the labels in the runner's", async () => {
+      // Arrange
       const folder = storeFolder();
       const evolu = evoluIn(folder);
       await evoluOldAuthorMade(evolu, VK7);
       await evoluOldAuthorMade(evolu, ALBO1);
       const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
+
+      // Act
       const up = await broughtUp(folder, "evolu");
+
+      // Assert
       expect(up.ids).toEqual(expected.ids);
       expect(up.authors.toSorted()).toEqual([ALBO1, REWRITER.runner, VK7].toSorted());
       const authors = [VK7, ALBO1, REWRITER.runner];
@@ -66,10 +71,13 @@ describe(
     });
 
     it("finds nothing to rewrite at a rerun, this dalbo's messages read as its own", async () => {
+      // Arrange
       const folder = storeFolder();
       const evolu = evoluIn(folder);
       await evoluOldAuthorMade(evolu, VK7);
       await broughtUp(folder, "evolu");
+
+      // Act, Assert
       expect((await broughtUp(folder, "evolu")).ids.size).toBe(0);
     });
   },
@@ -80,24 +88,34 @@ describe(
   { timeout: EVOLU_TIMEOUT_MS },
   () => {
     it("marks deleted each old row a database holds from a sync, every author's written once", async () => {
+      // Arrange
       const folder = storeFolder();
       const evolu = evoluIn(folder);
       await evoluOldAuthorMade(evolu, VK7, "synced");
       await evoluOldAuthorMade(evolu, ALBO1, "synced");
       const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
+
+      // Act, Assert
       expect((await broughtUp(folder, "evolu")).ids).toEqual(expected.ids);
+
+      // Assert
       const held = await heldIn(evolu);
       expect(held.get(VK7)).toStrictEqual(idsBy(expected.written, VK7));
       expect(held.get(ALBO1)).toStrictEqual(idsBy(expected.written, ALBO1));
     });
 
     it("refuses a rewrite whose row's author has no database here, nothing written", async () => {
+      // Arrange
       const folder = storeFolder();
       const evolu = evoluIn(folder);
       await evoluOldAuthorMade(evolu, ALBO1, "synced");
+
+      // Act, Assert
       await expect(broughtUp(folder, "evolu")).rejects.toThrow(
         /^slikWritten \S+ is cl-vk7's, whose Evolu database isn't here to write it in$/u,
       );
+
+      // Assert
       const held = await heldIn(evolu);
       expect(held).toStrictEqual(new Map([[ALBO1, OLD_MESSAGES.map(({ id }) => id).toSorted()]]));
     });

@@ -7,12 +7,15 @@ import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/older/v1Facts.t
 
 describe("versionOneIdOf", () => {
   it("gives the ids the archive's dalbo gave, so version 1's facts are read as they were", async () => {
+    // Arrange
     // slice-001 as devalbo added it on 2026-12-05, and its first `building`: `dalbo facts list`.
     const added = v1SliceFact({
       name: "promote the minimum from the archive: the workspace's checks, the store (SQLite and Evolu), command parsing, the slice, area, profile and status commands, docs/AGENT_CONDUCT.md and docs/requirements.md",
       plan: null,
     });
     const building = v1SliceUpdateFact({ owner: null });
+
+    // Act, Assert
     expect([await versionOneIdOf(added), await versionOneIdOf(building)]).toEqual([
       "3m9drLmV0hdvDuW4vKqxzg",
       "gz5DqODktfbgNnmFDRfTDw",

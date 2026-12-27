@@ -22,7 +22,10 @@ const other = (data: ReturnType<typeof rawConfigOf>): ConfigRead =>
 
 describe("a folder not set up, or another repo's (Design 1)", () => {
   it("is not set up with no config, naming what's there, the relay and the lock not counted", () => {
+    // Arrange
     const none: ConfigRead = { is: "none" };
+
+    // Act, Assert
     expect(
       judge(seenWith({ config: none, sqlite: "absent", evolu: "absent" }), VERSION_1, REPO, PAIR),
     ).toEqual({ is: "not-set-up", found: [] });
@@ -37,6 +40,7 @@ describe("a folder not set up, or another repo's (Design 1)", () => {
   });
 
   it("is another repo's when the config says so, before anything else (cl-rp1's J)", () => {
+    // Act, Assert
     for (const config of [
       other(rawConfigOf("parity")),
       other({ ...rawConfigOf("parity"), format: 2 }),
@@ -53,7 +57,10 @@ describe("a folder not set up, or another repo's (Design 1)", () => {
 
 describe("a folder's version, by what's in it (Design 1)", () => {
   it("is diverged by a newer dalbo's config, and refused in words by a mistake", () => {
+    // Arrange
     const newer = readConfig(JSON.stringify({ ...rawConfigOf("parity"), format: 2 }));
+
+    // Act, Assert
     expect(judge(seenWith({ config: newer }), VERSION_1, REPO, PAIR)).toStrictEqual({
       is: "diverged",
       unknown: { format: 2 },
@@ -65,6 +72,7 @@ describe("a folder's version, by what's in it (Design 1)", () => {
   });
 
   it("is missing, unreadable or unlisted by what the folder holds", () => {
+    // Act, Assert
     expect(judge(seenWith({ sqlite: "absent" }), VERSION_1, REPO, PAIR)).toEqual({
       is: "missing",
       stores: ["sqlite"],
@@ -89,7 +97,10 @@ describe("a folder's version, by what's in it (Design 1)", () => {
 
 describe("a folder's version, by the stores a command opens (Design 1)", () => {
   it("judges the stores a command opens, and no other (Done when 9)", () => {
+    // Arrange
     const evoluOlder = seenWith({ config: configAs("parity"), evolu: "there", sqlite: UNREADABLE });
+
+    // Act, Assert
     expect(judge(evoluOlder, VERSION_1, REPO, idsOf("evolu"))).toEqual({ is: "current" });
     expect(judge(seenWith({ evolu: "absent" }), VERSION_1, REPO, idsOf("sqlite"))).toEqual({
       is: "current",
@@ -119,12 +130,16 @@ describe("the worst of them, in order (V1)", () => {
     ["older over missing", seenWith({ sqlite: older, evolu: "absent" }), "older"],
     ["missing over current", seenWith({ evolu: "absent" }), "missing"],
   ])("%s", (_, folder, worst) => {
+    // Act, Assert
     expect(judge(folder, VERSION_1, REPO, PAIR).is).toBe(worst);
   });
 
   it("says every store that's older together", () => {
+    // Arrange
     const config = claiming(versionOnes("second"));
     const seen = seenWith({ config, sqlite: { migrations: VERSION_1.slice(0, 3) } });
+
+    // Act, Assert
     expect(judge(seen, VERSION_1, REPO, PAIR)).toStrictEqual({
       is: "older",
       why: [

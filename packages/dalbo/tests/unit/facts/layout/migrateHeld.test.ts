@@ -49,6 +49,7 @@ const bytesIn = (folder: EvoluFolder) =>
 
 describe("facts migrate, between its steps (Design 2)", () => {
   it("keeps a write made after the copy and before the migrations, in the store alone (V28)", async () => {
+    // Arrange
     const place = scratchFolder();
     const file = sqliteIn(place.folder);
     makeSqliteStore(sqliteUpTo(4), file, TEN_SECONDS, NODE_TIMING);
@@ -61,18 +62,27 @@ describe("facts migrate, between its steps (Design 2)", () => {
       NODE_TIMING,
     );
     await written(file, sliceIdSchema.parse("slice-002"));
+
+    // Act
     bringUpSqlite(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
+
+    // Assert
     expect(await slicesIn(file)).toEqual(["slice-001", "slice-002"]);
     expect(await slicesIn(sqliteIn(backup))).toEqual(["slice-001"]);
   });
 
   it("makes a new fact's table in an author's Evolu, its files grown, seen without opening it (V23)", async () => {
+    // Arrange
     const place = scratchFolder();
     const evolu = evoluFolderSchema.parse(join(place.folder, "dalbo-db-evolu"));
     mkdirSync(evolu);
     await evoluAuthorMade(evolu, AUTHOR);
     const before = bytesIn(evolu);
+
+    // Act
     await bringUpEvolu(INVENTED_EVOLU, evolu);
+
+    // Assert
     expect(bytesIn(evolu)).toBeGreaterThan(before);
   });
 });

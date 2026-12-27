@@ -105,19 +105,27 @@ const whyNot = (said: RowsCompared) => (said.is === "not-looked-at" ? said.why :
 
 describe("every row, across the three stores", () => {
   it("is alike where each keeps the same, a null left out or not", async () => {
+    // Arrange
     const both: readonly Named[] = ["first", "second"];
     const workspace = await holding({
       sqlite: both,
       evolu: both.toReversed(),
       [JSONL_FS]: both,
     });
+
+    // Act, Assert
     expect(await rowsCompared(workspace, AS_THEY_ARE)).toEqual({ is: "alike", rows: 2 });
   });
 
   it.each(STORES)("differs where %s keeps a field wrongly", async (one) => {
+    // Arrange
     const workspace = await holding({ ...ALIKE, [one]: ["~first"] });
     const { id } = await rowOf("first");
+
+    // Act
     const said = await rowsCompared(workspace, AS_THEY_ARE);
+
+    // Assert
     expect(told(said)).toEqual([[id, [...STORES]]]);
     const shown = linesOf(said);
     expect(shown.slice(0, 2)).toEqual([
@@ -130,8 +138,11 @@ describe("every row, across the three stores", () => {
   });
 
   it.each(STORES)("differs where %s hasn't one", async (one) => {
+    // Arrange
     const workspace = await holding({ ...ALIKE, [one]: [] });
     const { id } = await rowOf("first");
+
+    // Act, Assert
     expect(told(await rowsCompared(workspace, AS_THEY_ARE))).toEqual([
       [id, STORES.filter((each) => each !== one)],
     ]);
@@ -148,21 +159,28 @@ describe("a scenario that ends with its stores apart", () => {
   const APART: Names = { ...ALIKE, [JSONL_FS]: ["first", "by hand", "and another"] };
 
   it("is let by with as many rows in that store alone as it said, and no more or fewer", async () => {
+    // Arrange
     const workspace = await holding(APART);
+
+    // Act, Assert
     expect(await rowsCompared(workspace, putIn(2))).toEqual({ is: "alike", rows: 1 });
     expect(await rowsCompared(workspace, putIn(1))).toMatchObject({ is: "differ" });
     expect(await rowsCompared(workspace, putIn(3))).toMatchObject({ is: "differ" });
   });
 
   it("is still held to every row in two or more", async () => {
+    // Arrange
     const workspace = await holding({ ...APART, evolu: ["~first"] });
     const { id } = await rowOf("first");
+
+    // Act, Assert
     expect(told(await rowsCompared(workspace, putIn(2)))).toEqual([[id, [...STORES]]]);
   });
 });
 
 describe("a store that isn't looked at", () => {
   it("is one of SQLite and Evolu, one a migration behind, and one broken by hand; none changed", async () => {
+    // Arrange
     const workspace = await holding({ ...ALIKE, evolu: [] });
     const looked = async (apart: Parameters<typeof rowsCompared>[1]) => {
       const before = snapshot(workspace);
@@ -170,12 +188,26 @@ describe("a store that isn't looked at", () => {
       expect(snapshot(workspace)).toStrictEqual(before);
       return whyNot(said);
     };
+
+    // Act, Assert
     expect(await looked({ ...AS_THEY_ARE, broken: true })).toBe("broken-by-hand");
+
+    // Arrange
     await configuredAs(workspace, "parity", VERSION_4.at(-1));
+
+    // Act, Assert
     expect(await looked(AS_THEY_ARE)).toBe("not-all-together");
+
+    // Arrange
     await configuredAs(workspace, "trio", VERSION_3.at(-1));
+
+    // Act, Assert
     expect(await looked(AS_THEY_ARE)).toBe("not-current");
+
+    // Arrange
     await configured(workspace);
+
+    // Act, Assert
     expect(told(await rowsCompared(workspace, AS_THEY_ARE))).toHaveLength(1);
   });
 });

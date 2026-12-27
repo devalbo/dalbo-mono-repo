@@ -104,8 +104,13 @@ const wholeRun = async () => {
 
 describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
   it("leaves every row this dalbo's, the old ones gone and the rewrite's written", async () => {
+    // Arrange
     const memory = memoryFileOps(new Map(storeOf(OLD)));
+
+    // Act
     const rewrite = await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+
+    // Assert
     const expected = await rewriteOld(OLD, BY);
     expect(rewrite.ids).toEqual(expected.ids);
     const read = await readingAll(memory.ops, FILES, FACTS, null)();
@@ -116,9 +121,14 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
   });
 
   it("does nothing to a store with no old row: a rerun reads, and writes nothing", async () => {
+    // Arrange
     const { files } = await wholeRun();
     const memory = memoryFileOps(new Map(files));
+
+    // Act
     const again = await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+
+    // Assert
     expect(again.gone).toEqual([]);
     expect(memory.files).toEqual(files);
     expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toEqual([]);
@@ -134,28 +144,41 @@ const firstWritten = async () => {
 
 describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
   it("makes a day's log for a label when the day has none", async () => {
+    // Arrange
     const rows = OLD.filter(({ type }) => type !== "repoNamed");
     const memory = memoryFileOps(new Map(storeOf(rows)));
     const label = placedSchema.parse({ type: "rowLabelled", atTime: at(15, 5) });
     const day = FILES.at(logOf(label));
     expect(memory.files.has(day)).toBe(false);
+
+    // Act
     await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+
+    // Assert
     expect(memory.files.get(day)).toMatch(/"label":"migrated"/u);
   });
 
   it("writes a row the store holds already once, as when a copy brought it", async () => {
+    // Arrange
     const { fact, id, author } = await firstWritten();
     const path = FILES.at(logOf(placedSchema.parse(fact)));
     const line = lineOf({ ...fact, id, author });
     const files = withMore(storeOf(OLD), path, line);
     const memory = memoryFileOps(new Map(files));
+
+    // Act
     await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+
+    // Assert
     const read = await readingAll(memory.ops, FILES, FACTS, null)();
     expect(read.rows.filter(({ stored }) => stored.id === id)).toHaveLength(1);
   });
 
   it("finishes a run stopped after any of its operations, the next run leaving the same files", async () => {
+    // Arrange
     const whole = await wholeRun();
+
+    // Act, Assert
     for (const count of whole.done.keys()) {
       const stopped = memoryFileOps(new Map(storeOf(OLD)));
       stopped.stopAfter(count);
@@ -190,25 +213,42 @@ const refusedWith = async (text: ReturnType<typeof lineOf>) => {
 
 describe("the JSON store's rewrite refuses a row it can't read, changing nothing (R8)", () => {
   it("refuses a row of no kind any dalbo had, naming its log and line", async () => {
+    // Arrange
     const odd = { type: "slikAsked", id: idOf("F"), author: VK7, ...rawRowOf("sliceAdded") };
+
+    // Act
     const refused = await refusedWith(lineOf(odd));
+
+    // Assert
     expect(refused?.why).toBe("slikAsked isn't a kind this dalbo knows");
     expect(refused?.atItsLine).toBe(true);
     expect(refused?.left).toStrictEqual(refused?.files);
   });
 
   it("refuses an old row not as its older kind had it, and a line that's no row", async () => {
+    // Arrange
     const answers = { type: "slikAnswers", id: idOf("F"), author: VK7, ...rawRowOf("sliceAdded") };
+
+    // Act
     const old = await refusedWith(lineOf(answers));
+
+    // Assert
     expect(old?.why).toMatch(/^not a valid slikAnswers as an older dalbo wrote it/u);
+
+    // Act
     const noRow = await refusedWith(lineOf({ type: "sliceAdded" }));
+
+    // Assert
     expect(noRow?.why).toMatch(/^not a stored fact/u);
     expect([old?.atItsLine, noRow?.atItsLine]).toStrictEqual([true, true]);
     expect([old?.left, noRow?.left]).toStrictEqual([old?.files, noRow?.files]);
   });
 
   it("refuses a log holding a line that isn't JSON", async () => {
+    // Act
     const refused = await refusedWith(fileTextSchema.parse("{not JSON\n"));
+
+    // Assert
     expect(refused?.why).toMatch(/^not JSON/u);
     expect(refused?.atItsLine).toBe(true);
     expect(refused?.left).toStrictEqual(refused?.files);

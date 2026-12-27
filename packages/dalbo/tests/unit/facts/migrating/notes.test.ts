@@ -14,6 +14,7 @@ describe("an old update's note, read as a label", () => {
     ["devalbo's own", null],
     ["Picked up, but capitalized", null],
   ])("reads %j as %s", (note, label) => {
+    // Act, Assert
     expect(readNote(note)).toBe(label);
   });
 });

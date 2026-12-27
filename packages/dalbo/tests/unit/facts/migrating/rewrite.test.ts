@@ -148,12 +148,18 @@ const expectedFrom = (newOf: (id: FactId) => FactId | undefined) => {
 
 describe("old rows rewritten into this dalbo's schema (slice-012c, R8)", () => {
   it("takes every old row away, and the sliceAdded naming none of them stays", async () => {
+    // Act
     const { gone } = await rewriteOld(ROWS, BY);
+
+    // Assert
     expect(sorted(gone)).toStrictEqual([A, B, C, D, E, F, G, H]);
   });
 
   it("writes each anew, its author and time kept, every reference the new id", async () => {
+    // Act
     const { written: rows, ids } = await rewriteOld(ROWS, BY);
+
+    // Assert
     const facts = rows.filter((one) => !isMigrated(one));
     expect(facts.map((one) => saidOf(one))).toEqual(expectedFrom((id) => ids.get(id)));
     expect(facts.filter(({ fact }) => Object.hasOwn(fact, "replacesSlikId"))).toStrictEqual([]);
@@ -163,7 +169,10 @@ describe("old rows rewritten into this dalbo's schema (slice-012c, R8)", () => {
 
 describe('the rewrite\'s labels (slice-012c, R8: devalbo, "A `migrated` label")', () => {
   it("labels each row written migrated, by the runner, at the row's time, naming the old row and the migration", async () => {
+    // Act
     const { written: rows } = await rewriteOld(ROWS, BY);
+
+    // Assert
     const labels = rows.filter((one) => isMigrated(one));
     const others = rows.filter((one) => !isMigrated(one));
     expect(labels).toHaveLength(others.length);
@@ -197,6 +206,7 @@ describe('the rewrite\'s labels (slice-012c, R8: devalbo, "A `migrated` label")'
 
 describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 and 22)", () => {
   it("rewrites a row timed before the row it names, as when two agents' clocks differ", async () => {
+    // Arrange
     const early = row("rowLabelled", idOf("0"), VK7, {
       ...rawRowOf("rowLabelled"),
       atTime: at(0),
@@ -204,23 +214,37 @@ describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 an
       aboutId: H,
       label: "nit",
     });
+
+    // Act
     const { gone, ids } = await rewriteOld([...ROWS, early], BY);
+
+    // Assert
     expect(gone).toContain(early.id);
     expect(ids.get(early.id)).toBeDefined();
   });
 
   it("gives the same ids each run, so a trio migrated store by store holds the same rows", async () => {
+    // Act
     const first = await rewriteOld(ROWS, BY);
     const again = await rewriteOld(ROWS.toReversed(), BY);
+
+    // Assert
     expect(sorted(again.written.map(({ id }) => id))).toEqual(
       sorted(first.written.map(({ id }) => id)),
     );
   });
 
   it("does nothing to a store with no old row, and refuses a row of no kind any dalbo had", async () => {
+    // Arrange
     const current = ROWS.filter((one) => isCurrent(one));
+
+    // Act, Assert
     expect(await rewriteOld(current, BY)).toEqual({ gone: [], written: [], ids: new Map() });
+
+    // Arrange
     const odd = row("slikDreamt", A, VK7, {});
+
+    // Act, Assert
     await expect(rewriteOld([...ROWS, odd], BY)).rejects.toBeInstanceOf(RowOfNoKind);
     await expect(rewriteOld([odd], BY)).rejects.toThrow(
       `slikDreamt ${A} is of no kind any dalbo had`,
@@ -230,8 +254,13 @@ describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 an
 
 describe("the fields that name a row (slice-012c, round 7's 21)", () => {
   it("rewrites a highlight of a message, its null about kept null", async () => {
+    // Arrange
     const highlight = row("slikHighlighted", C, VK7, rawRowOf("slikHighlighted", { slikId: A }));
+
+    // Act
     const { written: rows, ids } = await rewriteOld([...ROWS.slice(0, 1), highlight], BY);
+
+    // Assert
     expect(
       rows.map(({ fact }) => fact).find(({ type }) => type === "slikHighlighted"),
     ).toMatchObject({
@@ -242,6 +271,7 @@ describe("the fields that name a row (slice-012c, round 7's 21)", () => {
   });
 
   it("names a row by the same fields in every kind: each a SlikId or a RowId wherever it's a field", () => {
+    // Assert
     expect([...NAMING].toSorted()).toEqual([
       "aboutId",
       "answeringSlikId",

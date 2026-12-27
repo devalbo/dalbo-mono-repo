@@ -17,34 +17,61 @@ const storeFolder = () => storeFolderSchema.parse(scratchFolder().folder);
 
 describe("a store built apart by facts import (slice-003a2d, Designs 3 and 5)", () => {
   it("is built in its own folder, then its stores moved into place, the folder gone", async () => {
+    // Arrange
     const folder = storeFolder();
+
+    // Act
     const importing = await facts.importing(folder, null);
+
+    // Assert
     expect(importing.store.folder).toBe(join(folder, STORE_FILES.importing));
+
+    // Arrange
     await facts.make(importing.store.folder, "sqlite", AUTHOR);
     await facts.make(importing.store.folder, "evolu", AUTHOR);
+
+    // Act
     await importing.done();
+
+    // Assert
     expect(readdirSync(folder).toSorted()).toEqual([STORE_FILES.evolu, STORE_FILES.sqlite]);
   });
 
   it("moves only what was built", async () => {
+    // Arrange
     const folder = storeFolder();
     const importing = await facts.importing(folder, null);
     await facts.make(importing.store.folder, "sqlite", AUTHOR);
+
+    // Act
     await importing.done();
+
+    // Assert
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
   });
 });
 
 describe("a store built apart by facts import, dropped (slice-003a2d, Designs 3 and 5)", () => {
   it("is dropped, the folder left as it was, and one a stopped import left deleted first", async () => {
+    // Arrange
     const folder = storeFolder();
     const left = join(folder, STORE_FILES.importing);
     mkdirSync(left);
     writeFileSync(join(left, "stale"), "");
+
+    // Act
     const importing = await facts.importing(folder, null);
+
+    // Assert
     expect(existsSync(join(left, "stale"))).toBe(false);
+
+    // Arrange
     await facts.make(importing.store.folder, "sqlite", AUTHOR);
+
+    // Act
     await importing.drop();
+
+    // Assert
     expect(readdirSync(folder)).toEqual([]);
   });
 });
@@ -67,36 +94,57 @@ const across = () => Promise.reject(new Error("EXDEV: cross-device link not perm
 
 describe("a JSON store built apart by facts import (slice-012c, item 166; msg 504)", () => {
   it("is built at a root of its own there, and its store/ moved to the root's once done", async () => {
+    // Arrange
     const folder = storeFolder();
     const into = json(folder);
     mkdirSync(into.root);
+
+    // Act
     const importing = await facts.importing(folder, into);
+
+    // Assert
     expect(importing.store.jsonRoot).toBe(join(folder, STORE_FILES.importing, "json"));
+
+    // Arrange
     await kept(importing);
+
+    // Act
     await importing.done();
+
+    // Assert
     expect(readdirSync(into.root)).toEqual(["store"]);
     expect(readdirSync(join(into.root, "store"))).toContain("slices");
     expect(existsSync(join(folder, STORE_FILES.importing))).toBe(false);
   });
 
   it("is dropped with nothing reaching the root", async () => {
+    // Arrange
     const folder = storeFolder();
     const into = json(folder);
     mkdirSync(into.root);
     const importing = await facts.importing(folder, into);
     await kept(importing);
+
+    // Act
     await importing.drop();
+
+    // Assert
     expect(readdirSync(into.root)).toEqual([]);
   });
 });
 
 describe("what's built apart, moved into place (slice-012c, item 166; msg 504)", () => {
   it("is copied, then deleted, where it can't be renamed, as across two disks", async () => {
+    // Arrange
     const folder = storeFolder();
     const from = join(folder, "from");
     mkdirSync(join(from, "inner"), { recursive: true });
     writeFileSync(join(from, "inner", "a.log.jsonl"), "{}\n");
+
+    // Act
     await moved(from, join(folder, "to"), across);
+
+    // Assert
     expect([existsSync(from), readdirSync(join(folder, "to", "inner"))]).toEqual([
       false,
       ["a.log.jsonl"],
