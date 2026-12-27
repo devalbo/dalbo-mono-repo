@@ -35,7 +35,7 @@ import { got, heldIn, joinedFor, type Reached, reachedFrom, refusalAfter } from 
 type Kind = FactType<DalboFacts>;
 
 /** Who runs it, and in which repo. */
-export type Signer = Omit<Signing, "at" | "store">;
+export type Signer = Omit<Signing, "at">;
 
 /** What was read, with no lock. */
 export interface HasBefore<T extends Kind, F> {
@@ -207,13 +207,41 @@ export const runSigned = <T extends Kind, F, B, E>(
     },
   });
 
+/** One that always writes where it isn't refused. */
+export const runWritten = <T extends Kind, F, B, E>(
+  ctx: Context,
+  runIn: RunIn,
+  command: SignedCommand<T, F, B, Made<E>>,
+): Promise<CommandResult<SignedWith<E>>> =>
+  runAs(ctx, runIn, {
+    command,
+    after: async ({ made: { facts, extra }, ids }, writer) => {
+      const signed = await signedBy(writer, facts, ids);
+      return { signed, extra };
+    },
+  });
+
+/** Facts that rest on no row, as a block's, whose run is over: written, and nothing read. */
+export const writeSigned = (
+  ctx: Context,
+  runIn: RunIn,
+  facts: SomeFacts,
+): Promise<CommandResult<SignedWith<null>>> =>
+  runWritten<never, null, null, null>(ctx, runIn, {
+    begins: "now",
+    kinds: [],
+    first: () => Promise.resolve(null),
+    before: () => Promise.resolve(succeeded({ next: "hold", found: null })),
+    decide: () => Promise.resolve(succeeded({ facts, extra: null })),
+  });
+
 /** A command that refuses or writes: what it reads, what it checks, and the facts it makes of what it found. */
 export interface CheckedWrite<T extends Kind, F, C, E> {
   readonly kinds: readonly T[];
   readonly first: (who: Signer) => Promise<F>;
   /** Every refusal: asked with no lock, and again under it by every row there is by then. */
   readonly check: (read: HasBefore<T, F>) => Promise<CommandResult<C>>;
-  readonly make: (checked: C, signing: Signer & Pick<Signing, "at">) => Promise<Made<E>>;
+  readonly make: (checked: C, signing: Signing) => Promise<Made<E>>;
 }
 
 /** Refused with no lock where it's refused, and written under it where it isn't. */
@@ -221,8 +249,8 @@ export const checkAndWrite = <T extends Kind, F, C, E>(
   ctx: Context,
   runIn: RunIn,
   { kinds, first, check, make }: CheckedWrite<T, F, C, E>,
-): Promise<CommandResult<SignedWith<E>>> => {
-  const command: SignedCommand<T, F, null, Made<E>> = {
+): Promise<CommandResult<SignedWith<E>>> =>
+  runWritten<T, F, null, E>(ctx, runIn, {
     begins: "now",
     kinds,
     first,
@@ -236,12 +264,48 @@ export const checkAndWrite = <T extends Kind, F, C, E>(
       const made = await make(checked.data, { ...who, at });
       return succeeded(made);
     },
-  };
-  return runAs(ctx, runIn, {
-    command,
-    after: async ({ made: { facts, extra }, ids }, writer) => {
-      const signed = await signedBy(writer, facts, ids);
-      return { signed, extra };
+  });
+
+/** What a command that may have nothing to write came to: its rows, once there's a time for them. */
+interface Settled<E> {
+  readonly factsAt: ((at: Timestamp) => SomeFacts) | null;
+  readonly extra: E;
+}
+
+/** One that may find there's nothing to write (a slice set to the state it's in: slice-002a1's plan, Design 18), and that's no failure. */
+export const settleAndWrite = <T extends Kind, E>(
+  ctx: Context,
+  runIn: RunIn,
+  {
+    kinds,
+    settle,
+  }: {
+    readonly kinds: readonly T[];
+    readonly settle: (read: Pick<HasBefore<T, null>, "who" | "rows">) => CommandResult<Settled<E>>;
+  },
+): Promise<CommandResult<MaybeSigned<E>>> =>
+  runSigned<T, null, null, E>(ctx, runIn, {
+    begins: "now",
+    kinds,
+    first: () => Promise.resolve(null),
+    before: (read) => {
+      const settled = settle(read);
+      if (!settled.success) return Promise.resolve(settled);
+      const { factsAt, extra } = settled.data;
+      return Promise.resolve(
+        succeeded(
+          factsAt === null
+            ? { next: "done", answer: { facts: null, extra } }
+            : { next: "hold", found: null },
+        ),
+      );
+    },
+    decide: (read) => {
+      const settled = settle(read);
+      if (!settled.success) return Promise.resolve(settled);
+      const { factsAt, extra } = settled.data;
+      return Promise.resolve(
+        succeeded(factsAt === null ? { facts: null, extra } : { facts: factsAt(read.at), extra }),
+      );
     },
   });
-};

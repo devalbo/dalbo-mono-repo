@@ -18,7 +18,8 @@ import { configIn } from "../judged.ts";
 import { partwayIn } from "../rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../../storeAccess.ts";
 import { newestFirst, ofRepo } from "../../factRows.ts";
-import { type Signed, signAndMaybeWrite } from "../../signing.ts";
+import type { Signed } from "../../signing.ts";
+import { settleAndWrite } from "#src/commands/signed/signedCommand.ts";
 import { optionNamed } from "../../../catalog/said.ts";
 import { askedFor } from "./asked.ts";
 
@@ -130,18 +131,22 @@ const setUpUnderLock = async (
  * an older dalbo, is named too.
  */
 const nameRepo = async (ctx: Context, from: FilePath, args: WriteArgs): Promise<Named> => {
-  const named = await signAndMaybeWrite(ctx, from, args, async ({ at, repo, repoId, store }) => {
-    const [newest] = ofRepo(await store.list("repoNamed"), repoId).toSorted(newestFirst);
-    const repoName = repoNameSchema.parse(repo);
-    return succeeded(
-      newest?.repoName === repoName
-        ? { facts: null, extra: null }
-        : {
-            facts: [{ type: "repoNamed", repoId, atTime: at, repoName }] as const,
-            extra: null,
-          },
-    );
-  });
+  const named = await settleAndWrite<"repoNamed", null>(
+    ctx,
+    { from, args },
+    {
+      kinds: ["repoNamed"],
+      settle: ({ rows, who: { repo, repoId } }) => {
+        const [newest] = ofRepo(rows.list("repoNamed"), repoId).toSorted(newestFirst);
+        const repoName = repoNameSchema.parse(repo);
+        if (newest?.repoName === repoName) return succeeded({ factsAt: null, extra: null });
+        return succeeded({
+          factsAt: (at) => [{ type: "repoNamed", repoId, atTime: at, repoName }],
+          extra: null,
+        });
+      },
+    },
+  );
   if (!named.success) return { is: "refused", error: named.error };
   const [signed] = named.data.signed ?? [];
   return signed === undefined ? { is: "there" } : { is: "written", signed };

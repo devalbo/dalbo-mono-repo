@@ -11,24 +11,20 @@ import {
   type SliceId,
   type SliceName,
   sliceNameSchema,
-  type RepoId,
   nextChildId,
   nextTopId,
   parentOf,
   purposeChild,
-  type FactStore,
   type DalboFacts,
+  type FactOf,
 } from "dalbo-facts";
-import { newestFirst } from "./factRows.ts";
+import { newestFirst, ofRepo } from "./factRows.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { type Signed, signAndWrite, signAndWriteWith } from "./signing.ts";
-import { type SliceFacts, sliceFactsOf } from "./sliceView.ts";
+import { type CheckedWrite, checkAndWrite } from "#src/commands/signed/signedCommand.ts";
+import type { Signed } from "./signing.ts";
+import { SLICE_KINDS, sliceFactsIn, type SliceFacts, type SliceKind } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import { NAME_ASKED, optionNamed, suggested } from "../catalog/said.ts";
-
-/** This repo's slice rows in the store: both stores, agreeing, under `DevParityStore`. */
-export const factsIn = (store: FactStore<DalboFacts>, repoId: RepoId): Promise<SliceFacts> =>
-  sliceFactsOf(store.list, repoId);
 
 /** Every slice id this repo's slice rows name: added, set or started. */
 export const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
@@ -42,7 +38,7 @@ export const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
   );
 
 /** The slices that were added (`dalbo slice add`): only these can be a parent, assigned, or set. */
-export const addedIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
+export const addedIds = (facts: Pick<SliceFacts, "sliceAdded">): ReadonlySet<SliceId> =>
   new Set(facts.sliceAdded.map((each) => each.sliceId));
 
 /** What `dalbo slice add` was given. */
@@ -167,6 +163,27 @@ export interface Added extends Signed {
   readonly owned: Signed | null;
 }
 
+/** A new slice's row, and its owner's: its id is the next there is once it's written, and never one read before. */
+const adding = (asked: SliceAsked): CheckedWrite<SliceKind, null, Placed, SliceId> => ({
+  kinds: SLICE_KINDS,
+  first: () => Promise.resolve(null),
+  check: ({ rows, who: { repoId } }) =>
+    Promise.resolve(placedFor(sliceFactsIn(rows, repoId), asked)),
+  make: ({ id, name }, { at, repoId }) => {
+    const of = { repoId, atTime: at, sliceId: id };
+    const added: FactOf<DalboFacts> = {
+      type: "sliceAdded",
+      ...of,
+      sliceName: name,
+      parentSliceId: parentOf(id),
+    };
+    if (asked.owner === null) return Promise.resolve({ facts: [added], extra: id });
+    const sliceOwner = agentNameSchema.parse(asked.owner);
+    const owned: FactOf<DalboFacts> = { type: "sliceOwnerSet", ...of, sliceOwner, note: null };
+    return Promise.resolve({ facts: [added, owned], extra: id });
+  },
+});
+
 /**
  * `dalbo slice add`: a new slice and its name (`sliceAdded`; a plan comes with its start, and
  * `--plan` is refused: slice-003a2a). It takes the next id: the next number, or with `--parent`
@@ -183,35 +200,7 @@ export const defineSlice = async (
   if (asked.plan !== null) {
     return planTakenOut(asked.plan);
   }
-  const signed = await signAndWriteWith(ctx, from, args, async ({ at, repoId, store }) => {
-    const placed = placedFor(await factsIn(store, repoId), asked);
-    if (!placed.success) {
-      return placed;
-    }
-    const { id, name } = placed.data;
-    const added = {
-      type: "sliceAdded",
-      repoId,
-      atTime: at,
-      sliceId: id,
-      sliceName: name,
-      parentSliceId: parentOf(id),
-    } as const;
-    const owned =
-      asked.owner === null
-        ? []
-        : [
-            {
-              type: "sliceOwnerSet",
-              repoId,
-              atTime: at,
-              sliceId: id,
-              sliceOwner: agentNameSchema.parse(asked.owner),
-              note: null,
-            } as const,
-          ];
-    return succeeded({ facts: [added, ...owned], extra: id });
-  });
+  const signed = await checkAndWrite(ctx, { from, args }, adding(asked));
   if (!signed.success) return signed;
   const [added, owned = null] = signed.data.signed;
   return succeeded({ ...added, slice: signed.data.extra, owned });
@@ -225,24 +214,38 @@ export interface AssignAsked {
 }
 
 /** `dalbo slice assign <slice> <agent>`: who builds it; the slice must have been added. */
-export const assignSlice = (
+export const assignSlice = async (
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
   asked: AssignAsked,
-): Promise<CommandResult<Signed>> =>
-  signAndWrite(ctx, from, args, async ({ at, asMe, repoId, store }) =>
-    addedIds(await factsIn(store, repoId)).has(asked.slice)
-      ? succeeded({
-          type: "sliceOwnerSet",
-          repoId,
-          atTime: at,
-          sliceId: asked.slice,
-          sliceOwner: agentNameSchema.parse(asked.agent),
-          note: asked.note === null ? null : noteFreeTextSchema.parse(asked.note),
-        })
-      : failed(
-          "SLICE_NOT_FOUND",
-          message`no slice ${value(asked.slice)}${lineBreak()}add it before assigning it: ${commandLine(suggested("slice add", [NAME_ASKED], asMe))}`,
-        ),
-  );
+): Promise<CommandResult<Signed>> => {
+  const signed = await checkAndWrite(ctx, { from, args }, assigning(asked));
+  return signed.success ? succeeded(signed.data.signed[0]) : signed;
+};
+
+/** Its one row, once the slice is found to have been added. */
+const assigning = (asked: AssignAsked): CheckedWrite<"sliceAdded", null, null, null> => ({
+  kinds: ["sliceAdded"],
+  first: () => Promise.resolve(null),
+  check: ({ rows, who: { repoId, asMe } }) =>
+    Promise.resolve(
+      addedIds({ sliceAdded: ofRepo(rows.list("sliceAdded"), repoId) }).has(asked.slice)
+        ? succeeded(null)
+        : failed(
+            "SLICE_NOT_FOUND",
+            message`no slice ${value(asked.slice)}${lineBreak()}add it before assigning it: ${commandLine(suggested("slice add", [NAME_ASKED], asMe))}`,
+          ),
+    ),
+  make: (_, { at, repoId }) => {
+    const set: FactOf<DalboFacts> = {
+      type: "sliceOwnerSet",
+      repoId,
+      atTime: at,
+      sliceId: asked.slice,
+      sliceOwner: agentNameSchema.parse(asked.agent),
+      note: asked.note === null ? null : noteFreeTextSchema.parse(asked.note),
+    };
+    return Promise.resolve({ facts: [set], extra: null });
+  },
+});

@@ -10,7 +10,8 @@ import {
 import { jsonPathSchema, JournalLeft } from "dalbo-store-json";
 import { refusalOf, rowWords, storesSaid } from "#src/commands/signed/storeRefusals.ts";
 import { succeeded } from "#src/commands/result.ts";
-import { withStore, writeTo } from "#src/commands/storeAccess.ts";
+import { writeSigned } from "#src/commands/signed/signedCommand.ts";
+import { withStore } from "#src/commands/storeAccess.ts";
 import { asMeOf } from "#src/commands/storeChoice.ts";
 import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
@@ -33,7 +34,7 @@ const onTrio = (options: Parameters<typeof fakeContext>[0] = {}) =>
   fakeContext({ files: workspaceFiles(), seen: TRIO_SEEN, ...options });
 
 const written = (fake: ReturnType<typeof onTrio>) =>
-  withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) => writeTo(store, [FACT], asMe));
+  writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [FACT]);
 const listed = (fake: ReturnType<typeof onTrio>) =>
   withStore(fake.ctx, IN_REPO, WRITE, async (store) => succeeded(await store.list("sliceAdded")));
 

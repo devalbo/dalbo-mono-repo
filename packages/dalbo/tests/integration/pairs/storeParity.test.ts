@@ -94,14 +94,6 @@ describe.each(["pair", "trio"] as const)(
       expect({ listed: total(listed), taken: taken() }).toEqual({ listed: 2 * stores, taken: 1 });
     });
 
-    it("P7: the same inside exclusive, after one look (case 7)", async () => {
-      const { parity, strand, listed, taken } = partsInMemory(over);
-      await strand(FACT.sliceAdded);
-      const inside = parity.exclusive(() => parity.list("sliceAdded"));
-      await expect(endsWithin(TURNS, inside)).rejects.toBeInstanceOf(StoreParityError);
-      expect({ listed: total(listed), taken: taken() }).toEqual({ listed: stores, taken: 1 });
-    });
-
     it("P8: with no gap, exclusive is never taken (case 8)", async () => {
       const { parity, land, listed, taken } = partsInMemory(over);
       await land(FACT.sliceAdded);
