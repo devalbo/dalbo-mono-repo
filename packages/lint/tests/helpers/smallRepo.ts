@@ -75,6 +75,11 @@ const FILES = {
   "naked-types.approved.json": { approval: "nobody: a test", files: {}, forGood: {} },
   "switched-off-checks.approved.json": APPROVED,
   "code-smells.approved.json": { approvedBy: "nobody: a test", rows: [] },
+  "lint-counts.approved.json": {
+    approvedBy: "nobody: a test",
+    measured: { designRules: {}, countedBySmell: {}, leftOut: [] },
+    rows: [],
+  },
   "secrets-scan-allowed.approved.json": [],
   "packages/one/package.json": {
     name: "one",
@@ -144,7 +149,7 @@ interface Ran {
 export const ranOver = (
   { root, git, from = root }: SmallRepo,
   checker: Checker,
-  ...more: readonly "--json"[]
+  ...more: readonly ReturnType<typeof join>[]
 ) => {
   const { program, args } = checker;
   const where = {

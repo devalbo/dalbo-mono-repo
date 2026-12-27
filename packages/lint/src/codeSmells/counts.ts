@@ -55,7 +55,10 @@ const outputIn = (text: LintOutput): z.output<typeof outputSchema> | null => {
 };
 
 /** The package `file` is in, the deepest holding it, or `.`. */
-const packageOf = (file: NonNullable<Diagnostic["filename"]>, packages: readonly RepoPath[]) =>
+export const packageOf = (
+  file: NonNullable<Diagnostic["filename"]>,
+  packages: readonly RepoPath[],
+) =>
   packages
     .filter((folder) => file.startsWith(`${folder}/`))
     .toSorted((a, b) => b.length - a.length)[0] ?? ".";

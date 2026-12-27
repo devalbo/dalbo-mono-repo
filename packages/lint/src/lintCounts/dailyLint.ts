@@ -89,15 +89,15 @@ export const DAILY_LINT_RULES = at("warn", everywhere(NAMED));
 /** A rule is on where it's read, and never off: a config that turns one off needs devalbo's row (slice-040). */
 export const DAILY_LINT_OVERRIDES = placed("warn", new Set(NAMED), []);
 
-/** The check's own: each rule at none, an error wherever the dailies read it. */
-export const AT_NONE_OVERRIDES = [
-  {
-    files: ["**/*"],
-    excludeFiles: [FIXTURES],
-    plugins: DAILY_LINT_BUILT_IN,
-    rules: at("error", everywhere(AT_NONE)),
-  },
-  ...placed("error", new Set(AT_NONE), [FIXTURES]).filter(
-    ({ rules }) => Object.keys(rules).length > 0,
-  ),
-];
+/**
+ * Rules at none as `oxlint.config.ts` takes them: each an error, wherever the dailies read it. Each block names the plugins, as the check's
+ * config has fewer, and a rule of one that isn't on is left out with nothing said.
+ */
+export const heldAtNone = (rules: readonly LintRule[]) =>
+  [
+    { files: ["**/*"], excludeFiles: [FIXTURES], rules: at("error", everywhere(rules)) },
+    ...placed("error", new Set(rules), [FIXTURES]),
+  ]
+    .filter(({ rules: on }) => Object.keys(on).length > 0)
+    .map((block) => ({ ...block, plugins: DAILY_LINT_BUILT_IN }));
+export const AT_NONE_OVERRIDES = heldAtNone(AT_NONE);

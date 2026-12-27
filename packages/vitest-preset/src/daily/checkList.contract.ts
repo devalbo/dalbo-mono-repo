@@ -136,6 +136,13 @@ export const CHECK_LIST = [
     runs: EVERY,
   },
   {
+    name: "lint-counts",
+    for: "no design rule of the lint flags more than it did",
+    underReview: "source-code",
+    heldTo: "approved-list",
+    runs: EVERY,
+  },
+  {
     name: "doc-links",
     for: "each link in the docs goes somewhere",
     underReview: "whole-repo",

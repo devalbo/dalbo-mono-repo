@@ -6,7 +6,12 @@ import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { z } from "zod";
 import { AT_NONE } from "#src/lintCounts/atNone.ts";
 import { BFG_CATEGORIES, BFG_NAMED, BFG_OFF, BFG_PLUGINS } from "#src/lintCounts/bfgBase.ts";
-import { DAILY_LINT_OVERRIDES, DAILY_LINT_RULES, SMELLS } from "#src/lintCounts/dailyLint.ts";
+import {
+  DAILY_LINT_OVERRIDES,
+  DAILY_LINT_RULES,
+  heldAtNone,
+  SMELLS,
+} from "#src/lintCounts/dailyLint.ts";
 import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
 import { type LintRule, lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 
@@ -189,5 +194,28 @@ describe("where bfg's own plugins are read, and by what", () => {
       excludeFiles: ["packages/brands/**"],
       rules: { "closed-sets/no-bare-brand": ["warn"] },
     });
+  });
+});
+
+describe("rules at none, as the check has them", () => {
+  it("are each an error where the dailies read it, with the plugins named in every block", () => {
+    // Arrange
+    const named = ["import/no-cycle", "vitest/require-hook", "eslint/max-params"].map((name) =>
+      lintRuleNameSchema.parse(name),
+    );
+
+    // Act
+    const blocks = heldAtNone(named);
+
+    // Assert
+    expect(blocks.map(({ files, rules }) => [files.length, rules])).toStrictEqual([
+      [1, { "import/no-cycle": ["error"] }],
+      [1, { "eslint/max-params": ["error", { max: 3 }] }],
+      [4, { "vitest/require-hook": ["error"] }],
+    ]);
+    for (const { plugins: on, excludeFiles } of blocks) {
+      expect(on).toStrictEqual([...BFG_PLUGINS]);
+      expect(excludeFiles).toContain("packages/*/fixtures/**");
+    }
   });
 });
