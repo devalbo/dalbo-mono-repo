@@ -41,8 +41,8 @@ export const takeSliks = (
         return Promise.resolve(
           succeeded(
             taken.length === 0
-              ? { next: "done", answer: { facts: null, extra: taken } }
-              : { next: "hold", found: taken },
+              ? { is: "done", answer: { facts: null, extra: taken } }
+              : { is: "hold", found: taken },
           ),
         );
       },

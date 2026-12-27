@@ -133,12 +133,12 @@ const beforeOf =
     first: F,
   ): Promise<Before<Carrying<B>, CommandResult<M>>> => {
     const next = await command.before({ who, rows, first });
-    if (!next.success) return { next: "done", answer: next };
-    if (next.data.next === "done") return { next: "done", answer: succeeded(next.data.answer) };
+    if (!next.success) return { is: "done", answer: next };
+    if (next.data.is === "done") return { is: "done", answer: succeeded(next.data.answer) };
     const { found } = next.data;
     const joined = await joinedFor(ctx, writer);
     reached.add({ is: "held", joined, found });
-    return { next: "hold", found: { found, carried: joined.facts } };
+    return { is: "hold", found: { found, carried: joined.facts } };
   };
 
 const run = async <T extends Kind, F, B, M extends SomeMade>(
@@ -231,7 +231,7 @@ export const writeSigned = (
     begins: "now",
     kinds: [],
     first: () => Promise.resolve(null),
-    before: () => Promise.resolve(succeeded({ next: "hold", found: null })),
+    before: () => Promise.resolve(succeeded({ is: "hold", found: null })),
     decide: () => Promise.resolve(succeeded({ facts, extra: null })),
   });
 
@@ -256,7 +256,7 @@ export const checkAndWrite = <T extends Kind, F, C, E>(
     first,
     before: async (read) => {
       const checked = await check(read);
-      return checked.success ? succeeded({ next: "hold", found: null }) : checked;
+      return checked.success ? succeeded({ is: "hold", found: null }) : checked;
     },
     decide: async ({ who, rows, first: had, at }) => {
       const checked = await check({ who, rows, first: had });
@@ -295,8 +295,8 @@ export const settleAndWrite = <T extends Kind, E>(
       return Promise.resolve(
         succeeded(
           factsAt === null
-            ? { next: "done", answer: { facts: null, extra } }
-            : { next: "hold", found: null },
+            ? { is: "done", answer: { facts: null, extra } }
+            : { is: "hold", found: null },
         ),
       );
     },

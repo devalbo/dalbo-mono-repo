@@ -111,8 +111,8 @@ export const pollFor = (
         return Promise.resolve(
           succeeded(
             check || polled.data.fresh.length === 0
-              ? { next: "done", answer: { facts: null, extra: polled.data } }
-              : { next: "hold", found: polled.data },
+              ? { is: "done", answer: { facts: null, extra: polled.data } }
+              : { is: "hold", found: polled.data },
           ),
         );
       },

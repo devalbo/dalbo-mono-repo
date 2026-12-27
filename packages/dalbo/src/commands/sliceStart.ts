@@ -223,7 +223,7 @@ export const startSlice = async (
         const prepared = await prepare(ctx, who, from, facts, asked);
         if (!prepared.success) return prepared;
         held.made = prepared.data;
-        return succeeded({ next: "hold", found: { prepared: prepared.data, had } });
+        return succeeded({ is: "hold", found: { prepared: prepared.data, had } });
       },
       decide: ({ who, rows, at, found: { prepared, had } }) => {
         const facts = sliceFactsIn(rows, who.repoId);

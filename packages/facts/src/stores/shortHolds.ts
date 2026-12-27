@@ -37,8 +37,8 @@ export type ReadsOnly<S extends FactSchemas<S>> = <T extends FactType<S>, F>(
 
 /** What was worked out before the lock: that there's something to write, or that the command is done, and the lock is never taken. */
 export type Before<B, R> =
-  | { readonly next: "hold"; readonly found: B }
-  | { readonly next: "done"; readonly answer: R };
+  | { readonly is: "hold"; readonly found: B }
+  | { readonly is: "done"; readonly answer: R };
 
 /** What to write, in one write, all or none, and the command's answer; `facts` null where it found nothing to write, or refuses. */
 export interface Decided<S extends FactSchemas<S>, R> {
@@ -96,7 +96,7 @@ export const shortHoldsOver = <S extends FactSchemas<S>>(
     readThenWrite: async (command) => {
       const { rows, first } = await readOnly(command);
       const next = await command.before(rows, first);
-      if (next.next === "done") return { answer: next.answer, written: null };
+      if (next.is === "done") return { answer: next.answer, written: null };
       return store.exclusive(async () => {
         const at = now();
         const all = await broughtUp(command.kinds, rows, store.addedSince);

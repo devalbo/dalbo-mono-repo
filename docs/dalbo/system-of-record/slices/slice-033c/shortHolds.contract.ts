@@ -51,8 +51,8 @@ export type ReadsOnly<S extends FactSchemas<S>> = <T extends FactType<S>, F>(
 
 /** What was worked out before the lock: that there's something to write, or that the command is done, and the lock is never taken. */
 export type Before<B, R> =
-  | { readonly then: "hold"; readonly found: B }
-  | { readonly then: "done"; readonly answer: R };
+  | { readonly is: "hold"; readonly found: B }
+  | { readonly is: "done"; readonly answer: R };
 
 /** A command that reads and then writes, in the order its parts run. */
 export interface ReadThenWrite<

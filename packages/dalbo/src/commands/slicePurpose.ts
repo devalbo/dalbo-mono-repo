@@ -182,7 +182,7 @@ export const startPurpose = async (
         const had = startOf(facts, asked.slice);
         const prepared = await preparePurpose(ctx, who, facts, asked);
         return prepared.success
-          ? succeeded({ next: "hold", found: { prepared: prepared.data, had } })
+          ? succeeded({ is: "hold", found: { prepared: prepared.data, had } })
           : prepared;
       },
       decide: ({ who, rows, at, found: { prepared, had } }) => {

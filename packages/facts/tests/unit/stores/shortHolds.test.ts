@@ -65,7 +65,7 @@ const command = (noted: Noted, meanwhile: () => Promise<Written | null>): Asked<
     noted("before");
     const found = slices.parse(rows.list("sliceAdded").length);
     await meanwhile();
-    return { next: "hold", found };
+    return { is: "hold", found };
   },
   decide: (rows, atTime, _first, found) => {
     noted("decide");
@@ -119,7 +119,7 @@ describe("a command with nothing to write", () => {
       begins,
       first,
       kinds,
-      before: () => Promise.resolve({ next: "done", answer: "shown" }),
+      before: () => Promise.resolve({ is: "done", answer: "shown" }),
       decide: () => Promise.resolve({ facts: [stateSetFact()], answer: "wrote" }),
     };
 
@@ -136,7 +136,7 @@ describe("a command with nothing to write", () => {
     const { calls, noted } = opened();
     const asked: Asked<"nothing"> = {
       ...command(noted, () => Promise.resolve(null)),
-      before: () => Promise.resolve({ next: "hold", found: slices.parse(0) }),
+      before: () => Promise.resolve({ is: "hold", found: slices.parse(0) }),
       decide: () => Promise.resolve({ facts: null, answer: "nothing" }),
     };
 
