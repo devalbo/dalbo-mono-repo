@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { expect, it, vi } from "vitest";
-import { RUNS, sceneIn } from "#tests/helpers/countsScene.ts";
+import { RUNS, sceneIn } from "#tests/helpers/repos/countsScene.ts";
 
 /** What `pnpm counts:keep` leaves behind it (slice-023h; cl-vk7/595#5). What it keeps is counts-trend.feature's. */
 

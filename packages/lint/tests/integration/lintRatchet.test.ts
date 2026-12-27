@@ -12,7 +12,7 @@ import {
   smallRepo,
   type SmallRepo,
   write,
-} from "#tests/helpers/smallRepo.ts";
+} from "#tests/helpers/repos/smallRepo.ts";
 
 /**
  * lint-counts by its real program and the real oxlint, over a small repo with a list of its own (slice-023b1, Validation): one more than its
