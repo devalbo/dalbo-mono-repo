@@ -58,7 +58,7 @@ export const devCheckProblemSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("not-its-command"), command: listedCommandSchema }),
   /** `stress`'s script names what no row says it runs: moon would skip a name that's no task with no word. */
   z.strictObject({ is: z.literal("stress-names-another"), found: checkNameFoundSchema }),
-  /** A row says `stress` runs it, and that script doesn't name it. */
+  /** A row says `stress` runs it, and that script doesn't name it, or isn't in the one form it's read in. */
   z.strictObject({ is: z.literal("never-run"), check: rowNameSchema }),
   /** A task in moon's files that isn't in the list. */
   z.strictObject({ is: z.literal("task-not-listed"), found: checkNameFoundSchema }),
@@ -77,7 +77,7 @@ export const devCheckProblemSchema = z.discriminatedUnion("is", [
     in: checkedPackageSchema,
     now: z.enum(["gone", "new"]),
   }),
-  /** Another of the root's scripts has `moon run` or `moon exec` in it, so nothing would look at what it names. */
+  /** Another of the root's scripts runs moon, by any of its words, so nothing would look at what it names. */
   z.strictObject({ is: z.literal("script-not-looked-at"), script: scriptNameFoundSchema }),
   /** In one of `check` and `check:all` and not the other, but for the scenarios' two, which are the problem above. */
   z.strictObject({
@@ -95,12 +95,12 @@ export type DevCheckProblems = (names: {
   readonly scripts: Readonly<
     Record<z.input<typeof listedCommandSchema>, Inferred<typeof scriptTextSchema>>
   >;
-  /** What `stress`'s script has moon run. */
+  /** What `stress`'s script has moon run: none, where it isn't in the one form it's read in. */
   readonly stress: readonly Inferred<typeof checkNameFoundSchema>[];
   readonly tasks: readonly Inferred<typeof checkNameFoundSchema>[];
   /** Where each runs by moon's files, and by `dev-checks.json`. */
   readonly placesNow: DevCheckPlaces;
   readonly placesKept: DevCheckPlaces;
-  /** Every other script with `moon run` or `moon exec` in it. */
+  /** Every other script that runs moon. */
   readonly otherMoonScripts: readonly Inferred<typeof scriptNameFoundSchema>[];
 }) => readonly DevCheckProblem[];

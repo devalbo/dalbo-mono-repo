@@ -15,7 +15,7 @@ import { devCheckProblems } from "#src/daily/devChecks.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 /** A file's path or a piece of its text, as a case writes it. */
-type Written = z.input<typeof scriptTextSchema>;
+export type Written = z.input<typeof scriptTextSchema>;
 
 export const OURS: DevCheckFiles = Object.fromEntries(
   globSync(

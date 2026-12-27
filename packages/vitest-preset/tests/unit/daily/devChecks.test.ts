@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DevCheckType } from "#src/daily/checkList.contract.ts";
 import { devCheck } from "#src/daily/devChecks.ts";
-import { changed, OURS, rowsWith, saidOf, scripted } from "./asked.ts";
+import { changed, OURS, rowsWith, saidOf, scripted, type Written } from "./asked.ts";
 
 /** slice-038a, afresh for slice-047a: a check renamed in one place, or lost, is found, where moon drops it with no word. */
 
@@ -115,6 +115,9 @@ describe("DEVCHECK-02: what isn't looked at", () => {
   it.each([
     ["moon run", "moon run :lint"],
     ["moon exec", "DALBO_TEST_RUN=check moon exec --force :lint :gone"],
+    ["moon check", "moon check --all"],
+    ["moon ci", "moon ci :lint"],
+    ["a word before run", "moon --quiet run :lint"],
   ])("is another script with %s in it, which is said", (_name, text) => {
     // Act
     const said = saidOf(scripted("format", () => text));
@@ -157,9 +160,14 @@ describe("DEVCHECK-03: a check no script runs", () => {
     expect(said).toEqual(["never-run property"]);
   });
 
-  it("is stress, where its script runs no moon", () => {
+  it.each([
+    ["runs no moon", () => "node a.ts"],
+    ["passes whatever happens", (was: Written) => `${was} || true`],
+    ["only prints it", (was: Written) => was.replace("moon run", "echo moon run")],
+    ["keeps no row of its run", (was: Written) => was.replace(/^.* -- moon/u, "moon")],
+  ])("is stress, where its script %s", (_how, text) => {
     // Act
-    const said = saidOf(scripted("stress", () => "node a.ts"));
+    const said = saidOf(scripted("stress", text));
 
     // Assert
     expect(said).toEqual(["never-run stress"]);

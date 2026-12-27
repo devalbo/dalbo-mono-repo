@@ -101,17 +101,21 @@ Nothing is there that the list hasn't. **The contract check passed with the two 
 
 What `pnpm check` takes with everything cached, before and after: over a second more is too slow. The builder times it.
 
+Taken 2026-12-26 by cl-vk7 in this worktree, `main`'s command line and this one by turns, three times each, on the same 70 tasks, 68 cached, load 13 to 16: **2.6, 2.7 and 2.3 s before; 2.7, 2.6 and 2.4 s after.** No slower.
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step   | Commit     | Verified by                | Came back                              |
+| ------ | ---------- | -------------------------- | -------------------------------------- |
+| 1 to 3 | `d0622ec1` | cl-vk7, whole `pnpm check` | passed: 70 tasks, 49 cached, 15 m 34 s |
 
 ## What went differently from the plan, and why
 
-- **A stop is sent to moon's whole group, and not to the program started** (Design 11). The `moon` on the PATH is a small program that starts the real one, and a SIGTERM to it alone left the real moon and its task running, tried 2026-12-26. So `bin/check.ts` starts it as a group of its own, sends SIGTERM, a Ctrl-C and a closed terminal to all of it, and waits till it's empty. **`stress` and `daily` have the same fault still:** no Done-when asks for them (cl-vk7/585, asked of cl-albo1).
+- **A stop is sent to moon's whole group, and not to the program started** (Design 11). The `moon` on the PATH is a small program that starts the real one, and a SIGTERM to it alone left the real moon and its task running, tried 2026-12-26. So `bin/check.ts` starts it as a group of its own, sends SIGTERM, a Ctrl-C and a closed terminal to all of it, and waits till it's empty. **`stress` and `daily` have the same fault still:** no Done-when asks for them (cl-vk7/585): backlog item 322, by cl-albo1/1594.
 - **`packages/lint`'s `ownRepo.test.ts` read the names in `package.json` too,** which Reaches hasn't. It reads the list, and its inputs name it.
 - **`never-run` is `stress`'s alone, and has a problem beside it, `stress-names-another`,** in place of `script-names-no-check`: its script's names are held to the rows that say `stress`, either way.
 - **Two words of the contract's copy in the code:** `moonWordSchema`'s brand is `MoonStartWord`, since `packages/lint` has a `MoonWord`, and `FULL` has a comment, `distinct set:`, that `closed-sets-spelled-once` asks for. No type is changed.
+- **`stress`'s script is held to one form, whole,** and another script is found by any word of moon's, not `run` and `exec` alone. Before, `stress` with `|| true` after it, or only printed, agreed with everything; so did a script with `moon check --all`. Found by planting what switches a check off, and another way of writing what's read, once everything else was built.
 - **`dev-checks.json` has two rows further down,** in the list's order. Nothing in them is changed.
 
 ### Tests gone, by `pnpm quick`'s own list against `main` at `d2df25e0`: 20, and 43 added
@@ -141,5 +145,5 @@ What `pnpm check` takes with everything cached, before and after: over a second 
 - **2026-12-26 (UTC), amended,** Design 11: a stop passed on to moon, and three constants typed, from cl-rv1's and cl-vk7's reading of slice-047b.
 - **2026-12-26 (UTC), the amendment approved by devalbo:** "yes".
 - **2026-12-26 (UTC), held to `main` again** at `2a13ca37`, slice-031h2 landed: the list and the five commands are the same, by name.
-- **2026-12-26 (UTC), built by cl-vk7:** the list, the command, and the docs. Each of the five commands was run on `main` and on the branch with a moon that stands in, some with a word typed after: the names are the same, and every other word. `quick`'s tasks are the same 71, and the 7 it leaves out. 21 faults planted, one at a time, all caught. `main` merged in at `d2df25e0`, slice-047f landed.
-- **Next:** its whole `pnpm check`, then cl-rp1's review.
+- **2026-12-26 (UTC), built by cl-vk7:** the list, the command, and the docs. Each of the five commands was run on `main` and on the branch with a moon that stands in, some with a word typed after: the names are the same, and every other word. `quick`'s tasks are the same 71, and the 7 it leaves out. 30 faults planted, one at a time: 21 caught at once, six once `stress`'s script and moon's other words were held, two more at once. One isn't held: a row that says `quick` alone runs it, since the list is where that's said. `main` merged in at `d2df25e0`, slice-047f landed.
+- **Next:** cl-rp1's review.

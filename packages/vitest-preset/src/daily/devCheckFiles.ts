@@ -137,12 +137,14 @@ export const placesIn = (files: DevCheckFiles): DevCheckPlaces => {
   );
 };
 
-/** What a script has moon run, by the names after `moon run`, each without its package. */
+/** `stress`'s script in the one form it's read in, whole: with `|| true` after it, or `echo` before, it would still name its task. */
+const STRESS =
+  /^node packages\/vitest-preset\/bin\/checkRun\.ts stress -- moon run (?<tasks>[\w-]+:[\w-]+(?: [\w-]+:[\w-]+)*) --$/u;
+/** What `stress`'s script has moon run, each without its package: none, where it's in any other form. */
 const namedIn = (script: Text) =>
-  (/\bmoon\s+(?:run|exec)\s(?<rest>.*)/u.exec(script)?.groups?.["rest"] ?? "")
-    .split(/\s+/u)
-    .filter((word) => word.includes(":"))
-    .map((word) => checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)));
+  (STRESS.exec(script)?.groups?.["tasks"]?.split(" ") ?? []).map((word) =>
+    checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)),
+  );
 
 const WORKSPACE = ".moon/workspace.yml";
 const KEPT = "dev-checks.json";
@@ -184,7 +186,7 @@ export const devCheckNamesIn = (files: DevCheckFiles): Names => {
     placesNow: placesIn(files),
     placesKept: keptIn(files, new Set(tasks)),
     otherMoonScripts: Object.entries(scripts)
-      .filter(([name, script]) => !OURS.has(name) && /\bmoon\s+(?:run|exec)\b/u.test(script))
+      .filter(([name, script]) => !OURS.has(name) && /\bmoon\b/u.test(script))
       .map(([name]) => scriptNameFoundSchema.parse(name)),
   };
 };
