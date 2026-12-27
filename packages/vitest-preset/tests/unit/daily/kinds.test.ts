@@ -15,20 +15,31 @@ const notDaily = (files: readonly File[]) => files.filter((file) => !DAILY.has(k
 
 describe("the kinds a daily runs", () => {
   it("has every package's", () => {
+    // Arrange
     const configs = globSync("*/vitest*.config.*", { cwd: PACKAGES });
+
+    // Assert
     expect(configs).toContain(join("dalbo", "vitest.scenarios.config.ts"));
+
+    // Act, Assert
     expect(notDaily(configs)).toEqual([]);
   });
 
   it("hasn't one made up, so its config fails the test above", () => {
+    // Arrange
     const made = join("dalbo", "vitest.fuzz.config.ts");
+
+    // Act, Assert
     expect(notDaily([join("dalbo", "vitest.config.ts"), made])).toEqual([made]);
   });
 
   it("each has a package that has it, so none is a name left behind", () => {
+    // Arrange
     const has = new Set(
       globSync("*/vitest*.config.*", { cwd: PACKAGES }).map((file) => kindOf(file)),
     );
+
+    // Act, Assert
     expect(DAILY_RUNS.filter((kind) => !has.has(kindOf(`vitest.${kind}.config.ts`)))).toEqual([]);
   });
 });
@@ -40,12 +51,14 @@ describe("a config's kind", () => {
     ["packages/dalbo/vitest.stress.config.ts", "stress"],
     ["packages/a/vitest.two-words.config.ts", "two-words"],
   ])("of %s is %s", (file, kind) => {
+    // Act, Assert
     expect(kindOf(file)).toBe(kind);
   });
 
   it.each(["vite.config.ts", "packages/a/moon.yml", "vitest.config.ts.bak"])(
     "isn't made up where it's no config of Vitest's: %s",
     (file) => {
+      // Act, Assert
       expect(() => kindOf(file)).toThrow(file);
     },
   );

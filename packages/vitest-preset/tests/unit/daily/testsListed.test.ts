@@ -41,6 +41,7 @@ const FROM = listedFromSchema.parse("/r");
 
 describe("the list of every test", () => {
   it("is a heading and a count for each kind, its packages together, then each file's", () => {
+    // Act
     const lines = listingLines(
       [
         listed("unit", { "/repo/b.test.ts": ["b one"] }),
@@ -49,6 +50,8 @@ describe("the list of every test", () => {
       ],
       listedFromSchema.parse("/repo"),
     );
+
+    // Assert
     const [unit, , , , , , ...rest] = lines;
     expect(unit).toBe("## unit: 3");
     expect(lines.slice(1, 6)).toEqual([
@@ -63,8 +66,13 @@ describe("the list of every test", () => {
   });
 
   it("says how many there are apart, where a file is listed once for each project that has it", () => {
+    // Arrange
     const both = ["/r/a", "/r/b"].map((file) => listed("scenarios", { [file]: ["x", "y"] }));
+
+    // Act
     const lines = listingLines([...both, listed("scenarios", { "/r/a": ["x", "y"] })], FROM);
+
+    // Assert
     expect(lines).toContain(
       "## scenarios: 6, which are 4, some listed once for each project that has them",
     );
@@ -72,14 +80,20 @@ describe("the list of every test", () => {
   });
 
   it("keeps the files in order, whichever came first", () => {
+    // Act
     const one = listingLines([listed("unit", { "/r/a": ["x"], "/r/b": ["y"] })], FROM);
+
+    // Act, Assert
     expect(listingLines([listed("unit", { "/r/b": ["y"], "/r/a": ["x"] })], FROM)).toEqual(one);
   });
 });
 
 describe("a list that isn't whole", () => {
   it("is refused where a file didn't load, as its tests would be missing", () => {
+    // Arrange
     const why = { file: "failed", message: "no such module" };
+
+    // Act, Assert
     expect(listingFaults([listed("unit", { "/r/a": [] }, why)])).toEqual([
       "unit: /r/a didn't load: no such module",
     ]);
@@ -89,8 +103,11 @@ describe("a list that isn't whole", () => {
   });
 
   it("is refused where a body ran, and not where each was skipped", () => {
+    // Arrange
     const ran = listed("unit", { "/r/a": ["x"] }, { test: "passed" });
     const failed = listed("unit", { "/r/a": ["y"] }, { test: "failed" });
+
+    // Act, Assert
     expect(listingFaults([ran, failed])).toEqual(["unit: x was run", "unit: y was run"]);
     expect(listingFaults([listed("unit", { "/r/a": ["x"] })])).toEqual([]);
   });

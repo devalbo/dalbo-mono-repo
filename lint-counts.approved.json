@@ -481,7 +481,9 @@
         "letBy": {
           "capIsNewExceptions": ["Given", "When", "Then", "Before", "After"]
         },
-        "laterFor": { "is": "scenario-style" },
+        "laterFor": {
+          "is": "scenario-style"
+        },
         "why": "a step's name is a capital, by Gherkin's own way; a function of ours by one of these names is let by too",
         "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
       },
@@ -490,7 +492,9 @@
         "letBy": {
           "allowedFunctionCalls": ["Given", "When", "Then", "Before", "After"]
         },
-        "laterFor": { "is": "scenario-style" },
+        "laterFor": {
+          "is": "scenario-style"
+        },
         "why": "a step is given its code outside any test; a function of ours by one of these names is let by too",
         "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
       },
@@ -499,7 +503,9 @@
         "letBy": {
           "additionalTestBlockFunctions": ["Given", "When", "Then", "Before", "After"]
         },
-        "laterFor": { "is": "scenario-style" },
+        "laterFor": {
+          "is": "scenario-style"
+        },
         "why": "a step is where a scenario expects; a function of ours by one of these names is let by too",
         "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
       },
