@@ -106,6 +106,21 @@ export const READING_CASES: readonly ReadingCase[] = [
     },
   },
   {
+    says: shownWords(
+      "waits for a write under way, and has let its lock go: the next write goes in",
+    ),
+    tried: async (opened) => {
+      await using store = await holding(opened);
+      await store.writeUnderWayEnds();
+      await store.write([TWO]);
+      const names = await store.list("repoNamed");
+      return {
+        found: names.map(({ repoName }) => repoName),
+        wanted: [ONE.repoName, TWO.repoName],
+      };
+    },
+  },
+  {
     says: shownWords("gives none where there are none"),
     tried: async (opened) => {
       await using store = await holding(opened);

@@ -159,5 +159,7 @@ export const shortReadsOver = <S extends FactSchemas<S>>(
   return {
     readTogether: togetherOver(first, others, goneOver([first, ...others], exclusive)),
     addedSince: addedOver(underTheLock),
+    // Every write takes the JSON store's before SQLite's (`writes.ts`).
+    writeUnderWayEnds: () => (parts.json ?? first).writeUnderWayEnds(),
   };
 };

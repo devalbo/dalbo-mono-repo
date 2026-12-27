@@ -18,7 +18,7 @@ const [ONE, TWO] = [
 ];
 
 type Files = "files";
-type Step = "lock" | "unlock" | "first" | "before" | "decide" | "time" | "write";
+type Step = "waited" | "lock" | "unlock" | "first" | "before" | "decide" | "time" | "write";
 /** Told each thing as it runs. */
 type Noted = Mock<(step: Step) => null>;
 const stepsOf = (noted: Noted) => noted.mock.calls.flat();
@@ -40,6 +40,10 @@ const opened = () => {
         noted("unlock");
         return done;
       }),
+    writeUnderWayEnds: async () => {
+      await inner.writeUnderWayEnds();
+      noted("waited");
+    },
   };
   const calls = shortHoldsOver(store, () => {
     noted("time");
@@ -168,7 +172,7 @@ describe("a command that only reads", () => {
     expect(stepsOf(noted)).toStrictEqual([]);
   });
 
-  it("asked to, waits for a write under way first, and lets the lock go before it reads", async () => {
+  it("asked to, waits for a write under way first, and takes no lock to write", async () => {
     // Arrange
     const { calls, noted } = opened();
 
@@ -183,7 +187,7 @@ describe("a command that only reads", () => {
     });
 
     // Assert
-    expect(stepsOf(noted)).toStrictEqual(["lock", "unlock", "first"]);
+    expect(stepsOf(noted)).toStrictEqual(["waited", "first"]);
   });
 });
 

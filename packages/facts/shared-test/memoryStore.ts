@@ -157,6 +157,7 @@ export const memoryStore = <S extends FactSchemas<S>>(
       underTheLock: (body) => inTurn(rows, () => body(look)),
     }),
     addedSince: addedSinceIn(look),
+    writeUnderWayEnds: () => inTurn(rows, () => Promise.resolve()),
     [Symbol.asyncDispose]: () => Promise.resolve(),
   };
 };

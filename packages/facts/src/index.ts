@@ -207,6 +207,7 @@ export {
   rowsReadBy,
   rowsReadFrom,
   type Since,
+  type WriteUnderWayEnds,
 } from "#src/stores/readings.ts";
 export {
   type Before,

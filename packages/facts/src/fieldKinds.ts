@@ -39,14 +39,24 @@ export const fieldKindOf = (field: z.core.$ZodType): FieldKind => {
   return "anyOf" in json ? { ...json.anyOf[0], nullable: true } : { ...json, nullable: false };
 };
 
-/** Each of a fact type's fields, by name, with its kind. */
-export const fieldKindsOf = (schema: FactSchema): ReadonlyMap<FieldName, FieldKind> =>
-  new Map(
+type FieldKinds = ReadonlyMap<FieldName, FieldKind>;
+
+/** Worked out already, by schema: a schema never changes, and Evolu's rows ask for theirs once each, 3.6 s of a poll (cl-ops1/933). */
+const worked = new WeakMap<FactSchema, FieldKinds>();
+
+/** Each of a fact type's fields, by name, with its kind: worked out once a schema. */
+export const fieldKindsOf = (schema: FactSchema): FieldKinds => {
+  const already = worked.get(schema);
+  if (already !== undefined) return already;
+  const kinds = new Map(
     Object.entries<z.core.$ZodType>(schema.shape).map(([raw, field]) => [
       fieldNameSchema.parse(raw),
       fieldKindOf(field),
     ]),
   );
+  worked.set(schema, kinds);
+  return kinds;
+};
 
 /** A whole number as text, as a CSV holds it. */
 const WHOLE = /^-?(?:0|[1-9]\d*)$/u;
@@ -55,8 +65,8 @@ const WHOLE = /^-?(?:0|[1-9]\d*)$/u;
  * A value read as text (a CSV's cell) as its field's kind holds it: a whole number or yes or no from
  * the words that write them, else the text as it is, for the schema to refuse.
  */
-export const valueAs = (kind: FieldKind | undefined, text: string | null): FieldValue => {
-  if (text === null || kind === undefined) return text;
+export const valueAs = (kind: FieldKind | undefined, text: FieldValue): FieldValue => {
+  if (typeof text !== "string" || kind === undefined) return text;
   if (kind.type === "integer" && WHOLE.test(text)) return Number(text);
   if (kind.type === "boolean" && (text === "true" || text === "false")) return text === "true";
   return text;

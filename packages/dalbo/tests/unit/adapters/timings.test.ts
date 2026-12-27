@@ -171,6 +171,20 @@ describe("dalbo's own timings of a command's two readings (slice-033c)", () => {
       /\n {2}sqlite readTogether {2}2\.0\n {2}sqlite addedSince sliceAdded {2}2\.0$/u,
     );
   });
+
+  it("passes on the wait for a write under way, with no line of its own", async () => {
+    // Arrange
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const sqlite = await facts.openSqlite(JUDGED, agentSchema.parse("agent-a"));
+
+    // Act
+    const waited = sqlite.writeUnderWayEnds();
+
+    // Assert
+    await expect(waited).resolves.toBeUndefined();
+    expect(timing.timings.report()).not.toMatch(/writeUnderWay/u);
+  });
 });
 
 describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a3)", () => {

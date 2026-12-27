@@ -144,6 +144,7 @@ const storeOver = (fake: Fake, store: OneStore) => {
           ...opened,
           list: (type) => (looks ? turn.when(() => opened.list(type)) : opened.list(type)),
           exclusive: (body) => exclusive(turn, body),
+          writeUnderWayEnds: () => exclusive(turn, () => Promise.resolve()),
         };
       },
     }),

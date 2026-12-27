@@ -31,6 +31,12 @@ export interface RowsRead<S extends FactSchemas<S>, T extends FactType<S>> {
  */
 export type ReadingBegins = "now" | "after-the-write-under-way";
 
+/**
+ * A store's part: how a write under way is waited for. **The first lock its writes take, had and let go, and no other,** so a look never takes a lock to write (Design 10; cl-ops1/925,
+ * cl-rv1/761). The JSON store's and Evolu's is the folder's; SQLite's alone, its own; the combined store's, the JSON store's where it has one, and else SQLite's.
+ */
+export type WriteUnderWayEnds = () => Promise<void>;
+
 /** What's read, and when: the same for a command that only reads and one that then writes. */
 export interface Reading<S extends FactSchemas<S>, T extends FactType<S>, F> {
   readonly begins: ReadingBegins;
