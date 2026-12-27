@@ -125,7 +125,6 @@
     "packages/dalbo/tests/integration/steps/jsonStoreSteps.ts": 12,
     "packages/dalbo/tests/integration/steps/records/checkpointSteps.ts": 13,
     "packages/dalbo/tests/integration/steps/records/checkpointWorld.ts": 6,
-    "packages/dalbo/tests/integration/steps/records/locksSteps.ts": 19,
     "packages/dalbo/tests/integration/steps/secretsScan/secretsScanBuildSteps.ts": 13,
     "packages/dalbo/tests/integration/steps/secretsScan/secretsScanNames.ts": 24,
     "packages/dalbo/tests/integration/steps/secretsScan/secretsScanRepo.ts": 7,

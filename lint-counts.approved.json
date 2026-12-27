@@ -563,7 +563,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 58
+      "most": 55
     },
     {
       "rule": "closed-sets/no-bare-closed-name",

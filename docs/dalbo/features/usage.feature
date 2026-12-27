@@ -103,6 +103,8 @@ Feature: dalbo usage
       Then it exits 0
       And the timings have folder lock wait
       And the timings have folder lock held
+      And the timings have pages lock wait
+      And the timings have pages lock held
       And the timings have sqlite lock wait
       And the timings have sqlite lock held
 
@@ -114,10 +116,11 @@ Feature: dalbo usage
       And it exits 0
 
     @slice:033 @test-id:LOCKS-03 @store-setup:json-only
-    Scenario: a write on the JSON store takes the folder's lock alone
+    Scenario: a write on the JSON store takes the folder's lock, and the pages' for its pages
       When I run "pnpm dalbo slice add --name one --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
-      Then it lists slice add on the folder lock alone
+      Then it lists slice add on the folder lock
+      And it lists slice add on the pages lock
       And it exits 0
 
     @slice:033 @test-id:LOCKS-04 @store-setup:sqlite-and-evolu
