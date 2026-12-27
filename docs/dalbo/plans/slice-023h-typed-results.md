@@ -135,6 +135,8 @@ The feature file's rows. Then, planted: a kept file with a field wrong, one of a
 - **A count that needs approval, from a checker whose list `counts:keep` doesn't know, isn't kept,** so a new list can't go unread.
 - **`stress` is in the list's second part too,** with `tests-load` and `contract`: it runs a script of ours and counts nothing.
 - **Planted before the hand-off, twelve faults of the two kinds** (cl-rp1/664): things switched off, as the lists' comparing, `uncommitted`, exit 2 and the format's number; and a new check written other ways in moon's files. Ten were caught. A program in a folder of `bin/`, and one ending `.mjs`, got by, and are caught now, with a case each.
+- **`test-tags` and `quick`'s `tests-kept` read `packages/*/tests/features/` too** (Design 10): 47 features where they read 46.
+- **`src/exclusions.ts` and the four checkers' counts are in the preset's `src/checks/`,** as slice-047a's files filled the folders they'd have been in.
 - **A checker whose program isn't in the repo is named and not run,** which the feature's small project needs.
 
 ## Closeout
