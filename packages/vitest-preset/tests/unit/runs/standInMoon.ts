@@ -71,6 +71,10 @@ const leftBehind = (folder: ReturnType<typeof tempFolder>) => {
   writeFileSync(join(folder, KEPT, "check-tests.json"), old);
 };
 
+/** What a file has, or null where there's none. */
+const textAt = (path: ReturnType<typeof join>) =>
+  existsSync(path) ? fileTextSchema.parse(readFileSync(path, "utf8")) : null;
+
 export const started = (plan: Plan, ...typed: Parameters<typeof join>) => {
   const folder = tempFolder("check-bin-");
   leftBehind(folder);
@@ -103,15 +107,9 @@ export const started = (plan: Plan, ...typed: Parameters<typeof join>) => {
       return lines.map((line) => givenSchema.parse(JSON.parse(line)));
     },
     /** A stage's kept report, or null where there's none. */
-    kept: (name: "check-static.json" | "check-tests.json") => {
-      const path = join(folder, KEPT, name);
-      return existsSync(path) ? fileTextSchema.parse(readFileSync(path, "utf8")) : null;
-    },
+    kept: (name: "check-static.json" | "check-tests.json") => textAt(join(folder, KEPT, name)),
     /** The signal the real moon was told to stop by; null where it was told nothing. */
-    told: () => {
-      const path = join(folder, TOLD);
-      return existsSync(path) ? fileTextSchema.parse(readFileSync(path, "utf8")) : null;
-    },
+    told: () => textAt(join(folder, TOLD)),
     /** The real moon's pid, once it has begun. */
     real: () =>
       vi.waitFor(

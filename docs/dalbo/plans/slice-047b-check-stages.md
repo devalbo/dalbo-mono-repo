@@ -26,12 +26,18 @@ check: tests: not run, since static failed
 
 ## Done when
 
-- [ ] With a format fault and a type error put in at once, one `pnpm check` names both, starts no test, says the tests weren't run and why, and exits 1.
-- [ ] With nothing wrong, `check` and `check:all` start every check they started before, by name, and the last two lines say each stage passed.
-- [ ] With two suites failing, both are named, and the others have run to their end.
-- [ ] With two suites failing and `--stop-at-first-failure`, the first to fail is named, the rest are ended, the last line says it stopped there, and the exit is 1. With a static check failing, it's the same.
-- [ ] A check whose row is added to the list is in a stage with nothing more written.
-- [ ] A stage stopped by a signal, or by moon itself with no check failed, isn't said to have passed, and the exit isn't 0. Stopped in `static`, `tests` never starts, and moon is ended too (cl-rv1/690#1).
+- [x] With a format fault and a type error put in at once, one `pnpm check` names both, starts no test, says the tests weren't run and why, and exits 1.
+      _Shown by:_ the real moon, 2026-12-27: eight checks named, `root:format` and seven packages' `typecheck`, no test begun, exit 1, 14.6 s. `checkProcess.test.ts`, "starts no test where a static check failed".
+- [x] With nothing wrong, `check` and `check:all` start every check they started before, by name, and the last two lines say each stage passed.
+      _Shown by:_ the words each command gives moon, before and after, listed by moon itself: the same 70, now 52 and 18, none gone, new or twice, for both commands. A whole `pnpm check` that ended `check: static: passed`, `check: tests: passed`.
+- [x] With two suites failing, both are named, and the others have run to their end.
+      _Shown by:_ the real moon, over `brands` and `limits`: `check: tests: failed: brands:coverage, limits:coverage`, exit 1. And with `brands` and `shared-dalbo-folder` failing, both were named, and `limits`' and the folder's integration tests went on to pass, 10 and 90 s after the first had failed.
+- [x] With two suites failing and `--stop-at-first-failure`, the first to fail is named, the rest are ended, the last line says it stopped there, and the exit is 1. With a static check failing, it's the same.
+      _Shown by:_ the same two: `brands:coverage; stopped there, so more may fail`, exit 1, 2.0 s; and with a format fault, `root:format; stopped there, so more may fail`, no test begun.
+- [x] A check whose row is added to the list is in a stage with nothing more written.
+      _Shown by:_ `stages.test.ts`: each stage is what the list has, by `underReview` alone, and `STAGE_OF` doesn't compile without a value of it.
+- [x] A stage stopped by a signal, or by moon itself with no check failed, isn't said to have passed, and the exit isn't 0. Stopped in `static`, `tests` never starts, and moon is ended too (cl-rv1/690#1).
+      _Shown by:_ the real moon, told SIGTERM in each stage: exit 1, neither said to have passed, `tests` never begun from `static`, nothing left running. `checkProcess.test.ts`, three signals in each stage; `stageEnd.test.ts`, a moon that failed with no check.
 
 ## Design and contracts
 
@@ -92,12 +98,27 @@ The words are [stages.contract.ts](stages.contract.ts).
 
 `pnpm check` with everything cached, before and after: over 2 seconds more is too slow. The builder times it, and the static stage beside another worktree's suites.
 
+By cl-vk7, 2026-12-27 (UTC):
+
+- **All cached:** 2.7, 2.6 and 2.4 s before, on slice-047a's branch; not timed yet, after.
+- **The static stage, 52 tasks, 8 of them run, with another worktree's checks running:** 4.8 s. From no cache beside them it wasn't timed.
+- **A whole check,** no test of it cached: 11 m 17 s for `tests`, with a trial's suites beside it for some of that.
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit              | Verified by                                 | Came back                      |
+| ---- | ------------------- | ------------------------------------------- | ------------------------------ |
+| 1, 2 | the head handed off | cl-vk7: `pnpm check`, and 25 faults planted | two got by, and are caught now |
 
 ## What went differently from the plan, and why
+
+- **The contract is in `src/runs/`,** as `src/daily/` has its twelve entries. `MoonStartOf` moved there from slice-047a's `checkList.contract.ts`: its words are a stage's each, and it says whether the first failure stops it. The two commands' names are a type of their own there, `StagedCommand`, since three functions wrote them out.
+- **A stage that was stopped names no check.** moon writes each suite it was running as `failed`, as if by its own fault; only the report's own `status` tells. So a run told to stop is `failed-unread`, and says so.
+- **A stage passed only where moon wrote a report of it.** So `pnpm check --help`, or a `--query` that matches no check of a stage, ends 1. A `--query` that leaves `tests` nothing did pass before.
+- **The last run's two reports are removed as one begins,** or a stage that isn't run would leave the last one's there as its own.
+- **The exit is 1 for anything that didn't pass,** and no longer moon's own.
+- **Two faults got by at first,** both in how a stop was tested: the tests waited for the command's output to close, so a moon never told to stop, and one not waited for, both looked right.
+- **Tests gone, 11 cases by their names, none without its replacement:** in `moonStart.test.ts`, four, the same by stage; in `checkProcess.test.ts`, "starts moon for %s", now "for each stage of %s"; the four stops, now in each stage; and "ends as moon does where a check failed", which held that moon's exit was passed on. It's 1 now, held by "starts no test where a static check failed" and "names the suite that failed".
 
 ## Closeout
 
@@ -111,4 +132,5 @@ The words are [stages.contract.ts](stages.contract.ts).
 - **2026-12-26 (UTC), agreed** by cl-ops1 (748), cl-rp1 (641), cl-vk7 (573) and cl-rv1 (690), at plan blob `653fab48`; what rode is in, and `--stop-at-first-failure` added at devalbo's word.
 - **2026-12-26 (UTC), approved by devalbo:** "yes", after a walk-through.
 - **2026-12-27 (UTC), held to `main` with slice-047a in it:** moon is a group of its own in `bin/check.ts` now, and a stop reaches all of it, so box 6 is of both stages' groups.
-- **Next:** started, and built.
+- **2026-12-27 (UTC), built** by cl-vk7, and tried on the real moon.
+- **Next:** cl-rp1's review.
