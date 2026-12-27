@@ -12,10 +12,10 @@ import type { Row } from "../../../stress/running/held.ts";
 
 /** DAILY-01b (slice-031e): each row a try can lose beside a message, and a relay or a lock not looked at, fails it. */
 
-const row = (id: string, type: string, rest: Readonly<Record<string, unknown>>): Row => ({
+const row = (id: Row["id"], type: Row["type"], rest: Partial<Row>): Row => ({
+  ...rest,
   id,
   type,
-  ...rest,
 });
 /** The message there before, which cl-d answers. */
 const WAS = [
@@ -93,7 +93,9 @@ describe("what a try kept beside its messages", () => {
       "not-sent in sqlite: cl-d saw a message that isn't there",
     );
   });
+});
 
+describe("the stores of a try, beside each other", () => {
   it.each([
     ["missing from one", without(RECORD)],
     ["with another value in one", [...without(RECORD), { ...RECORD, durationMs: 6 }]],
@@ -120,7 +122,7 @@ describe("a try's relay", () => {
 });
 
 const NONE = { longestWaitMs: null, longestHoldMs: null };
-const usage = (over: Readonly<Record<string, unknown>> = {}) =>
+const usage = (over: object = {}) =>
   ranSchema.parse({
     typed: "pnpm dalbo usage --locks",
     exit: 0,

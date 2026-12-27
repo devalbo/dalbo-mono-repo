@@ -4,7 +4,14 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { backupPathSchema } from "../../../../src/facts/layout/backup.ts";
 import { MIGRATING, rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
-import { timestampSchema, storeFolderSchema } from "dalbo-facts";
+import {
+  timestampSchema,
+  storeFolderSchema,
+  fileTextSchema,
+  type FilePath,
+  type StoreFolder,
+  repoSchema,
+} from "dalbo-facts";
 import { reviewHashSchema, type Steps } from "../../../../src/facts/migrating/steps.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
@@ -33,26 +40,26 @@ const STEPS: Steps = {
 const MADE = {
   oldZip: new TextEncoder().encode("old"),
   newZip: new TextEncoder().encode("new"),
-  review: "# The migration's review\n",
+  review: fileTextSchema.parse("# The migration's review\n"),
   steps: STEPS,
 };
 
 /** A store built in `dalbo-store-importing/`, as `facts import`'s build leaves it. */
-const built = async (folder: string) => {
+const built = async (folder: StoreFolder) => {
   const importing = join(folder, "dalbo-store-importing");
   await mkdir(join(importing, "dalbo-db-evolu"), { recursive: true });
   await writeFile(join(importing, "dalbo-db.sqlite"), "new sqlite");
   await writeFile(join(importing, "dalbo-db-evolu", "new"), "new evolu");
 };
 
-const text = (path: string) => readFile(path, "utf8");
+const text = (path: Parameters<typeof readFile>[0]) => readFile(path, "utf8");
 
 describe("a rebuild's files", () => {
   it("writes the four files new, reads its steps and zips back, and removes them", async () => {
     const { folder } = await storeFolder();
     const rebuilding = rebuildingIn(folder);
     expect([await rebuilding.steps(), await rebuilding.zips()]).toEqual([null, null]);
-    await rebuilding.write({ ...MADE, review: "an older review" });
+    await rebuilding.write({ ...MADE, review: fileTextSchema.parse("an older review") });
     await rebuilding.write(MADE);
     expect(rebuilding.at).toBe(join(folder, MIGRATING));
     expect(await text(join(rebuilding.at, "review.md"))).toBe(MADE.review);
@@ -67,7 +74,7 @@ describe("a rebuild's files", () => {
 
   it("names the folder an old store goes to as a backup's, free from the time given", async () => {
     const { folder } = await storeFolder();
-    const of = { repo: "dalbo-mono-repo", id: null, store: "sqlite" } as const;
+    const of = { repo: repoSchema.parse("dalbo-mono-repo"), id: null, store: "sqlite" } as const;
     expect(rebuildingIn(folder).aside(of, Date.parse("2026-12-14T09:00:00.000Z"))).toBe(
       join(folder, "..", "backups", "dalbo-mono-repo-sqlite-2026-12-14T09-00-00Z"),
     );
@@ -121,7 +128,7 @@ describe("a rebuild's moves, stopped between them (G11)", () => {
     const { folder, aside } = await storeFolder();
     await built(folder);
     let renames = 0;
-    const failingSecond = async (from: string, to: string) => {
+    const failingSecond = async (from: FilePath, to: FilePath) => {
       renames += 1;
       if (renames === 2) throw new Error("the power went");
       await rename(from, to);

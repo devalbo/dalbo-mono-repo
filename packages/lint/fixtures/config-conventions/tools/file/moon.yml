@@ -1,0 +1,5 @@
+layer: "library"
+tasks:
+  types:
+    options:
+      allowFailure: true

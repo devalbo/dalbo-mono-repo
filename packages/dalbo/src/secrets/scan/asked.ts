@@ -6,7 +6,7 @@ import { type Place, placeSchema } from "./row.ts";
 
 export const USAGE = [
   "usage: scrubCheck.ts [<export zip>] [--pending <file>…] [--text <file>…]",
-  "       scrubCheck.ts --repo [--allowed <list>]",
+  "       scrubCheck.ts --repo [--allowed <list>] [--json]",
   "       scrubCheck.ts --row <file>:<line> --allowed <list>",
 ].join("\n");
 
@@ -61,9 +61,11 @@ const filesAsked = (words: readonly CliWord[]): Asked => {
     : { is: "files", zip, pending, texts };
 };
 
-export const askedOf = (words: readonly CliWord[]): Asked => {
+/** `json` is whether a result was asked for, which the repo's scan alone has. */
+export const askedOf = (words: readonly CliWord[], json = false): Asked => {
   const [first, ...rest] = words;
   if (first === "--repo") return repoAsked(rest);
+  if (json) return WRONG;
   if (first === "--row") return rowAsked(rest);
   return filesAsked(words);
 };

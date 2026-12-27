@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "../../../../src/inTests/programLimit.ts";
 import { z } from "zod";
 import {
   BFG_CATEGORIES,
@@ -14,6 +15,9 @@ import {
   SMELLS,
 } from "../../../../src/daily/lintCounts/dailyLint.ts";
 import { DAILY_RULES } from "../../../../src/daily/lintCounts/dailyRules.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * The dailies' list against bfg-mono-repo's settings, `pnpm check`'s own, and the rules this oxlint has (slice-023b): so
@@ -51,6 +55,10 @@ const LEFT_OUT = new Map([
   ],
 ]);
 
+/** Its own plugins', which its shared lint has on too: packages/lint's integration tests hold the list to the plugins. */
+const OWN =
+  /^(?:boundaries|closed-sets|comments|flow|immutable|named-shapes|naming|parameters|processes|site-paths|unwritable)\//u;
+
 const LISTED: ReadonlySet<unknown> = new Set(DAILY_RULES.map(({ rule }) => rule));
 const plugins: ReadonlySet<unknown> = new Set(["eslint", ...BFG_PLUGINS]);
 const categories: ReadonlySet<unknown> = new Set(BFG_CATEGORIES);
@@ -78,7 +86,9 @@ describe("the dailies' rules", () => {
 
   it("are bfg's and the smells alone, each named once, and none that's left out", () => {
     const known = new Set([...BFG_ON, ...Object.keys(SMELLS)]);
-    expect(DAILY_RULES.filter(({ rule }) => !known.has(rule) || LEFT_OUT.has(rule))).toEqual([]);
+    const unknown = DAILY_RULES.filter(({ rule }) => !known.has(rule) && !OWN.test(rule));
+    expect(unknown).toEqual([]);
+    expect(DAILY_RULES.filter(({ rule }) => LEFT_OUT.has(rule))).toEqual([]);
     expect(LISTED.size).toBe(DAILY_RULES.length);
   });
 
@@ -113,7 +123,6 @@ describe("the settings", () => {
     const tests = ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"];
     expect(smells).toMatchObject({ files: ["**/*"], excludeFiles: tests });
     expect(smells?.rules).toMatchObject({ "eslint/max-params": ["warn", { max: 3 }] });
-    expect(Object.keys(smells?.rules ?? {})).toEqual(Object.keys(SMELLS));
     expect(inTests).toEqual({ files: tests, rules: { "vitest/require-hook": ["warn"] } });
     expect(Object.keys(DAILY_LINT_RULES).filter((rule) => rule in SMELLS)).toEqual([]);
   });
@@ -128,6 +137,32 @@ describe("the settings", () => {
       "import/max-dependencies": ["warn", { max: 10 }],
       "vitest/max-expects": ["warn", { max: 5 }],
       "complexity/complexity": ["warn", { cyclomatic: 10, cognitive: 10, minLines: 0 }],
+    });
+  });
+});
+
+describe("where bfg's own plugins are read, and by what", () => {
+  it("four never in tests, one not in brands, and one class thrown on purpose", () => {
+    // Arrange
+    const loud = ["warn", { loud: ["StoreLocked"] }];
+
+    // Act
+    const [notInTests, , notInBrands] = DAILY_LINT_OVERRIDES;
+
+    // Assert
+    expect(notInTests?.rules).toEqual({
+      ...Object.fromEntries(
+        Object.entries(SMELLS).map(([rule, settings]) => [rule, ["warn", ...settings]]),
+      ),
+      "immutable/inferred-readonly": ["warn"],
+      "immutable/readonly-fields": ["warn"],
+      "unwritable/no-throw": loud,
+      "unwritable/throw-fails-loudly": loud,
+    });
+    expect(notInBrands).toEqual({
+      files: ["**/*"],
+      excludeFiles: ["packages/brands/**"],
+      rules: { "closed-sets/no-bare-brand": ["warn"] },
     });
   });
 });

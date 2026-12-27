@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { keepTimings, stopwatch } from "dalbo-vitest-preset";
 import { afterAll, describe, expect, it } from "vitest";
-import { AUTHORS, KINDS, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/older/olderStores.ts";
-import { dalbo, spawnTimings } from "../helpers/realDalbo.ts";
+import { AUTHORS, KINDS, ROWS, SPAWNS_MS, versionOneIn } from "#tests/helpers/older/olderStores.ts";
+import { dalbo, spawnTimings } from "#tests/helpers/realDalbo.ts";
 import {
   asideOf,
   migrateEach,
@@ -13,7 +13,7 @@ import {
   snapshotOf,
   storesOfKind,
   zipsUnder,
-} from "../helpers/rebuilt.ts";
+} from "#tests/helpers/rebuilt.ts";
 
 /**
  * slice-003a2a's `facts migrate` (cl-rv1's verification, V12, V14, V15; migration.md
@@ -21,7 +21,7 @@ import {
  * the second, once a store, rebuilds it from that zip, the old one moved aside whole into `backups/`.
  * Through the real binary, seen from outside: what `slices` lists, as each author and through each
  * store, and what's on disk. V15, a run stopped at any moment, is held in memory, every writing call's
- * stop through the command (`tests/unit/rebuild/`; slice-022a, A15: no kills on the disk).
+ * stop through the command (`tests/unit/facts/rebuild/`; slice-022a, A15: no kills on the disk).
  */
 
 /** This file's own steps, beside every spawn's (slice-022a, Designs 1 and 4): kept after it, never asserted on. */

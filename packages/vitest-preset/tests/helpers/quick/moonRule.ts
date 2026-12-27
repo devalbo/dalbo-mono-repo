@@ -43,7 +43,7 @@ else if (has("rev-parse")) console.log("a".repeat(40));
 `;
 
 const CONTRACT =
-  "mkdir -p .check/contract && cat src/index.ts $(cat built-on.txt) > .check/contract/index.d.ts && cat .check/contract/index.d.ts > .check/contract.sum";
+  "mkdir -p .check/contract && cat src/index.ts $(cat built-on.txt) > .check/contract/index.d.ts && cat .check/contract/index.d.ts > .check/contract.sum && : > .check/contract.why";
 const UNIT = "basename $PWD >> ../../ran.log";
 /** `tasks` with what the two run changed, and nothing else: their inputs, outputs and what they wait on are the repo's. */
 const standingIn = (tasks: TasksText): TasksText => {

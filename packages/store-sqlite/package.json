@@ -4,6 +4,10 @@
   "description": "dalbo's facts kept in one SQLite file: its tables and migrations, its writes, the folder's lock, and the one place that opens SQLite. Its shared-test entry, for tests alone, is what its tests and dalbo's both set up from.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./shared-test": "./shared-test/index.ts"

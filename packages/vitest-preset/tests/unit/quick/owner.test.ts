@@ -17,7 +17,7 @@ const { tasks } = quickInputsSchema.parse({
         inputGlobs: {
           "packages/*/src/**/*": {},
           "packages/dalbo/**/*": {},
-          "!packages/dalbo/tests/seams/**/*": {},
+          "!packages/dalbo/tests/property/**/*": {},
         },
       },
     },
@@ -29,7 +29,7 @@ describe("a changed file's package", () => {
     ["its own, though another reads it first", "packages/dalbo/src/a.ts", "dalbo"],
     ["the one that names it", "docs/dalbo/plans/TEMPLATE.md", "dalbo"],
     ["the first that reads it", "packages/facts/src/a.ts", "brands"],
-    ["none, left out of its inputs", "packages/dalbo/tests/seams/a.test.ts", undefined],
+    ["none, left out of its inputs", "packages/dalbo/tests/property/a.test.ts", undefined],
     ["none, read by nobody", "docs/requirements.md", undefined],
     ["none, a file at the root", "package.json", undefined],
     ["none, a package's settings", "packages/dalbo/moon.yml", undefined],

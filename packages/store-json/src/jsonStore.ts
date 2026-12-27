@@ -19,6 +19,7 @@ import {
   lockedOver,
   type LockHold,
   type LockPort,
+  type HeldWrite,
 } from "dalbo-facts";
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
@@ -166,7 +167,7 @@ const heldHere = <S extends FactSchemas<S>>(opened: Opened<S>, hold: LockHold): 
 /** Its writes under a hold, for the trio and for its own `write` and `keep` (chosen 1 and 2). */
 const heldWritesOf = <S extends FactSchemas<S>>(
   opened: Opened<S>,
-): Pick<JsonStore<S>, "writeHeld" | "keepHeld"> => ({
+): Pick<JsonStore<S>, HeldWrite> => ({
   writeHeld: async (facts, hold) => {
     heldHere(opened, hold);
     checkFacts(opened.schemas, facts, opened.lists);

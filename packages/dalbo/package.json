@@ -4,6 +4,10 @@
   "description": "dAlbo: one CLI for every check, and a store of facts that agents coordinate through",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts"
+  },
   "exports": {
     "./shared-test": "./shared-test/index.ts"
   },
@@ -22,7 +26,8 @@
   "devDependencies": {
     "dalbo-vitest-preset": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
-    "quickpickle": "1.12.0"
+    "quickpickle": "1.12.0",
+    "vite": "8.4.1"
   },
   "coverageMinimum": 100
 }

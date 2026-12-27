@@ -11,16 +11,19 @@ import {
   type LockPort,
   type FactId,
   TEN_SECONDS,
+  type Agent,
+  type MeasureValue,
+  measureValueSchema,
+  type StoreType,
 } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { FolderPorts } from "../../src/adapters/folderPorts.ts";
-import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
-import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
-import { readConfig } from "../../src/facts/layout/configRead.ts";
-import type { Kept } from "../../src/facts/layout/setUp.ts";
-import { madeStoreOf, type StoreSeen } from "../../src/facts/layout/version.ts";
-import { backupPathSchema } from "../../src/facts/layout/backup.ts";
-import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
+import type { FolderPorts } from "#src/adapters/folderPorts.ts";
+import { type Answer, answerSchema, type Ask, type Facts } from "#src/adapters/ports.ts";
+import type { Migration, StoreConfig } from "#src/facts/layout/config.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import type { Kept } from "#src/facts/layout/setUp.ts";
+import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
+import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
 import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
@@ -30,6 +33,10 @@ import {
   fakeRebuildOf,
   type FakeRebuildOptions,
   stopsAt,
+  backupOf,
+  backupsOf,
+  MADE_AT,
+  type BackedUpAt,
 } from "./fakeRebuild.ts";
 
 /**
@@ -54,15 +61,15 @@ export interface FakeLayoutOptions {
   /** A store's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
   readonly rewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */
-  readonly backupsThere?: readonly string[];
+  readonly backupsThere?: readonly BackedUpAt[];
   /** A backup left partway already there. */
   readonly partialThere?: true;
   /** The time of a backup there that a stopped run left, at version 1's fourth migration. */
-  readonly stoppedThere?: string;
+  readonly stoppedThere?: BackedUpAt;
   /** The authors whose Evolu databases `bringUp` opens: devalbo, unless given. */
-  readonly evoluAuthors?: readonly string[];
-  /** Answers to `ask`, in order; given, there's a terminal, and none left is refused. */
-  readonly answers?: readonly string[];
+  readonly evoluAuthors?: readonly Agent[];
+  /** Answers to `ask`, in order, a store or the JSON store's root; given, there's a terminal, and none left is refused. */
+  readonly answers?: readonly (StoreType | "docs/record")[];
   /** This dalbo's migrations: version 1's, unless given (version 2's, for a rebuild). */
   readonly known?: readonly Migration[];
   /** The rebuild's version-1 rows, and where it stops (slice-003a2a). */
@@ -76,16 +83,16 @@ export type LayoutPorts = keyof FolderPorts;
 export interface FakeLayout {
   seen: StoreSeen;
   /** How many times the folder was looked at. */
-  looks: number;
+  looks: MeasureValue;
   readonly made: Kept[];
   /** Each root the JSON store's folder was made under, in order. */
   readonly jsonMade: JsonRoot[];
   /** Each backup made, and each store brought up, in order. */
-  readonly migrated: string[];
+  readonly migrated: ShownWords[];
   /** Each lost SQLite file filled: begun, and whether it was put in its place. */
   readonly filled: ("begun" | "done")[];
   /** What `facts import` did in its own folder: begun, each store made, then done or dropped. */
-  readonly imported: string[];
+  readonly imported: ("begun" | "done" | "dropped" | `made ${Kept}`)[];
   readonly written: StoreConfig[];
   readonly asked: { readonly question: ShownWords; readonly choices: readonly ShownWords[] }[];
   /** `facts migrate`'s rebuild: its files, its moves, where it stops. */
@@ -93,7 +100,7 @@ export interface FakeLayout {
 }
 
 /** The person asked: answering what's given, in order; given none, there's no terminal. */
-const fakeAsk = (given: readonly string[] | undefined, layout: FakeLayout): Ask => {
+const fakeAsk = (given: FakeLayoutOptions["answers"], layout: FakeLayout): Ask => {
   const answers = [...(given ?? [])];
   return {
     inTerminal: given !== undefined,
@@ -161,11 +168,6 @@ const fakeImporting =
     });
   };
 
-const BACKUPS = "/home/me/.local/share/dalbo/backups";
-
-const backupOf = (store: string, time: string) =>
-  backupPathSchema.parse(`${BACKUPS}/dalbo-mono-repo-0123456789ab-${store}-${time}`);
-
 /** The config written, or "disk full" when the fake says so. */
 const fakeWriteConfig =
   (options: FakeLayoutOptions, layout: FakeLayout): Facts["writeConfig"] =>
@@ -186,7 +188,9 @@ const fakeRewrite =
       const why = "slikAsked isn't a kind";
       return Promise.reject(new StoreUnreadable(root, "store/days/d.log.jsonl", 3, why));
     }
-    layout.migrated.push(`rewrote the JSON store's old rows, by ${by.runner} for ${by.migration}`);
+    layout.migrated.push(
+      shownWords(`rewrote the JSON store's old rows, by ${by.runner} for ${by.migration}`),
+    );
     const ids = options.rewritten ?? new Map<FactId, FactId>();
     return Promise.resolve({ gone: [...ids.keys()], written: [], ids });
   };
@@ -200,22 +204,11 @@ const fakeMigrate = (
   return {
     backUp: (_folder, of) => {
       if (options.migrateFails === "backUp") return Promise.reject(new Error("no space left"));
-      layout.migrated.push(`backed up ${of.store}`);
-      times.push("2026-12-13T08-00-00Z");
-      return Promise.resolve(backupOf(of.store, "2026-12-13T08-00-00Z"));
+      layout.migrated.push(shownWords(`backed up ${of.store}`));
+      times.push(MADE_AT);
+      return Promise.resolve(backupOf(of.store, MADE_AT));
     },
-    backups: (_folder, of) =>
-      Promise.resolve({
-        at: backupPathSchema.parse(BACKUPS),
-        whole: times.map((time) => ({
-          path: backupOf(of.store, time),
-          time,
-          bytes: 1_300_000,
-          version: time === options.stoppedThere ? (VERSION_1.at(3) ?? null) : null,
-        })),
-        partial:
-          options.partialThere === true ? [backupOf(of.store, "2026-12-12T08-00-00Z-partial")] : [],
-      }),
+    backups: (_folder, of) => Promise.resolve(backupsOf(of.store, times, options)),
     bringUp: (_folder, store) => {
       if (options.migrateFails === store) {
         return Promise.reject(
@@ -224,10 +217,10 @@ const fakeMigrate = (
             : new Error("no such table: slice"),
         );
       }
-      layout.migrated.push(`brought up ${store}`);
+      layout.migrated.push(shownWords(`brought up ${store}`));
       layout.seen =
         store === "sqlite" ? { ...layout.seen, sqlite: { migrations: VERSION_1 } } : layout.seen;
-      const authors = (options.evoluAuthors ?? ["devalbo"]).map((each) => agentSchema.parse(each));
+      const authors = options.evoluAuthors ?? [agentSchema.parse("devalbo")];
       const ids = options.rewritten ?? new Map<FactId, FactId>();
       return Promise.resolve({ authors: store === "evolu" ? authors : [], ids });
     },
@@ -263,7 +256,7 @@ export const fakeLayout = (
 } => {
   const layout: FakeLayout = {
     seen: options.seen ?? SET_UP,
-    looks: 0,
+    looks: measureValueSchema.parse(0),
     made: [],
     jsonMade: [],
     filled: [],
@@ -278,7 +271,11 @@ export const fakeLayout = (
     layout,
     facts: {
       known,
-      look: () => ((layout.looks += 1), Promise.resolve(layout.seen)),
+      configOf: () => Promise.resolve(layout.seen.config),
+      look: () => {
+        layout.looks = measureValueSchema.parse(layout.looks + 1);
+        return Promise.resolve(layout.seen);
+      },
       holdingLock: <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
         const locked = new StoreLocked(folder, TEN_SECONDS.ms(), "folder");
         if (options.locked === true) return Promise.reject(locked);
@@ -296,4 +293,4 @@ export const fakeLayout = (
     ask: fakeAsk(options.answers, layout),
   };
 };
-export const asked = (words: string): ShownWords => shownWords(words);
+export const asked = shownWords;

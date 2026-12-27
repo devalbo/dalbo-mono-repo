@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import type { Inferred } from "dalbo-brands";
+import type { DeepReadonly, Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { DAILY_RULES } from "./dailyRules.ts";
 import {
@@ -70,7 +70,7 @@ export const lintCountsOf = (given: {
     found.filter(({ rule }) => MARKS.get(rule) === "design"),
     ({ rule }) => rule,
   );
-  const byFolder = (warnings: typeof found) =>
+  const byFolder = (warnings: DeepReadonly<typeof found>) =>
     inByteOrder(
       [...Map.groupBy(warnings, ({ folder }) => folder)].map(([folder, all]) => [
         folder,

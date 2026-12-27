@@ -16,7 +16,13 @@ import {
   type RepoId,
 } from "dalbo-facts";
 import { type CommandResult, succeeded } from "./result.ts";
-import { type WriteArgs, withStore, type Writer, writeTo } from "./storeAccess.ts";
+import {
+  type WriteArgs,
+  withStore,
+  type Writer,
+  writeTo,
+  type WriterStores,
+} from "./storeAccess.ts";
 import { refusalOf } from "./storeRefusals.ts";
 import type { Joined } from "../adapters/recordingPorts.ts";
 
@@ -75,7 +81,7 @@ interface Into {
 }
 
 /** The stores a write goes into: every one the folder holds, through parity, or the one opened. */
-const intoOf = ({ kind, holds }: Pick<Writer, "kind" | "holds">): readonly HeldStore[] =>
+const intoOf = ({ kind, holds }: WriterStores): readonly HeldStore[] =>
   kind === "parity" ? holds : [kind];
 
 /** No rows to carry: a command not recorded. */

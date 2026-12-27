@@ -9,8 +9,10 @@ import {
   manifestFileOf,
   manifestSchema,
 } from "../../../../src/facts/export/manifest.ts";
-import { filesOf, type ZipFile, zipOf } from "../../../../src/facts/export/zip.ts";
-import { fieldNameSchema, filePathSchema } from "dalbo-facts";
+import { filesOf, type ZipFile, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
+import { fieldNameSchema, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
@@ -26,7 +28,12 @@ import { join } from "node:path";
  * Evolu as on the JSON store (cl-albo1 msg 490: the sign-off's H4 to H6 made cases where they can be).
  */
 
-export type Row = Record<string, string | null>;
+/** What a cell of an export holds. */
+const fieldTextSchema = defaultBranded("FieldText", z.string()).schema();
+
+/** A row of an export: its kind, and each field's cell. */
+const rowSchema = z.record(z.string(), fieldTextSchema.nullable());
+export type Row = Inferred<typeof rowSchema>;
 
 /** A store's export, read: its files, each kind's rows by its header's columns, each row its kind. */
 export const exported = async (
@@ -54,10 +61,9 @@ export const exported = async (
         .map((each) => fieldNameSchema.parse(each));
       const kind = csvRowsOf(text, columns);
       if (kind.is !== "read") throw new Error(`${name} can't be read: ${kind.why}`);
-      return kind.rows.map((cells): Row => ({
-        ...Object.fromEntries(cells),
-        type: name.replace(/\.csv$/u, ""),
-      }));
+      return kind.rows.map((cells): Row =>
+        rowSchema.parse({ ...Object.fromEntries(cells), type: name.replace(/\.csv$/u, "") }),
+      );
     });
   return { files: read.files, rows, manifest };
 };
@@ -66,12 +72,12 @@ Then("every id a row of the store's export names is a row there", async (world: 
   const { rows } = await exported(world);
   const ids = new Set(rows.map((row) => row.id));
   const named = rows.flatMap((row) =>
-    Object.entries(row)
-      // a row's id is a field the build's NAMING lists, never a slice's name or a repo's (G2b)
-      .filter(([field, value]) => NAMING.has(field) && typeof value === "string")
-      .map(([field, value]) => `${String(row.type)}.${field} ${String(value)}`),
+    // a row's id is a field the build's NAMING lists, never a slice's name or a repo's (G2b)
+    [...NAMING]
+      .filter((field) => typeof row[field] === "string")
+      .map((field) => `${String(row.type)}.${field} ${String(row[field])}`),
   );
-  expect(named.filter((each) => !ids.has(each.split(" ")[1] ?? ""))).toEqual([]);
+  expect(named.filter((each) => !ids.has(fieldTextSchema.parse(each.split(" ")[1])))).toEqual([]);
 });
 
 Then(
@@ -113,7 +119,7 @@ Then("the JSON store's logs hold the export's slik ids", async (world: Scenario)
 // B at import (H4): a label's row in an export, one cell made otherwise, the store built again from it.
 When(
   /^the store's export is imported again, its rowLabelled's (\w+) made "(.*)"$/u,
-  async (world: Scenario, field: string, value: string) => {
+  async (world: Scenario, field, value) => {
     const { files, manifest: base } = await exported(world);
     const edited = files
       .filter(({ name }) => name !== MANIFEST)
@@ -129,7 +135,13 @@ When(
           file.name === "rowLabelled.csv"
             ? read.rows.map(
                 (cells) =>
-                  new Map([...cells, [fieldNameSchema.parse(field), value === "" ? null : value]]),
+                  new Map([
+                    ...cells,
+                    [
+                      fieldNameSchema.parse(field),
+                      value === "" ? null : fieldTextSchema.parse(value),
+                    ],
+                  ]),
               )
             : [...read.rows];
         return {
@@ -147,8 +159,8 @@ When(
 );
 
 // Item 166 as (a) has it (cl-albo1 msg 499): the root's own refusals, by `init`'s rules.
-Given(/^the store has been exported to (\S+)$/u, async (world: Scenario, zip: string) => {
-  await world.setUp(`pnpm dalbo facts export ${zip} --author devalbo`);
+Given(/^the store has been exported to (\S+)$/u, async (world: Scenario, zip) => {
+  await world.setUp(`pnpm dalbo facts export ${zipNameSchema.parse(zip)} --author devalbo`);
 });
 
 Given("the scenario's stores are gone", async (world: Scenario) => {
@@ -160,8 +172,8 @@ Given("the store's config is gone, its JSON store's logs kept", async (world: Sc
   await rm(storeOf(world.folder), { recursive: true, force: true });
 });
 
-When(/^(\S+) is imported into the set's store$/u, async (world: Scenario, zip: string) => {
-  await world.runAsAsked(importOf(world, zip));
+When(/^(\S+) is imported into the set's store$/u, async (world: Scenario, zip) => {
+  await world.runAsAsked(importOf(world, zipNameSchema.parse(zip)));
 });
 
 // An import's last line, said by a set with a JSON store and by no other: held to be there, or not, and then left out.
@@ -175,16 +187,18 @@ Then("it prints, the JSON store's own line aside:", async (world: Scenario, said
 
 // The import's JSON store built apart and put in place only when checked (cl-albo1 msg 504): a refused one leaves the
 // root's `store/` as it was, none made where there was none.
-const logsAt = async (world: Scenario): Promise<string> => {
+const logsAt = async (world: Scenario): Promise<FileText> => {
   const files = await filesUnder(filePathSchema.parse(join(rootOf(world.folder), "store")));
-  return Object.entries(files)
-    .filter(([path]) => path.endsWith(".log.jsonl"))
-    .map(([path, text]) => `${path}\n${text}`)
-    .join("\n");
+  return fileTextSchema.parse(
+    Object.entries(files)
+      .filter(([path]) => path.endsWith(".log.jsonl"))
+      .map(([path, text]) => `${path}\n${text}`)
+      .join("\n"),
+  );
 };
 
 /** Each scenario's logs as noted, read back after. */
-const noted = new WeakMap<Scenario, string>();
+const noted = new WeakMap<Scenario, FileText>();
 
 Given("the JSON store's logs are noted", async (world: Scenario) => {
   noted.set(world, await logsAt(world));

@@ -26,6 +26,7 @@ tasks:
         { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
+        "*.config.ts",
         "tsconfig.json",
         "/tsconfig.base.json",
         "/packages/*/package.json",
@@ -34,14 +35,15 @@ tasks:
   lint:
     command: "oxlint"
     args: ["--type-aware", "-c", "../../oxlint.config.ts", "."]
-    inputs:
-      [
+    inputs: [
         "@group(sources)",
         { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
         "/oxlint.config.ts",
         "/packages/limits/src/**/*",
+        # The kinds of test, which the fences between them are made from (slice-047g).
+        "/packages/vitest-preset/src/tags/kinds.contract.ts",
         "/pnpm-workspace.yaml",
         "/packages/*/package.json",
         "/archive/dalbo/package.json",
@@ -58,15 +60,9 @@ tasks:
         "@group(tests)",
         "!tests/integration/**/*",
         "!tests/property/**/*",
-        "!tests/seams/**/*",
         "bin/**/*",
         "package.json",
         "vitest.config.ts",
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
-  # A file left out of coverage has devalbo's approval (slice-014, bfg-mono-repo's check).
-  exclusions:
-    command: "node"
-    args: ["../vitest-preset/bin/coverageExclusions.ts"]
-    inputs: ["package.json", "/coverage-exclusions.approved.json", "/pnpm-lock.yaml"]

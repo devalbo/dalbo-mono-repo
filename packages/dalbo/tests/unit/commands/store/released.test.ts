@@ -1,10 +1,12 @@
-import { ownFolderSchema } from "../../../../src/workspace/ownFolders.ts";
+import { ownFolderSchema } from "#src/workspace/shipped/ownFolders.ts";
 import { describe, expect, it } from "vitest";
 import type { Landed } from "../../../../src/adapters/ports.ts";
 import { type FilePath, JSONL_FS } from "dalbo-facts";
 import type { StoreConfig } from "../../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
+import type { z } from "zod";
+import type { cliWordSchema } from "#src/cli/words.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
@@ -41,7 +43,7 @@ const BY_CHANGES: Landed = {
 const ran = async (
   seen: StoreSeen,
   landed: Landed | "fails",
-  args: readonly string[],
+  args: readonly z.input<typeof cliWordSchema>[],
   more: FakeOptions = {},
 ) => {
   const landedAsked: FilePath[] = [];
@@ -105,10 +107,13 @@ describe("a released dalbo, another folder, and a store that isn't older (V36)",
     expect([test.migrated.at(-1), test.landedAsked]).toEqual(["brought up sqlite", []]);
   });
 
-  it("migrates the shared store released, or installed in no checkout", async () => {
-    for (const landed of [{ is: "landed" }, { is: "not-a-checkout" }] as const) {
-      expect((await ran(OLDER, landed, MIGRATE)).migrated.at(-1)).toBe("brought up sqlite");
-    }
+  it("migrates the shared store released, and not from a source in no checkout (slice-045b)", async () => {
+    expect((await ran(OLDER, { is: "landed" }, MIGRATE)).migrated.at(-1)).toBe("brought up sqlite");
+    const nowhere = await ran(OLDER, { is: "not-a-checkout" }, MIGRATE);
+    expect([nowhere.words, nowhere.migrated]).toEqual([
+      expect.stringContaining("isn't released: it's in no checkout, so nothing says what it is\n"),
+      [],
+    ]);
   });
 
   it("opens a current shared store, and refuses one not set up STORE_NOT_SET_UP, as any dalbo, git not asked", async () => {

@@ -41,9 +41,9 @@ tasks:
     args: ["packages/limits/bin/packageRules.ts"]
     inputs:
       [
+        "/package.json",
         "/packages/*/package.json",
-        "/packages/limits/{src,bin}/**/*",
-        "/packages/brands/src/**/*",
+        "/packages/{brands,limits}/{src,bin}/**/*",
         "/pnpm-lock.yaml",
       ]
   # No `string` or `number` written as a type, but in the files listed when the check came in, each at a count that only
@@ -61,9 +61,197 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each package's code smells, counted in its source and its tests, each count as code-smells.approved.json has it
+  # (slice-023a). A lint of its own, judged by packages/lint, over the files git lists, tracked or not.
+  code-smells:
+    command: "node"
+    args: ["packages/lint/bin/codeSmells.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts}",
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/packages/lint/src/codeSmells/oxlint.json",
+        "/code-smells.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each link in main's docs to a file or a heading that's there (slice-023e). Never cached: a link breaks as what it goes
+  # to is moved, and any file may be linked to.
+  doc-links:
+    command: "node"
+    args: ["packages/lint/bin/docLinks.ts"]
+    options:
+      cache: false
+  # Each closed set, two or more words or numbers, written out in full once in the packages' source (slice-023e1).
+  closed-sets-spelled-once:
+    command: "node"
+    args: ["packages/lint/bin/closedSetsOnce.ts"]
+    inputs:
+      [
+        "/packages/*/src/**/*.{ts,tsx,mts,cts}",
+        "/packages/{brands,limits,lint}/bin/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # dalbo's folder in the home folder is reached by dalbo-shared-dalbo-folder alone (slice-031h2, Design 7).
+  one-way-to-home:
+    command: "node"
+    args: ["packages/lint/bin/homeFolder.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "!/packages/*/coverage/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each config Vitest is given is made by a function of the preset's that asks for its workers (slice-031h2, Design 7).
+  vitest-configs-by-preset:
+    command: "node"
+    args: ["packages/lint/bin/vitestConfigs.ts"]
+    inputs:
+      [
+        "/vitest*.config.*",
+        "/packages/*/vitest*.config.*",
+        "/packages/{brands,limits,lint}/{src,bin}/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each package set up as the rest are, by config-conventions.json, or on config-conventions.approved.json with why
+  # (slice-023f): its tsconfigs, its tasks as moon settles them, and its tests, each run by a task.
+  config-by-convention:
+    command: "node"
+    args: ["packages/lint/bin/configConventions.ts"]
+    inputs:
+      [
+        "/config-conventions.json",
+        "/config-conventions.approved.json",
+        "/tsconfig*.json",
+        "/packages/*/tsconfig*.json",
+        "/packages/*/package.json",
+        "/packages/*/moon.yml",
+        "/packages/*/tests/**/*",
+        "/moon.yml",
+        "/.moon/*.yml",
+        "/.moon/tasks/*.yml",
+        "/packages/{brands,limits,lint}/{src,bin}/**/*",
+        "/pnpm-workspace.yaml",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each brand's name is defined in one file of the packages', and written out there (slice-047c): two of one name can't
+  # be loaded together, and nothing says so till something loads both.
+  brand-names:
+    command: "node"
+    args: ["packages/lint/bin/brandNames.ts"]
+    inputs:
+      [
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # The kinds of test no check runs, the stress cases today, are loaded and none is run, so one that can't load fails here
+  # and not at the next daily (slice-047c). It claims no workers.
+  tests-load:
+    command: "node"
+    args: ["packages/vitest-preset/bin/testsList.ts", "--no-check-runs"]
+    inputs:
+      [
+        "/package.json",
+        "/packages/**/*.{ts,feature}",
+        "!/packages/*/coverage/**/*",
+        "/docs/dalbo/features/**/*",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+  # The root's own config files, which no package's typecheck or lint reads (slice-047c).
+  typecheck:
+    command: "tsc"
+    args: ["--noEmit", "-p", "tsconfig.json"]
+    inputs:
+      [
+        "/*.ts",
+        "/tsconfig.json",
+        "/tsconfig.base.json",
+        "/packages/*/{bin,shared-test,src}/**/*.ts",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+  lint:
+    command: "oxlint"
+    args:
+      [
+        "--type-aware",
+        "-c",
+        "oxlint.config.ts",
+        "oxlint.config.ts",
+        "oxlint.dailies.config.ts",
+        "vitest.config.ts",
+      ]
+    inputs:
+      [
+        "/*.ts",
+        "/tsconfig.json",
+        "/tsconfig.base.json",
+        "/packages/*/{bin,shared-test,src}/**/*.ts",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/pnpm-workspace.yaml",
+        "/archive/dalbo/package.json",
+        "/pnpm-lock.yaml",
+      ]
+  # No check switched off in the code but where a row approves it, each at a count that only goes down (slice-040): it reads
+  # git's list of files, tracked or not, and each oxlint config of ours, loaded, with what those load.
+  switched-off-checks:
+    command: "node"
+    args: ["packages/limits/bin/switchedOff.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "!/packages/*/coverage/**/*",
+        "/.oxlintrc*",
+        "/packages/**/*oxlint*",
+        "/packages/*/package.json",
+        "/pnpm-workspace.yaml",
+        "/archive/dalbo/package.json",
+        "/switched-off-checks.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Each commit's message on this branch is one line (slice-023g), for what got past the hook. Never cached: what git's
+  # history holds isn't a file moon can name.
+  commit-messages:
+    command: "node"
+    args: ["packages/limits/bin/commitMessages.ts"]
+    options:
+      cache: false
+  # A file left out of coverage has devalbo's approval (slice-014, bfg-mono-repo's check): every package's and the whole
+  # list at once, so a row for a package that's gone is refused too (slice-023h).
+  exclusions:
+    command: "node"
+    args: ["packages/vitest-preset/bin/coverageExclusions.ts"]
+    inputs:
+      [
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/coverage-exclusions.approved.json",
+        "/pnpm-lock.yaml",
+      ]
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:
     command: "node"
     args: ["packages/limits/bin/limitsApproved.ts"]
-    inputs: ["/packages/*/package.json", "/limits.approved.json", "/pnpm-lock.yaml"]
+    inputs:
+      [
+        "/packages/*/package.json",
+        "/packages/{brands,limits}/{src,bin}/**/*",
+        "/limits.approved.json",
+        "/pnpm-lock.yaml",
+      ]

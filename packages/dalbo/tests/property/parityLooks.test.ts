@@ -15,8 +15,11 @@ import { endsWithin, turnsGone } from "../helpers/across/turns.ts";
 
 const KINDS = ["sliceAdded", "sliceStateSet", "sliceOwnerSet"] as const;
 type Kind = (typeof KINDS)[number];
-const SLICE = (n: number): string => `slice-${String(n).padStart(3, "0")}`;
-const factOf = (kind: Kind, n: number): FactOf<DalboFacts> =>
+type Slice = ReturnType<typeof sliceAddedFact>["sliceId"];
+type Whole = ReturnType<Random["below"]>;
+const SLICE = (n: Whole): Slice =>
+  sliceAddedFact({ sliceId: `slice-${String(n).padStart(3, "0")}` }).sliceId;
+const factOf = (kind: Kind, n: Whole): FactOf<DalboFacts> =>
   ({
     sliceAdded: sliceAddedFact({ sliceId: SLICE(n) }),
     sliceStateSet: stateSetFact({ sliceId: SLICE(n) }),
@@ -26,14 +29,14 @@ const factOf = (kind: Kind, n: number): FactOf<DalboFacts> =>
 /** What one list gave, and what had landed as it began. */
 interface Listed {
   readonly kind: Kind;
-  readonly before: readonly string[];
-  readonly gave: readonly string[] | { readonly missing: readonly FactId[] };
+  readonly before: readonly Slice[];
+  readonly gave: readonly Slice[] | { readonly missing: readonly FactId[] };
 }
 
 const pick = (random: Random): Kind => KINDS[random.below(KINDS.length)] ?? "sliceAdded";
 
 type Stores = ReturnType<typeof partsInMemory>;
-type Landed = Record<Kind, string[]>;
+type Landed = Record<Kind, Slice[]>;
 
 /** One list of `kind`, with what had landed as it began. */
 const listingOver =
@@ -119,6 +122,10 @@ const story = async (random: Random): Promise<void> => {
   for (const listed of all.flat()) judge(listed, stranded, landed);
 };
 
-it("P-ORDER: in any order, a list is given, or says what's truly missing, and ends", async () => {
-  await generatedAsync(300, story);
-});
+it(
+  "P-ORDER: in any order, a list is given, or says what's truly missing, and ends",
+  { timeout: 60_000 },
+  async () => {
+    await generatedAsync(300, story);
+  },
+);

@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import {
   argument,
   command,
@@ -96,12 +97,12 @@ describe("one walk over a usage, for the marks and the reader (slice-012b, Desig
       WHY,
     );
     expect(() => recorded(commandNameSchema.parse("pass it"), options, PASS)).toThrow(
-      termUnknownWords("passthrough"),
+      termUnknownWords(shownWords("passthrough")),
     );
   });
 
   it("refuses a kind of term Optique adds later, at load", () => {
     const later = z.custom<Usage>().parse([{ type: "later" }]);
-    expect(() => leavesOf(later)).toThrow(termUnknownWords('{"type":"later"}'));
+    expect(() => leavesOf(later)).toThrow(termUnknownWords(shownWords('{"type":"later"}')));
   });
 });

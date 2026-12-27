@@ -1,12 +1,14 @@
 import { join } from "node:path";
 import {
   featureTags,
+  packageRootSchema,
   type ParseGherkin,
   settingsOf,
   setupFilesWith,
   tagsOfFeatures,
   testReportOf,
   testRunOf,
+  withWorkers,
 } from "dalbo-vitest-preset";
 import { parseGherkin, quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
@@ -67,12 +69,18 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps/secretsScan/secretsScanSaid.ts",
       "tests/integration/steps/commitMsgSteps.ts",
       "tests/integration/steps/records/locksSteps.ts",
+      "tests/integration/steps/records/conflictsSteps.ts",
+      "tests/integration/steps/records/questionsSteps.ts",
       "tests/integration/steps/records/checkpointSteps.ts",
+      "tests/integration/steps/records/configSteps.ts",
+      "tests/integration/steps/records/starts/startSteps.ts",
+      "tests/integration/steps/records/starts/startThens.ts",
       "tests/integration/steps/sliks/sliksSteps.ts",
       "tests/integration/steps/sliks/pagesSteps.ts",
       "tests/integration/steps/sliks/migrateSteps.ts",
       "tests/integration/steps/sliks/exportSteps.ts",
       "tests/integration/steps/sliks/txSteps.ts",
+      "tests/integration/steps/sliks/atTimeSteps.ts",
       "tests/integration/steps/sliks/pollHookSteps.ts",
       "tests/integration/steps/sliks/contractSteps.ts",
       "tests/integration/steps/sliks/flagSteps.ts",
@@ -88,13 +96,18 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
   },
 });
 
-export default settingsOf(import.meta.dirname, {
-  reporters: ["default", "json"],
-  outputFile: { json: testReportOf(REPORT[RUN]) },
-  projects: [
-    featureSet("sqlite"),
-    featureSet("evolu"),
-    featureSet("jsonl-fs"),
-    featureSet("all-together"),
-  ],
-});
+const ROOT = packageRootSchema.parse(import.meta.dirname);
+export default withWorkers(
+  ROOT,
+  REPORT[RUN],
+  settingsOf(ROOT, {
+    reporters: ["default", "json"],
+    outputFile: { json: testReportOf(REPORT[RUN]) },
+    projects: [
+      featureSet("sqlite"),
+      featureSet("evolu"),
+      featureSet("jsonl-fs"),
+      featureSet("all-together"),
+    ],
+  }),
+);

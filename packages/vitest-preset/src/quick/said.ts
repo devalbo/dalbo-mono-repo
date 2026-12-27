@@ -122,10 +122,14 @@ const nothingToTest = ({ changes, edited, notLookedAt }: QuickRun): boolean =>
   changes.length + edited.length + notLookedAt.length === 0;
 
 export const quickSaid: QuickSaid = (run, before) => {
-  const { changes, notLookedAt, noTestFor, coverage } = run;
+  const { changes, notLookedAt, noTestFor, notTold, coverage } = run;
   const lines = [
     ...(nothingToTest(run) ? ["nothing here to test: documents alone"] : []),
     ...changes.map((change) => changeLine(change)),
+    ...notTold.map(
+      (one) =>
+        `${one.package}'s contract can't be told: ${one.why}; what uses it is tested at any change to it`,
+    ),
     ...usually(before),
     ...resultLines(run),
     ...usersNotRun(run),

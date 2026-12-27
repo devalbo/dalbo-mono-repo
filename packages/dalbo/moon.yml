@@ -28,7 +28,8 @@ tasks:
         "/packages/*/shared-test/**/*",
         "/docs/dalbo/features/**/*",
         "/packages/vitest-preset/src/**/*",
-        "/packages/brands/src/**/*",
+        "/packages/shared-dalbo-folder/src/**/*",
+        "/packages/brands/{src,bin}/**/*",
         "src/catalog/**/*",
         "package.json",
         "/packages/*/package.json",
@@ -41,7 +42,7 @@ tasks:
         # What the stress cases' tests read (slice-031e): the cases and their table; every task and config, none of
         # `pnpm check`'s to take a case; and each package's own code, for the steps a killed writer has.
         "/docs/dalbo/features/stress/**/*",
-        "/package.json",
+        "/packages/vitest-preset/src/daily/check*.ts",
         "/.moon/tasks/*.yml",
         "/packages/*/moon.yml",
         "/packages/*/vitest*.config.ts",
@@ -55,7 +56,7 @@ tasks:
         "@group(written)",
         # What the stress cases' tests read, as above.
         "/docs/dalbo/features/stress/**/*",
-        "/package.json",
+        "/packages/vitest-preset/src/daily/check*.ts",
         "/.moon/tasks/*.yml",
         "/packages/*/moon.yml",
         "/packages/*/vitest*.config.ts",
@@ -75,34 +76,31 @@ tasks:
         "/docs/dalbo/plans/TEMPLATE.md",
         "/.nvmrc",
         "@group(written)",
+        # A build has these in it, and one of these tests makes one (slice-045b).
+        "skills/**/*",
         "bin/**/*",
         # `pnpm tests:list`, which one of these runs (slice-031e).
         "/packages/vitest-preset/bin/testsList.ts",
+        # And `pnpm tests:kept`, which lists as it does (slice-047f).
+        "/packages/vitest-preset/bin/testsKept.ts",
+        "/packages/vitest-preset/bin/listTests.ts",
+        "/packages/vitest-preset/bin/ran.ts",
+        # What ends a program a test started, once its suite is gone (slice-031h2).
+        "/packages/vitest-preset/bin/endsLeft.ts",
         # `pnpm lint-dailies`, and the settings it reads, which another runs (slice-023b).
         "/packages/vitest-preset/bin/lintDailies.ts",
         "/oxlint.dailies.config.ts",
+        # Its plugins (slice-023d).
+        "/packages/lint/bin/boundariesPlugin.ts",
+        "/packages/lint/bin/manifestOnDisk.ts",
+        "/packages/lint/src/codeSmells/rules/manifests.ts",
+        "/packages/lint/src/immutable/**/*",
+        "/packages/lint/src/plugins/**/*",
         # `pnpm dead-code`, and the settings it reads, which another runs (slice-023c).
         "/packages/vitest-preset/bin/deadCode.ts",
         "/knip.jsonc",
         "package.json",
         "vitest.integration.config.ts",
-        "/packages/*/package.json",
-        "/pnpm-lock.yaml",
-      ]
-  seams:
-    command: "vitest"
-    args: ["run", "--config", "vitest.seams.config.ts"]
-    inputs:
-      [
-        "$DALBO_TEST_RUN",
-        "@group(sources)",
-        { project: "^", group: "sources" },
-        "@group(helpers)",
-        "tests/seams/**/*",
-        "@group(written)",
-        "bin/**/*",
-        "package.json",
-        "vitest.seams.config.ts",
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]

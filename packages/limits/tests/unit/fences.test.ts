@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { z } from "zod";
 import config from "../../../../oxlint.config.ts";
 import { type Linted, linting } from "../helpers/fences/linted.ts";
-import { FENCE_ROWS, fenceSchema } from "../helpers/fences/rows.ts";
+import { fenceSchema } from "../helpers/fences/planted.ts";
+import { FENCE_ROWS } from "../helpers/fences/rows.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * The lint's fences, held by a table of imports (slice-031f, FENCE-1): what each package may not import, refused by

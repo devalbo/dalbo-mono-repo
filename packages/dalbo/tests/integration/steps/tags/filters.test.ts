@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { passedIn, smallPackage } from "./smallRun.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /** The filters of slice-031f's Design 10, and what each run skips, on small files of both kinds (TAG-07). */
 
-const test = (title: string, ...tags: readonly string[]): string =>
-  `it("${title}", { tags: ${JSON.stringify(tags)} }, () => {});\n`;
+const test = (title: unknown, ...tags: readonly unknown[]) =>
+  `it("${String(title)}", { tags: ${JSON.stringify(tags)} }, () => {});\n`;
 const small = smallPackage({
   "a/tests/a.test.ts": [
     `import { describe, it } from "vitest";\nimport { shared } from "../../b/shared-test/shared.ts";\n`,

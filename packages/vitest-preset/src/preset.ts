@@ -1,12 +1,13 @@
 import { fileURLToPath } from "node:url";
 import { defaultBranded, nonEmptyFreeText } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import type { DeepReadonly, Inferred } from "dalbo-brands";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { TestUserConfig, ViteUserConfig } from "vitest/config";
 import { z } from "zod";
-import { refusedByExit, refusingExpectedFailures } from "./expectedFailures.ts";
+import { refusedByExit, refusingExpectedFailures } from "./expected/expectedFailures.ts";
+import { refusingWrittenOff } from "./expected/writtenOff.ts";
 import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
-import type { TestKind } from "./reports.ts";
+import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 import { tagsOfPackage } from "./tags/ofRun.ts";
 
 /**
@@ -47,41 +48,41 @@ export const packageManifestSchema = z.object({
 export type PackageManifest = Inferred<typeof packageManifestSchema>;
 
 /** The kinds run apart from the unit tests, each from its folder. */
-export type OwnKind = Exclude<
-  TestKind,
-  "unit" | "scenarios" | "scenarios-whole" | "scenarios-quick" | "stress"
->;
+const ownKindSchema = kindWithFolderSchema.exclude(["unit"]);
+export type OwnKind = z.input<typeof ownKindSchema>;
 
-export const OWN_FOLDERS = {
-  integration: "tests/integration",
-  property: "tests/property",
-  seams: "tests/seams",
-} as const satisfies Readonly<Record<OwnKind, unknown>>;
+/** Each one's folder, by the kinds there are: a kind that's added has its own here, and is left out of the unit run. */
+export const ownFolderOf = (kind: OwnKind) => `tests/${kind}` as const;
+export const OWN_FOLDERS = ownKindSchema.options.map((kind) => ownFolderOf(kind));
 
 /** How long a test or a hook may run, in milliseconds, as Vitest takes it: three times its default. */
 export const TEST_TIMEOUT_MS = 15_000;
 
 /** The setup file every kind's run takes: each test file's temp folders removed at its end (A13). */
-export const TEMP_CLEANUP = fileURLToPath(new URL("tempCleanup.ts", import.meta.url));
+export const TEMP_CLEANUP = fileURLToPath(new URL("inTests/tempCleanup.ts", import.meta.url));
+/** The other: a test that starts a program held to a minute at least (slice-031h). */
+export const PROGRAM_LIMIT_HELD = fileURLToPath(
+  new URL("inTests/programLimitHeld.ts", import.meta.url),
+);
 
 /**
- * A run's setup files: its own, after the cleanup, which they never replace (slice-031a, item 132). For
+ * A run's setup files: its own, after the preset's two, which they never replace (slice-031a, item 132). For
  * a run's `projects` too, each of which takes nothing from the run's own settings.
  */
-export const setupFilesWith = (own: NonNullable<TestUserConfig["setupFiles"]> = []) => [
-  TEMP_CLEANUP,
-  ...(typeof own === "string" ? [own] : own),
-];
+export const setupFilesWith = (
+  own: DeepReadonly<NonNullable<TestUserConfig["setupFiles"]>> = [],
+) => [TEMP_CLEANUP, PROGRAM_LIMIT_HELD, ...(typeof own === "string" ? [own] : own)];
 
-/** A run's reporters, `default` unless it names its own, and the one that refuses an expected failure. */
-const reportersWith = (own: TestUserConfig["reporters"] = "default") => [
+/** A run's reporters, `default` unless it names its own, and the two that refuse an expected failure and a test written off. */
+const reportersWith = ({ reporters: own = "default" }: TestUserConfig) => [
   ...(Array.isArray(own) ? own : [own]),
   refusingExpectedFailures(refusedByExit),
+  refusingWrittenOff(refusedByExit),
 ];
 
 /**
  * The settings every run shares, `test` laid over them: its setup files after the cleanup, its
- * reporters beside the one that refuses a test expected to fail, and the list of its package's tags.
+ * reporters beside those that refuse a test expected to fail or written off, and the list of its package's tags.
  */
 export const settingsOf = (root: PackageRoot, test: TestUserConfig): ViteUserConfig =>
   defineConfig({
@@ -90,9 +91,11 @@ export const settingsOf = (root: PackageRoot, test: TestUserConfig): ViteUserCon
       testTimeout: TEST_TIMEOUT_MS,
       hookTimeout: TEST_TIMEOUT_MS,
       tags: tagsOfPackage(root),
+      // One marked `only` skips the rest of its file, and Vitest lets it by unless told, but on a build machine (slice-040).
+      allowOnly: false,
       ...test,
       setupFiles: setupFilesWith(test.setupFiles),
-      reporters: reportersWith(test.reporters),
+      reporters: reportersWith(test),
     },
   });
 
@@ -105,10 +108,7 @@ export const unitFor = (root: PackageRoot, manifest: PackageManifest): ViteUserC
   settingsOf(root, {
     name: "unit",
     include: ["tests/**/*.test.ts"],
-    exclude: [
-      ...configDefaults.exclude,
-      ...Object.values(OWN_FOLDERS).map((folder) => `${folder}/**`),
-    ],
+    exclude: [...configDefaults.exclude, ...OWN_FOLDERS.map((folder) => `${folder}/**`)],
     reporters: ["default", "json"],
     outputFile: { json: testReportOf("unit") },
     coverage: {
@@ -136,7 +136,7 @@ export const ownRunFor =
   (root: PackageRoot): ViteUserConfig =>
     settingsOf(root, {
       name: kind,
-      include: [`${OWN_FOLDERS[kind]}/**/*.test.ts`],
+      include: [`${ownFolderOf(kind)}/**/*.test.ts`],
       reporters: ["default", "json"],
       outputFile: { json: testReportOf(kind) },
     });

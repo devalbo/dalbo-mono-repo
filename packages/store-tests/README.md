@@ -1,6 +1,6 @@
 # dalbo-store-tests
 
-The tests of dalbo's stores together. It has no code of its own, isn't part of dalbo as it runs, and nothing depends on it.
+The tests of dalbo's stores together. It has no code of its own, and coverage holds any put in a `src/` later (slice-023f); it isn't part of dalbo as it runs, and nothing depends on it.
 
 - **The shared test, as a command opens a store** (`tests/integration/shared-store/`): the one set of cases every store
   is held to (`dalbo-facts/shared-test`), run on each of the seven that dalbo can be set up with, one store or several

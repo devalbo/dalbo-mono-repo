@@ -63,26 +63,21 @@ const heldRootOf = (path: RepoPath, pkg: RepoPath): RepoPath | undefined =>
     path.startsWith(`${root}/`),
   );
 
-/** A folder's entries as they're found, and its package's limit. */
-interface Found {
-  readonly entries: Set<EntryName>;
+/** One entry of a held folder, and the folder's package's limit. */
+interface Held {
+  readonly folder: RepoPath;
+  readonly entry: EntryName;
   readonly limit: Most;
 }
 
-/** Records `path`'s entry in each folder from `root` down to its own, each at `limit`. */
-const recordPath = (
-  children: Map<RepoPath, Found>,
-  root: RepoPath,
-  path: RepoPath,
-  limit: Most,
-) => {
-  let folder = root;
-  for (const part of path.slice(root.length + 1).split("/")) {
-    const found = children.get(folder) ?? { entries: new Set<EntryName>(), limit };
-    found.entries.add(entryNameSchema.parse(part));
-    children.set(folder, found);
-    folder = repoPathSchema.parse(`${folder}/${part}`);
-  }
+/** `path`'s entry in each folder from `root` down to its own, each at `limit`. */
+const entriesOf = (root: RepoPath, path: RepoPath, limit: Most): readonly Held[] => {
+  const parts = path.slice(root.length + 1).split("/");
+  return parts.map((part, depth) => ({
+    folder: repoPathSchema.parse([root, ...parts.slice(0, depth)].join("/")),
+    entry: entryNameSchema.parse(part),
+    limit,
+  }));
 };
 
 /**
@@ -93,17 +88,18 @@ export const folderSizesOf = (
   paths: readonly RepoPath[],
   packages: readonly HeldPackage[],
 ): readonly FolderSize[] => {
-  const children = new Map<RepoPath, Found>();
-  for (const path of paths) {
+  const held = paths.flatMap((path) => {
     const pkg = packageOf(path, packages);
     const root = pkg === undefined ? undefined : heldRootOf(path, pkg.folder);
-    if (pkg !== undefined && root !== undefined) recordPath(children, root, path, pkg.limit);
-  }
-  return [...children]
-    .map(([folder, { entries, limit }]) => ({
-      folder,
-      entries: entries.size,
-      limit,
-    }))
+    return pkg === undefined || root === undefined ? [] : entriesOf(root, path, pkg.limit);
+  });
+  return [...Map.groupBy(held, ({ folder }) => folder)]
+    .flatMap(([folder, all]) =>
+      all.slice(0, 1).map(({ limit }) => ({
+        folder,
+        entries: entriesSchema.parse(new Set(all.map(({ entry }) => entry)).size),
+        limit,
+      })),
+    )
     .toSorted((a, b) => a.folder.localeCompare(b.folder));
 };

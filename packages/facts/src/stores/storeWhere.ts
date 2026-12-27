@@ -42,6 +42,8 @@ export const STORE_FILES = {
   lock: "dalbo-store.lock",
   filling: "dalbo-store-filling",
   importing: "dalbo-store-importing",
+  /** The last right `config.json`, kept by dalbo (slice-043). */
+  configBackup: "dalbo-config.backup.json",
 } as const;
 export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
 
@@ -56,10 +58,13 @@ export const JSON_STORE_FILES = {
   pagesStale: "pages-stale.jsonl",
 } as const;
 
+/** A path as it's given, before a brand takes it. */
+type GivenPath = z.input<typeof filePathSchema>;
+
 /** Whether a path's last part is a store's name: what each path's brand checks. */
 export const isNamed =
   (name: StoreFile) =>
-  (path: string): boolean =>
+  (path: GivenPath): boolean =>
     path.split(/[\\/]/u).at(-1) === name;
 
 /**
@@ -82,6 +87,10 @@ export type StoreType = Inferred<typeof storeTypeSchema>;
 /** A store that holds facts: any type but `parity`, which is over them. */
 export const heldStoreSchema = storeTypeSchema.exclude(["parity"]);
 export type HeldStore = Inferred<typeof heldStoreSchema>;
+
+/** A store that's a database in the store's folder, on this machine alone: any that holds facts but the repo's own files. */
+export const databaseStoreSchema = heldStoreSchema.exclude([JSONL_FS]);
+export type DatabaseStore = Inferred<typeof databaseStoreSchema>;
 
 /**
  * Where a command's store is: its folder, and the repo id that named it. The repo id is null only

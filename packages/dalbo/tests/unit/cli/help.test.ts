@@ -1,7 +1,10 @@
 import { flag, object } from "@optique/core";
+import { shownWords, type ShownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
+import type { CatalogLine, OptionId } from "#src/catalog/schema.ts";
 import { CATALOG } from "../../../src/catalog/catalog.ts";
-import { optionsOf, USAGE } from "../../../src/cli/commands.ts";
+import { USAGE } from "#src/cli/commands.ts";
+import { optionsOf } from "#src/catalog/usagePage.ts";
 import { type DalboFacts, FACTS, type FactType } from "dalbo-facts";
 import { cli } from "../../helpers/cli.ts";
 import type { Fake } from "../../helpers/fakeContext.ts";
@@ -24,14 +27,14 @@ const helpRuns = async (fake: Fake) => {
 };
 
 /**
- * An option's row, its word and line, when a page shows it: not `--plan` (hidden) nor `--help` (the runner's); the
+ * An option's row, its word and line, when a page shows it: not `--plan` (hidden) nor `--help` or `--version` (the runner's); the
  * line the command's use gives, where it gives one (`sliks`' `--to`).
  */
-const shownRow = (id: string, used?: string): readonly (readonly [string, string])[] => {
+const shownRow = (id: OptionId, used?: CatalogLine) => {
   const option = CATALOG.options.find((each) => each.id === id);
   return option === undefined || option.hidden || option.runner
     ? []
-    : [[option.word, used ?? option.line]];
+    : [{ word: shownWords(option.word), line: shownWords(used ?? option.line) }];
 };
 
 /**
@@ -46,18 +49,23 @@ const PAGES = [
     rows: [
       ...command.options.flatMap(({ option, line }) => shownRow(option, line)),
       ...CATALOG.everyCommand.flatMap((id) => shownRow(id)),
-      ...command.arguments.map(({ word, line }) => [word, line] as const),
+      ...command.arguments.map(({ word, line }) => ({
+        word: shownWords(word),
+        line: shownWords(line),
+      })),
     ],
   })),
   ...CATALOG.groups.map(({ word, line }) => ({ words: [word], lines: [line], rows: [] })),
 ];
 
 /** A page's rows, each term's first word to its help, the values one of a few takes left off. */
-const rowsIn = (page: string): ReadonlyMap<string, string> =>
+const rowsIn = (page: ShownWords) =>
   new Map(
     page.split("\n").flatMap((line) => {
       const row = /^ {2}(\S+)(?: [A-Z_]+)?\s{2,}(.+?)(?: \(choices: [^)]*\))?$/u.exec(line);
-      return row?.[1] === undefined || row[2] === undefined ? [] : [[row[1], row[2]] as const];
+      return row?.[1] === undefined || row[2] === undefined
+        ? []
+        : [[shownWords(row[1]), shownWords(row[2])] as const];
     }),
   );
 
@@ -75,12 +83,12 @@ describe("--help (slice-016a, Design 7)", () => {
     for (const { words, lines, rows } of PAGES) {
       const { code, printed } = await cli(workspace(), ...words, "--help");
       const whole = new Set(printed.join("\n").split("\n"));
-      const shown = rowsIn(printed.join("\n"));
+      const shown = rowsIn(shownWords(printed.join("\n")));
       const missing = [
         ...lines.filter((line) => !whole.has(line)),
         ...rows
-          .filter(([word, line]) => shown.get(word) !== line)
-          .map(([word, line]) => `${word}: ${line}`),
+          .filter(({ word, line }) => shown.get(word) !== line)
+          .map(({ word, line }) => `${word}: ${line}`),
       ];
       expect({ words, code, missing }).toEqual({ words, code: 0, missing: [] });
     }

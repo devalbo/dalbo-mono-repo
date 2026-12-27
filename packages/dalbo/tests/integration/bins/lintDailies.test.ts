@@ -1,9 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { tempFolder } from "dalbo-vitest-preset";
-import { describe, expect, it } from "vitest";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * `pnpm lint-dailies` (slice-023b) on a small repo that goes against a rule of each sort, by this repo's own settings: a
@@ -30,6 +33,8 @@ const FILES = {
   "tsconfig.json": `{ "compilerOptions": { "strict": true }, "include": ["packages"] }`,
   [SETTINGS]: `export { default } from ${JSON.stringify(join(REPO, SETTINGS))};\n`,
   "packages/one/bin/four.ts": FOUR,
+  // Made to go against it, and not counted: a fixture (slice-023h).
+  "packages/one/fixtures/a-repo/apps/four.ts": FOUR,
   "packages/one/shared-test/four.ts": FOUR,
   "packages/one/src/deep/four.ts": FOUR,
   "packages/one/src/tangled.ts": TANGLED,

@@ -4,8 +4,13 @@
   "description": "The style guide's size limits, typed once: a file's lines, a function's lines and a folder's entries, with a package's own overrides from its package.json's \"limits\". The lint reads them, and two checks hold them: folder-sizes, a ratchet on folders past their limit, and limits-approved, a looser override approved by devalbo. Copied from bfg-mono-repo's @brute-force-games/limits and its two checks at 7ce6e0d, cut to what the style guide names (slice-017).",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts"
+  },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./node-ports": "./bin/nodePorts.ts"
   },
   "dependencies": {
     "dalbo-brands": "workspace:*",

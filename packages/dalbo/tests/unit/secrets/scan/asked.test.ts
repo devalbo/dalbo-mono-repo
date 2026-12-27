@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { cliWordSchema } from "../../../../src/cli/words.ts";
 import { askedOf } from "../../../../src/secrets/scan/asked.ts";
 
 /** What `bin/scrubCheck.ts` is asked, from its words (slice-012a's, and slice-024's Designs 2, 3, 5). */
 
-const asked = (...words: readonly string[]) =>
+const asked = (...words: readonly z.input<typeof cliWordSchema>[]) =>
   askedOf(words.map((word) => cliWordSchema.parse(word)));
 
 describe("askedOf, the repo and a row (slice-024)", () => {
@@ -32,6 +33,23 @@ describe("askedOf, the repo and a row (slice-024)", () => {
     [["out.zip", "--allowed", "l.json"]],
   ])("refuses %j: the list is read for the repo or a row alone", (words) => {
     expect(asked(...words)).toEqual({ is: "wrong" });
+  });
+});
+
+describe("askedOf, asked for a result (slice-023h)", () => {
+  it.each([
+    { words: ["--repo", "--allowed", "l.json"], is: "repo" },
+    { words: ["--row", "a.md:3", "--allowed", "l.json"], is: "wrong" },
+    { words: ["--text", "a.md"], is: "wrong" },
+  ])("is $is for $words: the repo's scan alone has one", ({ words, is }) => {
+    // Act
+    const asks = askedOf(
+      words.map((word) => cliWordSchema.parse(word)),
+      true,
+    );
+
+    // Assert
+    expect(asks.is).toBe(is);
   });
 });
 
