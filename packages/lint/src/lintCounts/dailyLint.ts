@@ -1,8 +1,12 @@
-import { BFG_NAMED } from "./bfgBase.ts";
+import { z } from "zod";
+import { AT_NONE } from "./atNone.ts";
+import { BFG_NAMED, BFG_PLUGINS } from "./bfgBase.ts";
 import { DAILY_RULES } from "./dailyRules.ts";
+import { type LintRule, lintRuleNameSchema } from "./lintCounts.contract.ts";
 import { IN_SOURCE_ALONE, NOT_IN_BRANDS, OWN_NAMED, OWN_PLUGINS } from "./ownPlugins.ts";
 
-/** What `oxlint.dailies.config.ts` turns on, and where (slice-023b): every rule of the list, at warn. */
+/** What `oxlint.dailies.config.ts` turns on, and where (slice-023b): every rule of the list, at warn. And what `oxlint.config.ts` holds of them as errors,
+ * each at the same settings and in the same places (slice-023b1). */
 
 /** The seven the dailies counted before, at the numbers they had, for the trend to go on. */
 export const SMELLS = {
@@ -13,40 +17,85 @@ export const SMELLS = {
   "eslint/max-nested-callbacks": [{ max: 3 }],
   "eslint/max-params": [{ max: 3 }],
   "eslint/max-statements": [{ max: 15 }],
-} as const;
+};
 
 /** Where a test is, by the smells' own globs: they've never been counted there. */
 const TESTS = ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"];
 /** Read in tests alone, as bfg has it: it's of a test file's own top. */
-const IN_TESTS_ALONE = "vitest/require-hook";
+const IN_TESTS_ALONE = lintRuleNameSchema.parse("vitest/require-hook");
 
-const SETTINGS: ReadonlyMap<unknown, readonly unknown[]> = new Map(
-  Object.entries({ ...BFG_NAMED, ...OWN_NAMED, ...SMELLS }),
+const jsonSchema = z.json();
+const SETTINGS: ReadonlyMap<LintRule, readonly z.output<typeof jsonSchema>[]> = new Map(
+  Object.entries({ ...BFG_NAMED, ...OWN_NAMED, ...SMELLS }).map(([rule, settings]) => [
+    lintRuleNameSchema.parse(rule),
+    settings,
+  ]),
 );
-const settingOf = (rule: unknown): ["warn", ...unknown[]] => [
-  "warn",
-  ...(SETTINGS.get(rule) ?? []),
-];
-const atWarn = (rules: readonly unknown[]) =>
-  Object.fromEntries(rules.map((rule) => [String(rule), settingOf(rule)]));
 
-const NOT_IN_TESTS = [...Object.keys(SMELLS), ...IN_SOURCE_ALONE];
+const NOT_IN_TESTS: readonly LintRule[] = [
+  ...z.array(lintRuleNameSchema).parse(Object.keys(SMELLS)),
+  ...IN_SOURCE_ALONE,
+];
 /** Turned on by an override, where each is read. */
-const PLACED: ReadonlySet<unknown> = new Set([...NOT_IN_TESTS, IN_TESTS_ALONE, NOT_IN_BRANDS]);
+const PLACED: ReadonlySet<LintRule> = new Set([...NOT_IN_TESTS, IN_TESTS_ALONE, NOT_IN_BRANDS]);
+
+const levelSchema = z.enum(["warn", "error"]);
+type Level = z.output<typeof levelSchema>;
+const at = (level: Level, rules: readonly LintRule[]) =>
+  Object.fromEntries(
+    rules.map((rule): [LintRule, [Level, ...z.output<typeof jsonSchema>[]]] => [
+      rule,
+      [level, ...(SETTINGS.get(rule) ?? [])],
+    ]),
+  );
+
+/** A package's fixtures, made to go against a check: the dailies' config leaves them out whole. */
+const FIXTURES = "packages/*/fixtures/**";
+
+/** Each of `rules` that's read in some places alone, on there. */
+const placed = (
+  level: Level,
+  rules: ReadonlySet<LintRule>,
+  leftOut: readonly (typeof FIXTURES)[],
+) => {
+  const on = (some: readonly LintRule[]) =>
+    at(
+      level,
+      some.filter((rule) => rules.has(rule)),
+    );
+  return [
+    { files: ["**/*"], excludeFiles: [...TESTS, ...leftOut], rules: on(NOT_IN_TESTS) },
+    {
+      files: TESTS,
+      ...(leftOut.length === 0 ? {} : { excludeFiles: [...leftOut] }),
+      rules: on([IN_TESTS_ALONE]),
+    },
+    {
+      files: ["**/*"],
+      excludeFiles: ["packages/brands/**", ...leftOut],
+      rules: on([NOT_IN_BRANDS]),
+    },
+  ];
+};
+const everywhere = (rules: readonly LintRule[]) => rules.filter((rule) => !PLACED.has(rule));
 
 export const DAILY_LINT_PLUGINS = ["oxlint-plugin-complexity", ...OWN_PLUGINS];
 
-export const DAILY_LINT_RULES = atWarn(
-  DAILY_RULES.map(({ rule }) => rule).filter((rule) => !PLACED.has(rule)),
-);
+const NAMED = DAILY_RULES.map(({ rule }) => rule);
+export const DAILY_LINT_RULES = at("warn", everywhere(NAMED));
 
 /** A rule is on where it's read, and never off: a config that turns one off needs devalbo's row (slice-040). */
-export const DAILY_LINT_OVERRIDES = [
-  { files: ["**/*"], excludeFiles: TESTS, rules: atWarn(NOT_IN_TESTS) },
-  { files: TESTS, rules: atWarn([IN_TESTS_ALONE]) },
+export const DAILY_LINT_OVERRIDES = placed("warn", new Set(NAMED), []);
+
+/** The check's own: each rule at none, an error wherever the dailies read it. */
+export const AT_NONE_OVERRIDES = [
   {
     files: ["**/*"],
-    excludeFiles: ["packages/brands/**"],
-    rules: atWarn([NOT_IN_BRANDS]),
+    excludeFiles: [FIXTURES],
+    plugins: [...BFG_PLUGINS],
+    rules: at("error", everywhere(AT_NONE)),
   },
+  ...placed("error", new Set(AT_NONE), [FIXTURES]).filter(
+    ({ rules }) => Object.keys(rules).length > 0,
+  ),
 ];

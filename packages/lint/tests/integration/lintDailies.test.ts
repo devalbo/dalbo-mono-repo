@@ -22,7 +22,7 @@ const packageSchema = z.object({ version: z.string() });
 const countsSchema = z.object({
   oxlintVersion: z.string(),
   rulesRun: z.int(),
-  design: z.record(z.string(), z.unknown()),
+  design: z.record(z.string(), z.json()),
   layoutTotal: z.int(),
 });
 
@@ -42,7 +42,7 @@ const FILES = {
   "packages/one/src/curly.ts":
     "export const run = (go: () => void, on: boolean) => {\n  if (on) go();\n};\n",
   "packages/one/tests/unit/four.test.ts": `${FOUR}prepare();\n`,
-} as const;
+};
 
 const made = () => {
   const root = realpathSync(tempFolder("dalbo-lint-dailies-"));
@@ -58,7 +58,10 @@ const lintDailies = (root: ReturnType<typeof made>) =>
 
 describe("pnpm lint-dailies", () => {
   it("counts each sort of rule in every folder, the smells not in tests", () => {
+    // Act
     const { status, stdout, stderr } = lintDailies(made());
+
+    // Assert
     expect({ status, stderr }).toEqual({ status: 0, stderr: "" });
     const counts = countsSchema.parse(JSON.parse(stdout));
     const oxlint = join(REPO, "node_modules/oxlint/package.json");
@@ -86,9 +89,14 @@ export default { ...config, rules: { ...config.rules, "eslint/curly": "off" } };
       "the list has",
     ],
   ])("exits 2, and prints nothing to keep, where %s", (_what, settings, why) => {
+    // Arrange
     const root = made();
     writeFileSync(join(root, SETTINGS), settings);
+
+    // Act
     const { status, stdout, stderr } = lintDailies(root);
+
+    // Assert
     expect({ status, stdout }).toEqual({ status: 2, stdout: "" });
     expect(stderr).toContain(why);
   });

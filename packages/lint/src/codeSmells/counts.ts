@@ -20,13 +20,13 @@ export const HELD = /^(?:packages\/.+|[^/]+)\.[cm]?tsx?$/u;
 export const lintOutputSchema = defaultBranded("SmellsLintOutput", z.string()).schema();
 export type LintOutput = Inferred<typeof lintOutputSchema>;
 
-const line = counted("the line a site starts on", z.number().int().positive());
+export const siteLineSchema = counted("the line a site starts on", z.number().int().positive());
 const diagnosticSchema = z.object({
   message: z.string(),
   // Neither is there where a file doesn't parse.
   code: z.string().optional(),
   filename: z.string().optional(),
-  labels: z.array(z.object({ span: z.object({ line }) })),
+  labels: z.array(z.object({ span: z.object({ line: siteLineSchema }) })),
 });
 type Diagnostic = z.output<typeof diagnosticSchema>;
 const outputSchema = z.object({

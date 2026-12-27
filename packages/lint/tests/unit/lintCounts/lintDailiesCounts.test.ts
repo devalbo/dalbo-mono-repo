@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { dailyLintCountsSchema } from "#src/lintCounts/lintCounts.contract.ts";
 import { lintDailiesCounts } from "#src/lintCounts/lintDailiesCounts.ts";
 
@@ -6,7 +7,7 @@ import { lintDailiesCounts } from "#src/lintCounts/lintDailiesCounts.ts";
 
 const NO_LIST = { needsApproval: false };
 
-const lintCounted = (layoutTotal: unknown) =>
+const lintCounted = (layoutTotal: z.input<typeof dailyLintCountsSchema>["layoutTotal"]) =>
   lintDailiesCounts(
     dailyLintCountsSchema.parse({
       oxlintVersion: "1.98.0",

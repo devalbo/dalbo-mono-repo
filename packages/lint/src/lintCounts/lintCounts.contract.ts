@@ -11,6 +11,7 @@ export const lintRuleNameSchema = defaultBranded(
   "LintRuleName",
   z.string().regex(/^[a-z@][\w@-]*\/[a-z][\w-]*$/u),
 ).schema();
+export type LintRule = Inferred<typeof lintRuleNameSchema>;
 /** `<package>/src/<folder>`, `<package>/src` for a file straight in it, `<package>/tests` and the like; `<package>` alone for a file straight in the package. */
 export const lintFolderSchema = defaultBranded(
   "LintFolder",

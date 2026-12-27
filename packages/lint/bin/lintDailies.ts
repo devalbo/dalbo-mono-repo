@@ -2,7 +2,9 @@ import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { shownWords, withoutJson } from "dalbo-brands";
+import { fileTextSchema } from "dalbo-limits";
 import { toolIn, writeReport } from "dalbo-brands/print-report";
+import { type LintOutput, lintOutputSchema } from "#src/codeSmells/counts.ts";
 import { lintDailiesCounts } from "#src/lintCounts/lintDailiesCounts.ts";
 import { lintCountsOf } from "#src/lintCounts/lintCounts.ts";
 
@@ -19,24 +21,22 @@ const ROOT = resolve(rest[0] ?? join(import.meta.dirname, "..", "..", ".."));
 /** Its report on this repo is some 8 MB. */
 const MOST_BYTES = 256 * 1024 * 1024;
 
-const readJson = (path: Parameters<typeof readFileSync>[0]): unknown =>
-  JSON.parse(readFileSync(path, "utf8"));
-
-const reported = async (): Promise<unknown> => {
+const reported = (): Promise<LintOutput> => {
   // Without `--type-aware` the rules that need types don't run, and nothing says so.
   const args = ["--type-aware", "-c", "oxlint.dailies.config.ts", "-f", "json", "packages"];
-  const printed = await new Promise<Parameters<typeof JSON.parse>[0]>((done, reject) => {
-    const settings = { cwd: ROOT, maxBuffer: MOST_BYTES };
-    execFile(join(ROOT, "node_modules", ".bin", "oxlint"), args, settings, (error, stdout) => {
-      if (error === null) done(stdout);
-      else reject(new Error(`${error.message}\n${stdout}`, { cause: error }));
-    });
+  const { promise, resolve: done, reject } = Promise.withResolvers<LintOutput>();
+  const settings = { cwd: ROOT, maxBuffer: MOST_BYTES };
+  execFile(join(ROOT, "node_modules", ".bin", "oxlint"), args, settings, (error, stdout) => {
+    if (error === null) done(lintOutputSchema.parse(stdout));
+    else reject(new Error(`${error.message}\n${stdout}`, { cause: error }));
   });
-  return JSON.parse(printed);
+  return promise;
 };
 
 try {
-  const oxlintPackage = readJson(join(ROOT, "node_modules", "oxlint", "package.json"));
+  const oxlintPackage = fileTextSchema.parse(
+    readFileSync(join(ROOT, "node_modules", "oxlint", "package.json"), "utf8"),
+  );
   const counts = lintCountsOf({ oxlintPackage, report: await reported() });
   if (json) {
     const found = lintDailiesCounts(counts);

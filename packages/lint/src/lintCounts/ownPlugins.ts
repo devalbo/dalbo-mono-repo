@@ -1,4 +1,6 @@
 import { join } from "node:path";
+import { z } from "zod";
+import { type LintRule, lintRuleNameSchema } from "./lintCounts.contract.ts";
 
 /**
  * bfg-mono-repo's own eleven plugins, in dalbo-lint (slice-023d): where each is, by its whole path, so a config that takes
@@ -30,12 +32,14 @@ export const OWN_NAMED = {
 };
 
 /** Never in tests: a test plants what's wrong, and throws. */
-export const IN_SOURCE_ALONE = [
-  "immutable/inferred-readonly",
-  "immutable/readonly-fields",
-  "unwritable/no-throw",
-  "unwritable/throw-fails-loudly",
-];
+export const IN_SOURCE_ALONE: readonly LintRule[] = z
+  .array(lintRuleNameSchema)
+  .parse([
+    "immutable/inferred-readonly",
+    "immutable/readonly-fields",
+    "unwritable/no-throw",
+    "unwritable/throw-fails-loudly",
+  ]);
 
 /** Never in dalbo-brands, which makes each brand on zod's own. */
-export const NOT_IN_BRANDS = "closed-sets/no-bare-brand";
+export const NOT_IN_BRANDS = lintRuleNameSchema.parse("closed-sets/no-bare-brand");
