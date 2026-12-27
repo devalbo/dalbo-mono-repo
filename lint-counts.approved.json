@@ -2951,7 +2951,7 @@
       "rule": "vitest/consistent-test-it",
       "package": "packages/lint",
       "part": "tests",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "vitest/consistent-test-it",
@@ -2976,12 +2976,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 10
-    },
-    {
-      "rule": "vitest/expect-expect",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "vitest/expect-expect",
@@ -3497,7 +3491,7 @@
       "rule": "vitest/valid-title",
       "package": "packages/lint",
       "part": "tests",
-      "most": 2
+      "most": 1
     }
   ]
 }
