@@ -174,12 +174,13 @@ The implementation brings each package's unit tests to 100% of what it adds and 
 - `usage --locks` and `poll` from start to end, before and after, on a copy of the shared store, as the plan's Timings has it: the builder's.
 - STRESS-06 on the joined head, by me, once.
 
-## Two holes my own faults found
+## Holes my own faults found
 
-Each fault was planted in the real build, and two weren't caught. Each has a case now, in `stopped.test.ts` in `packages/store-tests`.
+Each fault was planted in the real build, and three weren't caught by what I had. Each has a case now.
 
-- **V14, half a write kept.** SQLite's own transaction undoes whatever a hold wrote, and the other stores were refused by a folder that takes nothing at all, so no half was ever there. The new case is on the JSON store by itself, with one of the write's two logs refused.
-- **V17, a look that doesn't settle.** What a command decides by is asked for again under its lock, which hid a reading that hadn't settled. A look has no lock of its own, so the new case is a look with a write landing at each of its readings.
+- **V14, half a write kept.** SQLite's own transaction undoes whatever a hold wrote, and the other stores were refused by a folder that takes nothing at all, so no half was ever there. The new case, in `stopped.test.ts` in `packages/store-tests`, is on the JSON store by itself, with one of the write's two logs refused.
+- **V17, a look that doesn't settle.** What a command decides by is asked for again under its lock, which hid a reading that hadn't settled. A look has no lock of its own, so the new case, beside that one, is a look with a write landing after each of its readings. It landed before each at first, and then the reading always had it.
+- **V20, the logs read before the pages' lock.** Two writes met at every step end right all the same: whoever reads after another's facts takes that one's file away with its own, and the other then finds it gone. So only the order shows it, and `leftToPage.test.ts` in `packages/store-json` holds it.
 
 ## What it changes that it didn't say
 
