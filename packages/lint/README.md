@@ -157,6 +157,13 @@ pnpm counts:trend <folder> --between <commit> <commit>   # what moved, and in wh
   a commit is `not counted`, never none; and where its tool's version changed, it says so. The commits are in the order they were counted.
 - What each does is in `tests/features/counts-trend.feature`, run on the real commands.
 
+## A rule's tests
+
+A rule's cases are ordinary tests, by `problemWith` (`tests/helpers/problemWith.ts`): a list the rule lets by and a list it
+refuses, each case with its name and each find with its words, given to `it.each(named(CASES))`. It runs oxlint's own tester on the one
+case, and gives what's wrong, or null. A case says `jsx: true` where its code has JSX and no `filename` says so, and `options` where the
+rule takes them. oxlint's tester is never run outside a test (slice-057a).
+
 ## bfg's plugins, for the dailies
 
 `oxlint.dailies.config.ts` turns these on, all at warn, and `pnpm lint-dailies` counts them by folder with the rest. Each is in
