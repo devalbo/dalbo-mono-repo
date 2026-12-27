@@ -6,7 +6,7 @@ import {
   quoted,
   splitWords,
 } from "../cli/words.ts";
-import { type Found, secretsIn } from "../secrets/shapes.ts";
+import { type Found, type PlainText, plainTextSchema, secretsIn } from "../secrets/shapes.ts";
 import { judgedUnread } from "../secrets/unread.ts";
 import {
   inlineAt,
@@ -17,8 +17,7 @@ import {
   withheldAs,
 } from "../secrets/withheld.ts";
 import { type Parser, parseSync } from "@optique/core";
-import { defaultBranded, type Inferred } from "dalbo-brands";
-import { z } from "zod";
+import type { z } from "zod";
 import { commandIn, kindOf } from "./marks.ts";
 import {
   optionIn,
@@ -40,9 +39,7 @@ import {
 
 export { WITHHELD, withheldAs } from "../secrets/withheld.ts";
 
-/** Plain text, as the shapes are looked for in it, and a place in it. */
-const plainTextSchema = defaultBranded("PlainText", z.string()).schema();
-type PlainText = Inferred<typeof plainTextSchema>;
+/** A place in a text the shapes are looked for in. */
 type At = Found["start"];
 
 /** Free text, by shape alone (`invokedBecause`, `errorMessage`): plain text, its caller parses it. */

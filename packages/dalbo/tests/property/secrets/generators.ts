@@ -1,5 +1,8 @@
+import { type ShownWords, shownWords, type shownWordsSchema } from "dalbo-brands";
 import type { Random } from "dalbo-vitest-preset";
+import type { z } from "zod";
 import { joined } from "dalbo-facts/shared-test";
+import { type PlainText, plainTextSchema, type SecretKind } from "#src/secrets/shapes.ts";
 
 /**
  * Secrets made from each shape's grammar (slice-022c, Design 1; item 121), for slice-012a's table:
@@ -10,11 +13,21 @@ import { joined } from "dalbo-facts/shared-test";
 
 /** What a generator made: the text, and the part of it that must never be kept, or null for a near-miss. */
 export interface Made {
-  readonly text: string;
-  readonly secret: string | null;
+  readonly text: PlainText;
+  readonly secret: PlainText | null;
   /** Which shape and side of its threshold made it, for a failure's words. */
-  readonly made: string;
+  readonly made: ShownWords;
 }
+
+type Text = z.input<typeof plainTextSchema>;
+/** How many characters: a whole number, as a draw is. */
+type Length = ReturnType<Random["below"]>;
+
+const madeOf = (text: Text, secret: Text | null, made: z.input<typeof shownWordsSchema>): Made => ({
+  text: plainTextSchema.parse(text),
+  secret: secret === null ? null : plainTextSchema.parse(secret),
+  made: shownWords(made),
+});
 
 const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const LOWER = "abcdefghijklmnopqrstuvwxyz";
@@ -22,8 +35,10 @@ const DIGITS = "0123456789";
 const ALNUM = `${UPPER}${LOWER}${DIGITS}`;
 
 /** `length` characters of `charset`, picked by `random`. */
-export const charsOf = (random: Random, charset: string, length: number): string =>
-  Array.from({ length }, () => charset[random.below(charset.length)] ?? "").join("");
+export const charsOf = (random: Random, charset: Text, length: Length): PlainText =>
+  plainTextSchema.parse(
+    Array.from({ length }, () => charset[random.below(charset.length)] ?? "").join(""),
+  );
 
 export const pick = <T>(random: Random, from: readonly T[]): T => {
   const chosen = from[random.below(from.length)];
@@ -34,19 +49,15 @@ export const pick = <T>(random: Random, from: readonly T[]): T => {
 /** A body of `charset` at, below or above `least`: a secret at or above it, a near-miss below. */
 const sized = (
   random: Random,
-  prefix: string,
-  charset: string,
-  least: number,
-  made: string,
+  prefix: Text,
+  charset: Text,
+  least: Length,
+  made: z.input<typeof shownWordsSchema>,
 ): Made => {
   const side = random.below(3);
   const body = charsOf(random, charset, least - 1 + side);
   const text = `${prefix}${body}`;
-  return {
-    text,
-    secret: side === 0 ? null : text,
-    made: `${made}, ${String(least - 1 + side)} long`,
-  };
+  return madeOf(text, side === 0 ? null : text, `${made}, ${String(least - 1 + side)} long`);
 };
 
 /** Each token's prefix and body (slice-012a's TOKENS), its parts joined here. */
@@ -58,11 +69,7 @@ const TOKEN_SHAPES: readonly ((random: Random) => Made)[] = [
   (random) => {
     const side = random.below(2);
     const text = `${pick(random, ["AK", "AS"])}IA${charsOf(random, `${UPPER}${DIGITS}`, 15 + side)}`;
-    return {
-      text,
-      secret: side === 0 ? null : text,
-      made: `an AWS key id, ${String(15 + side)} long`,
-    };
+    return madeOf(text, side === 0 ? null : text, `an AWS key id, ${String(15 + side)} long`);
   },
   (random) =>
     sized(
@@ -86,11 +93,11 @@ const TOKEN_SHAPES: readonly ((random: Random) => Made)[] = [
   (random) => {
     const part = () => `eyJ${charsOf(random, `${ALNUM}_-`, 4 + random.below(20))}`;
     const text = `${part()}.${part()}.${charsOf(random, `${ALNUM}_-`, random.below(30))}`;
-    return { text, secret: text, made: "a JWT" };
+    return madeOf(text, text, "a JWT");
   },
   (random) => {
     const token = charsOf(random, `${ALNUM}._-`, 8 + random.below(40));
-    return { text: joined("Bearer ", token), secret: token, made: "a token after Bearer" };
+    return madeOf(joined("Bearer ", token), token, "a token after Bearer");
   },
 ];
 
@@ -101,14 +108,18 @@ const relay = (random: Random): Made => {
   const port = random.below(2) === 0 ? "" : `:${String(1024 + random.below(60_000))}`;
   const path = random.below(2) === 0 ? "/" : `/${charsOf(random, LOWER, 1 + random.below(8))}`;
   const text = `${pick(random, ["ws", "wss"])}://${pick(random, HOSTS)}${port}${path}`;
-  return { text, secret: text, made: "a relay address" };
+  return madeOf(text, text, "a relay address");
 };
 
 /** A password, its awkward characters URL-encoded as a person pastes them. */
-const password = (random: Random): string =>
-  Array.from({ length: 6 + random.below(10) }, () =>
-    random.below(5) === 0 ? pick(random, ["%40", "%3A", "%2F", "%25"]) : charsOf(random, ALNUM, 1),
-  ).join("");
+const password = (random: Random): PlainText =>
+  plainTextSchema.parse(
+    Array.from({ length: 6 + random.below(10) }, () =>
+      random.below(5) === 0
+        ? pick(random, ["%40", "%3A", "%2F", "%25"])
+        : charsOf(random, ALNUM, 1),
+    ).join(""),
+  );
 
 /** A login: in an address with a scheme, or a user, a password and a host with none. */
 const login = (random: Random): Made => {
@@ -119,7 +130,7 @@ const login = (random: Random): Made => {
   const text = schemed
     ? `${pick(random, ["https", "postgres", "ssh", "ftp"])}://${user}:${secret}@${host}/x`
     : joined(user, ":", secret, "@", host);
-  return { text, secret, made: schemed ? "a login with a scheme" : "a login with none" };
+  return madeOf(text, secret, schemed ? "a login with a scheme" : "a login with none");
 };
 
 /** A private key: its BEGIN and END lines for RSA, EC or OPENSSH, its body across words or lines. */
@@ -130,7 +141,7 @@ const key = (random: Random): Made => {
   ).join(pick(random, [" ", "\n"]));
   const dashes = "-".repeat(5);
   const text = `${dashes}BEGIN ${type}PRIVATE KEY${dashes}\n${body}\n${dashes}END ${type}PRIVATE KEY${dashes}`;
-  return { text, secret: body, made: `a ${type || "bare "}private key` };
+  return madeOf(text, body, `a ${type || "bare "}private key`);
 };
 
 /** The names a named secret goes by: a word, part of a longer name, or a password glued at its end (A6). */
@@ -158,11 +169,11 @@ const named = (random: Random): Made => {
   const quote = pick(random, ["", '"', "'"]);
   const gap = SPACED.has(name) && random.below(2) === 0 ? " " : "";
   const text = `${full}${pick(random, ["=", ":"])}${gap}${quote}${value}${quote}`;
-  return { text, secret: value, made: `a named secret, ${full}` };
+  return madeOf(text, value, `a named secret, ${full}`);
 };
 
 /** Every kind's generator, by its word in slice-012a's table. */
-export const KINDS: Readonly<Record<string, (random: Random) => Made>> = {
+export const KINDS: Readonly<Record<SecretKind, (random: Random) => Made>> = {
   "a relay address": relay,
   "a login": login,
   "a private key": key,
@@ -186,7 +197,7 @@ export const WORDS = [
 ];
 
 /** Near-misses: what looks like a secret's neighbourhood and isn't one, each to come through unchanged. */
-export const NEAR_MISSES: readonly ((random: Random) => string)[] = [
+export const NEAR_MISSES: readonly ((random: Random) => Text)[] = [
   (random) => `the ${pick(random, ["password", "token", "secret"])} is ${pick(random, WORDS)}`,
   (random) => `token: ${charsOf(random, ALNUM, 6)}`,
   (random) => `https://${pick(random, ["github.com", "example.com"])}/o/r`,
