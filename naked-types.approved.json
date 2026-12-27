@@ -84,7 +84,6 @@
     "packages/dalbo/tests/helpers/locks/otherProcess.ts": 4,
     "packages/dalbo/tests/helpers/locks/pending/pendingFiles.ts": 4,
     "packages/dalbo/tests/helpers/locks/pending/pendingText.ts": 5,
-    "packages/dalbo/tests/helpers/locks/pending/pendingWorld.ts": 20,
     "packages/dalbo/tests/helpers/locks/ran.ts": 5,
     "packages/dalbo/tests/helpers/locks/storeBefore.ts": 2,
     "packages/dalbo/tests/helpers/older/oldMessages.ts": 5,

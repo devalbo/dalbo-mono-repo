@@ -636,7 +636,7 @@
       "rule": "closed-sets/no-plain-schema-leaf",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 53
+      "most": 52
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -1470,7 +1470,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1540
+      "most": 1539
     },
     {
       "rule": "flow/await-stands-alone",
