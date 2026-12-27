@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import "../../../src/cli/commands.ts";
-import { commandLineSchema } from "../../../src/cli/words.ts";
+import { type CommandLine, commandLineSchema } from "../../../src/cli/words.ts";
 import { scrubLine } from "../../../src/recording/scrub.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
-const line = (text: string): string => scrubLine(commandLineSchema.parse(text));
+const line = (text: z.input<typeof commandLineSchema>): CommandLine =>
+  scrubLine(commandLineSchema.parse(text));
 
 /** Each option whose value can be kept in a command dalbo couldn't read, its command, and a value its brand takes. */
-const KEPT_PLACES = [
+type Typed = z.input<typeof commandLineSchema>;
+
+const KEPT_PLACES: readonly (readonly [Typed, Typed, Typed])[] = [
   ["slices", "--owner", "cl-vk7"],
   ["slices", "--author", "cl-vk7"],
   ["slices", "--asked-by", "cl-vk7"],
@@ -20,16 +24,17 @@ const KEPT_PLACES = [
   ["slice start slice-012a", "--onto", "main"],
   ["facts migrate", "--reviewed", "d4805e1"],
   ["relay", "--port", "4398"],
-] as const;
+];
 
 const SECRETS = [
   `ghp_${"A".repeat(36)}`,
   wsAt(joined("u", ":", "p@h:9/")),
   joined("A", "KIAIOSFODNN7EXAMPLE"),
-] as const;
+];
 
 describe("a value in a command dalbo couldn't read (slice-012a, A5)", () => {
   it("is kept where its option's brand takes it", () => {
+    // Act, Assert
     for (const [command, option, value] of KEPT_PLACES) {
       expect(line(`dalbo ${command} ${option} ${value} --nosuch`)).toContain(
         `${option} ${value} --nosuch`,
@@ -41,6 +46,7 @@ describe("a value in a command dalbo couldn't read (slice-012a, A5)", () => {
   });
 
   it("is withheld when it's a secret, at every place a value can be kept (cl-rp1's landing 1)", () => {
+    // Act, Assert
     for (const [command, option] of KEPT_PLACES) {
       for (const secret of SECRETS) {
         const kept = line(`dalbo ${command} ${option} ${secret} --nosuch`);
@@ -54,6 +60,7 @@ describe("a value in a command dalbo couldn't read (slice-012a, A5)", () => {
   });
 
   it("is never kept after a free-text option, whatever it is", () => {
+    // Act, Assert
     for (const option of ["--note", "--because", "--title", "--name"]) {
       expect(line(`dalbo slices ${option} cl-vk7 --nosuch`)).toBe(
         `dalbo slices ${option} <withheld> --nosuch`,
