@@ -50,14 +50,17 @@ export type StageEnd =
   | { readonly is: "failed-unread" }
   | { readonly is: "not-run"; readonly since: CheckStage };
 
+/** The commands that run in stages. */
+export type StagedCommand = "check" | "check:all";
+
 /** Which checks each stage has, for a command: the list's, in its order. Every one of the command's is in one. */
 export type StagesOf = (
-  command: "check" | "check:all",
+  command: StagedCommand,
 ) => Readonly<Record<CheckStage, readonly DevCheckType[]>>;
 
 /** The last lines, one a stage, after all moon has said. */
 export type StagesSaid = (
-  command: "check" | "check:all",
+  command: StagedCommand,
   ended: Readonly<Record<CheckStage, StageEnd>>,
 ) => readonly ShownWords[];
 
@@ -67,7 +70,7 @@ export type StagesSaid = (
  * `--force`, it's refused.
  */
 export type MoonStartOf = (
-  command: "check" | "check:all",
+  command: StagedCommand,
   typed: readonly Inferred<typeof moonWordSchema>[],
 ) =>
   | {

@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { fileTextSchema } from "#src/quick/quick.contract.ts";
 import { stageEndOf } from "#src/runs/stageEnd.ts";
 
 /** How a stage ended, by moon's own report (slice-047b, Design 5). The reports are moon 2.6.10's, tried 2026-12-27, cut to what's read. */
 
-const reportOf = (status: "completed" | "aborted" | "terminated" | "interrupted", ended: object) =>
+/** Some checks, by how moon says each ended. */
+const endedSchema = z.partialRecord(
+  z.enum(["root:format", "dalbo:lint", "dalbo:unit", "facts:lint", "json:lint"]),
+  z.enum(["passed", "cached", "cached-from-remote", "skipped", "failed", "timed-out"]),
+);
+type Ended = Readonly<z.input<typeof endedSchema>>;
+const reportOf = (status: "completed" | "aborted" | "terminated" | "interrupted", ended: Ended) =>
   fileTextSchema.parse(
     JSON.stringify({
       status,
@@ -14,8 +21,16 @@ const reportOf = (status: "completed" | "aborted" | "terminated" | "interrupted"
       ],
     }),
   );
-const ALL_WELL = { "root:format": "passed", "dalbo:lint": "cached", "facts:lint": "skipped" };
-const TWO_FAILED = { "root:format": "failed", "dalbo:lint": "passed", "dalbo:unit": "timed-out" };
+const ALL_WELL: Ended = {
+  "root:format": "passed",
+  "dalbo:lint": "cached",
+  "facts:lint": "skipped",
+};
+const TWO_FAILED: Ended = {
+  "root:format": "failed",
+  "dalbo:lint": "passed",
+  "dalbo:unit": "timed-out",
+};
 
 describe("a stage's end", () => {
   it("passed where moon says so, and its report names none that failed", () => {

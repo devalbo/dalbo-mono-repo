@@ -26,6 +26,7 @@ const KEPT: Readonly<Record<CheckStage, typeof REPORT>> = {
   tests: join(NUMBERS, "check-tests.json"),
 };
 const typedSchema = z.tuple([checkCommandSchema.extract(["check", "check:all"])], moonWordSchema);
+const SINCE_STATIC: StageEnd = { is: "not-run", since: "static" };
 type Start = Extract<ReturnType<MoonStartOf>, { readonly is: "start" }>;
 
 /** When moon last wrote its report; undefined where it never has. */
@@ -44,13 +45,7 @@ const inStages = async (start: Start) => {
     return stageEndOf({ right, report, stopsAtFirst: start.stopsAtFirst });
   };
   const first = await ended("static");
-  return {
-    static: first,
-    tests:
-      first.is === "passed"
-        ? await ended("tests")
-        : ({ is: "not-run", since: "static" } satisfies StageEnd),
-  };
+  return { static: first, tests: first.is === "passed" ? await ended("tests") : SINCE_STATIC };
 };
 
 const [command, ...typed] = typedSchema.parse(process.argv.slice(2));

@@ -31,13 +31,16 @@ const readable = (report: FileText) => {
   }
 };
 
-export const stageEndOf = (ran: {
+/** A stage's run of moon, once it has ended. */
+interface StageRan {
   /** moon exited 0, and nobody told it to stop. */
   readonly right: boolean;
   /** Null where moon wrote none for this run. */
   readonly report: FileText | null;
   readonly stopsAtFirst: boolean;
-}): StageEnd => {
+}
+
+export const stageEndOf = (ran: StageRan): StageEnd => {
   const report = ran.report === null ? null : readable(ran.report);
   if (report === null) return { is: "failed-unread" };
   const tasks = failedSchema.safeParse(

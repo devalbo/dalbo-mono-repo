@@ -19,7 +19,10 @@ export const KEPT = join(".check", "numbers");
 
 /** What moon does in a stage. `silent` says all is well and writes no report; one that `shrugs` is told to stop and says all is well. */
 type Does = "passes" | "fails" | "silent" | "waits" | "shrugs";
-type Plan = Readonly<{ static: Does; tests: Does }>;
+interface Plan {
+  readonly static: Does;
+  readonly tests: Does;
+}
 
 /** It writes down what it's given, then does as the case says for the stage whose checks it's given. */
 const moonThat = (plan: Plan) => `#!${process.execPath}
@@ -78,7 +81,9 @@ export const started = (plan: Plan, ...typed: Parameters<typeof join>) => {
     }),
   );
   const said: ReturnType<typeof fileTextSchema.parse>[] = [];
-  child.stdout.setEncoding("utf8").on("data", (text) => said.push(fileTextSchema.parse(text)));
+  child.stdout.setEncoding("utf8").on("data", (text) => {
+    said.push(fileTextSchema.parse(text));
+  });
   return {
     child,
     ended: once(child, "close"),

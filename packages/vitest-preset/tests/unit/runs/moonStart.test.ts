@@ -44,7 +44,9 @@ describe("pnpm check", () => {
       },
     });
   });
+});
 
+describe("pnpm check, given a word of ours", () => {
   it("refuses --cached, which is check:all's", () => {
     // Act
     const start = moonStartOf("check", typed("--cached"));
