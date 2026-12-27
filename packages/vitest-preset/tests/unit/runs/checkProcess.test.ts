@@ -1,127 +1,165 @@
-import { spawn } from "node:child_process";
-import { once } from "node:events";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { delimiter, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-import { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
 import { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
-import { tempFolder } from "#src/inTests/tempFolders.ts";
+import { isThere, started } from "#tests/unit/runs/standInMoon.ts";
 
-/** `check.ts` as a process, with a moon that stands in (slice-047a, Design 2 and 11). */
+/** `check.ts` as a process, with a moon that stands in (slice-047a, Design 2 and 11; slice-047b). */
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
-const BIN = join(import.meta.dirname, "..", "..", "..", "bin", "check.ts");
-const GIVEN = "given.json";
-const REAL = "real.pid";
-/** It writes down what it's given, then does as the case says: one that shrugs is told to stop and says all is well. */
-const moonThat = (does: "fails" | "passes" | "waits" | "shrugs") => `#!${process.execPath}
-const { spawnSync } = require("node:child_process");
-const { writeFileSync } = require("node:fs");
-writeFileSync("${GIVEN}", JSON.stringify({ words: process.argv.slice(2), run: process.env.DALBO_TEST_RUN ?? null }));
-if ("${does}" === "fails") process.exit(3);
-if ("${does}" === "shrugs") {
-  process.on("SIGTERM", () => process.exit(0));
-  setTimeout(() => {}, 30_000);
-  writeFileSync("${REAL}", String(process.pid));
-}
-if ("${does}" === "waits") spawnSync(process.execPath, ["real.js"], { stdio: "inherit" });
-`;
-/** As the real moon: started by a small program that waits for it. Told to stop, it takes a moment over it and says all is well. */
-const REAL_MOON = `const { writeFileSync } = require("node:fs");
-for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
-  process.on(signal, () => setTimeout(() => process.exit(0), 300));
-setTimeout(() => {}, 30_000);
-writeFileSync("${REAL}", String(process.pid));
-`;
-
-const givenSchema = z.object({ words: z.array(z.string()), run: z.string().nullable() });
-const pidSchema = z.string().min(1).transform(Number);
-
-const started = (does: Parameters<typeof moonThat>[0], ...typed: Parameters<typeof join>) => {
-  const folder = tempFolder("check-bin-");
-  writeFileSync(join(folder, "moon"), moonThat(does), { mode: 0o755 });
-  writeFileSync(join(folder, "real.js"), REAL_MOON);
-  const { DALBO_TEST_RUN: _run, ...env } = process.env;
-  const child = endsWithSuite(
-    spawn(process.execPath, [BIN, ...typed], {
-      cwd: folder,
-      env: { ...env, PATH: [folder, process.env["PATH"]].join(delimiter) },
-      stdio: "ignore",
-    }),
-  );
-  return { folder, child, ended: once(child, "close") };
-};
-const isThere = (pid: z.output<typeof pidSchema>) => {
-  try {
-    return process.kill(pid, 0);
-  } catch {
-    return false;
-  }
-};
+const NOT_RUN = "check: tests: not run, since static didn't pass";
 
 describe("check.ts", () => {
   it.each([
     ["check", null],
     ["check:all", "whole"],
-  ])("starts moon for %s, and says %s in DALBO_TEST_RUN", async (command, run) => {
+  ])("starts moon for each stage of %s, and says %s in DALBO_TEST_RUN", async (command, run) => {
     // Arrange
-    const { folder, child, ended } = started("passes", command, "--summary", "none");
+    const check = started({ static: "passes", tests: "passes" }, command, "--summary", "none");
 
     // Act
-    await ended;
+    await check.ended;
 
     // Assert
-    const given = givenSchema.parse(JSON.parse(readFileSync(join(folder, GIVEN), "utf8")));
-    expect(given.words.slice(0, 2)).toEqual(["run", ":typecheck"]);
-    expect(given.words.slice(-2)).toEqual(["--summary", "none"]);
-    expect([given.run, child.exitCode]).toEqual([run, 0]);
+    const starts = check.starts();
+    expect(starts.map(({ words }) => words[3])).toEqual([":typecheck", ":coverage"]);
+    expect(starts.map(({ words }) => words.slice(-2).join(" "))).toEqual([
+      "--summary none",
+      "--summary none",
+    ]);
+    expect(starts.map((start) => start.run)).toEqual([run, run]);
+    expect(check.lines()).toEqual([`${command}: static: passed`, `${command}: tests: passed`]);
+    expect(check.child.exitCode).toBe(0);
   });
 
-  it("ends as moon does where a check failed", async () => {
+  it("keeps each stage's report, where moon keeps its last alone", async () => {
     // Arrange
-    const { child, ended } = started("fails", "check");
+    const check = started({ static: "passes", tests: "fails" }, "check");
 
     // Act
-    await ended;
+    await check.ended;
 
     // Assert
-    expect(child.exitCode).toBe(3);
+    expect(check.kept("check-static.json")).toContain("RunTask(root:static)");
+    expect(check.kept("check-tests.json")).toContain("RunTask(root:tests)");
   });
 
   it("starts nothing where what's typed is refused", async () => {
     // Arrange
-    const { folder, child, ended } = started("passes", "check", "--cached");
+    const check = started({ static: "passes", tests: "passes" }, "check", "--cached");
 
     // Act
-    await ended;
+    await check.ended;
 
     // Assert
-    expect([child.exitCode, existsSync(join(folder, GIVEN))]).toEqual([2, false]);
+    expect([check.child.exitCode, check.starts()]).toEqual([2, []]);
+  });
+});
+
+describe("check.ts, where a stage doesn't pass", () => {
+  it("starts no test where a static check failed, and leaves no report of an earlier run's", async () => {
+    // Arrange
+    const check = started({ static: "fails", tests: "passes" }, "check");
+
+    // Act
+    await check.ended;
+
+    // Assert
+    expect(check.lines()).toEqual([
+      "check: static: failed: root:static",
+      "check: tests: not run, since static failed",
+    ]);
+    expect([check.starts().length, check.child.exitCode]).toEqual([1, 1]);
+    expect(check.kept("check-tests.json")).toBeNull();
+  });
+
+  it("names the suite that failed, and says it stopped there where it was asked to", async () => {
+    // Arrange
+    const check = started({ static: "passes", tests: "fails" }, "check", "--stop-at-first-failure");
+
+    // Act
+    await check.ended;
+
+    // Assert
+    expect(check.lines()).toEqual([
+      "check: static: passed",
+      "check: tests: failed: root:tests; stopped there, so more may fail",
+    ]);
+    expect(check.child.exitCode).toBe(1);
+  });
+
+  it("isn't taken in by an earlier run's report where moon says all is well and writes none", async () => {
+    // Arrange
+    const check = started({ static: "silent", tests: "passes" }, "check");
+
+    // Act
+    await check.ended;
+
+    // Assert
+    expect(check.lines().at(-1)).toBe(NOT_RUN);
+    expect([check.starts().length, check.child.exitCode]).toEqual([1, 1]);
+    expect(check.kept("check-static.json")).toBeNull();
+  });
+});
+
+describe("check.ts, told to stop between the stages", () => {
+  it("starts no test", async () => {
+    // Arrange
+    const check = started({ static: "stopped-after", tests: "passes" }, "check");
+
+    // Act
+    await check.ended;
+
+    // Assert
+    expect(check.begun()).toBe("moon\n");
+    expect(check.lines()[0]).toBe("check: static: passed");
+    expect(check.lines()[1]).toMatch(/^check: tests: didn't pass, /u);
+    expect(check.child.exitCode).toBe(1);
   });
 });
 
 describe("check.ts, told to stop", () => {
-  it.each<[NodeJS.Signals, Parameters<typeof moonThat>[0]]>([
+  it.each<[NodeJS.Signals, "waits" | "shrugs"]>([
     ["SIGTERM", "waits"],
     ["SIGINT", "waits"],
     ["SIGHUP", "waits"],
     ["SIGTERM", "shrugs"],
-  ])("by %s, ends all of a moon that %s, waits for it, and hasn't passed", async (signal, does) => {
+  ])("by %s in static, ends all of a moon that %s, and starts no test", async (signal, does) => {
     // Arrange
-    const { folder, child, ended } = started(does, "check");
-    const pid = await vi.waitFor(
-      () => pidSchema.parse(readFileSync(join(folder, REAL), "utf8")),
-      PROGRAM_LIMIT_MS / 2,
-    );
+    const check = started({ static: does, tests: "passes" }, "check");
+    const pid = await check.real();
 
     // Act
-    child.kill(signal);
-    await ended;
+    check.child.kill(signal);
+    await check.exited;
+    const left = isThere(pid);
+    await check.ended;
 
     // Assert
-    expect(isThere(pid)).toBe(false);
-    expect(child.exitCode).toBe(1);
+    expect([check.told(), left]).toEqual([signal, false]);
+    expect(check.lines().at(-1)).toBe(NOT_RUN);
+    expect([check.starts().length, check.child.exitCode]).toEqual([1, 1]);
+  });
+
+  it.each<[NodeJS.Signals, "waits" | "shrugs"]>([
+    ["SIGTERM", "waits"],
+    ["SIGINT", "waits"],
+    ["SIGHUP", "waits"],
+    ["SIGTERM", "shrugs"],
+  ])("by %s in the tests, ends all of a moon that %s, and hasn't passed", async (signal, does) => {
+    // Arrange
+    const check = started({ static: "passes", tests: does }, "check");
+    const pid = await check.real();
+
+    // Act
+    check.child.kill(signal);
+    await check.exited;
+    const left = isThere(pid);
+    await check.ended;
+
+    // Assert
+    expect([check.told(), left]).toEqual([signal, false]);
+    expect(check.lines()[0]).toBe("check: static: passed");
+    expect(check.lines()[1]).toMatch(/^check: tests: didn't pass, /u);
+    expect(check.child.exitCode).toBe(1);
   });
 });

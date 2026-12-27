@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type {
   CheckCommand,
@@ -243,19 +243,3 @@ export const moonWordSchema = defaultBranded("MoonStartWord", z.string().min(1))
 
 /** Ours, and never passed on: `pnpm check:all --cached` takes what already passed from moon's cache, as a lander does. */
 export const CACHED = "--cached";
-
-/**
- * How `pnpm check` or `pnpm check:all` starts moon: today's words, with what was typed after them last. `CACHED` typed after `check:all`
- * leaves out `--force`; after `check`, which has no `--force`, it's refused.
- */
-export type MoonStartOf = (
-  command: "check" | "check:all",
-  typed: readonly Inferred<typeof moonWordSchema>[],
-) =>
-  | {
-      readonly is: "start";
-      readonly words: readonly Inferred<typeof moonWordSchema>[];
-      /** `whole` for `check:all`, cached or not; `check` leaves the environment as it was. */
-      readonly testRun: "whole" | null;
-    }
-  | { readonly is: "refused"; readonly why: ShownWords };
