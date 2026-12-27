@@ -21,12 +21,12 @@ Affects: `packages/dalbo`: `src/secrets/`, and its unit and property tests; `nak
 
 ## Done when
 
-- [ ] The 20 files named below have no naked type, and no row (`naked-types`).
-- [ ] Any other listed file the change edits has none either (`naked-left.py`, and the review).
-- [ ] **What's withheld is the same:** no test's expected value is changed, and the property tests pass on a fresh seed as well as the kept one.
-- [ ] **No text is refused for its brand:** the text that's looked through may be empty, or hold any character, as today.
-- [ ] The 20 files' smells are counted before and after, by kind, and each one left has why.
-- [ ] How long it took, how many files it reached past the 20, and what was hard are written below.
+- [x] The 20 files named below have no naked type, and no row (`naked-types`). **Shown by** `naked-types`: 90 types and 18 rows gone, no row added or raised.
+- [x] Any other listed file the change edits has none either (`naked-left.py`, and the review). **Shown by** `naked-left.py` at step 2: no listed file edited with any left.
+- [x] **What's withheld is the same:** no test's expected value is changed, and the property tests pass on a fresh seed as well as the kept one. **Shown by** the diff, where no expected value moves; the property tests on the kept seed, 20261227 and 20261228; and `main`'s code beside this, run on the same 115,641 inputs (every file of the repo, every word list of up to four for `scrubCheck`, every UTF-16 unit before a token): none differs.
+- [x] **No text is refused for its brand:** the text that's looked through may be empty, or hold any character, as today. **Shown by** six new cases in `shapes.test.ts`; a brand refusing an empty text, then one refusing a NUL or a line's return, was planted, and they failed.
+- [x] The 20 files' smells are counted before and after, by kind, and each one left has why. **Shown by** the table below.
+- [x] How long it took, how many files it reached past the 20, and what was hard are written below.
 
 ## Design and contracts
 
@@ -68,6 +68,28 @@ None: nothing it runs changes.
 
 ## What went differently from the plan, and why
 
+- **How long:** about ten minutes, from 17:08 to 17:18 UTC on 2026-12-27, by cl-rp1, the reading in it and the whole check apart.
+- **Two files past the 20,** neither listed: `recording/scrub.ts`, which had the `PlainText` brand to itself and now takes it from `shapes.ts`, and `bin/run/scrubCheck.ts`, whose folder's names are paths now. `sliks/reads/looks.ts` wasn't reached: what takes plain text takes its schema's input, so its callers stand as they were.
+- **The brands:** `ShownWords`, `FilePath`, `FileText`, `CliWord` and `PlainText` were there. New are three whole numbers (a place in a text, `inlineAt`'s with its -1, and a match's line) and `Stretch`, a place's start and end. The tests' text takes the schema's input, as a person would type it.
+- **What was hard:** nothing by itself. Three things cost a second go: an import added for a brand raises a smell or `import/max-dependencies`; a `Map` in place of a record needs its types written; and a test's three sections take it past 50 lines, so four `describe`s are split, and seven tests are under another heading, their own names and what they expect as they were.
+- **Four things in `src/` are written another way, for a smell:** `pendingGiven` looks again by calling itself, not by a counter; `scrubCheck`'s words are sorted without a list changed as it goes; the allowed list is read by its schema straight from the JSON; and a row's repeat is looked for among those before it. Each is among the inputs above or its own unit tests.
+
+**The 20 files' smells,** `scan/asked.ts` and `scan/repo.ts` among them:
+
+| Smell              | Before | After | Why any are left  |
+| ------------------ | ------ | ----- | ----------------- |
+| `no-aaa`           | 53     | 0     |                   |
+| `as-const`         | 6      | 0     |                   |
+| `mutable`          | 5      | 0     |                   |
+| `let`              | 4      | 0     |                   |
+| `loose-shape`      | 3      | 0     |                   |
+| `untyped-argument` | 2      | 0     |                   |
+| `unknown`          | 1      | 0     |                   |
+| `parent-import`    | 42     | 41    | left to slice-051 |
+| `deep-import`      | 36     | 35    | left to slice-051 |
+| `folder-reach`     | 24     | 24    | left to slice-051 |
+| `subfolder-import` | 1      | 1     | left to slice-051 |
+
 ## Closeout
 
 ## Retro
@@ -82,4 +104,5 @@ None: nothing it runs changes.
 - **2026-12-24 (UTC), amended:** its files' smells taken in, from cl-ops1/560; to be approved by devalbo.
 - **2026-12-27:** **the smells approved by devalbo:** "types and smells" (ask 112). On `main` at `8fdbdea6`, 18 of the 20 files are still listed, 90 plain types and not 95: the list is read again at its kickoff.
 - **2026-12-27 (UTC):** read against `main` at `770e7a53`: 18 files, 90 plain types. To go under slice-052, by devalbo's word.
-- **Next:** to be started, and handed to the build coordinator.
+- **2026-12-27 (UTC), 17:08:** built by cl-rp1, devalbo's word: "start slice 38d". The types at `0d95ea5f`, the smells at `ae402cbf`.
+- **Next:** cl-vk7's review.
