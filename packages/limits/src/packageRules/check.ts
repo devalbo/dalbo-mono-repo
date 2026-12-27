@@ -115,6 +115,7 @@ export const packageRulesReport = (
   return refused.length === 0
     ? passing(
         shownWords(`package-rules ✓: ${String(packages.length)} packages, each as its row says`),
+        [],
       )
     : failing(
         [

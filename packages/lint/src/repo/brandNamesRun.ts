@@ -4,7 +4,9 @@ import { brandNamesSaid, brandsIn, brandsTwice } from "./brandNames.ts";
 
 /** brand-names, `node packages/lint/bin/brandNames.ts [<root>]` (slice-047c): over every package's files that git lists. */
 
-export const BRAND_NAMES_USAGE = shownWords("usage: node packages/lint/bin/brandNames.ts [<root>]");
+export const BRAND_NAMES_USAGE = shownWords(
+  "usage: node packages/lint/bin/brandNames.ts [<root>] [--json]",
+);
 
 /** Everything of a package's that's TypeScript: a stress case defines a brand as its source does. */
 const OF_A_PACKAGE = /^packages\/.+(?<!\.d)\.[cm]?tsx?$/u;

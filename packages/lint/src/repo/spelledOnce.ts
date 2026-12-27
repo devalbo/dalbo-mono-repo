@@ -1,5 +1,5 @@
 /** From bfg-mono-repo's tooling/scripts/src/closedSets/spelledOnce.ts at 7ce6e0de0. */
-import { shownWords } from "dalbo-brands";
+import { countsOf, shownWords } from "dalbo-brands";
 import { unable, folderPathSchema } from "dalbo-limits";
 import type { CheckReport, PortsAt } from "dalbo-limits";
 import { closedSetListsIn, repeatedSetsIn } from "./closedSetLists.ts";
@@ -14,7 +14,7 @@ import type { ClosedSetList, ListPlace } from "./closedSetLists.ts";
 const CHECK = "closed-sets-spelled-once";
 
 export const SPELLED_ONCE_USAGE = shownWords(
-  "usage: node packages/lint/bin/closedSetsOnce.ts [<root>]",
+  "usage: node packages/lint/bin/closedSetsOnce.ts [<root>] [--json]",
 );
 
 /** A package's source: its tests write a set out to test it. */
@@ -41,7 +41,12 @@ const spelledOnceReport = (lists: readonly ClosedSetList[]): CheckReport => {
   return {
     exit: passed ? 0 : 1,
     lines: [...said, ...distinct].map((line) => shownWords(line)),
-    counts: [],
+    counts: countsOf(
+      repeated.flatMap(({ members, at }) =>
+        at.map(({ file }) => ({ of: JSON.stringify(members), in: file })),
+      ),
+      false,
+    ),
   };
 };
 

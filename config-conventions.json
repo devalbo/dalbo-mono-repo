@@ -5,7 +5,6 @@
     { "task": "typecheck", "in": "every" },
     { "task": "lint", "in": "every" },
     { "task": "coverage", "in": "every" },
-    { "task": "exclusions", "in": "every" },
     { "task": "integration", "in": "some" }
   ],
   "tests": [

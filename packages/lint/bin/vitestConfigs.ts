@@ -1,8 +1,13 @@
 import { nodePortsAt } from "dalbo-limits/node-ports";
+import { printReport, toolIn } from "dalbo-brands/print-report";
 import { vitestConfigsRun } from "#src/repo/vitestConfigs.ts";
 
-/** `node packages/lint/bin/vitestConfigs.ts [<root>]` (src/repo/vitestConfigs.ts). */
+/** vitest-configs-by-preset, `node packages/lint/bin/vitestConfigs.ts [<root>] [--json]` (src/repo/vitestConfigs.ts). */
 
-const report = vitestConfigsRun(process.argv.slice(2), nodePortsAt);
-for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.exit;
+await printReport(
+  {
+    checker: "vitest-configs-by-preset",
+    measuredBy: [toolIn(new URL("../", import.meta.url), "oxc-parser")],
+  },
+  (argv) => vitestConfigsRun(argv, nodePortsAt),
+);

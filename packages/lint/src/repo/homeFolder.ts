@@ -1,4 +1,4 @@
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { shownWords } from "dalbo-brands";
 import type { PortsAt } from "dalbo-limits";
 import {
   type ImportSpecifier,
@@ -7,7 +7,7 @@ import {
   type Span,
   Visitor,
 } from "oxc-parser";
-import { type Argv, type SyntaxCheck, syntaxCheckRun } from "./syntaxCheck.ts";
+import { type Argv, type Fault, type SyntaxCheck, syntaxCheckRun } from "./syntaxCheck.ts";
 
 /**
  * one-way-to-home, `node packages/lint/bin/homeFolder.ts [<root>]` (slice-031h2, Design 7): dalbo's folder in the home folder is
@@ -30,23 +30,32 @@ const isAsks = (
 
 interface Found {
   readonly at: Span["start"];
-  readonly fault: ShownWords;
+  readonly fault: Fault;
 }
-const inOrder = (found: readonly Found[]): readonly ShownWords[] =>
+const inOrder = (found: readonly Found[]): readonly Fault[] =>
   found.toSorted((a, b) => a.at - b.at).map(({ fault }) => fault);
 
 const CHECK: SyntaxCheck = {
   name: shownWords("one-way-to-home"),
-  usage: shownWords("usage: node packages/lint/bin/homeFolder.ts [<root>]"),
+  usage: shownWords("usage: node packages/lint/bin/homeFolder.ts [<root>] [--json]"),
   reads: (path) => CODE.test(path) && !ITS_OWN.test(path),
   faultsIn: (program) => {
     const found: Found[] = [];
     const asks = ({ start }: Span) => {
-      found.push({ at: start, fault: shownWords("asks Node for the home folder") });
+      found.push({
+        at: start,
+        fault: { of: "asks-for-home", said: shownWords("asks Node for the home folder") },
+      });
     };
     const names = ({ start }: Span, words: Parameters<typeof IN_IT.test>[0]) => {
       if (IN_IT.test(words))
-        found.push({ at: start, fault: shownWords(`names dalbo's folder there: "${words}"`) });
+        found.push({
+          at: start,
+          fault: {
+            of: "names-the-folder",
+            said: shownWords(`names dalbo's folder there: "${words}"`),
+          },
+        });
     };
     new Visitor({
       ImportSpecifier: (node) => {

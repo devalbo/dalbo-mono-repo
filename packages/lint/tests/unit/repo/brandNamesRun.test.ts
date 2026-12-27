@@ -67,11 +67,16 @@ describe("brand-names, of names that aren't written out and of many at once", ()
     });
 
     // Act
-    const { lines } = brandNamesRun([], repo);
+    const { counts, lines } = brandNamesRun([], repo);
 
     // Assert
     const refused = lines.filter((line) => /^✗ (?:FileText|PackageFolder|packages\/)/u.test(line));
     expect(refused).toHaveLength(4);
+    expect(counts).toStrictEqual([
+      { of: "defined-twice", in: HERE, many: 2, needsApproval: false },
+      { of: "defined-twice", in: "packages/limits/src/paths.ts", many: 2, needsApproval: false },
+      { of: "name-not-written", in: "packages/limits/src/paths.ts", many: 2, needsApproval: false },
+    ]);
   });
 });
 

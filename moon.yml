@@ -43,8 +43,7 @@ tasks:
       [
         "/package.json",
         "/packages/*/package.json",
-        "/packages/limits/{src,bin}/**/*",
-        "/packages/brands/src/**/*",
+        "/packages/{brands,limits}/{src,bin}/**/*",
         "/pnpm-lock.yaml",
       ]
   # No `string` or `number` written as a type, but in the files listed when the check came in, each at a count that only
@@ -92,7 +91,7 @@ tasks:
     inputs:
       [
         "/packages/*/src/**/*.{ts,tsx,mts,cts}",
-        "/packages/lint/bin/closedSetsOnce.ts",
+        "/packages/{brands,limits,lint}/bin/**/*",
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
@@ -116,7 +115,7 @@ tasks:
       [
         "/vitest*.config.*",
         "/packages/*/vitest*.config.*",
-        "/packages/lint/{src/repo,bin}/**/*",
+        "/packages/{brands,limits,lint}/{src,bin}/**/*",
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
@@ -137,9 +136,7 @@ tasks:
         "/moon.yml",
         "/.moon/*.yml",
         "/.moon/tasks/*.yml",
-        "/packages/lint/bin/configConventions.ts",
-        "/packages/lint/bin/moonPorts.ts",
-        "/packages/lint/src/convention/**/*",
+        "/packages/{brands,limits,lint}/{src,bin}/**/*",
         "/pnpm-workspace.yaml",
         "/.gitignore",
         "/pnpm-lock.yaml",
@@ -233,9 +230,28 @@ tasks:
     args: ["packages/limits/bin/commitMessages.ts"]
     options:
       cache: false
+  # A file left out of coverage has devalbo's approval (slice-014, bfg-mono-repo's check): every package's and the whole
+  # list at once, so a row for a package that's gone is refused too (slice-023h).
+  exclusions:
+    command: "node"
+    args: ["packages/vitest-preset/bin/coverageExclusions.ts"]
+    inputs:
+      [
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/coverage-exclusions.approved.json",
+        "/pnpm-lock.yaml",
+      ]
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:
     command: "node"
     args: ["packages/limits/bin/limitsApproved.ts"]
-    inputs: ["/packages/*/package.json", "/limits.approved.json", "/pnpm-lock.yaml"]
+    inputs:
+      [
+        "/packages/*/package.json",
+        "/packages/{brands,limits}/{src,bin}/**/*",
+        "/limits.approved.json",
+        "/pnpm-lock.yaml",
+      ]

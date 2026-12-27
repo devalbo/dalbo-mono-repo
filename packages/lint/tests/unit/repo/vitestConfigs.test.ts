@@ -81,7 +81,7 @@ describe("vitest-configs-by-preset", () => {
     // Act, Assert
     expect(vitestConfigsRun([], repoOf({ [ROOMS]: text }))).toStrictEqual({
       exit: 1,
-      counts: [],
+      counts: [{ of: "made-by-hand", in: ROOMS, many: 1, needsApproval: false }],
       lines: [
         `✗ ${ROOMS}: ${BY_HAND}`,
         "vitest-configs-by-preset ✗: 1 found: export packageConfig(import.meta.dirname), or withWorkers(…) round its own settings",
@@ -90,10 +90,14 @@ describe("vitest-configs-by-preset", () => {
   });
 
   it("refuses one with nothing exported for Vitest", () => {
-    // Act, Assert
-    expect(vitestConfigsRun([], repoOf({ [ROOMS]: "export const a = 1;" })).lines[0]).toBe(
-      `✗ ${ROOMS}: has no default export for Vitest to take`,
-    );
+    // Act
+    const { counts, lines } = vitestConfigsRun([], repoOf({ [ROOMS]: "export const a = 1;" }));
+
+    // Assert
+    expect(lines[0]).toBe(`✗ ${ROOMS}: has no default export for Vitest to take`);
+    expect(counts).toStrictEqual([
+      { of: "no-default-export", in: ROOMS, many: 1, needsApproval: false },
+    ]);
   });
 
   it("reads no config but those at the root and in a package's own folder", () => {

@@ -12,13 +12,13 @@ const READ = Object.keys(FILES)
   .filter((file) => file.endsWith(".md"))
   .map((file) => ({ url: encodeURI(file), status: 200, state: "OK" }));
 
-const run = (url: unknown) =>
+const run = (url: unknown, parent = "README.md") =>
   docLinksRun([], {
     portsAt: repoOf(FILES),
     linksAt: () =>
       linksPrintedSchema.parse(
         JSON.stringify({
-          links: [...READ, { url, status: 200, state: "OK", parent: "README.md" }],
+          links: [...READ, { url, status: 200, state: "OK", parent }],
         }),
       ),
   });
@@ -35,6 +35,16 @@ describe("doc-links, a link linkinator found on this disk", () => {
       expect(lines[0]).toContain(url);
     },
   );
+
+  it("is counted in the doc it's in, by the name git has for that", () => {
+    // Act
+    const { counts } = run("readme.md", "docs/a%20b.md");
+
+    // Assert
+    expect(counts).toStrictEqual([
+      { of: "not-in-git", in: "docs/a b.md", many: 1, needsApproval: false },
+    ]);
+  });
 
   it.each([
     ["README.md"],

@@ -28,6 +28,7 @@ describe("config-by-convention, passing", () => {
     // Assert
     expect(answer).toStrictEqual({
       exit: 0,
+      counts: [],
       lines: ["config-by-convention ✓: 3 packages, set up alike but for the 0 approved"],
     });
   });
@@ -80,6 +81,11 @@ describe("config-by-convention, refusing", () => {
     // Assert
     expect(answer).toStrictEqual({
       exit: 1,
+      counts: [
+        { of: "task/types", in: "tools/saw", many: 1, needsApproval: true },
+        { of: "tests", in: "tools/file", many: 1, needsApproval: false },
+        { of: "tsconfig/strict", in: "tools/saw", many: 1, needsApproval: true },
+      ],
       lines: [
         "✗ tools/saw/tsconfig.json: sets strict to false, not the shared true",
         "✗ tools/saw: its types task runs `check src`, not the rest's `check .`",
@@ -127,7 +133,7 @@ describe("config-by-convention, its arguments", () => {
     const answer = conventionsOver(ALIKE).run(...argv);
 
     // Assert
-    expect(answer).toStrictEqual({ exit: 1, lines: [USAGE] });
+    expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
   });
 });
 
@@ -145,6 +151,7 @@ describe("config-by-convention, what it can't ask", () => {
     // Assert
     expect(answer).toStrictEqual({
       exit: 2,
+      counts: [],
       lines: ["✗ git couldn't list the root's files", "config-by-convention ✗: not judged"],
     });
   });
@@ -156,6 +163,7 @@ describe("config-by-convention, what it can't ask", () => {
     // Assert
     expect(answer).toStrictEqual({
       exit: 2,
+      counts: [],
       lines: [
         "✗ planted couldn't say what each package runs: Error: planted: it can't be asked",
         "config-by-convention ✗: not judged",
@@ -179,7 +187,8 @@ describe("config-by-convention, with a runner it doesn't read", () => {
 
       // Assert
       expect(answer).toStrictEqual({
-        exit: 1,
+        exit: 2,
+        counts: [],
         lines: [
           "✗ config-conventions.json lists tasks, and what runs them here isn't one that's read, which are: planted",
           "config-by-convention ✗: not judged",

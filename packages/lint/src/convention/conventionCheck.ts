@@ -1,5 +1,12 @@
 /** From bfg-mono-repo's tooling/scripts/src/packages/conventionCheck.ts at 7ce6e0de0. */
-import { type Inferred, nonEmptyFreeText, type ShownWords, shownWords } from "dalbo-brands";
+import {
+  countsInOrder,
+  countsOf,
+  type Inferred,
+  nonEmptyFreeText,
+  type ShownWords,
+  shownWords,
+} from "dalbo-brands";
 import { filePathSchema } from "dalbo-facts";
 import { type CheckReport, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
@@ -69,6 +76,24 @@ export const heldTo = (findings: readonly ConventionFinding[], { rows }: Convent
   unneeded: rows.filter((row) => !findings.some((finding) => approves(row, finding))),
 });
 
+/** What a finding is counted as: the option, or the task. */
+const countedAs = (finding: ConventionFinding) => {
+  if (finding.kind === "tests") return "tests";
+  return finding.kind === "tsconfig" ? `tsconfig/${finding.part}` : `task/${finding.differs.task}`;
+};
+/** Each finding, let by or not; tests that nothing runs may have no row, so none's asked for. */
+export const countsIn = (findings: readonly ConventionFinding[]): CheckReport["counts"] =>
+  countsInOrder(
+    [true, false].flatMap((needsApproval) =>
+      countsOf(
+        findings
+          .filter(({ kind }) => (kind !== "tests") === needsApproval)
+          .map((finding) => ({ of: countedAs(finding), in: finding.folder })),
+        needsApproval,
+      ),
+    ),
+  );
+
 /** A run's report: `notes` are what it didn't judge, said either way. */
 export const conventionsReport = (
   packages: readonly ConventionFinding["folder"][],
@@ -81,7 +106,7 @@ export const conventionsReport = (
   const many = `${String(packages.length)} package${packages.length === 1 ? "" : "s"}`;
   return {
     exit: passed ? 0 : 1,
-    counts: [],
+    counts: countsIn(findings),
     lines: [
       ...refused.map(({ words }) => words),
       ...unneeded.map((row) =>

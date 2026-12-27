@@ -20,7 +20,6 @@ tasks:
         "tests/helpers/**/*",
         "package.json",
         "vitest.integration.config.ts",
-        "/packages/limits/bin/nodePorts.ts",
         # The dailies' lint, whose rules one of these reads (slice-023d).
         "/oxlint.dailies.config.ts",
         "/packages/vitest-preset/src/daily/lintCounts/**/*",

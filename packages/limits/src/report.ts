@@ -23,7 +23,7 @@ export interface CheckReport {
 }
 
 /** A report that passed, saying `line`. */
-export const passing = (line: ShownWords, counts: CheckReport["counts"] = []): CheckReport => ({
+export const passing = (line: ShownWords, counts: CheckReport["counts"]): CheckReport => ({
   exit: 0,
   lines: [line],
   counts,
@@ -32,7 +32,7 @@ export const passing = (line: ShownWords, counts: CheckReport["counts"] = []): C
 /** A report that failed, saying each of `lines`. */
 export const failing = (
   lines: readonly ShownWords[],
-  counts: CheckReport["counts"] = [],
+  counts: CheckReport["counts"],
 ): CheckReport => ({ exit: 1, lines, counts });
 
 /** One that couldn't look, saying each of `lines`: it has no counts, which isn't having found none. */

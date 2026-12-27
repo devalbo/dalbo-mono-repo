@@ -18,7 +18,7 @@ const kept = (anew: (was: ReturnType<typeof keptIn>) => ReturnType<typeof keptIn
 });
 
 /** What every package tagged `library` or `tool` is given. */
-const GIVEN = ["contract", "coverage", "exclusions", "lint", "quick-unit", "typecheck"];
+const GIVEN = ["contract", "coverage", "lint", "quick-unit", "typecheck"];
 
 describe("where each check runs", () => {
   // Its own `property` only adds inputs to what the tag brings: moon keeps it with no command, does nothing, and passes.

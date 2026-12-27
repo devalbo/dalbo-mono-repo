@@ -99,6 +99,9 @@ describe("the three categories", () => {
     const said = held({ ...HELD, [name]: level });
     expect(said.exit).toBe(1);
     expect(said.lines.join("\n")).toContain(name);
+    expect(said.counts).toStrictEqual([
+      { of: `category-lowered/${name}`, in: "oxlint.config.ts", many: 1, needsApproval: false },
+    ]);
   });
 
   it("fail with none written", () => {

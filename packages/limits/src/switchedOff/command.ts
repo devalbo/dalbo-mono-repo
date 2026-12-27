@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { countsInOrder, shownWords } from "dalbo-brands";
 import { type PortsAt, readJson } from "../ports.ts";
 import { type CheckReport, failing, type FolderPath, folderPathSchema, unable } from "../report.ts";
 import { switchedOffIn } from "./found.ts";
@@ -33,6 +33,8 @@ interface ReadSoFar {
   readonly found: readonly SwitchedOffFound[];
   /** Why something couldn't be read, or is as no row allows. */
   readonly wrong: CheckReport["lines"];
+  /** A category lowered: found, and no row could let it by. */
+  readonly counts: CheckReport["counts"];
   /** 2 where it couldn't be read, 1 where it could and is as no row allows. */
   readonly exit: CheckReport["exit"];
 }
@@ -56,6 +58,7 @@ const inConfig = async (
           `✗ ${file}: not read as an oxlint config: ${why?.join("; ") ?? "it couldn't be loaded, and one in JSON may have no comments"}`,
         ),
       ],
+      counts: [],
       exit: 2,
     };
   }
@@ -67,6 +70,7 @@ const inConfig = async (
       ...(rules.is === "read" ? [] : rules.report.lines),
       ...(held?.exit === 1 ? held.lines : []),
     ],
+    counts: held?.counts ?? [],
     exit: rules.is === "read" ? (held?.exit ?? 0) : rules.report.exit,
   };
 };
@@ -74,7 +78,7 @@ const inConfig = async (
 /** What was judged, after what's wrong with what it was judged from: 1 for a category lowered, 2 where something couldn't be read. */
 const withWrong = (
   judged: CheckReport,
-  wrong: ReadSoFar["wrong"],
+  { wrong, counts }: Pick<ReadSoFar, "wrong" | "counts">,
   couldLook: boolean,
 ): CheckReport => {
   if (wrong.length === 0) return judged;
@@ -84,7 +88,7 @@ const withWrong = (
       ? [shownWords("switched-off-checks ✗: not judged, till what's above is put right")]
       : judged.lines),
   ];
-  return couldLook ? failing(lines, judged.counts) : unable(lines);
+  return couldLook ? failing(lines, countsInOrder([...judged.counts, ...counts])) : unable(lines);
 };
 
 export const switchedOffRun = async (
@@ -131,5 +135,5 @@ export const switchedOffRun = async (
   ];
   const couldLook =
     code.every(({ said }) => said.is === "read") && configs.every(({ exit }) => exit < 2);
-  return withWrong(judged, wrong, couldLook);
+  return withWrong(judged, { wrong, counts: configs.flatMap(({ counts }) => counts) }, couldLook);
 };

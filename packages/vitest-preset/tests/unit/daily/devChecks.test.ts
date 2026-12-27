@@ -27,7 +27,7 @@ describe("DEVCHECK-01: a check named in our code", () => {
   });
 });
 
-const CHECKS_YML = ".moon/tasks/checks.yml";
+const QUICK_YML = ".moon/tasks/quick.yml";
 
 describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
   it("agree", () => {
@@ -48,7 +48,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
   });
 
   it.each([
-    ["the tasks packages inherit", CHECKS_YML, "exclusions"],
+    ["the tasks packages inherit", QUICK_YML, "contract"],
     ["a package's own", "packages/dalbo/moon.yml", "test-tags"],
     ["the root's own", "moon.yml", "secrets-scan"],
   ])("don't where a name is changed in %s, said by both its names", (_name, file, name) => {
@@ -58,7 +58,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
   });
 
   it("don't where every script and moon file has a new name, and the list the old", () => {
-    const files = changed(CHECKS_YML, "\n  exclusions:\n", "\n  excluded:\n");
+    const files = changed("moon.yml", "\n  exclusions:\n", "\n  excluded:\n");
     const said = saidOf(changed("package.json", ":exclusions ", ":excluded ", files));
     for (const problem of [
       "script-names-no-check check excluded",

@@ -1,8 +1,10 @@
 import { nodePortsAt } from "dalbo-limits/node-ports";
+import { printReport, toolIn } from "dalbo-brands/print-report";
 import { brandNamesRun } from "#src/repo/brandNamesRun.ts";
 
-/** brand-names, `node packages/lint/bin/brandNames.ts [<root>]` (src/repo/brandNamesRun.ts). */
+/** brand-names, `node packages/lint/bin/brandNames.ts [<root>] [--json]` (src/repo/brandNamesRun.ts). */
 
-const report = brandNamesRun(process.argv.slice(2), nodePortsAt);
-for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.exit;
+await printReport(
+  { checker: "brand-names", measuredBy: [toolIn(new URL("../", import.meta.url), "oxc-parser")] },
+  (argv) => brandNamesRun(argv, nodePortsAt),
+);

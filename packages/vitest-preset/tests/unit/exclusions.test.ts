@@ -1,96 +1,165 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { APPROVALS_FILE, approvalsIn, approvalsSchema, checkExclusions } from "../../src/index.ts";
-import type { Approval } from "../../src/index.ts";
-import { tempFolder } from "../../src/inTests/tempFolders.ts";
+import { z } from "zod";
+import { APPROVALS_FILE, EXCLUSIONS_USAGE, exclusionsRun } from "#src/exclusions.ts";
+import { tempFolder } from "#src/inTests/tempFolders.ts";
 
-/** A file of a package, from its folder. */
-type PackageFile = Approval["file"];
-const fileOf = (path: unknown): PackageFile =>
-  approvalsSchema.shape.approved.element.shape.file.parse(path);
+/** coverage-exclusions-approved, over every package and the whole list at once (src/exclusions.ts). */
 
-/** A package folder with `exclusions` in its package.json and `files` under it. */
-const packageWith = (exclusions: readonly unknown[], files: readonly unknown[] = []) => {
+const ROW = {
+  package: "dalbo",
+  file: "src/spawn.ts",
+  reason: { kind: "starts-programs", tested: ["packages/dalbo/tests/integration/bin.test.ts"] },
+  approvedBy: 'devalbo, 2026-12-13: "yes"',
+};
+const BRANDS = "packages/brands/package.json";
+const ONE_LEFT_OUT = { of: "left-out", in: "packages/dalbo/src/spawn.ts", many: 1 };
+
+/** What's written over a repo's files: a text as it is, or what's in its JSON. */
+const overSchema = z.partialRecord(z.enum([BRANDS, APPROVALS_FILE]), z.unknown());
+
+/** A repo of two packages, `dalbo` leaving `leftOut` out, with those files, its list `rows`, and `more` written over it. */
+const repoWith = (
+  leftOut: readonly unknown[],
+  rows: readonly unknown[],
+  more: z.input<typeof overSchema> = {},
+) => {
   const root = tempFolder("exclusions-");
-  writeFileSync(
-    join(root, "package.json"),
-    JSON.stringify({ name: "dalbo", coverageMinimum: 100, coverageExclusions: exclusions }),
-  );
-  for (const file of files) {
-    mkdirSync(join(root, "src"), { recursive: true });
-    writeFileSync(join(root, fileOf(file)), "");
+  const files = {
+    [BRANDS]: { name: "dalbo-brands", coverageMinimum: 100 },
+    "packages/dalbo/package.json": {
+      name: "dalbo",
+      coverageMinimum: 100,
+      coverageExclusions: leftOut,
+    },
+    "packages/dalbo/src/spawn.ts": "",
+    [APPROVALS_FILE]: { approved: rows },
+    ...more,
+  };
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), typeof text === "string" ? text : JSON.stringify(text));
   }
   return root;
 };
 
-const approvalOf = (file: unknown, pkg = "dalbo"): Approval => {
-  const [approval] = approvalsSchema.parse({
-    approved: [
-      {
-        package: pkg,
-        file,
-        reason: {
-          kind: "starts-programs",
-          tested: ["packages/dalbo/tests/integration/bin.test.ts"],
-        },
-        approvedBy: 'devalbo, 2026-12-13: "yes"',
-      },
-    ],
-  }).approved;
-  if (approval === undefined) {
-    throw new Error("no approval made");
-  }
-  return approval;
-};
-
-describe("coverage-exclusions-approved", () => {
-  it("passes a package that leaves nothing out", () => {
-    expect(checkExclusions(packageWith([]), [])).toEqual({
-      lines: ["coverage-exclusions-approved ✓: dalbo, no exclusions"],
-      passed: true,
-    });
-  });
-
-  it("passes one whose every exclusion is approved, and counts them", () => {
-    const root = packageWith(["src/spawn.ts"], ["src/spawn.ts"]);
-    expect(checkExclusions(root, [approvalOf("src/spawn.ts")])).toEqual({
-      lines: ["coverage-exclusions-approved ✓: dalbo, 1 approved"],
-      passed: true,
-    });
-  });
-
-  it("refuses one left out with no approval", () => {
-    const report = checkExclusions(packageWith(["src/spawn.ts"], ["src/spawn.ts"]), []);
-    expect(report.passed).toBe(false);
-    expect(report.lines[0]).toMatch(/src\/spawn\.ts is left out of coverage with no approval/u);
-  });
-
-  it("refuses an approval for a file gone, or no longer left out", () => {
-    expect(checkExclusions(packageWith(["src/gone.ts"]), [approvalOf("src/gone.ts")]).passed).toBe(
-      false,
+describe("coverage-exclusions-approved, passing", () => {
+  it("passes packages that leave nothing out, with no list there or an empty one", () => {
+    // Arrange
+    const none = tempFolder("exclusions-");
+    mkdirSync(join(none, "packages", "brands"), { recursive: true });
+    writeFileSync(
+      join(none, "packages", "brands", "package.json"),
+      JSON.stringify({ name: "dalbo-brands", coverageMinimum: 100 }),
     );
-    const report = checkExclusions(packageWith([], ["src/spawn.ts"]), [approvalOf("src/spawn.ts")]);
-    expect(report.lines[0]).toMatch(/isn't there or isn't left out/u);
+
+    // Act
+    const reports = [none, repoWith([], [])].map((root) => exclusionsRun([root]));
+
+    // Assert
+    expect(reports).toStrictEqual(
+      [1, 2].map((many) => ({
+        exit: 0,
+        counts: [],
+        lines: [`coverage-exclusions-approved ✓: ${String(many)} packages, no exclusions`],
+      })),
+    );
   });
 
-  it("ignores another package's approvals", () => {
-    const other = approvalOf("src/spawn.ts", "dalbo-brands");
-    expect(checkExclusions(packageWith([]), [other]).passed).toBe(true);
+  it("passes one whose every exclusion has its row, and counts it all the same", () => {
+    // Act
+    const report = exclusionsRun([repoWith([ROW.file], [ROW])]);
+
+    // Assert
+    expect(report).toStrictEqual({
+      exit: 0,
+      counts: [{ ...ONE_LEFT_OUT, needsApproval: true }],
+      lines: ["coverage-exclusions-approved ✓: 2 packages, 1 approved"],
+    });
+  });
+
+  it("looks where it's run from, given no root", () => {
+    // Act
+    const { lines } = exclusionsRun([]);
+
+    // Assert
+    expect(lines).toStrictEqual(["✗ no package is there: not judged"]);
   });
 });
 
-describe("the approvals file", () => {
-  it("is none when it isn't there", () => {
-    expect(approvalsIn(tempFolder("approvals-"))).toEqual([]);
+const STALE = `✗ dalbo: src/spawn.ts is approved, and isn't there or isn't left out: take its row out`;
+const REFUSED = [
+  {
+    what: "one left out with no row",
+    root: () => repoWith([ROW.file], []),
+    line: `✗ dalbo: src/spawn.ts is left out of coverage with no approval in ${APPROVALS_FILE}`,
+  },
+  {
+    what: "one with a row for another file",
+    root: () => repoWith([ROW.file], [ROW, { ...ROW, file: "src/other.ts" }]),
+    line: STALE.replace("spawn", "other"),
+  },
+  { what: "a row for a file no longer left out", root: () => repoWith([], [ROW]), line: STALE },
+  {
+    what: "a row for a file that's gone",
+    root: () => repoWith(["src/gone.ts"], [{ ...ROW, file: "src/gone.ts" }]),
+    line: STALE.replace("spawn", "gone"),
+  },
+  {
+    what: "a row for a package that isn't there",
+    root: () => repoWith([], [{ ...ROW, package: "dalbo-gone" }]),
+    line: `✗ ${APPROVALS_FILE} approves src/spawn.ts of dalbo-gone, and no package has that name: take its row out`,
+  },
+];
+
+describe("coverage-exclusions-approved, refusing", () => {
+  it.each(REFUSED)("refuses $what, saying what to do", ({ root, line }) => {
+    // Act
+    const { exit, lines } = exclusionsRun([root()]);
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(lines).toStrictEqual([line, "coverage-exclusions-approved ✗: 1 refused, of 2 packages"]);
   });
 
-  it("is read by its schema when it is", () => {
-    const root = tempFolder("approvals-");
-    writeFileSync(
-      join(root, APPROVALS_FILE),
-      JSON.stringify({ approved: [approvalOf("src/a.ts")] }),
-    );
-    expect(approvalsIn(root)).toEqual([approvalOf("src/a.ts")]);
+  it("takes no row of another package's for one left out", () => {
+    // Act
+    const { lines } = exclusionsRun([repoWith([ROW.file], [{ ...ROW, package: "dalbo-brands" }])]);
+
+    // Assert
+    expect(lines).toHaveLength(3);
+  });
+});
+
+describe("coverage-exclusions-approved, refusing to judge", () => {
+  it.each([
+    { what: "a list that isn't JSON", more: { [APPROVALS_FILE]: "{" }, says: APPROVALS_FILE },
+    {
+      what: "a row with nobody's words",
+      more: { [APPROVALS_FILE]: { approved: [{}] } },
+      says: "approvedBy",
+    },
+    {
+      what: "a package.json that isn't JSON",
+      more: { [BRANDS]: "{" },
+      says: BRANDS,
+    },
+  ])("exits 2 for $what", ({ more, says }) => {
+    // Act
+    const { exit, lines } = exclusionsRun([repoWith([], [], more)]);
+
+    // Assert
+    expect(exit).toBe(2);
+    expect(lines.join("\n")).toContain(says);
+    expect(lines.join("\n")).toContain("not judged");
+  });
+
+  it("gives its usage for more than one root", () => {
+    // Act
+    const report = exclusionsRun([".", "more"]);
+
+    // Assert
+    expect(report).toStrictEqual({ exit: 2, counts: [], lines: [EXCLUSIONS_USAGE] });
   });
 });

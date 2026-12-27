@@ -1,4 +1,4 @@
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { countsOf, type FoundIn, type ShownWords, shownWords } from "dalbo-brands";
 import {
   type CheckReport,
   failing,
@@ -13,6 +13,11 @@ import type { SourceFile } from "./closedSetLists.ts";
 /** The words a check is given after its own file. */
 export type Argv = Readonly<NodeJS.Process["argv"]>;
 
+/** One thing wrong in a file: what it's counted as, and what's said of it. */
+export interface Fault extends Pick<FoundIn, "of"> {
+  readonly said: ShownWords;
+}
+
 /** A check over the syntax tree of some of a repo's files (slice-031h2, Design 7): it names what's wrong in each, and what to do. */
 export interface SyntaxCheck {
   readonly name: ShownWords;
@@ -20,15 +25,22 @@ export interface SyntaxCheck {
   /** Which of git's files it reads. */
   readonly reads: (path: SourceFile["path"]) => boolean;
   /** What's wrong in one, a line each. */
-  readonly faultsIn: (program: Program, path: SourceFile["path"]) => readonly ShownWords[];
+  readonly faultsIn: (program: Program, path: SourceFile["path"]) => readonly Fault[];
   readonly toDo: ShownWords;
 }
 
 const judgedIn = ({ faultsIn }: SyntaxCheck, { path, text }: SourceFile) => {
   const { program, errors } = parseSync(path, text);
   const read = errors.length === 0;
-  const faults = read ? faultsIn(program, path) : [shownWords("it couldn't be read as TypeScript")];
-  return { read, lines: faults.map((fault) => shownWords(`✗ ${path}: ${fault}`)) };
+  const faults = read ? faultsIn(program, path) : [];
+  const said = read
+    ? faults.map((fault) => fault.said)
+    : [shownWords("it couldn't be read as TypeScript")];
+  return {
+    read,
+    found: faults.map(({ of }) => ({ of, in: path })),
+    lines: said.map((words) => shownWords(`✗ ${path}: ${words}`)),
+  };
 };
 
 /** `check` over the repo at `argv`'s one word, or here. A run that read no file fails: it judged nothing. */
@@ -53,6 +65,12 @@ export const syntaxCheckRun = (check: SyntaxCheck, argv: Argv, portsAt: PortsAt)
   ];
   if (judged.some(({ read }) => !read)) return unable(said);
   return faults.length > 0
-    ? failing(said)
-    : passing(shownWords(`${check.name} ✓: ${String(files.length)} files`));
+    ? failing(
+        said,
+        countsOf(
+          judged.flatMap(({ found }) => found),
+          false,
+        ),
+      )
+    : passing(shownWords(`${check.name} ✓: ${String(files.length)} files`), []);
 };

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { switchedOffRun } from "../src/switchedOff/command.ts";
 import type { ConfigAt } from "../src/switchedOff/command.ts";
 import { nodePortsAt } from "./nodePorts.ts";
-import { printReport, toolIn } from "./printReport.ts";
+import { printReport, toolIn } from "dalbo-brands/print-report";
 
 /** switched-off-checks, `node packages/limits/bin/switchedOff.ts [<root>] [--json]` (src/switchedOff/). */
 

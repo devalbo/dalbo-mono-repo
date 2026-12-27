@@ -1,0 +1,48 @@
+import { checkResultSchema } from "dalbo-brands";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { CHECKERS } from "#src/checkers/checkers.ts";
+import { ranOver, smallRepo, type SmallRepo } from "#tests/helpers/smallRepo.ts";
+
+/**
+ * Every checker of the one list, by its real program, over a small repo with something for each to find (slice-023h, Design 6): what it
+ * prints with `--json` is the one shape, whichever checker it is, and its exit is what it is without.
+ */
+
+/** Each starts a program. */
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS, hookTimeout: PROGRAM_LIMIT_MS });
+
+const made = new Map<"repo", SmallRepo>();
+const repo = () => made.get("repo") ?? smallRepo();
+beforeAll(() => {
+  made.set("repo", smallRepo());
+});
+
+describe("each checker of ours", () => {
+  it.concurrent.each(CHECKERS)("$checker prints what it counted with --json", async (checker) => {
+    // Act
+    const { exit, stdout, stderr } = await ranOver(repo(), checker, "--json");
+
+    // Assert
+    expect(exit, stderr).toMatch(/^[01]$/u);
+    const result = checkResultSchema.parse(JSON.parse(stdout));
+    expect(result.checker).toBe(checker.checker);
+    expect(result.passed).toBe(exit === "0");
+    expect(result.readFrom).toStrictEqual({ kind: "commit" });
+    expect(result.counts.length).toBeGreaterThan(0);
+    const pairs = result.counts.map((count) => JSON.stringify([count.of, count.in]));
+    expect(new Set(pairs).size).toBe(pairs.length);
+  });
+
+  it.concurrent.each(CHECKERS)("$checker ends the same without it", async (checker) => {
+    // Act
+    const [plain, typed] = await Promise.all([
+      ranOver(repo(), checker),
+      ranOver(repo(), checker, "--json"),
+    ]);
+
+    // Assert
+    expect(plain.exit).toBe(typed.exit);
+    expect(plain.stdout).not.toContain('"format":1');
+  });
+});

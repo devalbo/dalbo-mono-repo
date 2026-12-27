@@ -4,7 +4,7 @@ import { nakedTypesRun } from "../src/nakedTypes/command.ts";
 import type { LintAt } from "../src/nakedTypes/command.ts";
 import { lintOutputSchema } from "../src/nakedTypes/naked.contract.ts";
 import { nodePortsAt } from "./nodePorts.ts";
-import { printReport, toolIn } from "./printReport.ts";
+import { printReport, toolIn } from "dalbo-brands/print-report";
 
 /** naked-types, `node packages/limits/bin/nakedTypes.ts [<root>] [--json]` (src/nakedTypes/). */
 

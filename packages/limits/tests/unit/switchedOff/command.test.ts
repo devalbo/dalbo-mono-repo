@@ -181,11 +181,12 @@ describe("the lint's categories", () => {
     };
 
     // Act
-    const { exit, lines } = await run(REPO, configs);
+    const { exit, lines, counts } = await run(REPO, configs);
 
     // Assert
     expect(exit).toBe(1);
     expect(lines[0]).toContain("pedantic is at warn");
+    expect(counts.map((count) => count.of)).toContain("category-lowered/pedantic");
     expect(lines.at(-1)).toContain("switched-off-checks ✗");
   });
 

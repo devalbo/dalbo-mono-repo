@@ -98,7 +98,11 @@ describe("doc-links, judging", () => {
     // Assert
     expect(report).toStrictEqual({
       exit: 1,
-      counts: [],
+      counts: [
+        { of: "no-such-heading", in: "docs/plan.md", many: 1, needsApproval: false },
+        { of: "not-answered", in: "docs/plan.md", many: 2, needsApproval: false },
+        { of: "not-there", in: "docs/plan.md", many: 1, needsApproval: false },
+      ],
       lines: [
         "✗ docs/plan.md: docs/gone.md: not there",
         "✗ docs/plan.md: README.md#gone: no such heading in it",
@@ -121,6 +125,9 @@ describe("doc-links, a doc not got", () => {
 
     // Assert
     expect(report.lines[0]).toBe("✗ a doc itself: docs/plan.md: not there");
+    expect(report.counts).toStrictEqual([
+      { of: "not-there", in: "docs/plan.md", many: 1, needsApproval: false },
+    ]);
   });
 });
 

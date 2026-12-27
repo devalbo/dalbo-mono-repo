@@ -35,14 +35,21 @@ describe("closed-sets-spelled-once", () => {
     // Assert
     expect(report).toStrictEqual({
       exit: 1,
-      counts: [],
+      counts: ["packages/ids/src/sides.ts", "packages/room/src/deep/seats.ts"].map((file) => ({
+        of: '["first","second"]',
+        in: file,
+        many: 1,
+        needsApproval: false,
+      })),
       lines: [
         '✗ ["first","second"]: packages/ids/src/sides.ts:1, packages/room/src/deep/seats.ts:1',
         "closed-sets-spelled-once ✗: 1 spelled out more than once: keep one and take the others from it, or, for a set that only happens to match, say `distinct set: <why>` in a comment above it",
       ],
     });
   });
+});
 
+describe("closed-sets-spelled-once, what it reads", () => {
   it("reads source alone: a test, a declaration file and the archive may write a set again", () => {
     // Arrange
     const repo = repoOf({

@@ -1,6 +1,6 @@
 /** From bfg-mono-repo's tooling/scripts/src/docs/docLinks.ts at 7ce6e0de0. */
-import { defaultBranded, shownWords } from "dalbo-brands";
-import type { Inferred, ShownWords } from "dalbo-brands";
+import { countsOf, defaultBranded, shownWords } from "dalbo-brands";
+import type { FoundIn, Inferred, ShownWords } from "dalbo-brands";
 import { failing, folderPathSchema, passing, unable } from "dalbo-limits";
 import type { CheckReport, FolderPath, PortsAt, RepoPath } from "dalbo-limits";
 import { z } from "zod";
@@ -11,7 +11,9 @@ import { z } from "zod";
  * those git lists, tracked or new: an ignored one is someone's own copy.
  */
 
-export const DOC_LINKS_USAGE = shownWords("usage: node packages/lint/bin/docLinks.ts [<root>]");
+export const DOC_LINKS_USAGE = shownWords(
+  "usage: node packages/lint/bin/docLinks.ts [<root>] [--json]",
+);
 
 /** Docs whose links aren't held to: each what it's by, and why. */
 export const LEFT_OUT = [
@@ -81,7 +83,7 @@ const placesIn = (paths: readonly RepoPath[]): ReadonlySet<unknown> =>
   ]);
 
 /** A link's own path: no heading, no folder's last stroke, and its `%20`s as they're named on disk. */
-const pathOf = ({ url }: Link): unknown => {
+const pathOf = (url: Link["url"]) => {
   const path = url.replace(/[#?].*$/u, "").replace(/\/$/u, "");
   try {
     return decodeURIComponent(path);
@@ -91,13 +93,21 @@ const pathOf = ({ url }: Link): unknown => {
 };
 
 /** What's wrong with a broken link: its file answers and its heading isn't in it, it isn't there, or it can't be told. */
-const wrongWith = ({ state, status }: Link): ShownWords => {
+const wrongWith = ({
+  state,
+  status,
+}: Link): Pick<FoundIn, "of"> & { readonly said: ShownWords } => {
   if (state === "OK")
-    return shownWords("git has nothing of that name: look at its case, or it's ignored");
-  if (status === 200) return shownWords("no such heading in it");
-  return shownWords(
-    status === 404 ? "not there" : `linkinator got ${String(status ?? "no answer")} for it`,
-  );
+    return {
+      of: "not-in-git",
+      said: shownWords("git has nothing of that name: look at its case, or it's ignored"),
+    };
+  if (status === 200) return { of: "no-such-heading", said: shownWords("no such heading in it") };
+  if (status === 404) return { of: "not-there", said: shownWords("not there") };
+  return {
+    of: "not-answered",
+    said: shownWords(`linkinator got ${String(status ?? "no answer")} for it`),
+  };
 };
 
 /**
@@ -118,22 +128,29 @@ const judged = (
       ),
     ]);
   const broken = links.filter(
-    (link) => link.state === "BROKEN" || (link.state === "OK" && !places.has(pathOf(link))),
+    (link) => link.state === "BROKEN" || (link.state === "OK" && !places.has(pathOf(link.url))),
   );
   return broken.length === 0
     ? passing(
         shownWords(
           `doc-links ✓: ${String(docs.length)} docs, each link to a file or heading that's there`,
         ),
+        [],
       )
-    : failing([
-        ...broken.map((link) =>
-          shownWords(`✗ ${link.parent ?? "a doc itself"}: ${link.url}: ${wrongWith(link)}`),
+    : failing(
+        [
+          ...broken.map((link) =>
+            shownWords(`✗ ${link.parent ?? "a doc itself"}: ${link.url}: ${wrongWith(link).said}`),
+          ),
+          shownWords(
+            `doc-links ✗: ${String(broken.length)} broken: point each at where it went, or take it out`,
+          ),
+        ],
+        countsOf(
+          broken.map((link) => ({ of: wrongWith(link).of, in: pathOf(link.parent ?? link.url) })),
+          false,
         ),
-        shownWords(
-          `doc-links ✗: ${String(broken.length)} broken: point each at where it went, or take it out`,
-        ),
-      ]);
+      );
 };
 
 export const docLinksRun = (

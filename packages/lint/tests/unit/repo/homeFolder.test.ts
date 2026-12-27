@@ -11,6 +11,8 @@ const LAST = "one-way-to-home ✗: 1 found: go through dalbo-shared-dalbo-folder
 
 const ASKS = "asks Node for the home folder";
 const NAMES = "names dalbo's folder there:";
+/** What a fault is counted as: a fixed word, so never the path it found. */
+const COUNTED = new Map([[ASKS, "asks-for-home"]]);
 
 const REFUSED = [
   ["the home folder imported", 'import { homedir } from "node:os";', ASKS],
@@ -34,7 +36,14 @@ describe("one-way-to-home", () => {
     // Assert
     expect(report).toStrictEqual({
       exit: 1,
-      counts: [],
+      counts: [
+        {
+          of: COUNTED.get(fault) ?? "names-the-folder",
+          in: ELSEWHERE,
+          many: 1,
+          needsApproval: false,
+        },
+      ],
       lines: [`✗ ${ELSEWHERE}: ${fault}`, LAST],
     });
   });
@@ -73,7 +82,7 @@ describe("what one-way-to-home says", () => {
     const text = `const a = "${FOLDER}";\nconst b = os.homedir();\nconst c = "${FOLDER}";`;
 
     // Act
-    const { lines } = homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
+    const { counts, lines } = homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
 
     // Assert
     expect(lines.slice(0, 3)).toStrictEqual(
@@ -81,12 +90,21 @@ describe("what one-way-to-home says", () => {
         (fault) => `✗ ${ELSEWHERE}: ${fault}`,
       ),
     );
+    expect(counts.map(({ of, many }) => [of, many])).toStrictEqual([
+      ["asks-for-home", 1],
+      ["names-the-folder", 2],
+    ]);
   });
 });
 
 describe("a run that can't judge", () => {
   it.each([
-    ["two folders given", ["a", "b"], {}, "usage: node packages/lint/bin/homeFolder.ts [<root>]"],
+    [
+      "two folders given",
+      ["a", "b"],
+      {},
+      "usage: node packages/lint/bin/homeFolder.ts [<root>] [--json]",
+    ],
     ["no file to read", [], { "README.md": "" }, "✗ one-way-to-home: no file to read: not judged"],
     [
       "a file gone since git listed it",

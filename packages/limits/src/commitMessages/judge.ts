@@ -45,5 +45,6 @@ export const messagesJudged: MessagesJudged = (commits) => {
         ? "commit-messages ✓: none to read: HEAD has no commit that main hasn't, or on main, origin/main"
         : `commit-messages ✓: ${String(commits.length)} read, each one line`,
     ),
+    [],
   );
 };
