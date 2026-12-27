@@ -161,7 +161,9 @@ describe("renderSlices: a plan changed, a slice merged", () => {
       "\n      set its state to landed-on-parent: pnpm dalbo slice set slice-003a --state landed-on-parent",
     );
   });
+});
 
+describe("renderSlices: what to do, and what's wrong, as they're written", () => {
   it("puts slices' own --author in the command, and none when DALBO_AUTHOR named it (002a2, Design 2)", () => {
     const merged = view({ kind: "merged" });
     expect(renderSlices([merged], plain, say)).toMatch(/--state landed-on-main$/u);

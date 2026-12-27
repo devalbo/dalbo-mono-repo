@@ -73,7 +73,9 @@ describe("the catalog held to the code, the other way (slice-016a, Done when 2)"
       "cmd: its arguments, their words, needed and many, aren't the catalog's",
     ]);
   });
+});
 
+describe("a catalog that isn't valid (slice-016a, Done when 2)", () => {
   it("refuses a catalog that isn't valid at load, saying where", () => {
     expect(() => catalogFrom({ ...CATALOG, everyCommand: ["nothing"] })).toThrow(CatalogInvalid);
     expect(() => catalogFrom({ ...CATALOG, everyCommand: ["nothing"] })).toThrow(

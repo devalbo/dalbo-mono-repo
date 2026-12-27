@@ -68,7 +68,9 @@ describe("a feature's scenarios", () => {
     const tests = await small.ran([`features/small.feature:${lineOf(words)}`]);
     expect(passedIn(tests)).toEqual(titles);
   });
+});
 
+describe("a feature's scenarios, by a Rule's line or an Outline's", () => {
   it("are all a Rule's by the Rule's own line, and never by another's", async () => {
     const tests = await small.ran([`features/small.feature:${lineOf("Rule: a rule")}`]);
     expect(passedIn(tests)).toEqual([

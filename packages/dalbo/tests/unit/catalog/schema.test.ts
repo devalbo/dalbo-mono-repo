@@ -109,6 +109,11 @@ const ARGUMENT = {
   needed: true,
 };
 const RELAY = { option: "relay", needed: false };
+const OPTION: Pick<OptionInput, "kind" | "line" | "mark"> = {
+  kind: "an agent",
+  line: "x",
+  mark: "safe",
+};
 const BUILT = { line: "x", concept: "Slices", contract: "x.feature" };
 
 describe("the command catalog's schema (slice-016a, Design 1)", () => {
@@ -136,13 +141,7 @@ describe("the command catalog's schema (slice-016a, Design 1)", () => {
     expect(refused((c) => ({ ...c, options: 5 }))).toEqual([
       "options: Invalid input: expected array, received number",
     ]);
-    const broken: OptionInput = {
-      id: "a",
-      word: "--a",
-      kind: "a",
-      line: "two\nlines",
-      mark: "safe",
-    };
+    const broken = { ...OPTION, id: "a", word: "--a", line: "two\nlines" };
     expect(refused(added("options", broken))).toEqual([
       "options[2].line: a line of the catalog is one line",
     ]);
@@ -151,13 +150,7 @@ describe("the command catalog's schema (slice-016a, Design 1)", () => {
 
 describe("the catalog's options, each once and marked whole (slice-016's Design 2)", () => {
   it("an option, or its word, given twice", () => {
-    const again: OptionInput = {
-      id: "author",
-      word: "--by",
-      kind: "an agent",
-      line: "x",
-      mark: "safe",
-    };
+    const again = { ...OPTION, id: "author", word: "--by" };
     expect(refused(added("options", again))).toEqual([
       "options[2]: the option author is given twice",
     ]);

@@ -125,7 +125,7 @@ describe(
 );
 
 describe(
-  "a compile cache that can't be used, or that eight fill at once",
+  "a compile cache that can't be used",
   { timeout: PROGRAM_LIMIT_MS, tags: ["slice:031c"] },
   () => {
     it(
@@ -148,7 +148,13 @@ describe(
         expect(await dalboAt(other.bin, workspace, ["help"])).toEqual(without);
       },
     );
+  },
+);
 
+describe(
+  "a compile cache that eight fill at once",
+  { timeout: PROGRAM_LIMIT_MS, tags: ["slice:031c"] },
+  () => {
     it(
       "prints the same from eight at once, the cache empty",
       { tags: ["test-id:I-CACHE-4"] },
@@ -167,7 +173,7 @@ describe(
 );
 
 describe(
-  "what's run and said with a compile cache",
+  "what's run with a compile cache",
   { timeout: PROGRAM_LIMIT_MS, tags: ["slice:031c"] },
   () => {
     it(
@@ -189,7 +195,13 @@ describe(
         expect(edited.stdout).not.toContain("a piece of work");
       },
     );
+  },
+);
 
+describe(
+  "what's said of a compile cache, and where it is",
+  { timeout: PROGRAM_LIMIT_MS, tags: ["slice:031c"] },
+  () => {
     it("is said with the timings, on or off", { tags: ["test-id:I-CACHE-6"] }, async () => {
       const copy = await copyOfDalbo();
       const workspace = await freshWorkspace();

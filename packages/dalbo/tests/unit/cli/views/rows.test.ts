@@ -124,18 +124,18 @@ describe("a part whose parent isn't shown", () => {
   });
 });
 
-describe("those that have ended", () => {
-  const facts = factsOf(
-    { slice: "slice-001", state: "dropped", added: 5 },
-    { slice: "slice-002", state: "landed-on-main", added: 4 },
-    { slice: "slice-003", state: "backlog" },
-    { slice: "slice-004", state: "landed-on-main" },
-    { slice: "slice-004a", parent: "slice-004", state: "building" },
-    { slice: "slice-004.verification", parent: "slice-004", state: "landed-on-parent" },
-  );
+const ENDED = factsOf(
+  { slice: "slice-001", state: "dropped", added: 5 },
+  { slice: "slice-002", state: "landed-on-main", added: 4 },
+  { slice: "slice-003", state: "backlog" },
+  { slice: "slice-004", state: "landed-on-main" },
+  { slice: "slice-004a", parent: "slice-004", state: "building" },
+  { slice: "slice-004.verification", parent: "slice-004", state: "landed-on-parent" },
+);
 
+describe("those that have ended", () => {
   it("come after the open with --all, in one group; one with an open part is where that part is", () => {
-    expect(shown(roadmapRowsOf(facts, askedOf({ all: true })))).toEqual([
+    expect(shown(roadmapRowsOf(ENDED, askedOf({ all: true })))).toStrictEqual([
       "slice-004",
       "  slice-004a",
       "  slice-004.verification",
@@ -158,13 +158,13 @@ describe("those that have ended", () => {
   });
 
   it("need no --all where their state is asked for, but a purpose's part does", () => {
-    expect(shown(roadmapRowsOf(facts, askedOf({ state: "landed-on-main" })))).toEqual([
+    expect(shown(roadmapRowsOf(ENDED, askedOf({ state: "landed-on-main" })))).toStrictEqual([
       "slice-004",
       "slice-002",
     ]);
     const parts = { state: "landed-on-parent" };
-    expect(roadmapRowsOf(facts, askedOf(parts))).toEqual([]);
-    expect(shown(roadmapRowsOf(facts, askedOf({ ...parts, all: true })))).toEqual([
+    expect(roadmapRowsOf(ENDED, askedOf(parts))).toStrictEqual([]);
+    expect(shown(roadmapRowsOf(ENDED, askedOf({ ...parts, all: true })))).toStrictEqual([
       "slice-004.verification",
     ]);
   });

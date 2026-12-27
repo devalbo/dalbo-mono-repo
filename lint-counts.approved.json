@@ -1481,7 +1481,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1540
+      "most": 1538
     },
     {
       "rule": "flow/await-stands-alone",
@@ -3131,7 +3131,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 604
+      "most": 602
     },
     {
       "rule": "vitest/prefer-expect-resolves",
@@ -3191,7 +3191,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1558
+      "most": 1551
     },
     {
       "rule": "vitest/prefer-strict-equal",

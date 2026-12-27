@@ -15,6 +15,12 @@ const ADD = [
   "devalbo",
 ];
 
+const ASSIGN = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
+const LINES = [
+  "slice-001  building  clanker-d-albo-1  promote the minimum from the archive",
+  "slice-002  -  -  promote the minimum from the archive",
+].join("\n");
+
 /** `slice set slice-001 --state <state>`, as devalbo. */
 const setTo = (state: SliceState) => [
   "slice",
@@ -41,26 +47,20 @@ describe("dalbo's command line: validation's commands", () => {
     const none = await cli(fake, "slices");
     const first = await cli(fake, ...ADD);
     const second = await cli(fake, ...ADD);
-    const assign = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
-    const assigned = await cli(fake, ...assign);
-    const set = ["slice", "set", "slice-001", "--state", "building", "--author", "devalbo"];
-    const moved = await cli(fake, ...set);
+    const assigned = await cli(fake, ...ASSIGN);
+    const moved = await cli(fake, ...setTo("building"));
+    const listed = await cli(fake, "slices");
+    const listedAs = await cli(fake, "slices", "--author", "devalbo");
     expect([first, second, assigned, moved].map(({ printed }) => printed[0])).toStrictEqual([
       expect.stringMatching(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu$/u),
       expect.stringMatching(/^dalbo: slice-002 added /u),
       expect.stringMatching(/^dalbo: slice-001 assigned [\w-]{8} to sqlite and evolu$/u),
       expect.stringMatching(/^dalbo: slice-001 set /u),
     ]);
-    const lines = [
-      "slice-001  building  clanker-d-albo-1  promote the minimum from the archive",
-      "slice-002  -  -  promote the minimum from the archive",
-    ].join("\n");
-    const listed = await cli(fake, "slices");
-    const listedAs = await cli(fake, "slices", "--author", "devalbo");
     expect([none, listed, listedAs]).toStrictEqual([
       { code: 0, printed: ["dalbo: no slices"] },
-      { code: 0, printed: [lines] },
-      { code: 0, printed: [lines] },
+      { code: 0, printed: [LINES] },
+      { code: 0, printed: [LINES] },
     ]);
     const unnamed = workspace({ author: undefined });
     expect(await cli(unnamed, "slice", "set", "slice-001", "--state", "building")).toEqual({
@@ -131,14 +131,15 @@ describe("dalbo's command line: what slices shows", () => {
       "dalbo: no slices",
     ]);
   });
+});
 
+describe("dalbo's command line: the same said twice", () => {
   it("says when a store had the fact already", async () => {
     // One clock reading, so the same assignment again is the same fact.
     const fake = fakeContext({ files: workspaceFiles() });
     await cli(fake, ...ADD);
-    const assign = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
-    await cli(fake, ...assign);
-    expect((await cli(fake, ...assign)).printed[0]).toMatch(/ \(already there\)$/u);
+    await cli(fake, ...ASSIGN);
+    expect((await cli(fake, ...ASSIGN)).printed[0]).toMatch(/ \(already there\)$/u);
   });
 });
 
@@ -189,7 +190,9 @@ describe("dalbo's command line: refusals", () => {
     expect(badAuthor.printed[0]).toMatch(/^dalbo: .*Not An Agent.*an agent is lowercase letters/su);
     expect((await cli(fake, "slices", "--state", "done")).code).toBe(2);
   });
+});
 
+describe("dalbo's command line: relay", () => {
   it("serves the relay until stopped, on the port asked, and refuses one that isn't", async () => {
     const fake = workspace();
     expect(await cli(fake, "relay")).toEqual({

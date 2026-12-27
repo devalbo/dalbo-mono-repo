@@ -75,7 +75,9 @@ describe("dalbo's command line: slice start", () => {
     );
     expect(again.printed[0]).toMatch(/^dalbo: SLICE_STARTED: slice-001 started already/u);
   });
+});
 
+describe("dalbo's command line: slices, after a start", () => {
   it("is followed by slices saying the branch isn't made, and asking for the commands again", async () => {
     const { fake } = await startedOne();
     expect((await cli(fake, "slices")).printed).toEqual([

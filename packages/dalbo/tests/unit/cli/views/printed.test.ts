@@ -124,7 +124,9 @@ describe("--show-grid", () => {
     const wide = roadmapPrinted(short, "short", "table", across(900)).split("\n");
     expect(wide[5]).toContain(`${LONG} │`);
   });
+});
 
+describe("--show-grid, what it cuts and what it doesn't", () => {
   it("drops an emoji the cut falls inside, its lines as wide as they were (cl-rp1/473#1)", () => {
     const facts = factsOf({
       slice: "slice-001",
