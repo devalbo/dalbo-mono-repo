@@ -30,10 +30,15 @@ const secretOf = (random: Random, kind: SecretKind): Made & { readonly secret: P
 describe.each(SECRET_KINDS)("slice-022c, Design 1: %s, made from its shape", (kind) => {
   it("is never kept at or past its threshold, and kept whole below it, its neighbours kept", () => {
     generated(CASES, (random) => {
+      // Arrange
       const made = KINDS[kind](random);
       const [before, after] = [words(random), words(random)];
       const line = `${before} ${made.text} ${after}`;
+
+      // Act
       const scrubbed = scrubText(line);
+
+      // Assert
       if (made.secret === null) {
         expect(scrubbed, made.made).toBe(line);
         return;
@@ -48,27 +53,38 @@ describe.each(SECRET_KINDS)("slice-022c, Design 1: %s, made from its shape", (ki
 describe("slice-022c, Design 1: near-misses and several at once", () => {
   it("keeps a near-miss among ordinary words whole", () => {
     generated(CASES, (random) => {
+      // Arrange
       const line = `${words(random)} ${pick(random, NEAR_MISSES)(random)} ${words(random)}`;
+
+      // Act, Assert
       expect(scrubText(line)).toBe(line);
     });
   });
 
   it("keeps none of two or three secrets in a line", () => {
     generated(CASES, (random) => {
+      // Arrange
       const secrets = Array.from({ length: 2 + random.below(2) }, () =>
         secretOf(random, pick(random, SECRET_KINDS)),
       );
       const line = secrets.map((one) => `${words(random)} ${one.text}`).join(" ");
+
+      // Act
       const scrubbed = scrubText(line);
+
+      // Assert
       for (const one of secrets) expect(scrubbed, `${one.made}: ${line}`).not.toContain(one.secret);
     });
   });
 
   it("keeps none of a token or relay against a closing quote or backtick", () => {
     generated(CASES, (random) => {
+      // Arrange
       const one = secretOf(random, pick<SecretKind>(random, ["a token", "a relay address"]));
       const quote = pick(random, ['"', "'", "`"]);
       const line = `${words(random)} ${quote}${one.text}${quote} ${words(random)}`;
+
+      // Act, Assert
       expect(scrubText(line), `${one.made}: ${line}`).not.toContain(one.secret);
     });
   });

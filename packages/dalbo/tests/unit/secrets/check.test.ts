@@ -45,7 +45,13 @@ const pendingLine = (fields: Fields, missing: readonly HeldStore[] | null = null
 
 describe("the check over an export (Design 4)", () => {
   it("counts the rows by kind and, with nothing to change, exits 0", async () => {
-    const checked = checkOf(await exportOf(), [], []);
+    // Arrange
+    const zip = await exportOf();
+
+    // Act
+    const checked = checkOf(zip, [], []);
+
+    // Assert
     expect(checked).toEqual({
       is: "read",
       lines: ["rows read, by kind:", "  commandRan: 1", "nothing it would change"],
@@ -55,6 +61,7 @@ describe("the check over an export (Design 4)", () => {
   });
 
   it("names each row it would change by kind, id and field, never what's in it, and exits 1", async () => {
+    // Arrange
     const zip = await exportedOf([
       ran({
         commandTyped: `dalbo slices --relay ${SECRET}`,
@@ -68,7 +75,11 @@ describe("the check over an export (Design 4)", () => {
       kept("runEnded", { errorMessage: null }),
       kept("repoNamed"),
     ]);
+
+    // Act
     const checked = checkOf(zip, [], []);
+
+    // Assert
     expect(exitOf(checked)).toBe(1);
     const shown = checked.is === "read" ? checked.lines : [];
     expect(shown.join("\n")).not.toContain("a-secret");
@@ -82,14 +93,20 @@ describe("the check over an export (Design 4)", () => {
 
 describe("an export the check refuses (Design 4; C3)", () => {
   it("refuses an export with no row, whatever else is given, and one it can't read (C3)", async () => {
-    const empty = checkOf(await exportedOf([]), [], [file("/m/msg-1.md", "a line")]);
+    // Arrange
+    const none = await exportedOf([]);
+    const strange = await zipWith({ ...textsOf(await exportOf()), "other.csv": "x\r\n" });
+
+    // Act
+    const empty = checkOf(none, [], [file("/m/msg-1.md", "a line")]);
+
+    // Assert
     expect(empty).toEqual({
       is: "refused",
       why: "the export has no row, so nothing was looked at",
     });
     expect(exitOf(empty)).toBe(2);
     expect(checkOf(new Uint8Array([1, 2]), [], [])).toMatchObject({ is: "refused" });
-    const strange = await zipWith({ ...textsOf(await exportOf()), "other.csv": "x\r\n" });
     expect(checkOf(strange, [], [])).toMatchObject({
       is: "refused",
       why: "the export can't be read: other.csv isn't a kind of dalbo's facts",
@@ -97,8 +114,10 @@ describe("an export the check refuses (Design 4; C3)", () => {
   });
 });
 
-describe("the check over pending files and text files (Design 4; C3)", () => {
+describe("the check over pending files (Design 4; C3)", () => {
   it("names a pending row it would change by file, line and field; an empty one counts 0", async () => {
+    // Arrange
+    const zip = await exportOf();
     const pending = file(
       "/p/0123.jsonl",
       [
@@ -108,7 +127,11 @@ describe("the check over pending files and text files (Design 4; C3)", () => {
         pendingLine({ commandTyped: `dalbo slices --relay ${SECRET}` }, ["evolu"]),
       ].join("\n"),
     );
-    const checked = checkOf(await exportOf(), [pending, file("/p/0123.jsonl.draining-1", "")], []);
+
+    // Act
+    const checked = checkOf(zip, [pending, file("/p/0123.jsonl.draining-1", "")], []);
+
+    // Assert
     expect(checked).toMatchObject({
       is: "read",
       lines: [
@@ -122,10 +145,18 @@ describe("the check over pending files and text files (Design 4; C3)", () => {
       ],
     });
   });
+});
 
+describe("the check over text files beside an export (Design 4; C3)", () => {
   it("judges a text file whole by shape, a change by line; a mistyped option in prose is left", async () => {
+    // Arrange
+    const zip = await exportOf();
     const message = file("/m/msg-9.md", `# a message\n\nsee ${SECRET}\nthen --rely hunter2\n`);
-    const checked = checkOf(await exportOf(), [], [message, file("/m/msg-8.md", "clean")]);
+
+    // Act
+    const checked = checkOf(zip, [], [message, file("/m/msg-8.md", "clean")]);
+
+    // Assert
     expect(checked).toMatchObject({
       is: "read",
       lines: [
@@ -143,7 +174,10 @@ describe("the check over pending files and text files (Design 4; C3)", () => {
 
 describe("a file the check refuses (C3)", () => {
   it("refuses a file it can't read, and an empty text file, by name (C3)", async () => {
+    // Arrange
     const zip = await exportOf();
+
+    // Act, Assert
     expect(checkOf(zip, [file("/p/gone.jsonl", null)], [])).toEqual({
       is: "refused",
       why: "/p/gone.jsonl can't be read",
@@ -158,13 +192,16 @@ describe("a file the check refuses (C3)", () => {
 
 describe("text files alone, no export (slice-022c, Design 4)", () => {
   it("counts the files, and names each line it would change, never its words", () => {
+    // Act
     const clean = checkOf(null, [], [file("/t/a.ts", "a line\nanother")]);
+    const leaking = checkOf(null, [], [file("/t/a.ts", "a line"), file("/t/b.ts", `x\n${SECRET}`)]);
+
+    // Assert
     expect(clean).toEqual({
       is: "read",
       lines: ["1 files read", "nothing it would change"],
       changed: 0,
     });
-    const leaking = checkOf(null, [], [file("/t/a.ts", "a line"), file("/t/b.ts", `x\n${SECRET}`)]);
     expect(leaking).toEqual({
       is: "read",
       lines: ["2 files read", "it would change 1:", "  /t/b.ts:2: a relay address"],
@@ -174,6 +211,7 @@ describe("text files alone, no export (slice-022c, Design 4)", () => {
   });
 
   it("refuses nothing given, a pending file with no export, and a file it can't read", () => {
+    // Act, Assert
     expect(checkOf(null, [], [])).toMatchObject({ is: "refused" });
     expect(checkOf(null, [file("/p.jsonl", "")], [])).toMatchObject({
       is: "refused",

@@ -28,11 +28,12 @@ export type ListRead =
 
 const unusable = (why: ShownWords): ListRead => ({ is: "unusable", why });
 
-const jsonOf = (text: FileText): unknown => {
+/** A text read as the list; one that isn't JSON at all has none. */
+const listOf = (text: FileText): ReturnType<typeof listSchema.safeParse> | null => {
   try {
-    return JSON.parse(text);
+    return listSchema.safeParse(JSON.parse(text));
   } catch {
-    return undefined;
+    return null;
   }
 };
 
@@ -40,9 +41,8 @@ const jsonOf = (text: FileText): unknown => {
 export const allowedAt = async (read: ReadFile, path: FilePath): Promise<ListRead> => {
   const file = await read(path);
   if (file.is !== "read") return unusable(shownWords(`${path} can't be read`));
-  const json = jsonOf(file.text);
-  if (json === undefined) return unusable(shownWords(`${path} isn't JSON`));
-  const rows = listSchema.safeParse(json);
+  const rows = listOf(file.text);
+  if (rows === null) return unusable(shownWords(`${path} isn't JSON`));
   if (rows.success) return { is: "read", rows: rows.data };
   const issues = rows.error.issues.map(({ path: at, message }) => `${at.join(".")} ${message}`);
   return unusable(shownWords(`${path} isn't a list of accepted matches: ${issues.join("; ")}`));

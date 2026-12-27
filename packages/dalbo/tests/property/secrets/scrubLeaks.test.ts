@@ -101,7 +101,7 @@ const PLACES: readonly ((secret: Secret) => Placed)[] = [
 const aLine = (
   random: Random,
   secret: Secret,
-): { given: readonly CliWord[]; reading: Reading; placed: Placed } => {
+): { readonly given: readonly CliWord[]; readonly reading: Reading; readonly placed: Placed } => {
   const placed = pick(random, PLACES)(secret);
   if (random.below(8) === 0) {
     const given = words(["dablo", ...placed.words, pick(random, ORDINARY)]);
@@ -134,9 +134,14 @@ const kept = (scrubbed: readonly CliWord[]): CliWord => cliWordSchema.parse(scru
 describe("slice-012a, V2: no secret is kept (cl-rv1's property test)", () => {
   it("in a command's words, read or not, at any place, by scrubWords", () => {
     generated(CASES, (random) => {
+      // Arrange
       const secret = pick(random, SECRETS);
       const { given, reading, placed } = aLine(random, secret);
+
+      // Act
       const once = scrubWords(given, partsOf(given, reading));
+
+      // Assert
       expect(leaked(kept(once), placed.secrets), `${given.join(" ")} => ${kept(once)}`).toBeNull();
       expect(kept(once), given.join(" ")).toContain("<withheld");
       expect(scrubWords(once, partsOf(once, reading)), kept(once)).toEqual(once);
@@ -147,23 +152,35 @@ describe("slice-012a, V2: no secret is kept (cl-rv1's property test)", () => {
     if (CMD === undefined) throw new Error("dalbo has no cmd");
     const usage = CMD.options.usage;
     generated(CASES, (random) => {
+      // Arrange
       const secret = pick(random, SECRETS);
       const given = aBlock(random, secret);
       const read = parseSync(CMD.options, given.slice(1)).success;
       const reading: Reading = { named: 1, options: usage, read };
+
+      // Act
       const once = scrubWords(given, partsOf(given, reading));
+
+      // Assert
       expect(leaked(kept(once), [secret]), `${given.join(" ")} => ${kept(once)}`).toBeNull();
       expect(scrubWords(once, partsOf(once, reading)), kept(once)).toEqual(once);
     });
   });
+});
 
+describe("slice-012a, V2: no secret is kept in free text (cl-rv1's property test)", () => {
   it("anywhere in free text, by scrubText", () => {
     generated(CASES, (random) => {
+      // Arrange
       const secret = pick(random, SECRETS);
       const before = ORDINARY.slice(0, random.below(ORDINARY.length + 1));
       const after = ORDINARY.slice(random.below(ORDINARY.length + 1));
       const text = [...before, ...secret.words, ...after].join(" ");
+
+      // Act
       const once = scrubText(text);
+
+      // Assert
       expect(leaked(once, [secret]), `${text} => ${once}`).toBeNull();
       expect(once, text).toContain("<withheld");
       expect(scrubText(once), once).toBe(once);

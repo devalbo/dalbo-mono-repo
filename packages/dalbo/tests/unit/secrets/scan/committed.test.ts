@@ -54,48 +54,93 @@ const lookedOf = (
   return { files, looked, asked };
 };
 
+/** What a path may be that nothing is read of. */
+const NOT_READ: readonly Exclude<FileRead["is"], "read">[] = ["gone", "failed"];
+
 describe("readAsCommitted, a path's folders (A4; cl-rp1's landing review, 1)", () => {
   it("looks at each folder on the path, then the file, and reads it", async () => {
+    // Arrange
     const { files, looked, asked } = lookedOf({});
-    expect(await readAsCommitted(files)(pathOf("a/b/c.md"))).toEqual(read("x"));
+
+    // Act
+    const found = await readAsCommitted(files)(pathOf("a/b/c.md"));
+
+    // Assert
+    expect(found).toEqual(read("x"));
     expect(looked).toEqual(["a", "a/b", "a/b/c.md"]);
     expect(asked).toEqual(["text a/b/c.md"]);
   });
 
   it("says a file under a folder that's a link is gone, as git sees it, and reads nothing", async () => {
+    // Arrange
     const { files, asked } = lookedOf({ sub: "link" });
-    expect(await readAsCommitted(files)(pathOf("sub/b.txt"))).toEqual({ is: "gone" });
+
+    // Act
+    const found = await readAsCommitted(files)(pathOf("sub/b.txt"));
+
+    // Assert
+    expect(found).toEqual({ is: "gone" });
     expect(asked).toEqual([]);
   });
 
-  it.each(["gone", "failed"] as const)("says a file whose folder is %s is too", async (kind) => {
+  it.each(NOT_READ)("says a file whose folder is %s is too", async (kind) => {
+    // Arrange
     const { files, asked } = lookedOf({ "a/b": kind });
-    expect(await readAsCommitted(files)(pathOf("a/b/c.md"))).toEqual({ is: kind });
+
+    // Act
+    const found = await readAsCommitted(files)(pathOf("a/b/c.md"));
+
+    // Assert
+    expect(found).toEqual({ is: kind });
     expect(asked).toEqual([]);
   });
 });
 
 describe("readAsCommitted (A4)", () => {
   it("reads a file's text", async () => {
+    // Arrange
     const { files, asked } = portsOf("file");
-    expect(await readAsCommitted(files)(pathOf("a.md"))).toEqual(read(wsAt("localhost:4000/")));
+
+    // Act
+    const found = await readAsCommitted(files)(pathOf("a.md"));
+
+    // Assert
+    expect(found).toEqual(read(wsAt("localhost:4000/")));
     expect(asked).toEqual(["text"]);
   });
 
   it("reads a link as its target's path, never what it points to", async () => {
+    // Arrange
     const { files, asked } = portsOf("link", read("../elsewhere/secrets.env"));
-    expect(await readAsCommitted(files)(pathOf("a.md"))).toEqual(read("../elsewhere/secrets.env"));
+
+    // Act
+    const found = await readAsCommitted(files)(pathOf("a.md"));
+
+    // Assert
+    expect(found).toEqual(read("../elsewhere/secrets.env"));
     expect(asked).toEqual(["target"]);
   });
 
   it("says a link whose path can't be read failed, as any file", async () => {
+    // Arrange
     const { files } = portsOf("link", { is: "failed" });
-    expect(await readAsCommitted(files)(pathOf("a.md"))).toEqual({ is: "failed" });
+
+    // Act
+    const found = await readAsCommitted(files)(pathOf("a.md"));
+
+    // Assert
+    expect(found).toEqual({ is: "failed" });
   });
 
-  it.each(["gone", "failed"] as const)("reads nothing when it's %s", async (look) => {
+  it.each(NOT_READ)("reads nothing when it's %s", async (look) => {
+    // Arrange
     const { files, asked } = portsOf(look);
-    expect(await readAsCommitted(files)(pathOf("a.md"))).toEqual({ is: look });
+
+    // Act
+    const found = await readAsCommitted(files)(pathOf("a.md"));
+
+    // Assert
+    expect(found).toEqual({ is: look });
     expect(asked).toEqual([]);
   });
 });

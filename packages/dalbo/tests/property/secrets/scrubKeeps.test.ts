@@ -72,19 +72,26 @@ const aLine = (random: Random): readonly CliWord[] =>
 describe("slice-012a, V4: nothing that isn't a secret is taken", () => {
   it("a line of dalbo's ids, hashes, branches and paths, as a command's value it read, by scrubWords", () => {
     generated(CASES, (random) => {
+      // Arrange
       const given = asRead(aLine(random).join(" "));
+
+      // Act, Assert
       expect(scrubWords(given, partsOf(given, READ)), given.join(" ")).toEqual(given);
     });
   });
 
   it("the same, as free text, by scrubText", () => {
     generated(CASES, (random) => {
+      // Arrange
       const text = aLine(random).join(" ");
+
+      // Act, Assert
       expect(scrubText(text), text).toBe(text);
     });
   });
 
   it("each of them alone, both ways", () => {
+    // Act, Assert
     for (const word of KEPT) {
       const given = asRead(word);
       expect(scrubWords(given, partsOf(given, READ)), word).toEqual(given);

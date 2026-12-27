@@ -12,14 +12,15 @@ import { z } from "zod";
  * Each kind of secret, as the table names it: the word put in its place says which. A list, so the
  * command catalog's schema can name them (slice-016a, Design 3).
  */
-export const SECRET_KINDS = [
+const secretKindSchema = z.enum([
   "a relay address",
   "a login",
   "a private key",
   "a token",
   "a named secret",
-] as const;
-export type SecretKind = (typeof SECRET_KINDS)[number];
+]);
+export type SecretKind = Inferred<typeof secretKindSchema>;
+export const SECRET_KINDS = secretKindSchema.options;
 
 /** Plain text, as the shapes are looked for in it: any there is, an empty one too, since one refused would hide a secret. */
 export const plainTextSchema = defaultBranded("PlainText", z.string()).schema();

@@ -935,7 +935,7 @@
       "rule": "eslint/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 38
+      "most": 37
     },
     {
       "rule": "eslint/complexity",
@@ -1481,7 +1481,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1572
+      "most": 1548
     },
     {
       "rule": "flow/await-stands-alone",
@@ -2573,7 +2573,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 403
+      "most": 401
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -3131,7 +3131,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 625
+      "most": 607
     },
     {
       "rule": "vitest/prefer-expect-resolves",
