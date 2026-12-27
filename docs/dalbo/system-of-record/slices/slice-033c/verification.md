@@ -39,6 +39,8 @@ Each by its number in msg 742, on the joined head.
 9. **The words are read:** that the write was kept, and not to run it again; and that every page is said before the first is written.
 10. **V16 and V17 for Evolu by itself** are the build's, in `store-evolu/tests/unit/readings.test.ts`: a row gone gives the kind whole, and one written to at every look is read under the lock, once.
 
+**And from msg 744, #1: a stopped write met by a command that names several kinds.** Another's write is stopped at each of its file operations, between a command's reading and its lock; the command names three kinds, and then writes. Each row is in its log once. It fails on `dbaac681`, where three kinds asked for at once each replayed the journal: seven lines for three rows. No case of mine had named more than one kind where it decides.
+
 **And V29's caller:** the build leaves `every` in the migration's rewriter, so `migrated.test.ts` goes through that.
 
 ## The tests already in the area, read
@@ -171,6 +173,13 @@ The implementation brings each package's unit tests to 100% of what it adds and 
 
 - `usage --locks` and `poll` from start to end, before and after, on a copy of the shared store, as the plan's Timings has it: the builder's.
 - STRESS-06 on the joined head, by me, once.
+
+## Two holes my own faults found
+
+Each fault was planted in the real build, and two weren't caught. Each has a case now, in `stopped.test.ts` in `packages/store-tests`.
+
+- **V14, half a write kept.** SQLite's own transaction undoes whatever a hold wrote, and the other stores were refused by a folder that takes nothing at all, so no half was ever there. The new case is on the JSON store by itself, with one of the write's two logs refused.
+- **V17, a look that doesn't settle.** What a command decides by is asked for again under its lock, which hid a reading that hadn't settled. A look has no lock of its own, so the new case is a look with a write landing at each of its readings.
 
 ## What it changes that it didn't say
 
