@@ -105,6 +105,69 @@ describe("a write stopped after each of its file operations, looked at with no l
   });
 });
 
+/** Every row's line in every log, as it's written there: a reader takes a row there twice for one. */
+const linesIn = ({ files }: Pick<JsonStorage, "files">) =>
+  [...files]
+    .filter(([path]) => path.endsWith(".log.jsonl"))
+    .flatMap(([, text]) => text.split("\n"))
+    .filter((line) => line !== "");
+
+describe("a write stopped once a command had read, and before it had the lock", () => {
+  it("is put right once, however many kinds the command names (cl-rp1/744#1)", async () => {
+    // Arrange
+    const places = await stops();
+    const seen = new Set<ReturnType<typeof countOf>>();
+
+    for (const place of places) {
+      const { storage, next, killed } = await both();
+      killed.files.stopAfter(place);
+
+      // Act
+      const { answer } = await next.store.readThenWrite({
+        begins: "now",
+        first: () => Promise.resolve(null),
+        kinds: ["sliceAdded", "sliceStateSet", "sliceOwnerSet"],
+        before: async () => {
+          await Promise.allSettled([killed.store.write(WRITE)]);
+          return { is: "hold", found: null };
+        },
+        decide: (rows) =>
+          Promise.resolve({
+            facts: [sliceAddedFact({ sliceName: "of the command's own" })],
+            answer: [rows.list("sliceAdded").length, rows.list("sliceStateSet").length],
+          }),
+      });
+      const lines = linesIn(storage);
+
+      // Assert
+      const [slices = 0] = answer;
+      expect(answer).toStrictEqual([slices, slices]);
+      expect(lines, `stopped after ${String(place)}`).toHaveLength(slices * WRITE.length + 1);
+      expect(new Set(lines).size).toBe(lines.length);
+      seen.add(measureValueSchema.parse(slices));
+    }
+    expect(seen.size, "stopped both before it was sure and after").toBe(2);
+  });
+});
+
+describe("a write refused partway, in a store that has nothing to undo it but itself", () => {
+  it("keeps none of it, and the next has the store", async () => {
+    // Arrange
+    const { storage, next, killed } = await both();
+    storage.refusing.add("sliceStateSet");
+
+    // Act
+    await expect(addStarted(killed.store)).rejects.toThrow(Error);
+    storage.refusing.clear();
+    const before = await namesIn(next.store);
+    await addStarted(next.store);
+
+    // Assert
+    expect(before).toStrictEqual([]);
+    await expect(namesIn(next.store)).resolves.toStrictEqual(["number 1"]);
+  });
+});
+
 describe("a store brought up to date once a command had read, and before it had the lock", () => {
   it("refuses it, and nothing is written", async () => {
     // Arrange
@@ -156,5 +219,31 @@ describe("a write that lands at every reading", () => {
     expect(landed.times()).toBeGreaterThan(1);
     expect(landed.times()).toBeLessThan(MOST);
     expect(answer).toStrictEqual([landed.times() + 1, landed.times() + 1]);
+  });
+});
+
+describe("a write that lands at every reading of a look", () => {
+  it("is read whole, though the look has no lock to put it right under", async () => {
+    // Arrange
+    const { storage, next, killed: writes } = await both();
+    await addStarted(writes.store);
+    const landed = landingAtEachReading(next, {
+      lock: storage.lock,
+      land: () => addStarted(writes.store),
+      most: MOST,
+    });
+
+    // Act
+    const { rows } = await next.store.readOnly({
+      begins: "now",
+      first: () => Promise.resolve(null),
+      kinds: ["sliceAdded", "sliceStateSet"],
+    });
+
+    // Assert
+    const slices = countOf(rows.list("sliceAdded"));
+    expect(landed.times()).toBeGreaterThan(1);
+    expect(slices).toBe(landed.times() + 1);
+    expect(rows.list("sliceStateSet")).toHaveLength(slices);
   });
 });
