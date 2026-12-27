@@ -16,7 +16,7 @@ import {
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import type { Signing, SomeFacts } from "./signing.ts";
 import { addedIds } from "./sliceAdd.ts";
-import type { Again, HeldStart } from "./sliceStartChecks.ts";
+import type { HeldRows, HeldStart } from "./sliceStartChecks.ts";
 import { firstStartOf, type SliceFacts, stateOf } from "./sliceView.ts";
 import { NAME_ASKED, suggested } from "../catalog/said.ts";
 
@@ -83,7 +83,7 @@ export interface StartRecorded {
   readonly plan: PlanPath | null;
   readonly planBlob: Blob | null;
   readonly source: PlanSource | null;
-  readonly again: Again | null;
+  readonly again: HeldRows | null;
 }
 
 /**

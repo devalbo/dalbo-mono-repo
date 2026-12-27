@@ -6,7 +6,7 @@ import { type Place, placeSchema } from "./row.ts";
 
 export const USAGE = [
   "usage: scrubCheck.ts [<export zip>] [--pending <file>…] [--text <file>…]",
-  "       scrubCheck.ts --repo [--allowed <list>]",
+  "       scrubCheck.ts --repo [--allowed <list>] [--json]",
   "       scrubCheck.ts --row <file>:<line> --allowed <list>",
 ].join("\n");
 
@@ -43,27 +43,44 @@ const rowAsked = ([where, ...rest]: readonly CliWord[]): Asked => {
   return place.success && list !== null ? { is: "row", place: place.data, list } : WRONG;
 };
 
+/** The files after each option, and the option the next is for. */
+interface Sorted {
+  readonly pending: readonly FilePath[];
+  readonly texts: readonly FilePath[];
+  readonly into: "pending" | "texts" | null;
+}
+
+const NONE_SORTED: Sorted = { pending: [], texts: [], into: null };
+
+/** `sorted` with `word` taken: an option, or a file for the one before it; null for anything else. */
+const sortedWith = (sorted: Sorted, word: CliWord): Sorted | null => {
+  if (word === "--pending") return { ...sorted, into: "pending" };
+  if (word === "--text") return { ...sorted, into: "texts" };
+  const path = pathIn(word);
+  return path === null || sorted.into === null
+    ? null
+    : { ...sorted, [sorted.into]: [...sorted[sorted.into], path] };
+};
+
 /** An export first, then files after `--pending` and `--text`; no list is read for them (Design 3). */
 const filesAsked = (words: readonly CliWord[]): Asked => {
-  const pending: FilePath[] = [];
-  const texts: FilePath[] = [];
   const zip = pathIn(words[0]);
-  let into: FilePath[] | null = null;
-  for (const word of zip === null ? words : words.slice(1)) {
-    const path = pathIn(word);
-    if (word === "--pending") into = pending;
-    else if (word === "--text") into = texts;
-    else if (path === null || into === null) return WRONG;
-    else into.push(path);
-  }
+  const sorted = (zip === null ? words : words.slice(1)).reduce<Sorted | null>(
+    (so, word) => (so === null ? null : sortedWith(so, word)),
+    NONE_SORTED,
+  );
+  if (sorted === null) return WRONG;
+  const { pending, texts } = sorted;
   return zip === null && pending.length === 0 && texts.length === 0
     ? WRONG
     : { is: "files", zip, pending, texts };
 };
 
-export const askedOf = (words: readonly CliWord[]): Asked => {
+/** `json` is whether a result was asked for, which the repo's scan alone has. */
+export const askedOf = (words: readonly CliWord[], json = false): Asked => {
   const [first, ...rest] = words;
   if (first === "--repo") return repoAsked(rest);
+  if (json) return WRONG;
   if (first === "--row") return rowAsked(rest);
   return filesAsked(words);
 };

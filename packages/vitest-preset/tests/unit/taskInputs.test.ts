@@ -1,7 +1,8 @@
 import { globSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, matchesGlob } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
+import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 
 /**
  * Each task that reads code reruns when a package it depends on changes (slice-031a, item 210): moon
@@ -51,16 +52,119 @@ describe("a task's inputs", () => {
       "coverage",
       "integration",
       "integration",
+      "integration",
+      "integration",
       "lint",
       "property",
       "scenarios",
       "scenarios-quick",
       "scenarios-whole",
-      "seams",
       "typecheck",
     ]);
   });
+});
 
+describe("the folders of tests a unit run's inputs leave out", () => {
+  // moon's files can't import, so they're written there, and held to the kinds here (slice-047g).
+  it.each([
+    [".moon/tasks/checks.yml", "coverage"],
+    [".moon/tasks/quick.yml", "quick-unit"],
+  ])("are every kind's with a folder but its own: %s, %s", (file = "", wanted = "") => {
+    // Act
+    const [, body = ""] = tasksIn(read(file)).find(([name]) => String(name) === wanted) ?? [];
+    const left = [...body.matchAll(/"!tests\/([\w-]+)\/\*\*\/\*"/gu)].map(([, kind]) =>
+      String(kind),
+    );
+
+    // Assert
+    const kinds = kindWithFolderSchema.exclude(["unit"]).options;
+    expect(new Set(left)).toEqual(new Set(kinds.map(String)));
+  });
+});
+
+describe("what moon is told of a file one task reads or writes by name", () => {
+  // One left out, a changed kind of test would pass the lint from the cache (slice-047g).
+  it("is, for lint, every file of ours that its config is made from", () => {
+    // Arrange
+    const config = readFileSync(join(ROOT, "oxlint.config.ts"), "utf8");
+    const [, lint = ""] =
+      tasksIn(read(".moon/tasks/checks.yml")).find(([name]) => String(name) === "lint") ?? [];
+    const inputs = [...lint.matchAll(/"\/(packages\/[^"]+)"/gu)].map(([, input = ""]) => input);
+
+    // Act
+    const from = [...config.matchAll(/from "\.\/(packages\/[^"]+)"/gu)].map(
+      ([, file = ""]) => file,
+    );
+    const unnamed = from.filter((file) => !inputs.some((input) => matchesGlob(file, input)));
+
+    // Assert
+    expect(from.length).toBeGreaterThan(1);
+    expect(unnamed).toEqual([]);
+  });
+
+  // One left out isn't there from the cache, so `quick` would say nothing of a contract that can't be told.
+  it("is, for contract, both the files it writes", () => {
+    // Act
+    const [, body] =
+      tasksIn(read(".moon/tasks/quick.yml")).find(([name]) => String(name) === "contract") ?? [];
+
+    // Assert
+    expect(body).toContain('outputs: [".check/contract.sum", ".check/contract.why"]');
+  });
+});
+
+/** What each of our checkers reads by: its program, its package's code, and what prints for all of them (slice-023h). */
+const PROGRAM = /packages\/(?<folder>[\w-]+)\/bin\/\w+\.ts/u;
+const readBy = (body: ShownWords) => {
+  const [program, folder] = PROGRAM.exec(body.slice(0, body.indexOf("inputs:"))) ?? [];
+  return program === undefined
+    ? []
+    : [
+        program,
+        `packages/${String(folder)}/src/planted.ts`,
+        "packages/brands/src/planted.ts",
+        "packages/brands/bin/printReport.ts",
+      ];
+};
+/** The root's tasks that run a program of ours and would take a pass made by other code than there is. */
+const passedByOld = (text: ShownWords): readonly ShownWords[] =>
+  tasksIn(text).flatMap(([name, body]) => {
+    const globs = [...body.matchAll(/"\/(?<glob>[^"]+)"/gu)].flatMap(
+      ({ groups }) => groups?.["glob"] ?? [],
+    );
+    return readBy(body)
+      .filter((path) => !globs.some((glob) => matchesGlob(path, glob)))
+      .map((path) => shownWords(`${name}: ${path}`));
+  });
+
+describe("a checker's inputs", () => {
+  it("name its own code, and what prints for it", () => {
+    // Arrange
+    const uncached = /^ {2}[\w-]+:\n(?: {4}.*\n)* {6}cache: false\n/gmu;
+    const cached = shownWords(read("moon.yml").replaceAll(uncached, ""));
+
+    // Act
+    const lacks = passedByOld(cached);
+
+    // Assert
+    expect(tasksIn(cached).filter(([, body]) => readBy(body).length > 0).length).toBeGreaterThan(9);
+    expect(lacks).toStrictEqual([]);
+  });
+
+  it("are found lacking where one isn't there", () => {
+    // Arrange
+    const inputs = '["/packages/limits/{src,bin}/**/*", "/packages/brands/src/**/*"]';
+    const planted = `tasks:\n  sizes:\n    args: ["packages/limits/bin/a.ts"]\n    inputs: ${inputs}\n`;
+
+    // Act
+    const lacks = passedByOld(shownWords(planted));
+
+    // Assert
+    expect(lacks).toStrictEqual(["sizes: packages/brands/bin/printReport.ts"]);
+  });
+});
+
+describe("a task's inputs, for what runs and where", () => {
   it("name which run it is, in every task that runs Vitest", () => {
     const running = FILES.flatMap((file) =>
       tasksIn(read(file))

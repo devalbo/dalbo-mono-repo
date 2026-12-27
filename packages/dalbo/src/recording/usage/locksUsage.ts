@@ -12,6 +12,7 @@ import {
   type RowId,
   rowIdSchema,
   type HeldLock,
+  heldLockSchema,
 } from "dalbo-facts";
 import { pendingFileOf, runsWaiting } from "../pending.ts";
 import { measuredRows } from "./lockTimes.ts";
@@ -22,7 +23,7 @@ import {
   type MeasuredStored,
   type ReadLocksUsage,
 } from "./lockTimings.contract.ts";
-import { heldLockSchema, LOCKS_ROW } from "./lockWords.contract.ts";
+import { LOCKS_ROW } from "./lockWords.contract.ts";
 import type { PendingRow } from "./pendingLines.ts";
 import { type Column, tableOf } from "./table.ts";
 import {
@@ -59,7 +60,7 @@ interface Group {
 /** What a run's measures say of a lock: null where it never waited for it, since each taking tells a wait. */
 const tookOf = (measures: readonly MeasuredStored[], lock: HeldLock): Took | null => {
   const names = LOCK_MEASURES[lock];
-  const valueOf = (name: string): DurationMs | null => {
+  const valueOf = (name: (typeof names)[keyof typeof names]): DurationMs | null => {
     const found = measures.find(({ measureName }) => measureName === name);
     return found === undefined ? null : durationMsSchema.parse(found.measuredValue);
   };
@@ -111,13 +112,13 @@ const runsAsked = (runs: readonly RanStored[], asked: UsageAsked): readonly RanS
 
 export const locksUsageOf: LocksUsageOf = (runs, measures, asked) => {
   const about = byRun(measures);
-  const groups = new Map<string, Group>();
+  const groups = new Map<`${HeldLock} ${RanStored["commandName"]}`, Group>();
   for (const run of runsAsked(runs, asked)) {
     const its = about.get(rowIdSchema.parse(run.id)) ?? [];
     for (const lock of heldLockSchema.options) {
       const took = tookOf(its, lock);
       if (took === null) continue;
-      const key = `${lock} ${String(run.commandName)}`;
+      const key = `${lock} ${run.commandName}` as const;
       const had = groups.get(key)?.took;
       const all: Group["took"] = had === undefined ? [took] : [...had, took];
       groups.set(key, { command: run.commandName, lock, took: all });
@@ -167,10 +168,12 @@ const HEADS = [
 ] as const;
 
 /** Each line's cells as `LOCKS_ROW` says them, so what's printed is what it reads back. */
-const cellsOf = (line: LocksLine): readonly string[] =>
-  LOCKS_ROW.say({ ...line, command: commandNameSchema.parse(line.command) }).split(/ {2,}/u);
+const cellsOf = (line: LocksLine): readonly ShownWords[] =>
+  LOCKS_ROW.say({ ...line, command: commandNameSchema.parse(line.command) })
+    .split(/ {2,}/u)
+    .map((cell) => shownWords(cell));
 
-const COLUMNS: readonly Column<readonly string[]>[] = HEADS.map((head, at) => ({
+const COLUMNS: readonly Column<readonly ShownWords[]>[] = HEADS.map((head, at) => ({
   head,
   cell: (cells) => String(cells[at]),
   flush: at < 2 ? "left" : "right",

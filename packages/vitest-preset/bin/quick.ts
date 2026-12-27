@@ -31,8 +31,10 @@ import {
   packages,
   ROOT,
   spansNow,
+  testsKept,
   textOf,
   usersOf,
+  withContract,
   withUnitTests,
 } from "./quick/given.ts";
 import { begin, moon, NUMBERS, runEdited, say, testsRun } from "./quick/runs.ts";
@@ -55,10 +57,11 @@ const asked = positionals.map((name) => {
     throw new Error(`no package ${name}: ${packages.map((one) => one.name).join(", ")}`);
   return found;
 });
-const [files, owner, spans] = await Promise.all([
+const [files, owner, spans, tested] = await Promise.all([
   changedSince(branchSchema.parse(values.base)),
   ownerOf(),
   spansNow(),
+  testsKept(branchSchema.parse(values.base)),
 ]);
 const reachOf = reachWith((path) => owner(path) !== undefined);
 const inPackages = files.filter(({ path }) => reachOf(path) === "package");
@@ -78,7 +81,7 @@ if (files.length === 0 && asked.length === 0) {
   say(shownWords(`quick: nothing has changed since ${values.base}`));
 } else {
   begin();
-  const tasks = tasksToRun(names.scripts.check, names.placesNow);
+  const tasks = tasksToRun(names.placesNow, withContract);
   const afresh = tasks.filter((task) =>
     asked.some(({ folder }) => task === `${folder}:quick-unit` || task === `${folder}:contract`),
   );
@@ -104,7 +107,7 @@ if (files.length === 0 && asked.length === 0) {
   const sums: Sums = Object.fromEntries(
     packages.flatMap(({ name, folder }) => {
       const sum = contractSumSchema.safeParse(textOf(`packages/${folder}/.check/contract.sum`));
-      return names.placesNow.contract?.some((one) => String(one) === folder) === true && sum.success
+      return withContract.some((one) => String(one) === folder) && sum.success
         ? [[name, sum.data]]
         : [];
     }),
@@ -125,23 +128,29 @@ if (files.length === 0 && asked.length === 0) {
         .map((folder): unknown => JSON.parse(textOf(`${folder}/coverage-summary.json`))),
       changedPathSchema.parse(ROOT),
     ),
-    notRun: testsLeftOut(names.scripts.check, names.placesNow).map((task) => ({
+    notRun: testsLeftOut(names.placesNow).map((task) => ({
       task,
       tests: task === "dalbo:scenarios" ? all - scenarios : null,
     })),
     took,
+    notTold: withContract.flatMap((name) => {
+      const why = textOf(`packages/${name}/.check/contract.why`).trim();
+      return why === "" ? [] : [{ package: name, why }];
+    }),
   });
   const { lines, exit } = quickSaid(run, tookBefore(before, changed));
-  for (const line of lines) say(line);
+  for (const line of [...lines, ...tested.lines]) say(line);
+  // A test that failed, before what couldn't be looked at. A test gone is said and fails nothing (slice-047f, Design 4).
+  const ended = exit === 1 ? 1 : Math.max(exit, tested.exit);
   const kept = quickRunKeptSchema.parse({
     at: new Date(started).toISOString(),
     packages: changed,
-    right: exit === 0,
+    right: ended === 0,
     took,
     load: loadavg()[0],
     cached: byMoon.filter(({ how }) => how === "cached").map(({ task }) => task),
     sums,
   });
   appendFileSync(join(NUMBERS, "quick-runs.jsonl"), `${JSON.stringify(kept)}\n`);
-  process.exitCode = exit;
+  process.exitCode = ended;
 }

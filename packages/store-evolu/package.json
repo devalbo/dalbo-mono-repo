@@ -4,6 +4,10 @@
   "description": "dalbo's facts kept in Evolu, each author's in a database of its own, synced by a relay: its tables, its writes, reading the other authors, and the relay. Its shared-test entry, for tests alone, is what its tests and dalbo's both set up from.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./shared-test": "./shared-test/index.ts"

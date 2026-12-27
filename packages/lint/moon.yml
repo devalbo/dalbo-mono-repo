@@ -1,0 +1,70 @@
+tags: ["library"]
+layer: "library"
+tasks:
+  # One of the unit tests holds this repo's own settings to what its checks run (slice-023f), and one the list of checkers to
+  # what the checks and every program that prints a result are (slice-023h). One runs oxlint for the rules it has and those the check
+  # holds (slice-023b), so what both of the lint's configs read is here too.
+  coverage:
+    inputs:
+      [
+        "/config-conventions.json",
+        "/dev-checks.json",
+        "/package.json",
+        "/moon.yml",
+        "/.moon/tasks/*.yml",
+        "/packages/*/moon.yml",
+        "/packages/*/{bin,tests}/**/*.ts",
+        "/packages/vitest-preset/src/daily/check*.ts",
+        "/oxlint.config.ts",
+        "/oxlint.dailies.config.ts",
+        "/packages/limits/src/**/*",
+        "/packages/vitest-preset/src/tags/kinds.contract.ts",
+        "/pnpm-workspace.yaml",
+        "/packages/*/package.json",
+        "/archive/dalbo/package.json",
+      ]
+  quick-unit:
+    inputs:
+      [
+        "/config-conventions.json",
+        "/dev-checks.json",
+        "/package.json",
+        "/moon.yml",
+        "/.moon/tasks/*.yml",
+        "/packages/*/moon.yml",
+        "/packages/*/{bin,tests}/**/*.ts",
+        "/packages/vitest-preset/src/daily/check*.ts",
+        "/oxlint.config.ts",
+        "/oxlint.dailies.config.ts",
+        "/packages/limits/src/**/*",
+        "/packages/vitest-preset/src/tags/kinds.contract.ts",
+        "/pnpm-workspace.yaml",
+        "/packages/*/package.json",
+        "/archive/dalbo/package.json",
+      ]
+  # The real tools over the fixtures, so what they find of each is held (slice-023a, slice-023e).
+  integration:
+    command: "vitest"
+    args: ["run", "--config", "vitest.integration.config.ts"]
+    inputs: [
+        "$DALBO_TEST_RUN",
+        "@group(sources)",
+        { project: "^", group: "sources" },
+        "bin/**/*",
+        "fixtures/**/*",
+        "tests/integration/**/*",
+        "tests/features/**/*",
+        "tests/helpers/**/*",
+        "package.json",
+        "vitest.integration.config.ts",
+        # The dailies' lint, whose rules one of these reads (slice-023d).
+        "/oxlint.dailies.config.ts",
+        # Every checker of ours is run here over a small repo (slice-023h), with the root's config two of them read.
+        "/packages/{brands,limits,vitest-preset}/{src,bin}/**/*",
+        "/packages/dalbo/{src,bin}/**/*",
+        "/packages/dalbo/tests/tags/**/*",
+        "/knip.jsonc",
+        "/package.json",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]

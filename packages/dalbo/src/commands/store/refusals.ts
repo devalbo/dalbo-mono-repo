@@ -2,19 +2,20 @@ import type { Message } from "@optique/core/message";
 import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
 import type { StoreUnreadable } from "dalbo-store-json";
 import { RelaySlow } from "dalbo-store-evolu";
-import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
-import type { BackupPath } from "../../facts/layout/backup.ts";
-import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/config.ts";
-import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
-import { REBUILDS } from "../../facts/migrating/steps.ts";
-import type { LockWaitMs, RepoId, StoreFolder, StoreLockedOf } from "dalbo-facts";
-import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
-import type { ShownWords } from "dalbo-brands";
-import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
+import type { BackupPath } from "#src/facts/layout/backup.ts";
+import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/config.ts";
+import type { OlderWhy, StoreVersion, Unknown } from "#src/facts/layout/version.ts";
+import { REBUILDS } from "#src/facts/migrating/steps.ts";
+import type { FilePath, LockWaitMs, Repo, RepoId, StoreFolder, StoreLockedOf } from "dalbo-facts";
+import { filePathSchema, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import type { StoreUnwritable } from "dalbo-store-sqlite";
-import { type CommandError, type CommandResult, failed } from "../result.ts";
+import { type CommandError, type CommandResult, failed } from "#src/commands/result.ts";
 import type { JudgedWhere } from "./judged.ts";
-import { suggested } from "../../catalog/said.ts";
+import type { unreleasedOn } from "./released.ts";
+import { suggested } from "#src/catalog/said.ts";
 
 /**
  * What a store folder's refusals say (slice-003a2c, Design 1), each with what to do: the judging's
@@ -26,7 +27,7 @@ export const NEWER_ADVICE =
 
 export const wrongRepo = (
   folder: StoreFolder,
-  name: string | undefined,
+  name: Repo | undefined,
   holds: RepoId,
   repo: RepoId,
 ): CommandResult<never> =>
@@ -37,32 +38,34 @@ export const wrongRepo = (
 
 export const configInvalid = (
   folder: StoreFolder,
-  lines: readonly string[],
+  lines: Extract<StoreVersion, { readonly is: "config-invalid" }>["lines"],
 ): CommandResult<never> =>
   failed(
     "STORE_CONFIG_INVALID",
     message`${value(`${folder}/${STORE_FILES.config}`)} isn't a store's config${lineBreak()}${lines.join("\n")}${lineBreak()}put it right: dalbo won't change it`,
   );
 
-export const unknownWords = (unknown: Unknown): string => {
-  if ("migration" in unknown) return `its migration ${unknown.migration}`;
-  return "format" in unknown
-    ? `its config says format ${String(unknown.format)}`
-    : `its config says a store of type ${unknown.storeType}`;
+export const unknownWords = (unknown: Unknown): ShownWords => {
+  if ("migration" in unknown) return shownWords(`its migration ${unknown.migration}`);
+  return shownWords(
+    "format" in unknown
+      ? `its config says format ${String(unknown.format)}`
+      : `its config says a store of type ${unknown.storeType}`,
+  );
 };
 
 /** A store's file or folder in the store folder, by its entry's id. */
-export const fileOf = (config: StoreConfig, id: StoreId): string => {
+export const fileOf = (config: StoreConfig, id: StoreId) => {
   const entry = config.stores.find((each) => each.id === id);
   return entry?.type === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite;
 };
 
-export const olderWords = (why: readonly OlderWhy[]): string =>
-  why.map((each) => `${each.store} lacks ${each.missing.join(", ")}`).join("; ");
+export const olderWords = (why: readonly OlderWhy[]): ShownWords =>
+  shownWords(why.map((each) => `${each.store} lacks ${each.missing.join(", ")}`).join("; "));
 
 /** What's in a folder with no config, for `STORE_NOT_SET_UP`. */
 export const notSetUp = (
-  found: readonly string[],
+  found: Extract<StoreVersion, { readonly is: "not-set-up" }>["found"],
   { folder, asMe }: JudgedWhere,
 ): CommandResult<never> =>
   failed(
@@ -71,7 +74,7 @@ export const notSetUp = (
   );
 
 /** A wait in seconds, whatever its length, as slice-033's contract has it: `10 s`, `0.2 s`. */
-const waited = (ms: LockWaitMs): string => `${String(ms / 1000)} s`;
+const waited = (ms: LockWaitMs): ShownWords => shownWords(`${String(ms / 1000)} s`);
 
 /**
  * Another dalbo held the store folder's lock, or SQLite's, past the wait: said for every command, in
@@ -101,16 +104,6 @@ export const relaySlowRefusal = (error: RelaySlow): CommandResult<never> =>
     message`the relay at ${value(error.relay)} didn't answer within ${value(`${String(error.waitMs)} ms`)}, so other authors' facts may be missing${lineBreak()}nothing was written: run this again`,
   );
 
-/**
- * The feature flags not readable where slik pages render (slice-012f, answer 1): nothing written, the facts' write
- * undone in every store, the file to put right.
- */
-export const flagsRefusal = ({ file, why }: FlagsInvalid): CommandResult<never> =>
-  failed(
-    "FLAGS_INVALID",
-    message`${value(file)} can't be read as the feature flags: ${why}${lineBreak()}nothing was written: put it right, or remove it for every flag's default, and run it again`,
-  );
-
 /** `refusal`, with what a store's close threw after it, if one did: `closed`, in words. */
 export const closedAfter = (
   refusal: { readonly success: false; readonly error: CommandError },
@@ -131,15 +124,15 @@ export const refusedBy = (
   return closedAfter(refusal, closeErrorOf(thrown));
 };
 
-/** A relay silent past the wait, or the feature flags not readable, refused; null for anything else. */
-export const slowOrFlags = (error: unknown): CommandResult<never> | null => {
+/** A relay silent past the wait, or no config to read a setting from, refused; null for anything else. */
+export const slowOrConfig = (error: unknown): CommandResult<never> | null => {
   if (error instanceof RelaySlow) return relaySlowRefusal(error);
-  return error instanceof FlagsInvalid ? flagsRefusal(error) : null;
+  return error instanceof ConfigInvalid ? { success: false, error: error.refusal } : null;
 };
 
 /**
- * `run`, a relay silent past the wait refused as `relaySlowRefusal` says, and the feature flags not readable as
- * `flagsRefusal` does, for a command under its lock.
+ * `run`, a relay silent past the wait refused as `relaySlowRefusal` says, and no config to read a setting
+ * from as it says itself, for a command under its lock.
  */
 export const slowRefused = async <T>(
   run: () => Promise<CommandResult<T>>,
@@ -147,7 +140,7 @@ export const slowRefused = async <T>(
   try {
     return await run();
   } catch (thrown) {
-    return refusedBy(thrown, slowOrFlags);
+    return refusedBy(thrown, slowOrConfig);
   }
 };
 
@@ -156,7 +149,7 @@ export const storesOf = (config: StoreConfig): readonly StoreId[] =>
   config.stores.filter((entry) => entry.type !== "parity").map((entry) => entry.id);
 
 /** A time in a file's name: `20261213T082200Z`. */
-export const stamp = (now: number): string =>
+export const stamp = (now: ReturnType<JudgedWhere["now"]>) =>
   new Date(now).toISOString().replaceAll(/[-:]/gu, "").replace(/\.\d+/u, "");
 
 /** Where there's no store to fill from: the newest backup, or none (choice 8). */
@@ -164,8 +157,8 @@ export const backupWords = (newest: BackupPath | null): Message =>
   message`${newest === null ? message`there's no backup` : message`the newest backup: ${value(newest)}`}${lineBreak()}or start with an empty store: move ${STORE_FILES.config} aside`;
 
 /** A path in a printed command: in double quotes, `"`, `$`, `` ` `` and `\` escaped (choice 8). */
-export const quoted = (path: string): string =>
-  `"${path.replaceAll(/["$`\\]/gu, String.raw`\$&`)}"`;
+export const quoted = (path: FilePath): ShownWords =>
+  shownWords(`"${path.replaceAll(/["$`\\]/gu, String.raw`\$&`)}"`);
 
 /**
  * A store lost (Design 1): filled from the others by `facts copy`; Evolu's under new secrets, what a
@@ -210,11 +203,14 @@ export const missingRefusal = (
  * A JSON store's line before its last that isn't a fact (slice-003a3, Design 3, amended): never
  * dropped or repaired; put back from git, or the store moved aside and filled from the others.
  */
-export const logUnreadable = (error: StoreUnreadable, asMe: string): CommandResult<never> =>
+export const logUnreadable = (error: StoreUnreadable, asMe: ShownWords): CommandResult<never> =>
   failed(
     "STORE_UNREADABLE",
     message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(suggested("facts copy", [], asMe))}`,
   );
+
+/** Why this dalbo isn't released, as the look at it says. */
+type WhyUnreleased = NonNullable<Awaited<ReturnType<typeof unreleasedOn>>>;
 
 /** What an unreleased dalbo is told to do on the shared store (Design 4). */
 const MAIN_ADVICE = message`run main's dalbo on it, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`;
@@ -223,14 +219,14 @@ const MAIN_ADVICE = message`run main's dalbo on it, or set ${envVar("DALBO_STORE
  * An older shared store, found by an unreleased dalbo (Design 4): `STORE_OLDER`'s second words,
  * which never name `facts migrate`.
  */
-export const olderUnreleased = (folder: StoreFolder, why: string): CommandResult<never> =>
+export const olderUnreleased = (folder: StoreFolder, why: WhyUnreleased): CommandResult<never> =>
   failed(
     "STORE_OLDER",
     message`the store at ${value(folder)} was made by an older dalbo than this one, which isn't released: ${why}${lineBreak()}${MAIN_ADVICE}`,
   );
 
 /** `facts migrate` by an unreleased dalbo on the shared store (Design 4). */
-export const unreleasedRefusal = (why: string): CommandResult<never> =>
+export const unreleasedRefusal = (why: WhyUnreleased): CommandResult<never> =>
   failed(
     "DALBO_UNRELEASED",
     message`this dalbo isn't released: ${why}${lineBreak()}run main's dalbo on the shared store, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`,
@@ -243,7 +239,7 @@ export const unreleasedRefusal = (why: string): CommandResult<never> =>
 const olderRefusal = (
   version: Extract<StoreVersion, { readonly is: "older" }>,
   folder: StoreFolder,
-  asMe: string,
+  asMe: ShownWords,
 ): CommandResult<never> => {
   const rebuilds = version.why.some((each) => each.missing.includes(REBUILDS));
   const runs = version.why.map(
@@ -278,8 +274,9 @@ export const refusalFor = (
     );
   }
   if (version.is === "unreadable") {
-    const file = `${folder}/${fileOf(config, version.store)}`;
-    const aside = `mv ${quoted(file)} ${quoted(`${file}-aside-${stamp(where.now())}`)}, then ${suggested("facts copy", [], asMe)}`;
+    const file = filePathSchema.parse(`${folder}/${fileOf(config, version.store)}`);
+    const moved = filePathSchema.parse(`${file}-aside-${stamp(where.now())}`);
+    const aside = `mv ${quoted(file)} ${quoted(moved)}, then ${suggested("facts copy", [], asMe)}`;
     return failed(
       "STORE_UNREADABLE",
       message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? backupWords(newest) : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,

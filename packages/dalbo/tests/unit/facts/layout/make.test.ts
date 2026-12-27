@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
 import {
@@ -11,6 +12,7 @@ import {
   STORE_FILES,
   storeFolderSchema,
   defaultLabelsBlob,
+  repoSchema,
 } from "dalbo-facts";
 import { judgedStoreOf, madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
@@ -22,6 +24,9 @@ import { jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
 import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());
@@ -97,7 +102,7 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     const short = factsOver(factsGiven({ lockWait: waitOf(20) }));
     using holder = new DatabaseSync(sqliteIn(folder));
     holder.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; CREATE TABLE held (x); COMMIT;");
-    const of: BackupOf = { repo: "a/repo", id: null, store: "sqlite" };
+    const of: BackupOf = { repo: repoSchema.parse("a/repo"), id: null, store: "sqlite" };
     await expect(short.backUp(folder, of, Date.now())).rejects.toThrow(StoreLocked);
     expect((await short.backups(folder, of)).whole).toEqual([]);
     const by = {

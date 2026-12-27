@@ -1,7 +1,3 @@
-import { defineConfig } from "vitest/config";
+import { everyPackageConfig } from "#packages/vitest-preset/src/index.ts";
 
-export default defineConfig({
-  test: {
-    projects: ["packages/*"],
-  },
-});
+export default everyPackageConfig(import.meta.dirname);

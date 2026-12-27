@@ -4,10 +4,10 @@ import {
   limitRules,
   packageFolderSchema,
   sharedLimitRules,
-} from "../../src/lint.ts";
+} from "../../src/lint/limitRules.ts";
 import { LIMITS, overridesOf } from "../../src/limits.ts";
 
-/** The lint's limit rules, shared and each package's own (src/lint.ts; slice-017, Design 2). */
+/** The lint's limit rules, shared and each package's own (src/lint/limitRules.ts; slice-017, Design 2). */
 
 const folder = packageFolderSchema.parse("packages/long");
 

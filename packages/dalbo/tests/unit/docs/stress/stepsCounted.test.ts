@@ -2,9 +2,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { tempFolder } from "dalbo-vitest-preset";
-import { describe, expect, it } from "vitest";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
 import { fsUsedIn, sourcesOfPackages } from "../../../stress/killing/fsUsed.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * DAILY-01c (slice-031e): each function of `node:fs` a package's `src/` takes that changes a file is a step the module
@@ -17,10 +20,12 @@ const MODULE = pathToFileURL(join(HELPERS, "killedAtAStep.ts")).href;
 const READS = new Set(
   "access constants exists glob lstat readdir readFile readlink realpath stat".split(" "),
 );
-const changes = (used: string) => !READS.has((used.split(" ")[1] ?? "").replace(/Sync$/u, ""));
+const USED = fsUsedIn(sourcesOfPackages());
+type Used = typeof USED.names extends Iterable<infer Name> ? Name : never;
+const changes = (used: Used) => !READS.has((used.split(" ")[1] ?? "").replace(/Sync$/u, ""));
 
 /** Calls it in a folder of its own, killed before step `at` where that's given. */
-const called = (used: string, at = 0) => {
+const called = (used: Used, at = 0) => {
   const folder = tempFolder("dalbo-steps-");
   writeFileSync(join(folder, "a"), "as it was");
   mkdirSync(join(folder, "d"));
@@ -39,7 +44,6 @@ const called = (used: string, at = 0) => {
   return { steps, signal, stderr, untouched: same && !existsSync(join(folder, "new")) };
 };
 
-const USED = fsUsedIn(sourcesOfPackages());
 const CHANGING = [...USED.names].filter((used) => changes(used)).toSorted();
 
 describe("what the packages take from node:fs", () => {

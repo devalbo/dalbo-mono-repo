@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import { nodeContext, nodeFiles, nodeProcesses } from "../../../src/adapters/node.ts";
+import { nodeContext, nodeFiles, nodeProcesses } from "#src/adapters/node.ts";
 import { toolArgSchema, toolInputSchema, toolSchema } from "../../../src/adapters/ports.ts";
 import {
   fileTextSchema,
@@ -20,12 +20,15 @@ import { path } from "../../helpers/fakeContext.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { tempFolder } from "dalbo-vitest-preset";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { wsAt, scratchFolder } from "dalbo-facts/shared-test";
 import { lockHolder } from "../../helpers/locks/lockHolder.ts";
 
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
+
 const NODE = toolSchema.parse(process.execPath);
-const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
+const args = (...raw: readonly unknown[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const HERE = path(tmpdir());
 
 describe("nodeProcesses", () => {
@@ -133,6 +136,27 @@ describe("nodeProcesses, for a drain left behind (slice-012b)", () => {
       throw Object.assign(new Error("EPERM"), { code: "EPERM" });
     });
     expect(await nodeProcesses.running(pidSchema.parse(1))).toBe(true);
+  });
+});
+
+describe("nodeContext, which dalbo is running (slice-045b)", () => {
+  it("is the source at its checkout's commit, and says none under TEST_DALBO_STORE_DIR", async () => {
+    // Arrange
+    const [real, test] = [
+      nodeContext({ HOME: "/h" }),
+      nodeContext({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t" }),
+    ];
+
+    // Act
+    const said = [
+      await real.code.running(real.env.dalboFolder),
+      await test.code.running(test.env.dalboFolder),
+    ];
+
+    // Assert
+    expect(JSON.stringify(said)).toMatch(
+      /^\[\{"kind":"source","commit":"[0-9a-f]{40}"\},\{"kind":"source","commit":null\}\]$/u,
+    );
   });
 });
 

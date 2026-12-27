@@ -93,6 +93,23 @@ Feature: Every dalbo command
       And it exits 0
       And nothing was written
 
+  Rule: Which dalbo
+
+    `dalbo --version`, alone, says which dalbo this is, on any Node, with no author and no store: a build's time, its commit, whether
+    that had landed, and its content's hash; or that it's run from its source. A build's own words are held by the test that builds one,
+    `tests/integration/bins/built.test.ts`; these scenarios run the source.
+
+    @slice:045b @test-id:ALL-40
+    Scenario: the version of a dalbo run from its source
+      Given the repo's .nvmrc asks for Node 99
+      When I run "pnpm dalbo --version"
+      Then it prints:
+        """
+        dalbo, run from its source, in no checkout it can read: not a build
+        """
+      And it exits 0
+      And nothing was written
+
   Rule: The author, from --author or DALBO_AUTHOR
 
     A command runs as `--author`'s agent, else `DALBO_AUTHOR`'s; a command it suggests carries
@@ -932,7 +949,7 @@ Feature: Every dalbo command
         """
         Usage: dalbo status [--agent AGENT] [--author AGENT] [--relay URL]
 
-        each agent the rows name: its messages unseen and owed, and its slices
+        every clanker and whom to poll, as view clankers gives it
 
           --agent AGENT               only this agent's: its runs, or its line; every agent's when left out
           --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
@@ -942,7 +959,7 @@ Feature: Every dalbo command
           --asked-by AGENT            who asked for it to be run
           --keep-output               its output kept with the run, whole
 
-        its slices part a stub, the same words on every line, till item 101's view fills it
-        --agent gives that agent's line alone; no agents yet when the rows name none
+        --agent gives that agent's line alone, whoever it is; no agents yet when there's none to show
+        the messages each one owes: sliks owed
         """
       And it exits 0

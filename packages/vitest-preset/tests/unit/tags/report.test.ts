@@ -55,12 +55,12 @@ describe("the check's report", () => {
         wrong(6, "command:pol"),
         wrong(7, "test-id:U-A"),
       ],
-      "packages/a/tests/unit/z.test.ts": `it("a", { tags: ["test-type:seams"] }, b); it("c", { tags: T }, d);`,
+      "packages/a/tests/unit/z.test.ts": `it("a", { tags: ["test-type:property"] }, b); it("c", { tags: T }, d);`,
       "packages/a/shared-test/z.ts": `it("a", { tags: ["test-type:unit"] }, b);`,
       "packages/b/tests/z.ts": "const a = ;",
     });
     const groups =
-      "slice, test-id, command, test-type, test-phase, blocked-by, flaky or store-setup";
+      "slice, test-id, command, test-type, test-phase, blocked-by, flaky, store-setup or joins";
     expect(lines.slice(0, -2)).toEqual([
       "test tags: 11 to put right",
       `  ${file}:1  TAG_NOT_KNOWN  test-phase:chek+: quick+, check+, daily+ or by-hand`,
@@ -71,7 +71,7 @@ describe("the check's report", () => {
       `  ${file}:6  COMMAND_NOT_KNOWN  command:pol: no such command in the catalog`,
       `  ${file}:7  ID_OF_ANOTHER_TYPE  test-id:U-A: not the form of its type's IDs`,
       "  packages/a/shared-test/z.ts:1  TYPE_IN_SHARED_TEST  test-type:unit: a shared test is of the type of each run that has it",
-      "  packages/a/tests/unit/z.test.ts:1  TYPE_IN_UNIT_FOLDER  test-type:seams: what's in tests/unit/ is a unit test",
+      "  packages/a/tests/unit/z.test.ts:1  TYPE_IN_UNIT_FOLDER  test-type:property: what's in tests/unit/ is a unit test",
       "  packages/a/tests/unit/z.test.ts:1  TAG_NOT_READ  a test's tags are a list of plain strings, written in its own options",
       "  packages/b/tests/z.ts:1  FILE_NOT_PARSED  it doesn't parse, so its tags aren't read",
     ]);

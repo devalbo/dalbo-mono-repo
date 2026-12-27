@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { OWN_FOLDERS } from "../../../../src/workspace/ownFolders.ts";
+import { OWN_FOLDERS } from "#src/workspace/shipped/ownFolders.ts";
 
 /** Done, a contract has no stub left (slice-033a): each of its stubs' bodies throws `notBuilt`. */
 

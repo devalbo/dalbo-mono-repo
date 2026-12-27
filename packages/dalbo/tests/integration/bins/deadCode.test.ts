@@ -8,9 +8,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { tempFolder } from "dalbo-vitest-preset";
-import { describe, expect, it } from "vitest";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * `pnpm dead-code` (slice-023c) on a small repo with one of each thing knip finds, read by this repo's own knip.jsonc: so

@@ -89,15 +89,11 @@ describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
   });
 
   it.each([
-    [
-      "the output a folder",
-      /outputs: \["\.check\/contract\.sum"\]/u,
-      'outputs: [".check/contract"]',
-    ],
+    ["the output a folder", /outputs: \["\.check\/contract\.sum"/u, 'outputs: [".check/contract"'],
     [
       "the output a glob",
-      /outputs: \["\.check\/contract\.sum"\]/u,
-      'outputs: [".check/contract/**/*"]',
+      /outputs: \["\.check\/contract\.sum"/u,
+      'outputs: [".check/contract/**/*"',
     ],
     ["users waiting by the whole hash", /cacheStrategy: "outputs"/gu, 'cacheStrategy: "hash"'],
   ])("are found wrong with %s", async (_slip, from, to) => {
@@ -139,6 +135,10 @@ const withImports = (files: readonly OurFile[]): readonly OurFile[] => {
     for (const [, from = ""] of read(file).matchAll(/from "(\.{1,2}\/[^"]+)"/gu)) {
       all.add(ourFileSchema.parse(join(dirname(file), from)));
     }
+    // One by `#src/`, from its own package's folder.
+    for (const [, from = ""] of read(file).matchAll(/from "#(src\/[^"]+)"/gu)) {
+      all.add(ourFileSchema.parse(join(...file.split("/").slice(0, 2), from)));
+    }
   }
   return [...all];
 };
@@ -175,6 +175,7 @@ describe("the quick tasks' inputs", () => {
       ...taskIn(QUICK, "contract").matchAll(/^ {4}script: "node (\.\.\/[\w./-]+)"$/gmu),
     ].map(([, script = ""]) => ourFileSchema.parse(join("packages", "any", script)));
     expect(scripts.length).toBeGreaterThan(0);
+    expect(withImports(scripts)).toContain("packages/vitest-preset/src/tags/kinds.contract.ts");
     const inputs = inputsOf(QUICK, "contract").map((input) => input.replace(/^\//u, ""));
     const unnamed = withImports(scripts).filter(
       (file) => !inputs.some((input) => matchesGlob(file, input)),

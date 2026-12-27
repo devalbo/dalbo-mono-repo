@@ -1,12 +1,12 @@
 import { merge, object, or, withDefault } from "@optique/core";
-import { shownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
-import { commandOf, flagOf, nameOf } from "../catalog/parsers.ts";
-import { PASSED, settle } from "../cli/args.ts";
-import { author, writeOf } from "../cli/sliceCli.ts";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import type { Context } from "#src/adapters/ports.ts";
+import { commandOf, flagOf, nameOf } from "#src/catalog/parsers.ts";
+import { PASSED, settle } from "#src/cli/args.ts";
+import { author, writeOf } from "#src/cli/sliceCli.ts";
 import type { PageFound } from "dalbo-store-json";
-import { recorded } from "../recording/recorded.ts";
-import { WHY } from "../recording/why.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
 import { type Rendered, renderPages } from "./render.ts";
 
 /** `--check`'s exit when a page is missing or stale: found, not refused (Design 7). */
@@ -14,7 +14,7 @@ const FOUND_WRONG = 1;
 
 /** Said when the slik pages are off (slice-012f, answer 1): their three kinds walked past, the slices' two alone. */
 const SLIKS_OFF = shownWords(
-  "  the slik pages are off: messages, inboxes and indexes aren't rendered (sliksPages, config/feature-flags.json)",
+  "  the slik pages are off: messages, inboxes and indexes aren't rendered (featureFlags.messagePages, config.json)",
 );
 
 /** The counts of each kind found among `pages`: those `always` said, the others when there are any. */
@@ -22,18 +22,20 @@ const countsOf = (
   pages: Rendered["pages"],
   kinds: readonly PageFound[],
   always: readonly PageFound[],
-): string =>
-  kinds
-    .map((kind) => [kind, pages.filter(({ found }) => found === kind).length] as const)
-    .filter(([kind, count]) => always.includes(kind) || count > 0)
-    .map(([kind, count]) => `${String(count)} ${kind}`)
-    .join(", ");
+): ShownWords =>
+  shownWords(
+    kinds
+      .map((kind) => ({ kind, count: pages.filter(({ found }) => found === kind).length }))
+      .filter(({ kind, count }) => always.includes(kind) || count > 0)
+      .map(({ kind, count }) => `${String(count)} ${kind}`)
+      .join(", "),
+  );
 
 /**
  * What `pages render` prints (Design 7): a line for each page it wrote, or with `--check` each it
  * found missing or stale, by path, a line if the slik pages are off, then the counts; `--check` exits 1 for any, as a finding, not a refusal.
  */
-const printRendered = (ctx: Context, { check, pages, sliksPages }: Rendered): number => {
+const printRendered = (ctx: Context, { check, pages, messagePages }: Rendered) => {
   const named: readonly PageFound[] = check ? ["missing", "stale"] : ["written"];
   const byPath = pages.toSorted(
     (one, other) => Number(one.page > other.page) - Number(one.page < other.page),
@@ -41,11 +43,11 @@ const printRendered = (ctx: Context, { check, pages, sliksPages }: Rendered): nu
   for (const { page, found } of byPath) {
     if (named.includes(found)) ctx.print(shownWords(`  ${page}: ${found}`));
   }
-  if (!sliksPages) ctx.print(SLIKS_OFF);
+  if (!messagePages) ctx.print(SLIKS_OFF);
   const kinds: readonly PageFound[] = check
     ? ["missing", "stale", "current"]
     : ["written", "current", "stale"];
-  ctx.print(shownWords(countsOf(pages, kinds, check ? ["current"] : ["written", "current"])));
+  ctx.print(countsOf(pages, kinds, check ? ["current"] : ["written", "current"]));
   return check && pages.some(({ found }) => named.includes(found)) ? FOUND_WRONG : PASSED;
 };
 

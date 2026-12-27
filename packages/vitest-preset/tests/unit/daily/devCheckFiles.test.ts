@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { devCheckPlacesSchema } from "../../../src/daily/devCheck.contract.ts";
-import { type DevCheckFiles, placesIn } from "../../../src/daily/devCheckFiles.ts";
-import { changed, OURS, saidOf, scripted } from "./asked.ts";
+import type { z } from "zod";
+import type { fileTextSchema } from "#src/quick/quick.contract.ts";
+import { devCheckPlacesSchema } from "#src/daily/devCheck.contract.ts";
+import { placesIn, stepPlacesIn } from "#src/daily/devCheckFiles.ts";
+import { quickStepSchema } from "#src/daily/checkWords.contract.ts";
+import { changed, OURS, saidOf } from "./asked.ts";
 
 /** How moon's files are read for where each check runs (slice-038a, Design 8), on files made up here. */
 
@@ -14,7 +17,7 @@ tasks:
     command: "vitest"
 `;
 
-type Text = DevCheckFiles[string];
+type Text = z.input<typeof fileTextSchema>;
 /** Which of lint, coverage and sizes one package runs, its moon.yml as given. */
 const runs = (own: Text, shared: Text = SHARED) => {
   const root = 'tasks:\n  format:\n    command: "oxfmt"\n';
@@ -36,17 +39,47 @@ describe("dev-checks.json", () => {
 
   // A whole record of the list would fail to parse there, and name nothing (cl-rp1/423#1).
   it("has a check that runs nowhere named, by either of the two", () => {
-    const { seams: _seams, ...kept } = devCheckPlacesSchema.parse(
+    const { "test-tags": _tags, ...kept } = devCheckPlacesSchema.parse(
       JSON.parse(OURS["dev-checks.json"] ?? ""),
     );
     expect(saidOf({ ...OURS, "dev-checks.json": JSON.stringify(kept) })).toEqual([
-      "runs-elsewhere seams dalbo new",
+      "runs-elsewhere test-tags dalbo new",
     ]);
-    expect(saidOf(changed("packages/dalbo/moon.yml", "\n  seams:\n", "\n  seam:\n"))).toEqual([
-      "no-task seams",
-      "runs-elsewhere seams dalbo gone",
-      "task-not-listed seam",
+    expect(
+      saidOf(changed("packages/dalbo/moon.yml", "\n  test-tags:\n", "\n  test-tag:\n")),
+    ).toEqual([
+      "no-task test-tags",
+      "runs-elsewhere test-tags dalbo gone",
+      "task-not-listed test-tag",
     ]);
+  });
+});
+
+describe("a step `quick` takes that's no check (slice-047g)", () => {
+  const CONTRACT = quickStepSchema.parse("contract");
+
+  it("is in moon's files and no list, and nothing's wrong with that", () => {
+    // Act
+    const said = saidOf(OURS);
+
+    // Assert
+    expect(OURS[".moon/tasks/quick.yml"]).toMatch(/^ {2}contract:$/mu);
+    expect(OURS["dev-checks.json"]).not.toContain("contract");
+    expect(said).toEqual([]);
+  });
+
+  // dev-checks.json has it no longer, so a package that leaves it out is found here: its users' tests would wait for nothing.
+  it("runs in every package but the three no other's unit tests wait for", () => {
+    // Act
+    const names = stepPlacesIn(OURS, CONTRACT);
+
+    // Assert
+    const all = Object.keys(OURS).flatMap(
+      (file) => /^packages\/(.+)\/moon\.yml$/u.exec(file)?.[1] ?? [],
+    );
+    const without = all.filter((name) => !names.some((one) => String(one) === name));
+    expect(without.toSorted()).toEqual(["dalbo", "store-tests", "vitest-preset"]);
+    expect(names.length).toBeGreaterThan(5);
   });
 });
 
@@ -173,17 +206,5 @@ describe("moon's projects", () => {
   it("are right last in their file, or with a comment in them", () => {
     const last = 'projects:\n  globs:\n    # all\n    - "packages/*"\n  sources:\n    root: "."\n';
     expect(saidOf({ ...OURS, [WORKSPACE]: last })).toEqual([]);
-  });
-});
-
-describe("a script that runs moon", () => {
-  // `check` has only ever used `run` (cl-rv1/440#2).
-  it("is read the same by `moon exec` as by `moon run`", () => {
-    const exec = scripted("check", (was) => was.replace("moon run", "moon exec"));
-    expect(saidOf(exec)).toEqual([]);
-    expect(saidOf(scripted("check", (was) => was.replace(":lint", ":lints"), exec))).toEqual([
-      "in-one-alone check:all lint",
-      "script-names-no-check check lints",
-    ]);
   });
 });

@@ -1,17 +1,16 @@
 import { z } from "zod";
+import { devCheckTypeSchema } from "./checkList.contract.ts";
+import { checkCommandSchema, type QuickStep } from "./checkWords.contract.ts";
+import { CHECK_ROWS } from "./checksOf.ts";
 import {
   checkedPackageSchema,
   checkNameFoundSchema,
-  DEV_CHECK_TYPES,
   type DevCheckPlaces,
   devCheckPlacesSchema,
-  devCheckTypeSchema,
   type DevCheckProblems,
   scriptNameFoundSchema,
   scriptTextSchema,
 } from "./devCheck.contract.ts";
-import { DAILY_TASKS } from "./kinds.ts";
-import { QUICK_TASKS } from "../quick/tasks.ts";
 import { heldToEveryPackage, heldToForms } from "./moonForms.ts";
 
 /**
@@ -118,32 +117,40 @@ const runBy = (own: Text, shared: readonly Text[]) => {
   return new Set([...runs].filter(([, does]) => does === true).map(([name]) => name));
 };
 
-/** Where each check runs, by moon's files, one that runs nowhere left out. dev-checks.json is this. */
-export const placesIn = (files: DevCheckFiles): DevCheckPlaces => {
+/** The packages that run a task, by moon's files, by name. */
+const packagesWith = (files: DevCheckFiles) => {
   const shared = sharedIn(files);
   const runs = ownIn(files).map(({ name, text }) => ({ name, tasks: runBy(text, shared) }));
+  return (task: QuickStep | (typeof CHECK_ROWS)[number]["name"]) =>
+    runs
+      .filter(({ tasks }) => tasks.has(task))
+      .map(({ name }) => name)
+      .toSorted();
+};
+
+/** Where a step `quick` takes that's no check runs (slice-047g): read from moon's files each time, and kept nowhere. */
+export const stepPlacesIn = (files: DevCheckFiles, step: QuickStep) => packagesWith(files)(step);
+
+/** Where each check runs, by moon's files, one that runs nowhere left out. dev-checks.json is this. */
+export const placesIn = (files: DevCheckFiles): DevCheckPlaces => {
+  const withTask = packagesWith(files);
   return devCheckPlacesSchema.parse(
     Object.fromEntries(
-      DEV_CHECK_TYPES.map(
-        (check) =>
-          [
-            check,
-            runs
-              .filter(({ tasks }) => tasks.has(check))
-              .map(({ name }) => name)
-              .toSorted(),
-          ] as const,
-      ).filter(([, names]) => names.length > 0),
+      CHECK_ROWS.map(({ name: check }) => [check, withTask(check)] as const).filter(
+        ([, names]) => names.length > 0,
+      ),
     ),
   );
 };
 
-/** What a script has moon run, by the names after `moon run`, each without its package. */
+/** `stress`'s script in the one form it's read in, whole: with `|| true` after it, or `echo` before, it would still name its task. */
+const STRESS =
+  /^node packages\/vitest-preset\/bin\/checkRun\.ts stress -- moon run (?<tasks>[\w-]+:[\w-]+(?: [\w-]+:[\w-]+)*) --$/u;
+/** What `stress`'s script has moon run, each without its package: none, where it's in any other form. */
 const namedIn = (script: Text) =>
-  (/\bmoon\s+(?:run|exec)\s(?<rest>.*)/u.exec(script)?.groups?.["rest"] ?? "")
-    .split(/\s+/u)
-    .filter((word) => word.includes(":"))
-    .map((word) => checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)));
+  (STRESS.exec(script)?.groups?.["tasks"]?.split(" ") ?? []).map((word) =>
+    checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)),
+  );
 
 const WORKSPACE = ".moon/workspace.yml";
 const KEPT = "dev-checks.json";
@@ -162,7 +169,7 @@ const keptIn = (files: DevCheckFiles, tasks: ReadonlySet<unknown>): DevCheckPlac
 };
 
 const scriptsSchema = z.object({ scripts: z.record(z.string(), z.string()) });
-const OURS: ReadonlySet<unknown> = new Set(["check", "check:all", "daily", "stress"]);
+const OURS: ReadonlySet<unknown> = new Set(checkCommandSchema.options);
 
 /** All `devCheckProblems` is given, from the files. */
 export const devCheckNamesIn = (files: DevCheckFiles): Names => {
@@ -171,21 +178,21 @@ export const devCheckNamesIn = (files: DevCheckFiles): Names => {
   const tasks = [...sharedIn(files), ...ownIn(files).map(({ text }) => text)].flatMap((text) =>
     tasksIn(text),
   );
-  const allScript = scriptTextSchema.parse(scripts["check:all"]);
+  const written = (name: Text) => scriptTextSchema.parse(scripts[name]);
   return {
+    rows: CHECK_ROWS,
     scripts: {
-      check: namedIn(textSchema.parse(scripts["check"])),
-      "check:all": namedIn(allScript),
-      daily: Object.values(DAILY_TASKS).map((task) => checkNameFoundSchema.parse(task)),
-      stress: namedIn(textSchema.parse(scripts["stress"])),
-      quick: QUICK_TASKS.map((task) => checkNameFoundSchema.parse(task)),
+      check: written("check"),
+      "check:all": written("check:all"),
+      quick: written("quick"),
+      daily: written("daily"),
     },
+    stress: namedIn(written("stress")),
     tasks,
     placesNow: placesIn(files),
     placesKept: keptIn(files, new Set(tasks)),
-    allScript,
     otherMoonScripts: Object.entries(scripts)
-      .filter(([name, script]) => !OURS.has(name) && /\bmoon\s+(?:run|exec)\b/u.test(script))
+      .filter(([name, script]) => !OURS.has(name) && /\bmoon\b/u.test(script))
       .map(([name]) => scriptNameFoundSchema.parse(name)),
   };
 };

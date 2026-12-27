@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { passedIn, smallPackage } from "./smallRun.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /** A feature's scenarios as Vitest has them: their tags, and their own lines (slice-031f, TAG-06). */
 
@@ -40,7 +44,7 @@ Feature: small
       Given it passes
 `;
 const small = smallPackage({ "a/features/small.feature": FEATURE });
-const lineOf = (words: string): number =>
+const lineOf = (words: Parameters<typeof FEATURE.includes>[0]) =>
   FEATURE.split("\n").findIndex((line) => line.includes(words)) + 1;
 
 describe("a feature's scenarios", () => {

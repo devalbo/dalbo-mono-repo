@@ -1,16 +1,20 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { linted } from "./linted.ts";
 import { nakedTypeSchema } from "../../../src/nakedTypes/naked.contract.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * NAKED-01 (slice-038): each place `string` or `number` can be written as a type is found, by line and column, and what
  * only looks like one isn't. By the real lint and the check's own config, since what it finds is the lint's to say.
  */
 
-const LETTER: Readonly<Record<string, string>> = { string: "s", number: "n" };
+const LETTER = { string: "s", number: "n" } as const;
 /** Each naked type in a one-line file, as `n@<column>` or `s@<column>`. */
-const at = (text: string): readonly string[] => {
-  const read = linted({ "packages/a/src/a.ts": `${text}\n` });
+const at = (text: unknown) => {
+  const read = linted({ "packages/a/src/a.ts": `${String(text)}\n` });
   if (read.is === "not-read") throw new Error(read.report.lines.join("\n"));
   return read.found
     .toSorted((one, other) => one.column - other.column)

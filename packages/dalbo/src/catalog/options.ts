@@ -1,7 +1,7 @@
 import { SLIKS_OPTIONS } from "./sliksOptions.ts";
 
 /**
- * The options built commands take, and those every command takes, and the groups (slice-016a,
+ * The options built commands take, and those every command takes (slice-016a,
  * R12): written here as data, checked by the catalog's schema at load and literal to the compiler,
  * so a parser names an entry by its id. A command proposed and not built isn't here: it's in the
  * repo's catalog of proposed commands, held to a looser schema (backlog item 146), until the slice
@@ -15,6 +15,14 @@ export const OPTIONS = [
     word: "--help",
     kind: "no value",
     line: "this command's help: its usage, its options and what each is",
+    mark: "safe",
+    runner: true,
+  },
+  {
+    id: "version",
+    word: "--version",
+    kind: "no value",
+    line: "alone, which dalbo this is: when it was built, from which commit, and what's in it",
     mark: "safe",
     runner: true,
   },
@@ -118,6 +126,7 @@ export const OPTIONS = [
     line: "its owner",
     mark: "safe",
   },
+  { id: "for", word: "--for", kind: "an agent", line: "only asks of this agent", mark: "safe" },
   {
     id: "all",
     word: "--all",
@@ -158,6 +167,13 @@ export const OPTIONS = [
     word: "--onto",
     kind: "a branch",
     line: "the branch it starts on",
+    mark: "safe",
+  },
+  {
+    id: "in",
+    word: "--in",
+    kind: "a folder",
+    line: "the folder to start it in: made, installed, and each git step run there",
     mark: "safe",
   },
   {
@@ -245,39 +261,4 @@ export const OPTIONS = [
     mark: "safe",
   },
   ...SLIKS_OPTIONS,
-] as const;
-
-export const GROUPS = [
-  {
-    id: "slice",
-    word: "slice",
-    line: "a piece of work",
-  },
-  {
-    id: "facts",
-    word: "facts",
-    line: "the facts themselves",
-  },
-  {
-    id: "pages",
-    word: "pages",
-    line: "the pages rendered from the rows",
-  },
-  {
-    id: "records",
-    word: "records",
-    line: "the store and its documents, kept in git",
-  },
-  {
-    id: "sliks",
-    word: "sliks",
-    line: "messages: sent, taken in, owed, and what became of them",
-    own: "sliks",
-  },
-  {
-    id: "view",
-    word: "view",
-    line: "questions answered from the facts",
-    own: "view",
-  },
 ] as const;

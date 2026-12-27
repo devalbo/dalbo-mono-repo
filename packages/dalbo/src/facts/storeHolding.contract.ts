@@ -6,6 +6,7 @@ import type {
   Clock,
   LockWait,
   LockWaitMs,
+  DurationMs,
   LockHold,
   LockPort,
   DalboFacts,
@@ -16,7 +17,7 @@ import type {
 import type { Message } from "@optique/core/message";
 import type { Stopper } from "../adapters/facts.ts";
 import type { Inferred } from "dalbo-brands";
-import type { Context, Facts, StoreChoice } from "../adapters/ports.ts";
+import type { Context, EvoluChoice, Facts } from "../adapters/ports.ts";
 import type { CommandResult } from "../commands/result.ts";
 import type { slikNamedSchema } from "../pages/sliks.ts";
 import type { ListRead } from "./layout/migrations.ts";
@@ -51,7 +52,7 @@ export interface FactsGiven {
   readonly clock: AlarmClock;
   readonly running: Running;
   /** An Evolu store's wait for the relay; null, its own. */
-  readonly syncWaitMs: number | null;
+  readonly syncWaitMs: DurationMs | null;
 }
 export type FactsOver = (given: FactsGiven) => Facts;
 
@@ -94,10 +95,7 @@ export type BodyError = (thrown: unknown) => unknown;
  * with no lock of its own. `open`, of kind `evolu`, is this with the folder's lock round its writes (C1, C18).
  */
 export interface EvoluOpening {
-  readonly openEvolu: (
-    store: JudgedStore,
-    as: Pick<StoreChoice, "author" | "relay">,
-  ) => Promise<DisposableStore<DalboFacts>>;
+  readonly openEvolu: (store: JudgedStore, as: EvoluChoice) => Promise<DisposableStore<DalboFacts>>;
 }
 
 /**

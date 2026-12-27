@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { featureTags, withTags } from "../../../src/tags/plugin.ts";
-import { tempFolder } from "../../../src/tempFolders.ts";
+import { tempFolder } from "../../../src/inTests/tempFolders.ts";
 import { FEATURE, parseTo, textOf } from "../../helpers/tagged.ts";
 
 /** quickpickle's code given its tags and its lines, on code like its own; the real thing is dalbo's (slice-031f, TAG-06). */
@@ -25,7 +25,7 @@ const WRITTEN = [
   `});`,
 ];
 
-const pluginOn = (feature: typeof FEATURE | undefined, ...written: readonly string[]) => {
+const pluginOn = (feature: typeof FEATURE | undefined, ...written: typeof WRITTEN) => {
   const id = join(tempFolder("feature-"), "a.feature");
   writeFileSync(id, "Feature: a\n");
   return { id, given: () => featureTags(parseTo(feature)).transform(written.join("\n"), id) };
@@ -88,7 +88,7 @@ describe("a feature whose tests can't be told apart", () => {
 
 describe("a feature's tests, kept on disk", () => {
   it("are kept by Vitest from run to run by this plugin's code too, and no other file is", () => {
-    const keys: (string | undefined)[] = [];
+    const keys: unknown[] = [];
     featureTags(parseTo(FEATURE)).configureVitest({
       defineCacheKeyGenerator: (generator) => {
         const asked: Omit<Parameters<typeof generator>[0], "environment"> = {
@@ -97,7 +97,7 @@ describe("a feature's tests, kept on disk", () => {
         };
         for (const id of ["a.feature", "b.feature", "a.test.ts"]) {
           const key: unknown = Reflect.apply(generator, undefined, [{ ...asked, id }]);
-          keys.push(typeof key === "string" ? key : undefined);
+          keys.push(key);
         }
       },
     });

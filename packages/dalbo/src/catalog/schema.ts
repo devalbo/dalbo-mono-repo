@@ -72,8 +72,13 @@ export const contractSchema = defaultBranded(
   z.string().regex(/^[a-z][a-z0-9-]*\.feature$/u, "a feature file's name"),
 ).schema();
 
-/** Whether a value may be kept (slice-013a's marks): a withheld one names its kind of secret. */
+/**
+ * What may be kept of an option or argument's value (slice-013a, Design 3, 10, 25): `safe`, kept as
+ * given; `withheld`, its value never kept: the words for its kind of secret in its place (slice-012a,
+ * Design 1), `<withheld>` in rows written before. A withheld one names its kind of secret.
+ */
 export const MARKS = ["safe", "withheld"] as const;
+export type Mark = (typeof MARKS)[number];
 
 /** An option, defined once and named by each command that takes it. */
 const optionSchema = z.strictObject({

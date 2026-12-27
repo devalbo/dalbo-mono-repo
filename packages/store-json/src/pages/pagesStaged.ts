@@ -5,7 +5,7 @@ import { sameTexts } from "../jsonRead.ts";
 import { type RenderDone, rowsOf, textsHeld } from "./pagesShared.ts";
 import { pageAt, pagesToWrite, rewritePages } from "./pagesWritten.ts";
 
-/** What a checkpoint stages by: every page the rows make now, the slik ones only with `sliksPages` on. */
+/** What a checkpoint stages by: every page the rows make now, the slik ones only with `messagePages` on. */
 export interface PagesStaged {
   readonly pages: readonly PagePath[];
   /** Those of `pages` with a file there kept by hand, which dalbo never writes, so never stages of itself. */
@@ -42,9 +42,9 @@ export const stagingOver = <R>(
     const rows = rowsOf(ports, files, texts);
     await rewritePages(ports, files, stale, rows, ports.said);
     if (same) return body({ pages: last.pages, keptAmong });
-    const { sliksPages } = await ports.featureFlags();
+    const { messagePages } = await ports.featureFlags();
     const pages = ports.pages
       .touched(rows, rows)
-      .filter((page) => sliksPages || !ports.pages.flagged(page));
+      .filter((page) => messagePages || !ports.pages.flagged(page));
     return body({ pages, keptAmong });
   });

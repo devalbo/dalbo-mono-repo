@@ -6,6 +6,7 @@ export { type AlarmClock, type Clock, realClock } from "./basics/clock.ts";
 export { type EnumLiteral } from "./basics/enumLiteral.ts";
 export {
   type HeldLock,
+  heldLockSchema,
   type LockTimes,
   type LockTiming,
   type StoreLockedOf,
@@ -60,7 +61,6 @@ export {
   measureNameSchema,
   type MeasureValue,
   measureValueSchema,
-  mostOf,
   type NoteFreeText,
   noteFreeTextSchema,
   type PlanSource,
@@ -160,6 +160,7 @@ export {
   type LockHold,
   type Locking,
   type LockPort,
+  type HeldWrite,
 } from "./stores/lockHeld.ts";
 export {
   type LockWait,
@@ -174,6 +175,7 @@ export {
   type RelayAddress,
   relayAddressSchema,
   type RelayFolder,
+  type RelayPort,
   relayFolderSchema,
   relayPortSchema,
   type RunningRelay,
@@ -189,6 +191,8 @@ export {
 } from "./stores/store.ts";
 export { StoreLocked } from "./stores/storeLocked.ts";
 export {
+  type DatabaseStore,
+  databaseStoreSchema,
   type HeldStore,
   heldStoreSchema,
   isNamed,
@@ -198,6 +202,7 @@ export {
   repoIdSchema,
   sharedBaseOf,
   STORE_FILES,
+  type StoreFile,
   STORE_TYPES,
   type StoreFolder,
   storeFolderSchema,
@@ -207,3 +212,4 @@ export {
   storeWhereSchema,
 } from "./stores/storeWhere.ts";
 export { StoreWriteError, whyOf } from "./stores/storeWriteError.ts";
+export { mostOf } from "#src/basics/textMost.ts";

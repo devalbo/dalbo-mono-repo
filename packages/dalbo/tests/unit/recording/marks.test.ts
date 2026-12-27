@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import {
   argument,
   command,
@@ -10,9 +11,7 @@ import {
   passThrough,
   string,
 } from "@optique/core";
-import type { Usage } from "@optique/core/usage";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { SLICE_GROUP } from "../../../src/cli/sliceCli.ts";
 import { commandNameSchema } from "dalbo-facts";
@@ -96,12 +95,7 @@ describe("one walk over a usage, for the marks and the reader (slice-012b, Desig
       WHY,
     );
     expect(() => recorded(commandNameSchema.parse("pass it"), options, PASS)).toThrow(
-      termUnknownWords("passthrough"),
+      termUnknownWords(shownWords("passthrough")),
     );
-  });
-
-  it("refuses a kind of term Optique adds later, at load", () => {
-    const later = z.custom<Usage>().parse([{ type: "later" }]);
-    expect(() => leavesOf(later)).toThrow(termUnknownWords('{"type":"later"}'));
   });
 });

@@ -1,47 +1,53 @@
 import { lineBreak, message } from "@optique/core/message";
-import type { ShownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { JournalLeft } from "dalbo-store-json";
-import type { ParityGap, StoreParityError } from "../facts/parity/gaps.ts";
+import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import { StoreWriteError, whyOf, type HeldStore } from "dalbo-facts";
 import { type CommandResult, failed } from "./result.ts";
 import type { Writer } from "./storeAccess.ts";
-import { suggested } from "../catalog/said.ts";
-import { FlagsInvalid } from "../workspace/workspaceConfig.ts";
-import { flagsRefusal } from "./store/refusals.ts";
+import { suggested } from "#src/catalog/said.ts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /** What a command says when its stores differ, or one didn't take its write, and what to do. */
 
 /** Stores as a sentence names them: `sqlite`, `sqlite and evolu`, `sqlite, evolu and jsonl-fs`. */
-export const storesSaid = (stores: readonly HeldStore[]): string =>
-  stores.join(", ").replace(/, (?=[^,]+$)/u, " and ");
+export const storesSaid = (stores: readonly HeldStore[]): ShownWords =>
+  shownWords(stores.join(", ").replace(/, (?=[^,]+$)/u, " and "));
 
 /**
  * A row as a refusal names it: its kind, its slice where it has one, and its id's start
  * (slice-003a2a, V22: a row with no slice is named by its kind and id, never `undefined`).
  */
-export const rowWords = (type: string, fact: object, id: string): string => {
+export const rowWords = (
+  type: ParityGap["type"],
+  fact: ParityGap["fact"],
+  id: ParityGap["id"],
+): ShownWords => {
   const ofSlice = OF_A_SLICE.safeParse(fact);
-  return ofSlice.success
-    ? `${type} ${ofSlice.data.sliceId} ${id.slice(0, 8)}`
-    : `${type} ${id.slice(0, 8)}`;
+  const short = id.slice(0, 8);
+  return shownWords(
+    ofSlice.success ? `${type} ${ofSlice.data.sliceId} ${short}` : `${type} ${short}`,
+  );
 };
 
 /** A row that names a slice. */
 const OF_A_SLICE = z.looseObject({ sliceId: z.string() });
 
 /** A gap said as its row (`rowWords`) and where it's missing, or whose each store says it is. */
-const gapWords = ({ type, id, fact, missingFrom, heldAs }: ParityGap): string =>
-  heldAs === undefined
-    ? `${rowWords(type, fact, id)} isn't in ${missingFrom}`
-    : `${rowWords(type, fact, id)} is ${heldAs.map(({ store, author }) => `${author ?? "no one"}'s in ${store}`).join(" and ")}`;
+const gapWords = ({ type, id, fact, missingFrom, heldAs }: ParityGap): ShownWords =>
+  shownWords(
+    heldAs === undefined
+      ? `${rowWords(type, fact, id)} isn't in ${missingFrom}`
+      : `${rowWords(type, fact, id)} is ${heldAs.map(({ store, author }) => `${author ?? "no one"}'s in ${store}`).join(" and ")}`,
+  );
 
 /**
  * Who copies a gap closed: anyone, into SQLite or the JSON store; into Evolu, only the fact's
  * author, since `facts copy` writes no other author's database (Design 5). A fact with no author is
  * the runner's to try, and `facts copy` says what then.
  */
-const copierOf = (writer: Writer, { author, missingFrom }: ParityGap): string =>
+const copierOf = (writer: Writer, { author, missingFrom }: ParityGap): ShownWords =>
   missingFrom !== "evolu" || author === null || author === writer.me
     ? suggested("facts copy", [], writer.asMe)
     : suggested("facts copy", [["author", author]]);
@@ -60,10 +66,12 @@ export const parityRefusal = (error: StoreParityError, writer: Writer): CommandR
   );
 
 /** What to do about a write other stores hold all the same, or may (slice-003a3, chosen 1). */
-const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): string =>
-  store === "sqlite"
-    ? `${storesSaid(heldBy)} took them, so copying them to sqlite completes the write: ${suggested("facts copy", [], asMe)}`
-    : `the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again: ${suggested("facts copy", [], asMe)}`;
+const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): ShownWords =>
+  shownWords(
+    store === "sqlite"
+      ? `${storesSaid(heldBy)} took them, so copying them to sqlite completes the write: ${suggested("facts copy", [], asMe)}`
+      : `the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again: ${suggested("facts copy", [], asMe)}`,
+  );
 
 /**
  * A write refused, said with what to do (slice-003a1, implementation, chosen 3): held by the other
@@ -74,10 +82,10 @@ const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): strin
  * (`signAndWriteWith`).
  */
 export const refusalOf = (error: unknown, asMe: ShownWords): CommandResult<never> => {
-  if (error instanceof FlagsInvalid) return flagsRefusal(error);
+  if (error instanceof ConfigInvalid) return { success: false, error: error.refusal };
   // Held by another store, or perhaps the JSON store alone: written in part, for a command that
   // goes on after its facts to say so.
-  const partly = (advice: string): CommandResult<never> => ({
+  const partly = (advice: ShownWords): CommandResult<never> => ({
     success: false,
     error: {
       code: "STORE_WRITE_FAILED",
@@ -89,7 +97,7 @@ export const refusalOf = (error: unknown, asMe: ShownWords): CommandResult<never
     return partly(completing(error, asMe));
   }
   return error instanceof JournalLeft
-    ? partly(`look for them before running it again: ${suggested("slices", [], asMe)}`)
+    ? partly(shownWords(`look for them before running it again: ${suggested("slices", [], asMe)}`))
     : failed(
         "STORE_WRITE_FAILED",
         message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,

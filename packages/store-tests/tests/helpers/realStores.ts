@@ -24,6 +24,8 @@ import {
   STORE_FILES,
   type StoreFolder,
   storeFolderSchema,
+  type FilePath,
+  durationMsSchema,
 } from "dalbo-facts";
 
 /**
@@ -34,17 +36,20 @@ import {
 /** Nothing listens there: each Evolu store works alone, as with no relay running. */
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
+/** Hardly any wait for a relay that isn't there. */
+const SYNC_WAIT = durationMsSchema.parse(200);
+
 /** dalbo's own stores, waiting `lockWait` for a lock, and hardly at all for a relay that isn't there. */
 const factsWaiting = (lockWait: LockWait): Facts =>
-  parityOver(factsOver(factsGiven({ lockWait, syncWaitMs: 200 })));
+  parityOver(factsOver(factsGiven({ lockWait, syncWaitMs: SYNC_WAIT })));
 
 /** The store folder inside a test's own, and the root its JSON store is at. */
-export const storeFolderIn = (top: string): StoreFolder =>
+export const storeFolderIn = (top: FilePath): StoreFolder =>
   storeFolderSchema.parse(join(top, "store"));
-export const jsonRootIn = (top: string): JsonRoot => jsonRootSchema.parse(join(top, "root"));
+export const jsonRootIn = (top: FilePath): JsonRoot => jsonRootSchema.parse(join(top, "root"));
 
 /** What `init` would write for these stores, at this dalbo's newest migration. */
-const configFor = (top: string, holds: readonly HeldStore[], facts: Facts): StoreConfig => {
+const configFor = (top: FilePath, holds: readonly HeldStore[], facts: Facts): StoreConfig => {
   const version = facts.known.at(-1);
   const configs = {
     sqlite: { file: STORE_FILES.sqlite },
@@ -62,7 +67,7 @@ const configFor = (top: string, holds: readonly HeldStore[], facts: Facts): Stor
 };
 
 /** The folder looked at and judged, as before each command: refused here, the test's setup is wrong. */
-const judgedNow = async (top: string, store: RealStore, facts: Facts): Promise<JudgedStore> => {
+const judgedNow = async (top: FilePath, store: RealStore, facts: Facts): Promise<JudgedStore> => {
   const folder = storeFolderIn(top);
   const seen = await facts.look(folder);
   const config = configFor(top, HOLDS[store], facts);
@@ -73,7 +78,7 @@ const judgedNow = async (top: string, store: RealStore, facts: Facts): Promise<J
 };
 
 /** The stores made in `top`, empty, with their config, as `init` makes them. */
-export const madeIn = async (top: string, store: RealStore, author: Agent): Promise<void> => {
+export const madeIn = async (top: FilePath, store: RealStore, author: Agent): Promise<void> => {
   const facts = factsWaiting(TEN_SECONDS);
   const folder = storeFolderIn(top);
   const config = configFor(top, HOLDS[store], facts);
@@ -88,7 +93,7 @@ export const madeIn = async (top: string, store: RealStore, author: Agent): Prom
 
 /** `store` in `top` opened as a command opens it: `Facts.look`, judged, then `Facts.open`. */
 export const openIn =
-  (top: string, store: RealStore): SharedStorage["open"] =>
+  (top: FilePath, store: RealStore): SharedStorage["open"] =>
   async (author, lockWait) => {
     const facts = factsWaiting(lockWait);
     const judged = await judgedNow(top, store, facts);

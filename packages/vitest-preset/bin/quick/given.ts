@@ -1,10 +1,10 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Inferred } from "dalbo-brands";
+import { type Inferred, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { devCheckNamesIn } from "../../src/daily/devCheckFiles.ts";
-import { changedIn } from "../../src/quick/changed.ts";
-import { ownerIn, quickInputsSchema } from "../../src/quick/owner.ts";
+import { devCheckNamesIn, stepPlacesIn } from "#src/daily/devCheckFiles.ts";
+import { changedIn } from "#src/quick/changed.ts";
+import { ownerIn, quickInputsSchema } from "#src/quick/owner.ts";
 import {
   type branchSchema,
   changedPathSchema,
@@ -13,8 +13,9 @@ import {
   type PackageName,
   packageNameSchema,
   scenarioSpanSchema,
-} from "../../src/quick/quick.contract.ts";
-import { argumentsOf, ran } from "./ran.ts";
+} from "#src/quick/quick.contract.ts";
+import { CONTRACT } from "#src/quick/tasks.ts";
+import { argumentsOf, ran } from "../ran.ts";
 
 /** What `pnpm quick` is given: the packages, the checks, what git says changed, and the scenarios' lines (slice-031g). */
 
@@ -46,15 +47,16 @@ export const packages = globSync("packages/*/package.json", { cwd: ROOT }).map((
   return { name, folder: folderSchema.parse(file.split("/").at(1)), uses };
 });
 const moonFiles = globSync(["moon.yml", ".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT });
-/** Every check, where each runs, and what the root's scripts name. */
-export const names = devCheckNamesIn(
-  Object.fromEntries(
-    [...moonFiles, ".moon/workspace.yml", "package.json", "dev-checks.json"].map((file) => [
-      file,
-      textOf(file),
-    ]),
-  ),
+/** Every check, and where each runs. */
+const texts = Object.fromEntries(
+  [...moonFiles, ".moon/workspace.yml", "package.json", "dev-checks.json"].map((file) => [
+    file,
+    textOf(file),
+  ]),
 );
+export const names = devCheckNamesIn(texts);
+/** The packages `contract` runs in: no check, so in moon's files alone (slice-047g). */
+export const withContract = stepPlacesIn(texts, CONTRACT);
 export const withUnitTests = new Set(
   names.placesNow["quick-unit"]?.map((name) => folderSchema.parse(name)),
 );
@@ -86,3 +88,19 @@ const spansSchema = z.record(changedPathSchema, z.array(scenarioSpanSchema));
 /** Every feature's scenarios and their lines, which `dalbo` reads, having quickpickle. */
 export const spansNow = async () =>
   spansSchema.parse(JSON.parse(await right("node", "packages/dalbo/tests/tags/spans.ts")));
+
+const keptExitSchema = z.literal([0, 2]);
+/** The tests a branch has taken out or made weaker, which `dalbo` reads too (slice-047f). One that can't be asked is a throw. */
+export const testsKept = async (base: Inferred<typeof branchSchema>) => {
+  const args = argumentsOf("packages/dalbo/tests/tags/testsKept.ts", base);
+  const { status, stdout, stderr } = await ran(ROOT, "node", args);
+  const exit = keptExitSchema.safeParse(status);
+  if (!exit.success || stdout === "") throw new Error(`tests-kept: ${stderr}`);
+  return {
+    lines: stdout
+      .trimEnd()
+      .split("\n")
+      .map((line) => shownWords(line)),
+    exit: exit.data,
+  };
+};

@@ -1,18 +1,24 @@
-import type { Usage } from "../cli/words.ts";
+import type { Usage } from "#src/cli/words.ts";
 import { map, type Parser } from "@optique/core";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { CommandContext } from "#src/workspace/configPorts.ts";
 import type { FilePath, CommandName } from "dalbo-facts";
-import { type Call, refuse } from "../cli/args.ts";
+import { type Call, refuse } from "#src/cli/args.ts";
 import { checkMarked, knownCommand } from "./marks.ts";
-import { runRecorded } from "./run.ts";
+import { type Refuse, runRecorded } from "./run.ts";
 import type { Why } from "./why.ts";
 
 /** What a command does with its options read: gives the exit code. */
 /** A command's body: what it was asked, where, and the usage, which a refusal of its own may print. */
-export type Body<T> = (ctx: Context, asked: T, cwd: FilePath, usage: Usage) => Promise<number>;
+export type Body<T> = (
+  ctx: CommandContext,
+  asked: T,
+  cwd: FilePath,
+  usage: Usage,
+) => Promise<ReturnType<Refuse>>;
 
 /** A command with its options read, ready to run: what the wrapper runs, given the words it was called with. */
-export type Bound = (ctx: Context, cwd: FilePath, call: Call) => Promise<number>;
+export type Bound = (ctx: Context, cwd: FilePath, call: Call) => Promise<ReturnType<Refuse>>;
 
 /**
  * A command as dalbo declares it, once (slice-013a, Design 1): its name as the catalog has it

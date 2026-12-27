@@ -1,3 +1,4 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { cut, groupOf, isTestId, retiredBy } from "./faults.ts";
 import { placeOf } from "./places.ts";
 import {
@@ -16,55 +17,60 @@ import {
 /** What the check of the tags says, and its exit (slice-031f, TAG-11). */
 
 const FOLDER = {
-  features: "docs/dalbo/features/",
-  tests: "tests/",
-  "shared-test": "shared-test/",
-} as const satisfies Record<TestPlace, string>;
+  features: shownWords("docs/dalbo/features/"),
+  tests: shownWords("tests/"),
+  "shared-test": shownWords("shared-test/"),
+} satisfies Readonly<Record<TestPlace, ShownWords>>;
 
-const oneOf = (words: readonly string[]): string =>
-  `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
+const oneOf = (words: readonly ShownWords[]) =>
+  shownWords(`${words.slice(0, -1).join(", ")} or ${words.at(-1)}`);
+const groups = oneOf(tagGroupSchema.options.map((group) => shownWords(group)));
 
 /** What a tag not in the list might have been: its group's values, or the groups. */
-const whatThereIs = (tag: NonNullable<TagFault["tag"]>): string => {
+const whatThereIs = (tag: NonNullable<TagFault["tag"]>): ShownWords => {
   const group = groupOf(tag);
-  if (group === undefined)
-    return `a tag is group:value, and the groups are ${oneOf(tagGroupSchema.options)}`;
+  if (group === undefined) return shownWords(`a tag is group:value, and the groups are ${groups}`);
   const values = TAG_GROUPS[group];
-  if ("options" in values) return oneOf(values.options);
-  return (
+  if ("options" in values) return oneOf(values.options.map((value) => shownWords(value)));
+  return shownWords(
     values
       .safeParse(cut(tag).value)
       .error?.issues.map(({ message }) => message)
-      .join("; ") ?? ""
+      .join("; ") ?? "",
   );
 };
 
 /** What each fault says after its code and its tag, but for the two that depend on the tag. */
-const SAYS: Readonly<Record<TagFault["code"], string>> = {
-  TAG_NOT_KNOWN: "",
-  TAG_RETIRED: "",
-  TAG_SAID_TWICE: "",
-  TAG_NOT_READ: "a test's tags are a list of plain strings, written in its own options",
-  FILE_NOT_PARSED: "it doesn't parse, so its tags aren't read",
-  ID_TWICE: "",
-  ID_OF_ANOTHER_TYPE: ": not the form of its type's IDs",
-  TYPE_IN_UNIT_FOLDER: ": what's in tests/unit/ is a unit test",
-  TYPE_IN_SHARED_TEST: ": a shared test is of the type of each run that has it",
-  COMMAND_NOT_KNOWN: ": no such command in the catalog",
-};
-const saysOf = ({ code, tag }: TagFault, retired: readonly RetiredTag[]): string => {
+const SAYS = {
+  TAG_NOT_KNOWN: shownWords(""),
+  TAG_RETIRED: shownWords(""),
+  TAG_SAID_TWICE: shownWords(""),
+  TAG_NOT_READ: shownWords("a test's tags are a list of plain strings, written in its own options"),
+  FILE_NOT_PARSED: shownWords("it doesn't parse, so its tags aren't read"),
+  ID_TWICE: shownWords(""),
+  ID_OF_ANOTHER_TYPE: shownWords(": not the form of its type's IDs"),
+  TYPE_IN_UNIT_FOLDER: shownWords(": what's in tests/unit/ is a unit test"),
+  TYPE_IN_SHARED_TEST: shownWords(": a shared test is of the type of each run that has it"),
+  COMMAND_NOT_KNOWN: shownWords(": no such command in the catalog"),
+  PAIR_NOT_NAMED: shownWords(
+    "a test in pairs/ says which two it joins, as joins:dalbo+store-sqlite",
+  ),
+  PAIR_OUT_OF_PLACE: shownWords(": a test that joins two is in tests/integration/pairs/"),
+} satisfies Readonly<Record<TagFault["code"], ShownWords>>;
+const saysOf = ({ code, tag }: TagFault, retired: readonly RetiredTag[]): ShownWords => {
   if (tag === null) return SAYS[code];
-  if (code === "TAG_NOT_KNOWN") return `: ${whatThereIs(tag)}`;
+  if (code === "TAG_NOT_KNOWN") return shownWords(`: ${whatThereIs(tag)}`);
   const row = code === "TAG_RETIRED" ? retiredBy(tag, retired) : undefined;
-  return row === undefined ? SAYS[code] : `: ended by ${row.endedBy}; ${row.instead}`;
+  return shownWords(row === undefined ? SAYS[code] : `: ended by ${row.endedBy}; ${row.instead}`);
 };
-const faultLine = (fault: TagFault, retired: readonly RetiredTag[]): string => {
+const faultLine = (fault: TagFault, retired: readonly RetiredTag[]): ShownWords => {
   const { file, line, code, tag, also } = fault;
   const other = also === null ? "" : `, also at ${also.file}:${also.line}`;
-  return `  ${file}:${line}  ${code}  ${tag ?? ""}${saysOf(fault, retired)}${other}`;
+  return shownWords(`  ${file}:${line}  ${code}  ${tag ?? ""}${saysOf(fault, retired)}${other}`);
 };
 
-const said = (count: number): string => count.toLocaleString("en-US");
+type Count = ReturnType<TagsReport>["read"]["tests"];
+const said = (count: Count): ShownWords => shownWords(count.toLocaleString("en-US"));
 
 /** What a place gave: its files, its tests or scenarios, and those with no ID. */
 const givenBy = (files: Parameters<TagsReport>[0], place: TestPlace) => {
@@ -81,7 +87,11 @@ const givenBy = (files: Parameters<TagsReport>[0], place: TestPlace) => {
   const noId = tests.filter(
     (carriers) => !carriers.some(({ tags }) => tags.some((written) => isTestId(written))),
   );
-  return { files: read.length, tests: tests.length, noId: noId.length };
+  return {
+    files: countSchema.parse(read.length),
+    tests: countSchema.parse(tests.length),
+    noId: countSchema.parse(noId.length),
+  };
 };
 
 /** `retired` is the list the faults were found by. */
@@ -97,7 +107,9 @@ export const tagsReport = (
   };
   const { features, tests, "shared-test": shared } = given;
   const nothing = testPlaceSchema.options.filter((place) => given[place].tests === 0);
-  const wrong = faults.length + nothing.length;
+  const wrong = countSchema.parse(faults.length + nothing.length);
+  const noId = countSchema.parse(tests.noId + shared.noId);
+  const inTests = countSchema.parse(tests.tests + shared.tests);
   const lines = [
     `test tags: ${wrong === 0 ? "none wrong" : `${said(wrong)} to put right`}`,
     ...faults.map((fault) => faultLine(fault, retired)),
@@ -106,15 +118,15 @@ export const tagsReport = (
       `${said(tests.files)} files in tests/, ${said(tests.tests)} tests; ` +
       `${said(shared.files)} in shared-test/, ${said(shared.tests)} tests`,
     `no test-id: ${said(features.noId)} of ${said(features.tests)} scenarios, ` +
-      `${said(tests.noId + shared.noId)} of ${said(tests.tests + shared.tests)} tests`,
+      `${said(noId)} of ${said(inTests)} tests`,
   ];
   return {
     lines: lines.map((line) => reportLineSchema.parse(line)),
     exit: wrong === 0 ? 0 : 1,
     read: {
-      features: countSchema.parse(features.tests),
-      tests: countSchema.parse(tests.tests),
-      "shared-test": countSchema.parse(shared.tests),
+      features: features.tests,
+      tests: tests.tests,
+      "shared-test": shared.tests,
     },
   };
 };

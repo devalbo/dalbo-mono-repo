@@ -1,8 +1,8 @@
-import { PAGES } from "../../../src/pages/pagesMade.ts";
-import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { nodeFileOps } from "../../../src/adapters/node/fileOps.ts";
+import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import { NODE_TIMING, factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { nodeLock } from "dalbo-store-sqlite";
 import {
@@ -20,8 +20,7 @@ import {
   TEN_SECONDS,
 } from "dalbo-facts";
 import { jsonRootSchema, openJsonStore } from "dalbo-store-json";
-import { workspaceConfigAt } from "../../../src/workspace/workspaceConfig.ts";
-import { loggedIn, rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { loggedIn, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { generatedAsync, type Random, tempFolder } from "dalbo-vitest-preset";
 
 /**
@@ -43,11 +42,11 @@ const pick = <T>(random: Random, from: readonly T[]): T => {
   return picked;
 };
 
-const text = (random: Random): string =>
+const text = (random: Random) =>
   Array.from({ length: 1 + random.below(10) }, () => pick(random, LETTERS)).join("");
 
 /** A time on one of three days, to the millisecond, so the days' logs are several. */
-const timeOf = (random: Random): string =>
+const timeOf = (random: Random) =>
   new Date(
     Date.UTC(2026, 11, 13 + random.below(3), random.below(24), 0, 0, random.below(1000)),
   ).toISOString();
@@ -84,7 +83,7 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) => {
       said: (words) => {
         said.push(words);
       },
-      featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
+      featureFlags: () => Promise.resolve({ messagePages: true }),
       pages: PAGES,
       stillCurrent: JUST_BUILT,
     },

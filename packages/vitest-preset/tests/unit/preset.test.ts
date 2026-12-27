@@ -10,15 +10,18 @@ import {
   packageManifestSchema,
   packageRootSchema,
   packagePropertyConfig,
-  packageSeamsConfig,
   settingsOf,
   setupFilesWith,
+  PROGRAM_LIMIT_HELD,
   TEMP_CLEANUP,
   TEST_TIMEOUT_MS,
-  testKindSchema,
+  testReportSchema,
   testReportOf,
 } from "../../src/index.ts";
-import { tempFolder } from "../../src/tempFolders.ts";
+import { tempFolder } from "../../src/inTests/tempFolders.ts";
+
+/** The preset's own setup files, in every run. */
+const PRESETS = [TEMP_CLEANUP, PROGRAM_LIMIT_HELD];
 
 /**
  * A package folder, its package.json holding `manifest`; in a folder of its own, since a run looks for a `shared-test/`
@@ -67,7 +70,7 @@ describe("the unit run", () => {
 
   it("takes every test but another kind's folder's", () => {
     expect(test?.include).toEqual(["tests/**/*.test.ts"]);
-    for (const folder of Object.values(OWN_FOLDERS)) {
+    for (const folder of OWN_FOLDERS) {
       expect(test?.exclude).toContain(`${folder}/**`);
     }
   });
@@ -95,11 +98,10 @@ describe("the other kinds' runs", () => {
   it.each([
     ["integration", packageIntegrationConfig],
     ["property", packagePropertyConfig],
-    ["seams", packageSeamsConfig],
   ] as const)("%s: its folder alone, its files together, no coverage", (kind, configOf) => {
     const { test } = configOf(root);
     expect(test?.name).toBe(kind);
-    expect(test?.include).toEqual([`${OWN_FOLDERS[kind]}/**/*.test.ts`]);
+    expect(test?.include).toEqual([`tests/${kind}/**/*.test.ts`]);
     expect(test?.fileParallelism).toBeUndefined();
     expect(test?.coverage).toBeUndefined();
     expect(test?.outputFile).toEqual({ json: testReportOf(kind) });
@@ -107,33 +109,32 @@ describe("the other kinds' runs", () => {
 });
 
 describe("a run's setup files (slice-031a, item 132)", () => {
-  it("come after the cleanup, never in its place, one or many", () => {
+  it("come after the preset's own two, never in their place, one or many", () => {
     const own = ["tests/steps.ts", "tests/more.ts"];
-    expect(settingsOf(HERE, { setupFiles: own }).test?.setupFiles).toEqual([TEMP_CLEANUP, ...own]);
+    expect(settingsOf(HERE, { setupFiles: own }).test?.setupFiles).toEqual([...PRESETS, ...own]);
     expect(settingsOf(HERE, { setupFiles: "tests/steps.ts" }).test?.setupFiles).toEqual([
-      TEMP_CLEANUP,
+      ...PRESETS,
       "tests/steps.ts",
     ]);
   });
 
-  it("are the cleanup alone when a run has none of its own", () => {
-    expect(settingsOf(HERE, {}).test?.setupFiles).toEqual([TEMP_CLEANUP]);
-    expect(setupFilesWith()).toEqual([TEMP_CLEANUP]);
+  it("are the preset's two alone when a run has none of its own", () => {
+    expect(settingsOf(HERE, {}).test?.setupFiles).toEqual(PRESETS);
+    expect(setupFilesWith()).toEqual(PRESETS);
   });
 });
 
 describe("the kinds", () => {
-  it("are unit, integration, property, seams, scenarios, those whole and those quick apart, and stress, each with a report of its own", () => {
-    expect(testKindSchema.options).toEqual([
+  it("are unit, integration, property, scenarios, those whole and those quick apart, and stress, each with a report of its own", () => {
+    expect(testReportSchema.options).toEqual([
       "unit",
       "integration",
       "property",
-      "seams",
       "scenarios",
       "scenarios-whole",
       "scenarios-quick",
       "stress",
     ]);
-    expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(8);
+    expect(new Set(testReportSchema.options.map(testReportOf)).size).toBe(7);
   });
 });

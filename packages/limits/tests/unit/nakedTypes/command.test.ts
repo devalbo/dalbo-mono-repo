@@ -66,7 +66,8 @@ describe("naked-types, over a repo", () => {
       lintFinding([A], asked),
     );
     expect(report).toEqual({
-      passed: true,
+      exit: 0,
+      counts: [{ of: "string", in: A, many: 1, needsApproval: true }],
       lines: ["naked-types ✓: 6 files, none with a naked type but the 1 listed, 1 in all"],
     });
     expect(HELD).toHaveLength(6);
@@ -78,20 +79,22 @@ describe("naked-types, over a repo", () => {
 
   it("fails a file that isn't listed, the working folder's where no root is given", () => {
     const report = run(REPO, lintFinding([A, "packages/a/src/c.mts"]));
-    expect(report.passed).toBe(false);
+    expect(report.exit).toBe(1);
     expect(report.lines).toEqual([
       `✗ packages/a/src/c.mts:1:15: a naked string: give it a brand (the style guide's "Every string is branded")`,
       "naked-types ✗: 1 refusal, of 6 files",
     ]);
   });
+});
 
+describe("naked-types, where the lint didn't look", () => {
   it("fails where the lint can't be believed, whatever the list says", () => {
-    expect(run(REPO, silent)).toMatchObject({ passed: false });
+    expect(run(REPO, silent)).toMatchObject({ exit: 2 });
   });
 
   it("fails a repo with no file to read", () => {
     const report = run({ [LIST]: listText([]) }, lintFinding([]));
-    expect(report.passed).toBe(false);
+    expect(report.exit).toBe(2);
     expect(report.lines[0]).toBe("✗ there's no file to read");
   });
 
@@ -121,16 +124,20 @@ describe("naked-types, refused before it asks the lint", () => {
       `✗ ${LIST}: listed twice, where each is once: ${A}`,
     ],
   ])("says %s", (_name, files, line) => {
-    expect(run(files, never)).toEqual({ passed: false, lines: [line] });
+    expect(run(files, never)).toEqual({ exit: 2, counts: [], lines: [line] });
   });
 
   it("says its usage when given more than a root", () => {
     const report = nakedTypesRun(["a", "b"], fakePortsAt(fakePorts(REPO)), never);
-    expect(report).toEqual({ passed: false, lines: [USAGE] });
+    expect(report).toEqual({ exit: 2, counts: [], lines: [USAGE] });
   });
 
   it("says when git can't list the files", () => {
     const report = nakedTypesRun([], fakePortsAt(fakePorts(REPO, "git can't")), never);
-    expect(report.lines).toEqual(["✗ git couldn't list the root's files"]);
+    expect(report).toEqual({
+      exit: 2,
+      counts: [],
+      lines: ["✗ git couldn't list the root's files"],
+    });
   });
 });

@@ -27,9 +27,9 @@ const optionKept = (word: CliWord, part: Part): CliWord => {
 const OPTION_NAME = /^(?:-{1,2}|[\u2013\u2014])[A-Za-z][A-Za-z0-9-]*$|^--$/u;
 
 /** A dashed word's name: before `=` or `:` where one is given inline. */
-const nameIn = (word: CliWord): string => {
+const nameIn = (word: CliWord): CliWord => {
   const at = inlineAt(word);
-  return at === -1 ? word : word.slice(0, at);
+  return at === -1 ? word : cliWordSchema.parse(word.slice(0, at));
 };
 
 /** One word of a command dalbo couldn't read, as A2 keeps it. */
