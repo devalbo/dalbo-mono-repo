@@ -5,7 +5,7 @@ import { join } from "node:path";
  * the dailies' from another folder still finds them; and where its rules are read, where that isn't everywhere, as bfg has it.
  */
 
-const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..");
+const PACKAGES = join(import.meta.dirname, "..", "..", "..");
 
 export const OWN_PLUGINS = [
   "bin/boundariesPlugin.ts",

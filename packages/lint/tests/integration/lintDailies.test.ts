@@ -15,7 +15,7 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const HERE = realpathSync(import.meta.dirname);
 const REPO = HERE.slice(0, HERE.indexOf("/packages/"));
-const LINT_DAILIES = join(REPO, "packages/vitest-preset/bin/lintDailies.ts");
+const LINT_DAILIES = join(REPO, "packages/lint/bin/lintDailies.ts");
 const SETTINGS = "oxlint.dailies.config.ts";
 
 const packageSchema = z.object({ version: z.string() });

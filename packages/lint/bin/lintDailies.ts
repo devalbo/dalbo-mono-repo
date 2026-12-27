@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { shownWords, withoutJson } from "dalbo-brands";
 import { toolIn, writeReport } from "dalbo-brands/print-report";
-import { lintDailiesCounts } from "#src/checks/checkCounts.ts";
-import { lintCountsOf } from "#src/daily/lintCounts/lintCounts.ts";
+import { lintDailiesCounts } from "#src/lintCounts/lintDailiesCounts.ts";
+import { lintCountsOf } from "#src/lintCounts/lintCounts.ts";
 
 /**
  * `pnpm lint-dailies` (slice-023b), for the dailies: how many times the packages go against each of oxlint's rules in

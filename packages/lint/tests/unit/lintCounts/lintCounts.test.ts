@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DAILY_RULES } from "../../../../src/daily/lintCounts/dailyRules.ts";
-import { lintCountsOf } from "../../../../src/daily/lintCounts/lintCounts.ts";
+import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
+import { lintCountsOf } from "#src/lintCounts/lintCounts.ts";
 
 /** What a day keeps of oxlint's report (slice-023b). */
 

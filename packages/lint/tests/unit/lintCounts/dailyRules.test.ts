@@ -1,20 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { PROGRAM_LIMIT_MS } from "../../../../src/inTests/programLimit.ts";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { z } from "zod";
-import {
-  BFG_CATEGORIES,
-  BFG_NAMED,
-  BFG_OFF,
-  BFG_PLUGINS,
-} from "../../../../src/daily/lintCounts/bfgBase.ts";
-import {
-  DAILY_LINT_OVERRIDES,
-  DAILY_LINT_RULES,
-  SMELLS,
-} from "../../../../src/daily/lintCounts/dailyLint.ts";
-import { DAILY_RULES } from "../../../../src/daily/lintCounts/dailyRules.ts";
+import { BFG_CATEGORIES, BFG_NAMED, BFG_OFF, BFG_PLUGINS } from "#src/lintCounts/bfgBase.ts";
+import { DAILY_LINT_OVERRIDES, DAILY_LINT_RULES, SMELLS } from "#src/lintCounts/dailyLint.ts";
+import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -24,7 +15,7 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
  * an upgrade's new rule is seen here, and named with its mark or left out with why.
  */
 
-const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..", "..");
+const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 const oxlint = (...args: Parameters<typeof execFileSync>[1] & readonly unknown[]): unknown =>
   JSON.parse(
     execFileSync(join(ROOT, "node_modules/.bin/oxlint"), args, { cwd: ROOT, encoding: "utf8" }),

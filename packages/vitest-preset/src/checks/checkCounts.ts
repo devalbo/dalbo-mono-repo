@@ -7,7 +7,6 @@ import {
   testPlaceSchema,
 } from "#src/tags/tags.contract.ts";
 import type { DeadCodeDaily } from "#src/daily/deadCode/deadCode.contract.ts";
-import type { DailyLintCounts } from "#src/daily/lintCounts/lintCounts.contract.ts";
 import type { LandingTests } from "#src/daily/testsKept/testsKept.contract.ts";
 
 /**
@@ -16,23 +15,6 @@ import type { LandingTests } from "#src/daily/testsKept/testsKept.contract.ts";
  */
 
 const NO_LIST = { needsApproval: false };
-
-/** Each design rule in each folder; the layout rules together, at the root, as their one number is. */
-export const lintDailiesCounts = ({
-  design,
-  layoutTotal,
-}: Pick<DailyLintCounts, "design" | "layoutTotal">): readonly CheckCount[] =>
-  countsInOrder([
-    ...Object.entries(design).flatMap(([rule, folders]) =>
-      Object.entries(folders).map(([folder, many]) => ({
-        of: rule,
-        in: `packages/${folder}`,
-        many,
-        ...NO_LIST,
-      })),
-    ),
-    ...(layoutTotal === 0 ? [] : [{ of: "layout", in: ".", many: layoutTotal, ...NO_LIST }]),
-  ]);
 
 /** Each kind in each file, those a test alone uses by themselves: `export`, `production/export`. */
 export const deadCodeCounts = ({ found }: Pick<DeadCodeDaily, "found">): readonly CheckCount[] =>

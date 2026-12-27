@@ -1,10 +1,10 @@
 import { defineConfig } from "oxlint";
-import { BFG_PLUGINS } from "./packages/vitest-preset/src/daily/lintCounts/bfgBase.ts";
+import { BFG_PLUGINS } from "./packages/lint/src/lintCounts/bfgBase.ts";
 import {
   DAILY_LINT_OVERRIDES,
   DAILY_LINT_PLUGINS,
   DAILY_LINT_RULES,
-} from "./packages/vitest-preset/src/daily/lintCounts/dailyLint.ts";
+} from "./packages/lint/src/lintCounts/dailyLint.ts";
 
 /**
  * The dailies' lint (slice-023b), beside `oxlint.config.ts`, which `pnpm check` runs: bfg-mono-repo's rules that the check
