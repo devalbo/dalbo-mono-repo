@@ -4,18 +4,20 @@ import {
   BUCKETED,
   codeSmells,
   countedIn,
-  forLater,
+  countsForLater,
+  dailyIn,
   HELD,
   HELD_FILE,
+  LIST,
   lintCounts,
   listed,
   listWith,
   put,
   repoWith,
   SMELLS_LIST,
-  STEP_FILE,
   STEP_NAMES,
   STEPS,
+  textIn,
   withSteps,
   WORDS,
 } from "./bucketScene.ts";
@@ -65,15 +67,13 @@ describe("a rule some of whose finds are for later", () => {
 });
 
 describe("the two, held and for later", () => {
-  it.concurrent("make what the rules find with none for later, each by its name, and only the held ask", async () => {
+  it.concurrent("make what lint-dailies finds, each by its name, and only the held ask", async () => {
     // Arrange
-    const plain = repoWith(listWith("[]"));
-    put(plain, STEPS, STEP_FILE);
     const steps = await withSteps();
 
     // Act
     const parted = await countedIn(steps);
-    const whole = await countedIn(plain);
+    const whole = await dailyIn(steps);
 
     // Assert: line 8 of the held file has one of each, by new-cap and by require-hook.
     expect(parted.many).toStrictEqual({
@@ -86,9 +86,8 @@ describe("the two, held and for later", () => {
       "vitest/require-hook": 4,
       "vitest/valid-expect": 1,
     });
-    expect(whole.many).toMatchObject({
+    expect(whole).toStrictEqual({
       "eslint/new-cap": 5,
-      "for-later/eslint/new-cap": 0,
       "vitest/no-standalone-expect": 2,
       "vitest/require-hook": 7,
       "vitest/valid-expect": 2,
@@ -101,15 +100,14 @@ describe("the list's rules for later", () => {
   const [first, ...others] = BUCKETED;
   const newCap = { ...first };
   const misspelt = { ...newCap, letBy: { capIsNewException: STEP_NAMES } };
-  const widened = { ...first, letBy: { capIsNewExceptions: [...STEP_NAMES, "Shout"] } };
   it.concurrent.each([
     ["one put in with nobody's words", JSON.stringify([{ ...newCap, approvedBy: "" }, ...others])],
     ["one with no reason", JSON.stringify([{ ...newCap, why: "" }, ...others])],
     ["an option misspelt", JSON.stringify([misspelt, ...others])],
-    ["one twice", JSON.stringify([widened, ...BUCKETED])],
-  ])("are refused, and nothing judged: %s", async (_what, bucketed) => {
+    ["one twice", JSON.stringify([newCap, ...BUCKETED])],
+  ])("are refused, and nothing judged: %s", async (_what, forLater) => {
     // Arrange
-    const repo = repoWith(listWith(bucketed));
+    const repo = repoWith(listWith(forLater));
     const right = repoWith(listWith(JSON.stringify(BUCKETED)));
 
     // Act
@@ -122,17 +120,38 @@ describe("the list's rules for later", () => {
   });
 });
 
+describe("the list's rules for later, against those the code says", () => {
+  const [newCap, ...others] = BUCKETED;
+  const widened = { ...newCap, letBy: { capIsNewExceptions: [...STEP_NAMES, "Shout"] } };
+  it.concurrent.each([
+    ["an option widened, its old words left on it", JSON.stringify([widened, ...others])],
+    ["a rule taken out", JSON.stringify(others)],
+  ])("fail where they differ, and aren't written unasked: %s", async (_what, forLater) => {
+    // Arrange
+    const repo = repoWith(listWith(forLater));
+
+    // Act
+    const checked = await lintCounts(repo);
+    const asked = await lintCounts(repo, "--today");
+
+    // Assert
+    expect(checked.said).toMatch(/measured otherwise: [^\n]*eslint\/new-cap/u);
+    expect([checked.exit, asked.exit]).toStrictEqual(["1", "1"]);
+    expect(textIn(repo, LIST)).toBe(listWith(forLater));
+  });
+});
+
 describe("a smell put in whole", () => {
-  const bucketed = [{ smell: "let", why: "a test's", approvedBy: WORDS }];
+  const forLater = [{ smell: "let", why: "a test's", approvedBy: WORDS }];
   const row = { package: "packages/one", part: "src", smell: "let", most: 1 };
   it.concurrent("fails nothing, and is counted for later", async () => {
     // Arrange
     const repo = await listed();
-    put(repo, SMELLS_LIST, JSON.stringify({ approvedBy: WORDS, bucketed, rows: [] }));
+    put(repo, SMELLS_LIST, JSON.stringify({ approvedBy: WORDS, forLater, rows: [] }));
 
     // Act
     const { said } = await codeSmells(repo);
-    const later = await forLater(repo, "--of", "let");
+    const later = await countsForLater(repo, "--of", "let");
 
     // Assert
     expect(said).not.toContain("packages/one src: let");
@@ -144,7 +163,7 @@ describe("a smell put in whole", () => {
   it.concurrent("has its rows asked to come out", async () => {
     // Arrange
     const repo = await listed();
-    put(repo, SMELLS_LIST, JSON.stringify({ approvedBy: WORDS, bucketed, rows: [row] }));
+    put(repo, SMELLS_LIST, JSON.stringify({ approvedBy: WORDS, forLater, rows: [row] }));
 
     // Act
     const checked = await codeSmells(repo);
@@ -161,7 +180,7 @@ describe("counts:for-later", () => {
     const repo = await withSteps();
 
     // Act
-    const { exit, said } = await forLater(repo);
+    const { exit, said } = await countsForLater(repo);
     const placed = BUCKETED.map(({ rule }) => said.indexOf(rule));
 
     // Assert
@@ -178,11 +197,26 @@ describe("counts:for-later", () => {
     const repo = await withSteps();
 
     // Act
-    const { exit, said } = await forLater(repo, "--of", "vitest/valid-expect");
+    const { exit, said } = await countsForLater(repo, "--of", "vitest/valid-expect");
 
     // Assert
     expect(exit).toBe("0");
     expect(said).toContain(`${STEPS}:7`);
     expect(said).not.toContain("eslint/new-cap");
+  });
+
+  it.concurrent.each([
+    ["has nothing for later, in a line, ending 0", "eslint/max-params", "0", /eslint\/max-params/u],
+    ["is neither a rule nor a smell, with the usage, ending 2", "no-such", "2", /usage/iu],
+  ])("says --of a name that %s", async (_what, name, ends, words) => {
+    // Arrange
+    const repo = await listed();
+
+    // Act
+    const { exit, said } = await countsForLater(repo, "--of", name);
+
+    // Assert
+    expect(said).toMatch(words);
+    expect(exit).toBe(ends);
   });
 });

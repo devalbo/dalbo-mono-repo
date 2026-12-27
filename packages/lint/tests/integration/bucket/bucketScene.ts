@@ -64,13 +64,14 @@ export default { jsPlugins: DAILY_LINT_PLUGINS, overrides: heldAtNone(DAILY_RULE
 `;
 
 /** A list with no rows, and these rules for later, as JSON. */
-export const listWith = (bucketed: Text): Text =>
-  `{ "approvedBy": "${WORDS}", "measured": { "designRules": {}, "countedBySmell": {}, "leftOut": [], "bucketed": ${bucketed} }, "rows": [] }`;
+export const listWith = (forLater: Text): Text =>
+  `{ "approvedBy": "${WORDS}", "measured": { "designRules": {}, "countedBySmell": {}, "leftOut": [], "forLater": ${forLater} }, "rows": [] }`;
 
 export const put = ({ root }: SmallRepo, path: Text, text: Text): void => {
   write(join(root, path), shownWords(text));
 };
-const textIn = ({ root }: SmallRepo, path: Text): Text => readFileSync(join(root, path), "utf8");
+export const textIn = ({ root }: SmallRepo, path: Text): Text =>
+  readFileSync(join(root, path), "utf8");
 
 /** A small repo with this list, and the held file. */
 export const repoWith = (list: Text): SmallRepo => {
@@ -94,6 +95,12 @@ const FOR_LATER: Checker = {
   args: [],
 };
 
+/** `pnpm lint-dailies`, which goes on as it was: every find of every rule. */
+const LINT_DAILIES: Checker = {
+  ...FOR_LATER,
+  program: repoPathSchema.parse("packages/lint/bin/lintDailies.ts"),
+};
+
 /** What a program said, on both its outputs, and how it ended. */
 const ran = async (repo: SmallRepo, checker: Checker, words: readonly Text[]) => {
   const { exit, stdout, stderr } = await ranOver(repo, checker, ...words);
@@ -104,25 +111,37 @@ export const lintCounts = (repo: SmallRepo, ...words: readonly Text[]): Promise<
   ran(repo, LINT_COUNTS, words);
 export const codeSmells = (repo: SmallRepo, ...words: readonly Text[]): Promise<Ran> =>
   ran(repo, CODE_SMELLS, words);
-export const forLater = (repo: SmallRepo, ...words: readonly Text[]): Promise<Ran> =>
+export const countsForLater = (repo: SmallRepo, ...words: readonly Text[]): Promise<Ran> =>
   ran(repo, FOR_LATER, words);
 
 /** Every name the four rules can be counted by, held or for later. */
 const NAMES = BUCKETED.flatMap(({ rule }) => [rule, `for-later/${rule}`]).toSorted();
+type Many = Readonly<Record<Text, CheckCount["many"]>>;
 interface CountedIn {
-  readonly many: Readonly<Record<Text, CheckCount["many"]>>;
+  readonly many: Many;
   readonly asking: readonly Text[];
 }
-/** How many `--json` has by each of those names, its files' added up; and those that ask for approval. */
-export const countedIn = async (repo: SmallRepo): Promise<CountedIn> => {
-  const { said } = await lintCounts(repo, "--json");
+/** What a program has by these names with `--json`: how many by each, its files' added up; and those that ask for approval. */
+const countedBy = async (
+  checker: Checker,
+  repo: SmallRepo,
+  names: readonly Text[],
+): Promise<CountedIn> => {
+  const { said } = await ran(repo, checker, ["--json"]);
   const { counts } = checkResultSchema.parse(JSON.parse(said));
   const named = (name: Text) => counts.filter(({ of }) => String(of) === name);
-  const many = NAMES.map((name) => named(name).reduce((sum, one) => sum + one.many, 0));
+  const many = names.map((name) => named(name).reduce((sum, one) => sum + one.many, 0));
   return {
-    many: Object.fromEntries(NAMES.map((name, at) => [name, many[at] ?? 0])),
-    asking: NAMES.filter((name) => named(name).some(({ needsApproval }) => needsApproval)),
+    many: Object.fromEntries(names.map((name, at) => [name, many[at] ?? 0])),
+    asking: names.filter((name) => named(name).some(({ needsApproval }) => needsApproval)),
   };
+};
+export const countedIn = (repo: SmallRepo): Promise<CountedIn> =>
+  countedBy(LINT_COUNTS, repo, NAMES);
+export const dailyIn = async (repo: SmallRepo): Promise<Many> => {
+  const rules = BUCKETED.map(({ rule }) => rule);
+  const { many } = await countedBy(LINT_DAILIES, repo, rules);
+  return many;
 };
 
 /** The list at what the small repo holds, made once: each test has a repo of its own with it. */
