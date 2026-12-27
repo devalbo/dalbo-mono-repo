@@ -2,8 +2,9 @@ import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { settingIn } from "./judging/setting.ts";
-import { gateOf } from "./running/gate.ts";
+import { fileTextSchema } from "dalbo-facts";
+import { fullStoreIn, settingIn } from "#tests/stress/judging/setting.ts";
+import { gateOf } from "#tests/stress/running/gate.ts";
 
 /**
  * `pnpm stress` (slice-031e): the stress cases, whatever's typed after it given to Vitest. It says the run is a daily's,
@@ -12,12 +13,13 @@ import { gateOf } from "./running/gate.ts";
  */
 
 const SETTING = join(import.meta.dirname, "stress.json");
-const atOnce = settingIn(
-  existsSync(SETTING) ? readFileSync(SETTING, "utf8") : null,
-  process.env["DALBO_STRESS_AT_ONCE"],
-);
+const setting = existsSync(SETTING) ? fileTextSchema.parse(readFileSync(SETTING, "utf8")) : null;
+const atOnce = settingIn(setting, process.env["DALBO_STRESS_AT_ONCE"]);
+// STRESS-06's, which go after the others and through a gate of their own (slice-033c). With no file it has no setting, and is refused.
+const fullAtOnce = setting === null ? null : fullStoreIn(setting).dalbosAtOnce;
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const gate = await gateOf(atOnce);
+const fullGate = await gateOf(fullAtOnce ?? atOnce);
 const vitest = spawn(
   "vitest",
   [
@@ -35,10 +37,13 @@ const vitest = spawn(
       DALBO_STRESS_COMMIT: commit,
       DALBO_STRESS_AT_ONCE: String(atOnce),
       DALBO_STRESS_GATE: String(gate.port),
+      ...(fullAtOnce === null ? {} : { DALBO_STRESS_FULL_AT_ONCE: String(fullAtOnce) }),
+      DALBO_STRESS_FULL_GATE: String(fullGate.port),
     },
   },
 );
 await once(vitest, "close");
 await gate.close();
+await fullGate.close();
 // Null where a signal ended it.
 process.exitCode = vitest.exitCode ?? 1;

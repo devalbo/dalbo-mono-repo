@@ -1,7 +1,8 @@
-import { globSync, readFileSync } from "node:fs";
+import { globSync, type PathLike, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { stressCasesIn, stressRowsIn } from "../../../stress/judging/cases.ts";
+import { type StressCase, stressCasesIn, stressRowsIn } from "#tests/stress/judging/cases.ts";
 
 /** DAILY-04 (slice-031e): the stress README's table is the files' IDs, tries and titles, so neither says what isn't so. */
 
@@ -15,7 +16,9 @@ const FOLDER = join(
   "..",
   "docs/dalbo/features/stress",
 );
-const inOrder = (cases: readonly { readonly id: string }[]) =>
+const textOf = (file: PathLike) =>
+  fileTextSchema.parse(readFileSync(join(FOLDER, String(file)), "utf8"));
+const inOrder = (cases: readonly Pick<StressCase, "id">[]) =>
   cases.toSorted((a, b) => (a.id < b.id ? -1 : 1));
 
 const FEATURE = `@slice:031e
@@ -35,6 +38,11 @@ Feature: Sends at once
     Scenario: a writer killed partway leaves its write whole
       When a dalbo is killed partway, before each of its steps in turn
       Then each time the slice is there whole
+
+  @test-id:STRESS-06
+  Scenario: ten at a full store are none refused
+    When ten work at once, as many times as the setting
+    Then each time all are kept
 `;
 const README = `# Stress
 
@@ -42,6 +50,7 @@ const README = `# Stress
 | ----------- | ----------- | ------------------------------------------------ |
 | STRESS-01   | 60          | two sends at once are both kept                  |
 | STRESS-04b  | a step each | a writer killed partway leaves its write whole   |
+| STRESS-06   | the setting | ten at a full store are none refused             |
 
 STRESS-02 | 20 | isn't in the table.
 `;
@@ -52,20 +61,21 @@ const CASES = [
     tries: "a step each",
     title: "a writer killed partway leaves its write whole",
   },
+  { id: "STRESS-06", tries: "the setting", title: "ten at a full store are none refused" },
 ];
 
 describe("the stress README's table", () => {
   it("is the files' IDs, tries and titles", () => {
     const files = globSync("*.feature", { cwd: FOLDER });
-    const cases = files.flatMap((file) => stressCasesIn(readFileSync(join(FOLDER, file), "utf8")));
+    const cases = files.flatMap((file) => stressCasesIn(textOf(file)));
     expect(cases.length).toBeGreaterThan(0);
-    const rows = stressRowsIn(readFileSync(join(FOLDER, "README.md"), "utf8"));
+    const rows = stressRowsIn(textOf("README.md"));
     expect(inOrder(rows)).toEqual(inOrder(cases));
   });
 
   it("is read by its rows, and a file by its scenarios", () => {
-    expect(stressRowsIn(README)).toEqual(CASES);
-    expect(stressCasesIn(FEATURE)).toEqual(CASES);
+    expect(stressRowsIn(fileTextSchema.parse(README))).toEqual(CASES);
+    expect(stressCasesIn(fileTextSchema.parse(FEATURE))).toEqual(CASES);
   });
 
   it.each([
@@ -76,10 +86,11 @@ describe("the stress README's table", () => {
     ],
     ["a row twice", README.replace(/^\| STRESS-01 .*\n/mu, "$&$&")],
     ["other tries", README.replace("60 ", "20 ")],
+    ["a number where it's the setting", README.replace("the setting", "20         ")],
     ["other words", README.replace("both kept", "kept")],
   ])("isn't the files' with %s", (_name, readme) => {
     expect(readme).not.toBe(README);
-    expect(inOrder(stressRowsIn(readme))).not.toEqual(CASES);
+    expect(inOrder(stressRowsIn(fileTextSchema.parse(readme)))).not.toEqual(CASES);
   });
 });
 
@@ -93,6 +104,6 @@ describe("a stress case that can't be listed", () => {
     ],
   ])("is said, not left out: %s", (_name, text) => {
     expect(text).not.toBe(FEATURE);
-    expect(() => stressCasesIn(text)).toThrow(/two sends at once/u);
+    expect(() => stressCasesIn(fileTextSchema.parse(text))).toThrow(/two sends at once/u);
   });
 });

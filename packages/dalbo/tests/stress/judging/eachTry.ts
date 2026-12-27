@@ -1,3 +1,5 @@
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import {
   failedTriesSchema,
   type Seed,
@@ -6,6 +8,7 @@ import {
   type Tries,
 } from "./daily.contract.ts";
 import type { Ran, TryFault } from "./judged.contract.ts";
+import type { Count } from "./setting.ts";
 
 /** Every try of a case, a seed each, and what's printed where one failed (slice-031e). */
 
@@ -27,11 +30,7 @@ export interface Outcome {
  * more. One that throws stops the rest: it's the test that's broken, and not a try that failed.
  */
 export const eachTry = async (
-  {
-    tries,
-    first,
-    atOnce,
-  }: { readonly tries: Tries; readonly first: Seed; readonly atOnce: number },
+  { tries, first, atOnce }: { readonly tries: Tries; readonly first: Seed; readonly atOnce: Count },
   run: (seed: Seed) => Promise<Tried>,
 ): Promise<Outcome> => {
   const failures: Failure[] = [];
@@ -53,19 +52,26 @@ export const countsOf = ({ failures }: Outcome): Pick<StressRow, "failed" | "fir
   firstFailedSeed: failures[0]?.seed ?? null,
 });
 
-const indented = (text: string): string =>
-  text
+const indented = ({ stdout, stderr }: Pick<Ran, "stdout" | "stderr">) =>
+  `${stdout}${stderr}`
     .split("\n")
     .filter((line) => line !== "")
     .map((line) => `    ${line}\n`)
     .join("");
 
+/** The Vitest project a case ran in, a store set's: `stress-on-evolu-store`. */
+export const stressProjectSchema = defaultBranded(
+  "StressProject",
+  z.string().regex(/^stress-on-[a-z-]+$/u),
+).schema();
+
 /** What a failed case prints: the first try that failed, whole, and the line that runs it again. */
 export const saidOf = (
   id: StressRow["case"],
   set: StressRow["storeSet"],
+  project: Inferred<typeof stressProjectSchema>,
   { tries, failures }: Outcome,
-): string => {
+) => {
   const [first] = failures;
   if (first === undefined) return "";
   const faults = first.faults.map(
@@ -73,8 +79,8 @@ export const saidOf = (
   );
   const ran = first.ran.map(
     ({ typed, exit, pastItsBound, stdout, stderr }) =>
-      `  ${typed}: ${pastItsBound ? "killed at its bound" : exit === null ? "ended by a signal" : `exit ${exit}`}\n${indented(stdout + stderr)}`,
+      `  ${typed}: ${pastItsBound ? "killed at its bound" : exit === null ? "ended by a signal" : `exit ${exit}`}\n${indented({ stdout, stderr })}`,
   );
   return `${id} on ${set}: ${failures.length} of ${tries} tries failed, the first at seed ${first.seed}
-${faults.join("")}${ran.join("")}  again: DALBO_SEED=${first.seed} pnpm stress --tagsFilter test-id:${id} --project stress-on-${set}${set === "all-together" ? "" : "-store"}`;
+${faults.join("")}${ran.join("")}  again: DALBO_SEED=${first.seed} pnpm stress --tagsFilter test-id:${id} --project ${project}`;
 };

@@ -37,21 +37,53 @@ const SETS = {
   "stress-on-all-together": "all-together",
 } as const;
 
+/** STRESS-06's, on the store most repos have and on them all, where its trouble was (slice-033c, Design 15). */
+const FULL = {
+  "stress-on-full-sqlite-store": "sqlite",
+  "stress-on-full-all-together": "all-together",
+};
+const FULL_STORE = "../../docs/dalbo/features/stress/full-store.feature";
+
 const stressOn = (name: keyof typeof SETS): TestProjectInlineConfiguration => ({
   plugins: [quickpickle({ stepTimeout: LONGEST_TIMER_MS }), featureTags(parse)],
   test: {
     name,
     tags: TAGS,
     include: ["../../docs/dalbo/features/stress/*.feature"],
+    exclude: [FULL_STORE],
     setupFiles: setupFilesWith([
       "tests/stress/steps/stressSteps.ts",
       "tests/stress/steps/killedSteps.ts",
+      "tests/stress/steps/fullStoreSteps.ts",
     ]),
     env: { DALBO_STRESS_STORES: SETS[name] },
     testTimeout: NO_LIMIT_MS,
     hookTimeout: 60_000,
   },
 });
+
+/**
+ * After all the others, never beside one, and by a gate and a number of its own: it needs more places than theirs has, and would wait
+ * for good there, and all behind it.
+ */
+const fullStoreOn = (name: keyof typeof FULL): TestProjectInlineConfiguration => {
+  const others = stressOn("stress-on-sqlite-store");
+  return {
+    ...others,
+    test: {
+      ...others.test,
+      name,
+      include: [FULL_STORE],
+      exclude: [],
+      sequence: { groupOrder: 1 },
+      env: {
+        DALBO_STRESS_STORES: FULL[name],
+        DALBO_STRESS_AT_ONCE: process.env["DALBO_STRESS_FULL_AT_ONCE"] ?? "",
+        DALBO_STRESS_GATE: process.env["DALBO_STRESS_FULL_GATE"] ?? "",
+      },
+    },
+  };
+};
 
 const ROOT = packageRootSchema.parse(import.meta.dirname);
 export default withWorkers(
@@ -66,6 +98,8 @@ export default withWorkers(
       stressOn("stress-on-evolu-store"),
       stressOn("stress-on-jsonl-fs-store"),
       stressOn("stress-on-all-together"),
+      fullStoreOn("stress-on-full-sqlite-store"),
+      fullStoreOn("stress-on-full-all-together"),
     ],
   }),
 );
