@@ -6,9 +6,12 @@ import { TAG_GROUPS, taggedInSchema, testFileSchema } from "../../../src/tags/ta
 
 describe("a feature that doesn't parse", () => {
   it("leaves its command with no quick scenario, beside its own fault", () => {
+    // Arrange
     const slices = TAG_GROUPS.command.parse("slices");
     const broken = taggedInSchema.parse({ is: "does-not-parse", line: 3 });
     const file = testFileSchema.parse("docs/dalbo/features/slices.feature");
+
+    // Act, Assert
     expect(notOnceQuick(new Map([[file, broken]]), new Set([slices]))).toEqual([
       { command: slices, at: [] },
     ]);
