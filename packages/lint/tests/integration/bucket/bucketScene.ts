@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { type CheckCount, checkResultSchema, shownWords } from "dalbo-brands";
 import { repoPathSchema } from "dalbo-limits";
 import { type Checker, CHECKERS } from "#src/checkers/checkers.ts";
-import { ranOver, REPO, smallRepo, type SmallRepo, write } from "#tests/helpers/smallRepo.ts";
+import { ranOver, REPO, smallRepo, type SmallRepo, write } from "#tests/helpers/repos/smallRepo.ts";
 
 /** A small repo with a list that has rules for later, and the programs run over it (slice-023k). By cl-rv1, from the plan. */
 
