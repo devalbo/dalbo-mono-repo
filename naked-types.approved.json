@@ -62,7 +62,6 @@
     "packages/dalbo/src/recording/usage/pendingFiles.ts": 1,
     "packages/dalbo/src/recording/usage/table.ts": 3,
     "packages/dalbo/src/sliks/agentAsked.ts": 2,
-    "packages/dalbo/src/sliks/reads/boxes.ts": 1,
     "packages/dalbo/src/workspace/shippedFiles.ts": 1,
     "packages/dalbo/tests/helpers/across/secrets.ts": 6,
     "packages/dalbo/tests/helpers/across/turns.ts": 3,
