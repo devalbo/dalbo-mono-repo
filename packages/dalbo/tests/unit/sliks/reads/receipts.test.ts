@@ -9,7 +9,10 @@ import { rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
  */
 
 /** The same fake, its rows and files, its clock at `ms`. */
-const at = (fake: Fake, ms: number): Fake => ({ ...fake, ctx: { ...fake.ctx, now: () => ms } });
+const at = (fake: Fake, ms: 1000 | 2000 | 3000 | 4000 | 5000): Fake => ({
+  ...fake,
+  ctx: { ...fake.ctx, now: () => ms },
+});
 
 /** cl-vk7 sends cl-rv1 two requests; cl-rv1 takes them in at 1 s and answers one at 2 s. */
 const answered = async () => {
@@ -24,7 +27,7 @@ const answered = async () => {
   return at(fake, 3000);
 };
 
-const receipts = (fake: Fake, ...words: readonly string[]) =>
+const receipts = (fake: Fake, ...words: readonly ("cl-vk7" | "cl-rv1" | "--self" | "--author")[]) =>
   cli(fake, "sliks", "receipts", ...words);
 
 const NEWS = [
@@ -91,10 +94,12 @@ describe("sliks receipts, what's a look (SINCE-01, SINCE-02)", () => {
     ]);
   });
 
-  it("a look at an exact time shows what's at that time (SINCE-03)", async () => {
+  it("what's timed as a look begins is told by the next, and by it alone (SINCE-03)", async () => {
     const fake = await answered();
     await receipts(fake, "cl-vk7");
     await cli(fake, "label", "cl-vk7/3", "accepted", "--author", "cl-rv1");
-    expect((await receipts(fake, "cl-vk7")).printed[0]).toMatch(/your 3/u);
+    // timed as this look begins: the next one's to tell, and told once (slice-033c, Design 7)
+    expect((await receipts(fake, "cl-vk7")).printed).toEqual(["no news on what you sent"]);
+    expect((await receipts(at(fake, 4000), "cl-vk7")).printed[0]).toMatch(/your 3/u);
   });
 });

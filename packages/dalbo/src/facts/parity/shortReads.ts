@@ -1,0 +1,154 @@
+import {
+  addedSinceIn,
+  type AddedSince,
+  type AskedById,
+  type FactId,
+  type FactSchemas,
+  type FactStore,
+  type FactType,
+  factTypeNameSchema,
+  type HeldStore,
+  JSONL_FS,
+  type Readings,
+  type ReadTogether,
+  type RowsRead,
+  rowsReadFrom,
+  type Since,
+  type StoredOf,
+} from "dalbo-facts";
+import { gapsIn, type ParityGap, StoreParityError } from "./gaps.ts";
+import type { ParityParts } from "./writes.ts";
+
+/**
+ * How the combined store reads for a command's two calls (slice-033c, Design 11): by its first store, the others compared with that. A gap is
+ * looked at again by its ids alone, in every store: with no lock, then, for what's still one, under it. No store and no command knows of it.
+ */
+
+/** One of its stores, asked under the lock what's been added. */
+interface Asked<S extends FactSchemas<S>> extends Pick<FactStore<S>, "list"> {
+  readonly name: HeldStore;
+  readonly addedSince: AddedSince<S>;
+}
+
+type One<S extends FactSchemas<S>> = Asked<S> & AskedById<S>;
+
+const SQLITE: HeldStore = "sqlite";
+
+/** Its stores in parity's order, SQLite first: `reading` the first, which its reads are, and `all` of them. */
+const storesOf = <S extends FactSchemas<S>>({ sqlite, evolu, json }: ParityParts<S>) => {
+  const inEvolu: readonly One<S>[] =
+    evolu === null
+      ? []
+      : [
+          {
+            name: "evolu",
+            list: evolu.list,
+            everyRowOf: evolu.everyRowOf,
+            addedSince: addedSinceIn(evolu),
+          },
+        ];
+  const first = sqlite ?? json;
+  const both: readonly One<S>[] = [
+    ...(sqlite === null ? [] : [{ ...sqlite, name: SQLITE }]),
+    ...(json === null ? [] : [{ ...json, name: JSONL_FS }]),
+  ];
+  if (first === null) throw new Error("can't happen: the combined store with Evolu alone");
+  return {
+    first,
+    all: [...both, ...inEvolu],
+    // Evolu is left out where both the others are there: a write reaches the JSON store before it.
+    underTheLock: both.length === 2 ? both : [...both, ...inEvolu],
+  };
+};
+
+/** Each store's rows of a kind, as `rowsOf` gives them, and how they differ. */
+const compared = async <S extends FactSchemas<S>, T extends FactType<S>>(
+  kind: T,
+  stores: readonly One<S>[],
+  rowsOf: (store: One<S>) => Promise<readonly StoredOf<S, T>[]>,
+) => {
+  const lists = await Promise.all(
+    stores.map(async (store) => ({ store: store.name, rows: await rowsOf(store) })),
+  );
+  const gaps: readonly ParityGap[] = gapsIn(factTypeNameSchema.parse(kind), lists);
+  const [first = []] = lists.map(({ rows }) => rows);
+  return { first, gaps, ids: new Set(lists.flatMap(({ rows }) => rows.map(({ id }) => id))) };
+};
+
+const idsOf = (gaps: readonly ParityGap[]): ReadonlySet<FactId> =>
+  new Set(gaps.map(({ id }) => id));
+
+/** What a kind's gaps came to: the ids no store has any more, a write undone; or gaps that are so, thrown. */
+type GoneOf<S extends FactSchemas<S>> = (
+  kind: FactType<S>,
+  asked: ReadonlySet<FactId>,
+) => Promise<ReadonlySet<FactId>>;
+
+const goneOver =
+  <S extends FactSchemas<S>>(
+    stores: readonly One<S>[],
+    exclusive: FactStore<S>["exclusive"],
+  ): GoneOf<S> =>
+  async (kind, asked) => {
+    if (asked.size === 0) return new Set();
+    const again = (ids: ReadonlySet<FactId>) =>
+      compared(kind, stores, (store) => store.everyRowOf(kind, ids));
+    const second = await again(asked);
+    const left = idsOf(second.gaps);
+    const third = left.size === 0 ? null : await exclusive(() => again(left));
+    if (third !== null && third.gaps.length > 0) throw new StoreParityError(third.gaps);
+    const there = (id: FactId) => (third !== null && left.has(id) ? third : second).ids.has(id);
+    return new Set([...asked].filter((id) => !there(id)));
+  };
+
+/** Its kinds read together: the first store's, what no other has any more taken out. */
+const togetherOver =
+  <S extends FactSchemas<S>>(
+    first: Readings<S>,
+    others: readonly One<S>[],
+    gone: GoneOf<S>,
+    name: HeldStore,
+  ): ReadTogether<S> =>
+  async <T extends FactType<S>>(kinds: readonly T[]): Promise<RowsRead<S, T>> => {
+    const read = await first.readTogether(kinds);
+    return rowsReadFrom<S, T>(kinds, async (kind) => {
+      const rows = read.list(kind);
+      const lists = await Promise.all(
+        others.map(async (store) => ({ store: store.name, rows: await store.list(kind) })),
+      );
+      const gaps = gapsIn(factTypeNameSchema.parse(kind), [{ store: name, rows }, ...lists]);
+      const undone = await gone(kind, idsOf(gaps));
+      return undone.size === 0 ? rows : rows.filter(({ id }) => !undone.has(id));
+    });
+  };
+
+/** What's been added, asked of the stores that have to agree. Where one says `whole` and another `added`, the kind's read whole from each. */
+const addedOver =
+  <S extends FactSchemas<S>>(stores: readonly One<S>[]): AddedSince<S> =>
+  async <T extends FactType<S>>(kind: T, known: ReadonlySet<FactId>): Promise<Since<S, T>> => {
+    const said = await Promise.all(
+      stores.map(async (store) => ({ store, since: await store.addedSince(kind, known) })),
+    );
+    const whole = said.some(({ since }) => since.is === "whole");
+    const { first, gaps } = await compared(kind, stores, (store) => {
+      const since = said.find((one) => one.store === store)?.since;
+      return since === undefined || (whole && since.is === "added")
+        ? store.list(kind)
+        : Promise.resolve(since.rows);
+    });
+    if (gaps.length > 0) throw new StoreParityError(gaps);
+    return { is: whole ? "whole" : "added", rows: first };
+  };
+
+/** The combined store's readings, over its stores'; `exclusive`, its own. */
+export const shortReadsOver = <S extends FactSchemas<S>>(
+  parts: ParityParts<S>,
+  exclusive: FactStore<S>["exclusive"],
+): Readings<S> => {
+  const { first, all, underTheLock } = storesOf(parts);
+  const [reading, ...others] = all;
+  return {
+    readTogether: togetherOver(first, others, goneOver(all, exclusive), reading?.name ?? "sqlite"),
+    addedSince: addedOver(underTheLock),
+  };
+};

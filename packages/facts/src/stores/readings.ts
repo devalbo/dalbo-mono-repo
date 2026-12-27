@@ -40,6 +40,17 @@ export interface Readings<S extends FactSchemas<S>> {
   readonly addedSince: AddedSince<S>;
 }
 
+/** Rows by their ids: every one the store has of each, whoever's. */
+export type RowsOf<S extends FactSchemas<S>> = <T extends FactType<S>>(
+  kind: T,
+  ids: ReadonlySet<FactId>,
+) => Promise<readonly StoredOf<S, T>[]>;
+
+/** A store the combined one compares with its others: a gap's looked at again by id alone (slice-033c, Design 11). */
+export interface AskedById<S extends FactSchemas<S>> {
+  readonly everyRowOf: RowsOf<S>;
+}
+
 /** The rows, with no lock, before it's asked for: the rows, then the ids twice. A write that lands at every one of them is waited for. */
 export const READINGS_BEFORE_THE_LOCK = 3;
 
@@ -86,10 +97,7 @@ export const rowsReadFrom = async <S extends FactSchemas<S>, T extends FactType<
 export interface Look<S extends FactSchemas<S>> extends Pick<FactStore<S>, "list"> {
   readonly idsOf: (kind: FactType<S>) => Promise<ReadonlySet<FactId>>;
   /** Those of these ids it has. */
-  readonly rowsOf: <T extends FactType<S>>(
-    kind: T,
-    ids: ReadonlySet<FactId>,
-  ) => Promise<readonly StoredOf<S, T>[]>;
+  readonly rowsOf: RowsOf<S>;
 }
 
 /** `addedSince`, by one look. */

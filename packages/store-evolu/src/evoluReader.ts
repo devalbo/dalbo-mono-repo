@@ -106,6 +106,8 @@ export const everyEvoluStore = (
   const theirs = openedOnce(others);
   /** Every author's database there is now. */
   const every = async (): Promise<readonly Look<DalboFacts>[]> => [own, ...(await theirs.now())];
+  const rowsOfEach = async <T extends FactType<DalboFacts>>(kind: T, ids: ReadonlySet<FactId>) =>
+    Promise.all((await every()).map((store) => store.rowsOf(kind, ids)));
   return {
     batches: own.batches,
     write: (facts) => own.write(facts),
@@ -116,8 +118,8 @@ export const everyEvoluStore = (
       const ids = await Promise.all((await every()).map((store) => store.idsOf(kind)));
       return new Set(ids.flatMap((each) => [...each]));
     },
-    rowsOf: async (kind, ids) =>
-      together(await Promise.all((await every()).map((store) => store.rowsOf(kind, ids)))),
+    rowsOf: async (kind, ids) => together(await rowsOfEach(kind, ids)),
+    everyRowOf: async (kind, ids) => (await rowsOfEach(kind, ids)).flat(),
     exclusive: (body) => own.exclusive(body),
     [Symbol.asyncDispose]: async () => {
       await using closing = new AsyncDisposableStack();

@@ -21,7 +21,6 @@ import {
   type DalboFacts,
   type FactOf,
   type FactType,
-  type FactStore,
   storeFolderSchema,
 } from "dalbo-facts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
@@ -207,7 +206,7 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
     const { parts, land } = partsInMemory("pair");
     await land(FACT.sliceAdded);
     let looks = 0;
-    const evolu: FactStore<DalboFacts> | null = parts.evolu && {
+    const evolu: typeof parts.evolu = parts.evolu && {
       ...parts.evolu,
       // Behind at its first list, and not after: a gap that passes with the lock held.
       list: async (type) => {

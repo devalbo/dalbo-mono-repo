@@ -1,5 +1,5 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   defaultLabelsBlob,
@@ -10,20 +10,22 @@ import {
   slikNumberSchema,
   DEFAULT_LISTS,
   type DalboFacts,
-  type FactOf,
+  type BecauseFreeText,
   factOfSchema,
   FACTS,
   type Agent,
   agentSchema,
-  type FactStore,
+  type RowId,
+  type RowsRead,
   type Labelling,
   type LabelRefused,
   labelRefusal,
   writerRefusal,
 } from "dalbo-facts";
-import { type CommandResult, failed, succeeded } from "../commands/result.ts";
-import { type Signed, signAndWrite } from "../commands/signing.ts";
-import type { WriteArgs } from "../commands/storeAccess.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import { checkAndWrite } from "#src/commands/signed/signedCommand.ts";
+import type { Signed } from "#src/commands/signing.ts";
+import type { WriteArgs } from "#src/commands/storeAccess.ts";
 
 /** A fact as a store takes it, each field by its schema. */
 const FACT = factOfSchema(FACTS);
@@ -53,19 +55,25 @@ export const slikReferenceOf = (text: ReferenceFreeText): CommandResult<SlikRefe
 export interface LabelAsked {
   readonly reference: SlikReference;
   readonly label: Label;
-  readonly reason: string | null;
+  readonly reason: BecauseFreeText | null;
 }
 
+/** The kinds a label is judged by. */
+type LabelKind = "slikWritten" | "slikAddressedTo" | "rowLabelled";
+type LabelRows = RowsRead<DalboFacts, LabelKind>;
+
 /** The message's row, who it's to, and the labels on it, in the order written. */
-const messageIn = async (store: FactStore<DalboFacts>, { writer, number }: SlikReference) => {
-  const slik = (await store.list("slikWritten")).find(
-    (row) => String(row.writtenByAgent) === writer && row.slikNumber === number,
-  );
+const messageIn = (rows: LabelRows, { writer, number }: SlikReference) => {
+  const slik = rows
+    .list("slikWritten")
+    .find((row) => String(row.writtenByAgent) === writer && row.slikNumber === number);
   if (slik === undefined) return null;
-  const to = (await store.list("slikAddressedTo"))
+  const to = rows
+    .list("slikAddressedTo")
     .filter((row) => String(row.slikId) === slik.id)
     .map((row) => agentSchema.parse(row.toAgent));
-  const said = (await store.list("rowLabelled"))
+  const said = rows
+    .list("rowLabelled")
     .filter((row) => row.aboutKind === "slikWritten" && String(row.aboutId) === slik.id)
     .toSorted((one, other) => one.atTime.localeCompare(other.atTime))
     .flatMap((row) =>
@@ -80,6 +88,31 @@ const messageIn = async (store: FactStore<DalboFacts>, { writer, number }: SlikR
 const refused = (why: LabelRefused, { writer, number }: SlikReference): CommandResult<never> =>
   failed(why.code, message`${value(`${writer}/${String(number)}`)}: ${why.message}`);
 
+/** Every rule of the label's, in its definition's order: the message's id, or the first it breaks. */
+const labelled = (
+  rows: LabelRows,
+  { reference, label, reason }: LabelAsked,
+  me: Agent,
+): CommandResult<RowId> => {
+  const named = `${reference.writer}/${String(reference.number)}`;
+  if (!DEFAULT_LISTS.labels.includes(label)) {
+    return failed(
+      "LABEL_UNKNOWN",
+      message`${value(named)}: ${value(label)}: it isn't one of the repo's labels${lineBreak()}give one of ${DEFAULT_LISTS.labels.join(", ")}`,
+    );
+  }
+  const slik = messageIn(rows, reference);
+  if (slik === null) {
+    return failed(
+      "SLIK_UNKNOWN",
+      message`no message ${value(named)} in the store${lineBreak()}name one by its writer and number, as its page does`,
+    );
+  }
+  const labelling: Labelling = { label, aboutKind: "slikWritten", labelledBecause: reason };
+  const why = labelRefusal(labelling) ?? writerRefusal(labelling, me, slik.to, slik.said);
+  return why === null ? succeeded(slik.id) : refused(why, reference);
+};
+
 /**
  * `dalbo label <slik> <label>` (slice-012c, Design 1 and 7): one `rowLabelled` on a message, by its
  * writer and number, after every rule its definition has: on the repo's list (`LABEL_UNKNOWN`), the
@@ -88,50 +121,32 @@ const refused = (why: LabelRefused, { writer, number }: SlikReference): CommandR
  * as its open gives it, every author's database (slice-030): a message is its writer's, in their
  * database, and the runner labels it in their own.
  */
-export const labelSlik = (
+export const labelSlik = async (
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
   asked: LabelAsked,
-): Promise<CommandResult<Signed>> =>
-  signAndWrite(
-    ctx,
-    from,
-    args,
-    async ({ at, me, store }): Promise<CommandResult<FactOf<DalboFacts>>> => {
-      const { reference, label } = asked;
-      const named = `${reference.writer}/${String(reference.number)}`;
-      if (!DEFAULT_LISTS.labels.includes(label)) {
-        return failed(
-          "LABEL_UNKNOWN",
-          message`${value(named)}: ${value(label)}: it isn't one of the repo's labels${lineBreak()}give one of ${DEFAULT_LISTS.labels.join(", ")}`,
-        );
-      }
-      const slik = await messageIn(store, reference);
-      if (slik === null) {
-        return failed(
-          "SLIK_UNKNOWN",
-          message`no message ${value(named)} in the store${lineBreak()}name one by its writer and number, as its page does`,
-        );
-      }
-      const labelling: Labelling = {
-        label,
-        aboutKind: "slikWritten",
-        labelledBecause: asked.reason,
-      };
-      const why = labelRefusal(labelling) ?? writerRefusal(labelling, me, slik.to, slik.said);
-      if (why !== null) return refused(why, reference);
-      return succeeded(
+): Promise<CommandResult<Signed>> => {
+  const { label, reason } = asked;
+  const written = await checkAndWrite(ctx, from, args, {
+    kinds: ["slikWritten", "slikAddressedTo", "rowLabelled"],
+    first: () => Promise.resolve(null),
+    check: ({ rows, who: { me } }) => Promise.resolve(labelled(rows, asked, me)),
+    make: async (aboutId, { at }) => ({
+      facts: [
         FACT.parse({
           type: "rowLabelled",
           atTime: at,
           aboutKind: "slikWritten",
-          aboutId: slik.id,
+          aboutId,
           label,
           labelsBlob: await defaultLabelsBlob(),
           labelledAtEntry: false,
-          labelledBecause: asked.reason,
+          labelledBecause: reason,
         }),
-      );
-    },
-  );
+      ],
+      extra: null,
+    }),
+  });
+  return written.success ? succeeded(written.data.signed[0]) : written;
+};

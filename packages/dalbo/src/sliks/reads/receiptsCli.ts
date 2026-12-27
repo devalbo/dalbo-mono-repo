@@ -1,5 +1,5 @@
 import { merge, object } from "@optique/core";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { nameOf } from "../../catalog/parsers.ts";
 import { PASSED, refuse } from "../../cli/args.ts";
 import { author, relay, writeOf } from "../../cli/sliceCli.ts";
@@ -10,10 +10,10 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { receipts, type Receipts } from "../queries/sliks.ts";
-import { sinceOf } from "../queries/since.ts";
-import { importedRowsIn } from "../rx.ts";
+import { importedOf, SLIK_KINDS } from "../rx.ts";
+import { boxFiles } from "./boxes.ts";
 import { POLL_LOOKS } from "../../poll/pollWords.ts";
-import { anyOf, lookedForBy, runsIn } from "./looks.ts";
+import { anyOf, lookedForBy, runsOf, runsWaiting, toldTo } from "./looks.ts";
 import { responseSaid } from "./owedCli.ts";
 
 /**
@@ -22,7 +22,7 @@ import { responseSaid } from "./owedCli.ts";
  */
 
 /** One receipt as the contract words it. */
-const receiptSaid = (line: Receipts[number]): string => {
+const receiptSaid = (line: Receipts[number]) => {
   if (line.kind === "superseded")
     return `  your ${String(line.number)} superseded by your ${String(line.by)}`;
   const { reader, number, seen, response, answeredBy } = line;
@@ -35,10 +35,12 @@ const receiptSaid = (line: Receipts[number]): string => {
 };
 
 /** What `receipts` shows: a line a receipt, or `no news on what you sent`. */
-export const receiptsShown = (lines: Receipts): string =>
-  lines.length === 0
-    ? "no news on what you sent"
-    : lines.map((line) => receiptSaid(line)).join("\n");
+export const receiptsShown = (lines: Receipts): ShownWords =>
+  shownWords(
+    lines.length === 0
+      ? "no news on what you sent"
+      : lines.map((line) => receiptSaid(line)).join("\n"),
+  );
 
 export const receiptsWords = merge(object({ who: whoWords("sliks receipts"), author, relay }), WHY);
 
@@ -57,10 +59,18 @@ export const RECEIPTS = recorded(
     const read = await withStore(ctx, cwd, writeOf(asked), async (store, { me, repoId, root }) => {
       const mismatch = selfNotYou("sliks receipts", who.data, me);
       if (mismatch !== null) return mismatch;
-      const imported = await importedRowsIn(ctx, root, store);
+      const { rows, first } = await store.readOnly({
+        begins: "after-the-write-under-way",
+        first: async () => ({
+          files: await boxFiles(ctx, root),
+          waiting: await runsWaiting(ctx, repoId),
+        }),
+        kinds: [...SLIK_KINDS, "commandRan"],
+      });
+      const imported = importedOf(rows, first.files);
       if (!imported.success) return imported;
-      const since = sinceOf(await runsIn(ctx, store, repoId), agent, RECEIPTS_LOOKS);
-      return succeeded(receipts(imported.data, agent, since));
+      const told = toldTo(ctx, runsOf(rows, first.waiting, repoId), agent, RECEIPTS_LOOKS);
+      return succeeded(receipts(imported.data, agent, told));
     });
     if (!read.success) return refuse(ctx, read.error);
     ctx.print(shownWords(`${said === null ? "" : "\n"}${receiptsShown(read.data)}`));

@@ -11,7 +11,13 @@ import type { RepoLists } from "#src/kinds/lists.ts";
 import { CommitFailed } from "#src/stores/commitFailed.ts";
 import { type Agent } from "#src/sliceSchema.ts";
 import { withIds } from "#src/factId.ts";
-import { addedSinceIn, type Look, type Readings, readTogetherOver } from "#src/stores/readings.ts";
+import {
+  addedSinceIn,
+  type AskedById,
+  type Look,
+  type Readings,
+  readTogetherOver,
+} from "#src/stores/readings.ts";
 import {
   checkFacts,
   checkKept,
@@ -28,7 +34,8 @@ export interface Row<S extends FactSchemas<S>> {
 }
 
 /** A store in memory: asked by id, and read at one moment, as each real one is (slice-033c). */
-export interface MemoryStore<S extends FactSchemas<S>> extends FactStore<S>, Look<S>, Readings<S> {}
+export interface MemoryStore<S extends FactSchemas<S>>
+  extends FactStore<S>, Look<S>, Readings<S>, AskedById<S> {}
 
 /** A memory store whose writes can be held and undone, as the pair and the trio take one: SQLite's shape, and not its type. */
 export interface HeldInMemory<S extends FactSchemas<S>> extends MemoryStore<S> {
@@ -153,6 +160,7 @@ export const memoryStore = <S extends FactSchemas<S>>(
         ),
       ),
     ...look,
+    everyRowOf: look.rowsOf,
     readTogether: readTogetherOver({
       look: () => Promise.resolve(look),
       halfWritten: () => Promise.resolve(false),

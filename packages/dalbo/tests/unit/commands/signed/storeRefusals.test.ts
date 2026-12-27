@@ -8,15 +8,15 @@ import {
   StoreWriteError,
 } from "dalbo-facts";
 import { jsonPathSchema, JournalLeft } from "dalbo-store-json";
-import { refusalOf, rowWords, storesSaid } from "../../../src/commands/storeRefusals.ts";
-import { succeeded } from "../../../src/commands/result.ts";
-import { withStore, writeTo } from "../../../src/commands/storeAccess.ts";
-import { asMeOf } from "../../../src/commands/storeChoice.ts";
-import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { refusalOf, rowWords, storesSaid } from "#src/commands/signed/storeRefusals.ts";
+import { succeeded } from "#src/commands/result.ts";
+import { withStore, writeTo } from "#src/commands/storeAccess.ts";
+import { asMeOf } from "#src/commands/storeChoice.ts";
+import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { plainResult } from "../../helpers/plainError.ts";
-import { TRIO_SEEN } from "../../helpers/sets/trio.ts";
+import { plainResult } from "#tests/helpers/plainError.ts";
+import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
 
 /** What a command says when its stores differ or refuse, over the trio (slice-003a3, part 5). */
 

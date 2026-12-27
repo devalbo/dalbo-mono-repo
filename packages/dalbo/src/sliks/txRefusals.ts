@@ -1,9 +1,14 @@
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import { lineBreak, message, value } from "@optique/core/message";
 import { optionNamed } from "../catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
-import type { Signing } from "../commands/signing.ts";
 import {
   type Label,
+  labelSchema,
+  type RepoId,
+  type RowsRead,
+  SLIK_RELATIONS,
   type ReferenceFreeText,
   type RowId,
   rowIdSchema,
@@ -24,7 +29,7 @@ type Written = StoredOf<DalboFacts, "slikWritten">;
 
 /** A message `--re` or `--supersedes` names, and how this one relates to it. */
 export interface Relation {
-  readonly relation: string;
+  readonly relation: (typeof SLIK_RELATIONS)[number];
   readonly of: Written;
 }
 
@@ -32,11 +37,17 @@ export interface Relation {
 const MOST = 64_000;
 
 /** The labels `--label` takes: what's said at entry (devalbo: "only the four"). */
-export const AT_ENTRY: readonly string[] = ["nit", "smell", "wish", "finding"];
+export const AT_ENTRY: readonly Label[] = ["nit", "smell", "wish", "finding"].map((label) =>
+  labelSchema.parse(label),
+);
+
+/** A message's text as typed: any length, so one too long is refused in `tx`'s own words. */
+export const typedTextSchema = defaultBranded("TypedText", z.string()).schema();
+export type TypedText = Inferred<typeof typedTextSchema>;
 
 /** What `tx` was given, its text read: whom it's to (none: nobody), what it answers, and how. */
 export interface TxAsked {
-  readonly text: string | null;
+  readonly text: TypedText | null;
   readonly to: readonly Agent[];
   readonly re: readonly ReferenceFreeText[];
   readonly supersedes: ReferenceFreeText | null;
@@ -59,18 +70,15 @@ const foundIn = (written: readonly Written[], text: ReferenceFreeText): Written 
   );
 };
 
-/** A number with commas, as the contract writes a length. */
-const counted = (n: number): string => n.toLocaleString("en-US");
-
 /** The text, or the refusals before the store is read: the text, whom it's to, `--asks` (contract, 1 to 3). */
-export const textAsked = (asked: TxAsked, me: Agent): CommandResult<string> => {
+export const textAsked = (asked: TxAsked, me: Agent): CommandResult<TypedText> => {
   if (asked.text === null || asked.text.trim() === "")
     return failed("TEXT_REQUIRED", message`no text: give it, or ${optionNamed("file")}`);
   const length = Array.from(asked.text).length;
   if (length > MOST)
     return failed(
       "TEXT_TOO_LONG",
-      message`the text is ${counted(length)} characters, over ${counted(MOST)}`,
+      message`the text is ${length.toLocaleString("en-US")} characters, over ${MOST.toLocaleString("en-US")}`,
     );
   if (asked.to.includes(me))
     return failed("TX_TO_SELF", message`${value(me)} sends to others, never to itself`);
@@ -98,16 +106,20 @@ export const labelRefusal = (label: Label | null): CommandResult<never> | null =
       );
 };
 
+/** A message named, and how. */
+interface Named extends Pick<Relation, "relation"> {
+  readonly text: ReferenceFreeText;
+}
+
 /** The messages `--re` and `--supersedes` name, or the refusal (contract, 4). */
 export const relationsOf = (
   asked: TxAsked,
   written: readonly Written[],
   me: Agent,
 ): CommandResult<readonly Relation[]> => {
-  const named = [
-    ...asked.re.map((text) => ({ relation: "re", text })),
-    ...(asked.supersedes === null ? [] : [{ relation: "supersedes", text: asked.supersedes }]),
-  ];
+  const superseding: readonly Named[] =
+    asked.supersedes === null ? [] : [{ relation: "supersedes", text: asked.supersedes }];
+  const named = [...asked.re.map((text): Named => ({ relation: "re", text })), ...superseding];
   const relations: Relation[] = [];
   for (const { relation, text } of named) {
     const of = foundIn(written, text);
@@ -133,17 +145,18 @@ export interface About {
  * The row `--about` names, or the refusal at the order's step 4: a slice the store hasn't,
  * `SLICE_NOT_FOUND`; a message, `SLIK_NOT_FOUND`; anything else, `REFERENCE_NOT_YET` (item 27).
  */
-export const aboutOf = async (
-  { store, repoId }: Pick<Signing, "store" | "repoId">,
+export const aboutOf = (
+  rows: RowsRead<DalboFacts, "sliceAdded">,
+  repoId: RepoId,
   written: readonly Written[],
   text: ReferenceFreeText | null,
-): Promise<CommandResult<About | null>> => {
+): CommandResult<About | null> => {
   if (text === null) return succeeded(null);
   const slice = sliceIdSchema.safeParse(text);
   if (slice.success) {
-    const added = (await store.list("sliceAdded")).find(
-      (row) => row.sliceId === slice.data && row.repoId === repoId,
-    );
+    const added = rows
+      .list("sliceAdded")
+      .find((row) => row.sliceId === slice.data && row.repoId === repoId);
     return added === undefined
       ? failed("SLICE_NOT_FOUND", message`no slice ${value(text)} in the store`)
       : succeeded({ kind: "sliceAdded", id: rowIdSchema.parse(added.id) });

@@ -23,7 +23,7 @@ import {
   writeTo,
   type WriterStores,
 } from "./storeAccess.ts";
-import { refusalOf } from "./storeRefusals.ts";
+import { refusalOf } from "#src/commands/signed/storeRefusals.ts";
 import type { Joined } from "../adapters/recordingPorts.ts";
 
 /**
@@ -81,11 +81,11 @@ interface Into {
 }
 
 /** The stores a write goes into: every one the folder holds, through parity, or the one opened. */
-const intoOf = ({ kind, holds }: WriterStores): readonly HeldStore[] =>
+export const intoOf = ({ kind, holds }: WriterStores): readonly HeldStore[] =>
   kind === "parity" ? holds : [kind];
 
 /** No rows to carry: a command not recorded. */
-const NOTHING_JOINED: Joined = { facts: [], settle: () => Promise.resolve() };
+export const NOTHING_JOINED: Joined = { facts: [], settle: () => Promise.resolve() };
 
 /** The run's rows a write carries, and whether a write took them. */
 interface Carried {

@@ -59,7 +59,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
-      "most": 64,
+      "most": 63,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -72,7 +72,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "folder-reach",
-      "most": 282
+      "most": 257
     },
     {
       "package": "packages/dalbo",
@@ -101,20 +101,14 @@
     {
       "package": "packages/dalbo",
       "part": "src",
-      "smell": "near-function-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/dalbo",
-      "part": "src",
       "smell": "parent-import",
-      "most": 456
+      "most": 424
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "satisfies",
-      "most": 9
+      "most": 8
     },
     {
       "package": "packages/dalbo",
@@ -138,7 +132,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 36
+      "most": 35
     },
     {
       "package": "packages/dalbo",
@@ -150,13 +144,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "deep-import",
-      "most": 997
+      "most": 990
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 699,
+      "most": 693,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -205,7 +199,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1083,
+      "most": 1076,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {

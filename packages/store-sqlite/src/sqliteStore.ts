@@ -1,4 +1,5 @@
 import {
+  type AskedById,
   type IdOf,
   type Agent,
   type RepoLists,
@@ -75,7 +76,8 @@ export const DALBO_SQLITE: SqliteSchema<DalboFacts> = {
  * undone if that fails (slice-003a1, implementation, chosen 2). Only SQLite can hold a write so,
  * and only the pair (`devParityStore`) asks it to, so it's SQLite's own, not the contract's.
  */
-export interface SqliteStore<S extends FactSchemas<S>> extends FactStore<S>, Readings<S> {
+export interface SqliteStore<S extends FactSchemas<S>>
+  extends FactStore<S>, Readings<S>, AskedById<S> {
   /**
    * Writes the facts, all or none, then runs `then` before they're kept: kept once it resolves,
    * undone, and its error rethrown, if it throws. Under `exclusive`, kept means its savepoint

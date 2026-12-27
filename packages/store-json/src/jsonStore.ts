@@ -1,5 +1,6 @@
 import type { Message } from "@optique/core/message";
 import {
+  type AskedById,
   withIds,
   DEFAULT_LISTS,
   type RepoLists,
@@ -75,7 +76,8 @@ export interface JsonWritten extends Written {
   readonly pages: () => Promise<void>;
 }
 
-export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S>, Readings<S> {
+export interface JsonStore<S extends FactSchemas<S>>
+  extends FactStore<S>, Readings<S>, AskedById<S> {
   /** The folder its `store/` and its pages are in. */
   readonly root: JsonRoot;
   readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<JsonWritten>;
@@ -258,6 +260,10 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
   const replayed = async (): Promise<void> => {
     if (await journalThere()) await current(() => replayedIn(opened));
   };
+  const looked = async () => {
+    await replayed();
+    return lookIn(schemas, await readAll());
+  };
   const { writeHeld, keepHeld } = heldWritesOf(opened);
   await replayed();
   return {
@@ -268,10 +274,8 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     locking: locked,
     write: (facts) => locked((hold) => withPages(writeHeld(facts, hold))),
     keep: (rows) => locked((hold) => withPages(keepHeld(rows, hold))),
-    list: async (type) => {
-      await replayed();
-      return lookIn(schemas, await readAll()).list(type);
-    },
+    list: async (type) => (await looked()).list(type),
+    everyRowOf: async (kind, ids) => (await looked()).rowsOf(kind, ids),
     ...readingsIn(opened, { halfWritten: journalThere, locked: current }),
     exclusive,
     ...pagesOf(ports, files, { locking: locked, held }),

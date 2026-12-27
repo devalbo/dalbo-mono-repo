@@ -1,12 +1,15 @@
-import type { Context } from "../adapters/ports.ts";
-import { type FilePath, factOfSchema, FACTS, type Agent } from "dalbo-facts";
-import { CHANGED_LOOKS } from "../cli/sliceCli.ts";
-import { type CommandResult, succeeded } from "../commands/result.ts";
-import { type MaybeSigned, signAndMaybeWrite } from "../commands/signing.ts";
-import type { WriteArgs } from "../commands/storeAccess.ts";
-import type { SlikRows } from "../pages/sliks.ts";
-import { notYou } from "../sliks/agentAsked.ts";
-import { type Changed, changed } from "../sliks/queries/changed.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { Agent, DalboFacts, FactType, FilePath } from "dalbo-facts";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { CHANGED_LOOKS } from "#src/cli/sliceCli.ts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { type HasBefore, runSigned } from "#src/commands/signed/signedCommand.ts";
+import type { MaybeSigned } from "#src/commands/signing.ts";
+import { shownNotMarked } from "#src/sliks/shownNotMarked.ts";
+import type { WriteArgs } from "#src/commands/storeAccess.ts";
+import type { SlikRows } from "#src/pages/sliks.ts";
+import { notYou } from "#src/sliks/agentAsked.ts";
+import { type Changed, changed } from "#src/sliks/queries/changed.ts";
 import {
   newSliks,
   type NewSliks,
@@ -14,20 +17,21 @@ import {
   type Owed,
   receipts,
   type Receipts,
-} from "../sliks/queries/sliks.ts";
-import { sinceOf } from "../sliks/queries/since.ts";
-import { sliceRowsIn } from "../sliks/reads/changedCli.ts";
-import { runsIn } from "../sliks/reads/looks.ts";
-import { RECEIPTS_LOOKS } from "../sliks/reads/receiptsCli.ts";
-import { importedRowsIn } from "../sliks/rx.ts";
+} from "#src/sliks/queries/sliks.ts";
+import type { Ran } from "#src/sliks/queries/since.ts";
+import { boxFiles } from "#src/sliks/reads/boxes.ts";
+import { SLICE_KINDS, sliceRowsOf } from "#src/sliks/reads/changedCli.ts";
+import { runsOf, runsWaiting, toldTo } from "#src/sliks/reads/looks.ts";
+import { RECEIPTS_LOOKS } from "#src/sliks/reads/receiptsCli.ts";
+import { importedOf, marksFor, SLIK_KINDS } from "#src/sliks/rx.ts";
 
 /**
- * `dalbo poll` (slice-012d, Design 7): the four queries through their interfaces alone, read under
- * one held write, shown, then the new messages marked seen, by id, once all four are shown; a
- * `--check` marks nothing.
+ * `dalbo poll` (slice-012d, Design 7; slice-033c, Designs 7 to 10): the four queries through their interfaces alone, read
+ * together with no lock, once a write that was under way has ended, and shown; then the new messages marked seen, by id, the lock
+ * had for that alone. A `--check`, and a poll with none new, never take it to write.
  */
 
-const FACT = factOfSchema(FACTS);
+const COMMAND_RAN: FactType<DalboFacts> & "commandRan" = "commandRan";
 
 /** What a poll found: each part, and the last message the agent saw, for the one line. */
 export interface Polled {
@@ -35,7 +39,7 @@ export interface Polled {
   readonly owed: Owed;
   readonly receipts: Receipts;
   readonly changed: Changed;
-  readonly lastSeen: string | null;
+  readonly lastSeen: ShownWords | null;
 }
 
 /** Whether there's nothing to do: no part with anything in it (R13). */
@@ -43,10 +47,39 @@ export const idle = ({ fresh, owed: owes, receipts: news, changed: changes }: Po
   fresh.length === 0 && owes.length === 0 && news.length === 0 && changes.length === 0;
 
 /** The last message `agent` saw, as `<writer>/<N>`; null when it never saw one (answer 1). */
-const lastSeenOf = (rows: SlikRows, agent: Agent): string | null => {
+const lastSeenOf = (rows: SlikRows, agent: Agent): ShownWords | null => {
   const last = rows.seen.filter((one) => one.by === agent).at(-1);
   const slik = rows.sliks.find((one) => one.id === last?.slik);
-  return slik === undefined ? null : `${slik.writer}/${String(slik.number)}`;
+  return slik === undefined ? null : shownWords(`${slik.writer}/${String(slik.number)}`);
+};
+
+/** What's read before the rows: the boxes' files, and the runs waiting to be written. */
+interface ReadFirst {
+  readonly files: Awaited<ReturnType<typeof boxFiles>>;
+  readonly waiting: readonly Ran[];
+}
+
+/** The kinds a poll reads. */
+const POLL_KINDS = [...SLIK_KINDS, ...SLICE_KINDS, COMMAND_RAN];
+type PollKind = (typeof POLL_KINDS)[number];
+
+/** The four parts, from what was read; or the refusal, a box not imported. */
+const polledOf = (
+  ctx: Context,
+  { who: { repoId }, rows, first }: HasBefore<PollKind, ReadFirst>,
+  agent: Agent,
+): CommandResult<Polled> => {
+  const imported = importedOf(rows, first.files);
+  if (!imported.success) return imported;
+  const sliks = imported.data;
+  const runs = runsOf(rows, first.waiting, repoId);
+  return succeeded({
+    fresh: newSliks(sliks, agent),
+    owed: owed(sliks, agent),
+    receipts: receipts(sliks, agent, toldTo(ctx, runs, agent, RECEIPTS_LOOKS)),
+    changed: changed(sliceRowsOf(rows, repoId), agent, toldTo(ctx, runs, agent, CHANGED_LOOKS)),
+    lastSeen: lastSeenOf(sliks, agent),
+  });
 };
 
 /** Polls for `agent`: `show` given the four parts, then the seen marks unless `check`. */
@@ -54,36 +87,35 @@ export const pollFor = (
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
-  asked: { readonly agent: Agent; readonly check: boolean },
+  { agent, check }: { readonly agent: Agent; readonly check: boolean },
   show: (polled: Polled) => void,
 ): Promise<CommandResult<MaybeSigned<Polled>>> =>
-  signAndMaybeWrite(ctx, from, args, async ({ me, at, store, repoId, root }) => {
-    const { agent, check } = asked;
-    if (agent !== me) return notYou("poll", agent, me);
-    const imported = await importedRowsIn(ctx, root, store);
-    if (!imported.success) return imported;
-    const rows = imported.data;
-    const runs = await runsIn(ctx, store, repoId);
-    const polled: Polled = {
-      fresh: newSliks(rows, agent),
-      owed: owed(rows, agent),
-      receipts: receipts(rows, agent, sinceOf(runs, agent, RECEIPTS_LOOKS)),
-      changed: changed(
-        await sliceRowsIn(store, repoId),
-        agent,
-        sinceOf(runs, agent, CHANGED_LOOKS),
+  runSigned(ctx, from, args, {
+    begins: "after-the-write-under-way",
+    kinds: POLL_KINDS,
+    first: async ({ root, repoId }): Promise<ReadFirst> => ({
+      files: await boxFiles(ctx, root),
+      waiting: await runsWaiting(ctx, repoId),
+    }),
+    before: (read) => {
+      const { me } = read.who;
+      if (agent !== me) return Promise.resolve(notYou("poll", agent, me));
+      const polled = polledOf(ctx, read, agent);
+      if (!polled.success) return Promise.resolve(polled);
+      show(polled.data);
+      return Promise.resolve(
+        succeeded(
+          check || polled.data.fresh.length === 0
+            ? { next: "done", answer: { facts: null, extra: polled.data } }
+            : { next: "hold", found: polled.data },
+        ),
+      );
+    },
+    decide: ({ rows, at, found }) =>
+      Promise.resolve(succeeded({ facts: marksFor(agent, found.fresh, rows, at), extra: found })),
+    heldOff: (locked, { fresh }) =>
+      shownNotMarked(
+        locked,
+        fresh.map(({ id }) => id),
       ),
-      lastSeen: lastSeenOf(rows, agent),
-    };
-    show(polled);
-    const [first, ...rest] = check
-      ? []
-      : polled.fresh.map(({ id }) =>
-          FACT.parse({ type: "slikSeen", atTime: at, slikId: id, seenByAgent: agent }),
-        );
-    return succeeded(
-      first === undefined
-        ? { facts: null, extra: polled }
-        : { facts: [first, ...rest], extra: polled },
-    );
   });

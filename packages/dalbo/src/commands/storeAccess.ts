@@ -27,6 +27,7 @@ import {
 } from "dalbo-facts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { type CommandStore, commandStoreOf } from "#src/commands/signed/commandStore.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
@@ -45,7 +46,7 @@ import {
   stillCurrentBy,
   StoreMovedOn,
 } from "#src/commands/store/judged.ts";
-import { parityRefusal, refusalOf } from "./storeRefusals.ts";
+import { parityRefusal, refusalOf } from "#src/commands/signed/storeRefusals.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which
@@ -185,13 +186,13 @@ export const withStore = <T>(
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
-  body: (store: FactStore<DalboFacts>, writer: Writer) => Promise<CommandResult<T>>,
+  body: (store: CommandStore, writer: Writer) => Promise<CommandResult<T>>,
 ): Promise<CommandResult<T>> =>
   withOpened(
     ctx,
     { from, args },
     async (judged, choice) => succeeded(await ctx.facts.open(judged, choice)),
-    body,
+    (store, writer) => body(commandStoreOf(ctx, store), writer),
   );
 
 /** How a command opens its judged store, as its writer: the store, or why not. */

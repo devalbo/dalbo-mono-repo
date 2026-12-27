@@ -149,19 +149,20 @@ const openerOver =
       return openSqliteOver(given.lockWait, timingOf(given))(judged, author);
     }
     if (kind === JSONL_FS) return openJson(judged, choice, given);
-    const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
+    const by = {
+      folder: judged.folder,
+      held: choice.held,
+      lock: nodeLock,
+      timing: timingOf(given),
+      lockWait: given.lockWait,
+    };
     if (kind === "reader") {
-      return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });
+      const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
+      return openEvoluReader(DALBO_EVOLU, { folder, author }).then((store) =>
+        folderLocked(store, by),
+      );
     }
     if (kind === "evolu") {
-      const { held } = choice;
-      const by = {
-        folder: judged.folder,
-        held,
-        lock: nodeLock,
-        timing: timingOf(given),
-        lockWait: given.lockWait,
-      };
       return openEvoluOver(given)(judged, choice).then((store) => folderLocked(store, by));
     }
     return Promise.reject(new Error("parity is opened over the stores, by parityOver"));

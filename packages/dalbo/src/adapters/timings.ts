@@ -173,7 +173,7 @@ export const timingOn = (clock: Clock): Timing => {
       openSqlite: async (judged, author) => {
         const inner = await time("sqlite open", () => facts.openSqlite(judged, author));
         const read = readingsOf("sqlite", inner, time);
-        return { ...store("sqlite", inner), ...read, ...heldBySqlite(inner, time) };
+        return { ...inner, ...store("sqlite", inner), ...read, ...heldBySqlite(inner, time) };
       },
       openJson: async (judged, as) => {
         const inner = await time(`${JSONL_FS} open`, () => facts.openJson(judged, as));
@@ -184,8 +184,10 @@ export const timingOn = (clock: Clock): Timing => {
         const inner = await time("evolu open", () => facts.openEvolu(judged, as));
         return { ...inner, ...store("evolu", inner) };
       },
-      open: async (judged, choice) =>
-        store(choice.kind, await time(`${choice.kind} open`, () => facts.open(judged, choice))),
+      open: async (judged, choice) => {
+        const inner = await time(`${choice.kind} open`, () => facts.open(judged, choice));
+        return { ...store(choice.kind, inner), ...readingsOf(choice.kind, inner, time) };
+      },
     }),
     processes: (processes) => ({
       ...processes,

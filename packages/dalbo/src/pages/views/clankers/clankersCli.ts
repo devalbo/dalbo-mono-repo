@@ -5,12 +5,13 @@ import { nameOf } from "#src/catalog/parsers.ts";
 import { PASSED, settle } from "#src/cli/args.ts";
 import { author, relay, writeOf } from "#src/cli/sliceCli.ts";
 import { succeeded } from "#src/commands/result.ts";
-import { sliceFactsOf } from "#src/commands/sliceView.ts";
 import { type ReadArgs, withStore } from "#src/commands/storeAccess.ts";
 import { recorded } from "#src/recording/recorded.ts";
 import { WHY } from "#src/recording/why.ts";
-import { runsIn } from "#src/sliks/reads/looks.ts";
-import { importedRowsIn } from "#src/sliks/rx.ts";
+import { boxFiles } from "#src/sliks/reads/boxes.ts";
+import { SLICE_KINDS, sliceRowsOf } from "#src/sliks/reads/changedCli.ts";
+import { runsOf, runsWaiting } from "#src/sliks/reads/looks.ts";
+import { importedOf, SLIK_KINDS } from "#src/sliks/rx.ts";
 import { type ClankerFacts, clankerRowOf, clankersInOrder, clankersSince } from "./clankersMade.ts";
 import { clankersPrinted } from "./clankersPrinted.ts";
 
@@ -27,13 +28,21 @@ export const showClankers = async (
   agent: Agent | null,
 ) => {
   const read = await withStore(ctx, cwd, args, async (store, { root, repoId }) => {
-    const sliks = await importedRowsIn(ctx, root, store);
+    const { rows, first } = await store.readOnly({
+      begins: "now",
+      first: async () => ({
+        files: await boxFiles(ctx, root),
+        waiting: await runsWaiting(ctx, repoId),
+      }),
+      kinds: [...SLIK_KINDS, ...SLICE_KINDS, "commandRan", "slikHighlighted"],
+    });
+    const sliks = importedOf(rows, first.files);
     if (!sliks.success) return sliks;
     const facts: ClankerFacts = {
-      runs: await runsIn(ctx, store, repoId),
+      runs: runsOf(rows, first.waiting, repoId),
       sliks: sliks.data,
-      highlights: await store.list("slikHighlighted"),
-      slices: await sliceFactsOf(store.list, repoId),
+      highlights: rows.list("slikHighlighted"),
+      slices: sliceRowsOf(rows, repoId),
     };
     const from = timestampSchema.parse(new Date(ctx.now() - SHOWN_FOR).toISOString());
     return succeeded(

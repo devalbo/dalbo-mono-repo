@@ -74,7 +74,7 @@ export const notSetUp = (
   );
 
 /** A wait in seconds, whatever its length, as slice-033's contract has it: `10 s`, `0.2 s`. */
-const waited = (ms: LockWaitMs): ShownWords => shownWords(`${String(ms / 1000)} s`);
+export const waited = (ms: LockWaitMs): ShownWords => shownWords(`${String(ms / 1000)} s`);
 
 /**
  * Another dalbo held the store folder's lock, or SQLite's, past the wait: said for every command, in

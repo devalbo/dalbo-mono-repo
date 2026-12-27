@@ -10,6 +10,7 @@ import type {
   RelayAddress,
   DalboFacts,
   FactStore,
+  Readings,
   StoreFolder,
   StoreType,
   RelayPort,
@@ -106,12 +107,15 @@ export interface StoreChoice {
 export type JsonChoice = Pick<StoreChoice, "author" | "held" | "stillCurrent">;
 export type EvoluChoice = Pick<StoreChoice, "author" | "relay">;
 
+/** A store as it's opened: what a command's two calls are made of, with it (slice-033c). */
+export type OpenedStore = FactStore<DalboFacts> & Readings<DalboFacts>;
+
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
 export interface Facts extends FolderPorts {
   /** The workspace's config at a place (slice-043): the JSON store reads its flag by it, and a command its settings. */
   readonly configAt: ConfigAt;
   /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
-  readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
+  readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<OpenedStore>;
   /**
    * Opens SQLite as `author`, as the pair takes it: with its held write (`writeHeld`), which only
    * SQLite has (slice-003a1, implementation, chosen 2, made at 3.2).

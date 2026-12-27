@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changed } from "../../../../src/sliks/queries/changed.ts";
 import { at, VK7 } from "./sliksRows.ts";
+import { toldFrom } from "./told.ts";
 import { added, merged, owner, sliceRowsOf, started, state, workflow } from "./sliceRows.ts";
 
 /**
@@ -20,7 +21,7 @@ describe("each fact of the agent's slices since its last look (CHG-01)", () => {
       state("slice-007", "building", 3, "cl-albo1"),
       state("slice-007", "reviewing", 5, "cl-vk7"),
     );
-    expect(changed(rows, VK7, at(3))).toEqual([
+    expect(changed(rows, VK7, toldFrom(at(3)))).toEqual([
       {
         slice: "slice-007",
         change: { kind: "state", state: "building" },
@@ -38,9 +39,9 @@ describe("each fact of the agent's slices since its last look (CHG-01)", () => {
 
   it("gives a fact at since itself, never one before it; every one when there's no since (SINCE-03)", () => {
     const rows = sliceRowsOf(MINE, state("slice-007", "building", 3));
-    expect(changed(rows, VK7, at(3))).toHaveLength(1);
-    expect(changed(rows, VK7, at(4))).toEqual([]);
-    expect(changed(rows, VK7, null)).toHaveLength(2);
+    expect(changed(rows, VK7, toldFrom(at(3)))).toHaveLength(1);
+    expect(changed(rows, VK7, toldFrom(at(4)))).toEqual([]);
+    expect(changed(rows, VK7, toldFrom(null))).toHaveLength(2);
   });
 
   it("gives them oldest first, whatever order they're kept in", () => {
@@ -49,7 +50,11 @@ describe("each fact of the agent's slices since its last look (CHG-01)", () => {
       state("slice-007", "building", 3),
       MINE,
     );
-    expect(changed(rows, VK7, null).map(({ at: when }) => when)).toEqual([at(1), at(3), at(5)]);
+    expect(changed(rows, VK7, toldFrom(null)).map(({ at: when }) => when)).toEqual([
+      at(1),
+      at(3),
+      at(5),
+    ]);
   });
 });
 
@@ -62,7 +67,7 @@ describe("the agent's slices: owned now, or a purpose subslice of them owned (De
       owner("slice-009", "cl-rv1", 3),
       state("slice-009", "building", 4),
     );
-    expect(changed(rows, VK7, at(4))).toEqual([]);
+    expect(changed(rows, VK7, toldFrom(at(4)))).toEqual([]);
   });
 
   it("reads the owner by when it was set, never by the order the rows are kept", () => {
@@ -71,7 +76,7 @@ describe("the agent's slices: owned now, or a purpose subslice of them owned (De
       owner("slice-009", "cl-vk7", 1),
       state("slice-009", "building", 4),
     );
-    expect(changed(rows, VK7, at(4))).toEqual([]);
+    expect(changed(rows, VK7, toldFrom(at(4)))).toEqual([]);
   });
 
   it("takes the later written of two owners set at one time", () => {
@@ -80,7 +85,7 @@ describe("the agent's slices: owned now, or a purpose subslice of them owned (De
       owner("slice-009", "cl-rv1", 1),
       state("slice-009", "building", 4),
     );
-    expect(changed(rows, VK7, at(4))).toEqual([]);
+    expect(changed(rows, VK7, toldFrom(at(4)))).toEqual([]);
   });
 
   it("gives the slice the agent owns a purpose subslice of, and the subslice's own", () => {
@@ -89,7 +94,7 @@ describe("the agent's slices: owned now, or a purpose subslice of them owned (De
       state("slice-007", "building", 2),
       state("slice-007.implementation", "building", 3),
     );
-    expect(said(changed(rows, VK7, at(2)))).toEqual([
+    expect(said(changed(rows, VK7, toldFrom(at(2))))).toEqual([
       'slice-007 {"kind":"state","state":"building"} devalbo',
       'slice-007.implementation {"kind":"state","state":"building"} devalbo',
     ]);
@@ -100,7 +105,7 @@ describe("the agent's slices: owned now, or a purpose subslice of them owned (De
       owner("slice-007.implementation.a", "cl-vk7", 1),
       state("slice-007.implementation", "building", 2),
     );
-    expect(changed(rows, VK7, at(2))).toEqual([]);
+    expect(changed(rows, VK7, toldFrom(at(2)))).toEqual([]);
   });
 });
 
@@ -113,7 +118,7 @@ describe("in answer 2's kinds", () => {
       workflow("slice-007", 4),
       merged("slice-007", 5),
     );
-    expect(changed(rows, VK7, at(2)).map(({ change }) => change)).toEqual([
+    expect(changed(rows, VK7, toldFrom(at(2))).map(({ change }) => change)).toEqual([
       { kind: "other", factKind: "sliceAdded" },
       { kind: "started", branch: "slice-007-work" },
       { kind: "other", factKind: "sliceWorkflowSet" },
@@ -127,7 +132,7 @@ describe("in answer 2's kinds", () => {
       owner("slice-007", "cl-vk7", 2, "devalbo", "go"),
       state("slice-007", "reviewing", 3, "devalbo", "look"),
     );
-    expect(changed(rows, VK7, null).map(({ change }) => change)).toEqual([
+    expect(changed(rows, VK7, toldFrom(null)).map(({ change }) => change)).toEqual([
       { kind: "state", state: "building" },
       { kind: "owner", owner: "cl-vk7" },
       { kind: "note", note: "go" },

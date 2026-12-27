@@ -1,6 +1,8 @@
 import {
   CommitFailed,
+  type AskedById,
   type LockHold,
+  type Look,
   ValueUnknown,
   LabelRefused,
   type FactId,
@@ -29,7 +31,7 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 export interface ParityParts<S extends FactSchemas<S>> {
   /** SQLite, which holds its write open while the others write (`writeHeld`). */
   readonly sqlite: SqliteStore<S> | null;
-  readonly evolu: FactStore<S> | null;
+  readonly evolu: (FactStore<S> & Look<S> & AskedById<S>) | null;
   /** The JSON store, whose lock every write takes first (slice-003a3, chosen 1). */
   readonly json: JsonStore<S> | null;
 }

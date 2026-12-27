@@ -7,14 +7,17 @@ import {
   type FactType,
   factTypeNameSchema,
   fieldNameSchema,
+  type AskedById,
   type Look,
   parseStored,
+  type RowsOf,
 } from "dalbo-facts";
 import type { EvoluSchema } from "#src/evoluStore.ts";
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu, fromEvolu } from "#src/evoluTables.ts";
 
 /** One author's Evolu database, a store by itself, asked for its ids and for rows by them too (slice-033c, Design 4). */
-export interface EvoluDatabase<S extends FactSchemas<S>> extends FactStore<S>, Look<S> {}
+export interface EvoluDatabase<S extends FactSchemas<S>>
+  extends FactStore<S>, Look<S>, AskedById<S> {}
 
 /** How many ids one query names: a statement takes 32,766 words at most, SQLite's own limit. */
 const IDS_A_QUERY = 30_000;
@@ -55,10 +58,17 @@ export const lookOver = <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   evolu: FactsEvolu,
   group: SharedOwner,
-): Look<S> => {
+): Look<S> & AskedById<S> => {
   const tables: AnyTables = schema.tables;
   const build = createQueryBuilder(tables);
   const rowsIn = rowsInOver(schema, evolu, group);
+  const rowsOf: RowsOf<S> = async (kind, ids) => {
+    const asked = [...ids];
+    const parts = Array.from({ length: Math.ceil(asked.length / IDS_A_QUERY) }, (_, at) =>
+      rowsIn(kind, asked.slice(at * IDS_A_QUERY, (at + 1) * IDS_A_QUERY)),
+    );
+    return (await Promise.all(parts)).flat();
+  };
   return {
     list: (kind) => rowsIn(kind, null),
     idsOf: async (kind) => {
@@ -74,12 +84,8 @@ export const lookOver = <S extends FactSchemas<S>>(
       );
       return new Set(rows.map(({ id }) => factIdSchema.parse(id)));
     },
-    rowsOf: async (kind, ids) => {
-      const asked = [...ids];
-      const parts = Array.from({ length: Math.ceil(asked.length / IDS_A_QUERY) }, (_, at) =>
-        rowsIn(kind, asked.slice(at * IDS_A_QUERY, (at + 1) * IDS_A_QUERY)),
-      );
-      return (await Promise.all(parts)).flat();
-    },
+    rowsOf,
+    // One author's database has one row of an id.
+    everyRowOf: rowsOf,
   };
 };

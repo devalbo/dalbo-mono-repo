@@ -4,8 +4,8 @@ import { z } from "zod";
 import { JournalLeft } from "dalbo-store-json";
 import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import { StoreWriteError, whyOf, type HeldStore } from "dalbo-facts";
-import { type CommandResult, failed } from "./result.ts";
-import type { Writer } from "./storeAccess.ts";
+import { type CommandResult, failed } from "#src/commands/result.ts";
+import type { Writer } from "#src/commands/storeAccess.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
