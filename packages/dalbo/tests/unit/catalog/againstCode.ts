@@ -64,41 +64,51 @@ const saidOf = (catalog: Catalog, command: CatalogCommand) => {
 };
 
 /** An argument's word, need and count, to compare in order. */
-const shapeOf = (each: {
-  readonly word: string;
-  readonly needed: boolean;
-  readonly many: boolean;
-}): string => `${each.word} ${String(each.needed)} ${String(each.many)}`;
+const shapeOf = (
+  each:
+    | Pick<Taken, "word" | "needed" | "many">
+    | Pick<CatalogCommand["arguments"][number], "word" | "needed" | "many">,
+): ShownWords => shownWords(`${each.word} ${String(each.needed)} ${String(each.many)}`);
 
 /** Each difference between a command as the catalog says it and as the code declares it. */
-const commandDiffers = (catalog: Catalog, command: CatalogCommand, code: Declared): string[] => {
+const commandDiffers = (
+  catalog: Catalog,
+  command: CatalogCommand,
+  code: Declared,
+): readonly ShownWords[] => {
   const taken = takenIn(code.options.usage, true, false);
   const said = saidOf(catalog, command);
   const codeOptions = taken.filter(({ kind }) => kind === "option");
-  const out: string[] = [];
+  const out: ShownWords[] = [];
   for (const { word, needed } of said.options) {
     const there = codeOptions.find((each) => each.word === word);
     if (word === null || there === undefined) {
-      out.push(`${command.id}: the catalog's ${word ?? "option"} isn't in its parser`);
+      out.push(shownWords(`${command.id}: the catalog's ${word ?? "option"} isn't in its parser`));
     } else if (there.needed !== needed) {
-      out.push(`${command.id}: ${word} is ${there.needed ? "" : "not "}needed in its parser`);
+      out.push(
+        shownWords(`${command.id}: ${word} is ${there.needed ? "" : "not "}needed in its parser`),
+      );
     }
   }
   for (const { word } of codeOptions) {
     if (!said.options.some((each) => each.word === word))
-      out.push(`${command.id}: its parser's ${word} isn't in the catalog`);
+      out.push(shownWords(`${command.id}: its parser's ${word} isn't in the catalog`));
   }
   const codeArguments = taken.filter(({ kind }) => kind === "argument");
   if (
     codeArguments.map((each) => shapeOf(each)).join() !==
     said.arguments.map((each) => shapeOf(each)).join()
   )
-    out.push(`${command.id}: its arguments, their words, needed and many, aren't the catalog's`);
+    out.push(
+      shownWords(
+        `${command.id}: its arguments, their words, needed and many, aren't the catalog's`,
+      ),
+    );
   return out;
 };
 
 /** Each option whose mark, or kind of secret, isn't what the code marks it. */
-const marksDiffer = (catalog: Catalog): string[] =>
+const marksDiffer = (catalog: Catalog): readonly ShownWords[] =>
   catalog.options.flatMap(({ word, mark, secret }) => {
     const term = termWordSchema.parse(word);
     const coded = markOf(term);
@@ -107,9 +117,11 @@ const marksDiffer = (catalog: Catalog): string[] =>
     return coded === mark && kind === secret
       ? []
       : [
-          `${word} is ${coded} ${kind ?? ""} in the code, ${mark} ${secret ?? ""} in the catalog`.replaceAll(
-            "  ",
-            " ",
+          shownWords(
+            `${word} is ${coded} ${kind ?? ""} in the code, ${mark} ${secret ?? ""} in the catalog`.replaceAll(
+              "  ",
+              " ",
+            ),
           ),
         ];
   });
@@ -120,15 +132,16 @@ export const differences = (
   commands: readonly Declared[],
 ): readonly ShownWords[] => {
   const built = catalog.commands;
-  const out: string[] = [];
+  const out: ShownWords[] = [];
   for (const command of built) {
     const code = commands.find(({ name }) => name === command.id);
-    if (code === undefined) out.push(`${command.id} is built in the catalog, and not declared`);
+    if (code === undefined)
+      out.push(shownWords(`${command.id} is built in the catalog, and not declared`));
     else out.push(...commandDiffers(catalog, command, code));
   }
   for (const { name } of commands) {
     if (!built.some(({ id }) => id === name))
-      out.push(`${name} is declared, and not built in the catalog`);
+      out.push(shownWords(`${name} is declared, and not built in the catalog`));
   }
-  return [...out, ...marksDiffer(catalog)].map((line) => shownWords(line));
+  return [...out, ...marksDiffer(catalog)];
 };

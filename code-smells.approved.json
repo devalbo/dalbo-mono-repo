@@ -175,7 +175,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "mutable",
-      "most": 129
+      "most": 127
     },
     {
       "package": "packages/dalbo",
@@ -231,7 +231,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "untyped-argument",
-      "most": 23
+      "most": 22
     },
     {
       "package": "packages/facts",
