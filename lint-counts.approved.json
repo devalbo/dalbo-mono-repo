@@ -1,5 +1,5 @@
 {
-  "approvedBy": "devalbo, 2026-12-24, of the plan that makes this list at the counts there are as it lands: \"Approve (Recommended)\"; and 2026-12-27: \"yes, start building it\"",
+  "approvedBy": "devalbo, 2026-12-24, of the plan that makes this list at the counts there are as it lands: \"Approve (Recommended)\"; and 2026-12-27: \"yes, start building it\"; what's measured, changed since: devalbo, 2026-12-27, \"yes\", asked whether they approve slice-023j with consistent-return turned off and our own bare-return rule added in the same landing",
   "measured": {
     "designRules": {
       "eslint/complexity": [
@@ -223,6 +223,7 @@
       "flow/await-stands-alone": null,
       "flow/calls-nest-three-deep": null,
       "flow/no-await-in-condition": null,
+      "flow/no-bare-return-beside-value": null,
       "immutable/inferred-readonly": [
         {
           "options": [],
