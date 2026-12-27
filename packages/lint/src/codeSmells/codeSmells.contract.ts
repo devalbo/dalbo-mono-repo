@@ -2,6 +2,7 @@ import { counted, defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-
 import { commitSchema } from "dalbo-facts";
 import { type CheckReport, packageFolderSchema } from "dalbo-limits";
 import { z } from "zod";
+import { laterForSchema } from "#src/codeSmells/bucket/bucket.contract.ts";
 
 /**
  * slice-023a: code smells, counted in a list that only goes down, and their trend. By cl-albo1, 2026-12-24, from the
@@ -59,6 +60,7 @@ export type SmellRow = Inferred<typeof smellRowSchema>;
 /** A smell all of whose finds are for later (slice-023k). None as that lands, and slice-051 puts `folder-reach` there. */
 export const smellBucketedSchema = z.strictObject({
   smell: smellSchema,
+  laterFor: laterForSchema,
   why: nonEmptyFreeText("why what it finds is for later"),
   approvedBy: nonEmptyFreeText("who approved it, when, in their words"),
 });

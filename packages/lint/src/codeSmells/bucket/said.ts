@@ -12,6 +12,7 @@ import { smellSchema, type SmellSite } from "#src/codeSmells/codeSmells.contract
 import type { LintSite } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
 import { lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 import {
+  laterForSchema,
   type LaterLines,
   laterNameSchema,
   type LintBucketed,
@@ -76,7 +77,11 @@ const lineByLine = (found: readonly Later[]) =>
     .toSorted((one, other) => one.line - other.line)
     .map(({ file, line }) => shownWords(`    ${file}:${String(line)}`));
 
-const saidOf = (
+/** What's to be looked at, for one in the junk drawer. */
+const toLookAtIn = ({ laterFor }: Bucketed): readonly ShownWords[] =>
+  laterFor.is === "junk-drawer" ? [shownWords(`  to look at: ${laterFor.toLookAt}`)] : [];
+
+const eachOf = (
   later: readonly Later[],
   bucketed: readonly Bucketed[],
   under: typeof lineByLine,
@@ -85,18 +90,36 @@ const saidOf = (
     .map((one) => ({
       name: nameOf(one),
       why: one.why,
+      toLookAt: toLookAtIn(one),
       found: later.filter((each) => nameOf(each) === nameOf(one)),
     }))
     .toSorted(
       (one, other) => other.found.length - one.found.length || (one.name < other.name ? -1 : 1),
     )
-    .flatMap(({ name, why, found }) => [
+    .flatMap(({ name, why, toLookAt, found }) => [
       shownWords(`${name}: ${String(found.length)}, as ${why}`),
+      ...toLookAt,
       ...mostFirst(found, ({ file }) => shownWords(file)).flatMap(([file, some]) => [
         shownWords(`  ${file}: ${String(some.length)}`),
         ...under(some),
       ]),
     ]);
+
+/** What an entry can be for later for, as the contract has them: the junk drawer is the last. */
+const KINDS = laterForSchema.options.map(({ shape }) => shape.is.value);
+
+/** By what each is for later for, and under that by rule. */
+const saidOf = (
+  later: readonly Later[],
+  bucketed: readonly Bucketed[],
+  under: typeof lineByLine,
+): readonly ShownWords[] =>
+  KINDS.flatMap((kind) => {
+    const some = bucketed.filter(({ laterFor }) => laterFor.is === kind);
+    return some.length === 0
+      ? []
+      : [shownWords(`for later as ${kind}:`), ...eachOf(later, some, under)];
+  });
 
 export const laterLines: LaterLines = (later, bucketed) => saidOf(later, bucketed, () => []);
 /** The same, with each line under its file. */

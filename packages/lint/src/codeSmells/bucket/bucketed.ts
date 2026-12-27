@@ -16,24 +16,32 @@ export const BUCKETED: readonly LintBucketed[] = z.array(lintBucketedSchema).par
   {
     rule: "eslint/new-cap",
     letBy: { capIsNewExceptions: STEPS },
+    laterFor: { is: "scenario-style" },
     why: "a step's name is a capital, by Gherkin's own way; a function of ours by one of these names is let by too",
     approvedBy: APPROVED_BY,
   },
   {
     rule: "vitest/require-hook",
     letBy: { allowedFunctionCalls: STEPS },
+    laterFor: { is: "scenario-style" },
     why: "a step is given its code outside any test; a function of ours by one of these names is let by too",
     approvedBy: APPROVED_BY,
   },
   {
     rule: "vitest/no-standalone-expect",
     letBy: { additionalTestBlockFunctions: STEPS },
+    laterFor: { is: "scenario-style" },
     why: "a step is where a scenario expects; a function of ours by one of these names is let by too",
     approvedBy: APPROVED_BY,
   },
   {
     rule: "vitest/valid-expect",
     letBy: { maxArgs: 2 },
+    laterFor: {
+      is: "junk-drawer",
+      toLookAt:
+        "whether what's given to `expect` after the value, the words it fails with, is our style in every test",
+    },
     why: "what's given to expect after the value is the words it fails with",
     approvedBy: APPROVED_BY,
   },
