@@ -30,11 +30,11 @@ export type HoldingPages = <R>(body: (pages: PagesHold) => Promise<R>) => Promis
 
 /** The pages' lock asked for with the store's in hand: two would wait for each other, so it's a fault in the code. */
 export class PagesAfterStore extends Error {
+  override readonly name = "PagesAfterStore";
   constructor() {
     super(
       `the pages' lock comes first: ${STORE_FILES.pagesLock} was asked for with the store's in hand`,
     );
-    this.name = "PagesAfterStore";
   }
 }
 

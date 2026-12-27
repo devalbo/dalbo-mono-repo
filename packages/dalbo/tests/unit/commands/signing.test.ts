@@ -7,9 +7,8 @@ import {
   type CheckedWrite,
   checkAndWrite,
   settleAndWrite,
-  type Signer,
-  writeSigned,
-} from "#src/commands/signed/signedCommand.ts";
+} from "#src/commands/signed/checkedWrites.ts";
+import { type Signer, writeSigned } from "#src/commands/signed/signedCommand.ts";
 import type { Signing } from "#src/commands/signing.ts";
 import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { plainError } from "#tests/helpers/plainError.ts";
@@ -116,7 +115,9 @@ describe("facts written together, one write a command (slice-003a1, V7)", () => 
     // Assert
     expect(writes).toStrictEqual([2]);
   });
+});
 
+describe("facts written together, a store refusing one", () => {
   it.each([
     ["sqlite", "sqlite"],
     ["evolu", "evolu"],
@@ -174,8 +175,10 @@ describe("SQLite's COMMIT failing at a write's end (slice-003a1, V10, B5, V21)",
     });
     expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
   });
+});
 
-  it("in SQLite alone: nothing written, run it again (V21)", async () => {
+describe("a write failing with no other store to hold it (V21)", () => {
+  it("in SQLite alone: nothing written, run it again", async () => {
     // Arrange
     const fake = fakeContext({ files: workspaceFiles(), failingCommit: true, store: "sqlite" });
 

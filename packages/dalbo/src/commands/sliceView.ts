@@ -238,3 +238,7 @@ export const viewSlices = (facts: SliceFacts): readonly SliceView[] =>
 
 /** The states a slice ends in: its branch may be gone, and isn't looked at. */
 export const ENDED: readonly SliceState[] = ["landed-on-parent", "landed-on-main", "dropped"];
+
+/** The slices that were added (`dalbo slice add`): only these can be a parent, assigned, or set. */
+export const addedIds = (facts: Pick<SliceFacts, "sliceAdded">): ReadonlySet<SliceId> =>
+  new Set(facts.sliceAdded.map((each) => each.sliceId));

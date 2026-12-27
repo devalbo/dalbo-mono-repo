@@ -80,9 +80,12 @@ export interface ShortHolds<S extends FactSchemas<S>> {
   readonly readThenWrite: ReadsThenWrites<S>;
 }
 
+/** A store's hold and write of its own, which a command never sees: the two calls make them for it. */
+export type HoldAndWrite<S extends FactSchemas<S>> = Pick<FactStore<S>, "exclusive" | "write">;
+
 /** The two calls over a store's own parts; `now`, the time a row's written with. */
 export const shortHoldsOver = <S extends FactSchemas<S>>(
-  store: Pick<FactStore<S>, "exclusive" | "write"> & Readings<S>,
+  store: HoldAndWrite<S> & Readings<S>,
   now: () => Timestamp,
 ): ShortHolds<S> => {
   const readOnly: ReadsOnly<S> = async ({ begins, first, kinds }) => {

@@ -26,19 +26,12 @@ import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
 import { looksIn, readingsIn, type UnderHold, underHoldOf } from "./jsonLook.ts";
 import { type ReadAll, readingAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
-import { leave, type LeftFile, leftThere } from "./pages/leftToPage.ts";
-import { bothLocks, thenPages } from "./pages/letGo.ts";
-import {
-  type PagesAfterPorts,
-  type PagesCameTo,
-  writesAnyLeft,
-  writesPages,
-} from "./pages/pagesAfter.ts";
-import type { PageSaid, PagesFound } from "./pages/pagesWritten.ts";
-import { type RenderDone, renderShared } from "./pages/pagesShared.ts";
-import { type PagesStaged, stagingOver } from "./pages/pagesStaged.ts";
-import type { PagePath, PageFlags, PagesOfRows } from "./pages/pagesOfRows.ts";
-import { SHARED_LOCK, type SharedRenderPorts, type StillCurrent } from "./pages/sharing.ts";
+import { leave, type LeftFile } from "#src/pages/leftToPage.ts";
+import { bothLocks, thenPages } from "#src/pages/letGo.ts";
+import { type ReadForPages, writesPages } from "#src/pages/pagesAfter.ts";
+import { pagesAfterPorts, type StorePages, storePagesOf } from "#src/pages/storePages.ts";
+import type { PageFlags, PagesOfRows } from "#src/pages/pagesOfRows.ts";
+import type { StillCurrent } from "#src/pages/sharing.ts";
 
 /**
  * The JSON store (slice-003a3): each fact a line of JSON in a log under its root's `store/`,
@@ -80,7 +73,7 @@ export interface JsonWritten extends Written {
 }
 
 export interface JsonStore<S extends FactSchemas<S>>
-  extends FactStore<S>, Readings<S>, AskedById<S> {
+  extends FactStore<S>, Readings<S>, AskedById<S>, StorePages {
   /** The folder its `store/` and its pages are in. */
   readonly root: JsonRoot;
   readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<JsonWritten>;
@@ -90,18 +83,6 @@ export interface JsonStore<S extends FactSchemas<S>>
    * `exclusive`'s, or the lock taken for it. The trio takes it before SQLite's write opens.
    */
   readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
-  /**
-   * Every page it holds rendered again, or with `check` only looked at (slice-012c, R1: `pages
-   * render`), its lock let go between turns (slice-033b): each page and what was found.
-   */
-  readonly everyPage: (check: boolean) => Promise<PagesFound>;
-  /**
-   * The pages of whatever has been left, by a write under a hold it was given: for whoever took that hold, once it has let
-   * go. Nothing refuses it (slice-033c, Design 13a).
-   */
-  readonly pagesLeft: () => Promise<PagesCameTo>;
-  /** What a checkpoint does under both locks, once what writes have left is on its pages (slice-033b). */
-  readonly staging: <R>(body: (staged: PagesStaged) => Promise<R>) => Promise<R>;
 }
 
 /** Nothing written, so nothing to undo. */
@@ -206,63 +187,39 @@ const heldWritesOf = <S extends FactSchemas<S>>(
     }),
 });
 
-/** `said`, a page's words once, whatever they are: one the render and then the staging leave is said once. */
-const oncePerPage = (said: JsonPorts["said"]): PageSaid => {
-  const spoken = new Set<PagePath>();
-  return (words, page) => {
-    if (page !== undefined && spoken.has(page)) return;
-    if (page !== undefined) spoken.add(page);
-    said(words);
-  };
+/** The store as it's opened, nothing read yet. */
+const openedOf = <S extends FactSchemas<S>>(
+  given: Pick<Opened<S>, "schemas" | "place" | "ports" | "author" | "lists">,
+): Opened<S> => {
+  const { schemas, place, ports } = given;
+  const files = jsonFilesAt(place.root);
+  const readAll = readingAll(ports.ops, files, schemas, ports.said);
+  const underHold = underHoldOf(readAll, () => replayedIn({ ports, files }));
+  return { ...given, files, readAll, underHold, left: new Set() };
 };
 
-/** Its pages rendered, and staged from, both locks had for each turn and let go between (slice-033b). */
-const pagesFrom = (
-  ports: JsonPorts,
-  files: JsonFiles,
-  locking: SharedRenderPorts["locking"],
-): Pick<JsonStore<never>, "everyPage" | "staging"> => {
-  const shared: SharedRenderPorts = {
-    ...ports,
-    said: oncePerPage(ports.said),
-    locking,
-    clock: ports.timing.clock,
-    sharing: SHARED_LOCK,
-  };
-  let last: RenderDone["made"] = null;
-  return {
-    everyPage: async (check) => {
-      const { found, made } = await renderShared(shared, files, check);
-      last = made;
-      return found;
-    },
-    staging: (body) => stagingOver(shared, files, { last, body }),
-  };
-};
-
-/** How it takes the store's lock, still current, and the pages'. */
-interface TakenBy extends Pick<PagesAfterPorts, "holdingPages"> {
-  readonly current: <R>(body: () => Promise<R>) => Promise<R>;
-}
-
-/** What its pages are written through once it has let go: every log read as it reads them, one unchanged not checked again. */
-const pagesAfterPorts = <S extends FactSchemas<S>>(
+/** Its rows as pages are made from them, under the lock. */
+const rowsNow = async <S extends FactSchemas<S>>(
   opened: Opened<S>,
-  { current, holdingPages }: TakenBy,
-): PagesAfterPorts => ({
-  ...opened.ports,
-  holdingPages,
-  readForPages: async () => {
-    const { read, left } = await current(async () => {
-      await replayedIn(opened);
-      const found = await opened.readAll();
-      const there = await leftThere(opened.ports.ops, opened.files);
-      return { read: found, left: there };
-    });
-    return {
-      rows: read.rows.map(({ type, stored }) => ({ type, ...stored })),
-      left,
-    };
+): Promise<ReadForPages["rows"]> => {
+  await replayedIn(opened);
+  const { rows } = await opened.readAll();
+  return rows.map(({ type, stored }) => ({ type, ...stored }));
+};
+
+/** The lock with the store asked whether it's still current, and whether a write was stopped partway. */
+const lockedParts = <S extends FactSchemas<S>>(
+  { ports, files }: Opened<S>,
+  { locking }: Pick<ReturnType<typeof bothLocks>, "locking">,
+) => ({
+  current: <R>(body: (hold: LockHold) => Promise<R>): Promise<R> =>
+    locking(async (hold) => {
+      await ports.stillCurrent();
+      return body(hold);
+    }),
+  halfWritten: async () => {
+    const journal = await ports.ops.read(files.journal);
+    return journal !== null;
   },
 });
 
@@ -279,37 +236,19 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
   held: LockHold | null,
   lists: RepoLists = DEFAULT_LISTS,
 ): Promise<JsonStore<S>> => {
-  const files = jsonFilesAt(place.root);
-  const readAll = readingAll(ports.ops, files, schemas, ports.said);
-  const underHold = underHoldOf(readAll, () => replayedIn({ ports, files }));
+  const opened = openedOf({ schemas, place, ports, author, lists });
+  const { files, left } = opened;
   const locks = bothLocks({ ...ports, folder: place.lockFolder, held });
-  const left = new Set<LeftFile>();
-  const opened: Opened<S> = {
-    schemas,
-    place,
-    ports,
-    files,
-    author,
-    lists,
-    readAll,
-    underHold,
-    left,
-  };
-  /** Under the lock, the store still current. */
-  const current = <R>(body: (hold: LockHold) => Promise<R>): Promise<R> =>
-    locks.locking(async (hold) => {
-      await ports.stillCurrent();
-      return body(hold);
-    });
-  const halfWritten = async () => {
-    const journal = await ports.ops.read(files.journal);
-    return journal !== null;
-  };
+  const { current, halfWritten } = lockedParts(opened, locks);
   const { replayed, ...asked } = looksIn(opened, {
     halfWritten,
     replay: () => current(() => replayedIn(opened)),
   });
-  const after = pagesAfterPorts(opened, { current, holdingPages: locks.holdingPages });
+  const after = pagesAfterPorts(ports, files, {
+    current,
+    holdingPages: locks.holdingPages,
+    rows: () => rowsNow(opened),
+  });
   const then = thenPages({
     ...locks,
     left,
@@ -330,10 +269,9 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     ...asked,
     ...readingsIn(opened, { halfWritten, locked: current }),
     exclusive: (body) => then(() => locks.exclusive(body)),
-    ...pagesFrom(ports, files, (body) =>
+    ...storePagesOf(after, files, (body) =>
       locks.holdingPages((holding) => locks.locking(() => body(holding))),
     ),
-    pagesLeft: () => writesAnyLeft(after, files),
     [Symbol.asyncDispose]: () => Promise.resolve(),
   };
 };

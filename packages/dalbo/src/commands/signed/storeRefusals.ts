@@ -1,7 +1,7 @@
 import { lineBreak, message } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { JournalLeft } from "dalbo-store-json";
+import { JournalLeftError } from "dalbo-store-json";
 import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import { StoreWriteError, whyOf, type HeldStore } from "dalbo-facts";
 import { type CommandResult, failed } from "#src/commands/result.ts";
@@ -96,7 +96,7 @@ export const refusalOf = (error: unknown, asMe: ShownWords): CommandResult<never
   if (error instanceof StoreWriteError && error.heldBy.length > 0) {
     return partly(completing(error, asMe));
   }
-  return error instanceof JournalLeft
+  return error instanceof JournalLeftError
     ? partly(shownWords(`look for them before running it again: ${suggested("slices", [], asMe)}`))
     : failed(
         "STORE_WRITE_FAILED",

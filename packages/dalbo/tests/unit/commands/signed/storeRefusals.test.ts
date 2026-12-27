@@ -7,7 +7,7 @@ import {
   JSONL_FS,
   StoreWriteError,
 } from "dalbo-facts";
-import { jsonPathSchema, JournalLeft } from "dalbo-store-json";
+import { jsonPathSchema, JournalLeftError } from "dalbo-store-json";
 import { refusalOf, rowWords, storesSaid } from "#src/commands/signed/storeRefusals.ts";
 import { succeeded } from "#src/commands/result.ts";
 import { writeSigned } from "#src/commands/signed/signedCommand.ts";
@@ -118,7 +118,7 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
   });
 
   it("in the JSON store alone, says to look for them first, with nothing to copy between", () => {
-    expect(plainResult(refusalOf(new JournalLeft(new Error("gone")), asMe))).toMatchObject({
+    expect(plainResult(refusalOf(new JournalLeftError(new Error("gone")), asMe))).toMatchObject({
       error: {
         message:
           "the JSON store's write failed, and so did its undo: it may hold them after its next open\nlook for them before running it again: pnpm dalbo slices --author cl-vk7",

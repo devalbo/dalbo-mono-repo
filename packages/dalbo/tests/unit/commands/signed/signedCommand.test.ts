@@ -3,7 +3,7 @@ import { agentSchema } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { failed, succeeded } from "#src/commands/result.ts";
-import { checkAndWrite, type CheckedWrite } from "#src/commands/signed/signedCommand.ts";
+import { checkAndWrite, type CheckedWrite } from "#src/commands/signed/checkedWrites.ts";
 import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 
 /** A command that refuses or writes, by the store's one call (slice-033c, Design 5): what's said of its write. */

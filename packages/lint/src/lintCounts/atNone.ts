@@ -33,7 +33,7 @@ export const AT_NONE = rulesNamed({
   unwritable: `
     throw-fails-loudly`,
   import: `
-    default extensions namespace no-absolute-path no-empty-named-blocks no-mutable-exports no-named-as-default
+    default extensions namespace no-absolute-path no-cycle no-empty-named-blocks no-mutable-exports no-named-as-default
     no-named-as-default-member no-named-default no-namespace no-self-import`,
   vitest: `
     consistent-each-for consistent-test-filename max-nested-describe no-alias-methods no-commented-out-tests

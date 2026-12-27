@@ -10,17 +10,21 @@ import {
   jsonStorage,
   pagePortsOver,
   everyPageOver,
-} from "../../helpers/madeUp.ts";
-import { HOLDING_PAGES, jsonStorageOf, JSON_ROOT } from "../../../shared-test/jsonStores.ts";
+} from "#tests/helpers/madeUp.ts";
+import {
+  HOLDING_PAGES,
+  jsonStorageOf,
+  JSON_ROOT,
+  memoryFileOps,
+  logged,
+} from "../../../shared-test/index.ts";
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { fileTextSchema, agentSchema } from "dalbo-facts";
-import { type FileOps, type JsonPath, jsonPathSchema } from "../../../src/fileOps.ts";
-import { jsonFilesAt } from "../../../src/jsonFiles.ts";
-import { type PagePath, pagePathSchema, type PagesOfRows } from "../../../src/pages/pagesOfRows.ts";
-import { pagesOwed, rewritePages, staleIn } from "../../../src/pages/pagesWritten.ts";
-import { memoryFileOps } from "../../../shared-test/memoryFileOps.ts";
-import { logged } from "../../../shared-test/rendering.ts";
+import { type FileOps, type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
+import { jsonFilesAt } from "#src/jsonFiles.ts";
+import { type PagePath, pagePathSchema, type PagesOfRows } from "#src/pages/pagesOfRows.ts";
+import { pagesOwed, rewritePages, staleIn } from "#src/pages/pagesWritten.ts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 /**
@@ -115,7 +119,21 @@ describe("a page that can't be written", () => {
     expect(files.has(where(SLICE_001))).toBe(true);
     expect(files.has(FILES.pagesStale)).toBe(false);
   });
+});
 
+/** The made-up pages, one of which can't be worked out. */
+const failingAtOne: PagesOfRows["of"] = (rows) => {
+  const read = MADE_UP.of(rows);
+  return {
+    ...read,
+    textOf: (page) => {
+      if (page === SLICE_001) throw new Error("no such page");
+      return read.textOf(page);
+    },
+  };
+};
+
+describe("a page that can't be named stale, or worked out", () => {
   it("is thrown where it can't be named stale either, so what asked for it is still there for the next write", async () => {
     // Arrange
     const files = memoryFileOps().files;
@@ -136,17 +154,9 @@ describe("a page that can't be written", () => {
     const ports = pagePortsOver(ops, (words) => {
       said.push(words);
     });
-    const { of } = MADE_UP;
-    const failing: PagesOfRows["of"] = (rows) => ({
-      ...of(rows),
-      textOf: (page) => {
-        if (page === SLICE_001) throw new Error("no such page");
-        return of(rows).textOf(page);
-      },
-    });
 
     // Act
-    const left = await rewritten({ ...ports, pages: { ...MADE_UP, of: failing } }, [
+    const left = await rewritten({ ...ports, pages: { ...MADE_UP, of: failingAtOne } }, [
       SLICE_001,
       SLICE_002,
     ]);
@@ -154,7 +164,7 @@ describe("a page that can't be written", () => {
     // Assert
     expect(left).toStrictEqual([SLICE_001]);
     expect(plain(said).join("")).toContain(`${SLICE_001} wasn't written: no such page`);
-    expect(staleIn(files.get(FILES.pagesStale) ?? null)).toStrictEqual([SLICE_001]);
+    expect(files.get(FILES.pagesStale)).toBe(`{"page":"${SLICE_001}"}\n`);
     expect(files.has(where(SLICE_002))).toBe(true);
   });
 });

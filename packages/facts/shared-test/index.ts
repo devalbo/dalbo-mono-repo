@@ -6,7 +6,13 @@ export { readOnly, scratchFolder, snapshot } from "./folders.ts";
 export { commitFailing, heldOver } from "./heldInMemory.ts";
 export { type Helper, startedIn } from "./helperProcess.ts";
 export { kindsContract } from "./kindsContract.ts";
-export { type MemoryLock, memoryLock, steppedClock, waitOf } from "./locks/memoryLock.ts";
+export {
+  type MemoryLock,
+  memoryLock,
+  memoryLockOf,
+  steppedClock,
+  waitOf,
+} from "./locks/memoryLock.ts";
 export { takenLocks } from "./locks/takenLocks.ts";
 export { NODE_TIMING, timedBy, toldBy, UNTOLD } from "./locks/timed.ts";
 export { memoryStore, type MemoryStore, type Row } from "./memoryStore.ts";

@@ -212,6 +212,7 @@ export {
   type Before,
   type Decided,
   type HasRead,
+  type HoldAndWrite,
   marksOf,
   type Reading,
   type ReadingBegins,

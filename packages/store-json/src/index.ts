@@ -9,7 +9,7 @@ export { type JsonFiles, jsonFilesAt, type JsonRoot, jsonRootSchema } from "./js
 export { readingAll, saidOnce, StoreUnreadable } from "./jsonRead.ts";
 export { rewriteJson } from "./jsonRewrite.ts";
 export { type JsonStore, type JsonWritten, openJsonStore } from "./jsonStore.ts";
-export { JournalLeft } from "./jsonWrite.ts";
+export { JournalLeftError } from "./jsonWrite.ts";
 export { lineOf, logOf, placedSchema, sliceFolderOf } from "./logs.ts";
 export { codeSpan, said, valueSaid } from "./pages/pageWords.ts";
 export {

@@ -17,7 +17,8 @@ import {
   type Agent,
 } from "dalbo-facts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
-import { checkAndWrite, type HasBefore } from "#src/commands/signed/signedCommand.ts";
+import { checkAndWrite } from "#src/commands/signed/checkedWrites.ts";
+import type { HasBefore } from "#src/commands/signed/signedCommand.ts";
 import type { Made, SignedWith, Signing } from "#src/commands/signing.ts";
 import type { WriteArgs } from "#src/commands/storeAccess.ts";
 import { linesOf, slikNamedSchema } from "#src/pages/sliks.ts";

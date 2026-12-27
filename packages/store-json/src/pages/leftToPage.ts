@@ -56,8 +56,7 @@ export const leave = async (
 const readLeft = async (ops: FileOps, path: JsonPath): Promise<LeftToPage> => {
   const text = await ops.read(path);
   try {
-    const read: unknown = JSON.parse(text ?? "");
-    return leftToPageSchema.parse(read);
+    return leftToPageSchema.parse(JSON.parse(text ?? ""));
   } catch {
     return EVERY;
   }
@@ -87,9 +86,9 @@ export const leftThere = async (ops: FileOps, files: JsonFiles): Promise<LeftThe
   const { left, halves } = await listed(ops, files);
   await Promise.all(halves.map((path) => ops.remove(path)));
   const read = await Promise.all(
-    left.map(async ({ path, file }) => {
+    left.map(async ({ path, file }): Promise<readonly [LeftFile, LeftToPage]> => {
       const rows = await readLeft(ops, path);
-      return [file, rows] as const;
+      return [file, rows];
     }),
   );
   return new Map(read);

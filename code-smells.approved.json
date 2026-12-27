@@ -53,20 +53,20 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
-      "most": 63,
+      "most": 55,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "deep-import",
-      "most": 166
+      "most": 160
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "folder-reach",
-      "most": 282
+      "most": 242
     },
     {
       "package": "packages/dalbo",
@@ -78,7 +78,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "let",
-      "most": 48
+      "most": 45
     },
     {
       "package": "packages/dalbo",
@@ -90,25 +90,19 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "near-file-cap",
-      "most": 3
-    },
-    {
-      "package": "packages/dalbo",
-      "part": "src",
-      "smell": "near-function-cap",
-      "most": 1
+      "most": 2
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "parent-import",
-      "most": 456
+      "most": 408
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "satisfies",
-      "most": 9
+      "most": 8
     },
     {
       "package": "packages/dalbo",
@@ -120,7 +114,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "subfolder-import",
-      "most": 32
+      "most": 30
     },
     {
       "package": "packages/dalbo",
@@ -132,25 +126,25 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 34
+      "most": 30
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 170
+      "most": 168
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "deep-import",
-      "most": 1003
+      "most": 985
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 720,
+      "most": 689,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -163,13 +157,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 114
+      "most": 113
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 36
+      "most": 34
     },
     {
       "package": "packages/dalbo",
@@ -193,13 +187,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 1403
+      "most": 1389
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1105,
+      "most": 1070,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -212,7 +206,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "subfolder-import",
-      "most": 11
+      "most": 7
     },
     {
       "package": "packages/dalbo",
@@ -231,7 +225,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "untyped-argument",
-      "most": 22
+      "most": 21
     },
     {
       "package": "packages/facts",
@@ -315,7 +309,7 @@
       "package": "packages/facts",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 77
+      "most": 72
     },
     {
       "package": "packages/facts",
@@ -344,12 +338,6 @@
     {
       "package": "packages/facts",
       "part": "tests",
-      "smell": "near-function-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
       "smell": "no-aaa",
       "most": 134
     },
@@ -357,7 +345,7 @@
       "package": "packages/facts",
       "part": "tests",
       "smell": "parent-import",
-      "most": 121
+      "most": 115
     },
     {
       "package": "packages/facts",
@@ -595,7 +583,7 @@
       "package": "packages/store-evolu",
       "part": "src",
       "smell": "folder-reach",
-      "most": 3
+      "most": 2
     },
     {
       "package": "packages/store-evolu",
@@ -614,12 +602,6 @@
       "part": "src",
       "smell": "loose-shape",
       "most": 2
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
-      "smell": "near-function-cap",
-      "most": 1
     },
     {
       "package": "packages/store-evolu",
@@ -649,25 +631,25 @@
       "package": "packages/store-evolu",
       "part": "src",
       "smell": "unknown",
-      "most": 7
+      "most": 6
     },
     {
       "package": "packages/store-evolu",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 3
+      "most": 1
     },
     {
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "deep-import",
-      "most": 30
+      "most": 19
     },
     {
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 21
+      "most": 10
     },
     {
       "package": "packages/store-evolu",
@@ -697,7 +679,7 @@
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "parent-import",
-      "most": 32
+      "most": 20
     },
     {
       "package": "packages/store-evolu",
@@ -709,7 +691,7 @@
       "package": "packages/store-json",
       "part": "src",
       "smell": "folder-reach",
-      "most": 16
+      "most": 11
     },
     {
       "package": "packages/store-json",
@@ -745,7 +727,7 @@
       "package": "packages/store-json",
       "part": "src",
       "smell": "subfolder-import",
-      "most": 13
+      "most": 10
     },
     {
       "package": "packages/store-json",
@@ -757,7 +739,7 @@
       "package": "packages/store-json",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 2
+      "most": 1
     },
     {
       "package": "packages/store-json",
@@ -769,13 +751,13 @@
       "package": "packages/store-json",
       "part": "tests",
       "smell": "deep-import",
-      "most": 71
+      "most": 64
     },
     {
       "package": "packages/store-json",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 73
+      "most": 61
     },
     {
       "package": "packages/store-json",
@@ -811,13 +793,13 @@
       "package": "packages/store-json",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 98
+      "most": 97
     },
     {
       "package": "packages/store-json",
       "part": "tests",
       "smell": "parent-import",
-      "most": 90
+      "most": 82
     },
     {
       "package": "packages/store-sqlite",
@@ -846,12 +828,6 @@
     {
       "package": "packages/store-sqlite",
       "part": "src",
-      "smell": "near-function-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "src",
       "smell": "satisfies",
       "most": 1
     },
@@ -865,7 +841,7 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "unknown",
-      "most": 8
+      "most": 7
     },
     {
       "package": "packages/store-sqlite",
@@ -883,7 +859,7 @@
       "package": "packages/store-sqlite",
       "part": "tests",
       "smell": "deep-import",
-      "most": 30
+      "most": 29
     },
     {
       "package": "packages/store-sqlite",
@@ -913,7 +889,7 @@
       "package": "packages/store-sqlite",
       "part": "tests",
       "smell": "parent-import",
-      "most": 34
+      "most": 33
     },
     {
       "package": "packages/store-sqlite",

@@ -20,9 +20,15 @@ import {
 } from "dalbo-facts";
 import { newestFirst, ofRepo } from "./factRows.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { type CheckedWrite, checkAndWrite } from "#src/commands/signed/signedCommand.ts";
+import { type CheckedWrite, checkAndWrite } from "#src/commands/signed/checkedWrites.ts";
 import type { Signed } from "./signing.ts";
-import { SLICE_KINDS, sliceFactsIn, type SliceFacts, type SliceKind } from "./sliceView.ts";
+import {
+  addedIds,
+  SLICE_KINDS,
+  sliceFactsIn,
+  type SliceFacts,
+  type SliceKind,
+} from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import { NAME_ASKED, optionNamed, suggested } from "../catalog/said.ts";
 
@@ -36,10 +42,6 @@ export const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
       ...facts.sliceStartedOnBranch,
     ].map((each) => each.sliceId),
   );
-
-/** The slices that were added (`dalbo slice add`): only these can be a parent, assigned, or set. */
-export const addedIds = (facts: Pick<SliceFacts, "sliceAdded">): ReadonlySet<SliceId> =>
-  new Set(facts.sliceAdded.map((each) => each.sliceId));
 
 /** What `dalbo slice add` was given. */
 export interface SliceAsked {
@@ -228,15 +230,18 @@ export const assignSlice = async (
 const assigning = (asked: AssignAsked): CheckedWrite<"sliceAdded", null, null, null> => ({
   kinds: ["sliceAdded"],
   first: () => Promise.resolve(null),
-  check: ({ rows, who: { repoId, asMe } }) =>
-    Promise.resolve(
-      addedIds({ sliceAdded: ofRepo(rows.list("sliceAdded"), repoId) }).has(asked.slice)
+  check: ({ rows, who: { repoId, asMe } }) => {
+    const added = ofRepo(rows.list("sliceAdded"), repoId);
+    const add = commandLine(suggested("slice add", [NAME_ASKED], asMe));
+    return Promise.resolve(
+      addedIds({ sliceAdded: added }).has(asked.slice)
         ? succeeded(null)
         : failed(
             "SLICE_NOT_FOUND",
-            message`no slice ${value(asked.slice)}${lineBreak()}add it before assigning it: ${commandLine(suggested("slice add", [NAME_ASKED], asMe))}`,
+            message`no slice ${value(asked.slice)}${lineBreak()}add it before assigning it: ${add}`,
           ),
-    ),
+    );
+  },
   make: (_, { at, repoId }) => {
     const set: FactOf<DalboFacts> = {
       type: "sliceOwnerSet",

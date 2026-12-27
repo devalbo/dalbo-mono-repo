@@ -1,5 +1,5 @@
 import { JUST_BUILT } from "./judged.ts";
-import { commandLine, lineBreak, message, value } from "@optique/core/message";
+import { lineBreak, message, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Context } from "#src/adapters/ports.ts";
 import {
@@ -10,22 +10,21 @@ import {
   JSONL_FS,
   type StoreFolder,
 } from "dalbo-facts";
-import { checkedZip, type Manifest } from "#src/facts/export/manifest.ts";
-import type { ZipName } from "#src/facts/export/zip.ts";
+import { type Manifest } from "#src/facts/export/manifest.ts";
 import type { Importing } from "#src/facts/layout/make.ts";
 import { type Asked, type InitStore, keptBy, setUpFor } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { jsonFilesAt, type JsonRoot, type PageOf } from "dalbo-store-json";
-import { optionNamed, suggested } from "#src/catalog/said.ts";
+import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "#src/commands/store/init/asked.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { builtKindOf } from "#src/commands/storeChoice.ts";
-import { type Building, differing, kindFilesOf } from "./export.ts";
-import { olderRowsOf, rowsOf, type RowsRead, type ZipRows } from "./importRows.ts";
-import { rewriterOf } from "./migrate.ts";
-import { REWRITES } from "#src/facts/migrating/steps.ts";
+import { type Building, differing } from "./export.ts";
+import type { ZipRows } from "#src/commands/store/importRows.ts";
+import { zipOf } from "#src/commands/store/importing/importZip.ts";
+import type { ZipRead } from "#src/commands/store/importing/zipRows.ts";
 import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { slowRefused } from "./refusals.ts";
 import { orLeft } from "#src/pages/pagesLeft.ts";
@@ -88,68 +87,6 @@ const notEmpty = async (ctx: Context, place: Into): Promise<CommandResult<null>>
 };
 
 /**
- * A zip read: its manifest, its rows, and the files the store built from them is to export: the
- * zip's own, or for an older dalbo's, its rows rewritten's; and each old id's new one.
- */
-interface ZipRead {
-  readonly manifest: Manifest;
-  readonly rows: ZipRows;
-  readonly files: ReadonlyMap<ZipName, Uint8Array>;
-  readonly ids: ReadonlyMap<FactId, FactId>;
-}
-
-/**
- * The zip's rows, by the version it was exported at: slice-012c's or later, read as they are, since
- * no migration after it changes a row, only what one may say (slice-033a's); the one before it, read
- * with its kinds and rewritten (slice-012c, R8; round 7, 24: "Rewrite on import"); null for any older.
- */
-const rowsAt = async (
-  ctx: Context,
-  place: Place,
-  checked: { readonly manifest: Manifest; readonly files: ReadonlyMap<ZipName, Uint8Array> },
-): Promise<RowsRead | null> => {
-  const known = ctx.facts.known.map(({ name }) => name);
-  const [at, rewrites] = [known.indexOf(checked.manifest.version.name), known.indexOf(REWRITES)];
-  if (at === known.length - 1) return rowsOf(checked.files);
-  if (rewrites === -1 || at < rewrites - 1) return null;
-  return at < rewrites
-    ? olderRowsOf(checked.files, await rewriterOf(place))
-    : rowsOf(checked.files);
-};
-
-/** The zip read, checked against its manifest, and its rows; or why it's refused. */
-const zipOf = async (
-  ctx: Context,
-  place: Place,
-  zip: FilePath,
-): Promise<CommandResult<ZipRead>> => {
-  const refused = (why: ShownWords): CommandResult<never> =>
-    failed(
-      "IMPORT_INVALID",
-      message`${value(zip)} can't be imported: ${why}${lineBreak()}import takes a zip as facts export wrote it, by this dalbo: name another, or export the store again`,
-    );
-  if (!(await ctx.files.exists(zip))) return refused(shownWords("it isn't there"));
-  const checked = await checkedZip(await ctx.files.readBytes(zip), ctx.facts.known);
-  if (checked.is === "refused") return refused(shownWords(checked.why));
-  const read = await rowsAt(ctx, place, checked);
-  if (read === null) {
-    return failed(
-      "IMPORT_OLDER",
-      message`${value(zip)} was exported by an older dalbo, at ${checked.manifest.version.name}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine(suggested("facts migrate"))}`,
-    );
-  }
-  if (read.is === "refused") return refused(shownWords(read.why));
-  const { rows, ids } = read;
-  const files =
-    ids.size === 0
-      ? checked.files
-      : new Map(
-          kindFilesOf([...rows.byAuthor.values()].flat()).map((file) => [file.name, file.bytes]),
-        );
-  return succeeded({ manifest: checked.manifest, rows, files, ids });
-};
-
-/**
  * Each store kept made in the folder it's built in, then each author's rows kept as theirs; and
  * the JSON store, where it's built with one, every row kept at once (slice-012c, item 166).
  */
@@ -199,6 +136,11 @@ interface ImportedHeld {
   readonly root: JsonRoot | null;
 }
 
+/** Its pages read this flag last, so a wrong config.json at the root is refused before anything's built (slice-043). */
+const flagsRead = async (ctx: Context, place: Into, root: JsonRoot | null): Promise<void> => {
+  if (root !== null) await ctx.facts.configAt({ ...place, root }).read(FEATURE_FLAGS);
+};
+
 /** Under the lock: the folder looked at again, the store built apart, checked, and put in place. */
 const importUnderLock = async (
   ctx: Context,
@@ -213,8 +155,8 @@ const importUnderLock = async (
   const [json = null] = config.stores.flatMap((entry) =>
     entry.type === JSONL_FS ? [{ root: entry.config.root, version: entry.version }] : [],
   );
-  // its pages read this flag last, so a wrong config.json at the root is refused before anything's built (slice-043)
-  if (json !== null) await ctx.facts.configAt({ ...place, root: json.root }).read(FEATURE_FLAGS);
+  const root = json?.root ?? null;
+  await flagsRead(ctx, place, root);
   const importing = await ctx.facts.importing(place.folder, json);
   let changed;
   try {
@@ -241,7 +183,7 @@ const importUnderLock = async (
     counts: read.rows.counts,
     ids: read.ids,
   };
-  return succeeded({ imported, config, root: json?.root ?? null });
+  return succeeded({ imported, config, root });
 };
 
 /**
@@ -262,6 +204,20 @@ const pagesOf = async (
     return await store.everyPage(false);
   });
   return { root, pages: found?.pages ?? [] };
+};
+
+/** Imported under the folder's lock, and its pages once that's let go. */
+const importedThenPages = async (
+  ctx: Context,
+  place: Into,
+  importable: Importable,
+): Promise<CommandResult<Imported>> => {
+  const done = await ctx.facts.holdingLock(place.folder, () =>
+    slowRefused(() => importUnderLock(ctx, place, importable)),
+  );
+  if (!done.success) return done;
+  const json = await pagesOf(ctx, place, done.data);
+  return succeeded({ ...done.data.imported, json });
 };
 
 /** Refused when the zip is another repo's: both known, and not the same. */
@@ -300,10 +256,5 @@ export const importFacts = async (
   if (!read.success) return read;
   const repo = await otherRepo(ctx, building, zip, read.data.manifest);
   if (!repo.success) return repo;
-  const done = await ctx.facts.holdingLock(building.folder, () =>
-    slowRefused(() => importUnderLock(ctx, building, { zip, read: read.data })),
-  );
-  if (!done.success) return done;
-  const json = await pagesOf(ctx, building, done.data);
-  return succeeded({ ...done.data.imported, json });
+  return importedThenPages(ctx, building, { zip, read: read.data });
 };

@@ -14,7 +14,7 @@ import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import type { StoreUnwritable } from "dalbo-store-sqlite";
 import { type CommandError, type CommandResult, failed } from "#src/commands/result.ts";
 import type { JudgedWhere } from "./judged.ts";
-import type { unreleasedOn } from "./released.ts";
+import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { suggested } from "#src/catalog/said.ts";
 
 /**

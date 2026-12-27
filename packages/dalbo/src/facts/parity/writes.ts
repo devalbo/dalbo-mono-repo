@@ -14,7 +14,12 @@ import {
   type HeldStore,
   JSONL_FS,
 } from "dalbo-facts";
-import { StoreUnreadable, type JsonStore, type JsonWritten, JournalLeft } from "dalbo-store-json";
+import {
+  StoreUnreadable,
+  type JsonStore,
+  type JsonWritten,
+  JournalLeftError,
+} from "dalbo-store-json";
 import { isForEveryCommand, type SqliteStore } from "dalbo-store-sqlite";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
@@ -51,7 +56,7 @@ const saidAsItIs = (thrown: unknown): boolean =>
 const jsonRefusal = (thrown: unknown): unknown =>
   saidAsItIs(thrown)
     ? thrown
-    : new StoreWriteError(JSONL_FS, thrown, thrown instanceof JournalLeft ? [JSONL_FS] : []);
+    : new StoreWriteError(JSONL_FS, thrown, thrown instanceof JournalLeftError ? [JSONL_FS] : []);
 
 /**
  * What was thrown under SQLite's hold, as the stores say it: a word off the repo's list as it is,

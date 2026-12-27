@@ -97,9 +97,11 @@ const madeFrom = (rows: readonly PageRow[]): readonly PageMade[] => {
 
 const flagged = (page: PagePath): boolean => page.startsWith("sliks/");
 
+const isAnswer = ({ type }: PageRow): boolean => type === "slikRelatesTo";
+
 export const MADE_UP: PagesOfRows = {
-  mayTouch: (row) => pageOf(row, [row]).length > 0 || row["type"] === "slikRelatesTo",
-  mayTouchFlagged: ({ type }) => type === "slikWritten" || type === "slikRelatesTo",
+  mayTouch: (row) => pageOf(row, [row]).length > 0 || isAnswer(row),
+  mayTouchFlagged: ({ type }) => type === "slikWritten" || isAnswer({ type }),
   touched: (rows, all) => [...new Set(rows.flatMap((row) => pageOf(row, all)))],
   of: (rows) => {
     const made = madeFrom(rows);

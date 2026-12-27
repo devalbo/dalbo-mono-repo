@@ -1,12 +1,12 @@
 import { lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
-import type { MigrateSaid } from "../commands/store/migrate.ts";
+import type { MigrateSaid } from "#src/commands/store/migrating/under.ts";
 import { PASSED } from "./args.ts";
 import { printWarning } from "./slicePrint.ts";
 import { reviewedCommand } from "../commands/store/rebuildRefusals.ts";
 import type { Rebuilt } from "../commands/store/rebuilding.ts";
-import type { Reviewed } from "../commands/store/reviewing.ts";
+import type { Reviewed } from "#src/commands/store/migrating/reviewing.ts";
 
 /** Over this many of a store's backups, `facts migrate` lists them (Design 2: "Over 3"). */
 const KEPT_QUIETLY = 3;

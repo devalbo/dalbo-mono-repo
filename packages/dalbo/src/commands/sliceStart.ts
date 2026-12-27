@@ -15,9 +15,9 @@ import {
 } from "dalbo-facts";
 import { fillPlan, type PlanText, type PlanTitle, type ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { runWritten, type Signer } from "#src/commands/signed/signedCommand.ts";
+import { runWritten, type SignedCommand, type Signer } from "#src/commands/signed/signedCommand.ts";
 import { startsStill } from "#src/commands/starting/startsStill.ts";
-import type { SomeSigned } from "./signing.ts";
+import type { Made, SomeSigned } from "./signing.ts";
 import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
 import { finishStart, PLANS, partStarted, planFor, type StartPlace } from "./slicePlan.ts";
 import {
@@ -189,6 +189,49 @@ const prepare = async (
     : ontoCommit;
 };
 
+/** The plan's text, kept as soon as it's worked out: it's said where its facts were written in part. */
+interface HeldText {
+  made: Pick<Prepared, "plan" | "text"> | null;
+}
+
+/** What a start is asked, and where its plan's text is kept. */
+interface Starting {
+  readonly asked: StartAsked;
+  readonly held: HeldText;
+}
+
+/** A start as a signed command: every check with no lock, and what another's start could have changed again under it. */
+const starting = (
+  ctx: Context,
+  from: FilePath,
+  { asked, held }: Starting,
+): SignedCommand<SliceKind, null, Found, Made<Omit<Found, "had"> & Said>> => ({
+  begins: "now",
+  kinds: SLICE_KINDS,
+  first: () => Promise.resolve(null),
+  before: async ({ who, rows }) => {
+    const facts = sliceFactsIn(rows, who.repoId);
+    const had = startOf(facts, asked.slice);
+    const prepared = await prepare(ctx, who, from, facts, asked);
+    if (!prepared.success) return prepared;
+    held.made = prepared.data;
+    return succeeded({ is: "hold", found: { prepared: prepared.data, had } });
+  },
+  decide: ({ who, rows, at, found: { prepared, had } }) => {
+    const facts = sliceFactsIn(rows, who.repoId);
+    const { slice } = asked;
+    const given = { ...prepared, from: prepared.source };
+    const onto = ontoFor(facts, asked);
+    const again = startsStill(facts, { ...who, slice, had, given, onto });
+    if (!again.success) return Promise.resolve(again);
+    const extra = { prepared, root: who.root, warning: parentEnded(facts, slice, who.asMe) };
+    const recorded = { ...prepared, again: again.data };
+    return Promise.resolve(
+      succeeded({ facts: startRows({ ...who, at }, facts, slice, recorded), extra }),
+    );
+  },
+});
+
 /**
  * `dalbo slice start <slice> --plan-from <file>`: checked, recorded, then the plan written into
  * the working copy and git's commands printed. The plan follows the facts (devalbo, 2026-12-06:
@@ -207,39 +250,8 @@ export const startSlice = async (
   args: WriteArgs,
   asked: StartAsked,
 ): Promise<CommandResult<Started>> => {
-  const held: { made: { readonly plan: PlanPath; readonly text: PlanText } | null } = {
-    made: null,
-  };
-  const written = await runWritten<SliceKind, null, Found, Omit<Found, "had"> & Said>(
-    ctx,
-    { from, args },
-    {
-      begins: "now",
-      kinds: SLICE_KINDS,
-      first: () => Promise.resolve(null),
-      before: async ({ who, rows }) => {
-        const facts = sliceFactsIn(rows, who.repoId);
-        const had = startOf(facts, asked.slice);
-        const prepared = await prepare(ctx, who, from, facts, asked);
-        if (!prepared.success) return prepared;
-        held.made = prepared.data;
-        return succeeded({ is: "hold", found: { prepared: prepared.data, had } });
-      },
-      decide: ({ who, rows, at, found: { prepared, had } }) => {
-        const facts = sliceFactsIn(rows, who.repoId);
-        const { slice } = asked;
-        const given = { ...prepared, from: prepared.source };
-        const onto = ontoFor(facts, asked);
-        const again = startsStill(facts, { ...who, slice, had, given, onto });
-        if (!again.success) return Promise.resolve(again);
-        const extra = { prepared, root: who.root, warning: parentEnded(facts, slice, who.asMe) };
-        const recorded = { ...prepared, again: again.data };
-        return Promise.resolve(
-          succeeded({ facts: startRows({ ...who, at }, facts, slice, recorded), extra }),
-        );
-      },
-    },
-  );
+  const held: HeldText = { made: null };
+  const written = await runWritten(ctx, { from, args }, starting(ctx, from, { asked, held }));
   if (!written.success) {
     return written.error.partly === true && held.made !== null
       ? partStarted(asked.slice, held.made, written.error)

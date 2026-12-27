@@ -23,7 +23,7 @@ import {
   writerRefusal,
 } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
-import { checkAndWrite, type CheckedWrite } from "#src/commands/signed/signedCommand.ts";
+import { checkAndWrite, type CheckedWrite } from "#src/commands/signed/checkedWrites.ts";
 import type { Signed } from "#src/commands/signing.ts";
 import type { WriteArgs } from "#src/commands/storeAccess.ts";
 

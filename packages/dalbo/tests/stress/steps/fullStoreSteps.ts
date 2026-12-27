@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fileTextSchema } from "dalbo-facts";
 import { Given, When } from "quickpickle";
 import { whileBusy } from "#tests/stress/full/busy.ts";
@@ -14,17 +13,25 @@ import {
 import { keptByPolling, locksRead, type LongestLocks } from "#tests/stress/judging/rowsKept.ts";
 import { type Count, fullStoreIn } from "#tests/stress/judging/setting.ts";
 import { atOnce, judged, sentBy, tryAll, txOf } from "./sendsTried.ts";
-import type { StressCase } from "./stressWorld.ts";
+import type { OneTry, StressCase } from "./stressWorld.ts";
 
 /** STRESS-06's steps (slice-033c, Design 15): a store as full as a repo's gets, on a busy computer. */
 
-const SETTING = join(import.meta.dirname, "..", "stress.json");
+const SETTING = `${import.meta.dirname}/../stress.json`;
 const setting = () => fullStoreIn(fileTextSchema.parse(readFileSync(SETTING, "utf8")));
 
 /** Who sent what the polls mark. */
 const EARLIER = "cl-a";
 /** Every page there, looked at and none written. */
 const CHECKED = ["pages", "render", "--check", "--author", EARLIER];
+const pagesChecked = async (
+  world: StressCase,
+  one: OneTry,
+): Promise<readonly Awaited<ReturnType<OneTry["run"]>>[]> => {
+  if (!world.hasPages) return [];
+  const checked = await one.run(CHECKED);
+  return [checked];
+};
 const named = (what: "p" | "s", many: Count) =>
   Array.from({ length: many }, (_, at) => `cl-${what}${at + 1}`);
 /** Half of them poll, and the rest send. */
@@ -72,7 +79,7 @@ When(
           const usage = await one.run(["usage", "--locks", "--author", EARLIER]);
           const read = locksRead(storesLocks(usage), longest());
           locks.push(read.longest);
-          const pages = world.hasPages ? [await one.run(CHECKED)] : [];
+          const pages = await pagesChecked(world, one);
           return {
             ran: [...tried.ran, usage, ...pages],
             faults: [

@@ -1,6 +1,6 @@
 import { type LockWait, lockWaitMsSchema } from "../../src/stores/lockWait.ts";
 import type { LockPort } from "../../src/stores/lockHeld.ts";
-import type { FolderLock } from "../../src/basics/lockTiming.ts";
+import type { FolderLock } from "#src/basics/lockTiming.ts";
 import type { AlarmClock } from "../../src/basics/clock.ts";
 import type { StoreFolder } from "../../src/stores/storeWhere.ts";
 
@@ -17,7 +17,8 @@ export interface MemoryLock {
   readonly tries: () => number;
 }
 
-export const memoryLock = (of: FolderLock = "folder"): MemoryLock => {
+/** A lock in memory, the folder's or the pages'. */
+export const memoryLockOf = (of: FolderLock): MemoryLock => {
   const held = new Set<StoreFolder>();
   let tries = 0;
   return {
@@ -37,6 +38,9 @@ export const memoryLock = (of: FolderLock = "folder"): MemoryLock => {
     tries: () => tries,
   };
 };
+
+/** The folder's. */
+export const memoryLock = (): MemoryLock => memoryLockOf("folder");
 
 export interface SteppedClock extends AlarmClock {
   /** Each wait asked, in ms. */

@@ -13,7 +13,8 @@ import {
 } from "dalbo-facts";
 import type { PlanTitle, ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { runWritten, type Signer } from "#src/commands/signed/signedCommand.ts";
+import { runWritten, type SignedCommand, type Signer } from "#src/commands/signed/signedCommand.ts";
+import type { Made } from "#src/commands/signing.ts";
 import { startsStill } from "#src/commands/starting/startsStill.ts";
 import type { Started } from "./sliceStart.ts";
 import { type Again, againOf, type HeldStart, parentEnded } from "./sliceStartChecks.ts";
@@ -157,6 +158,40 @@ const preparePurpose = async (
   });
 };
 
+/** A purpose subslice's start as a signed command: every check with no lock, and what another's start could have changed again under it. */
+const startingPurpose = (
+  ctx: Context,
+  asked: PurposeStartAsked,
+): SignedCommand<SliceKind, null, PurposeFound, Made<PurposeSaid>> => ({
+  begins: "now",
+  kinds: SLICE_KINDS,
+  first: () => Promise.resolve(null),
+  before: async ({ who, rows }) => {
+    const facts = sliceFactsIn(rows, who.repoId);
+    const had = startOf(facts, asked.slice);
+    const prepared = await preparePurpose(ctx, who, facts, asked);
+    return prepared.success
+      ? succeeded({ is: "hold", found: { prepared: prepared.data, had } })
+      : prepared;
+  },
+  decide: ({ who, rows, at, found: { prepared, had } }) => {
+    const facts = sliceFactsIn(rows, who.repoId);
+    const { slice } = asked;
+    const given = { ...prepared, ...NO_PLAN, from: null };
+    const onto = purposeOnto(facts, asked, who.asMe);
+    const again = startsStill(facts, { ...who, slice, had, given, onto });
+    if (!again.success) return Promise.resolve(again);
+    const warning = parentEnded(facts, slice, who.asMe);
+    const recorded = { ...given, source: null, again: again.data };
+    return Promise.resolve(
+      succeeded({
+        facts: startRows({ ...who, at }, facts, slice, recorded),
+        extra: { ...prepared, root: who.root, warning },
+      }),
+    );
+  },
+});
+
 /**
  * `dalbo slice start <slice>` for a purpose subslice: refused with a plan's option, saying why;
  * else checked, recorded, and git's command for its branch printed. Its rows are one write, as
@@ -170,39 +205,7 @@ export const startPurpose = async (
 ): Promise<CommandResult<Started>> => {
   const none = noPlanGiven(asked);
   if (!none.success) return none;
-  const written = await runWritten<SliceKind, null, PurposeFound, PurposeSaid>(
-    ctx,
-    { from, args },
-    {
-      begins: "now",
-      kinds: SLICE_KINDS,
-      first: () => Promise.resolve(null),
-      before: async ({ who, rows }) => {
-        const facts = sliceFactsIn(rows, who.repoId);
-        const had = startOf(facts, asked.slice);
-        const prepared = await preparePurpose(ctx, who, facts, asked);
-        return prepared.success
-          ? succeeded({ is: "hold", found: { prepared: prepared.data, had } })
-          : prepared;
-      },
-      decide: ({ who, rows, at, found: { prepared, had } }) => {
-        const facts = sliceFactsIn(rows, who.repoId);
-        const { slice } = asked;
-        const given = { ...prepared, ...NO_PLAN, from: null };
-        const onto = purposeOnto(facts, asked, who.asMe);
-        const again = startsStill(facts, { ...who, slice, had, given, onto });
-        if (!again.success) return Promise.resolve(again);
-        const warning = parentEnded(facts, slice, who.asMe);
-        const recorded = { ...given, source: null, again: again.data };
-        return Promise.resolve(
-          succeeded({
-            facts: startRows({ ...who, at }, facts, slice, recorded),
-            extra: { ...prepared, root: who.root, warning },
-          }),
-        );
-      },
-    },
-  );
+  const written = await runWritten(ctx, { from, args }, startingPurpose(ctx, asked));
   if (!written.success) {
     return written;
   }

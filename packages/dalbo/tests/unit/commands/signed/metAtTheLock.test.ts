@@ -6,7 +6,6 @@ import {
   stateSetFact,
 } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import type { Context } from "#src/adapters/ports.ts";
 import { assignSlice, defineSlice } from "#src/commands/sliceAdd.ts";
 import { startPurpose } from "#src/commands/slicePurpose.ts";
 import { updateSlice } from "#src/commands/sliceSet.ts";
@@ -33,8 +32,8 @@ const begun = (...rows: readonly Row[]): Fake => {
 };
 
 /** The same store, another's `row` written just before this command has the lock. */
-const meeting = (fake: Fake, row: Row): Context => {
-  const open: Context["facts"]["open"] = async (...choice) => {
+const meeting = (fake: Fake, row: Row): Fake["ctx"] => {
+  const open: Fake["ctx"]["facts"]["open"] = async (...choice) => {
     const store = await fake.ctx.facts.open(...choice);
     const exclusive: typeof store.exclusive = (body) => {
       seedBoth(fake.rows, row, CLANKER);
@@ -88,13 +87,15 @@ describe("two commands that meet at the lock", () => {
     const given = { slice: id("slice-001"), agent: CLANKER, note: null };
 
     // Act
-    const set = await assignSlice(meeting(fake, ownerSetFact()), IN_REPO, WRITE, given);
+    const assigned = await assignSlice(meeting(fake, ownerSetFact()), IN_REPO, WRITE, given);
 
     // Assert
-    expect(set).toMatchObject({ success: true });
+    expect(assigned).toMatchObject({ success: true });
     expect(fake.rows.sqlite.size).toBe(before + 2);
   });
+});
 
+describe("two starts that meet at the lock", () => {
   it("two `slice start` of one slice: the second is refused, its plan never written", async () => {
     // Arrange
     const fake = begun();

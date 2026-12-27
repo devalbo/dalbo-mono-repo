@@ -1,14 +1,13 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
-import { type JsonPath, jsonPathSchema } from "../../src/fileOps.ts";
-import { JournalLeft } from "../../src/jsonWrite.ts";
-import { everyPageOver, jsonStorage } from "../helpers/madeUp.ts";
-import { memoryFileOps } from "../../shared-test/memoryFileOps.ts";
-import type { JsonStore } from "../../src/jsonStore.ts";
+import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
+import { JournalLeftError } from "#src/jsonWrite.ts";
+import { everyPageOver, jsonStorage } from "#tests/helpers/madeUp.ts";
+import { memoryFileOps, JSON_ROOT, type JsonStorage } from "../../shared-test/index.ts";
+import type { JsonStore } from "#src/jsonStore.ts";
 import { type DalboFacts, agentSchema } from "dalbo-facts";
 import { factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT, type JsonStorage } from "../../shared-test/jsonStores.ts";
 
 /**
  * Design 3 and 11: a write stopped after each of its file operations, and the replay of one
@@ -26,7 +25,7 @@ const countSchema = counted("file operations, or facts held", z.int().nonnegativ
 type Count = Inferred<typeof countSchema>;
 type Operations = ReturnType<JsonStorage["last"]>["done"];
 type Files = ReadonlyMap<JsonPath, FileOfMemory>;
-type FileOfMemory = ReturnType<JsonStorage["files"]["get"]> & {};
+type FileOfMemory = NonNullable<ReturnType<JsonStorage["files"]["get"]>>;
 const LEFT = `${JSON_ROOT}/store/pages-to-write/`;
 /** What's been left to be put on pages. */
 const leftIn = (storage: JsonStorage): readonly JsonPath[] =>
@@ -72,7 +71,7 @@ const stoppedAt = async (count: Count): Promise<JsonStorage> => {
 
 /** How many of a write's operations are its facts': those up to its journal's last, then its pages'. */
 const factsOperations = (operations: Operations): Count =>
-  operations.findLastIndex((op) => op === `sync ${JOURNAL}`) + 1;
+  operations.lastIndexOf(`sync ${JOURNAL}`) + 1;
 
 /** The pages under the root, beside `store/`, by path. */
 const pagesIn = (storage: JsonStorage): Files =>
@@ -155,7 +154,7 @@ describe("a write failing at a step, nothing stopped (chosen 1)", () => {
     const writing = await again.open(AUTHOR);
     again.last().stopAfter(firstAppend + 1);
     const refused = writing.write(WRITE);
-    await expect(refused).rejects.toThrow(JournalLeft);
+    await expect(refused).rejects.toThrow(JournalLeftError);
     await expect(refused).rejects.toThrow("it may hold them after its next open");
     expect(await heldOf(await again.open(AUTHOR))).toBe(WRITE.length);
   });

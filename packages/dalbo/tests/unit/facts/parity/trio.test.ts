@@ -1,6 +1,6 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { StoreUnreadable, jsonPathSchema } from "dalbo-store-json";
 import {
   ValueUnknown,
@@ -43,6 +43,12 @@ const holding = async ({ sqlite, evolu, json }: Trio): Promise<readonly HeldStor
 const rowsHeld = counted("rows a store holds", z.int().nonnegative());
 type RowsHeld = Inferred<typeof rowsHeld>;
 
+/** The JSON store's lock as it is: who has it, and how often it's been asked for. */
+const lockOf = (trio: Trio | null) => ({
+  held: trio?.storage.lock.held.size,
+  tries: trio?.storage.lock.tries(),
+});
+
 const full = (): void => {
   throw new Error("disk full");
 };
@@ -69,20 +75,21 @@ describe.each(WAYS)("%s through the trio (slice-003a3, chosen 1)", (_way, write)
 
   it("takes the JSON store's lock before SQLite's write opens, holding it as Evolu writes", async () => {
     let seen: Trio | null = null;
-    const look = vi.fn(() => ({
-      held: seen?.storage.lock.held.size,
-      tries: seen?.storage.lock.tries(),
-    }));
+    const looks: ReturnType<typeof lockOf>[] = [];
+    const look = () => {
+      looks.push(lockOf(seen));
+    };
     const trio = await trioOf({ atSqlite: look, atEvolu: look });
     seen = trio;
     await write(trio.parity);
-    const seenThen = look.mock.results.map(({ value }) => value);
-    expect(seenThen.length).toBeGreaterThan(1);
-    expect(seenThen).toEqual(seenThen.map(() => ({ held: 1, tries: 1 })));
+    expect(looks.length).toBeGreaterThan(1);
+    expect(looks).toEqual(looks.map(() => ({ held: 1, tries: 1 })));
     // Once more when it's let go, to read what its pages are made from.
     expect(trio.storage.lock.tries()).toBe(2);
   });
+});
 
+describe.each(WAYS)("%s refused by one of the trio (slice-003a3, chosen 1)", (_way, write) => {
   it("refused by the JSON store, is in none", async () => {
     const trio = await trioOf();
     trio.storage.refusing.add("sliceAdded");

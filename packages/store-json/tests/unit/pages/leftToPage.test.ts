@@ -1,17 +1,15 @@
 import { factIdSchema, type Rewrite } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { HOLDING_PAGES, JSON_ROOT } from "../../../shared-test/jsonStores.ts";
-import { type MemoryFileOps, memoryFileOps } from "../../../shared-test/memoryFileOps.ts";
-import { jsonFilesAt } from "../../../src/jsonFiles.ts";
 import {
-  leave,
-  leavingEvery,
-  leftNames,
-  leftThere,
-  rowsToPage,
-} from "../../../src/pages/leftToPage.ts";
-import { type PagesAfterPorts, writesPages } from "../../../src/pages/pagesAfter.ts";
-import { pagePortsOver } from "../../helpers/madeUp.ts";
+  HOLDING_PAGES,
+  JSON_ROOT,
+  type MemoryFileOps,
+  memoryFileOps,
+} from "../../../shared-test/index.ts";
+import { jsonFilesAt } from "#src/jsonFiles.ts";
+import { leave, leavingEvery, leftNames, leftThere, rowsToPage } from "#src/pages/leftToPage.ts";
+import { type PagesAfterPorts, writesPages } from "#src/pages/pagesAfter.ts";
+import { pagePortsOver } from "#tests/helpers/madeUp.ts";
 
 /** slice-033c, Design 13a: the files a write leaves, and who sees to them. */
 
@@ -34,7 +32,8 @@ describe("what a write leaves", () => {
     const { ops, done } = memoryFileOps();
 
     // Act
-    const [one, other] = [await leave(ops, FILES, [A]), await leave(ops, FILES, [A])];
+    const one = await leave(ops, FILES, [A]);
+    const other = await leave(ops, FILES, [A]);
     const there = await leftThere(ops, FILES);
 
     // Assert
@@ -54,9 +53,10 @@ describe("what a write leaves", () => {
     await leave(ops, FILES, [A]);
 
     // Act
-    const some = rowsToPage(await leftThere(ops, FILES), new Set([A]));
+    const two = await leftThere(ops, FILES);
     await leave(ops, FILES, "every");
-    const all = rowsToPage(await leftThere(ops, FILES), new Set([A]));
+    const three = await leftThere(ops, FILES);
+    const [some, all] = [two, three].map((left) => rowsToPage(left, new Set([A])));
 
     // Assert
     expect([some, all]).toStrictEqual([[A], "every"]);
@@ -67,7 +67,8 @@ describe("whoever finds its own gone", () => {
   it("has nothing to do, before the pages' lock is asked for or once it's had", async () => {
     // Arrange
     const { ops, files } = memoryFileOps();
-    const own = new Set([await leave(ops, FILES, [A])]);
+    const file = await leave(ops, FILES, [A]);
+    const own = new Set([file]);
     const locked: "asked"[] = [];
     const ports = portsOver(ops, () => {
       locked.push("asked");
@@ -76,10 +77,8 @@ describe("whoever finds its own gone", () => {
     });
 
     // Act
-    const [had, before] = [
-      await writesPages(ports, FILES, own),
-      await writesPages(ports, FILES, own),
-    ];
+    const had = await writesPages(ports, FILES, own);
+    const before = await writesPages(ports, FILES, own);
 
     // Assert
     expect([had, before]).toStrictEqual(["seen-to-by-another", "seen-to-by-another"]);
@@ -91,9 +90,9 @@ describe("a migration that rewrites rows", () => {
   const NOTHING: Rewrite = { gone: [], written: [], ids: new Map() };
 
   it.each([
-    ["leaves every page, before a row is rewritten", [A], 1],
-    ["leaves none where it rewrites none", [], 0],
-  ] as const)("%s", async (_what, gone, files) => {
+    { does: "leaves every page, before a row is rewritten", gone: [A], files: 1 },
+    { does: "leaves none where it rewrites none", gone: [], files: 0 },
+  ])("$does", async ({ gone, files }) => {
     // Arrange
     const { ops } = memoryFileOps();
     const by = leavingEvery(ops, FILES, {

@@ -18,10 +18,9 @@ import {
   parentOf,
 } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { settleAndWrite } from "#src/commands/signed/signedCommand.ts";
+import { settleAndWrite } from "#src/commands/signed/checkedWrites.ts";
 import type { SomeFacts, SomeSigned } from "./signing.ts";
-import { addedIds } from "./sliceAdd.ts";
-import { SLICE_KINDS, sliceFactsIn, type SliceKind, stateOf } from "./sliceView.ts";
+import { addedIds, SLICE_KINDS, sliceFactsIn, type SliceKind, stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import { optionNamed, suggested } from "../catalog/said.ts";
 

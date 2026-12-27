@@ -19,7 +19,7 @@ import { partwayIn } from "../rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../../storeAccess.ts";
 import { newestFirst, ofRepo } from "../../factRows.ts";
 import type { Signed } from "../../signing.ts";
-import { settleAndWrite } from "#src/commands/signed/signedCommand.ts";
+import { settleAndWrite } from "#src/commands/signed/checkedWrites.ts";
 import { optionNamed } from "../../../catalog/said.ts";
 import { askedFor } from "./asked.ts";
 

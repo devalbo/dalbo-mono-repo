@@ -31,7 +31,7 @@ export const reachedFrom = <B>(): Reached<B> => {
 type Held<B> = Extract<Step<B>, { readonly is: "held" }>;
 export const heldIn = <B>(reached: Reached<B>): Held<B> | undefined =>
   reached.steps().find((step) => step.is === "held");
-export const got = <B>(reached: Reached<B>, to: "given" | "wrote"): boolean =>
+export const got = <B>(reached: Reached<B>, to: Exclude<Step<B>["is"], "held">): boolean =>
   reached.steps().some(({ is }) => is === to);
 
 /** The run's own rows and its author's pending ones, set aside once there's something to write (slice-013a, Design 24). */

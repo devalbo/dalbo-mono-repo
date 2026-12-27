@@ -17,7 +17,13 @@ import type { StillCurrent } from "../src/pages/sharing.ts";
 import { jsonRootSchema } from "../src/jsonFiles.ts";
 import { type JsonPlace, type JsonStore, openJsonStore } from "../src/jsonStore.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
-import { timedBy, type MemoryLock, memoryLock, steppedClock } from "dalbo-facts/shared-test";
+import {
+  timedBy,
+  type MemoryLock,
+  memoryLock,
+  memoryLockOf,
+  steppedClock,
+} from "dalbo-facts/shared-test";
 
 /** The JSON store in memory, for its tests (slice-003a3, Design 11): its files, one lock, a clock. */
 
@@ -72,7 +78,7 @@ export const STILL_CURRENT: StillCurrent = () => Promise.resolve();
 export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
   const files: JsonStorage["files"] = new Map();
   const lock = memoryLock();
-  const pagesLock = memoryLock("pages");
+  const pagesLock = memoryLockOf("pages");
   const refusing: JsonStorage["refusing"] = new Set();
   const said: Message[] = [];
   const say = (words: Message) => {
@@ -94,7 +100,7 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
         held = null,
         at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER },
         stillCurrent = STILL_CURRENT,
-        clock = steppedClock(),
+        clock,
       } = {},
     ) => {
       last = memoryFileOps(files, refusing);
@@ -103,7 +109,7 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
         ops: last.ops,
         lock: lock.port,
         pagesLock: pagesLock.port,
-        timing: timedBy(clock),
+        timing: timedBy(clock ?? steppedClock()),
         lockWait: TEN_SECONDS,
         said: say,
         featureFlags: given.flags(last.ops, at, say),
