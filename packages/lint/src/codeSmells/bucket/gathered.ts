@@ -41,7 +41,7 @@ const smellsLater = (
 ): Gathered => {
   const list = readJson(readText, LIST_FILE, codeSmellsListSchema);
   if (list.kind === "unusable") return notGathered(shownWords(list.why));
-  const { bucketed } = list.value;
+  const { forLater: bucketed } = list.value;
   if (bucketed.length === 0) return { is: "gathered", later: [], bucketed };
   const read = smellsRead(ports, root, paths);
   return read.is === "read"
@@ -59,6 +59,6 @@ export const gathered = ({ smells, lint }: GatherPorts, root: FolderPath): Gathe
   return {
     is: "gathered",
     later: [...later, ...ofSmells.later],
-    bucketed: [...now.measured.bucketed, ...ofSmells.bucketed],
+    bucketed: [...now.measured.forLater, ...ofSmells.bucketed],
   };
 };

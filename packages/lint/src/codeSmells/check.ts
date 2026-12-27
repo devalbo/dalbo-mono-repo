@@ -99,7 +99,7 @@ export const listRaised = (
   approvedBy: CodeSmellsList["approvedBy"],
 ): CodeSmellsList => {
   const today = rowsAt(sites);
-  if (list === null) return { approvedBy, bucketed: [], rows: today };
+  if (list === null) return { approvedBy, forLater: [], rows: today };
   return {
     ...list,
     rows: rowsToday(SMELLS, { today, rows: list.rows }, approvedBy),

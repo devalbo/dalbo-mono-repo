@@ -57,7 +57,7 @@ export const looked = (
   const daily = configAt(root, "oxlint.dailies.config.ts");
   const measured = measuredIn(daily);
   const plain = findsIn(lintAt(root, files)).filter(({ mark }) => mark === "design");
-  const evenSo = measured.bucketed.flatMap((bucketed) =>
+  const evenSo = measured.forLater.flatMap((bucketed) =>
     foundEvenSo(lintBy, root, {
       bucketed,
       options: optionsIn(daily, bucketed.rule),
@@ -68,7 +68,7 @@ export const looked = (
   const { held, later } = lintParted(
     plain.map((find) => placed(find)),
     evenSo.map((find) => placed(find)),
-    measured.bucketed,
+    measured.forLater,
   );
   const errors = errorsIn(configAt(root, "oxlint.config.ts"), daily);
   return { sites: held, later, now: { measured, errors } };

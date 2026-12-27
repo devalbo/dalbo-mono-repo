@@ -45,7 +45,13 @@ export const lintMeasuredSchema = z.strictObject({
    */
   countedBySmell: z.record(lintRuleNameSchema, smellSchema),
   /** Each rule some of whose finds are for later, and what lets those by (slice-023k). */
-  bucketed: z.array(lintBucketedSchema).default([]),
+  forLater: z
+    .array(lintBucketedSchema)
+    .refine(
+      (each) => new Set(each.map(({ rule }) => rule)).size === each.length,
+      "a rule is for later once",
+    )
+    .default([]),
   /** What the config leaves out, each pattern as written, in byte order. */
   leftOut: z.array(defaultBranded("LeftOutPattern", z.string().min(1)).schema()),
 });

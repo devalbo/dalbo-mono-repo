@@ -474,7 +474,7 @@
     "countedBySmell": {
       "closed-sets/no-unexplained-as-const": "as-const"
     },
-    "bucketed": [
+    "forLater": [
       {
         "rule": "eslint/new-cap",
         "letBy": {

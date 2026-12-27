@@ -88,13 +88,11 @@ const settingIn = (measured: LintMeasured) => (name: LintRule) =>
     ? JSON.stringify(measured.designRules[name])
     : undefined;
 
-/** What a rule's list of those for later says of it, each time it's there. */
-const bucketedIn =
-  ({ bucketed }: LintMeasured) =>
-  (name: LintRule) => {
-    const said = bucketed.filter(({ rule }) => rule === name);
-    return said.length === 0 ? undefined : said.map((one) => JSON.stringify(one)).join(" and ");
-  };
+/** What lets some of a rule's finds by, in words, with why and by whose. */
+const forLaterIn =
+  ({ forLater }: LintMeasured) =>
+  (name: LintRule) =>
+    JSON.stringify(forLater.find(({ rule }) => rule === name));
 
 /** Each difference between what the list was measured by and what there is now. */
 export const measuredLines = (listed: LintMeasured, now: LintMeasured): readonly ShownWords[] => [
@@ -110,8 +108,8 @@ export const measuredLines = (listed: LintMeasured, now: LintMeasured): readonly
   ),
   ...changed(
     "rule with finds for later",
-    [...listed.bucketed, ...now.bucketed].map(({ rule }) => rule),
-    [bucketedIn(listed), bucketedIn(now)],
+    [...listed.forLater, ...now.forLater].map(({ rule }) => rule),
+    [forLaterIn(listed), forLaterIn(now)],
   ),
   ...now.leftOut
     .filter((glob) => !listed.leftOut.includes(glob))

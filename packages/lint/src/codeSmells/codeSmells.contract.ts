@@ -66,7 +66,13 @@ export const smellBucketedSchema = z.strictObject({
 export const codeSmellsListSchema = z.strictObject({
   approvedBy: nonEmptyFreeText("who approved the list, when, in their words"),
   /** None in a list kept before slice-023k. */
-  bucketed: z.array(smellBucketedSchema).default([]),
+  forLater: z
+    .array(smellBucketedSchema)
+    .refine(
+      (each) => new Set(each.map(({ smell }) => smell)).size === each.length,
+      "a smell is for later once",
+    )
+    .default([]),
   rows: z.array(smellRowSchema),
 });
 export type CodeSmellsList = Inferred<typeof codeSmellsListSchema>;

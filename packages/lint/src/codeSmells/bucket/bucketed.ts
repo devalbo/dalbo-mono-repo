@@ -3,7 +3,7 @@ import type { LintMeasured } from "#src/codeSmells/lintRatchet/lintRatchet.contr
 import { type LintBucketed, lintBucketedSchema } from "./bucket.contract.ts";
 
 /**
- * The rules some of whose finds are for later (slice-023k), each with what lets those by. `lint-counts.approved.json` has the same under `measured`, so one put
+ * The rules some of whose finds are for later (slice-023k), each with what lets those by. `lint-counts.approved.json` has the same at `measured.forLater`, so one put
  * in here, or an option widened, is refused until devalbo's words are given.
  */
 

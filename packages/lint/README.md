@@ -68,6 +68,22 @@ node packages/lint/bin/lintRatchet.ts --today --raise --approved-by "<their word
 Neither list is edited or merged by hand. Its exits: 0 as the list has it; 1 not, or where a row would rise unasked; 2 where oxlint or git
 couldn't run, or oxlint ran another number of rules than the list has.
 
+**Some finds are for later: counted, and failing nothing** (slice-023k). A rule whose finds in scenario code nobody has judged yet is at
+`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), why, and devalbo's words. oxlint is run once more for each,
+with that option, over the files the rule found something in: what it finds even so is held to its row, and the rest is for later. A smell can be put
+there whole, at `forLater` in `code-smells.approved.json`; none is.
+
+```sh
+pnpm counts:for-later                    # how many, by which rule, why, and in which files
+pnpm counts:for-later --of eslint/new-cap # one rule's, with each line
+```
+
+- **In `--json`** they're beside the rule's own, as `for-later/eslint/new-cap`, so the history has them by name. `lint-dailies` goes on counting every find.
+- **The option goes by a function's name:** one of ours called `Then` is let by too.
+- **The same four are in `src/codeSmells/bucket/bucketed.ts`,** and the list is compared with it. So a rule put in, or an option that lets more by, fails till
+  `lintRatchet.ts --today --raise --approved-by "<their words>"`.
+- **A rule comes out** by taking it from `bucketed.ts`. Its finds go back over their rows, which then rise, by devalbo's words.
+
 **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count by the same config, by folder: each rule bfg-mono-repo has on
 that `pnpm check` didn't hold, its own eleven plugins' too, and the seven smells of size, at their own numbers and never in tests. It prints one JSON object, `dailyLintCountsSchema`, or with
 `--json` the shape every checker has, and exits 0 whatever it counted; 2, with nothing on stdout, where oxlint couldn't run, or ran another number of

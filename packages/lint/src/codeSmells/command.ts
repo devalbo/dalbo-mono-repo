@@ -108,6 +108,6 @@ export const codeSmellsRun = (argv: Argv, ports: SmellsPorts): CheckReport => {
   const read = smellsRead(ports, asked.root, paths);
   if (read.is !== "read") return unable([...read.lines, shownWords("code-smells ✗: not judged")]);
   const kept = list.kind === "unusable" ? null : list.value;
-  const { held, later } = smellsParted(read.sites, kept?.bucketed ?? []);
+  const { held, later } = smellsParted(read.sites, kept?.forLater ?? []);
   return alsoLater(asked, answered(asked, { sites: held, list: kept }, writeList), later);
 };

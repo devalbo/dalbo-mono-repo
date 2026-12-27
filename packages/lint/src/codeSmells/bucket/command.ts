@@ -3,6 +3,8 @@ import { type CheckExit, type Inferred, type ShownWords, shownWords } from "dalb
 import { folderPathSchema } from "dalbo-limits";
 import { z } from "zod";
 import type { Argv } from "#src/codeSmells/asked.ts";
+import { smellSchema } from "#src/codeSmells/codeSmells.contract.ts";
+import { DESIGN } from "#src/codeSmells/lintRatchet/measured.ts";
 import { type Gathered, gathered, type GatherPorts } from "./gathered.ts";
 import { laterLines, laterLinesEach, nameOf } from "./said.ts";
 
@@ -43,6 +45,11 @@ const askedOf = (argv: Argv): Inferred<typeof askedSchema> | null => {
   }
 };
 
+/** Each design rule, and each smell. */
+const FOUND_BY: ReadonlySet<ShownWords> = new Set(
+  [...DESIGN, ...smellSchema.options].map((name) => shownWords(name)),
+);
+
 const saidOf = (
   of: ShownWords | null,
   { later, bucketed }: Extract<Gathered, { readonly is: "gathered" }>,
@@ -52,10 +59,10 @@ const saidOf = (
     return { exit: 0, lines: [total, ...laterLines(later, bucketed)] };
   }
   const named = bucketed.filter((one) => nameOf(one) === of);
-  const names = bucketed.map((one) => nameOf(one)).join(", ");
-  return named.length === 0
-    ? unable(shownWords(`✗ nothing ${of} finds is for later: it's one of ${names}`))
-    : { exit: 0, lines: laterLinesEach(later, named) };
+  if (named.length > 0) return { exit: 0, lines: laterLinesEach(later, named) };
+  return FOUND_BY.has(of)
+    ? { exit: 0, lines: [shownWords(`${of}: nothing it finds is for later`)] }
+    : unable(shownWords(`✗ ${of} is no design rule, and no smell`), LATER_USAGE);
 };
 
 export const forLaterRun = (argv: Argv, ports: GatherPorts): LaterAnswer => {

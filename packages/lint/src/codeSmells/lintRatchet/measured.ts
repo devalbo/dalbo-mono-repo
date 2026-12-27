@@ -79,7 +79,8 @@ const readBack = (config: ConfigPrinted): Read => {
   };
 };
 
-const DESIGN = DAILY_RULES.filter(({ mark }) => mark === "design").map(({ rule }) => rule);
+/** Each design rule, by name. */
+export const DESIGN = DAILY_RULES.filter(({ mark }) => mark === "design").map(({ rule }) => rule);
 
 const inByteOrder = (globs: readonly Glob[]) =>
   [...new Set(globs)].toSorted((one, other) =>
@@ -100,7 +101,7 @@ export const measuredIn = (daily: ConfigPrinted): LintMeasured => {
   return lintMeasuredSchema.parse({
     designRules: Object.fromEntries(DESIGN.map((rule) => [rule, settingOf(blocksOf(rule))])),
     countedBySmell: COUNTED_BY_SMELL,
-    bucketed: BUCKETED,
+    forLater: BUCKETED,
     leftOut: inByteOrder([
       ...leftOut,
       ...DESIGN.flatMap((rule) => blocksOf(rule).flatMap(({ excludeFiles }) => excludeFiles)),
