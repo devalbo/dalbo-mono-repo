@@ -45,9 +45,22 @@ inItsOwnFile();
   "packages/one/tests/unit/words.test.ts": `import { onlyTested } from "../../src/words.ts";\nonlyTested();\n`,
 } as const;
 
-const made = () => {
+/** A small repo's files, by path. */
+type Files = Readonly<Record<Parameters<typeof join>[number], Parameters<typeof JSON.parse>[0]>>;
+/** A plugin of the lint's own, which nothing imports, and what it alone uses (slice-023c1). */
+const LINTS: Files = {
+  ...FILES,
+  "package.json": `{ "name": "small", "private": true, "type": "module", "devDependencies": { "oxlint": "1.0.0" } }`,
+  "packages/one/src/plugin.ts": `import { forTheLint } from "./words.ts";\nexport default { rules: forTheLint() };\n`,
+  "packages/one/src/words.ts": `${FILES["packages/one/src/words.ts"]}export const forTheLint = () => ({});\n`,
+};
+const OXLINT_CONFIG: Files = {
+  "oxlint.config.ts": `export default { jsPlugins: ["./packages/one/src/plugin.ts"] };\n`,
+};
+
+const made = (files: Files) => {
   const root = realpathSync(tempFolder("dalbo-dead-code-"));
-  for (const [path, text] of Object.entries(FILES)) {
+  for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
   }
@@ -61,7 +74,7 @@ const deadCode = (root: ReturnType<typeof made>) =>
 describe("pnpm dead-code", () => {
   // `inItsOwnFile` isn't there: it's in use, and only needn't be exported.
   it("finds one of each, and says which only a test uses", () => {
-    const { status, stdout, stderr } = deadCode(made());
+    const { status, stdout, stderr } = deadCode(made(FILES));
     expect(stderr).toBe("");
     expect(status).toBe(0);
     const knip = join(REPO, "node_modules/knip/package.json");
@@ -89,11 +102,27 @@ describe("pnpm dead-code", () => {
   });
 
   it("exits 2, and prints nothing to keep, where knip can't run", () => {
-    const root = made();
+    const root = made(FILES);
     writeFileSync(join(root, "knip.jsonc"), "{ not settings");
     const { status, stdout, stderr } = deadCode(root);
     expect(status).toBe(2);
     expect(stdout).toBe("");
     expect(stderr).toContain("dead-code: knip couldn't run, or be read");
+  });
+});
+
+describe("what only the lint uses", () => {
+  it("isn't found, and is once no config names the plugin that uses it", () => {
+    // Arrange
+    const named = made({ ...LINTS, ...OXLINT_CONFIG });
+    const nowhere = made(LINTS);
+
+    // Act
+    const [inUse, unused] = [named, nowhere].map((root) => deadCode(root).stdout);
+
+    // Assert
+    expect(inUse).toContain("onlyTested");
+    expect(inUse).not.toContain("forTheLint");
+    expect(unused).toContain("forTheLint");
   });
 });

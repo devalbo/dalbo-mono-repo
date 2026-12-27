@@ -94,6 +94,9 @@ None expected to change.
 
 ## What went differently from the plan, and why
 
+- **`dalbo-brands` stays in `packages/store-tests`** (Design 6). Nothing there uses it on `main`, and slice-033c's tests do, three files of them, on `slice-033c-short-holds.verification`. It's off knip's list once that has landed.
+- **knip's list after step 1 is 162,** the plan's 164 less `commitSchema` and `Commit`, which are looked at by hand as Design 1 says.
+
 ## Closeout
 
 ## Retro
