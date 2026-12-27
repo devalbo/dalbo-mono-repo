@@ -54,10 +54,12 @@ const AT_ORIGIN = { [ref("refs/remotes/origin/main")]: printed(`${ORIGIN}\n`) };
 
 describe("commit-messages, what it reads", () => {
   it("reads the commits HEAD has and main hasn't", () => {
+    // Act, Assert
     expect(run()).toStrictEqual(judged(true, "commit-messages ✓: 2 read, each one line"));
   });
 
   it("keeps a message whole, blank lines and all", () => {
+    // Act, Assert
     expect(run({ [log(MAIN, HEAD)]: printed(`${HEAD}\nfix: a\n\nwhy\n\0`) })).toStrictEqual(
       judged(
         false,
@@ -69,14 +71,20 @@ describe("commit-messages, what it reads", () => {
   });
 
   it("on main, reads what origin/main hasn't", () => {
+    // Arrange
     const pushed = { [log(ORIGIN, MAIN)]: printed(`${MAIN}\nfix: straight on main\n\0`) };
+
+    // Act, Assert
     expect(run({ ...ON_MAIN, ...AT_ORIGIN, ...pushed })).toStrictEqual(
       judged(true, "commit-messages ✓: 1 read, each one line"),
     );
   });
 
   it("on main, reads none with no origin/main, or with all of it pushed", () => {
+    // Arrange
     const nothing = { [log(ORIGIN, MAIN)]: printed("") };
+
+    // Act, Assert
     expect(run({ ...ON_MAIN, [ref("refs/remotes/origin/main")]: NONE })).toStrictEqual(
       judged(true, READ_NONE),
     );
@@ -106,6 +114,7 @@ const unable = [
 
 describe("commit-messages, when git can't say", () => {
   it.each(unable)("never passes: %s", (_what, changed, why) => {
+    // Act, Assert
     expect(run(changed)).toStrictEqual({
       kind: "unable",
       why: `commit-messages: couldn't look: ${why}`,
@@ -113,6 +122,7 @@ describe("commit-messages, when git can't say", () => {
   });
 
   it("refuses a second root", () => {
+    // Act, Assert
     expect(commitMessagesRun(["a", "b"], () => () => NONE)).toStrictEqual({
       kind: "unable",
       why: USAGE,

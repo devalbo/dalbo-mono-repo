@@ -19,6 +19,7 @@ describe("a comment its tool obeys", () => {
     ["a whole file's, in capitals", "// @TS-NOCHECK", 1],
     ["a whole file's, after three slashes, with why", "/// @ts-nocheck: why", 1],
   ])("is found: %s", (_name, comment, many) => {
+    // Act, Assert
     expect(foundIn(`${comment}\nexport const a = 1;\n`)).toHaveLength(many);
   });
 });
@@ -35,6 +36,7 @@ describe("a comment its tool takes no notice of", () => {
     ["a whole file's, in a block", "/* @ts-nocheck */"],
     ["a whole file's, in a longer word", "// @ts-nochecked"],
   ])("isn't found: %s", (_name, comment) => {
+    // Act, Assert
     expect(foundIn(`${comment}\nexport const a = 1;\n`)).toEqual([]);
   });
 });
