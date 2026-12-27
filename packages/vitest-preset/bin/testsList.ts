@@ -1,7 +1,6 @@
-import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { kindsNoCheckRuns } from "#src/daily/devCheckFiles.ts";
+import { kindsNoCheckRuns } from "#src/daily/checksOf.ts";
 import { repoRootSchema } from "#src/daily/testsKept/testsKept.contract.ts";
 import {
   listedFromSchema,
@@ -25,9 +24,7 @@ const { values, positionals } = parseArgs({
 const ROOT = repoRootSchema.parse(
   resolve(positionals[0] ?? join(import.meta.dirname, "..", "..", "..")),
 );
-const kinds = values["no-check-runs"]
-  ? kindsNoCheckRuns(readFileSync(join(ROOT, "package.json"), "utf8"))
-  : null;
+const kinds = values["no-check-runs"] ? kindsNoCheckRuns() : null;
 
 const all = await listTests(ROOT, kinds);
 const faults = listingFaults(all);

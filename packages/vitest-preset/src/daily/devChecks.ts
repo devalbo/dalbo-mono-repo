@@ -1,82 +1,113 @@
+import { devCheckTypeSchema } from "./checkList.contract.ts";
+import type { CheckCommandWord } from "./checkWords.contract.ts";
+import { DAILY_KINDS, rowsOfKind, rowsRunBy } from "./checksOf.ts";
 import {
   type DevCheck,
-  DEV_CHECK_TYPES,
+  type DevCheckPlaces,
   type DevCheckProblem,
   type DevCheckProblems,
-  type DevCheckType,
-  devCheckTypeSchema,
-  makesWholeSchema,
+  listedCommandSchema,
+  scriptTextSchema,
 } from "./devCheck.contract.ts";
 
-/** The checks by name, and every way their list, the root's scripts and moon's files disagree (slice-038a, Design 2, 3 and 8). */
+/** Every way the list of checks, the root's scripts and moon's files disagree (slice-038a, Design 2, 3 and 8; slice-047a, Design 5). */
 
-/** A check named in our own code: a word that isn't in `DEV_CHECK_TYPES` doesn't compile. */
+/** A check named in our own code: a word that isn't in the list doesn't compile. */
 export const devCheck: DevCheck = (word) => devCheckTypeSchema.parse(word);
 
 type Names = Parameters<DevCheckProblems>[0];
-type Script = keyof Names["scripts"];
-type Found = Names["tasks"][number];
+type Name = Names["rows"][number]["name"];
 
-const CHECKS: readonly DevCheckType[] = DEV_CHECK_TYPES.map((word) => devCheck(word));
-/** The two that name every check, and which of the scenarios' each runs. */
+/** The two that run every check, and which of the scenarios' each has. */
 const FULL = [
-  { script: "check", other: "check:all", right: "scenarios", wrong: "scenarios-whole" },
-  { script: "check:all", other: "check", right: "scenarios-whole", wrong: "scenarios" },
+  { command: "check", other: "check:all", right: "scenarios", wrong: "scenarios-whole" },
+  { command: "check:all", other: "check", right: "scenarios-whole", wrong: "scenarios" },
 ] as const;
 
-const isCheck = (found: Found): boolean => devCheckTypeSchema.safeParse(found).success;
-const checksIn = (found: readonly Found[]): ReadonlySet<DevCheckType> =>
-  new Set(found.flatMap((one) => devCheckTypeSchema.safeParse(one).data ?? []));
+const BIN = "node packages/vitest-preset/bin";
+/** What each command is in package.json: started through `checkRun.ts`, so its run has a row. `check.ts` is told which of its two it is. */
+const COMMANDS: Names["scripts"] = {
+  check: scriptTextSchema.parse(`${BIN}/checkRun.ts check -- ${BIN}/check.ts check`),
+  "check:all": scriptTextSchema.parse(`${BIN}/checkRun.ts check:all -- ${BIN}/check.ts check:all`),
+  quick: scriptTextSchema.parse(`${BIN}/checkRun.ts quick -- ${BIN}/quick.ts`),
+  daily: scriptTextSchema.parse(`${BIN}/checkRun.ts daily -- ${BIN}/daily.ts`),
+};
 
-const wrongNames = ({ scripts, tasks }: Names): readonly DevCheckProblem[] => [
-  ...(
-    ["check", "check:all", "daily", "stress", "quick"] as const satisfies readonly Script[]
-  ).flatMap((script) =>
-    scripts[script]
-      .filter((found) => !isCheck(found))
-      .map((found) => ({ is: "script-names-no-check", script, found }) as const),
-  ),
-  ...[...new Set(tasks)]
-    .filter((found) => !isCheck(found))
-    .map((found) => ({ is: "task-not-listed", found }) as const),
-];
+const namesRunBy = (rows: Names["rows"], command: CheckCommandWord): readonly Name[] =>
+  rowsRunBy(rows, command).map(({ name }) => name);
+
+/** The rows by themselves. */
+const wrongRows = ({ rows }: Names): readonly DevCheckProblem[] => {
+  const names = rows.map(({ name }) => name);
+  return [
+    ...[...new Set(names.filter((name, at) => names.indexOf(name) !== at))].map(
+      (check) => ({ is: "named-twice", check }) as const,
+    ),
+    ...DAILY_KINDS.map((kind) => ({
+      is: "kind-not-in-one" as const,
+      kind,
+      checks: rowsOfKind(rows, kind).map(({ name }) => name),
+    })).filter(({ checks }) => checks.length !== 1),
+  ];
+};
+
+const wrongScripts = ({ rows, scripts, stress }: Names): readonly DevCheckProblem[] => {
+  const named = new Set(stress.map(String));
+  const said = namesRunBy(rows, "stress");
+  const listed = new Set(said.map(String));
+  return [
+    ...listedCommandSchema.options
+      .filter((command) => scripts[command] !== COMMANDS[command])
+      .map((command) => ({ is: "not-its-command", command }) as const),
+    ...stress
+      .filter((found) => !listed.has(found))
+      .map((found) => ({ is: "stress-names-another", found }) as const),
+    ...said
+      .filter((check) => !named.has(check))
+      .map((check) => ({ is: "never-run", check }) as const),
+  ];
+};
+
+/** The packages each check runs in, by its name, whatever brand that has. */
+export const placesOf = (places: DevCheckPlaces) => new Map(Object.entries(places));
 
 /** A check that runs nowhere is said by where each runs and not by its name, as a moon file may still have that. */
-const lost = ({ scripts, placesNow }: Names): readonly DevCheckProblem[] => {
-  const run = checksIn(Object.values(scripts).flat());
+const wrongTasks = ({ rows, tasks, placesNow }: Names): readonly DevCheckProblem[] => {
+  const listed = new Set(rows.map(({ name }) => String(name)));
+  const now = placesOf(placesNow);
   return [
-    ...DEV_CHECK_TYPES.filter((word) => placesNow[word] === undefined).map(
-      (word) => ({ is: "no-task", check: devCheck(word) }) as const,
-    ),
-    ...CHECKS.filter((check) => !run.has(check)).map(
-      (check) => ({ is: "never-run", check }) as const,
-    ),
+    ...[...new Set(tasks)]
+      .filter((found) => !listed.has(found))
+      .map((found) => ({ is: "task-not-listed", found }) as const),
+    ...rows
+      .filter(({ name }) => !now.has(name))
+      .map(({ name }) => ({ is: "no-task", check: name }) as const),
   ];
 };
 
 /** What's wrong between `check` and `check:all`, which run the same but for the scenarios' own. */
-const apart = ({ scripts }: Names): readonly DevCheckProblem[] =>
-  FULL.flatMap(({ script, other, right, wrong }) => {
-    const own = checksIn(scripts[script]);
-    const others = checksIn(scripts[other]);
+const apart = ({ rows }: Names): readonly DevCheckProblem[] =>
+  FULL.flatMap(({ command, other, right, wrong }) => {
+    const own = namesRunBy(rows, command);
+    const others = namesRunBy(rows, other);
+    const has = new Set(own.map(String));
+    const scenarios = new Set([right, wrong].map(String));
     return [
-      ...(own.has(devCheck(wrong))
-        ? [{ is: "wrong-scenarios", script, found: wrong } as const]
-        : []),
-      ...(own.has(devCheck(wrong)) || own.has(devCheck(right))
+      ...(has.has(wrong) ? [{ is: "wrong-scenarios", command, found: wrong } as const] : []),
+      ...(has.has(wrong) || has.has(right)
         ? []
-        : [{ is: "wrong-scenarios", script, found: null } as const]),
-      ...[...own]
-        .filter((check) => check !== right && check !== wrong && !others.has(check))
-        .map((check) => ({ is: "in-one-alone", script, check }) as const),
+        : [{ is: "wrong-scenarios", command, found: null } as const]),
+      ...own
+        .filter((check) => !scenarios.has(check) && !others.includes(check))
+        .map((check) => ({ is: "in-one-alone", command, check }) as const),
     ];
   });
 
-const moved = ({ placesNow, placesKept }: Names): readonly DevCheckProblem[] =>
-  DEV_CHECK_TYPES.flatMap((word) => {
-    const now = placesNow[word] ?? [];
-    const kept = placesKept[word] ?? [];
-    const check = devCheck(word);
+const moved = ({ rows, placesNow, placesKept }: Names): readonly DevCheckProblem[] => {
+  const [whereNow, whereKept] = [placesOf(placesNow), placesOf(placesKept)];
+  return rows.flatMap(({ name: check }) => {
+    const now = whereNow.get(check) ?? [];
+    const kept = whereKept.get(check) ?? [];
     return [
       ...kept
         .filter((one) => !now.includes(one))
@@ -86,17 +117,13 @@ const moved = ({ placesNow, placesKept }: Names): readonly DevCheckProblem[] =>
         .map((one) => ({ is: "runs-elsewhere", check, in: one, now: "new" }) as const),
     ];
   });
-
-export const devCheckProblems: DevCheckProblems = (names) => {
-  const words = names.allScript.split(/\s+/u);
-  return [
-    ...wrongNames(names),
-    ...lost(names),
-    ...apart(names),
-    ...makesWholeSchema.options
-      .filter((without) => !words.includes(without))
-      .map((without) => ({ is: "all-without", without }) as const),
-    ...moved(names),
-    ...names.otherMoonScripts.map((script) => ({ is: "script-not-looked-at", script }) as const),
-  ];
 };
+
+export const devCheckProblems: DevCheckProblems = (names) => [
+  ...wrongRows(names),
+  ...wrongScripts(names),
+  ...wrongTasks(names),
+  ...apart(names),
+  ...moved(names),
+  ...names.otherMoonScripts.map((script) => ({ is: "script-not-looked-at", script }) as const),
+];

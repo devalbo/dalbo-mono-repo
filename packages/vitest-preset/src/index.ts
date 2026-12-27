@@ -56,7 +56,9 @@ export type {
 export { withWorkers } from "./pool/withWorkers.ts";
 export { COVERAGE_FOLDER, testKindSchema, testReportOf } from "./reports.ts";
 export type { TestKind } from "./reports.ts";
-export { configFileSchema, DAILY_KINDS, DAILY_TASKS, kindOfConfig } from "./daily/kinds.ts";
+export { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
+export { checksOf } from "#src/daily/checksOf.ts";
+export { configFileSchema, kindOfConfig } from "./daily/kinds.ts";
 export { APPROVALS_FILE, approvalsIn, approvalsSchema, checkExclusions } from "./exclusions.ts";
 export type { Approval, ExclusionsReport } from "./exclusions.ts";
 export {

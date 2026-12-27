@@ -2,6 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { dirname, join, matchesGlob } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
+import { checkCommandSchema, checksOf } from "dalbo-vitest-preset";
 import { z } from "zod";
 
 /**
@@ -27,16 +28,8 @@ const configSchema = z.object({
 });
 
 const textOf = (file: FilePath) => fileTextSchema.parse(readFileSync(join(ROOT, file), "utf8"));
-/** The tasks `pnpm check` names, from the root's package.json, after the `checkRun.ts` it goes through (slice-031h2). */
-const CHECKED = new Set(
-  [
-    ...(
-      /"check": "(?:[^"]* -- )?moon run (?<tasks>[^"]*)"/u.exec(
-        textOf(filePathSchema.parse("package.json")),
-      )?.groups?.["tasks"] ?? ""
-    ).matchAll(/:(?<name>[\w-]+)/gu),
-  ].map(({ groups }) => groups?.["name"] ?? ""),
-);
+/** The tasks `pnpm check` runs, by the one list of the checks (slice-047a). */
+const CHECKED = new Set(checksOf(checkCommandSchema.parse("check")).map(String));
 
 /** Each task in a file that runs Vitest and `pnpm check` runs, by the config it names. */
 const configsIn = (text: FileText) =>

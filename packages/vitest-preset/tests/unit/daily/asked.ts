@@ -1,19 +1,23 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import type { DevCheckProblem } from "../../../src/daily/devCheck.contract.ts";
-import { devCheckNamesIn } from "../../../src/daily/devCheckFiles.ts";
-import { devCheckProblems } from "../../../src/daily/devChecks.ts";
+import { CHECK_LIST } from "#src/daily/checkList.contract.ts";
+import type { CheckRow } from "#src/daily/checkWords.contract.ts";
+import { type CheckRows, CHECK_ROWS, checkRowsSchema } from "#src/daily/checksOf.ts";
+import { type DevCheckFiles, devCheckNamesIn } from "#src/daily/devCheckFiles.ts";
+import type { DevCheckProblem, scriptTextSchema } from "#src/daily/devCheck.contract.ts";
+import { devCheckProblems } from "#src/daily/devChecks.ts";
 
 /**
- * This repo's own scripts, moon files and `dev-checks.json`, as text by path, for a case to change one of them
- * (slice-038a). What reads them and what judges them are asked together, since a rename is seen only by both.
+ * This repo's own scripts, moon files and `dev-checks.json`, as text by path, and its list of checks, for a case to change one
+ * of them (slice-038a, slice-047a). What reads them and what judges them are asked together, since a rename is seen only by both.
  */
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
-export type Files = Readonly<Record<string, string>>;
+/** A file's path or a piece of its text, as a case writes it. */
+export type Written = z.input<typeof scriptTextSchema>;
 
-export const OURS: Files = Object.fromEntries(
+export const OURS: DevCheckFiles = Object.fromEntries(
   globSync(
     [
       "package.json",
@@ -28,7 +32,12 @@ export const OURS: Files = Object.fromEntries(
 );
 
 /** Our files with every `from` in one of them made `to`; a change that changes nothing is a fault of the case. */
-export const changed = (file: string, from: string, to: string, files: Files = OURS): Files => {
+export const changed = (
+  file: Written,
+  from: Written,
+  to: Written,
+  files: DevCheckFiles = OURS,
+): DevCheckFiles => {
   const text = files[file];
   if (text?.includes(from) !== true) throw new Error(`${file} hasn't "${from}"`);
   return { ...files, [file]: text.replaceAll(from, to) };
@@ -38,20 +47,25 @@ const packageSchema = z.object({ scripts: z.record(z.string(), z.string()) });
 
 /** One of the root's scripts written anew. */
 export const scripted = (
-  name: string,
-  text: (was: string) => string,
-  files: Files = OURS,
-): Files => {
+  name: Written,
+  text: (was: Written) => Written,
+  files: DevCheckFiles = OURS,
+): DevCheckFiles => {
   const { scripts } = packageSchema.parse(JSON.parse(files["package.json"] ?? ""));
   const written = { scripts: { ...scripts, [name]: text(scripts[name] ?? "") } };
   return { ...files, "package.json": JSON.stringify(written) };
 };
 
-export const problemsIn = (files: Files): readonly DevCheckProblem[] =>
-  devCheckProblems(devCheckNamesIn(files));
+type Name = (typeof CHECK_LIST)[number]["name"];
+/** The list with one row's `runs` as given, or its name. */
+export const rowsWith = (name: Name, change: Partial<Pick<CheckRow, "name" | "runs">>): CheckRows =>
+  checkRowsSchema.parse(CHECK_LIST.map((row) => (row.name === name ? { ...row, ...change } : row)));
+
+export const problemsIn = (files: DevCheckFiles, rows = CHECK_ROWS): readonly DevCheckProblem[] =>
+  devCheckProblems({ ...devCheckNamesIn(files), rows });
 
 /** Each problem in a line, in order of its words, so a case says all there are and nothing of their order. */
-export const saidOf = (files: Files): readonly string[] =>
-  problemsIn(files)
+export const saidOf = (files: DevCheckFiles, rows = CHECK_ROWS) =>
+  problemsIn(files, rows)
     .map(({ is, ...rest }) => [is, ...Object.values(rest).map(String)].join(" "))
     .toSorted();

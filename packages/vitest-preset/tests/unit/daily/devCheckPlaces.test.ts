@@ -1,18 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { changed, type Files, OURS, saidOf } from "./asked.ts";
+import type { DevCheckFiles } from "#src/daily/devCheckFiles.ts";
+import { changed, OURS, saidOf } from "./asked.ts";
 
 /** DEVCHECK-05 (slice-038a): a package that loses a check, by its tag or its task, or gains one, is found by both names. */
 
 const DALBO = "packages/dalbo/moon.yml";
 const FACTS = "packages/facts/moon.yml";
-const without = (gone: typeof DALBO | typeof FACTS | "dev-checks.json"): Files =>
+const without = (gone: typeof DALBO | typeof FACTS | "dev-checks.json"): DevCheckFiles =>
   Object.fromEntries(Object.entries(OURS).filter(([file]) => file !== gone));
 
 const keptSchema = z.record(z.string(), z.array(z.string()));
-const keptIn = (files: Files) => keptSchema.parse(JSON.parse(files["dev-checks.json"] ?? ""));
+const keptIn = (files: DevCheckFiles) =>
+  keptSchema.parse(JSON.parse(files["dev-checks.json"] ?? ""));
 /** Our files, with dev-checks.json written anew. */
-const kept = (anew: (was: ReturnType<typeof keptIn>) => ReturnType<typeof keptIn>): Files => ({
+const kept = (
+  anew: (was: ReturnType<typeof keptIn>) => ReturnType<typeof keptIn>,
+): DevCheckFiles => ({
   ...OURS,
   "dev-checks.json": JSON.stringify(anew(keptIn(OURS))),
 });
@@ -162,7 +166,7 @@ describe("a package that loses a check in a form of moon's that's seldom written
 });
 
 /** What a file says, or that it's refused: either is a check not lost unseen. */
-const saidOrRefused = (files: Files) => {
+const saidOrRefused = (files: DevCheckFiles) => {
   try {
     return saidOf(files);
   } catch {

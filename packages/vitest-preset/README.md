@@ -91,11 +91,18 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
 - **A tag can stop a test:** `blocked-by:` anything and `test-phase:by-hand` never run, and `test-phase:daily+` and
   `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `quick`,
   `whole`, or `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
-- **The checks are one list,** `DEV_CHECK_TYPES` (`src/daily/devCheck.contract.ts`): in code a check is named by
-  `devCheck("coverage")`, and a word that isn't in the list doesn't compile. `dev-checks.json` at the root is where each
-  runs, by moon's files, written by `pnpm dev-checks:write`: a package gone from a check is a line in its
-  diff. A package's task that only adds inputs to a shared one doesn't count, as moon runs nothing for it once the tag is
-  lost, and passes (slice-038a).
+- **The checks are one list,** `CHECK_LIST` (`src/daily/checkList.contract.ts`, slice-047a): a row each, with what it's for,
+  what's under review, what its result is held to, and which of `check`, `check:all`, `quick`, `daily` and `stress` run it. The
+  commands read it, so none has names of its own but `stress`. `THOROUGHNESS`, beside it, says what each command can still miss.
+  - **To add a check:** its row there, its task in moon's files, then `pnpm dev-checks:write`. A row that doesn't say when it runs
+    doesn't compile, and one with no task, or a task with no row, fails a test by its name.
+  - **In code a check is named by `devCheck("coverage")`,** and a word that isn't in the list doesn't compile.
+  - **`dev-checks.json` at the root is where each runs,** by moon's files: a package gone from a check is a line in its diff. A
+    package's task that only adds inputs to a shared one doesn't count, as moon runs nothing for it once the tag is lost, and
+    passes (slice-038a).
+- **`pnpm check` and `pnpm check:all` are `bin/check.ts`,** which has moon run what the list says; what's typed after goes on to moon.
+  `check:all` runs every task again, but `pnpm check:all --cached` takes what already passed from the cache, and its run is kept as
+  `check:all:cached`. A stop, a Ctrl-C or a closed terminal goes to moon and all it started, and the command waits till they've gone.
 - **`pnpm quick` is what a change is likeliest to break** (`bin/quick.ts`, slice-031g): every static check, the unit tests of the packages
   changed since `main`, one ordinary scenario for each command, and each edited test by itself. **What uses a changed package is tested
   only where its contract changed:** its types, what its entry exports by value, its `shared-test/` and its migrations. That's in moon's graph,
@@ -105,9 +112,8 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   - **A command has one scenario tagged `@test-phase:quick+`,** its ordinary use, and one that writes reads back what it wrote. `test-tags`
     refuses a command with none, or with two.
   - Its runs are kept in `.check/numbers/quick-runs.jsonl`, for how long it usually takes, and moon's whole output in `quick.log` beside it.
-- **The daily's kinds are one list,** `DAILY_KINDS`, each with its moon task in `DAILY_TASKS` (`src/daily/kinds.ts`): a kind
-  joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
-  whose kind isn't there fails a test. **The kinds no check runs, the stress cases today, are loaded by `pnpm check`'s `tests-load`** and
+- **The daily's kinds are the list's too:** the row that runs a kind says `{ daily: "<kind>" }`, and each kind is in one row. `pnpm daily`
+  (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) read them, and a package's config whose kind isn't there fails a test. **The kinds no check runs, the stress cases today, are loaded by `pnpm check`'s `tests-load`** and
   none is run (`bin/testsList.ts --no-check-runs`, slice-047c), so one that can't load fails there and not at the next daily.
 - **No test goes without a word** (slice-047f). Two commands compare the tests there were with those there are, by one rule,
   `src/daily/testsKept/`: what's gone, moved, added, and weaker, which is at another level, run by fewer runs, or of another `store-setup`.

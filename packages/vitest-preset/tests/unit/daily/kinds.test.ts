@@ -1,14 +1,17 @@
 import { globSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DAILY_KINDS, configFileSchema, kindOfConfig } from "../../../src/daily/kinds.ts";
+import type { z } from "zod";
+import { DAILY_KINDS } from "#src/daily/checksOf.ts";
+import { configFileSchema, kindOfConfig } from "#src/daily/kinds.ts";
 
 /** DAILY-03 (slice-031e): a kind of test a package has is one a daily runs. */
 
 const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..");
-const kindOf = (file: string) => kindOfConfig(configFileSchema.parse(file));
-const DAILY = new Set<string>(DAILY_KINDS);
-const notDaily = (files: readonly string[]) => files.filter((file) => !DAILY.has(kindOf(file)));
+type File = z.input<typeof configFileSchema>;
+const kindOf = (file: File) => kindOfConfig(configFileSchema.parse(file));
+const DAILY = new Set(DAILY_KINDS.map(String));
+const notDaily = (files: readonly File[]) => files.filter((file) => !DAILY.has(kindOf(file)));
 
 describe("the kinds a daily runs", () => {
   it("has every package's", () => {

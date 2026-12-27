@@ -1,4 +1,4 @@
-import { DAILY_KINDS } from "#src/daily/kinds.ts";
+import { DAILY_KINDS } from "#src/daily/checksOf.ts";
 import { testKindSchema } from "#src/reports.ts";
 import { typeByFolder } from "#src/tags/places.ts";
 import { testFileSchema } from "#src/tags/tags.contract.ts";
