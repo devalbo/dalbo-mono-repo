@@ -310,12 +310,12 @@ From the repo's root: `pnpm dalbo <command>`.
   (slice-033b; `packages/store-json/src/pages/pagesShared.ts`): the logs are read under it, the pages made and compared
   without it, and those to write are written a turn at a time, a folder's pages a turn, the lock let go between
   turns. Each turn first compares the logs' text with what the pages were made from, and makes them again if
-  another dalbo has written. A render killed partway leaves whole pages; run it again for the rest.
+  another dalbo has written. Each turn takes the pages' lock first, then the store's, and lets both go (slice-033c). A render killed partway leaves whole pages; run it again for the rest.
 
   **`records checkpoint --subject <line> [PATH...]`** (slice-033b) commits the store whole on `records`, other
   dalbos held off while its files are staged: the logs, the pages, and `by-hand.md`, always; any other document
-  only by its path, a file or a folder. It renders what's stale first (`dalbo: pages rendered again: <N>`), stages
-  under the lock, and commits once it's let go (`dalbo: committed <hash> on records, files <N>: <line>`). The
+  only by its path, a file or a folder. It renders what's stale first, and what a write has left (`dalbo: pages rendered again: <N>`), stages
+  under both locks, and commits once it's let go (`dalbo: committed <hash> on records, files <N>: <line>`). The
   journal, `pages-stale.jsonl`, `pages-to-write/` and a half-written `.writing` file are never staged, and a page kept by hand only
   when it's named itself. Refused, nothing committed: `NOT_ON_RECORDS`, `CHECKPOINT_MERGING`, `CHECKPOINT_STAGED`,
   `PATH_NOT_CHANGED`, `CHECKPOINT_NOTHING`, `CHECKPOINT_CHANGED`, `GIT_BUSY`, `COMMIT_REFUSED` with the hook's
