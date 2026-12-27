@@ -29,6 +29,8 @@ export const AGENT_A: Agent = agentSchema.parse("agent-a");
 export const AGENT_B: Agent = agentSchema.parse("agent-b");
 const STORE = `${JSON_ROOT}/store/`;
 const LEFT = `${STORE}pages-to-write/`;
+/** The store's files, by their places. */
+export const FILES: Readonly<ReturnType<typeof jsonFilesAt>> = jsonFilesAt(JSON_ROOT);
 
 type Fact = FactOf<DalboFacts>;
 /** What a write is given. */
@@ -49,7 +51,7 @@ export interface Disk {
 /** Every row in the logs, a stopped write's journal not replayed. */
 const rowsIn = async ({ files }: Disk) => {
   const copy = memoryFileOps(new Map(files.entries()));
-  const { rows } = await readingAll(copy.ops, jsonFilesAt(JSON_ROOT), FACTS, null)();
+  const { rows } = await readingAll(copy.ops, FILES, FACTS, null)();
   return rows.map(({ type, stored }) => ({ type, ...stored }));
 };
 

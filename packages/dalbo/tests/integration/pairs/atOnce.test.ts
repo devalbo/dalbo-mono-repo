@@ -10,6 +10,7 @@ import { factTypeNameSchema, type FilePath } from "dalbo-facts";
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import type { CommitMade } from "#tests/helpers/git/gitByHand.ts";
 import type { RealRun } from "#tests/helpers/realDalbo.ts";
 
 /**
@@ -29,6 +30,7 @@ const pageAtItsEnd = async (root: FilePath, ran: Promise<RealRun>) => {
 };
 
 const LABELLED = factTypeNameSchema.parse("rowLabelled");
+const CHECKPOINT: Words = ["records", "checkpoint", "--subject", "slice-001 records: at once"];
 const BUILDING: Words = ["slice", "set", "slice-001", "--state", "building"];
 
 describe("five slices added at once, beside a render of every page", () => {
@@ -52,6 +54,40 @@ describe("five slices added at once, beside a render of every page", () => {
       })),
     );
     expect(rendered).toMatchObject({ code: 0 });
+    await expectPagesRight(store);
+  });
+});
+
+/** The slices a commit's slice log has added, and those it has a page of. */
+const slicesIn = ({ files }: CommitMade) => {
+  const texts = [...files].filter(([path]) => path.endsWith(".log.jsonl")).map(([, text]) => text);
+  const added = texts.join("\n").matchAll(/"sliceId":"(?<slice>slice-\d+)"/gu);
+  const paged = [...files.keys()].flatMap(
+    (path) => /slices\/(?<slice>slice-\d+)\/slice\.md$/u.exec(path)?.[1] ?? [],
+  );
+  return { added: new Set([...added].map(([, slice]) => slice)), paged: new Set(paged) };
+};
+
+describe("checkpoints made while slices are added", () => {
+  it("have each slice's row and its page, or neither; and every page is right after", async () => {
+    // Arrange
+    const store = await opened();
+    await store.run("cl-a", "slice", "add", "--name", "first");
+
+    // Act
+    const adding = FIVE.map((name) => store.run(name, "slice", "add", "--name", name));
+    const first = await store.run("cl-r", ...CHECKPOINT);
+    const second = await store.run("cl-r", ...CHECKPOINT);
+    const added = await Promise.all(adding);
+    const last = await store.run("cl-r", ...CHECKPOINT);
+    const commits = await store.git.commits();
+    const made = commits.map((commit) => slicesIn(commit));
+
+    // Assert
+    expect([first, second, last].map(({ stderr }) => stderr)).toStrictEqual(["", "", ""]);
+    expect(added.map(({ code }) => code)).toStrictEqual([0, 0, 0, 0, 0]);
+    expect(made.length).toBeGreaterThan(0);
+    for (const each of made) expect(each.paged).toStrictEqual(each.added);
     await expectPagesRight(store);
   });
 });

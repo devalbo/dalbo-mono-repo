@@ -2,7 +2,9 @@ import { dalbo, freshWorkspace, type RealRun } from "#tests/helpers/realDalbo.ts
 import { type FactTypeName, type FilePath, filePathSchema } from "dalbo-facts";
 import { readdir, readFile } from "node:fs/promises";
 import { expect } from "vitest";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
+import type { GitByHand } from "#tests/helpers/git/gitByHand.ts";
+import { standInRepo } from "#tests/helpers/git/standIn/standInRepo.ts";
 
 /** One JSON store with its pages, and real dalbos run on it at once (slice-033c). */
 
@@ -14,17 +16,22 @@ type Texts = readonly Word[];
 export const FIVE: readonly Word[] = ["one", "two", "three", "four", "five"];
 
 export interface Opened {
+  /** Its git, the stand-in, by hand. */
+  readonly git: GitByHand;
   readonly root: FilePath;
   readonly run: (by: Word, ...words: Words) => Promise<RealRun>;
 }
 
-/** A workspace whose JSON store and pages are in `records`, and what runs dalbo there. */
+/** A workspace whose JSON store and pages are in `records`, git stood in, and what runs dalbo there. */
 export const opened = async (): Promise<Opened> => {
   const workspace = await freshWorkspace();
-  const run: Opened["run"] = (by, ...words) => dalbo(workspace, words, { DALBO_AUTHOR: by });
+  const git = await standInRepo(workspace);
+  const { PATH: before = "" } = process.env;
+  const PATH = `${git.path}${delimiter}${before}`;
+  const run: Opened["run"] = (by, ...words) => dalbo(workspace, words, { DALBO_AUTHOR: by, PATH });
   const init = await run("devalbo", "init", "--store", "jsonl-fs", "--root", "records");
   expect(init).toMatchObject({ code: 0 });
-  return { run, root: filePathSchema.parse(join(workspace, "records")) };
+  return { run, git: git.git, root: filePathSchema.parse(join(workspace, "records")) };
 };
 
 /** How many rows of a type there are, by the logs themselves. */
