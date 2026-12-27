@@ -5,10 +5,10 @@ import { carrying, fileAt, textOf } from "../../helpers/tagged.ts";
 /** A TypeScript file's tags, read from its text (slice-031f, TAG-03). */
 
 const FILE = fileAt("packages/a/tests/unit/a.test.ts");
-const read = (...lines: readonly string[]) => taggedInTypeScript(FILE, textOf(...lines));
+const read = (...lines: Parameters<typeof textOf>) => taggedInTypeScript(FILE, textOf(...lines));
 const found = (
   tagged: readonly ReturnType<typeof carrying>[],
-  notRead: readonly number[] = [],
+  notRead: Parameters<typeof carrying>[3] = [],
 ) => ({
   is: "read",
   tagged: tagged.map((one) => ({ file: FILE, ...one })),

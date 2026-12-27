@@ -9,7 +9,7 @@ const read = (parse: Parameters<typeof taggedInFeature>[2]) =>
   taggedInFeature(FILE, textOf("Feature: a"), parse);
 
 /** What's read of one thing, its tags all on the line above it. */
-const said = (one: ReturnType<typeof carrying>, tagLine: number) => ({
+const said = (one: ReturnType<typeof carrying>, tagLine: Parameters<typeof carrying>[1]) => ({
   file: FILE,
   ...one,
   tags: one.tags.map(({ tag }) => ({ tag, line: tagLine })),
