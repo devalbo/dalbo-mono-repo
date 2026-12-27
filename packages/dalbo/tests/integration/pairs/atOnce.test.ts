@@ -1,9 +1,16 @@
-import { dalbo, freshWorkspace, type RealRun } from "#tests/helpers/realDalbo.ts";
+import {
+  countIn,
+  expectPagesRight,
+  FIVE,
+  opened,
+  type Words,
+} from "#tests/helpers/across/atOnce.ts";
 import { describe, expect, it, vi } from "vitest";
-import { type FactTypeName, factTypeNameSchema, type FilePath, filePathSchema } from "dalbo-facts";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { factTypeNameSchema, type FilePath } from "dalbo-facts";
+import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import type { RealRun } from "#tests/helpers/realDalbo.ts";
 
 /**
  * Real dalbos at once on one store, each reading with no lock and deciding under it (slice-033c, Designs 2 and 13a): whatever order they
@@ -13,48 +20,12 @@ import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 // Each case starts some ten dalbos.
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
-type Words = Parameters<typeof dalbo>[1];
-type Word = Words[number];
-
-/** As many at once as a repo has clankers; more would try the machine's speed, which is for the stress cases. */
-const FIVE: readonly Word[] = ["one", "two", "three", "four", "five"];
-
-interface Opened {
-  readonly root: FilePath;
-  readonly run: (by: Word, ...words: Words) => Promise<RealRun>;
-}
-
-/** A workspace whose JSON store and pages are in `records`, and what runs dalbo there. */
-const opened = async (): Promise<Opened> => {
-  const workspace = await freshWorkspace();
-  const run: Opened["run"] = (by, ...words) => dalbo(workspace, words, { DALBO_AUTHOR: by });
-  const init = await run("devalbo", "init", "--store", "jsonl-fs", "--root", "records");
-  expect(init).toMatchObject({ code: 0 });
-  return { run, root: filePathSchema.parse(join(workspace, "records")) };
-};
-
-/** How many rows of a type there are, by the logs themselves. */
-const countIn = async (root: FilePath, type: FactTypeName) => {
-  const files = await readdir(join(root, "store"), { recursive: true });
-  const logs = files.filter((file) => file.endsWith(".log.jsonl"));
-  const texts = await Promise.all(logs.map((log) => readFile(join(root, "store", log), "utf8")));
-  return texts.join("").split(`"type":"${type}"`).length - 1;
-};
-
 /** What ended, and how long its page was at that moment: nothing, and it wasn't there. */
 const pageAtItsEnd = async (root: FilePath, ran: Promise<RealRun>) => {
   const { code, stdout } = await ran;
   const [slice = "no slice said"] = /slice-\d+/u.exec(stdout) ?? [];
   const { size } = await stat(join(root, "slices", slice, "slice.md"));
   return { code, slice, isThere: size > 0 };
-};
-
-/** That every page is as the rows make it, and nothing is left to be paged. */
-const expectPagesRight = async ({ run, root }: Opened): Promise<void> => {
-  const checked = await run("cl-a", "pages", "render", "--check");
-  const files = await readdir(join(root, "store"), { recursive: true });
-  expect(checked).toMatchObject({ code: 0 });
-  expect(files.filter((file) => /pages-to-write.|pages-stale/u.test(file))).toStrictEqual([]);
 };
 
 const LABELLED = factTypeNameSchema.parse("rowLabelled");
