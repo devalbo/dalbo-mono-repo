@@ -34,6 +34,7 @@ describe("a changed file's package", () => {
     ["none, a file at the root", "package.json", undefined],
     ["none, a package's settings", "packages/dalbo/moon.yml", undefined],
   ])("is %s: %s", (_which, path, folder) => {
+    // Act, Assert
     expect(ownerIn(tasks)(changedPathSchema.parse(path))).toBe(folder);
   });
 });
@@ -45,11 +46,13 @@ const known = (path: unknown) =>
 
 describe("code with no test known", () => {
   it("is a bin that no test names, or any in a package with no unit tests", () => {
+    // Act, Assert
     expect(known("packages/dalbo/bin/other.ts")).toBe(true);
     expect(known("packages/store-tests/src/a.ts")).toBe(true);
   });
 
   it("isn't src, a bin that's named, or what isn't code", () => {
+    // Act, Assert
     expect(known("packages/dalbo/src/a.ts")).toBe(false);
     expect(known("packages/dalbo/bin/dalbo.ts")).toBe(false);
     expect(known("packages/store-tests/tests/integration/a.test.ts")).toBe(false);

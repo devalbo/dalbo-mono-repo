@@ -19,10 +19,12 @@ describe("a run of the whole suite", () => {
     { args: ["run", "--shard=1/2"], whole: false },
     { args: QUICK, whole: false },
   ])("is $whole of $args", ({ args, whole }) => {
+    // Act, Assert
     expect(isWhole("scenarios", args)).toBe(whole);
   });
 
   it("is `scenarios-quick`'s own, by its project and tag, and not one file of them", () => {
+    // Act, Assert
     expect(isWhole("scenarios-quick", QUICK)).toBe(true);
     expect(isWhole("scenarios-quick", [...QUICK, "tx.feature"])).toBe(false);
   });

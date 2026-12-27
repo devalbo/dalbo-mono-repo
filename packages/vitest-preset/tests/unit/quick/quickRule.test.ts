@@ -85,6 +85,7 @@ const timeout = (CHANGES.length + 2) * MOON_START_MS;
 
 describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
   it("test a package's users when its contract changed, and not when its internals did", async () => {
+    // Act, Assert
     expect(await wrongUnder(QUICK)).toEqual([]);
   });
 
@@ -97,15 +98,21 @@ describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
     ],
     ["users waiting by the whole hash", /cacheStrategy: "outputs"/gu, 'cacheStrategy: "hash"'],
   ])("are found wrong with %s", async (_slip, from, to) => {
+    // Act
     const wrong = await wrongUnder(slipped(from, shownWords(to)));
+
+    // Assert
     expect(wrong).not.toEqual([]);
     // Wrong by the slip, and not for moon having run nothing at all.
     expect(wrong.join("\n")).not.toContain("first:");
   });
 
   it("are found wrong with every package's code an input of dalbo's", async () => {
+    // Arrange
     const [before = "", after = ""] = DALBOS.split("  quick-unit:\n    inputs: [\n");
     const added = `${before}  quick-unit:\n    inputs: [\n        "${EVERY_SRC}",\n${after}`;
+
+    // Act, Assert
     expect(await wrongUnder(QUICK, tasksTextSchema.parse(added))).toEqual([
       "packages/store-sqlite/src/inside.ts: dalbo store-sqlite",
     ]);
@@ -145,6 +152,7 @@ const withImports = (files: readonly OurFile[]): readonly OurFile[] => {
 
 describe("the quick tasks' inputs", () => {
   it("are, for quick-unit, all of coverage's own, but which run it is", () => {
+    // Arrange
     const groups = new Map<unknown, unknown>([
       ["@group(sources)", "src/**/*"],
       ["@group(tests)", "tests/**/*"],
@@ -152,14 +160,19 @@ describe("the quick tasks' inputs", () => {
     const wanted = inputsOf(read(ourFileSchema.parse(".moon/tasks/checks.yml")), "coverage")
       .filter((input) => String(input) !== "$DALBO_TEST_RUN")
       .map((input) => groups.get(input) ?? input);
+
+    // Assert
     expect(wanted.length).toBeGreaterThan(5);
     expect(inputsOf(QUICK, "quick-unit")).toEqual(expect.arrayContaining(wanted));
   });
 
   it("are, for quick-unit, all that a package adds to coverage's, but every package's code", () => {
+    // Arrange
     const adding = globSync("packages/*/moon.yml", { cwd: ROOT })
       .map((path) => ourFileSchema.parse(path))
       .filter((path) => inputsOf(read(path), "coverage").length > 0);
+
+    // Assert
     expect(adding.length).toBeGreaterThan(1);
     for (const path of adding) {
       const wanted = inputsOf(read(path), "coverage");
@@ -168,12 +181,17 @@ describe("the quick tasks' inputs", () => {
       expect([path, inputsOf(read(path), "quick-unit")]).toEqual([path, left]);
     }
   });
+});
 
+describe("the quick tasks' inputs, for contract", () => {
   it("have, for contract, the script it runs and all that imports: mended, it writes every fingerprint again", () => {
+    // Arrange
     // By its path from a package, as moon runs it: a whole one is in the hash, and no other worktree would take its pass.
     const scripts = [
       ...taskIn(QUICK, "contract").matchAll(/^ {4}script: "node (\.\.\/[\w./-]+)"$/gmu),
     ].map(([, script = ""]) => ourFileSchema.parse(join("packages", "any", script)));
+
+    // Assert
     expect(scripts.length).toBeGreaterThan(0);
     expect(withImports(scripts)).toContain("packages/vitest-preset/src/tags/kinds.contract.ts");
     const inputs = inputsOf(QUICK, "contract").map((input) => input.replace(/^\//u, ""));

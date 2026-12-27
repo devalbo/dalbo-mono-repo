@@ -20,6 +20,7 @@ const failing = (error: Error) => () => {
 
 describe("a feature's tags", () => {
   it("are read on it, a rule, a scenario and its examples, each with what it's under", () => {
+    // Act, Assert
     expect(read(parseTo(FEATURE))).toEqual({
       is: "read",
       tagged: [
@@ -35,11 +36,15 @@ describe("a feature's tags", () => {
   });
 
   it("are none in a file with no feature", () => {
+    // Act, Assert
     expect(read(parseTo())).toEqual({ is: "read", tagged: [], notRead: [] });
   });
 
   it("aren't read where it doesn't parse, and the line is said where the parser says it", () => {
+    // Arrange
     const located = Object.assign(new Error("(3:1)"), { errors: [{ location: { line: 3 } }] });
+
+    // Act, Assert
     expect(read(failing(located))).toEqual({ is: "does-not-parse", line: 3 });
     expect(read(failing(new Error("no")))).toEqual({ is: "does-not-parse", line: null });
   });

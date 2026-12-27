@@ -37,11 +37,15 @@ describe("one tag, wrong by itself", () => {
     [SHARED, "test-type:unit", "TYPE_IN_SHARED_TEST"],
     [UNIT, "command:sliks-rx", "COMMAND_NOT_KNOWN"],
   ])("%s, %s: %s", (file, tag, code) => {
+    // Act, Assert
     expect(faultsIn({ [file]: test(tag) })).toEqual([`${file}:1 ${code} ${tag}`]);
   });
 
   it("is an ID in a feature not of a feature's form, whatever type it's tagged", () => {
+    // Arrange
     const tagged = inFeature("test-type:e2e", "test-id:E-SLICE");
+
+    // Act, Assert
     expect(faultsIn({ [FEATURE]: tagged })).toEqual([
       `${FEATURE}:3 ID_OF_ANOTHER_TYPE test-id:E-SLICE`,
     ]);
@@ -55,6 +59,7 @@ describe("one tag, wrong by itself", () => {
     ["packages/a/tests/a.test.ts", ["test-id:U-A"]],
     [SHARED, ["test-id:C-WRITE", "command:commit-msg"]],
   ])("isn't there in %s, %j", (file, tags) => {
+    // Act, Assert
     expect(faultsIn({ [file]: test(...tags) })).toEqual([]);
   });
 });
@@ -71,30 +76,40 @@ const setUp = (value: "any" | "each") => `it("a", { tags: ["store-setup:${value}
 
 describe("two tags of a group that takes one", () => {
   it("are said at the second, on the same test, the same tag twice too", () => {
+    // Arrange
     const tags = ["store-setup:any", "store-setup:any", "test-phase:check+"];
+
+    // Act, Assert
     expect(faultsIn({ [UNIT]: test(...tags) })).toEqual([
       `${UNIT}:1 TAG_SAID_TWICE store-setup:any ${UNIT}:1`,
     ]);
   });
 
   it("are said on what's inside, naming where it was said above", () => {
+    // Arrange
     const text = [
       `describe("a", { tags: ["store-setup:any"] }, () => {`,
       `  it("b", { tags: ["store-setup:each"] }, () => {});`,
       `});`,
       `it("c", { tags: ["store-setup:each"] }, () => {});`,
     ].join("\n");
+
+    // Act, Assert
     expect(faultsIn({ [UNIT]: text })).toEqual([
       `${UNIT}:2 TAG_SAID_TWICE store-setup:each ${UNIT}:1`,
     ]);
   });
 
   it("aren't said of two tests written on their describe's line", () => {
+    // Arrange
     const text = `describe("a", () => { ${setUp("any")} ${setUp("each")} });`;
+
+    // Act, Assert
     expect(faultsIn({ [UNIT]: text })).toEqual([]);
   });
 
   it("are said of a scenario's ID and its examples', and not of two examples' own", () => {
+    // Act, Assert
     expect(faultsIn({ [FEATURE]: outline() })).toEqual([]);
     expect(faultsIn({ [FEATURE]: outline("test-id:AB-01") })).toEqual([
       `${FEATURE}:5 TAG_SAID_TWICE test-id:AB-02 ${FEATURE}:3`,
@@ -178,12 +193,16 @@ describe("the pair a test names", () => {
 
 describe("an ID", () => {
   it("in two places is said at the later, by file and line", () => {
+    // Arrange
     const other = "docs/dalbo/features/b.feature";
     const files = { [other]: inFeature("test-id:AB-01"), [FEATURE]: inFeature("test-id:AB-01") };
+
+    // Act, Assert
     expect(faultsIn(files)).toEqual([`${other}:3 ID_TWICE test-id:AB-01 ${FEATURE}:3`]);
   });
 
   it("is never what several are under: it's of the first test there, or of none", () => {
+    // Arrange
     const text = [
       `describe("a", { tags: ["test-id:U-A"] }, () => {`,
       `  describe("b", () => {`,
@@ -192,6 +211,8 @@ describe("an ID", () => {
       `});`,
       `describe("d", { tags: ["test-id:U-D"] }, () => {});`,
     ].join("\n");
+
+    // Act, Assert
     expect(faultsIn({ [UNIT]: text })).toEqual([
       `${UNIT}:1 ID_TWICE test-id:U-A ${UNIT}:3`,
       `${UNIT}:6 ID_TWICE test-id:U-D`,
@@ -206,7 +227,10 @@ describe("a tag that has ended", () => {
   ].map((row) => retiredTagSchema.parse(row));
 
   it("is refused by its row, whole or its group's, in the list still or not", () => {
+    // Arrange
     const tags = ["store-setup:single", "epic:7", "epics:7"];
+
+    // Act, Assert
     expect(faultsIn({ [UNIT]: test(...tags) }, RETIRED)).toEqual([
       `${UNIT}:1 TAG_RETIRED store-setup:single`,
       `${UNIT}:1 TAG_RETIRED epic:7`,
@@ -218,7 +242,10 @@ describe("a tag that has ended", () => {
 
 describe("a file", () => {
   it("that doesn't parse, or whose tags aren't strings, is said, and the rest judged", () => {
+    // Arrange
     const files = { [SHARED]: "const a = ;", [UNIT]: `it("a", { tags: T }, b);\n${test("no")}` };
+
+    // Act, Assert
     expect(faultsIn(files)).toEqual([
       `${SHARED}:1 FILE_NOT_PARSED -`,
       `${UNIT}:1 TAG_NOT_READ -`,
@@ -227,8 +254,11 @@ describe("a file", () => {
   });
 
   it("whose parser says no line is said at its first", () => {
+    // Arrange
     const unread: TaggedInFile = { is: "does-not-parse", line: null };
     const files = new Map([...filesOf({ [FEATURE]: [] }).keys()].map((file) => [file, unread]));
+
+    // Act, Assert
     expect(tagFaults(files, COMMANDS, [])).toMatchObject([{ code: "FILE_NOT_PARSED", line: 1 }]);
   });
 });

@@ -35,15 +35,21 @@ const wrong = (line: Parameters<typeof carrying>[1], ...tags: Parameters<typeof 
 
 describe("the check's report", () => {
   it("says what it read, and that nothing's wrong", () => {
+    // Act, Assert
     expect(reported(SOUND)).toEqual({
       lines: ["test tags: none wrong", ...READ],
       exit: 0,
       read: { features: 3, tests: 2, "shared-test": 1 },
     });
   });
+});
 
+describe("the check's report of faults", () => {
   it("says each fault, and what would be right", () => {
+    // Arrange
     const file = "docs/dalbo/features/b.feature";
+
+    // Act
     const { lines, exit } = reported({
       ...SOUND,
       [file]: [
@@ -59,6 +65,8 @@ describe("the check's report", () => {
       "packages/a/shared-test/z.ts": `it("a", { tags: ["test-type:unit"] }, b);`,
       "packages/b/tests/z.ts": "const a = ;",
     });
+
+    // Assert
     const groups =
       "slice, test-id, command, test-type, test-phase, blocked-by, flaky, store-setup or joins";
     expect(lines.slice(0, -2)).toEqual([
@@ -81,9 +89,12 @@ describe("the check's report", () => {
 
 describe("the check's report, at its edges", () => {
   it("fails where a place gave nothing: a list that's empty isn't one with nothing wrong", () => {
+    // Act
     const { lines, exit, read } = reported({
       "packages/a/shared-test/c.ts": "export const c = 1;",
     });
+
+    // Assert
     expect(lines.slice(0, 4)).toEqual([
       "test tags: 3 to put right",
       "  nothing read in docs/dalbo/features/",
@@ -95,6 +106,7 @@ describe("the check's report, at its edges", () => {
   });
 
   it("says a tag alone where there's nothing to say of it", () => {
+    // Arrange
     const [[file] = []] = filesOf(SOUND);
     const { tag, line } = { ...carrying("test", 2, ["slice:012d"]).tags[0] };
     const faults = (["TAG_NOT_KNOWN", "TAG_RETIRED"] as const).flatMap((code) =>
@@ -102,6 +114,8 @@ describe("the check's report, at its edges", () => {
         ? []
         : [{ code, file, line, tag, also: null }],
     );
+
+    // Act, Assert
     expect(tagsReport(filesOf(SOUND), faults).lines.slice(1, 3)).toEqual([
       "  docs/dalbo/features/a.feature:2  TAG_NOT_KNOWN  slice:012d: ",
       "  docs/dalbo/features/a.feature:2  TAG_RETIRED  slice:012d",
@@ -109,6 +123,7 @@ describe("the check's report, at its edges", () => {
   });
 
   it("goes by the list there is, given none", () => {
+    // Act, Assert
     expect(tagsReport(filesOf(SOUND), []).lines[0]).toBe("test tags: none wrong");
   });
 });
