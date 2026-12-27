@@ -31,7 +31,7 @@ describe("a list of migrations against dalbo's (V2)", () => {
     expect(judged(VERSION_1)).toEqual({ is: "current" });
   });
 
-  it("is diverged by any one changed, left out or swapped, naming it, and by a SIXTH", () => {
+  it("is diverged by any one changed, left out or swapped, naming it, and by a sixth", () => {
     for (const [at, m] of VERSION_1.entries()) {
       expect(judged(VERSION_1.with(at, changedHash(m)))).toStrictEqual(divergedBy(m));
       expect(judged(VERSION_1.with(at, changedName(m)))).toStrictEqual(divergedBy(changedName(m)));
