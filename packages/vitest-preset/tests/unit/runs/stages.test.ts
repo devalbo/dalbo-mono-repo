@@ -11,8 +11,8 @@ import { stagesOf, stagesSaid } from "#src/runs/stages.ts";
 const namesOf = (...names: readonly z.input<typeof devCheckTypeSchema>[]) =>
   z.array(devCheckTypeSchema).parse(names);
 const COMMANDS: readonly (readonly [Parameters<StagesOf>[0], ReturnType<typeof namesOf>])[] = [
-  ["check", namesOf("coverage", "integration", "property", "seams", "scenarios")],
-  ["check:all", namesOf("coverage", "integration", "property", "seams", "scenarios-whole")],
+  ["check", namesOf("coverage", "integration", "property", "scenarios")],
+  ["check:all", namesOf("coverage", "integration", "property", "scenarios-whole")],
 ];
 
 describe("a check's stages", () => {
@@ -77,7 +77,7 @@ describe("what a check says last", () => {
 
     // Assert
     expect(said).toEqual([
-      "check: static: didn't pass, and moon's report names no check that failed: it was stopped, or ended early",
+      "check: static: didn't pass, and moon's report names no check that failed: it was stopped, ended early, or had no check to run",
       "check: tests: not run, since static didn't pass",
     ]);
   });

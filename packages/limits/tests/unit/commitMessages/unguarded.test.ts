@@ -82,7 +82,7 @@ describe("a person's own git", () => {
 describe("a trailer that says who else wrote it", () => {
   it("is refused", () => {
     const message = "fix: a\n\nCo-Authored-By: A Clanker <noreply@example.com>\n";
-    const { passed } = messagesJudged([branchCommitSchema.parse({ commit: HEAD, message })]);
-    expect(passed).toBe(false);
+    const { exit } = messagesJudged([branchCommitSchema.parse({ commit: HEAD, message })]);
+    expect(exit).toBe(1);
   });
 });

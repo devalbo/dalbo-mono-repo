@@ -1,7 +1,7 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { writtenTagSchema } from "#src/tags/tags.contract.ts";
-import { DAILY_KINDS, type DailyKind } from "./checksOf.ts";
+import { DAILY_RUNS, type DailyRun } from "./checksOf.ts";
 import type { KindName } from "./kinds.ts";
 
 /** Every test there is, by its kind, from the JSON reports of runs that skipped every body (slice-031e). */
@@ -52,7 +52,7 @@ type Files = ListedReport["testResults"];
 const testsIn = (files: Files) => files.flatMap(({ assertionResults }) => assertionResults).length;
 
 /** A file run by several projects, as a feature is on each store set, is there once for each: how many, and of how many. */
-const headingOf = (kind: DailyKind, files: Files) => {
+const headingOf = (kind: DailyRun, files: Files) => {
   const once = testsIn([...new Map(files.map((file) => [file.name, file])).values()]);
   const many = testsIn(files);
   return once === many
@@ -62,7 +62,7 @@ const headingOf = (kind: DailyKind, files: Files) => {
 
 /** A heading and a count for each kind, in the daily's order, then each file with its tests; `from` is the repo's root. */
 export const listingLines = (listed: readonly Listed[], from: ListedFrom): readonly ShownWords[] =>
-  DAILY_KINDS.flatMap((kind) => {
+  DAILY_RUNS.flatMap((kind) => {
     const files = listed
       .filter((one) => String(one.kind) === String(kind))
       .flatMap(({ report }) => report.testResults)

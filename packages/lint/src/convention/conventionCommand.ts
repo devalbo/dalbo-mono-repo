@@ -1,15 +1,19 @@
 /** From bfg-mono-repo's tooling/scripts/src/packages/conventionCommand.ts at 7ce6e0de0. */
 import { parseArgs } from "node:util";
-import { type CheckExit, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import {
+  type CheckReport,
+  failing,
   type FileText,
   fileTextSchema,
   type FolderPath,
   folderPathSchema,
+  passing,
   type Ports,
   type PortsAt,
   readJson,
+  unable,
 } from "dalbo-limits";
 import { z } from "zod";
 import {
@@ -17,6 +21,7 @@ import {
   type ConventionList,
   conventionListSchema,
   conventionsReport,
+  countsIn,
   heldTo,
   LIST_FILE,
   listToday,
@@ -41,14 +46,8 @@ import { testsNotRun } from "./testsRun.ts";
  */
 
 export const USAGE = shownWords(
-  'usage: node packages/lint/bin/configConventions.ts [--today [--approved-by "<who, when, in their words>"]] [<root>]',
+  'usage: node packages/lint/bin/configConventions.ts [--today [--approved-by "<who, when, in their words>"]] [<root>] [--json]',
 );
-
-/** What the command says, and its exit: 0 as it should be, 1 not, 2 when git or the task runner couldn't be asked. */
-export interface Answer {
-  readonly exit: CheckExit;
-  readonly lines: readonly ShownWords[];
-}
 
 export interface ConventionPorts {
   readonly portsAt: PortsAt;
@@ -91,11 +90,11 @@ const NOT_JUDGED = shownWords("config-by-convention ✗: not judged");
 /** What stood in the way of judging. */
 interface Stopped {
   readonly kind: "stopped";
-  readonly answer: Answer;
+  readonly answer: CheckReport;
 }
-const stopped = (exit: CheckExit, ...lines: readonly ShownWords[]): Stopped => ({
+const stopped = (...lines: readonly ShownWords[]): Stopped => ({
   kind: "stopped",
-  answer: { exit, lines: [...lines, NOT_JUDGED] },
+  answer: unable([...lines, NOT_JUDGED]),
 });
 
 type TasksRead = { readonly kind: "read"; readonly tasks: readonly PackageTask[] } | Stopped;
@@ -111,7 +110,6 @@ const tasksAt = (
   const found = runners.find(({ runner }) => runner.isIn(at));
   if (found === undefined)
     return stopped(
-      1,
       shownWords(
         `✗ config-conventions.json lists tasks, and what runs them here isn't one that's read, which are: ${runners.map(({ name }) => name).join(", ")}`,
       ),
@@ -120,7 +118,6 @@ const tasksAt = (
     return { kind: "read", tasks: found.runner.tasksIn(at) };
   } catch (error) {
     return stopped(
-      2,
       shownWords(`✗ ${found.name} couldn't say what each package runs: ${String(error)}`),
     );
   }
@@ -142,10 +139,10 @@ const judgedAt = (
   runners: ConventionPorts["runners"],
 ): Judged | Stopped => {
   const read = conventionsAt(readText);
-  if (read.kind === "unusable") return stopped(1, shownWords(`✗ ${read.why}`));
+  if (read.kind === "unusable") return stopped(shownWords(`✗ ${read.why}`));
   const conventions = read.value;
   const workspace = workspaceFolders({ readText, paths });
-  if (workspace.kind === "refused") return stopped(1, workspace.why);
+  if (workspace.kind === "refused") return stopped(workspace.why);
   const ran = tasksAt(asked.root, conventions, runners);
   if (ran.kind === "stopped") return ran;
   const { tasks } = ran;
@@ -157,8 +154,8 @@ const judgedAt = (
     conventions,
   );
   const unread = [...nothing, ...tsconfigs.unreadable];
-  if (folders.length === 0) return stopped(1, ...unread, shownWords("✗ no package to judge"));
-  if (unread.length > 0) return stopped(1, ...unread);
+  if (folders.length === 0) return stopped(...unread, shownWords("✗ no package to judge"));
+  if (unread.length > 0) return stopped(...unread);
   const { sharedTasks } = conventions;
   return {
     kind: "judged",
@@ -181,14 +178,13 @@ const broughtToday = (
   findings: readonly ConventionFinding[],
   list: ConventionList | null,
   writeList: ConventionPorts["writeList"],
-): Answer => {
-  if (list !== null && approvedBy !== null) return { exit: 1, lines: [USAGE] };
+): CheckReport => {
+  if (list !== null && approvedBy !== null) return unable([USAGE]);
   const next = listToday(findings, list, approvedBy);
   const refused = heldTo(findings, next ?? { rows: [] }).refused.map(({ words }) => words);
   if (next === null || refused.length > 0)
-    return {
-      exit: 1,
-      lines: [
+    return failing(
+      [
         ...refused,
         shownWords(
           list === null && next === null
@@ -196,33 +192,28 @@ const broughtToday = (
             : `✗ ${LIST_FILE} is as it was: put each right, or add its row, with why and the words approving it`,
         ),
       ],
-    };
+      countsIn(findings),
+    );
   writeList(root, fileTextSchema.parse(`${JSON.stringify(next, null, 2)}\n`));
-  return { exit: 0, lines: [shownWords(`${LIST_FILE}: ${String(next.rows.length)} rows`)] };
+  return passing(shownWords(`${LIST_FILE}: ${String(next.rows.length)} rows`), countsIn(findings));
 };
 
 export const configConventionsRun = (
   argv: Argv,
   { portsAt, runners, writeList }: ConventionPorts,
-): Answer => {
+): CheckReport => {
   const asked = askedOf(argv);
-  if (asked === null) return { exit: 1, lines: [USAGE] };
+  if (asked === null) return unable([USAGE]);
   const { readText, listPaths } = portsAt(asked.root);
   const listed = listPaths();
-  if (listed === null) return stopped(2, shownWords("✗ git couldn't list the root's files")).answer;
+  if (listed === null) return stopped(shownWords("✗ git couldn't list the root's files")).answer;
   const paths = listed.map((path) => filePathSchema.parse(path));
   const none = readText(LIST_FILE) === null;
   const list = readJson(readText, LIST_FILE, conventionListSchema);
-  if (list.kind === "unusable" && !none) return stopped(1, shownWords(`✗ ${list.why}`)).answer;
+  if (list.kind === "unusable" && !none) return stopped(shownWords(`✗ ${list.why}`)).answer;
   const judged = judgedAt(asked, readText, paths, runners);
   if (judged.kind === "stopped") return judged.answer;
   const rows = list.kind === "read" ? list.value : null;
   if (asked.today) return broughtToday(asked, judged.findings, rows, writeList);
-  const { passed, lines } = conventionsReport(
-    judged.folders,
-    judged.findings,
-    rows ?? { rows: [] },
-    judged.notes,
-  );
-  return { exit: passed ? 0 : 1, lines };
+  return conventionsReport(judged.folders, judged.findings, rows ?? { rows: [] }, judged.notes);
 };

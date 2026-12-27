@@ -1,6 +1,6 @@
 import { type Inferred, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { failing } from "../report.ts";
+import { unable } from "../report.ts";
 import type { LintOutput, NakedIn, NakedType } from "./naked.contract.ts";
 import { nakedTypeSchema } from "./naked.contract.ts";
 
@@ -48,10 +48,10 @@ const nakedOf = ({ code, message, filename, labels }: Finding, files: ReadonlySe
   );
 };
 
-const notRead = (lines: Parameters<typeof failing>[0]) =>
+const notRead = (lines: Parameters<typeof unable>[0]) =>
   ({
     is: "not-read",
-    report: failing([...lines, shownWords("naked-types ✗: not judged")]),
+    report: unable([...lines, shownWords("naked-types ✗: not judged")]),
   }) as const;
 
 export const nakedIn: NakedIn = (printed, held) => {
@@ -60,7 +60,7 @@ export const nakedIn: NakedIn = (printed, held) => {
     return notRead([shownWords("✗ the lint didn't print what it found as JSON")]);
   const files = new Set(held.map(({ file }) => file));
   const found: NakedType[] = [];
-  const wrong: Parameters<typeof failing>[0][number][] = [];
+  const wrong: Parameters<typeof unable>[0][number][] = [];
   for (const finding of output.diagnostics) {
     const naked = nakedOf(finding, files);
     if (naked === null) {

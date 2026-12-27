@@ -9,11 +9,11 @@ const typed = (...words: readonly z.input<typeof moonWordSchema>[]) =>
   z.array(moonWordSchema).parse(words);
 const GOES_ON = ["exec", "--on-failure", "continue"];
 const STOPS = ["exec", "--on-failure", "bail"];
-const TESTS = [":coverage", ":integration", ":property", ":seams"];
-/** Every row that runs no program of dalbo's, but the one only `quick` runs: by the list as it's written. */
-const STATIC = CHECK_LIST.filter(
-  ({ name, underReview }) => underReview !== "running-program" && name !== "contract",
-).map(({ name }) => `:${name}`);
+const TESTS = [":coverage", ":integration", ":property"];
+/** Every row that runs no program of dalbo's, by the list as it's written. */
+const STATIC = CHECK_LIST.filter(({ underReview }) => underReview !== "running-program").map(
+  ({ name }) => `:${name}`,
+);
 
 describe("pnpm check", () => {
   it("has moon run each stage's checks past a failure, and leaves the environment as it was", () => {

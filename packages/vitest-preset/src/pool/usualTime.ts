@@ -4,7 +4,7 @@ import { counted } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { configDefaults, type ViteUserConfig } from "vitest/config";
 import { z } from "zod";
-import { type TestKind, testReportOf } from "../reports.ts";
+import { type TestReport, testReportOf } from "../reports.ts";
 import type { Workers } from "dalbo-shared-dalbo-folder";
 import type { CheckWorkers } from "./workerPool.contract.ts";
 
@@ -30,7 +30,7 @@ type Ms = Inferred<typeof msSchema>;
 type Folder = ReturnType<typeof join>;
 
 const usualSchema = z.strictObject({ usualMs: msSchema });
-const usualFileOf = (root: Folder, kind: TestKind) =>
+const usualFileOf = (root: Folder, kind: TestReport) =>
   join(root, `.check/numbers/${kind}-usual.json`);
 
 const filesOfOne = (root: Folder, test: ViteUserConfig["test"]): Files =>
@@ -51,7 +51,7 @@ export const filesOf = (root: Folder, { test }: ViteUserConfig): Files =>
       );
 
 /** The usual time kept for `kind`; none where none is kept, or it can't be read. */
-export const usualOf = (root: Folder, kind: TestKind): Ms | undefined => {
+export const usualOf = (root: Folder, kind: TestReport): Ms | undefined => {
   try {
     return usualSchema.parse(JSON.parse(readFileSync(usualFileOf(root, kind), "utf8"))).usualMs;
   } catch {
@@ -63,7 +63,7 @@ export const usualOf = (root: Folder, kind: TestKind): Ms | undefined => {
  * A whole run's usual time kept, from the report it left. None from one that failed, which may have ended at once, as by an
  * import that's broken (cl-rp1/556), nor from a report older than `since`, as a run that was stopped leaves.
  */
-export const keepUsual = (root: Folder, kind: TestKind, since: Ms): void => {
+export const keepUsual = (root: Folder, kind: TestReport, since: Ms): void => {
   const report = readFileSync(join(root, testReportOf(kind)), "utf8");
   const { startTime, success, testResults } = reportSchema.parse(JSON.parse(report));
   if (!success || startTime < since || testResults.length === 0) return;

@@ -12,7 +12,7 @@ import {
 } from "dalbo-shared-dalbo-folder";
 import { configDefaults, type ViteUserConfig } from "vitest/config";
 import type { PackageRoot } from "#src/preset.ts";
-import type { TestKind } from "#src/reports.ts";
+import type { TestReport } from "#src/reports.ts";
 import {
   type Had,
   hadBy,
@@ -80,7 +80,7 @@ interface Suite {
   readonly name: SuiteStarting["package"];
   /** The package's folder, or the repo's own for a run of every package. */
   readonly root: PackageRoot;
-  readonly kind: TestKind;
+  readonly kind: TestReport;
   readonly config: ViteUserConfig;
 }
 
@@ -164,7 +164,7 @@ const nameSchema = suiteStartingSchema.shape.package;
 /** `config` for the package at `root`'s tests of `kind`, with as many workers as it's given, and its progress told. */
 export const withWorkers = (
   root: PackageRoot,
-  kind: TestKind,
+  kind: TestReport,
   config: ViteUserConfig,
   host: Host = THIS_HOST,
 ): ViteUserConfig =>

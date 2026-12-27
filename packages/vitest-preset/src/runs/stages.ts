@@ -22,7 +22,7 @@ export const stagesOf: StagesOf = (command) => {
 };
 
 const UNREAD =
-  "didn't pass, and moon's report names no check that failed: it was stopped, or ended early";
+  "didn't pass, and moon's report names no check that failed: it was stopped, ended early, or had no check to run";
 
 /** One stage's, after its name. One with no check named isn't said to have failed one. */
 const endSaid = (end: StageEnd, ended: Parameters<StagesSaid>[1]) => {

@@ -8,7 +8,7 @@ import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import { configFileTextSchema } from "#src/workspace/config.contract.ts";
 import { configFilesAt } from "#src/workspace/workspaceConfig.ts";
 
-/** The workspace's config and its copy, on Node's files (slice-043); the seams hold it and the fake to one set of cases. */
+/** The workspace's config and its copy, on Node's files (slice-043); `tests/integration/pairs/` holds it and the fake to one set of cases. */
 
 const TEXT = configFileTextSchema.parse("{}");
 const placed = () => {

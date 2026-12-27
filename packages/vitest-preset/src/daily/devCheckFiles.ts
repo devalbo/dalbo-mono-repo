@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { devCheckTypeSchema } from "./checkList.contract.ts";
-import { checkCommandSchema } from "./checkWords.contract.ts";
+import { checkCommandSchema, type QuickStep } from "./checkWords.contract.ts";
 import { CHECK_ROWS } from "./checksOf.ts";
 import {
   checkedPackageSchema,
@@ -117,22 +117,28 @@ const runBy = (own: Text, shared: readonly Text[]) => {
   return new Set([...runs].filter(([, does]) => does === true).map(([name]) => name));
 };
 
-/** Where each check runs, by moon's files, one that runs nowhere left out. dev-checks.json is this. */
-export const placesIn = (files: DevCheckFiles): DevCheckPlaces => {
+/** The packages that run a task, by moon's files, by name. */
+const packagesWith = (files: DevCheckFiles) => {
   const shared = sharedIn(files);
   const runs = ownIn(files).map(({ name, text }) => ({ name, tasks: runBy(text, shared) }));
+  return (task: QuickStep | (typeof CHECK_ROWS)[number]["name"]) =>
+    runs
+      .filter(({ tasks }) => tasks.has(task))
+      .map(({ name }) => name)
+      .toSorted();
+};
+
+/** Where a step `quick` takes that's no check runs (slice-047g): read from moon's files each time, and kept nowhere. */
+export const stepPlacesIn = (files: DevCheckFiles, step: QuickStep) => packagesWith(files)(step);
+
+/** Where each check runs, by moon's files, one that runs nowhere left out. dev-checks.json is this. */
+export const placesIn = (files: DevCheckFiles): DevCheckPlaces => {
+  const withTask = packagesWith(files);
   return devCheckPlacesSchema.parse(
     Object.fromEntries(
-      CHECK_ROWS.map(
-        ({ name: check }) =>
-          [
-            check,
-            runs
-              .filter(({ tasks }) => tasks.has(check))
-              .map(({ name }) => name)
-              .toSorted(),
-          ] as const,
-      ).filter(([, names]) => names.length > 0),
+      CHECK_ROWS.map(({ name: check }) => [check, withTask(check)] as const).filter(
+        ([, names]) => names.length > 0,
+      ),
     ),
   );
 };

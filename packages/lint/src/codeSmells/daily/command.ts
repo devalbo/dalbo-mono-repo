@@ -1,11 +1,10 @@
 import { defaultBranded, shownWords } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { commitSchema } from "dalbo-facts";
-import { readJson, repoPathSchema } from "dalbo-limits";
+import { type CheckReport, readJson, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
 import { LIST_FILE } from "#src/codeSmells/check.ts";
 import { codeSmellsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
-import type { Answer } from "#src/codeSmells/command.ts";
 import { changesCounts, landingRead } from "./landing.ts";
 import type { Commit, Landed, Read, TextAt } from "./landing.ts";
 import { dailyOf } from "./report.ts";
@@ -72,6 +71,9 @@ const askedSchema = z.union([
   z.tuple([]).transform(() => null),
   z.tuple([z.literal("--since"), commitSchema]).transform(([, since]) => since),
 ]);
+
+/** What the part says, and its exit: it judges nothing, so it has no counts. */
+type Answer = Pick<CheckReport, "exit" | "lines">;
 
 const cannot = (why: unknown): Answer => ({ exit: 2, lines: [shownWords(`✗ ${String(why)}`)] });
 

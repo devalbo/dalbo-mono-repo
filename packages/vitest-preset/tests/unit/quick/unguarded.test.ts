@@ -71,10 +71,10 @@ describe("a quick run's words", () => {
 
   it("keep a kind's count, where one package's is known and another's isn't", () => {
     const notRun = [
-      { task: "a:seams", tests: 4 },
-      { task: "b:seams", tests: null },
+      { task: "a:property", tests: 4 },
+      { task: "b:property", tests: null },
     ];
-    expect(said({ notRun }).lines).toContain("not run: 4 seams");
+    expect(said({ notRun }).lines).toContain("not run: 4 property");
   });
 
   it("exit 2 where one was skipped and none failed", () => {

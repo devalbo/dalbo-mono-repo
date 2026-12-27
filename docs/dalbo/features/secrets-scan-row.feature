@@ -110,7 +110,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
       And it says on stderr:
         """
         usage: scrubCheck.ts [<export zip>] [--pending <file>…] [--text <file>…]
-               scrubCheck.ts --repo [--allowed <list>]
+               scrubCheck.ts --repo [--allowed <list>] [--json]
                scrubCheck.ts --row <file>:<line> --allowed <list>
         """
       And it exits 2

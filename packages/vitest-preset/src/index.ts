@@ -31,9 +31,6 @@ export const packageIntegrationConfig = (root: unknown): ViteUserConfig =>
 /** A package's `vitest.property.config.ts`, for its tests/property. */
 export const packagePropertyConfig = (root: unknown): ViteUserConfig => ownRun(root, "property");
 
-/** A package's `vitest.seams.config.ts`, for its tests/seams: each port's fake and adapter held to one set of cases (slice-012f, answer 14). */
-export const packageSeamsConfig = (root: unknown): ViteUserConfig => ownRun(root, "seams");
-
 export {
   coverageMinimumSchema,
   OWN_FOLDERS,
@@ -54,13 +51,11 @@ export type {
   WorkspacePackageName,
 } from "./preset.ts";
 export { withWorkers } from "./pool/withWorkers.ts";
-export { COVERAGE_FOLDER, testKindSchema, testReportOf } from "./reports.ts";
-export type { TestKind } from "./reports.ts";
+export { COVERAGE_FOLDER, testReportSchema, testReportOf } from "./reports.ts";
+export type { TestReport } from "./reports.ts";
 export { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
 export { checksOf } from "#src/daily/checksOf.ts";
 export { configFileSchema, kindOfConfig } from "./daily/kinds.ts";
-export { APPROVALS_FILE, approvalsIn, approvalsSchema, checkExclusions } from "./exclusions.ts";
-export type { Approval, ExclusionsReport } from "./exclusions.ts";
 export {
   keepTimings,
   stepNameSchema,
@@ -76,6 +71,7 @@ export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
 export { PROGRAM_LIMIT_MS } from "./inTests/programLimit.ts";
 export { firstSeed, generated, generatedAsync, seededRandom } from "./inTests/seeded.ts";
 export type { Random } from "./inTests/seeded.ts";
+export { testTagsCounts } from "#src/checks/checkCounts.ts";
 export { changedTestsKept } from "#src/daily/testsKept/changedTests.ts";
 export type { ChangedTests } from "#src/daily/testsKept/changedTests.ts";
 export { notOnceQuick } from "./quick/notOnceQuick.ts";
@@ -84,10 +80,11 @@ export { tagFaults } from "./tags/faults.ts";
 export { testRunOf } from "./tags/forVitest.ts";
 export { taggedInFeature } from "./tags/inFeature.ts";
 export { taggedInTypeScript } from "./tags/inTypeScript.ts";
-export { tagsOfFeatures } from "./tags/ofRun.ts";
+export { featureTagsBeside, tagsOfFeatures } from "./tags/ofRun.ts";
 export { featureTags } from "./tags/plugin.ts";
 export { tagsReport } from "./tags/report.ts";
 export { tagOf } from "./tags/tagOf.ts";
+export { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 export { RETIRED, TAG_GROUPS, testFileSchema, testFileTextSchema } from "./tags/tags.contract.ts";
 export type {
   ParseGherkin,

@@ -21,7 +21,7 @@ name, an option or its `describe`'s, fails the run unless it has a tag the run i
 for some of its tests, by a name, a line or a tag, isn't held to it, since Vitest gives those left out the same mode. **None is
 marked `only`:** `allowOnly` is false for every run.
 
-A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why.
+A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why; `coverageExclusions.ts` holds every package and the whole list to that at once, a row for a package that's gone too (slice-023h).
 
 **A test's temp folder** is `tempFolder("<prefix>-")`: made under the system's temp folder, and removed at its file's end by
 `inTests/tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
@@ -82,6 +82,14 @@ by `exec` through `promisify`, isn't seen, so those are for review.
 that fails, so `DALBO_SEED=<seed>` runs it first; `generatedAsync` for a check that waits; `seededRandom` alone. A package
 runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/property.yml`; slice-022c, Design 3).
 
+**There are five kinds of test,** `testTypeSchema` in `src/tags/kinds.contract.ts` (slice-047g): `unit`, `property`, `integration`, `e2e`, which none is yet,
+and `stress`. **A run of Vitest isn't a kind:** `vitestRunSchema` has the five runs, by each config's name, and `KIND_OF_RUN` the kind of each, the
+scenarios' `integration`. Whatever else goes by a kind is made from one of the two, or held to it by a test, as moon's files are.
+
+**A test of two things that must agree** is an integration test, in `tests/integration/pairs/`, and names the two by a tag, in the alphabet's
+order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there that names none (`PAIR_NOT_NAMED`), one elsewhere that does
+(`PAIR_OUT_OF_PLACE`), and one that names two.
+
 **A test's tags** are one list for every kind of test (slice-031f): `@slice:012d` in a feature, `{ tags: ["slice:012d"] }` on a
 `test` or a `describe`. The groups and their values are `TAG_GROUPS` in `src/tags/tags.contract.ts`; most tests need none.
 
@@ -115,13 +123,17 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   changed since `main`, one ordinary scenario for each command, and each edited test by itself. **What uses a changed package is tested
   only where its contract changed:** its types, what its entry exports by value, its `shared-test/` and its migrations. That's in moon's graph,
   `.moon/tasks/quick.yml`: `contract` writes one hash, `.check/contract.sum`, and `quick-unit` waits for it by `cacheStrategy: "outputs"`.
+  - **`contract` is a step of `quick`'s and no check** (slice-047g): it's in no list of checks, `quickStepSchema` names it, and it never fails for what a
+    package is. Where the types or an export can't be written out, or the entry throws as it loads, it hashes the package's source and the
+    sums of what it uses, and says why in `.check/contract.why`, which `quick` prints: `lint's contract can't be told: <why>; what uses it is
+    tested at any change to it`. A type error is `typecheck`'s to fail.
   - It never says it passed, and names what it left out: `pnpm check` runs all of it. The same types behaving differently, as a list in
     another order, is what it can't see.
   - **A command has one scenario tagged `@test-phase:quick+`,** its ordinary use, and one that writes reads back what it wrote. `test-tags`
     refuses a command with none, or with two.
   - Its runs are kept in `.check/numbers/quick-runs.jsonl`, for how long it usually takes, and moon's whole output in `quick.log` beside it.
-- **The daily's kinds are the list's too:** the row that runs a kind says `{ daily: "<kind>" }`, and each kind is in one row. `pnpm daily`
-  (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) read them, and a package's config whose kind isn't there fails a test. **The kinds no check runs, the stress cases today, are loaded by `pnpm check`'s `tests-load`** and
+- **The daily's runs of Vitest are the list's too:** the row that has one says `{ daily: "<run>" }`, and each run is in one row. `pnpm daily`
+  (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) read them, and a package's config whose run isn't there fails a test. **The runs no check has, the stress cases today, are loaded by `pnpm check`'s `tests-load`** and
   none is run (`bin/testsList.ts --no-check-runs`, slice-047c), so one that can't load fails there and not at the next daily.
 - **No test goes without a word** (slice-047f). Two commands compare the tests there were with those there are, by one rule,
   `src/daily/testsKept/`: what's gone, moved, added, and weaker, which is at another level, run by fewer runs, or of another `store-setup`.
@@ -135,6 +147,8 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
     kept under the commit's name.
   - **Each commit on the branch's own line is a landing to it,** so it's run on `main`. More than one since the last record, and the older are
     named as having none of their own.
+- **With `--json`,** `lint-dailies`, `dead-code`, `tests:kept` and `coverageExclusions.ts` print what they counted as every checker of ours does
+  (slice-023h; `packages/lint/README.md`), and without it what's said here.
 - **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
   `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, its own eleven plugins' too
   (slice-023d; `packages/lint`, placed by `ownPlugins.ts`), and the seven smells, at their

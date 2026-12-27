@@ -34,7 +34,8 @@ describe("limits-approved, passing", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [{ of: "fileLines", in: "packages/long", many: 400, needsApproval: true }],
       lines: [
         "limits-approved ✓: 3 packages, 2 with limits of their own, 1 looser and each approved",
       ],
@@ -57,6 +58,21 @@ describe("limits-approved, refusing", () => {
       "✗ packages/long: fileLines at 400, past the 350 its row in limits.approved.json approves",
       "limits-approved ✗: 1 refused",
     ]);
+  });
+
+  it("refuses a row above what the package loosens to, until it's lowered, and counts what it is", () => {
+    // Act
+    const report = limitsReport([own("long", looser)], rows(500));
+
+    // Assert
+    expect(report).toStrictEqual({
+      exit: 1,
+      counts: [{ of: "fileLines", in: "packages/long", many: 400, needsApproval: true }],
+      lines: [
+        "✗ packages/long: fileLines at 400, below the 500 its row in limits.approved.json approves: lower its row to 400, so it's kept",
+        "limits-approved ✗: 1 refused",
+      ],
+    });
   });
 
   it("refuses a row no package loosens to any more", () => {

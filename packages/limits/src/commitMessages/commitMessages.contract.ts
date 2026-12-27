@@ -1,5 +1,6 @@
 import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
+import type { CheckReport } from "#src/report.ts";
 
 /**
  * slice-023g: every commit's message on a branch is its subject alone. By cl-albo1, 2026-12-24, after bfg-mono-repo's
@@ -31,8 +32,5 @@ export type CommitsOnBranch = () =>
  * Passes when every message is one line. Refused: a message with any other line that isn't blank, a trailer or a `#` line
  * among them, naming the commit, its subject, and what follows it; and an empty message. None to check passes, and says so.
  */
-export type MessagesJudged = (commits: readonly BranchCommit[]) => {
-  readonly passed: boolean;
-  readonly lines: readonly ShownWords[];
-};
+export type MessagesJudged = (commits: readonly BranchCommit[]) => CheckReport;
 /** Exits: 0 passed; 1 a message refused; 2 when git couldn't say. */

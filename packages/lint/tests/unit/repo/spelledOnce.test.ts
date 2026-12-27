@@ -22,7 +22,8 @@ describe("closed-sets-spelled-once", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: ["closed-sets-spelled-once ✓: each closed set spelled out once: 2"],
     });
   });
@@ -33,14 +34,22 @@ describe("closed-sets-spelled-once", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: ["packages/ids/src/sides.ts", "packages/room/src/deep/seats.ts"].map((file) => ({
+        of: '["first","second"]',
+        in: file,
+        many: 1,
+        needsApproval: false,
+      })),
       lines: [
         '✗ ["first","second"]: packages/ids/src/sides.ts:1, packages/room/src/deep/seats.ts:1',
         "closed-sets-spelled-once ✗: 1 spelled out more than once: keep one and take the others from it, or, for a set that only happens to match, say `distinct set: <why>` in a comment above it",
       ],
     });
   });
+});
 
+describe("closed-sets-spelled-once, what it reads", () => {
   it("reads source alone: a test, a declaration file and the archive may write a set again", () => {
     // Arrange
     const repo = repoOf({
@@ -52,10 +61,10 @@ describe("closed-sets-spelled-once", () => {
     });
 
     // Act
-    const { passed } = spelledOnceRun([], repo);
+    const { exit } = spelledOnceRun([], repo);
 
     // Assert
-    expect(passed).toBe(true);
+    expect(exit).toBe(0);
   });
 });
 
@@ -95,7 +104,7 @@ describe("closed-sets-spelled-once, refusing to judge", () => {
     const report = spelledOnceRun([], repo);
 
     // Assert
-    expect(report).toStrictEqual({ passed: false, lines: [line] });
+    expect(report).toStrictEqual({ exit: 2, counts: [], lines: [line] });
   });
 
   it("gives its usage for more than one root", () => {
@@ -103,6 +112,6 @@ describe("closed-sets-spelled-once, refusing to judge", () => {
     const report = spelledOnceRun([".", "more"], repoOf({}));
 
     // Assert
-    expect(report).toStrictEqual({ passed: false, lines: [SPELLED_ONCE_USAGE] });
+    expect(report).toStrictEqual({ exit: 2, counts: [], lines: [SPELLED_ONCE_USAGE] });
   });
 });

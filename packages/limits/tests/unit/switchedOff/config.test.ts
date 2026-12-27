@@ -61,7 +61,7 @@ describe("where a rule is turned off", () => {
   it("is refused where the text doesn't name it, as one a function gives, naming the rule", () => {
     const text = 'export default { rules: { "no-alert": "error", ...others() } };\n';
     const said = asked({ rules: { "no-alert": "error", "no-eval": "off" } }, text);
-    expect(said).toMatchObject({ is: "not-in-text", report: { passed: false } });
+    expect(said).toMatchObject({ is: "not-in-text", report: { exit: 2 } });
     expect(JSON.stringify(said)).toContain("no-eval");
   });
 
@@ -87,8 +87,8 @@ describe("the three categories", () => {
   const HELD = { correctness: "error", suspicious: "error", pedantic: "error" };
 
   it("pass at `error`, others beside them as they like", () => {
-    expect(held(HELD).passed).toBe(true);
-    expect(held({ ...HELD, style: "off" }).passed).toBe(true);
+    expect(held(HELD).exit).toBe(0);
+    expect(held({ ...HELD, style: "off" }).exit).toBe(0);
   });
 
   it.each(
@@ -97,12 +97,15 @@ describe("the three categories", () => {
     ),
   )("fail with $name at $level, naming it", ({ name, level }) => {
     const said = held({ ...HELD, [name]: level });
-    expect(said.passed).toBe(false);
+    expect(said.exit).toBe(1);
     expect(said.lines.join("\n")).toContain(name);
+    expect(said.counts).toStrictEqual([
+      { of: `category-lowered/${name}`, in: "oxlint.config.ts", many: 1, needsApproval: false },
+    ]);
   });
 
   it("fail with none written", () => {
-    expect(held({}).passed).toBe(false);
-    expect(categoriesHeld(lintConfigSchema.parse({})).passed).toBe(false);
+    expect(held({}).exit).toBe(1);
+    expect(categoriesHeld(lintConfigSchema.parse({})).exit).toBe(1);
   });
 });

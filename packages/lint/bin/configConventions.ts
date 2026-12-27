@@ -3,19 +3,25 @@ import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { shownWords } from "dalbo-brands";
 import { nodePortsAt } from "dalbo-limits/node-ports";
+import { printReport, toolIn } from "dalbo-brands/print-report";
 import { LIST_FILE } from "#src/convention/conventionCheck.ts";
 import { configConventionsRun } from "#src/convention/conventionCommand.ts";
 import { moonRunner } from "#src/convention/moonRunner.ts";
 import { moonPorts } from "./moonPorts.ts";
 
-/** config-by-convention, `node packages/lint/bin/configConventions.ts` (src/convention/conventionCommand.ts). */
+/** config-by-convention, `node packages/lint/bin/configConventions.ts [--json]` (src/convention/conventionCommand.ts). */
 
-const { exit, lines } = configConventionsRun(process.argv.slice(2), {
-  portsAt: nodePortsAt,
-  runners: [{ name: shownWords("moon"), runner: moonRunner(moonPorts) }],
-  writeList: (root, text) => {
-    writeFileSync(join(resolve(root), LIST_FILE), text);
+await printReport(
+  {
+    checker: "config-by-convention",
+    measuredBy: [toolIn(new URL("../../../", import.meta.url), "@moonrepo/cli")],
   },
-});
-for (const line of lines) process.stdout.write(`${line}\n`);
-process.exitCode = exit;
+  (argv) =>
+    configConventionsRun(argv, {
+      portsAt: nodePortsAt,
+      runners: [{ name: shownWords("moon"), runner: moonRunner(moonPorts) }],
+      writeList: (root, text) => {
+        writeFileSync(join(resolve(root), LIST_FILE), text);
+      },
+    }),
+);

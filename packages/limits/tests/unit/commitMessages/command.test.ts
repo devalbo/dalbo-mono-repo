@@ -41,7 +41,11 @@ const run = (changed: Readonly<Record<PropertyKey, GitAnswer>> = {}) => {
 };
 const judged = (passed: boolean, ...lines: readonly unknown[]) => ({
   kind: "judged",
-  report: { passed, lines },
+  report: {
+    exit: passed ? 0 : 1,
+    lines,
+    counts: passed ? [] : [{ of: "more-than-a-subject", in: ".", many: 1, needsApproval: false }],
+  },
 });
 const READ_NONE =
   "commit-messages ✓: none to read: HEAD has no commit that main hasn't, or on main, origin/main";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { TestKind } from "#src/reports.ts";
+import type { TestReport } from "#src/reports.ts";
 import { type Workers, workersSchema } from "dalbo-shared-dalbo-folder";
 
 type Args = Readonly<NodeJS.Process["argv"]>;
@@ -16,7 +16,7 @@ const PICKS_QUICK = [...NAMES_CONFIG, "--project", "--tagsFilter"];
  * Whether a run given `args` runs all of its suite, by the words our tasks and `pnpm stress` give. Any other word counts
  * as a part, a file's name or `-t` among them: its time is no guide to the suite's (slice-031h; cl-rp1/542).
  */
-export const isWhole = (kind: TestKind, args: Args) => {
+export const isWhole = (kind: TestReport, args: Args) => {
   const before = kind === "scenarios-quick" ? PICKS_QUICK : NAMES_CONFIG;
   return args.every(
     (arg, at) =>

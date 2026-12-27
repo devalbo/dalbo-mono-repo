@@ -1,5 +1,8 @@
 tags: ["library"]
 layer: "library"
+# Its programs are used by other packages' too, so what depends on it looks at them again (slice-023h).
+fileGroups:
+  sources: ["src/**/*", "bin/**/*"]
 tasks:
   # The lint's config is read back by two tests, and it reads the packages of the workspace, the archive's among them (slice-031f).
   coverage:

@@ -1,12 +1,6 @@
-import {
-  counted,
-  defaultBranded,
-  type Inferred,
-  nonEmptyFreeText,
-  type ShownWords,
-} from "dalbo-brands";
+import { counted, defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
 import { commitSchema } from "dalbo-facts";
-import { packageFolderSchema } from "dalbo-limits";
+import { type CheckReport, packageFolderSchema } from "dalbo-limits";
 import { z } from "zod";
 
 /**
@@ -83,10 +77,7 @@ export type SmellSite = Inferred<typeof smellSiteSchema>;
  * Today's sites against the list. Passes when each count is its row's. Refused: a count past its row, naming each site;
  * one under it, saying what to lower it to, or to take it out; a row listed twice.
  */
-export type SmellsJudged = (
-  sites: readonly SmellSite[],
-  list: CodeSmellsList,
-) => { readonly passed: boolean; readonly lines: readonly ShownWords[] };
+export type SmellsJudged = (sites: readonly SmellSite[], list: CodeSmellsList) => CheckReport;
 /**
  * The list brought to today's counts, and each row that would have to rise, which is never done unasked (cl-ops1/391#1).
  *

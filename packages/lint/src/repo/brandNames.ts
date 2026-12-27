@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { countsOf, shownWords } from "dalbo-brands";
 import type { FileText } from "dalbo-limits";
 import { type Argument, type Expression, parseSync, type Span, Visitor } from "oxc-parser";
 import {
@@ -83,5 +83,17 @@ export const brandNamesSaid: BrandNamesSaid = (twice, { found, unnamed }) => {
   const end = passed
     ? `brand-names ✓: ${many} names, each defined in one file`
     : `brand-names ✗: ${String(twice.length)} defined in two files or more, ${String(unnamed.length)} not written out`;
-  return { passed, lines: [...wrong, end].map((line) => shownWords(line)) };
+  return {
+    exit: passed ? 0 : 1,
+    lines: [...wrong, end].map((line) => shownWords(line)),
+    counts: countsOf(
+      [
+        ...twice.flatMap(({ places }) =>
+          places.map(({ file }) => ({ of: "defined-twice", in: file })),
+        ),
+        ...unnamed.map(({ file }) => ({ of: "name-not-written", in: file })),
+      ],
+      false,
+    ),
+  };
 };

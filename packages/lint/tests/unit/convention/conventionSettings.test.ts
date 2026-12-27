@@ -28,6 +28,7 @@ describe("a repo that's said nothing", () => {
     // Assert
     expect(answer).toStrictEqual({
       exit: 0,
+      counts: [],
       lines: [
         "  tasks: nothing said in config-conventions.json, not judged",
         "  tests: nothing said in config-conventions.json, not judged",
@@ -41,7 +42,7 @@ describe("a repo that's said nothing", () => {
     const { exit, lines } = conventionsOver(ONE).run();
 
     // Assert
-    expect(exit).toBe(1);
+    expect(exit).toBe(2);
     expect(lines).toStrictEqual([
       '✗ neither config-conventions.json nor tsconfig.base.json is at the root: write config-conventions.json, its "tsconfigs" naming what the packages extend, and "include", "sharedTasks", "tests" and "testFilesEnd" as null or []',
       NOT_JUDGED,
@@ -102,7 +103,7 @@ describe("a package left out with nobody's word for it", () => {
     const { exit, lines } = conventionsOver({ ...ALIKE, ...files }).run();
 
     // Assert
-    expect(exit).toBe(1);
+    expect(exit).toBe(2);
     expect(lines.join("\n")).toContain("approvedBy");
   });
 });
@@ -146,7 +147,7 @@ describe("settings that can't be used, or do nothing", () => {
     const answer = conventionsOver({ ...ALIKE, ...files }).run();
 
     // Assert
-    expect(answer).toStrictEqual({ exit: 1, lines: [line, NOT_JUDGED] });
+    expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [line, NOT_JUDGED] });
   });
 });
 

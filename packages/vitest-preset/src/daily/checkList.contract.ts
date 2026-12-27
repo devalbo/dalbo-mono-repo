@@ -10,7 +10,7 @@ import type {
 /**
  * slice-047a: every check of dalbo's own code, in one list: what it's for, and which commands run it (devalbo, 2026-12-24: "yes, avoid
  * duplicate definitions with the check"). By cl-albo1, 2026-12-26. In `packages/vitest-preset/src/daily/`. `DEV_CHECK_TYPES`,
- * `DAILY_KINDS`, `DAILY_TASKS`, `QUICK_TASKS` and the two lists in `package.json` are read from it, and written nowhere.
+ * `DAILY_RUNS`, `DAILY_TASKS`, `QUICK_TASKS` and the two lists in `package.json` are read from it, and written nowhere.
  *
  * What a check runs, and on which files, stays in moon's files; a test holds the two to each other by name, as it does today.
  */
@@ -64,13 +64,6 @@ export const CHECK_LIST = [
     underReview: "running-program",
     heldTo: "fixed-rule",
     runs: [...FULL, { daily: "property" }],
-  },
-  {
-    name: "seams",
-    for: "the parts fit where they meet",
-    underReview: "running-program",
-    heldTo: "fixed-rule",
-    runs: [...FULL, { daily: "seams" }],
   },
   {
     name: "scenarios",
@@ -218,13 +211,6 @@ export const CHECK_LIST = [
     underReview: "test-suite",
     heldTo: "fixed-rule",
     runs: EVERY,
-  },
-  {
-    name: "contract",
-    for: "whether what a package offers has changed",
-    underReview: "package-and-folder-layout",
-    heldTo: "fixed-rule",
-    runs: ["quick"],
   },
   {
     name: "quick-unit",

@@ -64,7 +64,6 @@ export const PARAMETERS_TO_CLEAR: readonly RepoPath[] = [
   "packages/dalbo/tests/helpers",
   "packages/dalbo/tests/integration",
   "packages/dalbo/tests/property",
-  "packages/dalbo/tests/seams",
   "packages/dalbo/tests/stress",
   "packages/dalbo/tests/unit",
   "packages/facts/shared-test",

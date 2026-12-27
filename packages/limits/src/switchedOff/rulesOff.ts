@@ -1,5 +1,5 @@
-import { shownWords } from "dalbo-brands";
-import { failing, passing } from "../report.ts";
+import { countsOf, shownWords } from "dalbo-brands";
+import { failing, passing, unable } from "../report.ts";
 import {
   type CategoriesHeld,
   type HeldSource,
@@ -59,7 +59,7 @@ export const rulesOffIn: RulesOffIn = (config, { file, text }) => {
     ? { is: "read", found }
     : {
         is: "not-in-text",
-        report: failing(
+        report: unable(
           unnamed.map((rule) =>
             shownWords(
               `✗ ${file}: it turns ${rule} off, and its text doesn't name it: write the rule there, where it can be read`,
@@ -74,12 +74,16 @@ const HELD = ["correctness", "suspicious", "pedantic"] as const;
 export const categoriesHeld: CategoriesHeld = ({ categories = {} }) => {
   const lowered = HELD.filter((name) => categories[name] !== "error");
   return lowered.length === 0
-    ? passing(shownWords(`${HELD.join(", ")}: each at error`))
+    ? passing(shownWords(`${HELD.join(", ")}: each at error`), [])
     : failing(
         lowered.map((name) =>
           shownWords(
             `✗ oxlint.config.ts: ${name} is at ${String(categories[name] ?? "no level")}: it's held at error, and no row allows less`,
           ),
+        ),
+        countsOf(
+          lowered.map((name) => ({ of: `category-lowered/${name}`, in: "oxlint.config.ts" })),
+          false,
         ),
       );
 };

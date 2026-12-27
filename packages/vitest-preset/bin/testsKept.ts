@@ -1,6 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { withoutJson } from "dalbo-brands";
+import { toolIn, writeReport } from "dalbo-brands/print-report";
+import { testsKeptCounts } from "#src/checks/checkCounts.ts";
 import {
   keptAtLanding,
   LANDING_MARK,
@@ -23,7 +26,8 @@ import { argumentsOf, ran } from "./ran.ts";
 /**
  * `pnpm tests:kept <folder>` (slice-047f): every test there is beside those the folder's `tests.json` has, then that file
  * written over, and `landings/<commit>.json` for the commit it's run at. Run at each landing and by the daily.
- * **It exits 0 whatever it finds,** and 2, with nothing written, where it couldn't look.
+ * **It exits 0 whatever it finds,** and 2, with nothing written, where it couldn't look. With `--json`, how many tests there are,
+ * as every checker's result, and its words on stderr (slice-023h).
  */
 
 const git = async (cwd: typeof ROOT, args: ReturnType<typeof argumentsOf>) => {
@@ -99,7 +103,8 @@ const written = (file: ReturnType<typeof join>, kept: TestsRecord | LandingTests
   writeFileSync(file, `${JSON.stringify(kept, null, 2)}\n`);
 };
 
-const { positionals } = parseArgs({ allowPositionals: true });
+const { json, rest } = withoutJson(process.argv.slice(2));
+const { positionals } = parseArgs({ args: rest, allowPositionals: true });
 /** This repo, or the one given second, as `tests:list` takes it. */
 const ROOT = repoRootSchema.parse(
   resolve(positionals[1] ?? join(import.meta.dirname, "..", "..", "..")),
@@ -118,7 +123,15 @@ try {
   const landings = join(folder, "landings", `${now.commit}.json`);
   if (!existsSync(landings)) written(landings, landing);
   written(record, now);
-  for (const line of lines) process.stdout.write(`${line}\n`);
+  writeReport(
+    json,
+    { exit: 0, lines, counts: testsKeptCounts(landing) },
+    {
+      checker: "tests-kept",
+      measuredBy: [toolIn(new URL("../../../", import.meta.url), "vitest")],
+      root: ROOT,
+    },
+  );
 } catch (error) {
   process.stderr.write(`tests-kept: ${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 2;

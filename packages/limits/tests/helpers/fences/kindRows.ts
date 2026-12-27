@@ -1,8 +1,9 @@
+import { kindWithFolderSchema } from "dalbo-vitest-preset";
 import { FENCE, rows, whole } from "./planted.ts";
 import type { PlantedCode } from "./planted.ts";
 
 /** Each kind of test from every other's folder, and what they share from each (slice-031d, KINDS-1). */
-const KINDS = ["unit", "seams", "property", "integration"] as const;
+const KINDS = kindWithFolderSchema.options;
 const otherKinds = (
   kind: (typeof KINDS)[number] | "helpers",
   path: `${"../" | "../../" | "#tests/"}<kind>/${"planted" | "a/b"}.ts`,

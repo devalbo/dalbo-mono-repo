@@ -5,14 +5,13 @@
     { "task": "typecheck", "in": "every" },
     { "task": "lint", "in": "every" },
     { "task": "coverage", "in": "every" },
-    { "task": "exclusions", "in": "every" },
     { "task": "integration", "in": "some" }
   ],
   "tests": [
     { "folder": "tests/unit", "by": "coverage" },
     { "folder": "tests/integration", "by": "integration" },
-    { "folder": "tests/property", "by": "property" },
-    { "folder": "tests/seams", "by": "seams" }
+    { "folder": "tests/features", "by": "integration" },
+    { "folder": "tests/property", "by": "property" }
   ],
   "testFilesEnd": ".test.ts",
   "notJudged": [
