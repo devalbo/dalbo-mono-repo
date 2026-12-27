@@ -70,10 +70,13 @@ const rowWords = (row: ConventionRow) => {
     : `${row.folder}'s ${row.task} as \`${row.runs}\``;
 };
 
-/** The findings no row approves, and the rows nothing needs. */
+/** The findings no row approves, the rows nothing needs, and any there twice. */
 export const heldTo = (findings: readonly ConventionFinding[], { rows }: ConventionList) => ({
   refused: findings.filter((finding) => !rows.some((row) => approves(row, finding))),
   unneeded: rows.filter((row) => !findings.some((finding) => approves(row, finding))),
+  twice: rows.filter(
+    (row, at) => rows.findIndex((other) => rowWords(other) === rowWords(row)) !== at,
+  ),
 });
 
 /** What a finding is counted as: the option, or the task. */
@@ -101,8 +104,8 @@ export const conventionsReport = (
   list: ConventionList,
   notes: readonly ShownWords[],
 ): CheckReport => {
-  const { refused, unneeded } = heldTo(findings, list);
-  const passed = refused.length + unneeded.length === 0;
+  const { refused, unneeded, twice } = heldTo(findings, list);
+  const passed = refused.length + unneeded.length + twice.length === 0;
   const many = `${String(packages.length)} package${packages.length === 1 ? "" : "s"}`;
   return {
     exit: passed ? 0 : 1,
@@ -113,6 +116,9 @@ export const conventionsReport = (
         shownWords(
           `✗ ${LIST_FILE} approves ${rowWords(row)}, and it doesn't differ there any more: take its row out`,
         ),
+      ),
+      ...twice.map((row) =>
+        shownWords(`✗ ${LIST_FILE} approves ${rowWords(row)} twice: take one of its rows out`),
       ),
       ...notes,
       shownWords(

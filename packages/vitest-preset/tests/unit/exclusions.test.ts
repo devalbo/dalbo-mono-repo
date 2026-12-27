@@ -91,6 +91,11 @@ describe("coverage-exclusions-approved, passing", () => {
 const STALE = `✗ dalbo: src/spawn.ts is approved, and isn't there or isn't left out: take its row out`;
 const REFUSED = [
   {
+    what: "a row that's there twice",
+    root: () => repoWith([ROW.file], [ROW, ROW]),
+    line: "✗ dalbo: src/spawn.ts is approved twice: take one of its rows out",
+  },
+  {
     what: "one left out with no row",
     root: () => repoWith([ROW.file], []),
     line: `✗ dalbo: src/spawn.ts is left out of coverage with no approval in ${APPROVALS_FILE}`,

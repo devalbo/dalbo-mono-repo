@@ -100,6 +100,18 @@ describe("config-by-convention, refusing", () => {
 });
 
 describe("config-by-convention, a row for something else", () => {
+  it("refuses a row that's there twice, though it's needed", () => {
+    // Arrange
+    const row = { kind: "tsconfig", folder: "tools/saw", part: "strict" };
+
+    // Act
+    const { exit, lines } = conventionsOver({ ...LOOSE, ...listed(row, row) }).run();
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(lines[0]).toBe(`✗ ${LIST} approves tools/saw's strict twice: take one of its rows out`);
+  });
+
   it("takes no row for another package's, another part's or another line's", () => {
     // Arrange
     const files = {

@@ -53,7 +53,7 @@ interface PackageRead extends Pick<PackageManifest, "name" | "coverageExclusions
   readonly isThere: (file: Approval["file"]) => ReturnType<typeof existsSync>;
 }
 
-/** What's wrong in one package: a file left out with no row, and a row for one gone or no longer left out. */
+/** What's wrong in one package: a file left out with no row, a row for one gone or no longer left out, and one there twice. */
 const wrongIn = (
   { name, coverageExclusions, isThere }: PackageRead,
   approvals: readonly Approval[],
@@ -68,6 +68,9 @@ const wrongIn = (
       .map(
         ({ file }) => `${file} is approved, and isn't there or isn't left out: take its row out`,
       ),
+    ...own
+      .filter(({ file }, at) => own.findIndex((other) => other.file === file) !== at)
+      .map(({ file }) => `${file} is approved twice: take one of its rows out`),
   ].map((said) => shownWords(`✗ ${name}: ${said}`));
 };
 
