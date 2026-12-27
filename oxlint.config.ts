@@ -182,6 +182,8 @@ const testsIn = (folder: TestsFolder, ...fences: readonly Fence[]) =>
     rules: inTests([own], ...fences),
   }));
 
+const CASES_IN_FULL = { allowDefaultCaseForExhaustiveSwitch: false };
+
 export default defineConfig({
   jsPlugins: AT_NONE_PLUGINS,
   ignorePatterns: [
@@ -202,11 +204,9 @@ export default defineConfig({
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-unnecessary-condition": "error",
-    // A `switch` that lists every case has no `default` as well (item 270).
-    "typescript/switch-exhaustiveness-check": [
-      "error",
-      { allowDefaultCaseForExhaustiveSwitch: false },
-    ],
+    // A `switch` that lists every case has no `default` (item 270); the second wants one: `flow/no-bare-return-beside-value` instead (slice-023j).
+    "typescript/switch-exhaustiveness-check": ["error", CASES_IN_FULL],
+    "typescript/consistent-return": "off",
     "typescript/prefer-readonly-parameter-types": ["error", READONLY_PARAMETERS],
     "typescript/no-restricted-types": ["error", READONLY_COLLECTIONS],
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],

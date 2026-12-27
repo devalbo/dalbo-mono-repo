@@ -1,5 +1,5 @@
 {
-  "approvedBy": "devalbo, 2026-12-24, of the plan that makes this list at the counts there are as it lands: \"Approve (Recommended)\"; and 2026-12-27: \"yes, start building it\"; what's measured, changed since: devalbo, 2026-12-27, of slice-023k: \"don't turn the rules off, just put them into a different bucket for later analysis\"; four counts fall by 1,063 with nothing put right, as those are for later",
+  "approvedBy": "devalbo, 2026-12-24, of the plan that makes this list at the counts there are as it lands: \"Approve (Recommended)\"; and 2026-12-27: \"yes, start building it\"; what's measured, changed since: devalbo, 2026-12-27, \"yes\", asked whether they approve slice-023j with consistent-return turned off and our own bare-return rule added in the same landing; and devalbo, 2026-12-27, of slice-023k: \"don't turn the rules off, just put them into a different bucket for later analysis\"; four counts fall by 1,063 with nothing put right, as those are for later",
   "measured": {
     "designRules": {
       "eslint/complexity": [
@@ -223,6 +223,7 @@
       "flow/await-stands-alone": null,
       "flow/calls-nest-three-deep": null,
       "flow/no-await-in-condition": null,
+      "flow/no-bare-return-beside-value": null,
       "immutable/inferred-readonly": [
         {
           "options": [],
@@ -2979,7 +2980,7 @@
       "rule": "vitest/consistent-test-it",
       "package": "packages/lint",
       "part": "tests",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "vitest/consistent-test-it",
@@ -3004,12 +3005,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 10
-    },
-    {
-      "rule": "vitest/expect-expect",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "vitest/expect-expect",
@@ -3483,7 +3478,7 @@
       "rule": "vitest/valid-title",
       "package": "packages/lint",
       "part": "tests",
-      "most": 2
+      "most": 1
     }
   ]
 }

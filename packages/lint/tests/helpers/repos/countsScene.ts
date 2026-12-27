@@ -14,7 +14,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { QuickPickleWorld } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { gitIn, REPO, write } from "#tests/helpers/smallRepo.ts";
+import { gitIn, REPO, write } from "#tests/helpers/repos/smallRepo.ts";
 
 /** A scenario of counts-trend.feature: its folder, the results written in it, and the last command run there (slice-023h). */
 
