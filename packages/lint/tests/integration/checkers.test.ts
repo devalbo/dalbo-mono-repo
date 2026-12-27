@@ -45,4 +45,19 @@ describe("each checker of ours", () => {
     expect(plain.exit).toBe(typed.exit);
     expect(plain.stdout).not.toContain('"format":1');
   });
+
+  it("test-tags reads a package's own features, as it does dalbo's", async () => {
+    // Arrange
+    const [tags] = CHECKERS.filter(({ checker }) => String(checker) === "test-tags");
+    if (tags === undefined) throw new Error("test-tags isn't in the list");
+
+    // Act
+    const { stdout } = await ranOver(repo(), tags, "--json");
+
+    // Assert
+    const { counts } = checkResultSchema.parse(JSON.parse(stdout));
+    expect(
+      counts.filter((count) => String(count.of) === "TAG_NOT_KNOWN").map((count) => count.in),
+    ).toStrictEqual(["docs/dalbo/features/one.feature", "packages/one/tests/features/two.feature"]);
+  });
 });

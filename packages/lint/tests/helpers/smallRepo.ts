@@ -52,6 +52,7 @@ export let moves = homedir();
 export const Side = defaultBranded("Side", z.enum(["first", "second"]));
 `;
 const APPROVED = { approved: [] };
+const FEATURE = "Feature: One\n\n  @nothing:known\n  Scenario: One\n    Given one\n";
 const FILES = {
   "package.json": { name: "small", private: true, type: "module" },
   "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
@@ -92,8 +93,8 @@ const FILES = {
   "packages/one/src/four.ts": "export const four = (a: 1, b: 2, c: 3, d: 4) => [a, b, c, d];\n",
   "packages/one/src/relay.ts": `export const at = "${["ws", "://localhost:4000/"].join("")}";\n`,
   "packages/one/tests/unit/one.test.ts": `import { it } from "vitest";\nit("one", () => {});\n`,
-  "docs/dalbo/features/one.feature":
-    "Feature: One\n\n  @nothing:known\n  Scenario: One\n    Given one\n",
+  "docs/dalbo/features/one.feature": FEATURE,
+  "packages/one/tests/features/two.feature": FEATURE,
 };
 
 export interface SmallRepo {

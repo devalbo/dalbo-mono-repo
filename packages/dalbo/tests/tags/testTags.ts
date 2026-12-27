@@ -37,6 +37,7 @@ const WHERE = [
   ":(glob)packages/*/tests/**/*.ts",
   ":(glob)packages/*/shared-test/**/*.ts",
   ":(glob)docs/dalbo/features/**/*.feature",
+  ":(glob)packages/*/tests/features/**/*.feature",
 ];
 
 /** The files git has or would add, but those gone from the disk. */

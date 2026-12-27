@@ -13,6 +13,7 @@ tasks:
         "/.moon/tasks/*.yml",
         "/packages/*/moon.yml",
         "/packages/*/{bin,tests}/**/*.ts",
+        "/packages/vitest-preset/src/daily/check*.ts",
       ]
   quick-unit:
     inputs:
@@ -24,6 +25,7 @@ tasks:
         "/.moon/tasks/*.yml",
         "/packages/*/moon.yml",
         "/packages/*/{bin,tests}/**/*.ts",
+        "/packages/vitest-preset/src/daily/check*.ts",
       ]
   # The real tools over the fixtures, so what they find of each is held (slice-023a, slice-023e).
   integration:

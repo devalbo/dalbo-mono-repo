@@ -56,7 +56,9 @@ export type {
 export { withWorkers } from "./pool/withWorkers.ts";
 export { COVERAGE_FOLDER, testKindSchema, testReportOf } from "./reports.ts";
 export type { TestKind } from "./reports.ts";
-export { configFileSchema, DAILY_KINDS, DAILY_TASKS, kindOfConfig } from "./daily/kinds.ts";
+export { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
+export { checksOf } from "#src/daily/checksOf.ts";
+export { configFileSchema, kindOfConfig } from "./daily/kinds.ts";
 export {
   keepTimings,
   stepNameSchema,
@@ -72,7 +74,7 @@ export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
 export { PROGRAM_LIMIT_MS } from "./inTests/programLimit.ts";
 export { firstSeed, generated, generatedAsync, seededRandom } from "./inTests/seeded.ts";
 export type { Random } from "./inTests/seeded.ts";
-export { testTagsCounts } from "#src/daily/checkCounts.ts";
+export { testTagsCounts } from "#src/checks/checkCounts.ts";
 export { changedTestsKept } from "#src/daily/testsKept/changedTests.ts";
 export type { ChangedTests } from "#src/daily/testsKept/changedTests.ts";
 export { notOnceQuick } from "./quick/notOnceQuick.ts";

@@ -4,7 +4,7 @@ import {
   lintDailiesCounts,
   testsKeptCounts,
   testTagsCounts,
-} from "#src/daily/checkCounts.ts";
+} from "#src/checks/checkCounts.ts";
 import { deadCodeDailySchema } from "#src/daily/deadCode/deadCode.contract.ts";
 import { dailyLintCountsSchema } from "#src/daily/lintCounts/lintCounts.contract.ts";
 import { landingTestsSchema } from "#src/daily/testsKept/testsKept.contract.ts";
@@ -13,7 +13,7 @@ import { tagFaults } from "#src/tags/faults.ts";
 import { tagsReport } from "#src/tags/report.ts";
 import { carrying, commandsOf, filesOf } from "#tests/helpers/tagged.ts";
 
-/** What those with a shape of their own give in the one every checker shares (src/daily/checkCounts.ts). */
+/** What those with a shape of their own give in the one every checker shares (src/checks/checkCounts.ts). */
 
 const NO_LIST = { needsApproval: false };
 

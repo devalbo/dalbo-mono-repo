@@ -3,7 +3,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { withoutJson } from "dalbo-brands";
 import { toolIn, writeReport } from "dalbo-brands/print-report";
-import { testsKeptCounts } from "#src/daily/checkCounts.ts";
+import { testsKeptCounts } from "#src/checks/checkCounts.ts";
 import {
   keptAtLanding,
   LANDING_MARK,

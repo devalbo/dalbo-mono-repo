@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { shownWords, withoutJson } from "dalbo-brands";
 import { toolIn, writeReport } from "dalbo-brands/print-report";
-import { lintDailiesCounts } from "#src/daily/checkCounts.ts";
+import { lintDailiesCounts } from "#src/checks/checkCounts.ts";
 import { lintCountsOf } from "#src/daily/lintCounts/lintCounts.ts";
 
 /**

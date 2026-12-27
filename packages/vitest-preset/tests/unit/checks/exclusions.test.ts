@@ -2,10 +2,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { APPROVALS_FILE, EXCLUSIONS_USAGE, exclusionsRun } from "#src/exclusions.ts";
+import { APPROVALS_FILE, EXCLUSIONS_USAGE, exclusionsRun } from "#src/checks/exclusions.ts";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
 
-/** coverage-exclusions-approved, over every package and the whole list at once (src/exclusions.ts). */
+/** coverage-exclusions-approved, over every package and the whole list at once (src/checks/exclusions.ts). */
 
 const ROW = {
   package: "dalbo",

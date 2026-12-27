@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  checkNameFoundSchema,
-  devCheckPlacesSchema,
-} from "../../../src/daily/devCheck.contract.ts";
+import { devCheckPlacesSchema } from "../../../src/daily/devCheck.contract.ts";
 import { changedIn } from "../../../src/quick/changed.ts";
 import {
   changedPathSchema,
@@ -101,12 +98,9 @@ describe("the tasks", () => {
     "quick-unit": ["brands", "dalbo"],
     "scenarios-quick": ["dalbo"],
   });
-  const CHECK = ["lint", "coverage", "seams", "scenarios", "sizes"].map((name) =>
-    checkNameFoundSchema.parse(name),
-  );
 
   it("run are check's own that aren't tests, wherever each is, and the quick ones", () => {
-    expect(tasksToRun(CHECK, places)).toEqual([
+    expect(tasksToRun(places)).toEqual([
       "brands:lint",
       "dalbo:lint",
       "root:sizes",
@@ -118,7 +112,7 @@ describe("the tasks", () => {
   });
 
   it("left out are check's tests, so a kind added to it is said (QUICK-05)", () => {
-    expect(testsLeftOut(CHECK, places)).toEqual(["dalbo:seams", "dalbo:scenarios"]);
+    expect(testsLeftOut(places)).toEqual(["dalbo:seams", "dalbo:scenarios"]);
   });
 });
 

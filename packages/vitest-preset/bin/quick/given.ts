@@ -46,7 +46,7 @@ export const packages = globSync("packages/*/package.json", { cwd: ROOT }).map((
   return { name, folder: folderSchema.parse(file.split("/").at(1)), uses };
 });
 const moonFiles = globSync(["moon.yml", ".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT });
-/** Every check, where each runs, and what the root's scripts name. */
+/** Every check, and where each runs. */
 export const names = devCheckNamesIn(
   Object.fromEntries(
     [...moonFiles, ".moon/workspace.yml", "package.json", "dev-checks.json"].map((file) => [

@@ -1,6 +1,5 @@
 import { spawnSync } from "node:child_process";
-import type { DevCheckType } from "../src/daily/devCheck.contract.ts";
-import { DAILY_KINDS, DAILY_TASKS } from "../src/daily/kinds.ts";
+import { DAILY_CHECKS } from "#src/daily/checksOf.ts";
 
 /**
  * `pnpm daily` (slice-031e): every kind of test, from no cache, more tries than a check's. By `moon exec`, which can go on
@@ -8,13 +7,13 @@ import { DAILY_KINDS, DAILY_TASKS } from "../src/daily/kinds.ts";
  * tries would be slowed past their bounds by them, and its times be no use to compare.
  */
 
-const { stress, ...beside } = DAILY_TASKS;
-const kindsOf = (tasks: ReadonlySet<DevCheckType>): string =>
-  DAILY_KINDS.filter((kind) => tasks.has(DAILY_TASKS[kind])).join(", ");
+type Checks = typeof DAILY_CHECKS;
+const isStress = ({ kind }: Checks[number]) => String(kind) === "stress";
+const kindsOf = (checks: Checks) => checks.map(({ kind }) => kind).join(", ");
 
-const passes = (tasks: readonly DevCheckType[]): boolean => {
-  process.stdout.write(`daily: ${kindsOf(new Set(tasks))}\n`);
-  const targets = tasks.map((task) => `:${task}`);
+const passes = (checks: Checks) => {
+  process.stdout.write(`daily: ${kindsOf(checks)}\n`);
+  const targets = checks.map(({ check }) => `:${check}`);
   const { status } = spawnSync(
     "moon",
     ["exec", "--on-failure", "continue", "--force", "--summary", "normal", ...targets],
@@ -24,9 +23,12 @@ const passes = (tasks: readonly DevCheckType[]): boolean => {
   return status === 0;
 };
 
-const passed = [Object.values(beside), [stress]].map((tasks) => ({ tasks, right: passes(tasks) }));
-for (const { tasks, right } of passed)
+const passed = [
+  DAILY_CHECKS.filter((check) => !isStress(check)),
+  DAILY_CHECKS.filter((check) => isStress(check)),
+].map((checks) => ({ checks, right: passes(checks) }));
+for (const { checks, right } of passed)
   process.stdout.write(
-    `daily: ${kindsOf(new Set(tasks))}: ${right ? "passed" : "failed, by the summary above"}\n`,
+    `daily: ${kindsOf(checks)}: ${right ? "passed" : "failed, by the summary above"}\n`,
   );
 process.exitCode = passed.every(({ right }) => right) ? 0 : 1;

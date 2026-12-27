@@ -59,6 +59,24 @@ const needsWith = (
 };
 
 describe("a check's run", () => {
+  it.each([
+    [["check:all", "--", "node", "check.ts", "check:all", "--cached"], "check:all:cached"],
+    [["check:all", "--", "node", "check.ts", "check:all"], "check:all"],
+    [["check", "--", "node", "check.ts", "check", "--cached"], "check"],
+  ])(
+    "typed as %j has a row that says %s, so one from the cache isn't taken for a whole check",
+    async (typed, command) => {
+      // Arrange
+      const { needs, started } = needsWith();
+
+      // Act
+      await checkRun(typed, needs);
+
+      // Assert
+      expect(started.mock.calls).toMatchObject([[{ command }]]);
+    },
+  );
+
   it("has its row, runs its command with the run's id, and ends with the command's exit", async () => {
     // Arrange
     const { needs, shared, started, ended, run, say } = needsWith({
