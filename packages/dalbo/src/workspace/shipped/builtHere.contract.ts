@@ -1,11 +1,18 @@
 import { counted, defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
-import { durationMsSchema, type FilePath, type Timestamp, timestampSchema } from "dalbo-facts";
+import {
+  type Agent,
+  agentSchema,
+  durationMsSchema,
+  type FilePath,
+  type Timestamp,
+  timestampSchema,
+} from "dalbo-facts";
 import { z } from "zod";
 import type { Build } from "#src/workspace/shipped/build.contract.ts";
 
 /**
  * slice-045d: this repo runs the dalbo it built (devalbo, 2026-12-27: "we should update our landing to publish to that dist directory and
- * use that for this repo now"). By cl-albo1, 2026-12-27, the seventh version, over slice-045b's `build.contract.ts`, of which nothing
+ * use that for this repo now"). By cl-albo1, 2026-12-27, the eighth version, over slice-045b's `build.contract.ts`, of which nothing
  * changes. In `packages/dalbo/src/workspace/shipped/`.
  */
 
@@ -61,8 +68,25 @@ export type BuildsToRemove = (
   at: Timestamp,
 ) => readonly BuildName[];
 
-/** Where the one build is that everybody runs, found by files alone, git asked nothing. */
+/**
+ * `dist/built-for.json`, in the main checkout: who the built dalbo is switched on for (devalbo, 2026-12-27, of "a feature flag for cutover"). **No file, or one that can't be read, is
+ * nobody.** Read by the launcher with `node:` alone, so by a reader of its own that a test holds to this schema. Written by `pnpm dalbo:use` alone, beside itself and renamed over.
+ */
+export const BUILT_FOR_FILE = "built-for.json";
+export const builtForSchema = z.union([
+  z.strictObject({ is: z.literal("everyone") }),
+  z.strictObject({ is: z.literal("these"), agents: z.array(agentSchema).min(1) }),
+]);
+export type BuiltFor = Inferred<typeof builtForSchema>;
+/** Whether it's on for whoever runs this: `runner` is `DALBO_CLANKER`, null where it's unset or no agent's name. */
+export type OnFor = (builtFor: BuiltFor | null, runner: Agent | null) => boolean;
+
+/** What the launcher knows, found by files alone, git asked nothing. */
 export interface Here {
+  /** The folder it's run in, the main checkout or a worktree. */
+  readonly thisFolder: FilePath;
+  /** By `OnFor`. False, and nothing else here is looked at. */
+  readonly on: boolean;
   /**
    * The main checkout, whichever folder this is: this one where its `.git` is a folder; for a worktree, whose `.git` is a file, by the folder of git's that it names and
    * that one's `commondir`, each path in them read from its own file's folder where it isn't whole. Null where they lead to no folder that's there.
@@ -72,16 +96,15 @@ export interface Here {
   readonly inUse: BuildName | null;
 }
 /**
- * Which dalbo `pnpm dalbo` and the poll hook run. **The main checkout's build, in a worktree too** (devalbo, 2026-12-27: "i'd rather worktrees also run from the same
+ * Which dalbo `pnpm dalbo` and the poll hook run. **Not switched on, the source of `thisFolder`, as before this slice, and nothing said.** Switched on: **the main checkout's build, in a worktree too** (devalbo, 2026-12-27: "i'd rather worktrees also run from the same
  * install"), by its own folder's path. With none, the main checkout's source and never the worktree's, `pnpm dalbo` saying so in one line on stderr with the command that
- * makes one, and the hook nothing. With no main checkout, `pnpm dalbo` is refused, naming `git worktree repair`, and the hook ends 0 with nothing said.
+ * makes one, and the hook nothing. **With no main checkout found there is no flag to read, so it's nobody's,** and the source of `thisFolder` is run (cl-rp1/753#1).
  */
 export type WhichDalbo = (
   here: Here,
 ) =>
   | { readonly run: "build"; readonly in: FilePath; readonly name: BuildName }
-  | { readonly run: "source"; readonly in: FilePath }
-  | { readonly run: "none"; readonly because: "no-main-checkout" };
+  | { readonly run: "source"; readonly in: FilePath };
 
 /**
  * `pnpm dalbo:dev`: the source of the folder it's typed in, on this store and no other, in that folder. The JSON store alone, its root in here too, made the first time it's needed: with no Evolu, nothing is synced. Git ignores it, and no build's
@@ -98,6 +121,9 @@ export const DEV_SETS_ASIDE: readonly ["DALBO_STORE", "DALBO_STORE_DIR", "TEST_D
 export const DEV_NAMED_BY = "DALBO_STORE_DIR";
 /** One line on stderr before anything else, so stdout is as the source prints it. */
 export type DevLine = (store: FilePath) => ShownWords;
+
+/** `pnpm dalbo:use`: `built`, `built --for <agent> …`, or `source`. It says who it's on for now. `built` with no build in use is refused, and changes nothing. */
+export type UseAsked = BuiltFor | { readonly is: "source" };
 
 /** The bins chosen so. `commitMsg` and `scrubCheck` aren't: each is run by path, on the source it checks. */
 export const CHOSEN_BINS: readonly ["dalbo", "pollHook"] = ["dalbo", "pollHook"];

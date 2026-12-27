@@ -4,7 +4,7 @@ Branch `slice-045d-built-here`. Decided by devalbo.
 
 Affects: `packages/dalbo`: `bin/build.ts`, a bin more, `src/workspace/shipped/`, its `package.json`; the root's `package.json`; `.claude/settings.json`; the README, `AGENTS.md`, `.claude/commands/dalbo.md`
 
-**State: approved by devalbo, 2026-12-27, with the three libraries, on condition that a worktree runs the same build** (ask 137): "yes, approve 45d with worktrees on the same install... we should brainstorm a way to have a shorthand for "dev version of dalbo" for clankers to use when doing their own testing". **The seventh version, and all four readers have said yes to it:** cl-rp1, cl-ops1, cl-rv1, and cl-vk7 (624). 2026-12-27 (UTC), by cl-albo1, up to date with `main` at `6c08355dee517260be580b8b0d48d700e9144a9c`, slice-023b1 landed. Its definition of done is agreed by devalbo. All four said yes to the third; then devalbo: "if an install fails, stay on the one from before". cl-ops1 says yes (801, 802). cl-rv1 (726) and cl-rp1 (697) said yes to the second once a line each was in, and cl-vk7 (606) sent it back for three; all of it is in. cl-rp1 says yes to the three libraries. slice-045d, `Ipc-YSpY`, a subslice of slice-045.
+**State: approved by devalbo, 2026-12-27, "yes" (ask 150), the eighth version:** it lands with the built dalbo switched off, and is tried by use. The seventh was approved that day (ask 137), and cl-rv1 is building; its step 1 is as it was. By cl-albo1. What's changed: the Goal, Done when, Designs 4, 6 and 11, the steps and Validation.
 
 ## Why this slice
 
@@ -19,24 +19,23 @@ devalbo, 2026-12-27: "we should update our landing to publish to that dist direc
 
 ## Goal
 
-What everyone here runs day to day is the dalbo that last landed, built.
+The dalbo that last landed is built, and anyone can be switched to it or back in a moment. Who is, is decided apart from the landing. slice-045e, to be added, is everyone on it for good.
 
 ## Done when
 
-- [ ] **In the main checkout and in every worktree, `pnpm dalbo`, `/dalbo` and the poll hook run the one build,** the main checkout's.
-- [ ] **`pnpm dalbo --version` there names the commit that last landed.**
-- [ ] **A landing makes it,** after `main` has moved: installed, built, tried, and only then used. One that doesn't run isn't used, and everyone goes on with the one before, whatever the install did.
-- [ ] **Nobody's command fails while it's changed over,** one that's running nor one that starts.
-- [ ] **The one before is put back with one command.**
+- [ ] **It lands switched off, and nothing changes for anybody:** `pnpm dalbo` and the poll hook run what they ran before.
+- [ ] **It's switched on for one clanker, or for everyone, and off again, with one command,** which works whatever state the built dalbo is in.
+- [ ] **Whoever it's on for runs the one build, the main checkout's,** in the main checkout and in every worktree, and `pnpm dalbo --version` names the commit that last landed.
+- [ ] **A landing makes it,** after `main` has moved: installed, built, tried, and only then the one to use. One that doesn't run isn't, and whoever is on it goes on with the one before.
 - [ ] **A worktree's own source is run by a name of its own, `pnpm dalbo:dev`,** on a store of its own, and never reaches the shared one.
 - [ ] **A build that needs a library dalbo doesn't name, or names at another version than it's tested with, isn't used,** and says which.
-- [ ] The docs in the same commits: the README, `AGENTS.md`, `.claude/commands/dalbo.md`; on `records`, `merging.md`, `concepts.md` and `dailies.md`.
+- [ ] The docs in the same commits: the README, `AGENTS.md`, `.claude/commands/dalbo.md`, each saying what's so with it off and with it on; on `records`, `merging.md`, `concepts.md` and `dailies.md`.
 
 ## Design and contracts
 
 ### The subslices
 
-One slice, whole: a builder, and a reviewer who isn't the builder.
+This is one, a builder and a reviewer who isn't the builder. **slice-045e follows it, to be added:** the trial by use, the tests of what goes wrong, everyone switched on, and the flag taken out.
 
 ### The design
 
@@ -51,7 +50,7 @@ One slice, whole: a builder, and a reviewer who isn't the builder.
    - **Node's compile cache goes where the source's is,** `packages/dalbo/node_modules/.cache/dalbo`: a build looks up from itself for the first folder with a `package.json`, in place of counting three; with none above it, in its own folder.
 2. **It's tried before it's used, every bin of it** (cl-rv1/722#2): `--version`, which has to name this build; `help`; `init --store trio --root json` and `slices`, so all three stores are made and read; the poll hook with `{}` on its stdin; `commitMsg` and `scrubCheck` with nothing, which give their usage and end 2. `commitMsg` on a subject asks git, and the folder is in no checkout, so every build would have been turned away (cl-rv1/726#1). In a throwaway folder with its own `pnpm-workspace.yaml`, a `package.json` with a name, a store and an author, so nothing in the shell turns a good one away. **Without the root or the name `init` ends 2, and no build would ever have passed** (cl-rp1/712#13); with both it ends 0, tried.
 3. **In the main checkout only what landed is used:** a build that's `not-on-main` or `uncommitted` isn't put in use there. In a worktree any is, in its own `dist/`, and nothing runs it but by its path.
-4. **Who runs what is chosen by a small bin, `bin/here.ts`,** which asks git nothing. **A worktree runs the main checkout's build, as the main checkout does** (devalbo: "i'd rather worktrees also run from the same install"). It finds the main checkout by files alone: `.git` is a folder there, and in a worktree a file that names git's folder for it, whose `commondir` leads to the main checkout's `.git`. **A path in either that isn't a whole one is read from the folder of the file it's in:** newer gits can write them so (cl-vk7/618#2). Tried on two of this repo's worktrees. Then it reads `in-use.json` there. **It loads `node:` alone,** and knows a build's name by a pattern of its own: it's source, so it's new the moment `main` moves, before the install (cl-vk7/606#4). Then it loads the bin that's meant, in the same process, its own first word taken off, since that one reads its words from the third on. The folder it's run in stays, so a command's repo and branch are the worktree's.
+4. **The launcher: who runs what is chosen by a small bin, `bin/here.ts`,** which asks git nothing and loads nothing of dalbo's, so no build can break it (devalbo, 2026-12-27: "do we need some kind of dalbo launcher proxy?"). **It asks first whether the built dalbo is on for whoever runs it (11). Where it isn't, it runs the source of the folder it's in, as today, and says nothing.** The rest of this is where it is on. **A worktree runs the main checkout's build, as the main checkout does** (devalbo: "i'd rather worktrees also run from the same install"). It finds the main checkout by files alone: `.git` is a folder there, and in a worktree a file that names git's folder for it, whose `commondir` leads to the main checkout's `.git`. **A path in either that isn't a whole one is read from the folder of the file it's in:** newer gits can write them so (cl-vk7/618#2). Tried on two of this repo's worktrees. Then it reads `in-use.json` there. **It loads `node:` alone,** and knows a build's name by a pattern of its own: it's source, so it's new the moment `main` moves, before the install (cl-vk7/606#4). Then it loads the bin that's meant, in the same process, its own first word taken off, since that one reads its words from the third on. The folder it's run in stays, so a command's repo and branch are the worktree's.
    - **`pnpm dalbo` is `node packages/dalbo/bin/here.ts dalbo`,** and the poll hook's line in `.claude/settings.json` is the same with `pollHook`.
    - **With no build there, as in a new clone, it runs the main checkout's source,** and says so in one line on stderr. Never the worktree's: that's what hasn't landed. The hook says nothing: its output is Claude Code's.
    - **A worktree whose main checkout isn't where git's files say** is refused, naming `git worktree repair`; the hook says nothing and lets the prompt go on.
@@ -70,7 +69,7 @@ One slice, whole: a builder, and a reviewer who isn't the builder.
    pnpm dalbo --version
    ```
 
-   **Then the slice's state, and the push,** so the state is written by the dalbo that landed (cl-ops1/801). The last line names the landed commit, or the landing says it doesn't. It's done at every landing, one that changed nothing of dalbo's too: it takes a few seconds, and a build says its commit.
+   **Then the slice's state, and the push,** so the state is written by the dalbo that landed (cl-ops1/801). The last line names the landed commit, or the landing says it doesn't. cl-ops1 runs these, and is the first it's on for, so the last line is the build's. It's done at every landing, one that changed nothing of dalbo's too: it takes a few seconds, and a build says its commit.
    - **Between `main` moving and the build, nobody's dalbo changes,** where today a command run then has the new source with the old libraries. The install changes no library under the build in use (7).
    - **A build that isn't used stops no landing,** and it's told to devalbo. **It does hold up a `facts migrate`:** where a store's format changes, the new build is in use first, or everyone's older one is refused by the store it migrated (cl-rp1/696#4).
 
@@ -99,9 +98,15 @@ One slice, whole: a builder, and a reviewer who isn't the builder.
     - **It's named to dalbo by `DALBO_STORE_DIR`,** and not by the tests' variable, so the runs waiting to be written are in its folder too, and go with it (cl-rv1/735#4).
     - **To begin again,** its folder is removed: the line says where it is. A build never touches it, as its name isn't a build's.
 
+11. **The flag: who the built dalbo is on for** (devalbo, 2026-12-27: "would a feature flag for cutover help alleviate the need for some test cases?"; "more of a "test by doing" situation?"; "yes"). `packages/dalbo/dist/built-for.json` in the main checkout: everyone, or these clankers, by `DALBO_CLANKER`. **No file, or one that can't be read, is nobody,** so what goes wrong with it leads back to what works today.
+    - **`pnpm dalbo:use built --for cl-ops1`, `pnpm dalbo:use built`, `pnpm dalbo:use source`.** `bin/use.ts`, `node:` alone too. It's in force at the next command, with no session started again, and prints who's on. `built` is refused where there's no build to run.
+    - **Not in `config.json`, where the other flags are:** to find that takes the store's folder, and to read it takes dalbo, and this has to work where dalbo doesn't.
+    - **What ends it, by the guide's rule:** slice-045e. Everyone has been on for a week of landings with nobody put back; then `built-for.json`, `bin/use.ts`, the launcher's question and their tests go. Till then the daily's part 23 names it, by hand, since `dalbo config` doesn't show it.
+    - **What it can't undo is what's been written to the shared store.** The build is made of the same source, after the same checks, and never brings the store up by itself.
+
 ### What it changes, and what that reaches
 
-- **Adds:** `bin/here.ts`; `bin/dev.ts` and `pnpm dalbo:dev`; `dist/in-use.json` and a folder each build, its libraries in it; `--back`; the trial, and the refusals of a build.
+- **Adds:** `bin/here.ts`; `bin/use.ts` and `pnpm dalbo:use`; `dist/built-for.json`; `bin/dev.ts` and `pnpm dalbo:dev`; `dist/in-use.json` and a folder each build, its libraries in it; `--back`; the trial, and the refusals of a build.
 - **Reworks:** `bin/build.ts`; `compileCache.ts`, where a build's cache goes; the root's `dalbo` script; the hook's line, and its copy in `skills/dalbo-work/` where a test holds the two alike. The three docs that give `node <the main checkout>/packages/dalbo/bin/dalbo.ts slice start …` say `pnpm dalbo slice start … --in <the new folder>`, typed in the main checkout, as each start has been made since `--in` was there. So no folder older than this landing starts a slice by its own source (cl-rp1/712#14), and the long path isn't needed (cl-rp1/696#5). `AGENTS.md`'s "only `main`'s dalbo is used on the shared store" says that `pnpm dalbo` is that everywhere, and names `pnpm dalbo:dev` for a try.
 - **Takes out:** the emptying of `dist/`; `built.test.ts`' table of which package each library comes from. No test goes.
 - **The guide's pages, and their words:**
@@ -110,33 +115,32 @@ One slice, whole: a builder, and a reviewer who isn't the builder.
   - `building.md`: "**Try what you're writing with `pnpm dalbo:dev`** (slice-045d): your worktree's source, on a store of its own. `pnpm dalbo` there is the one that last landed. It writes to real git all the same: try `slice start` in a scratch clone."
   - `dailies.md` and its scripts, by cl-ops1: the reads they make by a worktree's path are by `pnpm --silent dalbo` (838).
   - `dailies.md`, by cl-ops1: `pnpm dalbo --version` in the main checkout names `main`'s head; and part 6 times what everyone runs.
-- **Reaches:** everyone's `pnpm dalbo`, wherever it's typed. What it prints is the same. **In a worktree it no longer runs what's being written there:** `pnpm dalbo:dev` does.
+- **Reaches:** nobody, as it lands. Whoever it's on for: what's printed is the same, and in a worktree `pnpm dalbo` no longer runs what's being written there; `pnpm dalbo:dev` does.
 - **Crosses:** slice-033c changes what commands do, and not how they're started; slice-047b, `bin/check.ts`. Neither is these files.
 - **Not here:** real data for `pnpm dalbo:dev`, a subslice after this; dalbo in another repo, slice-002e; the scenarios on the build, slice-045c; the commit hook, which each worktree runs from its own source.
 
 ## Implementation steps
 
 1. The libraries named, and the build refusing one that isn't.
-2. A folder each build, the trial, which is in use, what's kept, `--back`; the compile cache.
-3. `bin/here.ts`, the script and the hook; `bin/dev.ts`.
+2. The launcher and the flag: `bin/here.ts`, `bin/use.ts`, the script and the hook; `bin/dev.ts`.
+3. A folder each build, the trial, which is in use, what's kept, `--back`; the compile cache.
 4. The docs. The first build is made by the landing itself.
 
 ## Validation
 
-- **On the real build,** in a scratch copy: it runs where it's written, with nothing linked by hand. Today's fails there, seen first.
-- **Changed over under load:** commands started one after another while builds are put in use, none failing. **And one that's held:** the poll hook with its stdin open, a change-over, then its input: it starts the dalbo beside it, of the build it began in.
-- **The trial,** a file taken off each time: `pollHook.mjs`, a part it loads, `commitMsg.mjs`, `scrubCheck.mjs`, `build.json`. None is used, and each is removed. A good one, with no `DALBO_AUTHOR` in the shell, is.
-- **Its own libraries can't be put in:** pnpm failing, its words shown, the folder gone, the one in use still run. With three builds there, none of them is copied.
+**Before it lands** (devalbo, 2026-12-27, of trying it by use, "yes"):
+
+- **Switched off, all is as it was:** no `built-for.json`, one that's empty, one that isn't JSON, one naming somebody else, and no `DALBO_CLANKER`. In each, in the main checkout and in a worktree, `pnpm dalbo` prints what `bin/dalbo.ts` of that folder prints, on both outputs, and so does the poll hook. With a broken build there too.
+- **Switched on for one:** they run the build, another clanker the source. Off again, and they run the source, with the build's folder gone as well.
+- **`pnpm dalbo:dev` never reaches the shared store:** with `DALBO_STORE_DIR`, `TEST_DALBO_STORE_DIR` and `DALBO_STORE` each naming another, that one is byte for byte as it was.
+- **The real build runs where it's written,** in a scratch copy, with nothing linked by hand. Today's fails there, seen first.
 - **Libraries:** one installed and not named; one named at another version; `drizzle-orm/…` and `node:fs` passed.
-- **What landed:** in the main checkout, `not-on-main` and `uncommitted`, neither used; in a worktree, both.
-- **An install that fails or breaks:** the repo's own libraries taken away, and the build in use still does all of its trial; the new one failing, and the one before stays; no link in a build leads out of it.
-- **What's kept:** a fourth put in use, the first off the list and its folder there; the next build after an hour, and it's gone; one on its trial left by another put in use; one that stopped an hour ago gone; a file of somebody's in `dist/` left.
-- **`--back`:** once, twice, with none before; past one that doesn't run to one that does; none before that runs, and nothing changed; the hook held with its stdin open, `--back`, then its input; and then a landing and `--back`, which doesn't lead to the one gone back from.
-- **The first time,** over a `dist/` as it's made today; and three builds at one commit, the two before it still there to go back to.
-- **`here.ts`:** the main checkout with a build, with none, and with `in-use.json` naming a folder that's gone; a worktree of each, which runs the same, though something was built in the worktree and its source is broken; a worktree whose main checkout is gone; one whose `.git` file has a path that isn't whole. `pnpm dalbo` says its line on stderr, and the hook nothing. A command run in a worktree has the worktree's folder as its own.
-- **`dev.ts`:** the folder's own source, seen by a word changed in it; its store made the first time and kept the second; with `DALBO_STORE_DIR`, and `TEST_DALBO_STORE_DIR`, naming another store, that one is byte for byte as it was; with `DALBO_STORE=sqlite` set, the same store as without; its folder removed, and nothing of the last one comes back; what's printed on stdout is as `bin/dalbo.ts` prints it.
-- **The poll hook, by its line in the settings,** in each.
-- `pnpm check`. **Tests never run real git:** a folder with a `.git` folder or a `.git` file is made by hand.
+- **The rest by its unit tests,** as every line has: the rules for what's kept, removed and gone back to; a `.git` file whose path isn't whole. **Tests never run real git:** a folder with a `.git` folder or file is made by hand.
+- `pnpm check`.
+
+**By use, once it's landed: slice-045e's first part.** On for cl-ops1, for a day with a landing or more in it. In that day, on purpose and once each, with what came of it written down: a broken build put forward; an install that fails; gone back, and forward again. Then its tests of those three and of a build changed over under load, with the poll hook held open across it, before it's on for everyone.
+
+**Not tested unless it happens:** three builds at one commit; one build's trial while another is put in use; a build that stopped an hour ago; `--back` past two that don't run. Each leaves somebody on the source at worst, by one command.
 
 ## Timings
 
@@ -148,6 +152,10 @@ What's known: a build 0.6 s, and its libraries 0.9 s; a start 0.22 s by the buil
 | ---- | ------ | ----------- | --------- |
 
 ## What went differently from the plan, and why
+
+- **With no main checkout found, the folder's own source is run,** and nothing refused (cl-rp1/753#1): there's no flag to read, so it's on for nobody. `WhichDalbo` has no `none` in the source's copy of the contract. `pnpm dalbo:use` is refused there, naming `git worktree repair`.
+- **`pnpm dalbo:use` with no words** says who it's on for and which build is in use (753#4), and `--for` takes the place of whoever was named before (753#6): its usage says so.
+- **The launcher reads its two files by their words, and not as any JSON:** each is written by one program. Whatever isn't as that writes it is nobody, or no build.
 
 ## Closeout
 
@@ -166,4 +174,7 @@ What's known: a build 0.6 s, and its libraries 0.9 s; a start 0.22 s by the buil
 - **2026-12-27 (UTC), the sixth version:** cl-rp1 found that the trial's `init` would have refused every build, in this version and the two before; and that a build whose libraries can't be put in had no answer. The dev store is the JSON store alone, so nothing of it syncs.
 - **2026-12-27 (UTC), the seventh version:** cl-vk7 and cl-rv1 found the same fault in the trial, before the sixth reached them. What rode with it is in.
 - **2026-12-27 (UTC):** cl-vk7 said yes to the seventh (624), so all four have.
-- **Next:** it's started.
+- **2026-12-27 (UTC), the eighth version:** a flag, by devalbo's word, so it lands sooner and is tried by use; the launcher called that.
+- **2026-12-27 (UTC):** approved by devalbo, "yes", before its readers had answered.
+- **2026-12-27 (UTC):** in the branch, and step 2 written: the launcher, `pnpm dalbo:use` and `pnpm dalbo:dev`, with their tests.
+- **Next:** those tests run, then step 3.

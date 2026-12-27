@@ -10,6 +10,10 @@ export const EXAMPLES = {
       "../dist",
     ],
   },
+  builtForSchema: {
+    takes: [{ is: "everyone" }, { is: "these", agents: ["cl-ops1"] }],
+    refuses: [{ is: "these", agents: [] }, { is: "nobody" }, { is: "everyone", agents: [] }, {}],
+  },
   inUseSchema: {
     takes: [
       { builds: [one], left: [] },

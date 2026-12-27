@@ -7,8 +7,10 @@
     "#packages/*.ts": "./packages/*.ts"
   },
   "scripts": {
-    "dalbo": "node packages/dalbo/bin/dalbo.ts",
+    "dalbo": "node packages/dalbo/bin/here.ts dalbo",
     "dalbo:build": "node packages/dalbo/bin/build.ts",
+    "dalbo:dev": "node packages/dalbo/bin/dev.ts",
+    "dalbo:use": "node packages/dalbo/bin/use.ts",
     "check": "node packages/vitest-preset/bin/checkRun.ts check -- node packages/vitest-preset/bin/check.ts check",
     "check:all": "node packages/vitest-preset/bin/checkRun.ts check:all -- node packages/vitest-preset/bin/check.ts check:all",
     "quick": "node packages/vitest-preset/bin/checkRun.ts quick -- node packages/vitest-preset/bin/quick.ts",

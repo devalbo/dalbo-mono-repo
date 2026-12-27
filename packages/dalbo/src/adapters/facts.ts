@@ -55,7 +55,7 @@ import type { Facts, JsonChoice } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
 export interface Stopper {
-  readonly once: (signal: "SIGINT" | "SIGTERM", listener: () => void) => unknown;
+  readonly once: (signal: "SIGINT" | "SIGTERM", listener: () => void) => void;
 }
 
 /** Resolves on the first of SIGINT or SIGTERM. */
