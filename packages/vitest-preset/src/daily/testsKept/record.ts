@@ -1,5 +1,6 @@
-import { DAILY_KINDS } from "#src/daily/checksOf.ts";
-import { testKindSchema } from "#src/reports.ts";
+import { DAILY_RUNS } from "#src/daily/checksOf.ts";
+import { z } from "zod";
+import { KIND_OF_RUN, vitestRunSchema } from "#src/tags/kinds.contract.ts";
 import { typeByFolder } from "#src/tags/places.ts";
 import { testFileSchema } from "#src/tags/tags.contract.ts";
 import { levelOf } from "./level.ts";
@@ -21,13 +22,15 @@ import {
   type TestsPlace,
   type TestsRecord,
   testsRecordSchema,
-  TYPE_OF_KIND,
 } from "./testsKept.contract.ts";
 
 /** Every test there is at a commit, from what Vitest lists, and how many of each there are (slice-047f, Designs 5 and 7). */
 
 /** The tags a scenario's name ends with, as quickpickle writes them. */
 const ENDING_TAGS = /\s*\((?:@[^\s()]+\s*)+\)$/u;
+
+/** A run's name as a plain word, to look its kind up by. */
+const runWordSchema = z.enum(vitestRunSchema.options);
 
 type FileListed = ListedWithTags["files"][number];
 const testsOf = (
@@ -39,7 +42,7 @@ const testsOf = (
     name.startsWith(`${root}/`) ? name.slice(root.length + 1) : name,
   );
   const byFolder = typeByFolder(file);
-  const type = byFolder === "shared" ? TYPE_OF_KIND[testKindSchema.parse(kind)] : byFolder;
+  const type = byFolder === "shared" ? KIND_OF_RUN[runWordSchema.parse(kind)] : byFolder;
   return {
     file,
     tests: tests.map(({ fullName, tags }) => ({
@@ -53,7 +56,7 @@ export const recordOf: RecordOf = (commit, listed, root) =>
   testsRecordSchema.parse({
     format: 1,
     commit,
-    kinds: DAILY_KINDS.flatMap((kind) => {
+    kinds: DAILY_RUNS.flatMap((kind) => {
       const all = listed.filter((one) => String(one.kind) === kind);
       // A file several projects list, as a feature is on each store set, is there once.
       const files = new Map(
@@ -84,7 +87,6 @@ const byType = (all: Placed, place: TestsPlace): CountedByType => {
   return {
     unit: of("unit"),
     property: of("property"),
-    seams: of("seams"),
     integration: of("integration"),
     e2e: of("e2e"),
     stress: of("stress"),

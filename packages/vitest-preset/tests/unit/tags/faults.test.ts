@@ -15,14 +15,14 @@ const SHARED = "packages/a/shared-test/a.ts";
 const FEATURE = "docs/dalbo/features/a.feature";
 const COMMANDS = commandsOf("sliks-tx", "slices", "commit-msg");
 
+type Tags = Parameters<typeof carrying>[2];
 const faultsIn = (files: Parameters<typeof filesOf>[0], retired: readonly RetiredTag[] = []) =>
   tagFaults(filesOf(files), COMMANDS, retired).map(
     ({ code, file, line, tag, also }) =>
       `${file}:${line} ${code} ${tag ?? "-"}${also === null ? "" : ` ${also.file}:${also.line}`}`,
   );
-const test = (...tags: readonly string[]) =>
-  `it("a", { tags: ${JSON.stringify(tags)} }, () => {});\n`;
-const inFeature = (...tags: readonly string[]) => [carrying("scenario", 3, tags, [1])];
+const test = (...tags: Tags) => `it("a", { tags: ${JSON.stringify(tags)} }, () => {});\n`;
+const inFeature = (...tags: Tags) => [carrying("scenario", 3, tags, [1])];
 
 describe("one tag, wrong by itself", () => {
   it.each([
@@ -31,7 +31,7 @@ describe("one tag, wrong by itself", () => {
     [UNIT, "test-id:P-RENDER", "ID_OF_ANOTHER_TYPE"],
     [UNIT, "test-id:TX-02", "ID_OF_ANOTHER_TYPE"],
     [INTEGRATION, "test-id:U-RENDER", "ID_OF_ANOTHER_TYPE"],
-    ["packages/a/tests/property/a.test.ts", "test-id:S-LOCK", "ID_OF_ANOTHER_TYPE"],
+    ["packages/a/tests/property/a.test.ts", "test-id:I-LOCK", "ID_OF_ANOTHER_TYPE"],
     [SHARED, "test-id:U-WRITE", "ID_OF_ANOTHER_TYPE"],
     [UNIT, "test-type:integration", "TYPE_IN_UNIT_FOLDER"],
     [SHARED, "test-type:unit", "TYPE_IN_SHARED_TEST"],
@@ -51,7 +51,6 @@ describe("one tag, wrong by itself", () => {
     [UNIT, ["test-id:U-RENDER", "test-type:unit", "command:slices", "slice:012d", "slice:033"]],
     [INTEGRATION, ["test-type:e2e", "test-id:E-SLICE"]],
     [INTEGRATION, ["test-id:I-STORE", "flaky:load", "flaky:relay", "test-phase:daily+"]],
-    ["packages/a/tests/seams/a.test.ts", ["test-id:S-LOCK"]],
     ["packages/a/tests/stress/a.test.ts", ["test-id:T-MANY"]],
     ["packages/a/tests/a.test.ts", ["test-id:U-A"]],
     [SHARED, ["test-id:C-WRITE", "command:commit-msg"]],
@@ -61,14 +60,14 @@ describe("one tag, wrong by itself", () => {
 });
 
 /** An Outline whose two `Examples` have an ID each, and its own tags. */
-const outline = (...own: readonly string[]) => [
+const outline = (...own: Tags) => [
   carrying("feature", 1, []),
   carrying("scenario", 3, own, [1]),
   carrying("examples", 5, ["test-id:AB-02"], [1, 3]),
   carrying("examples", 9, ["test-id:AB-03"], [1, 3]),
 ];
 
-const setUp = (value: string) => `it("a", { tags: ["store-setup:${value}"] }, () => {});`;
+const setUp = (value: "any" | "each") => `it("a", { tags: ["store-setup:${value}"] }, () => {});`;
 
 describe("two tags of a group that takes one", () => {
   it("are said at the second, on the same test, the same tag twice too", () => {
@@ -101,6 +100,68 @@ describe("two tags of a group that takes one", () => {
       `${FEATURE}:5 TAG_SAID_TWICE test-id:AB-02 ${FEATURE}:3`,
       `${FEATURE}:9 TAG_SAID_TWICE test-id:AB-03 ${FEATURE}:3`,
     ]);
+  });
+});
+
+const PAIRS = "packages/a/tests/integration/pairs/a.test.ts";
+const JOINS = "joins:code+its-fake";
+
+describe("a test of two that must agree (slice-047g)", () => {
+  it("is said by its line where neither it nor what it's under names a pair", () => {
+    // Arrange
+    const text = `${test(JOINS)}describe("b", () => {\n  it("c", () => {});\n});\n${test()}`;
+
+    // Act
+    const said = faultsIn({ [PAIRS]: text });
+
+    // Assert
+    expect(said).toEqual([`${PAIRS}:3 PAIR_NOT_NAMED -`, `${PAIRS}:5 PAIR_NOT_NAMED -`]);
+  });
+
+  it("names it by itself, or by any it's under", () => {
+    // Arrange
+    const under = `describe("a", { tags: ["${JOINS}"] }, () => {\n  describe("b", () => {\n    it("c", f);\n  });\n});`;
+
+    // Act
+    const said = faultsIn({ [PAIRS]: `${test(JOINS)}${under}` });
+
+    // Assert
+    expect(said).toEqual([]);
+  });
+
+  it.each([
+    INTEGRATION,
+    UNIT,
+    SHARED,
+    "packages/a/tests/integration/deep/pairs/a.test.ts",
+    "packages/a/tests/integration/pairs.test.ts",
+  ])("names one nowhere else: %s", (file) => {
+    // Act
+    const said = faultsIn({ [file]: test(JOINS) });
+
+    // Assert
+    expect(said).toEqual([`${file}:1 PAIR_OUT_OF_PLACE ${JOINS}`]);
+  });
+});
+
+describe("the pair a test names", () => {
+  it("is one alone, on it and above it counted together", () => {
+    // Arrange
+    const text = `describe("a", { tags: ["${JOINS}"] }, () => {\n  it("b", { tags: ["joins:code+git"] }, f);\n});`;
+
+    // Act
+    const said = faultsIn({ [PAIRS]: text });
+
+    // Assert
+    expect(said).toEqual([`${PAIRS}:2 TAG_SAID_TWICE joins:code+git ${PAIRS}:1`]);
+  });
+
+  it("written wrong is said so, and the test isn't said to name none", () => {
+    // Act
+    const said = faultsIn({ [PAIRS]: test("joins:its-fake+code") });
+
+    // Assert
+    expect(said).toEqual([`${PAIRS}:1 TAG_NOT_KNOWN joins:its-fake+code`]);
   });
 });
 

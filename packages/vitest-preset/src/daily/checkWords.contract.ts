@@ -1,5 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
+import { vitestRunSchema } from "#src/tags/kinds.contract.ts";
 
 /**
  * slice-047a: the words a check is described by, each set a brand over an enum. By cl-albo1, 2026-12-26. In
@@ -34,11 +35,9 @@ export const heldToSchema = defaultBranded(
   z.enum(["fixed-rule", "approved-list"]),
 ).schema();
 
-/** A kind of test, by its config's name: `vitest.config.ts` is `unit`, `vitest.<kind>.config.ts` the rest. */
-export const dailyKindSchema = defaultBranded(
-  "DevCheckDailyKind",
-  z.enum(["unit", "seams", "integration", "property", "scenarios", "stress"]),
-).schema();
+/** A moon task `quick` needs and nobody reads: not a check, so it's in no row, no command's list and no `dev-checks.json`. */
+export const quickStepSchema = defaultBranded("QuickStep", z.enum(["contract"])).schema();
+export type QuickStep = Inferred<typeof quickStepSchema>;
 
 const nameSchema = defaultBranded(
   "CheckListName",
@@ -47,10 +46,10 @@ const nameSchema = defaultBranded(
 /** For a person, in a line: what it finds wrong. */
 const checkForSchema = defaultBranded("CheckFor", z.string().min(1).max(120)).schema();
 
-/** One command that runs a check. The daily's says which kind of test it has by it, in the one word, so neither can be said without the other. */
+/** One command that runs a check. The daily's says which run of Vitest it has by it, in the one word, so neither can be said without the other. */
 export const runByCommandSchema = z.union([
   checkCommandSchema.exclude(["daily"]),
-  z.strictObject({ daily: dailyKindSchema }),
+  z.strictObject({ daily: vitestRunSchema }),
 ]);
 
 export const checkRowSchema = z.strictObject({

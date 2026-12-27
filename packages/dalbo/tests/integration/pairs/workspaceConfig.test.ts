@@ -60,46 +60,50 @@ const opened = ({ ops, files, root }: Place) => {
   };
 };
 
-describe.each(WAYS)("the workspace's config, over $over", ({ make }) => {
-  it("is as shipped with no file, and keeps no copy", async () => {
-    // Arrange
-    const { pages, backup, said } = opened(make());
+describe.each(WAYS)(
+  "the workspace's config, over $over",
+  { tags: ["joins:config-files+their-fake"] },
+  ({ make }) => {
+    it("is as shipped with no file, and keeps no copy", async () => {
+      // Arrange
+      const { pages, backup, said } = opened(make());
 
-    // Act, Assert
-    expect([await pages(), await backup(), said]).toEqual([true, null, []]);
-  });
+      // Act, Assert
+      expect([await pages(), await backup(), said]).toEqual([true, null, []]);
+    });
 
-  it("is read as it's changed, refused while it's wrong or gone, its last right copy kept as it was", async () => {
-    // Arrange
-    const { write, remove, pages, backup, said } = opened(make());
-    await write(flag(false));
+    it("is read as it's changed, refused while it's wrong or gone, its last right copy kept as it was", async () => {
+      // Arrange
+      const { write, remove, pages, backup, said } = opened(make());
+      await write(flag(false));
 
-    // Act, Assert
-    expect([await pages(), await backup()]).toEqual([false, flag(false)]);
-    await write(flag(true));
-    expect([await pages(), await backup(), said]).toEqual([true, flag(true), []]);
-    await write(flag(false));
-    await pages();
-    await write(flag("maybe"));
-    await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
-    await remove();
-    await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
-    expect(await backup()).toBe(flag(false));
-    await write("{}");
-    expect([await pages(), await backup(), said]).toEqual([true, "{}", []]);
-  });
+      // Act, Assert
+      expect([await pages(), await backup()]).toEqual([false, flag(false)]);
+      await write(flag(true));
+      expect([await pages(), await backup(), said]).toEqual([true, flag(true), []]);
+      await write(flag(false));
+      await pages();
+      await write(flag("maybe"));
+      await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
+      await remove();
+      await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
+      expect(await backup()).toBe(flag(false));
+      await write("{}");
+      expect([await pages(), await backup(), said]).toEqual([true, "{}", []]);
+    });
 
-  it.each([
-    ["not JSON", "{ messagePages: off"],
-    ["a flag of the wrong type", flag("maybe")],
-    ["a flag it doesn't know", JSON.stringify({ featureFlags: { somethingElse: true } })],
-  ])("refuses one that's wrong from the first, %s, and keeps no copy", async (_case, text) => {
-    // Arrange
-    const { write, pages, backup } = opened(make());
-    await write(text);
+    it.each([
+      ["not JSON", "{ messagePages: off"],
+      ["a flag of the wrong type", flag("maybe")],
+      ["a flag it doesn't know", JSON.stringify({ featureFlags: { somethingElse: true } })],
+    ])("refuses one that's wrong from the first, %s, and keeps no copy", async (_case, text) => {
+      // Arrange
+      const { write, pages, backup } = opened(make());
+      await write(text);
 
-    // Act, Assert
-    await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
-    expect(await backup()).toBeNull();
-  });
-});
+      // Act, Assert
+      await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
+      expect(await backup()).toBeNull();
+    });
+  },
+);

@@ -140,10 +140,40 @@ describe("a record beside another", () => {
   });
 });
 
+describe("a record kept before the kinds were folded (slice-047g)", () => {
+  it("has its seams' tests as integration's, their run too", () => {
+    // Arrange
+    const test = { name: "a one", type: "seams", runs: "check+", setup: "any" };
+    const files = [{ file: "packages/dalbo/tests/seams/a.test.ts", tests: [test] }];
+
+    // Act
+    const record = testsRecordSchema.parse({
+      format: 1,
+      commit: FIRST,
+      kinds: [{ kind: "seams", files }],
+    });
+
+    // Assert
+    expect(record.kinds[0]?.kind).toBe("integration");
+    expect(filesIn(record)[0]?.tests).toEqual([{ ...test, type: "integration" }]);
+  });
+
+  it("has a landing's count of them as integration's", () => {
+    // Arrange
+    const count = { place: "packages/dalbo", type: "seams", runs: "check+", many: 104 };
+
+    // Act
+    const { data } = landingTestsSchema.shape.counts.safeParse([count]);
+
+    // Assert
+    expect(data).toEqual([{ ...count, type: "integration" }]);
+  });
+});
+
 describe("a file in a record", () => {
   it("has a file of tests shared by packages as the kind that ran it, where no tag says", () => {
     // Arrange
-    const names: Names = [["a one"], ["a two", "test-type:seams"]];
+    const names: Names = [["a one"], ["a two", "test-type:property"]];
 
     // Act
     const record = recordOf(
@@ -153,7 +183,7 @@ describe("a file in a record", () => {
     );
 
     // Assert
-    expect(filesIn(record)[0]?.tests.map(({ type }) => type)).toEqual(["unit", "seams"]);
+    expect(filesIn(record)[0]?.tests.map(({ type }) => type)).toEqual(["unit", "property"]);
   });
 
   it("has a file outside the root by its whole path", () => {

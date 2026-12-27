@@ -22,7 +22,7 @@ const kept = (
 });
 
 /** What every package tagged `library` or `tool` is given. */
-const GIVEN = ["contract", "coverage", "exclusions", "lint", "quick-unit", "typecheck"];
+const GIVEN = ["coverage", "exclusions", "lint", "quick-unit", "typecheck"];
 
 describe("where each check runs", () => {
   // Its own `property` only adds inputs to what the tag brings: moon keeps it with no command, does nothing, and passes.
@@ -65,10 +65,10 @@ describe("where each check runs, by its file", () => {
     expect(saidOf(changed(FACTS, '["library"]', '["library", "property"]'))).toEqual([
       "runs-elsewhere property facts new",
     ]);
-    const text = `${OURS[FACTS] ?? ""}tasks:\n  seams:\n    command: "vitest"\n`;
-    expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(["runs-elsewhere seams facts new"]);
-    expect(saidOf(changed("packages/store-tests/moon.yml", '"contract", ', ""))).toEqual([
-      "runs-elsewhere contract store-tests new",
+    const text = `${OURS[FACTS] ?? ""}tasks:\n  test-tags:\n    command: "vitest"\n`;
+    expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(["runs-elsewhere test-tags facts new"]);
+    expect(saidOf(changed("packages/store-tests/moon.yml", ', "quick-unit"', ""))).toEqual([
+      "runs-elsewhere quick-unit store-tests new",
     ]);
   });
 
@@ -80,8 +80,8 @@ describe("where each check runs, by its file", () => {
   });
 
   it("is held to dev-checks.json, whichever of the two was changed", () => {
-    const files = kept((was) => ({ ...was, seams: ["dalbo", "facts"] }));
-    expect(saidOf(files)).toEqual(["runs-elsewhere seams facts gone"]);
+    const files = kept((was) => ({ ...was, "test-tags": ["dalbo", "facts"] }));
+    expect(saidOf(files)).toEqual(["runs-elsewhere test-tags facts gone"]);
   });
 
   it("is all new where dev-checks.json says nothing", () => {

@@ -21,7 +21,6 @@ const MAKES = new Set([
   shownWords("packageConfig"),
   shownWords("packageIntegrationConfig"),
   shownWords("packagePropertyConfig"),
-  shownWords("packageSeamsConfig"),
   shownWords("withWorkers"),
 ]);
 

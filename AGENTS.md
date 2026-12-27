@@ -336,7 +336,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # every check but the stress cases and quick's own three, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a)
+pnpm check                        # every check but the stress cases and quick's own two, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a)
 pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d); --cached takes what already passed
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)

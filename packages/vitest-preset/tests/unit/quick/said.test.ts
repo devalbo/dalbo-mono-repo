@@ -22,7 +22,6 @@ const runOf = (over: object = {}): QuickRun =>
       { task: "dalbo:property", tests: null },
       { task: "dalbo:integration", tests: null },
       { task: "store-tests:integration", tests: null },
-      { task: "dalbo:seams", tests: null },
     ],
     took: 17.2,
     ...over,
@@ -41,7 +40,7 @@ describe("a quick run, by what changed", () => {
         "usually 15 to 20 s (last 3 runs)",
         "nothing failed in what ran, 17 s: 176 unit tests, 27 scenarios, 1 edited",
         "not run: unit tests of dalbo, dalbo-store-json, dalbo-store-sqlite and dalbo-store-evolu, which use dalbo-facts",
-        "not run: 483 scenarios; property; integration; seams",
+        "not run: 483 scenarios; property; integration",
         "pnpm check runs all of it",
       ],
       exit: 0,
@@ -80,7 +79,7 @@ describe("a quick run, by how it went", () => {
     expect(exit).toBe(1);
     expect(lines).toContain("failed: store-json:quick-unit");
     expect(lines).toContain("not run, by what failed: dalbo:quick-unit");
-    expect(lines).toContain("not run: 483 scenarios; property; integration; seams");
+    expect(lines).toContain("not run: 483 scenarios; property; integration");
     expect(lines.join("\n")).not.toContain("nothing failed");
   });
 
@@ -128,10 +127,26 @@ describe("a quick run, by what it can't say more of", () => {
   });
 
   it("counts an edited file as one, and adds up one kind's tests", () => {
-    const file = { is: "file", kind: "seams", path: "packages/dalbo/tests/seams/a.test.ts" };
-    const notRun = ["a:seams", "b:seams"].map((name) => ({ task: name, tests: 4 }));
+    const file = { is: "file", kind: "property", path: "packages/dalbo/tests/property/a.test.ts" };
+    const notRun = ["a:property", "b:property"].map((name) => ({ task: name, tests: 4 }));
     const { lines } = said({ edited: [file, file], notRun });
     expect(lines.join("\n")).toContain("27 scenarios, 2 edited");
-    expect(lines).toContain("not run: 8 seams");
+    expect(lines).toContain("not run: 8 property");
+  });
+});
+
+describe("a contract that can't be told (slice-047g)", () => {
+  it("is said with why, and what that has tested, and fails nothing", () => {
+    // Act
+    const { lines, exit } = said({
+      changes: [{ ...FACTS, what: "contract" }],
+      notTold: [{ package: "lint", why: "its entry throws as it loads: Error: no" }],
+    });
+
+    // Assert
+    expect(lines).toContain(
+      "lint's contract can't be told: its entry throws as it loads: Error: no; what uses it is tested at any change to it",
+    );
+    expect(exit).toBe(0);
   });
 });

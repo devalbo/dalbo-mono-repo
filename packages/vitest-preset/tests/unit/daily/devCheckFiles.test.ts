@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import type { fileTextSchema } from "#src/quick/quick.contract.ts";
 import { devCheckPlacesSchema } from "#src/daily/devCheck.contract.ts";
-import { placesIn } from "#src/daily/devCheckFiles.ts";
+import { placesIn, stepPlacesIn } from "#src/daily/devCheckFiles.ts";
+import { quickStepSchema } from "#src/daily/checkWords.contract.ts";
 import { changed, OURS, saidOf } from "./asked.ts";
 
 /** How moon's files are read for where each check runs (slice-038a, Design 8), on files made up here. */
@@ -38,17 +39,43 @@ describe("dev-checks.json", () => {
 
   // A whole record of the list would fail to parse there, and name nothing (cl-rp1/423#1).
   it("has a check that runs nowhere named, by either of the two", () => {
-    const { seams: _seams, ...kept } = devCheckPlacesSchema.parse(
+    const { "test-tags": _tags, ...kept } = devCheckPlacesSchema.parse(
       JSON.parse(OURS["dev-checks.json"] ?? ""),
     );
     expect(saidOf({ ...OURS, "dev-checks.json": JSON.stringify(kept) })).toEqual([
-      "runs-elsewhere seams dalbo new",
+      "runs-elsewhere test-tags dalbo new",
     ]);
-    expect(saidOf(changed("packages/dalbo/moon.yml", "\n  seams:\n", "\n  seam:\n"))).toEqual([
-      "no-task seams",
-      "runs-elsewhere seams dalbo gone",
-      "task-not-listed seam",
+    expect(
+      saidOf(changed("packages/dalbo/moon.yml", "\n  test-tags:\n", "\n  test-tag:\n")),
+    ).toEqual([
+      "no-task test-tags",
+      "runs-elsewhere test-tags dalbo gone",
+      "task-not-listed test-tag",
     ]);
+  });
+});
+
+describe("a step `quick` takes that's no check (slice-047g)", () => {
+  const CONTRACT = quickStepSchema.parse("contract");
+
+  it("is in moon's files and no list, and nothing's wrong with that", () => {
+    // Act
+    const said = saidOf(OURS);
+
+    // Assert
+    expect(OURS[".moon/tasks/quick.yml"]).toMatch(/^ {2}contract:$/mu);
+    expect(OURS["dev-checks.json"]).not.toContain("contract");
+    expect(said).toEqual([]);
+  });
+
+  it("runs where moon's files have it, so not in a package that leaves it out", () => {
+    // Act
+    const names = stepPlacesIn(OURS, CONTRACT);
+
+    // Assert
+    expect(names).toEqual(expect.arrayContaining(["brands", "facts"]));
+    for (const without of ["dalbo", "store-tests", "vitest-preset"])
+      expect(names).not.toContain(without);
   });
 });
 

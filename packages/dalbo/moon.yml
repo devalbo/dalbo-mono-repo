@@ -104,23 +104,6 @@ tasks:
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
-  seams:
-    command: "vitest"
-    args: ["run", "--config", "vitest.seams.config.ts"]
-    inputs:
-      [
-        "$DALBO_TEST_RUN",
-        "@group(sources)",
-        { project: "^", group: "sources" },
-        "@group(helpers)",
-        "tests/seams/**/*",
-        "@group(written)",
-        "bin/**/*",
-        "package.json",
-        "vitest.seams.config.ts",
-        "/packages/*/package.json",
-        "/pnpm-lock.yaml",
-      ]
   # An ordinary check's: each scenario on all the stores together, and on one alone where it's about that.
   scenarios:
     command: "vitest"

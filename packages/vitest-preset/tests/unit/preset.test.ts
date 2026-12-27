@@ -10,13 +10,12 @@ import {
   packageManifestSchema,
   packageRootSchema,
   packagePropertyConfig,
-  packageSeamsConfig,
   settingsOf,
   setupFilesWith,
   PROGRAM_LIMIT_HELD,
   TEMP_CLEANUP,
   TEST_TIMEOUT_MS,
-  testKindSchema,
+  testReportSchema,
   testReportOf,
 } from "../../src/index.ts";
 import { tempFolder } from "../../src/inTests/tempFolders.ts";
@@ -71,7 +70,7 @@ describe("the unit run", () => {
 
   it("takes every test but another kind's folder's", () => {
     expect(test?.include).toEqual(["tests/**/*.test.ts"]);
-    for (const folder of Object.values(OWN_FOLDERS)) {
+    for (const folder of OWN_FOLDERS) {
       expect(test?.exclude).toContain(`${folder}/**`);
     }
   });
@@ -99,11 +98,10 @@ describe("the other kinds' runs", () => {
   it.each([
     ["integration", packageIntegrationConfig],
     ["property", packagePropertyConfig],
-    ["seams", packageSeamsConfig],
   ] as const)("%s: its folder alone, its files together, no coverage", (kind, configOf) => {
     const { test } = configOf(root);
     expect(test?.name).toBe(kind);
-    expect(test?.include).toEqual([`${OWN_FOLDERS[kind]}/**/*.test.ts`]);
+    expect(test?.include).toEqual([`tests/${kind}/**/*.test.ts`]);
     expect(test?.fileParallelism).toBeUndefined();
     expect(test?.coverage).toBeUndefined();
     expect(test?.outputFile).toEqual({ json: testReportOf(kind) });
@@ -127,17 +125,16 @@ describe("a run's setup files (slice-031a, item 132)", () => {
 });
 
 describe("the kinds", () => {
-  it("are unit, integration, property, seams, scenarios, those whole and those quick apart, and stress, each with a report of its own", () => {
-    expect(testKindSchema.options).toEqual([
+  it("are unit, integration, property, scenarios, those whole and those quick apart, and stress, each with a report of its own", () => {
+    expect(testReportSchema.options).toEqual([
       "unit",
       "integration",
       "property",
-      "seams",
       "scenarios",
       "scenarios-whole",
       "scenarios-quick",
       "stress",
     ]);
-    expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(8);
+    expect(new Set(testReportSchema.options.map(testReportOf)).size).toBe(7);
   });
 });

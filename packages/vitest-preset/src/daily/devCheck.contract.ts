@@ -1,7 +1,8 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { CHECK_LIST, type DevCheckType, devCheckTypeSchema } from "./checkList.contract.ts";
-import { checkCommandSchema, checkRowSchema, dailyKindSchema } from "./checkWords.contract.ts";
+import { vitestRunSchema } from "#src/tags/kinds.contract.ts";
+import { checkCommandSchema, checkRowSchema } from "./checkWords.contract.ts";
 
 /**
  * slice-038a: how the checks, the root's scripts and moon's files are held to each other. By cl-albo1, 2026-12-23. Since
@@ -51,7 +52,7 @@ export const devCheckProblemSchema = z.discriminatedUnion("is", [
   /** A kind of test the daily has by no row, or by more than one. */
   z.strictObject({
     is: z.literal("kind-not-in-one"),
-    kind: dailyKindSchema,
+    kind: vitestRunSchema,
     checks: z.array(rowNameSchema).readonly(),
   }),
   /** `check`, `check:all`, `quick` or `daily` in package.json isn't the command that reads the list. */

@@ -21,19 +21,19 @@ import {
   agentSchema,
   storeFolderSchema,
 } from "dalbo-facts";
-import { holdingLock } from "../../src/facts/layout/lock.ts";
-import { readMigrations } from "../../src/facts/layout/migrations.ts";
-import { readOldSqlite, sqliteRowsIn } from "../../src/facts/migrating/readOld.ts";
+import { holdingLock } from "#src/facts/layout/lock.ts";
+import { readMigrations } from "#src/facts/layout/migrations.ts";
+import { readOldSqlite, sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
 import type {
   HoldingFolderLockTimed,
   ReadOldSqliteTimed,
   SqliteRowsInTimed,
-} from "../../src/recording/usage/lockTimings.contract.ts";
+} from "#src/recording/usage/lockTimings.contract.ts";
 import { waitOf, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
-import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
-import { passedIn } from "../helpers/locks/passedIn.ts";
-import { lockHolder } from "../helpers/locks/lockHolder.ts";
-import { type Timed, timed } from "../helpers/locks/timed.ts";
+import { killedWithOpen, type Other, sqliteHeld } from "#tests/helpers/locks/otherProcess.ts";
+import { passedIn } from "#tests/helpers/locks/passedIn.ts";
+import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
+import { type Timed, timed } from "#tests/helpers/locks/timed.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -47,7 +47,6 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const WAIT = 200;
 const AUTHOR = agentSchema.parse("agent-a");
-
 // By the contract's types, each its own with the timing last.
 const [open, make, holding]: [OpenSqliteStoreTimed, MakeSqliteStoreTimed, HoldingSqliteTimed] = [
   openSqliteStore,
@@ -74,7 +73,6 @@ const placeOf = ({ unmade = false }: Pick<Taker, "unmade">): Place => {
 };
 
 type Ms = Parameters<typeof waitOf>[0];
-
 const ends = (): void => {};
 const BROKE = new Error("the body broke");
 const fails = (): never => {
@@ -262,36 +260,40 @@ const partsOf = (told: ReturnType<typeof timed>["told"]) =>
 
 const named = (takers: readonly Taker[]) => takers.map((taker) => [taker.name, taker] as const);
 
-describe("T-TOLD: each that waits for a lock tells it (slice-033a)", () => {
-  it.each(named(TAKERS))("%s, had at once", async (_name, taker) => {
-    const { timing, told } = timed();
-    await taker.run(placeOf(taker), timing, ends, 10_000);
-    expect(partsOf(told)).toEqual(taker.takes ? HAD(taker.lock) : []);
-    for (const { ms } of told) expect(ms).toBeGreaterThanOrEqual(0);
-    expect(told.every(({ ms }) => Number.isInteger(ms))).toBe(true);
-  });
-
-  it.each(named(TAKERS.filter(({ heldBy }) => heldBy !== null)))(
-    "%s, held off past its wait",
-    async (_name, taker) => {
-      const at = placeOf(taker);
-      await heldOff(at, taker.heldBy);
+describe(
+  "T-TOLD: each that waits for a lock tells it (slice-033a)",
+  { tags: ["joins:lock-takers+lock-timings"] },
+  () => {
+    it.each(named(TAKERS))("%s, had at once", async (_name, taker) => {
       const { timing, told } = timed();
-      await expect(taker.run(at, timing, ends, WAIT)).rejects.toBeInstanceOf(StoreLocked);
-      expect(partsOf(told)).toEqual([
-        { what: "waited", lock: taker.lock },
-        { what: "refused", lock: taker.lock },
-      ]);
-      expect(told[0]?.ms).toBeGreaterThanOrEqual(WAIT);
-    },
-  );
+      await taker.run(placeOf(taker), timing, ends, 10_000);
+      expect(partsOf(told)).toEqual(taker.takes ? HAD(taker.lock) : []);
+      for (const { ms } of told) expect(ms).toBeGreaterThanOrEqual(0);
+      expect(told.every(({ ms }) => Number.isInteger(ms))).toBe(true);
+    });
 
-  it.each(named(TAKERS.filter(({ body }) => body)))(
-    "%s, its body throwing",
-    async (_name, taker) => {
-      const { timing, told } = timed();
-      await expect(taker.run(placeOf(taker), timing, fails, 10_000)).rejects.toBe(BROKE);
-      expect(partsOf(told)).toEqual(HAD(taker.lock));
-    },
-  );
-});
+    it.each(named(TAKERS.filter(({ heldBy }) => heldBy !== null)))(
+      "%s, held off past its wait",
+      async (_name, taker) => {
+        const at = placeOf(taker);
+        await heldOff(at, taker.heldBy);
+        const { timing, told } = timed();
+        await expect(taker.run(at, timing, ends, WAIT)).rejects.toBeInstanceOf(StoreLocked);
+        expect(partsOf(told)).toEqual([
+          { what: "waited", lock: taker.lock },
+          { what: "refused", lock: taker.lock },
+        ]);
+        expect(told[0]?.ms).toBeGreaterThanOrEqual(WAIT);
+      },
+    );
+
+    it.each(named(TAKERS.filter(({ body }) => body)))(
+      "%s, its body throwing",
+      async (_name, taker) => {
+        const { timing, told } = timed();
+        await expect(taker.run(placeOf(taker), timing, fails, 10_000)).rejects.toBe(BROKE);
+        expect(partsOf(told)).toEqual(HAD(taker.lock));
+      },
+    );
+  },
+);

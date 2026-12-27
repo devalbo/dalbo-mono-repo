@@ -14,8 +14,8 @@ const ALLOWED = [
   ["a package's", ROOMS, OURS],
   [
     "one of another kind",
-    "packages/room/vitest.seams.config.mts",
-    `import { packageSeamsConfig } ${FROM}\nexport default packageSeamsConfig("a");`,
+    "packages/room/vitest.property.config.mts",
+    `import { packagePropertyConfig } ${FROM}\nexport default packagePropertyConfig("a");`,
   ],
   [
     "one by another name",

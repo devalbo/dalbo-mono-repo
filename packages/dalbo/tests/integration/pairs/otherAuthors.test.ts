@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { everyEvoluStore, type OtherAuthors } from "dalbo-store-evolu";
+import {
+  type DalboFacts,
+  FACTS,
+  type Agent,
+  agentSchema,
+  type DisposableStore,
+  type SliceId,
+  sliceIdSchema,
+} from "dalbo-facts";
+import { memoryStore, sliceAddedFact } from "dalbo-facts/shared-test";
+import { AUTHOR } from "#tests/helpers/across/partsInMemory.ts";
+
+/**
+ * slice-033's `OtherAuthors` (its contract, cases 5 and 15): who's there looked for at each list, each
+ * opened once, one that failed to open tried again. That `now()` leaves the runner out is the port's
+ * to do, on the real folder (C15), so it isn't asked of this fake.
+ */
+
+const OTHER = agentSchema.parse("agent-b");
+const FIRST = sliceIdSchema.parse("slice-001");
+const SECOND = sliceIdSchema.parse("slice-002");
+
+/** An author's store in memory, holding one slice of theirs; `closed` told as it's closed. */
+const storeOf = async (
+  author: Agent,
+  sliceId: SliceId,
+  closed: () => void = () => {},
+): Promise<DisposableStore<DalboFacts>> => {
+  const store = memoryStore(FACTS, new Map(), author);
+  await store.write([sliceAddedFact({ sliceId })]);
+  return {
+    ...store,
+    [Symbol.asyncDispose]: () => {
+      closed();
+      return Promise.resolve();
+    },
+  };
+};
+
+/** The others, as told: `there` changed by the test, each open counted and each close. */
+const othersIn = (opening: () => Promise<void> = () => Promise.resolve()) => {
+  const nobody: readonly Agent[] = [];
+  const seen = { there: nobody, opened: 0, closed: 0 };
+  const others: OtherAuthors = {
+    now: () => Promise.resolve(seen.there),
+    opened: async (author) => {
+      seen.opened += 1;
+      await opening();
+      return storeOf(author, SECOND, () => {
+        seen.closed += 1;
+      });
+    },
+  };
+  return { seen, others };
+};
+
+const slicesOf = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> =>
+  (await store.list("sliceAdded")).map(({ sliceId }) => sliceId).toSorted();
+
+describe(
+  "the other authors, looked for at each list",
+  { tags: ["joins:evolu-store+other-authors"] },
+  () => {
+    it("O1: one there only at the second list is opened then, and its rows given (case 5)", async () => {
+      const { seen, others } = othersIn();
+      const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
+      expect(await slicesOf(store)).toEqual(["slice-001"]);
+      seen.there = [OTHER];
+      expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
+      expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
+      await store[Symbol.asyncDispose]();
+      expect(seen).toMatchObject({ opened: 1, closed: 1 });
+    });
+
+    it("O2: two lists at once that both find it open it once, and close it once (case 15)", async () => {
+      const { promise: waiting, resolve: open } = Promise.withResolvers<null>();
+      const { seen, others } = othersIn(async () => {
+        await waiting;
+      });
+      seen.there = [OTHER];
+      const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
+      const both = Promise.all([slicesOf(store), slicesOf(store)]);
+      open(null);
+      const whole = ["slice-001", "slice-002"];
+      expect(await both).toEqual([whole, whole]);
+      await store[Symbol.asyncDispose]();
+      expect(seen).toMatchObject({ opened: 1, closed: 1 });
+    });
+
+    it("O3: one that fails to open is said, and tried again by the next list (case 15)", async () => {
+      const failure = new Error("not yet");
+      let failing = true;
+      const { seen, others } = othersIn(() =>
+        failing ? Promise.reject(failure) : Promise.resolve(),
+      );
+      seen.there = [OTHER];
+      const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
+      await expect(slicesOf(store)).rejects.toBe(failure);
+      failing = false;
+      expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
+      await store[Symbol.asyncDispose]();
+      expect(seen).toMatchObject({ opened: 2, closed: 1 });
+    });
+  },
+);

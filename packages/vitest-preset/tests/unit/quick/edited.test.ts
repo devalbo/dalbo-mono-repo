@@ -99,7 +99,7 @@ describe("an edited feature", () => {
 
 describe("an edited test in TypeScript", () => {
   it("is run by its file, by its kind", () => {
-    const paths = ["property", "seams", "integration"].map(
+    const paths = ["property", "integration"].map(
       (kind) => [kind, `packages/dalbo/tests/${kind}/a.test.ts`] as const,
     );
     expect(edited(...paths.map(([, path]) => changed(path, [1])))).toEqual(
@@ -110,6 +110,8 @@ describe("an edited test in TypeScript", () => {
   it("isn't run by itself as a unit test, a helper or a step, nor when it's deleted", () => {
     const others = ["tests/unit/a.test.ts", "tests/helpers/a.ts", "tests/integration/steps/a.ts"];
     expect(edited(...others.map((path) => changed(`packages/dalbo/${path}`, "all")))).toEqual([]);
-    expect(edited(changed("packages/dalbo/tests/seams/a.test.ts", "deleted"))).toEqual([]);
+    expect(edited(changed("packages/dalbo/tests/integration/pairs/a.test.ts", "deleted"))).toEqual(
+      [],
+    );
   });
 });

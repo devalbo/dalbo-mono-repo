@@ -19,6 +19,7 @@ export {
   packageFolderSchema,
   sharedLimitRules,
 } from "#src/lint/limitRules.ts";
+export { PACKAGE_RULES } from "#src/packageRules/rules.ts";
 export { packagesIn } from "./folderSizes/sizes.ts";
 export { fileTextSchema, readJson } from "./ports.ts";
 export type { FileText, JsonRead, ListPaths, Ports, PortsAt, ReadText } from "./ports.ts";

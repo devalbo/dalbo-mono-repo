@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { exportPathSchema } from "../../../src/quick/quick.contract.ts";
-import { valuesWritten } from "../../../src/quick/valuesWritten.ts";
+import { exportPathSchema } from "#src/quick/quick.contract.ts";
+import { valuesWritten } from "#src/quick/contract/valuesWritten.ts";
 
 /** What QUICK-01c doesn't meet: the kinds of value JSON has no word for, and a thing named and so not gone into (slice-031g). */
 

@@ -1,4 +1,4 @@
-import { placeOf, typeByFolder } from "./places.ts";
+import { isOfAPair, placeOf, typeByFolder, typeWordSchema } from "./places.ts";
 import {
   lineNumberSchema,
   type RetiredTag,
@@ -11,7 +11,6 @@ import {
   TEST_ID_FORMS,
   type TestFile,
   testTagSchema,
-  testTypeSchema,
 } from "./tags.contract.ts";
 
 /** What's wrong with the tags that are written, over every file (slice-031f, TAG-04). */
@@ -75,7 +74,7 @@ const found = (code: TagFault["code"], also: TagFault["also"] = null): Found => 
 /** The type a test is of: as it's tagged, or its folder's. */
 const typeOf = ({ carrying, before }: Judged) => {
   const said = [...before, ...carrying.tags].map(({ tag }) => cut(tag));
-  const tagged = testTypeSchema.safeParse(said.find(({ group }) => group === "test-type")?.value);
+  const tagged = typeWordSchema.safeParse(said.find(({ group }) => group === "test-type")?.value);
   return tagged.data ?? typeByFolder(carrying.file);
 };
 
@@ -116,11 +115,26 @@ const faultOf = (
   if (said !== undefined) return found("TAG_SAID_TWICE", { file: carrying.file, line: said.line });
   if (group === "test-id") return idFault(judged);
   if (group === "test-type") return typeFault(judged);
+  if (group === "joins" && !isOfAPair(carrying.file)) return found("PAIR_OUT_OF_PLACE");
   const known = TAG_GROUPS.command.safeParse(value).data;
   return group === "command" && known !== undefined && !commands.has(known)
     ? found("COMMAND_NOT_KNOWN")
     : null;
 };
+
+/** Each test of a pair that names none, by itself or by what it's under. */
+const pairNotNamed = (file: TestFile, carriers: readonly Carrying[]): readonly TagFault[] =>
+  isOfAPair(file)
+    ? carriers
+        .filter(({ on, above, tags }) =>
+          on === "test"
+            ? ![...above.flatMap((one) => one.tags), ...tags].some(
+                ({ tag }) => cut(tag).group === "joins",
+              )
+            : false,
+        )
+        .map(({ line }) => ({ code: "PAIR_NOT_NAMED", file, line, tag: null, also: null }))
+    : [];
 
 export const tagFaults: TagFaults = (files, commands, retired) => {
   const firstWith = idsMet();
@@ -130,7 +144,8 @@ export const tagFaults: TagFaults = (files, commands, retired) => {
       const line = read.line ?? lineNumberSchema.parse(1);
       return [{ code: "FILE_NOT_PARSED", file, line, tag: null, also: null } as const];
     }
-    const wrong = carryingIn(read.tagged).flatMap((carrying) =>
+    const carriers = carryingIn(read.tagged);
+    const wrong = carriers.flatMap((carrying) =>
       carrying.tags.flatMap((written, index) => {
         const before = [
           ...carrying.above.flatMap(({ tags }) => tags),
@@ -143,7 +158,9 @@ export const tagFaults: TagFaults = (files, commands, retired) => {
     const notRead = read.notRead.map(
       (line) => ({ code: "TAG_NOT_READ", file, line, tag: null, also: null }) as const,
     );
-    return [...wrong, ...notRead].toSorted((one, other) => one.line - other.line);
+    return [...wrong, ...notRead, ...pairNotNamed(file, carriers)].toSorted(
+      (one, other) => one.line - other.line,
+    );
   });
 };
 export const groupOf = (tag: Tag) => tagGroupSchema.safeParse(cut(tag).group).data;
