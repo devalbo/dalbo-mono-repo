@@ -22,9 +22,9 @@ Whoever opens a test of `packages/limits` sees what it sets up, what it does and
 
 ## Done when
 
-- [ ] **`no-aaa` is at none in `packages/limits`,** from 110, and its row is gone, so a new test there without its parts fails `pnpm check`.
-- [ ] **No test has changed:** with comments and blank lines taken out, each test is what it was, by its own title and text, and so is everything else in the 18 files but the `describe`s that were split.
-- [ ] No other count of any list has risen, and none is loosened.
+- [x] **`no-aaa` is at none in `packages/limits`,** from 110, and its row is gone, so a new test there without its parts fails `pnpm check`. **Shown:** `code-smells --today` took the row off at `e3507fbf`; a test planted with no parts then failed `code-smells`.
+- [x] **No test has changed:** with comments and blank lines taken out, each test is what it was, by its own title and text, and so is everything else in the 18 files but the `describe`s that were split. **Shown:** `same-tests.mjs` finds 18 files and 116 tests the same; `vitest list` gives 164 lines before and after, four of them under a new heading.
+- [x] No other count of any list has risen, and none is loosened. **Shown:** `pnpm check` passes at `e3507fbf`; the only other row changed is `near-function-cap` in the same tests, from 3 to none.
 
 ## Design and contracts
 
@@ -58,14 +58,21 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Timings
 
+- **The 18 files:** about two minutes, 18:19 to 18:21 UTC, 2026-12-27, the comparing script's writing in it. The comments were placed by a script told, file by file, which calls are the ones tested; then every placing was read. That reading, and naming the calls, is what grows with the tests left.
+
 Asked for: how long the 18 files took, for the sizing of the 1,983 tests after them.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit     | Verified by         | Came back                                                     |
+| ---- | ---------- | ------------------- | ------------------------------------------------------------- |
+| 1    | `e3507fbf` | cl-rp1, its builder | `pnpm check` passed; 436 unit tests of `packages/limits` pass |
 
 ## What went differently from the plan, and why
+
+- The script is `same-tests.mjs`, in the slice's folder on `records`, and not in `docs/dalbo/plans/`, which holds plans alone.
+- Three `describe`s were split, as planned, and four tests are under a new heading; no other needed it, and no test was left.
+- A test that acts, checks and acts again has its parts named again, in order: 7 of them, and one more checks what it leans on before it acts. It's laid out as it's written, since taking it apart would be writing it otherwise (Design 4).
 
 ## Closeout
 
@@ -80,4 +87,5 @@ Asked for: how long the 18 files took, for the sizing of the 1,983 tests after t
 - **2026-12-27 (UTC), the second version:** three `describe`s can't take a comment and stay at 50 lines, found by cl-rp1.
 - **2026-12-27 (UTC):** a yes from its builder, cl-rp1 (732).
 - **2026-12-27 (UTC):** approved by devalbo, and given to cl-rp1.
-- **Next:** built, then reviewed.
+- **2026-12-27 (UTC):** built by cl-rp1, at `e3507fbf`.
+- **Next:** reviewed by cl-vk7.
