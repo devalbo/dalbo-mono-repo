@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { countsOf, shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
 import { failing, passing } from "../report.ts";
 import type { BranchCommit, MessagesJudged } from "./commitMessages.contract.ts";
@@ -22,12 +22,22 @@ const faultOf = ({ commit, message }: BranchCommit): readonly ShownWords[] => {
 export const messagesJudged: MessagesJudged = (commits) => {
   const faults = commits.map((each) => faultOf(each)).filter((lines) => lines.length > 0);
   if (faults.length > 0) {
-    return failing([
-      ...faults.flat(),
-      shownWords(
-        `commit-messages ✗: ${String(faults.length)} refused of ${String(commits.length)} read: a message is one line, with no body and no trailer`,
+    return failing(
+      [
+        ...faults.flat(),
+        shownWords(
+          `commit-messages ✗: ${String(faults.length)} refused of ${String(commits.length)} read: a message is one line, with no body and no trailer`,
+        ),
+      ],
+      // A message is the branch's, and in no file.
+      countsOf(
+        faults.map((lines) => ({
+          of: lines.length > 1 ? "more-than-a-subject" : "no-subject",
+          in: ".",
+        })),
+        false,
       ),
-    ]);
+    );
   }
   return passing(
     shownWords(
@@ -35,5 +45,6 @@ export const messagesJudged: MessagesJudged = (commits) => {
         ? "commit-messages ✓: none to read: HEAD has no commit that main hasn't, or on main, origin/main"
         : `commit-messages ✓: ${String(commits.length)} read, each one line`,
     ),
+    [],
   );
 };

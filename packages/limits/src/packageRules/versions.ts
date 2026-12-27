@@ -1,12 +1,12 @@
 import { shownWords } from "dalbo-brands";
-import type { ShownWords } from "dalbo-brands";
 import type { RepoPath } from "../report.ts";
 import type { DependencyRange, Listed, Manifest } from "./manifest.ts";
 import { LOCAL } from "./manifest.ts";
+import type { Refusal } from "./refusal.ts";
 
 /** One version of each library in every package.json, the root's too (slice-023e; bfg's `one-version-each`, by hand). */
 
-/** A package.json, and where it is. */
+/** A package.json, and the folder it's in: the root's is `.`. */
 export interface ManifestAt {
   readonly at: RepoPath;
   readonly manifest: Manifest;
@@ -20,8 +20,10 @@ export const listedIn = (manifest: Manifest): readonly Listed[] => [
   manifest.devDependencies,
 ];
 
-/** Each library at two versions or more: what they are, and where each is. */
-export const versionLines = (manifests: readonly ManifestAt[]): readonly ShownWords[] => {
+const folderSaid = (at: RepoPath) => (at === "." ? "the root" : at);
+
+/** Each library at two versions or more: what they are, and where each is. It's counted at the root, as it's no one package's. */
+export const versionsRefused = (manifests: readonly ManifestAt[]): readonly Refusal[] => {
   const found = manifests.flatMap(({ at, manifest }) =>
     listedIn(manifest).flatMap((listed) =>
       Object.entries(listed)
@@ -35,10 +37,14 @@ export const versionLines = (manifests: readonly ManifestAt[]): readonly ShownWo
     .map(({ name, ranges }) => {
       const each = [...ranges].map(
         ([range, uses]: readonly [DependencyRange, readonly { readonly at: RepoPath }[]]) =>
-          `${range} in ${[...new Set(uses.map(({ at }) => at))].join(" and ")}`,
+          `${range} in ${[...new Set(uses.map(({ at }) => folderSaid(at)))].join(" and ")}`,
       );
-      return shownWords(
-        `✗ ${name} is at ${String(ranges.size)} versions: ${each.join("; ")}: give it one`,
-      );
+      return {
+        of: `versions of ${name}`,
+        in: ".",
+        line: shownWords(
+          `✗ ${name} is at ${String(ranges.size)} versions: ${each.join("; ")}: give it one`,
+        ),
+      };
     });
 };

@@ -25,12 +25,12 @@ const OTHER_FILE = "packages/a/src/b.ts";
 
 describe("what's switched off, and not listed (OFF-02)", () => {
   it("passes with nothing found and nothing listed", () => {
-    expect(judged([]).passed).toBe(true);
+    expect(judged([]).exit).toBe(0);
   });
 
   it.each([RULE, RULE_OFF, EXPECTED, NEXT, FORMAT])("fails, naming its file: $kind", (what) => {
     const said = judged([found(what)]);
-    expect(said.passed).toBe(false);
+    expect(said.exit).toBe(1);
     expect(said.all).toContain(`${SRC}:1`);
   });
 
@@ -42,9 +42,9 @@ describe("what's switched off, and not listed (OFF-02)", () => {
     ["another thing coverage can be told", NEXT, row(FILE)],
   ])("fails, its row for %s, and that row is said too", (_name, what, listed) => {
     const said = judged([found(what)], listOf(listed), [SRC, TEST, OTHER_FILE]);
-    expect(said.passed).toBe(false);
+    expect(said.exit).toBe(1);
     expect(said.all).toContain(`${SRC}:1`);
-    expect(judged([], listOf(listed), [SRC, TEST, OTHER_FILE]).passed).toBe(false);
+    expect(judged([], listOf(listed), [SRC, TEST, OTHER_FILE]).exit).toBe(1);
   });
 
   it("names the rule, so it can be looked up", () => {
@@ -62,7 +62,7 @@ describe("what no row allows (OFF-02)", () => {
     ["every-lint-rule", TEST],
   ] as const)("fails: %s in %s", (what, file) => {
     const said = judged([found(what, file)]);
-    expect(said.passed).toBe(false);
+    expect(said.exit).toBe(1);
     expect(said.all).toContain(`${file}:1`);
   });
 
@@ -79,21 +79,21 @@ describe("`@ts-expect-error` in a test (OFF-02)", () => {
   it.each([TEST, "packages/a/shared-test/a.ts", "packages/a/tests/helpers/a.ts"])(
     "needs no row: %s",
     (file) => {
-      expect(judged([found(EXPECTED, file)], listOf(), [file]).passed).toBe(true);
+      expect(judged([found(EXPECTED, file)], listOf(), [file]).exit).toBe(0);
     },
   );
 
   it.each([SRC, "packages/a/bin/a.ts", "packages/a/src/tests.ts", "packages/a/src/mytests/a.ts"])(
     "needs one anywhere else: %s",
     (file) => {
-      expect(judged([found(EXPECTED, file)], listOf(), [file]).passed).toBe(false);
+      expect(judged([found(EXPECTED, file)], listOf(), [file]).exit).toBe(1);
       const listed = listOf(row(EXPECTED, { file }));
-      expect(judged([found(EXPECTED, file)], listed, [file]).passed).toBe(true);
+      expect(judged([found(EXPECTED, file)], listed, [file]).exit).toBe(0);
     },
   );
 
   it("lets nothing else by there", () => {
-    for (const what of [RULE, NEXT, FORMAT]) expect(judged([found(what, TEST)]).passed).toBe(false);
+    for (const what of [RULE, NEXT, FORMAT]) expect(judged([found(what, TEST)]).exit).toBe(1);
   });
 });
 
@@ -101,12 +101,12 @@ describe("a row (OFF-03)", () => {
   const twice = [found(RULE, SRC, 4), found(RULE, SRC, 9)];
 
   it("passes at its count", () => {
-    expect(judged(twice, listOf(row(RULE, { count: 2 }))).passed).toBe(true);
+    expect(judged(twice, listOf(row(RULE, { count: 2 }))).exit).toBe(0);
   });
 
   it("fails over it, each place said, since which is new can't be known", () => {
     const said = judged(twice, listOf(row(RULE, { count: 1 })));
-    expect(said.passed).toBe(false);
+    expect(said.exit).toBe(1);
     for (const line of ["4", "9"]) expect(said.all).toMatch(new RegExp(`\\b${line}\\b`, "u"));
   });
 
@@ -115,7 +115,7 @@ describe("a row (OFF-03)", () => {
     ["matching nothing", [], 1],
   ])("fails %s, so a count only goes down", (_name, finds, count) => {
     const said = judged(finds, listOf(row(RULE, { count })));
-    expect(said.passed).toBe(false);
+    expect(said.exit).toBe(1);
     expect(said.all).toContain(SRC);
     expect(said.all).toContain("typescript/no-explicit-any");
   });
@@ -123,7 +123,7 @@ describe("a row (OFF-03)", () => {
   it("isn't made up for by another: one over and one under by as many are both said", () => {
     const list = listOf(row(RULE, { count: 1 }), row(NEXT, { file: OTHER_FILE, count: 2 }));
     const said = judged([...twice, found(NEXT, OTHER_FILE)], list, [SRC, OTHER_FILE]);
-    expect(said.passed).toBe(false);
+    expect(said.exit).toBe(1);
     expect(said.all).toContain(SRC);
     expect(said.all).toContain(OTHER_FILE);
   });
@@ -166,8 +166,8 @@ describe("the last line (OFF-04)", () => {
       found(EXPECTED, SRC, 3),
       ...[4, 5, 6].map((line) => found(EXPECTED, TEST, line)),
     ];
-    const { passed, last } = judged(finds, listOf(row(RULE, { count: 2 }), row(EXPECTED)));
-    expect(passed).toBe(true);
+    const { exit, last } = judged(finds, listOf(row(RULE, { count: 2 }), row(EXPECTED)));
+    expect(exit).toBe(0);
     expect(last).toMatch(counts(2, "lint-rule-hidden"));
     expect(last).toMatch(counts(1, "type-error-hidden"));
     expect(last).toMatch(counts(3, "@ts-expect-error in tests"));
@@ -181,19 +181,19 @@ describe("the last line (OFF-04)", () => {
 describe("a file not read (OFF-04)", () => {
   it("fails, naming it, though nothing's found in the others", () => {
     const said = judged([], listOf(), [SRC, OTHER_FILE], [SRC]);
-    expect(said.passed).toBe(false);
+    expect(said.exit).toBe(1);
     expect(said.all).toContain(OTHER_FILE);
   });
 
   it("fails with as many read, one of them another", () => {
-    expect(judged([], listOf(), [SRC, OTHER_FILE], [SRC, TEST]).passed).toBe(false);
+    expect(judged([], listOf(), [SRC, OTHER_FILE], [SRC, TEST]).exit).toBe(1);
   });
 
   it("that doesn't parse says its own name, and failed", () => {
     const text = "// oxlint-disable\nexport const = 1;\n";
     expect(foundIn(text)).toBe("not-parsed");
     const said = switchedOffIn(heldSourceSchema.parse({ file: SRC, text }));
-    expect(said).toMatchObject({ is: "not-parsed", report: { passed: false } });
+    expect(said).toMatchObject({ is: "not-parsed", report: { exit: 2 } });
     expect(JSON.stringify(said)).toContain(SRC);
   });
 });

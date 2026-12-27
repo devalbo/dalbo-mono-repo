@@ -22,7 +22,7 @@ const kept = (
 });
 
 /** What every package tagged `library` or `tool` is given. */
-const GIVEN = ["coverage", "exclusions", "lint", "quick-unit", "typecheck"];
+const GIVEN = ["coverage", "lint", "quick-unit", "typecheck"];
 
 describe("where each check runs", () => {
   // Its own `property` only adds inputs to what the tag brings: moon keeps it with no command, does nothing, and passes.
@@ -177,16 +177,16 @@ const saidOrRefused = (files: DevCheckFiles) => {
 // moon has `exclusions`, which the root hasn't, in no package after any of these, does nothing for it, and passes (cl-rp1/443#1, cl-rv1/442#1).
 describe("a task every package is given, turned to nothing where it's shared", () => {
   const SHARED = ".moon/tasks/checks.yml";
-  const SHARED_ONE = '  exclusions:\n    command: "node"\n';
+  const SHARED_ONE = '  coverage:\n    command: "vitest"\n';
   it.each([
-    ["made noop", '  exclusions:\n    command: "noop"\n'],
-    ["with its command gone", "  exclusions:\n"],
-    ["made noop with words after it", '  exclusions:\n    command: "noop now"\n'],
+    ["made noop", '  coverage:\n    command: "noop"\n'],
+    ["with its command gone", "  coverage:\n"],
+    ["made noop with words after it", '  coverage:\n    command: "noop now"\n'],
   ])("is gone from them all: %s", (_name, now) => {
     const said = saidOf(changed(SHARED, SHARED_ONE, now));
-    expect(said).toContain("no-task exclusions");
-    expect(said).toContain("runs-elsewhere exclusions brands gone");
-    expect(said).toContain("runs-elsewhere exclusions dalbo gone");
+    expect(said).toContain("no-task coverage");
+    expect(said).toContain("runs-elsewhere coverage brands gone");
+    expect(said).toContain("runs-elsewhere coverage dalbo gone");
   });
 
   it("is a package's still, where it has a command of its own", () => {

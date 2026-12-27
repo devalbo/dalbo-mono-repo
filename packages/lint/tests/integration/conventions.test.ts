@@ -16,6 +16,18 @@ import { filesOf, fixtureAt, listing } from "#tests/helpers/fixtures.ts";
 const ROOT = fixtureAt("config-conventions");
 const KEPT = fileTextSchema.parse(readFileSync(join(ROOT, "moon-query-projects.json"), "utf8"));
 
+/** The one approved is counted too; tests that nothing runs may have no row, so none's asked for. */
+const COUNTED = [
+  { of: "task/types", in: "tools/file", many: 1, needsApproval: true },
+  { of: "task/types", in: "tools/plane", many: 1, needsApproval: true },
+  { of: "tests", in: "apps/web/shop", many: 1, needsApproval: false },
+  { of: "tests", in: "tools/plane", many: 1, needsApproval: false },
+  { of: "tsconfig/extends", in: "tools/plane", many: 1, needsApproval: true },
+  { of: "tsconfig/include", in: "tools/file", many: 1, needsApproval: true },
+  { of: "tsconfig/noImplicitAny", in: "tools/saw", many: 1, needsApproval: true },
+  { of: "tsconfig/target", in: "tools/saw", many: 1, needsApproval: true },
+];
+
 describe("config-by-convention over its fixture", () => {
   it("names each kind of difference, and the row nothing needs, and lets by the one approved", () => {
     // Act
@@ -47,6 +59,7 @@ describe("config-by-convention over its fixture", () => {
         "  not judged: old: kept as it was",
         "config-by-convention ✗: 7 refused, 1 no longer needed, of 4 packages",
       ],
+      counts: COUNTED,
     });
   });
 });

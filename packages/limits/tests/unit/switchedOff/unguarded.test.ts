@@ -39,7 +39,7 @@ describe("a config in JSON with comments", () => {
     const report = await switchedOffRun([], fakePortsAt(fakePorts(files)), (_root, file) =>
       Promise.resolve(file === CONFIG ? { categories: HELD } : { rules: { "no-eval": "off" } }),
     );
-    expect(report.passed).toBe(false);
+    expect(report.exit).toBe(1);
     expect(report.lines[0]).toContain(`${at}:1: lint-rule-off no-eval`);
   });
 });

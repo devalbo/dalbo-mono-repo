@@ -1,10 +1,17 @@
-import { counted, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import {
+  counted,
+  countsOf,
+  type Inferred,
+  type JudgedReport,
+  type ShownWords,
+  shownWords,
+} from "dalbo-brands";
 import { z } from "zod";
 import type { FilePath } from "dalbo-facts";
 import { type AllowedRow, allowedAt, type Judged, judged } from "./allowed.ts";
 import { pathsIn } from "./files.ts";
 import { type Match, matchesIn, shown } from "./matches.ts";
-import { type FileRead, said, type Scanned, type ScanPorts, unread } from "./ports.ts";
+import { type FileRead, said, type ScanPorts, unread } from "./ports.ts";
 
 /**
  * The secrets scan, `scrubCheck --repo [--allowed <list>]` (slice-024, Designs 1 to 3): every file git
@@ -87,20 +94,31 @@ const judgedLines = (
   ];
 };
 
-/** The scan over the repo, `list` the accepted matches' file, read only when it's given. */
-export const repoScan = async (ports: ScanPorts, list: FilePath | null): Promise<Scanned> => {
+const notLooked = (why: ShownWords): JudgedReport => ({ ...unread(why), counts: [] });
+
+/**
+ * The scan over the repo, `list` the accepted matches' file, read only when it's given. Each match is counted by its kind in its file, allowed
+ * or not, and never by what it matched (slice-023h).
+ */
+export const repoScan = async (ports: ScanPorts, list: FilePath | null): Promise<JudgedReport> => {
   const listed = await ports.gitList();
-  if (listed === null) return unread(shownWords("git couldn't list the repo's files"));
+  if (listed === null) return notLooked(shownWords("git couldn't list the repo's files"));
   const files = await filesRead(ports, pathsIn(listed));
-  if (typeof files === "string") return unread(shownWords(`${files} can't be read`));
-  if (files.read === 0) return unread(shownWords("no file to read, so nothing was looked at"));
+  if (typeof files === "string") return notLooked(shownWords(`${files} can't be read`));
+  if (files.read === 0) return notLooked(shownWords("no file to read, so nothing was looked at"));
   let rows: readonly AllowedRow[] = [];
   if (list !== null) {
     const allowed = await allowedAt(ports.read, list);
-    if (allowed.is === "unusable") return unread(shownWords(allowed.why));
+    if (allowed.is === "unusable") return notLooked(shownWords(allowed.why));
     ({ rows } = allowed);
   }
   const verdict = judged(files.matches, rows);
   const passes = verdict.stopped.length === 0 && verdict.refused.length === 0;
-  return said([...countLines(files), ...judgedLines(verdict, list)], passes ? 0 : 1);
+  return {
+    ...said([...countLines(files), ...judgedLines(verdict, list)], passes ? 0 : 1),
+    counts: countsOf(
+      files.matches.map(({ kind, file }) => ({ of: kind, in: file })),
+      true,
+    ),
+  };
 };

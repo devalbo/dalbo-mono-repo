@@ -244,7 +244,7 @@ describe("the shared files, not as they should be", () => {
 
     // Assert
     expect({ exit, lines }).toStrictEqual({
-      exit: 1,
+      exit: 2,
       lines: [line, "config-by-convention ✗: not judged"],
     });
   });

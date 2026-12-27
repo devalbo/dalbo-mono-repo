@@ -2,14 +2,16 @@
 // where each is and its kind, never what it holds:
 //
 // - `--repo [--allowed <list>]`, the secrets scan, a task in `pnpm check` (slice-024): every file git
-//   has or would add, but the archives, stopping on each match no row of the list allows.
+//   has or would add, but the archives, stopping on each match no row of the list allows. With `--json`, how many of
+//   each kind each file has, as every checker's result (slice-023h).
 // - `--row <file>:<line> --allowed <list>`: the row to fill in, once devalbo has accepted the line.
 // - `[<export zip>] [--pending <file>…] [--text <file>…]` (slice-012a, Design 4): the files it's named
 //   and those beside a pending file named from it (slice-033a); the rows read by kind and by file, and each the scrubber would change.
 //
 // Exits 0 when it read and has nothing to say against it, 1 when it has, 2 when it can't read what it
 // was given, or was given nothing. Run from the repo's root.
-import { type CheckExit, type ShownWords, shownWords } from "dalbo-brands";
+import { type CheckExit, type ShownWords, shownWords, withoutJson } from "dalbo-brands";
+import { writeReport } from "dalbo-brands/print-report";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, readlink } from "node:fs/promises";
@@ -127,14 +129,17 @@ const files = async ({ zip, pending, texts }: Extract<Asked, { is: "files" }>): 
   );
 };
 
-const asked = askedOf(process.argv.slice(2).map((word) => cliWordSchema.parse(word)));
+const { json, rest } = withoutJson(process.argv.slice(2).map((word) => cliWordSchema.parse(word)));
+const asked = askedOf(rest, json);
 if (asked.is === "files") {
   await files(asked);
 } else if (asked.is === "wrong") {
   answer([shownWords(USAGE)], 2);
 } else if (asked.is === "repo") {
-  const { lines, exit } = await repoScan({ gitList, read }, asked.list);
-  answer(lines, exit);
+  const report = await repoScan({ gitList, read }, asked.list);
+  if (json)
+    writeReport(json, report, { checker: "secrets-scan", measuredBy: [], root: process.cwd() });
+  else answer(report.lines, report.exit);
 } else {
   // The rows alone on stdout, to paste or pipe; every other word on stderr (A2, 4).
   const { rows, words, exit } = await rowsAt({ read }, asked.place, asked.list);

@@ -110,6 +110,7 @@ The words are [kinds.contract.ts](kinds.contract.ts).
 - **`quick` tried for real,** on a type in `facts` that can't be written out: `contract` passed, `quick` said why, and what uses `facts` was tested. With `brands` changed alone beside it, the sum of `facts` changed. With an entry that throws, the same, by `contract` alone. A type error failed `typecheck`, and not `contract`.
 - **`valuesWritten.ts` is in `src/quick/contract/` now,** with what tells the contract, as `src/quick/` was at its limit.
 - **`packages/limits` gives `PACKAGE_RULES` from its index,** so `oxlint.config.ts` reaches into no more folders than it did.
+- **`main` with slice-023h in it, merged in, five files by hand:** the smells were `main`'s and then `--today`'s, no row up; `config-conventions.json` has slice-023h's `tests/features` and no `tests/seams`; the approved list of plain types has neither side's rows, as each was taken off by one of them; `exclusions` and `contract` are both out of a package's checks; and `taskInputs.test.ts` has both sides' cases. **`contract` keeps its row in `COUNT_NOTHING`,** with another reason: that list is of every task of moon's that runs a program of ours, and `quick`'s still does.
 - **`forVitest.ts`, `report.ts` and `faults.test.ts` were edited, and have no plain type now,** as the three files moved haven't.
 
 ### The tests, by name

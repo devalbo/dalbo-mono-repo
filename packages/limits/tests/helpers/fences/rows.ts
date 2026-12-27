@@ -12,6 +12,8 @@ const FACTS = "facts/src/planted.ts";
 const COMMANDS = "dalbo/src/commands/planted.ts";
 const BIN = "dalbo/bin/planted.ts";
 const LIMITS_BIN = "limits/bin/planted.ts";
+/** What every checker prints by, in a package whose own code is free of Node (slice-023h). */
+const BRANDS_BIN = "brands/bin/planted.ts";
 const FREE_OF_NODE = [
   ...inEach([...STORES_FREE, "brands", "limits"], "src/planted.ts"),
   "dalbo/src/facts/planted.ts",
@@ -43,7 +45,7 @@ const NODE_ROWS = [
     ],
     FENCE["run in browsers"],
   ),
-  ...rows([COMMANDS, BIN, "vitest-preset/src/planted.ts", LIMITS_BIN], WAYS, null),
+  ...rows([COMMANDS, BIN, "vitest-preset/src/planted.ts", LIMITS_BIN, BRANDS_BIN], WAYS, null),
   ...rows([BIN, "dalbo/src/adapters/planted.ts"], whole("node:fs/promises"), null),
   ...rows(["store-evolu/src/node/app.ts", "store-sqlite/src/nodeLock.ts"], whole("node:fs"), null),
   // Ours, named as Node's are: a fence written as a `group` refused the two with no ending (cl-rv1/385#2).
@@ -78,6 +80,7 @@ const STORE_ROWS = [
       "vitest-preset/src/planted.ts",
       "lint/bin/planted.ts",
       LIMITS_BIN,
+      BRANDS_BIN,
     ],
     whole("node:sqlite"),
     FENCE["opens SQLite one way"],
@@ -127,7 +130,7 @@ const PACKAGE_ROWS = [
   ...rows([BIN], whole("../../store-json/src/index.ts"), FENCE["never by its folder"]),
   ...rows(inEach(WITH_SRC, "src/planted.ts"), whole("dalbo-brands"), null),
   ...rows(
-    [...inEach(WITH_SRC, "src/planted.ts"), BIN, LIMITS_BIN],
+    [...inEach(WITH_SRC, "src/planted.ts"), BIN, LIMITS_BIN, BRANDS_BIN],
     whole("../shared-test/index.ts", "../tests/helpers/x.ts"),
     FENCE["never for its own src/"],
   ),
@@ -144,13 +147,13 @@ const PACKAGE_ROWS = [
   ...rows([FACTS], whole("./tests/a.ts", "../tests.ts", "../shared-testing/a.ts"), null),
   // By a package's own `imports` too, and its own code by them let by (slice-023a).
   ...rows(
-    [...inEach(WITH_SRC, "src/planted.ts"), BIN, LIMITS_BIN],
+    [...inEach(WITH_SRC, "src/planted.ts"), BIN, LIMITS_BIN, BRANDS_BIN],
     whole("#tests/helpers/x.ts"),
     FENCE["never for its own src/"],
   ),
   ...rows([FACTS, BIN], whole("#src/x.ts", "#src/tests/x.ts"), null),
   ...rows(
-    [...inEach(WITH_SRC, "src/planted.ts"), BIN, LIMITS_BIN],
+    [...inEach(WITH_SRC, "src/planted.ts"), BIN, LIMITS_BIN, BRANDS_BIN],
     whole("dalbo-facts/shared-test", "dalbo/shared-test", "dalbo-vitest-preset"),
     FENCE["for tests alone"],
   ),

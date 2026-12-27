@@ -56,7 +56,7 @@ describe("the lint's output", () => {
     ["a finding with no place", output({ diagnostics: [{ ...NAKED, labels: [] }] })],
   ])("isn't believed: %s", (_name, text) => {
     const said = read(text);
-    expect(said).toMatchObject({ is: "not-read", report: { passed: false } });
+    expect(said).toMatchObject({ is: "not-read", report: { exit: 2 } });
     expect(said.is === "not-read" ? said.report.lines.join("") : "").not.toBe("");
   });
 });

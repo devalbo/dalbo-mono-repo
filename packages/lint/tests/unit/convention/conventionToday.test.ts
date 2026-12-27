@@ -19,6 +19,10 @@ import {
 
 const WORDS = ["--today", "--approved-by", "a maintainer, today"];
 
+/** What there is of each, counted whatever the list says. */
+const TYPES = { of: "task/types", in: "tools/saw", many: 1, needsApproval: true };
+const STRICT = { of: "tsconfig/strict", in: "tools/saw", many: 1, needsApproval: true };
+
 describe("config-by-convention --today", () => {
   it("makes a list of what's there, by the words given, where there's none", () => {
     // Arrange
@@ -29,7 +33,11 @@ describe("config-by-convention --today", () => {
     const answer = run(...WORDS);
 
     // Assert
-    expect(answer).toStrictEqual({ exit: 0, lines: [`${LIST}: 2 rows`] });
+    expect(answer).toStrictEqual({
+      exit: 0,
+      counts: [TYPES, STRICT],
+      lines: [`${LIST}: 2 rows`],
+    });
     expect(written).toStrictEqual([
       listText(
         { kind: "tsconfig", folder: "tools/saw", part: "strict", ...words },
@@ -63,7 +71,7 @@ describe("config-by-convention --today, a list made or lowered", () => {
     const answer = run("--today");
 
     // Assert
-    expect(answer).toStrictEqual({ exit: 0, lines: [`${LIST}: 1 rows`] });
+    expect(answer).toStrictEqual({ exit: 0, counts: [STRICT], lines: [`${LIST}: 1 rows`] });
     expect(written).toStrictEqual([listText({ ...kept, ...GIVEN })]);
   });
 });
@@ -74,36 +82,40 @@ const NOTHING_WRITTEN = [
     files: { ...LOOSE, ...listed() },
     argv: ["--today"],
     last: `✗ ${LIST} is as it was: put each right, or add its row, with why and the words approving it`,
+    exit: 1,
   },
   {
     what: "tests nothing runs, which no row lets by",
     files: { ...ALIKE, "tools/saw/tests/a.spec.ts": shownWords("") },
     argv: WORDS,
     last: `✗ ${LIST} is as it was: put each right, or add its row, with why and the words approving it`,
+    exit: 1,
   },
   {
     what: "no list and no words",
     files: LOOSE,
     argv: ["--today"],
     last: `✗ ${LIST} isn't there: --today --approved-by "<words>" makes it`,
+    exit: 1,
   },
   {
     what: "words for a list that's there",
     files: { ...LOOSE, ...listed() },
     argv: WORDS,
     last: USAGE,
+    exit: 2,
   },
 ];
 
 describe("config-by-convention --today, with nothing to write", () => {
-  it.each(NOTHING_WRITTEN)("writes nothing for $what", ({ files, argv, last }) => {
+  it.each(NOTHING_WRITTEN)("writes nothing for $what", ({ files, argv, last, exit }) => {
     // Arrange
     const { run, written } = conventionsOver(files);
 
     // Act
-    const { exit, lines } = run(...argv);
+    const answer = run(...argv);
 
     // Assert
-    expect({ exit, last: lines.at(-1), written }).toStrictEqual({ exit: 1, last, written: [] });
+    expect([answer.exit, answer.lines.at(-1), written]).toStrictEqual([exit, last, []]);
   });
 });

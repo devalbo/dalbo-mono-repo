@@ -1,7 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { PortsAt } from "dalbo-limits";
 import type { Expression, ImportDeclaration, Program } from "oxc-parser";
-import { type Argv, type SyntaxCheck, syntaxCheckRun } from "./syntaxCheck.ts";
+import { type Argv, type Fault, type SyntaxCheck, syntaxCheckRun } from "./syntaxCheck.ts";
 
 /**
  * vitest-configs-by-preset, `node packages/lint/bin/vitestConfigs.ts [<root>]` (slice-031h2, Design 7): each config Vitest is given
@@ -72,14 +72,20 @@ const isMade = (
   );
 };
 
-const NONE = shownWords("has no default export for Vitest to take");
-const BY_HAND = shownWords("isn't made by a function of dalbo-vitest-preset that asks for workers");
+const NONE: Fault = {
+  of: "no-default-export",
+  said: shownWords("has no default export for Vitest to take"),
+};
+const BY_HAND: Fault = {
+  of: "made-by-hand",
+  said: shownWords("isn't made by a function of dalbo-vitest-preset that asks for workers"),
+};
 
 const CHECK: SyntaxCheck = {
   name: shownWords("vitest-configs-by-preset"),
-  usage: shownWords("usage: node packages/lint/bin/vitestConfigs.ts [<root>]"),
+  usage: shownWords("usage: node packages/lint/bin/vitestConfigs.ts [<root>] [--json]"),
   reads: (path) => CONFIG.test(path),
-  faultsIn: (program, path): readonly ShownWords[] => {
+  faultsIn: (program, path): readonly Fault[] => {
     const exported = program.body.find((each) => each.type === "ExportDefaultDeclaration");
     if (exported === undefined) return [NONE];
     const { declaration } = exported;

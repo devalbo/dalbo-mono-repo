@@ -1,7 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/check.ts at 7ce6e0de0. */
-import { shownWords } from "dalbo-brands";
+import { countsOf, shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
-import { repoPathSchema } from "dalbo-limits";
+import { type CheckReport, repoPathSchema } from "dalbo-limits";
 import { codeSmellsDailySchema, smellRowSchema } from "./codeSmells.contract.ts";
 import type {
   CodeSmellsDaily,
@@ -77,6 +77,13 @@ export const listedTwice = ({ rows }: CodeSmellsList): readonly ShownWords[] =>
     .filter((row, at) => rows.findIndex((other) => keyOf(other) === keyOf(row)) !== at)
     .map((row) => shownWords(`✗ ${LIST_FILE} lists ${say(row)} twice`));
 
+/** Each smell in each file, listed or not: a package's part's files add up to its row. */
+export const smellCounts = (sites: readonly SmellSite[]): CheckReport["counts"] =>
+  countsOf(
+    sites.map(({ smell, file }) => ({ of: smell, in: file })),
+    true,
+  );
+
 export const smellsJudged: SmellsJudged = (sites, list) => {
   const today = rowsAt(sites);
   const past = risen(today, list.rows);
@@ -86,11 +93,13 @@ export const smellsJudged: SmellsJudged = (sites, list) => {
   const count = `${String(sites.length)} smell${sites.length === 1 ? "" : "s"}`;
   if (past.length + under.length + twice.length === 0)
     return {
-      passed: true,
+      exit: 0,
       lines: [shownWords(`code-smells ✓: ${count}, each count as ${LIST_FILE} has it`)],
+      counts: smellCounts(sites),
     };
   return {
-    passed: false,
+    exit: 1,
+    counts: smellCounts(sites),
     lines: [
       ...past.flatMap((row) => [
         shownWords(

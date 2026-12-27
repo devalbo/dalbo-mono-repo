@@ -4,8 +4,9 @@ import { nakedTypesRun } from "../src/nakedTypes/command.ts";
 import type { LintAt } from "../src/nakedTypes/command.ts";
 import { lintOutputSchema } from "../src/nakedTypes/naked.contract.ts";
 import { nodePortsAt } from "./nodePorts.ts";
+import { printReport, toolIn } from "dalbo-brands/print-report";
 
-/** naked-types, `node packages/limits/bin/nakedTypes.ts [<root>]` (src/nakedTypes/). */
+/** naked-types, `node packages/limits/bin/nakedTypes.ts [<root>] [--json]` (src/nakedTypes/). */
 
 const PACKAGE = join(import.meta.dirname, "..");
 const OXLINT = join(PACKAGE, "..", "..", "node_modules", ".bin", "oxlint");
@@ -22,6 +23,7 @@ const lintAt: LintAt = (root, files) => {
   return lintOutputSchema.parse(error === undefined ? stdout : "");
 };
 
-const report = nakedTypesRun(process.argv.slice(2), nodePortsAt, lintAt);
-for (const line of report.lines) process.stdout.write(`${line}\n`);
-process.exitCode = report.passed ? 0 : 1;
+await printReport(
+  { checker: "naked-types", measuredBy: [toolIn(new URL("../../../", import.meta.url), "oxlint")] },
+  (argv) => nakedTypesRun(argv, nodePortsAt, lintAt),
+);

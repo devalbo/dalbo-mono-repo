@@ -46,7 +46,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
   });
 
   it.each([
-    ["the tasks packages inherit", CHECKS_YML, "exclusions"],
+    ["the tasks packages inherit", CHECKS_YML, "coverage"],
     ["a package's own", "packages/dalbo/moon.yml", "test-tags"],
     ["the root's own", "moon.yml", "secrets-scan"],
   ])("don't where a name is changed in %s, said by both its names", (_name, file, name) => {

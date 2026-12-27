@@ -1,10 +1,6 @@
-import { join } from "node:path";
-import { approvalsIn, checkExclusions } from "../src/exclusions.ts";
+import { printReport } from "dalbo-brands/print-report";
+import { exclusionsRun } from "#src/checks/exclusions.ts";
 
-/** `coverage-exclusions-approved` for the package in the working folder: moon runs it in each. */
-const repoRoot = join(process.cwd(), "..", "..");
-const report = checkExclusions(process.cwd(), approvalsIn(repoRoot));
-for (const line of report.lines) {
-  process.stdout.write(`${line}\n`);
-}
-process.exitCode = report.passed ? 0 : 1;
+/** coverage-exclusions-approved, `node packages/vitest-preset/bin/coverageExclusions.ts [<root>] [--json]` (src/checks/exclusions.ts). */
+
+await printReport({ checker: "coverage-exclusions-approved", measuredBy: [] }, exclusionsRun);
