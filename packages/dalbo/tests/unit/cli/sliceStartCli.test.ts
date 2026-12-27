@@ -15,7 +15,7 @@ const ADD = [
   "promote the minimum from the archive",
   "--author",
   "devalbo",
-] as const;
+];
 
 const TEMPLATE = readFileSync(
   join(import.meta.dirname, "../../../../../docs/dalbo/plans/TEMPLATE.md"),

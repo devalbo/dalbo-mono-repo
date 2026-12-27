@@ -11,9 +11,9 @@ const WITHHELD_APPROVED = [{ word: "--relay", secret: "a relay address" }];
 
 describe("the withheld options, as approved (slice-016a, R2)", () => {
   it("are exactly the approved list, each with its kind of secret", () => {
-    const withheld = CATALOG.options.flatMap((option) =>
-      option.mark === "withheld" ? [{ word: option.word, secret: option.secret }] : [],
-    );
+    const withheld = CATALOG.options
+      .filter(({ mark }) => mark === "withheld")
+      .map(({ word, secret }) => ({ word, secret }));
     expect(withheld).toEqual(WITHHELD_APPROVED);
   });
 });

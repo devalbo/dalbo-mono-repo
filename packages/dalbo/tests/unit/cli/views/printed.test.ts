@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { NOT_BUILT_YET } from "../../../../src/pages/views/roadmapHoles.ts";
 import { roadmapPrinted } from "../../../../src/pages/views/roadmapPrinted.ts";
 import { roadmapAnswer } from "../../../../src/pages/views/roadmapRows.ts";
@@ -20,13 +21,13 @@ const FACTS = factsOf(
 );
 const [HOLE] = NOT_BUILT_YET;
 const ONE_HOLE = HOLE === undefined ? [] : [HOLE];
-const answered = (given: Parameters<typeof askedOf>[0] = {}, holes = ONE_HOLE) =>
-  roadmapAnswer(FACTS, askedOf(given), holes);
-const across = (columns: unknown) => terminalWidthSchema.parse(columns);
+const answered = (given: Parameters<typeof askedOf>[0]) =>
+  roadmapAnswer(FACTS, askedOf(given), ONE_HOLE);
+const across = (columns: z.input<typeof terminalWidthSchema>) => terminalWidthSchema.parse(columns);
 
 describe("the roadmap as a table", () => {
   it("has each column as wide as its widest, a line break a space, and a long name whole", () => {
-    expect(roadmapPrinted(answered(), "full", "table", null).split("\n")).toEqual([
+    expect(roadmapPrinted(answered({}), "full", "table", null).split("\n")).toStrictEqual([
       "SLICE         STATE     OWNER   PARTS   WAITS FOR  NAME",
       "slice-001     building  cl-rv1  1 open  not built  one | two three four | five",
       `  slice-001a  -         cl-rv1  -       not built  ${LONG}`,
@@ -48,7 +49,9 @@ describe("the roadmap as a table", () => {
   });
 
   it("says nothing under it once every column is built and none's left out", () => {
-    expect(roadmapPrinted(answered({}, []), "full", "table", null)).not.toContain("not built");
+    expect(
+      roadmapPrinted(roadmapAnswer(FACTS, askedOf(), []), "full", "table", null),
+    ).not.toContain("not built");
     const all = roadmapAnswer(factsOf({ slice: "slice-001", state: "building" }), askedOf(), []);
     expect(roadmapPrinted(all, "short", "table", null)).toBe(
       "SLICE      STATE     NAME\nslice-001  building  a name",
@@ -58,7 +61,7 @@ describe("the roadmap as a table", () => {
 
 describe("the roadmap as markdown", () => {
   it("has the same rows and columns, a bar escaped, a part set in by its arrow, a list under it", () => {
-    expect(roadmapPrinted(answered(), "full", "markdown", null).split("\n")).toEqual([
+    expect(roadmapPrinted(answered({}), "full", "markdown", null).split("\n")).toStrictEqual([
       "| SLICE | STATE | OWNER | PARTS | WAITS FOR | NAME |",
       "| --- | --- | --- | --- | --- | --- |",
       String.raw`| slice-001 | building | cl-rv1 | 1 open | not built | one \| two three four \| five |`,
@@ -90,11 +93,11 @@ describe("nothing to show", () => {
       "nothing being built or owned; 1 more open: view roadmap full",
     ],
   ])("is one line, the same in both formats: %j", ({ moreOpen, filtered }, said) => {
-    const answer = {
+    const answer: Parameters<typeof roadmapPrinted>[0] = {
       is: "nothing-open",
       filtered,
       moreOpen: moreOpenSchema.parse(moreOpen),
-    } as const;
+    };
     expect(roadmapPrinted(answer, "short", "table", across(80))).toBe(said);
     expect(roadmapPrinted(answer, "short", "markdown", null)).toBe(said);
   });
@@ -135,6 +138,6 @@ describe("--show-grid", () => {
   });
 
   it("cuts nothing of full's", () => {
-    expect(roadmapPrinted(answered(), "full", "table", across(40))).toContain(LONG);
+    expect(roadmapPrinted(answered({}), "full", "table", across(40))).toContain(LONG);
   });
 });

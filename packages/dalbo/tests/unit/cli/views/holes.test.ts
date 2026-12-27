@@ -42,11 +42,11 @@ describe("what brings a column", () => {
   });
 
   it("is a backlog item where no slice does yet", () => {
-    const [order] = holesStanding(NOT_BUILT_YET, factsOf()).filter(
+    const order = holesStanding(NOT_BUILT_YET, factsOf()).filter(
       ({ column }) => column === "ORDER",
     );
-    expect(order).toMatchObject({ stands: "no-slice" });
-    expect(order === undefined ? null : broughtSaid(order)).toBe("no slice yet: item 101");
+    expect(order).toMatchObject([{ stands: "no-slice" }]);
+    expect(order.map((hole) => broughtSaid(hole))).toStrictEqual(["no slice yet: item 101"]);
   });
 
   it("is listed once for each column, in the order they're printed", () => {

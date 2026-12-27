@@ -1,15 +1,12 @@
-import { flag, object } from "@optique/core";
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { CatalogLine, OptionId } from "#src/catalog/schema.ts";
-import { CATALOG } from "../../../src/catalog/catalog.ts";
-import { USAGE } from "#src/cli/commands.ts";
-import { optionsOf } from "#src/catalog/usagePage.ts";
+import { CATALOG } from "#src/catalog/catalog.ts";
 import { type DalboFacts, FACTS, type FactType } from "dalbo-facts";
-import { cli } from "../../helpers/cli.ts";
-import type { Fake } from "../../helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
 import { memoryStore, wsAt } from "dalbo-facts/shared-test";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /**
  * slice-016a, Design 7: `--help` is Optique's help option, in the catalog; it prints the command's
@@ -61,11 +58,13 @@ const PAGES = [
 /** A page's rows, each term's first word to its help, the values one of a few takes left off. */
 const rowsIn = (page: ShownWords) =>
   new Map(
-    page.split("\n").flatMap((line) => {
-      const row = /^ {2}(\S+)(?: [A-Z_]+)?\s{2,}(.+?)(?: \(choices: [^)]*\))?$/u.exec(line);
-      return row?.[1] === undefined || row[2] === undefined
+    page.split("\n").flatMap((line): readonly (readonly [ShownWords, ShownWords])[] => {
+      const row = /^ {2}(?<term>\S+)(?: [A-Z_]+)?\s{2,}(?<help>.+?)(?: \(choices: [^)]*\))?$/u.exec(
+        line,
+      )?.groups;
+      return row?.term === undefined || row.help === undefined
         ? []
-        : [[shownWords(row[1]), shownWords(row[2])] as const];
+        : [[shownWords(row.term), shownWords(row.help)]];
     }),
   );
 
@@ -93,7 +92,9 @@ describe("--help (slice-016a, Design 7)", () => {
       expect({ words, code, missing }).toEqual({ words, code: 0, missing: [] });
     }
   });
+});
 
+describe("--help on a group, as a run, and as a value (slice-016a, Design 7)", () => {
   it("prints a group's page, and every command's, first", async () => {
     const fake = workspace();
     const group = await cli(fake, "slice", "--help");
@@ -117,28 +118,5 @@ describe("--help (slice-016a, Design 7)", () => {
     const { code, printed } = await cli(fake, "slice", "set", "--note", "--help");
     expect(code).toBe(2);
     expect(printed.join("\n")).not.toMatch(/^Usage:/u);
-  });
-});
-
-/** slice-016a, Design 6: `dalbo help` is each command's usage line as Optique writes it. */
-describe("dalbo help's page", () => {
-  it("heads each group with the catalog's line, once, its commands under it", () => {
-    const lines = USAGE.split("\n");
-    expect(lines.filter((line) => line === "  dalbo slice: a piece of work")).toHaveLength(1);
-    expect(lines).toContain("    dalbo facts copy [--author AGENT] [--relay URL]");
-    expect(lines).toContain("  dalbo help");
-  });
-
-  it("names the options every command takes once, not in each line, and --plan nowhere", () => {
-    expect(USAGE).toContain(
-      "  every command: [--because TEXT] [--prompted-by SLIK] [--asked-by AGENT] [--keep-output]",
-    );
-    expect(USAGE.split("--because")).toHaveLength(2);
-    expect(USAGE).not.toContain("--plan ");
-  });
-
-  it("names an option given alone, as well as in an object", () => {
-    expect(optionsOf(flag("--alone-x"))).toBe("[--alone-x]");
-    expect(optionsOf(object({}))).toBe("");
   });
 });

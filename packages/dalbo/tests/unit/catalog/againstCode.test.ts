@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG, CatalogInvalid, catalogFrom } from "../../../src/catalog/catalog.ts";
-import type { Catalog } from "../../../src/catalog/schema.ts";
+import type { CommandId } from "#src/catalog/ids.ts";
+import type { Catalog, CatalogCommand } from "../../../src/catalog/schema.ts";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { differences } from "./againstCode.ts";
 
@@ -9,8 +10,11 @@ import { differences } from "./againstCode.ts";
  * hasn't; failing both ways, each way shown.
  */
 
+/** What a catalog is read from, valid or not. */
+type Raw = Parameters<typeof catalogFrom>[0];
+
 /** The catalog with its command `id` changed by `change`. */
-const changed = (id: string, change: (command: Catalog["commands"][number]) => object): Catalog =>
+const changed = (id: CommandId, change: (command: CatalogCommand) => Raw): Catalog =>
   catalogFrom({
     ...CATALOG,
     commands: CATALOG.commands.map((command) => (command.id === id ? change(command) : command)),

@@ -9,7 +9,7 @@ import { TEMPLATE } from "../../helpers/sliceStarting.ts";
 
 /** dalbo's command line, for the writes slice-002a1 changed: assign's agent, set's same state, a start's warning. */
 
-const ADD = ["slice", "add", "--name", "promote the minimum", "--author", "devalbo"] as const;
+const ADD = ["slice", "add", "--name", "promote the minimum", "--author", "devalbo"];
 
 /** `slice set slice-001 --state <state>`, as devalbo. */
 const setTo = (state: SliceState) => [

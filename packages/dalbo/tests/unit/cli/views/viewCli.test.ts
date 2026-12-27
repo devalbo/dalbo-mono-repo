@@ -10,7 +10,7 @@ import { workspace } from "../../../helpers/sliceCommands.ts";
 
 const NAME =
   "a name that goes on well past the end of any terminal there is, and then some more of it";
-const world = async (options: Parameters<typeof workspace>[0] = {}) => {
+const world = async (options: Parameters<typeof workspace>[0]) => {
   const fake = workspace(options);
   await cli(fake, "slice", "add", "--name", NAME, "--owner", "cl-rv1");
   return fake;
@@ -31,7 +31,7 @@ describe("dalbo view", () => {
   });
 
   it("reads this repo's slices", async () => {
-    const { code, printed } = await cli(await world(), "view", "roadmap");
+    const { code, printed } = await cli(await world({}), "view", "roadmap");
     expect(code).toBe(0);
     expect(printed.join("\n")).toContain(`slice-001  -      ${NAME}\n`);
   });
@@ -62,7 +62,7 @@ describe("what doesn't go together", () => {
       "`--show-grid` is for a table, never with `--format` markdown",
     ],
   ])("%j is a usage error", async (words, said) => {
-    const { code, printed } = await cli(await world(), "view", "roadmap", ...words);
+    const { code, printed } = await cli(await world({}), "view", "roadmap", ...words);
     expect(code).toBe(2);
     expect(printed[0]).toBe(`dalbo: ${said}`);
     expect(printed[1]).toMatch(/^usage:/u);

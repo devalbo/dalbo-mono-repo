@@ -3,6 +3,7 @@ import { USAGE } from "../../../src/cli/commands.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
+import type { SliceState } from "dalbo-facts";
 import { wsAt } from "dalbo-facts/shared-test";
 
 const ADD = [
@@ -12,10 +13,10 @@ const ADD = [
   "promote the minimum from the archive",
   "--author",
   "devalbo",
-] as const;
+];
 
 /** `slice set slice-001 --state <state>`, as devalbo. */
-const setTo = (state: string) => [
+const setTo = (state: SliceState) => [
   "slice",
   "set",
   "slice-001",
@@ -32,25 +33,35 @@ describe("dalbo's command line", () => {
     expect(await cli(fake)).toEqual({ code: 2, printed: [USAGE] });
     expect(await cli(fake, "agents")).toEqual({ code: 2, printed: [USAGE] });
   });
+});
 
+describe("dalbo's command line: validation's commands", () => {
   it("runs validation's commands, with the output the plan expects", async () => {
     const fake = workspace();
-    expect(await cli(fake, "slices")).toEqual({ code: 0, printed: ["dalbo: no slices"] });
+    const none = await cli(fake, "slices");
     const first = await cli(fake, ...ADD);
-    expect(first.printed[0]).toMatch(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu$/u);
-    expect((await cli(fake, ...ADD)).printed[0]).toMatch(/^dalbo: slice-002 added /u);
+    const second = await cli(fake, ...ADD);
     const assign = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
-    expect((await cli(fake, ...assign)).printed[0]).toMatch(
-      /^dalbo: slice-001 assigned [\w-]{8} to sqlite and evolu$/u,
-    );
+    const assigned = await cli(fake, ...assign);
     const set = ["slice", "set", "slice-001", "--state", "building", "--author", "devalbo"];
-    expect((await cli(fake, ...set)).printed[0]).toMatch(/^dalbo: slice-001 set /u);
+    const moved = await cli(fake, ...set);
+    expect([first, second, assigned, moved].map(({ printed }) => printed[0])).toStrictEqual([
+      expect.stringMatching(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu$/u),
+      expect.stringMatching(/^dalbo: slice-002 added /u),
+      expect.stringMatching(/^dalbo: slice-001 assigned [\w-]{8} to sqlite and evolu$/u),
+      expect.stringMatching(/^dalbo: slice-001 set /u),
+    ]);
     const lines = [
       "slice-001  building  clanker-d-albo-1  promote the minimum from the archive",
       "slice-002  -  -  promote the minimum from the archive",
     ].join("\n");
-    expect(await cli(fake, "slices")).toEqual({ code: 0, printed: [lines] });
-    expect(await cli(fake, "slices", "--author", "devalbo")).toEqual({ code: 0, printed: [lines] });
+    const listed = await cli(fake, "slices");
+    const listedAs = await cli(fake, "slices", "--author", "devalbo");
+    expect([none, listed, listedAs]).toStrictEqual([
+      { code: 0, printed: ["dalbo: no slices"] },
+      { code: 0, printed: [lines] },
+      { code: 0, printed: [lines] },
+    ]);
     const unnamed = workspace({ author: undefined });
     expect(await cli(unnamed, "slice", "set", "slice-001", "--state", "building")).toEqual({
       code: 2,
@@ -135,7 +146,7 @@ describe("dalbo's command line: slice start's plan, one of the two (START-25)", 
   it("refuses slice start with both a plan's file and a title, or neither, in Optique's words, then the usage (START-25)", async () => {
     const fake = workspace();
     await cli(fake, "slice", "add", "--name", "first", "--author", "devalbo");
-    const start = ["slice", "start", "slice-001", "--author", "devalbo"] as const;
+    const start = ["slice", "start", "slice-001", "--author", "devalbo"];
     expect(await cli(fake, ...start, "--plan-from", "plan.md", "--title", "Validate")).toEqual({
       code: 2,
       printed: [
@@ -165,8 +176,7 @@ describe("dalbo's command line: refusals", () => {
       "--author",
       "devalbo",
     );
-    expect(givenId.code).toBe(2);
-    expect(givenId.printed.at(-1)).toBe(USAGE);
+    expect([givenId.code, givenId.printed.at(-1)]).toStrictEqual([2, USAGE]);
     // A slice with no purpose given no name: dalbo's refusal, `--name` optional (slice-003a2a).
     expect(noName).toEqual({
       code: 2,

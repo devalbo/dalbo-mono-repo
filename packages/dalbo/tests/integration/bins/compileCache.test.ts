@@ -12,6 +12,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 import { type FilePath, filePathSchema } from "dalbo-facts";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import {
   dalboAt,
@@ -25,10 +26,9 @@ import {
  * Node's compile cache, turned on by dalbo's own bins (slice-031c, CACHE-1 to 6 and 8). Each test has a copy of the package
  * to damage or edit, which no command makes, so they're no scenarios. The copy's `node_modules` is a folder of its own with links in
  * it: a link itself, and its cache would be the worktree's, damaged under every other test (cl-rp1/254#6).
+ * Each spawns dalbo several times, more than one of them with no cache: a program's limit.
  */
 
-/** Each test spawns dalbo several times, more than one of them with no cache. */
-const SPAWNS_MS = 60_000;
 const PACKAGE = join(import.meta.dirname, "..", "..", "..");
 
 /** What a test does with its copy. */
@@ -53,7 +53,7 @@ const copyOfDalbo = async (): Promise<Copy> => {
   };
 };
 
-const OFF = { NODE_DISABLE_COMPILE_CACHE: "1" } as const;
+const OFF = { NODE_DISABLE_COMPILE_CACHE: "1" };
 
 /** What `help` prints with no cache: what every run here is held to, stderr and exit too. */
 const helpWithout = async ({ bin }: Copy, workspace: FilePath): Promise<RealRun> => {
@@ -68,43 +68,65 @@ const filesIn = async (folder: FilePath) =>
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name));
 
-describe("dalbo with Node's compile cache", { timeout: SPAWNS_MS, tags: ["slice:031c"] }, () => {
-  it(
-    "prints the same from an empty cache, and from a full one",
-    { tags: ["test-id:I-CACHE-1"] },
-    async () => {
-      const copy = await copyOfDalbo();
-      const workspace = await setUpWorkspace();
-      const without = await helpWithout(copy, workspace);
-      const slices = await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"], OFF);
-      await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
-      expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
-      expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
-      expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
-      expect(await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"])).toEqual(slices);
-    },
-  );
+/** Half of `files` cut short and half with their middles written over: a run killed as it wrote, and a disk gone wrong. */
+const damage = async (files: Awaited<ReturnType<typeof filesIn>>) => {
+  for (const [i, file] of files.entries()) {
+    const was = await readFile(file);
+    const half = Math.floor(was.length / 2);
+    await writeFile(file, i % 2 === 0 ? was.subarray(0, half) : was.fill(7, half));
+  }
+};
 
-  it("prints the same with every file of it damaged", { tags: ["test-id:I-CACHE-2"] }, async () => {
-    const copy = await copyOfDalbo();
-    const workspace = await freshWorkspace();
-    const without = await helpWithout(copy, workspace);
-    await dalboAt(copy.bin, workspace, ["help"]);
-    const files = await filesIn(copy.cache);
-    expect(files.length).toBeGreaterThan(0);
-    // Half cut short and half with its middle written over: a run killed as it wrote, and a disk gone wrong.
-    for (const [i, file] of files.entries()) {
-      const was = await readFile(file);
-      const half = Math.floor(was.length / 2);
-      await writeFile(file, i % 2 === 0 ? was.subarray(0, half) : was.fill(7, half));
-    }
-    expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
-  });
-});
+/** dalbo's other bins, and how each exits, given nothing to read. */
+type OtherBin = readonly ["commitMsg.ts" | "scrubCheck.ts" | "pollHook.ts", RealRun["code"]];
+const OTHER_BINS: readonly OtherBin[] = [
+  ["commitMsg.ts", 2],
+  ["scrubCheck.ts", 2],
+  ["pollHook.ts", 0],
+];
+
+describe(
+  "dalbo with Node's compile cache",
+  { timeout: PROGRAM_LIMIT_MS, tags: ["slice:031c"] },
+  () => {
+    it(
+      "prints the same from an empty cache, and from a full one",
+      { tags: ["test-id:I-CACHE-1"] },
+      async () => {
+        const copy = await copyOfDalbo();
+        const workspace = await setUpWorkspace();
+        const without = await helpWithout(copy, workspace);
+        const slices = await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"], OFF);
+        await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
+        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+        expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
+        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+        expect(await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"])).toStrictEqual(
+          slices,
+        );
+      },
+    );
+
+    it(
+      "prints the same with every file of it damaged",
+      { tags: ["test-id:I-CACHE-2"] },
+      async () => {
+        const copy = await copyOfDalbo();
+        const workspace = await freshWorkspace();
+        const without = await helpWithout(copy, workspace);
+        await dalboAt(copy.bin, workspace, ["help"]);
+        const files = await filesIn(copy.cache);
+        expect(files.length).toBeGreaterThan(0);
+        await damage(files);
+        expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
+      },
+    );
+  },
+);
 
 describe(
   "a compile cache that can't be used, or that eight fill at once",
-  { timeout: SPAWNS_MS, tags: ["slice:031c"] },
+  { timeout: PROGRAM_LIMIT_MS, tags: ["slice:031c"] },
   () => {
     it(
       "goes on without one it can't write, or can't make",
@@ -115,7 +137,7 @@ describe(
         const without = await helpWithout(copy, workspace);
         await mkdir(copy.cache, { recursive: true });
         await chmod(copy.cache, 0o555);
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+        expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
         expect(await readdir(copy.cache)).toEqual([]);
 
         const other = await copyOfDalbo();
@@ -138,7 +160,7 @@ describe(
           Array.from({ length: 8 }, () => dalboAt(copy.bin, workspace, ["help"])),
         );
         expect(runs).toEqual(runs.map(() => without));
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+        expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
       },
     );
   },
@@ -146,7 +168,7 @@ describe(
 
 describe(
   "what's run and said with a compile cache",
-  { timeout: SPAWNS_MS, tags: ["slice:031c"] },
+  { timeout: PROGRAM_LIMIT_MS, tags: ["slice:031c"] },
   () => {
     it(
       "runs a file as edited, its length and its time the same",
@@ -171,7 +193,7 @@ describe(
     it("is said with the timings, on or off", { tags: ["test-id:I-CACHE-6"] }, async () => {
       const copy = await copyOfDalbo();
       const workspace = await freshWorkspace();
-      const timed = { DALBO_TIMINGS: "1" } as const;
+      const timed = { DALBO_TIMINGS: "1" };
       const on = await dalboAt(copy.bin, workspace, ["help"], timed);
       expect(on.stderr).toMatch(/\n {2}compile cache: on\n$/u);
       const off = await dalboAt(copy.bin, workspace, ["help"], { ...timed, ...OFF });
@@ -196,14 +218,10 @@ describe(
 
 describe(
   "dalbo's other bins, with a compile cache",
-  { timeout: SPAWNS_MS, tags: ["slice:039"] },
+  { timeout: PROGRAM_LIMIT_MS, tags: ["slice:039"] },
   () => {
     // Given nothing to read, each says its usage or nothing at all: what's asked here is where its cache is.
-    it.for([
-      ["commitMsg.ts", 2],
-      ["scrubCheck.ts", 2],
-      ["pollHook.ts", 0],
-    ] as const)(
+    it.for(OTHER_BINS)(
       "%s keeps one in the same place, and says the same with it",
       { tags: ["test-id:I-CACHE-9"] },
       async ([name, code]) => {

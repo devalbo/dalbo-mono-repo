@@ -13,10 +13,10 @@ import { workspace } from "../../helpers/sliceCommands.ts";
 
 /** `dalbo facts copy` (slice-002a2, Design 5), on the fake's two stores. */
 
-const COPY = ["facts", "copy"] as const;
+const COPY = ["facts", "copy"];
 const DEVALBO = agentSchema.parse("devalbo");
 const OTHER = agentSchema.parse("cl-albo1");
-const short = (fact: object, author: string | null) => idOf(fact, author).slice(0, 8);
+const short = (...of: Parameters<typeof idOf>) => idOf(...of).slice(0, 8);
 
 describe("dalbo's facts, made again from a stored row", () => {
   it("covers every fact type in the schema, each parsed back as it was", () => {

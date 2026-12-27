@@ -7,7 +7,7 @@ import { DEVALBO, workspace } from "../../helpers/sliceCommands.ts";
 
 /** `slice add --purpose` and `slice start` on what it adds, on the command line (slice-003a2a, Design 6). */
 
-const AS_DEVALBO = ["--author", "devalbo"] as const;
+const AS_DEVALBO = ["--author", "devalbo"];
 
 describe("dalbo's command line: a purpose subslice", () => {
   it("adds one named from its parent, and starts it on its parent's branch with no plan, saying what it writes", async () => {

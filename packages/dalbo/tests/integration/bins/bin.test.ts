@@ -1,5 +1,6 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { dalbo, freshWorkspace, relayForTests, setUpWorkspace } from "../../helpers/realDalbo.ts";
 
@@ -7,11 +8,9 @@ import { dalbo, freshWorkspace, relayForTests, setUpWorkspace } from "../../help
  * The real binary, `node bin/dalbo.ts`, as a child process: what the unit tests' fakes can't show,
  * how it exits, what reaches stdout and stderr, and what lands in the stores. Each run is in a
  * workspace of its own, with `TEST_DALBO_STORE_DIR` naming its store folder, so dalbo never asks
- * git for anything. The test serves a relay, so Evolu syncs rather than waiting for one.
+ * git for anything. The test serves a relay, so Evolu syncs rather than waiting for one. Each test
+ * spawns dalbo (Node and its imports) several times, each opening both stores: a program's limit.
  */
-
-/** Each test spawns dalbo (Node and its imports) several times, each opening both stores. */
-const SPAWNS_MS = 60_000;
 
 /** The test's relay, for every command that opens Evolu. */
 const viaRelay = relayForTests();
@@ -26,7 +25,7 @@ const ADD = [
 ];
 
 /** A shell with `DALBO_AUTHOR` set, as devalbo's is (slice-002a2, Design 2). */
-const AS_DEVALBO = { DALBO_AUTHOR: "devalbo" } as const;
+const AS_DEVALBO = { DALBO_AUTHOR: "devalbo" };
 
 const SLICES = [
   "slice-001  building  clanker-d-albo-1  promote the minimum from the archive",
@@ -34,7 +33,7 @@ const SLICES = [
   "",
 ].join("\n");
 
-describe("bin/dalbo.ts", { timeout: SPAWNS_MS }, () => {
+describe("bin/dalbo.ts", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("prints its usage for help and exits 0; exits 2 for a command it doesn't know", async () => {
     const workspace = await setUpWorkspace();
     const help = await dalbo(workspace, ["help"]);
@@ -55,7 +54,7 @@ describe("bin/dalbo.ts", { timeout: SPAWNS_MS }, () => {
   });
 });
 
-describe("bin/dalbo.ts: validation's commands", { timeout: SPAWNS_MS }, () => {
+describe("bin/dalbo.ts: validation's commands", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("runs validation's commands, writing both stores and reading each", async () => {
     const workspace = await setUpWorkspace();
     expect(await dalbo(workspace, ["slices"], AS_DEVALBO)).toEqual({
@@ -64,13 +63,20 @@ describe("bin/dalbo.ts: validation's commands", { timeout: SPAWNS_MS }, () => {
       stderr: "",
     });
     const added = await dalbo(workspace, [...ADD, ...viaRelay()]);
-    expect(added).toMatchObject({ code: 0, stderr: "" });
-    expect(added.stdout).toMatch(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu\n$/u);
-    expect((await dalbo(workspace, [...ADD, ...viaRelay()])).stdout).toMatch(/^dalbo: slice-002 /u);
+    const second = await dalbo(workspace, [...ADD, ...viaRelay()]);
+    expect([added, second]).toStrictEqual([
+      {
+        code: 0,
+        stdout: expect.stringMatching(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu\n$/u),
+        stderr: "",
+      },
+      expect.objectContaining({ stdout: expect.stringMatching(/^dalbo: slice-002 /u) }),
+    ]);
     const assign = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
-    expect((await dalbo(workspace, [...assign, ...viaRelay()])).code).toBe(0);
+    const assigned = await dalbo(workspace, [...assign, ...viaRelay()]);
     const set = ["slice", "set", "slice-001", "--state", "building", "--author", "devalbo"];
-    expect((await dalbo(workspace, [...set, ...viaRelay()])).code).toBe(0);
+    const moved = await dalbo(workspace, [...set, ...viaRelay()]);
+    expect([assigned.code, moved.code]).toStrictEqual([0, 0]);
     expect(await dalbo(workspace, ["slices"], AS_DEVALBO)).toEqual({
       code: 0,
       stdout: SLICES,
@@ -93,7 +99,7 @@ describe("bin/dalbo.ts: validation's commands", { timeout: SPAWNS_MS }, () => {
   });
 });
 
-describe("bin/dalbo.ts: its own timings", { timeout: SPAWNS_MS }, () => {
+describe("bin/dalbo.ts: its own timings", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("prints them on stderr after the output, with DALBO_TIMINGS, the output unchanged", async () => {
     const workspace = await setUpWorkspace();
     const added = await dalbo(workspace, [...ADD, ...viaRelay()], { DALBO_TIMINGS: "1" });
@@ -107,7 +113,7 @@ describe("bin/dalbo.ts: its own timings", { timeout: SPAWNS_MS }, () => {
   });
 });
 
-describe("bin/dalbo.ts: refusals", { timeout: SPAWNS_MS }, () => {
+describe("bin/dalbo.ts: refusals", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("refuses what validation expects it to, on stdout, with exit code 2", async () => {
     const workspace = await setUpWorkspace();
     await dalbo(workspace, [...ADD, ...viaRelay()]);
@@ -155,36 +161,39 @@ describe("bin/dalbo.ts: refusals", { timeout: SPAWNS_MS }, () => {
   });
 });
 
-describe("bin/dalbo.ts: stores that differ (slice-002a2, Design 1)", { timeout: SPAWNS_MS }, () => {
-  it("refuses every command once a fact is in SQLite alone, naming it and facts copy", async () => {
-    const workspace = await setUpWorkspace();
-    const sqliteAlone = { ...AS_DEVALBO, DALBO_STORE: "sqlite" };
-    expect(
-      (await dalbo(workspace, ["slice", "add", "--name", "one store"], sqliteAlone)).code,
-    ).toBe(0);
-    for (const words of [["slices"], ["slice", "add", "--name", "another"]]) {
-      const refused = await dalbo(workspace, [...words, ...viaRelay()], AS_DEVALBO);
-      expect(refused.code).toBe(2);
-      expect(refused.stdout).toMatch(
-        /^dalbo: STORE_PARITY: the stores differ: sliceAdded slice-001 [\w-]{8} isn't in evolu\n {2}copy what each is missing: pnpm dalbo facts copy\n$/u,
-      );
-    }
-  });
-});
+describe(
+  "bin/dalbo.ts: stores that differ (slice-002a2, Design 1)",
+  { timeout: PROGRAM_LIMIT_MS },
+  () => {
+    it("refuses every command once a fact is in SQLite alone, naming it and facts copy", async () => {
+      const workspace = await setUpWorkspace();
+      const sqliteAlone = { ...AS_DEVALBO, DALBO_STORE: "sqlite" };
+      expect(
+        (await dalbo(workspace, ["slice", "add", "--name", "one store"], sqliteAlone)).code,
+      ).toBe(0);
+      for (const words of [["slices"], ["slice", "add", "--name", "another"]]) {
+        const refused = await dalbo(workspace, [...words, ...viaRelay()], AS_DEVALBO);
+        expect(refused.code).toBe(2);
+        expect(refused.stdout).toMatch(
+          /^dalbo: STORE_PARITY: the stores differ: sliceAdded slice-001 [\w-]{8} isn't in evolu\n {2}copy what each is missing: pnpm dalbo facts copy\n$/u,
+        );
+      }
+    });
+  },
+);
 
-describe("bin/dalbo.ts: facts copy (slice-002a2, Design 5)", { timeout: SPAWNS_MS }, () => {
+describe("bin/dalbo.ts: facts copy (slice-002a2, Design 5)", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("copies what each store is missing, another author's Evolu fact too, and parity holds", async () => {
     const workspace = await setUpWorkspace();
     const mine = await dalbo(workspace, ["slice", "add", "--name", "mine"], {
       ...AS_DEVALBO,
       DALBO_STORE: "sqlite",
     });
-    expect(mine.code).toBe(0);
     const theirs = await dalbo(workspace, ["slice", "add", "--name", "theirs", ...viaRelay()], {
       DALBO_AUTHOR: "cl-b",
       DALBO_STORE: "evolu",
     });
-    expect(theirs.code).toBe(0);
+    expect([mine.code, theirs.code]).toStrictEqual([0, 0]);
     const copied = await dalbo(workspace, ["facts", "copy", ...viaRelay()], AS_DEVALBO);
     expect(copied).toMatchObject({ code: 0, stderr: "" });
     // Each write's own commandRan is copied too, held to parity as any row (slice-013a, Design 16);
@@ -193,8 +202,7 @@ describe("bin/dalbo.ts: facts copy (slice-002a2, Design 5)", { timeout: SPAWNS_M
     const ran = all.filter((line) => line.includes(" commandRan "));
     // Its locks' measures too, as many as it took locks (slice-033a).
     const lines = all.filter((line) => !/ (?:commandRan|measured) /u.test(line));
-    expect(lines).toHaveLength(2);
-    expect(ran).toHaveLength(2);
+    expect({ copied: lines.length, ran: ran.length }).toStrictEqual({ copied: 2, ran: 2 });
     for (const to of ["sqlite", "evolu"]) {
       expect(lines).toContainEqual(
         expect.stringMatching(

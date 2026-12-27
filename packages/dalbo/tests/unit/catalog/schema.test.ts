@@ -1,11 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { catalogOf } from "../../../src/catalog/read.ts";
+import { type CatalogRead, catalogOf } from "../../../src/catalog/read.ts";
 import type { CatalogInput } from "../../../src/catalog/schema.ts";
 
 /**
  * slice-016a, Done when 1: the catalog parsed through its zod schema, one that isn't valid refused
  * whole, each fault a line saying where; each refinement a test.
  */
+
+/** What a catalog is read from, valid or not. */
+type Raw = Parameters<typeof catalogOf>[0];
+type CommandInput = CatalogInput["commands"][number];
+type OptionInput = CatalogInput["options"][number];
+type ArgumentInput = NonNullable<CommandInput["arguments"]>[number];
+
+/** A command's fields as changed, one taken out given as undefined; a `status` and what `brings` it were a command's once. */
+type Changed = { readonly [Field in keyof CommandInput]?: CommandInput[Field] | undefined } & {
+  readonly status?: CommandInput["line"];
+  readonly brings?: CommandInput["line"];
+};
 
 /** A small catalog, valid: two options, one group, a command in it and one alone. */
 const valid = (): CatalogInput => ({
@@ -54,28 +66,31 @@ const valid = (): CatalogInput => ({
 });
 
 /** The lines a catalog changed by `change` is refused with; none when it's read. */
-const refused = (change: (catalog: CatalogInput) => unknown): readonly string[] => {
+const refused = (change: (catalog: CatalogInput) => Raw) => {
   const read = catalogOf(change(valid()));
   return read.is === "invalid" ? read.lines : [];
 };
 
+/** The second command of a catalog read, or what was said in its place. */
+const secondIn = (read: CatalogRead) => (read.is === "read" ? read.catalog.commands[1] : read);
+
 /** The catalog with its command at `index` changed. */
 const command =
-  (index: number, change: Readonly<Record<string, unknown>>) =>
-  (catalog: CatalogInput): unknown => ({
+  (index: 0 | 1, change: Changed) =>
+  (catalog: CatalogInput): Raw => ({
     ...catalog,
     commands: catalog.commands.map((each, at) => (at === index ? { ...each, ...change } : each)),
   });
 
 /** The catalog with `entries` added to its list `list`. */
 const added =
-  (list: "options" | "groups" | "commands", ...entries: readonly object[]) =>
-  (catalog: CatalogInput): unknown => ({ ...catalog, [list]: [...catalog[list], ...entries] });
+  (list: "options" | "commands", ...entries: readonly (OptionInput | CommandInput)[]) =>
+  (catalog: CatalogInput): Raw => ({ ...catalog, [list]: [...catalog[list], ...entries] });
 
 /** The catalog with every option's kind of secret `value`, or none. */
 const secretAs =
-  (value: string | null) =>
-  (catalog: CatalogInput): unknown => ({
+  (value: OptionInput["secret"] | null) =>
+  (catalog: CatalogInput): Raw => ({
     ...catalog,
     options: catalog.options.map(({ secret: _gone, ...option }) =>
       value === null ? option : { ...option, secret: value },
@@ -83,7 +98,8 @@ const secretAs =
   });
 
 /** The catalog with its second command answering to `word` too. */
-const aliased = (word: string) => command(1, { aliases: [{ word, note: "its old name" }] });
+const aliased = (word: CommandInput["word"]) =>
+  command(1, { aliases: [{ word, note: "its old name" }] });
 
 const ARGUMENT = {
   id: "slice",
@@ -91,14 +107,14 @@ const ARGUMENT = {
   kind: "a slice's id",
   line: "the slice",
   needed: true,
-} as const;
-const RELAY = { option: "relay", needed: false } as const;
-const BUILT = { line: "x", concept: "Slices", contract: "x.feature" } as const;
+};
+const RELAY = { option: "relay", needed: false };
+const BUILT = { line: "x", concept: "Slices", contract: "x.feature" };
 
 describe("the command catalog's schema (slice-016a, Design 1)", () => {
   it("reads a valid catalog, its lists given where left out", () => {
     const read = catalogOf(valid());
-    expect(read.is === "read" ? read.catalog.commands[1] : read).toMatchObject({
+    expect(secondIn(read)).toMatchObject({
       arguments: [],
       options: [],
       aliases: [],
@@ -120,7 +136,13 @@ describe("the command catalog's schema (slice-016a, Design 1)", () => {
     expect(refused((c) => ({ ...c, options: 5 }))).toEqual([
       "options: Invalid input: expected array, received number",
     ]);
-    const broken = { id: "a", word: "--a", kind: "a", line: "two\nlines", mark: "safe" };
+    const broken: OptionInput = {
+      id: "a",
+      word: "--a",
+      kind: "a",
+      line: "two\nlines",
+      mark: "safe",
+    };
     expect(refused(added("options", broken))).toEqual([
       "options[2].line: a line of the catalog is one line",
     ]);
@@ -129,7 +151,13 @@ describe("the command catalog's schema (slice-016a, Design 1)", () => {
 
 describe("the catalog's options, each once and marked whole (slice-016's Design 2)", () => {
   it("an option, or its word, given twice", () => {
-    const again = { id: "author", word: "--by", kind: "an agent", line: "x", mark: "safe" };
+    const again: OptionInput = {
+      id: "author",
+      word: "--by",
+      kind: "an agent",
+      line: "x",
+      mark: "safe",
+    };
     expect(refused(added("options", again))).toEqual([
       "options[2]: the option author is given twice",
     ]);
@@ -174,30 +202,30 @@ describe("the catalog's words, each once in its place (slice-016's Designs 2 and
   });
 });
 
-/** The catalog with `slice`'s own command named `own`, and `slices` typed `word` in `group`. */
+/** The catalog with `slice`'s own command named `own`, and `slices` with the word and the group `change` gives it. */
 const owned =
-  (own: string, word = "slice", group?: string) =>
-  (catalog: CatalogInput): unknown => ({
+  (own: CommandInput["id"], change: Pick<CommandInput, "word" | "group">) =>
+  (catalog: CatalogInput): Raw => ({
     ...catalog,
     groups: catalog.groups.map((each) => ({ ...each, own })),
     commands: catalog.commands.map((each) =>
-      each.id === "slices" ? { ...each, word, ...(group === undefined ? {} : { group }) } : each,
+      each.id === "slices" ? { ...each, ...change } : each,
     ),
   });
 
 describe("a group's own command, typed by the group's word alone (slice-012e)", () => {
   it("read when it's at the top, typed by its group's word", () => {
-    expect(refused(owned("slices"))).toEqual([]);
+    expect(refused(owned("slices", { word: "slice" }))).toStrictEqual([]);
   });
 
   it("refused when it isn't a command, is in a group, or has its own word", () => {
     const said = "groups[0].own: slices isn't a command at the top typed slice";
-    expect(refused(owned("nothing"))).toEqual([
+    expect(refused(owned("nothing", { word: "slice" }))).toStrictEqual([
       "commands[1].word: slice is taken twice at the top",
       "groups[0].own: nothing isn't a command at the top typed slice",
     ]);
-    expect(refused(owned("slices", "list", "slice"))).toEqual([said]);
-    expect(refused(owned("slices", "every"))).toEqual([said]);
+    expect(refused(owned("slices", { word: "list", group: "slice" }))).toStrictEqual([said]);
+    expect(refused(owned("slices", { word: "every" }))).toStrictEqual([said]);
   });
 });
 
@@ -221,7 +249,7 @@ describe("what each command names, there and once (slice-016a, Design 8)", () =>
   });
 
   it("an argument given twice, and one withheld", () => {
-    const safe = { ...ARGUMENT, mark: "safe" };
+    const safe: ArgumentInput = { ...ARGUMENT, mark: "safe" };
     expect(refused(command(0, { arguments: [safe, safe] }))).toEqual([
       "commands[0].arguments[1]: slice start's argument slice is given twice",
     ]);
