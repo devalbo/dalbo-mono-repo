@@ -2,6 +2,7 @@ import { type Agent, agentSchema, filePathSchema, type LockWait, TEN_SECONDS } f
 import { type RealStore, type SharedStorage, waitOf } from "dalbo-facts/shared-test";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
 import { type Other, otherIn } from "#tests/helpers/readThenWrite/other.ts";
+import { openIn } from "#tests/helpers/realStores.ts";
 import { storageIn } from "#tests/helpers/freshStorage.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
@@ -16,6 +17,8 @@ export interface Stage extends AsyncDisposable {
   readonly store: Opened;
   readonly other: (lockWait: LockWait) => Promise<Other>;
   readonly refusing: SharedStorage["refusing"];
+  /** One of its stores opened by itself, so a row can be put in that one and in no other. */
+  readonly alone: (store: RealStore, author: Agent) => Promise<Opened>;
 }
 
 /** Every kind of store there is, each case holding on each. */
@@ -43,6 +46,10 @@ export const staged = async (kind: RealStore): Promise<Stage> => {
       return closing.use(other);
     },
     refusing: storage.refusing,
+    alone: async (one, author) => {
+      const only = await openIn(top, one)(author, TEN_SECONDS);
+      return closing.use(only);
+    },
     [Symbol.asyncDispose]: () => closing.disposeAsync(),
   };
 };
