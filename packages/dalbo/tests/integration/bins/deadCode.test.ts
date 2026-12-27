@@ -26,7 +26,7 @@ const HERE = realpathSync(import.meta.dirname);
 const REPO = HERE.slice(0, HERE.indexOf("/packages/"));
 const DEAD_CODE = filePathSchema.parse(join(REPO, "packages/vitest-preset/bin/deadCode.ts"));
 
-const packageSchema = z.object({ version: defaultBranded("KnipVersion", z.string()).schema() });
+const packageSchema = z.object({ version: defaultBranded("InstalledKnip", z.string()).schema() });
 
 /** Each file's text, by its path. */
 type FilesMade = Readonly<

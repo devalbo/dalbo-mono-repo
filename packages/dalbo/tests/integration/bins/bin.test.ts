@@ -122,13 +122,11 @@ describe("bin/dalbo.ts: validation's commands", { timeout: PROGRAM_LIMIT_MS }, (
     const second = await dalbo(workspace, [...ADD, ...viaRelay()]);
 
     // Assert
-    expect([added, second]).toStrictEqual([
-      {
-        code: 0,
-        stdout: expect.stringMatching(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu\n$/u),
-        stderr: "",
-      },
-      expect.objectContaining({ stdout: expect.stringMatching(/^dalbo: slice-002 /u) }),
+    expect([added.code, added.stderr, added.stdout, second.stdout]).toStrictEqual([
+      0,
+      "",
+      expect.stringMatching(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu\n$/u),
+      expect.stringMatching(/^dalbo: slice-002 /u),
     ]);
 
     // Act
