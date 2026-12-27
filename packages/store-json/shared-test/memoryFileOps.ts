@@ -1,5 +1,5 @@
 import { fileTextSchema } from "dalbo-facts";
-import type { FileOps, JsonPath } from "../src/fileOps.ts";
+import type { FileOps, JsonPath } from "#src/fileOps.ts";
 
 /**
  * The JSON store's file operations in memory (slice-003a3, Design 11): each operation recorded, in
@@ -24,6 +24,8 @@ export interface MemoryFileOps {
   readonly stopAfter: (count: number) => void;
   /** The `count`th operation from now fails, once, and the rest go on: a fault, not a stop. */
   readonly failAt: (count: number) => void;
+  /** `run` is begun once, as the `count`th operation from now is done, and not waited for. */
+  readonly meetAt: (count: number, run: () => void) => void;
 }
 
 const encoder = new TextEncoder();
@@ -72,6 +74,40 @@ const opsOver = (
   },
 });
 
+type Stops = Pick<MemoryFileOps, "done" | "stopAfter" | "failAt" | "meetAt">;
+interface Stepping extends Stops {
+  readonly step: (name: string, path: JsonPath) => void;
+}
+
+/** Each operation recorded, stopped, failed or met, as a test has said. */
+const stepping = (): Stepping => {
+  const done: string[] = [];
+  const meets = new Map<number, () => void>();
+  let stopAt: number | null = null;
+  let failAt: number | null = null;
+  return {
+    done,
+    step: (name, path) => {
+      if (stopAt !== null && done.length >= stopAt) throw new Stopped(stopAt);
+      if (failAt === done.length) {
+        failAt = null;
+        throw new Error(`${name} ${path} failed, by the test`);
+      }
+      done.push(`${name} ${path}`);
+      meets.get(done.length)?.();
+    },
+    stopAfter: (count) => {
+      stopAt = done.length + count;
+    },
+    failAt: (count) => {
+      failAt = done.length + count - 1;
+    },
+    meetAt: (count, run) => {
+      meets.set(done.length + count, run);
+    },
+  };
+};
+
 /**
  * File operations over `files`, the same map a reopened store is given; an append of a line of a
  * type in `refusing` fails, a fault the store meets at its append.
@@ -80,26 +116,6 @@ export const memoryFileOps = (
   files = new Map<JsonPath, string>(),
   refusing: ReadonlySet<string> = new Set(),
 ): MemoryFileOps => {
-  const done: string[] = [];
-  let stopAt: number | null = null;
-  let failAt: number | null = null;
-  const step = (name: string, path: JsonPath): void => {
-    if (stopAt !== null && done.length >= stopAt) throw new Stopped(stopAt);
-    if (failAt === done.length) {
-      failAt = null;
-      throw new Error(`${name} ${path} failed, by the test`);
-    }
-    done.push(`${name} ${path}`);
-  };
-  return {
-    ops: opsOver(files, step, refusing),
-    files,
-    done,
-    stopAfter: (count) => {
-      stopAt = done.length + count;
-    },
-    failAt: (count) => {
-      failAt = done.length + count - 1;
-    },
-  };
+  const { step, ...stops } = stepping();
+  return { ops: opsOver(files, step, refusing), files, ...stops };
 };

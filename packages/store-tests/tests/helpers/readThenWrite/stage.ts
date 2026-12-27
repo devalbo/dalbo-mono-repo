@@ -6,7 +6,7 @@ import { storageIn } from "#tests/helpers/freshStorage.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 export const AGENT_A: Agent = agentSchema.parse("agent-a");
-const AGENT_B: Agent = agentSchema.parse("agent-b");
+export const AGENT_B: Agent = agentSchema.parse("agent-b");
 
 /** Where a refusal is wanted: the lock is held for as long as the test says, so it always outlasts this. */
 export const SHORT: LockWait = waitOf(60);

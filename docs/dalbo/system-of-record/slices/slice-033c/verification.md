@@ -8,7 +8,9 @@ Author: cl-vk7. Reviewer: cl-rv1, who builds it.
 
 From `plan-draft.md` alone, as approved at `866336741219d9bbb551c13d45c7eb643e93a9b4`, and its three contracts, `Before`'s field being `is` since (cl-albo1/1688). Nothing of the build is in it. cl-rv1/733 and 736 were read whole before this was written, a poll showing them so, and nothing here is from either.
 
-**Where it stands, 2026-12-27:** V1 to V14 are built, on this branch, and tried over a stand-in of the two calls, not over the real ones. The rest are to be written.
+**Where it stands, 2026-12-27:** V1 to V14 and V16 to V18 are built, on this branch, and tried over a stand-in of the two calls, not over the real ones. V19, V20 and V22 to V25 are built, in `packages/store-json/tests/unit/pagesAfter/`, and tried on today's code, which has none of Design 13a: nine of their cases fail there, for want of it, and their faults are still to be planted, on the real build. V15, V21 and V26 to V38 are to be written.
+
+**V20 says less than its row:** where the second write ends before its pages are written, a page may be behind for a moment, and then a file in `pages-to-write/` says so. So it holds that no page is behind with nothing saying so, and that every one is right after the next write.
 
 ## The tests already in the area, read
 

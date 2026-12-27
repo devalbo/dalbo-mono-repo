@@ -1,11 +1,11 @@
 import type { Counts } from "#tests/helpers/readThenWrite/told.ts";
 import { countOf } from "#tests/helpers/readThenWrite/told.ts";
-import { type DalboFacts, type DisposableStore, sliceNameSchema, type Written } from "dalbo-facts";
+import { type DalboFacts, type FactStore, sliceNameSchema, type Written } from "dalbo-facts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 /** Commands as small as they can be, for two to meet over (slice-033c): each reads the slices, and adds one by what it read. */
 
-export type Opened = Readonly<DisposableStore<DalboFacts>>;
+export type Opened = Readonly<FactStore<DalboFacts>>;
 export type SliceName = ReturnType<typeof sliceNameSchema.parse>;
 
 /** What happens as a command runs: once it has read and hasn't asked for the lock, and while it has it. */

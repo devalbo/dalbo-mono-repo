@@ -817,7 +817,7 @@
       "package": "packages/store-json",
       "part": "tests",
       "smell": "parent-import",
-      "most": 90
+      "most": 89
     },
     {
       "package": "packages/store-sqlite",

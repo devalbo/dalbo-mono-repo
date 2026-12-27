@@ -7,7 +7,7 @@ import {
   type PageMade,
   type PageRow,
   type PagesOfRows,
-} from "../../src/pages/pagesOfRows.ts";
+} from "#src/pages/pagesOfRows.ts";
 import { jsonStorageOf, type PagesGiven, pagePortsOf } from "../../shared-test/jsonStores.ts";
 import { everyPageOf, renderingOf } from "../../shared-test/rendering.ts";
 

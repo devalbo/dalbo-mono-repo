@@ -5,7 +5,8 @@ import { type DalboFacts, measureValueSchema, type StoredOf } from "dalbo-facts"
 
 export type Counts = ReturnType<typeof measureValueSchema.parse>;
 type Slices = readonly StoredOf<DalboFacts, "sliceAdded">[];
-export const countOf = (rows: Slices): Counts => measureValueSchema.parse(rows.length);
+export const countOf = (rows: Slices | readonly null[]): Counts =>
+  measureValueSchema.parse(rows.length);
 export const NONE: Counts = measureValueSchema.parse(0);
 export const ONE: Counts = measureValueSchema.parse(1);
 
