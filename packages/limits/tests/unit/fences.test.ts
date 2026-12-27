@@ -47,24 +47,34 @@ const messages = new Set(
 
 describe("the lint's fences", () => {
   it("has each row once", () => {
+    // Arrange
     const written = FENCE_ROWS.map(({ at, code }) => `${at}\n${code}`);
+
+    // Assert
     expect(written.filter((row, index) => written.indexOf(row) !== index)).toEqual([]);
   });
 
   it("refuse each import the table refuses, by its own fence, and let the rest by", async () => {
+    // Act, Assert
     expect(wrongIn(await lint(null))).toEqual([]);
   });
 
   it("are each in the table", () => {
+    // Arrange
     const named = [...messages].map((message) =>
       fenceSchema.options.filter((fence) => message.includes(fence)),
     );
+
+    // Assert
     expect(named.every(({ length }) => length === 1)).toBe(true);
     expect(new Set(named.flat())).toEqual(new Set(fenceSchema.options));
   });
 
   it.each(fenceSchema.options)("fail the rows they held, once taken out: %s", async (fence) => {
+    // Act
     const wrong = wrongIn(await lint(fence));
+
+    // Assert
     const held = FENCE_ROWS.filter(({ refusedBy }) => refusedBy === fence);
     expect(held.length).toBeGreaterThan(0);
     expect(wrong.map(({ at, code }) => ({ at, code }))).toEqual(

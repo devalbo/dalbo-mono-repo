@@ -25,6 +25,7 @@ describe("a rule turned off in a config", () => {
   it.each([["off"], ["allow"], [0], [["off"]], [["allow", { max: 4 }]], [[0]]])(
     "is found, written %j",
     (setting) => {
+      // Act, Assert
       expect(offIn({ rules: { "no-eval": setting } })).toEqual([`${FILE} lint-rule-off no-eval`]);
     },
   );
@@ -32,15 +33,19 @@ describe("a rule turned off in a config", () => {
   it.each([["warn"], [1], ["error"], ["deny"], [2], [["error", { off: "off" }]]])(
     "isn't one, written %j",
     (setting) => {
+      // Act, Assert
       expect(offIn({ rules: { "no-eval": setting } })).toEqual([]);
     },
   );
 
   it("is found in `overrides`, each one, with those of the whole", () => {
+    // Arrange
     const config = {
       rules: { "no-eval": "off", "no-alert": "error" },
       overrides: [over({ "no-alert": "off" }), { files: ["b.ts"] }, over({ "no-empty": 0 })],
     };
+
+    // Act, Assert
     expect(offIn(config)).toEqual([
       `${FILE} lint-rule-off no-eval`,
       `${FILE} lint-rule-off no-alert`,
@@ -51,7 +56,10 @@ describe("a rule turned off in a config", () => {
 
 describe("where a rule is turned off", () => {
   it("is at the line its text names it", () => {
+    // Arrange
     const text = 'export default {\n  rules: {\n    "no-eval": "off",\n  },\n};\n';
+
+    // Act, Assert
     expect(asked({ rules: { "no-eval": "off" } }, text)).toMatchObject({
       is: "read",
       found: [{ line: 3 }],
@@ -59,20 +67,29 @@ describe("where a rule is turned off", () => {
   });
 
   it("is refused where the text doesn't name it, as one a function gives, naming the rule", () => {
+    // Arrange
     const text = 'export default { rules: { "no-alert": "error", ...others() } };\n';
+
+    // Act
     const said = asked({ rules: { "no-alert": "error", "no-eval": "off" } }, text);
+
+    // Assert
     expect(said).toMatchObject({ is: "not-in-text", report: { exit: 2 } });
     expect(JSON.stringify(said)).toContain("no-eval");
   });
 
   it("isn't named by a longer rule's name", () => {
+    // Arrange
     const text = 'export default { rules: { "no-eval-ever": "error", ...others() } };\n';
+
+    // Act, Assert
     expect(offIn({ rules: { "no-eval-ever": "error", "no-eval": "off" } }, text)).toBe(
       "not-in-text",
     );
   });
 
   it.each([["of"], ["OFF"], [3], [false], [[]]])("isn't read at all, written %j", (setting) => {
+    // Act, Assert
     expect(() => offIn({ rules: { "no-eval": setting } })).toThrow();
   });
 });
@@ -87,6 +104,7 @@ describe("the three categories", () => {
   const HELD = { correctness: "error", suspicious: "error", pedantic: "error" };
 
   it("pass at `error`, others beside them as they like", () => {
+    // Act, Assert
     expect(held(HELD).exit).toBe(0);
     expect(held({ ...HELD, style: "off" }).exit).toBe(0);
   });
@@ -96,7 +114,10 @@ describe("the three categories", () => {
       ["warn", "off", "allow", 0, undefined].map((level) => ({ name, level })),
     ),
   )("fail with $name at $level, naming it", ({ name, level }) => {
+    // Act
     const said = held({ ...HELD, [name]: level });
+
+    // Assert
     expect(said.exit).toBe(1);
     expect(said.lines.join("\n")).toContain(name);
     expect(said.counts).toStrictEqual([
@@ -105,6 +126,7 @@ describe("the three categories", () => {
   });
 
   it("fail with none written", () => {
+    // Act, Assert
     expect(held({}).exit).toBe(1);
     expect(categoriesHeld(lintConfigSchema.parse({})).exit).toBe(1);
   });

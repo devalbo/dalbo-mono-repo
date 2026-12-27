@@ -13,6 +13,7 @@ const of = (...messages: readonly unknown[]) =>
 
 describe("messagesJudged, passing", () => {
   it("passes messages of one line, whatever blank lines follow, and says how many it read", () => {
+    // Act, Assert
     expect(of("plan: approved\n", "fix: a\n\n\n", "step 1: b")).toStrictEqual({
       exit: 0,
       counts: [],
@@ -21,6 +22,7 @@ describe("messagesJudged, passing", () => {
   });
 
   it("passes with none to read, and says so", () => {
+    // Act, Assert
     expect(of()).toStrictEqual({
       exit: 0,
       counts: [],
@@ -41,7 +43,10 @@ const refused = [
 
 describe("messagesJudged, refusing", () => {
   it.each(refused)("refuses %s, naming the commit, its subject and what follows", (...row) => {
+    // Arrange
     const [, message, follows] = row;
+
+    // Act, Assert
     expect(of("plan: approved", message)).toStrictEqual({
       exit: 1,
       counts: [{ of: "more-than-a-subject", in: ".", many: 1, needsApproval: false }],
@@ -54,6 +59,7 @@ describe("messagesJudged, refusing", () => {
   });
 
   it.each(["", "\n", " \n\t\n"])("refuses an empty message, %j", (message) => {
+    // Act, Assert
     expect(of(message)).toStrictEqual({
       exit: 1,
       counts: [{ of: "no-subject", in: ".", many: 1, needsApproval: false }],
