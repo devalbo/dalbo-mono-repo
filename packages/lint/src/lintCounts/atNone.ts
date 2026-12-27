@@ -28,6 +28,8 @@ export const AT_NONE = rulesNamed({
     no-pass-through-in-tests`,
   "closed-sets": `
     no-enum-as-pattern no-string-default no-tag-by-reflection`,
+  flow: `
+    no-bare-return-beside-value`,
   "site-paths": `
     no-root-path`,
   unwritable: `
