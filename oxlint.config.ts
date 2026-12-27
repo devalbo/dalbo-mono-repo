@@ -15,7 +15,7 @@ import {
   READONLY_PARAMETERS,
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
-import { AT_NONE_OVERRIDES, DAILY_LINT_PLUGINS } from "./packages/lint/src/lintCounts/dailyLint.ts";
+import { AT_NONE_OVERRIDES, AT_NONE_PLUGINS } from "./packages/lint/src/lintCounts/dailyLint.ts";
 import { kindWithFolderSchema } from "./packages/vitest-preset/src/tags/kinds.contract.ts";
 import { defineConfig } from "oxlint";
 import type { DummyRuleMap, OxlintOverride } from "oxlint";
@@ -183,7 +183,7 @@ const testsIn = (folder: TestsFolder, ...fences: readonly Fence[]) =>
   }));
 
 export default defineConfig({
-  jsPlugins: DAILY_LINT_PLUGINS,
+  jsPlugins: AT_NONE_PLUGINS,
   ignorePatterns: [
     "archive",
     "dist",

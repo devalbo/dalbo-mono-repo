@@ -147,16 +147,8 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
     kept under the commit's name.
   - **Each commit on the branch's own line is a landing to it,** so it's run on `main`. More than one since the last record, and the older are
     named as having none of their own.
-- **With `--json`,** `lint-dailies`, `dead-code`, `tests:kept` and `coverageExclusions.ts` print what they counted as every checker of ours does
+- **With `--json`,** `dead-code`, `tests:kept` and `coverageExclusions.ts` print what they counted as every checker of ours does
   (slice-023h; `packages/lint/README.md`), and without it what's said here.
-- **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
-  `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, its own eleven plugins' too
-  (slice-023d; `packages/lint`, placed by `ownPlugins.ts`), and the seven smells, at their
-  own numbers and never in tests. It prints one JSON object, `dailyLintCountsSchema`, and exits 0 whatever it counted; 2, with nothing on
-  stdout, where oxlint couldn't run, or ran another number of rules than the list has. A rule joins by its name in
-  `src/daily/lintCounts/dailyRules.ts`, under `DESIGN`, counted by folder, or `LAYOUT`, counted as one number; its settings,
-  if it has any, are in `bfgBase.ts` beside it. An upgrade of oxlint with a new rule of bfg's categories fails a test until it's
-  there, or left out with why.
 - **`pnpm dead-code`** (`bin/deadCode.ts`, slice-023c) is the daily's list of what nothing uses, files, exports, types and
   dependencies, and of what only a test uses, by knip run twice. It prints one JSON object, `deadCodeDailySchema`, and exits 0 whatever it
   found; 2, with nothing on stdout, where knip couldn't run. What knip can't see has its line in the root's `knip.jsonc`, with why. A file under a

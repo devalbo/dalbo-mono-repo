@@ -100,4 +100,9 @@ export const heldAtNone = (rules: readonly LintRule[]) =>
   ]
     .filter(({ rules: on }) => Object.keys(on).length > 0)
     .map((block) => ({ ...block, plugins: DAILY_LINT_BUILT_IN }));
+/**
+ * Whose rules those are, each by its whole path, so a config that takes the check's from another folder finds them. The complexity plugin is
+ * known by name alone, and none of its is at none: once one is, oxlint won't start till it's named here.
+ */
+export const AT_NONE_PLUGINS = [...OWN_PLUGINS];
 export const AT_NONE_OVERRIDES = heldAtNone(AT_NONE);

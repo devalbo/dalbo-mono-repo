@@ -164,6 +164,9 @@ wanted next is in [the backlog](docs/requirements.md).
   test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is `#src/…` or `#tests/…`, and a new `let` is made up
   for in its package. Take one out, and `node packages/lint/bin/codeSmells.ts --today` lowers the row, in the same commit. It's never
   merged by hand: merge `main`, then `--today`. A row rises only with devalbo's words (`packages/lint/README.md`).
+- **What the lint's design rules flag only goes down too** (slice-023b1): `lint-counts` fails where one flags more than its row in
+  `lint-counts.approved.json`, or the lint measures less than it did. The same `--today` lowers both lists. A rule that comes to none is named in
+  `packages/lint/src/lintCounts/atNone.ts`, which makes it an error; it's never taken out again to let one in.
 - **No check is switched off in the code** (slice-040): a lint, type, coverage or format comment, or a rule turned off in a
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
 - **Each package is set up as the rest are** (slice-023f): its `tsconfig.json` extends the base and has the `include` every package has,
@@ -345,7 +348,7 @@ pnpm tests:list                   # every test of every kind, none run
 pnpm tests:kept <folder>          # every test beside the last landing's, what's gone and since which landing, and both records written there: cl-ops1's, at each landing and in the daily, never a failure (slice-047f)
 pnpm counts:keep <folder>         # what every checker counted at this commit, a file each, for the history: cl-ops1's, at each landing (slice-023h)
 pnpm counts:trend <folder>        # each count over the commits kept; --between <commit> <commit>, what moved and in which file
-pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold, its own plugins' too, by folder, for the dailies: counts, never a failure (slices 023b, 023d)
+pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold as an error, its own plugins' too, by folder, for the dailies: counts, never a failure; `lint-counts` holds the design rules' (slices 023b, 023d, 023b1)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
 pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)

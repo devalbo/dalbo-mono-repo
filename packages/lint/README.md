@@ -1,10 +1,10 @@
 # dalbo-lint
 
 Checks of dalbo's own, copied from bfg-mono-repo's at `7ce6e0de0`, then fitted: **code-smells** (slice-023a), which the lint
-finds and a list judges, six over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e),
+finds and a list judges, **lint-counts** (slice-023b1), the same for the lint's own design rules, six over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e),
 **one-way-to-home** and **vitest-configs-by-preset** (slice-031h2), **config-by-convention** (slice-023f) and
 **brand-names** (slice-047c), and bfg's
-eleven lint plugins, which the dailies count and `pnpm check` doesn't run (slice-023d).
+eleven lint plugins, whose rules the dailies count and `lint-counts` holds (slice-023d).
 
 It also has the one list of every checker of ours, and keeps what they count (slice-023h, below).
 
@@ -29,7 +29,7 @@ A plain `string` or `number` is `naked-types`', in `packages/limits`.
 **The smells' list is never edited by hand, nor merged by hand:** merge `main` in, then run it again.
 
 ```sh
-node packages/lint/bin/codeSmells.ts --today                                      # rows lowered, and those at none taken out
+node packages/lint/bin/codeSmells.ts --today                                      # rows lowered, and those at none taken out, in this list and in lint-counts' both
 node packages/lint/bin/codeSmells.ts --today --raise --approved-by "<their words>" # rows raised too, each with devalbo's words
 ```
 
@@ -45,6 +45,34 @@ The rules are in `src/codeSmells/rules/`, one a smell, and are run by oxlint thr
 `bin/smellsPlugin.ts`, where alone a rule's reads touch the disk. Everything else that's read, git, files and what oxlint
 prints, comes through `bin/` too, so the unit tests need none of it. `src/immutable/` is bfg's plugin on writing in place,
 whose `readonly` rule `mutable` runs in tests.
+
+## The lint's design rules
+
+**lint-counts** (`node packages/lint/bin/lintRatchet.ts`, `pnpm check`'s `lint-counts` task; slice-023b1) runs oxlint by
+`oxlint.dailies.config.ts`, counts what each **design** rule flags in each package's source and in its tests, and holds each count to its row in
+`lint-counts.approved.json`, at the root, as code-smells does: past its row fails, naming each place; under it fails till it's lowered. A
+**layout** rule, which only blank lines, braces or order put right, has no row: the daily has them as one number.
+
+**Each design rule has one home:** a row; or it's an error in `oxlint.config.ts`, once it has come to none; or a smell of code-smells counts it
+already, and the list says which. One with none of these fails, saying to name it in `src/lintCounts/atNone.ts`, which is what makes it an error.
+
+**The list says what it was measured by too:** each design rule with its options and where it's on, and every pattern left out, `overrides`
+and all, as oxlint reads them. So a rule loosened or a folder left out fails, though each count is its row's. Each file is named to oxlint, as given a
+folder it obeys a `.eslintignore` and says nothing. **What it can't see:** one find taken out and another put in, in the same row.
+
+```sh
+node packages/lint/bin/codeSmells.ts --today                                       # lowers both lists, never raises one
+node packages/lint/bin/lintRatchet.ts --today --raise --approved-by "<their words>" # this list alone: rows raised, or what's measured changed
+```
+
+Neither list is edited or merged by hand. Its exits: 0 as the list has it; 1 not, or where a row would rise unasked; 2 where oxlint or git
+couldn't run, or oxlint ran another number of rules than the list has.
+
+**`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count by the same config, by folder: each rule bfg-mono-repo has on
+that `pnpm check` didn't hold, its own eleven plugins' too, and the seven smells of size, at their own numbers and never in tests. It prints one JSON object, `dailyLintCountsSchema`, or with
+`--json` the shape every checker has, and exits 0 whatever it counted; 2, with nothing on stdout, where oxlint couldn't run, or ran another number of
+rules than the list has. A rule joins by its name in `src/lintCounts/dailyRules.ts`, under `DESIGN` or `LAYOUT`; its settings, if it has any, are in `bfgBase.ts` beside it.
+An upgrade of oxlint with a new rule of bfg's categories fails a test until it's there, or left out with why.
 
 ## Over the whole repo
 
@@ -133,7 +161,7 @@ pnpm counts:trend <folder> --between <commit> <commit>   # what moved, and in wh
 
 `oxlint.dailies.config.ts` turns these on, all at warn, and `pnpm lint-dailies` counts them by folder with the rest. Each is in
 `src/plugins/`, but `immutable`, in `src/immutable/`. A rule that's added goes on the dailies' list too
-(`packages/vitest-preset/src/daily/lintCounts/dailyRules.ts`), or a test fails.
+(`src/lintCounts/dailyRules.ts`), or a test fails.
 
 | Plugin         | What its rules count                                                                                                                                                                                                                                  |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

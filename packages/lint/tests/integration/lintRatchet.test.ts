@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
@@ -6,7 +5,14 @@ import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { CHECKERS } from "#src/checkers/checkers.ts";
 import { type LintList, lintListSchema } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
-import { ranOver, REPO, smallRepo, type SmallRepo, write } from "#tests/helpers/smallRepo.ts";
+import {
+  formatted,
+  ranOver,
+  REPO,
+  smallRepo,
+  type SmallRepo,
+  write,
+} from "#tests/helpers/smallRepo.ts";
 
 /**
  * lint-counts by its real program and the real oxlint, over a small repo with a list of its own (slice-023b1, Validation): one more than its
@@ -68,10 +74,6 @@ const listed = (): SmallRepo => {
   return small;
 };
 
-/** What `format` would say of the list as it was written: 0 where nothing would change. */
-const formatted = ({ root }: SmallRepo) =>
-  spawnSync(join(REPO, "node_modules", ".bin", "oxfmt"), ["--check", LIST], { cwd: root }).status;
-
 describe("lint-counts over a small repo", () => {
   it.concurrent("passes at its list, each rule with a row, an error, or named with the smell that counts it", async () => {
     // Arrange
@@ -112,15 +114,14 @@ describe("lint-counts, brought down", () => {
     // Act
     const checked = await run(repo);
     const lowered = await run(repo, "--today");
+    const format = await formatted(repo, LIST);
 
     // Assert
-    expect(checked.exit).toBe("1");
+    expect([checked.exit, lowered.exit, format]).toStrictEqual(["1", "0", "0"]);
     expect(checked.lines).toContain(
       `✗ ${LIST} allows packages/one src: eslint/max-params 1, and there's none: take its row out`,
     );
-    expect(lowered.exit).toBe("0");
     expect(lowered.lines.join("\n")).toContain("✗ eslint/max-params has come to none");
-    expect(formatted(repo)).toBe(0);
     expect(listIn(repo).rows.map(({ rule }) => String(rule))).not.toContain("eslint/max-params");
   });
 });

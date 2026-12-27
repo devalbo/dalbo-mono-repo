@@ -173,3 +173,15 @@ export const ranOver = (
     );
   });
 };
+
+/** What `format` says of a file in one, as its exit: 0 where nothing would change. */
+export const formatted = (
+  { root }: SmallRepo,
+  path: ReturnType<typeof join>,
+): Promise<ShownWords> =>
+  new Promise((done) => {
+    const oxfmt = join(REPO, "node_modules", ".bin", "oxfmt");
+    execFile(oxfmt, ["--check", path], { cwd: root }, (error) => {
+      done(shownWords(String(error === null ? 0 : error.code)));
+    });
+  });
