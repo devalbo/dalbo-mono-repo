@@ -1,0 +1,59 @@
+import { z } from "zod";
+import type { LintMeasured } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
+import { type LintBucketed, lintBucketedSchema } from "./bucket.contract.ts";
+
+/**
+ * The rules some of whose finds are for later (slice-023k), each with what lets those by. `lint-counts.approved.json` has the same under `measured`, so one put
+ * in here, or an option widened, is refused until devalbo's words are given.
+ */
+
+/** What a scenario's step file calls outside any test, by Gherkin's own names. */
+const STEPS = ["Given", "When", "Then", "Before", "After"];
+const APPROVED_BY =
+  'devalbo, 2026-12-27: "don\'t turn the rules off, just put them into a different bucket for later analysis"; and of these four, "i think the patterns you\'ve listed make sense"';
+
+export const BUCKETED: readonly LintBucketed[] = z.array(lintBucketedSchema).parse([
+  {
+    rule: "eslint/new-cap",
+    letBy: { capIsNewExceptions: STEPS },
+    why: "a step's name is a capital, by Gherkin's own way; a function of ours by one of these names is let by too",
+    approvedBy: APPROVED_BY,
+  },
+  {
+    rule: "vitest/require-hook",
+    letBy: { allowedFunctionCalls: STEPS },
+    why: "a step is given its code outside any test; a function of ours by one of these names is let by too",
+    approvedBy: APPROVED_BY,
+  },
+  {
+    rule: "vitest/no-standalone-expect",
+    letBy: { additionalTestBlockFunctions: STEPS },
+    why: "a step is where a scenario expects; a function of ours by one of these names is let by too",
+    approvedBy: APPROVED_BY,
+  },
+  {
+    rule: "vitest/valid-expect",
+    letBy: { maxArgs: 2 },
+    why: "what's given to expect after the value is the words it fails with",
+    approvedBy: APPROVED_BY,
+  },
+]);
+
+/** A rule's options, as oxlint takes them. */
+export type RuleOptions = readonly LintMeasured["designRules"][LintBucketed["rule"]][];
+
+/** A rule's options with what lets some of its finds by put in the first, where oxlint has a rule's named ones. */
+export const withLetBy = (
+  [named, ...rest]: RuleOptions,
+  letBy: LintBucketed["letBy"],
+): RuleOptions =>
+  [{ ...z.looseObject({}).parse(named ?? {}), ...letBy }, ...rest].map((each) =>
+    z.json().parse(each),
+  );
+
+/** `options` as they are, or with what lets by those of `rule` that are for later. */
+export const optionsLetBy = (rule: LintBucketed["rule"], options: RuleOptions): RuleOptions =>
+  BUCKETED.filter((one) => one.rule === rule).reduce(
+    (so, { letBy }) => withLetBy(so, letBy),
+    options,
+  );

@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import { isDeepStrictEqual } from "node:util";
 import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
+import { BUCKETED, optionsLetBy, type RuleOptions } from "#src/codeSmells/bucket/bucketed.ts";
 import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
 import type { LintRule } from "#src/lintCounts/lintCounts.contract.ts";
 import { type LintMeasured, lintMeasuredSchema } from "./lintRatchet.contract.ts";
@@ -99,11 +100,28 @@ export const measuredIn = (daily: ConfigPrinted): LintMeasured => {
   return lintMeasuredSchema.parse({
     designRules: Object.fromEntries(DESIGN.map((rule) => [rule, settingOf(blocksOf(rule))])),
     countedBySmell: COUNTED_BY_SMELL,
+    bucketed: BUCKETED,
     leftOut: inByteOrder([
       ...leftOut,
       ...DESIGN.flatMap((rule) => blocksOf(rule).flatMap(({ excludeFiles }) => excludeFiles)),
     ]),
   });
+};
+
+const oneWaySchema = z
+  .array(z.array(optionSchema))
+  .refine(
+    ([first, ...rest]) => rest.every((way) => isDeepStrictEqual(way, first)),
+    "a rule with finds for later is set more than one way",
+  );
+/** A rule's options, the same wherever the dailies' config has it on: with two ways there'd be no telling which find is by which. */
+export const optionsIn = (daily: ConfigPrinted, rule: LintRule): RuleOptions => {
+  const ways = readBack(daily)
+    .blocksOf(rule)
+    .filter(({ level }) => level !== "allow")
+    .map(({ options }) => options);
+  const [first = []] = oneWaySchema.parse(ways);
+  return first;
 };
 
 /** A folder left out, the same however it's written: `/a/b`, or `a/b/**`. */
@@ -112,14 +130,16 @@ const EVERY_FILE: readonly Glob[] = [globSchema.parse("**/*")];
 
 /**
  * The design rules the check's own config holds as errors, wherever the dailies' reads each, at its settings. One held looser, as
- * `eslint/max-depth` at 4 and not 3, or turned off somewhere, isn't held.
+ * `eslint/max-depth` at 4 and not 3, or turned off somewhere, isn't held. One with finds for later is, with what lets those by or without.
  */
 export const errorsIn = (check: ConfigPrinted, daily: ConfigPrinted): readonly LintRule[] => {
   const [held, counted] = [readBack(check), readBack(daily)];
   const leftOut = counted.leftOut.map(folderOf);
-  const covers = (error: Block, find: Block) =>
+  const covers = (rule: LintRule, error: Block, find: Block) =>
     error.level === "deny" &&
-    isDeepStrictEqual(error.options, find.options) &&
+    [find.options, optionsLetBy(rule, find.options)].some((options) =>
+      isDeepStrictEqual(error.options, options),
+    ) &&
     isDeepStrictEqual(
       error.files.length === 0 ? EVERY_FILE : error.files,
       find.files.length === 0 ? EVERY_FILE : find.files,
@@ -131,8 +151,8 @@ export const errorsIn = (check: ConfigPrinted, daily: ConfigPrinted): readonly L
     const [errors, finds] = [held.blocksOf(rule), counted.blocksOf(rule)];
     return (
       finds.length > 0 &&
-      finds.every((find) => errors.some((error) => covers(error, find))) &&
-      errors.every((error) => finds.some((find) => covers(error, find)))
+      finds.every((find) => errors.some((error) => covers(rule, error, find))) &&
+      errors.every((error) => finds.some((find) => covers(rule, error, find)))
     );
   });
 };

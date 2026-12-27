@@ -56,9 +56,17 @@ export const smellRowSchema = z.strictObject({
   approvedBy: nonEmptyFreeText("who approved it, when, in their words").optional(),
 });
 export type SmellRow = Inferred<typeof smellRowSchema>;
+/** A smell all of whose finds are for later (slice-023k). None as that lands, and slice-051 puts `folder-reach` there. */
+export const smellBucketedSchema = z.strictObject({
+  smell: smellSchema,
+  why: nonEmptyFreeText("why what it finds is for later"),
+  approvedBy: nonEmptyFreeText("who approved it, when, in their words"),
+});
 /** `code-smells.approved.json`, at the root. Rows by package, then part, then smell, in byte order. */
 export const codeSmellsListSchema = z.strictObject({
   approvedBy: nonEmptyFreeText("who approved the list, when, in their words"),
+  /** None in a list kept before slice-023k. */
+  bucketed: z.array(smellBucketedSchema).default([]),
   rows: z.array(smellRowSchema),
 });
 export type CodeSmellsList = Inferred<typeof codeSmellsListSchema>;

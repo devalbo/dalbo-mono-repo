@@ -1,5 +1,5 @@
 {
-  "approvedBy": "devalbo, 2026-12-24, of the plan that makes this list at the counts there are as it lands: \"Approve (Recommended)\"; and 2026-12-27: \"yes, start building it\"",
+  "approvedBy": "devalbo, 2026-12-24, of the plan that makes this list at the counts there are as it lands: \"Approve (Recommended)\"; and 2026-12-27: \"yes, start building it\"; what's measured, changed since: devalbo, 2026-12-27, of slice-023k: \"don't turn the rules off, just put them into a different bucket for later analysis\"; four counts fall by 1,063 with nothing put right, as those are for later",
   "measured": {
     "designRules": {
       "eslint/complexity": [
@@ -474,6 +474,40 @@
     "countedBySmell": {
       "closed-sets/no-unexplained-as-const": "as-const"
     },
+    "bucketed": [
+      {
+        "rule": "eslint/new-cap",
+        "letBy": {
+          "capIsNewExceptions": ["Given", "When", "Then", "Before", "After"]
+        },
+        "why": "a step's name is a capital, by Gherkin's own way; a function of ours by one of these names is let by too",
+        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+      },
+      {
+        "rule": "vitest/require-hook",
+        "letBy": {
+          "allowedFunctionCalls": ["Given", "When", "Then", "Before", "After"]
+        },
+        "why": "a step is given its code outside any test; a function of ours by one of these names is let by too",
+        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+      },
+      {
+        "rule": "vitest/no-standalone-expect",
+        "letBy": {
+          "additionalTestBlockFunctions": ["Given", "When", "Then", "Before", "After"]
+        },
+        "why": "a step is where a scenario expects; a function of ours by one of these names is let by too",
+        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+      },
+      {
+        "rule": "vitest/valid-expect",
+        "letBy": {
+          "maxArgs": 2
+        },
+        "why": "what's given to expect after the value is the words it fails with",
+        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+      }
+    ],
     "leftOut": [
       "**/*.spec.ts",
       "**/*.test.ts",
@@ -1253,13 +1287,7 @@
       "rule": "eslint/new-cap",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 348
-    },
-    {
-      "rule": "eslint/new-cap",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 21
+      "most": 25
     },
     {
       "rule": "eslint/new-cap",
@@ -3101,13 +3129,7 @@
       "rule": "vitest/no-standalone-expect",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 181
-    },
-    {
-      "rule": "vitest/no-standalone-expect",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 7
+      "most": 2
     },
     {
       "rule": "vitest/prefer-called-with",
@@ -3281,7 +3303,7 @@
       "rule": "vitest/require-hook",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 373
+      "most": 50
     },
     {
       "rule": "vitest/require-hook",
@@ -3293,7 +3315,7 @@
       "rule": "vitest/require-hook",
       "package": "packages/lint",
       "part": "tests",
-      "most": 79
+      "most": 58
     },
     {
       "rule": "vitest/require-hook",
@@ -3447,45 +3469,9 @@
     },
     {
       "rule": "vitest/valid-expect",
-      "package": "packages/dalbo",
-      "part": "tests",
-      "most": 147
-    },
-    {
-      "rule": "vitest/valid-expect",
-      "package": "packages/facts",
-      "part": "tests",
-      "most": 19
-    },
-    {
-      "rule": "vitest/valid-expect",
-      "package": "packages/limits",
-      "part": "tests",
-      "most": 4
-    },
-    {
-      "rule": "vitest/valid-expect",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 5
-    },
-    {
-      "rule": "vitest/valid-expect",
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 1
-    },
-    {
-      "rule": "vitest/valid-expect",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "vitest/valid-expect",
-      "package": "packages/vitest-preset",
-      "part": "tests",
-      "most": 13
     },
     {
       "rule": "vitest/valid-title",

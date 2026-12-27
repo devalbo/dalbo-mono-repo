@@ -8,6 +8,7 @@ import {
   type ShownWords,
 } from "dalbo-brands";
 import { z } from "zod";
+import { lintBucketedSchema } from "#src/codeSmells/bucket/bucket.contract.ts";
 import {
   smellPackageSchema,
   smellPartSchema,
@@ -43,6 +44,8 @@ export const lintMeasuredSchema = z.strictObject({
    * no row here and needn't be an error, so each find has one home. It's in `measured`, so naming another asks devalbo's word (cl-ops1/820).
    */
   countedBySmell: z.record(lintRuleNameSchema, smellSchema),
+  /** Each rule some of whose finds are for later, and what lets those by (slice-023k). */
+  bucketed: z.array(lintBucketedSchema).default([]),
   /** What the config leaves out, each pattern as written, in byte order. */
   leftOut: z.array(defaultBranded("LeftOutPattern", z.string().min(1)).schema()),
 });

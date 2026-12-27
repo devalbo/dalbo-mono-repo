@@ -4,6 +4,8 @@ import type { ShownWords } from "dalbo-brands";
 import { failing, fileTextSchema, passing, readJson, unable } from "dalbo-limits";
 import type { CheckReport, FileText, FolderPath, PortsAt, RepoPath } from "dalbo-limits";
 import { type Argv, type Asked, askedOf, usageOf } from "./asked.ts";
+import { smellsParted } from "#src/codeSmells/bucket/parted.ts";
+import { alsoLater } from "#src/codeSmells/bucket/said.ts";
 import {
   LIST_FILE,
   listedTwice,
@@ -15,7 +17,7 @@ import {
 import { codeSmellsListSchema } from "./codeSmells.contract.ts";
 import type { CodeSmellsList, SmellSite } from "./codeSmells.contract.ts";
 import { HELD, sitesIn } from "./counts.ts";
-import type { LintOutput } from "./counts.ts";
+import type { LintOutput, SitesRead } from "./counts.ts";
 
 /**
  * code-smells, `node packages/lint/bin/codeSmells.ts` (slice-023a): oxlint with the plugin's rules alone over every
@@ -31,6 +33,16 @@ export interface SmellsPorts {
   readonly lintAt: (root: FolderPath, files: readonly RepoPath[]) => LintOutput;
   readonly writeList: (root: FolderPath, text: FileText) => void;
 }
+
+/** Every smell at a root, among `paths`, every file git lists; or why there's no telling. */
+export const smellsRead = (
+  { lintAt }: Pick<SmellsPorts, "lintAt">,
+  root: FolderPath,
+  paths: readonly RepoPath[],
+): SitesRead => {
+  const files = paths.filter((path) => HELD.test(path));
+  return sitesIn(lintAt(root, files), files, paths);
+};
 
 /** The list as it was, each of `lines` saying why; what was counted is so all the same. */
 const refused = (sites: readonly SmellSite[], lines: readonly ShownWords[]): CheckReport =>
@@ -65,12 +77,27 @@ const broughtToday = (
   );
 };
 
-export const codeSmellsRun = (
-  argv: Argv,
-  { portsAt, lintAt, writeList }: SmellsPorts,
+/** What's held, and the list it's held to, where there's one. */
+interface Counted {
+  readonly sites: readonly SmellSite[];
+  readonly list: CodeSmellsList | null;
+}
+
+const answered = (
+  asked: Asked,
+  { sites, list }: Counted,
+  writeList: SmellsPorts["writeList"],
 ): CheckReport => {
+  if (list === null) return broughtToday(asked, sites, null, writeList);
+  if (!asked.today) return smellsJudged(sites, list);
+  const twice = listedTwice(list);
+  return twice.length > 0 ? refused(sites, twice) : broughtToday(asked, sites, list, writeList);
+};
+
+export const codeSmellsRun = (argv: Argv, ports: SmellsPorts): CheckReport => {
   const asked = askedOf(argv);
   if (asked === null) return unable([USAGE]);
+  const { portsAt, writeList } = ports;
   const { readText, listPaths } = portsAt(asked.root);
   const paths = listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
@@ -78,13 +105,9 @@ export const codeSmellsRun = (
   const list = readJson(readText, LIST_FILE, codeSmellsListSchema);
   if (list.kind === "unusable" && !(none && asked.today))
     return unable([shownWords(`✗ ${list.why}`)]);
-  const files = paths.filter((path) => HELD.test(path));
-  const read = sitesIn(lintAt(asked.root, files), files, paths);
+  const read = smellsRead(ports, asked.root, paths);
   if (read.is !== "read") return unable([...read.lines, shownWords("code-smells ✗: not judged")]);
-  if (list.kind === "unusable") return broughtToday(asked, read.sites, null, writeList);
-  if (!asked.today) return smellsJudged(read.sites, list.value);
-  const twice = listedTwice(list.value);
-  return twice.length > 0
-    ? refused(read.sites, twice)
-    : broughtToday(asked, read.sites, list.value, writeList);
+  const kept = list.kind === "unusable" ? null : list.value;
+  const { held, later } = smellsParted(read.sites, kept?.bucketed ?? []);
+  return alsoLater(asked, answered(asked, { sites: held, list: kept }, writeList), later);
 };

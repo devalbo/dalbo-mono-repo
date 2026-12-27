@@ -85,7 +85,7 @@ export const listToday: ListToday = (sites, list) => {
   if (list === null || wouldRise.length > 0) return { lowered: null, wouldRise };
   return {
     lowered: {
-      approvedBy: list.approvedBy,
+      ...list,
       rows: rowsToday(SMELLS, { today, rows: list.rows }),
     },
     wouldRise,
@@ -99,9 +99,9 @@ export const listRaised = (
   approvedBy: CodeSmellsList["approvedBy"],
 ): CodeSmellsList => {
   const today = rowsAt(sites);
-  if (list === null) return { approvedBy, rows: today };
+  if (list === null) return { approvedBy, bucketed: [], rows: today };
   return {
-    approvedBy: list.approvedBy,
+    ...list,
     rows: rowsToday(SMELLS, { today, rows: list.rows }, approvedBy),
   };
 };

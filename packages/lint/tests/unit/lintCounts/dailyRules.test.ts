@@ -23,6 +23,8 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
  * an upgrade's new rule is seen here, and named with its mark or left out with why.
  */
 
+/** What the rules with finds for later let by there (slice-023k). */
+const STEPS = ["Given", "When", "Then", "Before", "After"];
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 const oxlint = <Said extends z.ZodType>(said: Said, ...args: readonly ReturnType<typeof join>[]) =>
   said.parse(
@@ -211,7 +213,7 @@ describe("rules at none, as the check has them", () => {
     expect(blocks.map(({ files, rules }) => [files.length, rules])).toStrictEqual([
       [1, { "import/no-cycle": ["error"] }],
       [1, { "eslint/max-params": ["error", { max: 3 }] }],
-      [4, { "vitest/require-hook": ["error"] }],
+      [4, { "vitest/require-hook": ["error", { allowedFunctionCalls: STEPS }] }],
     ]);
     for (const { plugins: on, excludeFiles } of blocks) {
       expect(on).toStrictEqual([...BFG_PLUGINS]);
