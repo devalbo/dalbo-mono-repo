@@ -7,16 +7,19 @@ import type { CatalogInput } from "../../../src/catalog/schema.ts";
  * whole, each fault a line saying where; each refinement a test.
  */
 
-/** What a catalog is read from, valid or not. */
-type Raw = Parameters<typeof catalogOf>[0];
 type CommandInput = CatalogInput["commands"][number];
 type OptionInput = CatalogInput["options"][number];
-type ArgumentInput = NonNullable<CommandInput["arguments"]>[number];
 
 /** A command's fields as changed, one taken out given as undefined; a `status` and what `brings` it were a command's once. */
-type Changed = { readonly [Field in keyof CommandInput]?: CommandInput[Field] | undefined } & {
-  readonly status?: CommandInput["line"];
-  readonly brings?: CommandInput["line"];
+type Changed = {
+  readonly [Field in keyof CommandInput]?: CommandInput[Field] | undefined;
+} & Readonly<Partial<Record<"status" | "brings", CommandInput["line"]>>>;
+
+/** A catalog as a test gives it to be read: a command's fields changed, a list that isn't one, or a key there isn't. */
+type Given = Omit<CatalogInput, "commands" | "options"> & {
+  readonly commands: readonly (CommandInput | Changed)[];
+  readonly options: CatalogInput["options"] | 5;
+  readonly extra?: true;
 };
 
 /** A small catalog, valid: two options, one group, a command in it and one alone. */
@@ -66,7 +69,7 @@ const valid = (): CatalogInput => ({
 });
 
 /** The lines a catalog changed by `change` is refused with; none when it's read. */
-const refused = (change: (catalog: CatalogInput) => Raw) => {
+const refused = (change: (catalog: CatalogInput) => Given) => {
   const read = catalogOf(change(valid()));
   return read.is === "invalid" ? read.lines : [];
 };
@@ -77,7 +80,7 @@ const secondIn = (read: CatalogRead) => (read.is === "read" ? read.catalog.comma
 /** The catalog with its command at `index` changed. */
 const command =
   (index: 0 | 1, change: Changed) =>
-  (catalog: CatalogInput): Raw => ({
+  (catalog: CatalogInput): Given => ({
     ...catalog,
     commands: catalog.commands.map((each, at) => (at === index ? { ...each, ...change } : each)),
   });
@@ -85,12 +88,12 @@ const command =
 /** The catalog with `entries` added to its list `list`. */
 const added =
   (list: "options" | "commands", ...entries: readonly (OptionInput | CommandInput)[]) =>
-  (catalog: CatalogInput): Raw => ({ ...catalog, [list]: [...catalog[list], ...entries] });
+  (catalog: CatalogInput): Given => ({ ...catalog, [list]: [...catalog[list], ...entries] });
 
 /** The catalog with every option's kind of secret `value`, or none. */
 const secretAs =
   (value: OptionInput["secret"] | null) =>
-  (catalog: CatalogInput): Raw => ({
+  (catalog: CatalogInput): Given => ({
     ...catalog,
     options: catalog.options.map(({ secret: _gone, ...option }) =>
       value === null ? option : { ...option, secret: value },
@@ -214,7 +217,7 @@ describe("the catalog's words, each once in its place (slice-016's Designs 2 and
 /** The catalog with `slice`'s own command named `own`, and `slices` with the word and the group `change` gives it. */
 const owned =
   (own: CommandInput["id"], change: Pick<CommandInput, "word" | "group">) =>
-  (catalog: CatalogInput): Raw => ({
+  (catalog: CatalogInput): Given => ({
     ...catalog,
     groups: catalog.groups.map((each) => ({ ...each, own })),
     commands: catalog.commands.map((each) =>
@@ -264,7 +267,7 @@ describe("what each command names, there and once (slice-016a, Design 8)", () =>
 
   it("an argument given twice, and one withheld", () => {
     // Arrange
-    const safe: ArgumentInput = { ...ARGUMENT, mark: "safe" };
+    const safe: NonNullable<CommandInput["arguments"]>[number] = { ...ARGUMENT, mark: "safe" };
 
     // Act, Assert
     expect(refused(command(0, { arguments: [safe, safe] }))).toEqual([

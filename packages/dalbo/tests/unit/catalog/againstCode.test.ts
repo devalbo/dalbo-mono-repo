@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG, CatalogInvalid, catalogFrom } from "../../../src/catalog/catalog.ts";
-import type { CommandId } from "#src/catalog/ids.ts";
+import { type CommandId, optionIn } from "#src/catalog/ids.ts";
 import type { Catalog, CatalogCommand } from "../../../src/catalog/schema.ts";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { differences } from "./againstCode.ts";
@@ -10,11 +10,8 @@ import { differences } from "./againstCode.ts";
  * hasn't; failing both ways, each way shown.
  */
 
-/** What a catalog is read from, valid or not. */
-type Raw = Parameters<typeof catalogFrom>[0];
-
 /** The catalog with its command `id` changed by `change`. */
-const changed = (id: CommandId, change: (command: CatalogCommand) => Raw): Catalog =>
+const changed = (id: CommandId, change: (command: CatalogCommand) => CatalogCommand): Catalog =>
   catalogFrom({
     ...CATALOG,
     commands: CATALOG.commands.map((command) => (command.id === id ? change(command) : command)),
@@ -70,7 +67,7 @@ describe("the catalog held to the code, the other way (slice-016a, Done when 2)"
     // Arrange
     const more = changed("relay", (command) => ({
       ...command,
-      options: [...command.options, { option: "note", needed: false }],
+      options: [...command.options, { option: optionIn(CATALOG, "note").id, needed: false }],
     }));
 
     // Act, Assert
@@ -81,7 +78,7 @@ describe("the catalog held to the code, the other way (slice-016a, Done when 2)"
     // Arrange
     const needed = changed("relay", (command) => ({
       ...command,
-      options: [{ option: "port", needed: true }],
+      options: [{ option: optionIn(CATALOG, "port").id, needed: true }],
     }));
 
     // Act, Assert
