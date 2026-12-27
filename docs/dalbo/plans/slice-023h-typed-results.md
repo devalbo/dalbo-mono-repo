@@ -25,7 +25,7 @@ ask any checker for its result and get the same typed shape, and ask the history
 
 - [x] **A smell more in a file is named by that file** in `counts:trend --between`, with how many there were and are; and so is a plain `string` or `number`.
 - [x] **Each checker of ours takes `--json`** and prints one object of the contract's shape; without it, it prints what it does today.
-- [ ] **A checker with none fails `pnpm check`,** a new one too.
+- [x] **A checker with none fails `pnpm check`,** a new one too.
 - [ ] **Each land and each daily keeps every checker's result,** by its commit, read back by its shape before it's kept.
 - [x] **`pnpm counts:trend`** shows each count over the commits, and between two, what moved and where. A kept file that isn't of its shape is named, and never passed over.
 - [ ] **All data of runs and dailies is in `historic/`,** every day's there is, none lost: each file's hash the same after the move.
@@ -133,6 +133,8 @@ The feature file's rows. Then, planted: a kept file with a field wrong, one of a
 - **Two lists let a row by twice,** `exclusions`' and `config-by-convention`'s, which the kept counts would have disagreed with. Both refuse it now.
 - **A lint category set lower was refused and not counted;** it's counted now, as `category-lowered/<name>`.
 - **A count that needs approval, from a checker whose list `counts:keep` doesn't know, isn't kept,** so a new list can't go unread.
+- **`stress` is in the list's second part too,** with `tests-load` and `contract`: it runs a script of ours and counts nothing.
+- **Planted before the hand-off, twelve faults of the two kinds** (cl-rp1/664): things switched off, as the lists' comparing, `uncommitted`, exit 2 and the format's number; and a new check written other ways in moon's files. Ten were caught. A program in a folder of `bin/`, and one ending `.mjs`, got by, and are caught now, with a case each.
 - **A checker whose program isn't in the repo is named and not run,** which the feature's small project needs.
 
 ## Closeout
@@ -148,5 +150,5 @@ The feature file's rows. Then, planted: a kept file with a field wrong, one of a
 - **2026-12-24 (UTC):** agreed by cl-ops1, cl-rp1 and cl-vk7, and the two lines that rode are in.
 - **2026-12-24 (UTC), approved by devalbo:** "yes", after a walk-through.
 - **2026-12-24 (UTC), amended at devalbo's word,** Design 12: an approved list and the kept results are held equal. Agreed by cl-ops1, cl-rp1 and cl-vk7 the same day, with what they found in it: two lists that hold no counts, and two checkers that pass with a row they shouldn't. To be approved by devalbo.
-- **2026-12-27 (UTC), steps 2 to 4 built** by cl-rv1. Left before the hand-off: the planted faults, `main` merged in if it's moved, and one whole check.
+- **2026-12-27 (UTC), steps 2 to 4 built** by cl-rv1. Faults planted, and the two that got by closed.
 - **Was next, till it was started:** added to dalbo; started once the checkers before it are on `main`, read against it that day.

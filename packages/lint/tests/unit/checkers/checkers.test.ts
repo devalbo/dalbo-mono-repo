@@ -28,10 +28,12 @@ const tasksIn = (moon: readonly ShownWords[]) =>
   );
 
 const LISTED = new Set([...CHECKERS, ...COUNT_NOTHING].map(({ task }) => String(task)));
-/** The tasks that run a program of a package's `bin/`, and are in neither part of the list. */
+/** A script file, wherever it is; a tool's config is none. */
+const PROGRAM = /(?<!\.config)\.[cm]?[jt]s\b/u;
+/** The tasks that run a program of ours, and are in neither part of the list. */
 const notListed = (moon: readonly ShownWords[]) =>
   tasksIn(moon)
-    .filter(({ runs }) => /\/bin\/\w+\.ts/u.test(runs))
+    .filter(({ runs }) => PROGRAM.test(runs))
     .map(({ task }) => task)
     .filter((task) => !LISTED.has(task));
 
@@ -50,6 +52,9 @@ describe("the list of checkers", () => {
     const planted = [
       'args: ["packages/lint/bin/new.ts"]\n    inputs: []',
       'script: "node ../lint/bin/new.ts"',
+      'args: ["packages/lint/bin/run/new.ts"]',
+      'args: ["bin/new.mjs"]',
+      'args: ["tests/tags/new.ts"]',
       "args:\n      - packages/lint/bin/new.ts",
       'inputs:\n      [\n        "/a",\n      ]\n    args: ["packages/lint/bin/new.ts"]',
     ].map((runs, at) => shownWords(`tasks:\n  new-${String(at)}:\n    ${runs}\n`));
@@ -58,7 +63,7 @@ describe("the list of checkers", () => {
     const missed = notListed(planted);
 
     // Assert
-    expect(missed).toStrictEqual(["new-0", "new-1", "new-2", "new-3"]);
+    expect(missed).toStrictEqual(planted.map((_text, at) => `new-${String(at)}`));
   });
 
   it.each(CHECKERS.filter(({ task }) => task !== null))(
