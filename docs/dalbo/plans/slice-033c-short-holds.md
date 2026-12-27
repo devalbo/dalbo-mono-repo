@@ -45,7 +45,7 @@ The first four are devalbo's, agreed 2026-12-26.
       _Shown by:_ V16 and V30 to V33.
 - [x] **A kind of row a command forgot to name doesn't compile.**
       _Shown by:_ the case of types in `looking.test.ts`.
-- [ ] The docs in the same commits: on `records`, `stores.md` (holding, a read's second look) and the catalog's `poll` and `sliks rx`; the README.
+- [x] The docs in the same commits: on `records`, `stores.md` (holding, a read's second look) and the catalog's `poll` and `sliks rx`; the README.
 
 ## Design and contracts
 
