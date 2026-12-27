@@ -1,8 +1,9 @@
-import { checkResultSchema } from "dalbo-brands";
-import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { join } from "node:path";
+import { checkResultSchema, shownWords } from "dalbo-brands";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { CHECKERS } from "#src/checkers/checkers.ts";
-import { ranOver, smallRepo, type SmallRepo } from "#tests/helpers/smallRepo.ts";
+import { HEAD, ranOver, smallRepo, type SmallRepo, write } from "#tests/helpers/smallRepo.ts";
 
 /**
  * Every checker of the one list, by its real program, over a small repo with something for each to find (slice-023h, Design 6): what it
@@ -44,6 +45,22 @@ describe("each checker of ours", () => {
     // Assert
     expect(plain.exit).toBe(typed.exit);
     expect(plain.stdout).not.toContain('"format":1');
+  });
+});
+
+describe("one checker of ours", () => {
+  it("says the commit of the repo it's given, and not of where it's started", async () => {
+    // Arrange
+    const [naked] = CHECKERS.filter(({ checker }) => String(checker) === "naked-types");
+    if (naked === undefined) throw new Error("naked-types isn't in the list");
+    const from = tempFolder("dalbo-elsewhere-");
+    write(join(from, "another-repo"), shownWords(""));
+
+    // Act
+    const { stdout } = await ranOver({ ...repo(), from }, naked, "--json");
+
+    // Assert
+    expect(checkResultSchema.parse(JSON.parse(stdout)).commit).toBe(HEAD);
   });
 
   it("test-tags reads a package's own features, as it does dalbo's", async () => {

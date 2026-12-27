@@ -214,6 +214,10 @@ describe("switched-off-checks, refused before it reads the code", () => {
 
   it("says its usage when given more than a root, and when git can't list the files", async () => {
     expect(await runWithNoGit(["a", "b"])).toEqual({ exit: 2, counts: [], lines: [USAGE] });
-    expect((await runWithNoGit([])).lines).toEqual(["✗ git couldn't list the root's files"]);
+    expect(await runWithNoGit([])).toEqual({
+      exit: 2,
+      counts: [],
+      lines: ["✗ git couldn't list the root's files"],
+    });
   });
 });

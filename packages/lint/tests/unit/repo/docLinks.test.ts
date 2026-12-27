@@ -160,17 +160,13 @@ describe("doc-links, refusing to judge", () => {
     const ports = { portsAt: repoOf({}, "can't"), linksAt: () => linksPrintedSchema.parse("") };
 
     // Act
-    const said = [
-      run(READ, {}).report.lines,
-      docLinksRun([], ports).lines,
-      run(READ, DOCS, ["a", "b"]).report.lines,
-    ];
+    const said = [run(READ, {}).report, docLinksRun([], ports), run(READ, DOCS, ["a", "b"]).report];
 
     // Assert
     expect(said).toStrictEqual([
-      ["✗ no docs to read: not judged"],
-      ["✗ git couldn't list the root's files"],
-      [DOC_LINKS_USAGE],
+      { exit: 2, counts: [], lines: ["✗ no docs to read: not judged"] },
+      { exit: 2, counts: [], lines: ["✗ git couldn't list the root's files"] },
+      { exit: 2, counts: [], lines: [DOC_LINKS_USAGE] },
     ]);
   });
 });

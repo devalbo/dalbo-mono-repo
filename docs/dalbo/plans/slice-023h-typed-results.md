@@ -30,7 +30,7 @@ ask any checker for its result and get the same typed shape, and ask the history
 - [x] **`pnpm counts:trend`** shows each count over the commits, and between two, what moved and where. A kept file that isn't of its shape is named, and never passed over.
 - [ ] **All data of runs and dailies is in `historic/`,** every day's there is, none lost: each file's hash the same after the move.
 - [ ] **The daily reads the kept results,** and no longer the words. The values since 2026-12-15 stay in `check-values.md`, with the day it changed.
-- [ ] **What passes and what fails `pnpm check` doesn't change.** Six checkers end 2 and not 1 where they couldn't look, as where git can't list the files; both fail it (cl-vk7/480#1).
+- [x] **What passes and what fails `pnpm check` doesn't change.** Six checkers end 2 and not 1 where they couldn't look, as where git can't list the files; both fail it (cl-vk7/480#1).
 - [ ] The docs in the same commits: the README, `AGENTS.md`'s commands, and on `records` the style guide, the concepts' smells and the dailies.
 
 ## Design and contracts
@@ -138,6 +138,7 @@ The feature file's rows. Then, planted: a kept file with a field wrong, one of a
 - **`test-tags` and `quick`'s `tests-kept` read `packages/*/tests/features/` too** (Design 10): 47 features where they read 46.
 - **`src/exclusions.ts` and the four checkers' counts are in the preset's `src/checks/`,** as slice-047a's files filled the folders they'd have been in.
 - **A checker whose program isn't in the repo is named and not run,** which the feature's small project needs.
+- **Sent back once, by cl-vk7 (595), and mended:** `ofRun.ts` still had its four plain strings; exit 2 wasn't held in four checkers where git can't list the files; nor the commit, where a checker is started outside the repo it's given; nor that `quick`'s `tests-kept` reads a package's own features; and each `counts:keep` left a temp folder. Each has a case, and the seven faults planted again are all caught.
 
 ## Closeout
 

@@ -18,16 +18,18 @@ export const REPO = realpathSync(join(import.meta.dirname, "..", "..", "..", "..
 
 /** The commit the stand-in git says is checked out. */
 export const HEAD = "a".repeat(40);
+/** And in a folder that has a file named `another-repo`. */
+const ELSEWHERE = "c".repeat(40);
 /**
  * Lists the files there are, by their globs where it's given any; says one commit, whose message has a body; and nothing changed. By
  * `STAND_IN_GIT` it says a file is `changed`, or `can't list`.
  */
 const GIT = `#!/usr/bin/env node
-const { readdirSync } = require("node:fs");
+const { existsSync, readdirSync } = require("node:fs");
 const { join, matchesGlob, relative } = require("node:path");
 const args = process.argv.slice(2);
 const said = {
-  "rev-parse HEAD": "${HEAD}\\n",
+  "rev-parse HEAD": (existsSync("another-repo") ? "${ELSEWHERE}" : "${HEAD}") + "\\n",
   "rev-parse --is-shallow-repository": "false\\n",
   "rev-parse --verify --quiet HEAD^{commit}": "${HEAD}\\n",
   "rev-parse --verify --quiet refs/heads/main^{commit}": "${"b".repeat(40)}\\n",
@@ -100,6 +102,8 @@ const FILES = {
 export interface SmallRepo {
   readonly root: ReturnType<typeof join>;
   readonly git: ReturnType<typeof join>;
+  /** Where a checker is started, where that isn't the repo it's given. */
+  readonly from?: ReturnType<typeof join>;
 }
 
 export const write = (path: ReturnType<typeof join>, text: ShownWords) => {
@@ -138,7 +142,7 @@ interface Ran {
 }
 /** A checker of this repo's run over a small one, by its real program. */
 export const ranOver = (
-  { root, git }: SmallRepo,
+  { root, git, from = root }: SmallRepo,
   checker: Checker,
   ...more: readonly "--json"[]
 ) => {
@@ -153,7 +157,7 @@ export const ranOver = (
     execFile(
       process.execPath,
       [join(REPO, program), ...args, ...where, ...more],
-      { cwd: root, env: { ...process.env, PATH }, maxBuffer: 64 * 1024 * 1024 },
+      { cwd: from, env: { ...process.env, PATH }, maxBuffer: 64 * 1024 * 1024 },
       (error, stdout, stderr) => {
         done({
           exit: shownWords(String(error === null ? 0 : error.code)),

@@ -1,5 +1,13 @@
 import { execFile, spawnSync } from "node:child_process";
-import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { checkExitSchema, shownWords } from "dalbo-brands";
@@ -16,18 +24,20 @@ const textAt = (path: ReturnType<typeof join>): FileText | null =>
   existsSync(path) ? fileTextSchema.parse(readFileSync(path, "utf8")) : null;
 const readText = (file: FilePath) => textAt(join(ROOT, file));
 
-/** The folder `tests-kept` keeps its own records in: here only its counts are wanted, so it's one of its own. */
-const ownFolder = () => mkdtempSync(join(tmpdir(), "dalbo-counts-"));
-const wordsFor = ({ root }: Checker) =>
-  root === "cwd" ? [] : [...(root === "word-after-its-folder" ? [ownFolder()] : []), ROOT];
+/** The folder `tests-kept` keeps its own records in: here only its counts are wanted, so it's one of its own, gone once it has ended. */
+const ownFolderOf = ({ root }: Checker) =>
+  root === "word-after-its-folder" ? [mkdtempSync(join(tmpdir(), "dalbo-counts-"))] : [];
 
 const run = (checker: Checker) =>
   new Promise<Ran>((done) => {
+    const own = ownFolderOf(checker);
+    const words = checker.root === "cwd" ? [] : [...own, ROOT];
     execFile(
       process.execPath,
-      [join(ROOT, checker.program), ...checker.args, ...wordsFor(checker), "--json"],
+      [join(ROOT, checker.program), ...checker.args, ...words, "--json"],
       { cwd: ROOT, encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY },
       (error, stdout, stderr) => {
+        for (const folder of own) rmSync(folder, { recursive: true, force: true });
         const exit = checkExitSchema
           .nullable()
           .catch(null)

@@ -134,6 +134,10 @@ describe("naked-types, refused before it asks the lint", () => {
 
   it("says when git can't list the files", () => {
     const report = nakedTypesRun([], fakePortsAt(fakePorts(REPO, "git can't")), never);
-    expect(report.lines).toEqual(["✗ git couldn't list the root's files"]);
+    expect(report).toEqual({
+      exit: 2,
+      counts: [],
+      lines: ["✗ git couldn't list the root's files"],
+    });
   });
 });

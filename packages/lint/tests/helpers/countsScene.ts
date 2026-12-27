@@ -67,7 +67,7 @@ const scriptSchema = z.enum(["counts:keep", "counts:trend"]);
 /** What the stand-in git is told, for what a scenario says of the project. */
 type GitSays = "changed" | "can't list" | "all is well";
 
-const sceneIn = (top: ReturnType<typeof join>) => {
+export const sceneIn = (top: ReturnType<typeof join>) => {
   const [root, git] = [join(top, "repo"), join(top, "git")];
   mkdirSync(root);
   gitIn(git);

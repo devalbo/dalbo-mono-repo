@@ -79,9 +79,11 @@ describe("folderSizesRun, refusing its arguments", () => {
 
   it("says when git can't list the files", () => {
     // Act, Assert
-    expect(folderSizesRun([], fakePortsAt(fakePorts(REPO, "git can't"))).lines).toStrictEqual([
-      "✗ git couldn't list the root's files",
-    ]);
+    expect(folderSizesRun([], fakePortsAt(fakePorts(REPO, "git can't")))).toStrictEqual({
+      exit: 2,
+      counts: [],
+      lines: ["✗ git couldn't list the root's files"],
+    });
   });
 });
 
