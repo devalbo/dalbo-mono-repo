@@ -336,7 +336,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # every check but the stress cases and quick's own three, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a)
+pnpm check                        # every check but the stress cases and quick's own three, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a). The static checks first, all of them, then the tests if those passed; --stop-at-first-failure stops at one (slice-047b)
 pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d); --cached takes what already passed
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
@@ -370,7 +370,7 @@ for it. **A suite with no test done in two minutes fails,** naming what it was o
 for, `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`, so whoever waits for it knows. How many there are, and the rest:
 `packages/vitest-preset/README.md`; who has them now: `packages/shared-dalbo-folder/README.md`.
 
-dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone. **A task runs again only when a file
+dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result, a line for each of its two stages. **A task runs again only when a file
 it names has changed, and this repo's worktrees share what passed** (slice-031d): moon says `cached` beside one that wasn't
 run, and a `checked` line says which were. So a test that reads a file outside its own folder, the helpers and the source
 has that file named in its task's inputs, or an edit to it passes from the cache; and no kind of test imports another's.

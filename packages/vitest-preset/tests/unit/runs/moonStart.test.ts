@@ -3,41 +3,45 @@ import { z } from "zod";
 import { CHECK_LIST, moonWordSchema } from "#src/daily/checkList.contract.ts";
 import { moonStartOf } from "#src/runs/moonStart.ts";
 
-/** How `pnpm check` and `pnpm check:all` start moon (slice-047a, Design 2). */
+/** How `pnpm check` and `pnpm check:all` start moon, once a stage (slice-047a, Design 2; slice-047b, Design 3). */
 
 const typed = (...words: readonly z.input<typeof moonWordSchema>[]) =>
   z.array(moonWordSchema).parse(words);
-/** The rows but one command's own scenarios and those no check runs, by the list as it's written. */
-const targets = (scenarios: "scenarios" | "scenarios-whole") => {
-  const left = new Set([
-    "scenarios",
-    "scenarios-whole",
-    "stress",
-    "contract",
-    "quick-unit",
-    "scenarios-quick",
-  ]);
-  return CHECK_LIST.filter(({ name }) => name === scenarios || !left.has(name)).map(
-    ({ name }) => `:${name}`,
-  );
-};
+const GOES_ON = ["exec", "--on-failure", "continue"];
+const STOPS = ["exec", "--on-failure", "bail"];
+const TESTS = [":coverage", ":integration", ":property", ":seams"];
+/** Every row that runs no program of dalbo's, but the one only `quick` runs: by the list as it's written. */
+const STATIC = CHECK_LIST.filter(
+  ({ name, underReview }) => underReview !== "running-program" && name !== "contract",
+).map(({ name }) => `:${name}`);
 
 describe("pnpm check", () => {
-  it("has moon run its checks in the list's order, and leaves the environment as it was", () => {
+  it("has moon run each stage's checks past a failure, and leaves the environment as it was", () => {
     // Act
     const start = moonStartOf("check", []);
 
     // Assert
-    expect(start).toEqual({ is: "start", words: ["run", ...targets("scenarios")], testRun: null });
+    expect(start).toEqual({
+      is: "start",
+      words: {
+        static: [...GOES_ON, ...STATIC],
+        tests: [...GOES_ON, ...TESTS, ":scenarios"],
+      },
+      stopsAtFirst: false,
+      testRun: null,
+    });
   });
 
-  it("passes what's typed after it on to moon, last", () => {
+  it("passes what's typed after it on to moon in both stages, last", () => {
     // Act
     const start = moonStartOf("check", typed("--force", "--summary", "none"));
 
     // Assert
     expect(start).toMatchObject({
-      words: ["run", ...targets("scenarios"), "--force", "--summary", "none"],
+      words: {
+        static: [...GOES_ON, ...STATIC, "--force", "--summary", "none"],
+        tests: [...GOES_ON, ...TESTS, ":scenarios", "--force", "--summary", "none"],
+      },
     });
   });
 
@@ -51,29 +55,54 @@ describe("pnpm check", () => {
       why: "check: --cached is check:all's: pnpm check takes what passed from the cache already",
     });
   });
+
+  it("stops at the first failure in either stage where that's typed, which moon isn't given", () => {
+    // Act
+    const start = moonStartOf("check", typed("--stop-at-first-failure", "--force"));
+
+    // Assert
+    expect(start).toMatchObject({
+      words: {
+        static: [...STOPS, ...STATIC, "--force"],
+        tests: [...STOPS, ...TESTS, ":scenarios", "--force"],
+      },
+      stopsAtFirst: true,
+    });
+  });
 });
 
 describe("pnpm check:all", () => {
-  it("has every task run again, and each scenario on every store", () => {
+  it("has every task of both stages run again, and each scenario on every store", () => {
     // Act
     const start = moonStartOf("check:all", typed("--summary", "none"));
 
     // Assert
     expect(start).toEqual({
       is: "start",
-      words: ["run", ...targets("scenarios-whole"), "--force", "--summary", "none"],
+      words: {
+        static: [...GOES_ON, ...STATIC, "--force", "--summary", "none"],
+        tests: [...GOES_ON, ...TESTS, ":scenarios-whole", "--force", "--summary", "none"],
+      },
+      stopsAtFirst: false,
       testRun: "whole",
     });
   });
 
   it("takes what passed from the cache with --cached, which moon isn't given", () => {
     // Act
-    const start = moonStartOf("check:all", typed("--summary", "--cached", "none"));
+    const start = moonStartOf(
+      "check:all",
+      typed("--summary", "--cached", "none", "--stop-at-first-failure"),
+    );
 
     // Assert
     expect(start).toEqual({
       is: "start",
-      words: ["run", ...targets("scenarios-whole"), "--summary", "none"],
+      words: {
+        static: [...STOPS, ...STATIC, "--summary", "none"],
+        tests: [...STOPS, ...TESTS, ":scenarios-whole", "--summary", "none"],
+      },
+      stopsAtFirst: true,
       testRun: "whole",
     });
   });
