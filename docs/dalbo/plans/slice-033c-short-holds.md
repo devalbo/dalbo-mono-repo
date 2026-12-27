@@ -173,17 +173,21 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 
 `usage --locks` for `poll`, `sliks tx` and `label`, and `poll` from start to end, before and after, on a copy of the shared store: ten runs of each, with a check running and without. A poll mustn't take longer than it does.
 
+**Not taken yet:** a copy of the shared store needs devalbo's word.
+
 ## Verification record
 
-| Step   | Commit          | Verified by | Came back                                                                                                                                                                                                                                                                                             |
-| ------ | --------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2 to 6 | `919cfbc5`      | cl-rv1      | each package's unit tests (their coverage not measured, though this row said it was till `c5cfe4f6`), the property tests, the pairs and `packages/store-tests` pass; dalbo's 284 integration tests pass; of its scenarios 837 pass and two fail, LOCKS-01 and LOCKS-03, whose words are changed since |
-| 5      | `8ca67675`      | cl-rv1      | `usage.feature` and `store-read-only.feature` pass, 33; thirteen faults planted, each noticed                                                                                                                                                                                                         |
-| 1, 6   | `8ca67675`      | cl-rv1      | STRESS-06 on SQLite: 20 tries, none failed, the longest wait 554 ms and hold 263 ms. On the three stores all 20 failed: the case's own look at the pages named a relay, which `pages render` doesn't take                                                                                             |
-| 1, 6   | `42025c72`      | cl-rv1      | that mended, and nothing of dalbo's: STRESS-06 on the three stores, 20 tries, none failed, the longest wait 4,172 ms and hold 3,419 ms, at a load of 39 to 138                                                                                                                                        |
-| 3      | `42025c72`      | cl-rv1      | the plan's fault, the listing put back under the lock: STRESS-06 on the three stores fails in 3 tries of 3, two polls refused `STORE_LOCKED` in each, and each try's holds 17,193 to 17,824 ms, where 8,000 is the most                                                                               |
-| all    | `c5cfe4f6`      | cl-rv1      | the whole `pnpm check`: static passes; of the tests, coverage fails in facts, the three stores' packages and dalbo, 97.3% to 99.9%, on lines this slice added; every test passes                                                                                                                      |
-| all    | the next commit | cl-rv1      | tests for those lines, each of the five packages at 100% by `vitest run --coverage`                                                                                                                                                                                                                   |
+| Step   | Commit     | Verified by | Came back                                                                                                                                                                                                                                                                                             |
+| ------ | ---------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2 to 6 | `919cfbc5` | cl-rv1      | each package's unit tests (their coverage not measured, though this row said it was till `c5cfe4f6`), the property tests, the pairs and `packages/store-tests` pass; dalbo's 284 integration tests pass; of its scenarios 837 pass and two fail, LOCKS-01 and LOCKS-03, whose words are changed since |
+| 5      | `8ca67675` | cl-rv1      | `usage.feature` and `store-read-only.feature` pass, 33; thirteen faults planted, each noticed                                                                                                                                                                                                         |
+| 1, 6   | `8ca67675` | cl-rv1      | STRESS-06 on SQLite: 20 tries, none failed, the longest wait 554 ms and hold 263 ms. On the three stores all 20 failed: the case's own look at the pages named a relay, which `pages render` doesn't take                                                                                             |
+| 1, 6   | `42025c72` | cl-rv1      | that mended, and nothing of dalbo's: STRESS-06 on the three stores, 20 tries, none failed, the longest wait 4,172 ms and hold 3,419 ms, at a load of 39 to 138                                                                                                                                        |
+| 3      | `42025c72` | cl-rv1      | the plan's fault, the listing put back under the lock: STRESS-06 on the three stores fails in 3 tries of 3, two polls refused `STORE_LOCKED` in each, and each try's holds 17,193 to 17,824 ms, where 8,000 is the most                                                                               |
+| all    | `c5cfe4f6` | cl-rv1      | the whole `pnpm check`: static passes; of the tests, coverage fails in facts, the three stores' packages and dalbo, 97.3% to 99.9%, on lines this slice added; every test passes                                                                                                                      |
+| all    | `08d9974a` | cl-rv1      | tests for those lines, each of the five packages at 100% by `vitest run --coverage`                                                                                                                                                                                                                   |
+| all    | `08d9974a` | cl-rv1      | the whole `pnpm check` passes, 31 of 43 static tasks and 5 of 17 test tasks from the cache                                                                                                                                                                                                            |
+| all    | `5e3aad10` | cl-rv1      | `main` merged in, with slice-055a: the static checks pass; the tests not run again                                                                                                                                                                                                                    |
 
 ## What went differently from the plan, and why
 
@@ -217,6 +221,10 @@ Of the plan:
 
 - "names the stale list, and when that can't be written either, says so": "is thrown where it can't be named stale either…".
 - "aren't worked out ten times by ten at once": "are worked out once for ten that wrote while another had the pages' lock".
+- `signing.test.ts`, nine: `signAndWrite` and `signAndWriteWith` are gone, and `writeSigned` and a command's `settle` are held to the same. "says which store failed" is a row of "are none of them kept when the %s store refuses the second".
+- "a look at an exact time shows what's at that time (SINCE-03)": "what's timed as a look begins is told by the next, and by it alone", since a look reads with no lock now.
+
+**The same tests by longer names,** as what they hold has the pages' lock in it: one each in `factsCopyTrio`, `flags`, `lockTiming` and `storeWhere`.
 
 ## Closeout
 
