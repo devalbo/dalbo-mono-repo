@@ -356,6 +356,53 @@ Feature: dalbo poll
       When cl-rv1's session submits "/dalbo poll --self", poll exiting 3
       Then the hook lets the prompt through, saying "poll hook fired: poll was refused, passed to cl-rv1"
 
+  Rule: What it reads keeps nobody out, and the lock is only for what it marks (slice-033c)
+
+    On the three stores a poll waits at the folder's lock for a write under way, and lets it go before it reads; SQLite's
+    is taken to write alone. So with SQLite held, it reads and shows, and can't mark.
+
+    @slice:033c @test-id:POLL-20 @store-setup:all-together
+    Scenario: shown, and then the lock can't be had: it says so, and marks nothing
+      Given cl-vk7 has run "pnpm dalbo sliks tx "a second" --to cl-rv1"
+      And cl-vk7 has run "pnpm dalbo sliks tx "a third" --to cl-rv1"
+      And another dalbo is writing to SQLite
+      And dalbo waits 200 ms for a lock
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 3 new"
+      And it says "dalbo: STORE_LOCKED: another dalbo has been using the store at …"
+      And it says "  the 3 messages above were shown and aren't marked seen: act on them, and don't poll again for them"
+      And it says "  the next poll shows them again"
+      And it exits 2
+      When the other dalbo lets go
+      Then nothing is marked seen
+
+    @slice:033c @test-id:POLL-21 @store-setup:all-together
+    Scenario: the poll after one refused so shows them again, and tells its receipts from the poll before it
+      Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
+      And cl-vk7 has run sliks rx
+      And another dalbo is writing to SQLite
+      And dalbo waits 200 ms for a lock
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "dalbo: STORE_LOCKED: another dalbo has been using the store at …"
+      And it exits 2
+      When the other dalbo lets go
+      And cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+      And it says "  cl-vk7 saw your 1 at … UTC"
+      And cl-rv1 has seen cl-vk7/181
+
+    @slice:033c @test-id:POLL-22 @store-setup:all-together
+    Scenario: --check takes no lock to write
+      When cl-rv1 runs "pnpm dalbo poll --self --check"
+      And I run "pnpm dalbo usage --locks --command poll --author cl-rv1"
+      Then it lists poll on the folder lock alone
+
+    @slice:033c @test-id:POLL-23 @store-setup:all-together
+    Scenario: nor does a poll with nothing new
+      When cl-albo1 runs "pnpm dalbo poll cl-albo1"
+      And I run "pnpm dalbo usage --locks --command poll --author cl-albo1"
+      Then it lists poll on the folder lock alone
+
   Rule: Each query's since: its own looks, succeeded, kept or pending
 
     @slice:012d @test-id:SINCE-01

@@ -1,4 +1,4 @@
-import { HOLDS, type RealStore, type SharedStorage, wsAt } from "dalbo-facts/shared-test";
+import { HOLDS, type RealStore, wsAt } from "dalbo-facts/shared-test";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -93,8 +93,8 @@ export const madeIn = async (top: FilePath, store: RealStore, author: Agent): Pr
 
 /** `store` in `top` opened as a command opens it: `Facts.look`, judged, then `Facts.open`. */
 export const openIn =
-  (top: FilePath, store: RealStore): SharedStorage["open"] =>
-  async (author, lockWait) => {
+  (top: FilePath, store: RealStore) =>
+  async (author: Agent, lockWait: LockWait): ReturnType<Facts["open"]> => {
     const facts = factsWaiting(lockWait);
     const judged = await judgedNow(top, store, facts);
     const [first, second] = HOLDS[store];

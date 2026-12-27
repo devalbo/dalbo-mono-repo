@@ -34,7 +34,7 @@ export {
 export { factStoreContract } from "./shared-store/factStoreContract.ts";
 export { memoryStorage } from "./shared-store/memoryStorage.ts";
 export { otherHere } from "./shared-store/otherHere.ts";
-export { otherRunning } from "./shared-store/otherProcess.ts";
+export { forked, otherRunning } from "./shared-store/otherProcess.ts";
 export { servingOther } from "./shared-store/servingOther.ts";
 export {
   type FreshStorage,

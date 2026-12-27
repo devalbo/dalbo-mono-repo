@@ -1,0 +1,110 @@
+import {
+  AGENT_A,
+  FIRST,
+  isKnown,
+  LATER,
+  leftIn,
+  meetAt,
+  namesIn,
+  NOTHING_UNDONE,
+  placesOf,
+  SECOND,
+  two,
+  undoneIn,
+} from "#tests/helpers/afterTheLock.ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+/** A write whose pages come after the lock, stopped or failing at each of its file operations (slice-033c, Design 13a). */
+
+describe("a write killed after each of its file operations", () => {
+  it("has its pages written by the next, a dalbo that was open already, and nothing left to do", async () => {
+    // Arrange
+    const { all } = await placesOf([FIRST], [SECOND]);
+
+    for (const place of all) {
+      const { storage, one, other } = await two([FIRST]);
+      one.files.stopAfter(place - 1);
+
+      // Act
+      await Promise.allSettled([one.store.write([SECOND])]);
+      await other.store.write([LATER]);
+      const undone = await undoneIn(storage);
+
+      // Assert
+      expect(undone, `killed at ${String(place)}`).toStrictEqual(NOTHING_UNDONE);
+    }
+  });
+});
+
+describe("each file operation failing, once the facts are kept", () => {
+  it("ends as it would have, and the next write leaves every page right", async () => {
+    // Arrange
+    const { kept } = await placesOf([FIRST], [SECOND]);
+    expect(kept.length).toBeGreaterThan(0);
+
+    for (const place of kept) {
+      const { storage, one, other } = await two([FIRST]);
+      one.files.failAt(place);
+
+      // Act
+      const { written } = await one.store.write([SECOND]);
+      const known = await isKnown(storage);
+      await other.store.write([LATER]);
+      const undone = await undoneIn(storage);
+
+      // Assert
+      expect({ written, known, undone }, `failed at ${String(place)}`).toStrictEqual({
+        written: 1,
+        known: true,
+        undone: NOTHING_UNDONE,
+      });
+    }
+  });
+});
+
+describe("what stops all of a write's pages, once its facts are kept", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("a lock never had: it ends as it would have, one line said, and the next writes them", async () => {
+    // Arrange
+    const { kept } = await placesOf([FIRST], [SECOND]);
+    const { storage, one, other } = await two([FIRST]);
+    meetAt(one.files, Math.min(...kept) - 1, () => {
+      vi.spyOn(storage.lock.port, "tryTake").mockResolvedValue(null);
+    });
+
+    // Act
+    const { written } = await one.store.write([SECOND]);
+    const first = { written, said: storage.said.length, left: leftIn(storage).length };
+    vi.restoreAllMocks();
+    await other.store.write([LATER]);
+
+    // Assert
+    expect(first).toStrictEqual({ written: 1, said: 1, left: 1 });
+    await expect(undoneIn(storage)).resolves.toStrictEqual(NOTHING_UNDONE);
+  });
+
+  it("the store moved on: the same, and its facts are there", async () => {
+    // Arrange
+    const { kept } = await placesOf([FIRST], [SECOND]);
+    const { storage, other } = await two([FIRST]);
+    const stillCurrent = vi.fn<() => Promise<void>>().mockResolvedValue();
+    const one = await storage.open(AGENT_A, { stillCurrent });
+    meetAt(storage.last(), Math.min(...kept) - 1, () => {
+      stillCurrent.mockRejectedValue(new Error("moved on"));
+    });
+
+    // Act
+    const { written } = await one.write([SECOND]);
+    const first = { written, said: storage.said.length, left: leftIn(storage).length };
+    const names = await namesIn(other);
+    await other.store.write([LATER]);
+
+    // Assert
+    expect(first).toStrictEqual({ written: 1, said: 1, left: 1 });
+    expect(names).toStrictEqual(["the first", "the second"]);
+    await expect(undoneIn(storage)).resolves.toStrictEqual(NOTHING_UNDONE);
+  });
+});

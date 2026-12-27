@@ -4,7 +4,21 @@ import { z } from "zod";
 import type { LockWait } from "../../src/stores/lockWait.ts";
 import type { Agent } from "../../src/sliceSchema.ts";
 import { type FromOther, fromOtherSchema, type ToOther } from "./otherMessages.ts";
-import type { OtherDalbo } from "./sharedStore.contract.ts";
+import type { FilePath } from "#src/basics/paths.ts";
+import type { OtherDalbo, RealStore } from "./sharedStore.contract.ts";
+
+/** What another dalbo has on its argv before whose it is and its wait: where its store is, and which, where it could be more than one. */
+type StoreArgv = readonly (FilePath | RealStore)[];
+
+/** `main` run as another dalbo, a process of its own, a channel open to it. */
+export const forked =
+  (main: FilePath, ...argv: StoreArgv) =>
+  (author: Agent, lockWait: LockWait): ChildProcess =>
+    fork(main, [...argv, author, String(lockWait.ms())], {
+      // Not Vitest's own, which its workers are given.
+      execArgv: [],
+      stdio: ["ignore", "ignore", "pipe", "ipc"],
+    });
 
 /** What the other says, in order: `next` waits for it, and throws, with its words, once it has gone. */
 const heardFrom = (child: ChildProcess) => {
@@ -28,13 +42,9 @@ const unread = (): null => null;
  * disposed. `main` ends in `servingOther`.
  */
 export const otherRunning =
-  (main: string, ...argv: readonly string[]) =>
+  (main: FilePath, ...argv: StoreArgv) =>
   async (author: Agent, lockWait: LockWait): Promise<OtherDalbo> => {
-    const child = fork(main, [...argv, author, String(lockWait.ms())], {
-      // Not Vitest's own, which its workers are given.
-      execArgv: [],
-      stdio: ["ignore", "ignore", "pipe", "ipc"],
-    });
+    const child = forked(main, ...argv)(author, lockWait);
     const next = heardFrom(child);
     const closed = once(child, "close");
     const tell = (what: ToOther): void => {

@@ -521,7 +521,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 52
+      "most": 47
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
