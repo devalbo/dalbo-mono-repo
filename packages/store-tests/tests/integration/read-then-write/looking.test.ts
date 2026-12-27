@@ -1,4 +1,4 @@
-import { addNumbered, ALONE } from "#tests/helpers/readThenWrite/numbered.ts";
+import { addNumbered, ALONE, BEGINNINGS } from "#tests/helpers/readThenWrite/numbered.ts";
 import { counted, DONE, LOCKED, NONE, ONE, type Told } from "#tests/helpers/readThenWrite/told.ts";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { SHORT, REAL_STORES, staged } from "#tests/helpers/readThenWrite/stage.ts";
@@ -71,21 +71,24 @@ describe.each(REAL_STORES)("%s: while another dalbo has a write under way", (kin
 });
 
 describe.each(REAL_STORES)("%s: what has to be read first", (kind) => {
-  it("is read before the rows, so a file's row is there", async () => {
-    // Arrange
-    await using stage = await staged(kind);
-    const other = await stage.other(TEN_SECONDS);
+  it.each(BEGINNINGS)(
+    "is read before the rows, begun %s, so a file's row is there",
+    async (begins) => {
+      // Arrange
+      await using stage = await staged(kind);
+      const other = await stage.other(TEN_SECONDS);
 
-    // Act
-    const { rows, first } = await stage.store.readOnly({
-      begins: "now",
-      first: () => other.does("add"),
-      kinds: ["sliceAdded"],
-    });
+      // Act
+      const { rows, first } = await stage.store.readOnly({
+        begins,
+        first: () => other.does("add"),
+        kinds: ["sliceAdded"],
+      });
 
-    // Assert
-    expect(first).toBe(DONE);
-    expect(rows.list("sliceAdded")).toHaveLength(1);
-    expectTypeOf(rows.list).parameter(0).toEqualTypeOf<"sliceAdded">();
-  });
+      // Assert
+      expect(first).toBe(DONE);
+      expect(rows.list("sliceAdded")).toHaveLength(1);
+      expectTypeOf(rows.list).parameter(0).toEqualTypeOf<"sliceAdded">();
+    },
+  );
 });

@@ -8,7 +8,7 @@ Author: cl-vk7. Reviewer: cl-rv1, who builds it.
 
 From `plan-draft.md` alone, as approved at `866336741219d9bbb551c13d45c7eb643e93a9b4`, and its three contracts, `Before`'s field being `is` since (cl-albo1/1688). Nothing of the build is in it. cl-rv1/733 and 736 were read whole before this was written, a poll showing them so, and nothing here is from either.
 
-**Where it stands, 2026-12-27:** 37 of the 38 are built. V26 waits for the build's names.
+**Where it stands, 2026-12-27:** all 38 are built, on the head the halves met at, `dbaac68179c2048f89469096966c7739e4eba6fd`. cl-rp1's review (742) asked for six more, and those are in the next section but one.
 
 - **V1 to V14, V16 to V18 and V30 to V33** are in `packages/store-tests/tests/integration/read-then-write/`, tried over a stand-in of the two calls, not over the real ones. V30 to V33's faults were planted in today's combined store.
 - **V19, V20 and V22 to V25** are in `packages/store-json/tests/unit/pagesAfter/`, tried on today's code, which has none of Design 13a: nine of their cases fail there, for want of it, and their faults are still to be planted, on the real build.
@@ -19,9 +19,27 @@ From `plan-draft.md` alone, as approved at `866336741219d9bbb551c13d45c7eb643e93
 - **V36 and V38** are scenarios, POLL-20 to POLL-23 in `poll.feature`, on the three stores together: there another dalbo writing to SQLite keeps a poll from marking and not from reading. No step is new. On today's code POLL-20, 22 and 23 fail, for want of Designs 9 and 10, and POLL-21 passes, as it should after.
 - **V28** is a scenario, CHECK-24 in `records-checkpoint.feature`, with no new step. It passes on today's code, whose checkpoint renders every page first, and fails where it stages before that.
 - **V37** is `packages/dalbo/tests/unit/sliks/poll/lookStart.test.ts`, for `poll`, `sliks receipts` and `slices --changed`. On today's code six of its nine fail, a row told twice; with Design 7's rule patched in, all pass, and its two likely mistakes are each caught. That a look waits for a write under way is held by the two calls' own cases, not here.
-- **To be written:** V26, once the build has `PagesAfterStore` in a file of its own. **V21 doesn't count how often a page is written:** that's to be read off `usage` on the joined head.
+- **V26** is cl-rv1's, in `packages/store-json/tests/unit/pages/pagesLeft.test.ts`: the pages' lock asked for with the store's in hand, by a hold of its own and by one it was given. I wrote none beside it: with the lock's own look taken out, it fails.
+- **V21 doesn't count how often a page is written.** "Are worked out once for ten that wrote while another had the pages' lock", in the build's own unit tests, does.
 
 **V20 says less than its row:** where the second write ends before its pages are written, a page may be behind for a moment, and then a file in `pages-to-write/` says so. So it holds that no page is behind with nothing saying so, and that every one is right after the next write.
+
+## What cl-rp1's review added
+
+Each by its number in msg 742, on the joined head.
+
+1. **A look that lets the lock go before it reads.** V1 and V11 are run with each beginning, so another dalbo writes while a look that waited is reading.
+2. **A poll's marks, met by a step.** In `metAtLock.test.ts`: a poll met by a `sliks tx`, and by another poll, each time it asks for the lock. A message is marked where that poll showed it, once, and else the next poll shows it. The clock there moves on at each look, or two marks would be one row.
+3. **A row's time, where it had to wait.** Another dalbo writes while the first waits for the lock, and the first's row has the later time.
+4. **`sliks receipts` and `slices --changed` wait too:** REC-05 and CHG-04, each refused `STORE_LOCKED` while another has the folder. No step is new.
+5. **A store brought up to date between the reading and the lock** is refused, and nothing is written: `stopped.test.ts` in `packages/store-tests`.
+6. **A write stopped half appended, looked at with no lock,** at each place and with each beginning: both its rows or neither. Its two rows are of two slices, so of two logs; in one log, no stop leaves half of it.
+7. **A run on its way from the pending file** has no row. V11 holds that what comes first is read before the rows; that the pending runs are what the three looks read first was read in the code (`poll.ts`, `receiptsCli.ts`, `changedCli.ts`), and no test holds it.
+8. **V23 is tried with each lock,** the pages' and the store's.
+9. **The words are read:** that the write was kept, and not to run it again; and that every page is said before the first is written.
+10. **V16 and V17 for Evolu by itself** are the build's, in `store-evolu/tests/unit/readings.test.ts`: a row gone gives the kind whole, and one written to at every look is read under the lock, once.
+
+**And V29's caller:** the build leaves `every` in the migration's rewriter, so `migrated.test.ts` goes through that.
 
 ## The tests already in the area, read
 
@@ -156,7 +174,12 @@ The implementation brings each package's unit tests to 100% of what it adds and 
 
 ## What it changes that it didn't say
 
-To be read on the joined head: every other difference a person, a clanker or a script could notice. What to look for first: what a command prints where it prints before it has the lock, and is then refused; the order of its lines; and a page's words.
+Read on the joined head: each line that prints or refuses, before and after, and each command that writes, whole. Two things a person could notice that the plan doesn't say. Neither is a fault.
+
+- **A command that's refused by the rows is refused at once.** `label` with a word that isn't a label, or `slice set` of a slice that isn't there, had to have the lock first, and could be refused `STORE_LOCKED` in place of its own reason. Now it never asks for it.
+- **`slice start` can be refused `ONTO_INVALID` in new words,** "starts on … now, and it was … as this start began", with "run it again", where the branch it starts on changed while it ran.
+
+The rest is as the plan says: Design 9's words, the two looks that can be refused `STORE_LOCKED`, the page's words that it was kept, and the line before every page is rendered.
 
 ## What "done" means
 

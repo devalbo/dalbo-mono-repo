@@ -1,5 +1,12 @@
 import { measureValueSchema } from "dalbo-facts";
-import { addNumbered, addStarted, ALONE, namesIn } from "#tests/helpers/readThenWrite/numbered.ts";
+import {
+  addNumbered,
+  addStarted,
+  ALONE,
+  BEGINNINGS,
+  namesIn,
+} from "#tests/helpers/readThenWrite/numbered.ts";
+import { commanded } from "#tests/helpers/readThenWrite/commanded.ts";
 import { AGENT_A, AGENT_B } from "#tests/helpers/readThenWrite/stage.ts";
 import {
   type Dalbo,
@@ -7,7 +14,7 @@ import {
   landingAtEachReading,
   pageless,
 } from "#tests/helpers/readThenWrite/inMemory.ts";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { countOf } from "#tests/helpers/readThenWrite/told.ts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import type { JsonStorage } from "dalbo-store-json/shared-test";
@@ -16,7 +23,11 @@ import type { JsonStorage } from "dalbo-store-json/shared-test";
 
 /** More writes than any reading waits for: past it, one that never settles would go on for good. */
 const MOST = measureValueSchema.parse(40);
-const WRITE = [sliceAddedFact({ sliceName: "number 1" }), stateSetFact({ note: "number 1" })];
+/** Of two slices, so in two logs: stopped between their appends, half of it is there. */
+const WRITE = [
+  sliceAddedFact({ sliceName: "number 1" }),
+  stateSetFact({ sliceId: "slice-002", note: "number 1" }),
+];
 
 interface Both {
   readonly storage: JsonStorage;
@@ -64,6 +75,56 @@ describe("a write stopped after each of its file operations", () => {
       seen[place] = answer.decidedBy;
     }
     expect(new Set(seen).size, "stopped both before it was sure and after").toBe(2);
+  });
+});
+
+describe("a write stopped after each of its file operations, looked at with no lock", () => {
+  it.each(BEGINNINGS)("is there whole or not at all, begun %s", async (begins) => {
+    // Arrange
+    const places = await stops();
+    const seen = new Set<ReturnType<typeof countOf>>();
+
+    for (const place of places) {
+      const { next, killed } = await both();
+      killed.files.stopAfter(place);
+
+      // Act
+      await Promise.allSettled([killed.store.write(WRITE)]);
+      const { rows } = await next.store.readOnly({
+        begins,
+        first: () => Promise.resolve(null),
+        kinds: ["sliceAdded", "sliceStateSet"],
+      });
+      const slices = countOf(rows.list("sliceAdded"));
+
+      // Assert
+      expect(rows.list("sliceStateSet"), `stopped after ${String(place)}`).toHaveLength(slices);
+      seen.add(slices);
+    }
+    expect(seen.size, "stopped both before it was sure and after").toBe(2);
+  });
+});
+
+describe("a store brought up to date once a command had read, and before it had the lock", () => {
+  it("refuses it, and nothing is written", async () => {
+    // Arrange
+    const storage = pageless();
+    const stillCurrent = vi.fn<() => Promise<void>>().mockResolvedValue();
+    const opened = await storage.open(AGENT_A, { stillCurrent });
+    const other = await dalboOn(storage, AGENT_B);
+
+    // Act
+    const adding = addNumbered(commanded(opened), {
+      ...ALONE,
+      beforeTheLock: () => {
+        stillCurrent.mockRejectedValue(new Error("moved on"));
+        return Promise.resolve();
+      },
+    });
+
+    // Assert
+    await expect(adding).rejects.toThrow("moved on");
+    await expect(namesIn(other.store)).resolves.toStrictEqual([]);
   });
 });
 

@@ -89,10 +89,11 @@ export const undoneIn = async (disk: Disk): Promise<Undone> => {
 /** As it is where a write has ended and nothing failed. */
 export const NOTHING_UNDONE: Undone = { wrong: [], left: [] };
 
-/** Whether a page that isn't right is at least known not to be: a file says there's more to do. */
+/** Whether each page that isn't right is at least known not to be: a file says there's more to do, or names that page as one that couldn't be written. */
 export const isKnown = async (disk: Disk): Promise<boolean> => {
   const { wrong, left } = await undoneIn(disk);
-  return wrong.length === 0 || left.length > 0;
+  const stale = disk.files.get(jsonPathSchema.parse(`${STORE}pages-stale.jsonl`)) ?? "";
+  return left.length > 0 || wrong.every((page) => stale.includes(`"${page}"`));
 };
 
 export const leave = (files: Pick<Files, "set">, name: JsonPath, text: FileText): void => {
@@ -182,7 +183,9 @@ export const placesOf = async (held: Facts, facts: Facts): Promise<Places> => {
   const from = one.files.done.length;
   await one.store.write(facts);
   const done = one.files.done.slice(from);
-  const last = done.findLastIndex((operation) => operation.endsWith("/store/journal.jsonl"));
+  const last = done.findLastIndex(
+    (operation) => operation.startsWith("sync ") && operation.endsWith("/store/journal.jsonl"),
+  );
   const all = done.map((_, before) => before + 1);
   return { all, kept: all.slice(last + 1) };
 };

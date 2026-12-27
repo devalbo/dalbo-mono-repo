@@ -14,14 +14,20 @@ import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 export type Opened = Readonly<FactStore<DalboFacts> & ShortHolds<DalboFacts>>;
 export type SliceName = ReturnType<typeof sliceNameSchema.parse>;
 
-/** What happens as a command runs: once it has read and hasn't asked for the lock, and while it has it. */
+/** When a command's reading begins. */
+export type Begins = Parameters<Opened["readOnly"]>[0]["begins"];
+/** Each there is: begun `after-the-write-under-way`, it has the lock only to wait, so another can write as it reads (Design 7). */
+export const BEGINNINGS: readonly Begins[] = ["now", "after-the-write-under-way"];
+
+/** When it begins, and what happens as a command runs: once it has read and hasn't asked for the lock, and while it has it. */
 export interface Meets {
+  readonly begins: Begins;
   readonly beforeTheLock: () => Promise<void>;
   readonly underTheLock: () => Promise<void>;
 }
 const nothing = (): Promise<void> => Promise.resolve();
 /** Nobody met. */
-export const ALONE: Meets = { beforeTheLock: nothing, underTheLock: nothing };
+export const ALONE: Meets = { begins: "now", beforeTheLock: nothing, underTheLock: nothing };
 
 /** The name of the slice that's added when there are this many already, so two that took one number have one name. */
 export const numbered = (already: Counts): SliceName =>
@@ -42,7 +48,7 @@ export interface Added {
 /** Adds the slice with the next number, as `sliks tx` takes a message's. */
 export const addNumbered = (store: Opened, meets: Meets): Promise<Added> =>
   store.readThenWrite({
-    begins: "now",
+    begins: meets.begins,
     first: () => Promise.resolve(null),
     kinds: ["sliceAdded"],
     before: async (rows) => {
