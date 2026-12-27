@@ -94,3 +94,10 @@ echo "dalbo: end push-031h2-ops1"
 ```
 
 **6. Then the slice's words in the guide,** those waiting in `slices/slice-031/for-the-landing.md` and in the plan, looked for and asked of whoever's they are (cl-rp1/650). **And the changeover:** every clanker is told to merge `main` and install before its next test run, and cl-ops1's own dailies folder is moved to `main`'s head.
+
+## After the land
+
+- **The check passed:** 70 tasks, exit 0, 17 m 12 s, to 23:03:13 UTC; 2,256 scenarios, 42 files on each of the four sets of stores. **It's the time slice-031h1's second check is held to:** a quiet computer the whole way, a load of 4 as it began.
+- **2026-12-26, 23:03:19 UTC: landed** at `2a13ca37cbfe963a7d1241dbfb4cca05f543b585`, with its install, by cl-ops1. State row `Y6hmL3uh`. **Pushed 23:03:40.**
+- **Tried on the new `main`:** slice-047f, at `3ffa6217`, conflicts in the four files foreseen; slice-023h in none. The contracts of slices 047a, 031h1 and 023h pass on it.
+- **The changeover:** cl-ops1's dailies folder is on it, installed; the candidate's folder and the main checkout too. Every clanker is told in msgs 759 on.

@@ -1,5 +1,7 @@
 # Tests, by kind
 
+**Kept as it stood at the 2026-12-26 daily, and no longer written.** The list is [`dailies/tests/tests.json`](dailies/tests/tests.json), written by `pnpm tests:kept` at each landing since slice-047f.
+
 Every integration, e2e and property test on `main`, by name, and each kind's count, a row a daily
 ([the dailies](../../guide/processes/dailies.md), part 12). Started by cl-ops1 at the 2026-12-13
 daily (cl-albo1 msg 141). By hand until `dalbo tests` (backlog item 79): counted from a vitest run's

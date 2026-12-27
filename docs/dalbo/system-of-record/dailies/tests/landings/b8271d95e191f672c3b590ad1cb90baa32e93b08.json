@@ -1,0 +1,265 @@
+{
+  "format": 1,
+  "commit": "b8271d95e191f672c3b590ad1cb90baa32e93b08",
+  "before": "d2df25e05e229888813ad4b26b084d3416182ef4",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 732
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 7
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 61
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2327
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "seams",
+      "runs": "check+",
+      "many": 104
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 178
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 178
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 434
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 929
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 5
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 85
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 227
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 171
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 209
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 789
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/vitest-preset/tests/unit/daily/devCheckFiles.test.ts",
+        "tests": [
+          {
+            "name": "a script that runs moon is read the same by `moon exec` as by `moon run`",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/daily/devChecks.test.ts",
+        "tests": [
+          {
+            "name": "DEVCHECK-02: this repo's own scripts, moon files and list don't where a name is changed in one script",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-02: this repo's own scripts, moon files and list don't where every script and moon file has a new name, and the list the old",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-02: a name that's only added, or only looks like one don't where a name the list has not is only added, to a script or to moon's files",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-02: a name that's only added, or only looks like one are each named in the inputs of the check that runs this test",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-02: a name that's only added, or only looks like one aren't all looked at where another script has moon run in it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-02: a name that's only added, or only looks like one aren't all looked at where another script has moon exec in it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-03: a check no script runs is found, its task there or not",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-03: a check no script runs isn't one that `daily` runs alone, or `stress`",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run is told apart by a check in one alone, either way",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run is wrong with the ordinary scenarios in both",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run is wrong with the whole ones in both",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run is wrong with the two swapped",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run is wrong with none in `check`",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run is wrong with none in `check:all`",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run is wrong with both of them in `check`",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run is wrong with both of them in `check:all`",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run isn't all of it without --force",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run isn't all of it without DALBO_TEST_RUN=whole",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DEVCHECK-04: what `check` and `check:all` run isn't all of it without DALBO_TEST_RUN=whole",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 0,
+    "added": 49,
+    "weaker": [],
+    "fewer": []
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "format": 1,
+  "commit": "8fdbdea67b50c194a41d1b6f61e076f9fa1abca8",
+  "before": "4e351943c0e19d820ce97aafb1d255c15ad92a75",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 732
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 7
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2331
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 283
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 178
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1015
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 63
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 85
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 227
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 171
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 209
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 839
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/vitest-preset/tests/unit/daily/testsKept/written.test.ts",
+        "tests": [
+          {
+            "name": "a test's level, first run and stores are its folder's where no tag says: packages/dalbo/tests/seams/a.test.ts, seams",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/preset.test.ts",
+        "tests": [
+          {
+            "name": "the other kinds' runs seams: its folder alone, its files together, no coverage",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the kinds are unit, integration, property, seams, scenarios, those whole and those quick apart, and stress, each with a report of its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/quick/owner.test.ts",
+        "tests": [
+          {
+            "name": "a changed file's package is none, left out of its inputs: packages/dalbo/tests/seams/a.test.ts",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/quick/reach.test.ts",
+        "tests": [
+          {
+            "name": "a changed file is test: packages/dalbo/tests/seams/deep/a.test.ts",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/tags/faults.test.ts",
+        "tests": [
+          {
+            "name": "one tag, wrong by itself packages/a/tests/property/a.test.ts, test-id:S-LOCK: ID_OF_ANOTHER_TYPE",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "one tag, wrong by itself isn't there in packages/a/tests/seams/a.test.ts, [\"test-id:S-LOCK\"]",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/tags/known.test.ts",
+        "tests": [
+          {
+            "name": "a tag is taken: test-id:S-LOCK-HELD",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a tag is taken: test-type:seams",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/tags/places.test.ts",
+        "tests": [
+          {
+            "name": "the type a test's folder gives packages/a/tests/seams/b.test.ts: seams",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 171,
+    "added": 44,
+    "weaker": [],
+    "fewer": []
+  }
+}

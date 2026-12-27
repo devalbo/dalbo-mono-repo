@@ -1,5 +1,5 @@
 # The day's stress rows, copied and shown (slice-031e's contract, "What a day keeps"). By cl-ops1. Used once slice-031e is
-# on `main`, after `pnpm daily`; reads the tree, writes `<date>/stress-rows.jsonl` beside this file alone.
+# on `main`, after `pnpm daily`; reads the tree, writes `../historic/dailies/<date>/stress-rows.jsonl` alone.
 #
 # usage: python3 -I stress-rows.py <date> <worktree at main's head> <since, UTC, as 2026-12-24T18:00:00Z>
 #   `since` is when the day's `pnpm daily` began: a row before it, or at another commit, is a run by hand, and is counted
@@ -26,7 +26,7 @@ for n, line in enumerate(open(os.path.join(tree, 'packages/dalbo/.check/numbers/
         left += 1
 if not kept:
     sys.exit(f"no rows at {head[:8]} since {since}, and {left} of other runs: stress didn't run")
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), date)
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'historic', 'dailies', date)
 os.makedirs(out, exist_ok=True)
 with open(os.path.join(out, 'stress-rows.jsonl'), 'w') as f:
     f.writelines(json.dumps(r) + '\n' for r in kept)

@@ -5829,3 +5829,7 @@ request in the file is the one being counted.
 - 2026-12-26, `/dalbo view queue landing`, cl-ops1: exit 2, `named:` in the catalog, slice-046i. By hand, as `slices/slice-046/queues.md` says: the builds lining up to be a candidate, in the order to land, each with what it waits for and whose act is next, from my board, git, `view conflicts` and `view clankers`. tokens: not kept.
 - 2026-12-26, `/dalbo view queue landing`, cl-ops1, the second time: exit 2. By hand, as the line before. Slice-046i. tokens: not kept.
 - 2026-12-26, `/dalbo view queue landing`, cl-ops1, the third time: exit 2. By hand, as the first. Slice-046i. tokens: not kept.
+- 2026-12-27, `/dalbo view queue landing`, cl-ops1, the fourth time: exit 2. By hand, as the first, from `view conflicts`, `slices --state building`, the branches and the shared record. Slice-046i. tokens: not kept.
+- 2026-12-27, `/dalbo view queue landing`, cl-ops1, the fifth time: exit 2. By hand, as the fourth. Slice-046i. tokens: not kept.
+- 2026-12-27, `/dalbo view queue candidates`, cl-ops1: exit 2. Not one of the ten types, as `candidate` was on 2026-12-26; refused, with `dalbo view queue landing` as the likely meaning, and the one open candidate named. Asked for twice now, so slice-046i has a type or another word to settle. tokens: not kept.
+- 2026-12-27, "i want to see the slices in progress that are likely to land next", cl-ops1: by hand, from the board, `view roadmap`, `view conflicts` and the branches. Sent to cl-albo1 for slice-046i. tokens: not kept.

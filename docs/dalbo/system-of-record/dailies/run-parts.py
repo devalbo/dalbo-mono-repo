@@ -4,18 +4,20 @@
 # during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
-#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 (all, by default), and 31, asked for after `pnpm daily`; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 32 33 (all, by default), and 31, asked for after `pnpm daily`; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
 #
-# Writes, beside this file, in <date>/:
+# Writes, in ../historic/dailies/<date>/:
 #   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
 #               exit code, load before and after, output lines and SHA-256, and what it measured
 #   <part>.txt  each part's output, home paths as `~`
 import hashlib, json, os, platform, random, re, subprocess, sys, time
 
 date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
-wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26']
+wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26', '32', '33']
 here = os.path.dirname(os.path.abspath(__file__))
-out = os.path.join(here, date)
+# each day's folder, moved out of dailies/ as slice-023h landed, 2026-12-27
+DAYS = os.path.abspath(os.path.join(here, '..', 'historic', 'dailies'))
+out = os.path.join(DAYS, date)
 os.makedirs(out, exist_ok=True)
 HOME = os.path.expanduser('~')
 
@@ -176,8 +178,8 @@ def backlog(text, codes):
               'by_state': {s: list(slices.values()).count(s) for s in sorted(set(slices.values()))}}
     # the last daily's record, to say what changed since
     prev = None
-    for d in sorted(x for x in os.listdir(here) if re.fullmatch(r'\d{4}-\d\d-\d\d', x) and x < date):
-        p = os.path.join(here, d, 'runs.json')
+    for d in sorted(x for x in os.listdir(DAYS) if re.fullmatch(r'\d{4}-\d\d-\d\d', x) and x < date):
+        p = os.path.join(DAYS, d, 'runs.json')
         for run_ in json.load(open(p)) if os.path.exists(p) else []:
             for part in run_['parts']:
                 if part['part'] == '17' and 'now' in part.get('measured', {}):
@@ -292,9 +294,9 @@ def smells_kept(text, codes):
 
 def smells_read_last():
     # the commit the last part 26 read, by the day's name and then its place in runs.json; none the first time
-    days = sorted(d for d in os.listdir(here) if re.fullmatch(r'\d{4}-\d\d-\d\d', d) and d <= date)
-    kept = [q['measured']['commit'] for d in days if os.path.exists(os.path.join(here, d, 'runs.json'))
-            for r in json.load(open(os.path.join(here, d, 'runs.json'))) for q in r['parts']
+    days = sorted(d for d in os.listdir(DAYS) if re.fullmatch(r'\d{4}-\d\d-\d\d', d) and d <= date)
+    kept = [q['measured']['commit'] for d in days if os.path.exists(os.path.join(DAYS, d, 'runs.json'))
+            for r in json.load(open(os.path.join(DAYS, d, 'runs.json'))) for q in r['parts']
             if q['part'] == '26' and 'commit' in q['measured']]
     return kept[-1] if kept else None
 
@@ -312,6 +314,15 @@ def settings_now(text, codes):
             'not committed': [l for l in text.splitlines() if re.match(r'[ MADR?]{2} .*config\.json$', l)]}
 
 
+# The computer's one record of its test runs, which nothing clears (slice-031h2's Design 7; cl-rp1/654): bytes, each file's
+def shared_record(text, codes):
+    sizes = {name.rsplit('/', 1)[-1]: int(size) for size, name in re.findall(r'^(\d+) (\S+)$', text, re.M)}
+    return {'bytes': sizes, 'all': sum(sizes.values())}
+
+
+parts['32'] = lambda: run('32', "the shared record's size",
+                          ['stat -f "%z %N" ~/.dalbo/machine/shared.sqlite ~/.dalbo/machine/shared.sqlite-wal'], shared_record)
+
 parts['23'] = lambda: run('23', 'the settings in force',
                           ['pnpm --silent dalbo config', f'git -C {here} status --short -- ../config.json'], settings_now)
 # Each test that took 30 s or more, by cl-albo1's script (slice-023i), from the reports `pnpm daily` left in this folder: so it's
@@ -325,6 +336,14 @@ def quiet_now(text, codes):
 
 parts['31'] = lambda: run('31', 'tests quiet for 30 s or more',
                           [f'python3 -I {here}/../slices/slice-023i/quiet_tests.py {tree}'], quiet_now)
+# What every checker counted at the commit this daily reads, kept once a commit: at `main`'s head the landing has kept them, and
+# they're said to be there already (slice-023h). check-values.py reads them, after the last part.
+def counts_kept(text, codes):
+    return {'kept': len(re.findall(r'^kept: ', text, re.M)), 'already': len(re.findall(r'^already kept: ', text, re.M)),
+            'not kept': re.findall(r'^not kept: (.+)', text, re.M)}
+
+
+parts['33'] = lambda: run('33', "every checker's counts", [f"pnpm --silent counts:keep {os.path.join(DAYS, '..', 'runs')}"], counts_kept)
 parts['11'] = parts['9']
 runs = []
 entry = {'machine': machine, 'outcome': 'begun, and not ended', 'parts': runs}

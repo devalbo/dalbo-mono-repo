@@ -585,3 +585,40 @@ echo "dalbo: end branch-031h-ops1"
 - **The commands:** the blocks of `slices/slice-047c/landing.md`, run as written, but for `| tail` on the land's merge, to print less.
 - **What devalbo changed:** nothing.
 - **Outcome: done.** `597d1daa`, on `candidate/main/2026-12-26-2-attempt-1`, 20:53 to 21:09:43, passed. Landed 21:29:55; state row `9p5GuDty`; pushed 21:30:26.
+
+## 31. 2026-12-26 (UTC), slice-031h2: its candidate and quiet check, then its land, state and push
+
+- **Asked:** the check, by "yes", to "Once they've been polled, can I start slice-031h2's whole check, with no one else running tests on this machine until it ends?" The land, its state and its push, by "i am good to land 031h2", said at 22:53 as the check ran; the four commands were shown in answer, and run once it had passed.
+- **The commands:** the blocks of `slices/slice-031h2/landing.md`, run as written, but for `| tail` on the land's merge, to print less.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `2a13ca37`, on `candidate/main/2026-12-26-3-attempt-1`, 22:46 to 23:03:13, passed. Landed 23:03:19; state row `Y6hmL3uh`; pushed 23:03:40.
+
+## 32. 2026-12-26 (UTC), slice-047f: its candidate and check, then its land, state, push and the first record of its tests
+
+- **Asked:** by "ok for landing 47f", said at 23:21 as the check ran, to "Once the check passes and cl-rp1 says yes, do you want me to land slice-047f on `main`, record its state, push `main` to origin, and start the test record?" The commands were shown with it.
+- **The commands:** the blocks of `slices/slice-047f/landing.md`, but for the state's reason, which quotes those words in place of older ones, `| tail` on the land's merge, and block 6 run before block 5.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `d2df25e0`, on `candidate/main/2026-12-26-4-attempt-1`, 23:19 to 23:38:04, passed. Landed 23:38:11; state row `ndJTOwXq`; 6,835 tests recorded; pushed 23:40:04.
+
+## 33. 2026-12-27 (UTC), slice-047a: its candidate and check, then its land, state, push and the record of its tests
+
+- **Asked:** "ok, land 47a", before the commands were shown; then, with them seen, "yes, land 47a once rp1 says yes".
+- **The commands:** the blocks of `slices/slice-047a/landing.md`, but for `| tail` on the land's merge.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `b8271d95`, on `candidate/main/2026-12-27-1-attempt-1`, 00:10 to 00:29:06, passed. Landed 01:03:10; state row `4aMro7IW`; pushed 01:03:18; 6,864 tests recorded, 20 gone, each with its reason.
+
+**Run beside it, and not landed:** slice-031h1's candidate, `e0096cca`, on `candidate/main/2026-12-27-2-attempt-1`, passed one whole check, 00:36 to 00:53:19, 16 m 40 s. Its design is taken up again, so that candidate isn't used.
+
+## 34. 2026-12-27 (UTC), slice-023h: its candidate, check and counts, then its land with an install, state, push and records
+
+- **Asked:** with the land, state and push seen, "yes, land 23h once vk7 and rp1 say yes".
+- **The commands:** the blocks of `slices/slice-023h/landing.md`, but for `| tail` on the merge's and the installs' output.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `4e351943`, on `candidate/main/2026-12-27-3-attempt-1`, 01:58:40 to 02:15:46, passed. Landed 02:28:48; state row `59yWZ-Ug`; pushed 02:29:01; 7,043 tests recorded, 24 gone; 19 checkers' counts kept, the first.
+
+## 35. 2026-12-27 (UTC), slice-047g: its candidate, check and counts, then its land, state, push and records
+
+- **Asked:** with the land, state and push seen, "yes, land 47g once rp1 says yes".
+- **The commands:** the blocks of `slices/slice-047g/landing.md`, but for `| tail` on the merges' output, and `tests:kept`'s kept in a file.
+- **What devalbo changed:** nothing. "read the failure" of the daily's stress case came first, and it holds up nothing.
+- **Outcome: done.** `8fdbdea6`, on `candidate/main/2026-12-27-4-attempt-1`, 14:04:36 to 14:39:50, passed. Landed 14:40:39; state row `1L-oJZn-`; pushed 14:40:59; 7,077 tests recorded, 10 gone; 19 checkers' counts kept.

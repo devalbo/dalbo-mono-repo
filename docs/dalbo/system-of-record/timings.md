@@ -43,6 +43,7 @@ before today.
 | `check:whole`, cl-vk7's | slice-031d, `main`                   | 2026-12-23        | not kept       | not kept  | not kept  | not kept    | 11 m 21 s | 45 of 45        |
 | slice-039's mend        | `main`, `3912aa0c`                   | 2026-12-24 06:37  | 73.99          | 114.41    | 661.28    | 124.44      | 11 m 5 s  | 48 of 48        |
 | slice-044               | `main`, `09ad20c5`                   | 2026-12-25 02:37  | 44.04          | 111.08    | 941.40    | 81.07       | 15 m 47 s | 56 of 56        |
+| slice-023h              | `main`, `4e351943`                   | 2026-12-27 01:58  | 73.8           | 109.3     | 1,010.8   | 155.9       | 17 m 5 s  | 60 of 60        |
 
 The slices for 9 to 12 are from their `landing.md` files, which name each candidate; the times are the logs' own.
 **Where the two differ, a log may be a later run's:** `landing.md` has 11 taking 2 m 35 s, where its log is a cached
@@ -66,6 +67,8 @@ went 152 s to 223 s from 27 to 30c, as slice-012c added 90 scenarios by name (`t
 **Slice-039's mend** (the 2026-12-24 daily) is `main`'s head's own candidate, by moon's times for each task, begun at a load of 8. The other whole checks between it and slice-031d's are in each slice's `landing.md` and `check-estimates/by-cl-ops1.md`: 10 m 58 s to 15 m 49 s where they passed. Its other tasks over 5 s: dalbo's seams 44.1 s; store-tests' integration 61.0; the unit tests of vitest-preset 33.7, limits 32.4, store-evolu 32.3, store-sqlite 28.0, store-json 9.5 and facts 6.6; `test-tags` 6.4; the secrets scan 5.6. **limits' unit tests and vitest-preset's are new among the long ones.** The scenarios are still nearly all of it: every other task was done inside 2 m 5 s of its own.
 
 **Slice-044** (the 2026-12-26 daily) is `main`'s head's own candidate, by moon's times for each task, begun at a load of 6 and ended at 53, others' tests sharing the workers. The scenarios' time has their wait for workers in it. Its other tasks over 5 s: store-tests' integration 62.4 s; dalbo's seams 24.3; the unit tests of limits 21.4, vitest-preset 15.7, store-sqlite 13.7, lint 10.6, store-evolu 7.5, facts 5.7 and store-json 5.6.
+
+**Slice-023h** (the 2026-12-27 daily) is `main`'s head's own candidate, by moon's times for each task, begun at a load of 24 and ended at 46, others' tests sharing the workers. Its other tasks over 25 s: store-tests' integration 123.1 s; dalbo's seams 98.8; shared-dalbo-folder's integration 70.6; lint's integration 33.9; the unit tests of store-tests 117.4, store-sqlite 66.4, shared-dalbo-folder 53.6, limits 49.3, facts 37.7 and store-evolu 25.4.
 
 ## Every task, the last run
 

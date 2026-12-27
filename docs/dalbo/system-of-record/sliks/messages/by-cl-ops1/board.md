@@ -31,19 +31,16 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 **When the build queue is low or clumpy, I ask for items from the design queue** (devalbo, 2026-12-24: "if build queue gets low or clumpy, feel free to look at design queue to ask for items to fill upcoming gaps"). Asked for, 15:50 UTC: slice-044, then slices 046b and 046c.
 
-**The build queue** (Dec 26, 22:54 UTC). It records what is, and plans nothing: no start times (devalbo, 2026-12-24: "why does the build queue have a start time? don't plan... just record!!!").
+**The build queue** (Dec 27, 14:42 UTC). It records what is, and plans nothing: no start times (devalbo, 2026-12-24: "why does the build queue have a start time? don't plan... just record!!!").
 
-| Slice       | State                                                                                                                   | Builder  | Reviewer                 | Waits for                                                                |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------ | ------------------------------------------------------------------------ |
-| slice-031h2 | candidate `2a13ca37`, being checked since 22:46 UTC, on a quiet computer; every reader's yes is in                      | cl-rv1   | cl-vk7                   | the check; devalbo's go                                                  |
-| slice-031h1 | its sixth version, agreed by me, not started                                                                            | cl-rv1   | cl-rp1                   | devalbo's approval again; slice-031h2                                    |
-| slice-023h  | five checkers added to its design, agreed by all; nothing built                                                         | none yet | none yet                 | slice-031h2, then a builder named                             |
-| slice-023b1 | approved, not started                                                                                                   | none     | none                     | slice-023h                                                               |
-| slice-038d  | approved, not started                                                                                                   | none     | none                     | devalbo's answer to ask 112                                              |
-| slice-047f  | cl-rp1's yes at `ac458b5b`; two mends written, not committed                                                            | cl-vk7   | cl-rp1; its cases cl-rv1 | slice-031h2's land, then `main` merged, four files, and its `pnpm check` |
-| slice-047a  | approved by devalbo, amended (cl-albo1/1568: plan `f7c02285`, checkList `22888bbf`, checkWords `ca778a67`), not started | none yet | none yet                 | slice-031h2; then cl-albo1 holds its list to `main` again                |
-| slice-047g  | approved by devalbo, not started                                                                                        | none yet | none yet                 | slices 047a and 047f                                                     |
-| slice-047b  | approved by devalbo, not started                                                                                        | none yet | none yet                 | slice-047a                                                               |
+| Slice       | State                                                                   | Builder | Reviewer                    | Waits for                                                                                            |
+| ----------- | ----------------------------------------------------------------------- | ------- | --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| slice-023b1 | approved, not started; slice-023h has landed                            | none    | none                        | its start, and a builder                                                                             |
+| slice-038d  | approved, not started                                                   | none    | none                        | devalbo's answer to ask 112                                                                          |
+| slice-047b  | signed off at `5a605583`; `AGENTS.md` conflicts with `main`             | cl-vk7  | cl-rp1                      | cl-vk7's merge of `main` at `8fdbdea6` with cl-rp1/693's three, whole check, and cl-rp1's read of it |
+| slice-033c  | started, at `540b651a`; step 1, the writing timed, before anything else | cl-rv1  | cl-rp1, and cl-vk7 verifies | nothing                                                                                              |
+
+**Out of this queue, back to design** (Dec 27, 00:57 UTC): slice-031h1, built at `a75ea355`, by devalbo's "let's not think about 31h1 needing classified suites, but let's try to characterize the intensity of checks" (cl-rp1/676). It's cl-albo1's.
 
 **Nobody takes turns on the machine** (devalbo, 2026-12-24: "it seems like clankers are "claiming" the machine again..."): checks run when they're ready. The one hold is a candidate's first two minutes, by its file.
 

@@ -36,6 +36,8 @@ for path in filter(None, files):
                 continue
             found = tag.findall(line)
         else:
+            # a tag quoted inside a template is text a test reads, not a tag of its own (testsKept/written.test.ts, 2026-12-27)
+            line = re.sub(r'`[^`]*"[^`]*`', '', line)
             found = [m for q in re.findall(r'''["'`]((?:blocked-by|not-built):[^"'`]+)["'`]''', line) for m in tag.findall(q)]
         for kind, name in found:
             if not name.startswith('slice-'):

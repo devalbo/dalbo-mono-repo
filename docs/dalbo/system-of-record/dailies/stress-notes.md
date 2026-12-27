@@ -60,3 +60,9 @@ Case 04 took 5.0 minutes on Evolu alone and 7.9 on all the stores together. The 
 
 - The steps of case 04 on Evolu alone, set against those on all the stores together.
 - Case 04 timed with more kills at once, on a machine that's otherwise quiet.
+
+## 2026-12-27
+
+At `4e351943`, 13:57 to 14:24 UTC, 27 minutes by the clock, slice-047g's candidate beside them from 14:04. Minutes, added up: 01 3.9, 01b 2.9, 02 5.4, 03 5.5, 04 11.7, 05 2.6, 05b 3.7.
+
+**One try failed, by the case's own fault:** STRESS-05 on all the stores together, seed 1001. Its relay was, as worked out, on a port another program held on `127.0.0.1`, so the sends reached that program (the day's page, finding 7). Nothing was lost, and dalbo did its part.

@@ -1,0 +1,314 @@
+{
+  "format": 1,
+  "commit": "4e351943c0e19d820ce97aafb1d255c15ad92a75",
+  "before": "b8271d95e191f672c3b590ad1cb90baa32e93b08",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 732
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 7
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2331
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "seams",
+      "runs": "check+",
+      "many": 104
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 179
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 178
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1015
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 63
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 85
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 227
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 171
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 209
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 805
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/limits/tests/unit/nakedTypes/command.test.ts",
+        "tests": [
+          {
+            "name": "naked-types, over a repo fails where the lint can't be believed, whatever the list says",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "naked-types, over a repo fails a repo with no file to read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "naked-types, over a repo names no file where the lint named none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/packageRules/packageRules.test.ts",
+        "tests": [
+          {
+            "name": "package-rules, refusing refuses one its row hasn't, by a version in place of the workspace",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "package-rules, a ring names one of three, and a package that uses itself, and none by way of one with no row",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/switchedOff/command.test.ts",
+        "tests": [
+          {
+            "name": "switched-off-checks, with something not as it should be says a file that doesn't parse, and never passes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "switched-off-checks, with something not as it should be says a config that can't be loaded, and never passes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "switched-off-checks, with something not as it should be says a config with a word that's no level, and never passes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "switched-off-checks, with something not as it should be says a config that extends another, and never passes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "switched-off-checks, with something not as it should be says a rule its config's text doesn't name, and never passes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "switched-off-checks, with something not as it should be says a category lowered, and never passes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "switched-off-checks, with something not as it should be holds the categories of the root's own config alone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/command.test.ts",
+        "tests": [
+          {
+            "name": "codeSmellsRun, judging exits 1 where the list is null",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun, judging exits 1 where the list is \"{\"",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun, where it can't exits 2 where oxlint didn't run, and 1 where it said something else, neither judged",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/repo/docLinks.test.ts",
+        "tests": [
+          {
+            "name": "doc-links, judging names a doc that linkinator itself couldn't get",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/repo/spelledOnce.test.ts",
+        "tests": [
+          {
+            "name": "closed-sets-spelled-once reads source alone: a test, a declaration file and the archive may write a set again",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/exclusions.test.ts",
+        "tests": [
+          {
+            "name": "coverage-exclusions-approved passes a package that leaves nothing out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "coverage-exclusions-approved passes one whose every exclusion is approved, and counts them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "coverage-exclusions-approved refuses one left out with no approval",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "coverage-exclusions-approved refuses an approval for a file gone, or no longer left out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "coverage-exclusions-approved ignores another package's approvals",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the approvals file is none when it isn't there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the approvals file is read by its schema when it is",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 0,
+    "added": 203,
+    "weaker": [],
+    "fewer": []
+  }
+}

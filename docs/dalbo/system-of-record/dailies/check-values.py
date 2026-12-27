@@ -11,6 +11,8 @@ import json, os, re, subprocess, sys
 
 tree, write = sys.argv[1], '--write' in sys.argv[2:]
 here = os.path.dirname(os.path.abspath(__file__))
+DAYS = os.path.join(here, '..', 'historic', 'dailies')
+RUNS = os.path.join(here, '..', 'historic', 'runs')
 
 
 def listed(head, name):
@@ -80,9 +82,30 @@ def measured(parts):
     return got
 
 
-days = {}
-for day in sorted(d for d in os.listdir(here) if re.fullmatch(r'\d{4}-\d\d-\d\d', d)):
-    path = os.path.join(here, day, 'runs.json')
+
+def counted(head):
+    # what every checker counted at the commit the day read, as `pnpm counts:keep` kept it (slice-023h); none before it
+    folder = os.path.join(RUNS, head)
+    if not os.path.isdir(folder):
+        return None
+    got = {}
+    for name in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, name)) as kept:
+            d = json.load(kept)
+        if d['format'] != 1:
+            sys.exit(f'{head}/{name}: format {d["format"]}, and this reads 1')
+        if d['checker'] == 'tests-kept':  # tests, where more is no fault
+            continue
+        got[f"{d['checker']}: all"] = sum(c['many'] for c in d['counts'])
+        for c in d['counts']:
+            key = f"{d['checker']}: {c['of']}"
+            got[key] = got.get(key, 0) + c['many']
+    return got
+
+
+days, by_checker = {}, []
+for day in sorted(d for d in os.listdir(DAYS) if re.fullmatch(r'\d{4}-\d\d-\d\d', d)):
+    path = os.path.join(DAYS, day, 'runs.json')
     if not os.path.exists(path):
         continue
     kept = [r for r in json.load(open(path)) if not r.get('outcome', '').startswith('refused')]
@@ -93,7 +116,14 @@ for day in sorted(d for d in os.listdir(here) if re.fullmatch(r'\d{4}-\d\d-\d\d'
         for p in r['parts']:
             if 'error' not in p.get('measured', {}):
                 parts[p['part']] = p['measured']
-    days[day] = {**measured(parts), **lists(kept[-1]['machine']['head'])}
+    head = kept[-1]['machine']['head']
+    now = counted(head)
+    if now is None:
+        days[day] = {**measured(parts), **lists(head)}
+        continue
+    by_checker.append(day)
+    newer = 'libraries with a newer version'
+    days[day] = {**now, **{k: v for k, v in measured(parts).items() if k == newer}}
 if not days:
     sys.exit('no day read: nothing was compared')
 
@@ -109,13 +139,30 @@ for n in names:
     (rose if now > then else fell).append(n)
     print(f"  {'UP  ' if now > then else 'down'} {n}: {then:,} to {now:,}")
 missing = [n for n in names if before and n in days[before] and n not in days[last]]
+if by_checker and before and before not in by_checker and last in by_checker:
+    missing = []
+    print(f"  {last} is the first day by each checker's own counts: only what has the same name is beside {before}'s, the code smells and the libraries")
+# a kind a checker found none of isn't in its file: gone to 0, not uncounted
+if before in by_checker and last in by_checker:
+    looked = {n.split(': ')[0] for n in days[last]}
+    fell += [n for n in missing if n.split(': ')[0] in looked]
+    for n in fell:
+        if n in missing:
+            print(f'  down {n}: {days[before][n]:,} to 0')
+    missing = [n for n in missing if n not in fell]
+    new = [n for n in days[last] if n not in days[before] and n.split(': ')[0] in {m.split(': ')[0] for m in days[before]}]
+    rose += new
+    for n in new:
+        print(f'  UP   {n}: 0 to {days[last][n]:,}')
 print(f'{len(rose)} rose, {len(fell)} fell' + (f'; not counted on {last}: ' + ', '.join(missing) if missing else ''))
 if write:
     head = ['Value', *order]
     body = [[n, *(f'{days[d][n]:,}' if n in days[d] else '' for d in order)] for n in names]
     text = ['# Every smell count and check value, day by day', '',
             'Made by `check-values.py` from each day\'s `runs.json` and the approved lists at the commit it read; not written by hand. '
-            'An empty cell is a value not counted that day. devalbo, 2026-12-24: "to make sure they don\'t go up and ideally go down".', '',
+            'An empty cell is a value not counted that day. devalbo, 2026-12-24: "to make sure they don\'t go up and ideally go down".'
+            + (f" Since {by_checker[0]}, each checker's own counts, as `pnpm counts:keep` keeps them in `historic/runs/` (slice-023h), "
+               'named `<checker>: <what>`; before it, by the words and the lists.' if by_checker else ''), '',
             '| ' + ' | '.join(head) + ' |', '| ' + ' | '.join(['---'] + ['--:'] * len(order)) + ' |',
             *('| ' + ' | '.join(r) + ' |' for r in body), '']
     open(os.path.join(here, 'check-values.md'), 'w').write('\n'.join(text))
