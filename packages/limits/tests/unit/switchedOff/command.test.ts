@@ -42,6 +42,7 @@ const runWithNoGit = (argv: readonly unknown[]) =>
 
 describe("switched-off-checks, over a repo", () => {
   it("reads each package's code and the root's, and each oxlint config of ours, at the root given", async () => {
+    // Arrange
     const roots: FolderPath[] = [];
     const asked: unknown[] = [];
     const hidden = "// @ts-ignore\n";
@@ -58,11 +59,15 @@ describe("switched-off-checks, over a repo", () => {
       "packages/a/src/oxlinted.json": "{}",
     };
     const configs = { ...CONFIGS, "packages/a/src/x/oxlint.json": {}, ".oxlintrc.smells.json": {} };
+
+    // Act
     const report = await switchedOffRun(
       ["/a/repo"],
       fakePortsAt(fakePorts(files), roots),
       configsOf(configs, asked),
     );
+
+    // Assert
     expect(report.lines.map((line) => line.split(": ", 2).join(": "))).toEqual([
       "✗ packages/a/bin/b.mjs:1: @ts-ignore",
       "✗ root.cts:1: @ts-ignore",
@@ -73,6 +78,7 @@ describe("switched-off-checks, over a repo", () => {
   });
 
   it("passes what's listed, a rule turned off in a config with it", async () => {
+    // Act, Assert
     expect(await run(REPO)).toEqual({
       exit: 0,
       counts: [{ of: "lint-rule-off no-eval", in: CONFIG, many: 1, needsApproval: true }],
@@ -111,10 +117,15 @@ describe("a row with nothing to match", () => {
   const files = { ...REPO, [LIST]: listText(ROW, { ...ROW, file: JSON_CONFIG }) };
 
   it("says its file isn't there, or that it is and has none, a JSON config's too", async () => {
+    // Act, Assert
     expect((await run(files)).lines[0]).toContain(
       `${JSON_CONFIG}: lint-rule-off no-eval: not there now`,
     );
+
+    // Act
     const there = await run({ ...files, [JSON_CONFIG]: "{}" }, { ...CONFIGS, [JSON_CONFIG]: {} });
+
+    // Assert
     expect(there.lines[0]).toContain(
       `${JSON_CONFIG}: lint-rule-off no-eval: none that needs a row now`,
     );
@@ -130,9 +141,16 @@ describe("a rule turned off in two places of one config", () => {
       .map((line) => line.split(": ", 1)[0]);
 
   it("is two, each at its own line, or both at the one that names it", async () => {
+    // Arrange
     const twice = 'const a = { "no-eval": "off" };\nconst b = { "no-eval": "off" };\n';
+
+    // Act, Assert
     expect(await said(twice)).toEqual([`✗ ${CONFIG}:1`, `✗ ${CONFIG}:2`]);
+
+    // Arrange
     const once = '\nconst off = { "no-eval": "off" };\nconst both = [off, off];\n';
+
+    // Act, Assert
     expect(await said(once)).toEqual([`✗ ${CONFIG}:2`, `✗ ${CONFIG}:2`]);
   });
 });
@@ -166,7 +184,10 @@ describe("switched-off-checks, where something can't be read", () => {
       "it turns no-eval off, and its text doesn't name it",
     ],
   ])("says %s, and never passes", async (_name, files, configs, words) => {
+    // Act
     const { exit, lines } = await run(files, configs);
+
+    // Assert
     expect(exit).toBe(2);
     expect(lines[0]).toContain(words);
     expect(lines.at(-1)).toContain("switched-off-checks ✗");
@@ -191,8 +212,11 @@ describe("the lint's categories", () => {
   });
 
   it("are held in the root's own config alone", async () => {
+    // Arrange
     const other = ".oxlintrc.smells.json";
     const configs = { ...CONFIGS, [other]: { categories: { pedantic: "off" } } };
+
+    // Act, Assert
     expect(await run({ ...REPO, [other]: "{}" }, configs)).toMatchObject({ exit: 0 });
   });
 });
@@ -209,10 +233,12 @@ describe("switched-off-checks, refused before it reads the code", () => {
     ],
     ["no config at the root", noConfig, `✗ ${CONFIG}: not there, and its categories are held`],
   ])("says %s", async (_name, files, line) => {
+    // Act, Assert
     expect(await run(files)).toEqual({ exit: 2, counts: [], lines: [line] });
   });
 
   it("says its usage when given more than a root, and when git can't list the files", async () => {
+    // Act, Assert
     expect(await runWithNoGit(["a", "b"])).toEqual({ exit: 2, counts: [], lines: [USAGE] });
     expect(await runWithNoGit([])).toEqual({
       exit: 2,
