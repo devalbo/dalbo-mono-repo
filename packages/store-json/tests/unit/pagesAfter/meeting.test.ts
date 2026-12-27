@@ -3,6 +3,7 @@ import {
   FIRST,
   isKnown,
   LATER,
+  meetAt,
   namesIn,
   NOTHING_UNDONE,
   placesOf,
@@ -42,7 +43,7 @@ describe("a write that meets another of its page at each of its file operations"
       for (const place of all) {
         const { storage, one, other } = await two([FIRST]);
         const begun: Promise<void>[] = [];
-        one.files.meetAt(place, () => {
+        meetAt(one.files, place, () => {
           begun.push(begin(other));
         });
 

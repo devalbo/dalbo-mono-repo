@@ -32,8 +32,9 @@ const both = async (): Promise<Both> => {
   return { storage, next, killed };
 };
 
+type Place = Parameters<Dalbo["files"]["stopAfter"]>[0];
 /** Each place a write can be stopped at: after none of its file operations, after one, and so to the last. */
-const stops = async (): Promise<readonly number[]> => {
+const stops = async (): Promise<readonly Place[]> => {
   const { killed } = await both();
   const before = killed.files.done.length;
   await killed.store.write(WRITE);

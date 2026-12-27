@@ -14,13 +14,14 @@ import {
   type MemoryFileOps,
   memoryFileOps,
 } from "../../shared-test/index.ts";
-import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
+import { type FileOps, type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
 import { MADE_UP, madeUp, pagesMade } from "#tests/helpers/madeUp.ts";
 import { type PagePath, pagePathSchema, type PagesOfRows } from "#src/pages/pagesOfRows.ts";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import type { JsonStore } from "#src/jsonStore.ts";
 import { readingAll } from "#src/jsonRead.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
+import { vi } from "vitest";
 
 /** Pages written once the store's lock has been let go (slice-033c, Design 13a), looked at by what's on the disk alone. */
 
@@ -117,6 +118,31 @@ export interface Places {
   readonly all: readonly Place[];
   readonly kept: readonly Place[];
 }
+
+type Given =
+  | Parameters<FileOps["read"]>
+  | Parameters<FileOps["append"]>
+  | Parameters<FileOps["cutTo"]>;
+
+/** `run` begun once, as the `place`th file operation from now is done, and not waited for. */
+export const meetAt = ({ ops, done }: MemoryFileOps, place: Place, run: () => void): void => {
+  const from = done.length;
+  const real = { ...ops };
+  const meeting =
+    <G extends Given, R>(does: (...given: G) => R) =>
+    (...given: G): R => {
+      const result = does(...given);
+      if (done.length - from === place) run();
+      return result;
+    };
+  vi.spyOn(ops, "read").mockImplementation(meeting(real.read));
+  vi.spyOn(ops, "append").mockImplementation(meeting(real.append));
+  vi.spyOn(ops, "writeWhole").mockImplementation(meeting(real.writeWhole));
+  vi.spyOn(ops, "cutTo").mockImplementation(meeting(real.cutTo));
+  vi.spyOn(ops, "remove").mockImplementation(meeting(real.remove));
+  vi.spyOn(ops, "list").mockImplementation(meeting(real.list));
+  vi.spyOn(ops, "sync").mockImplementation(meeting(real.sync));
+};
 
 /** Two dalbos open on a store. */
 export interface Two {

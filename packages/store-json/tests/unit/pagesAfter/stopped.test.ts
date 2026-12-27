@@ -4,6 +4,7 @@ import {
   isKnown,
   LATER,
   leftIn,
+  meetAt,
   namesIn,
   NOTHING_UNDONE,
   placesOf,
@@ -70,7 +71,7 @@ describe("what stops all of a write's pages, once its facts are kept", () => {
     // Arrange
     const { kept } = await placesOf([FIRST], [SECOND]);
     const { storage, one, other } = await two([FIRST]);
-    one.files.meetAt(Math.min(...kept) - 1, () => {
+    meetAt(one.files, Math.min(...kept) - 1, () => {
       vi.spyOn(storage.lock.port, "tryTake").mockResolvedValue(null);
     });
 
@@ -91,7 +92,7 @@ describe("what stops all of a write's pages, once its facts are kept", () => {
     const { storage, other } = await two([FIRST]);
     const stillCurrent = vi.fn<() => Promise<void>>().mockResolvedValue();
     const one = await storage.open(AGENT_A, { stillCurrent });
-    storage.last().meetAt(Math.min(...kept) - 1, () => {
+    meetAt(storage.last(), Math.min(...kept) - 1, () => {
       stillCurrent.mockRejectedValue(new Error("moved on"));
     });
 
