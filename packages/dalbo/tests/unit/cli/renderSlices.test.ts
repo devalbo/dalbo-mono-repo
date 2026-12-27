@@ -20,12 +20,13 @@ import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 const fact = sliceAddedFact();
 /** Words as they are, as on a pipe; and marked with their style, to see what's styled how. */
-const PLAIN: Paint = (_style, words) => words;
-const MARKED: Paint = (style, words) => shownWords(`<${style}>${words}</${style}>`);
+const plain: Paint = (_style, words) => words;
+const marked: Paint = (style, words) => shownWords(`<${style}>${words}</${style}>`);
 /** Messages said plainly; and marked with what they're said within. */
-const SAY: Say = (said) => shownWords(formatMessage(said, { quotes: false }));
-const SAY_MARKED: Say = (said, { within = null } = {}) => {
+const say: Say = (said) => shownWords(formatMessage(said, { quotes: false }));
+const sayMarked: Say = (said, options) => {
   const words = formatMessage(said, { quotes: false });
+  const within = options?.within ?? null;
   return shownWords(within === null ? words : `<${within}>${words}</${within}>`);
 };
 const ADDED = shownWords("slice-001 added");
@@ -38,7 +39,10 @@ const signed = (into: readonly HeldStore[], written: boolean) => ({
 
 describe("renderSigned", () => {
   it("says the stores it went to, each one for parity, and when they had it already (002a2)", () => {
+    // Arrange
     const short = idOf(fact, null).slice(0, 8);
+
+    // Act, Assert
     expect(renderSigned(ADDED, signed(["sqlite", "evolu"], true))).toBe(
       `dalbo: slice-001 added ${short} to sqlite and evolu`,
     );
@@ -55,7 +59,8 @@ describe("renderSigned", () => {
 
 describe("renderSlices", () => {
   it("names a slice that was only updated, never added, as not added", () => {
-    const view = {
+    // Arrange
+    const updated: SliceView = {
       slice: sliceIdSchema.parse("slice-005"),
       name: null,
       parent: null,
@@ -67,27 +72,27 @@ describe("renderSlices", () => {
       note: null,
       at: timestampSchema.parse("2026-12-05T23:00:00.000Z"),
       added: null,
-    } as const;
-    expect(renderSlices([view], PLAIN, SAY)).toBe("slice-005  building  -  (not added)");
+    };
+
+    // Act, Assert
+    expect(renderSlices([updated], plain, say)).toBe("slice-005  building  -  (not added)");
   });
 });
 
 const PLAN = planPathSchema.parse("docs/dalbo/plans/slice-003-start-it.md");
 
-/** slice-003, planned, started on `main` (or not, when `started` is false), its branch as `branch` says. */
-const view = (branch: SliceView["branch"], started = true): SliceView => ({
+/** slice-003, planned, started on `main`, its branch as `branch` says. */
+const view = (branch: SliceView["branch"]): SliceView => ({
   slice: sliceIdSchema.parse("slice-003"),
   name: sliceNameSchema.parse("start it"),
   parent: null,
   plan: PLAN,
-  started: started
-    ? {
-        branch: branchNameSchema.parse("slice-003-start-it"),
-        onto: branchNameSchema.parse("main"),
-        plan: { path: PLAN, blob: blobSchema.parse("4".repeat(40)) },
-        at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
-      }
-    : null,
+  started: {
+    branch: branchNameSchema.parse("slice-003-start-it"),
+    onto: branchNameSchema.parse("main"),
+    plan: { path: PLAN, blob: blobSchema.parse("4".repeat(40)) },
+    at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
+  },
   branch,
   state: "planned",
   owner: null,
@@ -105,27 +110,34 @@ describe("renderSlices: a started slice's branch", () => {
   const COMMIT = commitSchema.parse("1234567".repeat(5).padEnd(40, "0"));
 
   it("says nothing more when it's made, or when no start is given with it", () => {
-    expect(renderSlices([view({ kind: "made", changed: false })], PLAIN, SAY)).toBe(line);
-    expect(renderSlices([view({ kind: "not-made" }, false)], PLAIN, SAY)).toBe(line);
+    // Act, Assert
+    expect(renderSlices([view({ kind: "made", changed: false })], plain, say)).toBe(line);
+
+    // Arrange
+    const unstarted = { ...view({ kind: "not-made" }), started: null };
+
+    // Act, Assert
+    expect(renderSlices([unstarted], plain, say)).toBe(line);
   });
 
   it("names the branch, what was expected and found, and what to do, when it isn't as it should be", () => {
-    expect(renderSlices([view({ kind: "not-made" })], PLAIN, SAY)).toBe(
+    // Act, Assert
+    expect(renderSlices([view({ kind: "not-made" })], plain, say)).toBe(
       `${line}\n  started, but branch slice-003-start-it isn't made\n    run the git commands below`,
     );
-    expect(renderSlices([view({ kind: "no-commit" })], PLAIN, SAY)).toBe(
+    expect(renderSlices([view({ kind: "no-commit" })], plain, say)).toBe(
       `${line}\n  started, but branch slice-003-start-it has no commit of its own on main\n    switch to it and commit its plan docs/dalbo/plans/slice-003-start-it.md, as the git commands below do`,
     );
-    expect(renderSlices([view({ kind: "onto-missing" })], PLAIN, SAY)).toBe(
+    expect(renderSlices([view({ kind: "onto-missing" })], plain, say)).toBe(
       `${line}\n  started on main, but there's no branch main now, so the first commit on slice-003-start-it can't be told\n    bring main back`,
     );
     expect(
-      renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [FILE] })], PLAIN, SAY),
+      renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [FILE] })], plain, say),
     ).toBe(
       `${line}\n  started, but the first commit on slice-003-start-it (1234567) adds docs/dalbo/plans/other.md\n    not its plan docs/dalbo/plans/slice-003-start-it.md`,
     );
     expect(
-      renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [] })], PLAIN, SAY),
+      renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [] })], plain, say),
     ).toBe(
       `${line}\n  started, but the first commit on slice-003-start-it (1234567) adds nothing\n    not its plan docs/dalbo/plans/slice-003-start-it.md`,
     );
@@ -133,44 +145,61 @@ describe("renderSlices: a started slice's branch", () => {
 });
 
 /** Says messages wrapped to 40 columns, as a narrow terminal would. */
-const narrow: Say = (said, { initialWidth = 0, margin = 0 } = {}) =>
-  shownWords(formatMessage(said, { quotes: false, initialWidth, maxWidth: 40 - margin }));
+const narrow: Say = (said, options) => {
+  const initialWidth = options?.initialWidth ?? 0;
+  const maxWidth = 40 - (options?.margin ?? 0);
+  return shownWords(formatMessage(said, { quotes: false, initialWidth, maxWidth }));
+};
 
 describe("renderSlices: a plan changed, a slice merged", () => {
   const line = "slice-003  planned  -  start it  plan docs/dalbo/plans/slice-003-start-it.md";
 
   it("says a plan changed since its start as information, not trouble (Design 8)", () => {
-    expect(renderSlices([view({ kind: "made", changed: true })], MARKED, SAY_MARKED)).toBe(
+    // Act, Assert
+    expect(renderSlices([view({ kind: "made", changed: true })], marked, sayMarked)).toBe(
       "<id>slice-003</id>  <planned>planned</planned>  -  <free>start it</free>  plan docs/dalbo/plans/slice-003-start-it.md\n  plan changed since its start",
     );
   });
 
   it("says a slice merged into the branch it started on, and the state to set (Design 12)", () => {
-    expect(renderSlices([view({ kind: "merged" })], PLAIN, SAY)).toBe(
+    // Act, Assert
+    expect(renderSlices([view({ kind: "merged" })], plain, say)).toBe(
       `${line}\n  merged into main\n    set its state to landed-on-main: pnpm dalbo slice set slice-003 --state landed-on-main`,
     );
+
+    // Arrange
     const part = {
       ...view({ kind: "merged" }),
       slice: sliceIdSchema.parse("slice-003a"),
       parent: sliceIdSchema.parse("slice-003"),
     };
-    expect(renderSlices([part], PLAIN, SAY)).toContain(
+
+    // Act, Assert
+    expect(renderSlices([part], plain, say)).toContain(
       "\n      set its state to landed-on-parent: pnpm dalbo slice set slice-003a --state landed-on-parent",
     );
   });
+});
 
+describe("renderSlices: what to do, and what's wrong, as they're written", () => {
   it("puts slices' own --author in the command, and none when DALBO_AUTHOR named it (002a2, Design 2)", () => {
+    // Arrange
     const merged = view({ kind: "merged" });
-    expect(renderSlices([merged], PLAIN, SAY)).toMatch(/--state landed-on-main$/u);
-    expect(renderSlices([merged], PLAIN, SAY, shownWords(" --author cl-vk7"))).toMatch(
+
+    // Act, Assert
+    expect(renderSlices([merged], plain, say)).toMatch(/--state landed-on-main$/u);
+    expect(renderSlices([merged], plain, say, shownWords(" --author cl-vk7"))).toMatch(
       /--state landed-on-main --author cl-vk7$/u,
     );
   });
 
   it("wraps what's wrong under itself, never as what to do (Design 17)", () => {
-    const said = renderSlices([view({ kind: "not-made" })], PLAIN, narrow)
+    // Act
+    const said = renderSlices([view({ kind: "not-made" })], plain, narrow)
       .split("\n")
       .slice(1);
+
+    // Assert
     expect(said).toEqual([
       "  started, but branch",
       "      slice-003-start-it isn't made",
@@ -181,20 +210,23 @@ describe("renderSlices: a plan changed, a slice merged", () => {
 
 describe("renderSlices: styled", () => {
   it("styles the id, the state, people's words and what's wrong, and nothing else", () => {
+    // Arrange
     const noted = {
       ...view({ kind: "not-made" }),
       note: noteFreeTextSchema.parse("waiting on review"),
     };
-    expect(renderSlices([noted], MARKED, SAY_MARKED)).toBe(
-      [
-        "<id>slice-003</id>",
-        "<planned>planned</planned>",
-        "-",
-        "<free>start it</free>",
-        "plan docs/dalbo/plans/slice-003-start-it.md",
-        "note: <free>waiting on review</free>",
-      ].join("  ") +
-        "\n  <trouble>started, but branch slice-003-start-it isn't made</trouble>\n    <trouble>run the git commands below</trouble>",
+    const line = [
+      "<id>slice-003</id>",
+      "<planned>planned</planned>",
+      "-",
+      "<free>start it</free>",
+      "plan docs/dalbo/plans/slice-003-start-it.md",
+      "note: <free>waiting on review</free>",
+    ].join("  ");
+
+    // Act, Assert
+    expect(renderSlices([noted], marked, sayMarked)).toBe(
+      `${line}\n  <trouble>started, but branch slice-003-start-it isn't made</trouble>\n    <trouble>run the git commands below</trouble>`,
     );
   });
 });
