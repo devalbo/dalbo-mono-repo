@@ -42,3 +42,14 @@ export const tagsOfFeatures = (folder: string, parse: ParseGherkin) =>
     readIn(folder, ["**/*.feature"], (file, text) => taggedInFeature(file, text, parse)),
     testRunOf(),
   );
+
+/**
+ * The tags of a package's own features, `tests/features/`, that its run hasn't already: for a run with both, since Vitest takes a
+ * tag once (slice-023h).
+ */
+export const featureTagsBeside = (root: Parameters<typeof join>[0], parse: ParseGherkin) => {
+  const had = new Set(tagsOfPackage(root).map(({ name }) => name));
+  return tagsOfFeatures(join(root, "tests", "features"), parse).filter(
+    ({ name }) => !had.has(name),
+  );
+};

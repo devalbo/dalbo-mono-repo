@@ -75,8 +75,9 @@ describe("the list of checkers", () => {
 describe("the programs that print a checker's result", () => {
   it("are each in the list", () => {
     // Arrange
-    const programs = globSync("packages/*/{bin,tests}/**/*.ts", { cwd: ROOT }).filter((file) =>
-      textAt(file).includes('from "dalbo-brands/print-report"'),
+    const programs = globSync("packages/*/{bin,tests}/**/*.ts", { cwd: ROOT }).filter(
+      (file) =>
+        !file.endsWith(".test.ts") && textAt(file).includes('from "dalbo-brands/print-report"'),
     );
     // The scan's own is loaded by the file its command names (slice-031c).
     const loaded = "packages/dalbo/bin/run/scrubCheck.ts";

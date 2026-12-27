@@ -10,6 +10,7 @@
   "tests": [
     { "folder": "tests/unit", "by": "coverage" },
     { "folder": "tests/integration", "by": "integration" },
+    { "folder": "tests/features", "by": "integration" },
     { "folder": "tests/property", "by": "property" },
     { "folder": "tests/seams", "by": "seams" }
   ],

@@ -42,6 +42,10 @@ describe("code-smells over its fixture", () => {
         "✗ code-smells.approved.json allows packages/p src: cast 1, and there's none: take its row out",
         "code-smells ✗: 2 past, 1 under, 0 listed twice, of 3 smells",
       ],
+      counts: [
+        { of: "let", in: "packages/p/src/twice.ts", many: 1, needsApproval: true },
+        { of: "unknown", in: "packages/p/src/twice.ts", many: 2, needsApproval: true },
+      ],
     });
   });
 });

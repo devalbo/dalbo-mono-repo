@@ -16,24 +16,31 @@ import type { Checker } from "#src/checkers/checkers.ts";
 
 export const REPO = realpathSync(join(import.meta.dirname, "..", "..", "..", ".."));
 
-/** Lists the files there are, by their globs where it's given any; says one commit, whose message has a body; and nothing changed. */
+/** The commit the stand-in git says is checked out. */
+export const HEAD = "a".repeat(40);
+/**
+ * Lists the files there are, by their globs where it's given any; says one commit, whose message has a body; and nothing changed. By
+ * `STAND_IN_GIT` it says a file is `changed`, or `can't list`.
+ */
 const GIT = `#!/usr/bin/env node
 const { readdirSync } = require("node:fs");
 const { join, matchesGlob, relative } = require("node:path");
 const args = process.argv.slice(2);
 const said = {
-  "rev-parse HEAD": "${"a".repeat(40)}\\n",
+  "rev-parse HEAD": "${HEAD}\\n",
   "rev-parse --is-shallow-repository": "false\\n",
-  "rev-parse --verify --quiet HEAD^{commit}": "${"a".repeat(40)}\\n",
+  "rev-parse --verify --quiet HEAD^{commit}": "${HEAD}\\n",
   "rev-parse --verify --quiet refs/heads/main^{commit}": "${"b".repeat(40)}\\n",
 };
 const globs = args.filter((word) => word.startsWith(":(glob)")).map((word) => word.slice(7));
 const under = (folder) => readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
   entry.isDirectory() ? under(join(folder, entry.name)) : entry.isFile() ? [relative(".", join(folder, entry.name))] : []);
 const files = () => under(".").filter((path) => globs.length === 0 || globs.some((glob) => matchesGlob(path, glob)));
-if (args[0] === "ls-files") process.stdout.write(files().map((path) => path + "\\0").join(""));
-else if (args[0] === "status") process.stdout.write("");
-else if (args.includes("log")) process.stdout.write("${"a".repeat(40)}\\na subject\\n\\nand a body\\0");
+const how = process.env.STAND_IN_GIT;
+if (args[0] === "ls-files" && how === "can't list") process.exit(128);
+else if (args[0] === "ls-files") process.stdout.write(files().map((path) => path + "\\0").join(""));
+else if (args[0] === "status") process.stdout.write(how === "changed" ? " M packages/one/src/one.ts\\n" : "");
+else if (args.includes("log")) process.stdout.write("${HEAD}\\na subject\\n\\nand a body\\0");
 else if (said[args.join(" ")] !== undefined) process.stdout.write(said[args.join(" ")]);
 else { process.stderr.write("the stand-in git wasn't told of: " + args.join(" ")); process.exit(128); }
 `;
@@ -94,9 +101,16 @@ export interface SmallRepo {
   readonly git: ReturnType<typeof join>;
 }
 
-const write = (path: ReturnType<typeof join>, text: ShownWords) => {
+export const write = (path: ReturnType<typeof join>, text: ShownWords) => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
+};
+
+/** The stand-in git, put in a folder to be first on the PATH. */
+export const gitIn = (folder: ReturnType<typeof join>) => {
+  write(join(folder, "git"), shownWords(GIT));
+  chmodSync(join(folder, "git"), 0o755);
+  write(join(folder, "package.json"), shownWords('{ "type": "commonjs" }'));
 };
 
 export const smallRepo = (): SmallRepo => {
@@ -112,9 +126,7 @@ export const smallRepo = (): SmallRepo => {
     );
   copyFileSync(join(REPO, "knip.jsonc"), join(root, "knip.jsonc"));
   symlinkSync(join(REPO, "node_modules"), join(root, "node_modules"));
-  write(join(git, "git"), shownWords(GIT));
-  chmodSync(join(git, "git"), 0o755);
-  write(join(git, "package.json"), shownWords('{ "type": "commonjs" }'));
+  gitIn(git);
   return { root, git };
 };
 

@@ -81,7 +81,7 @@ export { tagFaults } from "./tags/faults.ts";
 export { testRunOf } from "./tags/forVitest.ts";
 export { taggedInFeature } from "./tags/inFeature.ts";
 export { taggedInTypeScript } from "./tags/inTypeScript.ts";
-export { tagsOfFeatures } from "./tags/ofRun.ts";
+export { featureTagsBeside, tagsOfFeatures } from "./tags/ofRun.ts";
 export { featureTags } from "./tags/plugin.ts";
 export { tagsReport } from "./tags/report.ts";
 export { tagOf } from "./tags/tagOf.ts";

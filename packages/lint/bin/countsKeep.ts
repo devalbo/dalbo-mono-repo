@@ -1,0 +1,70 @@
+import { execFile, spawnSync } from "node:child_process";
+import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { checkExitSchema, shownWords } from "dalbo-brands";
+import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
+import { z } from "zod";
+import { type Checker, CHECKERS } from "#src/checkers/checkers.ts";
+import { keepRun, type Ran } from "#src/counts/keepCommand.ts";
+
+/** `pnpm counts:keep <folder>` (src/counts/keepCommand.ts), run in the repo whose commit it is. */
+
+const ROOT = process.cwd();
+const FOLDER = resolve(process.argv[2] ?? ".");
+const textAt = (path: ReturnType<typeof join>): FileText | null =>
+  existsSync(path) ? fileTextSchema.parse(readFileSync(path, "utf8")) : null;
+const readText = (file: FilePath) => textAt(join(ROOT, file));
+
+/** The folder `tests-kept` keeps its own records in: here only its counts are wanted, so it's one of its own. */
+const ownFolder = () => mkdtempSync(join(tmpdir(), "dalbo-counts-"));
+const wordsFor = ({ root }: Checker) =>
+  root === "cwd" ? [] : [...(root === "word-after-its-folder" ? [ownFolder()] : []), ROOT];
+
+const run = (checker: Checker) =>
+  new Promise<Ran>((done) => {
+    execFile(
+      process.execPath,
+      [join(ROOT, checker.program), ...checker.args, ...wordsFor(checker), "--json"],
+      { cwd: ROOT, encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY },
+      (error, stdout, stderr) => {
+        const exit = checkExitSchema
+          .nullable()
+          .catch(null)
+          .parse(error === null ? 0 : error.code);
+        done({ exit, stdout: fileTextSchema.parse(stdout), stderr: fileTextSchema.parse(stderr) });
+      },
+    );
+  });
+
+const manifestSchema = z.looseObject({ name: z.string() });
+const fileOf = (commit: FilePath, checker: Checker["checker"]) =>
+  join(FOLDER, commit, `${checker}.json`);
+
+const { exit, lines } = await keepRun(process.argv.slice(2), CHECKERS, {
+  head: () => {
+    const { status, stdout } = spawnSync("git", ["rev-parse", "HEAD"], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    return status === 0 ? shownWords(stdout) : null;
+  },
+  isHere: ({ program }) => existsSync(join(ROOT, program)),
+  run,
+  kept: (commit, checker) => textAt(fileOf(filePathSchema.parse(commit), checker)),
+  keep: ({ commit, checker }, text) => {
+    const file = fileOf(filePathSchema.parse(commit), checker);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text, { flag: "wx" });
+  },
+  readText,
+  packages: () =>
+    globSync("packages/*/package.json", { cwd: ROOT }).map((path) => ({
+      folder: filePathSchema.parse(dirname(path)),
+      name: shownWords(
+        manifestSchema.parse(JSON.parse(readFileSync(join(ROOT, path), "utf8"))).name,
+      ),
+    })),
+});
+process.stdout.write(`${lines.join("\n")}\n`);
+process.exitCode = exit;
