@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type ChangedPath, fileTextSchema } from "../../src/quick/quick.contract.ts";
+import { ONLY_LISTS } from "#src/pool/loadedFor.ts";
+import { type ChangedPath, fileTextSchema } from "#src/quick/quick.contract.ts";
 
 const argumentSchema = defaultBranded("ProgramArgument", z.string()).schema();
 type Argument = Inferred<typeof argumentSchema>;
@@ -21,7 +22,7 @@ export const ran = (
   cwd: ChangedPath,
   command: "git" | "moon" | "node" | "vitest",
   args: readonly Argument[],
-  env: Readonly<Partial<Record<"DALBO_TEST_RUN", "daily">>> = {},
+  env: Readonly<{ DALBO_TEST_RUN?: "daily"; [ONLY_LISTS]?: "1" }> = {},
 ) =>
   new Promise<Ended>((resolve) => {
     const child = spawn(command, args, { cwd, env: { ...process.env, NO_COLOR: "1", ...env } });

@@ -1,5 +1,6 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
+import { writtenTagSchema } from "#src/tags/tags.contract.ts";
 import { DAILY_KINDS, type KindName } from "./kinds.ts";
 
 /** Every test there is, by its kind, from the JSON reports of runs that skipped every body (slice-031e). */
@@ -19,6 +20,7 @@ export const listedReportSchema = z.object({
         z.object({
           fullName: defaultBranded("ReportedTest", z.string()).schema(),
           status: statusSchema,
+          tags: z.array(writtenTagSchema).default([]),
         }),
       ),
     }),
