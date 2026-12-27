@@ -156,6 +156,17 @@ describe("the pair a test names", () => {
     expect(said).toEqual([`${PAIRS}:2 TAG_SAID_TWICE joins:code+git ${PAIRS}:1`]);
   });
 
+  it("is asked of a file whose tests go by another name, and not of one that has none to run", () => {
+    // Arrange
+    const text = `import { it as check } from "vitest";\ncheck("a", () => {});\n`;
+
+    // Act
+    const said = faultsIn({ [PAIRS]: text, "packages/a/tests/integration/pairs/rows.ts": text });
+
+    // Assert
+    expect(said).toEqual([`${PAIRS}:1 PAIR_NOT_NAMED -`]);
+  });
+
   it("written wrong is said so, and the test isn't said to name none", () => {
     // Act
     const said = faultsIn({ [PAIRS]: test("joins:its-fake+code") });

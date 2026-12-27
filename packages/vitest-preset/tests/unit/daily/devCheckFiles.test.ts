@@ -68,14 +68,18 @@ describe("a step `quick` takes that's no check (slice-047g)", () => {
     expect(said).toEqual([]);
   });
 
-  it("runs where moon's files have it, so not in a package that leaves it out", () => {
+  // dev-checks.json has it no longer, so a package that leaves it out is found here: its users' tests would wait for nothing.
+  it("runs in every package but the three no other's unit tests wait for", () => {
     // Act
     const names = stepPlacesIn(OURS, CONTRACT);
 
     // Assert
-    expect(names).toEqual(expect.arrayContaining(["brands", "facts"]));
-    for (const without of ["dalbo", "store-tests", "vitest-preset"])
-      expect(names).not.toContain(without);
+    const all = Object.keys(OURS).flatMap(
+      (file) => /^packages\/(.+)\/moon\.yml$/u.exec(file)?.[1] ?? [],
+    );
+    const without = all.filter((name) => !names.some((one) => String(one) === name));
+    expect(without.toSorted()).toEqual(["dalbo", "store-tests", "vitest-preset"]);
+    expect(names.length).toBeGreaterThan(5);
   });
 });
 

@@ -122,19 +122,26 @@ const faultOf = (
     : null;
 };
 
-/** Each test of a pair that names none, by itself or by what it's under. */
-const pairNotNamed = (file: TestFile, carriers: readonly Carrying[]): readonly TagFault[] =>
-  isOfAPair(file)
-    ? carriers
-        .filter(({ on, above, tags }) =>
-          on === "test"
-            ? ![...above.flatMap((one) => one.tags), ...tags].some(
+/**
+ * Each test of a pair that names none, by itself or by what it's under. A file of them with no test read at all is one too, at its
+ * first line: its tests go by a name this doesn't know, as `import { it as check }` gives them.
+ */
+const pairNotNamed = (file: TestFile, carriers: readonly Carrying[]): readonly TagFault[] => {
+  if (!isOfAPair(file)) return [];
+  const tests = carriers.filter(({ on }) => on === "test");
+  const lines =
+    tests.length === 0 && file.endsWith(".test.ts")
+      ? [lineNumberSchema.parse(1)]
+      : tests
+          .filter(
+            ({ above, tags }) =>
+              ![...above.flatMap((one) => one.tags), ...tags].some(
                 ({ tag }) => cut(tag).group === "joins",
-              )
-            : false,
-        )
-        .map(({ line }) => ({ code: "PAIR_NOT_NAMED", file, line, tag: null, also: null }))
-    : [];
+              ),
+          )
+          .map(({ line }) => line);
+  return lines.map((line) => ({ code: "PAIR_NOT_NAMED", file, line, tag: null, also: null }));
+};
 
 export const tagFaults: TagFaults = (files, commands, retired) => {
   const firstWith = idsMet();
