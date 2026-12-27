@@ -13,7 +13,9 @@ const MOON = globSync(["moon.yml", ".moon/tasks/*.yml", "packages/*/moon.yml"], 
   .toSorted()
   .map((file) => textAt(file));
 
-/** Each task under `tasks:`, by its name, with what it runs: all that's written of it before its inputs. */
+/** What's a task's and isn't run: its key, and each line further in, wherever among the rest it's written. */
+const NOT_RUN = /^ {4}(?:inputs|options|deps|env):.*\n(?: {5,}.*\n|\n)*/gmu;
+/** Each task under `tasks:`, by its name, with what it runs. */
 const tasksIn = (moon: readonly ShownWords[]) =>
   moon.flatMap((text) =>
     (text.split(/^tasks:$/mu)[1] ?? "")
@@ -21,7 +23,7 @@ const tasksIn = (moon: readonly ShownWords[]) =>
       .slice(1)
       .map((body) => ({
         task: shownWords(body.slice(0, body.indexOf(":"))),
-        runs: shownWords(body.replace(/^ {4}(?:inputs|options|deps):[^]*/mu, "")),
+        runs: shownWords(body.replaceAll(NOT_RUN, "")),
       })),
   );
 
@@ -45,15 +47,18 @@ describe("the list of checkers", () => {
 
   it("is told of one that isn't in it, however it's run", () => {
     // Arrange
-    const planted = ['args: ["packages/lint/bin/new.ts"]', 'script: "node ../lint/bin/new.ts"'].map(
-      (runs, at) => shownWords(`tasks:\n  new-${String(at)}:\n    ${runs}\n    inputs: []\n`),
-    );
+    const planted = [
+      'args: ["packages/lint/bin/new.ts"]\n    inputs: []',
+      'script: "node ../lint/bin/new.ts"',
+      "args:\n      - packages/lint/bin/new.ts",
+      'inputs:\n      [\n        "/a",\n      ]\n    args: ["packages/lint/bin/new.ts"]',
+    ].map((runs, at) => shownWords(`tasks:\n  new-${String(at)}:\n    ${runs}\n`));
 
     // Act
     const missed = notListed(planted);
 
     // Assert
-    expect(missed).toStrictEqual(["new-0", "new-1"]);
+    expect(missed).toStrictEqual(["new-0", "new-1", "new-2", "new-3"]);
   });
 
   it.each(CHECKERS.filter(({ task }) => task !== null))(

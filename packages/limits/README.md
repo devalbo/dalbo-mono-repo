@@ -9,6 +9,8 @@ tooling's folder-sizes and limits-approved checks at `7ce6e0d`, cut to the three
 | `functionLines` | 50   | the lint, `max-lines-per-function`                            |
 | `folderEntries` | 12   | folder-sizes, `pnpm check`'s `sizes` task, a ratchet (below)  |
 
+**Each check here takes `--json`** (slice-023h), and prints what it counted as every checker of ours does: `packages/lint/README.md`.
+
 A package may set its own value for a limit in its `package.json`, with why:
 
 ```json

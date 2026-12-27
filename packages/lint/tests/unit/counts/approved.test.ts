@@ -174,9 +174,19 @@ describe("a count that's in no package", () => {
 describe("a checker with no list", () => {
   it("has nothing to disagree with", () => {
     // Act
-    const wrong = against({ counts: [count("eslint/max-params", "packages/one", 4)] }, null);
+    const wrong = against({ counts: [count("eslint/max-params", "packages/one", 4, false)] }, null);
 
     // Assert
     expect(wrong).toStrictEqual([]);
+  });
+
+  it("is refused where what it counts needs approval, so a new one's list can't go unread", () => {
+    // Act
+    const wrong = against({ counts: [count("new", "packages/one", 4)] }, null);
+
+    // Assert
+    expect(wrong).toStrictEqual([
+      "new in packages/one needs approval, and no list of lint-dailies's is known here",
+    ]);
   });
 });

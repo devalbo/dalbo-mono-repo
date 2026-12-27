@@ -189,14 +189,21 @@ const sidesOf = (found: readonly Count[], rows: readonly Row[]) => {
 
 const listText = z.string().transform((text) => z.json().parse(JSON.parse(text)));
 
-/** Where a passed result and its checker's list disagree, naming the row and both sides; none where it has no list. */
+/** Where a passed result and its checker's list disagree, naming the row and both sides; where it has no list, what needs a row of one. */
 export const disagreements = (
   result: Pick<CheckResult, "checker" | "counts">,
   readText: (file: FilePath) => FileText | null,
   packages: readonly PackageKnown[],
 ): readonly ShownWords[] => {
   const held = LISTS.find(({ checker }) => checker === result.checker);
-  if (held === undefined) return [];
+  if (held === undefined)
+    return result.counts
+      .filter(({ needsApproval }) => needsApproval)
+      .map((count) =>
+        shownWords(
+          `${count.of} in ${count.in} needs approval, and no list of ${result.checker}'s is known here`,
+        ),
+      );
   const { file, rows, rowOf } = held;
   const text = readText(file);
   // Two of them may not be there, and allow nothing then.
