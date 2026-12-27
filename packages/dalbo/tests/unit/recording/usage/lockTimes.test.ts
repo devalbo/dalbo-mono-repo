@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { timingOn } from "../../../../src/adapters/timings.ts";
 import { type DurationMs, durationMsSchema, isKnown } from "dalbo-facts";
 import { LOCK_MEASURES } from "../../../../src/recording/usage/lockTimings.contract.ts";
@@ -7,7 +8,7 @@ import { takenLocks } from "dalbo-facts/shared-test";
 
 /** A run's waits and holds, gathered (slice-033a). */
 
-const ms = (n: number): DurationMs => durationMsSchema.parse(n);
+const ms = (n: z.input<typeof durationMsSchema>): DurationMs => durationMsSchema.parse(n);
 
 describe("a run's lock times, gathered", () => {
   it("adds the waits up and keeps the longest hold (case 11)", () => {

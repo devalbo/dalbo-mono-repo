@@ -3,11 +3,12 @@ import { join } from "node:path";
 import { STORE_FILES, storeFolderSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { nodeLock, nodePagesLock } from "#src/nodeLock.ts";
 
 /** The store folder's lock, one try at a time; the wait for it is `holdLock`'s, tested where that is. */
 
-const folderOf = (raw: string) => storeFolderSchema.parse(raw);
+const folderOf = (raw: z.input<typeof storeFolderSchema>) => storeFolderSchema.parse(raw);
 
 describe("the store folder's lock, on Node", () => {
   it("is had by one at a time, and had again once let go", async () => {

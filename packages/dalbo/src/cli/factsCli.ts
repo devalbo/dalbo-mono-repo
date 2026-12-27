@@ -94,7 +94,7 @@ const printImported = (
   const rows = countWords(counts);
   const whose = authors.length === 0 ? "no one's" : authors.join(", ");
   ctx.print(shownWords(`dalbo: imported ${rows} into ${into}, as ${kind}, for ${whose}`));
-  sayRewritten(ctx, ids);
+  sayRewritten(ctx, { ids });
   const as = ids.size === 0 ? "the zip" : "the zip's rows rewritten";
   ctx.print(shownWords(`dalbo: checked: the store exports as ${as}`));
   if (json !== null) {
@@ -136,7 +136,7 @@ export const FACTS_MIGRATE = recorded(
   async (ctx, asked, cwd) => {
     const args = writeOf(asked);
     return settle(ctx, await migrate(ctx, cwd, args, asked.reviewed ?? null), (said) =>
-      printMigrated(ctx, said, asMeOf(args.author)),
+      printMigrated(ctx, said, shownWords(asMeOf(args.author))),
     );
   },
 );

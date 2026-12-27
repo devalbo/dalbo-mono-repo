@@ -175,8 +175,12 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step   | Commit     | Verified by | Came back                                                                                                                                                                                                                                |
+| ------ | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2 to 6 | `919cfbc5` | cl-rv1      | each package's unit tests with coverage, the property tests, the pairs and `packages/store-tests` pass; dalbo's 284 integration tests pass; of its scenarios 837 pass and two fail, LOCKS-01 and LOCKS-03, whose words are changed since |
+| 5      | `8ca67675` | cl-rv1      | `usage.feature` and `store-read-only.feature` pass, 33; thirteen faults planted, each noticed                                                                                                                                            |
+| 1, 6   | `8ca67675` | cl-rv1      | STRESS-06 on SQLite: 20 tries, none failed, the longest wait 554 ms and hold 263 ms. On the three stores all 20 failed: the case's own look at the pages named a relay, which `pages render` doesn't take                                |
+| 1, 6   | `42025c72` | cl-rv1      | that mended, and nothing of dalbo's: STRESS-06 on the three stores, 20 tries, none failed, the longest wait 4,172 ms and hold 3,419 ms, at a load of 39 to 138                                                                           |
 
 ## What went differently from the plan, and why
 
@@ -194,6 +198,9 @@ Of the plan:
 - **The two tests of C21 are kept,** since what they hold is still so.
 - **Not asked for, and in it:** `commands/store/` had come to its 12 files, so `migrating/` and `importing/` have what `migrate.ts` and `import.ts` did; `signed/checkedWrites.ts` is out of `signedCommand.ts`; `store-json/src/pages/storePages.ts` is out of `jsonStore.ts`.
 - **`import/no-cycle` came to none,** and is an error now, in `atNone.ts`.
+
+- **Every file on the plain types' list that this edits has none now,** and its row is off (devalbo, 2026-12-24).
+- **A stress case says what was wrong with each try that failed,** and not with the first alone: of STRESS-06's 20 that failed, 19 went unprinted (cl-ops1/888).
 
 **Scenarios whose words changed:** ALL-34a names the file it couldn't write, now in `pages-to-write/`; LOCKS-01 and LOCKS-03 name the pages' lock beside the folder's. The step that reads a timing takes `×2` after its name, since a write has the folder's lock twice.
 

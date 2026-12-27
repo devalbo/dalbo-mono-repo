@@ -1,6 +1,6 @@
 import { merge, object, withDefault } from "@optique/core";
 import { message } from "@optique/core/message";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { flagOf, nameOf, optionAsOf, optionOf } from "../../catalog/parsers.ts";
 import { optionNamed } from "../../catalog/said.ts";
 import { PASSED, refuse } from "../../cli/args.ts";
@@ -23,43 +23,48 @@ import { responseSaid } from "./owedCli.ts";
  * it writes nothing and is no look.
  */
 
-type Named = { readonly writer: string; readonly number: number };
-const named = ({ writer, number }: Named): string => `${writer}/${String(number)}`;
+/** A message by its writer and number, as each it relates to is named. */
+type Named = Pick<MessagePage["supersededBy"][number], "writer" | "number">;
+const named = ({ writer, number }: Named): ShownWords => shownWords(`${writer}/${String(number)}`);
 
 /** What follows a message's first line (answer 3): `(request)`, then supersedes, both ways. */
-const notes = (page: MessagePage, request: boolean): string =>
-  [
-    ...(request ? ["(request)"] : []),
-    ...page.relations
-      .filter(({ relation }) => relation === "supersedes")
-      .map((one) => `(supersedes ${named(one)})`),
-    ...(page.supersededBy.length === 0
-      ? []
-      : [`(superseded by ${page.supersededBy.map((one) => named(one)).join(", ")})`]),
-  ]
-    .map((note) => `  ${note}`)
-    .join("");
+const notes = (page: MessagePage, request: boolean): ShownWords =>
+  shownWords(
+    [
+      ...(request ? ["(request)"] : []),
+      ...page.relations
+        .filter(({ relation }) => relation === "supersedes")
+        .map((one) => `(supersedes ${named(one)})`),
+      ...(page.supersededBy.length === 0
+        ? []
+        : [`(superseded by ${page.supersededBy.map((one) => named(one)).join(", ")})`]),
+    ]
+      .map((note) => `  ${note}`)
+      .join(""),
+  );
 
 /** An agent it's to, its line (answers 4 and 17): seen or not, its response, what answered it. */
-const agentLine = (line: MessagePage["agents"][number]): string => {
+const agentLine = (line: MessagePage["agents"][number]): ShownWords => {
   const seen = line.seen === null ? "not seen" : `seen ${timeSaid(line.seen)} UTC`;
   const answers =
     line.answeredBy.length === 0
       ? ""
       : `; answered by ${line.answeredBy.map((one) => named(one)).join(", ")}`;
-  return `    ${line.agent.agent}: ${seen}${responseSaid(line.response)}${answers}`;
+  return shownWords(`    ${line.agent.agent}: ${seen}${responseSaid(line.response)}${answers}`);
 };
 
 /** A message: its header line, then a line for each agent it's to, in the header's order. */
-const messageSaid = ({ page, request }: Listed[number]): string => {
+const messageSaid = ({ page, request }: Listed[number]): ShownWords => {
   const to = page.to.length === 0 ? "nobody" : page.to.map(({ agent }) => agent).join(", ");
   const header = `  ${named({ writer: page.writer.agent, number: page.number })} → ${to} @ ${timeSaid(page.at)} UTC: ${page.firstLine}${notes(page, request)}`;
-  return [header, ...page.agents.map((line) => agentLine(line))].join("\n");
+  return shownWords([header, ...page.agents.map((line) => agentLine(line))].join("\n"));
 };
 
 /** What `sliks` shows: each message kept, or `no messages`. */
-export const listShown = (messages: Listed): string =>
-  messages.length === 0 ? "no messages" : messages.map((one) => messageSaid(one)).join("\n");
+export const listShown = (messages: Listed): ShownWords =>
+  shownWords(
+    messages.length === 0 ? "no messages" : messages.map((one) => messageSaid(one)).join("\n"),
+  );
 
 const AGENT = agentSchema.parse("cl-vk7");
 
@@ -99,6 +104,6 @@ export const LIST = recorded(nameOf("sliks"), listWords, async (ctx, asked, cwd)
     return imported.success ? succeeded(listed(imported.data, filter)) : imported;
   });
   if (!read.success) return refuse(ctx, read.error);
-  ctx.print(shownWords(listShown(read.data)));
+  ctx.print(listShown(read.data));
   return PASSED;
 });

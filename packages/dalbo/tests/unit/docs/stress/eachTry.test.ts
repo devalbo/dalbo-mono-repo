@@ -71,6 +71,7 @@ describe("a case's tries", () => {
 const STRESS_01 = stressIdSchema.parse("STRESS-01");
 const ON_ALL = stressProjectSchema.parse("stress-on-all-together");
 const ON_EVOLU = stressProjectSchema.parse("stress-on-evolu-store");
+const allButTheSecond = (seed: Seed) => (seed === 2 ? RIGHT : failed());
 describe("what a case prints", () => {
   it("is nothing where no try failed", async () => {
     const outcome = await trying(3, 1, () => RIGHT);
@@ -92,7 +93,7 @@ describe("what a case prints", () => {
 
   it("is each other failed try's faults too, by its seed, so none hides behind the first", async () => {
     // Arrange
-    const outcome = await trying(5, 1, (seed) => (seed === 2 ? RIGHT : failed()));
+    const outcome = await trying(5, 1, allButTheSecond);
 
     // Act
     const said = saidOf(STRESS_01, "evolu", ON_EVOLU, outcome);
