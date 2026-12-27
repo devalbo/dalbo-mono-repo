@@ -24,9 +24,12 @@ A find that hasn't been judged yet is seen and counted, and stops nobody.
 
 ## Done when
 
-- [ ] A new `Given`, `When` or `Then`, an `expect` in one, or a message given to `expect`, passes `pnpm check`, and the bucket goes up, by each rule that counts it: a `Given` is two.
-- [ ] Whatever else those four rules find fails as it does today: a function of ours called with a capital, for one. No folder is let off.
-- [ ] `pnpm counts:for-later` says what's in the bucket: how many, by which rule, in which files, and why.
+- [x] A new `Given`, `When` or `Then`, an `expect` in one, or a message given to `expect`, passes `pnpm check`, and the bucket goes up, by each rule that counts it: a `Given` is two.
+      _Shown by:_ a `Given` added by hand to `packages/dalbo/tests/integration/steps/steps.ts`: `lint-counts` passed, and the bucket was two more.
+- [x] Whatever else those four rules find fails as it does today: a function of ours called with a capital, for one. No folder is let off.
+      _Shown by:_ in the same file by hand, `Make()` failed, with a `Given` on its line one was held and one for later; and three arguments to `expect` failed.
+- [x] `pnpm counts:for-later` says what's in the bucket: how many, by which rule, in which files, and why.
+      _Shown by:_ the command run here: 1,063, by the four rules, each with its why and its files; `--of` with each line.
 - [ ] Each day's and each landing's history has it, by name.
 - [ ] Nothing is in it that a list doesn't name, with devalbo's words.
 
@@ -95,14 +98,22 @@ The four rules alone over 1,495 files of `packages/` at `6c08355d`, with and wit
 
 ## Timings
 
-Asked for: `lint-counts` before and after, once. More than 2 s added is too slow.
+Asked for: `lint-counts` before and after, once. More than 2 s added is too slow. **Before 3.7 s, after 4.7 s.**
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit     | Verified by | Came back                                                                                                                                                                                                                                                  |
+| ---- | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `37802097` | cl-vk7      | `lint-counts` 10,583 held and 1,063 for later; the other static checks pass; of the unit tests 1,092 passed and one failed, which said a find without where it is in its file, mended since. The right code, then nine edits by hand, each as it should be |
 
 ## What went differently from the plan, and why
+
+- **The second run is one a rule, each over the files the first found it in,** and not one of all four. oxlint reads a config's patterns of files from where the config is, and this one is in a folder of its own, so it has none. A run that reads a file fewer than it was given, or hasn't the rule on, throws: what it missed would be counted for later.
+- **The two lists call it `forLater`,** as the command does: `measured.forLater` in one, `forLater` in the other (cl-rv1/751). A rule named there twice is refused.
+- **The list is compared with the code's own,** `bucket/bucketed.ts`, as the rest of `measured` is. So the second run is made from the code, and a list that says otherwise fails.
+- **`--of` a rule with nothing for later says so and ends 0;** a name that's no rule and no smell ends 2, with the usage.
+- **`lintRatchet/looked.ts` is new,** what the lint finds held apart from what's for later, since the command needs it as the check does.
+- **`commands.md` has no row for it:** that catalog is dalbo's own commands, and no other `pnpm` one is in it. `AGENTS.md` and the package's README have it.
 
 ## Closeout
 
