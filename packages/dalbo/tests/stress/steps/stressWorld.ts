@@ -79,6 +79,11 @@ export class StressCase extends QuickPickleWorld {
     return WITH_EVOLU.has(this.set);
   }
 
+  /** Pages are the JSON store's alone. */
+  get hasPages(): boolean {
+    return WITH_JSON.has(this.set);
+  }
+
   /** The store every try is a copy of. */
   get from(): FilePath {
     if (this.startedFrom === null) throw new Error("the case has no store yet");

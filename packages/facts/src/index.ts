@@ -5,6 +5,7 @@
 export { type AlarmClock, type Clock, realClock } from "./basics/clock.ts";
 export { type EnumLiteral } from "./basics/enumLiteral.ts";
 export {
+  type FolderLock,
   type HeldLock,
   heldLockSchema,
   type LockTimes,
@@ -156,6 +157,7 @@ export {
 export { CommitFailed } from "./stores/commitFailed.ts";
 export {
   holdLock,
+  type Locked,
   lockedOver,
   type LockHold,
   type Locking,

@@ -19,13 +19,16 @@ export {
   type PageRow,
   type PagesOfRows,
 } from "./pages/pagesOfRows.ts";
+export { leavingEvery, leftNames, leftToPageSchema } from "./pages/leftToPage.ts";
+export { EVERY_WORDS, leftWords, type PagesCameTo, PagesAfterStore } from "./pages/pagesAfter.ts";
 export { everyPageShared } from "./pages/pagesShared.ts";
 export { type PagesStaged } from "./pages/pagesStaged.ts";
 export {
   type PageFound,
   type PageOf,
   type PagesFound,
-  pagesToWrite,
+  type PagesHold,
+  pagesOwed,
   rewritePages,
 } from "./pages/pagesWritten.ts";
 export { SHARED_LOCK, type SharedRenderPorts, type StillCurrent } from "./pages/sharing.ts";

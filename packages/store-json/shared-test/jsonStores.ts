@@ -6,11 +6,12 @@ import {
   type LockHold,
   type RepoLists,
   type Agent,
+  STORE_FILES,
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
 import type { FileOps } from "../src/fileOps.ts";
-import type { RenderPorts } from "../src/pages/pagesWritten.ts";
+import type { PagesHold, RenderPorts } from "../src/pages/pagesWritten.ts";
 import type { StillCurrent } from "../src/pages/sharing.ts";
 import { jsonRootSchema } from "../src/jsonFiles.ts";
 import { type JsonPlace, type JsonStore, openJsonStore } from "../src/jsonStore.ts";
@@ -41,6 +42,8 @@ type Refused = Parameters<NonNullable<Parameters<typeof memoryFileOps>[1]>["has"
 export interface JsonStorage {
   readonly files: MemoryFileOps["files"];
   readonly lock: MemoryLock;
+  /** Whoever writes pages has it. */
+  readonly pagesLock: MemoryLock;
   /** The types whose appends fail, a fault at a write's append. */
   readonly refusing: Set<Refused>;
   /** Everything said, a torn line's words. */
@@ -57,12 +60,16 @@ export interface PagesGiven {
   readonly flags: (ops: FileOps, at: JsonPlace, say: (words: Message) => void) => PageFlags;
 }
 
+/** The pages' lock as whoever writes pages is given it, for a test that writes them itself. */
+export const HOLDING_PAGES: PagesHold = { of: STORE_FILES.pagesLock };
+
 /** Passes: a store just made is still this dalbo's. */
 export const STILL_CURRENT: StillCurrent = () => Promise.resolve();
 
 export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
   const files: JsonStorage["files"] = new Map();
   const lock = memoryLock();
+  const pagesLock = memoryLock("pages");
   const refusing: JsonStorage["refusing"] = new Set();
   const said: Message[] = [];
   const say = (words: Message) => {
@@ -72,6 +79,7 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
   return {
     files,
     lock,
+    pagesLock,
     refusing,
     said,
     last: () => last,
@@ -90,6 +98,7 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
       const ports = {
         ops: last.ops,
         lock: lock.port,
+        pagesLock: pagesLock.port,
         timing: timedBy(steppedClock()),
         lockWait: TEN_SECONDS,
         said: say,

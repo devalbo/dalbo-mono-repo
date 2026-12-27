@@ -56,7 +56,6 @@ export interface PartsInMemory {
 const heldWrite = async (written: Promise<Written>): Promise<JsonWritten> => ({
   ...(await written),
   undo: () => Promise.resolve(),
-  pages: () => Promise.resolve(),
 });
 const never = (): Promise<never> => Promise.reject(new Error("no check here asks for it"));
 
@@ -68,6 +67,7 @@ const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): JsonStore<
   locking: never,
   everyPage: never,
   staging: never,
+  pagesLeft: never,
   root: JSON_ROOT,
 });
 

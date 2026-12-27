@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   jsonPathSchema,
   jsonFilesAt,
-  pagesToWrite,
+  pagesOwed,
   staleIn,
   type PagePath,
   pagePathSchema,
@@ -35,6 +35,9 @@ const TEXTS = {
 type Flags = keyof typeof TEXTS | "none";
 const WITH_IT_ON: readonly Flags[] = ["none", "on"];
 
+/** These rows' pages owed, by whoever wrote them alone. */
+const touchedBy = (rows: typeof SLIK_ROWS) => ({ touching: rows, rows });
+
 /** Memory files holding the config's text of that name, or no file. */
 const holding = (flags: Flags) => {
   const memory = memoryFileOps();
@@ -46,29 +49,24 @@ describe("a write's pages, the slik pages only with messagePages on (answer 1)",
   it("are the slik pages and the slices' with it on, or the file absent", async () => {
     // Act, Assert
     for (const flags of WITH_IT_ON) {
-      const pages = await pagesToWrite(
-        pagePortsOver(holding(flags).ops),
-        FILES,
-        SLIK_ROWS,
-        SLIK_ROWS,
-      );
+      const pages = await pagesOwed(pagePortsOver(holding(flags).ops), FILES, touchedBy(SLIK_ROWS));
       expect(pages).toContain(MSG_6);
     }
   });
 
-  it("leave the slik pages out with it off, a slik page named stale before dropped too", async () => {
+  it("leave the slik pages out with it off, a slik page named stale before too, its name kept for the render that has them on", async () => {
     // Arrange
     const { ops, files } = holding("off");
     files.set(FILES.pagesStale, `{"page":"${MSG_6}"}\n`);
     const rows = [...PAGE_ROWS, ...SLIK_ROWS];
 
     // Act
-    const pages = await pagesToWrite(pagePortsOver(ops), FILES, rows, rows);
+    const pages = await pagesOwed(pagePortsOver(ops), FILES, touchedBy(rows));
 
     // Assert
     expect(pages.filter((page) => slik(page))).toEqual([]);
     expect(pages).toContain("slices.md");
-    expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual(pages);
+    expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([MSG_6]);
   });
 
   it("never read the flags when no slik page is touched, so a slice's write is taken over a bad file", async () => {
@@ -76,7 +74,7 @@ describe("a write's pages, the slik pages only with messagePages on (answer 1)",
     const { ops } = holding("wrong");
 
     // Act
-    const pages = await pagesToWrite(pagePortsOver(ops), FILES, PAGE_ROWS, PAGE_ROWS);
+    const pages = await pagesOwed(pagePortsOver(ops), FILES, touchedBy(PAGE_ROWS));
 
     // Assert
     expect(pages).toContain("slices.md");
@@ -87,7 +85,7 @@ describe("a write's pages, the slik pages only with messagePages on (answer 1)",
     const { ops } = holding("wrong");
 
     // Act, Assert
-    await expect(pagesToWrite(pagePortsOver(ops), FILES, SLIK_ROWS, SLIK_ROWS)).rejects.toThrow();
+    await expect(pagesOwed(pagePortsOver(ops), FILES, touchedBy(SLIK_ROWS))).rejects.toThrow();
   });
 });
 

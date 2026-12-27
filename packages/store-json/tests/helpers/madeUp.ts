@@ -98,6 +98,7 @@ const madeFrom = (rows: readonly PageRow[]): readonly PageMade[] => {
 const flagged = (page: PagePath): boolean => page.startsWith("sliks/");
 
 export const MADE_UP: PagesOfRows = {
+  mayTouch: (row) => pageOf(row, [row]).length > 0 || row["type"] === "slikRelatesTo",
   touched: (rows, all) => [...new Set(rows.flatMap((row) => pageOf(row, all)))],
   of: (rows) => {
     const made = madeFrom(rows);

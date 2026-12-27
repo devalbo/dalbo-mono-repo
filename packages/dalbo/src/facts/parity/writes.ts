@@ -106,13 +106,10 @@ const othersTake = async (
   return { ids: [inJson, inEvolu].flatMap((written) => [...(written?.ids ?? [])]), inJson };
 };
 
-/** No JSON store, so no pages. */
-const NO_PAGES = (): Promise<void> => Promise.resolve();
-
 /**
  * A write through every store, in order (slice-003a3, chosen 1): the JSON store's lock taken, so
- * never after SQLite's; SQLite's write opened and held; the JSON store's; Evolu's; SQLite's COMMIT;
- * then the JSON store's pages (Design 7).
+ * never after SQLite's; SQLite's write opened and held; the JSON store's; Evolu's; SQLite's COMMIT.
+ * Its pages are written once its lock has been let go, by the JSON store itself (slice-033c, Design 13a).
  * `stored` is told once the others have it.
  */
 const takenBy =
@@ -120,17 +117,14 @@ const takenBy =
   (taking: Taking<S>, stored: () => void): Promise<Written> => {
     const through = async (inJson: (() => Promise<JsonWritten>) | null): Promise<Written> => {
       let ids: readonly FactId[] = [];
-      let pages = NO_PAGES;
       const others = async (): Promise<void> => {
         const took = await othersTake(inJson, evolu === null ? null : () => taking.evolu(evolu));
         ids = took.ids;
-        if (took.inJson !== null) pages = took.inJson.pages;
         stored();
       };
-      // The pages once every store has the facts, SQLite's committed: never for a write undone.
-      const done = sqlite === null ? (await others(), null) : await taking.sqlite(sqlite, others);
-      await pages();
-      return done ?? writtenOf(taking.given, ids);
+      if (sqlite !== null) return taking.sqlite(sqlite, others);
+      await others();
+      return writtenOf(taking.given, ids);
     };
     return json === null
       ? through(null)

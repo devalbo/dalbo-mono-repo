@@ -22,7 +22,7 @@ import {
 import { z } from "zod";
 import { pagesTouched } from "#src/pages/kinds.ts";
 import { factOf, timedBy } from "dalbo-facts/shared-test";
-import { LOCK_FOLDER, memoryFileOps } from "dalbo-store-json/shared-test";
+import { HOLDING_PAGES, LOCK_FOLDER, memoryFileOps } from "dalbo-store-json/shared-test";
 import { keptAs, keptBySeed, pick } from "#tests/helpers/pages/rowsBySeed.ts";
 import { AUTHOR, FILES, logsText, pathOf, type Records } from "./records.ts";
 
@@ -253,7 +253,8 @@ export const renderWorld = (random: Random, records: Records, most: Count): Rend
       said: (words: Message) => {
         said.push(shownWords(JSON.stringify(words)));
       },
-      locking: (body) => holdLock(port, timedBy(clock), LOCK_FOLDER, body, TEN_SECONDS),
+      locking: (body) =>
+        holdLock(port, timedBy(clock), LOCK_FOLDER, () => body(HOLDING_PAGES), TEN_SECONDS),
       clock,
       sharing: SHARED_LOCK,
       stillCurrent: () => {

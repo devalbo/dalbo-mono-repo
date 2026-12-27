@@ -11,7 +11,7 @@ import {
 import { sliceIdSchema, agentSchema } from "dalbo-facts";
 import { SLICES_PAGE, slicePageOf } from "#src/pages/paths.ts";
 import { CONFIG_FILE } from "#src/workspace/config.contract.ts";
-import { JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
+import { HOLDING_PAGES, JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
 import { jsonStorage, pagePortsOver } from "#tests/helpers/jsonStores.ts";
 import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
 import { everyPageOver } from "#tests/helpers/pages/rendering.ts";
@@ -50,8 +50,13 @@ describe("the write check (slice-012c, Design 2)", () => {
     files.set(where(MESSAGE_1), HAND_KEPT);
     const said: Message[] = [];
     const { ops } = memoryFileOps(files);
-    const left = await rewritePages(pagePortsOver(ops), FILES, [MESSAGE_1], SLIK_ROWS, (words) => {
+    const ports = pagePortsOver(ops, (words) => {
       said.push(words);
+    });
+    const left = await rewritePages(ports, FILES, {
+      holding: HOLDING_PAGES,
+      pages: [MESSAGE_1],
+      rows: SLIK_ROWS,
     });
     expect([left, files.get(where(MESSAGE_1))]).toEqual([[MESSAGE_1], HAND_KEPT]);
     expect(plain(said)).toEqual([

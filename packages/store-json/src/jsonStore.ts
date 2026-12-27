@@ -17,7 +17,6 @@ import {
   type StoreFolder,
   type LockWait,
   type LockTiming,
-  lockedOver,
   type LockHold,
   type LockPort,
   type HeldWrite,
@@ -27,12 +26,15 @@ import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
 import { looksIn, readingsIn, type UnderHold, underHoldOf } from "./jsonLook.ts";
 import { type ReadAll, readingAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
+import { leave, type LeftFile, leftThere } from "./pages/leftToPage.ts";
+import { bothLocks, thenPages } from "./pages/letGo.ts";
 import {
-  type PageSaid,
-  type PagesFound,
-  pagesToWrite,
-  rewritePages,
-} from "./pages/pagesWritten.ts";
+  type PagesAfterPorts,
+  type PagesCameTo,
+  writesAnyLeft,
+  writesPages,
+} from "./pages/pagesAfter.ts";
+import type { PageSaid, PagesFound } from "./pages/pagesWritten.ts";
 import { type RenderDone, renderShared } from "./pages/pagesShared.ts";
 import { type PagesStaged, stagingOver } from "./pages/pagesStaged.ts";
 import type { PagePath, PageFlags, PagesOfRows } from "./pages/pagesOfRows.ts";
@@ -63,17 +65,18 @@ export interface JsonPorts {
   readonly featureFlags: PageFlags;
   /** The pages its rows make, dalbo's to say (slice-031b). */
   readonly pages: PagesOfRows;
+  /** Whoever writes pages has it, one at a time, taken before the store's (slice-033c, Design 13a). */
+  readonly pagesLock: LockPort;
   /** Asked under the lock before a journal is replayed as it opens, lists, renders or stages (slice-033b). */
   readonly stillCurrent: StillCurrent;
 }
 
 /**
- * A write done: what undoes it, under the same hold, for the trio (chosen 1); and the pages it
- * touches written, once every store has it (Design 7).
+ * A write done, and what undoes it, under the same hold, for the trio (chosen 1). The pages it touches are written once
+ * the store has been let go (slice-033c, Design 13a).
  */
 export interface JsonWritten extends Written {
   readonly undo: Undo;
-  readonly pages: () => Promise<void>;
 }
 
 export interface JsonStore<S extends FactSchemas<S>>
@@ -92,7 +95,12 @@ export interface JsonStore<S extends FactSchemas<S>>
    * render`), its lock let go between turns (slice-033b): each page and what was found.
    */
   readonly everyPage: (check: boolean) => Promise<PagesFound>;
-  /** What a checkpoint does under the lock, once the pages named stale are written (slice-033b). */
+  /**
+   * The pages of whatever has been left, by a write under a hold it was given: for whoever took that hold, once it has let
+   * go. Nothing refuses it (slice-033c, Design 13a).
+   */
+  readonly pagesLeft: () => Promise<PagesCameTo>;
+  /** What a checkpoint does under both locks, once what writes have left is on its pages (slice-033b). */
   readonly staging: <R>(body: (staged: PagesStaged) => Promise<R>) => Promise<R>;
 }
 
@@ -100,13 +108,9 @@ export interface JsonStore<S extends FactSchemas<S>>
 const NOTHING: Undo = () => Promise.resolve();
 
 /** A write as the port has it, its undo left out. */
-const plain = ({ written, skipped, ids }: JsonWritten): Written => ({ written, skipped, ids });
-
-/** A write alone: its pages written once its facts are, under the same hold. */
-const withPages = async (write: Promise<JsonWritten>): Promise<Written> => {
-  const done = await write;
-  await done.pages();
-  return plain(done);
+const plain = async (write: Promise<JsonWritten>): Promise<Written> => {
+  const { written, skipped, ids } = await write;
+  return { written, skipped, ids };
 };
 
 /** The store as opened: where, with what, as whom. */
@@ -121,6 +125,8 @@ interface Opened<S extends FactSchemas<S>> {
   readonly readAll: ReadAll;
   /** Every log as a hold's first need of it found it, a stopped write's journal replayed before (slice-033c, Design 4). */
   readonly underHold: UnderHold;
+  /** What its writes have left to be put on pages, till it lets the store go (slice-033c, Design 13a). */
+  readonly left: Set<LeftFile>;
 }
 
 /**
@@ -146,7 +152,7 @@ const keptIn = async <S extends FactSchemas<S>>(
   opened: Opened<S>,
   { rows, given, hold }: ToKeep<S>,
 ): Promise<JsonWritten> => {
-  const { ops, said } = opened.ports;
+  const { ops, pages } = opened.ports;
   const read = await opened.underHold.read(hold);
   // Used once: what's appended now, or left by a failure, isn't in it.
   opened.underHold.drop();
@@ -155,8 +161,11 @@ const keptIn = async <S extends FactSchemas<S>>(
     ({ id }, at) => !holding.has(id) && rows.findIndex((row) => row.id === id) === at,
   );
   const lines = fresh.map(({ id, author, fact }) => ({ ...fact, id, author }));
-  const held = [...read.rows.map(({ type, stored }) => ({ type, ...stored })), ...lines];
-  const pages = await pagesToWrite(opened.ports, opened.files, lines, held);
+  const paged = lines.filter((line) => pages.mayTouch(line)).map(({ id }) => id);
+  if (paged.length > 0) {
+    const file = await leave(ops, opened.files, paged);
+    opened.left.add(file);
+  }
   const undone = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
   return {
     ...writtenOf(
@@ -166,9 +175,6 @@ const keptIn = async <S extends FactSchemas<S>>(
     undo: () => {
       opened.underHold.drop();
       return undone();
-    },
-    pages: async () => {
-      await rewritePages(opened.ports, opened.files, pages, held, said);
     },
   };
 };
@@ -208,18 +214,18 @@ const oncePerPage = (said: JsonPorts["said"]): PageSaid => {
   };
 };
 
-/** Its pages rendered, and staged from: the lock shared, but under a hold given, which is one go (slice-033b). */
-const pagesOf = (
+/** Its pages rendered, and staged from, both locks had for each turn and let go between (slice-033b). */
+const pagesFrom = (
   ports: JsonPorts,
   files: JsonFiles,
-  { locking, held }: Pick<SharedRenderPorts, "locking"> & { readonly held: LockHold | null },
+  locking: SharedRenderPorts["locking"],
 ): Pick<JsonStore<never>, "everyPage" | "staging"> => {
   const shared: SharedRenderPorts = {
     ...ports,
     said: oncePerPage(ports.said),
     locking,
     clock: ports.timing.clock,
-    sharing: held === null ? SHARED_LOCK : null,
+    sharing: SHARED_LOCK,
   };
   let last: RenderDone["made"] = null;
   return {
@@ -228,9 +234,35 @@ const pagesOf = (
       last = made;
       return found;
     },
-    staging: (body) => stagingOver(shared, files, last, body),
+    staging: (body) => stagingOver(shared, files, { last, body }),
   };
 };
+
+/** How it takes the store's lock, still current, and the pages'. */
+interface TakenBy extends Pick<PagesAfterPorts, "holdingPages"> {
+  readonly current: <R>(body: () => Promise<R>) => Promise<R>;
+}
+
+/** What its pages are written through once it has let go: every log read as it reads them, one unchanged not checked again. */
+const pagesAfterPorts = <S extends FactSchemas<S>>(
+  opened: Opened<S>,
+  { current, holdingPages }: TakenBy,
+): PagesAfterPorts => ({
+  ...opened.ports,
+  holdingPages,
+  readForPages: async () => {
+    const { read, left } = await current(async () => {
+      await replayedIn(opened);
+      const found = await opened.readAll();
+      const there = await leftThere(opened.ports.ops, opened.files);
+      return { read: found, left: there };
+    });
+    return {
+      rows: read.rows.map(({ type, stored }) => ({ type, ...stored })),
+      left,
+    };
+  },
+});
 
 /**
  * The JSON store at `place`. Given `held`, its writes use that hold and never take the lock;
@@ -248,11 +280,22 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
   const files = jsonFilesAt(place.root);
   const readAll = readingAll(ports.ops, files, schemas, ports.said);
   const underHold = underHoldOf(readAll, () => replayedIn({ ports, files }));
-  const opened: Opened<S> = { schemas, place, ports, files, author, lists, readAll, underHold };
-  const { locking: locked, exclusive } = lockedOver({ ...ports, folder: place.lockFolder, held });
+  const locks = bothLocks({ ...ports, folder: place.lockFolder, held });
+  const left = new Set<LeftFile>();
+  const opened: Opened<S> = {
+    schemas,
+    place,
+    ports,
+    files,
+    author,
+    lists,
+    readAll,
+    underHold,
+    left,
+  };
   /** Under the lock, the store still current. */
   const current = <R>(body: (hold: LockHold) => Promise<R>): Promise<R> =>
-    locked(async (hold) => {
+    locks.locking(async (hold) => {
       await ports.stillCurrent();
       return body(hold);
     });
@@ -264,6 +307,14 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     halfWritten,
     replay: () => current(() => replayedIn(opened)),
   });
+  const after = pagesAfterPorts(opened, { current, holdingPages: locks.holdingPages });
+  const then = thenPages({
+    ...locks,
+    left,
+    said: ports.said,
+    writes: (own, said) => writesPages({ ...after, said }, files, own),
+  });
+  const locking: JsonStore<S>["locking"] = (body) => then(() => locks.locking(body));
   const { writeHeld, keepHeld } = heldWritesOf(opened);
   await replayed();
   return {
@@ -271,13 +322,16 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     root: place.root,
     writeHeld,
     keepHeld,
-    locking: locked,
-    write: (facts) => locked((hold) => withPages(writeHeld(facts, hold))),
-    keep: (rows) => locked((hold) => withPages(keepHeld(rows, hold))),
+    locking,
+    write: (facts) => plain(locking((hold) => writeHeld(facts, hold))),
+    keep: (rows) => plain(locking((hold) => keepHeld(rows, hold))),
     ...asked,
     ...readingsIn(opened, { halfWritten, locked: current }),
-    exclusive,
-    ...pagesOf(ports, files, { locking: locked, held }),
+    exclusive: (body) => then(() => locks.exclusive(body)),
+    ...pagesFrom(ports, files, (body) =>
+      locks.holdingPages((holding) => locks.locking(() => body(holding))),
+    ),
+    pagesLeft: () => writesAnyLeft(after, files),
     [Symbol.asyncDispose]: () => Promise.resolve(),
   };
 };

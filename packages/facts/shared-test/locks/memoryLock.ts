@@ -1,5 +1,6 @@
 import { type LockWait, lockWaitMsSchema } from "../../src/stores/lockWait.ts";
 import type { LockPort } from "../../src/stores/lockHeld.ts";
+import type { FolderLock } from "../../src/basics/lockTiming.ts";
 import type { AlarmClock } from "../../src/basics/clock.ts";
 import type { StoreFolder } from "../../src/stores/storeWhere.ts";
 
@@ -16,11 +17,12 @@ export interface MemoryLock {
   readonly tries: () => number;
 }
 
-export const memoryLock = (): MemoryLock => {
+export const memoryLock = (of: FolderLock = "folder"): MemoryLock => {
   const held = new Set<StoreFolder>();
   let tries = 0;
   return {
     port: {
+      of,
       tryTake: (folder) => {
         tries += 1;
         if (held.has(folder)) return Promise.resolve(null);

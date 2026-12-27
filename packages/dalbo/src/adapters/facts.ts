@@ -22,7 +22,13 @@ import {
   type DalboFacts,
   FACTS,
 } from "dalbo-facts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema, nodeLock } from "dalbo-store-sqlite";
+import {
+  DALBO_SQLITE,
+  openSqliteStore,
+  sqliteFileSchema,
+  nodeLock,
+  nodePagesLock,
+} from "dalbo-store-sqlite";
 import { holdingLock } from "#src/facts/layout/lock.ts";
 import { configOf, lookAt } from "#src/facts/layout/look.ts";
 import {
@@ -39,6 +45,7 @@ import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
 import { readOldEvolu, readOldSqlite } from "#src/facts/migrating/readOld.ts";
 import {
   jsonFilesAt,
+  leavingEvery,
   rewriteJson,
   saidOnce,
   type JsonStore,
@@ -98,6 +105,7 @@ const openJson = (
         {
           ops: nodeFileOps,
           lock: nodeLock,
+          pagesLock: nodePagesLock,
           timing: timingOf(given),
           lockWait: given.lockWait,
           said: given.said,
@@ -194,7 +202,10 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     backUp: (folder, of, now) => backUp(folder, of, now, lockWait, timing),
     backups: backupsOf,
     bringUp: (folder, store, by) => bringUpIn(folder, store, by, given),
-    rewriteJson: (root, by) => rewriteJson(nodeFileOps, jsonFilesAt(root), oldRowsRewriter(by)),
+    rewriteJson: (root, by) => {
+      const files = jsonFilesAt(root);
+      return rewriteJson(nodeFileOps, files, leavingEvery(nodeFileOps, files, oldRowsRewriter(by)));
+    },
     readOld: (folder, store) =>
       store === "sqlite"
         ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), lockWait, timing)

@@ -10,13 +10,15 @@ import { isBusy, openedLock } from "./sqliteFile.ts";
  * open that file, or write to it: it holds no data, only the lock (cl-rp1's H).
  */
 
+type LockName = (typeof STORE_FILES)["lock" | "pagesLock"];
+
 /**
  * One try, never a wait inside SQLite (`openedLock`): SQLite's own wait blocks the whole process,
  * so a holder in the same process could never finish. The wait is `holdLock`'s, by its clock.
  */
-export const nodeLock: LockPort = {
-  tryTake: (folder) => {
-    const file = lockFileSchema.parse(join(folder, STORE_FILES.lock));
+const lockOn = (name: LockName): LockPort["tryTake"] => {
+  return (folder) => {
+    const file = lockFileSchema.parse(join(folder, name));
     const lock = openedLock(file);
     try {
       lock.exec("BEGIN EXCLUSIVE");
@@ -30,5 +32,9 @@ export const nodeLock: LockPort = {
       lock.close();
       return Promise.resolve();
     });
-  },
+  };
 };
+
+export const nodeLock: LockPort = { tryTake: lockOn(STORE_FILES.lock) };
+/** The JSON store's pages' lock, beside it and had in the same way (slice-033c, Design 13a). */
+export const nodePagesLock: LockPort = { of: "pages", tryTake: lockOn(STORE_FILES.pagesLock) };

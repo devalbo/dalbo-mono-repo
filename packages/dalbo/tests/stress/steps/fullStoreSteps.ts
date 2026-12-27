@@ -4,6 +4,13 @@ import { fileTextSchema } from "dalbo-facts";
 import { Given, When } from "quickpickle";
 import { whileBusy } from "#tests/stress/full/busy.ts";
 import { filled } from "#tests/stress/full/filled.ts";
+import {
+  judgeHolds,
+  judgePages,
+  storesLocks,
+  TIMED,
+  untimed,
+} from "#tests/stress/judging/holds.ts";
 import { keptByPolling, locksRead, type LongestLocks } from "#tests/stress/judging/rowsKept.ts";
 import { type Count, fullStoreIn } from "#tests/stress/judging/setting.ts";
 import { atOnce, judged, sentBy, tryAll, txOf } from "./sendsTried.ts";
@@ -16,6 +23,8 @@ const setting = () => fullStoreIn(fileTextSchema.parse(readFileSync(SETTING, "ut
 
 /** Who sent what the polls mark. */
 const EARLIER = "cl-a";
+/** Every page there, looked at and none written. */
+const CHECKED = ["pages", "render", "--check", "--author", EARLIER];
 const named = (what: "p" | "s", many: Count) =>
   Array.from({ length: many }, (_, at) => `cl-${what}${at + 1}`);
 /** Half of them poll, and the rest send. */
@@ -53,15 +62,26 @@ When(
               ...pollers.map((by) => ["poll", by, "--author", by]),
               ...sends.map((sent) => txOf(sent)),
             ].map((args) => async () => {
-              const each = await one.run(args);
+              const each = await one.run(args, TIMED);
               return [each];
             }),
           );
-          const tried = await judged(world, one, ran, { sends, more });
+          const timed = ran.map((each) => untimed(each));
+          const each = timed.map(({ ran: plain }) => plain);
+          const tried = await judged(world, one, each, { sends, more });
           const usage = await one.run(["usage", "--locks", "--author", EARLIER]);
-          const read = locksRead(usage, longest());
+          const read = locksRead(storesLocks(usage), longest());
           locks.push(read.longest);
-          return { ran: [...tried.ran, usage], faults: [...tried.faults, ...read.faults] };
+          const pages = world.hasPages ? [await one.run(CHECKED)] : [];
+          return {
+            ran: [...tried.ran, usage, ...pages],
+            faults: [
+              ...tried.faults,
+              ...read.faults,
+              ...judgeHolds(timed),
+              ...pages.flatMap((checked) => judgePages(checked)),
+            ],
+          };
         },
         longest,
       ),

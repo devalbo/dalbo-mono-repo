@@ -6,17 +6,25 @@ import { defaultLabelsBlob, JSONL_FS } from "dalbo-facts";
 import type { BackupOf, BackupPath, Backups } from "../../facts/layout/backup.ts";
 import type { MigrationName, StoreConfig, StoreEntry } from "../../facts/layout/config.ts";
 import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
-import { judge, type StoreSeen, storesIn } from "../../facts/layout/version.ts";
+import { judge, madeStoreOf, type StoreSeen, storesIn } from "../../facts/layout/version.ts";
 import type { Rewriter } from "../../facts/migrating/rewrite.ts";
 import type { BroughtUp } from "../../facts/layout/bringUp.ts";
 import { type GivenHash, REBUILDS, REWRITES } from "../../facts/migrating/steps.ts";
 import { type CommandResult, succeeded } from "../result.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "../storeAccess.ts";
-import { configIn, entryFor, type JudgedWhere, notSetUp, refused } from "./judged.ts";
+import {
+  configIn,
+  entryFor,
+  type JudgedWhere,
+  notSetUp,
+  refused,
+  stillCurrentBy,
+} from "./judged.ts";
 import { jsonRowInvalid, migrateFailed, oneAtATime, partway } from "./rebuildRefusals.ts";
 import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
 import { StoreUnreadable } from "dalbo-store-json";
+import { pagesLeft } from "#src/pages/pagesLeft.ts";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
 export interface MigrateSaid {
@@ -46,7 +54,7 @@ export interface MigrateSaid {
         /** A whole backup a stopped run left: the store as it was before, the one to keep. */
         readonly before: BackupPath | null;
         /** The repo's name, as its backups are named. */
-        readonly repo: string;
+        readonly repo: Place["repo"];
       };
 }
 
@@ -275,6 +283,24 @@ const underLock = async (
   return hash === null ? firstRun(under) : secondRun(under, hash);
 };
 
+/** Every page rendered from rows it has rewritten, once it has let the store go: they may have new ids, so it left all of them (slice-033c, Design 13a). */
+const pagesOfRewritten = async (ctx: Context, where: JudgedWhere, me: Agent): Promise<void> => {
+  const judging = async () => {
+    const seen = await ctx.facts.look(where.folder);
+    const config = configIn(seen.config, where.folder, where.repo);
+    if (!config.success) return config;
+    const set = config.data;
+    const json = set?.stores.find(({ type }) => type === JSONL_FS);
+    if (set === null || json === undefined) return notSetUp(storesIn(seen), where);
+    const version = judge(seen, ctx.facts.known, where.repo, [json.id]);
+    return version.is === "current" ? succeeded(set) : refused(ctx, version, set, where);
+  };
+  const set = await judging();
+  if (!set.success) return;
+  const as = { author: me, held: null, stillCurrent: stillCurrentBy(judging) };
+  await pagesLeft(ctx, madeStoreOf(where.folder, set.data), as);
+};
+
 /**
  * `dalbo facts migrate` (slice-003a2c, Design 2): brings the store `DALBO_STORE` names to this
  * dalbo's version, one store a run, under the folder's lock: backed up, its migrations added (each
@@ -289,7 +315,10 @@ export const migrate = async (
   const place = await placeOf(ctx, from, args);
   if (!place.success) return place;
   const where = await whereOf(ctx, place.data);
-  return ctx.facts.holdingLock(where.folder, () =>
+  const done = await ctx.facts.holdingLock(where.folder, () =>
     slowRefused(() => underLock(ctx, place.data, where, hash)),
   );
+  if (done.success && done.data.done.is === "read" && done.data.done.ids.size > 0)
+    await pagesOfRewritten(ctx, where, place.data.me);
+  return done;
 };
