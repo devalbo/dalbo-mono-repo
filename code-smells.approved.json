@@ -595,7 +595,7 @@
       "package": "packages/store-evolu",
       "part": "src",
       "smell": "loose-shape",
-      "most": 2
+      "most": 1
     },
     {
       "package": "packages/store-evolu",
@@ -727,7 +727,7 @@
       "package": "packages/store-json",
       "part": "src",
       "smell": "subfolder-import",
-      "most": 13
+      "most": 12
     },
     {
       "package": "packages/store-json",

@@ -582,7 +582,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -594,7 +594,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 3
+      "most": 2
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -2232,7 +2232,7 @@
       "rule": "typescript/consistent-indexed-object-style",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 3
+      "most": 1
     },
     {
       "rule": "typescript/consistent-indexed-object-style",
