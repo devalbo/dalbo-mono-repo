@@ -118,7 +118,7 @@ Taken 2026-12-26 by cl-vk7 in this worktree, `main`'s command line and this one 
 - **`stress`'s script is held to one form, whole,** and another script is found by any word of moon's, not `run` and `exec` alone. Before, `stress` with `|| true` after it, or only printed, agreed with everything; so did a script with `moon check --all`. Found by planting what switches a check off, and another way of writing what's read, once everything else was built.
 - **`dev-checks.json` has two rows further down,** in the list's order. Nothing in them is changed.
 
-### Tests gone, by `pnpm quick`'s own list against `main` at `d2df25e0`: 20, and 43 added
+### Tests gone, by `pnpm quick`'s own list against `main` at `d2df25e0`: 20, and 49 added
 
 - **What they tested can't happen now:** a name changed in `check`'s script, or in every script and moon file but the list; `moon exec` in `check`'s script; `check:all` without `--force`, or without `DALBO_TEST_RUN=whole` (3). `package.json` has no names, and a script that isn't its command is refused whole. What `check:all` is started with has `moonStart.test.ts`.
 - **The same, now said of the rows:** `check` and `check:all` told apart, and the scenarios' two (7), in `checkRows.test.ts`; a check no script runs, and the ones `daily` and `stress` run, in DEVCHECK-03.
