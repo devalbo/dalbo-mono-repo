@@ -1,12 +1,14 @@
 // `pnpm dalbo:build [folder]` (slice-045b): dalbo built whole into `dist/`, or into an empty folder that's named. Never cached.
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { type FilePath, filePathSchema } from "dalbo-facts";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { build } from "vite";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { nodeProcesses } from "#src/adapters/node.ts";
 import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { buildSchema } from "#src/workspace/shipped/build.contract.ts";
+import { librariesWrong, namedIn } from "#src/workspace/shipped/libraries.ts";
 import { builtFromOf, contentOf } from "#src/workspace/shipped/made.ts";
 import { BUILD_FILE } from "#src/workspace/shipped/running.ts";
 import { versionLine } from "#src/workspace/shipped/version.ts";
@@ -54,7 +56,7 @@ const commit = await code.head(PACKAGE);
 // Each file's path is in what's built, as seen from here, so it's always the repo's root (Design 5).
 process.chdir(ROOT);
 const app = join(out, "app", "bin");
-await build({
+const bundled = await build({
   configFile: false,
   root: ROOT,
   logLevel: "warn",
@@ -73,6 +75,28 @@ await build({
     },
   },
 });
+/** Every library what's built asks for as it's run, by the bundler's own list: what isn't one of its own files. */
+const askedFor = (): readonly ShownWords[] => {
+  if (!("output" in bundled)) throw new Error("dalbo: the bundler didn't say what it made");
+  const chunks = bundled.output.filter((each) => each.type === "chunk");
+  const own = new Set(chunks.map(({ fileName }) => fileName));
+  const asked = chunks.flatMap(({ imports, dynamicImports }) => [...imports, ...dynamicImports]);
+  return [...new Set(asked)].filter((each) => !own.has(each)).map((each) => shownWords(each));
+};
+/** What each package of ours names, by its `package.json`. */
+const ourPackages = () =>
+  namedIn(
+    readdirSync(join(ROOT, "packages"))
+      .map((folder) => join(ROOT, "packages", folder, "package.json"))
+      .filter((file) => existsSync(file))
+      .map((file) => fileTextSchema.parse(readFileSync(file, "utf8"))),
+  );
+const wrong = librariesWrong(askedFor(), shownWords("dalbo"), ourPackages());
+if (wrong !== null)
+  throw new Error(
+    `dalbo: not built: ${wrong.because === "library-not-named" ? "it asks for libraries packages/dalbo/package.json doesn't name" : "packages/dalbo/package.json names libraries at another version than they're tested with"}: ${wrong.libraries.join("; ")}`,
+  );
+
 /** A folder copied but for its hidden files, as Finder's `.DS_Store`: dalbo reads none, and git may not have them. */
 const copied = (source: FilePath, to: FilePath): void => {
   cpSync(source, to, { recursive: true, filter: (file) => !basename(file).startsWith(".") });

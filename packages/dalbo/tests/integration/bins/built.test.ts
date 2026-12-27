@@ -1,10 +1,11 @@
 import { cp, mkdir, readdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
-import { commitSchema, type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
+import { commitSchema, type FilePath, filePathSchema, fileTextSchema, JSONL_FS } from "dalbo-facts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { toolInputSchema } from "#src/adapters/ports.ts";
 import { buildSchema } from "#src/workspace/shipped/build.contract.ts";
+import { namedIn } from "#src/workspace/shipped/libraries.ts";
 import { noGit } from "#tests/helpers/git/noGit.ts";
 import { AS, type initJson, passed, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { dalboAt, freshWorkspace, relayForTests } from "#tests/helpers/realDalbo.ts";
@@ -42,14 +43,12 @@ const buildInto = async (
   return dalboAt(BUILD_BIN, bin, [folder], { PATH: `${bin}:${process.env["PATH"] ?? ""}` });
 };
 
-/** The libraries that aren't ours, each from the package of ours that asks for it: what an install puts beside dalbo. */
-const OUTSIDE = [
-  { ours: "dalbo", name: "zod" },
-  { ours: "dalbo", name: "@optique/core" },
-  { ours: "store-evolu", name: "@evolu/common" },
-  { ours: "store-evolu", name: "@evolu/nodejs" },
-  { ours: "store-sqlite", name: "drizzle-orm" },
-];
+/** The libraries that aren't ours, as dalbo's own `package.json` names them: what an install puts beside dalbo (slice-045d). */
+const outside = async () => {
+  const text = fileTextSchema.parse(await readFile(join(PACKAGE, "package.json"), "utf8"));
+  const libraries = [...namedIn([text]).values()].flatMap((named) => [...named.keys()]);
+  return libraries.filter((name) => !name.startsWith("dalbo-"));
+};
 
 /** The one build. */
 const DIST = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
@@ -63,9 +62,9 @@ const installed = async () => {
   const modules = join(tempFolder("dalbo-installed-"), "node_modules");
   const dist = filePathSchema.parse(join(modules, "dalbo", "dist"));
   await cp(DIST, dist, { recursive: true });
-  for (const { ours, name } of OUTSIDE) {
+  for (const name of await outside()) {
     await mkdir(join(modules, name, ".."), { recursive: true });
-    await symlink(join(PACKAGE, "..", ours, "node_modules", name), join(modules, name));
+    await symlink(join(PACKAGE, "node_modules", name), join(modules, name));
   }
   const bin = (name: "dalbo" | "pollHook") =>
     filePathSchema.parse(join(dist, "app", "bin", `${name}.mjs`));
