@@ -30,11 +30,11 @@ test-tags: packages/dalbo/tests/integration/pairs/checkpoints.test.ts:88: PAIR_N
 
 ## Done when
 
-- [ ] The 104 tests of `tests/seams/` are run by `pnpm check`, `check:all` and `daily`, by name, as before, and no other test's name is gone but those named under "Takes out".
-- [ ] There's no `seams` check, folder, config, moon task or kind, and no `contract` in a list of checks or in `dev-checks.json`.
-- [ ] A test under `tests/integration/pairs/` that names no pair fails `test-tags`, by its line; so does one elsewhere that names one, and one that names two.
-- [ ] A package whose types can't be written out doesn't fail `quick` by `contract`: the tests of what uses it run, and `quick` says why. A type error still fails, by `typecheck`.
-- [ ] The kinds of test are written in one place, `testTypeSchema`, five of them, and the runs of Vitest in one, `vitestRunSchema`, each with its kind beside it. Whatever else goes by a kind is made from one of the two.
+- [x] The 104 tests of `tests/seams/` are run by `pnpm check`, `check:all` and `daily`, by name, as before, and no other test's name is gone but those named under "Takes out".
+- [x] There's no `seams` check, folder, config, moon task or kind, and no `contract` in a list of checks or in `dev-checks.json`.
+- [x] A test under `tests/integration/pairs/` that names no pair fails `test-tags`, by its line; so does one elsewhere that names one, and one that names two.
+- [x] A package whose types can't be written out doesn't fail `quick` by `contract`: the tests of what uses it run, and `quick` says why. A type error still fails, by `typecheck`.
+- [x] The kinds of test are written in one place, `testTypeSchema`, five of them, and the runs of Vitest in one, `vitestRunSchema`, each with its kind beside it. Whatever else goes by a kind is made from one of the two.
 
 ## Design and contracts
 
@@ -96,10 +96,42 @@ The words are [kinds.contract.ts](kinds.contract.ts).
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step   | Commit     | Verified by                                                                                          | Came back                                                                     |
+| ------ | ---------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 1 to 3 | `8d019793` | cl-rv1: the static checks, every package's unit tests, `tests/integration/pairs` and `bins/init`     | `config-conventions`' test found the emptied `tests/seams` folder, taken away |
+| 4      | `d53b543d` | cl-rv1: the static checks, the preset's unit tests, `dalbo`'s integration tests, `quick --base main` | two of the faults planted got by: see below                                   |
 
 ## What went differently from the plan, and why
+
+- **Steps 1 to 3 are one commit.** The kinds' file, the lists and `contract` meet in the same files, and none compiled without the others.
+- **A pair's file in which no test is read is `PAIR_NOT_NAMED` too,** at its first line. The tests are found by the name they're called by, so a file that imports `it` by another would have passed with no pair.
+- **`dalbo`, `store-tests` and `vitest-preset` have no `contract`, and a test says so,** now that `dev-checks.json` doesn't: any other package that left it out would have its users' tests wait for nothing.
+- **Faults planted before the hand-off, of the two kinds** (cl-rp1/664), 14: seven of the pair's tag, all caught; and seven in moon's files, five caught. The two that got by have a case each now, and are caught: `.check/contract.why` not named as an output, and the kinds' file left out of `lint`'s inputs.
+- **`quick` tried for real,** on a type in `facts` that can't be written out: `contract` passed, `quick` said why, and what uses `facts` was tested. With `brands` changed alone beside it, the sum of `facts` changed. With an entry that throws, the same, by `contract` alone. A type error failed `typecheck`, and not `contract`.
+- **`valuesWritten.ts` is in `src/quick/contract/` now,** with what tells the contract, as `src/quick/` was at its limit.
+- **`packages/limits` gives `PACKAGE_RULES` from its index,** so `oxlint.config.ts` reaches into no more folders than it did.
+- **`forVitest.ts`, `report.ts` and `faults.test.ts` were edited, and have no plain type now,** as the three files moved haven't.
+
+### The tests, by name
+
+The 104 are all there, by the same names, in `integration`: 540 there, where it was 436 and 104. Nothing else of integration, property, the scenarios or stress is gone. Ten unit cases are, each a row of a table or a name with `seams` in it:
+
+| Gone                                                            | In its place                            |
+| --------------------------------------------------------------- | --------------------------------------- |
+| `preset`: the kinds are unit, integration, property, seams, …   | the same without `seams`                |
+| `preset`: the other kinds' runs, `seams`                        | none: there's no such run               |
+| `written`: a test's level by its folder, `tests/seams`, `seams` | the same file, read as `integration`    |
+| `places`: the type a folder gives, `tests/seams`, `seams`       | the same file, read as `integration`    |
+| `owner`: left out of its inputs, `tests/seams`                  | the same with `tests/property`          |
+| `reach`: a changed file is a test, `tests/seams/deep`           | the same with `tests/integration/pairs` |
+| `faults`: `S-LOCK` in `tests/property` is another type's        | the same with `I-LOCK`                  |
+| `faults`: `S-LOCK` is right in `tests/seams`                    | none: the form has gone                 |
+| `known`: `S-LOCK-HELD` is taken                                 | it's refused                            |
+| `known`: `test-type:seams` is taken                             | it's refused                            |
+
+### Timed
+
+`dalbo:integration`: 86.4 s before with 178 tests, and 50.0 s after with 282. The one before was with more running beside it (load over 100 for part of it, and 58 falling to 29 for the one after), so they can't be set against each other as a gain; it isn't 20 seconds over.
 
 ## Closeout
 
@@ -114,4 +146,5 @@ The words are [kinds.contract.ts](kinds.contract.ts).
 - **2026-12-26 (UTC), agreed:** a yes to the second version from cl-rp1 (645) and cl-vk7 (576), at plan blob `ea011c71` and contract `0f8ded7c`. What rode is in: `vitestRunSchema`, `testRunSchema` being taken; the kinds' file in `lint`'s inputs; a package with no sum named.
 - **2026-12-26 (UTC), approved by devalbo:** "ok for 47g plan and contract".
 - **2026-12-27 (UTC), held to `main` with both in it:** `tests.json` has the 104 as `seams`, which Design 8 reads as `integration`.
-- **Next:** started, and built.
+- **2026-12-27 (UTC), built** by cl-rv1.
+- **Next:** read by cl-rp1; then `main` merged in once slice-023h is on it, and a whole `pnpm check`.
