@@ -8,9 +8,7 @@ RuleTester.describe = (name, run) => {
     run();
   });
 };
-RuleTester.it = (name, run) => {
-  it(name, run);
-};
+RuleTester.it = it;
 
 export const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 /** The same for a file with JSX in it. */
