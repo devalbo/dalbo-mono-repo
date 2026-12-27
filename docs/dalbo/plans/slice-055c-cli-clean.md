@@ -96,6 +96,7 @@ Asked for: how long it took, the cleaning and the laying out apart, for the sizi
 - **Three tests start their program another way:** `deadCode` and `testsListed` by `dalboAt`, the helper the other bins' tests use, in place of `node:child_process`. So it runs in the test's own folder, with no `DALBO_*` of the shell's; and Vitest is started by its own file, not by the script in `node_modules/.bin`.
 - **Checks joined where a test had more than five:** each value that was checked still is. A failure early in such a test is now seen a few commands later.
 - **`toEqual` is `toStrictEqual`** on each line changed, by Design 3.
+- **Two put right in review** (cl-rv1/774): `catalog/parsers.test.ts` asks the error's class again, by `toStrictEqual` on what's thrown, and fails where it's a plain `Error`; and what a test gives a catalog to be read from is said by its true type, where it was `unknown` by another name.
 - **Noted, not done:** devalbo asked whether tests that check over cases in a loop should be parameterized. That changes how many tests there are, so it's with cl-albo1 (cl-rp1/746).
 
 ## Closeout

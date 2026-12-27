@@ -27,6 +27,16 @@ const relayAs = (change: Partial<CatalogOption>): Catalog => ({
   ),
 });
 
+/** What `run` throws, whole; null where it throws nothing. */
+const thrownBy = (run: () => CatalogOption) => {
+  try {
+    run();
+    return null;
+  } catch (error) {
+    return error;
+  }
+};
+
 describe("each parser from its entry (slice-016a, Designs 2 and 3)", () => {
   it("takes its entry's line as its help: an option, a flag and a command", () => {
     // Arrange
@@ -53,7 +63,8 @@ describe("each parser from its entry (slice-016a, Designs 2 and 3)", () => {
 
   it("is refused when its entry isn't there, or is withheld with no kind of secret", () => {
     // Act, Assert
-    expect(() => optionIn(CATALOG, "nothing")).toThrow(
+    // Its class too: `toThrow` of an error asks its words alone.
+    expect(thrownBy(() => optionIn(CATALOG, "nothing"))).toStrictEqual(
       new CatalogInvalid("the catalog has no option nothing"),
     );
     expect(() => commandIn(CATALOG, "nothing")).toThrow("the catalog has no command nothing");
