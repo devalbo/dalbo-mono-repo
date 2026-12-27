@@ -61,7 +61,10 @@ it("isn't one: a plain object with fails in it", () => { expect(kept.fails).toBe
 
 describe("a test expected to fail, however it's marked", () => {
   it("is refused by the run, each named with its file, though every test passed", () => {
+    // Act
     const { status, said } = runOver(PLANTED);
+
+    // Assert
     expect(status, said).toBe(1);
     const named = said.split("\n").filter((line) => line.startsWith("  planted.test.ts > "));
     expect(named, said).toEqual(
@@ -73,13 +76,27 @@ describe("a test expected to fail, however it's marked", () => {
   });
 
   it("isn't found in a run with none", () => {
+    // Act
     const { status, said } = runOver(
       'it("passes", () => { expect({ fails: true }).toBeDefined(); });',
     );
+
+    // Assert
     expect(status, said).toBe(0);
     expect(said).not.toContain("expected to fail");
   });
 });
+
+/** A test file with one test marked and one not. */
+const file = {
+  relativeModuleId: "tests/unit/a.test.ts",
+  children: {
+    allTests: () => [
+      { fullName: "marked", options: { fails: true } },
+      { fullName: "plain", options: { fails: undefined } },
+    ],
+  },
+} satisfies CollectedFile;
 
 describe("the refusal", () => {
   const before = process.exitCode;
@@ -88,36 +105,40 @@ describe("the refusal", () => {
     vi.restoreAllMocks();
   });
 
-  /** A test file with one test marked and one not. */
-  const file = {
-    relativeModuleId: "tests/unit/a.test.ts",
-    children: {
-      allTests: () => [
-        { fullName: "marked", options: { fails: true } },
-        { fullName: "plain", options: { fails: undefined } },
-      ],
-    },
-  } satisfies CollectedFile;
-
   it("names each marked test, and no other", () => {
+    // Act, Assert
     expect(markedToFail([file])).toEqual(["  tests/unit/a.test.ts > marked"]);
   });
 
   it("is given at a run's end, once, and only when a test is marked", () => {
+    // Arrange
     const said: unknown[] = [];
     const { onTestRunEnd } = refusingExpectedFailures((words) => {
       said.push(words);
     });
+
+    // Act
     onTestRunEnd([]);
+
+    // Assert
     expect(said).toEqual([]);
+
+    // Act
     onTestRunEnd([file]);
+
+    // Assert
     expect(said).toHaveLength(1);
     expect(said[0]).toContain("  tests/unit/a.test.ts > marked");
   });
 
   it("is said on stderr, the run's exit 1", () => {
+    // Arrange
     const said = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+
+    // Act
     refusedByExit(shownWords("why"));
+
+    // Assert
     expect([said.mock.calls, process.exitCode]).toEqual([[["why\n"]], 1]);
   });
 });

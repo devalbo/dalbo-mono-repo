@@ -25,7 +25,10 @@ const others = (tags: ReturnType<typeof tagsForVitest>) =>
 
 describe("a run's list of tags", () => {
   it("has every value of the four closed groups, with no file at all", () => {
+    // Act
     const listed = tagsForVitest([], "check");
+
+    // Assert
     const every = (["test-type", "test-phase", "flaky", "store-setup"] as const).flatMap((group) =>
       TAG_GROUPS[group].options.map((value: unknown) => `${group}:${String(value)}`),
     );
@@ -38,9 +41,12 @@ describe("a run's list of tags", () => {
   });
 
   it.each(["check", "whole", "daily"] as const)("says what's skipped, in a %s", (run) => {
+    // Arrange
     const files = filesOf({ "a.ts": tagging(...STOPPED, ...DAILY, ...RUN) });
     const skipped = run === "daily" ? STOPPED : [...STOPPED, ...DAILY];
     const named = new Set([...STOPPED, ...DAILY, ...RUN]);
+
+    // Act, Assert
     expect(tagsForVitest(files.values(), run).filter(({ name }) => named.has(name))).toEqual(
       [...STOPPED, ...DAILY, ...RUN]
         .toSorted()
@@ -49,27 +55,40 @@ describe("a run's list of tags", () => {
   });
 
   it("has a wrong tag once, but one Vitest would stop on, and passes over a broken file", () => {
+    // Arrange
     const files = filesOf({
       "a.ts": tagging("TX-02", "sliks tx", "slice:*", "a&b", "and", "Or", "not"),
       "b.ts": tagging("TX-02"),
       "c.ts": "const a = ;",
     });
+
+    // Act, Assert
     expect(others(tagsForVitest(files.values(), "check"))).toEqual([{ name: "TX-02" }]);
   });
 });
 
 describe("which run it is", () => {
   it("is a check where nothing says", () => {
+    // Arrange
     const { DALBO_TEST_RUN: _set, ...rest } = process.env;
     vi.stubGlobal("process", { ...process, env: rest });
+
+    // Act, Assert
     expect(testRunOf()).toBe("check");
     vi.unstubAllGlobals();
   });
 
   it("is what DALBO_TEST_RUN says, a check where it isn't set, and nothing else", () => {
+    // Arrange
     vi.stubEnv("DALBO_TEST_RUN", "");
+
+    // Act, Assert
     expect(testRunOf()).toBe("check");
+
+    // Arrange
     vi.stubEnv("DALBO_TEST_RUN", "daily");
+
+    // Act, Assert
     expect(testRunOf()).toBe("daily");
     expect(() => testRunOf("dayly")).toThrow(
       "DALBO_TEST_RUN is one of quick, check, whole, daily, not dayly",
@@ -89,6 +108,7 @@ const packagesWith = (files: object) => {
 
 describe("a config's list", () => {
   it("has its package's own tags, and those of every package's shared-test", () => {
+    // Arrange
     const root = packagesWith({
       "a/tests/unit/a.test.ts": tagging("slice:001"),
       "a/tests/helpers/deep/a.ts": tagging("slice:002"),
@@ -97,13 +117,18 @@ describe("a config's list", () => {
       "b/tests/unit/b.test.ts": tagging("slice:005"),
       "a/src/a.ts": tagging("slice:006"),
     });
+
+    // Act, Assert
     expect(others(settingsOf(root, {}).test?.tags ?? [])).toEqual(
       ["slice:001", "slice:002", "slice:003", "slice:004"].map((name) => ({ name })),
     );
   });
 
   it("has a folder of features' tags, for the scenarios'", () => {
+    // Arrange
     const root = packagesWith({ "a/one.feature": "Feature: a", "a/texts/b.txt": "@slice:9" });
+
+    // Act, Assert
     expect(others(tagsOfFeatures(root, parseTo(FEATURE))).map(({ name }) => name)).toEqual([
       "command:label",
       "slice:012d",
