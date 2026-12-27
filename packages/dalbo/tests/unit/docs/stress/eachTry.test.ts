@@ -90,6 +90,21 @@ describe("what a case prints", () => {
     );
   });
 
+  it("is each other failed try's faults too, by its seed, so none hides behind the first", async () => {
+    // Arrange
+    const outcome = await trying(5, 1, (seed) => (seed === 2 ? RIGHT : failed()));
+
+    // Act
+    const said = saidOf(STRESS_01, "evolu", ON_EVOLU, outcome);
+
+    // Assert
+    expect(said.match(/^ {2}seed .*$/gmu)).toStrictEqual([
+      "  seed 3: lost in evolu: cl-b: one",
+      "  seed 4: lost in evolu: cl-b: one",
+      "  seed 5: lost in evolu: cl-b: one",
+    ]);
+  });
+
   it("says of a command that it was ended by a signal, or killed at its bound", async () => {
     const signalled = await trying(1, 1, () => failed({ exit: null }));
     expect(saidOf(STRESS_01, "all-together", ON_ALL, signalled)).toMatch(

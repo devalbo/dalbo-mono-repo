@@ -65,14 +65,25 @@ export const stressProjectSchema = defaultBranded(
   z.string().regex(/^stress-on-[a-z-]+$/u),
 ).schema();
 
-/** What a failed case prints: the first try that failed, whole, and the line that runs it again. */
+/** What was wrong with a try, a line each, but for what a command printed after its first line. */
+const faultsOf = ({ seed, faults }: Failure): ShownWords =>
+  shownWords(
+    faults
+      .map(({ is, store, what }) => {
+        const [line] = what.split("\n");
+        return `  seed ${seed}: ${is}${store === null ? "" : ` in ${store}`}: ${line}\n`;
+      })
+      .join(""),
+  );
+
+/** What a failed case prints: the first try that failed, whole; what was wrong with each other; and the line that runs the first again. */
 export const saidOf = (
   id: StressRow["case"],
   set: StressRow["storeSet"],
   project: Inferred<typeof stressProjectSchema>,
   { tries, failures }: Outcome,
 ): ShownWords => {
-  const [first] = failures;
+  const [first, ...others] = failures;
   if (first === undefined) return shownWords("");
   const faults = first.faults.map(
     ({ is, store, what }) => `  ${is}${store === null ? "" : ` in ${store}`}: ${what}\n`,
@@ -82,5 +93,5 @@ export const saidOf = (
       `  ${typed}: ${pastItsBound ? "killed at its bound" : exit === null ? "ended by a signal" : `exit ${exit}`}\n${indented({ stdout, stderr })}`,
   );
   return shownWords(`${id} on ${set}: ${failures.length} of ${tries} tries failed, the first at seed ${first.seed}
-${faults.join("")}${ran.join("")}  again: DALBO_SEED=${first.seed} pnpm stress --tagsFilter test-id:${id} --project ${project}`);
+${faults.join("")}${ran.join("")}${others.map((each) => faultsOf(each)).join("")}  again: DALBO_SEED=${first.seed} pnpm stress --tagsFilter test-id:${id} --project ${project}`);
 };
