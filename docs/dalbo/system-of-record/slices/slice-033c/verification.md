@@ -191,6 +191,14 @@ Read on the joined head: each line that prints or refuses, before and after, and
 
 The rest is as the plan says: Design 9's words, the two looks that can be refused `STORE_LOCKED`, the page's words that it was kept, and the line before every page is rendered.
 
+## The faults planted on the real build
+
+One at a time, by script, each put back after; the right code first. Each of these is caught. **Not planted yet, as the checks are handed over:** V13, V21, V27, V28 and V32.
+
+- **Before the two mends,** at `dbaac681` with my checks: V1 to V8, V10 to V12, V15, V16, V18, V19 (left after the facts), V26, V29 and V34 to V38.
+- **On them,** at `bc832b17` with my checks: V9, V14, V17, V19 (never taken away), V20, V22 to V25, V30, V31 and V33, and the mends' own.
+- **The mends' own:** a hold's reading kept once it has ended, not as it's begun; a look that waits at the first store's lock and not the folder's; one that waits at nothing; one that waits by the lock to write. The first is caught by cl-rp1/744#1's row, the second by the builder's unit test in `shortReads.test.ts`, the third by V9, the last by POLL-20, POLL-22 and POLL-23.
+
 ## What "done" means
 
 - Every check above built, and passing on the head the halves meet at.

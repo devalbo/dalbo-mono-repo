@@ -27,15 +27,23 @@ A command keeps the others waiting only for as long as it writes.
 
 The first four are devalbo's, agreed 2026-12-26.
 
-- [ ] **`poll` reads and prints without the lock,** and takes it only to mark messages as seen. With none to mark, or with `--check`, it holds nobody up: it waits for a write under way to end, and that's all (Design 7, for devalbo to agree).
-- [ ] **A message that arrives in between is never marked as seen by mistake,** and none is shown in part.
-- [ ] **Sending and labelling messages hold the lock only while they write.**
+- [x] **`poll` reads and prints without the lock,** and takes it only to mark messages as seen. With none to mark, or with `--check`, it holds nobody up: it waits for a write under way to end, and that's all (Design 7, for devalbo to agree).
+      _Shown by:_ V7 to V9, V38, and POLL-20, 22 and 23, each where another dalbo holds the store.
+- [x] **A message that arrives in between is never marked as seen by mistake,** and none is shown in part.
+      _Shown by:_ V10, V34 and V35, met at each time a poll asks for the lock.
+- [x] **Sending and labelling messages hold the lock only while they write.**
+      _Shown by:_ V1, V3, V4 and V15; how long they hold it, by STRESS-06.
 - [x] **Five polls and five writes started together on a busy computer all succeed,** on a store as full as the shared one is, in each of 20 tries; and each try's holds, all of them, add up to under 8 s. (STRESS-06, 20 tries on SQLite and 20 on the three stores.)
-- [ ] **A command that wrote ends with its pages written,** as now; and with every command ended, no page is older than the rows, however they met. Where the pages couldn't be had within the wait, it says so, and the next write does them.
-- [ ] **What the lock was for still holds:** no two messages of one author with a number, no two slices with an id, no label said twice, no move a slice's state doesn't allow, and rows' times in the order they were written, however two commands meet.
-- [ ] **Nothing a poll tells is lost between two polls:** a receipt or a slice's change written as one begins is in that one or the next, and in one alone, but after a poll that was refused once it had shown: the next tells its receipts again.
-- [ ] **A real gap is always said, and a write undone never is.**
-- [ ] **A kind of row a command forgot to name doesn't compile.**
+- [x] **A command that wrote ends with its pages written,** as now; and with every command ended, no page is older than the rows, however they met. Where the pages couldn't be had within the wait, it says so, and the next write does them.
+      _Shown by:_ V19 to V29, a write stopped or failed at each of its file operations.
+- [x] **What the lock was for still holds:** no two messages of one author with a number, no two slices with an id, no label said twice, no move a slice's state doesn't allow, and rows' times in the order they were written, however two commands meet.
+      _Shown by:_ V3, V5, V15 and V18, and the row for a journal replayed once a kind.
+- [x] **Nothing a poll tells is lost between two polls:** a receipt or a slice's change written as one begins is in that one or the next, and in one alone, but after a poll that was refused once it had shown: the next tells its receipts again.
+      _Shown by:_ V9, V36, V37, REC-05 and CHG-04.
+- [x] **A real gap is always said, and a write undone never is.**
+      _Shown by:_ V16 and V30 to V33.
+- [x] **A kind of row a command forgot to name doesn't compile.**
+      _Shown by:_ the case of types in `looking.test.ts`.
 - [ ] The docs in the same commits: on `records`, `stores.md` (holding, a read's second look) and the catalog's `poll` and `sliks rx`; the README.
 
 ## Design and contracts
