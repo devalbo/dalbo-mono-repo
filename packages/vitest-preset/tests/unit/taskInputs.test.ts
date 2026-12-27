@@ -2,6 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { join, matchesGlob } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
+import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 
 /**
  * Each task that reads code reruns when a package it depends on changes (slice-031a, item 210): moon
@@ -58,9 +59,57 @@ describe("a task's inputs", () => {
       "scenarios",
       "scenarios-quick",
       "scenarios-whole",
-      "seams",
       "typecheck",
     ]);
+  });
+});
+
+describe("the folders of tests a unit run's inputs leave out", () => {
+  // moon's files can't import, so they're written there, and held to the kinds here (slice-047g).
+  it.each([
+    [".moon/tasks/checks.yml", "coverage"],
+    [".moon/tasks/quick.yml", "quick-unit"],
+  ])("are every kind's with a folder but its own: %s, %s", (file = "", wanted = "") => {
+    // Act
+    const [, body = ""] = tasksIn(read(file)).find(([name]) => String(name) === wanted) ?? [];
+    const left = [...body.matchAll(/"!tests\/([\w-]+)\/\*\*\/\*"/gu)].map(([, kind]) =>
+      String(kind),
+    );
+
+    // Assert
+    const kinds = kindWithFolderSchema.exclude(["unit"]).options;
+    expect(new Set(left)).toEqual(new Set(kinds.map(String)));
+  });
+});
+
+describe("what moon is told of a file one task reads or writes by name", () => {
+  // One left out, a changed kind of test would pass the lint from the cache (slice-047g).
+  it("is, for lint, every file of ours that its config is made from", () => {
+    // Arrange
+    const config = readFileSync(join(ROOT, "oxlint.config.ts"), "utf8");
+    const [, lint = ""] =
+      tasksIn(read(".moon/tasks/checks.yml")).find(([name]) => String(name) === "lint") ?? [];
+    const inputs = [...lint.matchAll(/"\/(packages\/[^"]+)"/gu)].map(([, input = ""]) => input);
+
+    // Act
+    const from = [...config.matchAll(/from "\.\/(packages\/[^"]+)"/gu)].map(
+      ([, file = ""]) => file,
+    );
+    const unnamed = from.filter((file) => !inputs.some((input) => matchesGlob(file, input)));
+
+    // Assert
+    expect(from.length).toBeGreaterThan(1);
+    expect(unnamed).toEqual([]);
+  });
+
+  // One left out isn't there from the cache, so `quick` would say nothing of a contract that can't be told.
+  it("is, for contract, both the files it writes", () => {
+    // Act
+    const [, body] =
+      tasksIn(read(".moon/tasks/quick.yml")).find(([name]) => String(name) === "contract") ?? [];
+
+    // Assert
+    expect(body).toContain('outputs: [".check/contract.sum", ".check/contract.why"]');
   });
 });
 

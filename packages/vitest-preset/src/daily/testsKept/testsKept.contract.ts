@@ -2,7 +2,7 @@ import { counted, defaultBranded, type Inferred, type ShownWords } from "dalbo-b
 import { z } from "zod";
 import { kindNameSchema } from "#src/daily/kinds.ts";
 import type { Listed } from "#src/daily/testsListed.ts";
-import type { TestKind } from "#src/reports.ts";
+import { type TestTypeWord, testTypeSchema } from "#src/tags/kinds.contract.ts";
 import {
   storeSetupSchema,
   type TestFile,
@@ -10,8 +10,6 @@ import {
   type TestFileText,
   type TestPhase,
   testPhaseSchema,
-  type TestType,
-  testTypeSchema,
   writtenTagSchema,
 } from "#src/tags/tags.contract.ts";
 
@@ -32,17 +30,19 @@ export type TestName = Inferred<typeof testNameSchema>;
  */
 export const countedTypeSchema = z.enum([...testTypeSchema.options, "shared"]);
 export type CountedType = Inferred<typeof countedTypeSchema>;
+/** A record kept before slice-047g has `seams`, as a test's type, a count's and a run: each is integration since (its Design 8). */
+const wasSeams = z.literal("seams").transform((): "integration" => "integration");
+const keptTypeSchema = z.union([countedTypeSchema, wasSeams]);
 /**
  * The first run that has it: one of `testPhaseSchema`'s, or `blocked`, in none, waiting for what its `blocked-by:` names. As its tag says,
  * or its type's usual one.
  */
 export const runsFromSchema = z.enum([...testPhaseSchema.options, "blocked"]);
 export type RunsFrom = Inferred<typeof runsFromSchema>;
-export type UsualRun = Readonly<Record<TestType, TestPhase>>;
+export type UsualRun = Readonly<Record<TestTypeWord, TestPhase>>;
 export const USUAL_RUN: UsualRun = {
   unit: "check+",
   property: "check+",
-  seams: "check+",
   integration: "check+",
   e2e: "check+",
   stress: "daily+",
@@ -54,7 +54,7 @@ export const USUAL_RUN: UsualRun = {
  */
 export const keptTestSchema = z.strictObject({
   name: testNameSchema,
-  type: countedTypeSchema,
+  type: keptTypeSchema,
   runs: runsFromSchema,
   /**
    * Which stores it runs on, as its `store-setup:` tag says, or what it's under; `any` where nothing does. **Not how many projects list it:** each
@@ -89,7 +89,12 @@ export type ListedCommit = Inferred<typeof listedCommitSchema>;
 export const testsRecordSchema = z.strictObject({
   format: z.literal(1),
   commit: listedCommitSchema,
-  kinds: z.array(z.strictObject({ kind: kindNameSchema, files: z.array(testsOfFileSchema) })),
+  kinds: z.array(
+    z.strictObject({
+      kind: z.union([wasSeams, z.string()]).pipe(kindNameSchema),
+      files: z.array(testsOfFileSchema),
+    }),
+  ),
 });
 export type TestsRecord = Inferred<typeof testsRecordSchema>;
 
@@ -99,22 +104,6 @@ export type TestsPlace = Inferred<typeof testsPlaceSchema>;
 
 /** Each type counted, every one there, so one that's added and not counted doesn't compile. */
 export type CountedByType = Readonly<Record<CountedType, Inferred<typeof manySchema>>>;
-/**
- * The type each kind of run gives a test of no tag. Every kind has its line, so a kind that's added can't be left out either: the two lists,
- * `testKindSchema` of runs and `testTypeSchema` of tests, are tied here and nowhere else.
- */
-export type TypeOfKind = Readonly<Record<TestKind, TestType>>;
-export const TYPE_OF_KIND: TypeOfKind = {
-  unit: "unit",
-  integration: "integration",
-  property: "property",
-  seams: "seams",
-  scenarios: "integration",
-  "scenarios-whole": "integration",
-  "scenarios-quick": "integration",
-  stress: "stress",
-};
-
 const inFileSchema = z.strictObject({ file: testFileSchema, test: keptTestSchema });
 export const weakerSchema = z.strictObject({ was: inFileSchema, now: inFileSchema });
 export type Weaker = Inferred<typeof weakerSchema>;
@@ -143,7 +132,7 @@ export const testsComparedSchema = z.strictObject({
   fewer: z.array(
     z.strictObject({
       place: testsPlaceSchema,
-      type: countedTypeSchema,
+      type: keptTypeSchema,
       by: manySchema.refine((by) => by > 0),
     }),
   ),
@@ -195,7 +184,7 @@ export const landingTestsSchema = z.strictObject({
   counts: z.array(
     z.strictObject({
       place: testsPlaceSchema,
-      type: countedTypeSchema,
+      type: keptTypeSchema,
       runs: runsFromSchema,
       many: manySchema.refine((many) => many > 0),
     }),

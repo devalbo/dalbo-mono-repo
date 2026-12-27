@@ -2,7 +2,7 @@ import { globSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { DAILY_KINDS } from "#src/daily/checksOf.ts";
+import { DAILY_RUNS } from "#src/daily/checksOf.ts";
 import { configFileSchema, kindOfConfig } from "#src/daily/kinds.ts";
 
 /** DAILY-03 (slice-031e): a kind of test a package has is one a daily runs. */
@@ -10,7 +10,7 @@ import { configFileSchema, kindOfConfig } from "#src/daily/kinds.ts";
 const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..");
 type File = z.input<typeof configFileSchema>;
 const kindOf = (file: File) => kindOfConfig(configFileSchema.parse(file));
-const DAILY = new Set(DAILY_KINDS.map(String));
+const DAILY = new Set(DAILY_RUNS.map(String));
 const notDaily = (files: readonly File[]) => files.filter((file) => !DAILY.has(kindOf(file)));
 
 describe("the kinds a daily runs", () => {
@@ -29,7 +29,7 @@ describe("the kinds a daily runs", () => {
     const has = new Set(
       globSync("*/vitest*.config.*", { cwd: PACKAGES }).map((file) => kindOf(file)),
     );
-    expect(DAILY_KINDS.filter((kind) => !has.has(kindOf(`vitest.${kind}.config.ts`)))).toEqual([]);
+    expect(DAILY_RUNS.filter((kind) => !has.has(kindOf(`vitest.${kind}.config.ts`)))).toEqual([]);
   });
 });
 

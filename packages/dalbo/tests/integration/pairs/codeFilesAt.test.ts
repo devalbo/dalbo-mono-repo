@@ -3,14 +3,14 @@ import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
-import { nodeContext } from "../../src/adapters/node.ts";
+import { nodeContext } from "#src/adapters/node.ts";
 import {
   type ProcessOutput,
   type Processes,
   type ToolArg,
   type ToolInput,
   toolOutputSchema,
-} from "../../src/adapters/ports.ts";
+} from "#src/adapters/ports.ts";
 import {
   type Blob,
   blobSchema,
@@ -21,9 +21,9 @@ import {
   filePathSchema,
   fileTextSchema,
 } from "dalbo-facts";
-import { CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
-import { codeOver } from "../helpers/fakeCode.ts";
-import { noProcesses } from "../helpers/git/scriptedGit.ts";
+import { CommitUnknown } from "#src/adapters/node/committedFiles.ts";
+import { codeOver } from "#tests/helpers/fakeCode.ts";
+import { noProcesses } from "#tests/helpers/git/scriptedGit.ts";
 
 /**
  * slice-012f's S1 (its contract, answers 8 and 14): `Code.filesAt`, one set of cases held by each way it's served:
@@ -162,7 +162,7 @@ const WAYS: readonly (readonly [unknown, () => Promise<FilesAt>])[] = [
   ],
 ];
 
-describe.each(WAYS)("Code.filesAt, by %s", (_way, make) => {
+describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_way, make) => {
   it("gives every file under the folder at the commit, by its repo path in byte order, its text whole", async () => {
     const files = await (await make())(KNOWN, BOXES);
     const inFolder = byteOrdered([...TREE.keys()].filter((path) => path.startsWith(`${BOXES}/`)));

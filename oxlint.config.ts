@@ -7,6 +7,7 @@ import {
   folderPathSchema,
   limitOverrides,
   overridesOf,
+  PACKAGE_RULES,
   packageFolderSchema,
   type PackageLimits,
   PARAMETERS_TO_CLEAR,
@@ -14,7 +15,7 @@ import {
   READONLY_PARAMETERS,
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
-import { PACKAGE_RULES } from "./packages/limits/src/packageRules/rules.ts";
+import { kindWithFolderSchema } from "./packages/vitest-preset/src/tags/kinds.contract.ts";
 import { defineConfig } from "oxlint";
 import type { DummyRuleMap, OxlintOverride } from "oxlint";
 
@@ -140,8 +141,7 @@ const NO_EVOLU_TIMES: DummyRuleMap = {
   ],
 };
 
-/** The kinds of test, each a folder of its own under a package's `tests/`. */
-const TEST_KINDS = ["unit", "seams", "property", "integration"] as const;
+const TEST_KINDS = kindWithFolderSchema.options;
 /** One kind's tests, or `null`: what isn't in any kind's folder. */
 type OwnKind = (typeof TEST_KINDS)[number] | null;
 

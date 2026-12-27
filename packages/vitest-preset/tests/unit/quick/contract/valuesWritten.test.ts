@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { exportPathSchema } from "../../../src/quick/quick.contract.ts";
-import { valuesWritten } from "../../../src/quick/valuesWritten.ts";
+import { exportPathSchema } from "#src/quick/quick.contract.ts";
+import { valuesWritten } from "#src/quick/contract/valuesWritten.ts";
 
 /** QUICK-01c (slice-031g): the half of a package's fingerprint that types don't show, what it exports by value. */
 

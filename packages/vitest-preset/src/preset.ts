@@ -7,7 +7,7 @@ import { z } from "zod";
 import { refusedByExit, refusingExpectedFailures } from "./expected/expectedFailures.ts";
 import { refusingWrittenOff } from "./expected/writtenOff.ts";
 import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
-import type { TestKind } from "./reports.ts";
+import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 import { tagsOfPackage } from "./tags/ofRun.ts";
 
 /**
@@ -48,16 +48,12 @@ export const packageManifestSchema = z.object({
 export type PackageManifest = Inferred<typeof packageManifestSchema>;
 
 /** The kinds run apart from the unit tests, each from its folder. */
-export type OwnKind = Exclude<
-  TestKind,
-  "unit" | "scenarios" | "scenarios-whole" | "scenarios-quick" | "stress"
->;
+const ownKindSchema = kindWithFolderSchema.exclude(["unit"]);
+export type OwnKind = z.input<typeof ownKindSchema>;
 
-export const OWN_FOLDERS = {
-  integration: "tests/integration",
-  property: "tests/property",
-  seams: "tests/seams",
-} as const satisfies Readonly<Record<OwnKind, unknown>>;
+/** Each one's folder, by the kinds there are: a kind that's added has its own here, and is left out of the unit run. */
+export const ownFolderOf = (kind: OwnKind) => `tests/${kind}` as const;
+export const OWN_FOLDERS = ownKindSchema.options.map((kind) => ownFolderOf(kind));
 
 /** How long a test or a hook may run, in milliseconds, as Vitest takes it: three times its default. */
 export const TEST_TIMEOUT_MS = 15_000;
@@ -112,10 +108,7 @@ export const unitFor = (root: PackageRoot, manifest: PackageManifest): ViteUserC
   settingsOf(root, {
     name: "unit",
     include: ["tests/**/*.test.ts"],
-    exclude: [
-      ...configDefaults.exclude,
-      ...Object.values(OWN_FOLDERS).map((folder) => `${folder}/**`),
-    ],
+    exclude: [...configDefaults.exclude, ...OWN_FOLDERS.map((folder) => `${folder}/**`)],
     reporters: ["default", "json"],
     outputFile: { json: testReportOf("unit") },
     coverage: {
@@ -143,7 +136,7 @@ export const ownRunFor =
   (root: PackageRoot): ViteUserConfig =>
     settingsOf(root, {
       name: kind,
-      include: [`${OWN_FOLDERS[kind]}/**/*.test.ts`],
+      include: [`${ownFolderOf(kind)}/**/*.test.ts`],
       reporters: ["default", "json"],
       outputFile: { json: testReportOf(kind) },
     });

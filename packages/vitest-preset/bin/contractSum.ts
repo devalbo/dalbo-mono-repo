@@ -3,13 +3,23 @@ import { createHash } from "node:crypto";
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { exportPathSchema } from "../src/quick/quick.contract.ts";
-import { valuesWritten } from "../src/quick/valuesWritten.ts";
+import {
+  contractTold,
+  type EntryLoaded,
+  hashedOf,
+  type TypesWritten,
+  type UsedSum,
+  whyOf,
+} from "#src/quick/contract/contractTold.ts";
+import { valuesWritten } from "#src/quick/contract/valuesWritten.ts";
+import { exportPathSchema } from "#src/quick/quick.contract.ts";
 
 /**
  * `contract` for the package in the working folder: moon runs it in each (slice-031g). Writes `.check/contract.sum`, one
- * hash of what the package promises: its types, as TypeScript writes them out, and what its entry exports by value.
+ * hash of what the package promises: its types, as TypeScript writes them out, and what its entry exports by value. Where that can't be
+ * told it doesn't fail (slice-047g): it hashes the source and what's used, and says why in `.check/contract.why`, empty otherwise.
  */
 
 /** What can't be written, and is known: drizzle's tables, which the migrations stand for, and a registry of brands. */
@@ -19,40 +29,84 @@ const LEFT = new Set(
 
 const here = process.cwd();
 const out = join(here, ".check", "contract");
-// Emptied first, or a file since deleted would still count.
-rmSync(out, { recursive: true, force: true });
-mkdirSync(out, { recursive: true });
-const config = join(here, ".check", "contract.tsconfig.json");
-writeFileSync(
-  config,
-  JSON.stringify({
-    extends: "../tsconfig.json",
-    compilerOptions: {
-      noEmit: false,
-      declaration: true,
-      emitDeclarationOnly: true,
-      removeComments: true,
-      rootDir: "..",
-      outDir: "contract",
-    },
-    include: ["../src"],
-  }),
-);
-const types = spawnSync("tsc", ["-p", config], { encoding: "utf8" });
-if (types.status !== 0) throw new Error(`tsc: ${types.stdout}${types.stderr}`);
-
-const entry = join(here, "src", "index.ts");
-const exported = existsSync(entry)
-  ? z.record(z.string(), z.unknown()).parse({ ...(await import(pathToFileURL(entry).href)) })
-  : {};
-const values = valuesWritten(exported, LEFT);
-if (values.refused.length > 0) {
-  process.stdout.write(
-    `contract: can't write ${values.refused.join(", ")}: name it in contractSum.ts, or export it otherwise\n`,
+/** Every file that matches, by its path and its text, in order. */
+const textsIn = (folder: typeof here, glob: "**/*.d.ts" | "**/*") =>
+  shownWords(
+    globSync(glob, { cwd: folder, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name))
+      .toSorted()
+      .map((file) => `\n${file.slice(folder.length + 1)}\n${readFileSync(file, "utf8")}`)
+      .join(""),
   );
-  process.exitCode = 1;
-}
-const sum = createHash("sha256").update(values.text);
-for (const file of globSync("**/*.d.ts", { cwd: out }).toSorted())
-  sum.update(`\n${file}\n`).update(readFileSync(join(out, file)));
-writeFileSync(join(here, ".check", "contract.sum"), `${sum.digest("hex")}\n`);
+
+const typesWritten = (): TypesWritten => {
+  // Emptied first, or a file since deleted would still count.
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  const config = join(here, ".check", "contract.tsconfig.json");
+  writeFileSync(
+    config,
+    JSON.stringify({
+      extends: "../tsconfig.json",
+      compilerOptions: {
+        noEmit: false,
+        declaration: true,
+        emitDeclarationOnly: true,
+        removeComments: true,
+        rootDir: "..",
+        outDir: "contract",
+      },
+      include: ["../src"],
+    }),
+  );
+  const { status, stdout, stderr, error } = spawnSync("tsc", ["-p", config], { encoding: "utf8" });
+  // tsc that didn't run is this step's own fault, and not the package's.
+  if (error !== undefined) throw error;
+  return status === 0
+    ? { is: "written", text: textsIn(out, "**/*.d.ts") }
+    : { is: "refused", said: shownWords(`${stdout}${stderr}`) };
+};
+
+const entryLoaded = async (): Promise<EntryLoaded> => {
+  const entry = join(here, "src", "index.ts");
+  if (!existsSync(entry)) return { is: "loaded", values: valuesWritten({}, LEFT) };
+  try {
+    const exported = z.record(z.string(), z.unknown()).parse({
+      ...(await import(pathToFileURL(entry).href)),
+    });
+    return { is: "loaded", values: valuesWritten(exported, LEFT) };
+  } catch (error) {
+    return { is: "threw", said: shownWords(String(error)) };
+  }
+};
+
+const usesSchema = z.record(z.string(), z.string()).default({});
+const manifestSchema = z.object({ dependencies: usesSchema, devDependencies: usesSchema });
+/** The sums of the packages of ours this one uses, there already, since moon runs theirs first. */
+const usedSums = (): readonly UsedSum[] => {
+  const { dependencies, devDependencies } = manifestSchema.parse(
+    JSON.parse(readFileSync(join(here, "package.json"), "utf8")),
+  );
+  return Object.entries({ ...dependencies, ...devDependencies })
+    .filter(([, version]) => version.startsWith("workspace:"))
+    .map(([name]) => name)
+    .toSorted()
+    .map((name) => {
+      const sum = join(here, "node_modules", name, ".check", "contract.sum");
+      return {
+        name: shownWords(name),
+        sum: existsSync(sum) ? shownWords(readFileSync(sum, "utf8").trim()) : null,
+      };
+    });
+};
+
+const told = contractTold(
+  typesWritten(),
+  await entryLoaded(),
+  textsIn(join(here, "src"), "**/*"),
+  usedSums(),
+);
+const sum = createHash("sha256").update(hashedOf(told)).digest("hex");
+writeFileSync(join(here, ".check", "contract.sum"), `${sum}\n`);
+writeFileSync(join(here, ".check", "contract.why"), whyOf(told));

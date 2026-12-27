@@ -59,7 +59,7 @@ describe("the list of every test", () => {
       "  b one",
     ]);
     expect(rest).toContain("## stress: 1");
-    expect(lines).toContain("## seams: 0");
+    expect(lines).toContain("## property: 0");
   });
 
   it("says how many there are apart, where a file is listed once for each project that has it", () => {

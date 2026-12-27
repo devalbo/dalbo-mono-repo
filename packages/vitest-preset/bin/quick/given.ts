@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Inferred, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { devCheckNamesIn } from "#src/daily/devCheckFiles.ts";
+import { devCheckNamesIn, stepPlacesIn } from "#src/daily/devCheckFiles.ts";
 import { changedIn } from "#src/quick/changed.ts";
 import { ownerIn, quickInputsSchema } from "#src/quick/owner.ts";
 import {
@@ -14,6 +14,7 @@ import {
   packageNameSchema,
   scenarioSpanSchema,
 } from "#src/quick/quick.contract.ts";
+import { CONTRACT } from "#src/quick/tasks.ts";
 import { argumentsOf, ran } from "../ran.ts";
 
 /** What `pnpm quick` is given: the packages, the checks, what git says changed, and the scenarios' lines (slice-031g). */
@@ -47,14 +48,15 @@ export const packages = globSync("packages/*/package.json", { cwd: ROOT }).map((
 });
 const moonFiles = globSync(["moon.yml", ".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT });
 /** Every check, and where each runs. */
-export const names = devCheckNamesIn(
-  Object.fromEntries(
-    [...moonFiles, ".moon/workspace.yml", "package.json", "dev-checks.json"].map((file) => [
-      file,
-      textOf(file),
-    ]),
-  ),
+const texts = Object.fromEntries(
+  [...moonFiles, ".moon/workspace.yml", "package.json", "dev-checks.json"].map((file) => [
+    file,
+    textOf(file),
+  ]),
 );
+export const names = devCheckNamesIn(texts);
+/** The packages `contract` runs in: no check, so in moon's files alone (slice-047g). */
+export const withContract = stepPlacesIn(texts, CONTRACT);
 export const withUnitTests = new Set(
   names.placesNow["quick-unit"]?.map((name) => folderSchema.parse(name)),
 );

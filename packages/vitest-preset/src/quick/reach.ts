@@ -1,9 +1,13 @@
+import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 import type { ReachOf } from "./quick.contract.ts";
 
 /** What a changed file is to the quick run, by where it is (slice-031g, QUICK-03). */
 
 const OWN = /^packages\/[^/]+\/(?:src|bin|shared-test|tests\/unit|tests\/helpers)\//u;
-const TEST_OF_ITS_KIND = /^packages\/[^/]+\/tests\/(?:property|seams|integration)\/.*\.test\.ts$/u;
+const TEST_OF_ITS_KIND = new RegExp(
+  String.raw`^packages/[^/]+/tests/(?:${kindWithFolderSchema.exclude(["unit"]).options.join("|")})/.*\.test\.ts$`,
+  "u",
+);
 /** Those under `stress/` are tried many times over, by `pnpm stress` alone. */
 const FEATURE = /^docs\/dalbo\/features\/(?!stress\/).*\.feature$/u;
 const DOCUMENT = /^docs\/(?!dalbo\/features\/)|(?:^|\/)README\.md$/u;

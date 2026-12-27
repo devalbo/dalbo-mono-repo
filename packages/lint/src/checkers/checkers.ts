@@ -97,10 +97,10 @@ const countsNothingSchema = z.strictObject({
 });
 
 export const COUNT_NOTHING = z.array(countsNothingSchema).parse([
+  { task: "contract", why: "it writes what `pnpm quick` reads, and holds nothing" },
   {
     task: "stress",
     why: "it runs the stress cases, as a suite does, by a program that starts Vitest",
   },
   { task: "tests-load", why: "it lists the tests, and what can't load is Vitest's to say" },
-  { task: "contract", why: "it writes what `pnpm quick` reads, till slice-047g takes it out" },
 ]);

@@ -11,7 +11,7 @@ describe("a run of the whole suite", () => {
   it.each([
     { args: ["run"], whole: true },
     { args: ["--run", "--coverage", "--coverage.thresholds.lines=0"], whole: true },
-    { args: ["run", "--config", "vitest.seams.config.ts"], whole: true },
+    { args: ["run", "--config", "vitest.property.config.ts"], whole: true },
     { args: ["run", "--config=vitest.stress.config.ts", "--maxWorkers=4"], whole: true },
     { args: ["run", "one.test.ts"], whole: false },
     { args: ["run", "--coverage", "one.test.ts"], whole: false },

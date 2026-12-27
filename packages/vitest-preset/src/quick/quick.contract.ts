@@ -1,5 +1,6 @@
 import { defaultBranded, type Inferred, type ShownWords, type CheckExit } from "dalbo-brands";
 import { z } from "zod";
+import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 import type { TAG_GROUPS, TaggedInFile, Tagged, TestFile } from "../tags/tags.contract.ts";
 
 /**
@@ -19,6 +20,21 @@ export type ValuesWritten = (
   entry: object,
   left: ReadonlySet<ExportPath>,
 ) => { readonly text: Inferred<typeof valuesTextSchema>; readonly refused: readonly ExportPath[] };
+
+/**
+ * What a package promises, as text to be hashed. **It doesn't fail where it can't tell:** its types can't be written out, an export can't,
+ * or its entry throws as it loads. `cannot-tell` then hashes the package's source and the `contract.sum` of each package it uses, since
+ * what it promises can change through one of those with its own source the same (cl-vk7/564#1, cl-rp1/640#2). `why` is written to
+ * `.check/contract.why`, empty where it could tell, an output of the task as the sum is, so `quick` can say it from the cache too.
+ */
+export type ContractText =
+  | { readonly is: "written"; readonly text: ShownWords }
+  | {
+      readonly is: "cannot-tell";
+      readonly source: ShownWords;
+      readonly usedSums: readonly ShownWords[];
+      readonly why: ShownWords;
+    };
 
 type Command = Inferred<(typeof TAG_GROUPS)["command"]>;
 /** Each command that hasn't one `quick+` scenario that runs, with those it has: none, or two and more. */
@@ -58,7 +74,7 @@ export type ChangedFile = Inferred<typeof changedFileSchema>;
 export const editedTestSchema = z.discriminatedUnion("is", [
   z.strictObject({
     is: z.literal("file"),
-    kind: z.enum(["property", "seams", "integration"]),
+    kind: kindWithFolderSchema.exclude(["unit"]),
     path: changedPathSchema,
   }),
   z.strictObject({ is: z.literal("feature"), path: changedPathSchema }),
@@ -104,6 +120,9 @@ export const packageChangeSchema = z.strictObject({
 /** By each package's `contract.sum`, now and at the last quick run whose tasks passed; none before counts as contract. */
 export type PackageChange = Inferred<typeof packageChangeSchema>;
 
+/** Why a package's contract couldn't be told, in a line. */
+export const whyNotToldSchema = defaultBranded("WhyNotTold", z.string().min(1)).schema();
+
 export const quickRunSchema = z.strictObject({
   changes: z.array(packageChangeSchema),
   tasks: z.array(taskRanSchema),
@@ -117,6 +136,8 @@ export const quickRunSchema = z.strictObject({
     .nullable(),
   notRun: z.array(z.strictObject({ task: taskSchema, tests: testsSchema.nullable() })),
   took: secondsSchema,
+  /** The packages whose contract couldn't be told, and why, by `contract.why` (slice-047g). */
+  notTold: z.array(z.strictObject({ package: folderSchema, why: whyNotToldSchema })).default([]),
 });
 export type QuickRun = Inferred<typeof quickRunSchema>;
 

@@ -1,6 +1,6 @@
 import { devCheckTypeSchema } from "./checkList.contract.ts";
-import type { CheckCommandWord } from "./checkWords.contract.ts";
-import { DAILY_KINDS, rowsOfKind, rowsRunBy } from "./checksOf.ts";
+import { type CheckCommandWord, quickStepSchema } from "./checkWords.contract.ts";
+import { DAILY_RUNS, rowsOfKind, rowsRunBy } from "./checksOf.ts";
 import {
   type DevCheck,
   type DevCheckPlaces,
@@ -43,7 +43,7 @@ const wrongRows = ({ rows }: Names): readonly DevCheckProblem[] => {
     ...[...new Set(names.filter((name, at) => names.indexOf(name) !== at))].map(
       (check) => ({ is: "named-twice", check }) as const,
     ),
-    ...DAILY_KINDS.map((kind) => ({
+    ...DAILY_RUNS.map((kind) => ({
       is: "kind-not-in-one" as const,
       kind,
       checks: rowsOfKind(rows, kind).map(({ name }) => name),
@@ -73,7 +73,7 @@ export const placesOf = (places: DevCheckPlaces) => new Map(Object.entries(place
 
 /** A check that runs nowhere is said by where each runs and not by its name, as a moon file may still have that. */
 const wrongTasks = ({ rows, tasks, placesNow }: Names): readonly DevCheckProblem[] => {
-  const listed = new Set(rows.map(({ name }) => String(name)));
+  const listed = new Set([...rows.map(({ name }) => String(name)), ...quickStepSchema.options]);
   const now = placesOf(placesNow);
   return [
     ...[...new Set(tasks)]
