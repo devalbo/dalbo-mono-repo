@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { type ExportPath, exportPathSchema, valuesTextSchema } from "./quick.contract.ts";
-import type { ValuesWritten } from "./quick.contract.ts";
+import { type ExportPath, exportPathSchema, valuesTextSchema } from "#src/quick/quick.contract.ts";
+import type { ValuesWritten } from "#src/quick/quick.contract.ts";
 
 /**
  * What a package's entry exports by value, written out whole (slice-031g; cl-rp1/311#1): types alone don't show a longest

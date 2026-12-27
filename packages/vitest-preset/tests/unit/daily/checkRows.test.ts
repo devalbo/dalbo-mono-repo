@@ -67,11 +67,14 @@ describe("the daily's kinds", () => {
     // Act
     const said = saidOf(
       OURS,
-      rowsWith("property", { runs: ["check", "check:all", { daily: "seams" }] }),
+      rowsWith("property", { runs: ["check", "check:all", { daily: "integration" }] }),
     );
 
     // Assert
-    expect(said).toEqual(["kind-not-in-one property ", "kind-not-in-one seams property,seams"]);
+    expect(said).toEqual([
+      "kind-not-in-one integration integration,property",
+      "kind-not-in-one property ",
+    ]);
   });
 });
 

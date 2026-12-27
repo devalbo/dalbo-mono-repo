@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { cli, type Ran } from "../helpers/cli.ts";
-import type { Fake } from "../helpers/fakeContext.ts";
-import { ROOT, tx, txWorld } from "../helpers/across/txWorld.ts";
+import { counted, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { z } from "zod";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
+import { cli, type Ran } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { ROOT, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * slice-033's case 19 (its contract's C20): a message sent while a read looks at the boxes' files and
@@ -14,20 +17,30 @@ import { ROOT, tx, txWorld } from "../helpers/across/txWorld.ts";
 const BOXES = `${ROOT}/sliks/messages`;
 
 /** Each read that takes no lock, as cl-vk7 runs it. */
-const READS: readonly (readonly [string, readonly string[]])[] = [
-  ["sliks", ["sliks", "--to", "cl-vk7"]],
-  ["inbox --unread", ["inbox", "--unread"]],
-  ["status", ["status", "--agent", "cl-vk7"]],
-  ["sliks owed", ["sliks", "owed", "cl-vk7"]],
-  ["sliks receipts", ["sliks", "receipts", "cl-vk7"]],
+type Words = readonly CliWord[];
+type Read = readonly [name: ShownWords, words: Words];
+const readOf = (name: ShownWords, typed: ShownWords): Read => [
+  name,
+  typed.split(" ").map((word) => cliWordSchema.parse(word)),
 ];
+const READS: readonly Read[] = [
+  readOf(shownWords("sliks"), shownWords("sliks --to cl-vk7")),
+  readOf(shownWords("inbox --unread"), shownWords("inbox --unread")),
+  readOf(shownWords("status"), shownWords("status --agent cl-vk7")),
+  readOf(shownWords("sliks owed"), shownWords("sliks owed cl-vk7")),
+  readOf(shownWords("sliks receipts"), shownWords("sliks receipts cl-vk7")),
+];
+
+/** Counted from none: a look a read makes, and a message sent. */
+const nthSchema = counted("in order", z.number().int().nonnegative());
+type Nth = Inferred<typeof nthSchema>;
 
 /** What a look was at. */
 type At = "files" | "rows";
 type Around = (at: At, look: () => Promise<void>) => Promise<void>;
 
 /** cl-rv1's `n`th message: its row in every store, then its file, as a send leaves them. */
-const send = async (fake: Fake, n: number): Promise<void> => {
+const send = async (fake: Fake, n: Nth): Promise<void> => {
   expect(
     (await tx(fake, `message ${String(n)}`, "--to", "cl-vk7", "--author", "cl-rv1")).code,
   ).toBe(0);
@@ -75,12 +88,12 @@ const looking = (fake: Fake, around: Around): Fake => {
 /** The trio, cl-rv1's first message in it. */
 const sentWorld = async (): Promise<Fake> => {
   const fake = await txWorld("trio");
-  await send(fake, 1);
+  await send(fake, nthSchema.parse(1));
   return fake;
 };
 
 /** The looks `words` makes, in order, with nothing sent. */
-const looksOf = async (words: readonly string[]): Promise<readonly At[]> => {
+const looksOf = async (words: Words): Promise<readonly At[]> => {
   const looks: At[] = [];
   const fake = looking(await sentWorld(), (at, look) => {
     looks.push(at);
@@ -92,9 +105,9 @@ const looksOf = async (words: readonly string[]): Promise<readonly At[]> => {
 
 /** `words` run, cl-rv1's box holding `stray` too, a second message sent just before or after its `nth` look. */
 const sentAt = async (
-  words: readonly string[],
-  { nth, when }: { readonly nth: number; readonly when: "before" | "after" },
-  stray: string | null = null,
+  words: Words,
+  { nth, when }: { readonly nth: Nth; readonly when: "before" | "after" },
+  stray: ShownWords | null = null,
 ): Promise<Ran> => {
   const world = await sentWorld();
   const strayed = (): void => {
@@ -103,7 +116,7 @@ const sentAt = async (
   // The sender's own command would refuse the stray: it's out of sight while that runs.
   const landing = async (): Promise<void> => {
     if (stray !== null) world.files.delete(`${BOXES}/by-cl-rv1/${stray}`);
-    await send(world, 2);
+    await send(world, nthSchema.parse(2));
     strayed();
   };
   strayed();
@@ -121,32 +134,36 @@ const sentAt = async (
 };
 
 /** Just before and just after each look `words` makes, both kinds of look among them. */
-const everyMoment = async (words: readonly string[]) => {
+const everyMoment = async (words: Words) => {
   const looks = await looksOf(words);
   expect(new Set(looks), "it looks at both").toEqual(new Set(["files", "rows"]));
   return looks.flatMap((at, nth) =>
     (["before", "after"] as const).map((when) => ({
-      nth,
+      nth: nthSchema.parse(nth),
       when,
       name: `${when} ${at} (${String(nth)})`,
     })),
   );
 };
 
-describe("a message sent while a read looks (case 19)", () => {
-  it.each(READS)("B1: %s, at every moment: taken", async (_name, words) => {
-    for (const moment of await everyMoment(words)) {
-      expect(await sentAt(words, moment), moment.name).toMatchObject({ code: 0 });
-    }
-  });
+describe(
+  "a message sent while a read looks (case 19)",
+  { tags: ["joins:message-reads+sliks-tx"] },
+  () => {
+    it.each(READS)("B1: %s, at every moment: taken", async (_name, words) => {
+      for (const moment of await everyMoment(words)) {
+        expect(await sentAt(words, moment), moment.name).toMatchObject({ code: 0 });
+      }
+    });
 
-  it.each(READS)("B2: %s, a file truly with no row: still refused", async (_name, words) => {
-    for (const moment of await everyMoment(words)) {
-      const { code, printed } = await sentAt(words, moment, "msg-9.md");
-      expect(code, moment.name).toBe(2);
-      expect(printed.join("\n"), moment.name).toContain(
-        "BOX_NOT_IMPORTED: cl-rv1's box holds msg-9.md",
-      );
-    }
-  });
-});
+    it.each(READS)("B2: %s, a file truly with no row: still refused", async (_name, words) => {
+      for (const moment of await everyMoment(words)) {
+        const { code, printed } = await sentAt(words, moment, shownWords("msg-9.md"));
+        expect(code, moment.name).toBe(2);
+        expect(printed.join("\n"), moment.name).toContain(
+          "BOX_NOT_IMPORTED: cl-rv1's box holds msg-9.md",
+        );
+      }
+    });
+  },
+);

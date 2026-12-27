@@ -123,7 +123,7 @@ describe("a suite's usual time, kept from its last whole run", () => {
   it("is its files' times summed", () => {
     const root = packageWith(LEFT);
     keepUsual(root, "unit", 1000);
-    expect([usualOf(root, "unit"), usualOf(root, "seams")]).toEqual([4000, undefined]);
+    expect([usualOf(root, "unit"), usualOf(root, "property")]).toEqual([4000, undefined]);
   });
 
   it("stays as it was where the report is of a run before, or of no files", () => {

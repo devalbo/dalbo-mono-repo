@@ -1,5 +1,14 @@
-import { tagOf } from "./tagOf.ts";
-import { TAG_GROUPS, type TagsForVitest, type TestRun, testRunSchema } from "./tags.contract.ts";
+import { z } from "zod";
+import type { Tagged } from "./tags.contract.ts";
+import {
+  TAG_GROUPS,
+  type TagsForVitest,
+  type TestRun,
+  testRunSchema,
+  writtenTagSchema,
+} from "./tags.contract.ts";
+
+type WrittenTag = Tagged["tags"][number]["tag"];
 
 /** What a run's config tells Vitest of the tags its files have (slice-031f, TAG-05). */
 
@@ -7,27 +16,32 @@ import { TAG_GROUPS, type TagsForVitest, type TestRun, testRunSchema } from "./t
 const VITEST_CANT_NAME = /[\s!()*|&]|^(?:and|or|not)$/iu;
 
 /** Every tag of the groups whose values are few and known: listed whether written or not, or a filter naming one stops. */
-const CLOSED: readonly string[] = (
+const CLOSED: readonly WrittenTag[] = (
   ["test-type", "test-phase", "flaky", "store-setup"] as const
-).flatMap((group) => TAG_GROUPS[group].options.map((value) => tagOf(group, value)));
+).flatMap((group) =>
+  TAG_GROUPS[group].options.map((value) => writtenTagSchema.parse(`${group}:${value}`)),
+);
 
-const stopped = (tag: string, run: TestRun): boolean =>
+const stopped = (tag: WrittenTag, run: TestRun): boolean =>
   tag.startsWith("blocked-by:") ||
-  tag === "test-phase:by-hand" ||
+  String(tag) === "test-phase:by-hand" ||
   (run !== "daily" && ["test-phase:daily+", "test-type:stress"].includes(tag));
 
 export const tagsForVitest: TagsForVitest = (files, run) => {
   const written = [...files].flatMap((file) =>
     file.is === "read" ? file.tagged.flatMap(({ tags }) => tags.map(({ tag }) => tag)) : [],
   );
-  return [...new Set<string>([...written, ...CLOSED])]
+  return [...new Set([...written, ...CLOSED])]
     .filter((tag) => !VITEST_CANT_NAME.test(tag))
     .toSorted()
     .map((name) => (stopped(name, run) ? { name, skip: true } : { name }));
 };
 
+const rawSchema = z.string();
 /** Which run this is, by `DALBO_TEST_RUN`: a check where it isn't set; any other word stops the run. */
-export const testRunOf = (raw: string = process.env["DALBO_TEST_RUN"] ?? ""): TestRun => {
+export const testRunOf = (
+  raw: z.input<typeof rawSchema> = process.env["DALBO_TEST_RUN"] ?? "",
+): TestRun => {
   const run = testRunSchema.safeParse(raw === "" ? "check" : raw);
   if (run.success) return run.data;
   throw new Error(`DALBO_TEST_RUN is one of ${testRunSchema.options.join(", ")}, not ${raw}`);

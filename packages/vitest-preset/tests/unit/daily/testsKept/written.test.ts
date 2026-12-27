@@ -132,7 +132,7 @@ describe("a test's level, first run and stores", () => {
   it.each([
     { file: UNIT, type: "unit", runs: "check+" },
     { file: "packages/dalbo/tests/property/a.test.ts", type: "property", runs: "check+" },
-    { file: "packages/dalbo/tests/seams/a.test.ts", type: "seams", runs: "check+" },
+    { file: "packages/dalbo/tests/seams/a.test.ts", type: "integration", runs: "check+" },
     { file: "packages/dalbo/tests/integration/b/a.test.ts", type: "integration", runs: "check+" },
     { file: "packages/dalbo/tests/stress/a.test.ts", type: "stress", runs: "daily+" },
     { file: "packages/facts/shared-test/a.ts", type: "shared", runs: "check+" },

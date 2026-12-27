@@ -158,7 +158,6 @@ describe("what's said of the counts", () => {
     const none: CountedByType = {
       unit: 0,
       property: 0,
-      seams: 0,
       integration: 0,
       e2e: 0,
       stress: 0,

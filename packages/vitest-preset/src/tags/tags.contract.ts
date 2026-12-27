@@ -1,6 +1,12 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import type { TestTagDefinition } from "vitest";
 import { z } from "zod";
+import {
+  joinsFaultSchema,
+  joinsValueSchema,
+  type TestTypeWord,
+  testTypeSchema,
+} from "./kinds.contract.ts";
 
 /**
  * slice-031f's contract, as code: every tag a test may carry, what's wrong with one, and what Vitest is told of them.
@@ -12,18 +18,15 @@ import { z } from "zod";
 const SLICE = String.raw`\d{3}[a-z0-9]*`;
 /** A test's ID, a form each for its type (Design 3a). A feature file's scenarios have one of their own. */
 export const TEST_ID_FORMS = {
-  feature: /^(?![UPSIETC]-)[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[A-Z]?\d+[a-z]?\d*$/u,
+  feature: /^(?![UPIETC]-)[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[A-Z]?\d+[a-z]?\d*$/u,
   unit: /^U(?:-[A-Z0-9]+)+$/u,
   property: /^P(?:-[A-Z0-9]+)+$/u,
-  seams: /^S(?:-[A-Z0-9]+)+$/u,
   integration: /^I(?:-[A-Z0-9]+)+$/u,
   e2e: /^E(?:-[A-Z0-9]+)+$/u,
   stress: /^T(?:-[A-Z0-9]+)+$/u,
   /** In a `shared-test/`: a case several packages run, as a unit test in one and an integration test in another. */
   shared: /^C(?:-[A-Z0-9]+)+$/u,
 } as const;
-export const testTypeSchema = z.enum(["unit", "property", "seams", "integration", "e2e", "stress"]);
-export type TestType = Inferred<typeof testTypeSchema>;
 export const testPhaseSchema = z.enum(["quick+", "check+", "daily+", "by-hand"]);
 export type TestPhase = Inferred<typeof testPhaseSchema>;
 export const storeSetupSchema = z.enum([
@@ -60,7 +63,7 @@ export const TAG_GROUPS = {
           .join("|"),
         "u",
       ),
-      shownWords("capitals and a number, as TX-02, or U-, P-, S-, I-, E-, T- or C- and words"),
+      shownWords("capitals and a number, as TX-02, or U-, P-, I-, E-, T- or C- and words"),
     ),
   ).schema(),
   command: defaultBranded(
@@ -78,6 +81,7 @@ export const TAG_GROUPS = {
   ).schema(),
   flaky: z.enum(["unknown", "load", "timing", "order", "relay"]),
   "store-setup": storeSetupSchema,
+  joins: joinsValueSchema,
 } as const;
 export const tagGroupSchema = z.enum([
   "slice",
@@ -88,6 +92,7 @@ export const tagGroupSchema = z.enum([
   "blocked-by",
   "flaky",
   "store-setup",
+  "joins",
 ]);
 export type TagGroup = Inferred<typeof tagGroupSchema>;
 /** Those a test may have several of; of every other, one, counting its describe's, its Rule's and its Feature's. */
@@ -191,6 +196,7 @@ export const tagFaultCodeSchema = z.enum([
   "TYPE_IN_UNIT_FOLDER",
   "TYPE_IN_SHARED_TEST",
   "COMMAND_NOT_KNOWN",
+  ...joinsFaultSchema.options,
 ]);
 export const tagFaultSchema = z.strictObject({
   code: tagFaultCodeSchema,
@@ -229,7 +235,7 @@ export type TagsReport = (
  * The type its folder gives; a feature file's is `integration`, and `e2e/`'s and `stress/`'s their own. `shared` in a
  * `shared-test/`, whose tests are each run's own type.
  */
-export type TypeByFolder = (file: TestFile) => TestType | "shared";
+export type TypeByFolder = (file: TestFile) => TestTypeWord | "shared";
 
 // ---- What Vitest is told
 

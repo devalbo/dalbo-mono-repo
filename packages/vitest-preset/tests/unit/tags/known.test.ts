@@ -6,34 +6,28 @@ import { storeSetupSchema, TAG_GROUPS, testTagSchema } from "../../../src/tags/t
 
 type Table = Readonly<Record<keyof typeof TAG_GROUPS, readonly unknown[]>>;
 const IDS = ["TX-02", "IMPORT-R9a", "LABEL-08c1", "LABEL-BUILD-01", "SCAN-REPO-11", "START-31b"];
-const TYPED = [
-  "U-JOURNAL-TORN",
-  "P-RENDER",
-  "S-LOCK-HELD",
-  "I-STORE",
-  "E-SLICE",
-  "T-MANY",
-  "C-A-1",
-];
+const TYPED = ["U-JOURNAL-TORN", "P-RENDER", "I-STORE", "E-SLICE", "T-MANY", "C-A-1"];
 const TAKEN: Table = {
   slice: ["012d", "002a3a", "031"],
   "test-id": [...IDS, ...TYPED],
   command: ["sliks-tx", "poll", "commit-msg"],
-  "test-type": ["unit", "property", "seams", "integration", "e2e", "stress"],
+  "test-type": ["unit", "property", "integration", "e2e", "stress"],
   "test-phase": ["quick+", "check+", "daily+", "by-hand"],
   "blocked-by": ["slice-002e", "item-12"],
   flaky: ["unknown", "load", "timing", "order", "relay"],
   "store-setup": storeSetupSchema.options,
+  joins: ["checkpoints+its-fake", "dalbo+store-sqlite"],
 };
 const REFUSED: Table = {
   slice: ["12", "slice-012", "012D", ""],
-  "test-id": ["tx-02", "TX", "U-1a", "02", "X-Y", "TX-02 "],
+  "test-id": ["S-LOCK-HELD", "tx-02", "TX", "U-1a", "02", "X-Y", "TX-02 "],
   command: ["sliks tx", "Poll", "--changed", "tx-"],
-  "test-type": ["units", "Unit", ""],
+  "test-type": ["units", "Unit", "", "seams"],
   "test-phase": ["check", "chek+", "daily", "landing+"],
   "blocked-by": ["002e", "item-0", "item-012", "slice-2"],
   flaky: ["yes", "network"],
   "store-setup": ["sqlite", "trio", "with-sqlite:only"],
+  joins: ["git", "git+git", "its-fake+checkpoints", "a+b+c"],
 };
 
 const pairs = (table: Table) =>

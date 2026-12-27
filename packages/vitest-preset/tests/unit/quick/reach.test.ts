@@ -16,7 +16,7 @@ describe("a changed file", () => {
     ["package", "packages/dalbo/tests/helpers/a.ts"],
     ["package", NAMED],
     ["test", "packages/dalbo/tests/property/a.test.ts"],
-    ["test", "packages/dalbo/tests/seams/deep/a.test.ts"],
+    ["test", "packages/dalbo/tests/integration/pairs/a.test.ts"],
     ["test", "packages/store-tests/tests/integration/a.test.ts"],
     ["test", "docs/dalbo/features/slices.feature"],
     ["document", "docs/requirements.md"],
