@@ -21,9 +21,9 @@ Whoever opens a test of `packages/vitest-preset` sees what it sets up, what it d
 
 ## Done when
 
-- [ ] **`no-aaa` is at none in `packages/vitest-preset`,** from 224, and its row is gone, so a new test there without its parts fails `pnpm check`.
-- [ ] **No test has changed:** `same-tests.mjs`, slice-055a's, finds each test the same by its title and text, and names each heading that was split. The two files of Design 3 are shown apart.
-- [ ] No other count of any list has risen, and none is loosened.
+- [x] **`no-aaa` is at none in `packages/vitest-preset`,** from 224, and its row is gone, so a new test there without its parts fails `pnpm check`. **Shown:** `code-smells --today` took the row off at `d0090da0`; a test planted with no parts then failed `code-smells`.
+- [x] **No test has changed:** `same-tests.mjs`, slice-055a's, finds each test the same by its title and text, and names each heading that was split. The two files of Design 3 are shown apart. **Shown:** from `b2191452` to `d0090da0`, 37 files and 246 tests the same; `vitest list` gives the same 468 lines, headings apart, 24 of them under a new heading. The two files' types are `b77c5847` and `b2191452`, five lines.
+- [x] No other count of any list has risen, and none is loosened. **Shown:** `pnpm check` passes at `d0090da0`; the other lists changed by two rows of `naked-types.approved.json`, both taken off.
 
 ## Design and contracts
 
@@ -59,14 +59,23 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Timings
 
+- **The 37 files, the reading too:** about five minutes, 18:48 to 18:53 UTC, 2026-12-27, with the types, the splits and a mistake or two put right. Every test was read before, to name what each file tests, and every placing after.
+
 Asked for: how long the 37 files took, the reading too, for the sizing of the 1,759 tests after them.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit     | Verified by         | Came back                        |
+| ---- | ---------- | ------------------- | -------------------------------- |
+| 1    | `b2191452` | cl-rp1, its builder | the types and `naked-types` pass |
+| 2    | `d0090da0` | cl-rp1, its builder | `pnpm check` passed              |
 
 ## What went differently from the plan, and why
+
+- **Step 1 is two commits:** the first, `b77c5847`, didn't typecheck, which I saw after committing it. `b2191452` puts it right, and `same-tests.mjs` is run from there.
+- **Thirteen `describe`s were split, three of them under 50 lines:** laid out, they were long enough for `near-function-cap`, which is at none here and mustn't rise.
+- **One `describe` wasn't split,** "the refusal" in `expected/expectedFailures.test.ts`: its constant `file` went above it instead, so its hook and its three tests stay together. `same-tests.mjs` now names a statement that moved, where it had refused any; on slice-055a it says what it did.
+- **20 tests act more than once,** and have their parts named again, in order.
 
 ## Closeout
 
@@ -78,4 +87,5 @@ Asked for: how long the 37 files took, the reading too, for the sizing of the 1,
 
 - **2026-12-27 (UTC):** asked for by devalbo, added, drafted.
 - **2026-12-27 (UTC):** approved by devalbo, and given to cl-rp1.
-- **Next:** built, then reviewed.
+- **2026-12-27 (UTC):** built by cl-rp1, at `d0090da0`.
+- **Next:** reviewed.
