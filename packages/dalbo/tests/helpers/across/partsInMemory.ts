@@ -1,3 +1,5 @@
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import { devParityStore } from "../../../src/facts/devParityStore.ts";
 import type { JsonStore, JsonWritten } from "dalbo-store-json";
 import type { ParityParts } from "../../../src/facts/parity/writes.ts";
@@ -8,13 +10,12 @@ import {
   type FactOf,
   type FactType,
   agentSchema,
-  type FactStore,
   type Written,
   type HeldStore,
   JSONL_FS,
 } from "dalbo-facts";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { idOf, heldOver, memoryStore, type Row } from "dalbo-facts/shared-test";
+import { idOf, heldOver, memoryStore, type MemoryStore, type Row } from "dalbo-facts/shared-test";
 import { type Gate, gate } from "./turns.ts";
 
 /**
@@ -27,6 +28,11 @@ export const AUTHOR = agentSchema.parse("agent-a");
 type Fact = FactOf<DalboFacts>;
 type Rows = Map<FactId, Row<DalboFacts>>;
 
+/** How many times a store was asked for something. */
+const times = counted("times asked", z.int().nonnegative());
+type Times = Inferred<typeof times>;
+const NONE = times.parse(0);
+
 export interface PartsOptions {
   /** Run between the asking of a list and its rows, and again after them; nothing unless given. */
   readonly pause?: (store: HeldStore, type: FactType<DalboFacts>) => Promise<void>;
@@ -38,9 +44,9 @@ export interface PartsInMemory {
   readonly parts: ParityParts<DalboFacts>;
   readonly parity: ReturnType<typeof devParityStore<DalboFacts>>;
   /** How many times `exclusive` was taken, a landing's own left out. */
-  readonly taken: () => number;
+  readonly taken: () => Times;
   /** How many times each store was listed, of any kind. */
-  readonly listed: Readonly<Record<HeldStore, number>>;
+  readonly listed: Readonly<Record<HeldStore, Times>>;
   /** The row in every store, `between` run after each, the lock held throughout. */
   readonly land: (fact: Fact, between?: () => Promise<void>) => Promise<void>;
   /** The row in the first store alone, as nothing will mend. */
@@ -54,7 +60,7 @@ const heldWrite = async (written: Promise<Written>): Promise<JsonWritten> => ({
 });
 const never = (): Promise<never> => Promise.reject(new Error("no check here asks for it"));
 
-const jsonOver = (store: FactStore<DalboFacts>, lock: Gate["run"]): JsonStore<DalboFacts> => ({
+const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): JsonStore<DalboFacts> => ({
   ...store,
   exclusive: lock,
   writeHeld: (facts) => heldWrite(store.write(facts)),
@@ -87,16 +93,16 @@ const askedOnce = (lock: Gate, refusing: () => Error | null): Gate["run"] => {
 /** Parity's stores, SQLite's rows and lock with them: the one lock is the outermost store's, JSON's in the trio. */
 const partsOf = (
   over: "pair" | "trio",
-  counted: (name: HeldStore) => FactStore<DalboFacts>,
+  storeOf: (name: HeldStore) => MemoryStore<DalboFacts>,
   sqliteRows: Rows,
   asked: Gate["run"],
 ): ParityParts<DalboFacts> => ({
   sqlite: {
-    ...heldOver(counted("sqlite"), sqliteRows),
+    ...heldOver(storeOf("sqlite"), sqliteRows),
     exclusive: over === "trio" ? (body) => body() : asked,
   },
-  evolu: counted("evolu"),
-  json: over === "trio" ? jsonOver(counted(JSONL_FS), asked) : null,
+  evolu: storeOf("evolu"),
+  json: over === "trio" ? jsonOver(storeOf(JSONL_FS), asked) : null,
 });
 
 export const partsInMemory = (
@@ -108,15 +114,15 @@ export const partsInMemory = (
     evolu: new Map(),
     [JSONL_FS]: new Map(),
   };
-  const listed: Record<HeldStore, number> = { sqlite: 0, evolu: 0, [JSONL_FS]: 0 };
+  const listed: Record<HeldStore, Times> = { sqlite: NONE, evolu: NONE, [JSONL_FS]: NONE };
   const lock = gate();
   let landings = 0;
-  const counted = (name: HeldStore): FactStore<DalboFacts> => {
+  const countedOf = (name: HeldStore): MemoryStore<DalboFacts> => {
     const store = memoryStore(FACTS, rows[name], AUTHOR);
     return {
       ...store,
       list: async (type) => {
-        listed[name] += 1;
+        listed[name] = times.parse(listed[name] + 1);
         await pause(name, type);
         const found = await store.list(type);
         await pause(name, type);
@@ -126,7 +132,7 @@ export const partsInMemory = (
   };
   const names: readonly HeldStore[] =
     over === "trio" ? ["sqlite", "evolu", JSONL_FS] : ["sqlite", "evolu"];
-  const parts = partsOf(over, counted, rows.sqlite, askedOnce(lock, refusing));
+  const parts = partsOf(over, countedOf, rows.sqlite, askedOnce(lock, refusing));
   const put = (fact: Fact, name: HeldStore): FactId => {
     const id = idOf(fact, AUTHOR);
     rows[name].set(id, { fact, author: AUTHOR });
@@ -135,7 +141,7 @@ export const partsInMemory = (
   return {
     parts,
     parity: devParityStore(parts),
-    taken: () => lock.asked() - landings,
+    taken: () => times.parse(lock.asked() - landings),
     listed,
     land: (fact, between = () => Promise.resolve()) => {
       landings += 1;
@@ -159,8 +165,11 @@ export const landingBetween = (
   land: (type: FactType<DalboFacts>) => Promise<void>,
   landed: (type: FactType<DalboFacts>) => Promise<void> = () => Promise.resolve(),
 ): NonNullable<PartsOptions["pause"]> => {
-  const firsts = new Map<string, { readonly store: HeldStore; readonly done: Promise<void> }>();
-  const starts = new Map<string, () => void>();
+  const firsts = new Map<
+    FactType<DalboFacts>,
+    { readonly store: HeldStore; readonly done: Promise<void> }
+  >();
+  const starts = new Map<FactType<DalboFacts>, () => void>();
   return async (store, type) => {
     const first = firsts.get(type);
     if (first === undefined) {

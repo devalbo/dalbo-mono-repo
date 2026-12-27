@@ -8,7 +8,6 @@ import {
   type FactOf,
   type FactSchemas,
   factTypeNameSchema,
-  parseStored,
   type LockWait,
   type LockWaitMs,
   type LockTiming,
@@ -17,15 +16,17 @@ import {
   type KeptOf,
   type Written,
   isNamed,
+  type Readings,
   STORE_FILES,
 } from "dalbo-facts";
 import { join } from "node:path";
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import { z } from "zod";
 import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./tables/sqliteTables.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection, writeLocked } from "./sqliteFile.ts";
+import { readsOf, readsUnder } from "#src/tables/sqliteReads.ts";
 import { heldWrites, inserterOver } from "./sqliteWrites.ts";
 import { type Transactions, transactionsOn } from "./transactions.ts";
 
@@ -74,7 +75,7 @@ export const DALBO_SQLITE: SqliteSchema<DalboFacts> = {
  * undone if that fails (slice-003a1, implementation, chosen 2). Only SQLite can hold a write so,
  * and only the pair (`devParityStore`) asks it to, so it's SQLite's own, not the contract's.
  */
-export interface SqliteStore<S extends FactSchemas<S>> extends FactStore<S> {
+export interface SqliteStore<S extends FactSchemas<S>> extends FactStore<S>, Readings<S> {
   /**
    * Writes the facts, all or none, then runs `then` before they're kept: kept once it resolves,
    * undone, and its error rethrown, if it throws. Under `exclusive`, kept means its savepoint
@@ -115,9 +116,12 @@ const VERSION_ONE_TABLES = ["slice", "slice_update", "slice_started"];
 const keepsVersionOne = <S extends FactSchemas<S>>(schema: SqliteSchema<S>): boolean =>
   Object.keys(schema.tables).includes("slice");
 
+const rowCountSchema = counted("version 1's rows", z.int().nonnegative());
+type RowCount = Inferred<typeof rowCountSchema>;
+
 /** A store whose version-1 rows a migration would drop: rebuilt, never brought up in place. */
 export class VersionOneRowsHeld extends Error {
-  constructor(rows: number) {
+  constructor(rows: RowCount) {
     super(
       `this store holds ${String(rows)} rows of version 1, which this dalbo's migration would drop: it's rebuilt, by facts migrate, never brought up in place`,
     );
@@ -255,14 +259,7 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
     writeHeld,
     keep: (rows) => keepHeld(rows, NOTHING),
     keepHeld,
-    list: (type) =>
-      Promise.resolve().then(() => {
-        // Synchronous, by `.all()`: awaited, SQLite's busy would come after `lockedWhenBusy` had returned.
-        const rows = lockedWhenBusy(file, waitMs, timing, (): readonly unknown[] =>
-          db.select().from(schema.tables[type]).all(),
-        );
-        return rows.map((row) => parseStored(schema.facts[type], row));
-      }),
+    ...readsUnder(readsOf(client, db, schema), { file, waitMs, timing }),
     rewrite: (gone, rows) =>
       underLock(async () => {
         removedFrom(client, schema, gone);

@@ -1,0 +1,85 @@
+import { createQueryBuilder, type SharedOwner } from "@evolu/common";
+import {
+  type FactId,
+  factIdSchema,
+  type FactSchemas,
+  type FactStore,
+  type FactType,
+  factTypeNameSchema,
+  fieldNameSchema,
+  type Look,
+  parseStored,
+} from "dalbo-facts";
+import type { EvoluSchema } from "#src/evoluStore.ts";
+import { type AnyTables, FACT_ROW_ID, type FactsEvolu, fromEvolu } from "#src/evoluTables.ts";
+
+/** One author's Evolu database, a store by itself, asked for its ids and for rows by them too (slice-033c, Design 4). */
+export interface EvoluDatabase<S extends FactSchemas<S>> extends FactStore<S>, Look<S> {}
+
+/** How many ids one query names: a statement takes 32,766 words at most, SQLite's own limit. */
+const IDS_A_QUERY = 30_000;
+
+/**
+ * A kind's rows of the group's own facts, all of them or those of these ids: not deleted, which dalbo never does anyway. Read from
+ * the file each time, never Evolu's cache, which another process's write doesn't empty (slice-033, Design 4).
+ */
+const rowsInOver =
+  <S extends FactSchemas<S>>(schema: EvoluSchema<S>, evolu: FactsEvolu, group: SharedOwner) =>
+  async <T extends FactType<S>>(kind: T, ids: readonly FactId[] | null) => {
+    const tables: AnyTables = schema.tables;
+    const build = createQueryBuilder(tables);
+    const fields = schema.facts[kind];
+    const names = Object.keys(fields.shape).map((raw) => fieldNameSchema.parse(raw));
+    const rows = await evolu.loadQuery(
+      build((db) => {
+        const all = db
+          .selectFrom(factTypeNameSchema.parse(kind))
+          .select(["id", "author", ...names])
+          .where("ownerId", "=", group.id)
+          .where("isDeleted", "is not", 1);
+        return ids === null
+          ? all
+          : all.where(
+              "id",
+              "in",
+              ids.map((id) => FACT_ROW_ID.orThrow(id)),
+            );
+      }),
+      { cache: false },
+    );
+    return rows.map((row) => parseStored(fields, fromEvolu(fields, row)));
+  };
+
+/** One author's database looked at: whole, by its ids alone, or by some of them. */
+export const lookOver = <S extends FactSchemas<S>>(
+  schema: EvoluSchema<S>,
+  evolu: FactsEvolu,
+  group: SharedOwner,
+): Look<S> => {
+  const tables: AnyTables = schema.tables;
+  const build = createQueryBuilder(tables);
+  const rowsIn = rowsInOver(schema, evolu, group);
+  return {
+    list: (kind) => rowsIn(kind, null),
+    idsOf: async (kind) => {
+      const rows = await evolu.loadQuery(
+        build((db) =>
+          db
+            .selectFrom(factTypeNameSchema.parse(kind))
+            .select("id")
+            .where("ownerId", "=", group.id)
+            .where("isDeleted", "is not", 1),
+        ),
+        { cache: false },
+      );
+      return new Set(rows.map(({ id }) => factIdSchema.parse(id)));
+    },
+    rowsOf: async (kind, ids) => {
+      const asked = [...ids];
+      const parts = Array.from({ length: Math.ceil(asked.length / IDS_A_QUERY) }, (_, at) =>
+        rowsIn(kind, asked.slice(at * IDS_A_QUERY, (at + 1) * IDS_A_QUERY)),
+      );
+      return (await Promise.all(parts)).flat();
+    },
+  };
+};

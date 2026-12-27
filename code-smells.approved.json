@@ -321,7 +321,7 @@
       "package": "packages/facts",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 77
+      "most": 72
     },
     {
       "package": "packages/facts",
@@ -350,12 +350,6 @@
     {
       "package": "packages/facts",
       "part": "tests",
-      "smell": "near-function-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
       "smell": "no-aaa",
       "most": 134
     },
@@ -363,7 +357,7 @@
       "package": "packages/facts",
       "part": "tests",
       "smell": "parent-import",
-      "most": 121
+      "most": 115
     },
     {
       "package": "packages/facts",
@@ -630,12 +624,6 @@
     {
       "package": "packages/store-evolu",
       "part": "src",
-      "smell": "near-function-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
       "smell": "parent-import",
       "most": 2
     },
@@ -661,25 +649,25 @@
       "package": "packages/store-evolu",
       "part": "src",
       "smell": "unknown",
-      "most": 7
+      "most": 6
     },
     {
       "package": "packages/store-evolu",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 3
+      "most": 1
     },
     {
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "deep-import",
-      "most": 30
+      "most": 19
     },
     {
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 21
+      "most": 10
     },
     {
       "package": "packages/store-evolu",
@@ -709,7 +697,7 @@
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "parent-import",
-      "most": 32
+      "most": 20
     },
     {
       "package": "packages/store-evolu",
@@ -858,12 +846,6 @@
     {
       "package": "packages/store-sqlite",
       "part": "src",
-      "smell": "near-function-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "src",
       "smell": "satisfies",
       "most": 1
     },
@@ -877,7 +859,7 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "unknown",
-      "most": 8
+      "most": 7
     },
     {
       "package": "packages/store-sqlite",

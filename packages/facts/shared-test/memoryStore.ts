@@ -1,14 +1,17 @@
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import {
   type FactId,
   type FactOf,
   type FactSchemas,
   type FactType,
   parseStored,
-} from "../src/schema.ts";
-import type { RepoLists } from "../src/kinds/lists.ts";
-import { CommitFailed } from "../src/stores/commitFailed.ts";
-import { type Agent } from "../src/sliceSchema.ts";
-import { withIds } from "../src/factId.ts";
+} from "#src/schema.ts";
+import type { RepoLists } from "#src/kinds/lists.ts";
+import { CommitFailed } from "#src/stores/commitFailed.ts";
+import { type Agent } from "#src/sliceSchema.ts";
+import { withIds } from "#src/factId.ts";
+import { addedSinceIn, type Look, type Readings, readTogetherOver } from "#src/stores/readings.ts";
 import {
   checkFacts,
   checkKept,
@@ -16,7 +19,7 @@ import {
   type KeptOf,
   type Written,
   writtenOf,
-} from "../src/stores/store.ts";
+} from "#src/stores/store.ts";
 
 /** A fact a memory store holds, and who wrote it. */
 export interface Row<S extends FactSchemas<S>> {
@@ -24,8 +27,11 @@ export interface Row<S extends FactSchemas<S>> {
   readonly author: Agent | null;
 }
 
+/** A store in memory: asked by id, and read at one moment, as each real one is (slice-033c). */
+export interface MemoryStore<S extends FactSchemas<S>> extends FactStore<S>, Look<S>, Readings<S> {}
+
 /** A memory store whose writes can be held and undone, as the pair and the trio take one: SQLite's shape, and not its type. */
-export interface HeldInMemory<S extends FactSchemas<S>> extends FactStore<S> {
+export interface HeldInMemory<S extends FactSchemas<S>> extends MemoryStore<S> {
   readonly writeHeld: (facts: readonly FactOf<S>[], then: () => Promise<void>) => Promise<Written>;
   readonly keepHeld: (rows: readonly KeptOf<S>[], then: () => Promise<void>) => Promise<Written>;
   readonly rewrite: (gone: readonly FactId[], rows: readonly KeptOf<S>[]) => Promise<void>;
@@ -40,7 +46,7 @@ export interface MemoryOptions {
    * The fact types it refuses, read at each write, every fact checked before any is kept, as an
    * all-or-none store refuses (slice-003a1, implementation, chosen 7); none unless given.
    */
-  readonly refusing?: ReadonlySet<string>;
+  readonly refusing?: ReadonlySet<PropertyKey>;
   /** The repo's lists, checked at write alone; dalbo's defaults unless given. */
   readonly lists?: RepoLists;
   /** Keeps only its own author's rows, as an Evolu database does; any author's, as SQLite, unless. */
@@ -74,56 +80,88 @@ const keepIn = <S extends FactSchemas<S>>(
   );
 };
 
+/** What's in memory of a kind, by id. */
+const lookIn = <S extends FactSchemas<S>>(facts: S, rows: Map<FactId, Row<S>>): Look<S> => {
+  const of = (kind: FactType<S>) => [...rows].filter(([, row]) => row.fact.type === kind);
+  const stored = <T extends FactType<S>>(kind: T, some: ReturnType<typeof of>) =>
+    some.map(([id, { fact, author }]) => {
+      const { type: _type, ...fields } = fact;
+      return parseStored(facts[kind], { ...fields, id, author });
+    });
+  return {
+    list: (kind) => Promise.resolve(stored(kind, of(kind))),
+    idsOf: (kind) => Promise.resolve(new Set(of(kind).map(([id]) => id))),
+    rowsOf: (kind, ids) =>
+      Promise.resolve(
+        stored(
+          kind,
+          of(kind).filter(([id]) => ids.has(id)),
+        ),
+      ),
+  };
+};
+
+/** `body` once every other's on the same rows has ended. */
+const inTurn = <S extends FactSchemas<S>, R>(
+  rows: Map<FactId, Row<S>>,
+  body: () => Promise<R>,
+): Promise<R> => {
+  const turn = (locks.get(rows) ?? Promise.resolve()).then(body);
+  locks.set(
+    rows,
+    turn.then(
+      () => null,
+      () => null,
+    ),
+  );
+  return turn;
+};
+
 /** A FactStore in memory, over rows shared by everything opened on the same `rows`. */
 export const memoryStore = <S extends FactSchemas<S>>(
   facts: S,
   rows: Map<FactId, Row<S>>,
   author: Agent | null,
   { refusing = new Set(), ownRowsOnly = false, lists }: MemoryOptions = {},
-): FactStore<S> => ({
-  batches: "all-or-none",
-  exclusive: (body) => {
-    const turn = (locks.get(rows) ?? Promise.resolve()).then(body);
-    locks.set(
-      rows,
-      turn.then(
-        () => null,
-        () => null,
+): MemoryStore<S> => {
+  const look = lookIn(facts, rows);
+  return {
+    batches: "all-or-none",
+    exclusive: (body) => inTurn(rows, body),
+    write: async (written) => {
+      const refused = written.find((fact) => refusing.has(fact.type));
+      if (refused !== undefined) {
+        throw new Error(`${refused.type} refused by the test`);
+      }
+      checkFacts(facts, written, lists);
+      const fresh = [...(await withIds(written, author))].filter(([id]) => !rows.has(id));
+      for (const [id, fact] of fresh) {
+        rows.set(id, { fact, author });
+      }
+      return writtenOf(
+        written,
+        fresh.map(([id]) => id),
+      );
+    },
+    keep: (kept) =>
+      Promise.resolve().then(() =>
+        keepIn(
+          facts,
+          rows,
+          kept,
+          (by, type) => refusing.has(type) || (ownRowsOnly && by !== author),
+        ),
       ),
-    );
-    return turn;
-  },
-  write: async (written) => {
-    const refused = written.find((fact) => refusing.has(fact.type));
-    if (refused !== undefined) {
-      throw new Error(`${refused.type} refused by the test`);
-    }
-    checkFacts(facts, written, lists);
-    const fresh = [...(await withIds(written, author))].filter(([id]) => !rows.has(id));
-    for (const [id, fact] of fresh) {
-      rows.set(id, { fact, author });
-    }
-    return writtenOf(
-      written,
-      fresh.map(([id]) => id),
-    );
-  },
-  keep: (kept) =>
-    Promise.resolve().then(() =>
-      keepIn(facts, rows, kept, (by, type) => refusing.has(type) || (ownRowsOnly && by !== author)),
-    ),
-  list: (type) => {
-    return Promise.resolve(
-      [...rows]
-        .filter(([, row]) => row.fact.type === type)
-        .map(([id, { fact, author: by }]) => {
-          const { type: _type, ...fields } = fact;
-          return parseStored(facts[type], { ...fields, id, author: by });
-        }),
-    );
-  },
-  [Symbol.asyncDispose]: () => Promise.resolve(),
-});
+    ...look,
+    readTogether: readTogetherOver({
+      look: () => Promise.resolve(look),
+      halfWritten: () => Promise.resolve(false),
+      underTheLock: (body) => inTurn(rows, () => body(look)),
+    }),
+    addedSince: addedSinceIn(look),
+    [Symbol.asyncDispose]: () => Promise.resolve(),
+  };
+};
 
 /** The rows of these ids taken away, as a write undone. */
 const undoIn = <S extends FactSchemas<S>>(
@@ -172,7 +210,7 @@ const heldBy =
  * for what the body wrote; outside it, after each held write.
  */
 export const heldOver = <S extends FactSchemas<S>>(
-  store: FactStore<S>,
+  store: MemoryStore<S>,
   rows: Map<FactId, Row<S>>,
   failingCommit: () => boolean = () => false,
 ): HeldInMemory<S> => {
@@ -214,7 +252,11 @@ export const heldOver = <S extends FactSchemas<S>>(
 };
 
 /** Whether SQLite's COMMIT fails, asked at each: `times` times when that's given, then taken. */
-export const commitFailing = (failing: boolean, times?: number): (() => boolean) => {
+const timesSchema = counted("times a commit fails", z.int().nonnegative());
+export const commitFailing = (
+  failing: boolean,
+  times?: Inferred<typeof timesSchema>,
+): (() => boolean) => {
   let asked = 0;
   return () => {
     asked += 1;

@@ -6,6 +6,7 @@ import {
   type FactStore,
   JSONL_FS,
   type LockTimes,
+  type Readings,
 } from "dalbo-facts";
 import type { JsonStore } from "dalbo-store-json";
 import type { SqliteStore } from "dalbo-store-sqlite";
@@ -113,6 +114,17 @@ const timed = async <R>(
 /** Runs `work`, its time added under `what`. */
 type Time = <R>(what: LabelGiven, work: () => Promise<R>) => Promise<R>;
 
+/** What a store reads at one moment, and what it's asked under the lock (slice-033c), timed by `time`. */
+const readingsOf = (
+  kind: LabelGiven,
+  inner: Readings<DalboFacts>,
+  time: Time,
+): Readings<DalboFacts> => ({
+  readTogether: (kinds) => time(`${kind} readTogether`, () => inner.readTogether(kinds)),
+  addedSince: (type, known) =>
+    time(`${kind} addedSince ${type}`, () => inner.addedSince(type, known)),
+});
+
 /** What the JSON store does under its lock, timed by `time`; the lock's own wait is in none of its writes. */
 const heldByJson = (
   inner: JsonStore<DalboFacts>,
@@ -122,6 +134,16 @@ const heldByJson = (
   keepHeld: (rows, hold) => time(`${JSONL_FS} keepHeld`, () => inner.keepHeld(rows, hold)),
   staging: (body) => time(`${JSONL_FS} staging`, () => inner.staging(body)),
   everyPage: (check) => time(`${JSONL_FS} everyPage`, () => inner.everyPage(check)),
+});
+
+/** SQLite's part of parity, beyond what every store has. */
+const heldBySqlite = (
+  inner: SqliteStore<DalboFacts>,
+  time: Time,
+): Pick<SqliteStore<DalboFacts>, "writeHeld" | "keepHeld" | "rewrite"> => ({
+  writeHeld: (facts, then) => time("sqlite writeHeld", () => inner.writeHeld(facts, then)),
+  keepHeld: (rows, then) => time("sqlite keepHeld", () => inner.keepHeld(rows, then)),
+  rewrite: (gone, rows) => time("sqlite rewrite", () => inner.rewrite(gone, rows)),
 });
 
 /**
@@ -143,28 +165,25 @@ export const timingOn = (clock: Clock): Timing => {
         await inner[Symbol.asyncDispose]();
       }),
   });
-  const sqliteStore = (inner: SqliteStore<DalboFacts>): SqliteStore<DalboFacts> => ({
-    ...store("sqlite", inner),
-    writeHeld: (facts, then) => time("sqlite writeHeld", () => inner.writeHeld(facts, then)),
-    keepHeld: (rows, then) => time("sqlite keepHeld", () => inner.keepHeld(rows, then)),
-    rewrite: (gone, rows) => time("sqlite rewrite", () => inner.rewrite(gone, rows)),
-  });
-  const jsonStore = (inner: JsonStore<DalboFacts>): JsonStore<DalboFacts> => ({
-    ...inner,
-    ...store(JSONL_FS, inner),
-    ...heldByJson(inner, time),
-  });
   return {
     timings: { report: () => summary(totals, clock() - began) },
     lockTimes: lockTimesInto(totals),
     facts: (facts) => ({
       ...facts,
-      openSqlite: async (judged, author) =>
-        sqliteStore(await time("sqlite open", () => facts.openSqlite(judged, author))),
-      openJson: async (judged, as) =>
-        jsonStore(await time(`${JSONL_FS} open`, () => facts.openJson(judged, as))),
-      openEvolu: async (judged, as) =>
-        store("evolu", await time("evolu open", () => facts.openEvolu(judged, as))),
+      openSqlite: async (judged, author) => {
+        const inner = await time("sqlite open", () => facts.openSqlite(judged, author));
+        const read = readingsOf("sqlite", inner, time);
+        return { ...store("sqlite", inner), ...read, ...heldBySqlite(inner, time) };
+      },
+      openJson: async (judged, as) => {
+        const inner = await time(`${JSONL_FS} open`, () => facts.openJson(judged, as));
+        const read = readingsOf(JSONL_FS, inner, time);
+        return { ...inner, ...store(JSONL_FS, inner), ...read, ...heldByJson(inner, time) };
+      },
+      openEvolu: async (judged, as) => {
+        const inner = await time("evolu open", () => facts.openEvolu(judged, as));
+        return { ...inner, ...store("evolu", inner) };
+      },
       open: async (judged, choice) =>
         store(choice.kind, await time(`${choice.kind} open`, () => facts.open(judged, choice))),
     }),

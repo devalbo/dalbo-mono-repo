@@ -189,6 +189,21 @@ export {
   type Written,
   writtenOf,
 } from "./stores/store.ts";
+export {
+  type AddedSince,
+  addedSinceIn,
+  broughtUp,
+  type Look,
+  type LookedAt,
+  type Readings,
+  READINGS_BEFORE_THE_LOCK,
+  type ReadTogether,
+  readTogetherOver,
+  type RowsRead,
+  rowsReadBy,
+  rowsReadFrom,
+  type Since,
+} from "#src/stores/readings.ts";
 export { StoreLocked } from "./stores/storeLocked.ts";
 export {
   type DatabaseStore,

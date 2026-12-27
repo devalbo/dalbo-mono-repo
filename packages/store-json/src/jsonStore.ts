@@ -5,7 +5,7 @@ import {
   type RepoLists,
   type FactOf,
   type FactSchemas,
-  parseStored,
+  type Readings,
   type Agent,
   checkFacts,
   checkKept,
@@ -23,6 +23,7 @@ import {
 } from "dalbo-facts";
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
+import { lookIn, readingsIn, type UnderHold, underHoldOf } from "./jsonLook.ts";
 import { type ReadAll, readingAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
 import {
@@ -74,7 +75,7 @@ export interface JsonWritten extends Written {
   readonly pages: () => Promise<void>;
 }
 
-export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S> {
+export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S>, Readings<S> {
   /** The folder its `store/` and its pages are in. */
   readonly root: JsonRoot;
   readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<JsonWritten>;
@@ -116,28 +117,37 @@ interface Opened<S extends FactSchemas<S>> {
   readonly lists: RepoLists;
   /** Every log read now, one unchanged since this store last read it not checked again (slice-036). */
   readonly readAll: ReadAll;
+  /** Every log as a hold's first need of it found it, a stopped write's journal replayed before (slice-033c, Design 4). */
+  readonly underHold: UnderHold;
 }
 
 /**
  * A journal left, replayed (under the lock): its logs read unchecked, since a rewrite's may hold rows
  * of an older kind (slice-012c, R8); saying nothing, the read after it says each torn line.
  */
-const replayedIn = async <S extends FactSchemas<S>>(opened: Opened<S>): Promise<void> => {
+const replayedIn = async (opened: Pick<Opened<never>, "ports" | "files">): Promise<void> => {
   const { ops } = opened.ports;
   const journal = await ops.read(opened.files.journal);
   if (journal === null) return;
   await replayJournal(ops, opened.files, journal, await readLogs(ops, opened.files));
 };
 
+/** What's to be kept, and under which hold. */
+interface ToKeep<S extends FactSchemas<S>> {
+  readonly rows: readonly KeptOf<S>[];
+  readonly given: readonly unknown[];
+  readonly hold: LockHold;
+}
+
 /** The rows a log hasn't got, each id once, appended all or none (under the lock). */
 const keptIn = async <S extends FactSchemas<S>>(
   opened: Opened<S>,
-  rows: readonly KeptOf<S>[],
-  given: readonly unknown[],
+  { rows, given, hold }: ToKeep<S>,
 ): Promise<JsonWritten> => {
   const { ops, said } = opened.ports;
-  await replayedIn(opened);
-  const read = await opened.readAll();
+  const read = await opened.underHold.read(hold);
+  // Used once: what's appended now, or left by a failure, isn't in it.
+  opened.underHold.drop();
   const holding = new Set(read.rows.map(({ stored }) => stored.id));
   const fresh = rows.filter(
     ({ id }, at) => !holding.has(id) && rows.findIndex((row) => row.id === id) === at,
@@ -145,13 +155,16 @@ const keptIn = async <S extends FactSchemas<S>>(
   const lines = fresh.map(({ id, author, fact }) => ({ ...fact, id, author }));
   const held = [...read.rows.map(({ type, stored }) => ({ type, ...stored })), ...lines];
   const pages = await pagesToWrite(opened.ports, opened.files, lines, held);
-  const undo = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
+  const undone = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
   return {
     ...writtenOf(
       given,
       fresh.map(({ id }) => id),
     ),
-    undo,
+    undo: () => {
+      opened.underHold.drop();
+      return undone();
+    },
     pages: async () => {
       await rewritePages(opened.ports, opened.files, pages, held, said);
     },
@@ -172,17 +185,14 @@ const heldWritesOf = <S extends FactSchemas<S>>(
     heldHere(opened, hold);
     checkFacts(opened.schemas, facts, opened.lists);
     const ids = await withIds(facts, opened.author);
-    return keptIn(
-      opened,
-      [...ids].map(([id, fact]) => ({ id, author: opened.author, fact })),
-      facts,
-    );
+    const rows = [...ids].map(([id, fact]) => ({ id, author: opened.author, fact }));
+    return keptIn(opened, { rows, given: facts, hold });
   },
   keepHeld: (rows, hold) =>
     Promise.resolve().then(() => {
       heldHere(opened, hold);
       checkKept(opened.schemas, rows);
-      return keptIn(opened, rows, rows);
+      return keptIn(opened, { rows, given: rows, hold });
     }),
 });
 
@@ -235,15 +245,18 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
 ): Promise<JsonStore<S>> => {
   const files = jsonFilesAt(place.root);
   const readAll = readingAll(ports.ops, files, schemas, ports.said);
-  const opened: Opened<S> = { schemas, place, ports, files, author, lists, readAll };
+  const underHold = underHoldOf(readAll, () => replayedIn({ ports, files }));
+  const opened: Opened<S> = { schemas, place, ports, files, author, lists, readAll, underHold };
   const { locking: locked, exclusive } = lockedOver({ ...ports, folder: place.lockFolder, held });
+  /** Under the lock, the store still current. */
+  const current = <R>(body: (hold: LockHold) => Promise<R>): Promise<R> =>
+    locked(async (hold) => {
+      await ports.stillCurrent();
+      return body(hold);
+    });
+  const journalThere = async () => (await ports.ops.read(files.journal)) !== null;
   const replayed = async (): Promise<void> => {
-    if ((await ports.ops.read(files.journal)) !== null) {
-      await locked(async () => {
-        await ports.stillCurrent();
-        await replayedIn(opened);
-      });
-    }
+    if (await journalThere()) await current(() => replayedIn(opened));
   };
   const { writeHeld, keepHeld } = heldWritesOf(opened);
   await replayed();
@@ -257,11 +270,9 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     keep: (rows) => locked((hold) => withPages(keepHeld(rows, hold))),
     list: async (type) => {
       await replayed();
-      const read = await readAll();
-      return read.rows
-        .filter((row) => row.type === type)
-        .map(({ stored }) => parseStored(schemas[type], stored));
+      return lookIn(schemas, await readAll()).list(type);
     },
+    ...readingsIn(opened, { halfWritten: journalThere, locked: current }),
     exclusive,
     ...pagesOf(ports, files, { locking: locked, held }),
     [Symbol.asyncDispose]: () => Promise.resolve(),
