@@ -48,6 +48,7 @@ describe("what git says changed", () => {
   );
 
   it("is each file and its lines, those beside a hunk that only takes away", () => {
+    // Act, Assert
     expect(changedIn(zeros("M", "a.ts", "M", "b.ts"), text(""), DIFF)).toEqual([
       { path: "a.ts", lines: [3, 10, 11, 22, 23] },
       { path: "b.ts", lines: [1, 1] },
@@ -55,6 +56,7 @@ describe("what git says changed", () => {
   });
 
   it("is all of one that's new or can't be read by line, and none of one that's gone", () => {
+    // Act, Assert
     expect(changedIn(zeros("A", "a.ts", "D", "c.ts", "M", "d.png"), zeros("e.ts"), DIFF)).toEqual([
       { path: "a.ts", lines: "all" },
       { path: "c.ts", lines: "deleted" },
@@ -73,6 +75,7 @@ const action = (label: "a:lint" | "b:lint" | "c:lint", status: unknown) => ({
 
 describe("moon's report", () => {
   it("has how each that was asked for ended, and one it hasn't was never started", () => {
+    // Arrange
     const actions = [
       action("a:lint", "passed"),
       action("b:lint", "cached"),
@@ -80,6 +83,8 @@ describe("moon's report", () => {
       { label: "RunTask(d:lint)", status: "skipped" },
     ];
     const asked = ["a", "b", "c", "d", "e"].map((name) => taskSchema.parse(`${name}:lint`));
+
+    // Act, Assert
     expect(tasksRan({ actions }, asked).map(({ how, took }) => [how, took])).toEqual([
       ["passed", 1.5],
       ["cached", 1.5],
@@ -102,6 +107,7 @@ describe("the tasks", () => {
   });
 
   it("run are check's own that aren't tests, wherever each is, and the quick ones", () => {
+    // Act, Assert
     expect(tasksToRun(places, [checkedPackageSchema.parse("brands")])).toEqual([
       "brands:contract",
       "brands:lint",
@@ -114,6 +120,7 @@ describe("the tasks", () => {
   });
 
   it("left out are check's tests, so a kind added to it is said (QUICK-05)", () => {
+    // Act, Assert
     expect(testsLeftOut(places)).toEqual(["dalbo:property", "dalbo:scenarios"]);
   });
 });
@@ -134,12 +141,15 @@ const seen = (...summaries: readonly unknown[]) =>
 
 describe("what the unit tests that ran cover", () => {
   it("is the lowest of the four measures over every package, never rounded up, each short file named", () => {
+    // Arrange
     const facts = { total: measured(0), "/repo/packages/facts/src/a.ts": measured(1000) };
     const json = {
       total: measured(0),
       "/repo/packages/store-json/src/b.ts": measured(1000, 1),
       "/repo/packages/store-json/src/c.ts": measured(0),
     };
+
+    // Act, Assert
     expect(seen(facts, json)).toEqual({
       percent: 99.9,
       shortIn: ["packages/store-json/src/b.ts"],
@@ -148,6 +158,7 @@ describe("what the unit tests that ran cover", () => {
   });
 
   it("is nothing where none ran to its end", () => {
+    // Act, Assert
     expect(seen()).toBeNull();
   });
 });

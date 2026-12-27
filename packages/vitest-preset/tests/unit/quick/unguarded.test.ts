@@ -45,11 +45,15 @@ describe("the unit tests of what uses a change", () => {
     ["skipped", task("dalbo:quick-unit", "skipped")],
     ["the user's lint alone", task("dalbo:lint", "passed")],
   ])("weren't run now: %s", (_what, ran) => {
+    // Act, Assert
     expect(said({ changes, tasks: [ran] }).lines).toContain(NOT_RUN);
   });
 
   it("were, where one failed", () => {
+    // Act
     const { lines } = said({ changes, tasks: [task("dalbo:quick-unit", "failed")] });
+
+    // Assert
     expect(lines).not.toContain(NOT_RUN);
   });
 });
@@ -58,26 +62,36 @@ describe("a quick run's words", () => {
   const DOCUMENTS = "nothing here to test: documents alone";
 
   it("aren't of documents alone where a file couldn't be placed, or a test was edited", () => {
+    // Arrange
     const edited = [{ is: "feature", path: "docs/dalbo/features/a.feature" }];
+
+    // Act, Assert
     expect(said({ notLookedAt: ["pnpm-lock.yaml"] }).lines).not.toContain(DOCUMENTS);
     expect(said({ edited }).lines).not.toContain(DOCUMENTS);
     expect(said({}).lines).toContain(DOCUMENTS);
   });
 
   it("count each scenario of an edited feature", () => {
+    // Arrange
     const edited = [{ is: "scenarios", path: "docs/dalbo/features/a.feature", at: [3, 9] }];
+
+    // Act, Assert
     expect(said({ edited }).lines.join("\n")).toContain("0 scenarios, 2 edited");
   });
 
   it("keep a kind's count, where one package's is known and another's isn't", () => {
+    // Arrange
     const notRun = [
       { task: "a:property", tests: 4 },
       { task: "b:property", tests: null },
     ];
+
+    // Act, Assert
     expect(said({ notRun }).lines).toContain("not run: 4 property");
   });
 
   it("exit 2 where one was skipped and none failed", () => {
+    // Act, Assert
     expect(said({ tasks: [task("a:lint", "skipped")] }).exit).toBe(2);
   });
 });
@@ -103,28 +117,37 @@ describe("a package's contract", () => {
     )[0]?.what;
 
   it("has changed where there's none, and there was none", () => {
+    // Act, Assert
     expect(whatOf({}, {})).toBe("contract");
   });
 
   it("is held to the last right run's, not the first's", () => {
+    // Act, Assert
     expect(whatOf({ [name]: "one" }, { [name]: "one" }, { [name]: "two" })).toBe("contract");
   });
 });
 
 describe("where a file is", () => {
   it("is a document as a README.md alone, not as code in a folder named README", () => {
+    // Arrange
     const reachOf = reachWith(() => false);
+
+    // Act, Assert
     expect(reachOf(changedPathSchema.parse("tools/README/a.ts"))).toBe("not-looked-at");
   });
 
   it("is its own package's, not that of one whose name begins the same", () => {
+    // Arrange
     const reading = { "quick-unit": { inputGlobs: { "packages/*/src/**/*": {} } } };
     const { tasks } = quickInputsSchema.parse({ tasks: { store: reading, "store-json": reading } });
     const at = changedPathSchema.parse("packages/store-json/src/a.ts");
+
+    // Act, Assert
     expect(ownerIn(tasks)(at)).toBe("store-json");
   });
 
   it("has its lines, though there's a space in its name, which git ends with a tab", () => {
+    // Arrange
     const diff = [
       "diff --git a/a b.ts b/a b.ts",
       "--- a/a b.ts\t",
@@ -133,6 +156,8 @@ describe("where a file is", () => {
     ];
     const text = fileTextSchema.parse(diff.join("\n"));
     const status = fileTextSchema.parse("M\0a b.ts\0");
+
+    // Act, Assert
     expect(changedIn(status, fileTextSchema.parse(""), text)).toEqual([
       { path: "a b.ts", lines: [3] },
     ]);
@@ -149,6 +174,7 @@ const node = (on: unknown, line: unknown, tags: object, under: readonly unknown[
 
 describe("what isn't to run, or didn't", () => {
   it("is each scenario of a Rule that's blocked", () => {
+    // Arrange
     const tagged = [
       node("feature", 1, {}, []),
       node("rule", 3, { "blocked-by:slice-002e": 2 }, [1]),
@@ -157,13 +183,22 @@ describe("what isn't to run, or didn't", () => {
     const text = testFileTextSchema.parse(
       "Feature: a\n@blocked-by:slice-002e\nRule: r\nScenario: s",
     );
+
+    // Act
     const spans = spansIn(text, taggedInSchema.parse({ is: "read", notRead: [], tagged }));
+
+    // Assert
     expect(spans.filter(({ is }) => is === "scenario").map(({ runs }) => runs)).toEqual([false]);
   });
 
   it("counts a pass from a shared cache as from the cache", () => {
+    // Arrange
     const actions = [{ label: "RunTask(a:lint)", status: "cached-from-remote" }];
+
+    // Act
     const [ran] = tasksRan({ actions }, [taskSchema.parse("a:lint")]);
+
+    // Assert
     expect(ran?.how).toBe("cached");
   });
 });

@@ -14,7 +14,10 @@ describe("what a run was asked for", () => {
     ["nothing", NO_FILTER, []],
     ["an empty list of tags, and files whole", { ...NO_FILTER, tagsFilter: [] }, [undefined, []]],
   ])("is every test, given %s", (_name, filters, lines) => {
+    // Arrange
     const files = lines.map((testLines) => ({ testLines }));
+
+    // Act, Assert
     expect(askedOf(filters, files)).toBe("every-test");
   });
 
@@ -23,6 +26,7 @@ describe("what a run was asked for", () => {
     ["a tag", { ...NO_FILTER, tagsFilter: ["slice:040"] }, undefined],
     ["a line of one file", NO_FILTER, [3]],
   ])("is some, given %s", (_name, filters, testLines) => {
+    // Act, Assert
     expect(askedOf(filters, [{ testLines: undefined }, { testLines }])).toBe("some-by-a-filter");
   });
 });
@@ -54,7 +58,10 @@ const saidOf = (filters: Parameters<typeof askedOf>[0], files: readonly FileColl
 
 describe("the refusal at a run's end", () => {
   it("is given once, naming each such test and no other", () => {
+    // Act
     const [words, ...more] = saidOf(NO_FILTER, [file]);
+
+    // Assert
     expect(more).toEqual([]);
     expect(String(words).split("\n").slice(1, -1)).toEqual([
       "  tests/unit/a.test.ts > skipped: skipped with no tag that says why. Give it one (blocked-by:<slice>, …), or take the skip off",
@@ -62,6 +69,7 @@ describe("the refusal at a run's end", () => {
   });
 
   it("isn't given in a run with none, or one asked for some", () => {
+    // Act, Assert
     expect(saidOf(NO_FILTER, [])).toEqual([]);
     expect(saidOf({ ...NO_FILTER, tagsFilter: ["slice:040"] }, [file])).toEqual([]);
   });
