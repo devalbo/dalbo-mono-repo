@@ -22,7 +22,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
 
 ## Done when
 
-- [ ] **None of these is left in these files,** but one named in the plan with why it stays:
+- [x] **None of these is left in these files,** but one named in the plan with why it stays:
 
   | What                                                                                                      | Here now        |
   | --------------------------------------------------------------------------------------------------------- | --------------- |
@@ -31,8 +31,10 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | plain types                                                                                               | 61, in 17 files |
   | what the lint's design rules flag, but what Design 3 leaves                                               | 148             |
 
-- [ ] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out.
-- [ ] No count of any list has risen, and none is loosened.
+  **Shown:** each file's finds listed again at `ad402e81`. Left, all by Design 2: eight files that import from more than ten places (`layout/backup`, `bringUp`, `make`, `migrateHeld`, `migrating/readOld`, `rebuild/onTheTree`, `sets/rowsCompared` and `v1`), since fewer would need a helper designed to gather what they open; and five methods in `rebuild/vfs.d.ts`, which `StoppingProvider` overrides, so they can't be said as properties.
+
+- [x] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out. **Shown:** from `e55c3d9f` to `ad402e81`, 36 files and 228 tests, 0 not the same; with one expected value changed in `export/zip.test.ts`, it names that test and fails. The section's tests are 256 before and after, by the same titles, 35 of them under another heading (below), and 329 pass as they did, cases counted.
+- [x] No count of any list has risen, and none is loosened. **Shown:** at `ad402e81`, each row that changed since `f97b6809` is lower, and with slice-033c in, none is above `main`'s or slice-033c's; 17 files' rows are off `naked-types.approved.json`, and `unicorn/error-message` has come to none, so it's an error now, named in `atNone.ts`.
 
 ## Design and contracts
 
@@ -70,14 +72,31 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Timings
 
-Asked for: how long it took, the cleaning and the laying out apart, for the sizing of what's left.
+Asked for: how long it took, the cleaning and the laying out apart, for the sizing of what's left. By the clock, 2026-12-27 (UTC):
+
+- **The cleaning:** about 17 minutes, 21:27 to 21:44, with a review of another slice in it.
+- **The laying out:** about 3 minutes, 21:44 to 21:47. Sixteen groups were too long once laid out, and were split as code first.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                        | Commit     | Verified by         | Came back                                                                                                                                                                                                                                                                                          |
+| --------------------------- | ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1                           | `e55c3d9f` | cl-rp1, its builder | the 329 tests of `facts/` passed; a group split off without its time limit failed first, and a title my rename had changed was found by comparing titles                                                                                                                                           |
+| 2                           | `ad402e81` | cl-rp1, its builder | `pnpm check` failed on two timeouts, `rebuild/timings.test.ts` and the clean-up after `limits`' `fences.test.ts`; everything else passed. cl-vk7's programs were writing to the disk on purpose at the time (cl-vk7/679), and the first failed in cl-ops1's candidate too, which hasn't this slice |
+| slice-033c merged in        | `02ac884f` | cl-rp1, its builder | `limits`' 436 and `dalbo`'s 2,429 unit tests passed, those two among them                                                                                                                                                                                                                          |
+| slice-033c's last commit in | `5506766c` | cl-rp1, its builder | `pnpm check` passed                                                                                                                                                                                                                                                                                |
 
 ## What went differently from the plan, and why
+
+- **slice-033c is merged in before its landing,** by devalbo, 2026-12-27: "i think you'll need to merge in 33c since that will likely be on main when these smell fix branches land". It conflicted in the three approved lists alone, and in no code; each is at today's counts, none above `main`'s.
+- **`looks.test.ts` and `trio.test.ts` are out,** as Design 4 has it: neither slice-033c nor slice-045d had landed when this was built.
+- **Step 1 is three commits,** `c6d0663e`, `604b13a5` and `e55c3d9f`: the first laying out showed which groups were too long, so it was undone, the room made as code, and done again.
+- **Files split, each at a cap:** `layout/migrations` is a folder, `read` and `retried`; `layout/version` is a folder, `lists` and `folders`, with what they share in `seen.ts`; the write held open is out of `parity/devParityStore`, in `devParityHeld`, with what they share in `opened.ts`; the notes' test is out of `migrating/classify`, in `notes.test.ts`.
+- **One helper is new,** `tests/helpers/older/oldStore.ts`, from the two rewrites' tests, which each had their own.
+- **35 tests are under another heading,** nearly all from splitting a group, so `tests:kept` will call them gone and added.
+- **Checks made stricter where the line was rewritten:** `migrating/oldKinds` asks for exactly one label that's a nit; `layout/bringUp`, for the whole list of migrations, not its last; `export/manifest`, that what's refused names `"version"`; a refused row's reason in `migrating/jsonRewrite`, that the files are untouched where a line isn't JSON too. `toEqual` is `toStrictEqual` on most lines changed.
+- **Checks joined where a test had more than five:** each value that was checked still is.
+- **One file outside the section,** `packages/lint/src/lintCounts/atNone.ts`, one word, as `lint-counts` asks when a rule comes to none.
 
 ## Closeout
 
@@ -91,4 +110,5 @@ Asked for: how long it took, the cleaning and the laying out apart, for the sizi
 - **2026-12-27 (UTC), the second version:** the whole section cleaned, by devalbo, in place of its layout and plain types alone. Counted on `main` at `625ac384`.
 - **2026-12-27 (UTC):** approved by devalbo, "yes".
 - **2026-12-27 (UTC):** to start before slice-055c is signed off, by devalbo, "yes".
-- **Next:** started; built, then reviewed.
+- **2026-12-27 (UTC):** started, and built by cl-rp1.
+- **Next:** reviewed, by whoever cl-ops1 names.
