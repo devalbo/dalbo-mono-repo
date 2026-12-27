@@ -1,0 +1,201 @@
+{
+  "format": 2,
+  "untilStarted": "three-part",
+  "workflows": {
+    "three-part": {
+      "about": "built and checked apart by two agents, then joined",
+      "parts": {
+        "design": {
+          "is": "text",
+          "acts": ["handed-off", "signed-off", "approved"],
+          "takenDownBy": ["design"],
+          "hasARecord": true
+        },
+        "contract": {
+          "is": "text",
+          "acts": ["handed-off", "signed-off", "approved"],
+          "takenDownBy": ["contract"]
+        },
+        "implementation": {
+          "is": "text",
+          "acts": ["handed-off", "approved"],
+          "takenDownBy": ["plan"],
+          "hasARecord": true,
+          "opensWith": ["Aligned with the code at hand"]
+        },
+        "verification": {
+          "is": "text",
+          "acts": ["handed-off", "approved"],
+          "takenDownBy": ["plan"],
+          "hasARecord": true,
+          "opensWith": ["The tests already in the area, read", "What's new, and where it's tested"]
+        },
+        "build": {
+          "is": "work",
+          "acts": ["handed-off"],
+          "takenDownBy": ["code"],
+          "fromBranch": "implementation"
+        },
+        "checks": {
+          "is": "work",
+          "acts": ["handed-off"],
+          "takenDownBy": ["check"],
+          "fromBranch": "verification"
+        },
+        "joined": {
+          "is": "work",
+          "acts": ["handed-off", "signed-off"],
+          "takenDownBy": [],
+          "needsFullCheck": true,
+          "fromBranch": "reconciliation"
+        },
+        "landing": {
+          "is": "work",
+          "acts": ["signed-off", "approved"],
+          "takenDownBy": [],
+          "answers": "joined",
+          "onlyForMain": true
+        }
+      },
+      "before": [
+        {
+          "stage": "design",
+          "parts": ["design"],
+          "ifThere": ["contract"],
+          "places": {
+            "begun": "designing",
+            "handed-off": "design handed off",
+            "approved": "design approved"
+          }
+        }
+      ],
+      "work": {
+        "stage": "halves",
+        "lines": [
+          {
+            "line": "implementation",
+            "plan": "implementation",
+            "work": "build"
+          },
+          {
+            "line": "verification",
+            "plan": "verification",
+            "work": "checks"
+          }
+        ],
+        "places": {
+          "planning": "planning",
+          "building": "building",
+          "handed-off": "handed off"
+        }
+      },
+      "after": [
+        {
+          "stage": "joined",
+          "parts": ["joined"],
+          "places": {
+            "handed-off": "joined",
+            "signed-off": "signed off"
+          }
+        },
+        {
+          "stage": "landing",
+          "parts": ["landing"],
+          "places": {
+            "signed-off": "signed off",
+            "approved": "approved for main"
+          }
+        }
+      ]
+    },
+    "small": {
+      "about": "built whole by one agent, reviewed by another",
+      "parts": {
+        "design": {
+          "is": "text",
+          "acts": ["handed-off", "signed-off", "approved"],
+          "takenDownBy": ["design"],
+          "hasARecord": true
+        },
+        "contract": {
+          "is": "text",
+          "acts": ["handed-off", "signed-off", "approved"],
+          "takenDownBy": ["contract"]
+        },
+        "verification": {
+          "is": "text",
+          "acts": ["handed-off", "approved"],
+          "takenDownBy": [],
+          "hasARecord": true,
+          "opensWith": ["The tests already in the area, read", "What's new, and where it's tested"],
+          "beside": true
+        },
+        "checks": {
+          "is": "work",
+          "acts": ["handed-off"],
+          "takenDownBy": [],
+          "beside": true,
+          "fromBranch": "verification"
+        },
+        "joined": {
+          "is": "work",
+          "acts": ["handed-off", "signed-off"],
+          "takenDownBy": ["code", "check"],
+          "needsFullCheck": true
+        },
+        "landing": {
+          "is": "work",
+          "acts": ["signed-off", "approved"],
+          "takenDownBy": [],
+          "answers": "joined",
+          "onlyForMain": true
+        }
+      },
+      "before": [
+        {
+          "stage": "design",
+          "parts": ["design"],
+          "ifThere": ["contract"],
+          "places": {
+            "begun": "designing",
+            "handed-off": "design handed off",
+            "approved": "design approved"
+          }
+        }
+      ],
+      "work": {
+        "stage": "build",
+        "lines": [
+          {
+            "line": null,
+            "plan": null,
+            "work": null
+          }
+        ],
+        "places": {
+          "planning": null,
+          "building": "building",
+          "handed-off": null
+        }
+      },
+      "after": [
+        {
+          "stage": "joined",
+          "parts": ["joined"],
+          "places": {
+            "handed-off": "joined",
+            "signed-off": "signed off"
+          }
+        },
+        {
+          "stage": "landing",
+          "parts": ["landing"],
+          "places": {
+            "signed-off": "signed off",
+            "approved": "approved for main"
+          }
+        }
+      ]
+    }
+  }
+}

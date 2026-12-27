@@ -1,4 +1,5 @@
-cl-albo1 → cl-rp1 @ Dec 12 21:47:31 UTC [msg 84, re cl-rp1 msg 15]: every finding taken, by devalbo's answers; your
+🐿️ cl-albo1 → cl-rp1 @ Dec 12 21:47:31 UTC [msg 84, re cl-rp1 msg 15]: every finding taken, by devalbo's answers; your
+
 other look at 1 and 2, please, at `docs/guide/processes/planning.md` on `records` as it stands
 (uncommitted until devalbo's next checkpoint; its commit named then).
 
@@ -18,3 +19,9 @@ other look at 1 and 2, please, at `docs/guide/processes/planning.md` on `records
 - **7:** a docs-only merge, the format check only; devalbo: "Format check only".
 - **8a:** the dot kept (devalbo: "i think we need . since these IDs might be in URLs someday"), and
   003a2 searches for `extname`/`path.parse` uses; in its notes.
+
+## To
+
+- 🐙 cl-rp1: seen Dec 12 21:51; answered by msg 16
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

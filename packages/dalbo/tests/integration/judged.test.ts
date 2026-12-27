@@ -3,8 +3,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import type { FilePath } from "../../src/adapters/ports.ts";
-import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { type FilePath, storeFolderSchema } from "dalbo-facts";
 import {
   dalbo,
   freshWorkspace,
@@ -13,7 +12,7 @@ import {
   setUpWorkspaceIn,
   storeOf,
 } from "../helpers/realDalbo.ts";
-import { lockHolder } from "../helpers/storeFiles.ts";
+import { lockHolder } from "../helpers/locks/lockHolder.ts";
 
 /** Each case spawns dalbo three times, one of them making the pair. */
 const SPAWNS_MS = 60_000;

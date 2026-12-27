@@ -1,0 +1,39 @@
+import { join } from "node:path";
+import { TEN_SECONDS } from "dalbo-facts";
+import {
+  type FreshStorage,
+  NODE_TIMING,
+  otherRunning,
+  type SharedStorage,
+} from "dalbo-facts/shared-test";
+import { tempFolder } from "dalbo-vitest-preset";
+import { refusingIn } from "../../shared-test/sqliteFaults.ts";
+import { sqliteIn } from "../../shared-test/sqliteIn.ts";
+import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "../../src/sqliteStore.ts";
+
+/** A SQLite store's storage for the shared test, opened by its own maker (slice-031b). */
+
+/** The store in `folder`, opened: what the test and the other dalbo beside it both do. */
+export const openIn =
+  (folder: string): SharedStorage["open"] =>
+  (author, lockWait) =>
+    Promise.resolve(openSqliteStore(DALBO_SQLITE, sqliteIn(folder), author, lockWait, NODE_TIMING));
+
+/** Made in a folder of its own, the other dalbo a process of its own: SQLite's wait stops who waits. */
+export const freshStorage: FreshStorage = () => {
+  const folder = tempFolder("dalbo-sqlite-");
+  makeSqliteStore(DALBO_SQLITE, sqliteIn(folder), TEN_SECONDS, NODE_TIMING);
+  const other = otherRunning(join(import.meta.dirname, "otherDalbo.ts"), folder);
+  return Promise.resolve({
+    open: openIn(folder),
+    other,
+    otherApart: other,
+    refusing: (type) => {
+      const lift = refusingIn(sqliteIn(folder), type);
+      return Promise.resolve(() => {
+        lift();
+        return Promise.resolve();
+      });
+    },
+  });
+};

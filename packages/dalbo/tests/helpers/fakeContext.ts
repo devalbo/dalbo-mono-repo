@@ -1,86 +1,94 @@
-import { JUST_BUILT } from "../../src/commands/store/judged.ts";
+import type { z } from "zod";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
   type Context,
-  type FilePath,
   envValueSchema,
-  filePathSchema,
   type Say,
   type SliceStartAsked,
   type StoreChoice,
-} from "../../src/adapters/ports.ts";
-import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
-import type { JsonStore } from "../../src/facts/json/jsonStore.ts";
-import type { Written } from "../../src/facts/store.ts";
-import type { JudgedStore } from "../../src/facts/layout/version.ts";
-import { idOf } from "./idOf.ts";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
+} from "#src/adapters/ports.ts";
+import type { Agent, DalboFacts, FactId, FactOf, FilePath } from "dalbo-facts";
+import type { StoreFolder, Written } from "dalbo-facts";
 import {
-  type FakeLayout,
-  type FakeLayoutOptions,
-  fakeLayout,
-  type LayoutPorts,
-} from "./fakeLayout.ts";
-import { JSONL_FS, type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+  filePathSchema,
+  FACTS,
+  relayAddressSchema,
+  JSONL_FS,
+  storeFolderSchema,
+  agentSchema,
+} from "dalbo-facts";
+import type { JsonStore } from "dalbo-store-json";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
+import {
+  idOf,
+  commitFailing,
+  heldOver,
+  memoryStore,
+  type Row,
+  wsAt,
+} from "dalbo-facts/shared-test";
+import { fakeLayout } from "./fakeLayout.ts";
+import type { FakeLayout, FakeLayoutOptions, LayoutPorts } from "./fakeLayout.ts";
 import { filesOver } from "./fakeFiles.ts";
+import { type BytesHeld, type FilesHeld, heldFrom } from "#tests/helpers/sets/workspaceFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
-import { withoutProcesses } from "./git/scriptedGit.ts";
-import { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
-import { importingIn, type JsonStorage, jsonStorage } from "./jsonStores.ts";
-import { parityOver } from "../../src/adapters/parity.ts";
-import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
-import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
+import { withoutProcesses } from "#tests/helpers/git/scriptedGit.ts";
+import { configIn, jsonStorage } from "./jsonStores.ts";
+import { type JsonStorage } from "dalbo-store-json/shared-test";
+import { importingIn } from "./jsonImporting.ts";
+import { parityOver } from "#src/adapters/parity.ts";
+import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
-import { wsAt } from "./parts.ts";
-import type { ContextLockTimes } from "../../src/recording/usage/lockTimings.contract.ts";
+import type { ContextLockTimes } from "#src/recording/usage/lockTimings.contract.ts";
 
-export { type FakeCode, gitBlobOf, ROOT_COMMIT } from "./fakeCode.ts";
+export { type FakeCode, gitBlobOf } from "./fakeCode.ts";
+export { workspaceFiles } from "#tests/helpers/sets/workspaceFiles.ts";
 
 /** Paths as a test writes them, branded. */
-export const path = (raw: string): FilePath => filePathSchema.parse(raw);
+export const path = (raw: z.input<typeof filePathSchema>): FilePath => filePathSchema.parse(raw);
 
-export interface FakeOptions extends FakeLayoutOptions, Partial<ContextLockTimes> {
+type GivenAsIs = ContextLockTimes & Pick<Context, "sayError" | "terminalAcross">;
+export interface FakeOptions extends FakeLayoutOptions, Partial<GivenAsIs> {
   /** Files by path, as text. */
-  readonly files?: Readonly<Record<string, string>>;
-  readonly storeDir?: string;
+  readonly files?: Readonly<Record<PropertyKey, unknown>>;
+  readonly storeDir?: unknown;
   /** Links in the files, each one's path to where it points: followed by `realPath`. */
-  readonly links?: Readonly<Record<string, string>>;
-  readonly testStoreDir?: string;
+  readonly links?: Parameters<typeof filesOver>[2];
+  readonly testStoreDir?: unknown;
   /** Processes still running, by pid, beside the fake's own (`FAKE_PID`); every other is gone. */
-  readonly running?: readonly number[];
+  readonly running?: Parameters<typeof withoutProcesses>[0];
   /** Successive clock readings; the last repeats. */
-  readonly clock?: readonly number[];
+  readonly clock?: readonly ReturnType<Context["now"]>[];
   /** A kind of store whose writes fail, as a full disk would make them. */
   readonly failing?: "sqlite" | "evolu";
   /** How many writes it refuses before taking them again, as a disk freed; always unless given. */
-  readonly failTimes?: number;
+  readonly failTimes?: Parameters<typeof commitFailing>[1];
   /** The fact of a write the failing store refuses, from 1 (the first unless given), keeping none of it; fewer are taken. */
-  readonly failAtFact?: number;
+  readonly failAtFact?: Parameters<typeof commitFailing>[1];
   /**
    * SQLite's COMMIT failing, as a full disk makes it, what it wrote undone (`heldOver`): at the end
    * of `exclusive`, as every command's (slice-003a1, V10); `failTimes` times, when that's given.
    */
   readonly failingCommit?: true;
   /** Folders whose files can't be written, as a read-only folder refuses them. */
-  readonly readOnly?: readonly string[];
+  readonly readOnly?: Parameters<typeof filesOver>[1];
   /** Where the code is kept, as the fake `Code` answers it. */
   readonly code?: FakeCode;
   /** The authors with an Evolu database in the store folder; none unless given. */
-  readonly authors?: readonly string[];
+  readonly authors?: readonly unknown[];
   /** `DALBO_STORE`, as a test sets it; not set (so `parity`) unless given. */
-  readonly store?: string;
+  readonly store?: unknown;
   /** `DALBO_AUTHOR`, as the shell sets it; not set unless given. */
-  readonly author?: string;
+  readonly author?: unknown;
   /** `DALBO_CLANKER`, unset when left out. */
-  readonly clanker?: string;
-  /** `DALBO_MACHINE`, as the shell sets it; not set unless given. */
-  readonly machine?: string;
+  readonly clanker?: unknown;
+  /** `DALBO_MACHINE`; not set unless given. */
+  readonly machine?: unknown;
   /** The Node running, as `26.14.0` (the default). */
-  readonly node?: string;
+  readonly node?: unknown;
   /** Styled words marked `<style>…</style>`, to see what's styled how; plain unless said. */
   readonly marked?: boolean;
-  /** How messages for stderr are said; as the rest, unless given. */
-  readonly sayError?: Say;
 }
 
 /** A store opened through the fake: where, and as which choice. */
@@ -96,7 +104,6 @@ export interface Fake {
   readonly ctx: Context;
   readonly printed: ShownWords[];
   readonly layout: FakeLayout;
-  /** What was printed on stderr. */
   readonly printedError: ShownWords[];
   /** Each store opened, in order. */
   readonly opened: Opened[];
@@ -110,12 +117,12 @@ export interface Fake {
   /** Each slice's branch `Code` was asked to make, in order. */
   readonly startsAsked: SliceStartAsked[];
   /** The files, by path, as text: those given, and those written. */
-  readonly files: Map<string, string>;
+  readonly files: FilesHeld;
   /** The files written as bytes, by path. */
-  readonly bytes: Map<string, Uint8Array>;
+  readonly bytes: BytesHeld;
 }
 
-const folderOrNull = (raw: string | undefined): StoreFolder | null =>
+const folderOrNull = (raw: unknown): StoreFolder | null =>
   raw === undefined ? null : storeFolderSchema.parse(raw);
 
 /** The relay, served nowhere: said started at once, and stopped. */
@@ -188,6 +195,7 @@ const factsOver = (
       noted(judged, { kind: JSONL_FS, author: as.author });
       return jsonOpened(json, judged, as);
     },
+    configAt: configIn(json),
     openEvolu: (judged, { author, relay }) => {
       noted(judged, { kind: "evolu", author, relay, held: null, stillCurrent: JUST_BUILT });
       return Promise.resolve(open("evolu", author));
@@ -212,6 +220,8 @@ const sayOver =
     );
   };
 
+const envValueOrNull = (raw: unknown) => (raw === undefined ? null : envValueSchema.parse(raw));
+
 /** The fake's environment: a home, dalbo's folder, and what `options` sets. */
 const envOf = (options: FakeOptions): Context["env"] => ({
   home: path("/home/me"),
@@ -219,11 +229,11 @@ const envOf = (options: FakeOptions): Context["env"] => ({
   storeDir: folderOrNull(options.storeDir),
   testStoreDir: folderOrNull(options.testStoreDir),
   node: nodeVersionSchema.parse(options.node ?? "26.14.0"),
-  author: options.author === undefined ? null : envValueSchema.parse(options.author),
-  store: options.store === undefined ? null : envValueSchema.parse(options.store),
+  author: envValueOrNull(options.author),
+  store: envValueOrNull(options.store),
   testNow: null,
-  machine: options.machine === undefined ? null : envValueSchema.parse(options.machine),
-  clanker: options.clanker === undefined ? null : envValueSchema.parse(options.clanker),
+  machine: envValueOrNull(options.machine),
+  clanker: envValueOrNull(options.clanker),
 });
 
 const inMemory = () => new Map<FactId, Row<DalboFacts>>();
@@ -231,8 +241,8 @@ const inMemory = () => new Map<FactId, Row<DalboFacts>>();
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
 export const fakeContext = (options: FakeOptions = {}): Fake => {
   const say = sayOver(options);
-  const files = new Map(Object.entries(options.files ?? {}));
-  const bytes = new Map<string, Uint8Array>();
+  const files = heldFrom(options.files);
+  const bytes: BytesHeld = new Map();
   const [printed, printedError]: [ShownWords[], ShownWords[]] = [[], []];
   const opened: Opened[] = [];
   const rows = { sqlite: inMemory(), evolu: inMemory() };
@@ -260,6 +270,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
       options.marked === true ? shownWords(`<${style}>${words}</${style}>`) : words,
     say,
     sayError: options.sayError ?? say,
+    terminalAcross: options.terminalAcross ?? null,
     timings: { report: () => null },
     lockTimes: options.lockTimes ?? { take: () => [] },
     ask: folder.ask,
@@ -287,12 +298,3 @@ export const seedBoth = (
   rows.sqlite.set(idOf(fact, author), { fact, author });
   rows.evolu.set(idOf(fact, author), { fact, author });
 };
-
-/** A pnpm workspace at /repo, with a root package.json named `name` (none when null). */
-export const workspaceFiles = (
-  name: string | null = "dalbo-mono-repo",
-): Record<string, string> => ({
-  "/repo/pnpm-workspace.yaml": "packages:\n  - packages/*\n",
-  "/repo/packages/p/package.json": JSON.stringify({ name: "p" }),
-  ...(name === null ? {} : { "/repo/package.json": JSON.stringify({ name }) }),
-});

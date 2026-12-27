@@ -1,7 +1,6 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { FieldName, FieldValue } from "../schema.ts";
+import type { FieldName, FieldValue } from "dalbo-facts";
 
 /**
  * A kind of row as `facts export` writes it (slice-003a2d, Design 1): a CSV, its first line the

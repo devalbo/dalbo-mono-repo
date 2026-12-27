@@ -1,13 +1,11 @@
 import { shownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../../adapters/ports.ts";
+import type { Context } from "../../adapters/ports.ts";
+import type { FilePath, DalboFacts, FactStore, RepoId } from "dalbo-facts";
 import { refuse, PASSED } from "../../cli/args.ts";
 import { ofRepo } from "../../commands/factRows.ts";
 import { succeeded } from "../../commands/result.ts";
 import { sliceFactsOf } from "../../commands/sliceView.ts";
 import { type ReadArgs, withStore } from "../../commands/storeAccess.ts";
-import type { DalboFacts } from "../../facts/schema.ts";
-import type { FactStore } from "../../facts/store.ts";
-import type { RepoId } from "../../facts/storeWhere.ts";
 import { timeSaid } from "../../pages/templates/sliks.ts";
 import { agentAsked, selfNotYou, type Who } from "../agentAsked.ts";
 import { type Changed, changed, type SliceRows } from "../queries/changed.ts";

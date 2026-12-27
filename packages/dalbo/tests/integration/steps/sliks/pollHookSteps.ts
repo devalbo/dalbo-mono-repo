@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import { type DocString, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { setStoreId } from "../../../helpers/sets/setStore.ts";
 import { pollHook } from "../../../helpers/realDalbo.ts";
 
 /**
@@ -20,7 +21,7 @@ interface HookSession {
 const given = async (world: Scenario, input: string, session: HookSession): Promise<void> => {
   world.ranAlready(
     await pollHook(world.folder, input, {
-      DALBO_STORE: setStore(),
+      DALBO_STORE: setStoreId(),
       DALBO_CLANKER: session.clanker,
       DALBO_AUTHOR: session.author,
       ...session.more,

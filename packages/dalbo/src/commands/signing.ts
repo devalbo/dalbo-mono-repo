@@ -1,16 +1,30 @@
 import type { ShownWords } from "dalbo-brands";
-import type { FilePath, Context } from "../adapters/ports.ts";
-import type { DalboFacts, FactId, FactOf } from "../facts/schema.ts";
-import { type Timestamp, timestampSchema } from "../facts/kinds/brands.ts";
-import type { Agent, Repo } from "../facts/sliceSchema.ts";
-import { factId } from "../facts/factId.ts";
+import type { Context } from "../adapters/ports.ts";
+import {
+  type FilePath,
+  type DalboFacts,
+  type FactId,
+  type FactOf,
+  type Timestamp,
+  timestampSchema,
+  type Agent,
+  type Repo,
+  factId,
+  type FactStore,
+  StoreWriteError,
+  type HeldStore,
+  type RepoId,
+} from "dalbo-facts";
 import { type CommandResult, succeeded } from "./result.ts";
-import type { FactStore } from "../facts/store.ts";
-import { StoreWriteError } from "../facts/storeWriteError.ts";
-import { type WriteArgs, withStore, type Writer, writeTo } from "./storeAccess.ts";
+import {
+  type WriteArgs,
+  withStore,
+  type Writer,
+  writeTo,
+  type WriterStores,
+} from "./storeAccess.ts";
 import { refusalOf } from "./storeRefusals.ts";
 import type { Joined } from "../adapters/recordingPorts.ts";
-import type { HeldStore, RepoId } from "../facts/storeWhere.ts";
 
 /**
  * A fact as written: the fact, its id, the stores it went to, and whether they took it new (the
@@ -67,7 +81,7 @@ interface Into {
 }
 
 /** The stores a write goes into: every one the folder holds, through parity, or the one opened. */
-const intoOf = ({ kind, holds }: Pick<Writer, "kind" | "holds">): readonly HeldStore[] =>
+const intoOf = ({ kind, holds }: WriterStores): readonly HeldStore[] =>
   kind === "parity" ? holds : [kind];
 
 /** No rows to carry: a command not recorded. */

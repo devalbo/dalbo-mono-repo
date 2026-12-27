@@ -1,30 +1,64 @@
-import { settingsOf, TEMP_CLEANUP, testReportOf } from "dalbo-vitest-preset";
-import { quickpickle } from "quickpickle";
+import { join } from "node:path";
+import {
+  featureTags,
+  packageRootSchema,
+  type ParseGherkin,
+  settingsOf,
+  setupFilesWith,
+  tagsOfFeatures,
+  testReportOf,
+  testRunOf,
+  withWorkers,
+} from "dalbo-vitest-preset";
+import { parseGherkin, quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
 
 /**
  * The commands' contracts, the scenarios, run on the real binary (slice-002a3), a set for each
  * store, `kind` (slice-003a1, Design 1): its project named for the store it runs on, so a failure
  * says which (`scenarios-on-…`, `features-…` until slice-003a2a; devalbo: "use the store-based names"). No
- * coverage: only unit tests count toward it (slice-014). `@e2e` scenarios need git: slice-002e runs
- * them. `@designed` and `@by-hand` have no code to run yet (the Gherkin style guide's rule 9).
- * `@parity`, a scenario about the pair or one store alone, runs in the parity set only: skipped by
- * the steps (storeSteps.ts), as the projects share one transform of each feature, so one skip list.
+ * coverage: only unit tests count toward it (slice-014). What a tag stops from running is in its
+ * list of tags (slice-031f): what's `blocked-by:` anything, as the scenarios that need git are by
+ * slice-002e, and `test-phase:by-hand`. Which sets a scenario runs on, by `store-setup:` and the run, is
+ * `setsFor`'s to say and the steps' to hold, as the projects share one transform of each feature, so one list.
  */
 const SET_NAMES = {
   sqlite: "scenarios-on-sqlite-store",
   evolu: "scenarios-on-evolu-store",
   "jsonl-fs": "scenarios-on-jsonl-fs-store",
-  parity: "scenarios-on-paired-stores",
+  "all-together": "scenarios-on-paired-stores",
 } as const;
 
+const RUN = testRunOf();
+/** `scenarios-whole`, run by its task with no `DALBO_TEST_RUN`, would be an ordinary check under another name. */
+if (process.env["DALBO_SCENARIOS"] === "whole" && (RUN === "check" || RUN === "quick")) {
+  throw new Error(
+    "the whole scenarios are run with DALBO_TEST_RUN, whole or daily: pnpm check:all",
+  );
+}
+
+/** Each kind of run has a report of its own, so none writes over another's. */
+const REPORT = {
+  quick: "scenarios-quick",
+  check: "scenarios",
+  whole: "scenarios-whole",
+  daily: "scenarios-whole",
+} as const satisfies Record<typeof RUN, Parameters<typeof testReportOf>[0]>;
+
+const FEATURES = join(import.meta.dirname, "..", "..", "docs", "dalbo", "features");
+/** Given to the preset, which hasn't quickpickle. Its second word is whether the text is Markdown. */
+const parse: ParseGherkin = (text) => parseGherkin(text, false);
+const TAGS = tagsOfFeatures(FEATURES, parse);
+
 const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguration => ({
-  plugins: [quickpickle({ skipTags: ["@e2e", "@designed", "@by-hand"], stepTimeout: 60_000 })],
+  plugins: [quickpickle({ stepTimeout: 60_000 }), featureTags(parse)],
   test: {
     name: SET_NAMES[kind],
+    tags: TAGS,
     include: ["../../docs/dalbo/features/**/*.feature"],
-    setupFiles: [
-      TEMP_CLEANUP,
+    // Tried many times over, by `pnpm stress` and each daily alone (slice-031e).
+    exclude: ["../../docs/dalbo/features/stress/**"],
+    setupFiles: setupFilesWith([
       "tests/integration/steps/steps.ts",
       "tests/integration/steps/storeSteps.ts",
       "tests/integration/steps/storeVersionSteps.ts",
@@ -35,12 +69,18 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps/secretsScan/secretsScanSaid.ts",
       "tests/integration/steps/commitMsgSteps.ts",
       "tests/integration/steps/records/locksSteps.ts",
+      "tests/integration/steps/records/conflictsSteps.ts",
+      "tests/integration/steps/records/questionsSteps.ts",
       "tests/integration/steps/records/checkpointSteps.ts",
+      "tests/integration/steps/records/configSteps.ts",
+      "tests/integration/steps/records/starts/startSteps.ts",
+      "tests/integration/steps/records/starts/startThens.ts",
       "tests/integration/steps/sliks/sliksSteps.ts",
       "tests/integration/steps/sliks/pagesSteps.ts",
       "tests/integration/steps/sliks/migrateSteps.ts",
       "tests/integration/steps/sliks/exportSteps.ts",
       "tests/integration/steps/sliks/txSteps.ts",
+      "tests/integration/steps/sliks/atTimeSteps.ts",
       "tests/integration/steps/sliks/pollHookSteps.ts",
       "tests/integration/steps/sliks/contractSteps.ts",
       "tests/integration/steps/sliks/flagSteps.ts",
@@ -48,19 +88,26 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps/storeHeld/freshSteps.ts",
       "tests/integration/steps/storeHeld/makingSteps.ts",
       "tests/integration/steps/storeHeld/atOnceSteps.ts",
-    ],
+      "tests/integration/steps/storeHeld/unwritableSteps.ts",
+      "tests/integration/steps/failed/failedSteps.ts",
+    ]),
     env: { DALBO_FEATURE_STORE: kind },
     testTimeout: 120_000,
   },
 });
 
-export default settingsOf(import.meta.dirname, {
-  reporters: ["default", "json"],
-  outputFile: { json: testReportOf("scenarios") },
-  projects: [
-    featureSet("sqlite"),
-    featureSet("evolu"),
-    featureSet("jsonl-fs"),
-    featureSet("parity"),
-  ],
-});
+const ROOT = packageRootSchema.parse(import.meta.dirname);
+export default withWorkers(
+  ROOT,
+  REPORT[RUN],
+  settingsOf(ROOT, {
+    reporters: ["default", "json"],
+    outputFile: { json: testReportOf(REPORT[RUN]) },
+    projects: [
+      featureSet("sqlite"),
+      featureSet("evolu"),
+      featureSet("jsonl-fs"),
+      featureSet("all-together"),
+    ],
+  }),
+);

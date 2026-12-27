@@ -1,36 +1,19 @@
 import { existsSync } from "node:fs";
 import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { Before, type DocString, Given, Then, When } from "quickpickle";
+import { type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
-import { MAINTAINER, type Scenario, setStore } from "../../helpers/featureWorld.ts";
+import { FACT_TYPES, JSONL_FS } from "dalbo-facts";
+import { MAINTAINER, type Scenario } from "../../helpers/featureWorld.ts";
 import { changed } from "../../helpers/heldStores.ts";
 import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
-import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 
 /**
  * The steps slice-003a3's scenarios add (cl-rv1's verification, W1 to W3): the JSON store at its
  * root, the trio, and a store added by hand. The root is absolute and a test's own, so a scenario
  * never writes it out (Design 11).
  */
-
-// `facts import`'s scenarios weren't in the JSON set, as it took no root (cl-albo1's msg 317); with
-// `--root` (slice-012c, item 166) a scenario about a JSON store is tagged `@json-store`, and runs only
-// in the sets with one; `@no-json-store`, only in those without. The import's others wait in the
-// JSON set for the reconciliation to go through cl-rv1's sentences (msg 501).
-const WITH_JSON = new Set<string>([JSONL_FS, "parity"]);
-
-Before((world: Scenario) => {
-  const json = WITH_JSON.has(setStore());
-  const importing = world.info.feature.includes("dalbo facts import");
-  const wanted = world.tagsMatch(["@json-store"]) === null ? null : true;
-  const unwanted = world.tagsMatch(["@no-json-store"]) === null ? wanted : false;
-  const skipped = unwanted === null ? importing && setStore() === JSONL_FS : json !== unwanted;
-  if (skipped) world.context.skip();
-  return Promise.resolve();
-});
 
 // A page under the JSON store's root, named by its path there, never the root's (Design 11):
 // written, changed as a template's change would leave it, or taken away (slice-012c, part 8).

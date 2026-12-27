@@ -1,0 +1,158 @@
+{
+  "slice": "slice-012d",
+  "note": "From cl-vk7's msg 301, cl-rv1's 336 and cl-rp1's 235, each on its own history; not checked against the messages they name. blocks isn't known for any.",
+  "returns": [
+    {
+      "what": "design",
+      "maker": "cl-albo1",
+      "foundBy": "cl-rp1",
+      "saidIn": "its design reviews",
+      "classifiedIn": "cl-rp1/235",
+      "findings": {
+        "design": 26,
+        "contract": 11,
+        "check": 6,
+        "wording": 9
+      },
+      "times": 4
+    },
+    {
+      "what": "build plan",
+      "maker": "cl-vk7",
+      "foundBy": "cl-albo1",
+      "saidIn": "cl-albo1/559",
+      "classifiedIn": "cl-vk7/301",
+      "findings": {
+        "plan": 1,
+        "check": 1,
+        "contract": 1
+      }
+    },
+    {
+      "what": "build plan",
+      "maker": "cl-vk7",
+      "foundBy": "cl-rv1",
+      "saidIn": "cl-rv1/242",
+      "classifiedIn": "cl-vk7/301",
+      "findings": {
+        "check": 1,
+        "code": 3
+      }
+    },
+    {
+      "what": "build plan",
+      "maker": "cl-vk7",
+      "foundBy": "cl-albo1",
+      "saidIn": "cl-albo1/565",
+      "classifiedIn": "cl-vk7/301",
+      "findings": {
+        "wording": 3
+      }
+    },
+    {
+      "what": "checks plan",
+      "maker": "cl-rv1",
+      "foundBy": "cl-rp1",
+      "saidIn": "cl-rp1/155, 156",
+      "classifiedIn": "cl-rv1/336",
+      "findings": {
+        "contract": 2,
+        "check": 3,
+        "wording": 1
+      },
+      "other": {
+        "by": "cl-rp1/235",
+        "findings": {
+          "contract": 1,
+          "check": 4,
+          "wording": 1
+        }
+      }
+    },
+    {
+      "what": "checks plan",
+      "maker": "cl-rv1",
+      "foundBy": "cl-albo1",
+      "saidIn": "cl-albo1/560",
+      "classifiedIn": "cl-rv1/336",
+      "findings": {
+        "check": 1
+      }
+    },
+    {
+      "what": "checks plan",
+      "maker": "cl-rv1",
+      "foundBy": "cl-vk7",
+      "saidIn": "cl-vk7/219",
+      "classifiedIn": "cl-rv1/336",
+      "findings": {
+        "contract": 1,
+        "check": 3,
+        "wording": 1
+      }
+    },
+    {
+      "what": "build",
+      "maker": "cl-vk7",
+      "foundBy": "cl-vk7",
+      "saidIn": "cl-vk7/229",
+      "classifiedIn": "cl-vk7/301",
+      "findings": {
+        "code": 1
+      }
+    },
+    {
+      "what": "build",
+      "maker": "cl-vk7",
+      "foundBy": "cl-rv1",
+      "saidIn": "cl-rv1/257",
+      "classifiedIn": "cl-vk7/301",
+      "findings": {
+        "check": 1
+      }
+    },
+    {
+      "what": "checks",
+      "maker": "cl-rv1",
+      "foundBy": "cl-rv1",
+      "saidIn": "cl-rv1/255",
+      "classifiedIn": "cl-rv1/336",
+      "findings": {
+        "check": 52,
+        "not said": 3
+      },
+      "cases": true
+    },
+    {
+      "what": "checks",
+      "maker": "cl-rv1",
+      "foundBy": "cl-albo1",
+      "saidIn": "cl-albo1/586",
+      "classifiedIn": "cl-rv1/336",
+      "findings": {
+        "check": 5
+      }
+    },
+    {
+      "what": "checks",
+      "maker": "cl-rv1",
+      "foundBy": "cl-albo1",
+      "saidIn": "cl-albo1/591",
+      "classifiedIn": "cl-rv1/336",
+      "findings": {
+        "flake": 1
+      }
+    },
+    {
+      "what": "landing",
+      "maker": "cl-ops1",
+      "foundBy": "cl-rp1",
+      "saidIn": "its landing review",
+      "classifiedIn": "cl-rp1/235",
+      "findings": {
+        "design": 1,
+        "wording": 2
+      }
+    }
+  ]
+}

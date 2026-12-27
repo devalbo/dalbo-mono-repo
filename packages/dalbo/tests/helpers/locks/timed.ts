@@ -1,30 +1,9 @@
-import { nodeClock } from "../../../src/adapters/node/lock.ts";
-import type { Clock } from "../../../src/facts/json/lockHeld.ts";
-import type { LockTimes, LockTiming } from "../../../src/recording/usage/lockTimings.contract.ts";
-import { type LockTold, takenLocks } from "./takenLocks.ts";
+import { realClock } from "dalbo-facts";
+import { takenLocks } from "dalbo-facts/shared-test";
 
-/** Told, and nothing made of it. */
-const untold = (): void => {
-  // nothing to do
-};
-
-/** Lock times nobody reads: for a test that isn't about them. */
-export const UNTOLD: LockTimes = {
-  waited: untold,
-  held: untold,
-  refused: untold,
-};
-
-/** Node's clock, and nobody told (slice-033a). */
-export const NODE_TIMING: LockTiming = { clock: nodeClock, times: UNTOLD };
-
-/** `clock`, and nobody told. */
-export const timedBy = (clock: Clock): LockTiming => ({ clock, times: UNTOLD });
-
-/** `clock`, and what was told, in order. */
-export const toldBy = (
-  clock: Clock,
-): { readonly timing: LockTiming; readonly told: readonly LockTold[] } => {
+/** Times told to a list, with Node's clock: a clock too, for those given one in the timing's place till the build. */
+export const timed = () => {
   const { times, told } = takenLocks();
-  return { timing: { clock, times }, told };
+  return { timing: { ...realClock, clock: realClock, times }, told };
 };
+export type Timed = ReturnType<typeof timed>["timing"];

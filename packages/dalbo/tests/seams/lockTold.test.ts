@@ -1,38 +1,42 @@
 import { DatabaseSync } from "node:sqlite";
-import { afterEach, describe, expect, it } from "vitest";
-import { tempFolder } from "dalbo-vitest-preset";
-import { nodeClock, nodeLock } from "../../src/adapters/node/lock.ts";
-import { holdLock } from "../../src/facts/json/lockHeld.ts";
-import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
-import { holdingLock } from "../../src/facts/layout/lock.ts";
-import { readMigrations } from "../../src/facts/layout/migrations.ts";
-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
-import { readOldSqlite, sqliteRowsIn } from "../../src/facts/migrating/readOld.ts";
-import { agentSchema } from "../../src/facts/sliceSchema.ts";
-import { holdingSqlite } from "../../src/facts/sqliteFile.ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import {
+  nodeLock,
+  holdingSqlite,
+  type SqliteFile,
   DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
-  type SqliteFile,
-} from "../../src/facts/sqliteStore.ts";
-import type { HeldLock } from "../../src/facts/storeHolding.contract.ts";
-import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+  type HoldingSqliteTimed,
+  type MakeSqliteStoreTimed,
+  type OpenSqliteStoreTimed,
+} from "dalbo-store-sqlite";
+import {
+  type HeldLock,
+  type StoreFolder,
+  holdLock,
+  StoreLocked,
+  TEN_SECONDS,
+  agentSchema,
+  storeFolderSchema,
+} from "dalbo-facts";
+import { holdingLock } from "../../src/facts/layout/lock.ts";
+import { readMigrations } from "../../src/facts/layout/migrations.ts";
+import { readOldSqlite, sqliteRowsIn } from "../../src/facts/migrating/readOld.ts";
 import type {
   HoldingFolderLockTimed,
-  HoldingSqliteTimed,
-  MakeSqliteStoreTimed,
-  OpenSqliteStoreTimed,
   ReadOldSqliteTimed,
   SqliteRowsInTimed,
 } from "../../src/recording/usage/lockTimings.contract.ts";
-import { waitOf } from "../helpers/locks/memoryLock.ts";
+import { waitOf, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
 import { passedIn } from "../helpers/locks/passedIn.ts";
-import { takenLocks } from "../helpers/locks/takenLocks.ts";
-import { NODE_TIMING } from "../helpers/locks/timed.ts";
-import { sliceAddedFact } from "../helpers/sliceFacts.ts";
-import { lockHolder, sqliteIn } from "../helpers/storeFiles.ts";
+import { lockHolder } from "../helpers/locks/lockHolder.ts";
+import { type Timed, timed } from "../helpers/locks/timed.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * T-TOLD (slice-033a's contract, its first bullets; cl-rv1's verification): whatever waits for a lock tells the same
@@ -69,12 +73,7 @@ const placeOf = ({ unmade = false }: Pick<Taker, "unmade">): Place => {
   return { folder, file };
 };
 
-/** Times told to a list, with Node's clock: a clock too, for those given one in the timing's place till the build. */
-const timed = () => {
-  const { times, told } = takenLocks();
-  return { timing: { ...nodeClock, clock: nodeClock, times }, told };
-};
-type Timed = ReturnType<typeof timed>["timing"];
+type Ms = Parameters<typeof waitOf>[0];
 
 const ends = (): void => {};
 const BROKE = new Error("the body broke");
@@ -86,7 +85,7 @@ type Body = () => void;
 
 /** One that waits for a lock: what it is, which lock, what holds it off, and itself, run once. */
 interface Taker {
-  readonly name: string;
+  readonly name: unknown;
   readonly lock: HeldLock;
   /** Whether it takes the lock to hold: a read that isn't busy tells nothing. */
   readonly takes: boolean;
@@ -99,15 +98,15 @@ interface Taker {
   readonly heldBy: "folder" | "file" | "writing" | "killed" | null;
   /** Whether it runs a body of the caller's. */
   readonly body: boolean;
-  readonly run: (at: Place, timing: Timed, body: Body, ms: number) => Promise<unknown>;
+  readonly run: (at: Place, timing: Timed, body: Body, ms: Ms) => Promise<unknown>;
 }
 
-const openedAt = ({ file }: Place, timing: Timed, ms: number) =>
+const openedAt = ({ file }: Place, timing: Timed, ms: Ms) =>
   open(DALBO_SQLITE, file, AUTHOR, waitOf(ms), timing);
 const withStore = async (
   at: Place,
   timing: Timed,
-  ms: number,
+  ms: Ms,
   use: (store: ReturnType<typeof openedAt>) => Promise<unknown>,
 ): Promise<void> => {
   await using store = openedAt(at, timing, ms);

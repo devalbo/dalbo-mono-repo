@@ -1,10 +1,9 @@
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import { type FilePath, factOfSchema, FACTS, type Agent } from "dalbo-facts";
 import { CHANGED_LOOKS } from "../cli/sliceCli.ts";
 import { type CommandResult, succeeded } from "../commands/result.ts";
 import { type MaybeSigned, signAndMaybeWrite } from "../commands/signing.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";
-import { factOfSchema, FACTS } from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
 import type { SlikRows } from "../pages/sliks.ts";
 import { notYou } from "../sliks/agentAsked.ts";
 import { type Changed, changed } from "../sliks/queries/changed.ts";

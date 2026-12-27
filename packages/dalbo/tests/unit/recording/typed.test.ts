@@ -12,7 +12,7 @@ import {
   splitWords,
   typedOf,
 } from "../../../src/recording/typed.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** Words as the shell gives them. */
 const words = (...given: readonly string[]): readonly CliWord[] =>

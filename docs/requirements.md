@@ -918,7 +918,9 @@ on devalbo's approval of ts-morph.
     again, crashes every later command with Node's stack at `BEGIN IMMEDIATE` (exit 1), not a
     refusal, since SQLite left its `-shm` file read-only. A refusal that says what's wrong and what
     to do, as every other refusal does; and a scenario that follows its advice and succeeds (the
-    Gherkin guide's rule 11). SQLite's alone. Independent: claimable from "Up next".
+    Gherkin guide's rule 11). SQLite's alone. **Done, slice-031a:** a file, its `-wal`, its `-shm` or its folder that
+    can't be written is refused before SQLite opens it, `STORE_WRITE_FAILED` naming which, a read too, and nothing is
+    left beside it; made writable, the next command works (ALL-09b to ALL-09h).
 
 55. **Smell checks on `slice set`: warnings that need more than the move.** slice-002a1's
     `SMELLY_MOVES` warns about a move from its two states alone (landing from planned or backlog).
@@ -1407,7 +1409,9 @@ on devalbo's approval of ts-morph.
     failed one `pnpm check` (`dalbo: nothing changed` not among the last lines), then once in six alone, then not in ten
     more; its output not caught. Found, its cause named, and fixed, as V15's was (`4d0ca11`). Failed again in cl-vk7's whole check at slice-013a's `348a26f`
     (its msg 102: `expected [ …(2) ] to include 'dalbo: nothing changed'`), passing next; the assertion cuts what the two
-    `init`s printed, so first make it print both on failure, then find the cause.
+    `init`s printed, so first make it print both on failure, then find the cause. **Done:** the cause was found in
+    slice-022a (its A16): the repo's name was written after `init` let its lock go, so two could each write one; now both
+    are written under one hold. slice-031a has every failure of it print both runs.
 89. **A check for what nothing reaches: dead code, and tests no run takes in.** From slice-014's retro (cl-rv1's note,
     its msg 99: a test file outside the three folders ran in no run at all, found only because it tried one), and
     devalbo, 2026-12-14, of the proposal to check a move leaves nothing unseen: "i think this might be a dead code

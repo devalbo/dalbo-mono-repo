@@ -1,10 +1,8 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { StoreConfig } from "./config.ts";
-import { jsonRootOf, storeConfigSchema } from "./config.ts";
-import type { JsonRoot } from "../json/jsonFiles.ts";
-import { JSONL_FS, type RepoId, STORE_TYPES, repoIdSchema } from "../storeWhere.ts";
+import { type StoreConfig, jsonRootOf, storeConfigSchema } from "./config.ts";
+import type { JsonRoot } from "dalbo-store-json";
+import { JSONL_FS, type RepoId, STORE_TYPES, repoIdSchema } from "dalbo-facts";
 
 /**
  * A config's text read, told apart three ways before the strict parse (implementation, choice 6):

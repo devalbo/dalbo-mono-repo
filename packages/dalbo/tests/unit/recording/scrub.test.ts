@@ -3,11 +3,11 @@ import { option, string } from "@optique/core";
 import { SLICES } from "../../../src/cli/sliceCli.ts";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { cliWordSchema, commandLineSchema, type CliWord } from "../../../src/cli/words.ts";
-import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
+import { commandNameSchema } from "dalbo-facts";
 import { commandIn, knownCommand } from "../../../src/recording/marks.ts";
 import { readWords, type Reading, UNREAD } from "../../../src/recording/reader.ts";
 import { WITHHELD, scrubLine, scrubWords } from "../../../src/recording/scrub.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** A secret never kept in a command's record (slice-012a, Design 1): by place, A2, a block, by shape. */
 

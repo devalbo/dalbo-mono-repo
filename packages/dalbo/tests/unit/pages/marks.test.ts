@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { agentSchema } from "dalbo-facts";
 import { markOf, markSchema } from "../../../src/pages/marks.ts";
 
 /** This repo's agents: its five clankers, and devalbo. */

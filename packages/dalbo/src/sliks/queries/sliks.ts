@@ -1,9 +1,13 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { slikNumberSchema, timestampSchema } from "../../facts/kinds/brands.ts";
-import { factIdSchema } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
-import { agentSchema } from "../../facts/sliceSchema.ts";
+import {
+  slikNumberSchema,
+  timestampSchema,
+  factIdSchema,
+  type Agent,
+  agentSchema,
+  RESPONSES,
+} from "dalbo-facts";
 import {
   pageOfMessage,
   type Slik,
@@ -12,7 +16,6 @@ import {
   type SlikRows,
   toAgentSchema,
 } from "../../pages/sliks.ts";
-import { RESPONSES } from "../labelRules.ts";
 
 /**
  * Three of `poll`'s four parts as query functions (slice-012d, Design 9; contract, "The

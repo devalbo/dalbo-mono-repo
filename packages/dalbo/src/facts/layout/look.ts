@@ -1,16 +1,20 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
-import type { LockWait } from "../lockWait.ts";
-import { sqliteFileSchema } from "../sqliteStore.ts";
-import type { StoreFolder } from "../storeWhere.ts";
-import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../storeWhere.ts";
-import { jsonRootIn, readConfig } from "./configRead.ts";
+import {
+  type LockTiming,
+  type LockWait,
+  type StoreFolder,
+  JSON_STORE_FILES,
+  JSONL_FS,
+  STORE_FILES,
+} from "dalbo-facts";
+import { sqliteFileSchema } from "dalbo-store-sqlite";
+import { type ConfigRead, jsonRootIn, readConfig } from "./configRead.ts";
 import { readMigrations } from "./migrations.ts";
 import type { StoreSeen } from "./version.ts";
 
 /** The config's text, or null when there's none. */
-const configText = (folder: StoreFolder): string | null => {
+const configText = (folder: StoreFolder) => {
   try {
     return readFileSync(join(folder, STORE_FILES.config), "utf8");
   } catch (error) {
@@ -18,6 +22,10 @@ const configText = (folder: StoreFolder): string | null => {
     throw error;
   }
 };
+
+/** A store folder's config alone, no store in it looked at (slice-043). */
+export const configOf = (folder: StoreFolder): Promise<ConfigRead> =>
+  Promise.resolve().then(() => readConfig(configText(folder)));
 
 /**
  * What's in a store folder, for `judge`: its config read, SQLite's own list, whether Evolu's folder

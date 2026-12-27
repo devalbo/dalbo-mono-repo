@@ -1,25 +1,22 @@
 import { slowRefused, unreleasedRefusal } from "./refusals.ts";
 import { unreleasedOn } from "./released.ts";
-import type { Context, FilePath } from "../../adapters/ports.ts";
+import type { Context } from "../../adapters/ports.ts";
+import type { Agent, FactId, FilePath, Rewrite, StoreFolder } from "dalbo-facts";
+import { defaultLabelsBlob, JSONL_FS } from "dalbo-facts";
 import type { BackupOf, BackupPath, Backups } from "../../facts/layout/backup.ts";
 import type { MigrationName, StoreConfig, StoreEntry } from "../../facts/layout/config.ts";
 import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
 import { judge, type StoreSeen, storesIn } from "../../facts/layout/version.ts";
-import { defaultLabelsBlob } from "../../facts/kinds/files.ts";
-import type { Rewrite, Rewriter } from "../../facts/migrating/rewrite.ts";
+import type { Rewriter } from "../../facts/migrating/rewrite.ts";
 import type { BroughtUp } from "../../facts/layout/bringUp.ts";
 import { type GivenHash, REBUILDS, REWRITES } from "../../facts/migrating/steps.ts";
-import type { FactId } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
-import type { StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandResult, succeeded } from "../result.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "../storeAccess.ts";
 import { configIn, entryFor, type JudgedWhere, notSetUp, refused } from "./judged.ts";
 import { jsonRowInvalid, migrateFailed, oneAtATime, partway } from "./rebuildRefusals.ts";
 import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
-import { JSONL_FS } from "../../facts/storeWhere.ts";
-import { StoreUnreadable } from "../../facts/json/jsonRead.ts";
+import { StoreUnreadable } from "dalbo-store-json";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
 export interface MigrateSaid {
@@ -53,11 +50,29 @@ export interface MigrateSaid {
       };
 }
 
-/** The config with `entry` at this dalbo's newest migration: written last (Design 2, its 6). */
-const broughtUp = (config: StoreConfig, entry: StoreEntry, ctx: Context): StoreConfig => {
+/** What every run is given: who, where, the folder as seen, its config, and the store named. */
+interface Under {
+  readonly ctx: Context;
+  readonly place: Place;
+  readonly where: JudgedWhere;
+  readonly seen: StoreSeen;
+  readonly set: StoreConfig;
+  readonly entry: StoreConfig["stores"][number];
+}
+
+/**
+ * The config with `entry` at this dalbo's newest migration, and the repo's name as it is now, since a
+ * repo may be renamed (V38): written last (Design 2, its 6). One made for no repo stays so.
+ */
+const broughtUp = (
+  config: StoreConfig,
+  entry: StoreEntry,
+  { ctx, place }: Pick<Under, "ctx" | "place">,
+): StoreConfig => {
   const newest = ctx.facts.known.at(-1);
   return {
     ...config,
+    repo: config.repo === null ? null : { ...config.repo, name: place.repo },
     stores: config.stores.map((each) =>
       each.id === entry.id && each.type !== "parity" && newest !== undefined
         ? { ...each, version: newest }
@@ -81,9 +96,7 @@ const stoppedRun = (backups: Backups, own: BackupPath, entry: OneStore): BackupP
 
 /** Backed up, brought up and the config written, each step's failure named (Design 2, 2 to 6). */
 const bringingUp = async (
-  ctx: Context,
-  { folder }: JudgedWhere,
-  config: StoreConfig,
+  under: Under,
   entry: OneStore,
   {
     of,
@@ -91,6 +104,8 @@ const bringingUp = async (
     by,
   }: { readonly of: BackupOf; readonly added: readonly MigrationName[]; readonly by: Rewriter },
 ): Promise<CommandResult<MigrateSaid>> => {
+  const { ctx, set } = under;
+  const { folder } = under.where;
   let backup: BackupPath;
   try {
     backup = await ctx.facts.backUp(folder, of, ctx.now());
@@ -106,7 +121,7 @@ const bringingUp = async (
     return migrateFailed(step, error, backup);
   }
   try {
-    await ctx.facts.writeConfig(folder, broughtUp(config, entry, ctx));
+    await ctx.facts.writeConfig(folder, broughtUp(set, entry, under));
   } catch (error) {
     return migrateFailed("the config", error, backup);
   }
@@ -139,21 +154,9 @@ export const rewriterOf = async (place: Place): Promise<Rewriter> => ({
 const rebuildsBy = (version: ReturnType<typeof judge>): boolean =>
   version.is === "older" && version.why.some((each) => each.missing.includes(REBUILDS));
 
-/** What every run is given: who, where, the folder as seen, its config, and the store named. */
-interface Under {
-  readonly ctx: Context;
-  readonly place: Place;
-  readonly where: JudgedWhere;
-  readonly seen: StoreSeen;
-  readonly set: StoreConfig;
-  readonly entry: StoreConfig["stores"][number];
-}
-
 /** The in-place way, as slice-003a2c built it: one store, brought up when it's older. */
-const inPlace = async (
-  { ctx, place, where, seen, set }: Under,
-  one: OneStore,
-): Promise<CommandResult<MigrateSaid>> => {
+const inPlace = async (under: Under, one: OneStore): Promise<CommandResult<MigrateSaid>> => {
+  const { ctx, place, where, seen, set } = under;
   const version = judge(seen, ctx.facts.known, where.repo, [one.id]);
   if (version.is === "current") {
     return succeeded({ folder: where.folder, store: one.type, done: { is: "current" } });
@@ -163,7 +166,7 @@ const inPlace = async (
   if (unreleased !== null) return unreleasedRefusal(unreleased);
   const added = version.why.flatMap((each) => each.missing);
   const of = { repo: place.repo, id: where.repo, store: one.type };
-  return bringingUp(ctx, where, set, one, { of, added, by: await rewriterOf(place) });
+  return bringingUp(under, one, { of, added, by: await rewriterOf(place) });
 };
 
 /**
@@ -193,7 +196,7 @@ const jsonBroughtUp = async (
       : migrateFailed("the JSON store's logs", error, null);
   }
   try {
-    await ctx.facts.writeConfig(where.folder, broughtUp(set, json, ctx));
+    await ctx.facts.writeConfig(where.folder, broughtUp(set, json, under));
   } catch (error) {
     return migrateFailed("the config", error, null);
   }
@@ -240,7 +243,7 @@ const secondRun = async (under: Under, hash: GivenHash): Promise<CommandResult<M
   const steps = await ctx.facts.rebuilding(where.folder).steps();
   const version = judge(seen, ctx.facts.known, where.repo, [entry.id]);
   if (steps?.moving?.store !== entry.type && !rebuildsBy(version)) return inPlace(under, entry);
-  const done = await rebuild(ctx, { place, where, entry }, broughtUp(set, entry, ctx), hash);
+  const done = await rebuild(ctx, { place, where, entry }, broughtUp(set, entry, under), hash);
   return done.success
     ? succeeded({ folder: where.folder, store: entry.type, done: done.data })
     : done;

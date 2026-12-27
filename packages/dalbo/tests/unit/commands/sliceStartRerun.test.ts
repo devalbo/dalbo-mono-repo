@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { shortNameSchema } from "../../../src/commands/planFile.ts";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
-import { branchNameSchema } from "../../../src/facts/sliceSchema.ts";
+import { branchNameSchema } from "dalbo-facts";
 import { plainError } from "../../helpers/plainError.ts";
 import { asked, CLANKER, DEVALBO, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
 import { path, seedBoth } from "../../helpers/fakeContext.ts";
-import { sliceStartedOnBranchFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
 import { MAIN_HEAD, PLAN, refused, start, starting } from "../../helpers/sliceStarting.ts";
 
 /**

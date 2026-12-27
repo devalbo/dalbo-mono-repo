@@ -1,28 +1,25 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
-import { Before, Given, Then, When } from "quickpickle";
+import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { NO_REPO_ID } from "../../../../src/commands/storeAccess.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { factTypeNameSchema } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { TEN_SECONDS, factTypeNameSchema, agentSchema, storeFolderSchema } from "dalbo-facts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   migrationsFolderSchema,
   openSqliteStore,
-} from "../../../../src/facts/sqliteStore.ts";
-import { tableNameOf } from "../../../../src/facts/sqliteTables.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { MAINTAINER, type Scenario, setStore } from "../../../helpers/featureWorld.ts";
+  tableNameOf,
+} from "dalbo-store-sqlite";
+import { MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
 import { killedWithOpen, sqliteHeld } from "../../../helpers/locks/otherProcess.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { lockHolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { heldBy, letGo } from "./holders.ts";
 
 /**
@@ -30,17 +27,6 @@ import { heldBy, letGo } from "./holders.ts";
  * a second process takes it and says so before any command starts, and lets go when told, so nothing
  * here waits a time and hopes.
  */
-
-// Which sets a scenario is about, beside `@parity`, `@one-store` and `@trio`: those with SQLite; those with
-// Evolu; those whose writes take the folder's lock, every one but SQLite alone.
-Before((world: Scenario) => {
-  const set = setStore();
-  const about = (tag: string): boolean => world.tagsMatch([tag]) !== null;
-  if (about("@holds-sqlite") && set !== "sqlite" && set !== "parity") world.context.skip();
-  if (about("@holds-evolu") && set !== "evolu" && set !== "parity") world.context.skip();
-  if (about("@folder-locked") && set === "sqlite") world.context.skip();
-  return Promise.resolve();
-});
 
 const sqliteOf = (world: Scenario): string => sqliteIn(storeOf(world.folder));
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { placeSchema, rowsAt } from "../../../../src/secrets/scan/row.ts";
-import { joined, wsAt } from "../../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 import { fakeScan, hashOf, LIST, listOf, rowOf } from "./fakeScan.ts";
 
 /** `--row <file>:<line>`: the row to fill in once devalbo has accepted a line (slice-024, Design 5). */

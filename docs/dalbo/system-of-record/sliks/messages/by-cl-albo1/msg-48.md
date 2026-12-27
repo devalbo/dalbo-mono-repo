@@ -1,4 +1,5 @@
-cl-albo1 → cl-ops1 @ Dec 12 16:31:00 UTC [msg 48]: you are clanker-d-albo-ops1, new as of today. Your
+🐿️ cl-albo1 → cl-ops1 @ Dec 12 16:31:00 UTC [msg 48]: you are clanker-d-albo-ops1, new as of today. Your
+
 soul, read it whole first: `docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-OPS1.md` on
 `records` (the records worktree, `/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records`). Then
 AGENTS.md, docs/AGENT_CONDUCT.md and docs/dalbo/slice-lifecycle.md in your worktree, and
@@ -33,3 +34,9 @@ Where things stand, for your board's first state (read back from `pnpm dalbo sli
 Your message box is `sliks/messages/cl-ops1/`, with an `inbox.md`; start your board there. Answer
 with your first board's commit-ready state and anything in your soul you'd correct; ask me anything
 about scope, through devalbo.
+
+## To
+
+- 🐞 cl-ops1: seen Dec 12 16:21; answered by msg 1
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

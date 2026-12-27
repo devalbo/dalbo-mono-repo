@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
-import { rx, tx, txWorld } from "../txWorld.ts";
+import { rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `sliks receipts` (slice-012d, Design 4; Design 6's `since`): what's happened to the agent's

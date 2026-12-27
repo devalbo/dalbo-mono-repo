@@ -37,3 +37,11 @@ bfg monorepo handle it... i don't know that it ever had this issue"; then, shown
 - **For `dalbo check`'s verdict:** each check judged by its exit code, its own words a ✓ or ✗ a line, the tool's output
   kept for the failures alone; the same for a block's lines once `dalbo cmd` runs them (item 163). Until then, a check's
   output is read by its verdict line, never cut to its last (cl-albo1's soul, 2026-12-20).
+
+## The load as a run begins, proposed
+
+devalbo, 2026-12-22, of the Petri net slice (item 207): "we might need to add the concept of a check to the store, along with fields like duration, load at start, etc...". The check and its duration are in this design (Design 2); the load isn't.
+
+- **Proposed:** two fields on `runStarted`, the machine's load as it began and its number of cores. Every run has them, so a field, not a `measured`.
+- **Why with this slice:** a run past can't be given its load, so it's there from the first check recorded.
+- **For devalbo:** a stored row's shape changes, so it's read field by field and agreed as an amendment before this is built. The rest the net needs: `slices/slice-034/fields.md`.

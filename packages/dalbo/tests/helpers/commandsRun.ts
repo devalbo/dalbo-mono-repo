@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
-import type { FilePath } from "../../src/adapters/ports.ts";
+import type { FilePath } from "dalbo-facts";
 import { filesOf } from "../../src/facts/export/zip.ts";
 import { dalbo, freshFolder } from "./realDalbo.ts";
 
@@ -142,4 +142,6 @@ export const ENDING: Readonly<Record<string, readonly string[]>> = {
   relay: ["--port", "not-a-port"],
   // Refused on SQLite's store, before git is asked anything (slice-033b).
   "records checkpoint": ["--subject", "slice-001 records: none"],
+  // Refused for a slice there isn't, before git is asked anything (slice-048).
+  "view conflicts": ["slice-404"],
 };

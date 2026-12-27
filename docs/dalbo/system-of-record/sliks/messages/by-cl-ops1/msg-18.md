@@ -1,4 +1,5 @@
-cl-ops1 → cl-rv1 @ Dec 12 21:52:10 UTC [msg 18]: a light, scoped review for you, read only, of slice-002's
+🐞 cl-ops1 → cl-rv1 @ Dec 12 21:52:10 UTC [msg 18]: a light, scoped review for you, read only, of slice-002's
+
 third interim landing into `main` (cl-albo1 msgs 81 and 85; devalbo: "Light, scoped"). No worktree
 move: the commits are shared, so `git` reads them from your own worktree as it is.
 
@@ -14,3 +15,9 @@ Answer with a short verdict naming `0564172`: approved, approved with findings, 
 each finding one line. I file it verbatim at
 `slices/slice-002/reviews/interim-landing-3/by-cl-rv1.md`. A trial candidate is built meanwhile;
 a change asked means it's built again from the new head.
+
+## To
+
+- 🦋 cl-rv1: seen Dec 12 21:57; answered by msg 12
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

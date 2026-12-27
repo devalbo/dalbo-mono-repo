@@ -1,22 +1,32 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
-import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
-import { JSONL_FS, STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import {
+  agentSchema,
+  type StoreFolder,
+  JSONL_FS,
+  STORE_FILES,
+  storeFolderSchema,
+  defaultLabelsBlob,
+  repoSchema,
+} from "dalbo-facts";
+import { judgedStoreOf, madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
-import { factsGiven, lockHolder, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
-import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
+import { factsGiven } from "../../../../shared-test/opening.ts";
+import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
+import { jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
-import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
 import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
-import { defaultLabelsBlob } from "../../../../src/facts/kinds/files.ts";
-import { waitOf } from "../../../helpers/locks/memoryLock.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());
@@ -92,7 +102,7 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     const short = factsOver(factsGiven({ lockWait: waitOf(20) }));
     using holder = new DatabaseSync(sqliteIn(folder));
     holder.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; CREATE TABLE held (x); COMMIT;");
-    const of: BackupOf = { repo: "a/repo", id: null, store: "sqlite" };
+    const of: BackupOf = { repo: repoSchema.parse("a/repo"), id: null, store: "sqlite" };
     await expect(short.backUp(folder, of, Date.now())).rejects.toThrow(StoreLocked);
     expect((await short.backups(folder, of)).whole).toEqual([]);
     const by = {

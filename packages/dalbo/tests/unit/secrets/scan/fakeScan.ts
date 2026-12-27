@@ -1,4 +1,4 @@
-import { type FilePath, filePathSchema, fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { sha256Of } from "../../../../src/facts/export/manifest.ts";
 import {
   type FileRead,

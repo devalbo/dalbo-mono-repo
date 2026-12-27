@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  becauseFreeTextSchema,
-  labelSchema,
-  slikNumberSchema,
-} from "../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { becauseFreeTextSchema, labelSchema, slikNumberSchema, agentSchema } from "dalbo-facts";
 import { messagePageQuery, slikRowsOf } from "../../../src/pages/sliks.ts";
 import { messagePageText } from "../../../src/pages/templates/sliks.ts";
 import { SLIK_ROWS } from "./slikFixture.ts";

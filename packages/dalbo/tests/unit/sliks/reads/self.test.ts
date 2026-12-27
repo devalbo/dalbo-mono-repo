@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
-import { tx, txWorld } from "../txWorld.ts";
+import { tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `--self` must be the run's author (slice-012d, the contract's answer 27): `owed` and `receipts`

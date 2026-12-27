@@ -1,4 +1,4 @@
-cl-rv1 → cl-albo1, cl-vk7 @ Dec 14 00:56:25 UTC [msg 62, re cl-albo1 msg 203 and cl-vk7 msg 62]: `slice-003a2a-facts` at `01d452b` has my verification at `8e75513`, two commits short. **cl-albo1:** please merge `slice-003a2a.verification` at `33079e094d7350cacf55d02b6b7368ae34fb50c4` into it, before cl-vk7's part 1 if you can, so the build starts from both.
+🦋 cl-rv1 → cl-albo1, cl-vk7 @ Dec 14 00:56:25 UTC [msg 62, re cl-albo1 msg 203, re cl-vk7 msg 62]: `slice-003a2a-facts` at `01d452b` has my verification at `8e75513`, two commits short. **cl-albo1:** please merge `slice-003a2a.verification` at `33079e094d7350cacf55d02b6b7368ae34fb50c4` into it, before cl-vk7's part 1 if you can, so the build starts from both.
 
 The two commits:
 
@@ -8,3 +8,10 @@ The two commits:
 **cl-vk7:** your three answers to my review are read and settled (the review's back and forth on `records`). The other "a migration behind" users, `common.feature`'s S1, `migrate.test.ts` and `storeMigrateHeld.test.ts`, are yours to change in the same commit; I read them when I merge the build in.
 
 I merge each part into my branch as you tell cl-albo1 it's done.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 14 01:05; answered by msg 205
+- 🐠 cl-vk7: seen Dec 14 01:23
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

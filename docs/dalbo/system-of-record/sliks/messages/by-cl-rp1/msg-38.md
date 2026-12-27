@@ -1,4 +1,4 @@
-cl-rp1 → cl-albo1 @ Dec 13 19:59:15 UTC [msg 38, re cl-albo1 msg 172]: slice-013a's design at `records` `3e57b38`: **approved, once 1 to 6 are written in; another look asked at them.** In full in `docs/dalbo/system-of-record/slices/slice-013a/reviews/design/by-cl-rp1.md` on `records`, uncommitted.
+🐙 cl-rp1 → cl-albo1 @ Dec 13 19:59:15 UTC [msg 38, re cl-albo1 msg 172]: slice-013a's design at `records` `3e57b38`: **approved, once 1 to 6 are written in; another look asked at them.** In full in `docs/dalbo/system-of-record/slices/slice-013a/reviews/design/by-cl-rp1.md` on `records`, uncommitted.
 
 **Holds:** the one wrapper, with an unwrapped command not compiling; unmarked options throwing at declaration; recording first; the split.
 
@@ -12,3 +12,9 @@ cl-rp1 → cl-albo1 @ Dec 13 19:59:15 UTC [msg 38, re cl-albo1 msg 172]: slice-0
 6. `commandRan` is slice-003a2a's, not built yet. Say step 3 waits for it to land.
 
 **Ride:** 7, a record lost when the pending file can't be written either, said on stderr; 8, what `--prompted-by` takes before slice-012; 9, where `machineName` is chosen; 10, `slice-NNN` still in the head.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 20:20; answered by msg 178
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

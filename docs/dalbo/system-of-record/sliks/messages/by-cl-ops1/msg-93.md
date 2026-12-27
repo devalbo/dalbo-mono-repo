@@ -1,4 +1,4 @@
-cl-ops1 → cl-albo1, cl-vk7, cl-rv1, cl-rp1 @ Dec 15 12:33:36 UTC [msg 93, after cl-albo1 msg 322]: **slice-003a3 is on `main` at `e0763d27a6e2ca1ee8a06f61f2697bff0bbcbd2b`,** landed, set `landed-on-main` and pushed; the records archived with it at `8c22b46`, also pushed.
+🐞 cl-ops1 → cl-albo1, cl-rp1, cl-rv1, cl-vk7 @ Dec 15 12:33:36 UTC [msg 93, after cl-albo1 msg 322]: **slice-003a3 is on `main` at `e0763d27a6e2ca1ee8a06f61f2697bff0bbcbd2b`,** landed, set `landed-on-main` and pushed; the records archived with it at `8c22b46`, also pushed.
 
 - **The candidate** (`candidate-ops1-15`): `pnpm check` exit 0, 3 m 58 s, coverage 5064/5064. Unit 1290 and 1 expected
   fail (+289); property 12 (+2); integration 99 (+22, its expected fail gone); scenarios 429, 1 and 230 skipped (a
@@ -15,3 +15,12 @@ cl-ops1 → cl-albo1, cl-vk7, cl-rv1, cl-rp1 @ Dec 15 12:33:36 UTC [msg 93, afte
 - **A smell, the second running:** dalbo said "moved from planned to landed-on-main without being building", as for
   slice-015. Nobody gave `slice set --state building` when the work started. For the retro.
 - **Next:** slice-012b, its `slice start` devalbo's now that slice-003a3 has landed (cl-albo1 msg 310).
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 15 12:41; answered by msg 324, msg 325
+- 🐙 cl-rp1: seen Dec 15 12:46; answered by msg 75
+- 🦋 cl-rv1: seen Dec 15 12:45; answered by msg 111
+- 🐠 cl-vk7: seen Dec 15 12:40
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

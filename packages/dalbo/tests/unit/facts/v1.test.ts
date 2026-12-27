@@ -1,26 +1,28 @@
-import { NODE_TIMING } from "../../helpers/locks/timed.ts";
+import { NODE_TIMING, v1IdOf, NO_RELAY } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
+import { nodeProcesses } from "../../../src/adapters/node.ts";
+import { realClock, STORE_FILES, agentSchema, TEN_SECONDS } from "dalbo-facts";
+import { evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
+import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
 import { readMigrations } from "../../../src/facts/layout/migrations.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
   VersionOneRowsHeld,
-} from "../../../src/facts/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import { V1_EVOLU_TABLES } from "../../../src/facts/v1/evoluTables.ts";
 import { V1_FACTS } from "../../../src/facts/v1/schemas.ts";
 import { V1_SQLITE_TABLES } from "../../../src/facts/v1/sqliteTables.ts";
 import { sqliteUpTo } from "../../helpers/invented.ts";
 import { VERSION_1, VERSION_4 } from "../../helpers/storeConfigs.ts";
-import { v1SliceFact } from "../../helpers/v1Facts.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/older/v1Facts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 
 /**
  * What SQLite says of a table's columns: each one's name, type and whether it takes null, the
@@ -124,5 +126,33 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
       "slice_state_set",
       "slice_workflow_set",
     ]);
+  });
+});
+
+describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () => {
+  it("refuses a batch with a fact over maxMutationSize before its first upsert, storing none", async () => {
+    const folder = evoluFolderSchema.parse(join(tempFolder("dalbo-evolu-"), STORE_FILES.evolu));
+    // Every kind's text has a maximum since slice-003a2a, so none of the 36 reaches Evolu's
+    // 640,000 bytes; version 1's note has none, so the refusal is met through its schema. Evolu
+    // packs plain text, so a million characters measure about 750,000 bytes.
+    const store = await openEvoluStore(V1_EVOLU, {
+      folder,
+      author: agentSchema.parse("agent-a"),
+      relay: NO_RELAY,
+      clock: realClock,
+      running: nodeProcesses.running,
+    });
+    const large = v1SliceUpdateFact({ note: "x".repeat(1_000_000) });
+    const refused = await store.write([v1SliceFact(), large]).catch((error: unknown) => error);
+    expect(await store.list("slice")).toEqual([]);
+    expect(await store.list("sliceUpdate")).toEqual([]);
+    // The refusal names the fact and both sizes (V20).
+    expect(refused instanceof Error ? refused.message : refused).toMatch(
+      new RegExp(
+        `^sliceUpdate ${v1IdOf(large).slice(0, 8)} is \\d+ bytes, over Evolu's maxMutationSize \\(640000\\)$`,
+        "u",
+      ),
+    );
+    await store[Symbol.asyncDispose]();
   });
 });

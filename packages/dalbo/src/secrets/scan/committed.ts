@@ -1,4 +1,4 @@
-import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import type { ReadFile } from "./ports.ts";
 
 /**

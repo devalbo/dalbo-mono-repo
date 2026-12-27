@@ -6,7 +6,7 @@ import {
 } from "../../../../src/facts/layout/config.ts";
 import { lineOf, readConfig } from "../../../../src/facts/layout/configRead.ts";
 import { changed, configOf, LEFT_OUT, rawConfigOf } from "../../../helpers/storeConfigs.ts";
-import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import { JSONL_FS } from "dalbo-facts";
 
 const read = (data: unknown): ReturnType<typeof readConfig> => readConfig(JSON.stringify(data));
 

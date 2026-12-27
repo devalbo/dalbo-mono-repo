@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { folderSizesRun, USAGE } from "../../../src/folderSizes/command.ts";
+import type { Entries } from "../../../src/folderSizes/sizes.ts";
 import type { FolderPath } from "../../../src/report.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
 
@@ -16,7 +17,7 @@ const REPO = {
 };
 
 /** `count` files in p/src. */
-const filesIn = (count: number) =>
+const filesIn = (count: Entries) =>
   Object.fromEntries(Array.from({ length: count }, (_, at) => [`p/src/f${String(at)}.ts`, ""]));
 
 describe("folderSizesRun, reading", () => {
@@ -30,7 +31,8 @@ describe("folderSizesRun, reading", () => {
     // Assert
     expect({ report, asked }).toStrictEqual({
       report: {
-        passed: true,
+        exit: 0,
+        counts: [],
         lines: ["folder-sizes ✓: 1 folder, none past its package's limit but the 0 listed"],
       },
       asked: ["/a/repo"],
@@ -69,16 +71,19 @@ describe("folderSizesRun, refusing its arguments", () => {
   it("says its usage when given more than a root", () => {
     // Act, Assert
     expect(folderSizesRun(["a", "b"], fakePortsAt(fakePorts(REPO)))).toStrictEqual({
-      passed: false,
+      exit: 2,
+      counts: [],
       lines: [USAGE],
     });
   });
 
   it("says when git can't list the files", () => {
     // Act, Assert
-    expect(folderSizesRun([], fakePortsAt(fakePorts(REPO, "git can't"))).lines).toStrictEqual([
-      "✗ git couldn't list the root's files",
-    ]);
+    expect(folderSizesRun([], fakePortsAt(fakePorts(REPO, "git can't")))).toStrictEqual({
+      exit: 2,
+      counts: [],
+      lines: ["✗ git couldn't list the root's files"],
+    });
   });
 });
 
@@ -119,8 +124,9 @@ describe("folderSizesRun, refusing its files", () => {
     const report = folderSizesRun([], fakePortsAt(fakePorts(repo)));
 
     // Assert
-    expect({ passed: report.passed, says: report.lines[0]?.startsWith(says) }).toStrictEqual({
-      passed: false,
+    expect({ exit: report.exit, says: report.lines[0]?.startsWith(says) }).toStrictEqual({
+      exit: 2,
+
       says: true,
     });
   });

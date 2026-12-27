@@ -1,7 +1,7 @@
 import { csvOf, type CsvRow } from "../export/csv.ts";
 import type { Counted } from "../export/manifest.ts";
 import { zipNameSchema } from "../export/zip.ts";
-import { type FieldName, fieldNameSchema, type FieldValue } from "../schema.ts";
+import { type FieldName, fieldNameSchema, type FieldValue } from "dalbo-facts";
 import { V1_FACTS } from "../v1/schemas.ts";
 import type { OldRows } from "./classify.ts";
 

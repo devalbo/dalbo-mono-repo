@@ -1,0 +1,105 @@
+  Rule: Refused while it waits, unless there's a reason, and nothing written
+
+    What a slice waits for is asked before its plan is looked at: each of these names a plan that isn't there.
+
+    @slice:020 @test-id:START-40a
+    Scenario Outline: <case>
+      Given these slices have been added:
+        | slice      | name           | parent    |
+        | slice-001  | the whole      |           |
+        | slice-001a | a part         | slice-001 |
+        | slice-002  | what's needed  |           |
+        | slice-002a | a part of that | slice-002 |
+      And <needed> is <state>
+      And <waiting> waits for <needed>
+      When I run "pnpm dalbo slice start <slice> --plan-from no-such-plan.md --author devalbo"
+      Then it prints:
+        """
+        dalbo: STILL_WAITING: <slice> waits for <says>
+          start it all the same with --reason "…", which is kept
+        """
+      And it exits 2
+      And nothing was written
+
+      Examples:
+        | id        | case                                  | needed     | state            | waiting   | slice      | says                                          |
+        | START-40a | for a slice that's planned            | slice-002  | planned          | slice-001 | slice-001  | slice-002, planned                            |
+        | START-40b | for one being built                   | slice-002  | building         | slice-001 | slice-001  | slice-002, building                           |
+        | START-40c | for a part landed on its parent alone | slice-002a | landed-on-parent | slice-001 | slice-001  | slice-002a, landed-on-parent: not on main yet |
+        | START-40d | for what its parent waits for         | slice-002  | building         | slice-001 | slice-001a | slice-002, building, through slice-001        |
+
+    @slice:020 @test-id:START-40e
+    Scenario: for a slice with no state, and for a message, both named
+      Given these slices have been added:
+        | slice     | name          |
+        | slice-001 | first         |
+        | slice-002 | what's needed |
+      And cl-albo1 has run:
+        """
+        pnpm dalbo sliks tx "which of the two?" --to cl-rv1 --asks
+        """
+      And slice-001 waits for slice-002
+      And slice-001 waits for cl-albo1/1
+      When I run "pnpm dalbo slice start slice-001 --plan-from no-such-plan.md --author devalbo"
+      Then it prints:
+        """
+        dalbo: STILL_WAITING: slice-001 waits for slice-002, not started; cl-albo1/1, not answered
+          start it all the same with --reason "<why>", which is kept
+        """
+      And it exits 2
+      And nothing was written
+
+    @slice:020 @test-id:START-40f
+    Scenario: for a slice that was dropped since
+      Given these slices have been added:
+        | slice     | name          |
+        | slice-001 | first         |
+        | slice-002 | what's needed |
+      And slice-001 waits for slice-002
+      And slice-002 is dropped
+      When I run "pnpm dalbo slice start slice-001 --plan-from no-such-plan.md --author devalbo"
+      Then it prints:
+        """
+        dalbo: STILL_WAITING: slice-001 waits for slice-002, dropped
+          slice-002 was dropped: take the link back with pnpm dalbo slice unlink slice-001 --blockedby slice-002 --reason "<why>"
+          start it all the same with --reason "<why>", which is kept
+        """
+      And it exits 2
+      And nothing was written
+
+    @slice:020 @test-id:START-40h
+    Scenario: for a message that was declined
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And cl-albo1 has run:
+        """
+        pnpm dalbo sliks tx "which of the two?" --to cl-rv1 --asks
+        """
+      And slice-001 waits for cl-albo1/1
+      And cl-rv1 has run:
+        """
+        pnpm dalbo label cl-albo1/1 declined --reason "not mine to say"
+        """
+      When I run "pnpm dalbo slice start slice-001 --plan-from no-such-plan.md --author devalbo"
+      Then it prints:
+        """
+        dalbo: STILL_WAITING: slice-001 waits for cl-albo1/1, declined
+          cl-albo1/1 was declined: take the link back with pnpm dalbo slice unlink slice-001 --blockedby cl-albo1/1 --reason "<why>"
+          start it all the same with --reason "<why>", which is kept
+        """
+      And it exits 2
+      And nothing was written
+
+    @slice:020 @test-id:START-40g
+    Scenario: once what it waits for has landed, its plan is what's looked at
+      Given these slices have been added:
+        | slice     | name          |
+        | slice-001 | first         |
+        | slice-002 | what's needed |
+      And slice-001 waits for slice-002
+      And slice-002 is landed-on-main
+      When I run "pnpm dalbo slice start slice-001 --plan-from no-such-plan.md --author devalbo"
+      Then it exits 2
+      And it doesn't say "STILL_WAITING"
+      And nothing was written

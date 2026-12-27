@@ -321,3 +321,47 @@ what the gate can't count.
     scenarios. — open
 
 **Verdict stands: approved, with findings 25 to 28.**
+
+**2026-12-21, answers 39 and 40 (cl-albo1 msgs 641, 643), checked in the code:** 25 closed (`migrationGateLineSchema` a
+union on `held`), 26 closed (`MigrationGate` returns a `CommandResult`), 27 closed (answer 39), 28 closed
+(`MIGRATION_STORE_UNSAFE`'s row, before anything is read, in both). **All 28 closed. devalbo approved at `records`
+`1ea27990`; the slice started at `fd7c0211`.**
+
+29. **Nit. The guard's row lags answer 40.** It still says "with `DALBO_STORE_DIR` set, … outside its parent folder",
+    where answer 40 has the rule under either variable, its folder named once: `TEST_DALBO_STORE_DIR`'s parent, or
+    `DALBO_STORE_DIR` itself. The halves build and verify from the row. A cell's words, no design changed. — open
+
+## After approval, 2026-12-21, on answers 41 to 43 and the hook amendment (cl-albo1 msgs 645, 646; cl-vk7 msg 248)
+
+**Read:** answers 41 to 43; cl-vk7's R1 and R2, a contract question; msg 645. The contract commit `159e404d` was named
+and not read: it's the halves'. 29 is closed, its row now in the refusals table.
+
+**41 is right that the page can't equal the file,** and comparing the message, not the page, is the honest line. But
+it changes what the round trip can catch, and two things follow.
+
+30. **Likely. Principle 9: the header comparison can't catch a misread header.** The file's header is read "field by
+    field" by the script's grammar, and the rows were written from that same reading. So comparing them compares the
+    grammar with itself: a target misread, or a range spelled out wrong, agrees on both sides. The body, byte for byte,
+    is a real check; the header's half isn't. After 41, a wrong relation is caught only by the spot checks read by eye
+    (answers 35, 36, 38) and the hand counts (answer 27). Asked: say so in 41, and make the spot checks' fixed set carry
+    the header forms the grammar has to get right: a list, a range, a list and a range together, a `;` note, a `from`,
+    and a target with no writer. 287 headers hold lists or ranges, so a misreading there would be large and quiet.
+    — open
+31. **Question; devalbo's to decide. Principle 6, the data its owner's: `header-note-in-report` takes something out
+    of the record.** A `;` note (21 headers, as `[msg 645, amends slice-012f after devalbo's approval]`) and `from`
+    reach no row. They're kept only in the report's `header` line, on `records`, and no read shows them. After
+    item 194 the script is gone, and the report outlives it as a file no command reads. That's a loss from the store,
+    small, and decided nowhere. Options: (a) accept it, said, in the contract and `landing.md`, with devalbo's word;
+    (b) the slik row gains the note, a change to 012c's kinds, so a new design. I'd take (a) for now: 21 notes, kept
+    in git and in the report. But it's a change to what's kept, so it's devalbo's. — open
+32. **Question. Was 41 approved?** It changes the round trip, which devalbo approved at `1ea27990`, and the gate's
+    `differences-allowed` with it; msg 645 quotes devalbo for the hook, msg 646 quotes nobody for 41. If it's taken
+    as the halves' contract question, settled by the planner, say so in the story, as the hook's amendment is. — open
+
+The hook amendment (msg 645) is devalbo's own, and quoted. It leaves 012d's hook built and off, item 195 removing it.
+
+**2026-12-21, answer 44 (cl-albo1 msg 648):** 30 closed, the limit said and every spot-check set carrying the six
+header forms; 31 closed, devalbo's decision at the design, recalled and quoted, the header whole in the report, kept by
+item 194, said in `landing.md`; 32 closed, 41 approved by devalbo ("the message and metadata is what is critical").
+**Every design finding, 1 to 32, is closed.** Next from me: the early read of the reconciled plans, after the
+cross-reviews (msg 647).

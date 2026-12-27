@@ -1,0 +1,5 @@
+{
+  "jsPlugins": ["./plugin.js"],
+  "categories": { "correctness": "off" },
+  "rules": { "brands/no-naked-types": "error" }
+}

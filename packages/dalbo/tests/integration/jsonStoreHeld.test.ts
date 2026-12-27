@@ -1,8 +1,14 @@
 import { chmod, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { canonicalJson, factId } from "../../src/facts/factId.ts";
-import { agentSchema } from "../../src/facts/sliceSchema.ts";
+import {
+  canonicalJson,
+  factId,
+  agentSchema,
+  type FilePath,
+  filePathSchema,
+  JSONL_FS,
+} from "dalbo-facts";
 import {
   AS,
   besideConfig,
@@ -18,14 +24,13 @@ import {
   withoutRan,
 } from "../helpers/jsonStoreHeld.ts";
 import { dalbo, freshWorkspace, relayForTests, storeOf } from "../helpers/realDalbo.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * slice-003a3's JSON store through the real binary, its files read as a person would (cl-rv1's
  * verification, J1, J2, J4, J5, J6). Each is expected to fail until its code is there.
  */
 
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
 /** The binary's clock under a test (Design 11), a day that isn't today's. */
 const DAY = "2026-11-30";
@@ -150,7 +155,11 @@ describe("the trio (J4)", () => {
 });
 
 /** `run`, while `page` and the folder it's in can't be written. */
-const withReadOnly = async <T>(folder: string, page: string, run: () => Promise<T>): Promise<T> => {
+const withReadOnly = async <T>(
+  folder: FilePath,
+  page: FilePath,
+  run: () => Promise<T>,
+): Promise<T> => {
   await chmod(page, 0o444);
   await chmod(folder, 0o555);
   try {
@@ -166,17 +175,17 @@ describe("the pages, on every write (J5)", () => {
     "say the slice's name, state and owner; one that can't be written is said, named stale, then rewritten",
     async () => {
       const workspace = await setUpJson();
-      const folder = join(rootOf(workspace), "slices", "slice-001");
+      const folder = filePathSchema.parse(join(rootOf(workspace), "slices", "slice-001"));
       const stale = join(logsOf(workspace), "pages-stale.jsonl");
       passed(await dalbo(workspace, ["slice", "add", "--name", "a page of it"], AS));
       const set = ["slice", "set", "slice-001", "--state", "building", "--owner", "cl-vk7"];
       passed(await dalbo(workspace, set, AS));
-      const pages = [join(folder, "slice.md"), join(rootOf(workspace), "slices.md")];
-      for (const page of pages) {
-        const text = await readFile(page, "utf8");
+      const page = filePathSchema.parse(join(folder, "slice.md"));
+      const pages = [page, join(rootOf(workspace), "slices.md")];
+      for (const each of pages) {
+        const text = await readFile(each, "utf8");
         for (const word of ["a page of it", "building", "cl-vk7"]) expect(text).toContain(word);
       }
-      const [page = ""] = pages;
       const unwritten = await withReadOnly(folder, page, () =>
         dalbo(
           workspace,

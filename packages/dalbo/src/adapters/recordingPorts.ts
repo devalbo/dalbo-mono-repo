@@ -1,7 +1,5 @@
 import type { ErrorCode } from "../commands/result.ts";
-import type { DalboFacts, FactOf } from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
-import type { HeldStore, RepoId } from "../facts/storeWhere.ts";
+import type { DalboFacts, FactOf, Agent, HeldStore, RepoId } from "dalbo-facts";
 
 /** Where a run's store is, once judged. */
 export interface Placed {

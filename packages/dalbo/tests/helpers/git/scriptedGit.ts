@@ -1,30 +1,31 @@
-import type { Context } from "../../../src/adapters/ports.ts";
-import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
-import { type ShownWords } from "dalbo-brands";
-import { gitCodeByHand } from "../../../src/adapters/git.ts";
 import {
+  type Context,
   type Paint,
-  pidSchema,
   type ProcessOutput,
   type Processes,
   type ToolArg,
   type ToolInput,
   toolOutputSchema,
 } from "../../../src/adapters/ports.ts";
+import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
+import { gitTriedMerges } from "#src/commits/triedMerges.ts";
+import { type ShownWords } from "dalbo-brands";
+import { gitCodeByHand } from "#src/adapters/git/git.ts";
+import { exitCodeSchema, pidSchema } from "dalbo-facts";
 
 /**
  * `Code` in git, on processes that answer each git command from a script: no real git runs
  * (AGENTS.md). Each test says what git prints for the commands it's asked, and what it was asked.
  */
 
-export const out = (stdout: string, code = 0, stderr = ""): ProcessOutput => ({
-  code,
+export const out = (stdout: unknown, code: unknown = 0, stderr: unknown = ""): ProcessOutput => ({
+  code: exitCodeSchema.parse(code),
   stdout: toolOutputSchema.parse(stdout),
   stderr: toolOutputSchema.parse(stderr),
 });
 
 /** What git answers a command, by its arguments joined with spaces; unknown ones fail the test. */
-type Script = Readonly<Record<string, ProcessOutput>>;
+type Script = Readonly<Record<PropertyKey, ProcessOutput>>;
 
 /** `Code` in git over scripted processes, recording each command, its stdin, and what it printed. */
 export const scripted = (script: Script, paint: Paint = (_style, words) => words) => {
@@ -57,7 +58,7 @@ export const FAKE_PID = pidSchema.parse(4242);
  * Processes that run nothing (a test that runs none fails when one is run): the fake's own, and
  * those `running` names, still running; every other gone.
  */
-export const noProcesses = (running: readonly number[] = []): Processes => ({
+export const noProcesses = (running: readonly unknown[] = []): Processes => ({
   run: () => Promise.reject(new Error("the fake runs no processes")),
   pid: FAKE_PID,
   running: (pid) => Promise.resolve(pid === FAKE_PID || running.includes(pid)),
@@ -66,7 +67,11 @@ export const noProcesses = (running: readonly number[] = []): Processes => ({
 /** What a fake context runs programs by: none, and a checkpoint's git over the same. */
 export const withoutProcesses = (
   running: Parameters<typeof noProcesses>[0],
-): Pick<Context, "processes" | "checkpoints"> => {
+): Pick<Context, "processes" | "checkpoints" | "merges"> => {
   const processes = noProcesses(running);
-  return { processes, checkpoints: gitCheckpoints(processes) };
+  return {
+    processes,
+    checkpoints: gitCheckpoints(processes),
+    merges: gitTriedMerges(processes),
+  };
 };

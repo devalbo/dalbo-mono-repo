@@ -1,3 +1,4 @@
+@command:facts-import
 Feature: dalbo facts import
 
   ```text
@@ -20,14 +21,14 @@ Feature: dalbo facts import
   `jsonl-fs` or the trio's, takes `--root` by `init`'s rules. It's built apart with the others,
   checked by export with them, then its `store/` put in `<root>/store/`, which must hold none
   (`IMPORT_NOT_EMPTY`), and its pages rendered there by `pages render`'s function (cl-albo1 msgs
-  499 and 504). Scenarios tagged `@json-store` run in the sets with a JSON store alone.
+  499 and 504). Scenarios tagged `@store-setup:with-json` run in the sets with a JSON store alone.
 
   Background:
     Given the store is the set's
 
   Rule: A new store, from a zip, checked
 
-    @IMPORT-01
+    @slice:003a2d @test-id:IMPORT-01 @store-setup:each @test-phase:quick+
     Scenario: the store exported, then built again from its zip
       Given these slices have been added:
         | slice     | name |
@@ -35,8 +36,8 @@ Feature: dalbo facts import
         | slice-002 | two  |
       And I run "pnpm dalbo facts export facts.zip --author devalbo"
       And the store hasn't been set up
-      When I run "pnpm dalbo facts import facts.zip --author devalbo"
-      Then it prints:
+      When facts.zip is imported into the set's store
+      Then it prints, the JSON store's own line aside:
         """
         dalbo: imported 2 sliceAdded, 1 repoNamed into …/store, as …, for devalbo
         dalbo: checked: the store exports as the zip
@@ -52,12 +53,12 @@ Feature: dalbo facts import
     written row labelled `migrated` by whoever imports (slice-012c, R8; round 7, 24: "Rewrite on
     import"). The store built is checked against its rows rewritten, not the zip.
 
-    @IMPORT-04
+    @slice:012c @test-id:IMPORT-04
     Scenario: an older dalbo's messages, rewritten on import
       Given the store hasn't been set up
       And old.zip is an export from the version before slice-012c's, holding old messages: one replaced, addressed, seen, answered and accepted
-      When I run "pnpm dalbo facts import old.zip --author devalbo"
-      Then it prints:
+      When old.zip is imported into the set's store
+      Then it prints, the JSON store's own line aside:
         """
         dalbo: imported 9 rowLabelled, 3 slikWritten, 2 slikRelatesTo, 1 slikAddressedTo, 1 slikSeen into …/store, as …, for cl-vk7, devalbo, cl-albo1
         dalbo: rewrote 7 rows an older dalbo wrote, each written anew and labelled migrated:
@@ -78,7 +79,7 @@ Feature: dalbo facts import
 
   Rule: A JSON store, at its root
 
-    @IMPORT-05 @json-store
+    @slice:012c @test-id:IMPORT-05 @store-setup:with-json
     Scenario: the JSON store built from a zip at the root, its pages written
       Given these slices have been added:
         | slice     | name |
@@ -97,7 +98,7 @@ Feature: dalbo facts import
       When I run "pnpm dalbo facts export again.zip --author devalbo"
       Then again.zip is facts.zip, byte for byte
 
-    @IMPORT-06
+    @slice:012c @test-id:IMPORT-06
     Scenario: a JSON store with no root, and no terminal to ask in
       Given the store hasn't been set up
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts import facts.zip --author devalbo"
@@ -111,29 +112,30 @@ Feature: dalbo facts import
 
   Rule: Refused, nothing kept
 
-    @IMPORT-02
+    @slice:003a2d @test-id:IMPORT-02
     Scenario: a folder that holds a store
       Given these slices have been added:
         | slice     | name |
         | slice-001 | one  |
       And I run "pnpm dalbo facts export facts.zip --author devalbo"
-      When I run "pnpm dalbo facts import facts.zip --author devalbo"
+      When facts.zip is imported into the set's store
       Then it prints:
         """
-        dalbo: IMPORT_NOT_EMPTY: …/store holds a store already: a config, …
+        dalbo: IMPORT_NOT_EMPTY: …/store holds a store already: a …
           import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR
         """
+      And what it prints names a config
       And it exits 2
       And nothing was written
 
-    @IMPORT-03
+    @slice:003a2d @test-id:IMPORT-03
     Scenario: a file that isn't an export
       Given the store hasn't been set up
       And facts.zip holds:
         """
         not a zip
         """
-      When I run "pnpm dalbo facts import facts.zip --author devalbo"
+      When facts.zip is imported into the set's store
       Then it prints:
         """
         dalbo: IMPORT_INVALID: …/facts.zip can't be imported: it isn't a zip, or it has a comment
@@ -147,9 +149,9 @@ Feature: dalbo facts import
     166 in 012c"; cl-albo1 msg 477), given the root as `init` is, `DALBO_STORE` and `--root` (msg 499); its JSON store built apart, put in place
     only once checked, then its pages rendered (msg 504); an export older than the migration has its old rows rewritten as `facts migrate`
     does, each labelled `migrated` (R8's 24, msg 480): the 3 `slikWritten` with new ids, the `slikSeen` and `slikAddressedTo`
-    naming one, and the 2 `slikRelatesTo`, 7 labels (msg 484). Written by cl-rv1, slice-012c's verifier; `@fails` until its build is brought in.
+    naming one, and the 2 `slikRelatesTo`, 7 labels (msg 484). Written by cl-rv1, slice-012c's verifier.
 
-    @IMPORT-R9a @json-store
+    @slice:012c @test-id:IMPORT-R9a @store-setup:with-json
     Scenario: a message's rows imported into every store of the set's
       Given the store holds these messages:
         | message    | to              | text          |
@@ -158,7 +160,7 @@ Feature: dalbo facts import
       And the stores hold 2 slikAddressedTo facts
       And sliks/messages/by-cl-vk7/msg-181.md is dalbo's page
 
-    @IMPORT-R9b @trio
+    @slice:012c @test-id:IMPORT-R9b @store-setup:all-together
     Scenario: facts copy fills a trio's JSON store
       Given the store holds these messages:
         | message    | to     | text          |
@@ -168,7 +170,7 @@ Feature: dalbo facts import
       Then it exits 0
       And the JSON store's logs hold 1 slikWritten
 
-    @IMPORT-R9c
+    @slice:012c @test-id:IMPORT-R9c
     Scenario: a root given for a store with no JSON part: refused, as init refuses it
       Given the store has been exported to base.zip
       And the scenario's stores are gone
@@ -176,7 +178,7 @@ Feature: dalbo facts import
       Then it exits 2
       And what it prints names VALUE_INVALID and --root
 
-    @IMPORT-R9d @json-store
+    @slice:012c @test-id:IMPORT-R9d @store-setup:with-json
     Scenario: a root whose store/ holds a JSON store already: refused, naming it, nothing kept
       Given these slices have been added:
         | slice     | name  |
@@ -189,7 +191,7 @@ Feature: dalbo facts import
       And what it prints names IMPORT_NOT_EMPTY and store
       And the JSON store's logs are as they were
 
-    @IMPORT-R8
+    @slice:012c @test-id:IMPORT-R8
     Scenario: an export older than the migration: its old rows rewritten as migrate does
       Given these slices have been added:
         | slice     | name  |
@@ -206,7 +208,7 @@ Feature: dalbo facts import
         slice-001  -  -  first
         """
 
-    @IMPORT-R8b
+    @slice:012c @test-id:IMPORT-R8b
     Scenario: an old export imported, then facts migrate: already current, nothing rewritten twice
       Given these slices have been added:
         | slice     | name  |
@@ -217,7 +219,7 @@ Feature: dalbo facts import
       And the stores hold 3 slikWritten facts
       And the stores hold 7 rowLabelled facts
 
-    @IMPORT-R8c @trio
+    @slice:012c @test-id:IMPORT-R8c @store-setup:all-together
     Scenario: an old export imported into a trio: every store the same ids
       Given these slices have been added:
         | slice     | name  |
@@ -231,7 +233,7 @@ Feature: dalbo facts import
     by `label`, never at import (cl-albo1 msg 466, B). The label's row comes from the store's own export, one cell
     changed, and the store built again from it (cl-albo1 msg 490).
 
-    @IMPORT-B1
+    @slice:012c @test-id:IMPORT-B1
     Scenario: a declined with no because: refused, nothing kept
       Given the store holds these messages:
         | message    | to      | text          |
@@ -242,7 +244,7 @@ Feature: dalbo facts import
       And what it prints names rowLabelled
       And the root holds no JSON store
 
-    @IMPORT-B2
+    @slice:012c @test-id:IMPORT-B2
     Scenario: an accepted by the message's own writer: taken, as written
       Given the store holds these messages:
         | message    | to      | text          |

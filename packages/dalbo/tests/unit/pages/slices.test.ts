@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sliceIdSchema } from "../../../src/facts/kinds/brands.ts";
+import { sliceIdSchema } from "dalbo-facts";
 import {
   slicePageQuery,
   slicePageSchema,

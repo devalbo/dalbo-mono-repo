@@ -3,14 +3,16 @@ import { pendingText } from "../../helpers/locks/pending/pendingText.ts";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { filePathSchema, type FileText, fileTextSchema } from "../../../src/adapters/ports.ts";
 import {
+  filePathSchema,
+  type FileText,
+  fileTextSchema,
   type Blob,
   blobSchema,
   docLocationSchema,
   slikIdSchema,
-} from "../../../src/facts/kinds/brands.ts";
-import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
+  repoIdSchema,
+} from "dalbo-facts";
 import { gitBlobOf, keepOutput } from "../../../src/recording/output.ts";
 import { cli } from "../../helpers/cli.ts";
 import { type Fake, fakeContext } from "../../helpers/fakeContext.ts";

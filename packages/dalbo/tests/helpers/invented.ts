@@ -1,8 +1,7 @@
 import { cpSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type EvoluSchema } from "../../src/facts/evoluStore.ts";
-import { evoluTableOf } from "../../src/facts/evolu/evoluTables.ts";
-import { versionOneIdOf } from "../../src/facts/factId.ts";
+import { type EvoluSchema, evoluTableOf } from "dalbo-store-evolu";
+import { versionOneIdOf, factTypeNameSchema } from "dalbo-facts";
 import { V1_EVOLU_TABLES } from "../../src/facts/v1/evoluTables.ts";
 import { V1_FACTS, type V1Facts } from "../../src/facts/v1/schemas.ts";
 import { V1_SQLITE_TABLES } from "../../src/facts/v1/sqliteTables.ts";
@@ -11,9 +10,8 @@ import {
   DALBO_SQLITE,
   migrationsFolderSchema,
   type SqliteSchema,
-} from "../../src/facts/sqliteStore.ts";
-import { sqliteTableOf } from "../../src/facts/sqliteTables.ts";
-import { factTypeNameSchema } from "../../src/facts/schema.ts";
+  sqliteTableOf,
+} from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /**

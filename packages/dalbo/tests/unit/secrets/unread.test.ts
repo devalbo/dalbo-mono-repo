@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import "../../../src/cli/commands.ts";
 import { commandLineSchema } from "../../../src/cli/words.ts";
 import { scrubLine } from "../../../src/recording/scrub.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 const line = (text: string): string => scrubLine(commandLineSchema.parse(text));
 

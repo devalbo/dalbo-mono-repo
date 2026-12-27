@@ -1,7 +1,8 @@
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
 import {
+  type FilePath,
   type Agent,
   canMove,
   holdsState,
@@ -9,18 +10,16 @@ import {
   type Note,
   type SliceId,
   type SliceState,
-} from "../facts/sliceSchema.ts";
-import { type CommandResult, failed, succeeded } from "./result.ts";
-import {
   agentNameSchema,
   noteFreeTextSchema,
-  sliceStateSchema as kindStateSchema,
+  sliceStateWordSchema,
   type Timestamp,
-} from "../facts/kinds/brands.ts";
-import type { RepoId } from "../facts/storeWhere.ts";
+  type RepoId,
+  parentOf,
+} from "dalbo-facts";
+import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type SomeFacts, type SomeSigned, signAndMaybeWrite } from "./signing.ts";
 import { addedIds, factsIn } from "./sliceAdd.ts";
-import { parentOf } from "./sliceIds.ts";
 import { stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import { optionNamed, suggested } from "../catalog/said.ts";
@@ -107,7 +106,7 @@ const rowsOf = (
           {
             type: "sliceStateSet",
             ...of,
-            sliceState: kindStateSchema.parse(state),
+            sliceState: sliceStateWordSchema.parse(state),
             stateReason: null,
             atCommit: null,
             note: said,

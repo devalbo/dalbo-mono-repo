@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { timingOn } from "../../../../src/adapters/timings.ts";
-import { type DurationMs, durationMsSchema } from "../../../../src/facts/kinds/brands.ts";
-import { isKnown } from "../../../../src/facts/kinds/lists.ts";
+import { type DurationMs, durationMsSchema, isKnown } from "dalbo-facts";
 import { LOCK_MEASURES } from "../../../../src/recording/usage/lockTimings.contract.ts";
 import { bothLockTimes, gatheredLockTimes } from "../../../../src/recording/usage/lockTimes.ts";
-import { takenLocks } from "../../../helpers/locks/takenLocks.ts";
+import { takenLocks } from "dalbo-facts/shared-test";
 
 /** A run's waits and holds, gathered (slice-033a). */
 

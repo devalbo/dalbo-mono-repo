@@ -1,19 +1,22 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import type { Context, FilePath } from "../../../adapters/ports.ts";
-import { jsonFilesAt } from "../../../facts/json/jsonFiles.ts";
+import type { Context } from "../../../adapters/ports.ts";
+import { type FilePath, whyOf, type RepoId, type StoreFolder, repoNameSchema } from "dalbo-facts";
+import { jsonFilesAt } from "dalbo-store-json";
 import { jsonRootOf, type StoreConfig } from "../../../facts/layout/config.ts";
 import type { JsonMade } from "../../../facts/layout/make.ts";
-import { whyOf } from "../../../facts/storeWriteError.ts";
-import { madeStoreOf } from "../../../facts/layout/version.ts";
-import type { FoundStore, SetUp } from "../../../facts/layout/setUp.ts";
-import { type Asked, foundIn, type InitStore, setUpFor } from "../../../facts/layout/setUp.ts";
-import type { StoreSeen } from "../../../facts/layout/version.ts";
-import type { RepoId, StoreFolder } from "../../../facts/storeWhere.ts";
+import { madeStoreOf, type StoreSeen } from "../../../facts/layout/version.ts";
+import {
+  type FoundStore,
+  type SetUp,
+  type Asked,
+  foundIn,
+  type InitStore,
+  setUpFor,
+} from "../../../facts/layout/setUp.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "../../result.ts";
 import { configIn } from "../judged.ts";
 import { partwayIn } from "../rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../../storeAccess.ts";
-import { repoNameSchema } from "../../../facts/kinds/brands.ts";
 import { newestFirst, ofRepo } from "../../factRows.ts";
 import { type Signed, signAndMaybeWrite } from "../../signing.ts";
 import { optionNamed } from "../../../catalog/said.ts";

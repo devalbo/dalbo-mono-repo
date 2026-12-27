@@ -5,5 +5,13 @@ projects:
   sources:
     root: "."
 
+# Worktrees of this repo share their results, in the main checkout's .moon/cache, so nothing leaves the machine: a check
+# passed in one isn't run again in another at the same files, and a failure is never shared (slice-031d, Design 6; devalbo,
+# 2026-12-22). Both are marked experimental by moon, and the first alone shares nothing, nor does it say so.
+experiments:
+  casOutputsCache: true
+cache:
+  unstable_sharedWorktreeCache: true
+
 constraints:
   enforceLayerRelationships: true

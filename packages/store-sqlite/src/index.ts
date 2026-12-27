@@ -1,0 +1,40 @@
+/**
+ * dalbo-store-sqlite: dalbo's facts in one SQLite file, and the store folder's lock, which is a SQLite file too
+ * (slice-031b). For its tests and dalbo's, `dalbo-store-sqlite/shared-test`.
+ */
+export {
+  type HoldingSqliteTimed,
+  type MakeSqliteStoreTimed,
+  type OpenSqliteStoreTimed,
+} from "./given.ts";
+export { nodeLock } from "./nodeLock.ts";
+export { type MigrationsUrl, migrationsUrlSchema } from "./openableSqlite.ts";
+export {
+  errcodeOf,
+  holdingSqlite,
+  isBusy,
+  lockedWhenBusy,
+  openedSqlite,
+  primary,
+  type SqliteConnection,
+  sqliteLocked,
+} from "./sqliteFile.ts";
+export {
+  DALBO_SQLITE,
+  makeSqliteStore,
+  type MigrationsFolder,
+  migrationsFolderSchema,
+  openSqliteStore,
+  type SqliteFile,
+  sqliteFileSchema,
+  type SqliteSchema,
+  type SqliteStore,
+  VersionOneRowsHeld,
+} from "./sqliteStore.ts";
+export {
+  columnNameOf,
+  sqliteTableOf,
+  type SqliteTables,
+  tableNameOf,
+} from "./tables/sqliteTables.ts";
+export { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "./unwritable.ts";

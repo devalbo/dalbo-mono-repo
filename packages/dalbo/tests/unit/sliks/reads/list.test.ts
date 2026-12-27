@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
-import { countOf, rx, tx, txWorld } from "../txWorld.ts";
+import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `dalbo sliks` (slice-012e, Design 2; SLIKS-01 to SLIKS-06 as units): every message, oldest first,

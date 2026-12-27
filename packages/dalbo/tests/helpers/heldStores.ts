@@ -1,22 +1,18 @@
-import { NODE_TIMING } from "./locks/timed.ts";
+import { NODE_TIMING, snapshot, wsAt } from "dalbo-facts/shared-test";
 import { cp, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect } from "vitest";
 import { z } from "zod";
-import type { FilePath } from "../../src/adapters/ports.ts";
-import { evoluAuthorsIn, openEvoluReader } from "../../src/facts/evoluReader.ts";
-import { evoluFolderSchema } from "../../src/facts/evoluStore.ts";
+import { type FilePath, relayAddressSchema, TEN_SECONDS } from "dalbo-facts";
+import { evoluAuthorsIn, openEvoluReader, evoluFolderSchema } from "dalbo-store-evolu";
 import { V1_EVOLU, v1SqliteOf } from "../../src/facts/v1/stores.ts";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
-import { DALBO_SQLITE, openSqliteStore } from "../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
-import { snapshot, sqliteIn } from "./storeFiles.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { VERSION_1 } from "./storeConfigs.ts";
-import { makeVersionOne } from "./versionOne.ts";
+import { makeVersionOne } from "./older/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { wsAt } from "./parts.ts";
-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /**
  * Stores on real files for slice-003a2c's checks (cl-rv1's verification): version 1's, by two

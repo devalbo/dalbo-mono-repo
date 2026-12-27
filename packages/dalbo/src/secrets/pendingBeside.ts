@@ -1,4 +1,4 @@
-import { type FilePath, filePathSchema } from "../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import type { Given } from "./check.ts";
 import type { FilePorts } from "./scan/committed.ts";
 

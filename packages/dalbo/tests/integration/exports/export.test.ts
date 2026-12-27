@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { filesOf } from "../../../src/facts/export/zip.ts";
 import { setUpJson } from "../../helpers/jsonStoreHeld.ts";
 import { dalbo, relayForTests, setUpWorkspace } from "../../helpers/realDalbo.ts";
-import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
-import { wsAt } from "../../helpers/parts.ts";
+import { JSONL_FS } from "dalbo-facts";
+import { wsAt } from "dalbo-facts/shared-test";
 
 /** Four spawns to write, three to export. */
 const SPAWNS_MS = 120_000;

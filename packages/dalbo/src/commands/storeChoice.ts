@@ -9,7 +9,7 @@ import {
 } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
-import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
+import { type Agent, agentSchema } from "dalbo-facts";
 import { INIT_STORES, type InitStore, initStoreSchema } from "../facts/layout/setUp.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { wordOf } from "../catalog/ids.ts";

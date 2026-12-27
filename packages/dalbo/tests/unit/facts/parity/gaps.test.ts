@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { gapsIn, type ListedIn } from "../../../../src/facts/parity/gaps.ts";
-import { type FactId, factIdSchema, factTypeNameSchema } from "../../../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import {
+  type FactId,
+  factIdSchema,
+  factTypeNameSchema,
+  type Agent,
+  agentSchema,
+  JSONL_FS,
+} from "dalbo-facts";
 
 /** The stores' lists to the gaps, each naming its store (slice-003a3, Design 11), as a pure function. */
 

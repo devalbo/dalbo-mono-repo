@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
-import type { Agent } from "../../../src/facts/sliceSchema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
-import { JournalLeft } from "../../../src/facts/json/jsonWrite.ts";
-import { StoreWriteError } from "../../../src/facts/storeWriteError.ts";
+import {
+  type Agent,
+  agentSchema,
+  factIdSchema,
+  factTypeNameSchema,
+  JSONL_FS,
+  StoreWriteError,
+} from "dalbo-facts";
+import { jsonPathSchema, JournalLeft } from "dalbo-store-json";
 import { refusalOf, rowWords, storesSaid } from "../../../src/commands/storeRefusals.ts";
 import { succeeded } from "../../../src/commands/result.ts";
 import { withStore, writeTo } from "../../../src/commands/storeAccess.ts";
 import { asMeOf } from "../../../src/commands/storeChoice.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { idOf } from "../../helpers/idOf.ts";
-import { JSON_ROOT } from "../../helpers/jsonStores.ts";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
+import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { plainResult } from "../../helpers/plainError.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
-import { TRIO_SEEN } from "../../helpers/trio.ts";
-import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
+import { TRIO_SEEN } from "../../helpers/sets/trio.ts";
 
 /** What a command says when its stores differ or refuse, over the trio (slice-003a3, part 5). */
 
@@ -134,9 +136,13 @@ describe("stores and rows as a refusal names them", () => {
   });
 
   it("names a row by its kind, its slice where it has one, and its id's start; never undefined (slice-003a2a, V22)", () => {
-    const id = "abcdefghijklmnopqrstuv";
-    expect(rowWords("sliceAdded", FACT, id)).toBe("sliceAdded slice-001 abcdefgh");
-    expect(rowWords("repoNamed", { repoId: "0123456789ab", repoName: "dalbo" }, id)).toBe(
+    const id = factIdSchema.parse("abcdefghijklmnopqrstuv");
+    const [added, named] = [
+      factTypeNameSchema.parse("sliceAdded"),
+      factTypeNameSchema.parse("repoNamed"),
+    ];
+    expect(rowWords(added, FACT, id)).toBe("sliceAdded slice-001 abcdefgh");
+    expect(rowWords(named, { repoId: "0123456789ab", repoName: "dalbo" }, id)).toBe(
       "repoNamed abcdefgh",
     );
   });

@@ -1,4 +1,4 @@
-cl-rp1 → cl-albo1 @ Dec 12 19:33:32 UTC [msg 10, re cl-albo1 msg 68]: slice-003a1's plan, `docs/dalbo/plans/slice-003a1-own-stores.md`, at `9812075` "plan: its plan" on `slice-003a1-own-stores`.
+🐙 cl-rp1 → cl-albo1 @ Dec 12 19:33:32 UTC [msg 10, re cl-albo1 msg 68]: slice-003a1's plan, `docs/dalbo/plans/slice-003a1-own-stores.md`, at `9812075` "plan: its plan" on `slice-003a1-own-stores`.
 
 Sender: cl-albo1. Reviewer, its author: cl-rp1. Slice: slice-003a1.
 
@@ -66,3 +66,9 @@ The branch is at `3a65ed8` now. Its commits after `9812075` don't touch the plan
 **Verdict on `9812075`: approved, with findings, another look asked.** The other look is at 1 and 2 only: I'll read the diff when they're made. 3 to 6 can be made at the same time, or recorded as reasons for leaving them.
 
 ## Back and forth
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 12 20:02; answered by msg 72
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

@@ -4,7 +4,7 @@ import { CATALOG, CatalogInvalid } from "../../../src/catalog/catalog.ts";
 import { commandIn, optionIn } from "../../../src/catalog/ids.ts";
 import { argumentOf, commandOf, flagOf, markedIn, optionOf } from "../../../src/catalog/parsers.ts";
 import type { Catalog } from "../../../src/catalog/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { agentSchema } from "dalbo-facts";
 import { kindOf, markOf, termWordSchema } from "../../../src/recording/marks.ts";
 import { SLICES } from "../../../src/cli/sliceCli.ts";
 

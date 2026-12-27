@@ -1,15 +1,17 @@
 import { or, type Parser, runParserSync } from "@optique/core";
 import { type DocPage, formatDocPage } from "@optique/core/doc";
 import type { Message } from "@optique/core/message";
-import { shownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../adapters/ports.ts";
-import { CATALOG } from "../catalog/catalog.ts";
-import { optionIn, wordOf } from "../catalog/ids.ts";
-import { commandOf, groupOf, nameOf } from "../catalog/parsers.ts";
-import { commandWords, groupWords } from "../catalog/said.ts";
-import { nodeFits } from "../commands/nodeVersion.ts";
-import { type Bound, type Declared, recorded } from "../recording/recorded.ts";
-import { WHY } from "../recording/why.ts";
+import { shownWords, type ShownWords } from "dalbo-brands";
+import { versionOf } from "#src/workspace/shipped/version.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { FilePath } from "dalbo-facts";
+import { PROGRAM, usageOf } from "#src/catalog/usagePage.ts";
+import { wordOf } from "#src/catalog/ids.ts";
+import { commandOf, groupOf, nameOf } from "#src/catalog/parsers.ts";
+import { commandWords, groupWords } from "#src/catalog/said.ts";
+import { nodeFits } from "#src/commands/nodeVersion.ts";
+import { type Bound, type Declared, recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
 import {
   type Call,
   commandTooLong,
@@ -20,22 +22,26 @@ import {
   UNABLE,
   unread,
 } from "./args.ts";
-import { type CliWord, type Usage, usageSchema } from "./words.ts";
-import { formatUsage, formatUsageTerm } from "@optique/core/usage";
+import { type CliWord, cliWordSchema } from "./words.ts";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
-import { PAGES_GROUP, PAGES_RENDER } from "../pages/renderCli.ts";
-import { RECORDS_CHECKPOINT, RECORDS_GROUP } from "../commits/checkpointCli.ts";
-import { LABEL } from "../sliks/labelCli.ts";
-import { SLIKS_GROUP } from "../sliks/sliksCli.ts";
-import { INBOX } from "../sliks/reads/inboxCli.ts";
-import { LIST } from "../sliks/reads/listCli.ts";
-import { OWED } from "../sliks/reads/owedCli.ts";
-import { POLL } from "../poll/pollCli.ts";
-import { RECEIPTS } from "../sliks/reads/receiptsCli.ts";
-import { STATUS } from "../sliks/reads/statusCli.ts";
-import { RX } from "../sliks/rxCli.ts";
-import { TX } from "../sliks/txCli.ts";
+import { PAGES_GROUP, PAGES_RENDER } from "#src/pages/renderCli.ts";
+import { RECORDS_CHECKPOINT, RECORDS_GROUP } from "#src/commits/checkpointCli.ts";
+import { LABEL } from "#src/sliks/labelCli.ts";
+import { SLIKS_GROUP } from "#src/sliks/sliksCli.ts";
+import { INBOX } from "#src/sliks/reads/inboxCli.ts";
+import { LIST } from "#src/sliks/reads/listCli.ts";
+import { OWED } from "#src/sliks/reads/owedCli.ts";
+import { POLL } from "#src/poll/pollCli.ts";
+import { RECEIPTS } from "#src/sliks/reads/receiptsCli.ts";
+import { STATUS } from "#src/sliks/reads/statusCli.ts";
+import { VIEW_CONFLICTS } from "#src/pages/views/conflictsCli.ts";
+import { VIEW_QUESTIONS } from "#src/pages/views/asks/questionsCli.ts";
+import { VIEW_CLANKERS } from "#src/pages/views/clankers/clankersCli.ts";
+import { VIEW, VIEW_GROUP, VIEW_ROADMAP } from "#src/pages/views/viewCli.ts";
+import { RX } from "#src/sliks/rxCli.ts";
+import { TX } from "#src/sliks/txCli.ts";
+import { CONFIG } from "#src/workspace/configCli.ts";
 import { RELAY } from "./relayCli.ts";
 import { cmdOf, USAGE_COMMAND } from "./runsCli.ts";
 import {
@@ -46,52 +52,6 @@ import {
   SLICE_START,
   SLICES,
 } from "./sliceCli.ts";
-
-/** The program, as help and usage name it. */
-const PROGRAM = "dalbo";
-
-/**
- * What `dalbo help` prints, and every refusal of words it can't read under it (slice-016a, Design
- * 6): each built command's usage line as Optique writes it from `root`, under the catalog's groups,
- * then the options every command takes, once, and `--help`.
- */
-
-/** The options `parser` takes, as their own pages show them: `[--because TEXT]`. */
-export const optionsOf = (parser: Parser): string =>
-  parser
-    .getDocFragments({ kind: "unavailable" })
-    .fragments.flatMap((fragment) => (fragment.type === "section" ? fragment.entries : [fragment]))
-    .map(({ term }) => `[${formatUsageTerm(term)}]`)
-    .join(" ");
-
-/** A usage line, under its group's heading when it has one. */
-const placed = (line: string, headed: Set<string>): readonly string[] => {
-  const group = CATALOG.groups.find(({ word }) => line.startsWith(`${PROGRAM} ${word} `));
-  if (group === undefined) return [`  ${line}`];
-  const heading = headed.has(group.word) ? [] : [`  ${PROGRAM} ${group.word}: ${group.line}`];
-  headed.add(group.word);
-  return [...heading, `    ${line}`];
-};
-
-/** `dalbo help`'s page, from `root`, every command's parser. */
-export const usageOf = (root: Parser): Usage => {
-  const headed = new Set<string>();
-  const lines = formatUsage(PROGRAM, root.usage, { expandCommands: true })
-    .split("\n")
-    .flatMap((line) => placed(line, headed));
-  const help = optionIn(CATALOG, "help");
-  return usageSchema.parse(
-    [
-      "usage:",
-      ...lines,
-      "",
-      `  every command: ${optionsOf(WHY)}`,
-      `  ${help.word}: ${help.line}`,
-      // Optique writes a line's arguments after its options; either order is read (cl-rv1's nit 5).
-      "  a command's arguments are written after its options here, and may come before them too",
-    ].join("\n"),
-  );
-};
 
 /** `dalbo help`: the usage, kept as any command is (slice-013a, Design 1: reads too). */
 export const HELP = recorded(nameOf("help"), WHY, (ctx) => {
@@ -126,7 +86,14 @@ export const COMMANDS: readonly Declared[] = [
   LIST,
   INBOX,
   STATUS,
+  // The longer name first: words are read as the first command they begin with.
+  VIEW_ROADMAP,
+  VIEW_CONFLICTS,
+  VIEW_QUESTIONS,
+  VIEW_CLANKERS,
+  VIEW,
   POLL,
+  CONFIG,
   INIT,
   RELAY,
   USAGE_COMMAND,
@@ -146,6 +113,8 @@ const SLIKS_TOP = groupOf("sliks", SLIKS_GROUP);
 const POLL_TOP = commandOf("poll", POLL.parser);
 const INBOX_TOP = commandOf("inbox", INBOX.parser);
 const STATUS_TOP = commandOf("status", STATUS.parser);
+const VIEW_TOP = groupOf("view", VIEW_GROUP);
+const CONFIG_TOP = commandOf("config", CONFIG.parser);
 const INIT_TOP = commandOf("init", INIT.parser);
 const RELAY_TOP = commandOf("relay", RELAY.parser);
 const USAGE_TOP = commandOf("usage", USAGE_COMMAND.parser);
@@ -163,7 +132,8 @@ export const ROOT = or(
   SLIKS_TOP,
   POLL_TOP,
   INBOX_TOP,
-  STATUS_TOP,
+  // Together, as Optique's `or()` takes fifteen at most.
+  or(STATUS_TOP, VIEW_TOP, CONFIG_TOP),
   INIT_TOP,
   RELAY_TOP,
   USAGE_TOP,
@@ -179,7 +149,7 @@ export const USAGE = usageOf(ROOT);
  * `ROOT`'s, since Optique's `or()` gives its own refusal for the words a branch refuses, not the
  * branch's ("Did you mean `--state`?" lost; Optique 1.4.0, `longestMatch()` the same).
  */
-const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
+const BY_FIRST_WORD: ReadonlyMap<ShownWords, Parser<"sync", Bound>> = new Map([
   [groupWords("slice"), SLICE_TOP],
   [commandWords("slices"), SLICES_TOP],
   [groupWords("facts"), FACTS_TOP],
@@ -190,6 +160,8 @@ const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
   [commandWords("poll"), POLL_TOP],
   [commandWords("inbox"), INBOX_TOP],
   [commandWords("status"), STATUS_TOP],
+  [groupWords("view"), VIEW_TOP],
+  [commandWords("config"), CONFIG_TOP],
   [commandWords("init"), INIT_TOP],
   [commandWords("relay"), RELAY_TOP],
   [commandWords("usage"), USAGE_TOP],
@@ -198,10 +170,13 @@ const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
 ]);
 
 /** `--help` first, alone or before a command: the page of every command. */
-const HELP_OPTION: string = wordOf("help");
+const HELP_OPTION = cliWordSchema.parse(wordOf("help"));
+
+/** `--version` alone: which dalbo this is, on any Node, as help is (slice-045b). */
+const VERSION_OPTION = cliWordSchema.parse(wordOf("version"));
 
 /** `help`'s word: it runs on any Node, so its usage can always be read. */
-const HELP_WORD: string = commandWords("help");
+const HELP_WORD = cliWordSchema.parse(commandWords("help"));
 
 /** What Optique's runner gives but a command to run: a help page, or why the words weren't read. */
 type Read =
@@ -216,16 +191,16 @@ const readOf = (parser: Parser<"sync", Bound>, words: readonly CliWord[]): Bound
   runParserSync(parser, PROGRAM, words, {
     help: {
       option: { names: [wordOf("help")] },
-      onShow: (_code: number, page: DocPage): Read => ({ is: "help", page }),
+      onShow: (_code, page: DocPage): Read => ({ is: "help", page }),
     },
-    onError: (_code: number, error: Message): Read => ({ is: "unread", error }),
+    onError: (_code, error: Message): Read => ({ is: "unread", error }),
     stdout: quiet,
     stderr: quiet,
     aboveError: "none",
   });
 
 /** A command's help page, printed, kept as a run of `help` (slice-016a, Design 7). */
-const helpShown = (ctx: Context, cwd: FilePath, call: Call, page: DocPage): Promise<number> =>
+const helpShown = (ctx: Context, cwd: FilePath, call: Call, page: DocPage): ReturnType<Bound> =>
   unread(
     ctx,
     cwd,
@@ -246,10 +221,17 @@ export const runCli = async (
   ctx: Context,
   args: readonly CliWord[],
   cwd: FilePath,
-): Promise<number> => {
+): ReturnType<Bound> => {
   const call: Call = { words: args, usage: USAGE };
   const [name] = args;
-  const parser = name === HELP_OPTION ? ROOT : BY_FIRST_WORD.get(name ?? "");
+  if (name === VERSION_OPTION && args.length === 1) {
+    const line = await versionOf(ctx);
+    return unread(ctx, cwd, call, (inner) => {
+      inner.print(line);
+      return PASSED;
+    });
+  }
+  const parser = name === HELP_OPTION ? ROOT : BY_FIRST_WORD.get(shownWords(name ?? ""));
   if (name === undefined || parser === undefined) {
     // Words that name no command: the usage, kept as a run with no command's name (chosen 6).
     return unread(ctx, cwd, call, (inner) => {

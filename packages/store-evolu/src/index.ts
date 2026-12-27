@@ -1,0 +1,22 @@
+/**
+ * dalbo-store-evolu: dalbo's facts in Evolu, each author's in a database of its own, synced by a relay (slice-031b).
+ * Only here is Evolu imported. For its tests and dalbo's, `dalbo-store-evolu/shared-test`.
+ */
+export { everyEvoluStore, openEvoluReader, together } from "./evoluReader.ts";
+export { DALBO_EVOLU, type EvoluSchema, openEvoluStore } from "./evoluStore.ts";
+export { EVOLU_TABLES, evoluTableOf, type EvoluTables } from "./evoluTables.ts";
+export { type GoneRow, rewriterOver, writerOver } from "./evoluWriter.ts";
+export { folderLocked } from "./folderLocked.ts";
+export { type OtherAuthors } from "./given.ts";
+export { appIn } from "./node/app.ts";
+export { startRelay } from "./node/evoluRelay.ts";
+export {
+  evoluAuthorsIn,
+  evoluFileOf,
+  evoluFileSchema,
+  type EvoluFolder,
+  evoluFolderSchema,
+} from "./node/files.ts";
+export { madeWhole, MAKING } from "./node/madeWhole.ts";
+export { otherAuthorsIn } from "./otherAuthors.ts";
+export { RelaySlow } from "./waitFor.ts";

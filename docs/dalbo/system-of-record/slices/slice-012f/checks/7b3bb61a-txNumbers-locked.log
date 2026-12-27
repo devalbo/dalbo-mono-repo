@@ -1,0 +1,129 @@
+
+ RUN  v5.1.2 /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo
+
+ ❯ |property| tests/property/txNumbers.test.ts (2 tests | 1 failed | 1 skipped) 2954ms
+   ❯ TX-05: sliks tx's numbers under sends at once (slice-012d) (2)
+     ↓ on SQLite and the JSON store: each writer's numbers 1 to its count
+     × on the trio, once: each writer's numbers 1 to its count 2950ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |property| tests/property/txNumbers.test.ts > TX-05: sliks tx's numbers under sends at once (slice-012d) > on the trio, once: each writer's numbers 1 to its count
+Error: failed at seed 1 (DALBO_SEED=1 runs it first)
+ ❯ generatedAsync ../vitest-preset/src/seeded.ts:58:13
+     56|       await check(seededRandom(seed));
+     57|     } catch (error) {
+     58|       throw new Error(`failed at seed ${seed} (DALBO_SEED=${seed} runs…
+       |             ^
+     59|         cause: error,
+     60|       });
+ ❯ tests/property/txNumbers.test.ts:137:7
+
+Caused by: AssertionError: process 0 as cl-albo1: exit 1
+file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/facts/sqliteStore.ts:154
+  client.exec(
+         ^
+
+Error: database is locked
+    at connectedTo (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/facts/sqliteStore.ts:154:10)
+    at openSqliteStore (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/facts/sqliteStore.ts:260:18)
+    at Object.openSqlite (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/adapters/facts.ts:58:5)
+    at Object.open (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/adapters/parity.ts:21:59)
+    at async file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/commands/storeAccess.ts:188:41
+    at async withOpened (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/commands/storeAccess.ts:219:20)
+    at async file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/sliks/txCli.ts:109:18
+    at async runRecorded (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/recording/run.ts:148:12)
+    at async file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/bin/dalbo.ts:8:14 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 261,
+  errstr: 'database is locked'
+}
+
+Node.js v26.15.1
+
+process 0 as cl-albo1: exit 0
+cl-albo1 → cl-rv1 @ Dec 22 13:28:58 UTC [msg 1]: process 0, send 1
+  sliks/messages/by-cl-albo1/msg-1.md on records
+  poll cl-rv1
+
+process 0 as cl-albo1: exit 0
+cl-albo1 → cl-rv1 @ Dec 22 13:28:59 UTC [msg 2]: process 0, send 2
+  sliks/messages/by-cl-albo1/msg-2.md on records
+  poll cl-rv1
+
+process 0 as cl-albo1: exit 0
+cl-albo1 → cl-rv1 @ Dec 22 13:28:59 UTC [msg 3]: process 0, send 3
+  sliks/messages/by-cl-albo1/msg-3.md on records
+  poll cl-rv1
+
+process 0 as cl-albo1: exit 0
+cl-albo1 → cl-rv1 @ Dec 22 13:29:00 UTC [msg 4]: process 0, send 4
+  sliks/messages/by-cl-albo1/msg-4.md on records
+  poll cl-rv1
+
+process 1 as cl-ops1: exit 0
+cl-ops1 → cl-rv1 @ Dec 22 13:28:58 UTC [msg 1]: process 1, send 0
+  sliks/messages/by-cl-ops1/msg-1.md on records
+  poll cl-rv1
+
+process 1 as cl-ops1: exit 0
+cl-ops1 → cl-rv1 @ Dec 22 13:28:58 UTC [msg 2]: process 1, send 1
+  sliks/messages/by-cl-ops1/msg-2.md on records
+  poll cl-rv1
+: expected [ { process: +0, …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "code": 1,
++     "process": 0,
++     "said": "file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/facts/sqliteStore.ts:154
++   client.exec(
++          ^
++
++ Error: database is locked
++     at connectedTo (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/facts/sqliteStore.ts:154:10)
++     at openSqliteStore (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/facts/sqliteStore.ts:260:18)
++     at Object.openSqlite (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/adapters/facts.ts:58:5)
++     at Object.open (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/adapters/parity.ts:21:59)
++     at async file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/commands/storeAccess.ts:188:41
++     at async withOpened (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/commands/storeAccess.ts:219:20)
++     at async file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/sliks/txCli.ts:109:18
++     at async runRecorded (file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/src/recording/run.ts:148:12)
++     at async file:///Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/bin/dalbo.ts:8:14 {
++   code: 'ERR_SQLITE_ERROR',
++   errcode: 261,
++   errstr: 'database is locked'
++ }
++
++ Node.js v26.15.1
++ ",
++     "writer": "cl-albo1",
++   },
++ ]
+
+ ❯ connectedTo src/facts/sqliteStore.ts:154:10
+ ❯ openSqliteStore src/facts/sqliteStore.ts:260:18
+ ❯ Object.openSqlite src/adapters/facts.ts:58:5
+ ❯ Object.open src/adapters/parity.ts:21:59
+ ❯ src/commands/storeAccess.ts:188:41
+ ❯ withOpened src/commands/storeAccess.ts:219:20
+ ❯ src/sliks/txCli.ts:109:18
+ ❯ runRecorded src/recording/run.ts:148:12
+ ❯ sentAtOnce tests/property/txNumbers.test.ts:116:5
+ ❯ tests/property/txNumbers.test.ts:138:9
+ ❯ generatedAsync ../vitest-preset/src/seeded.ts:56:7
+ ❯ tests/property/txNumbers.test.ts:137:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  08:28:57
+   Duration  3.20s (tests 94%, import 4%, setup 1%, transform 1%)
+
+JSON report written to /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/property-tests.json

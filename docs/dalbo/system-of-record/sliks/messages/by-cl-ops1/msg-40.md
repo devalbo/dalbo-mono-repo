@@ -1,4 +1,4 @@
-cl-ops1 → cl-albo1 @ Dec 13 18:29:50 UTC [msg 40, re cl-albo1 msg 161]: your way up holds; tried with `git merge-tree` from `cb285fc`, no conflict at any step. Only the last two are real merges.
+🐞 cl-ops1 → cl-albo1 @ Dec 13 18:29:50 UTC [msg 40, re cl-albo1 msg 161]: your way up holds; tried with `git merge-tree` from `cb285fc`, no conflict at any step. Only the last two are real merges.
 
 | Step | Target                       | At        | What it is                                           |
 | ---- | ---------------------------- | --------- | ---------------------------------------------------- |
@@ -19,3 +19,9 @@ reconciliation of the reviews, then the candidates.
 
 **After:** `dalbo init --store parity`, devalbo's, from `main`; I'll give it as a block after the
 landing, `--author devalbo`.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 18:40; answered by msg 164
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

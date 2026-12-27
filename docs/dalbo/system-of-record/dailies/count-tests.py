@@ -1,44 +1,59 @@
-# The dailies' part 12: tests by kind, and the by-name lists, from a vitest run's JSON reports (each package's
-# `.check/numbers/<kind>-tests.json`, as `pnpm check` writes them). By cl-ops1, 2026-12-13, in a scratch folder; kept
-# here 2026-12-16 (devalbo: "make scripts/tools for the recurring parts"). Reads only; writes the two files named.
+# The dailies' part 12: tests by kind, and the by-name lists, from a folder of vitest JSON reports, one a package's kind,
+# `<package>.<kind>.json`. By cl-ops1, 2026-12-13; since 2026-12-23 read from a listing (a run of each config that skips
+# every body, `-t "a name no test has"`, as slice-031e's `tests:list` does), so no other worktree's reports are needed.
 #
-# usage: python3 -I count-tests.py <dalbo's .check/numbers> <tests.md> <lists out> <counts.json out>
-#   unit is counted apart: each package's unit-tests.json numTotalTests, summed.
-import json, re, sys, collections
-N = sys.argv[1]
-OLD = sys.argv[2]
-def items(kind):
-    d = json.load(open(f"{N}/{kind}-tests.json"))
+# A test is counted once by name, not once a store. **Names are compared without their trailing tags,** which slice-031f
+# rewrote on every scenario: a new tag isn't a new test. An Outline is a row each since then.
+#
+# usage: python3 -I count-tests.py <reports folder> <tests.md, as the last daily left it> <lists out> <counts.json out>
+import collections, glob, json, os, re, sys
+
+FOLDER, OLD, LISTS, COUNTS = sys.argv[1:5]
+bare = lambda name: re.sub(r'\s*\((?:@[^\s()]+\s*)+\)$', '', name).strip()
+reports = collections.defaultdict(dict)
+for path in sorted(glob.glob(os.path.join(FOLDER, '*.json'))):
+    package, kind = os.path.basename(path)[:-5].split('.')
+    reports[kind][package] = json.load(open(path))
+
+def named(kind, wanted=lambda test: True):
     out = collections.OrderedDict()
-    for f in d["testResults"]:
-        fn = f["name"]
-        fn = "docs/dalbo/features/" + fn.split("features/")[-1] if "features/" in fn else "packages/dalbo/" + fn.split("packages/dalbo/")[-1]
-        for t in f["assertionResults"]:
-            anc = [a for a in t["ancestorTitles"] if not a.startswith("Feature:")]
-            name = " > ".join(anc + [t["title"]])
-            out.setdefault(fn, [])
-            if name not in out[fn]:
-                out[fn].append(name)
-    return out
-sc = items("scenarios"); it = items("integration"); pr = items("property")
-integ = collections.OrderedDict(); e2e = collections.OrderedDict()
-for fn, names in sorted(sc.items()):
-    for n in names:
-        (e2e if "@e2e" in n else integ).setdefault(fn, []).append(n)
-for fn, names in sorted(it.items()):
-    integ.setdefault(fn, []).extend(names)
-prop = collections.OrderedDict(sorted(pr.items()))
-old = set(l[2:].strip() for l in open(OLD) if l.startswith("- "))
-def section(title, d):
-    n = sum(len(v) for v in d.values())
-    lines = [f"## {title} ({n})", ""]
-    for fn, names in d.items():
-        lines += [f"**`{fn}`**", ""] + [f"- {x}" for x in names] + [""]
-    return n, lines
-ni, li = section("Integration, by name", integ)
-ne, le = section("E2e, by name", e2e)
-np_, lp = section("Property, by name", prop)
-new = {k: [(fn, x) for fn, v in d.items() for x in v if x not in old] for k, d in (("integration", integ), ("e2e", e2e), ("property", prop))}
-open(sys.argv[3], "w").write("\n".join(li + le + lp))
-json.dump({"integration": ni, "e2e": ne, "property": np_, "integration_scenarios": sum(len(v) for k, v in integ.items() if k.startswith("docs")), "new": new}, open(sys.argv[4], "w"), indent=1)
-print(ni, ne, np_, {k: len(v) for k, v in new.items()})
+    for package, report in reports[kind].items():
+        for f in report['testResults']:
+            full = f['name']
+            file = 'docs/dalbo/features/' + full.split('features/')[-1] if 'features/' in full else 'packages/' + full.split('/packages/')[-1]
+            for t in f['assertionResults']:
+                if wanted(t):
+                    name = ' > '.join([a for a in t['ancestorTitles'] if not a.startswith('Feature:')] + [t['title']])
+                    if name not in out.setdefault(file, []):
+                        out[file].append(name)
+    return collections.OrderedDict((k, v) for k, v in sorted(out.items()) if v)
+
+waits = lambda t: any(tag.startswith('blocked-by:') for tag in t.get('tags', []))
+e2e = named('scenarios', waits)
+scenarios = named('scenarios', lambda t: not waits(t))
+tests = named('integration')
+integration = collections.OrderedDict([*scenarios.items(), *tests.items()])
+lists = {'integration': integration, 'e2e': e2e, 'property': named('property')}
+size = lambda d: sum(len(v) for v in d.values())
+
+old = {bare(l[2:]) for l in open(OLD) if l.startswith('- ')}
+now = {bare(n) for d in lists.values() for v in d.values() for n in v}
+new = {k: [(f, bare(n)) for f, v in d.items() for n in v if bare(n) not in old] for k, d in lists.items()}
+lines = []
+for title, d in (('Integration', integration), ('E2e', e2e), ('Property', lists['property'])):
+    lines += [f'## {title}, by name ({size(d)})', '']
+    for file, names in d.items():
+        lines += [f'**`{file}`**', ''] + [f'- {n}' for n in names] + ['']
+open(LISTS, 'w').write('\n'.join(lines))
+counts = {
+    'unit': {p: r['numTotalTests'] for p, r in reports['unit'].items()},
+    'seams': sum(r['numTotalTests'] for r in reports['seams'].values()),
+    'integration': size(integration), 'integration_tests': size(tests), 'scenarios': size(scenarios),
+    'scenario_runs': sum(r['numTotalTests'] for r in reports['scenarios'].values()),
+    'e2e': size(e2e), 'property': size(lists['property']),
+    'new': new, 'gone': sorted(old - now),
+}
+json.dump(counts, open(COUNTS, 'w'), indent=1)
+print({k: v for k, v in counts.items() if k not in ('new', 'gone')}, 'unit in all', sum(counts['unit'].values()))
+by_file = collections.Counter(f.split('/')[-1] for v in new.values() for f, _ in v)
+print('new', {k: len(v) for k, v in new.items()}, 'gone', len(counts['gone']), by_file.most_common(14))

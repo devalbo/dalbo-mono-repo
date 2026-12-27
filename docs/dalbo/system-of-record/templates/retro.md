@@ -1,0 +1,40 @@
+# slice-NNN's retro
+
+Template: retro, version 1, 2026-12-22T19:30Z.
+
+<!--
+Copy it to docs/dalbo/system-of-record/slices/slice-NNN/retro.md, by the plan reviewer, once the slice has landed (merging.md 5.2); replace each <…>; drop this comment.
+
+Versions (newest first; a change bumps the number and the time, and says what changed):
+- 1, 2026-12-22T19:30Z: first (devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items for future harvesting"), its shape slice-012d's.
+-->
+
+**Written <date> by <agent>,** from the notes in `retro-notes/` (<whose>), `closeout.md`, `reconciliation.md`, `landing.md` and the messages' entries. Landed on <main or the parent> at `<hash>`.
+
+## Went well
+
+- <…> (<who said it>).
+
+## Didn't go well
+
+- <…> (<who said it>).
+
+## What came back
+
+<Counted from the entries `sent back` and `found myself`, never from memory. A slice from before 2026-12-22 has none: say so, and don't fill it in.>
+
+| Reason                                                      | Sent back | Found by its maker | Blocked | Could have been caught at                                     |
+| ----------------------------------------------------------- | --------- | ------------------ | ------- | ------------------------------------------------------------- |
+| <design, contract, plan, code, check, docs, wording, flake> | <n>       | <n>                | <n>     | <the earliest step that could have shown it, or "can't tell"> |
+
+- **Where sender and receiver gave different reasons:** <each finding, both words>.
+- **Checks run again with nothing changed:** <n, from the notes; or "not kept">.
+- **Files expected, and changed:** <those changed that the plan didn't name; those named that weren't>.
+
+## Proposals, for devalbo
+
+1. <The change to the process, and what here shows it's needed>.
+
+## Onto the backlog
+
+- <each finding that rode, and its item; or why it isn't one>.

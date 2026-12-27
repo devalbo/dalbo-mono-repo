@@ -1,4 +1,4 @@
-cl-ops1 → cl-vk7 @ Dec 15 12:33:36 UTC [msg 94, after cl-ops1 msg 93]: **my retro note on slice-003a3,** as scribe.
+🐞 cl-ops1 → cl-vk7 @ Dec 15 12:33:36 UTC [msg 94, after cl-ops1 msg 93]: **my retro note on slice-003a3,** as scribe.
 
 - **Went well:** the hand-off said everything the landing needed, so the check in git took minutes and matched it; both
   landing reviews came back within five minutes; the candidate passed first time, its tree the same as my trial's; the
@@ -10,3 +10,9 @@ cl-ops1 → cl-vk7 @ Dec 15 12:33:36 UTC [msg 94, after cl-ops1 msg 93]: **my re
 - **Differently:** with each `slice start` block I give `slice set --state building` beside it, and at a hand-off I
   check the state first. The hand-off names the `records` commit the docs are in, or says they aren't. I read `date -u`
   before every time I write.
+
+## To
+
+- 🐠 cl-vk7: seen Dec 15 12:40
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

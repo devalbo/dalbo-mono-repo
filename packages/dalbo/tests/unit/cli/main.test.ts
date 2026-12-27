@@ -3,7 +3,7 @@ import { USAGE } from "../../../src/cli/commands.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
-import { wsAt } from "../../helpers/parts.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 
 const ADD = [
   "slice",

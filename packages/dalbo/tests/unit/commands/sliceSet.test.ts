@@ -3,13 +3,7 @@ import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
-import {
-  holdsState,
-  SLICE_MOVES,
-  SMELLY_MOVES,
-  SLICE_STATES,
-  type SliceState,
-} from "../../../src/facts/sliceSchema.ts";
+import { holdsState, SLICE_MOVES, SMELLY_MOVES, SLICE_STATES, type SliceState } from "dalbo-facts";
 import {
   asked,
   CLANKER,
@@ -22,7 +16,7 @@ import {
   workspace,
 } from "../../helpers/sliceCommands.ts";
 import { plainResult } from "../../helpers/plainError.ts";
-import { REPO_ID, sliceAddedFact } from "../../helpers/sliceFacts.ts";
+import { REPO_ID, sliceAddedFact } from "dalbo-facts/shared-test";
 
 const SLICE = id("slice-001");
 

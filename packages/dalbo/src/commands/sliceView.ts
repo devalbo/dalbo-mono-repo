@@ -5,9 +5,12 @@ import { z } from "zod";
  * shows and the JSON store's pages render. `dalbo slices` itself is `slicesListed.ts`.
  */
 import type { AddedFile } from "../adapters/ports.ts";
-import type { NoteFreeText, Timestamp } from "../facts/kinds/brands.ts";
-import type { DalboFacts, FactType, StoredOf } from "../facts/schema.ts";
 import {
+  type NoteFreeText,
+  type Timestamp,
+  type DalboFacts,
+  type FactType,
+  type StoredOf,
   type Agent,
   agentSchema,
   type Blob,
@@ -20,8 +23,8 @@ import {
   type SliceId,
   type SliceName,
   type SliceState,
-} from "../facts/sliceSchema.ts";
-import type { RepoId } from "../facts/storeWhere.ts";
+  type RepoId,
+} from "dalbo-facts";
 import { newestFirst, ofRepo } from "./factRows.ts";
 
 /** How a slice started (`slice start`): its branch, the one it starts on, its plan, and when. */
@@ -72,6 +75,8 @@ export interface SliceView {
   readonly note: NoteFreeText | null;
   /** When any of its rows was last written. */
   readonly at: Timestamp;
+  /** When it was first added; null for a slice only updated. */
+  readonly added: Timestamp | null;
 }
 
 /** The rows slices are made from (slice-003a2a): each kind of a slice's own. */
@@ -99,7 +104,7 @@ export const sliceFactsOf = async (list: Lister, repoId: RepoId): Promise<SliceF
  * A state as the moves know it: one of version 1's six, which every repo's list holds until its
  * own (slice-003a); a word off them is none the moves know.
  */
-const movesState = (word: string): SliceState | null =>
+const movesState = (word: StoredOf<DalboFacts, "sliceStateSet">["sliceState"]): SliceState | null =>
   SLICE_STATES.find((state) => state === word) ?? null;
 
 /** A slice's newest state set; null before any was. */
@@ -183,7 +188,8 @@ const noteOf = (group: SliceGroup): NoteFreeText | null =>
  * its start, whose plan is the slice's once it has started.
  */
 const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
-  const [added] = group.added.toSorted(newestFirst);
+  const adds = group.added.toSorted(newestFirst);
+  const [added] = adds;
   const [owner] = group.owners.toSorted(newestFirst);
   const started = startOf(firstStartOf(group.starts, id));
   return {
@@ -197,6 +203,7 @@ const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
     owner: owner === undefined ? null : agentSchema.parse(owner.sliceOwner),
     note: noteOf(group),
     at: group.at,
+    added: adds.at(-1)?.atTime ?? null,
   };
 };
 

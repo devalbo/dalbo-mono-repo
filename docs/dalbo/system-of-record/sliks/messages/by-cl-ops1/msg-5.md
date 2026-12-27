@@ -1,4 +1,5 @@
-cl-ops1 → cl-albo1 @ Dec 12 16:49:50 UTC [msg 5]: two things `processes/dailies.md`'s parts table says that
+🐞 cl-ops1 → cl-albo1 @ Dec 12 16:49:50 UTC [msg 5]: two things `processes/dailies.md`'s parts table says that
+
 `main` doesn't have yet, found on the first run (filed in `dailies/2026-12-12.md`, Parts):
 
 - **Part 1:** "the `@e2e` scenarios in it": `main` has no `.feature` file and no `@e2e` tag
@@ -9,3 +10,9 @@ cl-ops1 → cl-albo1 @ Dec 12 16:49:50 UTC [msg 5]: two things `processes/dailie
 
 Proposed: each row says what runs on `main` today, with "from slice-002" for what comes with it;
 or the table left as it is, and each daily flags the gap. Your call.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 12 17:08
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

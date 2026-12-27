@@ -11,7 +11,7 @@ import type { Paint, Say, Style } from "../adapters/ports.ts";
 import type { CommandError } from "../commands/result.ts";
 import type { Signed } from "../commands/signing.ts";
 import { storesSaid } from "../commands/storeRefusals.ts";
-import { depthOf } from "../commands/sliceIds.ts";
+import { depthOf } from "dalbo-facts";
 import type { SliceView } from "../commands/sliceView.ts";
 import { told } from "./told.ts";
 import { suggested } from "../catalog/said.ts";

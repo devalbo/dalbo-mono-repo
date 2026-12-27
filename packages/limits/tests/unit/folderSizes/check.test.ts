@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { sizesReport } from "../../../src/folderSizes/check.ts";
+import type { Entries } from "../../../src/folderSizes/sizes.ts";
 import { repoPathSchema } from "../../../src/report.ts";
 
 /** folder-sizes' ratchet against its list (src/folderSizes/check.ts; slice-017, Design 3). */
 
-const size = (folder: string, entries: number) => ({
+const size = (folder: unknown, entries: Entries) => ({
   folder: repoPathSchema.parse(folder),
   entries,
   limit: 12,
 });
-const row = (folder: string, entries: number) => ({
+const row = (folder: unknown, entries: Entries) => ({
   folder: repoPathSchema.parse(folder),
   entries,
 });
@@ -21,7 +22,8 @@ describe("folder-sizes, passing", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [{ of: "entries", in: "p/tests", many: 15, needsApproval: true }],
       lines: ["folder-sizes ✓: 2 folders, none past its package's limit but the 1 listed"],
     });
   });
@@ -38,7 +40,8 @@ describe("folder-sizes, refusing", () => {
   it("refuses a folder past its limit and not listed, naming the style guide's rule", () => {
     // Act, Assert
     expect(sizesReport([size("p/src", 13)], [])).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: [{ of: "entries", in: "p/src", many: 13, needsApproval: true }],
       lines: [
         "✗ p/src: 13 entries, past 12: group it by subject (the style guide's 12 entries a folder)",
         "folder-sizes ✗: 1 unlisted, 0 grown, 0 shrunk, 0 stale, of 1 folder",

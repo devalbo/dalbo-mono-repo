@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { StoreLocked } from "../../../src/facts/json/storeLocked.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import { StoreLocked, TEN_SECONDS, storeFolderSchema } from "dalbo-facts";
+import { StoreUnwritable, unwritablePathSchema } from "dalbo-store-sqlite";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
-import { waitOf } from "../../helpers/locks/memoryLock.ts";
+import { waitOf } from "dalbo-facts/shared-test";
 
 /** A lock held past its wait, said once for every command, wherever it's met (slice-033, Where a held lock is said). */
 
@@ -71,5 +70,17 @@ describe("how a throw is said", () => {
       "for more than 0.04 s",
     );
     await expect(cli(throwing("look", new Error("broke")), "slices")).rejects.toThrow("broke");
+  });
+});
+
+describe("a SQLite file that can't be written (slice-031a, item 54)", () => {
+  const FILE = unwritablePathSchema.parse("/stores/a/dalbo-db.sqlite");
+
+  it.each(["look", "open"] as const)("at the %s, is refused, exit 2, no stack", async (at) => {
+    const ran = await cli(throwing(at, new StoreUnwritable(FILE)), "slices");
+    expect([ran.code, ran.printed.join("\n")]).toEqual([
+      2,
+      "dalbo: STORE_WRITE_FAILED: /stores/a/dalbo-db.sqlite can't be written, and SQLite needs to write there, even to read the store\n  make it writable, then run this again",
+    ]);
   });
 });

@@ -4,11 +4,7 @@ import { argumentOf, nameOf, valuedOf } from "../catalog/parsers.ts";
 import { refuse } from "../cli/args.ts";
 import { author, relay, writeOf } from "../cli/sliceCli.ts";
 import { wrote } from "../cli/slicePrint.ts";
-import {
-  becauseFreeTextSchema,
-  labelSchema,
-  referenceFreeTextSchema,
-} from "../facts/kinds/brands.ts";
+import { becauseFreeTextSchema, labelSchema, referenceFreeTextSchema } from "dalbo-facts";
 import { recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
 import { labelSlik, slikReferenceOf } from "./label.ts";

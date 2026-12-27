@@ -1,18 +1,20 @@
-import { CommitFailed } from "../commitFailed.ts";
-import { StoreUnreadable } from "../json/jsonRead.ts";
-import type { JsonStore, JsonWritten } from "../json/jsonStore.ts";
-import { JournalLeft } from "../json/jsonWrite.ts";
-import type { LockHold } from "../json/lockHeld.ts";
-import { StoreLocked } from "../json/storeLocked.ts";
-import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
-import { ValueUnknown } from "../kinds/lists.ts";
-import { LabelRefused } from "../../sliks/labelRules.ts";
-import type { FactId, FactSchemas } from "../schema.ts";
-import type { SqliteStore } from "../sqliteStore.ts";
-import { type FactStore, type Written, writtenOf } from "../store.ts";
-import { StoreWriteError } from "../storeWriteError.ts";
-import type { HeldStore } from "../storeWhere.ts";
-import { JSONL_FS } from "../storeWhere.ts";
+import {
+  CommitFailed,
+  type LockHold,
+  ValueUnknown,
+  LabelRefused,
+  type FactId,
+  type FactSchemas,
+  type FactStore,
+  type Written,
+  writtenOf,
+  StoreWriteError,
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
+import { StoreUnreadable, type JsonStore, type JsonWritten, JournalLeft } from "dalbo-store-json";
+import { isForEveryCommand, type SqliteStore } from "dalbo-store-sqlite";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /**
  * A write through two or three stores at once (slice-003a3, Design 5 and chosen 1): in what order,
@@ -34,14 +36,14 @@ export interface ParityParts<S extends FactSchemas<S>> {
 
 /**
  * Said as it is, whichever store found it: a word off the repo's list, a label its rules refuse, a
- * log's line gone bad, the folder's lock held past the wait, or the feature flags not readable.
+ * log's line gone bad, the store locked or not writable, or no config to read a setting from.
  */
 const saidAsItIs = (thrown: unknown): boolean =>
   thrown instanceof ValueUnknown ||
   thrown instanceof LabelRefused ||
   thrown instanceof StoreUnreadable ||
-  thrown instanceof StoreLocked ||
-  thrown instanceof FlagsInvalid;
+  isForEveryCommand(thrown) ||
+  thrown instanceof ConfigInvalid;
 
 /** What the JSON store threw, as the stores' refusal: held by it only when its own undo failed. */
 const jsonRefusal = (thrown: unknown): unknown =>

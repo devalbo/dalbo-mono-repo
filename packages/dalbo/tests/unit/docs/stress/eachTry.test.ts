@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import {
+  type Seed,
+  seedSchema,
+  stressIdSchema,
+  triesSchema,
+} from "../../../stress/judging/daily.contract.ts";
+import { countsOf, eachTry, saidOf, type Tried } from "../../../stress/judging/eachTry.ts";
+import {
+  ranSchema,
+  recordsKeptSchema,
+  tryFaultSchema,
+} from "../../../stress/judging/judged.contract.ts";
+import { judgeRecords, judgeWasKilled } from "../../../stress/judging/judged.ts";
+
+/** A stress case's tries, a seed each, and what a failed one prints (slice-031e). */
+
+const RIGHT: Tried = { ran: [], faults: [] };
+const ran = (over: Readonly<Record<string, unknown>> = {}) =>
+  ranSchema.parse({ typed: "a", exit: 0, pastItsBound: false, stdout: "", stderr: "", ...over });
+const failed = (over: Readonly<Record<string, unknown>> = {}): Tried => ({
+  ran: [
+    ran({
+      typed: "pnpm dalbo sliks tx one",
+      exit: 2,
+      stdout: "on stdout\n",
+      stderr: "on stderr\n",
+    }),
+    ran({ typed: "pnpm dalbo sliks tx two", ...over }),
+  ],
+  faults: [tryFaultSchema.parse({ is: "lost", store: "evolu", what: "cl-b: one" })],
+});
+const trying = (tries: number, first: number, run: (seed: Seed) => Tried, atOnce = 1) =>
+  eachTry({ tries: triesSchema.parse(tries), first: seedSchema.parse(first), atOnce }, (seed) =>
+    Promise.resolve(run(seed)),
+  );
+
+describe("a case's tries", () => {
+  it.each([1, 3])("have a seed each, one more than the last, %i at a time", async (atOnce) => {
+    const seeds: number[] = [];
+    const note = (seed: Seed) => {
+      seeds.push(seed);
+      return RIGHT;
+    };
+    const outcome = await trying(5, 17, note, atOnce);
+    expect(seeds.toSorted((a, b) => a - b)).toEqual([17, 18, 19, 20, 21]);
+    expect(countsOf(outcome)).toEqual({ failed: 0, firstFailedSeed: null });
+  });
+
+  it("are all made, though one fails, and the first that failed is the lowest seed", async () => {
+    let made = 0;
+    const outcome = await trying(5, 1, (seed) => {
+      made += 1;
+      return seed === 2 || seed === 4 ? failed() : RIGHT;
+    });
+    expect(made).toBe(5);
+    expect(countsOf(outcome)).toEqual({ failed: 2, firstFailedSeed: 2 });
+  });
+});
+
+const STRESS_01 = stressIdSchema.parse("STRESS-01");
+describe("what a case prints", () => {
+  it("is nothing where no try failed", async () => {
+    expect(saidOf(STRESS_01, "evolu", await trying(3, 1, () => RIGHT))).toBe("");
+  });
+
+  it("is how many failed, the first one's faults and commands, and the line that begins with it", async () => {
+    const outcome = await trying(20, 1, (seed) => (seed === 17 ? failed() : RIGHT));
+    expect(saidOf(STRESS_01, "evolu", outcome)).toBe(
+      `STRESS-01 on evolu: 1 of 20 tries failed, the first at seed 17
+  lost in evolu: cl-b: one
+  pnpm dalbo sliks tx one: exit 2
+    on stdout
+    on stderr
+  pnpm dalbo sliks tx two: exit 0
+  again: DALBO_SEED=17 pnpm stress --tagsFilter test-id:STRESS-01 --project stress-on-evolu-store`,
+    );
+  });
+
+  it("says of a command that it was ended by a signal, or killed at its bound", async () => {
+    const signalled = await trying(1, 1, () => failed({ exit: null }));
+    expect(saidOf(STRESS_01, "all-together", signalled)).toMatch(
+      /tx two: ended by a signal\n.*--project stress-on-all-together$/u,
+    );
+    const hung = await trying(1, 1, () => failed({ exit: null, pastItsBound: true }));
+    expect(saidOf(STRESS_01, "sqlite", hung)).toContain("tx two: killed at its bound");
+  });
+});
+
+/** The faults in what each store kept of five commands. */
+const faultsIn = (kept: Readonly<Record<string, number>>) =>
+  judgeRecords(
+    recordsKeptSchema.parse({
+      run: 5,
+      kept: Object.entries(kept).map(([store, records]) => ({ store, records })),
+    }),
+  ).map(({ is, store }) => (store === null ? is : `${is} in ${store}`));
+
+describe("the commands' records", () => {
+  it("are right with one a command, in every store", () => {
+    expect(faultsIn({ sqlite: 5, evolu: 5 })).toEqual([]);
+  });
+  it("fail a try with one lost, or one too many, or no store looked at", () => {
+    expect(faultsIn({ sqlite: 5, evolu: 4 })).toEqual(["record-lost in evolu"]);
+    expect(faultsIn({ sqlite: 6 })).toEqual(["record-lost in sqlite"]);
+    expect(faultsIn({})).toEqual(["nothing-looked-at"]);
+  });
+});
+
+describe("a writer meant to be killed", () => {
+  it("fails its try where it wasn't", () => {
+    expect(judgeWasKilled(ran({ exit: null }))).toEqual([]);
+    expect(judgeWasKilled(ran({ exit: 0 })).map(({ is }) => is)).toEqual(["not-killed"]);
+    const hung = judgeWasKilled(ran({ exit: null, pastItsBound: true }));
+    expect(hung.map(({ is }) => is)).toEqual(["not-killed"]);
+  });
+});

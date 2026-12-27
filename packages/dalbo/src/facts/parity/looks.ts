@@ -1,5 +1,4 @@
-import type { FactSchemas, FactType, StoredOf } from "../schema.ts";
-import type { FactStore } from "../store.ts";
+import type { FactSchemas, FactType, StoredOf, FactStore } from "dalbo-facts";
 import { type ParityGap, StoreParityError } from "./gaps.ts";
 
 /**

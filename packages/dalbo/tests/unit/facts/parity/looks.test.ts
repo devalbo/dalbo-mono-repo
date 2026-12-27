@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { devParityStore } from "../../../../src/facts/devParityStore.ts";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
+import {
+  StoreLocked,
+  type DalboFacts,
+  type FactId,
+  FACTS,
+  agentSchema,
+  type FactStore,
+  storeFolderSchema,
+} from "dalbo-facts";
 import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
-import { type DalboFacts, type FactId, FACTS } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { FactStore } from "../../../../src/facts/store.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { waitOf } from "../../../helpers/locks/memoryLock.ts";
-import { heldOver, memoryStore, type Row } from "../../../helpers/memoryStore.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+import { waitOf, heldOver, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** Parity's two looks (slice-033, Design 5; bug 2; cases 6 to 9 and 13). */
 

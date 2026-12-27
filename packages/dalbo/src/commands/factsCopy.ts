@@ -1,37 +1,32 @@
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
 import {
+  type FilePath,
   type DalboFacts,
+  FACT_TYPES,
   FACTS,
   type FactId,
   type FactOf,
-  type FactType,
   type FactTypeName,
   factOfSchema,
   factTypeNameSchema,
   type StoredOf,
-} from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
-import type { FactStore, KeptOf } from "../facts/store.ts";
+  type Agent,
+  type FactStore,
+  type KeptOf,
+  type LockHold,
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
 import { type CommandResult, succeeded } from "./result.ts";
 import { type JudgedWhere, judgedToCopy, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
-import type { JsonRoot } from "../facts/json/jsonFiles.ts";
-import { StoreUnreadable } from "../facts/json/jsonRead.ts";
-import type { StillCurrent } from "../commits/checkpoint.contract.ts";
-import type { LockHold } from "../facts/json/lockHeld.ts";
-import type { HeldStore } from "../facts/storeWhere.ts";
+import { type JsonRoot, StoreUnreadable, type StillCurrent } from "dalbo-store-json";
 import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
-import { RelaySlow } from "../facts/evolu/waitFor.ts";
-import { JSONL_FS } from "../facts/storeWhere.ts";
+import { RelaySlow } from "dalbo-store-evolu";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
 export const ANY_FACT = factOfSchema(FACTS);
-
-/** dalbo's fact types, from its schema. */
-export const FACT_TYPES: readonly FactType<DalboFacts>[] = Object.keys(FACTS).filter(
-  (name): name is FactType<DalboFacts> => name in FACTS,
-);
 
 /** A fact as one store or another holds it: its type, its row, and the fact again. */
 interface Held {
@@ -87,6 +82,8 @@ export interface CopyDone {
   /** With one store there's nothing to copy between, and nothing is looked at (choice 9). */
   readonly one: boolean;
 }
+
+type CopiedOver = Pick<CopyDone, "copied" | "left">;
 
 const NONE_MADE: MadeAgain = { sqlite: false, json: null };
 const NOTHING_BETWEEN: CopyDone = { copied: [], left: [], made: NONE_MADE, one: true };
@@ -156,10 +153,7 @@ const lackedBy = ({ store, rows }: Side, all: readonly Held[], me: Agent) => {
 };
 
 /** Each side given what it lacks of the others', all compared before any is written. */
-const copyOver = async (
-  sides: readonly Side[],
-  me: Agent,
-): Promise<Pick<CopyDone, "copied" | "left">> => {
+const copyOver = async (sides: readonly Side[], me: Agent): Promise<CopiedOver> => {
   const all = once(sides.flatMap(({ rows }) => rows));
   const copied: Copied[] = [];
   const left: Left[] = [];
@@ -181,7 +175,7 @@ const copyOver = async (
 const copyBetween = async (
   ctx: Context,
   { place: { me, relay }, judged, sqliteAt, hold, stillCurrent }: Copying,
-): Promise<Pick<CopyDone, "copied" | "left">> => {
+): Promise<CopiedOver> => {
   const { holds } = judged;
   const open: Open = (kind, author) =>
     ctx.facts.open(kind === "sqlite" ? sqliteAt : judged, {

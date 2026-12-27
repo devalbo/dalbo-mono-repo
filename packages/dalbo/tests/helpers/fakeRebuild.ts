@@ -1,5 +1,13 @@
+import type { FakeLayoutOptions } from "./fakeLayout.ts";
+import { VERSION_1 } from "./storeConfigs.ts";
+import { filePathSchema, type MeasureValue, measureValueSchema } from "dalbo-facts";
 import type { Facts } from "../../src/adapters/ports.ts";
-import { backupPathSchema } from "../../src/facts/layout/backup.ts";
+import {
+  backupPathSchema,
+  type BackupOf,
+  type Backups,
+  backupTimeSchema,
+} from "../../src/facts/layout/backup.ts";
 import type { Migration } from "../../src/facts/layout/config.ts";
 import type { Made } from "../../src/facts/layout/rebuild.ts";
 import type { StoreSeen } from "../../src/facts/layout/version.ts";
@@ -20,7 +28,7 @@ export interface FakeRebuildOptions {
   /** The rows each version-1 store reads: none, unless given. */
   readonly old?: Partial<Readonly<Record<RebuiltStore, OldRows>>>;
   /** Run before each read of a version-1 store, with how many there have been: a write between, say. */
-  readonly onRead?: (rebuild: FakeRebuild, reads: number) => void;
+  readonly onRead?: (rebuild: FakeRebuild, reads: MeasureValue) => void;
   /** Where the rebuild stops, once. */
   readonly stop?: Stop;
 }
@@ -31,11 +39,14 @@ export interface FakeRebuild {
   /** The first run's files, `steps.json` as it stands; null when there are none. */
   made: Made | null;
   /** Each move made: `aside sqlite`, `in sqlite`. */
-  readonly moved: string[];
-  removed: number;
+  readonly moved: `${"aside" | "in"} ${RebuiltStore}`[];
+  removed: MeasureValue;
   stop: Stop | null;
-  reads: number;
+  reads: MeasureValue;
 }
+
+const NONE = measureValueSchema.parse(0);
+const oneMore = (count: MeasureValue): MeasureValue => measureValueSchema.parse(count + 1);
 
 export const NO_ROWS: OldRows = { slice: [], sliceUpdate: [], sliceStarted: [] };
 
@@ -43,9 +54,9 @@ export const fakeRebuildOf = (options: FakeRebuildOptions): FakeRebuild => ({
   old: { ...options.old },
   made: null,
   moved: [],
-  removed: 0,
+  removed: NONE,
   stop: options.stop ?? null,
-  reads: 0,
+  reads: NONE,
 });
 
 /** Throws, once, when the rebuild is to stop at `at`. */
@@ -55,7 +66,22 @@ export const stopsAt = (rebuild: FakeRebuild, at: Stop): void => {
   throw new Error("the power went");
 };
 
-const BACKUPS = "/home/me/.local/share/dalbo/backups";
+/** When a backup already there was made, in a test; the last, the fake's own. */
+export type BackedUpAt = `2026-12-${10 | 11 | 12 | 13}T08-00-00Z`;
+/** Three backups there already, oldest first. */
+export const THREE_THERE: readonly BackedUpAt[] = [
+  "2026-12-10T08-00-00Z",
+  "2026-12-11T08-00-00Z",
+  "2026-12-12T08-00-00Z",
+];
+export const MADE_AT: BackedUpAt = "2026-12-13T08-00-00Z";
+/** Where the fakes' backups are. */
+const BACKUPS = backupPathSchema.parse("/home/me/.local/share/dalbo/backups");
+
+export const backupOf = (
+  store: BackupOf["store"],
+  time: BackedUpAt | "2026-12-12T08-00-00Z-partial",
+) => backupPathSchema.parse(`${BACKUPS}/dalbo-mono-repo-0123456789ab-${store}-${time}`);
 
 /** The folder the fake shares with `look`: what it finds, changed by each move. */
 export interface Seeing {
@@ -65,7 +91,7 @@ export interface Seeing {
 /** A store's move aside, then in: each made once, `look` finding the store gone, then current. */
 const movesOver = (rebuild: FakeRebuild, folder: Seeing, known: readonly Migration[]) => {
   const once = (move: "aside" | "in", store: RebuiltStore, made: StoreSeen): void => {
-    const name = `${move} ${store}`;
+    const name: FakeRebuild["moved"][number] = `${move} ${store}`;
     if (rebuild.moved.includes(name)) return;
     stopsAt(rebuild, move);
     rebuild.moved.push(name);
@@ -87,12 +113,12 @@ export const fakeRebuilding = (
   known: readonly Migration[],
 ): Pick<Facts, "readOld" | "rebuilding"> => ({
   readOld: (_folder, store) => {
-    rebuild.reads += 1;
+    rebuild.reads = oneMore(rebuild.reads);
     options.onRead?.(rebuild, rebuild.reads);
     return Promise.resolve(rebuild.old[store] ?? NO_ROWS);
   },
   rebuilding: (at) => ({
-    at: `${at}/dalbo-store-migrating`,
+    at: filePathSchema.parse(`${at}/dalbo-store-migrating`),
     steps: () => Promise.resolve(rebuild.made?.steps ?? null),
     zips: () =>
       Promise.resolve(
@@ -111,8 +137,24 @@ export const fakeRebuilding = (
     moves: movesOver(rebuild, folder, known),
     remove: () => {
       rebuild.made = null;
-      rebuild.removed += 1;
+      rebuild.removed = oneMore(rebuild.removed);
       return Promise.resolve();
     },
   }),
+});
+
+/** The backups the fake lists: one whole at each of `times`, and one left partway where it's asked for. */
+export const backupsOf = (
+  store: BackupOf["store"],
+  times: readonly BackedUpAt[],
+  { stoppedThere, partialThere }: Pick<FakeLayoutOptions, "stoppedThere" | "partialThere">,
+): Backups => ({
+  at: BACKUPS,
+  whole: times.map((time) => ({
+    path: backupOf(store, time),
+    time: backupTimeSchema.parse(time),
+    bytes: 1_300_000,
+    version: time === stoppedThere ? (VERSION_1.at(3) ?? null) : null,
+  })),
+  partial: partialThere === true ? [backupOf(store, "2026-12-12T08-00-00Z-partial")] : [],
 });

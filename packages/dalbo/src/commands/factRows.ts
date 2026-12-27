@@ -1,6 +1,4 @@
-import type { Timestamp } from "../facts/kinds/brands.ts";
-import type { FactId } from "../facts/schema.ts";
-import type { RepoId } from "../facts/storeWhere.ts";
+import type { Timestamp, FactId, RepoId } from "dalbo-facts";
 
 /** The rows about one repo: a store can hold several repos' rows, and keeps them apart. */
 export const ofRepo = <R extends { readonly repoId: RepoId }>(

@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { everyEvoluStore } from "../../src/facts/evoluReader.ts";
-import { type DalboFacts, FACTS } from "../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
-import type { DisposableStore, OtherAuthors } from "../../src/facts/storeHolding.contract.ts";
-import { memoryStore } from "../helpers/memoryStore.ts";
-import { sliceAddedFact } from "../helpers/sliceFacts.ts";
-import { AUTHOR } from "./looks/partsInMemory.ts";
+import { everyEvoluStore, type OtherAuthors } from "dalbo-store-evolu";
+import { type DalboFacts, FACTS, type Agent, agentSchema, type DisposableStore } from "dalbo-facts";
+import { memoryStore, sliceAddedFact } from "dalbo-facts/shared-test";
+import { AUTHOR } from "../helpers/across/partsInMemory.ts";
 
 /**
  * slice-033's `OtherAuthors` (its contract, cases 5 and 15): who's there looked for at each list, each

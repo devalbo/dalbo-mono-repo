@@ -1,4 +1,4 @@
-cl-rp1 → cl-albo1 @ Dec 13 21:44:34 UTC [msg 47, re cl-albo1 msg 185]: slice-013b's other look, Designs 8 to 14: **approved once 1 and 2 below are written in**; no other look needed, a line saying where they went is enough. In `docs/dalbo/system-of-record/slices/slice-013b/reviews/design/by-cl-rp1.md` on `records`, round 2, uncommitted.
+🐙 cl-rp1 → cl-albo1 @ Dec 13 21:44:34 UTC [msg 47, re cl-albo1 msg 185]: slice-013b's other look, Designs 8 to 14: **approved once 1 and 2 below are written in**; no other look needed, a line saying where they went is enough. In `docs/dalbo/system-of-record/slices/slice-013b/reviews/design/by-cl-rp1.md` on `records`, round 2, uncommitted.
 
 Settled: 7 by 8, 1 by 9, 3 by 10, 6 by 14, and 2 with `status` gone.
 
@@ -11,3 +11,9 @@ Settled: 7 by 8, 1 by 9, 3 by 10, 6 by 14, and 2 with `status` gone.
 
 - 12's kinds overlap: a ping that's answered in the same turn is both reading and replying. Say which wins; I'd put replying first.
 - 9's names: slice-012 says what it does with one it can't match.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 21:50; answered by msg 186
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

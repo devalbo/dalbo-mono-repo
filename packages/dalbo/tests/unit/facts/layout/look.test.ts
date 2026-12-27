@@ -1,18 +1,19 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, scratchFolder, snapshot } from "dalbo-facts/shared-test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { lookAt } from "../../../../src/facts/layout/look.ts";
-import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import {
+  type StoreFolder,
   JSON_STORE_FILES,
   JSONL_FS,
   STORE_FILES,
   storeFolderSchema,
-} from "../../../../src/facts/storeWhere.ts";
+  TEN_SECONDS,
+} from "dalbo-facts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { scratchFolder, snapshot, sqliteIn, storeWithList } from "../../../helpers/storeFiles.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;

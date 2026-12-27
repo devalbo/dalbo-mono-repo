@@ -9,7 +9,7 @@ import {
   stored,
 } from "../../../helpers/rebuildRuns.ts";
 import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/older/v1Facts.ts";
 
 /** `facts migrate`'s first run (slice-003a2a, implementation 5): the review, no store changed. */
 

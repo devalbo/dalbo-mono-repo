@@ -1,8 +1,8 @@
+import type { ErrorCode } from "#src/commands/result.ts";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/adapters/ports.ts";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
+import { type FilePath, relayAddressSchema } from "dalbo-facts";
 import {
   AS,
   changed,
@@ -14,12 +14,12 @@ import {
   secretsIn,
   setUp,
   sqliteFacts,
-} from "../helpers/heldStores.ts";
-import { dalbo, freshWorkspace, relayForTests, storeOf } from "../helpers/realDalbo.ts";
-import { migrateEach } from "../helpers/rebuilt.ts";
-import { sqliteIn } from "../helpers/storeFiles.ts";
-import { makeVersionOne } from "../helpers/versionOne.ts";
-import { wsAt } from "../helpers/parts.ts";
+} from "#tests/helpers/heldStores.ts";
+import { dalbo, freshWorkspace, relayForTests, storeOf } from "#tests/helpers/realDalbo.ts";
+import { migrateEach } from "#tests/helpers/rebuilt.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 
 /**
  * slice-003a2c's refusals and `init` on real files, through the real binary (cl-rv1's
@@ -27,7 +27,7 @@ import { wsAt } from "../helpers/parts.ts";
  */
 
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
-const SPAWNS_MS = 180_000;
+const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
 const slices = (workspace: FilePath, store = "") =>
   dalbo(workspace, ["slices", ...viaRelay()], { ...AS, DALBO_STORE: store });
@@ -46,7 +46,7 @@ const backupsIn = (workspace: FilePath) => readdir(join(workspace, "backups"));
  * Each trouble a command meets, made on version 1's pair rebuilt (slice-003a2a: version 1's is
  * older here), and the code it's refused with.
  */
-const TROUBLES: readonly (readonly [string, (workspace: FilePath) => Promise<void> | void])[] = [
+const TROUBLES: readonly (readonly [ErrorCode, (workspace: FilePath) => Promise<void> | void])[] = [
   ["STORE_NOT_SET_UP", (workspace) => rm(configAt(workspace))],
   [
     "STORE_OLDER",

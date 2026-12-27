@@ -1,15 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { factId, versionOneIdOf } from "../../../../src/facts/factId.ts";
-import { blobSchema, timestampSchema } from "../../../../src/facts/kinds/brands.ts";
+import {
+  factId,
+  versionOneIdOf,
+  blobSchema,
+  timestampSchema,
+  type Agent,
+  agentSchema,
+  repoSchema,
+} from "dalbo-facts";
 import {
   type ClassifyWith,
   classify,
   type OldRows,
 } from "../../../../src/facts/migrating/classify.ts";
 import { readNote } from "../../../../src/facts/migrating/notes.ts";
-import { type Agent, agentSchema, repoSchema } from "../../../../src/facts/sliceSchema.ts";
-import { REPO_ID } from "../../../helpers/sliceFacts.ts";
-import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
+import { REPO_ID } from "dalbo-facts/shared-test";
+import {
+  v1SliceFact,
+  v1SliceStartedFact,
+  v1SliceUpdateFact,
+} from "../../../helpers/older/v1Facts.ts";
 
 /** The classifier (slice-003a2a, implementation 6): version 1's rows into the kinds, pure. */
 

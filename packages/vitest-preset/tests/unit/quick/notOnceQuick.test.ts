@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { notOnceQuick } from "../../../src/quick/notOnceQuick.ts";
+import {
+  TAG_GROUPS,
+  taggedInSchema,
+  type TaggedInFile,
+  testFileSchema,
+} from "../../../src/tags/tags.contract.ts";
+
+/** QUICK-06 (slice-031g): each of the catalog's commands has one `quick+` scenario, and it's one that runs. */
+
+const FILE = testFileSchema.parse("docs/dalbo/features/slices.feature");
+const COMMANDS = new Set(["slices", "sliks-tx"].map((name) => TAG_GROUPS.command.parse(name)));
+const QUICK = "test-phase:quick+";
+
+interface Node {
+  readonly on?: "feature" | "rule" | "scenario" | "examples" | "test";
+  readonly line: unknown;
+  readonly tags: readonly unknown[];
+  readonly under?: readonly unknown[];
+}
+const file = (path: unknown, nodes: readonly Node[]): readonly [typeof FILE, TaggedInFile] => {
+  const at = testFileSchema.parse(path);
+  const tagged = nodes.map(({ on = "scenario", line, tags, under = [] }) => ({
+    file: at,
+    line,
+    on,
+    tags: tags.map((tag) => ({ tag, line })),
+    under,
+  }));
+  return [at, taggedInSchema.parse({ is: "read", tagged, notRead: [] })];
+};
+/** `sliks-tx` as it should be, in a file of its own, so what's found is of `slices`. */
+const RIGHT = file("docs/dalbo/features/sliks-tx.feature", [
+  { line: 3, tags: ["command:sliks-tx", QUICK] },
+]);
+const found = (...nodes: readonly Node[]) =>
+  notOnceQuick(new Map([RIGHT, file(FILE, nodes)]), COMMANDS).map(({ command, at }) => [
+    command,
+    ...at.map(({ line }) => line),
+  ]);
+
+describe("a command's quick scenario", () => {
+  it("is right as one, its command its own or its Feature's or its Rule's", () => {
+    expect(found({ line: 5, tags: ["command:slices", QUICK] })).toEqual([]);
+    expect(
+      found(
+        { on: "feature", line: 1, tags: ["command:slices"] },
+        { on: "rule", line: 3, tags: [], under: [1] },
+        { line: 5, tags: [QUICK], under: [1, 3] },
+        { line: 9, tags: [], under: [1, 3] },
+      ),
+    ).toEqual([]);
+  });
+
+  it("is missed where there's none", () => {
+    expect(found()).toEqual([["slices"]]);
+    expect(found({ line: 5, tags: ["command:slices"] })).toEqual([["slices"]]);
+    expect(found({ line: 5, tags: [QUICK] })).toEqual([["slices"]]);
+    expect(found({ line: 5, tags: ["command:slices", "test-phase:check+"] })).toEqual([["slices"]]);
+  });
+
+  it("is one too many where there are two, both said", () => {
+    const two = [5, 9].map((line) => ({ line, tags: ["command:slices", QUICK] }));
+    expect(found(...two)).toEqual([["slices", 5, 9]]);
+    expect(
+      found(
+        { on: "feature", line: 1, tags: ["command:slices", QUICK] },
+        { line: 5, tags: [], under: [1] },
+        { line: 9, tags: [], under: [1] },
+      ),
+    ).toEqual([["slices", 5, 9]]);
+  });
+
+  it("isn't one that something blocks, since it never runs", () => {
+    expect(found({ line: 5, tags: ["command:slices", QUICK, "blocked-by:slice-002e"] })).toEqual([
+      ["slices"],
+    ]);
+  });
+
+  it("isn't a TypeScript test, nor an Outline counted again by its Examples", () => {
+    expect(found({ on: "test", line: 5, tags: ["command:slices", QUICK] })).toEqual([["slices"]]);
+    expect(
+      found(
+        { line: 5, tags: ["command:slices", QUICK] },
+        { on: "examples", line: 9, tags: [], under: [5] },
+      ),
+    ).toEqual([]);
+  });
+});

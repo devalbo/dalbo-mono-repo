@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { KINDS } from "../../../../src/facts/kinds/all.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { KINDS, agentSchema } from "dalbo-facts";
 import { CHANGED_LOOKS } from "../../../../src/cli/sliceCli.ts";
 import { anyOf, lookedForBy } from "../../../../src/sliks/reads/looks.ts";
 import { RECEIPTS_LOOKS, receiptsWords } from "../../../../src/sliks/reads/receiptsCli.ts";
 import type { Ran } from "../../../../src/sliks/queries/since.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 
 /**
  * Which agent a kept run looked for (slice-012d, Design 6), read back through the command's own

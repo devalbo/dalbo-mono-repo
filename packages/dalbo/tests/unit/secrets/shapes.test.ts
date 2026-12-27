@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scrubText } from "../../../src/recording/scrub.ts";
 import { secretsIn } from "../../../src/secrets/shapes.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** What's kept of `text`, scrubbed by shape. */
 const kept = (text: string): string => scrubText(text);

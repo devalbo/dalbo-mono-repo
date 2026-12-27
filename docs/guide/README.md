@@ -56,8 +56,7 @@ integration tests should live"; "the breakdown/layers should be part of intro do
    command's own scenarios test its entry; scenarios that run commands together test the system.
    **The features come first, before any code** (devalbo, 2026-12-11: "we can start with
    gherkin/feature files, even if we don't have code to back it up"): a designed command's
-   scenarios are written as soon as it's designed, tagged with where it stands (`@designed`, or
-   `@by-hand`), and skipped until the code is there; then the tag comes off and they run. So the
+   scenarios are written as soon as it's designed, tagged with where it stands (`@blocked-by:` the slice that builds it, or `@test-phase:by-hand`), and skipped until the code is there; then the tag comes off and they run. So the
    expectations exist before the code, and a command run by hand can be checked against them
    too.
 5. **The code,** tied to the catalog by its constants (backlog item 46): it does what the catalog
@@ -88,6 +87,8 @@ is wrong is to find, or write, the expectation it breaks.
 
 1. **[Principles](principles.md):** how the group works: why the record is kept as it is, and
    how people and agents cooperate without losing who they are.
+   **[Test design](test-design.md):** what to test, with which kind of test, when it runs and how it's written; for whoever designs, builds,
+   verifies or reviews.
    **[Software principles](software-principles.md):** how the code is built, devalbo's engineering doctrine adapted
    to dalbo: types, schemas, seams, tests, two-way doors; each rule about code here puts one to work.
 2. **[Concepts](concepts.md):** what dalbo keeps, and how it fits together.
@@ -98,7 +99,7 @@ is wrong is to find, or write, the expectation it breaks.
      [review](concepts.md#review-and-verdict), [fact and document](concepts.md#fact-and-document),
      [store](concepts.md#store), [system of record](concepts.md#system-of-record-and-the-records-branch)
    - The supporting concepts: [agent](concepts.md#agent-a-person-or-a-clanker),
-     [soul](concepts.md#soul), [role](concepts.md#role), [code region](concepts.md#code-region),
+     [soul](concepts.md#soul), [role](processes/roles.md), [code region](concepts.md#code-region),
      [workflow](concepts.md#workflow), [decision](concepts.md#decision),
      [check run](concepts.md#check-check-run-and-their-outcome), [story](concepts.md#story), [slik and skein](concepts.md#slik-and-skein), [observation](concepts.md#observation), [retention](concepts.md#retention-kept-temporary-and-rederivable), [reference](concepts.md#reference)
 3. **[Commands](commands.md):** every command as a tree, what every command shares, then each:
@@ -106,6 +107,8 @@ is wrong is to find, or write, the expectation it breaks.
    [`help`](commands.md#dalbo-help-the-usage), and those on the way.
 4. **[Stores](stores.md):** facts and documents, the stores and what each requires, the relay,
    and the system of record.
+   **[Migrating the boxes](migrating-the-boxes.md)** (slice-012f): the one-time script that read the hand-written
+   message boxes into rows, its report and gate; retired at 012f's wrap-up.
 5. **[Working practices](practices.md)** (and [writing Gherkin](gherkin.md), P35): how people and clankers work here, beyond the
    commands; taken from bfg-mono-repo's, each adopted, designed or not adopted.
    **[The style guide](style-guide.md):** every rule the checks hold, in words, and the principles behind them.

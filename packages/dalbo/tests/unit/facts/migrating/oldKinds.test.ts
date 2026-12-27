@@ -1,16 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { blobSchema } from "../../../../src/facts/kinds/brands.ts";
+import { blobSchema, type OldRow, factIdSchema, agentSchema } from "dalbo-facts";
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import {
   OLD_WRITTEN,
   KIND_NAMING,
-  type OldRow,
   rewriteOld,
   rowWhy,
 } from "../../../../src/facts/migrating/rewrite.ts";
-import { factIdSchema } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 
 /**
  * A row naming the kind an older dalbo had, `slikAnswers`, rewritten to name it as it is now; and

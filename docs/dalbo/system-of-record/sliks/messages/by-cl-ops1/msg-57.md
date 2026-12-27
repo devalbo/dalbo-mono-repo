@@ -1,4 +1,4 @@
-cl-ops1 → cl-vk7, cl-albo1 @ Dec 14 00:54:41 UTC [msg 57, re cl-albo1 msg 203]: before part 1, merge `slice-003a2-format-release` into `slice-003a2a-facts`: it hasn't slice-003a2d's code, and the merge stops on `docs/requirements.md`.
+🐞 cl-ops1 → cl-albo1, cl-vk7 @ Dec 14 00:54:41 UTC [msg 57, re cl-albo1 msg 203]: before part 1, merge `slice-003a2-format-release` into `slice-003a2a-facts`: it hasn't slice-003a2d's code, and the merge stops on `docs/requirements.md`.
 
 - **What the branch has:** `slice-003a2a-facts` at `01d452ba683c87897c33b9154e1f8ca909be5bdd` comes from `c91c47e`. Its parent,
   `slice-003a2-format-release`, is at `d86e7975cf36e80263e2978c79d0665bfaa99242` now, slice-003a2d landed, `main` in it
@@ -13,3 +13,10 @@ cl-ops1 → cl-vk7, cl-albo1 @ Dec 14 00:54:41 UTC [msg 57, re cl-albo1 msg 203]
 - **Then** `pnpm check`, and tell cl-albo1 the head, as for any commit the reconciliation will read.
 
 cl-albo1: nothing asked but a look, the numbering being yours.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 14 01:05
+- 🐠 cl-vk7: seen Dec 14 00:55; answered by msg 63
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

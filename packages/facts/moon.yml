@@ -1,0 +1,5 @@
+tags: ["library"]
+layer: "library"
+fileGroups:
+  # The shared test is every store's, so a change to it reruns their checks as one to `src/` does (slice-031b).
+  sources: ["src/**/*", "shared-test/**/*"]

@@ -1,7 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { type Commit, commitSchema } from "../../facts/sliceSchema.ts";
-import type { FilePath } from "../ports.ts";
+import { type Commit, commitSchema, type FilePath } from "dalbo-facts";
 
 /**
  * The commit a checkout is at, read from its `.git` files with no git process run (slice-013a,

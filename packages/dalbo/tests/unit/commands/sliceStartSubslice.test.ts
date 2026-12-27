@@ -3,9 +3,9 @@ import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
-import { branchNameSchema, commitSchema } from "../../../src/facts/sliceSchema.ts";
+import { branchNameSchema, commitSchema } from "dalbo-facts";
 import { asked, DEVALBO, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
-import { sliceStartedOnBranchFact, stateSetFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedOnBranchFact, stateSetFact } from "dalbo-facts/shared-test";
 import { MAIN_HEAD, refused, start, starting } from "../../helpers/sliceStarting.ts";
 
 /** `slice start` on the fake, for a subslice: the branch it starts on (`sliceStarting.ts`). */

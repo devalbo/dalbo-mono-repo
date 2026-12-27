@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../../src/commands/sliceAdd.ts";
-import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
+import { FACT_TYPES } from "dalbo-facts";
 import { columnsOf, exportFacts } from "../../../../src/commands/store/export.ts";
 import { sha256Of } from "../../../../src/facts/export/manifest.ts";
 import { filesOf } from "../../../../src/facts/export/zip.ts";
-import { idOf } from "../../../helpers/idOf.ts";
+import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { cli } from "../../../helpers/cli.ts";
 import { path, seedBoth } from "../../../helpers/fakeContext.ts";
 import {
@@ -16,7 +16,6 @@ import {
   WRITE,
   workspace,
 } from "../../../helpers/sliceCommands.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 
 const ZIP = "/repo/packages/p/facts.zip";
 const text = (words: string | undefined) => new TextEncoder().encode(words);

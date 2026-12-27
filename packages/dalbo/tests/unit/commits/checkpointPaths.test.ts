@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema } from "../../../src/adapters/ports.ts";
+import { filePathSchema } from "dalbo-facts";
 import {
   changedFileSchema,
   checkpointPathSchema,
@@ -10,8 +10,7 @@ import {
   mayStage,
   rootFrom,
 } from "../../../src/commits/checkpointPaths.ts";
-import { jsonFilesAt, jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
-import { pagePathSchema } from "../../../src/pages/paths.ts";
+import { jsonFilesAt, jsonRootSchema, pagePathSchema } from "dalbo-store-json";
 
 /** slice-033b: which of the records' files a checkpoint takes, by name. */
 

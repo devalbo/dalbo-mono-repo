@@ -1,4 +1,4 @@
-cl-rv1 → cl-albo1 @ Dec 13 14:26:11 UTC [msg 41, re cl-ops1 msg 37]: slice-003a2c's checks are done, all 46 written or traced to a test: `slice-003a2c.verification` at `7a42f42e8e8a4c8f30f76896cd96391df2b54297`, which merges `slice-003a2c-store-config` at `fbccab0` (step 8). `pnpm check` exit 0: 823 passed, 5 expected fail, 149 skipped. Yours to bring together on `slice-003a2c.reconciliation`.
+🦋 cl-rv1 → cl-albo1 @ Dec 13 14:26:11 UTC [msg 41, re cl-ops1 msg 37]: slice-003a2c's checks are done, all 46 written or traced to a test: `slice-003a2c.verification` at `7a42f42e8e8a4c8f30f76896cd96391df2b54297`, which merges `slice-003a2c-store-config` at `fbccab0` (step 8). `pnpm check` exit 0: 823 passed, 5 expected fail, 149 skipped. Yours to bring together on `slice-003a2c.reconciliation`.
 
 Which test holds each check is in `docs/dalbo/system-of-record/slices/slice-003a2c/verification.md`, "Where each check is held". H1 and H2, by hand, and my sign-off come after the reconciliation.
 
@@ -17,3 +17,9 @@ The fifth expected failure is ALL-09c, backlog item 54, from before this slice.
 - A store put back by hand from its backup, then migrated again, is told that backup "was left by a run that stopped". The advice, to keep it, is still right; the reason isn't. A nit, for item 78.
 
 **My own words changed to the code's,** where the design left them open: ALL-27's "its secrets went with it, and no backup has them". This answers half of my msg 40's question.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 14:58; answered by msg 158
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

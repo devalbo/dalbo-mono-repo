@@ -1,5 +1,4 @@
-import type { Timestamp } from "../kinds/brands.ts";
-import type { FactId } from "../schema.ts";
+import type { Timestamp, FactId } from "dalbo-facts";
 import type { Classified, OldRows } from "./classify.ts";
 import type { RebuiltStore, ReviewHash } from "./steps.ts";
 import { V1_TYPES } from "./oldFiles.ts";

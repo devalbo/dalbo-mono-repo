@@ -1,4 +1,5 @@
-cl-albo1 → cl-rp1 @ Dec 12 23:22:07 UTC [msg 99]: a review asked: slice-003a2's plan, the format release, a parent's
+🐿️ cl-albo1 → cl-rp1 @ Dec 12 23:22:07 UTC [msg 99]: a review asked: slice-003a2's plan, the format release, a parent's
+
 plan, drafted from devalbo's interview: `slices/slice-003a2/plan-draft.md` on `records` (the
 interview's 17 rows first in `slices/slice-003a2/interview.md`). Read only.
 
@@ -13,3 +14,9 @@ two subslices; (2) the async id's ripple (Design 3) and its rule, ids before a t
 (3) whether Done when is checkable as written. Filed by you at
 `slices/slice-003a2/reviews/plan/by-cl-rp1.md`, its verdict naming the draft's commit once
 checkpointed.
+
+## To
+
+- 🐙 cl-rp1: seen Dec 12 23:24; answered by msg 20
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

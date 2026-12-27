@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema } from "../../../../src/adapters/ports.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
+import { filePathSchema, agentSchema, repoIdSchema } from "dalbo-facts";
 import { pollFor } from "../../../../src/poll/poll.ts";
 import { pendingFileOf, rowsWaiting } from "../../../../src/recording/pending.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { IN_REPO, READ } from "../../../helpers/sliceCommands.ts";
-import { rowsOf, tx, txWorld } from "../txWorld.ts";
+import { rowsOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `poll`'s marks (slice-012d, Design 7; POLL-03, a unit case): written once every part is shown,

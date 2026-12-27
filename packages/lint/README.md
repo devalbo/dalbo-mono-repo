@@ -1,0 +1,165 @@
+# dalbo-lint
+
+Checks of dalbo's own, copied from bfg-mono-repo's at `7ce6e0de0`, then fitted: **code-smells** (slice-023a), which the lint
+finds and a list judges, six over the whole repo, **doc-links** and **closed-sets-spelled-once** (slice-023e),
+**one-way-to-home** and **vitest-configs-by-preset** (slice-031h2), **config-by-convention** (slice-023f) and
+**brand-names** (slice-047c), and bfg's
+eleven lint plugins, which the dailies count and `pnpm check` doesn't run (slice-023d).
+
+It also has the one list of every checker of ours, and keeps what they count (slice-023h, below).
+
+**code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
+package's source and in its tests, and holds each count to its row in `code-smells.approved.json`, at the root. A count
+past its row fails, naming each site. One under its row fails too, till the row is lowered, so the list only goes down.
+Its exits: 0 as the list has it, 1 not, 2 when oxlint or git couldn't run.
+
+| Smells                                                                                | What each is                                                                               |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `unknown`, `any`, `loose-shape`, `untyped-argument`                                   | a type left open, or an object type written in place on a parameter                        |
+| `satisfies`, `cast`, `as-const`, `non-null`                                           | the compiler overridden, or nudged                                                         |
+| `ts-suppression`, `lint-disable`                                                      | a comment that lets an error by                                                            |
+| `mutable`                                                                             | a `@mutable` tag in source; in tests, a field or list with no `readonly`                   |
+| `let`, `hand-narrowing`, `default-export`                                             | a `let`; `typeof x === "object"` or `"key" in x`; a default export no tool asks for        |
+| `parent-import`, `deep-import`, `subfolder-import`, `folder-reach`, `stray-re-export` | an import out of its folder, which `#src/…` and `#tests/…` say instead; a hidden re-export |
+| `no-aaa`, `aaa-crowded`                                                               | a test with no Arrange, Act or Assert, or one with no blank line before it                 |
+| `near-file-cap`, `near-function-cap`                                                  | a file or function at 98% of its package's limit, or more                                  |
+
+A plain `string` or `number` is `naked-types`', in `packages/limits`.
+
+**The smells' list is never edited by hand, nor merged by hand:** merge `main` in, then run it again.
+
+```sh
+node packages/lint/bin/codeSmells.ts --today                                      # rows lowered, and those at none taken out
+node packages/lint/bin/codeSmells.ts --today --raise --approved-by "<their words>" # rows raised too, each with devalbo's words
+```
+
+`--today` by itself never raises a row: where one would rise it changes nothing, names it, and exits 1.
+
+**The dailies' part** (`node packages/lint/bin/codeSmellsDaily.ts [--since <commit>]`) prints one JSON object: where the
+smells stand, what each land on `main` since did to them, each row raised, and where a small change would help. Its
+`line` is the day's one line. What the code did and what a change to the rules did are told apart, never netted; a land
+that did both is flagged. It reads the lists as they were landed, from git, and runs no lint. **What it can't tell:** what
+moved inside a count that stayed the same, and which site it was.
+
+The rules are in `src/codeSmells/rules/`, one a smell, and are run by oxlint through `src/codeSmells/oxlint.json` and
+`bin/smellsPlugin.ts`, where alone a rule's reads touch the disk. Everything else that's read, git, files and what oxlint
+prints, comes through `bin/` too, so the unit tests need none of it. `src/immutable/` is bfg's plugin on writing in place,
+whose `readonly` rule `mutable` runs in tests.
+
+## Over the whole repo
+
+**doc-links** (`node packages/lint/bin/docLinks.ts [<root>]`, `pnpm check`'s `doc-links` task) fails where a link in one of
+`main`'s docs goes to a file, a folder or a heading that isn't there, by [linkinator](https://github.com/JustinBeckwith/linkinator).
+A file has to be on git's list too, by its name's own case, since a Mac's disk takes `readme.md` for `README.md` and GitHub doesn't.
+It reads nothing on the web. It leaves out the archive, the plans, `main`'s old copy of the system of record, and `tests/` and
+`fixtures/`, each with why in `LEFT_OUT`. It's never cached, since moving a file breaks the links to it, and takes under 2
+seconds. A run that read no links, or not every doc, fails as not judged.
+
+**closed-sets-spelled-once** (`node packages/lint/bin/closedSetsOnce.ts [<root>]`, `pnpm check`'s
+`closed-sets-spelled-once` task) fails where a closed set, two or more words
+or numbers in a union, a `z.enum`, a `z.literal`, a `z.union` of those or a list, is written out in full twice in the packages' `src/`, naming every place. Keep
+one and take the others from it. Two sets that only happen to match are told apart by a comment above one:
+`distinct set: <why>`. It found 18 the day it came in, and all were cleared before it joined the check (slice-023e1).
+
+**one-way-to-home** (`node packages/lint/bin/homeFolder.ts [<root>]`; slice-031h2) fails where any code outside
+`packages/shared-dalbo-folder`, a test's or a config's too, asks Node for the home folder (`homedir`) or writes a path with
+`.dalbo` as a part of it. That package is the one way there, so nothing else can keep an account of who has which workers.
+A path put together from pieces isn't seen, so that's for review.
+
+**vitest-configs-by-preset** (`node packages/lint/bin/vitestConfigs.ts [<root>]`; slice-031h2) fails where the root's
+`vitest.config.ts`, or a package's `vitest*.config.*`, isn't made by one of `dalbo-vitest-preset`'s functions that ask for
+workers: `packageConfig` and its kin, `everyPackageConfig`, or `withWorkers` round settings of its own. Vitest's
+`mergeConfig` round one of those is let by.
+
+**config-by-convention** (`node packages/lint/bin/configConventions.ts [<root>]`, `pnpm check`'s `config-by-convention` task)
+fails where a package is set up otherwise than the rest, and nobody has said why. It works in any pnpm workspace: what's one
+repo's own is in its `config-conventions.json`, whose shape is `src/convention/conventions.contract.ts`.
+
+| It refuses                                                                                                                                | By                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| a `tsconfig*.json` that sets otherwise what the shared file it extends sets, turns one of `strict`'s flags off, or extends something else | `tsconfigs`                              |
+| a `tsconfig.json` whose `include` isn't every package's, or that has `exclude` or `files`                                                 | `include`, or null where they may differ |
+| a package without a task every package has, or that runs a shared one by another line                                                     | `sharedTasks`, each in `every` or `some` |
+| a folder of tests in a package with no task that runs it, and a test by an ending no run reads                                            | `tests`, `testFilesEnd`                  |
+| a package left out, by `notJudged`, or a task listed, that isn't there                                                                    | the file itself                          |
+
+A package left out by `notJudged` has why, and the words that approve it, as a row of the list does.
+
+Each of the first three can be let by, by a row of `config-conventions.approved.json` with why and the words that
+approve it. A row nothing needs any more is refused, so the list only goes down; `--today` takes such rows out, and
+`--today --approved-by "<their words>"` makes the first list of a repo that has none. Its exits: 0 as it should be, 1 not, 2
+when git or moon couldn't be asked.
+
+- **With no `config-conventions.json`** packages are held to the `tsconfig.base.json` at the root, and the run says that tasks and
+  tests weren't judged.
+- **What each package runs is moon's to say,** by `moon query projects`: it runs none of them. Another runner is one more
+  `TaskRunner`, held to the cases in `tests/unit/convention/taskRunners.test.ts`. A repo whose tasks are listed and that has
+  no runner it reads is a stop.
+- **Whatever changes whether a failure counts is in the line compared:** moon's `allowFailure`, `expectFailure`, `retryCount` and
+  `runInCI`, and what the task sets in its environment. **Its `envFile` and `runFromWorkspaceRoot` aren't,** though either changes how
+  it runs: a review sees those.
+- **What it can't see:** a task's inputs, which rightly differ, so one cut short could let an old pass stand; and an option no
+  shared file sets, but `strict`'s own flags.
+
+**brand-names** (`node packages/lint/bin/brandNames.ts [<root>]`, `pnpm check`'s `brand-names` task) fails where a brand's
+name is given to `defaultBranded` in two files of `packages/`, naming each place: two such files can't be loaded together, and nothing says
+so till something loads both. A name is written out where it's given, so one that's a variable is refused too: a helper gives the schema, and
+its callers write `defaultBranded("SliceName", textUpTo(500)).schema()`. **Two files is the line:** twice in one fails as it loads. `branded` and
+`familyBranded` register nothing they'd clash with, and aren't looked at. A file that can't be read as TypeScript stops it (slice-047c).
+
+## What every checker counted, kept
+
+**Each checker of ours takes `--json`** (slice-023h) and prints what it counted in one shape, `checkResultSchema` in
+`packages/brands`: what, where, how many, and whether its approved list has to have a row for it. The exit is what it is without;
+2, with nothing on stdout, where it couldn't look. `src/checkers/checkers.ts` is the one list of them, by command, with those checks that run
+a program of ours and count nothing, each with why. **A new checker goes in it,** or a test here fails; and each is run over one small
+repo that has something for it to find (`tests/integration/checkers.test.ts`), so one that prints another shape fails too.
+
+```sh
+pnpm counts:keep <folder>                                # each checker's counts at this commit, as <folder>/<commit>/<checker>.json
+pnpm counts:trend <folder>                               # each count over the commits kept, what rose last first
+pnpm counts:trend <folder> --between <commit> <commit>   # what moved, and in which file or folder
+```
+
+- **`counts:keep`** runs them all at once, and writes when the last has ended. One kept already at that commit is left as it is. It exits 1, naming
+  which and why, and keeps the rest, where one couldn't look, read what isn't committed, or passed though its counts and its approved list
+  disagree (`src/counts/approved.ts` has how each list's rows are read). Name a folder outside the repo: one written in it is a file
+  that isn't committed, to a checker run after.
+- **`counts:trend`** exits 2, naming the file, where a kept one isn't of its shape, or for a commit with nothing kept. A checker that wasn't run at
+  a commit is `not counted`, never none; and where its tool's version changed, it says so. The commits are in the order they were counted.
+- What each does is in `tests/features/counts-trend.feature`, run on the real commands.
+
+## bfg's plugins, for the dailies
+
+`oxlint.dailies.config.ts` turns these on, all at warn, and `pnpm lint-dailies` counts them by folder with the rest. Each is in
+`src/plugins/`, but `immutable`, in `src/immutable/`. A rule that's added goes on the dailies' list too
+(`packages/vitest-preset/src/daily/lintCounts/dailyRules.ts`), or a test fails.
+
+| Plugin         | What its rules count                                                                                                                                                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `boundaries`   | a relative path out of a package; a test taking by a path into `src/` what the package's entry exports; a file of `tests/` that only passes names on                                                                                                  |
+| `closed-sets`  | a plain string or number in a schema, or under a name that's always a closed set, a place or a count; a pattern that only lists words; a `Set` of words with no type; a tag read by `Reflect.get`; `as const` with no why; zod's `.brand()` used bare |
+| `comments`     | a time typed as a plain number; a docblock saying what `null` or `undefined` means; a docblock between two imports                                                                                                                                    |
+| `flow`         | an `await` inside an expression, or mixed with a choice; calls four deep                                                                                                                                                                              |
+| `immutable`    | `Object.assign` onto what's there; a field or list that isn't `readonly`; `z.infer` in place of `Inferred`                                                                                                                                            |
+| `named-shapes` | a return type written in place                                                                                                                                                                                                                        |
+| `naming`       | a function whose name starts with a capital, and isn't a component                                                                                                                                                                                    |
+| `parameters`   | a parameter with a default                                                                                                                                                                                                                            |
+| `processes`    | `node:child_process` anywhere but a `bin/`, dalbo's adapter for Node and the hold on a test's programs                                                                                                                                                |
+| `site-paths`   | a site's URL written as a root path; dalbo has no site, so it finds none                                                                                                                                                                              |
+| `unwritable`   | `no-throw`: a throw that's a refusal; `throw-fails-loudly`: each that says the world outside failed, a count and never an offence                                                                                                                     |
+
+**A throw says why it's there, in the comment right above it,** and only two kinds pass `no-throw`:
+
+```ts
+// can't happen: the schema refuses it before this
+throw new Error("no such kind");
+// fails loudly: the disk is full
+throw new Error(`couldn't write ${file}`);
+```
+
+What a `catch` caught may be thrown on as it is. A class of its own is counted whatever is above it, since it's named to be
+caught, but for those under `loud` in the rule's options (`ownPlugins.ts`, beside the list), which only devalbo adds to: `StoreLocked`.
+
+**`boundaries` reads the package's files,** so it's loaded from `bin/boundariesPlugin.ts`, which hands it the disk. **What it
+can't tell:** an import by `#src/…` isn't a relative path, so none is counted.

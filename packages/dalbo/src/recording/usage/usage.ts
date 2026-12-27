@@ -1,18 +1,22 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { Context, FilePath } from "../../adapters/ports.ts";
+import type { Context } from "../../adapters/ports.ts";
+import {
+  type FilePath,
+  factId,
+  type CommandName,
+  type DurationMs,
+  type MeasureValue,
+  measureValueSchema,
+  type Timestamp,
+  timestampSchema,
+  type DalboFacts,
+  type StoredOf,
+  type Agent,
+} from "dalbo-facts";
 import { ofRepo } from "../../commands/factRows.ts";
 import { type CommandResult, succeeded } from "../../commands/result.ts";
 import { type ReadArgs, withStore } from "../../commands/storeAccess.ts";
-import { factId } from "../../facts/factId.ts";
-import {
-  type CommandName,
-  type DurationMs,
-  type Timestamp,
-  timestampSchema,
-} from "../../facts/kinds/brands.ts";
-import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
 import { pendingFileOf, runsWaiting } from "../pending.ts";
 import type { PendingRow } from "./pendingLines.ts";
 import { type Column, tableOf } from "./table.ts";
@@ -53,19 +57,18 @@ export type Counted = CommandName | typeof GIT | null;
 export interface UsageLine {
   /** None for words dalbo couldn't read as a command (chosen 5 and 6). */
   readonly command: Counted;
-  readonly runs: number;
-  readonly done: number;
-  readonly refused: number;
-  readonly failed: number;
+  readonly runs: MeasureValue;
+  readonly done: MeasureValue;
+  readonly refused: MeasureValue;
+  readonly failed: MeasureValue;
   readonly median: DurationMs;
   readonly longest: DurationMs;
 }
 
+type RowPending = Pick<PendingRow, "fact" | "author">;
+
 /** A pending row as the store would list it: its id worked out as a write gives it. */
-const storedOf = async ({
-  fact,
-  author,
-}: Pick<PendingRow, "fact" | "author">): Promise<RanStored> => {
+const storedOf = async ({ fact, author }: RowPending): Promise<RanStored> => {
   const { type, ...fields } = fact;
   return { ...fields, id: await factId({ type, ...fields }, author), author };
 };
@@ -76,7 +79,7 @@ const storedOf = async ({
  */
 export const withPending = async (
   stored: readonly RanStored[],
-  pending: readonly Pick<PendingRow, "fact" | "author">[],
+  pending: readonly RowPending[],
 ): Promise<readonly RanStored[]> => {
   const waiting = await Promise.all(pending.map((row) => storedOf(row)));
   const byId = new Map<RanStored["id"], RanStored>();
@@ -123,10 +126,10 @@ const countedOf = (row: RanStored): Counted =>
 /** A line, from its runs. */
 const lineOf = (command: Counted, runs: Runs): UsageLine => {
   const count = (outcome: RanStored["commandOutcome"]) =>
-    runs.filter((run) => run.commandOutcome === outcome).length;
+    measureValueSchema.parse(runs.filter((run) => run.commandOutcome === outcome).length);
   return {
     command,
-    runs: runs.length,
+    runs: measureValueSchema.parse(runs.length),
     done: count("done"),
     refused: count("refused"),
     failed: count("failed"),
@@ -136,7 +139,7 @@ const lineOf = (command: Counted, runs: Runs): UsageLine => {
 };
 
 /** Commands by name, git's among them, words dalbo couldn't read as one after them all. */
-export const byCommand = (a: Counted, b: Counted): number => {
+export const byCommand = (a: Counted, b: Counted): ReturnType<Intl.Collator["compare"]> => {
   if (a === null || b === null) return Number(a === null) - Number(b === null);
   return a.localeCompare(b);
 };
@@ -156,13 +159,19 @@ export const usageOf = (rows: readonly RanStored[], asked: UsageAsked): readonly
 /** What a line with no command is called in the table. */
 const UNREAD = "(not a command)";
 
-const counted = (head: string, cell: (line: UsageLine) => number): Column<UsageLine> => ({
+const counted = (
+  head: Column<UsageLine>["head"],
+  cell: (line: UsageLine) => MeasureValue,
+): Column<UsageLine> => ({
   head,
   cell: (line) => cell(line).toString(),
   flush: "right",
 });
 
-const timed = (head: string, cell: (line: UsageLine) => DurationMs): Column<UsageLine> => ({
+const timed = (
+  head: Column<UsageLine>["head"],
+  cell: (line: UsageLine) => DurationMs,
+): Column<UsageLine> => ({
   head,
   cell: (line) => `${cell(line).toString()} ms`,
   flush: "right",

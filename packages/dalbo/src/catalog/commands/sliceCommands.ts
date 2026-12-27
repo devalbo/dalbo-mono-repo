@@ -159,6 +159,10 @@ export const SLICE_COMMANDS = [
         needed: false,
       },
       {
+        option: "in",
+        needed: false,
+      },
+      {
         option: "author",
         needed: false,
       },
@@ -175,7 +179,7 @@ export const SLICE_COMMANDS = [
         needed: false,
       },
     ],
-    writes: ["the repo's stores"],
+    writes: ["the repo's stores", "with --in: a folder, a branch and its first commit"],
     concept: "Slice",
     contract: "slice-start.feature",
   },

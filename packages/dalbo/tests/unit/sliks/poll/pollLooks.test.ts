@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { KINDS } from "../../../../src/facts/kinds/all.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { KINDS, agentSchema } from "dalbo-facts";
 import { POLL_LOOKS } from "../../../../src/poll/pollWords.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
-import { rowsOf, rx, tx, txWorld } from "../txWorld.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
+import { rowsOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `poll` as a look (slice-012d, Design 6 and answer 29): its runs move `receipts`' and `--changed`'s

@@ -1,0 +1,89 @@
+import { globSync, readFileSync } from "node:fs";
+import { dirname, join, matchesGlob } from "node:path";
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+
+/**
+ * DAILY-04b (slice-031e): no task `pnpm check` runs reaches a stress case. Each Vitest config a task of it names is
+ * loaded, and asked whether it would take a file in `features/stress/`.
+ */
+
+const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
+const CASE = join(ROOT, "docs", "dalbo", "features", "stress", "planted.feature");
+const ORDINARY = join(ROOT, "docs", "dalbo", "features", "slices.feature");
+
+const globsSchema = z.object({
+  include: z.array(z.string()).optional(),
+  exclude: z.array(z.string()).optional(),
+});
+const configSchema = z.object({
+  default: z.object({
+    test: globsSchema.extend({
+      projects: z.array(z.object({ test: globsSchema })).optional(),
+    }),
+  }),
+});
+
+const textOf = (file: string) => readFileSync(join(ROOT, file), "utf8");
+/** The tasks `pnpm check` names, from the root's package.json. */
+const CHECKED = new Set(
+  [
+    ...(
+      /"check": "moon run (?<tasks>[^"]*)"/u.exec(textOf("package.json"))?.groups?.["tasks"] ?? ""
+    ).matchAll(/:(?<name>[\w-]+)/gu),
+  ].map(({ groups }) => groups?.["name"] ?? ""),
+);
+
+/** Each task in a file that runs Vitest and `pnpm check` runs, by the config it names. */
+const configsIn = (text: string): readonly string[] =>
+  (text.split(/^tasks:$/mu)[1] ?? "")
+    .split(/^ {2}(?=[\w-]+:$)/mu)
+    .filter(
+      (body) => CHECKED.has(body.slice(0, body.indexOf(":"))) && /command: "vitest"/u.test(body),
+    )
+    .map(
+      (body) =>
+        /"--config", "(?<config>[^"]+)"/u.exec(body)?.groups?.["config"] ?? "vitest.config.ts",
+    );
+
+const TASK_FILES = globSync([".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT });
+const NAMED = new Set(TASK_FILES.flatMap((file) => configsIn(textOf(file))));
+const CONFIGS = globSync("packages/*/vitest*.config.ts", { cwd: ROOT }).filter((file) =>
+  NAMED.has(file.split(/[\\/]/u).at(-1) ?? ""),
+);
+
+/** Whether a config takes a file: one of its own, or its projects', `include` and no `exclude` does. */
+const takes = (config: z.output<typeof configSchema>, folder: string, file: string): boolean => {
+  const { projects, ...own } = config.default.test;
+  const matches = (globs: readonly string[] = []) =>
+    globs.some((glob) => matchesGlob(file, join(folder, glob)));
+  return (projects?.map(({ test }) => test) ?? [own]).some(
+    ({ include, exclude }) => matches(include) && !matches(exclude),
+  );
+};
+const taking = async (file: string): Promise<readonly string[]> => {
+  const loaded = await Promise.all(
+    CONFIGS.map(async (config) => {
+      const module: unknown = await import(join(ROOT, config));
+      return { config, read: configSchema.parse(module) };
+    }),
+  );
+  return loaded.flatMap(({ config, read }) =>
+    takes(read, join(ROOT, dirname(config)), file) ? [config] : [],
+  );
+};
+
+describe("a stress case", () => {
+  it("is taken by no config of pnpm check's, which take the other features", async () => {
+    expect(await taking(ORDINARY)).toEqual([
+      join("packages", "dalbo", "vitest.scenarios.config.ts"),
+    ]);
+    expect(await taking(CASE)).toEqual([]);
+  });
+
+  it("is run by no task of pnpm check's", () => {
+    expect(CHECKED).toContain("scenarios");
+    expect([...CHECKED].filter((name) => name.startsWith("stress"))).toEqual([]);
+    expect([...NAMED].filter((name) => name.includes("stress"))).toEqual([]);
+  });
+});

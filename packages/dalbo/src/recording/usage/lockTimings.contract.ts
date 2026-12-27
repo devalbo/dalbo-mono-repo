@@ -1,25 +1,33 @@
-import { z } from "zod";
-import type { Inferred } from "dalbo-brands";
-import type { Context, FilePath } from "../../adapters/ports.ts";
-import type { CommandResult } from "../../commands/result.ts";
-import type { ReadArgs } from "../../commands/storeAccess.ts";
-import type { Clock, LockHold, LockPort } from "../../facts/json/lockHeld.ts";
 import {
+  type HeldLock,
+  type LockTimes,
+  type LockTiming,
+  type FilePath,
+  type LockHold,
   type DurationMs,
   measureNameSchema,
   type MeasureValue,
   measureValueSchema,
-} from "../../facts/kinds/brands.ts";
-import { measureUnitSchema } from "../../facts/kinds/lists.ts";
-import type { LockWait, LockWaitMs } from "../../facts/lockWait.ts";
+  measureUnitSchema,
+  type LockWait,
+  type OldRow,
+  type DalboFacts,
+  type FactOf,
+  type StoredOf,
+  agentSchema,
+  type Agent,
+  heldStoreSchema,
+  type StoreFolder,
+} from "dalbo-facts";
+import { z } from "zod";
+import type { Inferred } from "dalbo-brands";
+import type { Context } from "../../adapters/ports.ts";
+import type { CommandResult } from "../../commands/result.ts";
+import type { ReadArgs } from "../../commands/storeAccess.ts";
 import type { ListRead } from "../../facts/layout/migrations.ts";
 import type { OldRows } from "../../facts/migrating/classify.ts";
-import type { OldRow } from "../../facts/migrating/rewrite.ts";
-import type { DalboFacts, FactOf, FactSchemas, StoredOf } from "../../facts/schema.ts";
-import { agentSchema, type Agent } from "../../facts/sliceSchema.ts";
-import type { SqliteFile, SqliteSchema, SqliteStore } from "../../facts/sqliteStore.ts";
-import type { FactsGiven, HeldLock, JsonPortsGiven } from "../../facts/storeHolding.contract.ts";
-import { heldStoreSchema, type StoreFolder } from "../../facts/storeWhere.ts";
+import type { SqliteFile } from "dalbo-store-sqlite";
+import type { FactsGiven } from "../../facts/storeHolding.contract.ts";
 import type { Counted, RanStored, UsageAsked } from "./usage.ts";
 
 /**
@@ -43,22 +51,6 @@ export const LOCK_MEASURES = {
   HeldLock,
   Readonly<Record<"waited" | "longestHold" | "refused", string>>
 >;
-
-/** Told each wait and each hold as it ends; asked for nothing, so whatever takes a lock can't be slowed by it. */
-export interface LockTimes {
-  /** A wait ended, the lock taken or refused: 0 for one that was free. */
-  readonly waited: (lock: HeldLock, ms: DurationMs) => void;
-  /** A hold let go, however its body ended. */
-  readonly held: (lock: HeldLock, ms: DurationMs) => void;
-  /** The lock not had within its wait, told after that wait, as `StoreLocked` is made: which lock is known, never guessed. */
-  readonly refused: (lock: HeldLock) => void;
-}
-
-/** What times a lock: given together to whatever waits for one. The clock never goes back, so no time is below 0. */
-export interface LockTiming {
-  readonly clock: Clock;
-  readonly times: LockTimes;
-}
 
 /** One of a run's six numbers, before it's a row: a time in `ms`, or refusals, a `count`. */
 export const lockMeasureSchema = z.strictObject({
@@ -84,47 +76,17 @@ export interface FactsTimed extends FactsGiven {
 }
 
 /** slice-033's, each given a `LockTiming`: in place of the clock where it had one, last where it had none. */
-export type HoldLockTimed = <R>(
-  port: LockPort,
-  timing: LockTiming,
-  folder: StoreFolder,
-  body: (hold: LockHold) => Promise<R>,
-  lockWait: LockWait,
-) => Promise<R>;
 export type HoldingFolderLockTimed = <R>(
   folder: StoreFolder,
   body: (hold: LockHold) => Promise<R>,
   lockWait: LockWait,
   timing: LockTiming,
 ) => Promise<R>;
-export type OpenSqliteStoreTimed = <S extends FactSchemas<S>>(
-  schema: SqliteSchema<S>,
-  file: SqliteFile,
-  author: Agent | null,
-  lockWait: LockWait,
-  timing: LockTiming,
-) => Omit<SqliteStore<S>, "close"> & AsyncDisposable;
-export type MakeSqliteStoreTimed = <S extends FactSchemas<S>>(
-  schema: SqliteSchema<S>,
-  file: SqliteFile,
-  lockWait: LockWait,
-  timing: LockTiming,
-) => void;
-export type HoldingSqliteTimed = <R>(
-  file: SqliteFile,
-  waitMs: LockWaitMs,
-  body: () => R,
-  timing: LockTiming,
-) => R;
 export type ReadMigrationsTimed = (
   file: SqliteFile,
   lockWait: LockWait,
   timing: LockTiming,
 ) => Promise<ListRead>;
-export interface JsonPortsTimed extends Omit<JsonPortsGiven, "clock"> {
-  readonly timing: LockTiming;
-}
-
 /** What reads an older store, for `facts migrate`. */
 export type ReadOldSqliteTimed = (
   file: SqliteFile,

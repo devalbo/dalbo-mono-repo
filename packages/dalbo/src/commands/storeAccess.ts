@@ -1,26 +1,19 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
-import type { StoreChoice } from "../adapters/folderPorts.ts";
-import type { Context, FilePath } from "../adapters/ports.ts";
-import type { JudgedStore } from "../facts/layout/version.ts";
-import { StoreParityError } from "../facts/parity/gaps.ts";
-import { DALBO_RELAY, type RelayAddress } from "../facts/relayAddress.ts";
-import type { DalboFacts, FactOf } from "../facts/schema.ts";
-import type { Agent, Repo } from "../facts/sliceSchema.ts";
-import type { FactStore, Written } from "../facts/store.ts";
-import { findRoot, repoOf } from "./repoRoot.ts";
-import { type CommandResult, failed, succeeded } from "./result.ts";
-import { asMeOf, authorOf } from "./storeChoice.ts";
-import { StoreUnreadable } from "../facts/json/jsonRead.ts";
-import type { LockHold } from "../facts/json/lockHeld.ts";
-import { StoreLocked } from "../facts/json/storeLocked.ts";
-import { closedAfter, refusedBy, slowOrFlags } from "./store/refusals.ts";
-import { closesSaid } from "../facts/parity/bodyError.ts";
-import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
-import { logUnreadable } from "./store/refusals.ts";
-import { parityRefusal, refusalOf } from "./storeRefusals.ts";
+import type { StoreChoice } from "#src/adapters/folderPorts.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
+  type FilePath,
+  DALBO_RELAY,
+  type RelayAddress,
+  type DalboFacts,
+  type FactOf,
+  type Agent,
+  type Repo,
+  type FactStore,
+  type Written,
+  type LockHold,
   type HeldStore,
   type RepoId,
   type StoreFolder,
@@ -30,7 +23,29 @@ import {
   sharedBaseOf,
   storeFolderSchema,
   storeWhereSchema,
-} from "../facts/storeWhere.ts";
+  type RelayPort,
+} from "dalbo-facts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { findRoot, repoOf } from "./repoRoot.ts";
+import { type CommandResult, failed, succeeded } from "./result.ts";
+import { asMeOf, authorOf } from "./storeChoice.ts";
+import { StoreUnreadable } from "dalbo-store-json";
+import { isForEveryCommand } from "dalbo-store-sqlite";
+import {
+  closedAfter,
+  refusedBy,
+  slowOrConfig,
+  logUnreadable,
+} from "#src/commands/store/refusals.ts";
+import { closesSaid } from "#src/facts/parity/bodyError.ts";
+import {
+  type JudgedWhere,
+  judgedFor,
+  stillCurrentBy,
+  StoreMovedOn,
+} from "#src/commands/store/judged.ts";
+import { parityRefusal, refusalOf } from "./storeRefusals.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which
@@ -89,7 +104,7 @@ export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreW
 export const NO_REPO_ID = repoIdSchema.parse("000000000000");
 
 /** The workspace at or above `from`, or why there's none. */
-const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FilePath>> => {
+export const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FilePath>> => {
   const root = await findRoot(ctx, from);
   return root === null
     ? failed(
@@ -114,8 +129,11 @@ export interface Writer {
   readonly holds: readonly HeldStore[];
 }
 
+/** What of a writer says which stores its rows go into. */
+export type WriterStores = Pick<Writer, "kind" | "holds">;
+
 /** Where a command runs and as whom: its writer, its store folder, and its relay. */
-export interface Place extends Omit<Writer, "holds" | "kind"> {
+export interface Place extends Omit<Writer, keyof WriterStores> {
   readonly folder: StoreFolder;
   readonly relay: RelayAddress;
 }
@@ -227,7 +245,7 @@ export const withOpened = async <S extends AsyncDisposable, T>(
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreParityError) return parityRefusal(error, writer);
       if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
-      return slowOrFlags(error);
+      return slowOrConfig(error);
     });
   }
 };
@@ -243,7 +261,7 @@ export const writeTo = async (
   } catch (error) {
     // A log's line gone bad is refused as every command reading the store is (`withStore`), and a
     // lock held past its wait as every command is (`runRecorded`).
-    if (error instanceof StoreUnreadable || error instanceof StoreLocked) throw error;
+    if (error instanceof StoreUnreadable || isForEveryCommand(error)) throw error;
     return refusalOf(error, asMe);
   }
 };
@@ -255,9 +273,9 @@ export const writeTo = async (
 export const serveRelay = async (
   ctx: Context,
   from: FilePath,
-  port: number,
+  port: RelayPort,
   started: (address: RelayAddress) => void,
-): Promise<CommandResult<{ readonly port: number }>> => {
+): Promise<CommandResult<{ readonly port: RelayPort }>> => {
   const root = await rootOf(ctx, from);
   if (!root.success) {
     return root;

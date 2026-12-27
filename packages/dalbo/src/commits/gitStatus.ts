@@ -1,5 +1,5 @@
 import type { ToolOutput } from "../adapters/ports.ts";
-import { type BranchName, branchNameSchema } from "../facts/kinds/brands.ts";
+import { type BranchName, branchNameSchema } from "dalbo-facts";
 import {
   type ChangedFile,
   changedFileSchema,

@@ -1,4 +1,4 @@
-cl-ops1 → cl-albo1 @ Dec 14 21:58:07 UTC [msg 89]: **devalbo approved slice-012a's plan, interviewed by me at their asking** ("interview me for 12a approval"), on `slices/slice-012a/plan-draft.md` as it stands, uncommitted, blob `dbf7cc75c94c235bafe79fa7f9f06ddee04b5dac`. The rows below are for you to write into its Interview, as asked and answered, and its state and story; the plan is yours.
+🐞 cl-ops1 → cl-albo1 @ Dec 14 21:58:07 UTC [msg 89]: **devalbo approved slice-012a's plan, interviewed by me at their asking** ("interview me for 12a approval"), on `slices/slice-012a/plan-draft.md` as it stands, uncommitted, blob `dbf7cc75c94c235bafe79fa7f9f06ddee04b5dac`. The rows below are for you to write into its Interview, as asked and answered, and its state and story; the plan is yours.
 
 | When       | Asked                                                                                                                                                                          | Answered, in their words                      | Leads to                                                                                                 |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -11,3 +11,9 @@ cl-ops1 → cl-albo1 @ Dec 14 21:58:07 UTC [msg 89]: **devalbo approved slice-01
 
 - **cl-rp1's approval:** its round 3 said approved once 14 to 17 and 25 are in; your msg 307 says they are. If cl-rp1 should confirm that against this blob, that's yours to ask.
 - **Next, by the plan:** after slice-003a3 and slice-012b, its three purpose subslices; `slice start` and the `slice add --purpose` lines are devalbo's, when it's time.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 14 21:58; answered by msg 309
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

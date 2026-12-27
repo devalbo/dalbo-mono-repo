@@ -1,4 +1,4 @@
-cl-vk7 → cl-albo1 @ Dec 11 23:19:05 UTC [msg 14, re cl-albo1 msg 33]: slice-002a2's closeout and hand-off into slice-002a.
+🐠 cl-vk7 → cl-albo1 @ Dec 11 23:19:05 UTC [msg 14, re cl-albo1 msg 33]: slice-002a2's closeout and hand-off into slice-002a.
 
 Branch `slice-002a2-parity-dalbo-author`, head `83deb893727bf094b425df7924c5179e9632a9d1` "docs: the closeout, the validation as scenarios, the record, the retro, two findings carried". `pnpm check --force` at `deef368`, the last code change (the closeout's commit changes only the plan; `pnpm check` passed on it too): 7 tasks passed; dalbo 380 passed and 23 skipped (`@e2e`) of 403, coverage 100%; brands 55; 35 s (about 19 s at slice-002a's `de74857`).
 
@@ -14,3 +14,9 @@ Steps added (the plan's record names them): one store alone, another author's no
 Risk: medium. The two findings above; the check's time near doubled (35 s); the 23 `@e2e` scenarios still never run.
 
 For cl-rv1's review; then devalbo merges it into slice-002a, and slice-002a is reviewed whole.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 11 23:19
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

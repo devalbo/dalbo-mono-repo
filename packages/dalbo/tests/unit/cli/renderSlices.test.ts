@@ -1,22 +1,22 @@
-import { noteFreeTextSchema, timestampSchema } from "../../../src/facts/kinds/brands.ts";
-import { shownWords } from "dalbo-brands";
-import { describe, expect, it } from "vitest";
-import { formatMessage } from "@optique/core/message";
-import type { Paint, Say } from "../../../src/adapters/ports.ts";
-import { renderSigned, renderSlices } from "../../../src/cli/renderSlices.ts";
-import type { SliceView } from "../../../src/commands/sliceView.ts";
 import {
+  noteFreeTextSchema,
+  timestampSchema,
   blobSchema,
   branchNameSchema,
   commitSchema,
   planPathSchema,
   sliceIdSchema,
   sliceNameSchema,
-} from "../../../src/facts/sliceSchema.ts";
-import { idOf } from "../../helpers/idOf.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
-import type { HeldStore } from "../../../src/facts/storeWhere.ts";
-import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
+import { shownWords } from "dalbo-brands";
+import { describe, expect, it } from "vitest";
+import { formatMessage } from "@optique/core/message";
+import type { Paint, Say } from "../../../src/adapters/ports.ts";
+import { renderSigned, renderSlices } from "../../../src/cli/renderSlices.ts";
+import type { SliceView } from "../../../src/commands/sliceView.ts";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 const fact = sliceAddedFact();
 /** Words as they are, as on a pipe; and marked with their style, to see what's styled how. */
@@ -66,6 +66,7 @@ describe("renderSlices", () => {
       owner: null,
       note: null,
       at: timestampSchema.parse("2026-12-05T23:00:00.000Z"),
+      added: null,
     } as const;
     expect(renderSlices([view], PLAIN, SAY)).toBe("slice-005  building  -  (not added)");
   });
@@ -92,6 +93,7 @@ const view = (branch: SliceView["branch"], started = true): SliceView => ({
   owner: null,
   note: null,
   at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
+  added: null,
 });
 
 describe("renderSlices: a started slice's branch", () => {

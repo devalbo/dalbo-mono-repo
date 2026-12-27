@@ -7,7 +7,7 @@ import { PASSED, refuse } from "../../cli/args.ts";
 import { author, relay, writeOf } from "../../cli/sliceCli.ts";
 import { type CommandError, succeeded } from "../../commands/result.ts";
 import { withStore } from "../../commands/storeAccess.ts";
-import { agentSchema } from "../../facts/sliceSchema.ts";
+import { agentSchema } from "dalbo-facts";
 import type { MessagePage } from "../../pages/sliks.ts";
 import { timeSaid } from "../../pages/templates/sliks.ts";
 import { recorded } from "../../recording/recorded.ts";

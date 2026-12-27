@@ -5,15 +5,16 @@ import {
   keepTimings,
   stepNameSchema,
   stopwatch,
+  type Timing,
   timingsFileOf,
   timingsSchema,
 } from "../../src/index.ts";
-import { tempFolder } from "../../src/tempFolders.ts";
+import { tempFolder } from "../../src/inTests/tempFolders.ts";
 
 /** The measuring helper (src/timings.ts; slice-022a, Designs 1 and 4). */
 
 /** A clock that moves by the steps it's given, one a call. */
-const clockOf = (...readings: readonly number[]) => {
+const clockOf = (...readings: ReadonlyArray<Timing["ms"]>) => {
   let at = 0;
   return () => readings[at++] ?? 0;
 };
