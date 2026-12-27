@@ -100,7 +100,7 @@ The words are [stages.contract.ts](stages.contract.ts).
 
 By cl-vk7, 2026-12-27 (UTC):
 
-- **All cached:** 2.7, 2.6 and 2.4 s before, on slice-047a's branch; not timed yet, after.
+- **All cached:** 2.7, 2.6 and 2.4 s before, on slice-047a's branch; 3.3, 3.3 and 3.5 s after, at a load of 32: under a second more.
 - **The static stage, 52 tasks, 8 of them run, with another worktree's checks running:** 4.8 s. From no cache beside them it wasn't timed.
 - **A whole check,** no test of it cached: 11 m 17 s for `tests`, with a trial's suites beside it for some of that.
 
