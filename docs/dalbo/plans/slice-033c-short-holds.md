@@ -184,7 +184,16 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 
 None failed. Before the three later changes, by the same trial, a poll was about as long as `main`'s, and a send and a label 0.8 s longer.
 
-**With none running:** still to be taken; the computer has been busy.
+**With no check running,** the same, by this slice's `40df625f`, at a load of 38 falling to 34 over five minutes (18 over the last one), so quieter and not quiet; medians in seconds, the longest in brackets:
+
+|                  | Whole, `main` | Whole, this | Folder's lock held, `main` | Held, this | Pages' lock held, this |
+| ---------------- | ------------- | ----------- | -------------------------- | ---------- | ---------------------- |
+| `poll`, one new  | 6.7 (15.3)    | 4.5 (6.1)   | 6.3 (14.4)                 | 0.3 (0.3)  | 0.6                    |
+| `poll`, none new | 6.0 (13.4)    | 3.4 (8.3)   | 5.5 (12.1)                 | 0.0 (0.0)  | 0                      |
+| `sliks tx`       | 1.8 (3.4)     | 1.4 (2.8)   | 1.4 (2.4)                  | 0.3 (0.3)  | 0.3                    |
+| `label`          | 1.8 (3.4)     | 1.4 (1.9)   | 1.5 (2.6)                  | 0.3 (0.3)  | 0.3                    |
+
+None failed.
 
 ## Verification record
 
