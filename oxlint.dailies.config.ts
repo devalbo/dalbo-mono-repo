@@ -14,7 +14,8 @@ import {
 export default defineConfig({
   plugins: [...BFG_PLUGINS],
   jsPlugins: DAILY_LINT_PLUGINS,
-  ignorePatterns: ["archive", "dist", "coverage"],
+  // A package's fixtures are made to go against a check, and are nobody's code.
+  ignorePatterns: ["archive", "dist", "coverage", "/packages/*/fixtures"],
   // On by default, unless it's said.
   categories: { correctness: "off" },
   rules: DAILY_LINT_RULES,
