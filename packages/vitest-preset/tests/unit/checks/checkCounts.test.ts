@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  deadCodeCounts,
-  lintDailiesCounts,
-  testsKeptCounts,
-  testTagsCounts,
-} from "#src/checks/checkCounts.ts";
+import { deadCodeCounts, testsKeptCounts, testTagsCounts } from "#src/checks/checkCounts.ts";
 import { deadCodeDailySchema } from "#src/daily/deadCode/deadCode.contract.ts";
-import { dailyLintCountsSchema } from "#src/daily/lintCounts/lintCounts.contract.ts";
 import { landingTestsSchema } from "#src/daily/testsKept/testsKept.contract.ts";
 import { notOnceQuick } from "#src/quick/notOnceQuick.ts";
 import { tagFaults } from "#src/tags/faults.ts";
@@ -16,42 +10,6 @@ import { carrying, commandsOf, filesOf } from "#tests/helpers/tagged.ts";
 /** What those with a shape of their own give in the one every checker shares (src/checks/checkCounts.ts). */
 
 const NO_LIST = { needsApproval: false };
-
-const lintCounted = (layoutTotal: unknown) =>
-  lintDailiesCounts(
-    dailyLintCountsSchema.parse({
-      oxlintVersion: "1.98.0",
-      rulesRun: 2,
-      design: {
-        "unicorn/no-null": { one: 4 },
-        "eslint/max-params": { "one/src/deep": 2, "one/bin": 1 },
-      },
-      layoutTotal,
-    }),
-  );
-
-describe("lint-dailies' counts", () => {
-  it("are each rule in each folder, by its path from the root, and the layout rules as one", () => {
-    // Act
-    const counts = lintCounted(7);
-
-    // Assert
-    expect(counts).toStrictEqual([
-      { of: "eslint/max-params", in: "packages/one/bin", many: 1, ...NO_LIST },
-      { of: "eslint/max-params", in: "packages/one/src/deep", many: 2, ...NO_LIST },
-      { of: "layout", in: ".", many: 7, ...NO_LIST },
-      { of: "unicorn/no-null", in: "packages/one", many: 4, ...NO_LIST },
-    ]);
-  });
-
-  it("have no line for the layout rules where none is broken", () => {
-    // Act
-    const counts = lintCounted(0);
-
-    // Assert
-    expect(counts.map(({ of }) => of)).not.toContain("layout");
-  });
-});
 
 describe("dead-code's counts", () => {
   it("are each kind in each file, those only a test uses by themselves", () => {

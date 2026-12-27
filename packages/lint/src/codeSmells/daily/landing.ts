@@ -5,7 +5,7 @@ import { overridesSchema, readJson, repoPathSchema } from "dalbo-limits";
 import type { FileText, RepoPath } from "dalbo-limits";
 import { z } from "zod";
 import { LIST_FILE, movedRows } from "#src/codeSmells/check.ts";
-import type { Moved } from "#src/codeSmells/check.ts";
+import type { Moved } from "#src/codeSmells/rowsKept.ts";
 import { codeSmellsListSchema, landingSmellsSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import type {
   CodeSmellsDaily,
@@ -115,7 +115,8 @@ const unreadable = (commit: Commit, why: unknown): Read => ({
   raised: [],
 });
 
-const sum = (moves: readonly Moved[]) => moves.reduce((all, { by }) => all + by, 0);
+const sum = (moves: readonly Pick<Moved<SmellRow>, "by">[]) =>
+  moves.reduce((all, { by }) => all + by, 0);
 
 /** What `landed` did, or null where there was no list before it: it's the one that brought the list, or one older. */
 export const landingRead = (landed: Landed, textAt: TextAt): Read | null => {

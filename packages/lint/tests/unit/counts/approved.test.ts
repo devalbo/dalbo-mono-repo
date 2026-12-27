@@ -33,6 +33,16 @@ const LISTS = [
     says: "packages/one src: let: 4 counted, and code-smells.approved.json has 3",
   },
   {
+    checker: "lint-counts",
+    list: { rows: [{ package: "packages/one", part: "tests", rule: "vitest/no-hooks", most: 2 }] },
+    counts: [
+      count("vitest/no-hooks", "packages/one/tests/a.test.ts", 2),
+      // One a smell counts already has no row.
+      count("closed-sets/no-unexplained-as-const", "packages/one/src/a.ts", 4, false),
+    ],
+    says: "packages/one tests: vitest/no-hooks: 3 counted, and lint-counts.approved.json has 2",
+  },
+  {
     checker: "folder-sizes",
     list: { oversized: [{ folder: "packages/one/src", entries: 14 }] },
     counts: [count("entries", "packages/one/src", 14)],

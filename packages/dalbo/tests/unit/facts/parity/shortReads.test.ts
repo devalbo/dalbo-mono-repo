@@ -118,7 +118,7 @@ describe("the combined store's gap", () => {
 
     // Assert
     await expect(read).rejects.toThrow(StoreParityError);
-    expect(locks).toHaveBeenCalledOnce();
+    expect(locks).toHaveBeenCalledTimes(1);
   });
 });
 

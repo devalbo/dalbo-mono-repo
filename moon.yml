@@ -77,6 +77,26 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each design rule of the lint: how many places go against it in each package's source and tests, held to a list that only goes
+  # down (slice-023b1). It reads both of the lint's configs, and all they're made from.
+  lint-counts:
+    command: "node"
+    args: ["packages/lint/bin/lintRatchet.ts"]
+    inputs:
+      [
+        "/oxlint*.config.ts",
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/packages/*/tsconfig.json",
+        "/tsconfig.base.json",
+        "/tsconfig.json",
+        "/pnpm-workspace.yaml",
+        "/archive/dalbo/package.json",
+        "/lint-counts.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
   # Each link in main's docs to a file or a heading that's there (slice-023e). Never cached: a link breaks as what it goes
   # to is moved, and any file may be linked to.
   doc-links:

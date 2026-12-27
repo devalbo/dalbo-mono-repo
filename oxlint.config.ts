@@ -15,6 +15,7 @@ import {
   READONLY_PARAMETERS,
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
+import { AT_NONE_OVERRIDES, AT_NONE_PLUGINS } from "./packages/lint/src/lintCounts/dailyLint.ts";
 import { kindWithFolderSchema } from "./packages/vitest-preset/src/tags/kinds.contract.ts";
 import { defineConfig } from "oxlint";
 import type { DummyRuleMap, OxlintOverride } from "oxlint";
@@ -182,6 +183,7 @@ const testsIn = (folder: TestsFolder, ...fences: readonly Fence[]) =>
   }));
 
 export default defineConfig({
+  jsPlugins: AT_NONE_PLUGINS,
   ignorePatterns: [
     "archive",
     "dist",
@@ -195,27 +197,25 @@ export default defineConfig({
   ],
   // A rule at `warn` fails as one at `error` does, however the lint is run (slice-040).
   options: { denyWarnings: true },
-  categories: {
-    correctness: "error",
-    suspicious: "error",
-    pedantic: "error",
-  },
+  categories: { correctness: "error", suspicious: "error", pedantic: "error" },
   rules: {
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-unnecessary-condition": "error",
+    // A `switch` that lists every case has no `default` as well (item 270).
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { allowDefaultCaseForExhaustiveSwitch: false },
+    ],
     "typescript/prefer-readonly-parameter-types": ["error", READONLY_PARAMETERS],
     "typescript/no-restricted-types": ["error", READONLY_COLLECTIONS],
-    "typescript/consistent-type-assertions": [
-      "error",
-      {
-        assertionStyle: "never",
-      },
-    ],
+    "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     ...sharedLimitRules(),
     ...OTHER_SIZES,
   },
   overrides: [
+    // Each design rule at none, bfg's own plugins' too; the rest are held to lint-counts.approved.json (slice-023b1).
+    ...AT_NONE_OVERRIDES,
     // Each package's own code, by its row in PACKAGE_RULES: Node only where the row says, and SQLite in the files named below alone.
     ...PACKAGE_RULES.map(({ folder, node }) => ({
       files: [`${folder}/src/**/*.ts`, `${folder}/bin/**/*.ts`],

@@ -97,7 +97,7 @@ describe("a poll with nothing to mark", () => {
 
       // Assert
       expect(code).toBe(0);
-      expect(asked).toHaveBeenCalledOnce();
+      expect(asked).toHaveBeenCalledTimes(1);
       expect(world.rows.sqlite.size).toBe(before);
     },
   );

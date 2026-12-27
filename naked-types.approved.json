@@ -186,7 +186,6 @@
     "packages/dalbo/tests/unit/adapters/node/committedFiles.test.ts": 1,
     "packages/dalbo/tests/unit/adapters/node/fileOps.test.ts": 2,
     "packages/dalbo/tests/unit/catalog/againstCode.test.ts": 1,
-    "packages/dalbo/tests/unit/catalog/againstCode.ts": 6,
     "packages/dalbo/tests/unit/catalog/parsers.test.ts": 1,
     "packages/dalbo/tests/unit/catalog/schema.test.ts": 7,
     "packages/dalbo/tests/unit/cli/commands.test.ts": 1,

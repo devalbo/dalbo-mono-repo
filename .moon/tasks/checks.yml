@@ -44,6 +44,10 @@ tasks:
         "/packages/limits/src/**/*",
         # The kinds of test, which the fences between them are made from (slice-047g).
         "/packages/vitest-preset/src/tags/kinds.contract.ts",
+        # The design rules at none, and bfg's own plugins, which some of them are (slice-023b1).
+        "/packages/lint/src/{immutable,lintCounts,plugins}/**/*",
+        "/packages/lint/src/codeSmells/rules/manifests.ts",
+        "/packages/lint/bin/{boundariesPlugin,manifestOnDisk}.ts",
         "/pnpm-workspace.yaml",
         "/packages/*/package.json",
         "/archive/dalbo/package.json",

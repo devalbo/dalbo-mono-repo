@@ -1,4 +1,5 @@
 import { type DailyRule, dailyRuleSchema } from "./lintCounts.contract.ts";
+import { rulesNamed } from "./rulesNamed.ts";
 
 /**
  * Every rule the dailies turn on, by its name, under its plugin (slice-023b, Design 4): those bfg-mono-repo's shared lint
@@ -129,13 +130,10 @@ const LAYOUT = {
     jsx-curly-brace-presence`,
 };
 
-const marked = (rules: Readonly<Record<PropertyKey, unknown>>, mark: DailyRule["mark"]) =>
-  Object.entries(rules).flatMap(([plugin, names]) =>
-    String(names)
-      .trim()
-      .split(/\s+/u)
-      .map((name) => dailyRuleSchema.parse({ rule: `${plugin}/${name}`, mark })),
-  );
+const marked = (
+  rules: Readonly<typeof DESIGN> | Readonly<typeof LAYOUT>,
+  mark: DailyRule["mark"],
+) => rulesNamed(rules).map((rule) => dailyRuleSchema.parse({ rule, mark }));
 
 export const DAILY_RULES: readonly DailyRule[] = [
   ...marked(DESIGN, "design"),
