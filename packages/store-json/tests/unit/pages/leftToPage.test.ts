@@ -108,3 +108,17 @@ describe("a migration that rewrites rows", () => {
     expect(names).toHaveLength(files);
   });
 });
+
+describe("a file left that's gone as it's read", () => {
+  it("is every page's: which it named isn't known", async () => {
+    // Arrange
+    const { ops } = memoryFileOps();
+    const file = await leave(ops, FILES, [A]);
+
+    // Act
+    const there = await leftThere({ ...ops, read: () => Promise.resolve(null) }, FILES);
+
+    // Assert
+    expect(there).toStrictEqual(new Map([[file, { rows: "every" }]]));
+  });
+});

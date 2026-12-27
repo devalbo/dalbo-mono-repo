@@ -116,8 +116,9 @@ export const seenTo = async (
 /** The rows to find pages by: those left that are in the logs, since one that isn't was undone or never written. */
 export const rowsToPage = (left: LeftThere, inLogs: ReadonlySet<FactId>): LeftToPage["rows"] => {
   const each = [...left.values()].map(({ rows }) => rows);
-  if (each.includes("every")) return "every";
-  const ids = new Set(each.flatMap((rows) => (rows === "every" ? [] : rows)));
+  const named = each.filter((rows) => rows !== "every");
+  if (named.length < each.length) return "every";
+  const ids = new Set(named.flat());
   return [...ids].filter((id) => inLogs.has(id));
 };
 

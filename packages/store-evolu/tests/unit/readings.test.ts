@@ -56,3 +56,50 @@ describe("Evolu, with another author's database beside", () => {
     expect(added.rows.map(({ author }) => author)).toStrictEqual([OTHER]);
   });
 });
+
+describe("Evolu's rows looked at again by id", () => {
+  it("are every author's, one two of them have given twice, for a gap to be seen in", async () => {
+    // Arrange
+    const [own, other] = [memoryStore(FACTS, new Map(), ME), memoryStore(FACTS, new Map(), OTHER)];
+    const store = everyEvoluStore(own, othersOf([other]));
+    await other.write([sliceAddedFact()]);
+    const theirs = await other.list("sliceAdded");
+    await own.keep(theirs.map(({ id }) => ({ id, author: OTHER, fact: sliceAddedFact() })));
+
+    // Act
+    const found = await store.everyRowOf("sliceAdded", new Set(theirs.map(({ id }) => id)));
+
+    // Assert
+    expect(found).toStrictEqual([...theirs, ...theirs]);
+  });
+});
+
+describe("Evolu, written to at every look", () => {
+  it("is read under the folder's lock, once", async () => {
+    // Arrange
+    const own = everyEvoluStore(memoryStore(FACTS, new Map(), ME), othersOf([]));
+    const lock = memoryLock();
+    const numbers = [1, 2, 3, 4, 5, 6];
+    const busy: typeof own = {
+      ...own,
+      idsOf: async (kind) => {
+        await own.write([sliceAddedFact({ sliceId: `slice-00${String(numbers.shift())}` })]);
+        return own.idsOf(kind);
+      },
+    };
+    const store = folderLocked(busy, {
+      folder: storeFolderSchema.parse("/stores/a"),
+      held: null,
+      lock: lock.port,
+      timing: timedBy(steppedClock()),
+      lockWait: waitOf(40),
+    });
+
+    // Act
+    const read = await store.readTogether(["sliceAdded"]);
+
+    // Assert
+    expect(read.list("sliceAdded")).toHaveLength(3);
+    expect(lock.tries()).toBe(1);
+  });
+});

@@ -12,8 +12,8 @@ import { StoreLocked } from "./storeLocked.ts";
 
 /** Takes the lock if it's free: its release, or null when another holds it. */
 export interface LockPort {
-  /** Which lock it is, as it's timed and refused by; the folder's, where it doesn't say. */
-  readonly of?: FolderLock;
+  /** Which lock it is, as it's timed and refused by. */
+  readonly of: FolderLock;
   readonly tryTake: (folder: StoreFolder) => Promise<(() => Promise<void>) | null>;
 }
 
@@ -51,7 +51,7 @@ const taken = async (
   { clock, times }: LockTiming,
   { folder, waitMs }: Wanted,
 ): Promise<() => Promise<void>> => {
-  const { of: lock = "folder" } = port;
+  const { of: lock } = port;
   const from = clock.now();
   for (;;) {
     const release = await port.tryTake(folder);
@@ -81,7 +81,7 @@ export const holdLock: HoldLockTimed = async (port, timing, folder, body, lockWa
     return await body(new LockHold(folder));
   } finally {
     await release();
-    timing.times.held(port.of ?? "folder", msSince(timing.clock, from));
+    timing.times.held(port.of, msSince(timing.clock, from));
   }
 };
 

@@ -122,7 +122,87 @@ describe("facts migrate's pages", () => {
   });
 });
 
+/** A store's folder, as it's looked at. */
+type StoreSeen = Awaited<ReturnType<Fake["ctx"]["facts"]["look"]>>;
+
+/** `fake`, looked at as this once the migration has written its version. */
+const thenSeen = (fake: Fake, seen: StoreSeen): Fake => {
+  const { look, writeConfig } = fake.ctx.facts;
+  const written = new Set<StoreSeen>();
+  const facts: typeof fake.ctx.facts = {
+    ...fake.ctx.facts,
+    writeConfig: async (...given) => {
+      await writeConfig(...given);
+      written.add(seen);
+    },
+    look: (folder) => {
+      const [now] = written;
+      return now === undefined ? look(folder) : Promise.resolve(now);
+    },
+  };
+  return { ...fake, ctx: { ...fake.ctx, facts } };
+};
+
+/** The JSON store alone there, its config read as this. */
+const jsonBy = (config: StoreSeen["config"]): StoreSeen => ({
+  ...NOTHING,
+  config,
+  [JSONL_FS]: "there",
+});
+
+describe("facts migrate's pages, the store changed by another since it let go", () => {
+  const { stores, ...config } = configOf(JSONL_FS, FAKE_REPO);
+  const atThree = stores.map((entry) => ({ ...entry, version: VERSION_1.at(3) }));
+  const newer = JSON.stringify({ ...config, stores, format: 2 });
+  const another = JSON.stringify(configOf("sqlite", FAKE_REPO));
+  const olderAgain = JSON.stringify({ ...config, stores: atThree });
+  it.each([
+    {
+      says: "a newer dalbo's config",
+      seen: jsonBy(readConfig(newer)),
+    },
+    { says: "no config", seen: NOTHING },
+    {
+      says: "no JSON store",
+      seen: jsonBy(readConfig(another)),
+    },
+    {
+      says: "an older version again",
+      seen: jsonBy(readConfig(olderAgain)),
+    },
+  ])("are left for the next write: $says", async ({ seen }) => {
+    // Arrange
+    const fake = older();
+    await addedAndStopped(fake);
+
+    // Act
+    const { code } = await cli(thenSeen(fake, seen), "facts", "migrate");
+
+    // Assert
+    expect([code, hasPage(fake), leftIn(fake).length]).toStrictEqual([0, false, 1]);
+  });
+});
+
 describe("facts import's pages", () => {
+  it("are none, the import standing, where another dalbo has the pages' lock", async () => {
+    // Arrange
+    const fake = fakeContext({
+      files: workspaceFiles(),
+      author: ME,
+      store: JSONL_FS,
+      seen: NOTHING,
+    });
+    const zip = await exportedOf([{ fact: ADDED, author: ME }]);
+    fake.bytes.set(ZIP, zip);
+    await fake.json.pagesLock.port.tryTake(FOLDER);
+
+    // Act
+    const { code } = await cli(fake, "facts", "import", "facts.zip", "--root", JSON_ROOT);
+
+    // Assert
+    expect([code, hasPage(fake)]).toStrictEqual([0, false]);
+  });
+
   it("are there at its end, each of the zip's rows'", async () => {
     // Arrange
     const fake = fakeContext({

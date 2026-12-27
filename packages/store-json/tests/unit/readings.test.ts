@@ -167,3 +167,22 @@ describe("a hold's reading, let go", () => {
     expect(timesRead()).toBe(2);
   });
 });
+
+describe("the JSON store's rows looked at again by id", () => {
+  it("are those its logs have of the ids asked, and no other", async () => {
+    // Arrange
+    const store = await freshlyOpened();
+    await store.write(WRITE);
+    const names = await store.list("repoNamed");
+    const ids = new Set(names.map(({ id }) => id));
+
+    // Act
+    const found = await store.everyRowOf("repoNamed", ids);
+    const none = await store.everyRowOf("agentAdded", ids);
+
+    // Assert
+    expect(names).toHaveLength(1);
+    expect(found).toStrictEqual(names);
+    expect(none).toStrictEqual([]);
+  });
+});

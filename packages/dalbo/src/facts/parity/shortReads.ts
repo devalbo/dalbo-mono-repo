@@ -35,7 +35,10 @@ type One<S extends FactSchemas<S>> = Asked<S> & AskedById<S>;
 
 const SQLITE: HeldStore = "sqlite";
 
-/** Its stores in parity's order, SQLite first: `reading` the first, which its reads are, and `all` of them. */
+/** The store the reads are, by its name in the gaps. */
+interface FirstStore<S extends FactSchemas<S>> extends One<S>, Readings<S> {}
+
+/** Its stores in parity's order, SQLite first: the first, which its reads are, and the others. */
 const storesOf = <S extends FactSchemas<S>>({ sqlite, evolu, json }: ParityParts<S>) => {
   const inEvolu: readonly One<S>[] =
     evolu === null
@@ -48,18 +51,18 @@ const storesOf = <S extends FactSchemas<S>>({ sqlite, evolu, json }: ParityParts
             addedSince: addedSinceIn(evolu),
           },
         ];
-  const first = sqlite ?? json;
-  const both: readonly One<S>[] = [
+  const both: readonly FirstStore<S>[] = [
     ...(sqlite === null ? [] : [{ ...sqlite, name: SQLITE }]),
     ...(json === null ? [] : [{ ...json, name: JSONL_FS }]),
   ];
-  if (first === null) {
+  const [first, ...rest] = both;
+  if (first === undefined) {
     // can't happen: parity is made of two stores or three, and Evolu is one of them at most
     throw new Error("can't happen: the combined store with Evolu alone");
   }
   return {
     first,
-    all: [...both, ...inEvolu],
+    others: [...rest, ...inEvolu],
     // Evolu is left out where both the others are there: a write reaches the JSON store before it.
     underTheLock: both.length === 2 ? both : [...both, ...inEvolu],
   };
@@ -109,12 +112,6 @@ const goneOver =
     return new Set([...goneIn(agreed, second.ids), ...goneIn(left, third.ids)]);
   };
 
-/** The store the reads are, by its name in the gaps. */
-interface FirstStore<S extends FactSchemas<S>> {
-  readonly name: HeldStore;
-  readonly readings: Readings<S>;
-}
-
 /** Its kinds read together: the first store's, what no other has any more taken out. */
 const togetherOver =
   <S extends FactSchemas<S>>(
@@ -123,7 +120,7 @@ const togetherOver =
     gone: GoneOf<S>,
   ): ReadTogether<S> =>
   async <T extends FactType<S>>(kinds: readonly T[]): Promise<RowsRead<S, T>> => {
-    const read = await first.readings.readTogether(kinds);
+    const read = await first.readTogether(kinds);
     return rowsReadFrom<S, T>(kinds, async (kind) => {
       const rows = read.list(kind);
       const lists = await Promise.all(
@@ -158,14 +155,9 @@ export const shortReadsOver = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
   exclusive: FactStore<S>["exclusive"],
 ): Readings<S> => {
-  const { first, all, underTheLock } = storesOf(parts);
-  const [reading, ...others] = all;
+  const { first, others, underTheLock } = storesOf(parts);
   return {
-    readTogether: togetherOver(
-      { name: reading?.name ?? "sqlite", readings: first },
-      others,
-      goneOver(all, exclusive),
-    ),
+    readTogether: togetherOver(first, others, goneOver([first, ...others], exclusive)),
     addedSince: addedOver(underTheLock),
   };
 };

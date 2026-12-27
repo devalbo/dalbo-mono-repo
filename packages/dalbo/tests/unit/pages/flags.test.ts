@@ -14,6 +14,7 @@ import { JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
 import { everyPageOver } from "#tests/helpers/pages/rendering.ts";
 import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
 import { SLIK_ROWS } from "./slikFixture.ts";
+import { mayTouchPages } from "#src/pages/touched.ts";
 
 /**
  * The pages by the config's one flag (slice-012f, answers 1, 25, 26 and 52; slice-043): with `messagePages` off, a slik
@@ -127,5 +128,19 @@ describe("every page rendered, the flags always read (pages render, answer 1)", 
 
     // Act, Assert
     await expect(everyPageOver(ops, true)).rejects.toThrow(ConfigInvalid);
+  });
+});
+
+describe("whether a row may touch a page (slice-033c)", () => {
+  it("is so of a slik's, and of no kind this dalbo hasn't", () => {
+    // Arrange
+    const [row] = SLIK_ROWS;
+
+    // Act
+    const known = SLIK_ROWS.some((one) => mayTouchPages(one));
+    const strange = mayTouchPages({ ...row, id: MSG_6, type: "madeUpLater" });
+
+    // Assert
+    expect([known, strange]).toStrictEqual([true, false]);
   });
 });

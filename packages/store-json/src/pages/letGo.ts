@@ -38,6 +38,7 @@ export const bothLocks = ({ held, ...given }: LocksGiven): BothLocks => {
   const had = new Set<Awaited<ReturnType<LockPort["tryTake"]>>>();
   const inHand = () => held !== null || had.size > 0;
   const known: LockPort = {
+    of: lock.of,
     tryTake: async (at) => {
       const release = await lock.tryTake(at);
       if (release === null) return null;

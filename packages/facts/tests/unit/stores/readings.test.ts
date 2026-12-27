@@ -9,7 +9,12 @@ import {
 import { type DalboFacts, type FactId, FACTS, type FactType } from "#src/schema.ts";
 import { agentSchema } from "#src/sliceSchema.ts";
 import type { Written } from "#src/stores/store.ts";
-import { type LookedAt, READINGS_BEFORE_THE_LOCK, readTogetherOver } from "#src/stores/readings.ts";
+import {
+  type LookedAt,
+  READINGS_BEFORE_THE_LOCK,
+  readTogetherOver,
+  rowsReadBy,
+} from "#src/stores/readings.ts";
 
 /** Kinds read with no lock and still at one moment, for a store with no transaction to read in (slice-033c, Design 3). */
 
@@ -153,5 +158,23 @@ describe("what's read together", () => {
 
     // Assert
     expect(asked).toThrow("sliceOwnerSet wasn't among the kinds read");
+  });
+});
+
+describe("kinds listed all in one go", () => {
+  it("are each what its list gave, and one that wasn't named is thrown", () => {
+    // Arrange
+    const asked: FactType<DalboFacts>[] = [];
+
+    // Act
+    const read = rowsReadBy<DalboFacts, FactType<DalboFacts>>(KINDS, (kind) => {
+      asked.push(kind);
+      return [];
+    });
+
+    // Assert
+    expect(asked).toStrictEqual(KINDS);
+    expect(read.list("sliceAdded")).toStrictEqual([]);
+    expect(() => read.list("repoNamed")).toThrow("repoNamed wasn't among the kinds read");
   });
 });

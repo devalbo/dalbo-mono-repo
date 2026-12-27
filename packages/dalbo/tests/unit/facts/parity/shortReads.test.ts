@@ -3,6 +3,7 @@ import { heldOver, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/sha
 import { describe, expect, it, vi } from "vitest";
 import { devParityStore } from "#src/facts/devParityStore.ts";
 import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
 import type { ParityParts } from "#src/facts/parity/writes.ts";
 import { AUTHOR, partsInMemory } from "#tests/helpers/across/partsInMemory.ts";
 
@@ -202,5 +203,18 @@ describe("a row that was read and is gone, in the combined store", () => {
 
     // Assert
     await expect(since).rejects.toThrow("1 facts held by one and not another");
+  });
+});
+
+describe("the combined store's readings with Evolu alone", () => {
+  it("can't be made: neither of the stores it's read by is there", () => {
+    // Arrange
+    const { evolu, sqlite } = stored();
+
+    // Act
+    const made = () => shortReadsOver({ sqlite: null, evolu, json: null }, sqlite.exclusive);
+
+    // Assert
+    expect(made).toThrow("can't happen: the combined store with Evolu alone");
   });
 });

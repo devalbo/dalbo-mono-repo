@@ -158,6 +158,7 @@ const lockOver = (
 ): LockPort => {
   let before = logsText(storage.files);
   return {
+    of: "folder",
     tryTake: async (folder) => {
       if (course.held !== null) return null;
       await free();

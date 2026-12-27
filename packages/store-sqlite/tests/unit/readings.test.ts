@@ -56,3 +56,22 @@ describe("SQLite, another connection changing it between two kinds", () => {
     expect(left).toHaveLength(0);
   });
 });
+
+describe("SQLite's rows looked at again by id", () => {
+  it("are those it has of the ids asked, and no other", async () => {
+    // Arrange
+    await using store = await freshlyOpened();
+    await store.write([factOf("repoNamed"), factOf("agentAdded")]);
+    const names = await store.list("repoNamed");
+    const ids = new Set(names.map(({ id }) => id));
+
+    // Act
+    const found = await store.everyRowOf("repoNamed", ids);
+    const none = await store.everyRowOf("agentAdded", ids);
+
+    // Assert
+    expect(names).toHaveLength(1);
+    expect(found).toStrictEqual(names);
+    expect(none).toStrictEqual([]);
+  });
+});

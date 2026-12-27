@@ -35,6 +35,6 @@ const lockOn = (name: LockName): LockPort["tryTake"] => {
   };
 };
 
-export const nodeLock: LockPort = { tryTake: lockOn(STORE_FILES.lock) };
+export const nodeLock: LockPort = { of: "folder", tryTake: lockOn(STORE_FILES.lock) };
 /** The JSON store's pages' lock, beside it and had in the same way (slice-033c, Design 13a). */
 export const nodePagesLock: LockPort = { of: "pages", tryTake: lockOn(STORE_FILES.pagesLock) };
