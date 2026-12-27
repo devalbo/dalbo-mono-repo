@@ -33,7 +33,8 @@ The first four are devalbo's, agreed 2026-12-26.
       _Shown by:_ V10, V34 and V35, met at each time a poll asks for the lock.
 - [x] **Sending and labelling messages hold the lock only while they write.**
       _Shown by:_ V1, V3, V4 and V15; how long they hold it, by STRESS-06.
-- [x] **Five polls and five writes started together on a busy computer all succeed,** on a store as full as the shared one is, in each of 20 tries; and each try's holds, all of them, add up to under 8 s. (STRESS-06, 20 tries on SQLite and 20 on the three stores.)
+- [ ] **Five polls and five writes started together on a busy computer all succeed,** on a store as full as the shared one is, in each of 20 tries; and each try's holds, all of them, add up to under 8 s. (STRESS-06, 20 tries on SQLite and 20 on the three stores.)
+      _Not met, and it goes to `main` so by devalbo's word (2026-12-27: "yes, and put a link to the suspected flakes there"):_ on SQLite 20 of 20; on the three stores 19 of 20, one try's holds coming to 9,030 ms. All succeeded in every try. It isn't explained yet, and is open in [the suspected flakes](https://github.com/devalbo/dalbo-mono-repo/blob/records/docs/dalbo/system-of-record/suspected-flakes.md).
 - [x] **A command that wrote ends with its pages written,** as now; and with every command ended, no page is older than the rows, however they met. Where the pages couldn't be had within the wait, it says so, and the next write does them.
       _Shown by:_ V19 to V29, a write stopped or failed at each of its file operations.
 - [x] **What the lock was for still holds:** no two messages of one author with a number, no two slices with an id, no label said twice, no move a slice's state doesn't allow, and rows' times in the order they were written, however two commands meet.
@@ -254,4 +255,5 @@ Of the plan:
 - **2026-12-27 (UTC):** the gate passed (cl-rv1/730), and Designs 2 to 10 are begun. cl-vk7 sent 13a back for a left file that can't be read (612); that and its other two are in. cl-rv1 found that `AddedSince` couldn't say a row was gone (731); it can now.
 - **2026-12-27 (UTC), approved again:** all four said yes to the plan at blob `866336741219d9bbb551c13d45c7eb643e93a9b4`, then devalbo: "ok for 33c... we can always improve/rethink if it becomes necessary after observations". Only this and the State line have changed since that blob.
 - **2026-12-27 (UTC):** built by cl-rv1. The boxes not ticked wait for cl-vk7's verification, which cl-rv1 hasn't read.
+- **2026-12-27 (UTC):** verified by cl-vk7. STRESS-06 was over its 8 s once in 20 tries, at `876f7d29`; devalbo, asked whether it goes to `main` with that box open once going back had been tried: "yes, and put a link to the suspected flakes there, and point the potential flake back to the closed slice".
 - **Next:** the two halves reconciled. After it lands, how long each hold is and who's refused is looked at, by `dalbo usage --locks`.

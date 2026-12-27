@@ -172,7 +172,7 @@ The implementation brings each package's unit tests to 100% of what it adds and 
 ## By hand, once
 
 - `usage --locks` and `poll` from start to end, before and after, on a copy of the shared store, as the plan's Timings has it: the builder's.
-- STRESS-06 on the joined head, by me, once.
+- STRESS-06 on the joined head, by me, once. **It failed,** below.
 
 ## Holes my own faults found
 
@@ -207,3 +207,14 @@ One at a time, by script, each put back after; the right code first. Each of the
 - **Each fault planted on the real build,** one at a time. V1 to V14's nine were caught over the stand-in, on SQLite and the JSON store by themselves, which shows the cases can fail and no more than that.
 - Nothing regressed: `pnpm check` there; the whole check at the candidate.
 - My sign-off of the build, and cl-rp1's review of both halves.
+
+## STRESS-06, one try over
+
+At `876f7d29`, 20 tries on each: on SQLite none failed; on the three stores one did, its holds 9,030 ms in sum where 8,000 is the most. Nobody was refused and no message was lost. The same seed again came to 3.3 s, and 13 more tries, of this build and of `42025c72` turn about, to between 2.2 s and 6.7 s. **Not explained:** neither build was always the slower, and a small write timed beside the last of them took a steady 5 ms. It's open in [the suspected flakes](https://github.com/devalbo/dalbo-mono-repo/blob/records/docs/dalbo/system-of-record/suspected-flakes.md), its output saved there. `main` before this slice refused somebody in 3 tries of 3 (the plan, step 1).
+
+## Going back, tried once
+
+A throwaway store on all three, begun by `main`'s dalbo at `0cd5b774`, used by this one, one of its sends killed after its row and before its page, then handed back.
+
+- **By reverting the merge alone, no:** each author who had written with this dalbo has every write refused after, `STORE_WRITE_FAILED: measureName: pages-lock-waited isn't on the repo's measures`. Their last timing waits to be kept, by a name the older one doesn't know, and running it again doesn't help.
+- **By reverting it and keeping one line, yes:** `OWN_MEASURE` in `packages/facts/src/kinds/brands.ts`, with `pages` beside `folder` and `sqlite`. Then `pages render` once. Every message was told and listed, every page right, and this dalbo went on from there again. The same with the send killed between two stores, after the `facts copy` dalbo asks for.
