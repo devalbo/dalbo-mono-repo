@@ -18,20 +18,39 @@ export const FIVE: readonly Word[] = ["one", "two", "three", "four", "five"];
 export interface Opened {
   /** Its git, the stand-in, by hand. */
   readonly git: GitByHand;
+  /** The workspace, and `records` in it. */
+  readonly folder: FilePath;
   readonly root: FilePath;
+  /** A zip in the workspace imported as its JSON store. */
+  readonly importing: (zip: Word) => Promise<RealRun>;
   readonly run: (by: Word, ...words: Words) => Promise<RealRun>;
 }
 
-/** A workspace whose JSON store and pages are in `records`, git stood in, and what runs dalbo there. */
-export const opened = async (): Promise<Opened> => {
+/** A workspace with no store yet, its JSON store and pages to be in `records`, git stood in, and what runs dalbo there. */
+export const unopened = async (): Promise<Opened> => {
   const workspace = await freshWorkspace();
   const git = await standInRepo(workspace);
   const { PATH: before = "" } = process.env;
   const PATH = `${git.path}${delimiter}${before}`;
-  const run: Opened["run"] = (by, ...words) => dalbo(workspace, words, { DALBO_AUTHOR: by, PATH });
-  const init = await run("devalbo", "init", "--store", "jsonl-fs", "--root", "records");
+  return {
+    git: git.git,
+    folder: workspace,
+    root: filePathSchema.parse(join(workspace, "records")),
+    run: (by, ...words) => dalbo(workspace, words, { DALBO_AUTHOR: by, PATH }),
+    importing: (zip) =>
+      dalbo(workspace, ["facts", "import", zip, "--root", "records"], {
+        DALBO_AUTHOR: "devalbo",
+        DALBO_STORE: "jsonl-fs",
+        PATH,
+      }),
+  };
+};
+/** The same, its store set up. */
+export const opened = async (): Promise<Opened> => {
+  const store = await unopened();
+  const init = await store.run("devalbo", "init", "--store", "jsonl-fs", "--root", "records");
   expect(init).toMatchObject({ code: 0 });
-  return { run, git: git.git, root: filePathSchema.parse(join(workspace, "records")) };
+  return store;
 };
 
 /** How many rows of a type there are, by the logs themselves. */

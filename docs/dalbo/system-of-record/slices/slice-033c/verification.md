@@ -8,16 +8,18 @@ Author: cl-vk7. Reviewer: cl-rv1, who builds it.
 
 From `plan-draft.md` alone, as approved at `866336741219d9bbb551c13d45c7eb643e93a9b4`, and its three contracts, `Before`'s field being `is` since (cl-albo1/1688). Nothing of the build is in it. cl-rv1/733 and 736 were read whole before this was written, a poll showing them so, and nothing here is from either.
 
-**Where it stands, 2026-12-27:** 34 of the 38 are built, and part of V15 and of V27.
+**Where it stands, 2026-12-27:** 37 of the 38 are built. V26 waits for the build's names.
 
 - **V1 to V14, V16 to V18 and V30 to V33** are in `packages/store-tests/tests/integration/read-then-write/`, tried over a stand-in of the two calls, not over the real ones. V30 to V33's faults were planted in today's combined store.
 - **V19, V20 and V22 to V25** are in `packages/store-json/tests/unit/pagesAfter/`, tried on today's code, which has none of Design 13a: nine of their cases fail there, for want of it, and their faults are still to be planted, on the real build.
-- **V21, and what's built of V15 and V27,** are in `packages/dalbo/tests/integration/pairs/atOnce.test.ts`, by real dalbos at once. They pass on today's code, as they should after, and all four fail where the lock is given to whoever asks.
+- **V29:** a migration killed after each of its file operations is `migrated.test.ts` there. Its next write is of another page, so only a file saying `every` puts the first right; both its cases fail on today's code, for want of 13a. It holds `rewriteJson` to leaving that file, not its caller. That a copy ends with its pages is IMPORT-R9e, a scenario with no new step, which fails where a copy leaves them out; that an import does was IMPORT-05's already.
+- **V21, and V15 and V27 by real dalbos at once,** are in `packages/dalbo/tests/integration/pairs/`, `atOnce.test.ts` and `movesAtOnce.test.ts`: eight cases. They pass on today's code, as they should after. Seven fail where the lock is given to whoever asks. The eighth, an import while five add slices, passes there: it catches an import whose pages aren't written, and not the lock.
+- **V15's meetings** are in `packages/dalbo/tests/unit/commands/starting/metAtLock.test.ts`: two moves, two starts, two messages, two labels and two set-ups, the second run whole each time the first asks for the lock. They pass on today's code. With what's decided put before the lock, the first four fail; a set-up looks under the lock already, so its case only guards that.
 - **V34 and V35** are in `pollsAtOnce.test.ts` beside it, the same way: three polls at once, and messages sent while polls run.
 - **V36 and V38** are scenarios, POLL-20 to POLL-23 in `poll.feature`, on the three stores together: there another dalbo writing to SQLite keeps a poll from marking and not from reading. No step is new. On today's code POLL-20, 22 and 23 fail, for want of Designs 9 and 10, and POLL-21 passes, as it should after.
 - **V28** is a scenario, CHECK-24 in `records-checkpoint.feature`, with no new step. It passes on today's code, whose checkpoint renders every page first, and fails where it stages before that.
 - **V37** is `packages/dalbo/tests/unit/sliks/poll/lookStart.test.ts`, for `poll`, `sliks receipts` and `slices --changed`. On today's code six of its nine fail, a row told twice; with Design 7's rule patched in, all pass, and its two likely mistakes are each caught. That a look waits for a write under way is held by the two calls' own cases, not here.
-- **To be written:** V15 with the second command whole between the first's reading and its write, for `slice set`, `slice start` and `init`; V27's checkpoint and import; V26 and V29. **V21 doesn't count how often a page is written:** that's to be read off `usage` on the joined head.
+- **To be written:** V26, once the build has `PagesAfterStore` in a file of its own. **V21 doesn't count how often a page is written:** that's to be read off `usage` on the joined head.
 
 **V20 says less than its row:** where the second write ends before its pages are written, a page may be behind for a moment, and then a file in `pages-to-write/` says so. So it holds that no page is behind with nothing saying so, and that every one is right after the next write.
 
