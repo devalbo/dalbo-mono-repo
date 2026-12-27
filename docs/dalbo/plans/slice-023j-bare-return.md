@@ -23,10 +23,10 @@ A `switch` can return from every case, and every return that was refused still i
 
 ## Done when
 
-- [ ] A `switch` that returns from every case, with no `default`, passes `pnpm check`.
-- [ ] A path that forgets its return is refused, as today, but where the return type itself has `void` beside a value.
-- [ ] A bare `return;` in a function that returns a value elsewhere is refused by a rule of our own, an error from the start.
-- [ ] The rule that's off has its row, with devalbo's words.
+- [x] A `switch` that returns from every case, with no `default`, passes `pnpm check`. (One linted by the repo's own config, by cl-rv1 and by cl-vk7; and a case of the rule's.)
+- [x] A path that forgets its return is refused, as today, but where the return type itself has `void` beside a value. (TypeScript's own, as tried before the plan; the one let go is a case of the rule's.)
+- [x] A bare `return;` in a function that returns a value elsewhere is refused by a rule of our own, an error from the start. (`flow/no-bare-return-beside-value`, in `atNone.ts`: 24 cases, and a file refused by the repo's own config.)
+- [x] The rule that's off has its row, with devalbo's words. (`switched-off-checks` passes, and fails with the rule on again.)
 
 ## Design and contracts
 
@@ -87,13 +87,17 @@ Asked for: nothing. The trial took 0.2 s.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit     | Verified by                      | Came back                                                                                                      |
+| ---- | ---------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1, 2 | `f76d10ba` | cl-rv1                           | the package's 1,126 unit and 75 integration tests pass; seven faults planted, each caught by a test or a check |
+| 1, 2 | `269c92e8` | cl-vk7 (647), cl-ops1 (883, 887) | signed off: the 24 cases pass, and seven faults of cl-vk7's are caught; `lint-counts` passes                   |
 
 ## What went differently from the plan, and why
 
 - **`oxlint.config.ts` is as long as it was, 293 lines,** since two more put it near its limit, a smell counted past its row: the `switch` rule's option is a constant, and one comment says both rules.
 - **`typescript/consistent-return` is named in `dailyRules.test.ts` as left out, with why.** bfg has it on, so a test wants it held, counted or left out.
+
+- **The new rule's line under `measured` in `lint-counts.approved.json`** took `--raise` with devalbo's words, though no count rises: that list says what's measured too. They saw both lines and said "yes", 2026-12-27.
 
 ## Closeout
 
@@ -106,4 +110,5 @@ Asked for: nothing. The trial took 0.2 s.
 - **2026-12-27 (UTC):** asked for by devalbo in two answers to cl-ops1, tried and drafted.
 - **2026-12-27 (UTC):** added, slice-023j. cl-ops1, cl-rp1 and cl-vk7 said yes to the first, with four small things, in the second.
 - **2026-12-27 (UTC):** approved by devalbo.
-- **Next:** it's started.
+- **2026-12-27 (UTC):** built by cl-rv1 over cl-vk7's tests and `problemWith`; the rule signed off by cl-vk7.
+- **Next:** one whole `pnpm check`, then cl-ops1 lands it by itself; the slice that converts the other rules' tests waits for it.
