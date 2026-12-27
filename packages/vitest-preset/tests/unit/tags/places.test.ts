@@ -17,6 +17,7 @@ describe("the type a test's folder gives", () => {
     ["docs/dalbo/features/e2e/label.feature", "e2e"],
     ["docs/dalbo/features/stress/label.feature", "stress"],
   ])("%s: %s", (file, type) => {
+    // Act, Assert
     expect(typeByFolder(fileAt(file))).toBe(type);
   });
 });

@@ -10,6 +10,7 @@ const words = { file: "src/words.ts", exports: [{ name: "plural", line: 3 }], ty
 
 describe("what knip found, as the daily keeps it", () => {
   it("is nothing, with knip's version, where neither run found any", () => {
+    // Act, Assert
     expect(deadCodeOf({ knipPackage, everything: NONE, production: NONE })).toEqual({
       knipVersion: "6.57.0",
       found: [],
@@ -17,12 +18,17 @@ describe("what knip found, as the daily keeps it", () => {
   });
 
   it("is the run with the tests' where both found it, and the other's where only a test uses it", () => {
+    // Arrange
     const both = { ...words, exports: [{ name: "plural" }, { name: "only" }] };
+
+    // Act
     const { found } = deadCodeOf({
       knipPackage,
       everything: report(words),
       production: report(both),
     });
+
+    // Assert
     expect(found).toEqual([
       { kind: "export", file: "src/words.ts", name: "only", foundBy: "production" },
       { kind: "export", file: "src/words.ts", name: "plural", foundBy: "everything" },
@@ -30,12 +36,17 @@ describe("what knip found, as the daily keeps it", () => {
   });
 
   it("has each kind by the contract's word, a file with no name", () => {
+    // Arrange
     const everything = report(
       { file: "src/alone.ts", files: [{ name: "src/alone.ts" }] },
       { file: "src/a.ts", types: [{ name: "Shape" }], unlisted: [{ name: "zod" }] },
       { file: "package.json", dependencies: [{ name: "x" }], devDependencies: [{ name: "w" }] },
     );
+
+    // Act
     const { found } = deadCodeOf({ knipPackage, everything, production: NONE });
+
+    // Assert
     expect(found.map(({ kind, file, name }) => [kind, file, name])).toEqual([
       ["dependency", "package.json", "w"],
       ["dependency", "package.json", "x"],
@@ -48,11 +59,16 @@ describe("what knip found, as the daily keeps it", () => {
 
 describe("the list's order", () => {
   it("is in byte order, by file, then kind, then name, whichever came first", () => {
+    // Arrange
     const everything = report(
       { file: "b.ts", types: [{ name: "a" }], exports: [{ name: "z" }, { name: "Z" }] },
       { file: "B.ts", exports: [{ name: "a" }] },
     );
+
+    // Act
     const { found } = deadCodeOf({ knipPackage, everything, production: NONE });
+
+    // Assert
     expect(found.map(({ file, kind, name }) => `${file} ${kind} ${name ?? ""}`)).toEqual([
       "B.ts export a",
       "b.ts export Z",
@@ -62,7 +78,10 @@ describe("the list's order", () => {
   });
 
   it("has a name once where knip gives it twice", () => {
+    // Arrange
     const twice = report({ file: "a.ts", unlisted: [{ name: "zod" }, { name: "zod" }] });
+
+    // Act, Assert
     expect(deadCodeOf({ knipPackage, everything: twice, production: NONE }).found).toHaveLength(1);
   });
 });
@@ -73,11 +92,15 @@ describe("what isn't read is refused", () => {
     ["a name that isn't there", report({ file: "a.ts", exports: [{ line: 3 }] })],
     ["a report with no issues in it", {}],
   ])("%s", (_what, everything) => {
+    // Act, Assert
     expect(() => deadCodeOf({ knipPackage, everything, production: NONE })).toThrow();
   });
 
   it("but a kind the contract hasn't is let by where none of it was found", () => {
+    // Arrange
     const everything = report({ file: "a.ts", binaries: [], exports: [{ name: "x" }] });
+
+    // Act, Assert
     expect(deadCodeOf({ knipPackage, everything, production: NONE }).found).toHaveLength(1);
   });
 });
