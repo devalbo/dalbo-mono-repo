@@ -12,7 +12,7 @@ import { lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 
 /**
  * slice-023k: what a check finds can be counted for later, and fail nothing (devalbo, 2026-12-27: "don't turn the rules off, just put them into a different bucket
- * for later analysis"). By cl-albo1, 2026-12-27, the second version. In `packages/lint/src/codeSmells/bucket/`, for `lint-counts` and `code-smells` both.
+ * for later analysis"). By cl-albo1, 2026-12-27, the third version: the names its two halves asked for (cl-rv1/750, cl-vk7/660 and 662). In `packages/lint/src/codeSmells/bucket/`, for `lint-counts` and `code-smells` both.
  */
 
 const approvedBy = nonEmptyFreeText("who approved it, when, in their words");
@@ -35,7 +35,10 @@ export const letBySchema = z.union([
 
 /**
  * A rule some of whose finds are for later: **those it no longer makes once it's given `letBy`, its own options as oxlint has them.** What it finds even so is
- * held, as any rule's. In `lint-counts.approved.json`'s `measured`, so it changes only by `--raise --approved-by`.
+ * held, as any rule's.
+ *
+ * **In `lint-counts.approved.json` at `measured.forLater`,** a list, one a rule: a rule named twice is refused, and the list not written is an empty one. The rules are said in
+ * the code too, as `countedBySmell` is, and the two compared: a rule or an option in one and not the other fails, `measured otherwise`, till `--today --raise --approved-by`.
  */
 export const lintBucketedSchema = z.strictObject({
   rule: lintRuleNameSchema,
@@ -45,13 +48,16 @@ export const lintBucketedSchema = z.strictObject({
 });
 export type LintBucketed = Inferred<typeof lintBucketedSchema>;
 
-/** A smell all of whose finds are for later. In `code-smells.approved.json`; none as this lands, and slice-051 puts `folder-reach` there. */
+/**
+ * A smell all of whose finds are for later. **In `code-smells.approved.json` at `forLater`,** beside `rows`: a smell named twice is refused, and the list not written is an empty
+ * one, as it is when this lands. **Its home is `codeSmells.contract.ts`,** as that list's own schema needs it; `SmellBucketed` is here.
+ */
 export const smellBucketedSchema = z.strictObject({ smell: smellSchema, why, approvedBy });
 export type SmellBucketed = Inferred<typeof smellBucketedSchema>;
 
 /**
  * Each find is in one of the two, never in both and never in neither. `plain` is the rule's finds without `letBy`, `let` those with it: what's in `plain` and not in `let`,
- * by file and by where in it, is `later`. **One in `let` that isn't in `plain` is thrown,** as our own fault: options that make a rule find more aren't for this.
+ * by file and by where in it, is `later`. `lintParted` and `smellsParted`, in `bucket/parted.ts`. **One in `let` that isn't in `plain` is thrown,** as our own fault: options that make a rule find more aren't for this.
  */
 export type Parted<Site> = { readonly held: readonly Site[]; readonly later: readonly Site[] };
 export type LintParted = (
@@ -82,8 +88,8 @@ export const laterNameSchema = defaultBranded(
 export type LaterName = Inferred<typeof laterNameSchema>;
 
 /**
- * `pnpm counts:for-later`: each rule or smell with its count and why, the most first; under it each file with its own. `--of <rule>` for one, with each line. It ends 0 whatever
- * it found, and 2 where oxlint couldn't run. `lint-counts` and `code-smells` end with how many are for later, and that command.
+ * `laterLines`, in `bucket/said.ts`. `pnpm counts:for-later`, `packages/lint/bin/countsForLater.ts`, which takes a root as the other two do: each rule or smell with its count and why, the most first; under it each file with its own. `--of <rule or smell>` for one, with each line; one with nothing for later says so in a line. It ends 0 whatever
+ * it found, and 2 where oxlint couldn't run, or for a name that's neither a rule nor a smell, with the usage. `lint-counts` and `code-smells` end with how many are for later, and that command.
  */
 export type LaterLines = (
   later: readonly (LintSite | SmellSite)[],
