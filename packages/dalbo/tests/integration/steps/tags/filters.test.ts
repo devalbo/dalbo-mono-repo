@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { passedIn, smallPackage } from "./smallRun.ts";
+import { passedIn, smallPackage, type SmallTest } from "./smallRun.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /** The filters of slice-031f's Design 10, and what each run skips, on small files of both kinds (TAG-07). */
 
-const test = (title: unknown, ...tags: readonly unknown[]) =>
-  `it("${String(title)}", { tags: ${JSON.stringify(tags)} }, () => {});\n`;
+const test = (title: SmallTest["title"], ...tags: SmallTest["tags"]) =>
+  `it("${title}", { tags: ${JSON.stringify(tags)} }, () => {});\n`;
 const small = smallPackage({
   "a/tests/a.test.ts": [
     `import { describe, it } from "vitest";\nimport { shared } from "../../b/shared-test/shared.ts";\n`,
@@ -44,6 +44,7 @@ describe("a filter", () => {
     ["test-id:TX-02*", ["Scenario: tx", "Scenario: tx, again"]],
     ["slice:012d && !test-id:TX-02", ["of 012d"]],
   ])("runs what it names and no more: %s", async (filter, titles) => {
+    // Act, Assert
     expect(passedIn(await small.ran([`--tagsFilter=${filter}`]))).toEqual(titles);
   });
 
@@ -56,6 +57,7 @@ describe("a filter", () => {
   ])(
     "lists what's skipped, but for a shared test's, which a run can't tell apart: %s",
     async (filter, titles) => {
+      // Act, Assert
       expect(await small.listed(filter)).toEqual(titles);
     },
   );
@@ -65,10 +67,12 @@ describe("a run", () => {
   const always = ["Scenario: tx", "Scenario: tx, again", "of 012", "of 012d", "shared", "untagged"];
 
   it("leaves out what's daily, by hand, stress or blocked, in a check, a shared test's too", async () => {
+    // Act, Assert
     expect(passedIn(await small.ran())).toEqual(always);
   });
 
   it("leaves out what's by hand or blocked, in a daily", async () => {
+    // Act, Assert
     expect(passedIn(await small.ran([], "daily"))).toEqual(
       [...always, "daily", "shared, daily", "stress"].toSorted(),
     );

@@ -64,7 +64,7 @@ export const lintListedTwice = ({ rows }: Pick<LintList, "rows">): readonly Show
 
 /** Each of `names` that isn't the same in the list and now, by what each side says of it. */
 const changed = (
-  what: "design rule" | "rule counted by a smell",
+  what: "design rule" | "rule counted by a smell" | "rule with finds for later",
   names: readonly LintRule[],
   [listed, now]: readonly ((name: LintRule) => ReturnType<typeof JSON.stringify> | undefined)[],
 ): readonly ShownWords[] =>
@@ -88,6 +88,12 @@ const settingIn = (measured: LintMeasured) => (name: LintRule) =>
     ? JSON.stringify(measured.designRules[name])
     : undefined;
 
+/** What lets some of a rule's finds by, in words, with why and by whose. */
+const forLaterIn =
+  ({ forLater }: LintMeasured) =>
+  (name: LintRule) =>
+    JSON.stringify(forLater.find(({ rule }) => rule === name));
+
 /** Each difference between what the list was measured by and what there is now. */
 export const measuredLines = (listed: LintMeasured, now: LintMeasured): readonly ShownWords[] => [
   ...changed(
@@ -99,6 +105,11 @@ export const measuredLines = (listed: LintMeasured, now: LintMeasured): readonly
     "rule counted by a smell",
     [...namesIn(listed.countedBySmell), ...namesIn(now.countedBySmell)],
     [(name) => listed.countedBySmell[name], (name) => now.countedBySmell[name]],
+  ),
+  ...changed(
+    "rule with finds for later",
+    [...listed.forLater, ...now.forLater].map(({ rule }) => rule),
+    [forLaterIn(listed), forLaterIn(now)],
   ),
   ...now.leftOut
     .filter((glob) => !listed.leftOut.includes(glob))

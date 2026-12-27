@@ -20,6 +20,7 @@
     "dead-code": "node packages/vitest-preset/bin/deadCode.ts",
     "tests:list": "node packages/vitest-preset/bin/testsList.ts",
     "tests:kept": "node packages/vitest-preset/bin/testsKept.ts",
+    "counts:for-later": "node packages/lint/bin/countsForLater.ts",
     "counts:keep": "node packages/lint/bin/countsKeep.ts",
     "counts:trend": "node packages/lint/bin/countsTrend.ts",
     "workers:tidy": "node packages/vitest-preset/bin/workersTidy.ts",

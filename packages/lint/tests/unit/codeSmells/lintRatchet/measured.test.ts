@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { configPrintedSchema, errorsIn, measuredIn } from "#src/codeSmells/lintRatchet/measured.ts";
+import {
+  configPrintedSchema,
+  errorsIn,
+  measuredIn,
+  optionsIn,
+} from "#src/codeSmells/lintRatchet/measured.ts";
 import { lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 
 /** What the counts are measured by, and what the check has as an error, by oxlint's own reading of each config (src/codeSmells/lintRatchet/measured.ts). */
@@ -83,6 +88,43 @@ describe("measuredIn, of what isn't on", () => {
     // Assert
     expect(leftOut).toStrictEqual(["**/tests/**", FIXTURES, "dist"]);
     expect(countedBySmell).toStrictEqual({ "closed-sets/no-unexplained-as-const": "as-const" });
+  });
+});
+
+/** A rule's options in a config, as the second run takes them. */
+const optionsOf = (config: Printed, name: Printed) =>
+  optionsIn(printed(config), lintRuleNameSchema.parse(name));
+/** The config, one block more in it. */
+const dailyAnd = (block: Printed) =>
+  JSON.stringify({ ...DAILY_HAS, overrides: [...DAILY_HAS.overrides, JSON.parse(block)] });
+
+describe("optionsIn", () => {
+  it("has a rule's options, where it's off somewhere too, or none", () => {
+    // Arrange
+    const some = dailyAnd('{ "files": ["bin/**"], "rules": { "max-params": "allow" } }');
+
+    // Act
+    const [params, cycle, never] = [
+      optionsOf(some, "eslint/max-params"),
+      optionsOf(some, "import/no-cycle"),
+      optionsOf("{}", "import/no-cycle"),
+    ];
+
+    // Assert
+    expect([params, cycle, never]).toStrictEqual([[MOST_3], [], []]);
+  });
+
+  it("throws where it's set two ways: there'd be no telling which find is by which", () => {
+    // Arrange
+    const both = dailyAnd(
+      '{ "files": ["bin/**"], "rules": { "max-params": ["warn", { "max": 4 }] } }',
+    );
+
+    // Act
+    const reading = () => optionsOf(both, "eslint/max-params");
+
+    // Assert
+    expect(reading).toThrow("a rule with finds for later is set more than one way");
   });
 });
 

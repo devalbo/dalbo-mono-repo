@@ -2,6 +2,7 @@ import { counted, defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-
 import { commitSchema } from "dalbo-facts";
 import { type CheckReport, packageFolderSchema } from "dalbo-limits";
 import { z } from "zod";
+import { laterForSchema } from "#src/codeSmells/bucket/bucket.contract.ts";
 
 /**
  * slice-023a: code smells, counted in a list that only goes down, and their trend. By cl-albo1, 2026-12-24, from the
@@ -56,9 +57,24 @@ export const smellRowSchema = z.strictObject({
   approvedBy: nonEmptyFreeText("who approved it, when, in their words").optional(),
 });
 export type SmellRow = Inferred<typeof smellRowSchema>;
+/** A smell all of whose finds are for later (slice-023k). None as that lands, and slice-051 puts `folder-reach` there. */
+export const smellBucketedSchema = z.strictObject({
+  smell: smellSchema,
+  laterFor: laterForSchema,
+  why: nonEmptyFreeText("why what it finds is for later"),
+  approvedBy: nonEmptyFreeText("who approved it, when, in their words"),
+});
 /** `code-smells.approved.json`, at the root. Rows by package, then part, then smell, in byte order. */
 export const codeSmellsListSchema = z.strictObject({
   approvedBy: nonEmptyFreeText("who approved the list, when, in their words"),
+  /** None in a list kept before slice-023k. */
+  forLater: z
+    .array(smellBucketedSchema)
+    .refine(
+      (each) => new Set(each.map(({ smell }) => smell)).size === each.length,
+      "a smell is for later once",
+    )
+    .default([]),
   rows: z.array(smellRowSchema),
 });
 export type CodeSmellsList = Inferred<typeof codeSmellsListSchema>;
