@@ -109,8 +109,16 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
     package's task that only adds inputs to a shared one doesn't count, as moon runs nothing for it once the tag is lost, and
     passes (slice-038a).
 - **`pnpm check` and `pnpm check:all` are `bin/check.ts`,** which has moon run what the list says; what's typed after goes on to moon.
-  `check:all` runs every task again, but `pnpm check:all --cached` takes what already passed from the cache, and its run is kept as
-  `check:all:cached`. A stop, a Ctrl-C or a closed terminal goes to moon and all it started, and the command waits till they've gone.
+  **They run in two stages** (slice-047b): `static`, every check that only reads, then `tests`, every one that runs dalbo. All of a stage
+  runs whatever fails in it, so one run names all that's wrong, and no test starts on code the first stage failed. The last two lines say
+  how each ended: `check: static: failed: root:format, dalbo:typecheck`, then `check: tests: not run, since static failed`.
+  - **A check's stage is by its row's `underReview`,** `STAGE_OF` in `src/runs/stages.contract.ts`: nothing more is written for a new one.
+  - **`--stop-at-first-failure`** stops at the first failure in either stage, and ends the suites beside it. What it names may not be all.
+  - **Each stage's report by moon is kept** in the root's `.check/numbers/`, `check-static.json` and `check-tests.json`, till the next run.
+    A stage passed only where moon wrote one: a run stopped, `--help`, or words that match none of a stage's checks, didn't pass.
+  - **`check:all` runs every task again,** but `pnpm check:all --cached` takes what already passed from the cache, and its run is kept as
+    `check:all:cached`.
+  - **A stop, a Ctrl-C or a closed terminal** goes to moon and all it started, and the command waits till they've gone.
 - **`pnpm quick` is what a change is likeliest to break** (`bin/quick.ts`, slice-031g): every static check, the unit tests of the packages
   changed since `main`, one ordinary scenario for each command, and each edited test by itself. **What uses a changed package is tested
   only where its contract changed:** its types, what its entry exports by value, its `shared-test/` and its migrations. That's in moon's graph,
@@ -139,16 +147,8 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
     kept under the commit's name.
   - **Each commit on the branch's own line is a landing to it,** so it's run on `main`. More than one since the last record, and the older are
     named as having none of their own.
-- **With `--json`,** `lint-dailies`, `dead-code`, `tests:kept` and `coverageExclusions.ts` print what they counted as every checker of ours does
+- **With `--json`,** `dead-code`, `tests:kept` and `coverageExclusions.ts` print what they counted as every checker of ours does
   (slice-023h; `packages/lint/README.md`), and without it what's said here.
-- **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
-  `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, its own eleven plugins' too
-  (slice-023d; `packages/lint`, placed by `ownPlugins.ts`), and the seven smells, at their
-  own numbers and never in tests. It prints one JSON object, `dailyLintCountsSchema`, and exits 0 whatever it counted; 2, with nothing on
-  stdout, where oxlint couldn't run, or ran another number of rules than the list has. A rule joins by its name in
-  `src/daily/lintCounts/dailyRules.ts`, under `DESIGN`, counted by folder, or `LAYOUT`, counted as one number; its settings,
-  if it has any, are in `bfgBase.ts` beside it. An upgrade of oxlint with a new rule of bfg's categories fails a test until it's
-  there, or left out with why.
 - **`pnpm dead-code`** (`bin/deadCode.ts`, slice-023c) is the daily's list of what nothing uses, files, exports, types and
   dependencies, and of what only a test uses, by knip run twice. It prints one JSON object, `deadCodeDailySchema`, and exits 0 whatever it
   found; 2, with nothing on stdout, where knip couldn't run. What knip can't see has its line in the root's `knip.jsonc`, with why. A file under a

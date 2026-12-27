@@ -164,6 +164,9 @@ wanted next is in [the backlog](docs/requirements.md).
   test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is `#src/…` or `#tests/…`, and a new `let` is made up
   for in its package. Take one out, and `node packages/lint/bin/codeSmells.ts --today` lowers the row, in the same commit. It's never
   merged by hand: merge `main`, then `--today`. A row rises only with devalbo's words (`packages/lint/README.md`).
+- **What the lint's design rules flag only goes down too** (slice-023b1): `lint-counts` fails where one flags more than its row in
+  `lint-counts.approved.json`, or the lint measures less than it did. The same `--today` lowers both lists. A rule that comes to none is named in
+  `packages/lint/src/lintCounts/atNone.ts`, which makes it an error; it's never taken out again to let one in.
 - **No check is switched off in the code** (slice-040): a lint, type, coverage or format comment, or a rule turned off in a
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
 - **Each package is set up as the rest are** (slice-023f): its `tsconfig.json` extends the base and has the `include` every package has,
@@ -336,7 +339,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # every check but the stress cases and quick's own two, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a)
+pnpm check                        # every check but the stress cases and quick's own two, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a). The static checks first, all of them, then the tests if those passed; --stop-at-first-failure stops at one (slice-047b)
 pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d); --cached takes what already passed
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
@@ -345,7 +348,7 @@ pnpm tests:list                   # every test of every kind, none run
 pnpm tests:kept <folder>          # every test beside the last landing's, what's gone and since which landing, and both records written there: cl-ops1's, at each landing and in the daily, never a failure (slice-047f)
 pnpm counts:keep <folder>         # what every checker counted at this commit, a file each, for the history: cl-ops1's, at each landing (slice-023h)
 pnpm counts:trend <folder>        # each count over the commits kept; --between <commit> <commit>, what moved and in which file
-pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold, its own plugins' too, by folder, for the dailies: counts, never a failure (slices 023b, 023d)
+pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold as an error, its own plugins' too, by folder, for the dailies: counts, never a failure; `lint-counts` holds the design rules' (slices 023b, 023d, 023b1)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
 pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)
@@ -372,7 +375,7 @@ for it. **A suite with no test done in two minutes fails,** naming what it was o
 for, `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`, so whoever waits for it knows. How many there are, and the rest:
 `packages/vitest-preset/README.md`; who has them now: `packages/shared-dalbo-folder/README.md`.
 
-dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone. **A task runs again only when a file
+dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result, a line for each of its two stages. **A task runs again only when a file
 it names has changed, and this repo's worktrees share what passed** (slice-031d): moon says `cached` beside one that wasn't
 run, and a `checked` line says which were. So a test that reads a file outside its own folder, the helpers and the source
 has that file named in its task's inputs, or an edit to it passes from the cache; and no kind of test imports another's.

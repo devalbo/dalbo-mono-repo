@@ -54,36 +54,22 @@ export const termUnknownWords = (kind: ShownWords): ShownWords =>
 /**
  * Each option and argument a usage takes, every branch of it, in the order declared (slice-012b,
  * Design 2): the one walk the marks and the reader share. A command, a literal and an ellipsis
- * take no value; a passthrough, and any kind to come, throws, so it's marked before it's taken.
+ * take no value; a passthrough throws, so it's marked before it's taken. A kind Optique
+ * adds later is refused by the typecheck, at `heldBy`.
  */
 export const leavesOf = (usage: Usage): readonly UsageLeaf[] =>
   usage.flatMap((term) => leavesIn(term));
 
-const leavesIn = (term: UsageTerm): readonly UsageLeaf[] => {
-  switch (term.type) {
-    case "argument":
-    case "option":
-      return [term];
-    case "optional":
-    case "multiple":
-    case "sequence":
-      return leavesOf(term.terms);
-    case "exclusive":
-      return term.terms.flatMap((each) => leavesOf(each));
-    case "command":
-    case "literal":
-    case "ellipsis":
-      return [];
-    case "passthrough":
-      throw new Error(termUnknownWords(shownWords(term.type)));
-    default:
-      return kindToCome(term);
-  }
-};
+/** The kinds that only hold others: what's left once each of the rest is told. */
+type Holding = Extract<UsageTerm, { readonly type: "optional" | "multiple" | "sequence" }>;
+const heldBy = (term: Holding): readonly UsageLeaf[] => leavesOf(term.terms);
 
-/** A kind Optique adds later: refused by the typecheck here, and at load where it's taken. */
-const kindToCome = (term: never): never => {
-  throw new Error(termUnknownWords(shownWords(JSON.stringify(term))));
+const leavesIn = (term: UsageTerm): readonly UsageLeaf[] => {
+  if (term.type === "passthrough") throw new Error(termUnknownWords(shownWords(term.type)));
+  if (term.type === "argument" || term.type === "option") return [term];
+  if (term.type === "exclusive") return term.terms.flatMap((each) => leavesOf(each));
+  if (term.type === "command" || term.type === "literal" || term.type === "ellipsis") return [];
+  return heldBy(term);
 };
 
 /** The options' names and arguments' metavars a usage takes, every branch of it. */

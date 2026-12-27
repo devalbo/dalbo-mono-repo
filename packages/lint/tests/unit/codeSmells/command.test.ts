@@ -1,6 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/tests/ratchets/codeSmells/command.test.ts at 7ce6e0de0. */
 import { fileTextSchema, repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
+import type { Argv } from "#src/codeSmells/asked.ts";
 import { codeSmellsRun, USAGE } from "#src/codeSmells/command.ts";
 import { found, printed } from "#tests/helpers/lintOutput.ts";
 import { listOf } from "#tests/helpers/smells.ts";
@@ -24,7 +25,7 @@ const repoWith = (list: unknown, output = ONE_LET, git: "lists" | "can't" = "lis
   ]);
   const linted: unknown[] = [];
   const written: unknown[] = [];
-  const run = (...argv: readonly unknown[]) =>
+  const run = (...argv: Argv) =>
     codeSmellsRun(argv, {
       portsAt: () => ({
         readText: (path) => fileTextSchema.nullable().parse(files.get(path) ?? null),

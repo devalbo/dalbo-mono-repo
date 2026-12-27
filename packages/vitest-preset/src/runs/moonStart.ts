@@ -1,36 +1,43 @@
 import { type Inferred, shownWords } from "dalbo-brands";
-import { CACHED, type MoonStartOf, moonWordSchema } from "#src/daily/checkList.contract.ts";
-import { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
-import { checksOf } from "#src/daily/checksOf.ts";
+import { CACHED, moonWordSchema } from "#src/daily/checkList.contract.ts";
+import { type CheckStage, type MoonStartOf, STOP_AT_FIRST_FAILURE } from "./stages.contract.ts";
+import { stagesOf } from "./stages.ts";
 
-/** How `pnpm check` and `pnpm check:all` start moon (slice-047a, Design 2): what the list says, in the words the scripts had. */
+/** How `pnpm check` and `pnpm check:all` start moon, once a stage (slices 047a and 047b): what the list says. */
 
-const RUN = moonWordSchema.parse("run");
+const EXEC = moonWordSchema.parse("exec");
+const ON_FAILURE = moonWordSchema.parse("--on-failure");
+const GO_ON = moonWordSchema.parse("continue");
+const BAIL = moonWordSchema.parse("bail");
 const FORCE = moonWordSchema.parse("--force");
-const OURS = moonWordSchema.parse(CACHED);
-type Words = readonly Inferred<typeof moonWordSchema>[];
-
-const started = (command: Parameters<MoonStartOf>[0], more: Words): Words => [
-  RUN,
-  ...checksOf(checkCommandSchema.parse(command)).map((check) => moonWordSchema.parse(`:${check}`)),
-  ...more,
-];
+const TAKES_CACHED = moonWordSchema.parse(CACHED);
+const STOPS = moonWordSchema.parse(STOP_AT_FIRST_FAILURE);
+const OURS: ReadonlySet<Inferred<typeof moonWordSchema>> = new Set([TAKES_CACHED, STOPS]);
 
 export const moonStartOf: MoonStartOf = (command, typed) => {
-  const cached = typed.includes(OURS);
-  const passedOn = typed.filter((word) => word !== OURS);
-  if (command === "check:all")
+  const whole = command === "check:all";
+  const cached = typed.includes(TAKES_CACHED);
+  if (cached && !whole)
     return {
-      is: "start",
-      words: started(command, [...(cached ? [] : [FORCE]), ...passedOn]),
-      testRun: "whole",
+      is: "refused",
+      why: shownWords(
+        `check: ${CACHED} is check:all's: pnpm check takes what passed from the cache already`,
+      ),
     };
-  return cached
-    ? {
-        is: "refused",
-        why: shownWords(
-          `check: ${CACHED} is check:all's: pnpm check takes what passed from the cache already`,
-        ),
-      }
-    : { is: "start", words: started(command, passedOn), testRun: null };
+  const stopsAtFirst = typed.includes(STOPS);
+  const stages = stagesOf(command);
+  const wordsOf = (stage: CheckStage) => [
+    EXEC,
+    ON_FAILURE,
+    stopsAtFirst ? BAIL : GO_ON,
+    ...stages[stage].map((check) => moonWordSchema.parse(`:${check}`)),
+    ...(whole && !cached ? [FORCE] : []),
+    ...typed.filter((word) => !OURS.has(word)),
+  ];
+  return {
+    is: "start",
+    words: { static: wordsOf("static"), tests: wordsOf("tests") },
+    stopsAtFirst,
+    testRun: whole ? "whole" : null,
+  };
 };

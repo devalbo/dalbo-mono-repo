@@ -75,6 +75,11 @@ const FILES = {
   "naked-types.approved.json": { approval: "nobody: a test", files: {}, forGood: {} },
   "switched-off-checks.approved.json": APPROVED,
   "code-smells.approved.json": { approvedBy: "nobody: a test", rows: [] },
+  "lint-counts.approved.json": {
+    approvedBy: "nobody: a test",
+    measured: { designRules: {}, countedBySmell: {}, leftOut: [] },
+    rows: [],
+  },
   "secrets-scan-allowed.approved.json": [],
   "packages/one/package.json": {
     name: "one",
@@ -144,7 +149,7 @@ interface Ran {
 export const ranOver = (
   { root, git, from = root }: SmallRepo,
   checker: Checker,
-  ...more: readonly "--json"[]
+  ...more: readonly ReturnType<typeof join>[]
 ) => {
   const { program, args } = checker;
   const where = {
@@ -168,3 +173,15 @@ export const ranOver = (
     );
   });
 };
+
+/** What `format` says of a file in one, as its exit: 0 where nothing would change. */
+export const formatted = (
+  { root }: SmallRepo,
+  path: ReturnType<typeof join>,
+): Promise<ShownWords> =>
+  new Promise((done) => {
+    const oxfmt = join(REPO, "node_modules", ".bin", "oxfmt");
+    execFile(oxfmt, ["--check", path], { cwd: root }, (error) => {
+      done(shownWords(String(error === null ? 0 : error.code)));
+    });
+  });

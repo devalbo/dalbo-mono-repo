@@ -1,10 +1,9 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/command.ts at 7ce6e0de0. */
-import { parseArgs } from "node:util";
 import { shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
-import { failing, fileTextSchema, folderPathSchema, passing, readJson, unable } from "dalbo-limits";
+import { failing, fileTextSchema, passing, readJson, unable } from "dalbo-limits";
 import type { CheckReport, FileText, FolderPath, PortsAt, RepoPath } from "dalbo-limits";
-import { z } from "zod";
+import { type Argv, type Asked, askedOf, usageOf } from "./asked.ts";
 import {
   LIST_FILE,
   listedTwice,
@@ -24,9 +23,7 @@ import type { LintOutput } from "./counts.ts";
  * today's counts, and up only by `--raise` with the words that approve it.
  */
 
-export const USAGE = shownWords(
-  'usage: node packages/lint/bin/codeSmells.ts [--today [[--raise] --approved-by "<who, when, in their words>"]] [<root>] [--json]',
-);
+export const USAGE = usageOf("codeSmells.ts");
 
 export interface SmellsPorts {
   readonly portsAt: PortsAt;
@@ -34,42 +31,6 @@ export interface SmellsPorts {
   readonly lintAt: (root: FolderPath, files: readonly RepoPath[]) => LintOutput;
   readonly writeList: (root: FolderPath, text: FileText) => void;
 }
-
-const askedSchema = z
-  .object({
-    values: z.object({
-      today: z.boolean().default(false),
-      raise: z.boolean().default(false),
-      "approved-by": codeSmellsListSchema.shape.approvedBy.optional(),
-    }),
-    positionals: z.array(folderPathSchema).max(1),
-  })
-  .refine(({ values }) => values.today || (!values.raise && values["approved-by"] === undefined))
-  .refine(({ values }) => !values.raise || values["approved-by"] !== undefined)
-  .transform(({ values, positionals }) => ({
-    today: values.today,
-    raise: values.raise,
-    approvedBy: values["approved-by"] ?? null,
-    root: positionals[0] ?? folderPathSchema.parse("."),
-  }));
-type Asked = z.output<typeof askedSchema>;
-
-const askedOf = (argv: readonly unknown[]): Asked | null => {
-  const { values, positionals } = parseArgs({
-    args: z.array(z.string()).parse(argv),
-    options: {
-      today: { type: "boolean" },
-      raise: { type: "boolean" },
-      "approved-by": { type: "string" },
-    },
-    allowPositionals: true,
-    strict: false,
-  });
-  const known = Object.keys(values).every((name) =>
-    ["today", "raise", "approved-by"].includes(name),
-  );
-  return known ? (askedSchema.safeParse({ values, positionals }).data ?? null) : null;
-};
 
 /** The list as it was, each of `lines` saying why; what was counted is so all the same. */
 const refused = (sites: readonly SmellSite[], lines: readonly ShownWords[]): CheckReport =>
@@ -105,7 +66,7 @@ const broughtToday = (
 };
 
 export const codeSmellsRun = (
-  argv: readonly unknown[],
+  argv: Argv,
   { portsAt, lintAt, writeList }: SmellsPorts,
 ): CheckReport => {
   const asked = askedOf(argv);

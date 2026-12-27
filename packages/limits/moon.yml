@@ -4,9 +4,25 @@ layer: "library"
 fileGroups:
   sources: ["src/**/*", "bin/**/*"]
 tasks:
-  # The lint's config is read back by two tests, and it reads the packages of the workspace, the archive's among them (slice-031f).
+  # The lint's config is read back by two tests, and it reads the packages of the workspace, the archive's among them (slice-031f); the design rules at none, and the plugins some are of (slice-023b1).
   coverage:
-    inputs: ["/oxlint.config.ts", "/pnpm-workspace.yaml", "/archive/dalbo/package.json"]
+    inputs:
+      [
+        "/oxlint.config.ts",
+        "/pnpm-workspace.yaml",
+        "/archive/dalbo/package.json",
+        "/packages/lint/src/{immutable,lintCounts,plugins}/**/*",
+        "/packages/lint/src/codeSmells/rules/manifests.ts",
+        "/packages/lint/bin/{boundariesPlugin,manifestOnDisk}.ts",
+      ]
   # The same, for `pnpm quick`: a test holds the two together (slice-031g).
   quick-unit:
-    inputs: ["/oxlint.config.ts", "/pnpm-workspace.yaml", "/archive/dalbo/package.json"]
+    inputs:
+      [
+        "/oxlint.config.ts",
+        "/pnpm-workspace.yaml",
+        "/archive/dalbo/package.json",
+        "/packages/lint/src/{immutable,lintCounts,plugins}/**/*",
+        "/packages/lint/src/codeSmells/rules/manifests.ts",
+        "/packages/lint/bin/{boundariesPlugin,manifestOnDisk}.ts",
+      ]

@@ -52,6 +52,7 @@
   "test-tags": ["dalbo"],
   "naked-types": ["root"],
   "code-smells": ["root"],
+  "lint-counts": ["root"],
   "doc-links": ["root"],
   "closed-sets-spelled-once": ["root"],
   "config-by-convention": ["root"],

@@ -90,6 +90,19 @@ const LISTS: readonly List[] = [
       shownWords(`${folderOf(count, packages)} ${partOf(count.in)}: ${count.of}`),
   ),
   list(
+    "lint-counts",
+    "lint-counts.approved.json",
+    z
+      .looseObject({
+        rows: z.array(z.looseObject({ package: word, part: word, rule: word, most: manySchema })),
+      })
+      .transform(({ rows }) =>
+        rows.map((one) => row(shownWords(`${one.package} ${one.part}: ${one.rule}`), one.most)),
+      ),
+    (count, packages) =>
+      shownWords(`${folderOf(count, packages)} ${partOf(count.in)}: ${count.of}`),
+  ),
+  list(
     "folder-sizes",
     "folder-sizes.approved.json",
     z

@@ -3,8 +3,7 @@ import { z } from "zod";
 
 /**
  * slice-023b: oxlint's own rules, counted with the dailies. By cl-albo1, 2026-12-24, from the plan devalbo approved
- * 2026-12-22 (Design 4). In `packages/vitest-preset/src/daily/lintCounts/`, beside what else runs daily, so it waits for
- * no package slice-023a makes.
+ * 2026-12-22 (Design 4). In `packages/lint/src/lintCounts/` since slice-023b1, which holds them.
  */
 
 /** A rule by its full name, as oxlint has it: `eslint/max-params`. */
@@ -12,6 +11,7 @@ export const lintRuleNameSchema = defaultBranded(
   "LintRuleName",
   z.string().regex(/^[a-z@][\w@-]*\/[a-z][\w-]*$/u),
 ).schema();
+export type LintRule = Inferred<typeof lintRuleNameSchema>;
 /** `<package>/src/<folder>`, `<package>/src` for a file straight in it, `<package>/tests` and the like; `<package>` alone for a file straight in the package. */
 export const lintFolderSchema = defaultBranded(
   "LintFolder",

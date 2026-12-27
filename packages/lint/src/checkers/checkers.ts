@@ -51,6 +51,7 @@ export const CHECKERS: readonly Checker[] = z.array(checkerSchema).parse([
     task: "exclusions",
   },
   { checker: "code-smells", program: "packages/lint/bin/codeSmells.ts", task: "code-smells" },
+  { checker: "lint-counts", program: "packages/lint/bin/lintRatchet.ts", task: "lint-counts" },
   {
     checker: "closed-sets-spelled-once",
     program: "packages/lint/bin/closedSetsOnce.ts",
@@ -81,7 +82,7 @@ export const CHECKERS: readonly Checker[] = z.array(checkerSchema).parse([
     root: "cwd",
     task: "secrets-scan",
   },
-  { checker: "lint-dailies", program: "packages/vitest-preset/bin/lintDailies.ts", task: null },
+  { checker: "lint-dailies", program: "packages/lint/bin/lintDailies.ts", task: null },
   { checker: "dead-code", program: "packages/vitest-preset/bin/deadCode.ts", task: null },
   {
     checker: "tests-kept",

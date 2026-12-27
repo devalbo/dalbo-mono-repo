@@ -16,7 +16,7 @@
     "stress": "node packages/vitest-preset/bin/checkRun.ts stress -- moon run dalbo:stress --",
     "stress:list": "node packages/dalbo/tests/stress/list.ts",
     "dev-checks:write": "node packages/vitest-preset/bin/devChecks.ts",
-    "lint-dailies": "node packages/vitest-preset/bin/lintDailies.ts",
+    "lint-dailies": "node packages/lint/bin/lintDailies.ts",
     "dead-code": "node packages/vitest-preset/bin/deadCode.ts",
     "tests:list": "node packages/vitest-preset/bin/testsList.ts",
     "tests:kept": "node packages/vitest-preset/bin/testsKept.ts",
