@@ -33,30 +33,36 @@ const LABELLED = factTypeNameSchema.parse("rowLabelled");
 const CHECKPOINT: Words = ["records", "checkpoint", "--subject", "slice-001 records: at once"];
 const BUILDING: Words = ["slice", "set", "slice-001", "--state", "building"];
 
-describe("five slices added at once, beside a render of every page", () => {
-  it("each has a number of its own, and its page as it ends; and every page is right after", async () => {
-    // Arrange
-    const store = await opened();
+describe(
+  "five slices added at once, beside a render of every page",
+  { tags: ["joins:another-dalbo+dalbo"] },
+  () => {
+    it("each has a number of its own, and its page as it ends; and every page is right after", async () => {
+      // Arrange
+      const store = await opened();
 
-    // Act
-    const rendering = store.run("cl-r", "pages", "render");
-    const added = await Promise.all(
-      FIVE.map((name) => pageAtItsEnd(store.root, store.run(name, "slice", "add", "--name", name))),
-    );
-    const rendered = await rendering;
+      // Act
+      const rendering = store.run("cl-r", "pages", "render");
+      const added = await Promise.all(
+        FIVE.map((name) =>
+          pageAtItsEnd(store.root, store.run(name, "slice", "add", "--name", name)),
+        ),
+      );
+      const rendered = await rendering;
 
-    // Assert
-    expect(added.toSorted((a, b) => a.slice.localeCompare(b.slice))).toStrictEqual(
-      ["slice-001", "slice-002", "slice-003", "slice-004", "slice-005"].map((slice) => ({
-        code: 0,
-        slice,
-        isThere: true,
-      })),
-    );
-    expect(rendered).toMatchObject({ code: 0 });
-    await expectPagesRight(store);
-  });
-});
+      // Assert
+      expect(added.toSorted((a, b) => a.slice.localeCompare(b.slice))).toStrictEqual(
+        ["slice-001", "slice-002", "slice-003", "slice-004", "slice-005"].map((slice) => ({
+          code: 0,
+          slice,
+          isThere: true,
+        })),
+      );
+      expect(rendered).toMatchObject({ code: 0 });
+      await expectPagesRight(store);
+    });
+  },
+);
 
 /** The slices a commit's slice log has added, and those it has a page of. */
 const slicesIn = ({ files }: CommitMade) => {
@@ -68,7 +74,7 @@ const slicesIn = ({ files }: CommitMade) => {
   return { added: new Set([...added].map(([, slice]) => slice)), paged: new Set(paged) };
 };
 
-describe("checkpoints made while slices are added", () => {
+describe("checkpoints made while slices are added", { tags: ["joins:another-dalbo+dalbo"] }, () => {
   it("have each slice's row and its page, or neither; and every page is right after", async () => {
     // Arrange
     const store = await opened();
@@ -92,7 +98,7 @@ describe("checkpoints made while slices are added", () => {
   });
 });
 
-describe("five messages sent at once by one agent", () => {
+describe("five messages sent at once by one agent", { tags: ["joins:another-dalbo+dalbo"] }, () => {
   it("each has a number of its own, and its file", async () => {
     // Arrange
     const store = await opened();
@@ -116,7 +122,7 @@ describe("five messages sent at once by one agent", () => {
   });
 });
 
-describe("one label given five times at once", () => {
+describe("one label given five times at once", { tags: ["joins:another-dalbo+dalbo"] }, () => {
   it("is kept once, and the four others are told it's been said", async () => {
     // Arrange
     const store = await opened();
@@ -137,7 +143,7 @@ describe("one label given five times at once", () => {
   });
 });
 
-describe("one slice moved five times at once", () => {
+describe("one slice moved five times at once", { tags: ["joins:another-dalbo+dalbo"] }, () => {
   it("to one state: it's written once, and the others say it's there already", async () => {
     // Arrange
     const store = await opened();
