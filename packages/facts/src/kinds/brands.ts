@@ -20,21 +20,20 @@ const rowId = (name: ShownWords) =>
 export const rowIdSchema = defaultBranded("RowId", rowId(shownWords("RowId"))).schema();
 export type RowId = Inferred<typeof rowIdSchema>;
 export const slikIdSchema = defaultBranded("SlikId", rowId(shownWords("SlikId"))).schema();
-export type SlikId = Inferred<typeof slikIdSchema>;
+
 export const runIdSchema = defaultBranded("RunId", rowId(shownWords("RunId"))).schema();
 export type RunId = Inferred<typeof runIdSchema>;
 export const candidateIdSchema = defaultBranded(
   "CandidateId",
   rowId(shownWords("CandidateId")),
 ).schema();
-export type CandidateId = Inferred<typeof candidateIdSchema>;
+
 export const mergeRequestIdSchema = defaultBranded(
   "MergeRequestId",
   rowId(shownWords("MergeRequestId")),
 ).schema();
-export type MergeRequestId = Inferred<typeof mergeRequestIdSchema>;
+
 export const blockIdSchema = defaultBranded("BlockId", rowId(shownWords("BlockId"))).schema();
-export type BlockId = Inferred<typeof blockIdSchema>;
 
 /** The purposes a subslice can have, each writing one part of its parent's plan (Design 6). */
 export const PURPOSES = ["implementation", "verification", "reconciliation"] as const;
@@ -127,7 +126,6 @@ export const agentNameSchema = defaultBranded(
     .string()
     .regex(/^[a-z0-9][a-z0-9-]{0,30}$/u, "an agent's name is lowercase letters, digits and dashes"),
 ).schema();
-export type AgentName = Inferred<typeof agentNameSchema>;
 
 /** A repo's name: its root package.json's `name`, or the start of its first commit. */
 export const repoNameSchema = defaultBranded(
@@ -139,7 +137,6 @@ export const repoNameSchema = defaultBranded(
       "a repo's name is a package name or a commit's start",
     ),
 ).schema();
-export type RepoName = Inferred<typeof repoNameSchema>;
 
 /** A word of a list a repo keeps (a state, a stage, a label, a measure): lowercase, digits, dashes. */
 const WORD = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
@@ -172,20 +169,18 @@ export const workflowNameSchema = defaultBranded(
   "WorkflowName",
   word(shownWords("WorkflowName")),
 ).schema();
-export type WorkflowName = Inferred<typeof workflowNameSchema>;
 
 // Names with no rule but their length: a slice's, a model's, a machine's, a worktree's folder.
 
 export const sliceNameSchema = defaultBranded("SliceName", textUpTo(500)).schema();
 export type SliceName = Inferred<typeof sliceNameSchema>;
 export const worktreeNameSchema = defaultBranded("WorktreeName", textUpTo(250)).schema();
-export type WorktreeName = Inferred<typeof worktreeNameSchema>;
+
 export const modelNameSchema = defaultBranded("ModelName", textUpTo(250)).schema();
-export type ModelName = Inferred<typeof modelNameSchema>;
+
 export const machineNameSchema = defaultBranded("MachineName", textUpTo(250)).schema();
 export type MachineName = Inferred<typeof machineNameSchema>;
 export const slikNameSchema = defaultBranded("SlikName", textUpTo(250)).schema();
-export type SlikName = Inferred<typeof slikNameSchema>;
 
 /** A command dalbo knows, as its catalog names it: words and spaces (`slice add`). */
 export const commandNameSchema = defaultBranded(
@@ -208,7 +203,6 @@ export const refusalCodeSchema = defaultBranded(
       "a refusal's code is capitals, digits and underscores",
     ),
 ).schema();
-export type RefusalCode = Inferred<typeof refusalCodeSchema>;
 
 // ---- Places
 
@@ -236,22 +230,21 @@ export type NoteFreeText = Inferred<typeof noteFreeTextSchema>;
 export const becauseFreeTextSchema = defaultBranded("BecauseFreeText", textUpTo(4000)).schema();
 export type BecauseFreeText = Inferred<typeof becauseFreeTextSchema>;
 export const stillOpenFreeTextSchema = defaultBranded("StillOpenFreeText", textUpTo(4000)).schema();
-export type StillOpenFreeText = Inferred<typeof stillOpenFreeTextSchema>;
+
 export const referenceFreeTextSchema = defaultBranded("ReferenceFreeText", textUpTo(4000)).schema();
 export type ReferenceFreeText = Inferred<typeof referenceFreeTextSchema>;
 export const commandFreeTextSchema = defaultBranded("CommandFreeText", textUpTo(8000)).schema();
 export type CommandFreeText = Inferred<typeof commandFreeTextSchema>;
 export const targetsFreeTextSchema = defaultBranded("TargetsFreeText", textUpTo(8000)).schema();
-export type TargetsFreeText = Inferred<typeof targetsFreeTextSchema>;
+
 export const errorFreeTextSchema = defaultBranded("ErrorFreeText", textUpTo(20_000)).schema();
-export type ErrorFreeText = Inferred<typeof errorFreeTextSchema>;
+
 export const mergeMessageFreeTextSchema = defaultBranded(
   "MergeMessageFreeText",
   textUpTo(20_000),
 ).schema();
-export type MergeMessageFreeText = Inferred<typeof mergeMessageFreeTextSchema>;
+
 export const slikFreeTextSchema = defaultBranded("SlikFreeText", textUpTo(64_000)).schema();
-export type SlikFreeText = Inferred<typeof slikFreeTextSchema>;
 
 // ---- Times and numbers
 
@@ -268,7 +261,6 @@ export type DurationMs = Inferred<typeof durationMsSchema>;
 
 /** How many tokens, whole, from 0. */
 export const tokenCountSchema = defaultBranded("TokenCount", z.int().min(0)).schema();
-export type TokenCount = Inferred<typeof tokenCountSchema>;
 
 /** A slik's number, its writer's next: whole, from 1 (devalbo: "Keep numbers"). */
 export const slikNumberSchema = defaultBranded("SlikNumber", z.int().min(1)).schema();
@@ -282,8 +274,6 @@ export type MeasureValue = Inferred<typeof measureValueSchema>;
 
 /** Whether the writer called it that from the outset. */
 export const labelledAtEntrySchema = defaultBranded("LabelledAtEntry", z.boolean()).schema();
-export type LabelledAtEntry = Inferred<typeof labelledAtEntrySchema>;
 
 /** Whether a run was told to ignore its cache. */
 export const cacheIgnoredSchema = defaultBranded("CacheIgnored", z.boolean()).schema();
-export type CacheIgnored = Inferred<typeof cacheIgnoredSchema>;
