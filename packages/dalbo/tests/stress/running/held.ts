@@ -1,9 +1,8 @@
-import { execFile } from "node:child_process";
 import { join } from "node:path";
-import type { FilePath } from "dalbo-facts";
+import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { z } from "zod";
-import { envIn } from "../../helpers/realDalbo.ts";
-import { storeSetNameSchema, type StressRow } from "../judging/daily.contract.ts";
+import { storeSetNameSchema, type StressRow } from "#tests/stress/judging/daily.contract.ts";
+import { printedBy } from "#tests/stress/running/byItself.ts";
 
 /**
  * What each store of a stress case has, every row, read past dalbo's commands (slice-031e): by a process of its own,
@@ -23,16 +22,11 @@ const heldSchema = z.array(
   z.tuple([storeSetNameSchema.exclude(["all-together"]), z.array(rowSchema)]),
 );
 
-const READER = join(import.meta.dirname, "heldNow.ts");
-/** What the reader prints; one that fails is a fault of the test. */
-const printed = (workspace: FilePath, set: StoreSet): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const options = { env: envIn(workspace, {}), maxBuffer: Number.POSITIVE_INFINITY };
-    execFile(process.execPath, [READER, workspace, set], options, (failed, stdout, stderr) => {
-      if (failed === null) resolve(stdout);
-      else reject(new Error(stderr, { cause: failed }));
-    });
-  });
+const READER = filePathSchema.parse(join(import.meta.dirname, "heldNow.ts"));
 
-export const heldIn = async (workspace: FilePath, set: StoreSet): Promise<HeldRows> =>
-  new Map(heldSchema.parse(JSON.parse(await printed(workspace, set))));
+export const heldIn = async (workspace: FilePath, set: StoreSet): Promise<HeldRows> => {
+  const printed = await printedBy([READER, workspace, fileTextSchema.parse(set)], () =>
+    Promise.resolve(),
+  );
+  return new Map(heldSchema.parse(JSON.parse(printed)));
+};

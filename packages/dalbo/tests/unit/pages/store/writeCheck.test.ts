@@ -7,7 +7,7 @@ import {
   rewritePages,
 } from "dalbo-store-json";
 import { pagePortsOver } from "../../../helpers/jsonStores.ts";
-import { JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
+import { HOLDING_PAGES, JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
 import { mayWrite } from "../../../../src/pages/kinds.ts";
 import { SLIK_GENERATED } from "../../../../src/pages/templates/sliks.ts";
 import { SLIK_ROWS } from "../slikFixture.ts";
@@ -23,9 +23,8 @@ describe("the write check (slice-012c, Design 2)", () => {
     const files = memoryFileOps().files;
     files.set(where(MESSAGE_1), `old\n\n${SLIK_GENERATED}\n`);
     const { ops } = memoryFileOps(files);
-    expect(await rewritePages(pagePortsOver(ops), FILES, [MESSAGE_1], SLIK_ROWS, () => {})).toEqual(
-      [],
-    );
+    const rewriting = { holding: HOLDING_PAGES, pages: [MESSAGE_1], rows: SLIK_ROWS };
+    expect(await rewritePages(pagePortsOver(ops), FILES, rewriting)).toEqual([]);
     expect(files.get(where(MESSAGE_1))).toContain("[msg 1]: the parent merged in");
   });
 

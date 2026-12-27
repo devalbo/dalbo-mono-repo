@@ -28,7 +28,7 @@ import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";
 import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
 import type { LockMeasure, MeasuresWaiting } from "#src/recording/usage/lockTimings.contract.ts";
-import { commandRow, type Ending, type Ran } from "./row.ts";
+import { commandRow, timeOf, type Ending, type Ran } from "./row.ts";
 
 /**
  * A command's run, recorded (slice-013a, Designs 2, 7, 9, 18 and 24, amended): its `commandRan`
@@ -147,14 +147,10 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
       { fact, author: me, missing: taken?.missing ?? null, locks: waitingFrom(measures) },
     ]);
   };
-  const recording: Recording = {
-    refused,
-    found,
-    placed: (at) => {
-      placed = at;
-    },
-    joining,
+  const at: Recording["placed"] = (where) => {
+    placed = where;
   };
+  const recording = { startedAt: timeOf(startedAt), refused, found, placed: at, joining };
   return { recording, print: printedBy(ctx, printed), ended };
 };
 

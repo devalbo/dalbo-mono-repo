@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { everyEvoluStore, type OtherAuthors } from "dalbo-store-evolu";
+import { type EvoluDatabase, everyEvoluStore, type OtherAuthors } from "dalbo-store-evolu";
 import {
   type DalboFacts,
   FACTS,
@@ -27,7 +27,7 @@ const storeOf = async (
   author: Agent,
   sliceId: SliceId,
   closed: () => void = () => {},
-): Promise<DisposableStore<DalboFacts>> => {
+): Promise<EvoluDatabase<DalboFacts>> => {
   const store = memoryStore(FACTS, new Map(), author);
   await store.write([sliceAddedFact({ sliceId })]);
   return {

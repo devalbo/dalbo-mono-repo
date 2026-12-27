@@ -34,6 +34,25 @@ describe("poll stopped while showing (POLL-03)", () => {
   });
 });
 
+describe("a message to two agents", () => {
+  it("is marked seen by each as each polls, whichever polled first", async () => {
+    // Arrange
+    const fake = await txWorld();
+    await tx(fake, "one", "--to", "cl-vk7,cl-rp1", "--author", "cl-rv1");
+
+    // Act
+    await cli(fake, "poll", "cl-vk7");
+    const second = await cli(fake, "poll", "cl-rp1", "--author", "cl-rp1");
+
+    // Assert
+    expect(second.printed.join("\n")).toContain("pong: 1 new");
+    expect(rowsOf(fake, "slikSeen").map(({ seenByAgent }) => seenByAgent)).toStrictEqual([
+      "cl-vk7",
+      "cl-rp1",
+    ]);
+  });
+});
+
 describe("poll for an agent not the runner's", () => {
   it("is refused AGENT_NOT_YOU, nothing shown or marked", async () => {
     const fake = await twoSent();

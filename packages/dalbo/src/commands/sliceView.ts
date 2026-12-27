@@ -4,12 +4,14 @@ import { z } from "zod";
  * Slices as their facts make them, pure, with no port reached (slice-003a3, part 8): what `slices`
  * shows and the JSON store's pages render. `dalbo slices` itself is `slicesListed.ts`.
  */
+import type { Inferred } from "dalbo-brands";
 import type { AddedFile } from "../adapters/ports.ts";
 import {
   type NoteFreeText,
   type Timestamp,
   type DalboFacts,
   type FactType,
+  type RowsRead,
   type StoredOf,
   type Agent,
   agentSchema,
@@ -92,7 +94,28 @@ export type Lister = <T extends FactType<DalboFacts>>(
   type: T,
 ) => Promise<readonly StoredOf<DalboFacts, T>[]>;
 
-/** This repo's slice rows. */
+const sliceKindSchema = z.enum([
+  "sliceAdded",
+  "sliceStateSet",
+  "sliceOwnerSet",
+  "sliceStartedOnBranch",
+]);
+export type SliceKind = Inferred<typeof sliceKindSchema>;
+/** The kinds a slice is made from. */
+export const SLICE_KINDS: readonly SliceKind[] = sliceKindSchema.options;
+
+/** This repo's slice rows, of those a command has read. */
+export const sliceFactsIn = (
+  rows: RowsRead<DalboFacts, SliceKind>,
+  repoId: RepoId,
+): SliceFacts => ({
+  sliceAdded: ofRepo(rows.list("sliceAdded"), repoId),
+  sliceStateSet: ofRepo(rows.list("sliceStateSet"), repoId),
+  sliceOwnerSet: ofRepo(rows.list("sliceOwnerSet"), repoId),
+  sliceStartedOnBranch: ofRepo(rows.list("sliceStartedOnBranch"), repoId),
+});
+
+/** This repo's slice rows, listed. */
 export const sliceFactsOf = async (list: Lister, repoId: RepoId): Promise<SliceFacts> => ({
   sliceAdded: ofRepo(await list("sliceAdded"), repoId),
   sliceStateSet: ofRepo(await list("sliceStateSet"), repoId),
@@ -215,3 +238,7 @@ export const viewSlices = (facts: SliceFacts): readonly SliceView[] =>
 
 /** The states a slice ends in: its branch may be gone, and isn't looked at. */
 export const ENDED: readonly SliceState[] = ["landed-on-parent", "landed-on-main", "dropped"];
+
+/** The slices that were added (`dalbo slice add`): only these can be a parent, assigned, or set. */
+export const addedIds = (facts: Pick<SliceFacts, "sliceAdded">): ReadonlySet<SliceId> =>
+  new Set(facts.sliceAdded.map((each) => each.sliceId));

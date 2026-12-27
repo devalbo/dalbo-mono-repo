@@ -3,7 +3,7 @@ import { jsonFilesAt } from "../../../src/jsonFiles.ts";
 import { staleSettled } from "../../../src/pages/pagesShared.ts";
 import { staleIn } from "../../../src/pages/pagesWritten.ts";
 import { pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
-import { JSON_ROOT } from "../../../shared-test/jsonStores.ts";
+import { HOLDING_PAGES, JSON_ROOT } from "../../../shared-test/jsonStores.ts";
 import { memoryFileOps } from "../../../shared-test/memoryFileOps.ts";
 
 /** slice-033b: the stale list settled by a render that let writes in, so a name it didn't see stays. */
@@ -24,7 +24,7 @@ const settled = async (
   if (before.length > 0) {
     files.set(FILES.pagesStale, before.map((page) => `{"page":"${page}"}\n`).join(""));
   }
-  await staleSettled(ops, FILES, { written, refused });
+  await staleSettled(ops, FILES, { holding: HOLDING_PAGES, written, refused });
   return {
     names: staleIn(files.get(FILES.pagesStale) ?? null),
     writes: done.filter((each) => !each.startsWith("read")).length,

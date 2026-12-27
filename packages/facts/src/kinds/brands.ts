@@ -167,7 +167,7 @@ export type MeasureName = Inferred<typeof measureNameSchema>;
  * A measure dalbo takes of its own runs, whatever the repo's list (slice-033a): one refused would
  * refuse its author's next write with it, and each one after.
  */
-export const OWN_MEASURE = /^(?:folder|sqlite)-lock-(?:waited|longest-hold|refused)$/u;
+export const OWN_MEASURE = /^(?:folder|sqlite|pages)-lock-(?:waited|longest-hold|refused)$/u;
 export const workflowNameSchema = defaultBranded(
   "WorkflowName",
   word(shownWords("WorkflowName")),

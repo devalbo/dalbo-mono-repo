@@ -125,3 +125,13 @@ Feature: dalbo slices --changed
         | --self without --changed   | pnpm dalbo slices --self                           | dalbo: Required flag `--changed` is missing.           |
         | --changed with --state     | pnpm dalbo slices --changed --self --state planned | dalbo: `--changed` lists changes, never with a filter |
         | --changed with --owner     | pnpm dalbo slices --changed --self --owner cl-rv1  | dalbo: `--changed` lists changes, never with a filter |
+
+  Rule: It waits for a write under way, so nothing it tells is lost between two looks (slice-033c)
+
+    @slice:033c @test-id:CHG-04 @store-setup:folder-lock
+    Scenario: the lock another's for longer than it waits: it's refused, and tells nothing
+      Given dalbo waits 200 ms for a lock
+      And another dalbo holds the store's folder
+      When cl-vk7 runs "pnpm dalbo slices --changed --self"
+      Then it says "dalbo: STORE_LOCKED: another dalbo has been using the store at …"
+      And it exits 2

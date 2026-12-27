@@ -13,13 +13,13 @@ import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "./logs.
  */
 
 /** The JSON store's write failed, and so did its undo: its journal is left, replayed at the next open. */
-export class JournalLeft extends Error {
+export class JournalLeftError extends Error {
   constructor(thrown: unknown) {
     super(
       "the JSON store's write failed, and so did its undo: it may hold them after its next open",
       { cause: thrown },
     );
-    this.name = "JournalLeft";
+    this.name = "JournalLeftError";
   }
 }
 
@@ -29,16 +29,16 @@ export type Undo = () => Promise<void>;
 /** A log as a write found it: where it's cut back to, and whether it was there at all. */
 interface Noted {
   readonly log: LogPath;
-  readonly lines: string;
+  readonly lines: FileText;
   readonly before: LogRead | undefined;
 }
 
 /** The rows' lines, each log's together, in the order given. */
-const byLog = (rows: readonly object[]): Map<LogPath, string> => {
-  const logs = new Map<LogPath, string>();
+const byLog = (rows: readonly object[]): Map<LogPath, FileText> => {
+  const logs = new Map<LogPath, FileText>();
   for (const row of rows) {
     const log = logOf(placedSchema.parse(row));
-    logs.set(log, `${logs.get(log) ?? ""}${lineOf(row)}`);
+    logs.set(log, fileTextSchema.parse(`${logs.get(log) ?? ""}${lineOf(row)}`));
   }
   return logs;
 };
@@ -67,7 +67,7 @@ const steps = async (
   await ops.sync(files.journal);
   for (const { log, lines, before } of noted) {
     if (before !== undefined && before.torn !== null) await ops.cutTo(files.at(log), before.length);
-    await ops.append(files.at(log), fileTextSchema.parse(lines));
+    await ops.append(files.at(log), lines);
     await ops.sync(files.at(log));
   }
   await ops.remove(files.journal);
@@ -94,7 +94,7 @@ export const appendRows = async (
     await steps(ops, files, rows, noted);
   } catch (thrown) {
     await undo().catch(() => {
-      throw new JournalLeft(thrown);
+      throw new JournalLeftError(thrown);
     });
     throw thrown;
   }

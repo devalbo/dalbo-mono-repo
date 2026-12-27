@@ -49,9 +49,8 @@ const refusingFor = (top: FilePath, store: RealStore): SharedStorage["refusing"]
   };
 };
 
-export const freshStorage: FreshStorage = async (store) => {
-  if (store === "memory") return memoryStorage();
-  const top = filePathSchema.parse(tempFolder("dalbo-shared-"));
+/** Storage made in `top`, a folder of the test's own. */
+export const storageIn = async (top: FilePath, store: RealStore): Promise<SharedStorage> => {
   await madeIn(top, store, MAKER);
   const other = otherDalboIn(top, store);
   return {
@@ -61,3 +60,8 @@ export const freshStorage: FreshStorage = async (store) => {
     refusing: refusingFor(top, store),
   };
 };
+
+export const freshStorage: FreshStorage = (store) =>
+  store === "memory"
+    ? Promise.resolve(memoryStorage())
+    : storageIn(filePathSchema.parse(tempFolder("dalbo-shared-")), store);

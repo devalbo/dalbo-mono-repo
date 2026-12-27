@@ -7,12 +7,8 @@ import {
   type FilePath,
   DALBO_RELAY,
   type RelayAddress,
-  type DalboFacts,
-  type FactOf,
   type Agent,
   type Repo,
-  type FactStore,
-  type Written,
   type LockHold,
   type HeldStore,
   type RepoId,
@@ -27,11 +23,11 @@ import {
 } from "dalbo-facts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { type CommandStore, commandStoreOf } from "#src/commands/signed/commandStore.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "dalbo-store-json";
-import { isForEveryCommand } from "dalbo-store-sqlite";
 import {
   closedAfter,
   refusedBy,
@@ -45,7 +41,7 @@ import {
   stillCurrentBy,
   StoreMovedOn,
 } from "#src/commands/store/judged.ts";
-import { parityRefusal, refusalOf } from "./storeRefusals.ts";
+import { parityRefusal } from "#src/commands/signed/storeRefusals.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which
@@ -185,13 +181,13 @@ export const withStore = <T>(
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
-  body: (store: FactStore<DalboFacts>, writer: Writer) => Promise<CommandResult<T>>,
+  body: (store: CommandStore, writer: Writer) => Promise<CommandResult<T>>,
 ): Promise<CommandResult<T>> =>
   withOpened(
     ctx,
     { from, args },
     async (judged, choice) => succeeded(await ctx.facts.open(judged, choice)),
-    body,
+    (store, writer) => body(commandStoreOf(ctx, store), writer),
   );
 
 /** How a command opens its judged store, as its writer: the store, or why not. */
@@ -247,22 +243,6 @@ export const withOpened = async <S extends AsyncDisposable, T>(
       if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
       return slowOrConfig(error);
     });
-  }
-};
-
-/** Writes the facts to the store; a failure said as `refusalOf` says it. */
-export const writeTo = async (
-  store: FactStore<DalboFacts>,
-  facts: readonly FactOf<DalboFacts>[],
-  asMe: ShownWords,
-): Promise<CommandResult<Written>> => {
-  try {
-    return succeeded(await store.write(facts));
-  } catch (error) {
-    // A log's line gone bad is refused as every command reading the store is (`withStore`), and a
-    // lock held past its wait as every command is (`runRecorded`).
-    if (error instanceof StoreUnreadable || isForEveryCommand(error)) throw error;
-    return refusalOf(error, asMe);
   }
 };
 

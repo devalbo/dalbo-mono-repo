@@ -1,4 +1,4 @@
-import type { Context } from "../../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   defaultLabelsBlob,
   type Timestamp,
@@ -10,23 +10,23 @@ import {
   type MeasureValue,
   measureValueSchema,
 } from "dalbo-facts";
-import type { Migration, StoreConfig } from "../../facts/layout/config.ts";
-import { type Classified, classify, type OldRows } from "../../facts/migrating/classify.ts";
-import { oldFilesOf } from "../../facts/migrating/oldFiles.ts";
-import { reviewText } from "../../facts/migrating/review.ts";
+import type { Migration, StoreConfig } from "#src/facts/layout/config.ts";
+import { type Classified, classify, type OldRows } from "#src/facts/migrating/classify.ts";
+import { oldFilesOf } from "#src/facts/migrating/oldFiles.ts";
+import { reviewText } from "#src/facts/migrating/review.ts";
 import {
   REBUILDS,
   type RebuiltStore,
   type ReviewHash,
   reviewHashOf,
-} from "../../facts/migrating/steps.ts";
-import { type CommandResult, succeeded } from "../result.ts";
-import { type Place, storeWhereOf } from "../storeAccess.ts";
-import type { JudgedWhere } from "./judged.ts";
-import { halfDone, rowInvalid, storesDiffer } from "./rebuildRefusals.ts";
-import { differingOf, newZipOf, oldZipOf, type ZipRepo } from "./rebuildZips.ts";
-import { unreleasedRefusal } from "./refusals.ts";
-import { unreleasedOn } from "./released.ts";
+} from "#src/facts/migrating/steps.ts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { type Place, storeWhereOf } from "#src/commands/storeAccess.ts";
+import type { JudgedWhere } from "#src/commands/store/judged.ts";
+import { halfDone, rowInvalid, storesDiffer } from "#src/commands/store/rebuildRefusals.ts";
+import { differingOf, newZipOf, oldZipOf, type ZipRepo } from "#src/commands/store/rebuildZips.ts";
+import { unreleasedRefusal } from "#src/commands/store/refusals.ts";
+import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 
 /**
  * `facts migrate`'s first run (slice-003a2a, implementation 5): under the folder's lock, every store

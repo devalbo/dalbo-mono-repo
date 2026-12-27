@@ -1,5 +1,5 @@
 import { merge, object } from "@optique/core";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { nameOf } from "../../catalog/parsers.ts";
 import { PASSED, refuse } from "../../cli/args.ts";
 import { author, relay, writeOf } from "../../cli/sliceCli.ts";
@@ -10,7 +10,7 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { owed, type Owed } from "../queries/sliks.ts";
-import { importedRowsIn } from "../rx.ts";
+import { importedRowsIn } from "./imported.ts";
 
 /**
  * `dalbo sliks owed <agent>|--self` (slice-012d, Design 3): each direct request the agent has seen
@@ -18,21 +18,25 @@ import { importedRowsIn } from "../rx.ts";
  */
 
 /** A response as `owed` and `receipts` say it: `; accepted`, `; questioned: <reason>`. */
-export const responseSaid = (response: Owed[number]["response"]): string =>
-  response === null
-    ? ""
-    : `; ${response.label}${response.because === null ? "" : `: ${response.because}`}`;
+export const responseSaid = (response: Owed[number]["response"]): ShownWords =>
+  shownWords(
+    response === null
+      ? ""
+      : `; ${response.label}${response.because === null ? "" : `: ${response.because}`}`,
+  );
 
 /** What `owed` shows: a line a request, or `nothing owed`. */
-export const owedShown = (lines: Owed): string =>
-  lines.length === 0
-    ? "nothing owed"
-    : lines
-        .map(
-          ({ writer, number, at, firstLine, response }) =>
-            `  ${writer}/${String(number)} @ ${timeSaid(at)} UTC: ${firstLine}${responseSaid(response)}`,
-        )
-        .join("\n");
+export const owedShown = (lines: Owed): ShownWords =>
+  shownWords(
+    lines.length === 0
+      ? "nothing owed"
+      : lines
+          .map(
+            ({ writer, number, at, firstLine, response }) =>
+              `  ${writer}/${String(number)} @ ${timeSaid(at)} UTC: ${firstLine}${responseSaid(response)}`,
+          )
+          .join("\n"),
+  );
 
 export const owedWords = merge(object({ who: whoWords("sliks owed"), author, relay }), WHY);
 

@@ -7,16 +7,17 @@ import {
   JSONL_FS,
   StoreWriteError,
 } from "dalbo-facts";
-import { jsonPathSchema, JournalLeft } from "dalbo-store-json";
-import { refusalOf, rowWords, storesSaid } from "../../../src/commands/storeRefusals.ts";
-import { succeeded } from "../../../src/commands/result.ts";
-import { withStore, writeTo } from "../../../src/commands/storeAccess.ts";
-import { asMeOf } from "../../../src/commands/storeChoice.ts";
-import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { jsonPathSchema, JournalLeftError } from "dalbo-store-json";
+import { refusalOf, rowWords, storesSaid } from "#src/commands/signed/storeRefusals.ts";
+import { succeeded } from "#src/commands/result.ts";
+import { writeSigned } from "#src/commands/signed/signedCommand.ts";
+import { withStore } from "#src/commands/storeAccess.ts";
+import { asMeOf } from "#src/commands/storeChoice.ts";
+import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { plainResult } from "../../helpers/plainError.ts";
-import { TRIO_SEEN } from "../../helpers/sets/trio.ts";
+import { plainResult } from "#tests/helpers/plainError.ts";
+import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
 
 /** What a command says when its stores differ or refuse, over the trio (slice-003a3, part 5). */
 
@@ -33,7 +34,7 @@ const onTrio = (options: Parameters<typeof fakeContext>[0] = {}) =>
   fakeContext({ files: workspaceFiles(), seen: TRIO_SEEN, ...options });
 
 const written = (fake: ReturnType<typeof onTrio>) =>
-  withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) => writeTo(store, [FACT], asMe));
+  writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [FACT]);
 const listed = (fake: ReturnType<typeof onTrio>) =>
   withStore(fake.ctx, IN_REPO, WRITE, async (store) => succeeded(await store.list("sliceAdded")));
 
@@ -117,7 +118,7 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
   });
 
   it("in the JSON store alone, says to look for them first, with nothing to copy between", () => {
-    expect(plainResult(refusalOf(new JournalLeft(new Error("gone")), asMe))).toMatchObject({
+    expect(plainResult(refusalOf(new JournalLeftError(new Error("gone")), asMe))).toMatchObject({
       error: {
         message:
           "the JSON store's write failed, and so did its undo: it may hold them after its next open\nlook for them before running it again: pnpm dalbo slices --author cl-vk7",

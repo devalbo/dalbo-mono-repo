@@ -1,7 +1,6 @@
-import { appendFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, constants, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadavg } from "node:os";
 import { join } from "node:path";
-import { counted, type Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { firstSeed, tempFolder } from "dalbo-vitest-preset";
 import { QuickPickleWorld } from "quickpickle";
@@ -9,20 +8,30 @@ import { z } from "zod";
 import { envValueSchema, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { freshWorkspace, NO_RELAY, storeOf } from "#tests/helpers/realDalbo.ts";
-import { bounded } from "../running/bounded.ts";
+import { bounded } from "#tests/stress/running/bounded.ts";
 import {
   seedSchema,
   storeSetNameSchema,
   type StressRow,
   stressRowSchema,
-} from "../judging/daily.contract.ts";
-import { countsOf, type Outcome, saidOf } from "../judging/eachTry.ts";
-import type { StoreSet } from "../running/held.ts";
-import type { Ran } from "../judging/judged.contract.ts";
-import { type DalbosAtOnce, enoughFor, settingIn } from "../judging/setting.ts";
-import type { LongestLocks } from "../judging/rowsKept.ts";
-import { holding } from "../running/gate.ts";
-import { relayStarted } from "../running/relayed.ts";
+} from "#tests/stress/judging/daily.contract.ts";
+import {
+  countsOf,
+  type Outcome,
+  saidOf,
+  stressProjectSchema,
+} from "#tests/stress/judging/eachTry.ts";
+import type { StoreSet } from "#tests/stress/running/held.ts";
+import type { Ran } from "#tests/stress/judging/judged.contract.ts";
+import {
+  type Count,
+  type DalbosAtOnce,
+  enoughFor,
+  settingIn,
+} from "#tests/stress/judging/setting.ts";
+import type { LongestLocks } from "#tests/stress/judging/rowsKept.ts";
+import { holding } from "#tests/stress/running/gate.ts";
+import { relayStarted } from "#tests/stress/running/relayed.ts";
 
 /** A stress case: the store every try starts from, a copy each, and its row once they're made (slice-031e). */
 
@@ -31,11 +40,10 @@ const ROWS = join(".check", "numbers", "stress-rows.jsonl");
 const WITH_JSON: ReadonlySet<StoreSet> = new Set(["jsonl-fs", "all-together"]);
 const WITH_EVOLU: ReadonlySet<StoreSet> = new Set(["evolu", "all-together"]);
 
-type Typed = readonly z.input<typeof toolArgSchema>[];
+/** A command's words, as a step writes them. */
+export type Typed = readonly z.input<typeof toolArgSchema>[];
 /** What a killed writer is given besides, by each variable's name. */
 const environmentSchema = z.record(toolSchema, envValueSchema);
-const countSchema = counted("dalbos at once, or messages", z.int().nonnegative());
-type Count = Inferred<typeof countSchema>;
 
 /** Runs a command in one try's own store, as `--author` says. */
 export type RunHere = (
@@ -51,6 +59,12 @@ export interface OneTry {
   readonly mostTogether: () => Count;
 }
 
+/** A command of the case's own beginning: it has to do what it says. */
+const done = async (...asked: Parameters<typeof bounded>): Promise<void> => {
+  const ran = await bounded(...asked);
+  if (ran.exit !== 0) throw new Error(`${ran.typed}: ${ran.stdout}${ran.stderr}`);
+};
+
 export class StressCase extends QuickPickleWorld {
   readonly set: StoreSet = storeSetNameSchema.parse(process.env["DALBO_STRESS_STORES"]);
   /** How many dalbos at one store together: `stress.ts` says it, as it says where the gate is. */
@@ -65,6 +79,11 @@ export class StressCase extends QuickPickleWorld {
     return WITH_EVOLU.has(this.set);
   }
 
+  /** Pages are the JSON store's alone. */
+  get hasPages(): boolean {
+    return WITH_JSON.has(this.set);
+  }
+
   /** The store every try is a copy of. */
   get from(): FilePath {
     if (this.startedFrom === null) throw new Error("the case has no store yet");
@@ -72,16 +91,19 @@ export class StressCase extends QuickPickleWorld {
   }
 
   /** Makes it, by dalbo's own commands: each has to do what it says. */
-  async startFrom(commands: readonly Typed[]): Promise<void> {
+  async startFrom(
+    commands: readonly Typed[],
+    fill?: (folder: FilePath) => Promise<void>,
+  ): Promise<void> {
     const folder = await freshWorkspace();
     const root = WITH_JSON.has(this.set) ? ["--root", rootOf(folder)] : [];
     const store = this.set === "all-together" ? "trio" : this.set;
     const init = ["init", "--store", store, ...root, "--author", "devalbo"];
     await this.held(1, async () => {
-      for (const args of [init, ...commands]) {
-        const ran = await bounded(folder, args, args === init ? null : NO_RELAY);
-        if (ran.exit !== 0) throw new Error(`${ran.typed}: ${ran.stdout}${ran.stderr}`);
-      }
+      await done(folder, init, null);
+      // Once there is a store, and before the case's own messages.
+      await fill?.(folder);
+      for (const args of commands) await done(folder, args, NO_RELAY);
     });
     this.startedFrom = folder;
   }
@@ -93,7 +115,8 @@ export class StressCase extends QuickPickleWorld {
    */
   async inACopy<T>(use: (one: OneTry) => Promise<T>): Promise<T> {
     const folder = filePathSchema.parse(join(tempFolder("dalbo-stress-"), "workspace"));
-    cpSync(this.from, folder, { recursive: true });
+    // By reference where the disk can: STRESS-06's store is some hundred megabytes, copied each try.
+    cpSync(this.from, folder, { recursive: true, mode: constants.COPYFILE_FICLONE });
     const config = join(storeOf(folder), "dalbo-store.json");
     writeFileSync(config, readFileSync(config, "utf8").replaceAll(this.from, folder));
     const relay = this.relayed ? await relayStarted() : null;
@@ -105,7 +128,8 @@ export class StressCase extends QuickPickleWorld {
       const ran = await bounded(
         folder,
         args.map((arg) => toolArgSchema.parse(arg)),
-        relay?.address ?? NO_RELAY,
+        // `pages render` reads this store alone, and takes no relay.
+        args[0] === "pages" ? null : (relay?.address ?? NO_RELAY),
         environmentSchema.parse(more ?? {}),
       );
       running -= 1;
@@ -167,7 +191,8 @@ export class StressCase extends QuickPickleWorld {
   /** The first try that failed, as it's printed; empty where none did. */
   get said() {
     if (this.outcome === null) throw new Error("the case has made no try yet");
-    return saidOf(this.id, this.set, this.outcome);
+    const { projectName } = this.context.task.file;
+    return saidOf(this.id, this.set, stressProjectSchema.parse(projectName), this.outcome);
   }
 
   private get id(): StressRow["case"] {
