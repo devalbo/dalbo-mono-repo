@@ -45,7 +45,7 @@ const DESIGN = {
   comments: `
     nullable-said-in-docblock time-as-plain-number`,
   flow: `
-    await-stands-alone calls-nest-three-deep no-await-in-condition`,
+    await-stands-alone calls-nest-three-deep no-await-in-condition no-bare-return-beside-value`,
   immutable: `
     inferred-readonly no-assign-onto-existing readonly-fields`,
   "named-shapes": `

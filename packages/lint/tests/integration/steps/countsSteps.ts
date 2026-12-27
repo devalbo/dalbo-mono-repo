@@ -10,8 +10,8 @@ import {
   RUNS,
   type StepWord,
   type Told,
-} from "#tests/helpers/countsScene.ts";
-import { HEAD, REPO } from "#tests/helpers/smallRepo.ts";
+} from "#tests/helpers/repos/countsScene.ts";
+import { HEAD, REPO } from "#tests/helpers/repos/smallRepo.ts";
 
 /**
  * counts-trend.feature's steps (slice-023h, Design 10): what's kept is written through the contract's own shape, and each command is the
