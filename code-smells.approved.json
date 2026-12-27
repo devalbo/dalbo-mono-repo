@@ -1,5 +1,6 @@
 {
   "approvedBy": "devalbo, 2026-12-24, shown 9,978 smells in 180 rows at `6d5cd7fc`, asked whether they approve the list as it is: \"i'm ok with 23a list as is... it's just supposed to get smaller anyway\"",
+  "forLater": [],
   "rows": [
     {
       "package": ".",
@@ -132,19 +133,19 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 168
+      "most": 148
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "deep-import",
-      "most": 973
+      "most": 961
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 684,
+      "most": 673,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -157,13 +158,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 113
+      "most": 112
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 34
+      "most": 29
     },
     {
       "package": "packages/dalbo",
@@ -181,19 +182,19 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "near-function-cap",
-      "most": 18
+      "most": 17
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 1389
+      "most": 1215
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1057,
+      "most": 1045,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -218,7 +219,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "unknown",
-      "most": 175,
+      "most": 167,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {

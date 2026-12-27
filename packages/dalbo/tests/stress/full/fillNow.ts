@@ -14,7 +14,8 @@ const [workspace = "", rows = ""] = process.argv.slice(2);
 /** Kept a few thousand at a time, as one write of them all would hold them all in memory at once, in each store. */
 const PART = 2500;
 
-for (const author of AUTHORS) {
+/** One author's rows, made and kept. */
+const fillFor = async (author: (typeof AUTHORS)[number]): Promise<void> => {
   const facts = await usualRowsOf(author, Number(rows));
   const named = await withIds(facts, author);
   const kept = [...named].map(([id, fact]) => ({ id, author, fact }));
@@ -33,6 +34,11 @@ for (const author of AUTHORS) {
     },
   );
   if (!filled.success) throw new Error(JSON.stringify(filled.error));
-}
-// Evolu leaves a wait running after it's closed, which would hold the process for some seconds.
-process.exit();
+};
+
+const fill = async (): Promise<never> => {
+  for (const author of AUTHORS) await fillFor(author);
+  // Evolu leaves a wait running after it's closed, which would hold the process for some seconds.
+  process.exit();
+};
+await fill();

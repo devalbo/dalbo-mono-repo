@@ -1,9 +1,11 @@
 import type { CreateOnceRule, CreateRule } from "@oxlint/plugins";
 import { RuleTester } from "oxlint/plugins-dev";
+import type { SourceText } from "#src/plugins/syntax.ts";
+import { z } from "zod";
 
 /**
- * A lint rule tried on one case inside an ordinary test (slice-023j; devalbo, 2026-12-27: "yes, let's use this"), by oxlint's own tester. No test file
- * uses this and `ruleTester.ts` both: that one has the library make tests of Vitest's, and here it only runs what it's given.
+ * A lint rule tried on one case inside an ordinary test (slice-023j; devalbo, 2026-12-27: "yes, let's use this"), by oxlint's own tester: the one way a
+ * rule is tested (slice-057a). The library would make tests of its own, and here it only runs what it's given.
  */
 
 type Case = RuleTester.InvalidTestCase;
@@ -12,10 +14,23 @@ type Tried =
   | Readonly<Pick<CreateRule, "create">>
   | Readonly<Pick<CreateOnceRule, "create" | "createOnce">>;
 
+/** What our rules are told by their options: one more is named here when a rule takes it. */
+interface RuleOptions {
+  /** `calls-nest-three-deep`'s: the first level refused. */
+  readonly deepest?: 3 | 5;
+  /** The throwing rules': the classes that may fail loudly. */
+  readonly loud?: readonly SourceText[];
+}
+
 interface Tryable {
   readonly name: NonNullable<Case["name"]>;
   readonly code: Case["code"];
+  /** Where the code is. Its ending says whether it has JSX in it, whatever `jsx` says. */
   readonly filename?: NonNullable<Case["filename"]>;
+  /** Whether code with no `filename` has JSX in it. */
+  readonly jsx?: true;
+  /** The rule's own options. */
+  readonly options?: readonly RuleOptions[];
 }
 /** Code the rule lets by. */
 export interface Allowed extends Tryable {
@@ -44,11 +59,18 @@ export const problemWith = (rule: Tried, each: Allowed | Refused): Error | null 
   RuleTester.it = (_name, run) => {
     run();
   };
-  const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
+  const { errors, jsx, options, ...rest } = each;
+  const tester = new RuleTester({
+    languageOptions: { parserOptions: { lang: jsx === true ? "tsx" : "ts" } },
+  });
+  const given = {
+    ...rest,
+    ...(options === undefined ? {} : { options: z.array(z.json()).parse(options) }),
+  };
   const cases =
-    each.errors === undefined
-      ? { valid: [each], invalid: [] }
-      : { valid: [], invalid: [{ ...each, errors: [...each.errors] }] };
+    errors === undefined
+      ? { valid: [given], invalid: [] }
+      : { valid: [], invalid: [{ ...given, errors: [...errors] }] };
   try {
     tester.run("rule", rule, cases);
     return null;

@@ -1,6 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/tests/ratchets/codeSmells/capSmells.test.ts at 7ce6e0de0. */
 import { manifestsOf } from "#tests/helpers/manifests.ts";
-import { tester } from "#tests/helpers/ruleTester.ts";
+import { type Allowed, named, problemWith, type Refused } from "#tests/helpers/problemWith.ts";
+import { describe, expect, it } from "vitest";
 import { nearFileCapRule, nearFunctionCapRule } from "#src/codeSmells/rules/capSmells.ts";
 
 /**
@@ -32,66 +33,100 @@ const functionOf = (lines: 4 | 5) =>
     "};",
   ].join("\n");
 
-tester.run("near-file-cap", nearFileCapRule(manifests), {
-  valid: [
-    { name: "a file under its package's 98%", code: linesOf(9), filename: IN_PACKAGE },
-    {
-      name: "a short file in no package, by the style guide's 300",
-      code: linesOf(12),
-      filename: "/elsewhere/a.ts",
-    },
-    {
-      name: "a short file where the package.json can't be read, by the same",
-      code: linesOf(12),
-      filename: "/r/unreadable/a.ts",
-    },
-  ],
-  invalid: [
-    {
-      name: "a file at its package's cap, its last newline ending a line",
-      code: linesOf(10),
-      filename: IN_PACKAGE,
-      errors: [{ message: "a file near its 10-line cap" }],
-    },
-    {
-      name: "a file at its cap with no last newline",
-      code: linesOf(10).trimEnd(),
-      filename: IN_PACKAGE,
-      errors: [{ message: "a file near its 10-line cap" }],
-    },
-  ],
+const NEAR_FILE_CAP_ALLOWED: readonly Allowed[] = [
+  { name: "a file under its package's 98%", code: linesOf(9), filename: IN_PACKAGE },
+  {
+    name: "a short file in no package, by the style guide's 300",
+    code: linesOf(12),
+    filename: "/elsewhere/a.ts",
+  },
+  {
+    name: "a short file where the package.json can't be read, by the same",
+    code: linesOf(12),
+    filename: "/r/unreadable/a.ts",
+  },
+];
+
+const NEAR_FILE_CAP_REFUSED: readonly Refused[] = [
+  {
+    name: "a file at its package's cap, its last newline ending a line",
+    code: linesOf(10),
+    filename: IN_PACKAGE,
+    errors: [{ message: "a file near its 10-line cap" }],
+  },
+  {
+    name: "a file at its cap with no last newline",
+    code: linesOf(10).trimEnd(),
+    filename: IN_PACKAGE,
+    errors: [{ message: "a file near its 10-line cap" }],
+  },
+];
+
+describe("near-file-cap", () => {
+  it.each(named(NEAR_FILE_CAP_ALLOWED))("lets by: %s", (_name, each) => {
+    // Act
+    const problem = problemWith(nearFileCapRule(manifests), each);
+
+    // Assert
+    expect(problem).toBeNull();
+  });
+
+  it.each(named(NEAR_FILE_CAP_REFUSED))("refuses: %s", (_name, each) => {
+    // Act
+    const problem = problemWith(nearFileCapRule(manifests), each);
+
+    // Assert
+    expect(problem).toBeNull();
+  });
 });
 
-tester.run("near-function-cap", nearFunctionCapRule(manifests), {
-  valid: [
-    { name: "a function under its package's 98%", code: functionOf(4), filename: IN_PACKAGE },
-  ],
-  invalid: [
-    {
-      name: "an arrow function at its package's cap",
-      code: functionOf(5),
-      filename: IN_PACKAGE,
-      errors: [{ message: "a function near its 5-line cap" }],
-    },
-    {
-      name: "a declaration and an expression, each near it",
-      code: [
-        "function g(): void {",
-        "  g();",
-        "  g();",
-        "  g();",
-        "}",
-        "export const h = function (): void {",
-        "  h();",
-        "  h();",
-        "  h();",
-        "};",
-      ].join("\n"),
-      filename: IN_PACKAGE,
-      errors: [
-        { message: "a function near its 5-line cap" },
-        { message: "a function near its 5-line cap" },
-      ],
-    },
-  ],
+const NEAR_FUNCTION_CAP_ALLOWED: readonly Allowed[] = [
+  { name: "a function under its package's 98%", code: functionOf(4), filename: IN_PACKAGE },
+];
+
+const NEAR_FUNCTION_CAP_REFUSED: readonly Refused[] = [
+  {
+    name: "an arrow function at its package's cap",
+    code: functionOf(5),
+    filename: IN_PACKAGE,
+    errors: [{ message: "a function near its 5-line cap" }],
+  },
+  {
+    name: "a declaration and an expression, each near it",
+    code: [
+      "function g(): void {",
+      "  g();",
+      "  g();",
+      "  g();",
+      "}",
+      "export const h = function (): void {",
+      "  h();",
+      "  h();",
+      "  h();",
+      "};",
+    ].join("\n"),
+    filename: IN_PACKAGE,
+    errors: [
+      { message: "a function near its 5-line cap" },
+      { message: "a function near its 5-line cap" },
+    ],
+  },
+];
+
+describe("near-function-cap", () => {
+  it.each(named(NEAR_FUNCTION_CAP_ALLOWED))("lets by: %s", (_name, each) => {
+    // Act
+    const problem = problemWith(nearFunctionCapRule(manifests), each);
+
+    // Assert
+    expect(problem).toBeNull();
+  });
+
+  it.each(named(NEAR_FUNCTION_CAP_REFUSED))("refuses: %s", (_name, each) => {
+    // Act
+    const problem = problemWith(nearFunctionCapRule(manifests), each);
+
+    // Assert
+    expect(problem).toBeNull();
+  });
 });

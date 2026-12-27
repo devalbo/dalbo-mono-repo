@@ -8,14 +8,17 @@ import { optionIn, optionLineIn } from "../../../src/catalog/ids.ts";
  */
 describe("an option's line, as a command takes it (slice-012e, F2)", () => {
   it("gives the use's own line where it gives one: sliks' --to, one agent", () => {
+    // Act, Assert
     expect(optionLineIn(CATALOG, "sliks", "to")).toBe("only the messages to this agent, by name");
   });
 
   it("gives the option's line where the use gives none: tx's --to, its own", () => {
+    // Act, Assert
     expect(optionLineIn(CATALOG, "sliks tx", "to")).toBe(optionIn(CATALOG, "to").line);
   });
 
   it("refuses an option the command doesn't take, naming both", () => {
+    // Act, Assert
     expect(() => optionLineIn(CATALOG, "sliks", "unread")).toThrow(
       new CatalogInvalid("sliks takes no option unread"),
     );
