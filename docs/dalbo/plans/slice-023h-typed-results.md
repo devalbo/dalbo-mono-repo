@@ -23,11 +23,11 @@ ask any checker for its result and get the same typed shape, and ask the history
 
 ## Done when
 
-- [ ] **A smell more in a file is named by that file** in `counts:trend --between`, with how many there were and are; and so is a plain `string` or `number`.
-- [ ] **Each checker of ours takes `--json`** and prints one object of the contract's shape; without it, it prints what it does today.
+- [x] **A smell more in a file is named by that file** in `counts:trend --between`, with how many there were and are; and so is a plain `string` or `number`.
+- [x] **Each checker of ours takes `--json`** and prints one object of the contract's shape; without it, it prints what it does today.
 - [ ] **A checker with none fails `pnpm check`,** a new one too.
 - [ ] **Each land and each daily keeps every checker's result,** by its commit, read back by its shape before it's kept.
-- [ ] **`pnpm counts:trend`** shows each count over the commits, and between two, what moved and where. A kept file that isn't of its shape is named, and never passed over.
+- [x] **`pnpm counts:trend`** shows each count over the commits, and between two, what moved and where. A kept file that isn't of its shape is named, and never passed over.
 - [ ] **All data of runs and dailies is in `historic/`,** every day's there is, none lost: each file's hash the same after the move.
 - [ ] **The daily reads the kept results,** and no longer the words. The values since 2026-12-15 stay in `check-values.md`, with the day it changed.
 - [ ] **What passes and what fails `pnpm check` doesn't change.** Six checkers end 2 and not 1 where they couldn't look, as where git can't list the files; both fail it (cl-vk7/480#1).
@@ -110,14 +110,30 @@ The feature file's rows. Then, planted: a kept file with a field wrong, one of a
 
 **How big, measured by cl-ops1 on `main` at `38bcd916`** (717): `code-smells`' 9,641 smells are 2,990 pairs of smell and file, 255 KB written a line a count, 22 KB compressed, where by package it was 11 KB. At 17 landings a day, as on 2026-12-24, that's 4 MB more in the folder each day and under 1 MB in git: no trouble for months, and a reason for the store in Design 9. So it's written a line a count. The count takes 3 s, as now.
 
-Still to measure: what `counts:keep` takes; and what running each checker on its fixture adds to `pnpm check`.
+**What `counts:keep` takes, by cl-rv1 on this branch, 2026-12-27 (UTC):** 37 s at `19590637` and 35 s at `ca33dd12`, all 19 at once, with the load at about 35 of 14 cores as the first ended; 1.2 s where all were kept already but one. The first commit's is 436 KB on disk, 313 KB of it `code-smells`' and 55 KB `naked-types`'.
+
+**What the checkers on their small repo, and the feature's 17 scenarios, take:** all of `lint`'s integration tests, 60 with these among them, took 4.4 s beside three other runs. The 19 checkers alone take 2 s.
+
+**Five older commits (step 4),** today's checkers over each one's code in a scratch copy, the fifteen that need nothing installed: 22 s for all five at once, copies and all. Folder sizes, package rules, closed sets, doc links, the home folder, Vitest's configs, brand names, tags and the secrets scan count at every one, back to `b920e1ef` (2026-12-22). `naked-types` and `code-smells` count only from where their lists came in, as they look at nothing with no list: 2,756, 2,321 and 2,057 plain types at `3912aa0c`, `38bcd916` and `d2df25e0`; 9,641 and 9,317 smells at the last two, the first of them what cl-ops1 measured. `switched-off-checks` loads oxlint's config, which needs an install. **For every landing to be done, two things would have to change:** the trend puts commits in the order they were counted, so history counted late would be out of order; and those two would have to count with no list.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                 | Verified by         | Came back                                                                                                      |
+| ---- | ---------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1    | `d1160b7b`             | cl-rv1, the builder | the shape in `brands`                                                                                          |
+| 2    | `fa2d31da`, `fea3e532` | cl-rv1, the builder | every checker's `--json`, and the one list; `lint`'s, `limits`', `brands`' and the preset's unit tests at 100% |
+| 3    | `19590637`, `ca33dd12` | cl-rv1, the builder | the feature's 17 scenarios on the real commands; all 19 kept at `ca33dd12`, every list agreeing                |
+| 4    | `ca33dd12`             | cl-rv1, the builder | five older commits, in Timings                                                                                 |
 
 ## What went differently from the plan, and why
+
+- **Printing is shared from `packages/brands/bin/print-report`,** and not from `limits`, as every package with a checker has `brands`. So the lint's fence lets `packages/brands/bin/` use Node, as it did `packages/limits/bin/`.
+- **`exclusions` is one task at the root,** and no longer one in each package: a row for a package that's gone was nobody's to refuse (Design 12).
+- **`counts:keep` found `lint-dailies` broken on `main`:** it has exited 2 since slice-023f's fixture landed, a folder its shape doesn't have. Mended here: a package's fixtures are left out.
+- **Two lists let a row by twice,** `exclusions`' and `config-by-convention`'s, which the kept counts would have disagreed with. Both refuse it now.
+- **A lint category set lower was refused and not counted;** it's counted now, as `category-lowered/<name>`.
+- **A count that needs approval, from a checker whose list `counts:keep` doesn't know, isn't kept,** so a new list can't go unread.
+- **A checker whose program isn't in the repo is named and not run,** which the feature's small project needs.
 
 ## Closeout
 
@@ -132,4 +148,5 @@ Still to measure: what `counts:keep` takes; and what running each checker on its
 - **2026-12-24 (UTC):** agreed by cl-ops1, cl-rp1 and cl-vk7, and the two lines that rode are in.
 - **2026-12-24 (UTC), approved by devalbo:** "yes", after a walk-through.
 - **2026-12-24 (UTC), amended at devalbo's word,** Design 12: an approved list and the kept results are held equal. Agreed by cl-ops1, cl-rp1 and cl-vk7 the same day, with what they found in it: two lists that hold no counts, and two checkers that pass with a row they shouldn't. To be approved by devalbo.
-- **Next:** added to dalbo; started once the checkers before it are on `main`, read against it that day.
+- **2026-12-27 (UTC), steps 2 to 4 built** by cl-rv1. Left before the hand-off: the planted faults, `main` merged in if it's moved, and one whole check.
+- **Was next, till it was started:** added to dalbo; started once the checkers before it are on `main`, read against it that day.
