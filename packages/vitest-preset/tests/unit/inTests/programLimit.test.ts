@@ -20,7 +20,10 @@ describe("a program started", () => {
   const by = (test?: Running) => heldToLimit(start, () => test);
 
   it("is refused in a test with less than a minute, named, and isn't started", () => {
+    // Arrange
     const low = { fullTestName: "a store > opens", timeout: 15_000 };
+
+    // Act, Assert
     expect(() => by(low)("git")).toThrow(
       '"a store > opens" starts a program, so it needs a limit of 60000 ms or more, and has 15000 (slice-031h)',
     );
@@ -32,6 +35,7 @@ describe("a program started", () => {
     { what: "in one with no limit at all", test: { fullTestName: "a", timeout: 0 } },
     { what: "outside a test, as in a hook", test: undefined },
   ])("is started as ever $what", ({ test }) => {
+    // Act, Assert
     expect(by(test)("git")).toBe("git");
   });
 });
@@ -71,12 +75,16 @@ const echoed = () => execFileSync(process.execPath, ["--version"], { encoding: "
 
 describe("every run's own tests", () => {
   it("are held to it, whichever way they start one", () => {
+    // Assert
     expect(existsSync(PROGRAM_LIMIT_HELD)).toBe(true);
+
+    // Act, Assert
     expect(echoed).toThrow("so it needs a limit of 60000 ms or more, and has 15000");
     expect(() => spawnSync(process.execPath)).toThrow("starts a program");
   });
 
   it("start theirs with a minute given", { timeout: PROGRAM_LIMIT_MS }, () => {
+    // Act, Assert
     expect(echoed().trim()).toBe(process.version);
   });
 });

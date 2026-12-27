@@ -33,7 +33,10 @@ const pluginOn = (feature: typeof FEATURE | undefined, ...written: typeof WRITTE
 
 describe("a feature's tests, for Vitest", () => {
   it("have the tags of all they're under, each Examples its own", () => {
+    // Arrange
     const { given } = pluginOn(FEATURE, ...WRITTEN);
+
+    // Act, Assert
     expect(
       given()
         ?.code.split("\n")
@@ -44,10 +47,17 @@ describe("a feature's tests, for Vitest", () => {
       `    test.for([{"_0":"3"}])('Scenario Outline: two $_0', { tags: ["slice:012d","store-setup:none","command:label"] }, async () => {});`,
     ]);
   });
+});
 
+describe("a feature's tests, by their lines", () => {
   it("are at their scenarios' lines, its feature and Rule at their own, and the rest at none", () => {
+    // Arrange
     const { id, given } = pluginOn(FEATURE, ...WRITTEN);
+
+    // Act
     const map = given()?.map;
+
+    // Assert
     expect(map?.sources).toEqual([id]);
     // The feature a line on from the first, the 2nd; its scenario 5 more, the 7th; the Rule 5 more, the 12th; and its
     // Outline 3 more, the 15th.
@@ -55,31 +65,46 @@ describe("a feature's tests, for Vitest", () => {
   });
 
   it("are at their lines in a long feature too", () => {
+    // Arrange
     const far = { location: { line: 1235 }, tags: [], examples: [] };
     const { given } = pluginOn(
       { location: { line: 1 }, tags: [], children: [{ scenario: far }] },
       "test('Scenario: far', a);",
     );
+
+    // Act, Assert
     // 1,234 lines on, doubled for its sign: 2,468, written 4, then 13, then 2.
     expect(given()?.map.mappings).toBe("AAktCA");
   });
+});
 
+describe("a file's tests, with no feature's tags to give", () => {
   it("are left as they are in any other file, and in a feature with none", () => {
+    // Act, Assert
     expect(featureTags(parseTo(FEATURE)).transform("a", "/b.test.ts")).toBeNull();
+
+    // Arrange
     const { given } = pluginOn(undefined, "test.skip('')");
+
+    // Act, Assert
     expect(given()?.code).toBe("test.skip('')");
   });
 });
 
 describe("a feature whose tests can't be told apart", () => {
   it("stop the file where they can't be told apart, or it doesn't parse", () => {
+    // Act, Assert
     expect(pluginOn(FEATURE, "test('one', a);").given).toThrow(
       /quickpickle wrote 1 tests of 3 scenarios/u,
     );
     expect(pluginOn(FEATURE, "test('one', ;").given).toThrow(
       /what quickpickle wrote of it doesn't parse/u,
     );
+
+    // Arrange
     const feature = { id: "a.feature", text: textOf("") };
+
+    // Act, Assert
     expect(() => withTags(textOf(""), feature, { is: "does-not-parse", line: null })).toThrow(
       "a.feature doesn't parse as a feature",
     );
@@ -88,7 +113,10 @@ describe("a feature whose tests can't be told apart", () => {
 
 describe("a feature's tests, kept on disk", () => {
   it("are kept by Vitest from run to run by this plugin's code too, and no other file is", () => {
+    // Arrange
     const keys: unknown[] = [];
+
+    // Act
     featureTags(parseTo(FEATURE)).configureVitest({
       defineCacheKeyGenerator: (generator) => {
         const asked: Omit<Parameters<typeof generator>[0], "environment"> = {
@@ -101,6 +129,8 @@ describe("a feature's tests, kept on disk", () => {
         }
       },
     });
+
+    // Assert
     expect(keys[0]).toMatch(/^[0-9a-f]{64}$/u);
     expect(keys).toEqual([keys[0], keys[0], undefined]);
   });

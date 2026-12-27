@@ -38,7 +38,10 @@ const HERE = packageRootSchema.parse(".");
 
 describe("the package's manifest", () => {
   it("reads its name, minimum and exclusions, none by default", () => {
+    // Arrange
     const root = packageWith({ name: "dalbo", coverageMinimum: 100 });
+
+    // Act, Assert
     expect(manifestIn(root)).toEqual({
       name: "dalbo",
       coverageMinimum: 100,
@@ -47,6 +50,7 @@ describe("the package's manifest", () => {
   });
 
   it("refuses one with no minimum, or one over 100", () => {
+    // Act, Assert
     expect(() => manifestIn(packageWith({ name: "dalbo" }))).toThrow(/coverageMinimum/u);
     expect(packageManifestSchema.safeParse({ name: "dalbo", coverageMinimum: 101 }).success).toBe(
       false,
@@ -54,6 +58,7 @@ describe("the package's manifest", () => {
   });
 
   it("refuses a name npm wouldn't take", () => {
+    // Act, Assert
     expect(
       packageManifestSchema.safeParse({ name: "Dalbo Tools", coverageMinimum: 100 }).success,
     ).toBe(false);
@@ -69,6 +74,7 @@ describe("the unit run", () => {
   const { test } = packageConfig(root);
 
   it("takes every test but another kind's folder's", () => {
+    // Assert
     expect(test?.include).toEqual(["tests/**/*.test.ts"]);
     for (const folder of OWN_FOLDERS) {
       expect(test?.exclude).toContain(`${folder}/**`);
@@ -76,6 +82,7 @@ describe("the unit run", () => {
   });
 
   it("holds coverage over src at the package's minimum, its exclusions left out", () => {
+    // Assert
     expect(test?.coverage).toMatchObject({
       reportsDirectory: COVERAGE_FOLDER,
       include: ["src/**/*.ts"],
@@ -85,6 +92,7 @@ describe("the unit run", () => {
   });
 
   it("reports as unit, with the shared timeouts", () => {
+    // Assert
     expect(test?.name).toBe("unit");
     expect(test?.outputFile).toEqual({ json: testReportOf("unit") });
     expect(test?.testTimeout).toBe(TEST_TIMEOUT_MS);
@@ -99,7 +107,10 @@ describe("the other kinds' runs", () => {
     ["integration", packageIntegrationConfig],
     ["property", packagePropertyConfig],
   ] as const)("%s: its folder alone, its files together, no coverage", (kind, configOf) => {
+    // Act
     const { test } = configOf(root);
+
+    // Assert
     expect(test?.name).toBe(kind);
     expect(test?.include).toEqual([`tests/${kind}/**/*.test.ts`]);
     expect(test?.fileParallelism).toBeUndefined();
@@ -110,7 +121,10 @@ describe("the other kinds' runs", () => {
 
 describe("a run's setup files (slice-031a, item 132)", () => {
   it("come after the preset's own two, never in their place, one or many", () => {
+    // Arrange
     const own = ["tests/steps.ts", "tests/more.ts"];
+
+    // Act, Assert
     expect(settingsOf(HERE, { setupFiles: own }).test?.setupFiles).toEqual([...PRESETS, ...own]);
     expect(settingsOf(HERE, { setupFiles: "tests/steps.ts" }).test?.setupFiles).toEqual([
       ...PRESETS,
@@ -119,6 +133,7 @@ describe("a run's setup files (slice-031a, item 132)", () => {
   });
 
   it("are the preset's two alone when a run has none of its own", () => {
+    // Act, Assert
     expect(settingsOf(HERE, {}).test?.setupFiles).toEqual(PRESETS);
     expect(setupFilesWith()).toEqual(PRESETS);
   });
@@ -126,6 +141,7 @@ describe("a run's setup files (slice-031a, item 132)", () => {
 
 describe("the kinds", () => {
   it("are unit, integration, property, scenarios, those whole and those quick apart, and stress, each with a report of its own", () => {
+    // Assert
     expect(testReportSchema.options).toEqual([
       "unit",
       "integration",

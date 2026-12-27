@@ -74,41 +74,56 @@ describe("an edited feature", () => {
     ["the Feature's tag", 1, WHOLE],
     ["a Rule's tag", 11, WHOLE],
   ])("is run by its scenarios' own lines, or whole: %s", (_what, line, runs) => {
+    // Act, Assert
     expect(edited(changed(FEATURE, [line]))).toEqual(runs);
   });
 
   it("is run once for each scenario, however many of its lines changed", () => {
+    // Act, Assert
     expect(edited(changed(FEATURE, [8, 9, 16, 17]))).toEqual(scenarios(8, 16));
   });
 
   it("is run whole when it's new, and not at all when it's deleted", () => {
+    // Act, Assert
     expect(edited(changed(FEATURE, "all"))).toEqual(WHOLE);
     expect(edited(changed(FEATURE, "deleted"))).toEqual([]);
   });
 
   it("is run whole where it doesn't parse, so what's wrong is said", () => {
+    // Arrange
     const broken = spansIn(TEXT, taggedInSchema.parse({ is: "does-not-parse", line: 3 }));
+
+    // Act, Assert
     expect(editedTests([changed(FEATURE, [15])], () => broken)).toEqual(WHOLE);
   });
 
   it("never runs an Outline with rows that are blocked, as its line would run them too", () => {
+    // Arrange
     const blocked = spansIn(TEXT, outline({ "test-phase:by-hand": 17 }));
+
+    // Act, Assert
     expect(editedTests([changed(FEATURE, [20])], () => blocked)).toEqual([]);
   });
 });
 
 describe("an edited test in TypeScript", () => {
   it("is run by its file, by its kind", () => {
+    // Arrange
     const paths = ["property", "integration"].map(
       (kind) => [kind, `packages/dalbo/tests/${kind}/a.test.ts`] as const,
     );
+
+    // Act, Assert
     expect(edited(...paths.map(([, path]) => changed(path, [1])))).toEqual(
       paths.map(([kind, path]) => ({ is: "file", kind, path })),
     );
   });
 
   it("isn't run by itself as a unit test, a helper or a step, nor when it's deleted", () => {
+    // Arrange
     const others = ["tests/unit/a.test.ts", "tests/helpers/a.ts", "tests/integration/steps/a.ts"];
+
+    // Act, Assert
     expect(edited(...others.map((path) => changed(`packages/dalbo/${path}`, "all")))).toEqual([]);
     expect(edited(changed("packages/dalbo/tests/integration/pairs/a.test.ts", "deleted"))).toEqual(
       [],
