@@ -15,7 +15,7 @@ import { writeReport } from "dalbo-brands/print-report";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, readlink } from "node:fs/promises";
-import { type FilePath, fileTextSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { cliWordSchema } from "../../src/cli/words.ts";
 import { checkOf, exitOf, type Given } from "../../src/secrets/check.ts";
 import { pendingGiven } from "../../src/secrets/pendingBeside.ts";
@@ -71,7 +71,10 @@ const nodeFiles: FilePorts = {
 const read = readAsCommitted(nodeFiles);
 
 /** A folder's names; none when it can't be listed, so what was named in it can't be read. */
-const namesIn = (folder: FilePath) => readdir(folder).catch(() => []);
+const namesIn = async (folder: FilePath): Promise<readonly FilePath[]> => {
+  const names = await readdir(folder).catch(() => []);
+  return names.map((name) => filePathSchema.parse(name));
+};
 
 /** A file's text, or null when it can't be read. */
 const given = (file: FilePath): Given => {

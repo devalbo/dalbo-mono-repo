@@ -1,5 +1,7 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { scrubText } from "../../../src/recording/scrub.ts";
+import { type PlainText, SECRET_KINDS, type SecretKind } from "#src/secrets/shapes.ts";
 import { generated, type Random } from "dalbo-vitest-preset";
 import { KINDS, type Made, NEAR_MISSES, pick, WORDS } from "./generators.ts";
 
@@ -13,25 +15,22 @@ import { KINDS, type Made, NEAR_MISSES, pick, WORDS } from "./generators.ts";
 const CASES = 300;
 
 /** A few ordinary words, the same each time for a seed. */
-const words = (random: Random): string =>
-  Array.from({ length: 1 + random.below(3) }, () => pick(random, WORDS)).join(" ");
+const words = (random: Random): ShownWords =>
+  shownWords(Array.from({ length: 1 + random.below(3) }, () => pick(random, WORDS)).join(" "));
 
 /** A secret of `kind`, made again until it's one and not a near-miss. */
-const secretOf = (random: Random, kind: string): Made & { readonly secret: string } => {
+const secretOf = (random: Random, kind: SecretKind): Made & { readonly secret: PlainText } => {
   const make = KINDS[kind];
-  if (make === undefined) throw new Error(`no generator for ${kind}`);
   for (;;) {
     const made = make(random);
     if (made.secret !== null) return { ...made, secret: made.secret };
   }
 };
 
-describe.each(Object.keys(KINDS))("slice-022c, Design 1: %s, made from its shape", (kind) => {
+describe.each(SECRET_KINDS)("slice-022c, Design 1: %s, made from its shape", (kind) => {
   it("is never kept at or past its threshold, and kept whole below it, its neighbours kept", () => {
     generated(CASES, (random) => {
-      const make = KINDS[kind];
-      if (make === undefined) throw new Error(`no generator for ${kind}`);
-      const made = make(random);
+      const made = KINDS[kind](random);
       const [before, after] = [words(random), words(random)];
       const line = `${before} ${made.text} ${after}`;
       const scrubbed = scrubText(line);
@@ -57,7 +56,7 @@ describe("slice-022c, Design 1: near-misses and several at once", () => {
   it("keeps none of two or three secrets in a line", () => {
     generated(CASES, (random) => {
       const secrets = Array.from({ length: 2 + random.below(2) }, () =>
-        secretOf(random, pick(random, Object.keys(KINDS))),
+        secretOf(random, pick(random, SECRET_KINDS)),
       );
       const line = secrets.map((one) => `${words(random)} ${one.text}`).join(" ");
       const scrubbed = scrubText(line);
@@ -67,7 +66,7 @@ describe("slice-022c, Design 1: near-misses and several at once", () => {
 
   it("keeps none of a token or relay against a closing quote or backtick", () => {
     generated(CASES, (random) => {
-      const one = secretOf(random, pick(random, ["a token", "a relay address"]));
+      const one = secretOf(random, pick<SecretKind>(random, ["a token", "a relay address"]));
       const quote = pick(random, ['"', "'", "`"]);
       const line = `${words(random)} ${quote}${one.text}${quote} ${words(random)}`;
       expect(scrubText(line), `${one.made}: ${line}`).not.toContain(one.secret);

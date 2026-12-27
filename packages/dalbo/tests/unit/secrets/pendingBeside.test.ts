@@ -1,16 +1,22 @@
+import { counted, type Inferred } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { type BesidePorts, pendingGiven } from "../../../src/secrets/pendingBeside.ts";
 
 /** What `scrubCheck.ts --pending` reads: the file named, and all beside it named from it (slice-033a, case 19). */
 
-const at = (raw: string): FilePath => filePathSchema.parse(raw);
+const at = (raw: z.input<typeof filePathSchema>): FilePath => filePathSchema.parse(raw);
+
+type Path = z.input<typeof filePathSchema>;
+const readingsSchema = counted("readings that find a file gone", z.number().int().nonnegative());
 
 /** Files by path; `gone` says how many of a path's readings find it gone though it was listed. */
 const over = (
-  files: Readonly<Record<string, string | null>>,
-  gone: Record<string, number> = {},
+  files: Readonly<Record<Path, z.input<typeof fileTextSchema> | null>>,
+  gone: Readonly<Record<Path, Inferred<typeof readingsSchema>>> = {},
 ) => {
+  const goneFor = new Map(Object.entries(gone));
   let lists = 0;
   const ports: BesidePorts = {
     names: (folder) => {
@@ -18,13 +24,13 @@ const over = (
       const prefix = folder === "." ? "" : folder;
       return Promise.resolve(
         Object.keys(files).flatMap((path) =>
-          path.startsWith(prefix) ? [path.slice(prefix.length)] : [],
+          path.startsWith(prefix) ? [at(path.slice(prefix.length))] : [],
         ),
       );
     },
     text: (path) => {
-      const left = gone[path] ?? 0;
-      gone[path] = left - 1;
+      const left = goneFor.get(path) ?? 0;
+      goneFor.set(path, left - 1);
       if (left > 0) return Promise.resolve({ is: "gone" });
       const text = files[path] ?? null;
       return Promise.resolve(

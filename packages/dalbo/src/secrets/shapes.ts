@@ -1,3 +1,6 @@
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+
 /**
  * The secrets a command's record is scrubbed of, by their shape (slice-012a, Design 1's table): a
  * kind a row, each with where it starts and where it ends. Pure, web APIs alone, so it runs in a
@@ -18,10 +21,23 @@ export const SECRET_KINDS = [
 ] as const;
 export type SecretKind = (typeof SECRET_KINDS)[number];
 
+/** Plain text, as the shapes are looked for in it: any there is, an empty one too, since one refused would hide a secret. */
+export const plainTextSchema = defaultBranded("PlainText", z.string()).schema();
+export type PlainText = Inferred<typeof plainTextSchema>;
+
+const placeInTextSchema = counted(
+  "a place in a text, from its start",
+  z.number().int().nonnegative(),
+);
+
+/** A stretch of a text: where it starts, and where the next character after it is. */
+export interface Stretch {
+  readonly start: Inferred<typeof placeInTextSchema>;
+  readonly end: Inferred<typeof placeInTextSchema>;
+}
+
 /** A secret found: where it starts and ends in the text, and its kind. */
-export interface Found {
-  readonly start: number;
-  readonly end: number;
+export interface Found extends Stretch {
   readonly kind: SecretKind;
 }
 
@@ -108,8 +124,7 @@ const spanOf = (match: RegExpExecArray, kind: SecretKind): Found | null => {
 };
 
 /** Whether two spans share a character. */
-const overlaps = (one: Found, other: { readonly start: number; readonly end: number }) =>
-  one.start < other.end && other.start < one.end;
+const overlaps = (one: Stretch, other: Stretch) => one.start < other.end && other.start < one.end;
 
 /**
  * Each secret in `text` by its shape, in order, none overlapping another: where two kinds match the
@@ -117,8 +132,8 @@ const overlaps = (one: Found, other: { readonly start: number; readonly end: num
  * secret's place, are never a secret, so scrubbing twice gives what once does.
  */
 export const secretsIn = (
-  text: string,
-  kept: readonly { readonly start: number; readonly end: number }[] = [],
+  text: z.input<typeof plainTextSchema>,
+  kept: readonly Stretch[] = [],
 ): readonly Found[] => {
   const found: Found[] = [];
   for (const { kind, pattern } of SHAPES) {

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { scrubText } from "../../../src/recording/scrub.ts";
-import { secretsIn } from "../../../src/secrets/shapes.ts";
+import { type PlainText, plainTextSchema, secretsIn } from "#src/secrets/shapes.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** What's kept of `text`, scrubbed by shape. */
-const kept = (text: string): string => scrubText(text);
+const kept = (text: z.input<typeof plainTextSchema>): PlainText => scrubText(text);
 
 describe("each kind of secret by its shape (slice-012a, Design 1's table)", () => {
   it("takes a relay address to the next space", () => {
@@ -121,5 +122,33 @@ describe("what is never taken (Design 1, Done when 2)", () => {
     expect(kept(once)).toBe(once);
     expect(kept("password=<withheld>")).toBe("password=<withheld>");
     expect(secretsIn(joined("a w", "s://x b"), [{ start: 2, end: 8 }])).toEqual([]);
+  });
+});
+
+describe("the text looked through (slice-038d): any there is, none refused", () => {
+  it("finds none in an empty text", () => {
+    // Act
+    const found = secretsIn(plainTextSchema.parse(""));
+
+    // Assert
+    expect(found).toStrictEqual([]);
+  });
+
+  it.each([
+    ["a NUL", "\0"],
+    ["line ends", "\r\n\n"],
+    ["half of a surrogate pair", "\uD83D"],
+    ["a letter and its accent apart", "e\u0301"],
+    ["a mark that turns the text round", "\u202E"],
+  ])("finds a secret after %s, where it is", (_what, odd) => {
+    // Arrange
+    const secret = `ghp_${"a".repeat(36)}`;
+
+    // Act
+    const found = secretsIn(plainTextSchema.parse(`${odd} ${secret}`));
+
+    // Assert
+    const start = odd.length + 1;
+    expect(found).toStrictEqual([{ start, end: start + secret.length, kind: "a token" }]);
   });
 });

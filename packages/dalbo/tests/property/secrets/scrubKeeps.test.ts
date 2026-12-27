@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
 import { type Reading, type ReadWords, readWords } from "../../../src/recording/reader.ts";
@@ -21,7 +22,7 @@ const partsOf = (words: readonly CliWord[], reading: Reading): ReadWords =>
 const CASES = 400;
 
 /** What isn't a secret, each as dalbo or a person writes it. */
-const KEPT: readonly string[] = [
+const KEPT = [
   "E_H59FI5",
   "ZuYt38VY",
   "0123456789abcdefghijkl",
@@ -54,18 +55,19 @@ const KEPT: readonly string[] = [
   "a8d926a..d1a1c76",
   "2026-12-15",
   "17:56:04",
-];
+].map((word) => cliWordSchema.parse(word));
 
 /** `slices --because <text>`, a command dalbo reads: its value judged by shape alone (Design 1). */
 const SLICES = COMMANDS.find(({ name }) => name === "slices");
 const READ: Reading = { named: 1, options: SLICES?.options.usage ?? null, read: true };
-const asRead = (text: string): readonly CliWord[] =>
+const asRead = (text: z.input<typeof cliWordSchema>): readonly CliWord[] =>
   ["slices", "--because", text].map((word) => cliWordSchema.parse(word));
 
-const pick = (random: Random): string => KEPT[random.below(KEPT.length)] ?? "the";
+const pick = (random: Random): CliWord =>
+  KEPT[random.below(KEPT.length)] ?? cliWordSchema.parse("the");
 
 const aLine = (random: Random): readonly CliWord[] =>
-  Array.from({ length: 1 + random.below(12) }, () => cliWordSchema.parse(pick(random)));
+  Array.from({ length: 1 + random.below(12) }, () => pick(random));
 
 describe("slice-012a, V4: nothing that isn't a secret is taken", () => {
   it("a line of dalbo's ids, hashes, branches and paths, as a command's value it read, by scrubWords", () => {

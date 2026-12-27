@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { placeSchema, rowsAt } from "../../../../src/secrets/scan/row.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
-import { fakeScan, hashOf, LIST, listOf, rowOf } from "./fakeScan.ts";
+import { type FakeFiles, fakeScan, hashOf, LIST, listOf, rowOf } from "./fakeScan.ts";
 
 /** `--row <file>:<line>`: the row to fill in once devalbo has accepted a line (slice-024, Design 5). */
 
@@ -9,10 +10,10 @@ const RELAY = wsAt("localhost:4000/");
 const OTHER = wsAt("localhost:5000/");
 const KEY = joined("-----BEGIN ", "PRIVATE KEY-----");
 
-const asked = (files: Readonly<Record<string, string | null>>, place: string, list = "[]") =>
+const asked = (files: FakeFiles, place: z.input<typeof placeSchema>, list = "[]") =>
   rowsAt(fakeScan({ [LIST]: list, ...files }), placeSchema.parse(place), LIST);
 
-const rowLine = async (file: string, text: string) =>
+const rowLine = async (...[file, text]: Parameters<typeof rowOf>) =>
   JSON.stringify({ file, sha256: await hashOf(text), why: "", approved: "" });
 
 describe("rowsAt, a row for each different match (Design 5)", () => {

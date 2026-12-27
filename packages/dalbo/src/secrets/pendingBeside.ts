@@ -7,9 +7,9 @@ import type { FilePorts } from "./scan/committed.ts";
  * case 19): a line waits in a file of its own, so a secret in one nobody named would pass.
  */
 
-/** A folder's files, by name, and a file's text. */
+/** A folder's files, each by its path in that folder, and a file's text. */
 export interface BesidePorts extends Pick<FilePorts, "text"> {
-  readonly names: (folder: FilePath) => Promise<readonly string[]>;
+  readonly names: (folder: FilePath) => Promise<readonly FilePath[]>;
 }
 
 /** How many times the files are listed before it's said they keep changing. */

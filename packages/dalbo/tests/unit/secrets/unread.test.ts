@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import "../../../src/cli/commands.ts";
-import { commandLineSchema } from "../../../src/cli/words.ts";
+import { type CommandLine, commandLineSchema } from "../../../src/cli/words.ts";
 import { scrubLine } from "../../../src/recording/scrub.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
-const line = (text: string): string => scrubLine(commandLineSchema.parse(text));
+const line = (text: z.input<typeof commandLineSchema>): CommandLine =>
+  scrubLine(commandLineSchema.parse(text));
 
 /** Each option whose value can be kept in a command dalbo couldn't read, its command, and a value its brand takes. */
 const KEPT_PLACES = [

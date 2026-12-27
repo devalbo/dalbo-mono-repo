@@ -1,5 +1,7 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "dalbo-facts";
+import type { z } from "zod";
+import { type FilePath, type filePathSchema, fileTextSchema } from "dalbo-facts";
 import { type FilePorts, readAsCommitted } from "../../../../src/secrets/scan/committed.ts";
 import type { FileRead } from "../../../../src/secrets/scan/ports.ts";
 import { wsAt } from "dalbo-facts/shared-test";
@@ -7,19 +9,22 @@ import { pathOf } from "./fakeScan.ts";
 
 /** A file read as git commits it: a link as its target's path, never followed (slice-024, A4). */
 
-const read = (text: string): FileRead => ({ is: "read", text: fileTextSchema.parse(text) });
+const read = (text: z.input<typeof fileTextSchema>): FileRead => ({
+  is: "read",
+  text: fileTextSchema.parse(text),
+});
 
 /** Ports where `a` is what `look` says, its text and its target given, each call counted. */
 const portsOf = (look: Awaited<ReturnType<FilePorts["look"]>>, target: FileRead = read("x")) => {
-  const asked: string[] = [];
+  const asked: ShownWords[] = [];
   const files: FilePorts = {
     look: () => Promise.resolve(look),
     text: () => {
-      asked.push("text");
+      asked.push(shownWords("text"));
       return Promise.resolve(read(wsAt("localhost:4000/")));
     },
     target: () => {
-      asked.push("target");
+      asked.push(shownWords("target"));
       return Promise.resolve(target);
     },
   };
@@ -27,20 +32,22 @@ const portsOf = (look: Awaited<ReturnType<FilePorts["look"]>>, target: FileRead 
 };
 
 /** Ports whose `look` says each path's kind from `kinds`, a file otherwise, every path asked kept. */
-const lookedOf = (kinds: Readonly<Record<string, "link" | "gone" | "failed">>) => {
-  const looked: string[] = [];
-  const asked: string[] = [];
+const lookedOf = (
+  kinds: Readonly<Record<z.input<typeof filePathSchema>, "link" | "gone" | "failed">>,
+) => {
+  const looked: FilePath[] = [];
+  const asked: ShownWords[] = [];
   const files: FilePorts = {
     look: (path) => {
       looked.push(path);
       return Promise.resolve(kinds[path] ?? "file");
     },
     text: (path) => {
-      asked.push(`text ${path}`);
+      asked.push(shownWords(`text ${path}`));
       return Promise.resolve(read("x"));
     },
     target: (path) => {
-      asked.push(`target ${path}`);
+      asked.push(shownWords(`target ${path}`));
       return Promise.resolve(read("x"));
     },
   };

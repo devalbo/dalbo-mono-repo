@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema, fileTextSchema, agentSchema } from "dalbo-facts";
+import type { z } from "zod";
+import { filePathSchema, fileTextSchema, agentSchema, type HeldStore } from "dalbo-facts";
 import { checkOf, exitOf, type Given } from "../../../src/secrets/check.ts";
 import { exportedOf, textsOf, zipWith } from "../../helpers/exportZips.ts";
 import { ANY_FACT } from "../../../src/commands/factsCopy.ts";
@@ -14,26 +15,32 @@ import { rawRowOf, joined, wsAt } from "dalbo-facts/shared-test";
 const ME = agentSchema.parse("cl-vk7");
 const SECRET = wsAt(joined("someone", ":a-secret@localhost:9/"));
 
+/** A row's fields, as the fixture takes them. */
+type Fields = Parameters<typeof rawRowOf>[1];
+
 /** A row of `kind`, `fields` over the fixture's, as `ME`'s. */
-const kept = (kind: Parameters<typeof rawRowOf>[0], fields: Record<string, unknown> = {}) => ({
+const kept = (kind: Parameters<typeof rawRowOf>[0], fields: Fields = {}) => ({
   fact: ANY_FACT.parse({ type: kind, ...rawRowOf(kind, fields) }),
   author: ME,
 });
 
-const ran = (fields: Record<string, unknown>) => kept("commandRan", fields);
+const ran = (fields: Fields) => kept("commandRan", fields);
 
 /** An export holding the rows given: one clean, and those of the test. */
 const exportOf = (...more: readonly ReturnType<typeof ran>[]) =>
   exportedOf([ran({ commandTyped: "dalbo slices --owner cl-vk7" }), ...more]);
 
 /** A file the check is given, its text as written. */
-const file = (path: string, text: string | null): Given => ({
+const file = (
+  path: z.input<typeof filePathSchema>,
+  text: z.input<typeof fileTextSchema> | null,
+): Given => ({
   file: filePathSchema.parse(path),
   text: text === null ? null : fileTextSchema.parse(text),
 });
 
 /** A pending file's line, as dalbo writes one. */
-const pendingLine = (fields: Record<string, unknown>, missing: readonly string[] | null = null) =>
+const pendingLine = (fields: Fields, missing: readonly HeldStore[] | null = null) =>
   JSON.stringify({ ...ran(fields), missing });
 
 describe("the check over an export (Design 4)", () => {

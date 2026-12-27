@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
 import { leavesOf, type UsageLeaf } from "../../../src/recording/marks.ts";
@@ -27,28 +28,30 @@ const PLACED: readonly Secret[] = [
 ];
 
 /** A value for each argument a command takes, so its words are as near read as they can be. */
-const ARGUMENTS: Readonly<Record<string, string>> = {
-  SLICE: "slice-012a",
-  AGENT: "cl-rv1",
-  ZIP: "facts.zip",
-  BLOCK: "checkpoint-1",
-  LINE: "dalbo slices",
-};
+const ARGUMENTS = new Map<UsageLeaf["metavar"], z.input<typeof cliWordSchema>>([
+  ["SLICE", "slice-012a"],
+  ["AGENT", "cl-rv1"],
+  ["ZIP", "facts.zip"],
+  ["BLOCK", "checkpoint-1"],
+  ["LINE", "dalbo slices"],
+]);
 
-const words = (given: readonly string[]): readonly CliWord[] =>
+const words = (given: readonly z.input<typeof cliWordSchema>[]): readonly CliWord[] =>
   given.map((word) => cliWordSchema.parse(word));
 
 /** The options a command has that take a value, by their first name. */
-const valuedOptions = (command: Declared): readonly string[] =>
-  leavesOf(command.options.usage).flatMap((leaf: UsageLeaf) =>
-    leaf.type === "option" && leaf.metavar !== undefined ? [leaf.names[0] ?? ""] : [],
+const valuedOptions = (command: Declared): readonly CliWord[] =>
+  words(
+    leavesOf(command.options.usage).flatMap((leaf: UsageLeaf) =>
+      leaf.type === "option" && leaf.metavar !== undefined ? [leaf.names[0] ?? ""] : [],
+    ),
   );
 
 /** Each line: a command's name and arguments, the option and the secret, then a mistyped option. */
 const linesOf = (command: Declared): readonly { line: readonly CliWord[]; secret: Secret }[] => {
   const named = command.name.split(" ");
   const args = leavesOf(command.options.usage).flatMap((leaf) =>
-    leaf.type === "argument" ? [ARGUMENTS[leaf.metavar] ?? "x"] : [],
+    leaf.type === "argument" ? [ARGUMENTS.get(leaf.metavar) ?? "x"] : [],
   );
   return valuedOptions(command).flatMap((option) =>
     PLACED.flatMap((secret) => {
