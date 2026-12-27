@@ -37,12 +37,14 @@ const pairs = (table: Table) =>
 
 describe("a tag", () => {
   it.each(pairs(TAKEN))("is taken: %s", (tag) => {
+    // Act, Assert
     expect(testTagSchema.safeParse(tag).success).toBe(true);
   });
 
   it.each([...pairs(REFUSED), "TX-02", "store:any", ":any", "slice", "@slice:012d"])(
     "is refused: %s",
     (tag) => {
+      // Act, Assert
       expect(testTagSchema.safeParse(tag).error?.issues[0]?.message).toBe(
         "a tag is group:value, both from the list",
       );
@@ -50,6 +52,7 @@ describe("a tag", () => {
   );
 
   it("is the same made as read", () => {
+    // Act, Assert
     expect(tagOf("store-setup", "with-json")).toBe(testTagSchema.parse("store-setup:with-json"));
     expect(tagOf("test-phase", "daily+")).toBe(testTagSchema.parse("test-phase:daily+"));
   });

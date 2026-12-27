@@ -20,6 +20,7 @@ const RULES = { workspace: "a-repo", longFromSeconds: 120, leastForLong: 4 };
 
 describe("the workspace's settings", () => {
   it("are the file's at the repo's root, a limit left out or not", () => {
+    // Act, Assert
     for (const given of [RULES, { ...RULES, maxWorkersAllowed: 8 }]) {
       expect(checkWorkersIn(folderWith("check-workers.json", JSON.stringify(given)))).toEqual(
         given,
@@ -28,9 +29,16 @@ describe("the workspace's settings", () => {
   });
 
   it("are refused by their whole path where the file's wrong, or gone", () => {
+    // Arrange
     const repo = folderWith("check-workers.json", "{}");
+
+    // Act, Assert
     expect(() => checkWorkersIn(repo)).toThrow(`${join(repo, "check-workers.json")} can't be used`);
+
+    // Arrange
     const none = tempFolder("settings-");
+
+    // Act, Assert
     expect(() => checkWorkersIn(none)).toThrow(`${join(none, "check-workers.json")} can't be used`);
   });
 });

@@ -31,7 +31,10 @@ const runs = (own: Text, shared: Text = SHARED) => {
 
 describe("dev-checks.json", () => {
   it("is what moon's files say", () => {
+    // Arrange
     const kept = devCheckPlacesSchema.parse(JSON.parse(OURS["dev-checks.json"] ?? ""));
+
+    // Act, Assert
     expect(kept, "to write it again, and then read its diff: pnpm dev-checks:write").toEqual(
       placesIn(OURS),
     );
@@ -39,9 +42,12 @@ describe("dev-checks.json", () => {
 
   // A whole record of the list would fail to parse there, and name nothing (cl-rp1/423#1).
   it("has a check that runs nowhere named, by either of the two", () => {
+    // Arrange
     const { "test-tags": _tags, ...kept } = devCheckPlacesSchema.parse(
       JSON.parse(OURS["dev-checks.json"] ?? ""),
     );
+
+    // Act, Assert
     expect(saidOf({ ...OURS, "dev-checks.json": JSON.stringify(kept) })).toEqual([
       "runs-elsewhere test-tags dalbo new",
     ]);
@@ -86,7 +92,10 @@ describe("a step `quick` takes that's no check (slice-047g)", () => {
 describe("a name dev-checks.json has and the list hasn't", () => {
   // As a check renamed in the list alone leaves it: a parse that failed would name neither it nor where.
   it("is said with the rest, where moon's files have it", () => {
+    // Arrange
     const files = changed("moon.yml", "\n  sizes:\n", "\n  size:\n");
+
+    // Act, Assert
     expect(saidOf(changed("dev-checks.json", '"sizes"', '"size"', files))).toEqual([
       "no-task sizes",
       "task-not-listed size",
@@ -94,6 +103,7 @@ describe("a name dev-checks.json has and the list hasn't", () => {
   });
 
   it("is refused by name, where nothing else has it", () => {
+    // Act, Assert
     expect(() => saidOf(changed("dev-checks.json", '"sizes"', '"left"'))).toThrow(
       /^dev-checks\.json: .*left/su,
     );
@@ -119,19 +129,28 @@ describe("the checks a package runs", () => {
       ["lint"],
     ],
   ])("%s", (_, own, expected) => {
+    // Act, Assert
     expect(runs(own)).toEqual(expected);
   });
 
   // Moon makes such a task `noop` and passes it, so `pnpm check` would be green with nothing run.
   it("aren't one that only adds inputs, once its tag is lost", () => {
+    // Arrange
     const own = 'tasks:\n  coverage:\n    inputs: ["/a"]\n';
+
+    // Act, Assert
     expect(runs(`tags: ["library"]\n${own}`)).toEqual(["lint", "coverage"]);
     expect(runs(own)).toEqual([]);
   });
+});
 
+describe("the checks a package runs, where a command is none or noop", () => {
   // Turned off for every package at once (cl-rp1/443#1, cl-rv1/442#1).
   it("aren't a shared one with no command, or noop, unless the package has its own", () => {
+    // Arrange
     const SIZES = 'tags: ["library"]\ntasks:\n  lint:\n    command: "mine"\n';
+
+    // Act, Assert
     for (const off of [
       '    command: "noop"\n',
       '    command: "noop now"\n',
@@ -145,6 +164,7 @@ describe("the checks a package runs", () => {
   });
 
   it("aren't one it turns to noop", () => {
+    // Act, Assert
     expect(runs('tags: ["library"]\ntasks:\n  lint:\n    command: "noop"\n')).toEqual(["coverage"]);
   });
 });
@@ -167,11 +187,13 @@ describe("a form of moon's that isn't one of those read is refused, by its file 
     ["options in braces", 'tasks:\n  lint:\n    options: { os: "linux" }\n', "options: {"],
     ["a line ended as Windows does", 'tasks:\r\n  lint:\r\n    command: "noop"\r\n', "tasks:"],
   ])("%s", (_, own, line) => {
+    // Act, Assert
     expect(() => runs(own)).toThrow(`packages/one/moon.yml has a line`);
     expect(() => runs(own)).toThrow(`: "${line}`);
   });
 
   it("as is a shared file that isn't by tags, or says no way", () => {
+    // Act, Assert
     expect(() => runs("", SHARED.replace("tags", "layers"))).toThrow(
       ".moon/tasks/checks.yml has a line",
     );
@@ -179,14 +201,24 @@ describe("a form of moon's that isn't one of those read is refused, by its file 
   });
 
   it("and tags that are a list broken off, or a task a package renames", () => {
+    // Act, Assert
     expect(() => runs('tags: ["library",\n')).toThrow(/tags isn't written/u);
+
+    // Arrange
     const own = 'tags: ["library"]\nworkspace:\n  inheritedTasks:\n    rename:\n      lint: "a"\n';
+
+    // Act, Assert
     expect(() => runs(own)).toThrow(/renamed/u);
   });
+});
 
+describe("a form that isn't read is refused", () => {
   it("but not a comment, an empty line, or an option that's known", () => {
+    // Arrange
     const own =
       '# why\ntags: ["library"]\n\ntasks:\n  # one\n  sizes:\n    # two\n    command: "node"\n    options:\n      cache: false\n';
+
+    // Act, Assert
     expect(runs(own)).toEqual(["lint", "coverage", "sizes"]);
   });
 });
@@ -200,11 +232,15 @@ describe("moon's projects", () => {
     ["none said", "projects:", "others:"],
     ["all in braces", "projects:", "projects: {}\nothers:"],
   ])("are refused where they aren't every package and the root: %s", (_, from, to) => {
+    // Act, Assert
     expect(() => saidOf(changed(WORKSPACE, from, to))).toThrow(`${WORKSPACE} has other projects`);
   });
 
   it("are right last in their file, or with a comment in them", () => {
+    // Arrange
     const last = 'projects:\n  globs:\n    # all\n    - "packages/*"\n  sources:\n    root: "."\n';
+
+    // Act, Assert
     expect(saidOf({ ...OURS, [WORKSPACE]: last })).toEqual([]);
   });
 });

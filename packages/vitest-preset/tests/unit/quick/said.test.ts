@@ -34,6 +34,7 @@ const said = (over?: object, before: readonly unknown[] = []) =>
 
 describe("a quick run, by what changed", () => {
   it("says what changed, what ran, and all it left out", () => {
+    // Act, Assert
     expect(said({ tasks: [task("facts:quick-unit")] }, [15, 20, 17.4])).toEqual({
       lines: [
         "quick: dalbo-facts, internals only since it last passed",
@@ -48,12 +49,16 @@ describe("a quick run, by what changed", () => {
   });
 
   it("says a contract changed, and then leaves out no user of it", () => {
+    // Act
     const { lines } = said({ changes: [{ ...FACTS, what: "contract" }] });
+
+    // Assert
     expect(lines[0]).toBe("quick: dalbo-facts, its contract changed, so what uses it is tested");
     expect(lines.join("\n")).not.toContain("which use");
   });
 
   it("says one that nothing uses, and leaves out a user that ran for a change of its own", () => {
+    // Act
     const { lines } = said({
       changes: [
         { ...FACTS, usedBy: ["dalbo", "dalbo-limits"] },
@@ -61,11 +66,14 @@ describe("a quick run, by what changed", () => {
       ],
       tasks: [task("dalbo:quick-unit"), task("facts:quick-unit"), task("facts:lint")],
     });
+
+    // Assert
     expect(lines).toContain("quick: dalbo, which no other's unit tests use");
     expect(lines).toContain("not run: unit tests of dalbo-limits, which uses dalbo-facts");
   });
 
   it("says what usually it takes, by one run or by several the same", () => {
+    // Act, Assert
     expect(said({}, [15]).lines).toContain("usually 15 s (last run)");
     expect(said({}, [15.1, 15.3]).lines).toContain("usually 15 s (last 2 runs)");
   });
@@ -73,9 +81,12 @@ describe("a quick run, by what changed", () => {
 
 describe("a quick run, by how it went", () => {
   it("names each that failed, and what wasn't run, and never says it passed", () => {
+    // Act
     const { lines, exit } = said({
       tasks: [task("store-json:quick-unit", "failed"), task("dalbo:quick-unit", "skipped")],
     });
+
+    // Assert
     expect(exit).toBe(1);
     expect(lines).toContain("failed: store-json:quick-unit");
     expect(lines).toContain("not run, by what failed: dalbo:quick-unit");
@@ -84,14 +95,22 @@ describe("a quick run, by how it went", () => {
   });
 
   it("exits 2 for one that couldn't be run", () => {
+    // Act
     const { lines, exit } = said({ tasks: [task("facts:lint", "not-started")] });
+
+    // Assert
     expect([exit, lines[1]]).toEqual([2, "couldn't be run: facts:lint"]);
   });
 
   it("says what came from the cache, by name where they're few", () => {
+    // Arrange
     const tasks = ["brands:lint", "root:format", "facts:contract", "a:typecheck", "b:typecheck"];
     const more = ["c:typecheck", "a:exclusions", "b:exclusions"];
+
+    // Act
     const { lines } = said({ tasks: [...tasks, ...more].map((name) => task(name, "cached")) });
+
+    // Assert
     expect(lines).toContain(
       "from the cache, not run now: lint of brands; format; typecheck of 3 packages; exclusions of a and b",
     );
@@ -100,18 +119,24 @@ describe("a quick run, by how it went", () => {
 
 describe("a quick run, by what it can't say more of", () => {
   it("names what it can't place, code with no test, and what coverage is short in", () => {
+    // Act
     const { lines } = said({
       notLookedAt: ["pnpm-lock.yaml", "moon.yml"],
       noTestFor: ["packages/limits/bin/x.ts"],
       coverage: { percent: 98.2, shortIn: ["jsonWrite.ts"] },
     });
+
+    // Assert
     expect(lines).toContain("not looked at: pnpm-lock.yaml and moon.yml changed");
     expect(lines).toContain("no test found for packages/limits/bin/x.ts");
     expect(lines).toContain("coverage 98.2%, short in jsonWrite.ts");
+
+    // Act, Assert
     expect(said({ coverage: { percent: 100, shortIn: [] } }).lines).toContain("coverage 100%");
   });
 
   it("says documents alone, and one test as one", () => {
+    // Act
     const { lines, exit } = said({
       changes: [],
       edited: [],
@@ -119,17 +144,26 @@ describe("a quick run, by what it can't say more of", () => {
       scenarios: 1,
       notRun: [],
     });
+
+    // Assert
     expect(exit).toBe(0);
     expect(lines.slice(0, 2)).toEqual([
       "nothing here to test: documents alone",
       "nothing failed in what ran, 17 s: 1 unit test, 1 scenario",
     ]);
   });
+});
 
+describe("a quick run, by how it counts", () => {
   it("counts an edited file as one, and adds up one kind's tests", () => {
+    // Arrange
     const file = { is: "file", kind: "property", path: "packages/dalbo/tests/property/a.test.ts" };
     const notRun = ["a:property", "b:property"].map((name) => ({ task: name, tests: 4 }));
+
+    // Act
     const { lines } = said({ edited: [file, file], notRun });
+
+    // Assert
     expect(lines.join("\n")).toContain("27 scenarios, 2 edited");
     expect(lines).toContain("not run: 8 property");
   });

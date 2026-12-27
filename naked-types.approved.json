@@ -319,9 +319,7 @@
     "packages/store-sqlite/tests/unit/unwritable.test.ts": 3,
     "packages/vitest-preset/src/tags/plugin.ts": 12,
     "packages/vitest-preset/src/timings.ts": 8,
-    "packages/vitest-preset/tests/helpers/tagged.ts": 11,
-    "packages/vitest-preset/tests/unit/tags/inFeature.test.ts": 1,
-    "packages/vitest-preset/tests/unit/tags/inTypeScript.test.ts": 2
+    "packages/vitest-preset/tests/helpers/tagged.ts": 11
   },
   "forGood": {}
 }
