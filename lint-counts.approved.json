@@ -564,7 +564,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 63
+      "most": 62
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -606,7 +606,7 @@
       "rule": "closed-sets/no-bare-numeric-name",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "closed-sets/no-bare-numeric-name",
@@ -1152,7 +1152,7 @@
       "rule": "eslint/max-params",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 122
+      "most": 120
     },
     {
       "rule": "eslint/max-params",
@@ -1482,7 +1482,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1548
+      "most": 1545
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1734,7 +1734,7 @@
       "rule": "immutable/no-assign-onto-existing",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 8
+      "most": 7
     },
     {
       "rule": "immutable/no-assign-onto-existing",
@@ -2028,7 +2028,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 257
+      "most": 256
     },
     {
       "rule": "parameters/no-defaults",
@@ -2352,7 +2352,7 @@
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 70
+      "most": 67
     },
     {
       "rule": "typescript/explicit-module-boundary-types",
@@ -2574,7 +2574,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 401
+      "most": 399
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -2737,12 +2737,6 @@
       "package": "packages/dalbo",
       "part": "src",
       "most": 5
-    },
-    {
-      "rule": "unicorn/prefer-export-from",
-      "package": "packages/dalbo",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "unicorn/prefer-set-has",

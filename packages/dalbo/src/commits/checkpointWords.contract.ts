@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred, orNone, sentence, wordOf } from "dalbo-brands";
+import { defaultBranded, orNone, sentence, wordOf } from "dalbo-brands";
 import { z } from "zod";
 import { branchNameSchema, measureValueSchema, sliceIdSchema } from "dalbo-facts";
 import {
@@ -14,7 +14,6 @@ export const shortCommitSchema = defaultBranded(
   "ShortCommit",
   z.string().regex(/^[0-9a-f]{8}$/u, "a commit is said by its first 8 hex digits"),
 ).schema();
-export type ShortCommit = Inferred<typeof shortCommitSchema>;
 
 /** A dalbo command as a step types it. */
 export const typedCommandSchema = defaultBranded("TypedCommand", z.string().min(1)).schema();

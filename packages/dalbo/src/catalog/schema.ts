@@ -37,7 +37,6 @@ export const optionWordSchema = defaultBranded(
   "OptionWord",
   z.string().regex(/^--[a-z][a-z0-9-]*$/u, "an option's word is -- and a lowercase word"),
 ).schema();
-export type OptionWord = Inferred<typeof optionWordSchema>;
 
 /** A command's or a group's word, as typed: `slices`, `start`. */
 export const commandWordSchema = defaultBranded("CommandWord", z.string().regex(WORD)).schema();
@@ -45,7 +44,6 @@ export type CommandWord = Inferred<typeof commandWordSchema>;
 
 /** A group's id, never changed: `slice`, `facts`. */
 export const groupIdSchema = defaultBranded("GroupId", z.string().regex(WORD)).schema();
-export type GroupId = Inferred<typeof groupIdSchema>;
 
 /** An argument's id, never changed: `slice`. */
 export const argumentIdSchema = defaultBranded("ArgumentId", z.string().regex(WORD)).schema();
