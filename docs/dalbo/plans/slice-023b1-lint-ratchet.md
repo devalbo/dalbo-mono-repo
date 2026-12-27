@@ -20,11 +20,11 @@ no design rule's count can rise, each comes down as code is touched, and one tha
 
 ## Done when
 
-- [ ] **`pnpm check` fails where a design rule's count is over its row,** naming the rule, the package and each place.
-- [ ] **A row is lowered or taken out by `--today`,** never raised by it unasked, as slice-023a's.
-- [ ] **A rule at none is an error in `oxlint.config.ts`,** and has no row; one in neither place is refused.
-- [ ] **It takes `--json`,** and is in slice-023h's list of checkers, `packages/lint/src/checkers/checkers.ts`, so its counts are kept at each land; and in slice-047a's list of the checks, `checkList.contract.ts`, `source-code` held to an `approved-list`, in every run; its stage is `static` by that (slice-047b).
-- [ ] **A rule loosened, or a folder left out, is refused** without devalbo's word.
+- [x] **`pnpm check` fails where a design rule's count is over its row,** naming the rule, the package and each place. _Shown by:_ `lintRatchet.test.ts`, "fails with one more than its row", on the real oxlint; and planted in `packages/facts`.
+- [x] **A row is lowered or taken out by `--today`,** never raised by it unasked, as slice-023a's. _Shown by:_ `lintRatchet.test.ts`, "says to take a row out with one fewer"; `command.test.ts`, "raises no row unasked"; both lists by one command, `bothLowered.test.ts`.
+- [x] **A rule at none is an error in `oxlint.config.ts`,** and has no row; one in neither place is refused. _Shown by:_ 222 in `atNone.ts`; one taken out of it, planted, is refused by name; `judged.test.ts`, "refusing a rule with two homes, or none".
+- [x] **It takes `--json`,** and is in slice-023h's list of checkers, `packages/lint/src/checkers/checkers.ts`, so its counts are kept at each land; and in slice-047a's list of the checks, `checkList.contract.ts`, `source-code` held to an `approved-list`, in every run; its stage is `static` by that (slice-047b). _Shown by:_ `checkers.test.ts`, each checker of the list over a small repo; `checkers.ts` and `checkList.contract.ts`, and `dev-checks.json` written again.
+- [x] **A rule loosened, or a folder left out, is refused** without devalbo's word. _Shown by:_ `lintRatchet.test.ts`, "where a count would come down with no code better"; and planted: a number raised, an override for some files, a folder left out, a rule marked layout, one taken off the list, another named with a smell.
 
 ## Design and contracts
 
@@ -70,14 +70,31 @@ A fixture with one more than its row fails, one fewer says to lower it. A rule n
 
 ## Timings
 
-What it adds to `pnpm check`, written here.
+`lint-counts` takes 1.6 seconds by itself on this repo, among the static checks, which run side by side (slice-047b). Each package's lint, with 222 rules more, took 2.05 seconds over all of `packages/` and 1.97 before. Its end-to-end cases, seven on the real oxlint, take 15 seconds of `packages/lint`'s integration run.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step        | Commit     | Verified by         | Came back                                                                                                                                                              |
+| ----------- | ---------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, the move | `9222ef84` | cl-vk7, its builder | 96 design rules counted after it, as before                                                                                                                            |
+| 1 to 3      | `44a97632` | cl-vk7, its builder | 19 faults planted one at a time: 15 of the check's own caught by it, one by `switched-off-checks`, and three that would have hidden files from the lint change nothing |
 
 ## What went differently from the plan, and why
+
+- **Its folder is `packages/lint/src/codeSmells/lintRatchet/`,** not `codeSmells/` itself, which would have come to more than 12 entries.
+- **The contract's `counts` are by rule and file, not folder:** a file named `*.test.ts` outside `tests/` is of the part `tests`, so by folder a part's
+  counts don't add up to its row, which `counts:keep` holds. `LintMeasured` and `LintList` are written out, as `Inferred` goes all the way down and JSON has no bottom.
+  `lintRuleNameSchema` is used in `heldRuleNameSchema`'s place, as it says. No schema takes or refuses anything else.
+- **What the two lists share is one file,** `rowsKept.ts`, and what's asked of each, `asked.ts`: code-smells' own tests passed unchanged on both, but for the type of its words.
+- **Two `default`s, not one:** `packages/dalbo/tests/unit/catalog/againstCode.ts` had the other. **And neither `switch` could stay:** `consistent-return`, which the check
+  holds, refuses one that returns from every case with no `default`, and bfg's setting refuses the `default`. Both are conditions now, the last step typed to take only the
+  kinds left, so a kind Optique adds still fails the typecheck. **So no `switch` that returns from each case can be written here,** which is for cl-albo1.
+- **`marks.ts` had no naked type and no row** when this started: `src/pages/marks.ts` has the row, another file.
+- **A change in what's measured has no row to put the words on,** so `--raise` puts them after the list's own `approvedBy`.
+- **oxlint obeys a `.eslintignore` in silence where it's given a folder:** one planted took 83 files out. This check names each file. `pnpm lint-dailies` and each package's lint
+  are given a folder still, so a file like that would hide code from them; it's to go to the backlog.
+- **The check found five of the builder's own finds the hour it came in,** and each was put right, not raised.
+- **The moved files met `packages/lint`'s lists in a commit after the move:** no row was raised.
 
 ## Closeout
 
@@ -94,4 +111,5 @@ What it adds to `pnpm check`, written here.
 - **2026-12-24 (UTC):** **approved by devalbo,** design and contract: "Approve (Recommended)".
 - **2026-12-27 (UTC):** slices 023a, 023b and 023h are on `main`. Counted again, and held to it: both lists, the guide's pages, and the contract's one import that slice-023h moved. devalbo has the imports' cleanup go first "once we've got the ratcheting checks/fails in place", and this is the one that isn't.
 - **2026-12-27 (UTC), devalbo's go,** by cl-ops1/817. cl-ops1 found that a rule with no row and no error would have failed its first day (820): it's named now.
-- **Next:** cl-rp1's yes to what's changed on 2026-12-27, and started.
+- **2026-12-27 (UTC), built** by cl-vk7: 502 rows, 95 rules, 11,697 finds, 339 more counted by `as-const`; 222 rules at none, each an error. The list says only words devalbo has said. **It's made again at the candidate,** by `--today` where nothing rose; where `main` brought a find in, the list is made afresh.
+- **Next:** cl-rp1's review.
