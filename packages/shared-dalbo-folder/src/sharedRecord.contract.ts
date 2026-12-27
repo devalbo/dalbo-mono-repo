@@ -179,8 +179,6 @@ export const SHARED_TABLES = {
   record_format: recordFormatSchema,
   changes: changeSchema,
 };
-/** The three joined, a row a worker and a row a waiting suite, for one line of SQL in a terminal. Never written to. */
-export const WHO_HAS_WHAT = "who_has_what";
 
 /**
  * The record as JSON, for people to open (devalbo, 2026-12-24: "record would be DB file, JSON version should be viewable, with
