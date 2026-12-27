@@ -19,7 +19,12 @@ export type RowsOf<S extends FactSchemas<S>> = <T extends FactType<S>>(
   ids: ReadonlySet<FactId>,
 ) => Promise<readonly StoredOf<S, T>[]>;
 
-/** Which of its stores are asked `AddedSince`, and have to agree. Evolu is left out only where both the others are there: a write reaches the JSON store before it. */
+/**
+ * Which of its stores are asked `AddedSince`, and have to agree. Where one says `whole` and another `added`, that kind is read whole from each asked, and those
+ * are what's compared, so a row gone from one alone is still a gap that's said.
+ *
+ * Evolu is left out only where both the others are there: a write reaches the JSON store before it.
+ */
 export const ASKED_UNDER_THE_LOCK = {
   "sqlite, jsonl-fs, evolu": ["sqlite", "jsonl-fs"],
   "sqlite, jsonl-fs": ["sqlite", "jsonl-fs"],

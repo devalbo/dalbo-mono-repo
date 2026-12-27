@@ -112,6 +112,12 @@ export type ReadTogether<S extends FactSchemas<S>> = <T extends FactType<S>>(
 ) => Promise<RowsRead<S, T>>;
 export const READINGS_BEFORE_THE_LOCK = 3;
 
+/** What `AddedSince` gives, saying which it is: read one row, have it undone and none come since, and both lists would be empty (cl-rv1/731#2). */
+export type Since<S extends FactSchemas<S>, T extends FactType<S>> =
+  | { readonly is: "added"; readonly rows: readonly StoredOf<S, T>[] }
+  /** One of `known` is gone: every row of the kind there is, in place of what was read. */
+  | { readonly is: "whole"; readonly rows: readonly StoredOf<S, T>[] };
+
 /**
  * A store's part, asked under the lock: the rows of a kind whose ids aren't in `known`. By id and never by time, place or row number,
  * so a row imported with an old date is one, and a file compacted meanwhile changes nothing.
@@ -121,12 +127,12 @@ export const READINGS_BEFORE_THE_LOCK = 3;
  * write or undo. Evolu asks as SQLite does, in each author's database.
  *
  * One of `known` that's no longer there, the version the same, was read and then undone, as where a disk fails at a write's last step. The kind's
- * read again whole, and `decide` has that, never a row that's gone (cl-vk7/591#1).
+ * read again, `whole`, and `decide` has that, never a row that's gone (cl-vk7/591#1).
  */
 export type AddedSince<S extends FactSchemas<S>> = <T extends FactType<S>>(
   kind: T,
   known: ReadonlySet<FactId>,
-) => Promise<readonly StoredOf<S, T>[]>;
+) => Promise<Since<S, T>>;
 
 /** The messages a poll or `sliks rx` marks, the one thing `decide` decides by what `before` found: those it showed that are `still` there, less any this agent has marked since, by a poll of its own beside it. */
 export type MarksOf = (
