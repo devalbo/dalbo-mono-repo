@@ -1,0 +1,172 @@
+# slice-033c: the store's lock is held only while writing
+
+Branch `slice-033c-short-holds`. Decided by devalbo.
+
+Affects: `packages/facts` (the store's interface); `packages/store-sqlite`, `store-json`, `store-evolu`; `packages/dalbo`, every command that writes; the stress cases
+
+**State: approved** by devalbo, 2026-12-27 (UTC): "yes", after a walk-through, to the plan at blob `f40c92ac055f817812c53c55c472f189ab10c649`, `shortHolds.contract.ts` at `a08bdda1b862c4092999994c454a6ea4d70b4ffe` and `combinedStore.contract.ts` at `8845685e35c7dd6a82c6f2a96cc3e7adc300358e`; with it the wait at a poll's start (Design 7), a poll that has shown and not marked (Design 9), and STRESS-06's numbers, 60,000 rows, ten dalbos at once and 20 tries. By cl-albo1, up to date with `main` at `4e351943c0e19d820ce97aafb1d255c15ad92a75`. Its id is `5ZzLQZGg`, a subslice of slice-033.
+
+## Why this slice
+
+devalbo, 2026-12-26: "i've been getting messages that dalbo calls are blocked/locked... i believe there's a lock that can be managed better, because we had a conversation a while ago... is that true". It is. One command at a time has the store, and any other gives up after 10 s. slice-033 made that wait safe, and slice-033a wrote down how long each is. What a command does while it holds it was left: items 220, 281 and 311.
+
+**By `dalbo usage --locks`:** a poll holds it 5.2 s at the median today, 22.2 s the longest, of 142; the median was 2.6 s on 2026-12-24. 12 commands were refused `STORE_LOCKED` today, 39 since 2026-12-22.
+
+**The stress cases didn't find it** (devalbo asked). STRESS-03 is the right case, six authors who send, label and poll at once with nobody refused, on a store with a handful of rows. The shared one has 57,263.
+
+## Interview
+
+- devalbo, 2026-12-26, to the four points below, and to this going ahead of slice-003a4: "yes".
+- devalbo, as it was designed: "did any of our stress tests identify this lock/timeout issue?"
+
+## Goal
+
+A command keeps the others waiting only for as long as it writes.
+
+## Done when
+
+The first four are devalbo's, agreed 2026-12-26.
+
+- [ ] **`poll` reads and prints without the lock,** and takes it only to mark messages as seen. With none to mark, or with `--check`, it holds nobody up: it waits for a write under way to end, and that's all (Design 7, for devalbo to agree).
+- [ ] **A message that arrives in between is never marked as seen by mistake,** and none is shown in part.
+- [ ] **Sending and labelling messages hold the lock only while they write.**
+- [ ] **Five polls and five writes started together on a busy computer all succeed,** on a store as full as the shared one is, in each of 20 tries; and each try's holds, ten that write and five looks, add up to under 8 s.
+- [ ] **What the lock was for still holds:** no two messages of one author with a number, no two slices with an id, no label said twice, no move a slice's state doesn't allow, and rows' times in the order they were written, however two commands meet.
+- [ ] **Nothing a poll tells is lost between two polls:** a receipt or a slice's change written as one begins is in that one or the next, and in one alone, but after a poll that was refused once it had shown: the next tells its receipts again.
+- [ ] **A real gap is always said, and a write undone never is.**
+- [ ] **A kind of row a command forgot to name doesn't compile.**
+- [ ] The docs in the same commits: on `records`, `stores.md` (holding, a read's second look) and the catalog's `poll` and `sliks rx`; the README.
+
+## Design and contracts
+
+### The subslices
+
+One slice, whole: a builder, and one reviewer who isn't the builder, both named at its kickoff.
+
+### The design
+
+**It's one store's design.** devalbo, 2026-12-27: "the combined store is not a "normal" form of store". Normal use is SQLite, and possibly the JSON store ([stores](../../../../guide/stores.md), "What each store is for"). So Designs 1 to 10 are what any one store does; what only the combined one adds, to compare its stores, is Design 11, in a contract of its own, and no store and no command knows of it.
+
+1. **Why it's held so long.** Every command that writes goes through `commands/signing.ts`, which takes the lock and then runs the whole of the command: it lists what it needs from three stores, decides, prints and writes. Timed on real labels, by `DALBO_TIMINGS=1` with a load of about 90:
+
+   | Label         | Lock held | Writing, of that |
+   | ------------- | --------- | ---------------- |
+   | `cl-ops1/769` | 10,196 ms | 1,998 ms         |
+   | `cl-rp1/660`  | 3,646 ms  | 492 ms           |
+   | `cl-ops1/764` | 3,765 ms  | 570 ms           |
+
+2. **Read, then hold.** What has to come before the rows is read, the boxes' files among it; then the kinds a command needs, with no lock. It works out what it can, and prints. Then it takes the lock, takes the time, reads what's been added since, **decides it all again by both,** writes, and lets go. Rows are only ever added, so what was read is still there, and what's new is a few rows.
+   - **What's read is one moment's, all the kinds together** (devalbo, 2026-12-27: "are steps 1 and 3 in example done in a transaction so that what is marked read is in sync with the query?"). They're five lists today, each at a moment of its own, and the lock hid it. A message is several rows, written all or none; read without the lock, its text could be there and its `request` label not, so it would be shown as asking nothing, and marked.
+   - **Not one transaction from the reading to the marks:** that's today's hold. They agree by id: only what was shown, and is still there, is marked, in one write, all or none.
+3. **Each store reads at one moment in its own way,** keeping no writer out (devalbo, the same day: "this should work across each different store type"):
+   - **SQLite:** one read transaction.
+   - **The JSON store, and Evolu with every author's database here:** the rows, then, once that has ended, the ids alone. The same ids, and it's right: rows are only added, so that's what there was at the moment between. Where there are more, those rows are read and the ids once more; one that's gone, a write undone, is dropped, and the ids are read once more too. So the rows held are always those of the last ids (cl-vk7/601, cl-rp1/684). The JSON store looks for a journal between each two readings, and at neither end, since a write half appended has one.
+   - **Not settled after three,** what's been added is read under the lock, by id, as in Design 4. So no store lists a whole kind under it, Evolu by itself among them.
+   - **Not relied on:** Evolu runs queries asked for together in one transaction (8.30.0, by reading), but its docs don't promise it, and each author has a database apart. **Not covered:** a message from another computer that Evolu has synced in part; it's so today.
+4. **What's new is asked by id:** the rows whose ids aren't among those read. Not by time, since an import brings old ones; nor by SQLite's row number, which a compacting may change. For 60,000 ids in SQLite it was 24 to 39 ms, on a made-up table (cl-vk7/588#6). The JSON store first replays a stopped write's journal, or its rows would be missed and a number given twice (cl-vk7/588#2, tried); a write reads those logs anyway, so they're read once in a hold, 63 to 235 ms with a line changed. Evolu's isn't timed: step 2 does.
+5. **Two calls on the store's interface, and a command has no other:**
+   - **`readThenWrite`** (devalbo, the same day: "ideally, we can add the query/mark read concept into a single method call in store interface"). The command says what to read, what to show, and what to write; the store does the reading, the lock and the write. `signing.ts`'s makers, which give their facts back already, fit it. **The store knows nothing of messages:** marking what was shown is what the poll gives it to write.
+   - **`readOnly`,** with no way to write (devalbo: "maybe we need a second type of method/call"; "don't overload this one if it doesn't map well"). `poll --check`, `sliks receipts` and `slices --changed` take it here, since this slice changes them anyway. Every other read keeps its lists for now, item 324.
+   - **A command names its kinds, and its rows have no others.** `signing.store`, by which a maker lists whatever it likes, becomes `signing.rows`, typed by the kinds named. So a slow read can't come back under the lock unseen.
+6. **A row's time is taken under the lock, as now** (cl-rp1/666#1). Taken before it, a slow `slice set` would write an early time after a quick one's, say "set", and the state would stay the quick one's.
+7. **A look that tells what's new by its time waits for a write under way before it reads:** `poll`, and `sliks receipts` and `slices --changed`, which have this hole today (cl-rp1/666#3). A label timed at :05 and stored at :07 was missed by a poll begun at :06, and the next told only from :06. The label's writer had the lock from before :05; so a poll that finds the lock free after it began reads every row timed before. It lets go at once.
+   - **It tells what's timed from the last look's start up to its own, and no later** (cl-ops1/779#2): the last one's start is in, and its own is out, so a row timed at that very millisecond is told once (cl-rv1/710#1). Every row timed before its own start is there to be read; one timed while it reads is told by the next, and not by both. Both times are in the runs already.
+   - **This is a word more than devalbo's first line has,** and it's asked of them with the approval: the poll takes the lock for an instant, and keeps nobody out.
+   - **Not kept, a time of the newest row read:** it's exact only where every kind is read at one moment, and wants a place in the store. **Nor looking back a while:** how long is a guess, and lines are told twice.
+8. **`poll` marks what it showed.** One that came in between wasn't shown, so isn't marked, and the next poll has it. One its own agent marked meanwhile, by a second poll, isn't marked twice. **It's the one thing decided by what was shown,** and not by the rows read again (cl-rp1/674#1). `sliks rx` the same.
+9. **Shown, and then the lock can't be had:** the messages have been printed, and nothing is marked. It exits 2, `STORE_LOCKED`, and its words say so (cl-ops1/774#3, cl-rp1/666#4):
+
+   ```text
+   dalbo: STORE_LOCKED: another dalbo has been using the store at <folder> for 10 s
+     the 3 messages above were shown and aren't marked seen: act on them, and don't poll again for them
+     the next poll shows them again
+   ```
+
+   Its run is kept as refused, so the next poll's receipts are told from the poll before it.
+
+10. **A command with nothing to write never takes the lock to write.** `poll --check` holds it for its whole length today, and marks nothing. **That's every poll devalbo types, twice over:** the hook runs one with `--check`, and then the clanker runs its own. **Its own run's rows are set aside after `before`,** and only where something's written (cl-rp1/666#9).
+11. **What the combined store adds, `DevParityStore`'s alone** ([combinedStore.contract.ts](combinedStore.contract.ts)). It's what this repo's shared store is today, and it has the same two calls, so a command can't tell.
+    - **It reads by its first store,** SQLite, else the JSON store, and compares the others with that. **A gap is looked at again by id alone, in every store,** each row with its author, judged by `gapsIn` as whole lists are: first with no lock, then for what's still a gap under it. Today that look lists the whole kind again from all three, under the lock.
+    - **A row in no store any more was a write undone:** no gap, and it's taken out before anything's shown (cl-rv1/705, cl-vk7/588 and 598, cl-rp1/680). One the first store hasn't, and all the others have by then, isn't added: it's read under the lock with the rest of its write.
+    - **Under the lock two of its stores are asked, and have to agree:** SQLite and the JSON store. One with a row the other hasn't is `STORE_PARITY`, nothing written. Evolu isn't asked where both are there, since a write reaches the JSON store before it.
+    - **Two stores of the three are allowed by the config, and nobody runs them.** They pass the one test every store does, and have no case of their own but one, Evolu refusing a write that was read.
+12. **A store that has moved on is refused, as now:** its version is looked at again under the lock, `StoreMovedOn`. **A store opened under a hold it was given,** as `init` does, reads and writes under that one.
+13. **Ten holds one after another have to fit in 10 s, and that's their sum, not a median** (cl-ops1/774#1). The three labels above wrote for 1.02 s at the mean, so nine are near 10. **So step 1 times the writing alone, ten at once, on the full store, before anything else is built.** Over 8 s, and the build stops there and comes back to me: what's next to move out is writing the pages, which are named stale before the facts are written, so a page not yet written is known to be.
+    - **Who's next is by chance,** each waiter trying every 20 ms. It doesn't matter to ten: the lock is had for the ten holds and no longer, so nobody waits more than their sum.
+14. **Not a longer wait.** It hides the hold, which grows with every message.
+15. **A stress case on a full store, STRESS-06,** since that's what the cases there couldn't see. Five polls, each with a message to mark, and five writes, all together; each try's holds are counted: ten that write, and five looks (cl-ops1/779#1). **On SQLite by itself, the normal store, and on the three, which is where the trouble is.**
+    - **In a run and a gate of its own, after the others** (cl-ops1/774#2): the gate has six places and is first come, first in, so a case of ten would wait for good, and all behind it. The others stay at six.
+    - **On a busy computer:** beside it, a process a core that only counts. It ends with the case, and by itself if the case's process is gone.
+    - **Its numbers are settings, in `stress.json`:** `fullStore: { "rows": 60000, "dalbosAtOnce": 10, "tries": 20 }`. In this repo they're those; cl-albo1 asks devalbo for them with the approval.
+    - **What it adds to the daily** is measured in step 1 and said: by a guess, five to ten minutes.
+16. **The contracts:** [shortHolds.contract.ts](shortHolds.contract.ts), one store's; [combinedStore.contract.ts](combinedStore.contract.ts), what the combined one adds.
+
+### What it changes, and what that reaches
+
+- **Adds:** `readThenWrite` and `readOnly` on `FactStore`, each store's `readTogether` and `AddedSince`, the wait for a write under way; STRESS-06, its run, its gate and its settings. In the combined store alone, `RowsOf` and its second look.
+- **Reworks:** `signing.ts`; each command that writes, to name its kinds: `poll`, `sliks rx`, `sliks tx`, `label`, `slice add`, `slice assign`, `slice set`, `slice start` and its purposes, `slice start --in`'s three writes, `cmd`, `init`; `sliks receipts` and `slices --changed`, which wait first; parity's second look; `boxesFirst.test.ts`, which takes in the three it leaves out. The commands' tests keep what they expect, and take rows in place of a store.
+- **Takes out:** `exclusive` from what a command is given; the stores keep it beneath, for `readThenWrite` and the second look. With it goes the part of `looks.ts` that knows whose body is running, since no list is made in one now.
+- **Tests that go** (cl-rp1/666#5): the second of P7's two; the unit tests under "a list inside the command's own exclusive"; and what C13, C14 and C21 hold of it. What has their place: a list there doesn't compile. The builder names each at the hand-off, as `pnpm quick` lists them.
+- **The guide's pages, and their words:**
+  - `stores.md`, under holding the store: "**A command reads first, and holds the store only to write** (slice-033c). With no lock it reads the kinds it named, works out what it can, and prints. Then it takes the lock, reads what's been added since, decides again by both, writes, and lets go. So one that reads for seconds keeps nobody waiting."
+  - `stores.md`, for "A read takes no lock", said of the combined store alone: "Where one store has a row and another hasn't, every store is asked again for those rows alone, first with no lock and then under it. A row no store has any more was a write undone, and is no gap."
+  - `commands.md`, `poll` and `sliks rx`: "refused `STORE_LOCKED` after its messages are printed where it can't have the store to mark them: they're to be acted on, and the next poll shows them again."
+  - `commands.md`, `poll`, `sliks receipts` and `slices --changed`: "waits for a write under way to end, `STORE_LOCKED` past 10 seconds; tells what's timed from its last look's start up to its own."
+- **Stay as they are:** `records checkpoint`, `facts migrate` and `pages render`, which take the lock another way and not by `exclusive`; the first holds it while git commits, up to 5.7 s (cl-ops1/787#1).
+- **Reaches:** every other command. What each prints and refuses doesn't change, but for Design 9, and that `sliks receipts` and `slices --changed` can be refused `STORE_LOCKED`, since they wait now (cl-vk7/591#2).
+- **Crosses:** none under way in these packages. slice-003a4 writes a run's rows through `signing.ts`, so it's after.
+- **Not here:** the other reads taking `readOnly`, item 324. And making the reading itself faster, item 311: a poll takes about as long as it does, and blocks nobody. Before slice-046a's `--watch`.
+
+## Implementation steps
+
+1. The full store made up, and STRESS-06 on it, run on `main` as it is: it should be refused. The writing timed alone, ten at once. Both kept as the "before"; over 8 s, stop and say (Design 13).
+2. `readTogether` and `AddedSince` in each store by itself, the JSON store's journal first; Evolu's timed.
+3. `readThenWrite` and `readOnly`, with the wait for a write under way; `signing.ts` over the first; `poll`, `sliks rx`, `sliks tx` and `label`. The case again: if one is still refused, stop and say.
+4. The other commands; `exclusive` no longer given to one. `slice start` refused partway prints the plan's text, so that's kept outside the call, as `held.made` is today (cl-rv1/714).
+5. What the combined store adds.
+6. The docs.
+
+## Validation
+
+- **At each place two commands can meet,** by steps and not by chance:
+  - a row added between the read and the lock, for a number, an id, a label, and a poll's marks;
+  - two `slice set` of one slice, the second's move not allowed from the first's state; and two, the slower begun first; two labels the same;
+  - two `slice start` of one slice; two `init`; two polls by one agent;
+  - a message written between any two kinds being read, at each place: shown whole or not at all, and marked only if shown. **It's one test, in `packages/store-tests`, run on each store by itself, which is what has to hold, and on the combined ones,** as every promise a store makes is; and one where a write lands at every reading, so it's read under the lock; one half appended through both readings, its journal there; and Evolu refusing after both, the message then neither shown nor marked;
+  - a message sent between the boxes' files and the rows; a run on its way from the pending file;
+  - a label being written as a poll begins: in that poll, or the next; and one timed at the poll's own start, to the millisecond: in the next alone;
+  - an import of old rows; a migration.
+- **A stopped write,** after each of its file operations: its journal is replayed before anything is decided. cl-vk7's trial, kept.
+- **The combined store's second look:** a read between the JSON store's write and Evolu's refusal, cl-vk7's trial, kept; a row that comes in the lacking store under another author; a `neither` at the first look; a read that meets a journal; a gap a failed commit left, still said.
+- **A poll that has shown and can't have the lock:** a scenario, its words, 2, and the next poll.
+- **STRESS-06,** failing on `main` before the change. **And its fault planted:** the listing put back under the lock.
+- `pnpm check`; `pnpm check:all` and `pnpm stress` on its candidate.
+
+## Timings
+
+`usage --locks` for `poll`, `sliks tx` and `label`, and `poll` from start to end, before and after, on a copy of the shared store: ten runs of each, with a check running and without. A poll mustn't take longer than it does.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-26 (UTC):** asked for by devalbo; its definition of done agreed; added; drafted by cl-albo1, by reading the code and timing three real labels.
+- **2026-12-27 (UTC), the second version:** all four sent the first back, the way in agreed. What blocked: nine holds near 10 s, and a gate that would wait for good (cl-ops1/774); a second look that said an undone write and lost a real gap (cl-rv1/705, cl-vk7/588); a stopped write's rows missed (cl-vk7/588); a row's time, the boxes' files, and receipts lost between two polls (cl-rp1/666). The first version is in [reviews/design/](reviews/design/).
+- **2026-12-27 (UTC), agreed** by cl-vk7 (591, both trials right), cl-rp1 (674), cl-ops1 (779) and cl-rv1 (710); what rode is in.
+- **2026-12-27 (UTC), devalbo asked** whether what's marked is in step with what's read. By id it is; but the kinds were read at five moments, and nobody had seen it. Design 2 has them at one; and by their word, in every kind of store.
+- **2026-12-27 (UTC), agreed again** by cl-ops1 (787), cl-vk7 (598) and cl-rp1 (680, once its #1 was in, and it is).
+- **2026-12-27 (UTC), a yes from cl-rv1** too (714). **Then told as one store's,** by devalbo's word, what the combined one adds kept apart (cl-rp1/681). With it Evolu by itself lists nothing whole under the lock, which had been left as known.
+- **2026-12-27 (UTC), agreed so** by cl-vk7 (601) and cl-rp1 (684).
+- **2026-12-27 (UTC), approved by devalbo:** "yes", with the word Design 7 adds to their first line, and STRESS-06's three numbers.
+- **Next:** started, and built.
