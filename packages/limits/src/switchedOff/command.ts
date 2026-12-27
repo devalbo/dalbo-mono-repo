@@ -25,7 +25,7 @@ export type ConfigAt = (root: FolderPath, file: HeldSource["file"]) => Promise<u
 
 /** Code of a package, its tests' too, or at the root: not the archive's, nor a document's. */
 const CODE = /^(?:packages\/.+|[^/]+)\.[cm]?[jt]sx?$/u;
-/** oxlint's own names for one, and ours: `oxlint.config.ts`, `.oxlintrc.smells.json`, `nakedTypes/oxlint.json`. */
+/** oxlint's own names for one, and ours: `oxlint.config.ts`, `.oxlintrc.json`, `nakedTypes/oxlint.json`. */
 const CONFIG = /^(?:packages\/(?:.+\/)?)?\.?oxlint(?:rc)?(?:\.[\w-]+)*\.(?:jsonc?|[cm]?[jt]s)$/u;
 const ROOTS_OWN = "oxlint.config.ts";
 

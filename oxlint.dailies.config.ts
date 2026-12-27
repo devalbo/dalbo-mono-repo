@@ -1,10 +1,10 @@
 import { defineConfig } from "oxlint";
-import { BFG_PLUGINS } from "./packages/vitest-preset/src/daily/lintCounts/bfgBase.ts";
 import {
+  DAILY_LINT_BUILT_IN,
   DAILY_LINT_OVERRIDES,
   DAILY_LINT_PLUGINS,
   DAILY_LINT_RULES,
-} from "./packages/vitest-preset/src/daily/lintCounts/dailyLint.ts";
+} from "./packages/lint/src/lintCounts/dailyLint.ts";
 
 /**
  * The dailies' lint (slice-023b), beside `oxlint.config.ts`, which `pnpm check` runs: bfg-mono-repo's rules that the check
@@ -12,7 +12,7 @@ import {
  * upgrade of oxlint adds no rule unseen: each is named, in dailyRules.ts.
  */
 export default defineConfig({
-  plugins: [...BFG_PLUGINS],
+  plugins: DAILY_LINT_BUILT_IN,
   jsPlugins: DAILY_LINT_PLUGINS,
   // A package's fixtures are made to go against a check, and are nobody's code.
   ignorePatterns: ["archive", "dist", "coverage", "/packages/*/fixtures"],
