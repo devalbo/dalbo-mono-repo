@@ -1,5 +1,6 @@
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
+import { BUCKETED as BY_THE_CODE } from "#src/codeSmells/bucket/bucketed.ts";
 import {
   BUCKETED,
   codeSmells,
@@ -15,9 +16,11 @@ import {
   put,
   repoWith,
   SMELLS_LIST,
+  STEP_FILE,
   STEP_NAMES,
   STEPS,
   textIn,
+  TO_LOOK_AT,
   withSteps,
   WORDS,
 } from "./bucketScene.ts";
@@ -100,9 +103,13 @@ describe("the list's rules for later", () => {
   const [first, ...others] = BUCKETED;
   const newCap = { ...first };
   const misspelt = { ...newCap, letBy: { capIsNewException: STEP_NAMES } };
+  const forNothing = { ...newCap, laterFor: undefined };
+  const unsaid = { ...newCap, laterFor: { is: "junk-drawer" } };
   it.concurrent.each([
     ["one put in with nobody's words", JSON.stringify([{ ...newCap, approvedBy: "" }, ...others])],
     ["one with no reason", JSON.stringify([{ ...newCap, why: "" }, ...others])],
+    ["one that isn't said to be for anything", JSON.stringify([forNothing, ...others])],
+    ["a junk drawer's with nothing to look at", JSON.stringify([unsaid, ...others])],
     ["an option misspelt", JSON.stringify([misspelt, ...others])],
     ["one twice", JSON.stringify([newCap, ...BUCKETED])],
   ])("are refused, and nothing judged: %s", async (_what, forLater) => {
@@ -121,10 +128,25 @@ describe("the list's rules for later", () => {
 });
 
 describe("the list's rules for later, against those the code says", () => {
-  const [newCap, ...others] = BUCKETED;
+  const [newCap, ...others] = BY_THE_CODE;
   const widened = { ...newCap, letBy: { capIsNewExceptions: [...STEP_NAMES, "Shout"] } };
+  const another = { ...newCap, laterFor: { is: "junk-drawer", toLookAt: TO_LOOK_AT } };
+  const DIFFERS = /measured otherwise: rule with finds for later eslint\/new-cap/u;
+  it.concurrent("say nothing where they're the same", async () => {
+    // Arrange
+    const repo = repoWith(listWith(JSON.stringify(BY_THE_CODE)));
+
+    // Act
+    const { said } = await lintCounts(repo);
+
+    // Assert
+    expect(said).toContain("measured otherwise: design rule");
+    expect(said).not.toContain("measured otherwise: rule with finds for later");
+  });
+
   it.concurrent.each([
     ["an option widened, its old words left on it", JSON.stringify([widened, ...others])],
+    ["one said to be for another thing", JSON.stringify([another, ...others])],
     ["a rule taken out", JSON.stringify(others)],
   ])("fail where they differ, and aren't written unasked: %s", async (_what, forLater) => {
     // Arrange
@@ -135,14 +157,15 @@ describe("the list's rules for later, against those the code says", () => {
     const asked = await lintCounts(repo, "--today");
 
     // Assert
-    expect(checked.said).toMatch(/measured otherwise: [^\n]*eslint\/new-cap/u);
+    expect(checked.said).toMatch(DIFFERS);
     expect([checked.exit, asked.exit]).toStrictEqual(["1", "1"]);
     expect(textIn(repo, LIST)).toBe(listWith(forLater));
   });
 });
 
 describe("a smell put in whole", () => {
-  const forLater = [{ smell: "let", why: "a test's", approvedBy: WORDS }];
+  const laterFor = { is: "junk-drawer", toLookAt: TO_LOOK_AT };
+  const forLater = [{ smell: "let", laterFor, why: "a test's", approvedBy: WORDS }];
   const row = { package: "packages/one", part: "src", smell: "let", most: 1 };
   it.concurrent("fails nothing, and is counted for later", async () => {
     // Arrange
@@ -157,6 +180,7 @@ describe("a smell put in whole", () => {
     expect(said).not.toContain("packages/one src: let");
     expect(said).toContain("for later");
     expect(later.said).toContain("packages/one/src/one.ts:3");
+    expect(later.said).toContain(TO_LOOK_AT);
     expect(later.exit).toBe("0");
   });
 
@@ -175,24 +199,45 @@ describe("a smell put in whole", () => {
 });
 
 describe("counts:for-later", () => {
-  it.concurrent("says each rule, the most first, its files and why, and ends 0", async () => {
+  const [JUNK, STEP] = ["vitest/valid-expect", "vitest/no-standalone-expect"];
+  /** More of the junk drawer's than of any other: five, and the most of a step's is three. */
+  const MESSAGES = Array.from(
+    { length: 4 },
+    (_none, at) => `expect(1, words.join("${at}")).toBe(1);`,
+  );
+  it.concurrent("says each rule, its files and why, and ends 0", async () => {
     // Arrange
     const repo = await withSteps();
 
     // Act
     const { exit, said } = await countsForLater(repo);
-    const placed = BUCKETED.map(({ rule }) => said.indexOf(rule));
 
-    // Assert
+    // Assert: the list was made by the code, so its reasons are the code's.
+    const wanted = [STEPS, HELD, ...BY_THE_CODE.flatMap(({ rule, why }) => [rule, String(why)])];
     expect(exit).toBe("0");
-    expect(placed).not.toContain(-1);
-    expect(Math.max(...placed.slice(0, 2))).toBeLessThan(Math.min(...placed.slice(2)));
-    expect(
-      [STEPS, HELD, "it's how a step is written"].filter((one) => !said.includes(one)),
-    ).toStrictEqual([]);
+    expect(wanted.filter((one) => !said.includes(one))).toStrictEqual([]);
   });
 
-  it.concurrent("gives one rule's lines with --of, and no other's", async () => {
+  it.concurrent("goes by what each is for: the most first, and the junk drawer last, with what's to be looked at", async () => {
+    // Arrange
+    const repo = await listed();
+    put(repo, STEPS, `${STEP_FILE}it("many", () => {\n${MESSAGES.join("\n")}\n});\n`);
+
+    // Act
+    const { said } = await countsForLater(repo);
+    const at = (name: typeof JUNK) => said.indexOf(name);
+
+    // Assert
+    expect(said).toMatch(/vitest\/valid-expect: 5/u);
+    expect(at("eslint/new-cap")).toBeGreaterThan(-1);
+    expect(at(STEP)).toBeGreaterThan(Math.max(at("eslint/new-cap"), at("vitest/require-hook")));
+    expect(at(JUNK)).toBeGreaterThan(at(STEP));
+    expect(said).toContain("is our style in every test");
+  });
+});
+
+describe("counts:for-later --of", () => {
+  it.concurrent("gives one rule's lines, and no other's", async () => {
     // Arrange
     const repo = await withSteps();
 
@@ -208,7 +253,7 @@ describe("counts:for-later", () => {
   it.concurrent.each([
     ["has nothing for later, in a line, ending 0", "eslint/max-params", "0", /eslint\/max-params/u],
     ["is neither a rule nor a smell, with the usage, ending 2", "no-such", "2", /usage/iu],
-  ])("says --of a name that %s", async (_what, name, ends, words) => {
+  ])("of a name that %s", async (_what, name, ends, words) => {
     // Arrange
     const repo = await listed();
 

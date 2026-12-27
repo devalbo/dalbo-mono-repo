@@ -16,7 +16,13 @@ export const HELD = "packages/one/tests/unit/held.test.ts";
 export const WORDS = "nobody: a test";
 export const STEP_NAMES = ["Given", "When", "Then", "Before", "After"];
 
-const signed = { why: "it's how a step is written", approvedBy: WORDS };
+const signed = {
+  laterFor: { is: "scenario-style" },
+  why: "it's how a step is written",
+  approvedBy: WORDS,
+};
+/** What's to be looked at of a thing that's of no kind there is. */
+export const TO_LOOK_AT = "whether it's our style in every test";
 export const BUCKETED = [
   { rule: "eslint/new-cap", letBy: { capIsNewExceptions: STEP_NAMES }, ...signed },
   { rule: "vitest/require-hook", letBy: { allowedFunctionCalls: STEP_NAMES }, ...signed },
@@ -25,7 +31,12 @@ export const BUCKETED = [
     letBy: { additionalTestBlockFunctions: STEP_NAMES },
     ...signed,
   },
-  { rule: "vitest/valid-expect", letBy: { maxArgs: 2 }, ...signed },
+  {
+    rule: "vitest/valid-expect",
+    letBy: { maxArgs: 2 },
+    ...signed,
+    laterFor: { is: "junk-drawer", toLookAt: TO_LOOK_AT },
+  },
 ];
 
 /** Two steps, and a message worked out: one that's a plain string, `valid-expect` lets by already. */
@@ -104,7 +115,7 @@ const LINT_DAILIES: Checker = {
 /** What a program said, on both its outputs, and how it ended. */
 const ran = async (repo: SmallRepo, checker: Checker, words: readonly Text[]) => {
   const { exit, stdout, stderr } = await ranOver(repo, checker, ...words);
-  return { exit, said: `${stdout}${stderr}` };
+  return { exit, said: `${stdout}${stderr}`, stdout };
 };
 export type Ran = Awaited<ReturnType<typeof ran>>;
 export const lintCounts = (repo: SmallRepo, ...words: readonly Text[]): Promise<Ran> =>
@@ -127,8 +138,8 @@ const countedBy = async (
   repo: SmallRepo,
   names: readonly Text[],
 ): Promise<CountedIn> => {
-  const { said } = await ran(repo, checker, ["--json"]);
-  const { counts } = checkResultSchema.parse(JSON.parse(said));
+  const { stdout } = await ran(repo, checker, ["--json"]);
+  const { counts } = checkResultSchema.parse(JSON.parse(stdout));
   const named = (name: Text) => counts.filter(({ of }) => String(of) === name);
   const many = names.map((name) => named(name).reduce((sum, one) => sum + one.many, 0));
   return {
