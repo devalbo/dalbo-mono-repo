@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { lintOutputSchema } from "#src/codeSmells/counts.ts";
 import type { Smell } from "#src/codeSmells/codeSmells.contract.ts";
 
@@ -7,7 +8,7 @@ import type { Smell } from "#src/codeSmells/codeSmells.contract.ts";
 type At = readonly [filename: unknown, line?: unknown];
 
 /** Any rule's, by the name oxlint prints it under. */
-export const warned = (code: ReturnType<typeof String>, ...[filename, line]: At) => ({
+export const warned = (code: z.input<typeof lintOutputSchema>, ...[filename, line]: At) => ({
   message: "said",
   code,
   severity: "warning",

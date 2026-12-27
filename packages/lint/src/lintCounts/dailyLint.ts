@@ -79,6 +79,8 @@ const placed = (
 };
 const everywhere = (rules: readonly LintRule[]) => rules.filter((rule) => !PLACED.has(rule));
 
+/** oxlint's own plugins, by name. */
+export const DAILY_LINT_BUILT_IN = [...BFG_PLUGINS];
 export const DAILY_LINT_PLUGINS = ["oxlint-plugin-complexity", ...OWN_PLUGINS];
 
 const NAMED = DAILY_RULES.map(({ rule }) => rule);
@@ -92,7 +94,7 @@ export const AT_NONE_OVERRIDES = [
   {
     files: ["**/*"],
     excludeFiles: [FIXTURES],
-    plugins: [...BFG_PLUGINS],
+    plugins: DAILY_LINT_BUILT_IN,
     rules: at("error", everywhere(AT_NONE)),
   },
   ...placed("error", new Set(AT_NONE), [FIXTURES]).filter(

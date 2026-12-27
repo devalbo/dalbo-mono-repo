@@ -10,7 +10,7 @@ import { printed, warned } from "#tests/helpers/lintOutput.ts";
 const PARAMS = "eslint(max-params)";
 const RULES = DAILY_RULES.length;
 const oxlintPackage = fileTextSchema.parse('{ "name": "oxlint", "version": "1.98.0" }');
-const counted = (...said: DeepReadonly<ReturnType<typeof warned>[]>) =>
+const counted = (...said: readonly DeepReadonly<ReturnType<typeof warned>>[]) =>
   lintCountsOf({ oxlintPackage, report: printed(said, 3, RULES) });
 
 describe("the day's lint counts", () => {

@@ -4,12 +4,6 @@
     {
       "package": ".",
       "part": "src",
-      "smell": "folder-reach",
-      "most": 2
-    },
-    {
-      "package": ".",
-      "part": "src",
       "smell": "subfolder-import",
       "most": 4
     },
@@ -199,7 +193,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 1457
+      "most": 1456
     },
     {
       "package": "packages/dalbo",

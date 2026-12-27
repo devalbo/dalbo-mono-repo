@@ -21,39 +21,27 @@ interface Taken {
 const takenIn = (terms: Usage, needed: boolean, many: boolean): readonly Taken[] =>
   terms.flatMap((term) => takenOf(term, needed, many));
 
-const takenOf = (term: UsageTerm, needed: boolean, many: boolean): readonly Taken[] => {
-  switch (term.type) {
-    case "option":
-      return term.names.map((name) => ({
-        word: termWordSchema.parse(name),
-        kind: "option",
-        needed,
-        many,
-      }));
-    case "argument":
-      return [{ word: termWordSchema.parse(term.metavar), kind: "argument", needed, many }];
-    case "optional":
-      return takenIn(term.terms, false, many);
-    case "multiple":
-      return takenIn(term.terms, needed && term.min > 0, true);
-    case "sequence":
-      return takenIn(term.terms, needed, many);
-    case "exclusive":
-      return term.terms.flatMap((each) => takenIn(each, false, many));
-    case "command":
-    case "literal":
-    case "ellipsis":
-      return [];
-    case "passthrough":
-      throw new Error("a passthrough takes what isn't catalogued: none is declared");
-    default:
-      return kindToCome(term);
-  }
-};
+/** The kinds that take nothing: what's left once each of the rest is told, so one Optique adds later is refused by the typecheck. */
+type TakesNothing = Extract<UsageTerm, { readonly type: "command" | "literal" | "ellipsis" }>;
+const nothingFrom = (_term: TakesNothing): readonly Taken[] => [];
 
-/** A kind Optique adds later: refused by the typecheck here, as `marks.ts` does. */
-const kindToCome = (term: never): never => {
-  throw new Error(`a usage term the catalog's check doesn't read: ${JSON.stringify(term)}`);
+const takenOf = (term: UsageTerm, needed: boolean, many: boolean): readonly Taken[] => {
+  if (term.type === "passthrough")
+    throw new Error("a passthrough takes what isn't catalogued: none is declared");
+  if (term.type === "option")
+    return term.names.map((name) => ({
+      word: termWordSchema.parse(name),
+      kind: "option",
+      needed,
+      many,
+    }));
+  if (term.type === "argument")
+    return [{ word: termWordSchema.parse(term.metavar), kind: "argument", needed, many }];
+  if (term.type === "optional") return takenIn(term.terms, false, many);
+  if (term.type === "multiple") return takenIn(term.terms, needed && term.min > 0, true);
+  if (term.type === "sequence") return takenIn(term.terms, needed, many);
+  if (term.type === "exclusive") return term.terms.flatMap((each) => takenIn(each, false, many));
+  return nothingFrom(term);
 };
 
 /**
