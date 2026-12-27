@@ -2,6 +2,14 @@
   "approved": [
     {
       "kind": "lint-rule-off",
+      "rule": "typescript/consistent-return",
+      "file": "oxlint.config.ts",
+      "count": 1,
+      "why": "it wants a default after a switch that returns from every case, and typescript/switch-exhaustiveness-check refuses one, so no such switch could be written. TypeScript finds a path that forgets its return, and flow/no-bare-return-beside-value a bare one (slice-023j)",
+      "approvedBy": "devalbo, 2026-12-27, of ask 140: \"yes to the lint counts, and turn off consistent-return\""
+    },
+    {
+      "kind": "lint-rule-off",
       "rule": "typescript/no-restricted-types",
       "file": "oxlint.config.ts",
       "count": 12,

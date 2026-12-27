@@ -57,15 +57,21 @@ describe("a naked type", () => {
     ["an index with something beside it", `export type A = B[number | "c"];`, ["n@19"]],
     ["an index by Number, with a capital", "export type A = B[Number];", ["n@19"]],
   ])("is found as %s", (_name, text, places) => {
+    // Act, Assert
     expect(at(text)).toEqual(places);
   });
+});
 
+describe("a naked type, in more than one file", () => {
   it("is named by its file and line, in each file that has one", () => {
+    // Act
     const read = linted({
       "packages/a/src/a.ts": "export const a = 1;\n\nexport type A = string;\n",
       "packages/b/tests/b.ts": "export type B =\n  | number;\n",
       "packages/b/tests/clean.ts": "export type C = null;\n",
     });
+
+    // Assert
     const found = read.is === "read" ? read.found : [];
     expect(found.toSorted((one, other) => other.line - one.line)).toEqual([
       nakedTypeSchema.parse({ file: "packages/a/src/a.ts", line: 3, column: 17, word: "string" }),
@@ -91,6 +97,7 @@ describe("what only looks like one", () => {
     ["a named list's index", "export type A = B[number];"],
     ["the index of a list within another's", `export type A = B["c"][number][number];`],
   ])("is let by: %s", (_name, text) => {
+    // Act, Assert
     expect(at(text)).toEqual([]);
   });
 });
