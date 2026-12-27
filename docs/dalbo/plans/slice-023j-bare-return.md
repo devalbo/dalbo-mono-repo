@@ -55,6 +55,8 @@ One slice, whole: a builder, and a reviewer who isn't the builder. The rule's te
 5. **The two `switch`es written as conditions,** in `marks.ts` and `againstCode.ts`, stay as they are. Nothing else is touched.
 6. **One shape is let go:** `function f(n: number): number | void { if (n > 1) { return n; } }`. TypeScript says nothing where the type allows `void`, and only `consistent-return` did (cl-vk7/624, cl-rp1/717). No `src/` or `bin/` has such a type. `typescript/no-invalid-void-type` refuses the type itself, and finds 7 today, all in dalbo's tests: it's taken up with slice-057.
 
+**The rule's cases are ordinary tests, by `problemWith`** (devalbo, 2026-12-27: "yes, let's use this"), which cl-vk7 writes here and cl-rv1 reads.
+
 ### What was tried, 2026-12-27, by cl-albo1
 
 - **The rule, as a trial plugin:** it refused what the table says, and none of the 1,501 files under `packages/`, in 0.2 s.
@@ -89,6 +91,9 @@ Asked for: nothing. The trial took 0.2 s.
 | ---- | ------ | ----------- | --------- |
 
 ## What went differently from the plan, and why
+
+- **`oxlint.config.ts` is as long as it was, 293 lines,** since two more put it near its limit, a smell counted past its row: the `switch` rule's option is a constant, and one comment says both rules.
+- **`typescript/consistent-return` is named in `dailyRules.test.ts` as left out, with why.** bfg has it on, so a test wants it held, counted or left out.
 
 ## Closeout
 
