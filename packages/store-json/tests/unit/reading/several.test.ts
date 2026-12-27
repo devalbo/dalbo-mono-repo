@@ -32,7 +32,7 @@ const namingThree = (
   store: Awaited<ReturnType<typeof opened>>["store"],
   between: () => Promise<void>,
 ) =>
-  shortHoldsOver(store, () => timestampSchema.parse("2026-12-27T20:00:00Z")).readThenWrite({
+  shortHoldsOver(store, () => timestampSchema.parse("2026-12-27T20:00:00.000Z")).readThenWrite({
     begins: "now",
     first: () => Promise.resolve(null),
     kinds: KINDS,
