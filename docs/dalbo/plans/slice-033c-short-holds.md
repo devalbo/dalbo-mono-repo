@@ -180,6 +180,33 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 
 ## What went differently from the plan, and why
 
+Of the contracts, agreed by cl-albo1 (1717):
+
+- **A left file half written ends in `.writing`,** not `.part`, as every other half-written file of the store's does, so what git and a checkpoint pass over takes it in.
+- **A write that owes no page of its own leaves no file, and doesn't write the pages others have left.** They're the next write's that owes one, or a render's.
+- **A second start that meets the first at the lock is refused `SLICE_STARTED` there,** with no second look at the plan's file.
+
+Of the plan:
+
+- **The names of the pages' lock and of `pages-to-write/` are in `packages/facts`,** in `STORE_FILES` and `JSON_STORE_FILES`, beside the others, since the timings and the rows need the first.
+- **`PagesOfRows` has a member more, `mayTouchFlagged`.** With the pages after the facts, a `config.json` gone bad was found once a message was kept, and it's to refuse the message. So a write of a row that may be on a page a setting turns off reads the settings first, as `main` did.
+- **A fault of mine, found by the first whole run:** a write that had waited for the pages' lock kept that wait as a measure, whose name no list had, so it was refused, and each after it. `OWN_MEASURE` has the lock now.
+- **The two tests of C21 are kept,** since what they hold is still so.
+- **Not asked for, and in it:** `commands/store/` had come to its 12 files, so `migrating/` and `importing/` have what `migrate.ts` and `import.ts` did; `signed/checkedWrites.ts` is out of `signedCommand.ts`; `store-json/src/pages/storePages.ts` is out of `jsonStore.ts`.
+- **`import/no-cycle` came to none,** and is an error now, in `atNone.ts`.
+
+**Scenarios whose words changed:** ALL-34a names the file it couldn't write, now in `pages-to-write/`; LOCKS-01 and LOCKS-03 name the pages' lock beside the folder's. The step that reads a timing takes `×2` after its name, since a write has the folder's lock twice.
+
+**Tests taken out, each because no command can list, or take a hold, inside its own any more:**
+
+- `looks.test.ts`: "a list inside the command's own exclusive: looks once…", and "throws for an exclusive asked for while a body runs (C13)".
+- `pairs/storeParity.test.ts`: "P7: the same inside exclusive, after one look", over both sets of stores.
+
+**Tests with others in their place:**
+
+- "names the stale list, and when that can't be written either, says so": "is thrown where it can't be named stale either…".
+- "aren't worked out ten times by ten at once": "are worked out once for ten that wrote while another had the pages' lock".
+
 ## Closeout
 
 ## Retro
