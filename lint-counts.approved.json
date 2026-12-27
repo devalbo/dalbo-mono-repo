@@ -534,7 +534,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/vitest-preset",
       "part": "tests",
-      "most": 77
+      "most": 73
     },
     {
       "rule": "boundaries/stay-in-package",

@@ -32,7 +32,6 @@ export const packageIntegrationConfig = (root: unknown): ViteUserConfig =>
 export const packagePropertyConfig = (root: unknown): ViteUserConfig => ownRun(root, "property");
 
 export {
-  coverageMinimumSchema,
   OWN_FOLDERS,
   packageManifestSchema,
   packageRootSchema,
@@ -43,30 +42,17 @@ export {
   TEST_TIMEOUT_MS,
   workspacePackageNameSchema,
 } from "./preset.ts";
-export type {
-  CoverageMinimum,
-  OwnKind,
-  PackageManifest,
-  PackageRoot,
-  WorkspacePackageName,
-} from "./preset.ts";
+export type { PackageManifest, PackageRoot } from "./preset.ts";
 export { withWorkers } from "./pool/withWorkers.ts";
 export { COVERAGE_FOLDER, testReportSchema, testReportOf } from "./reports.ts";
-export type { TestReport } from "./reports.ts";
+
 export { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
 export { checksOf } from "#src/daily/checksOf.ts";
-export { configFileSchema, kindOfConfig } from "./daily/kinds.ts";
-export {
-  keepTimings,
-  stepNameSchema,
-  stopwatch,
-  TIMINGS_FOLDER,
-  timingsFileOf,
-  timingsSchema,
-} from "./timings.ts";
-export type { StepName, Stopwatch, Timing, Timings } from "./timings.ts";
-export { removeTempFolders, tempFolder, tempPrefixSchema } from "./inTests/tempFolders.ts";
-export type { Remove, TempFolder, TempPrefix } from "./inTests/tempFolders.ts";
+
+export { keepTimings, stepNameSchema, stopwatch, timingsFileOf, timingsSchema } from "./timings.ts";
+export type { Timing } from "./timings.ts";
+export { tempFolder } from "./inTests/tempFolders.ts";
+
 export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
 export { PROGRAM_LIMIT_MS } from "./inTests/programLimit.ts";
 export { firstSeed, generated, generatedAsync, seededRandom } from "./inTests/seeded.ts";
@@ -83,13 +69,7 @@ export { taggedInTypeScript } from "./tags/inTypeScript.ts";
 export { featureTagsBeside, tagsOfFeatures } from "./tags/ofRun.ts";
 export { featureTags } from "./tags/plugin.ts";
 export { tagsReport } from "./tags/report.ts";
-export { tagOf } from "./tags/tagOf.ts";
+
 export { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 export { RETIRED, TAG_GROUPS, testFileSchema, testFileTextSchema } from "./tags/tags.contract.ts";
-export type {
-  ParseGherkin,
-  TaggedInFile,
-  TestFile,
-  TestRun,
-  TestTag,
-} from "./tags/tags.contract.ts";
+export type { ParseGherkin, TaggedInFile, TestFile, TestRun } from "./tags/tags.contract.ts";

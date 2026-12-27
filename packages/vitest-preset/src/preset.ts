@@ -23,7 +23,6 @@ export const workspacePackageNameSchema = defaultBranded(
   "WorkspacePackageName",
   z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/u),
 ).schema();
-export type WorkspacePackageName = Inferred<typeof workspacePackageNameSchema>;
 
 /** A package's folder, whole: what its `import.meta.dirname` gives, read where it comes in. */
 export const packageRootSchema = defaultBranded("PackageRoot", z.string().min(1)).schema();
@@ -34,7 +33,6 @@ export const coverageMinimumSchema = defaultBranded(
   "CoverageMinimum",
   z.number().int().min(0).max(100),
 ).schema();
-export type CoverageMinimum = Inferred<typeof coverageMinimumSchema>;
 
 /** What the preset reads of a package's package.json. */
 export const packageManifestSchema = z.object({
