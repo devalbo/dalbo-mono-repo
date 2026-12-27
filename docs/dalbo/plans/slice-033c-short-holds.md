@@ -210,6 +210,9 @@ Of the plan:
 - **A lock's port always says which lock it is** (`LockPort.of`): it was the folder's where it didn't say, and one that wrapped another lost its name.
 - **A stress case says what was wrong with each try that failed,** and not with the first alone: of STRESS-06's 20 that failed, 19 went unprinted (cl-ops1/888).
 
+- **A fault of mine, found by cl-rp1 once the halves were joined** (744#1): a hold's reading was remembered only when it had ended, and a command's kinds are all asked for at once, so each found the stopped write's journal and replayed it. Its rows could go into the logs two or three times, and every log was read once a kind. It's remembered as it's begun now, and forgotten if it fails; `stillCurrent` is asked once a hold. `tests/unit/reading/several.test.ts` stops another's write after each of 0 to 15 steps, and counts each row's lines.
+- **`slices --changed` and `sliks receipts` on a store that can only be read** (744#2) answer as they did, but where its folder has no `dalbo-store.lock`: then they fail, as the lock can't be made. It's in the command catalog.
+
 **Scenarios whose words changed:** ALL-34a names the file it couldn't write, now in `pages-to-write/`; LOCKS-01 and LOCKS-03 name the pages' lock beside the folder's. The step that reads a timing takes `×2` after its name, since a write has the folder's lock twice.
 
 **Tests taken out, each because no command can list, or take a hold, inside its own any more:**
