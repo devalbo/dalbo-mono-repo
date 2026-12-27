@@ -262,7 +262,6 @@
     "packages/facts/src/basics/oldRows.ts": 2,
     "packages/facts/src/basics/sliceIds.ts": 7,
     "packages/facts/src/factId.ts": 1,
-    "packages/facts/src/fieldKinds.ts": 1,
     "packages/facts/src/kinds/files.ts": 2,
     "packages/facts/src/kinds/lists.ts": 13,
     "packages/facts/src/labelRules.ts": 7,
