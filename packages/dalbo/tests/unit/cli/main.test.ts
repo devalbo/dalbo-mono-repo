@@ -51,6 +51,8 @@ describe("dalbo's command line: validation's commands", () => {
     const moved = await cli(fake, ...setTo("building"));
     const listed = await cli(fake, "slices");
     const listedAs = await cli(fake, "slices", "--author", "devalbo");
+    const unsigned = setTo("building").slice(0, -2);
+    const refused = await cli(workspace({ author: undefined }), ...unsigned);
     expect([first, second, assigned, moved].map(({ printed }) => printed[0])).toStrictEqual([
       expect.stringMatching(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu$/u),
       expect.stringMatching(/^dalbo: slice-002 added /u),
@@ -62,8 +64,7 @@ describe("dalbo's command line: validation's commands", () => {
       { code: 0, printed: [LINES] },
       { code: 0, printed: [LINES] },
     ]);
-    const unnamed = workspace({ author: undefined });
-    expect(await cli(unnamed, "slice", "set", "slice-001", "--state", "building")).toEqual({
+    expect(refused).toStrictEqual({
       code: 2,
       printed: [
         "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",

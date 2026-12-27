@@ -109,11 +109,7 @@ const ARGUMENT = {
   needed: true,
 };
 const RELAY = { option: "relay", needed: false };
-const OPTION: Pick<OptionInput, "kind" | "line" | "mark"> = {
-  kind: "an agent",
-  line: "x",
-  mark: "safe",
-};
+const OPTION: Omit<OptionInput, "id" | "word"> = { kind: "an agent", line: "x", mark: "safe" };
 const BUILT = { line: "x", concept: "Slices", contract: "x.feature" };
 
 describe("the command catalog's schema (slice-016a, Design 1)", () => {
