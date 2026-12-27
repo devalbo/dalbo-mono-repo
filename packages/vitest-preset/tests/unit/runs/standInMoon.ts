@@ -14,6 +14,7 @@ import { tempFolder } from "#src/inTests/tempFolders.ts";
 const BIN = join(import.meta.dirname, "..", "..", "..", "bin", "check.ts");
 const GIVEN = "given.jsonl";
 const REAL = "real.pid";
+const TOLD = "real.told";
 export const REPORT = join(".moon", "cache", "runReport.json");
 export const KEPT = join(".check", "numbers");
 
@@ -40,7 +41,7 @@ const report = (status) => {
 if (does === "passes") report("passed");
 if (does === "fails") { report("failed"); process.exit(3); }
 if (does === "shrugs") {
-  process.on("SIGTERM", () => { report("passed"); process.exit(0); });
+  process.on("SIGTERM", (signal) => { writeFileSync("${TOLD}", signal); report("passed"); process.exit(0); });
   setTimeout(() => {}, 30_000);
   writeFileSync("${REAL}", String(process.pid));
 }
@@ -49,7 +50,10 @@ if (does === "waits") spawnSync(process.execPath, ["real.js"], { stdio: "inherit
 /** As the real moon: started by a small program that waits for it. Told to stop, it takes a moment over it and says all is well. */
 const REAL_MOON = `const { writeFileSync } = require("node:fs");
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
-  process.on(signal, () => setTimeout(() => process.exit(0), 300));
+  process.on(signal, () => {
+    writeFileSync("${TOLD}", signal);
+    setTimeout(() => process.exit(0), 300);
+  });
 setTimeout(() => {}, 30_000);
 writeFileSync("${REAL}", String(process.pid));
 `;
@@ -87,6 +91,8 @@ export const started = (plan: Plan, ...typed: Parameters<typeof join>) => {
   return {
     child,
     ended: once(child, "close"),
+    /** Before its output closes, which a moon left behind would hold open. */
+    exited: once(child, "exit"),
     /** The lines it said, once it has ended. */
     lines: () => said.join("").trimEnd().split("\n"),
     /** Each start of moon, in order: its words, and DALBO_TEST_RUN. */
@@ -99,6 +105,11 @@ export const started = (plan: Plan, ...typed: Parameters<typeof join>) => {
     /** A stage's kept report, or null where there's none. */
     kept: (name: "check-static.json" | "check-tests.json") => {
       const path = join(folder, KEPT, name);
+      return existsSync(path) ? fileTextSchema.parse(readFileSync(path, "utf8")) : null;
+    },
+    /** The signal the real moon was told to stop by; null where it was told nothing. */
+    told: () => {
+      const path = join(folder, TOLD);
       return existsSync(path) ? fileTextSchema.parse(readFileSync(path, "utf8")) : null;
     },
     /** The real moon's pid, once it has begun. */

@@ -108,8 +108,9 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   - **`--stop-at-first-failure`** stops at the first failure in either stage, and ends the suites beside it. What it names may not be all.
   - **Each stage's report by moon is kept** in the root's `.check/numbers/`, `check-static.json` and `check-tests.json`, till the next run.
     A stage passed only where moon wrote one: a run stopped, `--help`, or words that match none of a stage's checks, didn't pass.
-    `check:all` runs every task again, but `pnpm check:all --cached` takes what already passed from the cache, and its run is kept as
-    `check:all:cached`. A stop, a Ctrl-C or a closed terminal goes to moon and all it started, and the command waits till they've gone.
+  - **`check:all` runs every task again,** but `pnpm check:all --cached` takes what already passed from the cache, and its run is kept as
+    `check:all:cached`.
+  - **A stop, a Ctrl-C or a closed terminal** goes to moon and all it started, and the command waits till they've gone.
 - **`pnpm quick` is what a change is likeliest to break** (`bin/quick.ts`, slice-031g): every static check, the unit tests of the packages
   changed since `main`, one ordinary scenario for each command, and each edited test by itself. **What uses a changed package is tested
   only where its contract changed:** its types, what its entry exports by value, its `shared-test/` and its migrations. That's in moon's graph,
