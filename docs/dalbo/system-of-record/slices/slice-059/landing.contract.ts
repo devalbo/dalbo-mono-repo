@@ -12,7 +12,7 @@ import type { SliceFacts } from "#src/commands/sliceView.ts";
 
 /**
  * slice-059: where a slice's work has got to, worked out in one place (devalbo, 2026-12-27: "knowing if a slice has landed in general sounds like a potentially
- * useful bit of functionality"). By cl-albo1, 2026-12-27, the third version. In `packages/dalbo/src/slices/`. It only answers: what's done about it is each command's.
+ * useful bit of functionality"). By cl-albo1, 2026-12-27, the third version, as put right for cl-vk7/683. In `packages/dalbo/src/facts/landing/`: `landing.ts` has `landingOf` and `sliceItIsOn`, `landingsOf.ts` `landingsOf`, `landingDrawn.ts` `landingDrawn`. It only answers: what's done about it is each command's.
  *
  * Not `Landed` in `ports.ts`, which is whether the dalbo that's running has landed.
  */
@@ -27,7 +27,8 @@ export type Whole = Inferred<typeof wholeSchema>;
 /**
  * Where a slice has got to. **Every case is one a command has to consider: a `switch` over `is` has no `default`.**
  *
- * - `purpose`: a purpose subslice, `slice-003.implementation`, which never lands by itself: ask of the slice it's `of`.
+ * - `purpose`: a purpose subslice, `slice-003.implementation`, which never lands by itself: ask of the slice it's `of`. By `purposeSubsliceOf`, so a slice under one, `slice-003.verification.a`,
+ *   isn't one, and is worked out as any slice is.
  * - `not-started`: no start is kept, and nobody has said it's being built.
  * - `branch-unknown`: it's said to be building, and no start is kept, as one started by hand: which branch can't be told.
  * - `branch-not-there`: a start is kept, and there's no such branch: its git commands weren't run, or it was deleted.
@@ -111,6 +112,14 @@ export type BranchAt = Inferred<typeof branchAtSchema>;
  *
  * **A branch started on that isn't there has nothing on it:** `main` alone answers for that slice, `own-work` where it's not all there, and every other slice asked
  * has its answer. It reads, and changes nothing. Git failing in any other way is thrown, never taken for an answer.
+ *
+ * `branchesAt`, in `src/adapters/git/branchesAt.ts`, given a `Runner`, and on `ctx.code` in `ports.ts`. **It runs these three, word for word, and no other git command** (cl-vk7/683#4, cl-rv1/795):
+ *
+ * - which branches there are, once: `git for-each-ref --format=%(refname:lstrip=2) refs/heads`
+ * - which are all on a line, once a line: `git for-each-ref --merged=refs/heads/<line> --format=%(refname:lstrip=2) refs/heads`
+ * - which plans are on it, once a line: `git ls-tree -r --name-only refs/heads/<line> -- <plan> …`
+ *
+ * `refs/heads/` whole and `lstrip=2`, since git takes a tag of the same name first. A line that isn't there is known from the first, so the other two are never asked of it.
  */
 export type BranchesAt = (
   cwd: FilePath,
@@ -147,12 +156,18 @@ export type LandingOf = (
  */
 export type SliceItIsOn = (facts: SliceFacts, slice: SliceId) => SliceId | null;
 
+/** What `LandingsOf` asks git by, and from where. */
+export interface LandingAsks {
+  readonly branchesAt: BranchesAt;
+  readonly cwd: FilePath;
+}
+
 /**
  * What commands call: each slice asked, with where it has got to, in the order asked. One with nothing kept of it is `not-started`. It decides nothing: it finds what
  * `LandingOf` needs, the slice each is on before the slice itself. One met again on its own way up is named with a `landing` of null, so facts that go in a ring still end.
  */
 export type LandingsOf = (
-  asks: { readonly branchesAt: BranchesAt; readonly cwd: FilePath },
+  asks: LandingAsks,
   facts: SliceFacts,
   slices: readonly SliceId[],
 ) => Promise<readonly SliceLanding[]>;

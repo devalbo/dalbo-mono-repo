@@ -181,6 +181,7 @@ export const gitCodeByHand = (
       return blobSchema.parse(outputOf(args, result));
     },
     startLooks: startLooks(runner),
+    branchesAt: () => Promise.reject(new Error("branchesAt is slice-059's, not built yet")),
     startSlice: (cwd, asked, doSteps = printSteps(print, paint)) => doSteps(stepsFor(cwd, asked)),
     hasUncommitted: async (cwd) => (await runner.git(cwd, "status", "--porcelain")) !== "",
     landed: (folder) => landedIn(runner, folder),
