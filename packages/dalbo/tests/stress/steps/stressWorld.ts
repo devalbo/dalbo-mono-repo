@@ -128,7 +128,8 @@ export class StressCase extends QuickPickleWorld {
       const ran = await bounded(
         folder,
         args.map((arg) => toolArgSchema.parse(arg)),
-        relay?.address ?? NO_RELAY,
+        // `pages render` reads this store alone, and takes no relay.
+        args[0] === "pages" ? null : (relay?.address ?? NO_RELAY),
         environmentSchema.parse(more ?? {}),
       );
       running -= 1;
