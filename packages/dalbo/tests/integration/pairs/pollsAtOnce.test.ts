@@ -8,6 +8,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { factTypeNameSchema } from "dalbo-facts";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import type { RealRun } from "#tests/helpers/realDalbo.ts";
 
 /**
  * Real polls at once (slice-033c, Design 8): a poll marks what it showed, and only that, and a message is marked once however many polls
@@ -19,6 +20,12 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const SEEN = factTypeNameSchema.parse("slikSeen");
 const POLL: Words = ["poll", "cl-b"];
+
+/** Whose messages none of `polls` had under its `## new`: `## owed` has them all, shown as new or not. */
+const neverNew = (polls: readonly Pick<RealRun, "stdout">[]): typeof FIVE => {
+  const news = polls.map(({ stdout }) => stdout.split("## owed")[0]).join("");
+  return FIVE.filter((by) => !news.includes(`from ${by}`));
+};
 
 describe("three polls by one agent at once, of five messages", () => {
   it("mark each message once, and the next poll has none of them new", async () => {
@@ -33,6 +40,7 @@ describe("three polls by one agent at once, of five messages", () => {
 
     // Assert
     expect(polled.map(({ code }) => code)).toStrictEqual([0, 0, 0]);
+    expect(neverNew(polled)).toStrictEqual([]);
     expect(marked).toBe(5);
     expect(next.stdout).toContain("nothing new");
     await expectPagesRight(store);
@@ -52,8 +60,7 @@ describe("messages sent while polls run", () => {
     const marked = await countIn(store.root, SEEN);
 
     // Assert
-    const shown = [...polled, last].map(({ stdout }) => stdout).join("");
-    expect(FIVE.filter((by) => !shown.includes(`from ${by}`))).toStrictEqual([]);
+    expect(neverNew([...polled, last])).toStrictEqual([]);
     expect(marked).toBe(5);
     await expectPagesRight(store);
   });
