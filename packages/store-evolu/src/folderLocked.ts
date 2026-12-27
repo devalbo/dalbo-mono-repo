@@ -32,5 +32,6 @@ export const folderLocked = (
       underTheLock: (body) => locking(() => body(store)),
     }),
     addedSince: addedSinceIn(store),
+    writeUnderWayEnds: () => locking(() => Promise.resolve()),
   };
 };

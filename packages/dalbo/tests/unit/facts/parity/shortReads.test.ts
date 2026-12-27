@@ -127,6 +127,34 @@ describe("the combined store's gap", () => {
   });
 });
 
+describe("a write under way, in the combined store", () => {
+  type Waited = "folder" | "sqlite";
+  const waitedAt = async ({ sqlite, evolu, json }: ParityParts<DalboFacts>) => {
+    const at = vi.fn<(lock: Waited) => Promise<void>>(() => Promise.resolve());
+    const waits = (lock: Waited) => ({ writeUnderWayEnds: () => at(lock) });
+    const parity = devParityStore({
+      sqlite: sqlite === null ? null : { ...sqlite, ...waits("sqlite") },
+      evolu,
+      json: json === null ? null : { ...json, ...waits("folder") },
+    });
+    await parity.writeUnderWayEnds();
+    return at.mock.calls.flat();
+  };
+
+  it("is waited for at the first lock its writes take, and at no other", async () => {
+    // Arrange
+    const [trio, pairOf] = [partsInMemory("trio").parts, partsInMemory("pair").parts];
+
+    // Act
+    const inTrio = await waitedAt(trio);
+    const inPair = await waitedAt(pairOf);
+
+    // Assert
+    expect(inTrio).toStrictEqual(["folder"]);
+    expect(inPair).toStrictEqual(["sqlite"]);
+  });
+});
+
 describe("what's been added, in the combined store", () => {
   it("is SQLite's and the JSON store's, Evolu not asked where both are there", async () => {
     // Arrange

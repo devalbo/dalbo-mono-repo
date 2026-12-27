@@ -101,7 +101,7 @@ interface Waiting {
 export const readsUnder = <S extends FactSchemas<S>>(
   reads: SqliteReads<S>,
   { file, waitMs, timing }: Waiting,
-): Pick<FactStore<S>, "list"> & Readings<S> & AskedById<S> => ({
+): Pick<FactStore<S>, "list"> & Omit<Readings<S>, "writeUnderWayEnds"> & AskedById<S> => ({
   list: (type) =>
     Promise.resolve().then(() => lockedWhenBusy(file, waitMs, timing, () => reads.list(type))),
   readTogether: (kinds) =>

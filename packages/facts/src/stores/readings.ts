@@ -38,6 +38,11 @@ export type AddedSince<S extends FactSchemas<S>> = <T extends FactType<S>>(
 export interface Readings<S extends FactSchemas<S>> {
   readonly readTogether: ReadTogether<S>;
   readonly addedSince: AddedSince<S>;
+  /**
+   * Once a write that was under way has ended: the first lock its writes take, had and let go. That one alone, since a write takes it before
+   * any other: a look takes no lock to write (slice-033c, Design 10; cl-ops1/923).
+   */
+  readonly writeUnderWayEnds: () => Promise<void>;
 }
 
 /** Rows by their ids: every one the store has of each, whoever's. */

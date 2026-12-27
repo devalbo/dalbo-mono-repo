@@ -116,6 +116,7 @@ export const readingsIn = <S extends FactSchemas<S>>(
       underTheLock,
     }),
     addedSince: (kind, known) => underTheLock((look) => addedSinceIn(look)(kind, known)),
+    writeUnderWayEnds: () => locked(() => Promise.resolve()),
   };
 };
 
