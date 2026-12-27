@@ -11,9 +11,14 @@ import { joined, wsAt } from "dalbo-facts/shared-test";
 
 describe("a value over its maximum (slice-003a2a, Design 3)", () => {
   it("is refused, never cut, by its length and the most, the value not repeated", async () => {
+    // Arrange
     const fake = workspace();
     const name = "n".repeat(1000);
+
+    // Act
     const done = await cli(fake, "slice", "add", "--name", name, "--author", "devalbo");
+
+    // Assert
     expect(done).toEqual({
       code: 2,
       printed: [
@@ -26,6 +31,7 @@ describe("a value over its maximum (slice-003a2a, Design 3)", () => {
 
 describe("a value dalbo can't read", () => {
   it("names the values it takes, for an option that takes a list of them", async () => {
+    // Act, Assert
     expect(await cli(workspace(), "slices", "--state", "nonsense")).toEqual({
       code: 2,
       printed: [
@@ -35,6 +41,7 @@ describe("a value dalbo can't read", () => {
   });
 
   it("says what a value is, for an option or an argument that isn't a list", async () => {
+    // Act, Assert
     expect(
       (await cli(workspace(), "slice", "add", "--name", "x", "--author", "Not An Agent")).printed,
     ).toEqual([
@@ -60,7 +67,10 @@ describe("a value dalbo can't read", () => {
   });
 
   it("leaves Optique's own refusals as they were: its words, then the usage", async () => {
+    // Act
     const unknown = await cli(workspace(), "slices", "--frob");
+
+    // Assert
     expect(unknown.code).toBe(2);
     expect(unknown.printed).toEqual([expect.stringMatching(/^dalbo: Unexpected option/u), USAGE]);
   });
@@ -73,6 +83,7 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
   it.each(["0x50", "1e3", " 80 ", "080", "80.0", "+80", "0", "65536"])(
     "refuses %j in dalbo's words",
     async (port) => {
+      // Act, Assert
       expect((await cli(workspace(), "relay", "--port", port)).printed).toEqual([
         `dalbo: VALUE_INVALID: --port: ${port} can't be read as PORT\n  a port is a whole number from 1 to 65535`,
       ]);
@@ -80,6 +91,7 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
   );
 
   it("takes 1 to 65535, as a number", () => {
+    // Act, Assert
     expect(["1", "80", "65535"].map((port) => portSchema.parse(port))).toEqual([1, 80, 65_535]);
   });
 });
@@ -94,6 +106,7 @@ const said = (address: Word, why: Word) =>
 
 describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
   it("refuses one the URL standard writes otherwise, naming how it's written", async () => {
+    // Act, Assert
     expect(await refused(wsAt("localhost:4499"))).toEqual([
       joined(
         "dalbo: VALUE_INVALID: --relay: w",
@@ -111,7 +124,10 @@ describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
   });
 
   it("refuses a user, a password, a fragment or port 0, and what isn't a ws:// URL", async () => {
+    // Arrange
     const parts = "a relay's address has no user, password or fragment, nor port 0";
+
+    // Act, Assert
     for (const address of [
       wsAt(joined("me", ":pw@localhost:4499/")),
       wsAt(joined("me", ":pw@localhost:4499")),

@@ -9,6 +9,7 @@ import { commandWords, NAME_ASKED, suggested } from "../../../src/catalog/said.t
 
 describe("a suggested command (slice-016a, Design 4)", () => {
   it("is written from the catalog: its group, its words, its options, then the author", () => {
+    // Act, Assert
     expect(commandWords("slice set")).toBe("slice set");
     expect(commandWords("slices")).toBe("slices");
     expect(suggested("facts copy")).toBe("pnpm dalbo facts copy");
@@ -19,6 +20,7 @@ describe("a suggested command (slice-016a, Design 4)", () => {
   });
 
   it("can't name an option its command hasn't, or an author for one taking none", () => {
+    // Act, Assert
     // @ts-expect-error `slices` takes no `--name`
     expect(suggested("slices", [["name", "x"]])).toBe("pnpm dalbo slices --name x");
     // @ts-expect-error `relay` takes no `--author`

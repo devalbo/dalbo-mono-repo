@@ -29,21 +29,32 @@ const closeFailing = (more: Partial<FactStore<DalboFacts>>) => {
 
 describe("a close that fails after a command's refusal (C8)", () => {
   it("leaves the refusal the body gave as it is, and is said after it, on stderr", async () => {
+    // Arrange
     const fake = closeFailing({});
+
+    // Act
     const ran = await cli(fake, "slice", "set", "slice-999", "--state", "planned");
+
+    // Assert
     expect(ran.code).toBe(2);
     expect(ran.printed.join("\n")).toMatch(/^dalbo: SLICE_NOT_FOUND: /u);
     expect(fake.printedError).toEqual([CLOSED]);
   });
 
   it("leaves a lock held past its wait, thrown by the body, the refusal said for it", async () => {
+    // Arrange
     const fake = closeFailing({ list: () => Promise.reject(LOCKED) });
+
+    // Act
     const ran = await cli(fake, "slices");
+
+    // Assert
     expect([ran.code, ran.printed[0]?.split(": ")[1]]).toEqual([2, "STORE_LOCKED"]);
     expect(fake.printedError).toEqual([CLOSED]);
   });
 
   it("is thrown, a crash, when the command did all it was asked", async () => {
+    // Act, Assert
     await expect(cli(closeFailing({}), "slices")).rejects.toThrow("the close's own");
   });
 

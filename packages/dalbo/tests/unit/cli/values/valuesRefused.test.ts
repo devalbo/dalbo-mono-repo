@@ -99,7 +99,10 @@ describe("every value refused is refused as VALUE_INVALID, dalbo's own (slice-01
   it.each(COMMANDS.map((command): [Declared["name"], Declared] => [command.name, command]))(
     "%s: each option and argument that refuses a value says it in dalbo's words",
     (_, command) => {
+      // Act
       const refusals = refusalsOf(command);
+
+      // Assert
       expect(refusals.filter(({ isDalbos }) => !isDalbos)).toStrictEqual([]);
       expect(refusals.length).toBeGreaterThan(0);
     },
@@ -108,7 +111,10 @@ describe("every value refused is refused as VALUE_INVALID, dalbo's own (slice-01
 
 describe("START-25's words are the parser's own (slice-012b, Design 4)", () => {
   it("prints, for a plan given neither, what Optique says of slice start's two alternatives", () => {
+    // Act
     const parsed = parseSync(PLAN_WORDS, []);
+
+    // Assert
     expect(parsed.success).toBe(false);
     expect(failureOf(parsed)).toBe(NEITHER_WORDS);
   });

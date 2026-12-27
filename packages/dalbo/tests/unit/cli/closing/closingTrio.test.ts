@@ -49,7 +49,10 @@ const logging = (evolu: "opens" | "fails") => {
 
 describe("the stores of a trio, one of them failing", () => {
   it("closes those opened before one that fails to open, in the reverse, its error said (case 10)", async () => {
+    // Arrange
     const { over, log } = logging("fails");
+
+    // Act, Assert
     await expect(over.open(TRIO, CHOICE)).rejects.toMatchObject({
       suppressed: { message: "evolu's open" },
     });
@@ -57,8 +60,11 @@ describe("the stores of a trio, one of them failing", () => {
   });
 
   it("closes each, in the reverse of opening, though one's close fails", async () => {
+    // Arrange
     const { over, log } = logging("opens");
     const store = await over.open(TRIO, CHOICE);
+
+    // Act, Assert
     await expect(store[Symbol.asyncDispose]()).rejects.toThrow("sqlite's close");
     expect(log).toEqual(["evolu", "sqlite", "json"]);
   });

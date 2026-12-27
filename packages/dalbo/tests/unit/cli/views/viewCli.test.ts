@@ -22,6 +22,7 @@ const gridTop = async (options: Parameters<typeof workspace>[0]) => {
 
 describe("dalbo view", () => {
   it("alone, lists the views, and needs no author", async () => {
+    // Act, Assert
     expect(await cli(workspace({ author: undefined }), "view")).toEqual({
       code: 0,
       printed: [
@@ -31,18 +32,25 @@ describe("dalbo view", () => {
   });
 
   it("reads this repo's slices", async () => {
+    // Act
     const { code, printed } = await cli(await world({}), "view", "roadmap");
+
+    // Assert
     expect(code).toBe(0);
     expect(printed.join("\n")).toContain(`slice-001  -      ${NAME}\n`);
   });
 
   it("says why it can't, as any read does: no store's written by nobody", async () => {
+    // Act
     const { code, printed } = await cli(workspace({ author: undefined }), "view", "roadmap");
+
+    // Assert
     expect(code).toBe(2);
     expect(printed.join("\n")).toContain("AUTHOR_REQUIRED");
   });
 
   it("draws its grid to the terminal, or to a hundred columns where there's none", async () => {
+    // Act, Assert
     expect(await gridTop({ terminalAcross: terminalWidthSchema.parse(70) })).toBe(70);
     expect(await gridTop({})).toBe(100);
   });
@@ -50,7 +58,10 @@ describe("dalbo view", () => {
 
 describe("what doesn't go together", () => {
   it("is kept as a run of view roadmap, and not of view", () => {
+    // Arrange
     const words = ["view", "roadmap", "--all"].map((word) => cliWordSchema.parse(word));
+
+    // Act, Assert
     expect(namedIn(COMMANDS, words)?.name).toBe("view roadmap");
   });
 
@@ -62,13 +73,17 @@ describe("what doesn't go together", () => {
       "`--show-grid` is for a table, never with `--format` markdown",
     ],
   ])("%j is a usage error", async (words, said) => {
+    // Act
     const { code, printed } = await cli(await world({}), "view", "roadmap", ...words);
+
+    // Assert
     expect(code).toBe(2);
     expect(printed[0]).toBe(`dalbo: ${said}`);
     expect(printed[1]).toMatch(/^usage:/u);
   });
 
   it("plan isn't built, and says what brings it", async () => {
+    // Act, Assert
     expect(await cli(workspace(), "view", "roadmap", "plan")).toEqual({
       code: 2,
       printed: ["dalbo: NOT_BUILT: view roadmap plan isn't built yet: no slice yet: item 101"],

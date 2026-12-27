@@ -24,15 +24,28 @@ const setTo = (state: SliceState) => [
 
 describe("dalbo's command line: slice assign --owner", () => {
   it("assigns with --owner as with the agent given bare, and not both or neither (Design 14)", async () => {
+    // Arrange
     const fake = fakeContext({ files: workspaceFiles(), author: "devalbo" });
     await cli(fake, ...ADD);
     const owner = ["slice", "assign", "slice-001", "--owner", "clanker-d-albo-1"];
+
+    // Act
     await cli(fake, ...owner, "--author", "devalbo");
+
+    // Assert
     expect((await cli(fake, "slices")).printed[0]).toContain("  -  clanker-d-albo-1  ");
+
+    // Arrange
     const bare = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
+
+    // Act, Assert
     expect((await cli(fake, ...bare)).printed[0]).toMatch(/ \(already there\)$/u);
+
+    // Act
     const both = await cli(fake, ...owner, "clanker-d-albo-2", "--author", "devalbo");
     const neither = await cli(fake, "slice", "assign", "slice-001", "--author", "devalbo");
+
+    // Assert
     expect(both).toEqual({
       code: 2,
       printed: [
@@ -50,9 +63,12 @@ describe("dalbo's command line: slice assign --owner", () => {
 
 describe("dalbo's command line: slice set to the state it's in", () => {
   it("passes, writing nothing, exit 0", async () => {
+    // Arrange
     const fake = workspace();
     await cli(fake, ...ADD);
     await cli(fake, ...setTo("building"));
+
+    // Act, Assert
     // The state it's in already passes, writing nothing (Design 18).
     expect(await cli(fake, ...setTo("building"))).toEqual({
       code: 0,
@@ -63,6 +79,7 @@ describe("dalbo's command line: slice set to the state it's in", () => {
 
 describe("dalbo's command line: slice start under an ended parent", () => {
   it("starts the part, then warns, naming the parent and its state (Design 10)", async () => {
+    // Arrange
     const fake = workspace({
       files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
       code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
@@ -71,7 +88,11 @@ describe("dalbo's command line: slice start under an ended parent", () => {
     await cli(fake, ...ADD.slice(0, 4), "--parent", "slice-001", "--author", "devalbo");
     await cli(fake, "slice", "set", "slice-001", "--state", "dropped", "--author", "devalbo");
     const words = ["slice-001a", "--title", "A part", "--onto", "main", "--author", "devalbo"];
+
+    // Act
     const started = await cli(fake, "slice", "start", ...words);
+
+    // Assert
     expect(started.code).toBe(0);
     expect(started.printed.at(-2)).toBe(
       "dalbo: slice-001, which slice-001a is part of, is dropped\n  started all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo",
@@ -81,6 +102,7 @@ describe("dalbo's command line: slice start under an ended parent", () => {
 
 describe("dalbo's command line: a plan that can't be written (Design 21)", () => {
   it("prints the plan on stdout and the refusal on stderr, so the plan can be kept", async () => {
+    // Arrange
     const fake = workspace({
       files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
       code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
@@ -88,6 +110,8 @@ describe("dalbo's command line: a plan that can't be written (Design 21)", () =>
       sayError: (said) => shownWords(`[as stderr wants] ${formatMessage(said, { quotes: false })}`),
     });
     await cli(fake, ...ADD);
+
+    // Act
     const started = await cli(
       fake,
       "slice",
@@ -98,6 +122,8 @@ describe("dalbo's command line: a plan that can't be written (Design 21)", () =>
       "--author",
       "devalbo",
     );
+
+    // Assert
     expect(started.code).toBe(2);
     expect(started.printed).toHaveLength(1);
     expect(started.printed[0]).toMatch(/^# slice-001: Kept\n/u);
@@ -111,10 +137,15 @@ describe("dalbo's command line: a plan that can't be written (Design 21)", () =>
 
 describe("dalbo's command line: the author from DALBO_AUTHOR (slice-002a2, Design 2)", () => {
   it("writes as DALBO_AUTHOR's agent, and suggests commands without --author, as they'll run so", async () => {
+    // Arrange
     const fake = workspace({ author: "cl-vk7" });
     await cli(fake, "slice", "add", "--name", "unsigned");
     await cli(fake, "slice", "set", "slice-001", "--state", "planned");
+
+    // Act
     const landed = await cli(fake, "slice", "set", "slice-001", "--state", "landed-on-main");
+
+    // Assert
     expect(landed.printed.at(-1)).toBe(
       "dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell\n  next time, when its work starts: pnpm dalbo slice set slice-001 --state building",
     );
@@ -124,8 +155,13 @@ describe("dalbo's command line: the author from DALBO_AUTHOR (slice-002a2, Desig
   });
 
   it("keeps --author in what it suggests when --author was given, over DALBO_AUTHOR", async () => {
+    // Arrange
     const fake = workspace({ author: "cl-vk7" });
+
+    // Act
     const assigned = await cli(fake, "slice", "assign", "slice-009", "x", "--author", "devalbo");
+
+    // Assert
     expect(assigned.printed).toEqual([
       'dalbo: SLICE_NOT_FOUND: no slice slice-009\n  add it before assigning it: pnpm dalbo slice add --name "<name>" --author devalbo',
     ]);
@@ -134,13 +170,20 @@ describe("dalbo's command line: the author from DALBO_AUTHOR (slice-002a2, Desig
 
 describe("dalbo's command line: slice add --owner (slice-012c, item 160)", () => {
   it("says the slice added, then assigned, each as its own command says it", async () => {
+    // Arrange
     const fake = fakeContext({ files: workspaceFiles(), author: "devalbo" });
+
+    // Act
     const { code, printed } = await cli(fake, ...ADD, "--owner", "clanker-d-albo-1");
+
+    // Assert
     expect(code).toBe(0);
     expect(printed).toEqual([
       expect.stringMatching(/^dalbo: slice-001 added \S{8} to sqlite and evolu$/u),
       expect.stringMatching(/^dalbo: slice-001 assigned \S{8} to sqlite and evolu$/u),
     ]);
+
+    // Act, Assert
     expect((await cli(fake, "slices")).printed[0]).toContain("  -  clanker-d-albo-1  ");
   });
 });

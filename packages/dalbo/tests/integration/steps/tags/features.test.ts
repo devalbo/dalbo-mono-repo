@@ -49,7 +49,10 @@ const lineOf = (words: Parameters<typeof FEATURE.includes>[0]) =>
 
 describe("a feature's scenarios", () => {
   it("each have the tags of all they're under, an Outline's rows their own Examples'", async () => {
+    // Act
     const tests = await small.ran();
+
+    // Assert
     const under = ["slice:012d", "store-setup:none"];
     const outline = [...under, "command:label", "test-phase:check+"];
     expect(tests.map(({ status, tags }) => ({ status, tags }))).toEqual([
@@ -65,14 +68,20 @@ describe("a feature's scenarios", () => {
     ["Scenario: plain", ["Scenario: plain"]],
     ["Scenario: last", ["Scenario: last"]],
   ])("is run alone by its file and line: %s", async (words, titles) => {
+    // Act
     const tests = await small.ran([`features/small.feature:${lineOf(words)}`]);
+
+    // Assert
     expect(passedIn(tests)).toEqual(titles);
   });
 });
 
 describe("a feature's scenarios, by a Rule's line or an Outline's", () => {
   it("are all a Rule's by the Rule's own line, and never by another's", async () => {
+    // Act
     const tests = await small.ran([`features/small.feature:${lineOf("Rule: a rule")}`]);
+
+    // Assert
     expect(passedIn(tests)).toEqual([
       "Scenario Outline: row 1",
       "Scenario Outline: row 2",
@@ -82,7 +91,10 @@ describe("a feature's scenarios, by a Rule's line or an Outline's", () => {
   });
 
   it("is run by its line though a tag would skip it, an Outline's rows all together", async () => {
+    // Act
     const tests = await small.ran([`features/small.feature:${lineOf("Scenario Outline")}`]);
+
+    // Assert
     expect(passedIn(tests)).toEqual(["1", "2", "3"].map((row) => `Scenario Outline: row ${row}`));
   });
 });

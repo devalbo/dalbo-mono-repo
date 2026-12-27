@@ -66,7 +66,10 @@ const deadCode = (root: ReturnType<typeof made>) => dalboAt(DEAD_CODE, root, [ro
 describe("pnpm dead-code", () => {
   // `inItsOwnFile` isn't there: it's in use, and only needn't be exported.
   it("finds one of each, and says which only a test uses", async () => {
+    // Act
     const { code, stdout, stderr } = await deadCode(made());
+
+    // Assert
     expect(stderr).toBe("");
     expect(code).toBe(0);
     const knip = join(REPO, "node_modules/knip/package.json");
@@ -94,9 +97,14 @@ describe("pnpm dead-code", () => {
   });
 
   it("exits 2, and prints nothing to keep, where knip can't run", async () => {
+    // Arrange
     const root = made();
     writeFileSync(join(root, "knip.jsonc"), "{ not settings");
+
+    // Act
     const { code, stdout, stderr } = await deadCode(root);
+
+    // Assert
     expect(code).toBe(2);
     expect(stdout).toBe("");
     expect(stderr).toContain("dead-code: knip couldn't run, or be read");

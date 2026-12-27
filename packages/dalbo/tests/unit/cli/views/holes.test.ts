@@ -38,18 +38,23 @@ describe("what brings a column", () => {
       "slice-020",
     ],
   ])("is said as it stands: %s", (_where, given, said) => {
+    // Act, Assert
     expect(waitsFor(...given)).toEqual([said]);
   });
 
   it("is a backlog item where no slice does yet", () => {
+    // Act
     const order = holesStanding(NOT_BUILT_YET, factsOf()).filter(
       ({ column }) => column === "ORDER",
     );
+
+    // Assert
     expect(order).toMatchObject([{ stands: "no-slice" }]);
     expect(order.map((hole) => broughtSaid(hole))).toStrictEqual(["no slice yet: item 101"]);
   });
 
   it("is listed once for each column, in the order they're printed", () => {
+    // Assert
     expect(NOT_BUILT_YET.map(({ column }) => column)).toEqual(roadmapHoleColumnSchema.options);
   });
 });

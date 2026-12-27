@@ -130,12 +130,21 @@ const allRun = async (root: FilePath, configs: readonly Path[]) => {
 
 describe("pnpm tests:list", { timeout: 60_000 }, () => {
   it("says each test a real run has, a row of an Outline or an each its own, and runs none", async () => {
+    // Arrange
     const root = made(FILES);
+
+    // Act
     const { code, stdout } = await dalboAt(LISTS, root, [root], ENV);
+
+    // Assert
     const list = stdout.split("\n");
     expect({ code, ran: existsSync(join(root, "ran.txt")) }).toStrictEqual({ code: 0, ran: false });
+
+    // Act
     const unit = await allRun(root, CONFIGS.unit);
     const scenarios = await allRun(root, CONFIGS.scenarios);
+
+    // Assert
     expect(readFileSync(join(root, "ran.txt"), "utf8").split("\n")).toHaveLength(12 + 1);
     expect(list.slice(0, unit.length + 1)).toEqual(["## unit: 9", ...unit]);
     const from = list.indexOf("## scenarios: 4");
@@ -144,8 +153,13 @@ describe("pnpm tests:list", { timeout: 60_000 }, () => {
   });
 
   it("lists nothing and fails where a file doesn't load, naming it", async () => {
+    // Arrange
     const root = made({ ...FILES, "packages/one/broken.test.ts": `import "./not-there.ts";\n` });
+
+    // Act
     const { code, stdout } = await dalboAt(LISTS, root, [root], ENV);
+
+    // Assert
     expect(code).toBe(1);
     expect(stdout).toMatch(/^unit: .*packages\/one\/broken\.test\.ts didn't load: .*\n$/u);
   });

@@ -50,7 +50,10 @@ const startedOne = async () => {
 
 describe("dalbo's command line: slice start", () => {
   it("starts a slice, and says what it wrote and where", async () => {
+    // Act
     const { fake, started } = await startedOne();
+
+    // Assert
     expect(started.code).toBe(0);
     expect(started.printed).toEqual([
       expect.stringMatching(
@@ -61,6 +64,8 @@ describe("dalbo's command line: slice start", () => {
       `dalbo: it's in /repo, on branch slice-001-start-it, from main at ${"a".repeat(40)}\n  before the first line of code: git merge main`,
     ]);
     expect(fake.startsAsked.map((each) => each.branch)).toEqual(["slice-001-start-it"]);
+
+    // Act
     const again = await cli(
       fake,
       "slice",
@@ -73,13 +78,18 @@ describe("dalbo's command line: slice start", () => {
       "--author",
       "devalbo",
     );
+
+    // Assert
     expect(again.printed[0]).toMatch(/^dalbo: SLICE_STARTED: slice-001 started already/u);
   });
 });
 
 describe("dalbo's command line: slices, after a start", () => {
   it("is followed by slices saying the branch isn't made, and asking for the commands again", async () => {
+    // Arrange
     const { fake } = await startedOne();
+
+    // Act, Assert
     expect((await cli(fake, "slices")).printed).toEqual([
       "slice-001  planned  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-start-it.md\n  started, but branch slice-001-start-it isn't made\n    run the git commands below",
     ]);
@@ -98,11 +108,14 @@ describe("dalbo's command line: slices, after a start", () => {
 
 describe("dalbo's command line: slice start --title", () => {
   it("drafts the plan from the template, with no --plan-from", async () => {
+    // Arrange
     const fake = workspace({
       files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
       code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
     });
     await cli(fake, ...ADD);
+
+    // Act
     const started = await cli(
       fake,
       "slice",
@@ -113,6 +126,8 @@ describe("dalbo's command line: slice start --title", () => {
       "--author",
       "devalbo",
     );
+
+    // Assert
     expect(started.code).toBe(0);
     expect(started.printed.at(-2)).toBe(
       "dalbo: slice-001 starts on slice-001-drafted-for-me, from main, with docs/dalbo/plans/slice-001-drafted-for-me.md",

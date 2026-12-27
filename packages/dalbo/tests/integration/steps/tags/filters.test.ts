@@ -44,6 +44,7 @@ describe("a filter", () => {
     ["test-id:TX-02*", ["Scenario: tx", "Scenario: tx, again"]],
     ["slice:012d && !test-id:TX-02", ["of 012d"]],
   ])("runs what it names and no more: %s", async (filter, titles) => {
+    // Act, Assert
     expect(passedIn(await small.ran([`--tagsFilter=${filter}`]))).toEqual(titles);
   });
 
@@ -56,6 +57,7 @@ describe("a filter", () => {
   ])(
     "lists what's skipped, but for a shared test's, which a run can't tell apart: %s",
     async (filter, titles) => {
+      // Act, Assert
       expect(await small.listed(filter)).toEqual(titles);
     },
   );
@@ -65,10 +67,12 @@ describe("a run", () => {
   const always = ["Scenario: tx", "Scenario: tx, again", "of 012", "of 012d", "shared", "untagged"];
 
   it("leaves out what's daily, by hand, stress or blocked, in a check, a shared test's too", async () => {
+    // Act, Assert
     expect(passedIn(await small.ran())).toEqual(always);
   });
 
   it("leaves out what's by hand or blocked, in a daily", async () => {
+    // Act, Assert
     expect(passedIn(await small.ran([], "daily"))).toEqual(
       [...always, "daily", "shared, daily", "stress"].toSorted(),
     );

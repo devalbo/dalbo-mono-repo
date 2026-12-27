@@ -29,7 +29,10 @@ const relayAs = (change: Partial<CatalogOption>): Catalog => ({
 
 describe("each parser from its entry (slice-016a, Designs 2 and 3)", () => {
   it("takes its entry's line as its help: an option, a flag and a command", () => {
+    // Arrange
     const relay = CATALOG.options.find(({ id }) => id === "author");
+
+    // Act, Assert
     expect(helpOf(optionOf("author", agentSchema, "AGENT", agentSchema.parse("devalbo")))).toBe(
       relay?.line,
     );
@@ -38,14 +41,18 @@ describe("each parser from its entry (slice-016a, Designs 2 and 3)", () => {
   });
 
   it("is marked as its entry is: safe, or withheld with its kind of secret", () => {
+    // Act
     markedIn(CATALOG)("author", flag("--catalog-test-safe"));
     markedIn(CATALOG)("relay", flag("--catalog-test-withheld"));
+
+    // Assert
     expect(markOf(termWordSchema.parse("--catalog-test-safe"))).toBe("safe");
     expect(markOf(termWordSchema.parse("--catalog-test-withheld"))).toBe("withheld");
     expect(kindOf(termWordSchema.parse("--catalog-test-withheld"))).toBe("a relay address");
   });
 
   it("is refused when its entry isn't there, or is withheld with no kind of secret", () => {
+    // Act, Assert
     expect(() => optionIn(CATALOG, "nothing")).toThrow(
       new CatalogInvalid("the catalog has no option nothing"),
     );

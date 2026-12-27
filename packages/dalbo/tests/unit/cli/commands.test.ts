@@ -14,16 +14,22 @@ const namedInUsage = () => {
 
 describe("every command, declared once (slice-013a, Design 1)", () => {
   it("declares each command the usage names, and no other", () => {
+    // Act
     const declared = COMMANDS.map((each) => String(each.name));
+
+    // Assert
     expect(new Set(declared).size).toBe(declared.length);
     expect(declared.toSorted()).toEqual(namedInUsage().toSorted());
   });
 
   it("reads each declared command through the one parser, and no other (slice-016a, step 5)", () => {
+    // Act
     const lines = formatUsage("dalbo", ROOT.usage, { expandCommands: true }).split("\n");
     const read = lines.map(
       (line) => /^dalbo (?<name>[a-z][a-z ]*?)(?= [[(A-Z-]|$)/u.exec(line)?.groups?.name,
     );
+
+    // Assert
     expect(read.map(String).toSorted((one, other) => one.localeCompare(other))).toEqual(
       COMMANDS.map((each) => String(each.name)).toSorted((one, other) => one.localeCompare(other)),
     );

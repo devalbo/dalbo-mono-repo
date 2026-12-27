@@ -13,6 +13,7 @@ const partsIn = (...of: Parameters<typeof roadmapRowsOf>) =>
 
 describe("the roadmap's order", () => {
   it("is building, planned, no state, backlog; then the one added first", () => {
+    // Arrange
     const facts = factsOf(
       { slice: "slice-001", state: "backlog" },
       { slice: "slice-002" },
@@ -20,6 +21,8 @@ describe("the roadmap's order", () => {
       { slice: "slice-004", state: "building", added: 9 },
       { slice: "slice-005", state: "building", added: 8 },
     );
+
+    // Act, Assert
     expect(shown(roadmapRowsOf(facts, FULL))).toEqual([
       "slice-005",
       "slice-004",
@@ -30,12 +33,15 @@ describe("the roadmap's order", () => {
   });
 
   it("has two added at one time by their ids, and those never added last", () => {
+    // Arrange
     const facts = factsOf(
       { slice: "slice-012", owner: "cl-rv1", added: null },
       { slice: "slice-011", owner: "cl-rv1", added: null },
       { slice: "slice-010", added: 3 },
       { slice: "slice-009", added: 3 },
     );
+
+    // Act, Assert
     expect(shown(roadmapRowsOf(facts, FULL))).toEqual([
       "slice-009",
       "slice-010",
@@ -48,6 +54,7 @@ describe("the roadmap's order", () => {
 
 describe("the roadmap's order, by parts", () => {
   it("puts a slice where an open part of it is, at any depth, and not where an ended one or a purpose's is", () => {
+    // Arrange
     const facts = factsOf(
       { slice: "slice-001", state: "planned" },
       { slice: "slice-002" },
@@ -57,6 +64,8 @@ describe("the roadmap's order, by parts", () => {
       { slice: "slice-003.verification", parent: "slice-003", state: "building" },
       { slice: "slice-003a", parent: "slice-003", state: "dropped" },
     );
+
+    // Act, Assert
     expect(shown(roadmapRowsOf(facts, FULL))).toEqual([
       "slice-002",
       "  slice-002a",
@@ -80,6 +89,7 @@ describe("a slice's parts", () => {
   );
 
   it("are its own alone, a purpose's never counted, and said when they've all ended", () => {
+    // Act, Assert
     expect(partsIn(facts, FULL)).toEqual([
       ["slice-001", 2],
       ["slice-001a", 1],
@@ -91,15 +101,21 @@ describe("a slice's parts", () => {
   });
 
   it("are there with --all, a purpose's too, and still not counted", () => {
+    // Act
     const all = roadmapRowsOf(facts, askedOf({ all: true }));
+
+    // Assert
     expect(shown(all)).toContain("  slice-003.implementation");
     expect(shown(all)).toContain("  slice-002a");
+
+    // Act, Assert
     expect(partsIn(facts, askedOf({ all: true }))).toContainEqual(["slice-003", "none"]);
   });
 });
 
 describe("a part whose parent isn't shown", () => {
   it("is at the left: one that has ended, one a filter took out, one there's no row of", () => {
+    // Arrange
     const facts = factsOf(
       { slice: "slice-001", state: "landed-on-main" },
       { slice: "slice-001a", parent: "slice-001", owner: "cl-rv1" },
@@ -108,6 +124,8 @@ describe("a part whose parent isn't shown", () => {
       { slice: "slice-002a1", parent: "slice-002a", owner: "cl-rv1" },
       { slice: "slice-009a", parent: "slice-009", owner: "cl-rv1" },
     );
+
+    // Act, Assert
     expect(shown(roadmapRowsOf(facts, FULL))).toEqual([
       "slice-001a",
       "slice-002",
@@ -135,6 +153,7 @@ const ENDED = factsOf(
 
 describe("those that have ended", () => {
   it("come after the open with --all, in one group; one with an open part is where that part is", () => {
+    // Act, Assert
     expect(shown(roadmapRowsOf(ENDED, askedOf({ all: true })))).toStrictEqual([
       "slice-004",
       "  slice-004a",
@@ -146,11 +165,14 @@ describe("those that have ended", () => {
   });
 
   it("aren't asked of where another state is: a part of one is read by its own time", () => {
+    // Arrange
     const planned = factsOf(
       { slice: "slice-001", state: "dropped", added: 1 },
       { slice: "slice-001a", parent: "slice-001", state: "planned", added: 9 },
       { slice: "slice-002", state: "planned", added: 5 },
     );
+
+    // Act, Assert
     expect(shown(roadmapRowsOf(planned, askedOf({ state: "planned" })))).toEqual([
       "slice-002",
       "slice-001a",
@@ -158,11 +180,16 @@ describe("those that have ended", () => {
   });
 
   it("need no --all where their state is asked for, but a purpose's part does", () => {
+    // Act, Assert
     expect(shown(roadmapRowsOf(ENDED, askedOf({ state: "landed-on-main" })))).toStrictEqual([
       "slice-004",
       "slice-002",
     ]);
+
+    // Arrange
     const parts = { state: "landed-on-parent" };
+
+    // Act, Assert
     expect(roadmapRowsOf(ENDED, askedOf(parts))).toStrictEqual([]);
     expect(shown(roadmapRowsOf(ENDED, askedOf({ ...parts, all: true })))).toStrictEqual([
       "slice-004.verification",
@@ -183,12 +210,16 @@ describe("short", () => {
     roadmapAnswer(facts, askedOf({ flavor: "short", ...given }), []);
 
   it("is what's being built, and what has an owner outside the backlog, and counts the open it leaves out", () => {
+    // Act
     const { rows, moreOpen } = { rows: [], ...answer({}) };
+
+    // Assert
     expect(shown(rows)).toEqual(["slice-001a", "slice-003"]);
     expect(moreOpen).toBe(2);
   });
 
   it("counts none that has ended, and says whether a filter was given", () => {
+    // Act, Assert
     expect(answer({ state: "backlog" })).toEqual({
       is: "nothing-open",
       filtered: true,
@@ -209,6 +240,7 @@ describe("short", () => {
   });
 
   it("is of full that none is left out", () => {
+    // Act, Assert
     expect(roadmapAnswer(facts, askedOf(), [])).toMatchObject({ is: "table", moreOpen: 0 });
   });
 });

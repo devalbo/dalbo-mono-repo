@@ -70,8 +70,13 @@ const rowsIn = (page: ShownWords) =>
 
 describe("--help (slice-016a, Design 7)", () => {
   it("prints a command's page from the catalog, exits 0, needing no author", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act
     const { code, printed } = await cli(fake, "slices", "--help");
+
+    // Assert
     expect(code).toBe(0);
     expect(printed.join("\n")).toMatch(/^Usage: dalbo slices /u);
     expect(printed.join("\n")).toContain("every slice, a line each");
@@ -79,6 +84,7 @@ describe("--help (slice-016a, Design 7)", () => {
   });
 
   it("prints every string of each command's and group's entry, each whole, exiting 0 (Done when 5)", async () => {
+    // Act, Assert
     for (const { words, lines, rows } of PAGES) {
       const { code, printed } = await cli(workspace(), ...words, "--help");
       const whole = new Set(printed.join("\n").split("\n"));
@@ -96,26 +102,45 @@ describe("--help (slice-016a, Design 7)", () => {
 
 describe("--help on a group, as a run, and as a value (slice-016a, Design 7)", () => {
   it("prints a group's page, and every command's, first", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act
     const group = await cli(fake, "slice", "--help");
+
+    // Assert
     expect(group.printed.join("\n")).toContain("a slice's state, owner or note");
+
+    // Act
     const all = await cli(fake, "--help");
+
+    // Assert
     expect(all.code).toBe(0);
     expect(all.printed.join("\n")).toContain("the facts themselves");
   });
 
   it("is kept as a run of help, a withheld value withheld", async () => {
+    // Arrange
     const fake = workspace();
     const relay = wsAt("relay.example:4398");
+
+    // Act
     await cli(fake, "slices", "--relay", relay, "--author", "devalbo", "--help");
+
+    // Assert
     const [row] = await helpRuns(fake);
     expect(row).toMatchObject({ commandName: "help", commandOutcome: "done", refusalCode: null });
     expect(JSON.stringify(row)).not.toContain(relay);
   });
 
   it("is a value where an option takes one: a note of --help, not the page", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act
     const { code, printed } = await cli(fake, "slice", "set", "--note", "--help");
+
+    // Assert
     expect(code).toBe(2);
     expect(printed.join("\n")).not.toMatch(/^Usage:/u);
   });

@@ -93,11 +93,14 @@ describe(
       "prints the same from an empty cache, and from a full one",
       { tags: ["test-id:I-CACHE-1"] },
       async () => {
+        // Arrange
         const copy = await copyOfDalbo();
         const workspace = await setUpWorkspace();
         const without = await helpWithout(copy, workspace);
         const slices = await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"], OFF);
         await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
+
+        // Act, Assert
         expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
         expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
         expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
@@ -111,6 +114,7 @@ describe(
       "prints the same with every file of it damaged",
       { tags: ["test-id:I-CACHE-2"] },
       async () => {
+        // Arrange
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
         const without = await helpWithout(copy, workspace);
@@ -118,6 +122,8 @@ describe(
         const files = await filesIn(copy.cache);
         expect(files.length).toBeGreaterThan(0);
         await damage(files);
+
+        // Act, Assert
         expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
       },
     );
@@ -132,19 +138,25 @@ describe(
       "goes on without one it can't write, or can't make",
       { tags: ["test-id:I-CACHE-3"] },
       async () => {
+        // Arrange
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
         const without = await helpWithout(copy, workspace);
         await mkdir(copy.cache, { recursive: true });
         await chmod(copy.cache, 0o555);
+
+        // Act, Assert
         expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
         expect(await readdir(copy.cache)).toEqual([]);
 
+        // Arrange
         const other = await copyOfDalbo();
         await writeFile(
           join(other.cache, "..", "..", ".cache"),
           "a file, where its folder would be",
         );
+
+        // Act, Assert
         expect(await dalboAt(other.bin, workspace, ["help"])).toEqual(without);
       },
     );
@@ -159,13 +171,20 @@ describe(
       "prints the same from eight at once, the cache empty",
       { tags: ["test-id:I-CACHE-4"] },
       async () => {
+        // Arrange
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
         const without = await helpWithout(copy, workspace);
+
+        // Act
         const runs = await Promise.all(
           Array.from({ length: 8 }, () => dalboAt(copy.bin, workspace, ["help"])),
         );
+
+        // Assert
         expect(runs).toEqual(runs.map(() => without));
+
+        // Act, Assert
         expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
       },
     );
@@ -180,6 +199,7 @@ describe(
       "runs a file as edited, its length and its time the same",
       { tags: ["test-id:I-CACHE-5"] },
       async () => {
+        // Arrange
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
         await dalboAt(copy.bin, workspace, ["help"]);
@@ -190,7 +210,11 @@ describe(
         expect(now).not.toBe(was);
         await writeFile(file, now);
         await utimes(file, atime, mtime);
+
+        // Act
         const edited = await dalboAt(copy.bin, workspace, ["help"]);
+
+        // Assert
         expect(edited.stdout).toContain("a niece of work");
         expect(edited.stdout).not.toContain("a piece of work");
       },
@@ -203,20 +227,34 @@ describe(
   { timeout: PROGRAM_LIMIT_MS, tags: ["slice:031c"] },
   () => {
     it("is said with the timings, on or off", { tags: ["test-id:I-CACHE-6"] }, async () => {
+      // Arrange
       const copy = await copyOfDalbo();
       const workspace = await freshWorkspace();
       const timed = { DALBO_TIMINGS: "1" };
+
+      // Act
       const on = await dalboAt(copy.bin, workspace, ["help"], timed);
+
+      // Assert
       expect(on.stderr).toMatch(/\n {2}compile cache: on\n$/u);
+
+      // Act
       const off = await dalboAt(copy.bin, workspace, ["help"], { ...timed, ...OFF });
+
+      // Assert
       expect(off.stderr).toMatch(/\n {2}compile cache: off\n$/u);
       expect(off.stdout).toBe(on.stdout);
     });
 
     it("is kept in the package's own node_modules", { tags: ["test-id:I-CACHE-8"] }, async () => {
+      // Arrange
       const copy = await copyOfDalbo();
       const workspace = await freshWorkspace();
+
+      // Act
       await dalboAt(copy.bin, workspace, ["help"]);
+
+      // Assert
       const real = await realpath(copy.cache);
       expect(real).toBe(
         join(await realpath(join(copy.src, "..")), "node_modules", ".cache", "dalbo"),
@@ -237,12 +275,15 @@ describe(
       "%s keeps one in the same place, and says the same with it",
       { tags: ["test-id:I-CACHE-9"] },
       async ([name, code]) => {
+        // Arrange
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
         const bin = filePathSchema.parse(join(copy.bin, "..", name));
         const without = await dalboAt(bin, workspace, [], OFF);
         expect(without.code).toBe(code);
         await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
+
+        // Act, Assert
         expect(await dalboAt(bin, workspace, [])).toEqual(without);
         expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
         expect(await dalboAt(bin, workspace, [])).toEqual(without);
