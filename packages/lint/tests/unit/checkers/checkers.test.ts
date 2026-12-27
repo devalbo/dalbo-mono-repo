@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { CHECKERS, COUNT_NOTHING } from "#src/checkers/checkers.ts";
+import { CHECKERS } from "#src/checkers/checkers.ts";
 
 /** The one list of our checkers, held to what this repo's checks run (src/checkers/checkers.ts; slice-023h, Designs 6 and 14). */
 
@@ -27,7 +27,16 @@ const tasksIn = (moon: readonly ShownWords[]) =>
       })),
   );
 
-const LISTED = new Set([...CHECKERS, ...COUNT_NOTHING].map(({ task }) => String(task)));
+/** The checks that run a program of ours and count nothing: each a task's name, and why. */
+const COUNT_NOTHING = {
+  contract: "it writes what `pnpm quick` reads, and holds nothing",
+  stress: "it runs the stress cases, as a suite does, by a program that starts Vitest",
+  "tests-load": "it lists the tests, and what can't load is Vitest's to say",
+};
+const LISTED = new Set([
+  ...CHECKERS.map(({ task }) => String(task)),
+  ...Object.keys(COUNT_NOTHING),
+]);
 /** A script file, wherever it is; a tool's config is none. */
 const PROGRAM = /(?<!\.config)\.[cm]?[jt]s\b/u;
 /** The tasks that run a program of ours, and are in neither part of the list. */
@@ -44,7 +53,9 @@ describe("the list of checkers", () => {
 
     // Assert
     expect(missed).toStrictEqual([]);
-    expect(LISTED.size).toBe(new Set(CHECKERS.map(({ task }) => task)).size + COUNT_NOTHING.length);
+    expect(LISTED.size).toBe(
+      new Set(CHECKERS.map(({ task }) => task)).size + Object.keys(COUNT_NOTHING).length,
+    );
   });
 
   it("is told of one that isn't in it, however it's run", () => {

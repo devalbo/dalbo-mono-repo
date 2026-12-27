@@ -5,7 +5,7 @@ import type { DeepReadonly } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { z } from "zod";
 import { AT_NONE } from "#src/lintCounts/atNone.ts";
-import { BFG_CATEGORIES, BFG_NAMED, BFG_OFF, BFG_PLUGINS } from "#src/lintCounts/bfgBase.ts";
+import { BFG_NAMED, BFG_PLUGINS } from "#src/lintCounts/bfgBase.ts";
 import {
   DAILY_LINT_OVERRIDES,
   DAILY_LINT_RULES,
@@ -14,6 +14,7 @@ import {
 } from "#src/lintCounts/dailyLint.ts";
 import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
 import { type LintRule, lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
+import { BFG_CATEGORIES, BFG_OFF } from "./bfgLeftOut.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
