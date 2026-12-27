@@ -30,8 +30,10 @@ A find that hasn't been judged yet is seen and counted, and stops nobody.
       _Shown by:_ in the same file by hand, `Make()` failed, with a `Given` on its line one was held and one for later; and three arguments to `expect` failed.
 - [x] `pnpm counts:for-later` says what's in the bucket: how many, by which rule, in which files, and why.
       _Shown by:_ the command run here: 1,063, by the four rules, each with its why and its files; `--of` with each line.
-- [ ] Each day's and each landing's history has it, by name.
-- [ ] Nothing is in it that a list doesn't name, with devalbo's words.
+- [x] Each day's and each landing's history has it, by name.
+      _Shown by:_ `lintRatchet.ts --json`, which is what `counts:keep` keeps: `for-later/eslint/new-cap` and the other three, by package file, none needing approval.
+- [x] Nothing is in it that a list doesn't name, with devalbo's words.
+      _Shown by:_ by hand, each refused: an option widened in the list alone and in the code alone, a rule out of either, one there twice, one with no words, and the list with none.
 
 ## Design and contracts
 
@@ -105,6 +107,7 @@ Asked for: `lint-counts` before and after, once. More than 2 s added is too slow
 | Step | Commit     | Verified by | Came back                                                                                                                                                                                                                                                  |
 | ---- | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | `37802097` | cl-vk7      | `lint-counts` 10,583 held and 1,063 for later; the other static checks pass; of the unit tests 1,092 passed and one failed, which said a find without where it is in its file, mended since. The right code, then nine edits by hand, each as it should be |
+| 1, 2 | `15433db2` | cl-vk7      | `main` merged, with slice-023j. `pnpm check`: every static check passes, and every test; `lint`'s coverage is 97.6% of lines, where 100% is asked, since its new code's tests are the verification's. Fifteen more edits by hand, each as it should be     |
 
 ## What went differently from the plan, and why
 
