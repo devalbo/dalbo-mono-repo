@@ -38,7 +38,7 @@ describe("the pages, once the facts are kept", () => {
     // Assert
     expect(written).toBeNull();
     expect(said.join("\n")).toContain(
-      "kept; its pages weren't written, and the next write does them. Don't run it again (the disk is full)",
+      "kept; its pages weren't written, and the next write that has a page does them. Don't run it again (the disk is full)",
     );
   });
 });

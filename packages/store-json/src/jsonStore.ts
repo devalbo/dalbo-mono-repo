@@ -194,7 +194,10 @@ const openedOf = <S extends FactSchemas<S>>(
   const { schemas, place, ports } = given;
   const files = jsonFilesAt(place.root);
   const readAll = readingAll(ports.ops, files, schemas, ports.said);
-  const underHold = underHoldOf(readAll, () => replayedIn({ ports, files }));
+  const underHold = underHoldOf(readAll, {
+    replayed: () => replayedIn({ ports, files }),
+    stillCurrent: ports.stillCurrent,
+  });
   return { ...given, files, readAll, underHold, left: new Set() };
 };
 
@@ -267,7 +270,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     write: (facts) => plain(locking((hold) => writeHeld(facts, hold))),
     keep: (rows) => plain(locking((hold) => keepHeld(rows, hold))),
     ...asked,
-    ...readingsIn(opened, { halfWritten, locked: current }),
+    ...readingsIn(opened, { halfWritten, locked: locks.locking }),
     exclusive: (body) => then(() => locks.exclusive(body)),
     ...storePagesOf(after, files, (body) =>
       locks.holdingPages((holding) => locks.locking(() => body(holding))),

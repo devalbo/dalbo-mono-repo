@@ -11,6 +11,7 @@ import {
   readTogetherOver,
 } from "dalbo-facts";
 import type { ReadAll, StoreRead } from "#src/jsonRead.ts";
+import type { StillCurrent } from "#src/pages/sharing.ts";
 
 /** The JSON store as one reading of its logs found it, and the one reading a hold makes (slice-033c). */
 
@@ -33,27 +34,52 @@ export const lookIn = <S extends FactSchemas<S>>(schemas: S, { rows }: StoreRead
 
 /** The logs as they are while a hold lasts: read at its first need, and again after a write or an undo. */
 export interface UnderHold {
+  /** The store asked whether it's still this dalbo's: once a hold. */
+  readonly current: (hold: LockHold) => Promise<void>;
   readonly read: (hold: LockHold) => Promise<StoreRead>;
   /** What was read isn't so any more. */
   readonly drop: () => void;
 }
 
-/** `replayed` first, so a stopped write's rows are among them: missed, a number would be given twice (cl-vk7/588). */
-export const underHoldOf = (readAll: ReadAll, replayed: () => Promise<void>): UnderHold => {
-  const kept: { readonly of: LockHold; readonly read: StoreRead }[] = [];
+/**
+ * What a hold needs once: whoever asks while it's being made waits for the same one, since a command's kinds are all asked for at once
+ * (cl-rp1/744#1). One that failed is forgotten, and made again for the next to ask.
+ */
+const onceAHold = <R>(making: () => Promise<R>) => {
+  const kept = new Map<LockHold, Promise<R>>();
   return {
-    read: async (hold) => {
-      const already = kept.find(({ of }) => of === hold);
-      if (already !== undefined) return already.read;
-      await replayed();
-      const read = await readAll();
-      kept.splice(0, kept.length, { of: hold, read });
-      return read;
+    of: (hold: LockHold): Promise<R> => {
+      const already = kept.get(hold);
+      if (already !== undefined) return already;
+      const made = making();
+      kept.clear();
+      kept.set(hold, made);
+      made.catch(() => kept.get(hold) === made && kept.delete(hold));
+      return made;
     },
     drop: () => {
-      kept.length = 0;
+      kept.clear();
     },
   };
+};
+
+/** What comes before a hold's reading: a stopped write's journal replayed, and the store asked whether it's still this dalbo's. */
+interface BeforeReading {
+  readonly replayed: () => Promise<void>;
+  readonly stillCurrent: StillCurrent;
+}
+
+/** `replayed` first, so a stopped write's rows are among them: missed, a number would be given twice (cl-vk7/588). */
+export const underHoldOf = (
+  readAll: ReadAll,
+  { replayed, stillCurrent }: BeforeReading,
+): UnderHold => {
+  const reading = onceAHold(async () => {
+    await replayed();
+    return readAll();
+  });
+  const asking = onceAHold(stillCurrent);
+  return { current: asking.of, read: reading.of, drop: reading.drop };
 };
 
 /** What a store is read by: its kinds, every log now, and a hold's one reading. */
@@ -63,7 +89,7 @@ interface ReadBy<S extends FactSchemas<S>> {
   readonly underHold: UnderHold;
 }
 
-/** What only the store can say: whether a journal is there, and its lock, had with the store still current. */
+/** What only the store can say: whether a journal is there, and its lock. */
 interface Asked {
   readonly halfWritten: () => Promise<boolean>;
   readonly locked: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
@@ -76,6 +102,7 @@ export const readingsIn = <S extends FactSchemas<S>>(
 ): Readings<S> => {
   const underTheLock = <R>(body: (look: Look<S>) => Promise<R>): Promise<R> =>
     locked(async (hold) => {
+      await underHold.current(hold);
       const read = await underHold.read(hold);
       return body(lookIn(schemas, read));
     });
