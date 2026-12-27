@@ -23,6 +23,8 @@ describe("what may be staged, even inside a folder named", () => {
     ["docs/record/store/slices/slice-001/slice.log.jsonl", true],
     ["docs/record/store/journal.jsonl", false],
     ["docs/record/store/pages-stale.jsonl", false],
+    ["docs/record/store/pages-to-write/0123.json", false],
+    ["docs/record/store/pages-to-write/0123.json.writing", false],
     ["docs/record/store/journal.jsonl.writing", false],
     ["docs/record/store/pages-stale.jsonl.writing", false],
     ["docs/record/store/days/2026-12-22.log.jsonl.writing", false],

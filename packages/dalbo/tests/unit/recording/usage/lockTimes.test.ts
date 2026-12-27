@@ -58,7 +58,7 @@ describe("a run's lock times, gathered", () => {
 describe("the names a run's measures have", () => {
   it("are dalbo's own, taken whatever a repo's list says", () => {
     const names = Object.values(LOCK_MEASURES).flatMap((each) => Object.values(each));
-    expect(names).toHaveLength(6);
+    expect(names).toHaveLength(9);
     expect(names.map((name) => isKnown(name, [], "measures"))).toEqual(names.map(() => true));
     expect(isKnown("folder-lock-waited", [], "labels")).toBe(false);
     expect(isKnown("slices-list", [], "measures")).toBe(false);

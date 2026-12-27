@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { STORE_FILES, storeFolderSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { nodeLock } from "../../src/nodeLock.ts";
+import { nodeLock, nodePagesLock } from "#src/nodeLock.ts";
 
 /** The store folder's lock, one try at a time; the wait for it is `holdLock`'s, tested where that is. */
 
@@ -18,6 +18,22 @@ describe("the store folder's lock, on Node", () => {
     const again = await nodeLock.tryTake(folder);
     expect(again).not.toBeNull();
     await again?.();
+  });
+
+  it("isn't the pages' lock, which is had whether or not it is (slice-033c, Design 13a)", async () => {
+    // Arrange
+    const folder = folderOf(tempFolder("dalbo-lock-"));
+    const letGo = await nodeLock.tryTake(folder);
+
+    // Act
+    const pages = await nodePagesLock.tryTake(folder);
+    const second = await nodePagesLock.tryTake(folder);
+
+    // Assert
+    expect(pages).not.toBeNull();
+    expect(second).toBeNull();
+    await pages?.();
+    await letGo?.();
   });
 
   it("leaves an empty file, and nothing beside it", async () => {

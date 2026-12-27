@@ -173,9 +173,12 @@ From the repo's root: `pnpm dalbo <command>`.
   **Beside `store/`, its pages** (slice-003a3, Design 7): `slices.md`, every slice by its parent with its state and
   owner, and `slices/<slice>/slice.md`, a slice's name, parent, state, owner, start and plan, then every fact about
   it, newest last, a purpose subslice's under a heading of its own on its slice's page. Each is rendered from the
-  logs by every write whose facts it shows, after the facts, under the same lock, and says never to edit it by hand.
-  A page that can't be written is said, the facts kept, and named in `store/pages-stale.jsonl` until a write writes
-  it. Headings and lists, never tables, so the formatter leaves a page as dalbo writes it.
+  logs by every write whose facts it shows, and says never to edit it by hand. **They're written once the store is let
+  go** (slice-033c), under a lock of their own, `dalbo-pages.lock`, by one dalbo at a time: a write leaves its rows' ids
+  in a file under `store/pages-to-write/`, and whoever has the pages' lock writes the pages of every file there. A
+  command ends once its pages are there. Where that lock can't be had within the wait, it says so, its facts kept, and
+  the next write does them. A page that can't be written is said, and named in `store/pages-stale.jsonl` until a write
+  writes it. Headings and lists, never tables, so the formatter leaves a page as dalbo writes it.
 
   **The sliks' pages** (slice-012c, Design 2), in each writer's box under `sliks/messages/by-<agent>/`: a message's
   `msg-<N>.md`, its header line and text, then each agent it's to, seen when, its response and what answered it; an
@@ -313,7 +316,7 @@ From the repo's root: `pnpm dalbo <command>`.
   dalbos held off while its files are staged: the logs, the pages, and `by-hand.md`, always; any other document
   only by its path, a file or a folder. It renders what's stale first (`dalbo: pages rendered again: <N>`), stages
   under the lock, and commits once it's let go (`dalbo: committed <hash> on records, files <N>: <line>`). The
-  journal, `pages-stale.jsonl` and a half-written `.writing` file are never staged, and a page kept by hand only
+  journal, `pages-stale.jsonl`, `pages-to-write/` and a half-written `.writing` file are never staged, and a page kept by hand only
   when it's named itself. Refused, nothing committed: `NOT_ON_RECORDS`, `CHECKPOINT_MERGING`, `CHECKPOINT_STAGED`,
   `PATH_NOT_CHANGED`, `CHECKPOINT_NOTHING`, `CHECKPOINT_CHANGED`, `GIT_BUSY`, `COMMIT_REFUSED` with the hook's
   words, and `JSON_STORE_REQUIRED`.
@@ -602,7 +605,7 @@ From the repo's root: `pnpm dalbo <command>`.
   and then the store, a line a command, its runs, done, refused and failed, its median and longest time;
   by `--command`, `--agent`, `--since` (an ISO date, or a time in UTC). With `--block <id>`, a
   block's last run, a line each, passed, failed or not run. With `--locks` (slice-033a), what each
-  command waited for the folder's lock and SQLite's and how long it held them, a line a command and
+  command waited for the folder's lock, SQLite's and the pages', and how long it held them, a line a command and
   lock: its runs, those refused, the median and longest wait and hold.
 - **`dalbo cmd <id> -- <line>…`** (slice-013a, Designs 6, 11, 12, 19, 20): a block given to the
   maintainer, run a line at a time, stopping at the first that fails. Each line is `dalbo …` or
@@ -631,10 +634,15 @@ From the repo's root: `pnpm dalbo <command>`.
   pair or the trio parity's order holds instead, and Evolu takes none (`Facts.openEvolu`). A list never answers from
   Evolu's cache, and looks each time for the authors with a database there (`packages/store-evolu/src/otherAuthors.ts`), so
   what another command wrote while the store is open is read.
-- **A gap between the stores is looked for twice** (slice-033): a read takes no lock, so it can list one store before
-  another command's write and the next after it. When the stores differ, the list is made once more under `exclusive`, and
-  `STORE_PARITY` is said only for a gap still there; a list that finds none takes no lock, and one inside a command's
-  own `exclusive` looks once (`src/facts/parity/looks.ts`).
+- **A command reads first, and holds the store only to write** (slice-033c): `readThenWrite` reads the kinds it names with
+  no lock, all of one moment, and it works out what it can and prints; then, under the lock, it's given what's been added
+  since, decides again by both, and writes. `readOnly` is for one that never writes. A command has no `exclusive` and no
+  `write` of its own (`src/commands/signed/`), so nothing slow comes back under the lock.
+- **A gap between the stores is looked for twice** (slices 033, 033c): a read takes no lock, so it can list one store
+  before another command's write and the next after it. A gap is looked at again by its rows' ids alone, first with no
+  lock and then under it, and `STORE_PARITY` is said only for one still there; a row no store has any more was a write
+  undone, and is no gap (`src/facts/parity/shortReads.ts`). A list by itself, for a command that only reads, is made
+  again whole under the lock (`looks.ts`).
 - **A lock held past its wait is `STORE_LOCKED`, said in one place** (slice-033): the store folder's or SQLite's, met at
   the look, the open, a list, a write or a migration's step, it's thrown as `StoreLocked` and refused by `runRecorded`
   for every command, exit 2; no command catches it. It doesn't say nothing was written: a command that wrote and then
