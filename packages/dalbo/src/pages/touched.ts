@@ -120,7 +120,11 @@ export const PAGES_OF: { readonly [T in FactType<DalboFacts>]: Touches } = {
 const TOUCHES: ReadonlyMap<unknown, Touches> = new Map(Object.entries(PAGES_OF));
 
 /** Whether a row's of a kind that touches any page. */
-export const mayTouchPages = ({ type }: PageRow) => (TOUCHES.get(type) ?? none) !== none;
+export const mayTouchPages = ({ type }: PageRow): boolean => (TOUCHES.get(type) ?? none) !== none;
+
+/** Whether a row's of a kind on a slik's page, which `messagePages` turns off. */
+export const mayTouchSliks = (row: PageRow): boolean =>
+  mayTouchPages(row) && TOUCHES.get(row.type) !== slicePages;
 
 /** The pages a write's rows touch, each once, `slices.md` last, as it lists every slice. */
 export const pagesTouchedBy = (

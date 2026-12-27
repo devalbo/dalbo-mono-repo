@@ -108,14 +108,15 @@ describe("a hold", () => {
     const { store, timesRead } = await counting();
 
     // Act
-    await store.exclusive(async () => {
+    const times = await store.exclusive(async () => {
       await store.addedSince("sliceAdded", new Set());
       await store.addedSince("sliceStateSet", new Set());
       await store.write([stateSetFact()]);
+      return timesRead();
     });
 
     // Assert
-    expect(timesRead()).toBe(1);
+    expect(times).toBe(1);
   });
 
   it("reads them again once it has written, so its own rows are among what's added", async () => {
@@ -123,14 +124,15 @@ describe("a hold", () => {
     const { store, timesRead } = await counting();
 
     // Act
-    const added = await store.exclusive(async () => {
+    const { added, times } = await store.exclusive(async () => {
       await store.write([stateSetFact()]);
-      return store.addedSince("sliceStateSet", new Set());
+      const since = await store.addedSince("sliceStateSet", new Set());
+      return { added: since, times: timesRead() };
     });
 
     // Assert
     expect(added.rows).toHaveLength(1);
-    expect(timesRead()).toBe(2);
+    expect(times).toBe(2);
   });
 });
 

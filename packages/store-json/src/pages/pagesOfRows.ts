@@ -37,6 +37,8 @@ export interface PagesRead {
 export interface PagesOfRows {
   /** Whether a row is of a kind that's on any page: a run's is on none, so a write of those alone leaves no page to write. */
   readonly mayTouch: (row: PageRow) => boolean;
+  /** Whether a row is of a kind that's on a page `messagePages` turns off: said by the row alone, so it costs nothing to ask. */
+  readonly mayTouchFlagged: (row: PageRow) => boolean;
   /** The pages `rows` touch, `held` every row the store has, to name by. */
   readonly touched: (rows: readonly PageRow[], held: readonly PageRow[]) => readonly PagePath[];
   /** The rows read once, for as many pages as are asked for: a write calls it once, however many it touches. */

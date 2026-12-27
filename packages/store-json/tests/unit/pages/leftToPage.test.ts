@@ -16,7 +16,7 @@ import { pagePortsOver } from "../../helpers/madeUp.ts";
 /** slice-033c, Design 13a: the files a write leaves, and who sees to them. */
 
 const FILES = jsonFilesAt(JSON_ROOT);
-const [A, B] = [factIdSchema.parse("a".repeat(64)), factIdSchema.parse("b".repeat(64))];
+const [A, B] = [factIdSchema.parse("a".repeat(22)), factIdSchema.parse("b".repeat(22))];
 
 /** The ports a write's pages go through, `before` run as the pages' lock is had. */
 const portsOver = (ops: MemoryFileOps["ops"], before: () => Promise<void>): PagesAfterPorts => ({

@@ -1,6 +1,7 @@
 import type { PageFlags, PagesOfRows } from "../src/pages/pagesOfRows.ts";
 import type { Message } from "@optique/core/message";
 import {
+  type AlarmClock,
   FACTS,
   type DalboFacts,
   type LockHold,
@@ -34,6 +35,8 @@ export interface OpenOptions {
   readonly at?: JsonPlace;
   /** Whether its store is still current: passes, unless a test says otherwise. */
   readonly stillCurrent?: StillCurrent;
+  /** What its waits go by: a clock of its own, unless given. */
+  readonly clock?: AlarmClock;
 }
 
 type Refused = Parameters<NonNullable<Parameters<typeof memoryFileOps>[1]>["has"]>[0];
@@ -91,6 +94,7 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
         held = null,
         at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER },
         stillCurrent = STILL_CURRENT,
+        clock = steppedClock(),
       } = {},
     ) => {
       last = memoryFileOps(files, refusing);
@@ -99,7 +103,7 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
         ops: last.ops,
         lock: lock.port,
         pagesLock: pagesLock.port,
-        timing: timedBy(steppedClock()),
+        timing: timedBy(clock),
         lockWait: TEN_SECONDS,
         said: say,
         featureFlags: given.flags(last.ops, at, say),

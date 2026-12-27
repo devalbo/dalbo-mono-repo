@@ -170,7 +170,7 @@ describe("SQLite's COMMIT failing at a write's end (slice-003a1, V10, B5, V21)",
     // Assert
     expect(result.success ? null : plainError(result.error)).toStrictEqual({
       code: "STORE_WRITE_FAILED",
-      message: "sqlite didn't take them (disk full)\nthey weren't written: run it again",
+      message: "evolu didn't take them (disk full)\nthey weren't written: run it again",
     });
     expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
   });

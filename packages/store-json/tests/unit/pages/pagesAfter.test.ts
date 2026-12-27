@@ -1,8 +1,16 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { formatMessage, type Message } from "@optique/core/message";
-import { agentSchema, factIdSchema, type LockHold, STORE_FILES, whyOf } from "dalbo-facts";
-import { factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import { setImmediate as nextTurn } from "node:timers/promises";
+import {
+  type AlarmClock,
+  agentSchema,
+  factIdSchema,
+  type LockHold,
+  STORE_FILES,
+  whyOf,
+} from "dalbo-facts";
+import { factOf, sliceAddedFact, stateSetFact, steppedClock } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import {
   JSON_ROOT,
@@ -68,6 +76,24 @@ const counting = () => {
   return { storage, made };
 };
 
+/** A clock whose every wait lets whoever has the lock go on, as a real one's does. */
+const lettingOthersGo = (): AlarmClock => {
+  const clock = steppedClock();
+  return {
+    ...clock,
+    sleep: async (ms) => {
+      await nextTurn();
+      await clock.sleep(ms);
+    },
+  };
+};
+
+/** Turn by turn, till so many writes have left their pages to be written: a real wait would outrun the clock above. */
+const leftBy = async (storage: JsonStorage, writes: Holders): Promise<void> => {
+  await nextTurn();
+  if (leftIn(storage).length < writes) await leftBy(storage, writes);
+};
+
 describe("a write's pages (slice-033c, Design 13a)", () => {
   it("are made with the store let go and the pages' lock had, and nothing is left", async () => {
     // Arrange
@@ -116,21 +142,28 @@ describe("a write's pages (slice-033c, Design 13a)", () => {
     expect([...storage.files.keys()].filter((path) => path.startsWith(LEFT))).toStrictEqual([]);
   });
 
-  it("aren't worked out ten times by ten at once, and each is right at the end", async () => {
+  it("are worked out once for ten that wrote while another had the pages' lock, and each is right at the end", async () => {
     // Arrange
     const { storage, made } = counting();
     const numbers = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] as const;
-    const stores = await Promise.all(numbers.map(() => storage.open(AUTHOR)));
+    const stores = await Promise.all(
+      numbers.map(() => storage.open(AUTHOR, { clock: lettingOthersGo() })),
+    );
+
+    const held = await storage.pagesLock.port.tryTake(LOCK_FOLDER);
 
     // Act
-    await Promise.all(
+    const writes = Promise.all(
       stores.map((store, before) =>
         store.write([sliceAddedFact({ sliceId: `slice-10${String(before)}` })]),
       ),
     );
+    await leftBy(storage, numbers.length);
+    await held?.();
+    await writes;
 
     // Assert
-    expect(made.length).toBeLessThan(numbers.length);
+    expect(made).toHaveLength(1);
     expect(leftIn(storage)).toStrictEqual([]);
     expect(storage.files.has(at(slicePage("slice-109")))).toBe(true);
     await pagesRight(storage);
@@ -186,6 +219,27 @@ describe("a write whose pages are stopped, its facts kept", () => {
     expect(words).toBe(
       "dalbo: kept; its pages weren't written, and the next write does them. Don't run it again (moved on)",
     );
+  });
+});
+
+describe("a write whose flags can't be read", () => {
+  it("is refused with nothing kept where its page is one they turn off, and not where it isn't", async () => {
+    // Arrange
+    const storage = jsonStorageOf({
+      ...madeUp(),
+      flags: () => () => Promise.reject(new Error("not a config")),
+    });
+    const store = await storage.open(AUTHOR);
+
+    // Act
+    const refused = store.write([factOf("slikWritten")]);
+    await expect(refused).rejects.toThrow("not a config");
+    const nothing = storage.files.size;
+    const taken = await store.write([ONE]);
+
+    // Assert
+    expect([nothing, taken.written]).toStrictEqual([0, 1]);
+    expect(storage.files.has(at(SLICE_001))).toBe(true);
   });
 });
 
@@ -291,7 +345,7 @@ describe("what's been left", () => {
     // Arrange
     const storage = jsonStorage();
     const store = await storage.open(AUTHOR);
-    const id = factIdSchema.parse("0".repeat(64));
+    const id = factIdSchema.parse("0".repeat(22));
     storage.files.set(SOME_LEFT, JSON.stringify({ rows: [id] }));
 
     // Act

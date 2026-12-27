@@ -152,7 +152,7 @@ const keptIn = async <S extends FactSchemas<S>>(
   opened: Opened<S>,
   { rows, given, hold }: ToKeep<S>,
 ): Promise<JsonWritten> => {
-  const { ops, pages } = opened.ports;
+  const { ops, pages, featureFlags } = opened.ports;
   const read = await opened.underHold.read(hold);
   // Used once: what's appended now, or left by a failure, isn't in it.
   opened.underHold.drop();
@@ -161,6 +161,8 @@ const keptIn = async <S extends FactSchemas<S>>(
     ({ id }, at) => !holding.has(id) && rows.findIndex((row) => row.id === id) === at,
   );
   const lines = fresh.map(({ id, author, fact }) => ({ ...fact, id, author }));
+  // Read before the facts are, so a config that can't be read refuses the write, and none of it is kept.
+  if (lines.some((line) => pages.mayTouchFlagged(line))) await featureFlags();
   const paged = lines.filter((line) => pages.mayTouch(line)).map(({ id }) => id);
   if (paged.length > 0) {
     const file = await leave(ops, opened.files, paged);
