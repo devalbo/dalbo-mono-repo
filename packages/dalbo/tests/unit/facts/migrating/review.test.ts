@@ -4,7 +4,6 @@ import {
   versionOneIdOf,
   blobSchema,
   timestampSchema,
-  type Agent,
   agentSchema,
   repoSchema,
   type FactTypeName,
@@ -35,10 +34,10 @@ const HASH = reviewHashSchema.parse("0123456789ab");
 
 const stored = async <
   F extends { readonly type: FactTypeName | "slice" | "sliceUpdate" | "sliceStarted" },
->(
-  { type, ...fields }: F,
-  author: Agent = BUILDER,
-) => ({ ...fields, id: await versionOneIdOf({ type, ...fields }), author });
+>({
+  type,
+  ...fields
+}: F) => ({ ...fields, id: await versionOneIdOf({ type, ...fields }), author: BUILDER });
 
 const decoded = (bytes: Uint8Array | undefined) => new TextDecoder().decode(bytes);
 
@@ -70,7 +69,7 @@ describe("old.zip's files: two rows at one time", () => {
       .split("\r\n")
       .slice(1, 3)
       .map((line) => line.split(",")[0]);
-    expect(ids).toEqual([one.id, other.id].toSorted((a, b) => (a < b ? -1 : 1)));
+    expect(ids).toEqual([one.id, other.id].toSorted());
   });
 });
 
@@ -90,7 +89,7 @@ describe("steps.json", () => {
 });
 
 /** Two slices: one added, its state set with a note read, its owner with one not, and a start. */
-const OLD = async (): Promise<OldRows> => ({
+const oldRows = async (): Promise<OldRows> => ({
   slice: [await stored(v1SliceFact())],
   sliceUpdate: [
     await stored(v1SliceUpdateFact({ owner: null, note: "picked up | by\ncl-vk7" })),
@@ -99,16 +98,22 @@ const OLD = async (): Promise<OldRows> => ({
   sliceStarted: [await stored(v1SliceStartedFact())],
 });
 
+/** What the first run's classifier makes of `old`. */
+const madeOf = async (old: OldRows) => {
+  const classified = await classify(old, {
+    repo: { id: REPO_ID, name: repoSchema.parse("dalbo-mono-repo") },
+    labelsBlob: blobSchema.parse("0123456789abcdef0123456789abcdef01234567"),
+    by: agentSchema.parse("devalbo"),
+    at: AT,
+  });
+  if (classified.is !== "classified") throw new Error("refused");
+  return classified;
+};
+
 describe("review.md", () => {
   it("names each old row beside its new ones, the notes read and not, and how to go on", async () => {
-    const old = await OLD();
-    const classified = await classify(old, {
-      repo: { id: REPO_ID, name: repoSchema.parse("dalbo-mono-repo") },
-      labelsBlob: blobSchema.parse("0123456789abcdef0123456789abcdef01234567"),
-      by: agentSchema.parse("devalbo"),
-      at: AT,
-    });
-    if (classified.is !== "classified") throw new Error("refused");
+    const old = await oldRows();
+    const classified = await madeOf(old);
     const text = reviewText(old, classified, {
       at: AT,
       repo: "dalbo-mono-repo",
@@ -119,17 +124,14 @@ describe("review.md", () => {
     const [state, owner] = old.sliceUpdate;
     const label = classified.rows.find((kept) => kept.fact.type === "rowLabelled");
     expect(text.split(AT)).toHaveLength(2);
-    expect(text).toContain(
+    const said = [
       `| slice-001 | slice ${String(old.slice[0]?.id)} | sliceAdded ${String(old.slice[0]?.id)} |`,
-    );
-    expect(text).toContain(
       `| slice-001 | sliceUpdate ${String(state?.id)} | sliceStateSet ${String(state?.id)}<br>rowLabelled ${String(label?.id)} |`,
-    );
-    expect(text).toContain(`| ${String(state?.id)} | picked up \\| by<br>cl-vk7 | picked-up |`);
-    expect(text).toContain(`| ${String(owner?.id)} | devalbo's own |`);
-    expect(text).toContain(
+      `| ${String(state?.id)} | picked up \\| by<br>cl-vk7 | picked-up |`,
+      `| ${String(owner?.id)} | devalbo's own |`,
       "Made at 2026-12-14T09:00:00.000Z, of dalbo-mono-repo: 4 rows of version 1 into 5.",
-    );
+    ];
+    expect(said.filter((words) => !text.includes(words))).toStrictEqual([]);
     expect(text.trimEnd().split("\n").slice(-2)).toEqual([
       "    DALBO_STORE=sqlite pnpm dalbo facts migrate --reviewed 0123456789ab --author devalbo",
       "    DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed 0123456789ab --author devalbo",
@@ -139,9 +141,8 @@ describe("review.md", () => {
 
 describe("review.md, given rows its classification doesn't name", () => {
   it("says what it can't find plainly, rather than failing", async () => {
-    const old = await OLD();
-    const slice = old.slice[0];
-    if (slice === undefined) throw new Error("no slice");
+    const slice = await stored(v1SliceFact());
+    const old = { ...(await oldRows()), slice: [slice] };
     const text = reviewText(
       old,
       { is: "classified", rows: [], from: new Map([[slice.id, [slice.id]]]), notRead: [slice.id] },

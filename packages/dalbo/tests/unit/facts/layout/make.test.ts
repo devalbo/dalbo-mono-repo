@@ -1,13 +1,12 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
 import {
   agentSchema,
-  type StoreFolder,
   JSONL_FS,
   STORE_FILES,
   storeFolderSchema,
@@ -20,7 +19,7 @@ import { factsGiven } from "../../../../shared-test/opening.ts";
 import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
-import { jsonRootSchema } from "dalbo-store-json";
+import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
 import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
@@ -31,15 +30,21 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());
 
-let place: ReturnType<typeof scratchFolder>;
-let folder: StoreFolder;
-beforeEach(() => {
-  place = scratchFolder();
-  folder = storeFolderSchema.parse(join(place.folder, "made"));
-});
+/** A store folder of a test's own, not made yet. */
+const storeFolder = () => storeFolderSchema.parse(join(scratchFolder().folder, "made"));
+
+/** The JSON store's config, at `root`. */
+const jsonConfigAt = (root: JsonRoot) => {
+  const config = configOf(JSONL_FS);
+  const stores = config.stores.map((entry) =>
+    entry.type === JSONL_FS ? { ...entry, config: { root } } : entry,
+  );
+  return storeConfigSchema.parse({ ...config, stores });
+};
 
 describe("a store made whole (choice 3)", () => {
   it("makes SQLite's file at this dalbo's newest, and closes it, leaving no -wal", async () => {
+    const folder = storeFolder();
     await facts.make(folder, "sqlite", AUTHOR);
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
     expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
@@ -47,6 +52,7 @@ describe("a store made whole (choice 3)", () => {
   });
 
   it("makes the author's Evolu database, its tables made by a list", async () => {
+    const folder = storeFolder();
     await facts.make(folder, "evolu", AUTHOR);
     expect(
       await facts.authorsIn(judgedStoreOf(folder, { is: "current" }, configOf("parity"))),
@@ -57,6 +63,7 @@ describe("a store made whole (choice 3)", () => {
 
 describe("the config written (choice 10)", () => {
   it("is two spaces, the schema's order, a line end last, renamed over the old", async () => {
+    const folder = storeFolder();
     await facts.writeConfig(folder, configOf("sqlite"));
     await facts.writeConfig(folder, configOf("parity"));
     const text = readFileSync(join(folder, STORE_FILES.config), "utf8");
@@ -73,6 +80,7 @@ describe("the config written (choice 10)", () => {
 
 describe("the lock through the facts (choice 2)", () => {
   it("is held, giving what its body gave, and is `StoreLocked` while another process keeps it", async () => {
+    const folder = storeFolder();
     expect(await facts.holdingLock(folder, () => Promise.resolve(7))).toBe(7);
     const short = factsOver(factsGiven({ lockWait: waitOf(50) }));
     const other = await lockHolder(folder);
@@ -88,6 +96,7 @@ describe("the lock through the facts (choice 2)", () => {
   });
 
   it("throws what isn't another's hold", async () => {
+    const folder = storeFolder();
     await facts.holdingLock(folder, () => Promise.resolve(null));
     writeFileSync(join(folder, STORE_FILES.lock), "x".repeat(200));
     await expect(facts.holdingLock(folder, () => Promise.resolve(null))).rejects.toThrow(
@@ -98,6 +107,7 @@ describe("the lock through the facts (choice 2)", () => {
 
 describe("the wait, given to what else waits for the store (slice-033, Design 1)", () => {
   it("is the backup's and the bring-up's, SQLite held past it, and nothing is left whole", async () => {
+    const folder = storeFolder();
     await facts.make(folder, "sqlite", AUTHOR);
     const short = factsOver(factsGiven({ lockWait: waitOf(20) }));
     using holder = new DatabaseSync(sqliteIn(folder));
@@ -116,6 +126,7 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
 
 describe("a lost SQLite file filled apart (choice 9)", () => {
   it("deletes one a stopped copy left, makes it current, and puts it in place once done", async () => {
+    const folder = storeFolder();
     const left = join(folder, STORE_FILES.filling);
     mkdirSync(left, { recursive: true });
     writeFileSync(join(left, STORE_FILES.sqlite), "part of a store");
@@ -132,13 +143,9 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
 
 describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
   it("makes it under the root the judged config names, there from then on, and again changes nothing", async () => {
+    const folder = storeFolder();
     const root = jsonRootSchema.parse(join(folder, "records"));
-    const [entry] = configOf(JSONL_FS).stores;
-    if (entry?.type !== JSONL_FS) throw new Error("a config of the JSON store has its entry");
-    const config = storeConfigSchema.parse({
-      ...configOf(JSONL_FS),
-      stores: [{ ...entry, config: { root } }],
-    });
+    const config = jsonConfigAt(root);
     await facts.writeConfig(folder, config);
     expect((await facts.look(folder))[JSONL_FS]).toBe("absent");
     expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: true });
@@ -148,6 +155,7 @@ describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
   });
 
   it("is refused where no config names a root", async () => {
+    const folder = storeFolder();
     await expect(facts.makeJson(madeStoreOf(folder, null))).rejects.toThrow(
       "only at a root a config names",
     );

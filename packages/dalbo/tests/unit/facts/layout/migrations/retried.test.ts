@@ -1,0 +1,127 @@
+import { type StoreFolder, StoreLocked, storeFolderSchema } from "dalbo-facts";
+import { scratchFolder, steppedClock, timedBy, toldBy, waitOf } from "dalbo-facts/shared-test";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+import { describe, expect, it, vi } from "vitest";
+import { retried } from "#src/facts/layout/migrations.ts";
+import { VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+
+/** A read of a store's migrations tried again while it's busy, and for how long (F2; slice-033a). */
+
+const FOUR = VERSION_1.slice(0, 4);
+
+/** Thrown where something not an Error is, which some libraries throw. */
+class NotAnError {
+  toString() {
+    return "not an error";
+  }
+}
+
+/** SQLite's codes these tests throw: busy, locked, read-only, malformed, can't open, and the longer ones of some. */
+type Errcode = 5 | 6 | 8 | 11 | 14 | 261 | 264 | 266 | 517;
+
+const sqliteError = (errcode: Errcode, message: Error["message"]): Error =>
+  Object.assign(new Error(message), { errcode });
+
+const FOLDER: StoreFolder = storeFolderSchema.parse("/stores/a");
+
+/** The file a stubbed read is of. */
+const HELD = sqliteIn(FOLDER);
+
+/** Throws `error`, an Error or not: by a signal, which throws whatever it was given. */
+const throwing = (error: Error | NotAnError) => () => {
+  AbortSignal.abort(error).throwIfAborted();
+  return FOUR;
+};
+
+type Read = Parameters<typeof retried>[1];
+
+describe("what's tried again, and for how long (F2)", () => {
+  it("tries SQLite's busy, locked, read-only and can't-open again, and a read the files moved under", async () => {
+    // 261 is busy while the -wal is recovered, 517 busy on a snapshot: busy's extended codes; 264
+    // read-only needing a recovery, as a reader with readonly_shm is given
+    const codes: readonly Errcode[] = [5, 6, 8, 14, 261, 264, 517];
+    for (const errcode of codes) {
+      const once = vi
+        .fn<Read>(() => FOUR)
+        .mockImplementationOnce(throwing(sqliteError(errcode, "for a moment")))
+        .mockReturnValueOnce(null);
+      const ended = await retried(HELD, once, waitOf(1000), timedBy(steppedClock()));
+      expect(ended).toStrictEqual({ migrations: FOUR });
+      expect(once).toHaveBeenCalledTimes(3);
+    }
+  });
+
+  it("says it waited, and for what, once the wait is out", async () => {
+    const cantOpen = throwing(sqliteError(14, "unable to open database file"));
+    const clock = steppedClock();
+    const shut = await retried(HELD, cantOpen, waitOf(20), timedBy(clock));
+    expect(shut).toStrictEqual({
+      unreadable: "unable to open database file, still after 20 ms",
+    });
+    expect(clock.slept).toStrictEqual(Array.from({ length: 10 }, () => 2));
+    const moving = await retried(HELD, () => null, waitOf(20), timedBy(steppedClock()));
+    expect(moving).toStrictEqual({
+      unreadable: "the files kept changing while they were read, still after 20 ms",
+    });
+  });
+
+  it("says SQLite's lock was held, never that the file can't be read, once the wait is out (slice-033)", async () => {
+    const codes: readonly Errcode[] = [5, 261];
+    for (const errcode of codes) {
+      const busy = throwing(sqliteError(errcode, "database is locked"));
+      const refusal = new StoreLocked(FOLDER, waitOf(20).ms(), "sqlite");
+      const ending = retried(HELD, busy, waitOf(20), timedBy(steppedClock()));
+      await expect(ending).rejects.toThrow(refusal);
+    }
+  });
+});
+
+describe("what isn't tried again (F2)", () => {
+  it("is unreadable at once, an error without SQLite's code too", async () => {
+    const once = vi.fn<Read>(throwing(sqliteError(11, "database disk image is malformed")));
+    const malformed = await retried(HELD, once, waitOf(1000), timedBy(steppedClock()));
+    expect(malformed).toStrictEqual({ unreadable: "database disk image is malformed" });
+    expect(once).toHaveBeenCalledTimes(1);
+    const wordless = Object.assign(new Error("none"), { message: "" });
+    for (const { error, unreadable } of [
+      { error: sqliteError(266, "disk I/O error"), unreadable: "disk I/O error" },
+      { error: new Error("no code"), unreadable: "no code" },
+      { error: new NotAnError(), unreadable: "not an error" },
+      { error: wordless, unreadable: "no words given" },
+    ]) {
+      const ended = await retried(HELD, throwing(error), waitOf(1000), timedBy(steppedClock()));
+      expect(ended).toStrictEqual({ unreadable });
+    }
+  });
+});
+
+const WAITED = { what: "waited", lock: "sqlite", ms: 5 };
+const REFUSED = { what: "refused", lock: "sqlite", ms: null };
+
+/** A look busy at its first `tries`, on a clock moved by its own waits: how it ends, and what's told of it. */
+const looking = (tries: Parameters<typeof waitOf>[0], waitMs: Parameters<typeof waitOf>[0]) => {
+  const { timing, told } = toldBy(steppedClock());
+  const once = vi.fn<Read>(() => []);
+  for (const busy of Array.from({ length: tries }, () => sqliteError(5, "database is locked")))
+    once.mockImplementationOnce(throwing(busy));
+  const file = sqliteIn(scratchFolder().folder);
+  return { ending: retried(file, once, waitOf(waitMs), timing), told };
+};
+
+describe("a look at the migrations, told once as it ends", () => {
+  it("nothing when no try was busy; its whole wait when some were", async () => {
+    const quick = looking(0, 100);
+    await quick.ending;
+    expect(quick.told).toStrictEqual([]);
+    const { ending, told } = looking(3, 100);
+    const ended = await ending;
+    expect(ended).toStrictEqual({ migrations: [] });
+    expect(told).toStrictEqual([{ ...WAITED, ms: 6 }]);
+  });
+
+  it("its wait, then the refusal, busy past it", async () => {
+    const { ending, told } = looking(99, 10);
+    await expect(ending).rejects.toThrow(StoreLocked);
+    expect(told).toStrictEqual([{ ...WAITED, ms: 10 }, REFUSED]);
+  });
+});

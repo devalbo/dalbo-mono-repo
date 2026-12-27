@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { evoluFolderSchema } from "dalbo-store-evolu";
 import { relayAddressSchema, agentSchema, STORE_FILES, TEN_SECONDS } from "dalbo-facts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
+import type { OldRows } from "#src/facts/migrating/classify.ts";
 import { readOldEvolu, readOldSqlite } from "../../../../src/facts/migrating/readOld.ts";
 import { v1SqliteOf } from "../../../../src/facts/v1/stores.ts";
 import { snapshotOf } from "../../../helpers/rebuilt.ts";
@@ -16,10 +17,10 @@ import { tempFolder } from "dalbo-vitest-preset";
 /** A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of it. */
 
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
-const storeFolder = (): Promise<string> => Promise.resolve(tempFolder("dalbo-v1-read-"));
+const storeFolder = () => tempFolder("dalbo-v1-read-");
 
 /** Each row's slice, by author, as a test compares them. */
-const slicesOf = (rows: readonly { readonly slice: string; readonly author: string | null }[]) =>
+const slicesOf = (rows: readonly Pick<OldRows["slice"][number], "slice" | "author">[]) =>
   rows.map(({ slice, author }) => `${slice} ${String(author)}`).toSorted();
 
 const FACTS = [
@@ -29,7 +30,7 @@ const FACTS = [
 
 describe("a version-1 SQLite store read for its rebuild", () => {
   it("reads SQLite's rows, each with its id and author, its files as they were", async () => {
-    const store = await storeFolder();
+    const store = storeFolder();
     await makeVersionOne(store, "sqlite", NO_RELAY, undefined, FACTS);
     const before = await snapshotOf(store);
     const old = await readOldSqlite(
@@ -44,7 +45,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
   });
 
   it("reads what's in SQLite's -wal too, a writer still holding it open", async () => {
-    const store = await storeFolder();
+    const store = storeFolder();
     await makeVersionOne(store, "sqlite", NO_RELAY, undefined, VERSION_1_FACTS);
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
     const writer = openSqliteStore(
@@ -64,7 +65,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
   });
 
   it("reads a table SQLite hasn't got, behind version 1's last migration, as no rows", async () => {
-    const store = await storeFolder();
+    const store = storeFolder();
     await makeVersionOne(store, "sqlite", NO_RELAY, VERSION_1.length - 4, VERSION_1_FACTS);
     const old = await readOldSqlite(
       sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
@@ -77,7 +78,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
 
 describe("a version-1 Evolu store read for its rebuild", () => {
   it("reads Evolu's rows from every author's database, each once, its files as they were", async () => {
-    const store = await storeFolder();
+    const store = storeFolder();
     await makeVersionOne(store, "evolu", NO_RELAY, undefined, FACTS);
     const before = await snapshotOf(store);
     const old = await readOldEvolu(evoluFolderSchema.parse(join(store, STORE_FILES.evolu)));
@@ -87,7 +88,7 @@ describe("a version-1 Evolu store read for its rebuild", () => {
   });
 
   it("reads a row both authors' databases hold once, as the first author's by name", async () => {
-    const store = await storeFolder();
+    const store = storeFolder();
     const fact = v1SliceFact({ slice: "slice-001", name: "first", plan: null });
     await makeVersionOne(store, "evolu", NO_RELAY, undefined, [
       { author: "devalbo", fact },

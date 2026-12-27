@@ -1,6 +1,7 @@
+import { mkdirSync } from "node:fs";
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   agentSchema,
   factId,
@@ -21,32 +22,31 @@ import { logsOf, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
 import { evoluAlone, sqliteAs } from "../../../helpers/sets/parityStores.ts";
 import { differencesSaid, rowsCompared } from "../../../helpers/sets/rowsCompared.ts";
-import { type RowsCompared, rowCountSchema } from "../../../helpers/sets/sets.contract.ts";
+import { type RowsCompared, rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
 import { configOf, type Held, VERSION_3, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 
 /** Every row compared across the three stores (slice-031d, ROWS-1 and ROWS-2), on real ones, each written alone. */
 
 const AUTHOR = agentSchema.parse("agent-a");
 const AS_THEY_ARE = { putIn: null, broken: false };
-const STORES = ["sqlite", "evolu", JSONL_FS] as const;
-type One = (typeof STORES)[number];
+type One = "sqlite" | "evolu" | typeof JSONL_FS;
+const STORES: readonly One[] = ["sqlite", "evolu", JSONL_FS];
+
+/** The rows these tests keep, `~` before one kept wrongly. */
+type Named = "first" | "second" | "by hand" | "and another" | "~first";
 
 /** Each row's name, by the store it's in: `first` and `second` in every one, unless a test says. */
-type Names = Readonly<Record<One, readonly string[]>>;
+type Names = Readonly<Record<One, readonly Named[]>>;
 const ALIKE: Names = { sqlite: ["first"], evolu: ["first"], [JSONL_FS]: ["first"] };
 
 /** The row a name stands for, `~` before it for the same row with its name kept wrongly: its id's still the right one's. */
-const rowOf = async (name: string) => {
+const rowOf = async (name: Named) => {
   const right = sliceAddedFact({ sliceName: name.replace("~", "") });
   const fact = name.startsWith("~") ? sliceAddedFact({ sliceName: "kept wrongly" }) : right;
   return { id: await factId(right, AUTHOR), author: AUTHOR, fact };
 };
 
-const configured = async (
-  workspace: FilePath,
-  held: Held = "trio",
-  version: Migration | undefined = VERSION_4.at(-1),
-) => {
+const configuredAs = async (workspace: FilePath, held: Held, version: Migration | undefined) => {
   const config = configOf(held, null, version);
   const stores = config.stores.map((entry) =>
     entry.type === JSONL_FS
@@ -56,10 +56,23 @@ const configured = async (
   await writeConfig(storeFolderSchema.parse(storeOf(workspace)), { ...config, stores });
 };
 
+/** The same, the trio at this dalbo's newest. */
+const configured = (workspace: FilePath) => configuredAs(workspace, "trio", VERSION_4.at(-1));
+
+/** A workspace whose SQLite store is made, with no row in it: each test's is a copy. */
+const emptyWorkspace = () => {
+  const empty = filePathSchema.parse(tempFolder("rows-empty-"));
+  mkdirSync(storeOf(empty), { recursive: true });
+  const file = sqliteFileSchema.parse(join(storeOf(empty), "dalbo-db.sqlite"));
+  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
+  return empty;
+};
+const EMPTY = emptyWorkspace();
+
 /** A workspace whose three stores hold `names`, each store written behind the others. */
-const holding = async (empty: FilePath, names: Names): Promise<FilePath> => {
+const holding = async (names: Names): Promise<FilePath> => {
   const workspace = filePathSchema.parse(tempFolder("rows-"));
-  await cp(empty, workspace, { recursive: true });
+  await cp(EMPTY, workspace, { recursive: true });
   await configured(workspace);
   const store = storeOf(workspace);
   const rows = (one: One) => Promise.all(names[one].map((name) => rowOf(name)));
@@ -77,33 +90,36 @@ const holding = async (empty: FilePath, names: Names): Promise<FilePath> => {
   return workspace;
 };
 
-let empty: FilePath;
-beforeAll(async () => {
-  empty = filePathSchema.parse(tempFolder("rows-empty-"));
-  await mkdir(storeOf(empty), { recursive: true });
-  const file = sqliteFileSchema.parse(join(storeOf(empty), "dalbo-db.sqlite"));
-  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
-});
-
 /** The ids that differ, each with the stores that hold the row at all; what it is where none does. */
 const told = (said: RowsCompared) =>
   said.is === "differ"
     ? said.differences.map(({ id, rows }) => [id, STORES.filter((one) => rows[one] !== null)])
     : said;
 
+/** The differences as they're said, a line each; none where none were found. */
+const linesOf = (said: RowsCompared) =>
+  said.is === "differ" ? differencesSaid(said.differences).split("\n") : [];
+
+/** Why a workspace wasn't looked at; what was found where it was. */
+const whyNot = (said: RowsCompared) => (said.is === "not-looked-at" ? said.why : said.is);
+
 describe("every row, across the three stores", () => {
   it("is alike where each keeps the same, a null left out or not", async () => {
-    const names = { ...ALIKE, sqlite: ["first", "second"], evolu: ["second", "first"] };
-    const workspace = await holding(empty, { ...names, [JSONL_FS]: ["first", "second"] });
+    const both: readonly Named[] = ["first", "second"];
+    const workspace = await holding({
+      sqlite: both,
+      evolu: both.toReversed(),
+      [JSONL_FS]: both,
+    });
     expect(await rowsCompared(workspace, AS_THEY_ARE)).toEqual({ is: "alike", rows: 2 });
   });
 
   it.each(STORES)("differs where %s keeps a field wrongly", async (one) => {
-    const workspace = await holding(empty, { ...ALIKE, [one]: ["~first"] });
+    const workspace = await holding({ ...ALIKE, [one]: ["~first"] });
     const { id } = await rowOf("first");
     const said = await rowsCompared(workspace, AS_THEY_ARE);
     expect(told(said)).toEqual([[id, [...STORES]]]);
-    const shown = said.is === "differ" ? differencesSaid(said.differences).split("\n") : [];
+    const shown = linesOf(said);
     expect(shown.slice(0, 2)).toEqual([
       "the stores don't hold the same rows: 1 differs",
       `  ${id}`,
@@ -114,7 +130,7 @@ describe("every row, across the three stores", () => {
   });
 
   it.each(STORES)("differs where %s hasn't one", async (one) => {
-    const workspace = await holding(empty, { ...ALIKE, [one]: [] });
+    const workspace = await holding({ ...ALIKE, [one]: [] });
     const { id } = await rowOf("first");
     expect(told(await rowsCompared(workspace, AS_THEY_ARE))).toEqual([
       [id, STORES.filter((each) => each !== one)],
@@ -123,23 +139,23 @@ describe("every row, across the three stores", () => {
 });
 
 /** The JSON store alone said to hold `left` rows, put in by hand. */
-const putIn = (left: number) => ({
+const putIn = (left: 1 | 2 | 3): Parameters<typeof rowsCompared>[1] => ({
   broken: false,
-  putIn: { store: JSONL_FS, left: rowCountSchema.parse(left) } as const,
+  putIn: { store: JSONL_FS, left: rowCountSchema.parse(left) },
 });
 
 describe("a scenario that ends with its stores apart", () => {
-  const APART = { ...ALIKE, [JSONL_FS]: ["first", "by hand", "and another"] };
+  const APART: Names = { ...ALIKE, [JSONL_FS]: ["first", "by hand", "and another"] };
 
   it("is let by with as many rows in that store alone as it said, and no more or fewer", async () => {
-    const workspace = await holding(empty, APART);
+    const workspace = await holding(APART);
     expect(await rowsCompared(workspace, putIn(2))).toEqual({ is: "alike", rows: 1 });
     expect(await rowsCompared(workspace, putIn(1))).toMatchObject({ is: "differ" });
     expect(await rowsCompared(workspace, putIn(3))).toMatchObject({ is: "differ" });
   });
 
   it("is still held to every row in two or more", async () => {
-    const workspace = await holding(empty, { ...APART, evolu: ["~first"] });
+    const workspace = await holding({ ...APART, evolu: ["~first"] });
     const { id } = await rowOf("first");
     expect(told(await rowsCompared(workspace, putIn(2)))).toEqual([[id, [...STORES]]]);
   });
@@ -147,18 +163,18 @@ describe("a scenario that ends with its stores apart", () => {
 
 describe("a store that isn't looked at", () => {
   it("is one of SQLite and Evolu, one a migration behind, and one broken by hand; none changed", async () => {
-    const workspace = await holding(empty, { ...ALIKE, evolu: [] });
-    const whyNot = async (apart = AS_THEY_ARE) => {
+    const workspace = await holding({ ...ALIKE, evolu: [] });
+    const looked = async (apart: Parameters<typeof rowsCompared>[1]) => {
       const before = snapshot(workspace);
       const said = await rowsCompared(workspace, apart);
-      expect(snapshot(workspace)).toEqual(before);
-      return said.is === "not-looked-at" ? said.why : said.is;
+      expect(snapshot(workspace)).toStrictEqual(before);
+      return whyNot(said);
     };
-    expect(await whyNot({ ...AS_THEY_ARE, broken: true })).toBe("broken-by-hand");
-    await configured(workspace, "parity");
-    expect(await whyNot()).toBe("not-all-together");
-    await configured(workspace, "trio", VERSION_3.at(-1));
-    expect(await whyNot()).toBe("not-current");
+    expect(await looked({ ...AS_THEY_ARE, broken: true })).toBe("broken-by-hand");
+    await configuredAs(workspace, "parity", VERSION_4.at(-1));
+    expect(await looked(AS_THEY_ARE)).toBe("not-all-together");
+    await configuredAs(workspace, "trio", VERSION_3.at(-1));
+    expect(await looked(AS_THEY_ARE)).toBe("not-current");
     await configured(workspace);
     expect(told(await rowsCompared(workspace, AS_THEY_ARE))).toHaveLength(1);
   });

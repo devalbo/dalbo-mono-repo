@@ -1,10 +1,6 @@
 import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { factsOver } from "../../../../src/adapters/facts.ts";
-import { factsGiven, UNHELD } from "../../../../shared-test/opening.ts";
-import { judgedAt } from "../../../helpers/storeFiles.ts";
-import { parityOver } from "../../../../src/adapters/parity.ts";
 import {
   everyEvoluStore,
   evoluAuthorsIn,
@@ -13,66 +9,17 @@ import {
   DALBO_EVOLU,
 } from "dalbo-store-evolu";
 import { devParityStore } from "../../../../src/facts/devParityStore.ts";
-import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
-import {
-  copiedOver,
-  evoluAlone,
-  freshStores,
-  type FreshStores,
-  sqliteAs,
-} from "../../../helpers/sets/parityStores.ts";
-import {
-  StoreWriteError,
-  whyOf,
-  FACTS,
-  type DalboFacts,
-  type FactId,
-  type Agent,
-  agentSchema,
-  type FactStore,
-} from "dalbo-facts";
-import {
-  idOf,
-  heldOver,
-  memoryStore,
-  type Row,
-  sliceAddedFact,
-  readOnly,
-  NO_RELAY,
-} from "dalbo-facts/shared-test";
+import { evoluAlone, freshStores, sqliteAs } from "../../../helpers/sets/parityStores.ts";
+import { whyOf, FACTS, type DalboFacts, type FactId, agentSchema } from "dalbo-facts";
+import { idOf, heldOver, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
 import { othersOf } from "dalbo-store-evolu/shared-test";
-import { failingCommitsIn } from "dalbo-store-sqlite/shared-test";
+import { AGENT_A, gapsOf, openAs } from "./opened.ts";
 
-/** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
-const AGENT_A = agentSchema.parse("agent-a");
 const AGENT_B = agentSchema.parse("agent-b");
-
-const openAs =
-  (stores: FreshStores) =>
-  async (author: Agent): Promise<FactStore<DalboFacts>> =>
-    parityOver(factsOver(factsGiven())).open(await judgedAt(stores.folder), {
-      kind: "parity",
-      author,
-      relay: NO_RELAY,
-      ...UNHELD,
-    });
 
 /** Gaps in the order of their ids, to compare whatever order they came in. */
 const byGapId = <G extends { readonly id: FactId }>(gaps: readonly G[]): readonly G[] =>
   gaps.toSorted((a, b) => a.id.localeCompare(b.id));
-
-/** The gaps a list throws, as type, slice, id and where each is missing. */
-const gapsOf = async (store: FactStore<DalboFacts>) => {
-  try {
-    await store.list("sliceAdded");
-  } catch (error) {
-    if (error instanceof StoreParityError) {
-      return error.gaps.map(({ type, id, missingFrom }) => ({ type, id, missingFrom }));
-    }
-    throw error;
-  }
-  return [];
-};
 
 const emptyRows = () => new Map<FactId, Row<DalboFacts>>();
 const inMemory = (rows: Map<FactId, Row<DalboFacts>>) => memoryStore(FACTS, rows, AGENT_A);
@@ -81,11 +28,12 @@ const inMemory = (rows: Map<FactId, Row<DalboFacts>>) => memoryStore(FACTS, rows
 const over = () => {
   const [sqlite, own, other] = [emptyRows(), emptyRows(), emptyRows()];
   const store = inMemory;
+  const others = othersOf([store(other)]);
   return {
     parity: devParityStore({
       sqlite: heldOver(store(sqlite), sqlite),
       // Evolu as its open gives it: the author's own database, and every other's read with it.
-      evolu: everyEvoluStore(store(own), othersOf([store(other)])),
+      evolu: everyEvoluStore(store(own), others),
       json: null,
     }),
     sqlite: store(sqlite),
@@ -235,65 +183,4 @@ describe("an author's Evolu database, found by its name", () => {
       /\/dalbo-db-cl-vk7-[\w-]{22}\.db$/u,
     );
   });
-});
-
-/** Facts copied as `dalbo facts copy` copies them, over the real stores in `stores.folder`. */
-const copiedIn = (stores: FreshStores) =>
-  copiedOver(stores.folder, parityOver(factsOver(factsGiven())));
-
-/** A write refused, as what it threw. */
-const refusalOf = (writing: Promise<unknown>): Promise<unknown> =>
-  writing.then(
-    () => null,
-    (error: unknown) => error,
-  );
-
-describe("DevParityStore on the real stores: the write held open (slice-003a1, V10)", () => {
-  it("keeps none in SQLite when Evolu refuses under the hold", async () => {
-    const stores = await freshStores();
-    await (await openAs(stores)(AGENT_A))[Symbol.asyncDispose]();
-    const writable = await readOnly(stores.evoluFolder);
-    const parity = await openAs(stores)(AGENT_A);
-    const refused = await refusalOf(parity.write([sliceAddedFact()]));
-    expect(refused).toMatchObject({ store: "evolu", heldBy: [] });
-    await parity[Symbol.asyncDispose]();
-    await writable();
-    const sqlite = sqliteAs(stores.sqliteFile, AGENT_A);
-    expect(await sqlite.list("sliceAdded")).toEqual([]);
-    await sqlite[Symbol.asyncDispose]();
-  });
-
-  it.each([
-    [
-      "outside exclusive, its own COMMIT",
-      (store: FactStore<DalboFacts>) => store.write([sliceAddedFact()]),
-    ],
-    [
-      "through exclusive, as every command writes",
-      (store: FactStore<DalboFacts>) =>
-        store.exclusive(() => refusalOf(store.write([sliceAddedFact()]))),
-    ],
-  ] as const)(
-    "says Evolu holds what SQLite's failed COMMIT didn't keep, %s, and facts copy completes it",
-    async (_how, writing) => {
-      const stores = await freshStores();
-      await (await openAs(stores)(AGENT_A))[Symbol.asyncDispose]();
-      const lift = failingCommitsIn(stores.sqliteFile, "sliceAdded");
-      const parity = await openAs(stores)(AGENT_A);
-      const refused = await refusalOf(writing(parity));
-      expect(refused).toBeInstanceOf(StoreWriteError);
-      expect(refused).toMatchObject({ store: "sqlite", heldBy: ["evolu"] });
-      expect(await gapsOf(parity)).toEqual([
-        { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_A), missingFrom: "sqlite" },
-      ]);
-      await parity[Symbol.asyncDispose]();
-      lift();
-      expect((await copiedIn(stores)).success).toBe(true);
-      const whole = await openAs(stores)(AGENT_A);
-      expect((await whole.list("sliceAdded")).map((row) => row.id)).toEqual([
-        idOf(sliceAddedFact(), AGENT_A),
-      ]);
-      await whole[Symbol.asyncDispose]();
-    },
-  );
 });

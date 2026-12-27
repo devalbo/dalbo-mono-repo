@@ -6,9 +6,13 @@ import {
   zipNameSchema,
   zipOf,
 } from "../../../../src/facts/export/zip.ts";
+import type { z } from "zod";
 
-const text = (words: string) => new TextEncoder().encode(words);
-const file = (name: string, words: string): ZipFile => ({
+/** A file's text, as it's encoded. */
+type Words = Parameters<TextEncoder["encode"]>[0];
+
+const text = (words: Words) => new TextEncoder().encode(words);
+const file = (name: z.input<typeof zipNameSchema>, words: Words): ZipFile => ({
   name: zipNameSchema.parse(name),
   bytes: text(words),
 });
@@ -18,14 +22,18 @@ const LETTER_X = 0x58;
 const TWO = [file("slice.csv", "id,author\r\n"), file("manifest.json", '{"rows":0}')];
 
 /** The zip with `bytes` written at `at`, little-endian. */
-const patched = (zip: Uint8Array, at: number, ...bytes: number[]): Uint8Array => {
-  const copy = zip.slice();
+const patched = (
+  zip: Uint8Array,
+  at: Uint8Array["length"],
+  ...bytes: readonly Uint8Array[number][]
+): Uint8Array => {
+  const copy = new Uint8Array(zip);
   copy.set(bytes, at);
   return copy;
 };
 
 /** Where the zip's list of files starts, as its end says. */
-const centralAt = (zip: Uint8Array): number =>
+const centralAt = (zip: Uint8Array): Uint8Array["length"] =>
   new DataView(zip.buffer).getUint32(zip.length - 22 + 16, true);
 
 describe("crc32", () => {
@@ -50,7 +58,7 @@ describe("a zip", () => {
   });
 
   it("holds no file when given none, and reads back empty", () => {
-    expect(zipOf([]).length).toBe(22);
+    expect(zipOf([])).toHaveLength(22);
     expect(filesOf(zipOf([]))).toEqual({ is: "read", files: [] });
   });
 });

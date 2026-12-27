@@ -7,13 +7,17 @@ import {
   EmptyTextStored,
 } from "../../../../src/facts/export/csv.ts";
 import { type FieldName, fieldNameSchema, type FieldValue } from "dalbo-facts";
+import type { z } from "zod";
 
-const columns = (...names: string[]): readonly FieldName[] =>
+/** A field's name as a test writes it. */
+type Written = z.input<typeof fieldNameSchema>;
+
+const columns = (...names: readonly Written[]): readonly FieldName[] =>
   names.map((name) => fieldNameSchema.parse(name));
-const row = (cells: Record<string, FieldValue>): CsvRow =>
+const row = (cells: Readonly<Record<Written, FieldValue>>): CsvRow =>
   new Map(Object.entries(cells).map(([name, cell]) => [fieldNameSchema.parse(name), cell]));
 
-const read = (text: string, ...names: string[]) =>
+const read = (text: z.input<typeof csvTextSchema>, ...names: readonly Written[]) =>
   csvRowsOf(csvTextSchema.parse(text), columns(...names));
 
 /** A CSV of a row whose note is stored empty. */

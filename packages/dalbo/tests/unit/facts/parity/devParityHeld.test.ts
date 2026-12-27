@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { type DalboFacts, type FactStore, StoreWriteError } from "dalbo-facts";
+import { idOf, readOnly, sliceAddedFact } from "dalbo-facts/shared-test";
+import { failingCommitsIn } from "dalbo-store-sqlite/shared-test";
+import { factsOver } from "#src/adapters/facts.ts";
+import { parityOver } from "#src/adapters/parity.ts";
+import {
+  copiedOver,
+  freshStores,
+  type FreshStores,
+  sqliteAs,
+} from "#tests/helpers/sets/parityStores.ts";
+import { factsGiven } from "../../../../shared-test/opening.ts";
+import { AGENT_A, gapsOf, openAs } from "./opened.ts";
+
+/** The parity store's write held open, one store refusing it (slice-003a1, V10). */
+
+/** Facts copied as `dalbo facts copy` copies them, over the real stores in `stores.folder`. */
+const copiedIn = (stores: FreshStores) => {
+  const parity = parityOver(factsOver(factsGiven()));
+  return copiedOver(stores.folder, parity);
+};
+
+type Store = FactStore<DalboFacts>;
+
+type Written = Awaited<ReturnType<Store["write"]>>;
+
+/** What refused a write; null where it was taken. */
+const refusalOf = async (writing: Promise<Written | StoreWriteError | null>) => {
+  try {
+    await writing;
+  } catch (error) {
+    if (error instanceof StoreWriteError) return error;
+    throw error;
+  }
+  return null;
+};
+
+describe("DevParityStore on the real stores: the write held open (slice-003a1, V10)", () => {
+  it("keeps none in SQLite when Evolu refuses under the hold", async () => {
+    const stores = await freshStores();
+    await (await openAs(stores)(AGENT_A))[Symbol.asyncDispose]();
+    const writable = await readOnly(stores.evoluFolder);
+    const parity = await openAs(stores)(AGENT_A);
+    const refused = await refusalOf(parity.write([sliceAddedFact()]));
+    expect(refused).toMatchObject({ store: "evolu", heldBy: [] });
+    await parity[Symbol.asyncDispose]();
+    await writable();
+    const sqlite = sqliteAs(stores.sqliteFile, AGENT_A);
+    expect(await sqlite.list("sliceAdded")).toEqual([]);
+    await sqlite[Symbol.asyncDispose]();
+  });
+
+  it.each([
+    ["outside exclusive, its own COMMIT", (store: Store) => store.write([sliceAddedFact()])],
+    [
+      "through exclusive, as every command writes",
+      (store: Store) => store.exclusive(() => refusalOf(store.write([sliceAddedFact()]))),
+    ],
+  ])(
+    "says Evolu holds what SQLite's failed COMMIT didn't keep, %s, and facts copy completes it",
+    async (_how, writing) => {
+      const stores = await freshStores();
+      await (await openAs(stores)(AGENT_A))[Symbol.asyncDispose]();
+      const lift = failingCommitsIn(stores.sqliteFile, "sliceAdded");
+      const parity = await openAs(stores)(AGENT_A);
+      const refused = await refusalOf(writing(parity));
+      expect(refused).toBeInstanceOf(StoreWriteError);
+      expect(refused).toMatchObject({ store: "sqlite", heldBy: ["evolu"] });
+      expect(await gapsOf(parity)).toEqual([
+        { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_A), missingFrom: "sqlite" },
+      ]);
+      await parity[Symbol.asyncDispose]();
+      lift();
+      expect((await copiedIn(stores)).success).toBe(true);
+      const whole = await openAs(stores)(AGENT_A);
+      expect((await whole.list("sliceAdded")).map((row) => row.id)).toEqual([
+        idOf(sliceAddedFact(), AGENT_A),
+      ]);
+      await whole[Symbol.asyncDispose]();
+    },
+  );
+});

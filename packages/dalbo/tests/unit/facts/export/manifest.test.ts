@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Migration, migrationSchema } from "../../../../src/facts/layout/config.ts";
 import {
+  type Checked,
   checkedZip,
   type Counted,
   MANIFEST,
@@ -8,9 +9,17 @@ import {
   sha256Of,
 } from "../../../../src/facts/export/manifest.ts";
 import { type ZipFile, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
+import type { z } from "zod";
 
-const text = (words: string) => new TextEncoder().encode(words);
-const counted = (name: string, words: string, rows: number): Counted => ({
+/** A file's text, as it's encoded. */
+type Words = Parameters<TextEncoder["encode"]>[0];
+
+const text = (words: Words) => new TextEncoder().encode(words);
+const counted = (
+  name: z.input<typeof zipNameSchema>,
+  words: Words,
+  rows: Counted["rows"],
+): Counted => ({
   name: zipNameSchema.parse(name),
   bytes: text(words),
   rows,
@@ -25,14 +34,20 @@ const KINDS = [
 ];
 
 /** A zip of `kinds` and their manifest, at `version`, with `more` files after. */
-const exported = async (
-  version = NEWEST,
-  kinds: readonly Counted[] = KINDS,
-  more: readonly ZipFile[] = [],
-): Promise<Uint8Array> => zipOf([...kinds, await manifestFileOf(kinds, REPO, version), ...more]);
+const exportedOf = async (
+  version: Migration,
+  kinds: readonly Counted[],
+  more: readonly ZipFile[],
+): Promise<Uint8Array> => {
+  const manifest = await manifestFileOf(kinds, REPO, version);
+  return zipOf([...kinds, manifest, ...more]);
+};
+
+/** A zip of every kind and its manifest, at `version`. */
+const exported = (version: Migration) => exportedOf(version, KINDS, []);
 
 /** A zip whose manifest is `words`. */
-const withManifest = (words: string): Uint8Array =>
+const withManifest = (words: Words): Uint8Array =>
   zipOf([...KINDS, { name: MANIFEST, bytes: text(words) }]);
 
 describe("a manifest", () => {
@@ -58,7 +73,7 @@ describe("a manifest", () => {
 
   it("can't be made without a version, as from a dalbo that knows none", async () => {
     const none: readonly Migration[] = [];
-    await expect(manifestFileOf(KINDS, REPO, none.at(-1))).rejects.toThrow();
+    await expect(manifestFileOf(KINDS, REPO, none.at(-1))).rejects.toThrow('"version"');
   });
 
   it("hashes as SHA-256 does", async () => {
@@ -68,14 +83,19 @@ describe("a manifest", () => {
   });
 });
 
+/** What a zip checked gives: each kind's file by name, and its manifest's version; why, where it's refused. */
+const givenBy = (checked: Checked) =>
+  checked.is === "checked"
+    ? { files: [...checked.files.keys()], version: checked.manifest.version }
+    : checked;
+
 describe("a zip checked", () => {
   it("gives its manifest and each kind's file, the manifest left out", async () => {
-    const checked = await checkedZip(await exported(), KNOWN);
-    expect(checked.is === "checked" && [...checked.files.keys()]).toEqual([
-      "slice.csv",
-      "sliceStateSet.csv",
-    ]);
-    expect(checked.is === "checked" && checked.manifest.version).toEqual(NEWEST);
+    const checked = await checkedZip(await exported(NEWEST), KNOWN);
+    expect(givenBy(checked)).toStrictEqual({
+      files: ["slice.csv", "sliceStateSet.csv"],
+      version: NEWEST,
+    });
   });
 
   it("takes one from an older dalbo this one knows", async () => {
@@ -119,7 +139,7 @@ describe("a zip refused for its manifest", () => {
 describe("a zip refused for its files", () => {
   it("holding one its manifest doesn't name", async () => {
     const extra = counted("sliceStartedOnBranch.csv", "id\r\n", 0);
-    expect(await checkedZip(await exported(NEWEST, KINDS, [extra]), KNOWN)).toEqual({
+    expect(await checkedZip(await exportedOf(NEWEST, KINDS, [extra]), KNOWN)).toEqual({
       is: "refused",
       why: "sliceStartedOnBranch.csv isn't in its manifest",
     });

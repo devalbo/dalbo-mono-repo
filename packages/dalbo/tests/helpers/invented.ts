@@ -52,7 +52,7 @@ export const sqliteUpTo = (count: number): SqliteSchema<V1Facts> =>
   v1SqliteOf(migrationsUpTo(count));
 
 /** SQLite with the invented fact: version 1's five, then the invented migration. */
-export const INVENTED_SQLITE = (): SqliteSchema<Invented> => ({
+export const inventedSqlite = (): SqliteSchema<Invented> => ({
   facts: INVENTED_FACTS,
   tables: {
     ...V1_SQLITE_TABLES,

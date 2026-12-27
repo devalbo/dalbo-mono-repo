@@ -4,13 +4,13 @@ import { bodyError, closeErrorOf, closesSaid } from "../../../../src/facts/parit
 /** A body's error told from its closes' (slice-033, Design 6; case 11). */
 
 /** What's thrown when `body` ends as it does over stores whose closes each throw their words. */
-const thrownBy = async (body: () => Promise<unknown>, ...closes: readonly string[]) => {
+const thrownBy = async (body: () => Promise<void>, ...closes: readonly Error["message"][]) => {
   try {
     await using opened = new AsyncDisposableStack();
     for (const words of closes) opened.defer(() => Promise.reject(new Error(words)));
     await body();
-  } catch (thrown) {
-    return thrown;
+  } catch (error) {
+    return error;
   }
   return null;
 };

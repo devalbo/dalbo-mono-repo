@@ -9,6 +9,7 @@ import {
   repoSchema,
 } from "dalbo-facts";
 import {
+  type Classified,
   type ClassifyWith,
   classify,
   type OldRows,
@@ -33,16 +34,35 @@ const GIVEN: ClassifyWith = {
   at: timestampSchema.parse("2026-12-14T09:00:00.000Z"),
 };
 
+/** A fact of version 1's three kinds. */
+type VersionOneFact =
+  | ReturnType<typeof v1SliceFact>
+  | ReturnType<typeof v1SliceUpdateFact>
+  | ReturnType<typeof v1SliceStartedFact>;
+
 /** A version-1 fact as its store lists it: its fields, its id version 1's way, and its author. */
-const stored = async <F extends { readonly type: string }>(
+const storedBy = async <F extends VersionOneFact>(
   { type, ...fields }: F,
-  author: Agent | null = BUILDER,
+  author: Agent | null,
 ) => ({ ...fields, id: await versionOneIdOf({ type, ...fields }), author });
+
+/** The same, by the builder. */
+const stored = <F extends VersionOneFact>(fact: F) => storedBy(fact, BUILDER);
 
 const NONE: OldRows = { slice: [], sliceUpdate: [], sliceStarted: [] };
 
 /** The classified rows, or the refusal, for these old rows. */
 const classified = (old: Partial<OldRows>) => classify({ ...NONE, ...old }, GIVEN);
+
+/** What was classified, where it wasn't refused. */
+const madeOf = async (old: Partial<OldRows>) => {
+  const result = await classified(old);
+  if (result.is !== "classified") throw new Error("refused");
+  return result;
+};
+
+/** Why it was refused; null where it wasn't. */
+const whyIn = (result: Classified) => (result.is === "refused" ? result.why : null);
 
 /** The rows, each kind and id, of what was classified; the refusal as it is. */
 const rowsOf = async (old: Partial<OldRows>) => {
@@ -124,8 +144,7 @@ describe("classify: an update of one, the state or the owner", () => {
 describe("classify: an update of both", () => {
   it("makes one of each, the state's keeping the id, the owner's its own, the same time and note", async () => {
     const both = await stored(v1SliceUpdateFact({ note: "devalbo's own" }));
-    const result = await classified({ sliceUpdate: [both] });
-    if (result.is !== "classified") throw new Error("refused");
+    const result = await madeOf({ sliceUpdate: [both] });
     const [state, owner] = result.rows;
     expect([state?.id, state?.fact.type, owner?.fact.type]).toEqual([
       both.id,
@@ -155,9 +174,8 @@ describe("classify: a note read into a label", () => {
     const landed = await stored(
       v1SliceUpdateFact({ owner: null, state: "landed-on-main", note: "landed at 944bb20" }),
     );
-    const result = await classified({ sliceUpdate: [landed] });
-    if (result.is !== "classified") throw new Error("refused");
-    const label = result.rows[1];
+    const result = await madeOf({ sliceUpdate: [landed] });
+    const [state, label] = result.rows;
     const fields = {
       atTime: GIVEN.at,
       aboutKind: "sliceStateSet",
@@ -172,7 +190,7 @@ describe("classify: a note read into a label", () => {
       author: MIGRATOR,
       fact: { type: "rowLabelled", ...fields },
     });
-    expect(result.rows[0]?.fact).toMatchObject({ note: "landed at 944bb20" });
+    expect(state?.fact).toMatchObject({ note: "landed at 944bb20" });
     expect(result.from.get(landed.id)).toEqual([landed.id, label?.id]);
     expect(result.notRead).toEqual([]);
   });
@@ -208,7 +226,7 @@ describe("classify: refused, nothing made", () => {
     ],
   ])("refuses %s, by its id", async (_case, fields, author, why) => {
     const good = await stored(v1SliceFact({ slice: "slice-002" }));
-    const bad = await stored(v1SliceFact(fields), author);
+    const bad = await storedBy(v1SliceFact(fields), author);
     expect(await classified({ slice: [good, bad] })).toEqual({ is: "refused", id: bad.id, why });
   });
 
@@ -233,9 +251,7 @@ describe("classify: refused, nothing made", () => {
     const started = await stored(v1SliceStartedFact({ at: "2026-12-05T23:11:02Z" }));
     const refused = await classified({ sliceUpdate: [long] });
     expect(refused).toMatchObject({ is: "refused", id: long.id });
-    expect(refused.is === "refused" && refused.why).toMatch(
-      /^the sliceStateSet it becomes isn't one this dalbo keeps: /u,
-    );
+    expect(whyIn(refused)).toMatch(/^the sliceStateSet it becomes isn't one this dalbo keeps: /u);
     expect(await classified({ sliceStarted: [started] })).toMatchObject({ id: started.id });
   });
 });

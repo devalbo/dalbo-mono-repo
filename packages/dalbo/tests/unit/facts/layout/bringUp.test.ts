@@ -1,13 +1,14 @@
 import { NODE_TIMING, factOf, scratchFolder, wsAt } from "dalbo-facts/shared-test";
 import { statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import {
   evoluAuthorsIn,
   evoluFileOf,
   openEvoluReader,
   DALBO_EVOLU,
+  type EvoluFolder,
   evoluFolderSchema,
   openEvoluStore,
 } from "dalbo-store-evolu";
@@ -29,7 +30,7 @@ import {
 import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "dalbo-store-sqlite";
 import {
   INVENTED_EVOLU,
-  INVENTED_SQLITE,
+  inventedSqlite,
   migrationsUpTo,
   sqliteUpTo,
 } from "../../../helpers/invented.ts";
@@ -48,19 +49,25 @@ const AUTHOR = agentSchema.parse("cl-vk7");
 const refusing = () => Promise.reject(new Error("file is not a database"));
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
-let place: ReturnType<typeof scratchFolder>;
-const evolu = () => evoluFolderSchema.parse(join(place.folder, "dalbo-db-evolu"));
+/** A store folder of a test's own, empty. */
+const storeFolder = () => storeFolderSchema.parse(scratchFolder().folder);
 
-beforeEach(() => {
-  place = scratchFolder();
-});
+/** An Evolu folder of a test's own, not made yet. */
+const evoluFolder = () => evoluFolderSchema.parse(join(storeFolder(), "dalbo-db-evolu"));
+
+/** The file of the author's database in `folder`. */
+const fileIn = async (folder: EvoluFolder) => {
+  const file = await evoluFileOf(folder, AUTHOR);
+  if (file === null) throw new Error("the author's database is there");
+  return file;
+};
 
 /** Version 1's SQLite, all five: what these bring a store up to (slice-003a2a moved it to `v1/`). */
-const V1_SQLITE = () => sqliteUpTo(VERSION_1.length);
+const v1Sqlite = () => sqliteUpTo(VERSION_1.length);
 
 /** What the version-1 SQLite store at `file` holds of slices, by id, author and fields. */
 const slicesIn = async (file: ReturnType<typeof sqliteIn>) => {
-  const store = openSqliteStore(V1_SQLITE(), file, null, TEN_SECONDS, NODE_TIMING);
+  const store = openSqliteStore(v1Sqlite(), file, null, TEN_SECONDS, NODE_TIMING);
   const rows = await store.list("slice");
   await store[Symbol.asyncDispose]();
   return rows;
@@ -68,30 +75,32 @@ const slicesIn = async (file: ReturnType<typeof sqliteIn>) => {
 
 describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
   it("from version 1's first four to all five, its facts unchanged", async () => {
-    const file = sqliteIn(place.folder);
+    const folder = storeFolder();
+    const file = sqliteIn(folder);
     makeSqliteStore(sqliteUpTo(4), file, TEN_SECONDS, NODE_TIMING);
     const older = openSqliteStore(sqliteUpTo(4), file, AUTHOR, TEN_SECONDS, NODE_TIMING);
     await older.write([v1SliceFact()]);
     await older[Symbol.asyncDispose]();
     const before = await slicesIn(file);
-    bringUpSqlite(V1_SQLITE(), file, TEN_SECONDS, NODE_TIMING);
+    bringUpSqlite(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
     expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_1 });
     expect(await slicesIn(file)).toEqual(before);
     expect(before).toHaveLength(1);
   });
 
   it("to a schema with an invented fact: its table made, the facts there kept", async () => {
-    const file = sqliteIn(place.folder);
-    makeSqliteStore(V1_SQLITE(), file, TEN_SECONDS, NODE_TIMING);
-    const current = openSqliteStore(V1_SQLITE(), file, AUTHOR, TEN_SECONDS, NODE_TIMING);
+    const folder = storeFolder();
+    const file = sqliteIn(folder);
+    makeSqliteStore(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
+    const current = openSqliteStore(v1Sqlite(), file, AUTHOR, TEN_SECONDS, NODE_TIMING);
     await current.write([v1SliceFact()]);
     await current[Symbol.asyncDispose]();
-    const invented = INVENTED_SQLITE();
+    const invented = inventedSqlite();
     bringUpSqlite(invented, file, TEN_SECONDS, NODE_TIMING);
     const list = await readMigrations(file, TEN_SECONDS, NODE_TIMING);
-    expect("migrations" in list ? list.migrations.map((m) => m.name).at(-1) : list).toBe(
-      "20261213120000_invented",
-    );
+    expect(list).toMatchObject({
+      migrations: [...VERSION_1.map(({ name }) => ({ name })), { name: "20261213120000_invented" }],
+    });
     const store = openSqliteStore(invented, file, null, TEN_SECONDS, NODE_TIMING);
     expect([(await store.list("invented")).length, (await store.list("slice")).length]).toEqual([
       0, 1,
@@ -102,13 +111,14 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
 
 describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
   it("opens each author's database, one fact type listed, its facts kept, none made for another", async () => {
-    await evoluAuthorMade(evolu(), AUTHOR);
-    const file = (await evoluFileOf(evolu(), AUTHOR)) ?? "";
-    const size = statSync(file).size;
-    expect(await bringUpEvolu(INVENTED_EVOLU, evolu())).toEqual([AUTHOR]);
+    const evolu = evoluFolder();
+    await evoluAuthorMade(evolu, AUTHOR);
+    const file = await fileIn(evolu);
+    const { size } = statSync(file);
+    expect(await bringUpEvolu(INVENTED_EVOLU, evolu)).toEqual([AUTHOR]);
     expect(statSync(file).size).toBeGreaterThanOrEqual(size);
-    expect(await evoluAuthorsIn(evolu())).toEqual([AUTHOR]);
-    const reader = await openEvoluReader(INVENTED_EVOLU, { folder: evolu(), author: AUTHOR });
+    expect(await evoluAuthorsIn(evolu)).toEqual([AUTHOR]);
+    const reader = await openEvoluReader(INVENTED_EVOLU, { folder: evolu, author: AUTHOR });
     expect([(await reader.list("invented")).length, (await reader.list("slice")).length]).toEqual([
       0, 1,
     ]);
@@ -116,19 +126,21 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
   });
 
   it("is none, with no author's database", async () => {
-    expect(await bringUpEvolu(DALBO_EVOLU, evolu())).toEqual([]);
+    const evolu = evoluFolder();
+    expect(await bringUpEvolu(DALBO_EVOLU, evolu)).toEqual([]);
   });
 
   it("names the author whose database couldn't be opened", async () => {
+    const evolu = evoluFolder();
     const own = await openEvoluStore(DALBO_EVOLU, {
-      folder: evolu(),
+      folder: evolu,
       author: AUTHOR,
       relay: NO_RELAY,
       clock: realClock,
       running: nodeProcesses.running,
     });
     await own[Symbol.asyncDispose]();
-    const failing = bringUpEvolu(DALBO_EVOLU, evolu(), refusing);
+    const failing = bringUpEvolu(DALBO_EVOLU, evolu, refusing);
     await expect(failing).rejects.toBeInstanceOf(EvoluBringUpFailed);
     await expect(failing).rejects.toMatchObject({
       author: AUTHOR,
@@ -138,14 +150,13 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
   });
 
   it("passes a lock held past its wait on, no author's database failing (slice-033)", async () => {
-    await evoluAuthorMade(evolu(), AUTHOR);
-    const locked = new StoreLocked(folder(), TEN_SECONDS.ms(), "folder");
-    const failing = bringUpEvolu(INVENTED_EVOLU, evolu(), () => Promise.reject(locked));
+    const evolu = evoluFolder();
+    await evoluAuthorMade(evolu, AUTHOR);
+    const locked = new StoreLocked(storeFolder(), TEN_SECONDS.ms(), "folder");
+    const failing = bringUpEvolu(INVENTED_EVOLU, evolu, () => Promise.reject(locked));
     await expect(failing).rejects.toBe(locked);
   });
 });
-
-const folder = () => storeFolderSchema.parse(place.folder);
 
 /** Who rewrites an older dalbo's rows (slice-012c, R8), and a bring-up that rewrote none. */
 const BY = {
@@ -156,7 +167,7 @@ const BY = {
 const NONE = { authors: [], ids: new Map() };
 
 /** The kinds whose tables the seventh migration rebuilds, each holding a row (slice-012c, Design 1). */
-const REBUILT = [
+const REBUILT: readonly Parameters<typeof factOf>[0][] = [
   "slikWritten",
   "measured",
   "referenceAttached",
@@ -165,11 +176,12 @@ const REBUILT = [
   "rowSettled",
   "runStarted",
   "slikHighlighted",
-] as const;
+];
 
 describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-012c, Design 1)", () => {
   it("brings a store at the sixth up, every row in a table it rebuilds kept, a slik's relation taken", async () => {
-    const file = sqliteIn(place.folder);
+    const folder = storeFolder();
+    const file = sqliteIn(folder);
     const lists = {
       ...DEFAULT_LISTS,
       stages: [stageNameSchema.parse("build")],
@@ -182,11 +194,18 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     await older[Symbol.asyncDispose]();
     // Its message is an older dalbo's, `replaces_slik_id` a column at the sixth: rewritten (R8),
     // and labelled `migrated` beside the label written.
-    expect((await bringUpIn(folder(), "sqlite", BY, factsGiven())).ids.size).toBe(1);
+    expect((await bringUpIn(folder, "sqlite", BY, factsGiven())).ids.size).toBe(1);
     const now = openSqliteStore(DALBO_SQLITE, file, AUTHOR, TEN_SECONDS, NODE_TIMING);
-    for (const kind of REBUILT) {
-      expect(await now.list(kind), kind).toHaveLength(kind === "rowLabelled" ? 2 : 1);
-    }
+    const held = await Promise.all(
+      REBUILT.map(async (kind) => {
+        const { length } = await now.list(kind);
+        return [kind, length];
+      }),
+    );
+    expect(Object.fromEntries(held)).toStrictEqual({
+      ...Object.fromEntries(REBUILT.map((kind) => [kind, 1])),
+      rowLabelled: 2,
+    });
     expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_4 });
     await now.write([factOf("slikRelatesTo")]);
     expect(await now.list("slikRelatesTo")).toHaveLength(1);
@@ -196,16 +215,18 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
 
 describe("a store in a folder brought up, by its type (the adapter's port)", () => {
   it("brings SQLite up, no author for it; Evolu with none, none", async () => {
-    makeSqliteStore(sqliteUpTo(4), sqliteIn(place.folder), TEN_SECONDS, NODE_TIMING);
-    expect(await bringUpIn(folder(), "sqlite", BY, factsGiven())).toEqual(NONE);
-    expect(await readMigrations(sqliteIn(place.folder), TEN_SECONDS, NODE_TIMING)).toEqual({
+    const folder = storeFolder();
+    makeSqliteStore(sqliteUpTo(4), sqliteIn(folder), TEN_SECONDS, NODE_TIMING);
+    expect(await bringUpIn(folder, "sqlite", BY, factsGiven())).toEqual(NONE);
+    expect(await readMigrations(sqliteIn(folder), TEN_SECONDS, NODE_TIMING)).toEqual({
       migrations: VERSION_4,
     });
-    expect(await bringUpIn(folder(), "evolu", BY, factsGiven())).toEqual(NONE);
+    expect(await bringUpIn(folder, "evolu", BY, factsGiven())).toEqual(NONE);
   });
 
   it("rejects when SQLite can't be brought up", async () => {
-    writeFileSync(sqliteIn(place.folder), "x".repeat(4096));
-    await expect(bringUpIn(folder(), "sqlite", BY, factsGiven())).rejects.toThrow(/./u);
+    const folder = storeFolder();
+    writeFileSync(sqliteIn(folder), "x".repeat(4096));
+    await expect(bringUpIn(folder, "sqlite", BY, factsGiven())).rejects.toThrow(/./u);
   });
 });

@@ -17,7 +17,7 @@ export const AT_NONE = rulesNamed({
     prefer-function-type prefer-readonly prefer-reduce-type-parameter prefer-regexp-exec prefer-return-this-type
     unified-signatures`,
   unicorn: `
-    consistent-date-clone consistent-template-literal-escape explicit-timer-delay no-abusive-eslint-disable
+    consistent-date-clone consistent-template-literal-escape error-message explicit-timer-delay no-abusive-eslint-disable
     no-array-method-this-argument no-console-spaces no-useless-collection-argument no-zero-fractions
     prefer-bigint-literals prefer-class-fields prefer-classlist-toggle prefer-default-parameters
     prefer-dom-node-text-content prefer-global-this prefer-includes prefer-keyboard-event-key

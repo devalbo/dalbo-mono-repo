@@ -1,18 +1,21 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { backupPathSchema } from "../../../../src/facts/layout/backup.ts";
-import { MIGRATING, rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
+import { describe, expect, it, vi } from "vitest";
+import { type BackupOf, backupPathSchema } from "../../../../src/facts/layout/backup.ts";
+import { MIGRATING, type Rename, rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
 import {
   timestampSchema,
   storeFolderSchema,
   fileTextSchema,
-  type FilePath,
   type StoreFolder,
   repoSchema,
 } from "dalbo-facts";
-import { reviewHashSchema, type Steps } from "../../../../src/facts/migrating/steps.ts";
+import {
+  reviewHashSchema,
+  type Steps,
+  stepsSchema,
+} from "../../../../src/facts/migrating/steps.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /** A rebuild's folder and its moves (slice-003a2a, implementation 5; G11). */
@@ -54,6 +57,12 @@ const built = async (folder: StoreFolder) => {
 
 const text = (path: Parameters<typeof readFile>[0]) => readFile(path, "utf8");
 
+/** The texts of the files `names` in `folder`, in order. */
+const textsIn = (
+  folder: Parameters<typeof join>[0],
+  ...names: readonly Parameters<typeof join>[0][]
+) => Promise.all(names.map((name) => text(join(folder, name))));
+
 describe("a rebuild's files", () => {
   it("writes the four files new, reads its steps and zips back, and removes them", async () => {
     const { folder } = await storeFolder();
@@ -61,11 +70,16 @@ describe("a rebuild's files", () => {
     expect([await rebuilding.steps(), await rebuilding.zips()]).toEqual([null, null]);
     await rebuilding.write({ ...MADE, review: fileTextSchema.parse("an older review") });
     await rebuilding.write(MADE);
-    expect(rebuilding.at).toBe(join(folder, MIGRATING));
-    expect(await text(join(rebuilding.at, "review.md"))).toBe(MADE.review);
-    expect(await rebuilding.steps()).toEqual(STEPS);
-    expect(await rebuilding.zips()).toEqual({ oldZip: MADE.oldZip, newZip: MADE.newZip });
-    const rebuilt = [{ store: "sqlite", aside: "backups/aside" }] as const;
+    const review = await text(join(rebuilding.at, "review.md"));
+    expect([rebuilding.at, review]).toStrictEqual([join(folder, MIGRATING), MADE.review]);
+    expect(await Promise.all([rebuilding.steps(), rebuilding.zips()])).toEqual([
+      STEPS,
+      { oldZip: MADE.oldZip, newZip: MADE.newZip },
+    ]);
+    const { rebuilt } = stepsSchema.parse({
+      ...STEPS,
+      rebuilt: [{ store: "sqlite", aside: "backups/aside" }],
+    });
     await rebuilding.writeSteps({ ...STEPS, rebuilt });
     expect((await rebuilding.steps())?.rebuilt).toEqual(rebuilt);
     await rebuilding.remove();
@@ -74,7 +88,11 @@ describe("a rebuild's files", () => {
 
   it("names the folder an old store goes to as a backup's, free from the time given", async () => {
     const { folder } = await storeFolder();
-    const of = { repo: repoSchema.parse("dalbo-mono-repo"), id: null, store: "sqlite" } as const;
+    const of: BackupOf = {
+      repo: repoSchema.parse("dalbo-mono-repo"),
+      id: null,
+      store: "sqlite",
+    };
     expect(rebuildingIn(folder).aside(of, Date.parse("2026-12-14T09:00:00.000Z"))).toBe(
       join(folder, "..", "backups", "dalbo-mono-repo-sqlite-2026-12-14T09-00-00Z"),
     );
@@ -96,19 +114,14 @@ describe("a rebuild's moves", () => {
     const rebuilding = rebuildingIn(folder);
     await rebuilding.write(MADE);
     await rebuilding.moves({ store: "sqlite", aside });
-    expect(await text(join(aside, "dalbo-db.sqlite"))).toBe("old sqlite");
-    expect(await text(join(aside, "dalbo-db.sqlite-wal"))).toBe("old wal");
-    expect(await text(join(aside, "dalbo-store.json"))).toBe("the config as it stood");
-    expect([await text(join(aside, "old.zip")), await text(join(aside, "new.zip"))]).toEqual([
-      "old",
-      "new",
-    ]);
-    expect(await text(join(folder, "dalbo-db.sqlite"))).toBe("new sqlite");
+    const sqlite = await textsIn(aside, "dalbo-db.sqlite", "dalbo-db.sqlite-wal");
+    expect(sqlite).toStrictEqual(["old sqlite", "old wal"]);
+    const beside = await textsIn(aside, "dalbo-store.json", "old.zip", "new.zip");
+    expect(beside).toStrictEqual(["the config as it stood", "old", "new"]);
+    const here = await textsIn(folder, "dalbo-db.sqlite", "dalbo-db-evolu/authors/devalbo.secret");
+    expect(here).toStrictEqual(["new sqlite", "old secret"]);
     expect(existsSync(join(folder, "dalbo-db.sqlite-wal"))).toBe(false);
     expect(existsSync(join(folder, "dalbo-store-importing"))).toBe(false);
-    expect(await text(join(folder, "dalbo-db-evolu", "authors", "devalbo.secret"))).toBe(
-      "old secret",
-    );
   });
 
   it("puts Evolu's old folder aside, then the new one in", async () => {
@@ -127,12 +140,10 @@ describe("a rebuild's moves, stopped between them (G11)", () => {
   it("stopped between the moves, the old store out and the new not in, makes those left", async () => {
     const { folder, aside } = await storeFolder();
     await built(folder);
-    let renames = 0;
-    const failingSecond = async (from: FilePath, to: FilePath) => {
-      renames += 1;
-      if (renames === 2) throw new Error("the power went");
-      await rename(from, to);
-    };
+    const failingSecond = vi
+      .fn<Rename>(rename)
+      .mockImplementationOnce(rename)
+      .mockRejectedValueOnce(new Error("the power went"));
     await expect(
       rebuildingIn(folder, failingSecond).moves({ store: "evolu", aside }),
     ).rejects.toThrow("the power went");

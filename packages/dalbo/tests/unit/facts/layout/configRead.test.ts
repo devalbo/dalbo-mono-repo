@@ -4,13 +4,27 @@ import {
   storeEntrySchema,
   withStoreAdded,
 } from "../../../../src/facts/layout/config.ts";
-import { lineOf, readConfig } from "../../../../src/facts/layout/configRead.ts";
-import { changed, configOf, LEFT_OUT, rawConfigOf } from "../../../helpers/storeConfigs.ts";
+import {
+  type configLineSchema,
+  lineOf,
+  readConfig,
+} from "../../../../src/facts/layout/configRead.ts";
+import {
+  changed,
+  configOf,
+  type Held,
+  LEFT_OUT,
+  rawConfigOf,
+} from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
+import type { z } from "zod";
 
-const read = (data: unknown): ReturnType<typeof readConfig> => readConfig(JSON.stringify(data));
+/** A config as plain data, right or not. */
+type Given = ReturnType<typeof rawConfigOf>;
 
-const linesOf = (data: unknown): readonly string[] => {
+const read = (data: Given): ReturnType<typeof readConfig> => readConfig(JSON.stringify(data));
+
+const linesOf = (data: Given) => {
   const result = read(data);
   return result.is === "invalid" ? result.lines : [`not invalid: ${result.is}`];
 };
@@ -18,7 +32,7 @@ const linesOf = (data: unknown): readonly string[] => {
 const ID_WORDS = "lowercase letters, digits and dashes, a letter first";
 
 /** V16: each mistake, and the line that names it. */
-const MISTAKES: readonly (readonly [unknown, string])[] = [
+const MISTAKES: readonly (readonly [Given, z.input<typeof configLineSchema>])[] = [
   [changed("sqlite", ["relay"], LEFT_OUT), "relay: missing, and should be an object"],
   [changed("sqlite", ["format"], LEFT_OUT), "format: missing, and should be 1"],
   [changed("sqlite", ["format"], "1"), "format: should be 1"],
@@ -78,9 +92,11 @@ const MISTAKES: readonly (readonly [unknown, string])[] = [
   ],
 ];
 
+const EVERY_HELD: readonly Held[] = ["sqlite", "evolu", JSONL_FS, "parity", "trio"];
+
 describe("a store's config, read (slice-003a2c, Design 1)", () => {
   it("takes the design's example, one store of each kind, and a repo of null", () => {
-    for (const stores of ["sqlite", "evolu", JSONL_FS, "parity", "trio"] as const) {
+    for (const stores of EVERY_HELD) {
       expect(read(configOf(stores))).toEqual({
         is: "read",
         config: configOf(stores),
@@ -111,7 +127,8 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
 
   it("is what the schema parses: a config written reads back the same", () => {
     const config = configOf("parity");
-    expect(storeConfigSchema.parse(JSON.parse(JSON.stringify(config)))).toEqual(config);
+    const text = JSON.stringify(config);
+    expect(storeConfigSchema.parse(JSON.parse(text))).toStrictEqual(config);
   });
 });
 
@@ -173,11 +190,15 @@ describe("a mistake the schema can't make, in general words", () => {
   });
 
   it("reads a path below what isn't an object as missing", () => {
-    const issue = { code: "invalid_type", expected: "object", message: "", input: null } as const;
+    const issue: Parameters<ReturnType<typeof lineOf>>[0] = {
+      code: "invalid_type",
+      expected: "object",
+      message: "",
+      input: null,
+      path: ["repo", "id"],
+    };
     for (const data of [5, null]) {
-      expect(lineOf(data)({ ...issue, path: ["repo", "id"] })).toBe(
-        "repo.id: missing, and should be an object",
-      );
+      expect(lineOf(data)(issue)).toBe("repo.id: missing, and should be an object");
     }
   });
 });
