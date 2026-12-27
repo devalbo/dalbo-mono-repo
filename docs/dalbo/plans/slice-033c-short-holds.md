@@ -173,7 +173,18 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 
 `usage --locks` for `poll`, `sliks tx` and `label`, and `poll` from start to end, before and after, on a copy of the shared store: ten runs of each, with a check running and without. A poll mustn't take longer than it does.
 
-**Not taken yet:** a copy of the shared store needs devalbo's word.
+**With checks running,** on two copies of the shared store (devalbo, 2026-12-27: "ok to copy store for tests"), ten of each, `main` and this slice turn about, at a load of 39 to 118; medians in seconds, the longest in brackets:
+
+|                  | Whole, `main` | Whole, this | Folder's lock held, `main` | Held, this | Pages' lock held, this |
+| ---------------- | ------------- | ----------- | -------------------------- | ---------- | ---------------------- |
+| `poll`, one new  | 15.0 (34.7)   | 10.2 (21.2) | 14.1 (32.2)                | 0.5 (1.0)  | 1.0                    |
+| `poll`, none new | 13.5 (29.6)   | 6.9 (14.8)  | 12.7 (28.1)                | 0.0 (0.0)  | 0                      |
+| `sliks tx`       | 3.1 (6.9)     | 3.2 (5.9)   | 2.2 (5.3)                  | 0.5 (0.8)  | 0.5                    |
+| `label`          | 5.5 (9.5)     | 3.2 (7.5)   | 3.9 (7.5)                  | 0.4 (0.9)  | 0.5                    |
+
+None failed. Before the three later changes, by the same trial, a poll was about as long as `main`'s, and a send and a label 0.8 s longer.
+
+**With none running:** still to be taken; the computer has been busy.
 
 ## Verification record
 
