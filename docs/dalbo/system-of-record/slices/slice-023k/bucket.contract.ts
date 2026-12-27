@@ -12,11 +12,27 @@ import { lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 
 /**
  * slice-023k: what a check finds can be counted for later, and fail nothing (devalbo, 2026-12-27: "don't turn the rules off, just put them into a different bucket
- * for later analysis"). By cl-albo1, 2026-12-27, the third version: the names its two halves asked for (cl-rv1/750, cl-vk7/660 and 662). In `packages/lint/src/codeSmells/bucket/`, for `lint-counts` and `code-smells` both.
+ * for later analysis"). By cl-albo1, 2026-12-27, the fourth version: what each entry waits for, by devalbo. In `packages/lint/src/codeSmells/bucket/`, for `lint-counts` and `code-smells` both.
  */
 
 const approvedBy = nonEmptyFreeText("who approved it, when, in their words");
 const why = nonEmptyFreeText("why what it finds is for later");
+
+/**
+ * What an entry is for later for (devalbo, 2026-12-27: "do we have a type to limit the possibilities of the bucket?"). A kind of its own is added here, in the code, and nowhere else.
+ *
+ * - `scenario-style`: till there's a style settled for scenarios and their steps.
+ * - `junk-drawer`: of no kind there is, with what's to be looked at, so whoever comes to it knows (devalbo: "a "junk drawer" type of bucket, too, which requires a
+ *   dsecription to help with later analysis").
+ */
+export const laterForSchema = z.discriminatedUnion("is", [
+  z.strictObject({ is: z.literal("scenario-style") }),
+  z.strictObject({
+    is: z.literal("junk-drawer"),
+    toLookAt: nonEmptyFreeText("what's to be looked at, for whoever comes to it later"),
+  }),
+]);
+export type LaterFor = Inferred<typeof laterForSchema>;
 
 /** A function by the name it's called by, one that's a method's among them: `Given`, `tester.run`. */
 export const calledNameSchema = defaultBranded(
@@ -43,6 +59,7 @@ export const letBySchema = z.union([
 export const lintBucketedSchema = z.strictObject({
   rule: lintRuleNameSchema,
   letBy: letBySchema,
+  laterFor: laterForSchema,
   why,
   approvedBy,
 });
@@ -52,7 +69,12 @@ export type LintBucketed = Inferred<typeof lintBucketedSchema>;
  * A smell all of whose finds are for later. **In `code-smells.approved.json` at `forLater`,** beside `rows`: a smell named twice is refused, and the list not written is an empty
  * one, as it is when this lands. **Its home is `codeSmells.contract.ts`,** as that list's own schema needs it; `SmellBucketed` is here.
  */
-export const smellBucketedSchema = z.strictObject({ smell: smellSchema, why, approvedBy });
+export const smellBucketedSchema = z.strictObject({
+  smell: smellSchema,
+  laterFor: laterForSchema,
+  why,
+  approvedBy,
+});
 export type SmellBucketed = Inferred<typeof smellBucketedSchema>;
 
 /**
@@ -88,7 +110,7 @@ export const laterNameSchema = defaultBranded(
 export type LaterName = Inferred<typeof laterNameSchema>;
 
 /**
- * `laterLines`, in `bucket/said.ts`. `pnpm counts:for-later`, `packages/lint/bin/countsForLater.ts`, which takes a root as the other two do: each rule or smell with its count and why, the most first; under it each file with its own. `--of <rule or smell>` for one, with each line; one with nothing for later says so in a line. It ends 0 whatever
+ * `laterLines`, in `bucket/said.ts`. `pnpm counts:for-later`, `packages/lint/bin/countsForLater.ts`, which takes a root as the other two do: by what it's for later for, the junk drawer last and each of its with what's to be looked at: each rule or smell with its count and why, the most first; under it each file with its own. `--of <rule or smell>` for one, with each line; one with nothing for later says so in a line. It ends 0 whatever
  * it found, and 2 where oxlint couldn't run, or for a name that's neither a rule nor a smell, with the usage. `lint-counts` and `code-smells` end with how many are for later, and that command.
  */
 export type LaterLines = (

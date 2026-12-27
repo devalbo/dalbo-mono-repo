@@ -69,7 +69,7 @@ Neither list is edited or merged by hand. Its exits: 0 as the list has it; 1 not
 couldn't run, or oxlint ran another number of rules than the list has.
 
 **Some finds are for later: counted, and failing nothing** (slice-023k). A rule whose finds in scenario code nobody has judged yet is at
-`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), why, and devalbo's words. oxlint is run once more for each,
+`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), what it's for later for (`laterFor`), why, and devalbo's words. That's one of a closed set: `scenario-style`, till there's a style settled for scenarios, or `junk-drawer`, which has to say what's to be looked at. oxlint is run once more for each,
 with that option, over the files the rule found something in: what it finds even so is held to its row, and the rest is for later. A smell can be put
 there whole, at `forLater` in `code-smells.approved.json`; none is.
 
