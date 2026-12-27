@@ -1,6 +1,7 @@
 import {
   AGENT_A,
   AGENT_B,
+  type Dalbo,
   FILES,
   FIRST,
   LATER,
@@ -11,6 +12,7 @@ import {
 } from "#tests/helpers/afterTheLock.ts";
 import { describe, expect, it } from "vitest";
 import { idOf } from "dalbo-facts/shared-test";
+import { leavingEvery } from "#src/pages/leftToPage.ts";
 import type { OldRowsRewriter } from "#src/given.ts";
 import { rewriteJson } from "#src/jsonRewrite.ts";
 
@@ -26,12 +28,16 @@ const BY: OldRowsRewriter = {
   },
 };
 
+/** As dalbo runs one: it's the caller that leaves every page to be written (`rewriteJson` is given what does). */
+const migrate = ({ files: { ops } }: Pick<Dalbo, "files">): ReturnType<typeof rewriteJson> =>
+  rewriteJson(ops, FILES, leavingEvery(ops, FILES, BY));
+
 describe("a migration killed after each of its file operations", () => {
   it("has every page as the rows are after the next write, which is of another page", async () => {
     // Arrange
     const whole = await two([FIRST]);
     const from = whole.one.files.done.length;
-    const { gone } = await rewriteJson(whole.one.files.ops, FILES, BY);
+    const { gone } = await migrate(whole.one);
     const places = whole.one.files.done.slice(from);
     expect(gone).toHaveLength(1);
 
@@ -40,7 +46,7 @@ describe("a migration killed after each of its file operations", () => {
       one.files.stopAfter(place);
 
       // Act
-      await Promise.allSettled([rewriteJson(one.files.ops, FILES, BY)]);
+      await Promise.allSettled([migrate(one)]);
       await other.store.write([LATER]);
       const undone = await undoneIn(storage);
 
@@ -54,7 +60,7 @@ describe("a migration killed after each of its file operations", () => {
     const { storage, one, other } = await two([FIRST]);
 
     // Act
-    await rewriteJson(one.files.ops, FILES, BY);
+    await migrate(one);
     await other.store.write([LATER]);
 
     // Assert

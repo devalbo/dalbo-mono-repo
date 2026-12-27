@@ -28,19 +28,29 @@ describe("a file left to be paged that isn't one", () => {
     { what: "of another shape", text: '{"pages":["slices/slice-001/slice.md"]}' },
     { what: "with no row in it", text: '{"rows":[]}' },
     { what: "empty", text: "" },
-  ])("$what: every page is rendered, which is said, and it's gone", async ({ text }) => {
-    // Arrange
-    const { storage, one } = await two([FIRST]);
-    storage.files.delete(at(SLICE_001));
-    leave(storage.files, jsonPathSchema.parse(NAME), fileTextSchema.parse(text));
+  ])(
+    "$what: every page is rendered, which is said before it's begun, and it's gone",
+    async ({ text }) => {
+      // Arrange
+      const { storage, one } = await two([FIRST]);
+      storage.files.delete(at(SLICE_001));
+      leave(storage.files, jsonPathSchema.parse(NAME), fileTextSchema.parse(text));
+      const saidByThen = new Map<ReturnType<typeof at>, typeof storage.said.length>();
+      const { writeWhole } = one.files.ops;
+      vi.spyOn(one.files.ops, "writeWhole").mockImplementation((path, whole) => {
+        saidByThen.set(path, storage.said.length);
+        return writeWhole(path, whole);
+      });
 
-    // Act
-    await one.store.write([LATER]);
+      // Act
+      await one.store.write([LATER]);
 
-    // Assert
-    await expect(undoneIn(storage)).resolves.toStrictEqual(NOTHING_UNDONE);
-    expect(storage.said).toHaveLength(1);
-  });
+      // Assert
+      await expect(undoneIn(storage)).resolves.toStrictEqual(NOTHING_UNDONE);
+      expect(storage.said).toHaveLength(1);
+      expect(saidByThen.get(at(SLICE_001))).toBe(1);
+    },
+  );
 
   it("stopped before it had its name: it's taken away, and says nothing of any page", async () => {
     // Arrange

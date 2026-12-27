@@ -9,6 +9,7 @@ import {
   NOTHING_UNDONE,
   placesOf,
   SECOND,
+  type Two,
   two,
   undoneIn,
 } from "#tests/helpers/afterTheLock.ts";
@@ -62,31 +63,49 @@ describe("each file operation failing, once the facts are kept", () => {
   });
 });
 
-describe("what stops all of a write's pages, once its facts are kept", () => {
+/** The two it takes, one after the other: refused the second, it has the first in hand. */
+interface OneLock {
+  readonly whose: "pages'" | "store's";
+  readonly of: (storage: Two["storage"]) => Two["storage"]["lock"];
+}
+const LOCKS: readonly OneLock[] = [
+  { whose: "pages'", of: ({ pagesLock }) => pagesLock },
+  { whose: "store's", of: ({ lock }) => lock },
+];
+
+describe("a lock that stops all of a write's pages, once its facts are kept", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("a lock never had: it ends as it would have, one line said, and the next writes them", async () => {
-    // Arrange
-    const { kept } = await placesOf([FIRST], [SECOND]);
-    const { storage, one, other } = await two([FIRST]);
-    meetAt(one.files, Math.min(...kept) - 1, () => {
-      vi.spyOn(storage.lock.port, "tryTake").mockResolvedValue(null);
-    });
+  it.each(LOCKS)(
+    "the $whose lock never had: it ends as it would have, says so, and the next writes them",
+    async ({ of }) => {
+      // Arrange
+      const { kept } = await placesOf([FIRST], [SECOND]);
+      const { storage, one, other } = await two([FIRST]);
+      meetAt(one.files, Math.min(...kept) - 1, () => {
+        vi.spyOn(of(storage).port, "tryTake").mockResolvedValue(null);
+      });
 
-    // Act
-    const { written } = await one.store.write([SECOND]);
-    const first = { written, said: storage.said.length, left: leftIn(storage).length };
-    vi.restoreAllMocks();
-    await other.store.write([LATER]);
+      // Act
+      const { written } = await one.store.write([SECOND]);
+      const first = { written, said: storage.said.length, left: leftIn(storage).length };
+      vi.restoreAllMocks();
+      await other.store.write([LATER]);
 
-    // Assert
-    expect(first).toStrictEqual({ written: 1, said: 1, left: 1 });
-    await expect(undoneIn(storage)).resolves.toStrictEqual(NOTHING_UNDONE);
-  });
+      // Assert
+      expect(first).toStrictEqual({ written: 1, said: 1, left: 1 });
+      expect(JSON.stringify(storage.said)).toMatch(
+        /kept; its pages weren't written.*Don't run it again/u,
+      );
+      await expect(undoneIn(storage)).resolves.toStrictEqual(NOTHING_UNDONE);
+    },
+  );
+});
 
-  it("the store moved on: the same, and its facts are there", async () => {
+describe("a store that has moved on, once a write's facts are kept", () => {
+  it("stops its pages alone: it ends the same, and its facts are there", async () => {
     // Arrange
     const { kept } = await placesOf([FIRST], [SECOND]);
     const { storage, other } = await two([FIRST]);

@@ -1,4 +1,5 @@
 import { addNumbered, ALONE, numbered, namesIn } from "#tests/helpers/readThenWrite/numbered.ts";
+import { commanded } from "#tests/helpers/readThenWrite/commanded.ts";
 import { AGENT_A, SHORT, REAL_STORES, staged } from "#tests/helpers/readThenWrite/stage.ts";
 import { counted, DONE, LOCKED, NONE, ONE } from "#tests/helpers/readThenWrite/told.ts";
 import { describe, expect, it, vi } from "vitest";
@@ -64,6 +65,39 @@ describe.each(REAL_STORES)("%s: a row's time", (kind) => {
 
     // Assert
     expect(answer).toBeGreaterThanOrEqual(Math.max(...worked));
+  });
+});
+
+describe.each(REAL_STORES)("%s: a row's time, where it had to wait for the lock", (kind) => {
+  it("is taken once it has it, after what whoever had it wrote", async () => {
+    // Arrange
+    await using stage = await staged(kind);
+    const other = await stage.other(TEN_SECONDS);
+    const had: ReturnType<typeof Date.parse>[] = [];
+    const store = commanded({
+      ...stage.store,
+      exclusive: async <R>(body: () => Promise<R>): Promise<R> => {
+        await other.does("add");
+        await new Promise((resolve) => {
+          setTimeout(resolve, 5);
+        });
+        had.push(Date.now());
+        return stage.store.exclusive(body);
+      },
+    });
+
+    // Act
+    const { answer } = await store.readThenWrite({
+      begins: "now",
+      first: () => Promise.resolve(null),
+      kinds: ["sliceAdded"],
+      before: () => Promise.resolve({ is: "hold", found: null }),
+      decide: (...[, at]) => Promise.resolve({ facts: null, answer: Date.parse(at) }),
+    });
+
+    // Assert
+    expect(had).toHaveLength(1);
+    expect(answer).toBeGreaterThanOrEqual(Math.max(...had));
   });
 });
 

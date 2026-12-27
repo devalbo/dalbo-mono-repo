@@ -47,16 +47,17 @@ export interface Landing {
   readonly lock: JsonStorage["lock"];
 }
 
-/** `land` done each time `reader` is about to read a log and nobody has the lock, `most` times and no more. */
+/** `land` done each time `reader` has just read a log and nobody has the lock, `most` times and no more: so what it read is behind already. */
 export const landingAtEachReading = (reader: Dalbo, { land, most, lock }: Landing): Landed => {
   const landed: null[] = [];
   const { read } = reader.files.ops;
   vi.spyOn(reader.files.ops, "read").mockImplementation(async (path) => {
+    const was = await read(path);
     if (path.endsWith(".log.jsonl") && lock.held.size === 0 && landed.length < most) {
       await land();
       landed.push(null);
     }
-    return read(path);
+    return was;
   });
   return { times: () => countOf(landed) };
 };

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { factIdSchema } from "dalbo-facts";
 import { cli, type Ran } from "#tests/helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { ROOT, rowsOf } from "#tests/helpers/across/txWorld.ts";
@@ -16,6 +17,9 @@ type Tries = Fake["json"]["lock"]["port"];
 
 const INIT: Typed = ["init", "--store", "trio", "--root", ROOT];
 
+/** A clock a second on at each look: two marks made by two commands are of two times, and so two rows. */
+const CLOCK = Array.from({ length: 200 }, (_, tick) => Date.UTC(2026, 11, 5, 23, 0, tick));
+
 /** A workspace with a plan to start from, `before` run in it. */
 const world = async (before: readonly Typed[]): Promise<Fake> => {
   const files = {
@@ -24,7 +28,7 @@ const world = async (before: readonly Typed[]): Promise<Fake> => {
     "/repo/plans/new.md": PLAN,
   };
   const code = { branches: { main: MAIN_HEAD } };
-  const fake = fakeContext({ files, code, author: "devalbo", seen: NOTHING });
+  const fake = fakeContext({ files, code, author: "devalbo", seen: NOTHING, clock: CLOCK });
   for (const typed of before) await cli(fake, ...typed);
   return fake;
 };
@@ -33,6 +37,7 @@ const world = async (before: readonly Typed[]): Promise<Fake> => {
 interface Met {
   readonly fake: Fake;
   readonly first: Ran["code"];
+  readonly printed: Ran["printed"];
   readonly second: Ran["code"] | undefined;
   /** How often the first asked for the lock, up to where they met. */
   readonly asked: Ran["code"];
@@ -59,7 +64,13 @@ const metAt = async (
     return real(...given);
   });
   const ran = await cli(fake, ...first);
-  return { fake, first: ran.code, second: seconds[0]?.code, asked: asks.mock.calls.length };
+  return {
+    fake,
+    first: ran.code,
+    printed: ran.printed,
+    second: seconds[0]?.code,
+    asked: asks.mock.calls.length,
+  };
 };
 
 /** The two met at each time the first asks for the lock, each in a world of its own. */
@@ -158,6 +169,55 @@ describe("two commands about messages meeting at the lock, wherever the first as
     // Assert
     expect(met[0]).toMatchObject({ first: 2, second: 0 });
     expect(labels).toStrictEqual(met.map(() => 1));
+  });
+});
+
+const POLL: Typed = ["poll", "cl-b", "--author", "cl-b"];
+/** How many messages a poll said were new. */
+const shownBy = ({ printed }: Pick<Met, "printed">) => {
+  const { many } = /pong: (?<many>\d+) new/u.exec(printed.join("\n"))?.groups ?? {};
+  return many;
+};
+/** Which messages cl-b has marked seen, by the order they were sent in, one marked twice there twice. */
+const marked = (fake: Fake) => {
+  const sent = [...fake.rows.sqlite].filter(([, { fact }]) => fact.type === "slikWritten");
+  const numbers = new Map(sent.map(([id], before) => [id, before + 1]));
+  return rowsOf(fake, "slikSeen")
+    .map(({ slikId }) => numbers.get(factIdSchema.parse(slikId)))
+    .toSorted((one, other) => Number(one) - Number(other));
+};
+
+describe("a poll meeting another at the lock, wherever the poll asks for it", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("a message sent: it's marked where the poll showed it, and else the next poll shows it", async () => {
+    // Arrange
+    const met = await everyMeeting([INIT, tx("one")], POLL, tx("two"));
+    const after = met.map((one) => ({ shown: shownBy(one), marked: marked(one.fake) }));
+
+    // Act
+    const next = await Promise.all(met.map(({ fake }) => cli(fake, ...POLL)));
+
+    // Assert
+    expect(met.map(({ second }) => second)).toStrictEqual(met.map(() => 0));
+    expect(after.map(({ shown }) => shown).slice(0, 2)).toStrictEqual(["2", "1"]);
+    expect(after.map((one) => one.marked)).toStrictEqual(
+      after.map(({ shown }) => [1, 2].slice(0, Number(shown))),
+    );
+    expect(next[1]?.printed.join("\n")).toContain("pong: 1 new");
+    expect(met.map(({ fake }) => marked(fake))).toStrictEqual(met.map(() => [1, 2]));
+  });
+
+  it("another poll by the same agent: the message is marked once", async () => {
+    // Act
+    const met = await everyMeeting([INIT, tx("one")], POLL, POLL);
+
+    // Assert
+    expect(met.length).toBeGreaterThan(1);
+    expect(met.map(({ first, second }) => [first, second])).toStrictEqual(met.map(() => [0, 0]));
+    expect(met.map(({ fake }) => marked(fake))).toStrictEqual(met.map(() => [1]));
   });
 });
 

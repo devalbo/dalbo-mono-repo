@@ -86,6 +86,31 @@ describe("whoever finds its own gone", () => {
   });
 });
 
+describe("whoever finds its own still there", () => {
+  it("reads the logs once it has the pages' lock, so what's written meanwhile is on its pages", async () => {
+    // Arrange
+    const { ops } = memoryFileOps();
+    const file = await leave(ops, FILES, [A]);
+    const order: ("has the lock" | "reads the logs")[] = [];
+    const ports = portsOver(ops, () => {
+      order.push("has the lock");
+      return Promise.resolve();
+    });
+    const readForPages: PagesAfterPorts["readForPages"] = async () => {
+      order.push("reads the logs");
+      const left = await leftThere(ops, FILES);
+      return { rows: [], left };
+    };
+
+    // Act
+    const cameTo = await writesPages({ ...ports, readForPages }, FILES, new Set([file]));
+
+    // Assert
+    expect(cameTo).toBe("written");
+    expect(order).toStrictEqual(["has the lock", "reads the logs"]);
+  });
+});
+
 describe("a migration that rewrites rows", () => {
   const NOTHING: Rewrite = { gone: [], written: [], ids: new Map() };
 

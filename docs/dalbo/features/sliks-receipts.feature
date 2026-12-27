@@ -155,3 +155,13 @@ Feature: dalbo sliks receipts
       When cl-vk7 runs "pnpm dalbo sliks rx --self"
       Then it says "pong: 1 new"
       And it says "… cl-rv1 → cl-vk7 @ … UTC [msg 1, re cl-vk7 msg 182]: done, at 2a"
+
+  Rule: It waits for a write under way, so nothing it tells is lost between two looks (slice-033c)
+
+    @slice:033c @test-id:REC-05 @store-setup:folder-lock
+    Scenario: the lock another's for longer than it waits: it's refused, and tells nothing
+      Given dalbo waits 200 ms for a lock
+      And another dalbo holds the store's folder
+      When cl-vk7 runs "pnpm dalbo sliks receipts --self"
+      Then it says "dalbo: STORE_LOCKED: another dalbo has been using the store at …"
+      And it exits 2
