@@ -2,10 +2,13 @@ import type { z } from "zod";
 import { defaultBrandRegistry } from "./brandRegistry.ts";
 import type { BrandRegistry } from "./brandRegistry.ts";
 
+/** A brand's name as it's written, which nothing has looked at yet: the text a schema of text is given. */
+type BrandWritten = z.input<z.ZodString>;
+
 /**
  * See docs/principles/architecture/BRANDED_TYPES.md
  */
-type Branded<T, B extends string> = T & z.$brand<B>;
+type Branded<T, B extends BrandWritten> = T & z.$brand<B>;
 
 /**
  * A brand's name (slice-206; the user, 2026-11-16: "for the method schemaOf, can we have a branded
@@ -15,7 +18,7 @@ type Branded<T, B extends string> = T & z.$brand<B>;
  * Checked here and asserted, as every brand is made: the registry is what `branded` registers
  * through, so a name can't be one of its brands.
  */
-type BrandName = Branded<string, "BrandName">;
+type BrandName = Branded<BrandWritten, "BrandName">;
 
 const BRAND_NAME =
   /^[A-Z][A-Za-z0-9]*(?::(?:[A-Z][A-Za-z0-9]*|[a-z][a-z0-9]*(?:[-.][a-z0-9]+)*))*$/u;
@@ -24,7 +27,7 @@ const isBrandName = (raw: unknown): raw is BrandName =>
   typeof raw === "string" && BRAND_NAME.test(raw);
 
 /** `raw` as a brand's name, or a throw saying what one is. */
-const brandNameOf = (raw: string): BrandName => {
+const brandNameOf = (raw: BrandWritten): BrandName => {
   if (!isBrandName(raw)) {
     throw new Error(
       `${JSON.stringify(raw)} isn't a brand's name: a PascalCase family, then any :-parts, each PascalCase or lowercase, with hyphens or dots`,
@@ -38,17 +41,17 @@ const brandNameOf = (raw: string): BrandName => {
  * zod's own `.brand<B>()` gives it, so a schema zod brands is one with no cast, even while `B` is
  * still generic; for any one name it's zod's `$ZodBranded`.
  */
-type BrandedSchema<S extends z.ZodType, B extends string> = PropertyKey extends B
+type BrandedSchema<S extends z.ZodType, B extends BrandWritten> = PropertyKey extends B
   ? S
   : z.core.$ZodBranded<S, B>;
 
 /** A brand as a value: its name, and its schema, defined once in its registry. */
-interface Brand<B extends string, S extends z.ZodType> {
+interface Brand<B extends BrandWritten, S extends z.ZodType> {
   readonly name: B;
   readonly schema: () => BrandedSchema<S, B>;
 }
 
-const branded = <B extends string, S extends z.ZodType>(
+const branded = <B extends BrandWritten, S extends z.ZodType>(
   name: B,
   schema: S,
   registry: BrandRegistry,
@@ -59,8 +62,10 @@ const branded = <B extends string, S extends z.ZodType>(
   return { name, schema: () => made };
 };
 
-const defaultBranded = <B extends string, S extends z.ZodType>(name: B, schema: S): Brand<B, S> =>
-  branded(name, schema, defaultBrandRegistry);
+const defaultBranded = <B extends BrandWritten, S extends z.ZodType>(
+  name: B,
+  schema: S,
+): Brand<B, S> => branded(name, schema, defaultBrandRegistry);
 
 /**
  * `schema`, its output in the family `F`: a brand many schemas share, one for each kind of value (a
@@ -70,7 +75,7 @@ const defaultBranded = <B extends string, S extends z.ZodType>(name: B, schema: 
  * whose names are each one schema's, and not recorded on the schema: a family names a TypeScript
  * type, where a schema describes the wire for any reader (clanker-1's review of slice-224).
  */
-const familyBranded = <F extends string, S extends z.ZodType>(
+const familyBranded = <F extends BrandWritten, S extends z.ZodType>(
   family: F,
   schema: S,
 ): BrandedSchema<S, F> => {
