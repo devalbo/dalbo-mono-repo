@@ -14,7 +14,7 @@ import type { Checker } from "#src/checkers/checkers.ts";
 
 /** A small repo with something for every checker to find, and a stand-in git for it, since no test runs git (slice-023h). */
 
-export const REPO = realpathSync(join(import.meta.dirname, "..", "..", "..", ".."));
+export const REPO = realpathSync(join(import.meta.dirname, "..", "..", "..", "..", ".."));
 
 /** The commit the stand-in git says is checked out. */
 export const HEAD = "a".repeat(40);

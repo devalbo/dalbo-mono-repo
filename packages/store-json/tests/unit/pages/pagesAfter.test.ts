@@ -122,7 +122,7 @@ describe("a write's pages, and others' at once", () => {
 
 /** The words a write ends with that has left its pages. */
 const NOT_WRITTEN =
-  /^dalbo: kept; its pages weren't written, and the next write does them\. Don't run it again \(/u;
+  /^dalbo: kept; its pages weren't written, and the next write that has a page does them\. Don't run it again \(/u;
 
 /** What can stop all of a write's pages, once its facts are kept. */
 const STOPS = {
@@ -172,7 +172,7 @@ describe("a write whose pages are stopped, its facts kept", () => {
 
     // Assert
     expect(words).toBe(
-      "dalbo: kept; its pages weren't written, and the next write does them. Don't run it again (moved on)",
+      "dalbo: kept; its pages weren't written, and the next write that has a page does them. Don't run it again (moved on)",
     );
   });
 });

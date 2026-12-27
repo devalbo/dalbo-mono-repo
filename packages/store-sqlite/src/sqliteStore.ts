@@ -254,6 +254,7 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
         await keepHeld(rows, NOTHING);
       }),
     exclusive: (body) => underLock(body),
+    writeUnderWayEnds: () => underLock(() => Promise.resolve()),
     [Symbol.asyncDispose]: () => {
       client.close();
       return Promise.resolve();

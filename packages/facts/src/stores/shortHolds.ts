@@ -89,7 +89,7 @@ export const shortHoldsOver = <S extends FactSchemas<S>>(
   now: () => Timestamp,
 ): ShortHolds<S> => {
   const readOnly: ReadsOnly<S> = async ({ begins, first, kinds }) => {
-    if (begins === "after-the-write-under-way") await store.exclusive(() => Promise.resolve());
+    if (begins === "after-the-write-under-way") await store.writeUnderWayEnds();
     const had = await first();
     const rows = await store.readTogether(kinds);
     return { first: had, rows };

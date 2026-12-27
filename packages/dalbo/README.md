@@ -177,7 +177,7 @@ From the repo's root: `pnpm dalbo <command>`.
   go** (slice-033c), under a lock of their own, `dalbo-pages.lock`, by one dalbo at a time: a write leaves its rows' ids
   in a file under `store/pages-to-write/`, and whoever has the pages' lock writes the pages of every file there. A
   command ends once its pages are there. Where that lock can't be had within the wait, it says so, its facts kept, and
-  the next write does them. A page that can't be written is said, and named in `store/pages-stale.jsonl` until a write
+  the next write that has a page does them. A page that can't be written is said, and named in `store/pages-stale.jsonl` until a write
   writes it. Headings and lists, never tables, so the formatter leaves a page as dalbo writes it.
 
   **The sliks' pages** (slice-012c, Design 2), in each writer's box under `sliks/messages/by-<agent>/`: a message's

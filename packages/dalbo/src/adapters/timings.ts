@@ -123,6 +123,8 @@ const readingsOf = (
   readTogether: (kinds) => time(`${kind} readTogether`, () => inner.readTogether(kinds)),
   addedSince: (type, known) =>
     time(`${kind} addedSince ${type}`, () => inner.addedSince(type, known)),
+  // Its wait is the lock's, timed there.
+  writeUnderWayEnds: () => inner.writeUnderWayEnds(),
 });
 
 /** What the JSON store does under its lock, timed by `time`; the lock's own wait is in none of its writes. */

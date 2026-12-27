@@ -3,7 +3,7 @@ import { checkResultSchema, shownWords } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { CHECKERS } from "#src/checkers/checkers.ts";
-import { HEAD, ranOver, smallRepo, type SmallRepo, write } from "#tests/helpers/smallRepo.ts";
+import { HEAD, ranOver, smallRepo, type SmallRepo, write } from "#tests/helpers/repos/smallRepo.ts";
 
 /**
  * Every checker of the one list, by its real program, over a small repo with something for each to find (slice-023h, Design 6): what it

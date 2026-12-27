@@ -55,7 +55,7 @@ export type PagesCameTo = "written" | "seen-to-by-another" | "left-for-the-next"
 
 /** The facts are kept, and nothing refuses the command: whoever read a refusal would send the message again. */
 export const leftWords = (why: ReturnType<typeof whyOf>): Message =>
-  message`dalbo: kept; its pages weren't written, and the next write does them. Don't run it again (${why})`;
+  message`dalbo: kept; its pages weren't written, and the next write that has a page does them. Don't run it again (${why})`;
 
 /** Said before every page is rendered, since whoever writes next pays for it. */
 export const EVERY_WORDS = message`dalbo: the store's rows were brought up to date, so every page is rendered again: this write takes longer than most`;

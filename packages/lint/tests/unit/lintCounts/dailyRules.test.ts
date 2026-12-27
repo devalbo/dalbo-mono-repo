@@ -54,6 +54,10 @@ const LEFT_OUT = new Map([
     lintRuleNameSchema.parse("import/no-nodejs-modules"),
     "the Node fence of oxlint.config.ts holds it, by package and by file",
   ],
+  [
+    lintRuleNameSchema.parse("typescript/consistent-return"),
+    "it wants a default after a switch that returns from every case; flow/no-bare-return-beside-value has its place (slice-023j)",
+  ],
 ]);
 
 /** Its own plugins', which its shared lint has on too: packages/lint's integration tests hold the list to the plugins. */
