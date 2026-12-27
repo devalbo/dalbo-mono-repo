@@ -8,6 +8,7 @@ import { listOf } from "#tests/helpers/smells.ts";
 /** code-smells over a repo, git and oxlint stood in (src/codeSmells/command.ts). */
 
 const LIST = "code-smells.approved.json";
+const LET = { of: "let", in: "packages/p/src/a.ts", many: 1, needsApproval: true };
 const ONE_LET = printed([found("let", "packages/p/src/a.ts", 1)], 2);
 
 /** A repo of one package and a file at its root, its list `list` where it has one, and what's asked and written of it. */
@@ -68,12 +69,12 @@ describe("codeSmellsRun, judging", () => {
   it.each([
     [null, `✗ ${LIST}: not there`],
     ["{", `✗ ${LIST}: not JSON`],
-  ])("exits 1 where the list is %j", (list, line) => {
+  ])("exits 2, not judged, where the list is %j", (list, line) => {
     // Act
     const answer = repoWith(list).run();
 
     // Assert
-    expect(answer).toStrictEqual({ exit: 1, lines: [line] });
+    expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [line] });
   });
 });
 
@@ -83,10 +84,14 @@ describe("codeSmellsRun, where it can't", () => {
     const answer = repoWith(listOf(), ONE_LET, "can't").run();
 
     // Assert
-    expect(answer).toStrictEqual({ exit: 2, lines: ["✗ git couldn't list the root's files"] });
+    expect(answer).toStrictEqual({
+      exit: 2,
+      counts: [],
+      lines: ["✗ git couldn't list the root's files"],
+    });
   });
 
-  it("exits 2 where oxlint didn't run, and 1 where it said something else, neither judged", () => {
+  it("exits 2 where oxlint didn't run, or said something else, neither judged", () => {
     // Arrange
     const other = printed([{ message: "a slip", labels: [] }], 2);
 
@@ -96,7 +101,7 @@ describe("codeSmellsRun, where it can't", () => {
     // Assert
     expect(answers.map(({ exit, lines }) => [exit, lines.at(-1)])).toStrictEqual([
       [2, "code-smells ✗: not judged"],
-      [1, "code-smells ✗: not judged"],
+      [2, "code-smells ✗: not judged"],
     ]);
   });
 
@@ -112,7 +117,7 @@ describe("codeSmellsRun, where it can't", () => {
     const answer = repoWith(listOf()).run(...argv);
 
     // Assert
-    expect(answer).toStrictEqual({ exit: 1, lines: [USAGE] });
+    expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
   });
 });
 
@@ -125,7 +130,11 @@ describe("codeSmellsRun --today", () => {
     const answer = run("--today");
 
     // Assert
-    expect(answer).toStrictEqual({ exit: 0, lines: [`${LIST}: 1 rows, at today's counts`] });
+    expect(answer).toStrictEqual({
+      exit: 0,
+      counts: [LET],
+      lines: [`${LIST}: 1 rows, at today's counts`],
+    });
     expect(written).toStrictEqual([listOf(["let", 1])]);
   });
 
@@ -134,10 +143,10 @@ describe("codeSmellsRun --today", () => {
     const { run, written } = repoWith(listOf(["any", 1]));
 
     // Act
-    const { exit, lines } = run("--today");
+    const { exit, counts, lines } = run("--today");
 
     // Assert
-    expect({ exit, written }).toStrictEqual({ exit: 1, written: [] });
+    expect({ exit, counts, written }).toStrictEqual({ exit: 1, counts: [LET], written: [] });
     expect(lines).toStrictEqual([
       "✗ packages/p src: let would rise to 1",
       `✗ ${LIST} is as it was: a row rises only by --raise --approved-by "<words>"`,
@@ -168,7 +177,8 @@ describe("codeSmellsRun --today, making the list and refusing one", () => {
     const answer = run("--today", "--approved-by", "devalbo: yes");
 
     // Assert
-    expect({ answer, written }).toStrictEqual({ answer: { exit: 1, lines: [USAGE] }, written: [] });
+    expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
+    expect(written).toStrictEqual([]);
   });
 
   it("makes the list where there's none, by the words alone", () => {
@@ -194,6 +204,6 @@ describe("codeSmellsRun --today, making the list and refusing one", () => {
     const exits = [twice.run("--today").exit, unread.run("--today").exit];
 
     // Assert
-    expect([exits, twice.written, unread.written]).toStrictEqual([[1, 1], [], []]);
+    expect([exits, twice.written, unread.written]).toStrictEqual([[1, 2], [], []]);
   });
 });

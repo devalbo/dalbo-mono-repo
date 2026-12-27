@@ -14,14 +14,16 @@ const of = (...messages: readonly unknown[]) =>
 describe("messagesJudged, passing", () => {
   it("passes messages of one line, whatever blank lines follow, and says how many it read", () => {
     expect(of("plan: approved\n", "fix: a\n\n\n", "step 1: b")).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: ["commit-messages ✓: 3 read, each one line"],
     });
   });
 
   it("passes with none to read, and says so", () => {
     expect(of()).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [],
       lines: [
         "commit-messages ✓: none to read: HEAD has no commit that main hasn't, or on main, origin/main",
       ],
@@ -41,7 +43,8 @@ describe("messagesJudged, refusing", () => {
   it.each(refused)("refuses %s, naming the commit, its subject and what follows", (...row) => {
     const [, message, follows] = row;
     expect(of("plan: approved", message)).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: [{ of: "more-than-a-subject", in: ".", many: 1, needsApproval: false }],
       lines: [
         '✗ 22222222 "fix: a" has more than its subject:',
         ...follows,
@@ -52,7 +55,8 @@ describe("messagesJudged, refusing", () => {
 
   it.each(["", "\n", " \n\t\n"])("refuses an empty message, %j", (message) => {
     expect(of(message)).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: [{ of: "no-subject", in: ".", many: 1, needsApproval: false }],
       lines: [
         "✗ 11111111 has an empty message",
         "commit-messages ✗: 1 refused of 1 read: a message is one line, with no body and no trailer",

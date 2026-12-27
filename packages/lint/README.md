@@ -6,6 +6,8 @@ finds and a list judges, six over the whole repo, **doc-links** and **closed-set
 **brand-names** (slice-047c), and bfg's
 eleven lint plugins, which the dailies count and `pnpm check` doesn't run (slice-023d).
 
+It also has the one list of every checker of ours, and keeps what they count (slice-023h, below).
+
 **code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
 package's source and in its tests, and holds each count to its row in `code-smells.approved.json`, at the root. A count
 past its row fails, naming each site. One under its row fails too, till the row is lowered, so the list only goes down.
@@ -104,6 +106,28 @@ name is given to `defaultBranded` in two files of `packages/`, naming each place
 so till something loads both. A name is written out where it's given, so one that's a variable is refused too: a helper gives the schema, and
 its callers write `defaultBranded("SliceName", textUpTo(500)).schema()`. **Two files is the line:** twice in one fails as it loads. `branded` and
 `familyBranded` register nothing they'd clash with, and aren't looked at. A file that can't be read as TypeScript stops it (slice-047c).
+
+## What every checker counted, kept
+
+**Each checker of ours takes `--json`** (slice-023h) and prints what it counted in one shape, `checkResultSchema` in
+`packages/brands`: what, where, how many, and whether its approved list has to have a row for it. The exit is what it is without;
+2, with nothing on stdout, where it couldn't look. `src/checkers/checkers.ts` is the one list of them, by command, with those checks that run
+a program of ours and count nothing, each with why. **A new checker goes in it,** or a test here fails; and each is run over one small
+repo that has something for it to find (`tests/integration/checkers.test.ts`), so one that prints another shape fails too.
+
+```sh
+pnpm counts:keep <folder>                                # each checker's counts at this commit, as <folder>/<commit>/<checker>.json
+pnpm counts:trend <folder>                               # each count over the commits kept, what rose last first
+pnpm counts:trend <folder> --between <commit> <commit>   # what moved, and in which file or folder
+```
+
+- **`counts:keep`** runs them all at once, and writes when the last has ended. One kept already at that commit is left as it is. It exits 1, naming
+  which and why, and keeps the rest, where one couldn't look, read what isn't committed, or passed though its counts and its approved list
+  disagree (`src/counts/approved.ts` has how each list's rows are read). Name a folder outside the repo: one written in it is a file
+  that isn't committed, to a checker run after.
+- **`counts:trend`** exits 2, naming the file, where a kept one isn't of its shape, or for a commit with nothing kept. A checker that wasn't run at
+  a commit is `not counted`, never none; and where its tool's version changed, it says so. The commits are in the order they were counted.
+- What each does is in `tests/features/counts-trend.feature`, run on the real commands.
 
 ## bfg's plugins, for the dailies
 

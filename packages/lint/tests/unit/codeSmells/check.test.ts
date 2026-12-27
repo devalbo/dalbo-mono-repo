@@ -1,6 +1,13 @@
 /** From bfg-mono-repo's tooling/scripts/tests/ratchets/codeSmells/check.test.ts at 7ce6e0de0. */
 import { describe, expect, it } from "vitest";
-import { listedTwice, listRaised, listToday, rowsAt, smellsJudged } from "#src/codeSmells/check.ts";
+import {
+  listedTwice,
+  listRaised,
+  listToday,
+  rowsAt,
+  smellCounts,
+  smellsJudged,
+} from "#src/codeSmells/check.ts";
 import { siteFileSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import { listOf, site } from "#tests/helpers/smells.ts";
 
@@ -16,17 +23,18 @@ describe("smellsJudged, passing", () => {
 
     // Assert
     expect(judged).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [{ of: "let", in: "packages/p/src/a.ts", many: 2, needsApproval: true }],
       lines: [`code-smells ✓: 2 smells, each count as ${LIST} has it`],
     });
   });
 
   it("passes no sites and no rows", () => {
     // Act
-    const { passed } = smellsJudged([], listOf());
+    const { exit } = smellsJudged([], listOf());
 
     // Assert
-    expect(passed).toBe(true);
+    expect(exit).toBe(0);
   });
 });
 
@@ -40,7 +48,11 @@ describe("smellsJudged, refusing", () => {
 
     // Assert
     expect(judged).toStrictEqual({
-      passed: false,
+      exit: 1,
+      counts: [
+        { of: "cast", in: "packages/p/src/a.ts", many: 1, needsApproval: true },
+        { of: "let", in: "packages/p/src/a.ts", many: 2, needsApproval: true },
+      ],
       lines: [
         `✗ packages/p src: let: 2, past the 1 ${LIST} allows`,
         "    packages/p/src/a.ts:1",
@@ -92,12 +104,30 @@ describe("smellsJudged, refusing the list", () => {
     const list = listOf(["let", 1], ["let", 1]);
 
     // Act
-    const { passed, lines } = smellsJudged([site("let", 1)], list);
+    const { exit, lines } = smellsJudged([site("let", 1)], list);
 
     // Assert
-    expect(passed).toBe(false);
+    expect(exit).toBe(1);
     expect(lines).toContain(`✗ ${LIST} lists packages/p src: let twice`);
     expect(listedTwice(list)).toHaveLength(1);
+  });
+});
+
+describe("smellCounts", () => {
+  it("counts each smell in each file, which add up to a row for its package's part", () => {
+    // Arrange
+    const [one, two] = [site("let", 1), site("let", 2)];
+    const other = { ...one, file: siteFileSchema.parse("packages/p/src/b.ts") };
+
+    // Act
+    const counts = smellCounts([other, one, two]);
+
+    // Assert
+    expect(counts.map(({ in: file, many }) => [file, many])).toStrictEqual([
+      ["packages/p/src/a.ts", 2],
+      ["packages/p/src/b.ts", 1],
+    ]);
+    expect(rowsAt([other, one, two]).map(({ most }) => most)).toStrictEqual([3]);
   });
 });
 

@@ -1,5 +1,12 @@
 /** From bfg-mono-repo's tooling/scripts/src/packages/conventionCheck.ts at 7ce6e0de0. */
-import { type Inferred, nonEmptyFreeText, type ShownWords, shownWords } from "dalbo-brands";
+import {
+  countsInOrder,
+  countsOf,
+  type Inferred,
+  nonEmptyFreeText,
+  type ShownWords,
+  shownWords,
+} from "dalbo-brands";
 import { filePathSchema } from "dalbo-facts";
 import { type CheckReport, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
@@ -63,11 +70,32 @@ const rowWords = (row: ConventionRow) => {
     : `${row.folder}'s ${row.task} as \`${row.runs}\``;
 };
 
-/** The findings no row approves, and the rows nothing needs. */
+/** The findings no row approves, the rows nothing needs, and any there twice. */
 export const heldTo = (findings: readonly ConventionFinding[], { rows }: ConventionList) => ({
   refused: findings.filter((finding) => !rows.some((row) => approves(row, finding))),
   unneeded: rows.filter((row) => !findings.some((finding) => approves(row, finding))),
+  twice: rows.filter(
+    (row, at) => rows.findIndex((other) => rowWords(other) === rowWords(row)) !== at,
+  ),
 });
+
+/** What a finding is counted as: the option, or the task. */
+const countedAs = (finding: ConventionFinding) => {
+  if (finding.kind === "tests") return "tests";
+  return finding.kind === "tsconfig" ? `tsconfig/${finding.part}` : `task/${finding.differs.task}`;
+};
+/** Each finding, let by or not; tests that nothing runs may have no row, so none's asked for. */
+export const countsIn = (findings: readonly ConventionFinding[]): CheckReport["counts"] =>
+  countsInOrder(
+    [true, false].flatMap((needsApproval) =>
+      countsOf(
+        findings
+          .filter(({ kind }) => (kind !== "tests") === needsApproval)
+          .map((finding) => ({ of: countedAs(finding), in: finding.folder })),
+        needsApproval,
+      ),
+    ),
+  );
 
 /** A run's report: `notes` are what it didn't judge, said either way. */
 export const conventionsReport = (
@@ -76,17 +104,21 @@ export const conventionsReport = (
   list: ConventionList,
   notes: readonly ShownWords[],
 ): CheckReport => {
-  const { refused, unneeded } = heldTo(findings, list);
-  const passed = refused.length + unneeded.length === 0;
+  const { refused, unneeded, twice } = heldTo(findings, list);
+  const passed = refused.length + unneeded.length + twice.length === 0;
   const many = `${String(packages.length)} package${packages.length === 1 ? "" : "s"}`;
   return {
-    passed,
+    exit: passed ? 0 : 1,
+    counts: countsIn(findings),
     lines: [
       ...refused.map(({ words }) => words),
       ...unneeded.map((row) =>
         shownWords(
           `✗ ${LIST_FILE} approves ${rowWords(row)}, and it doesn't differ there any more: take its row out`,
         ),
+      ),
+      ...twice.map((row) =>
+        shownWords(`✗ ${LIST_FILE} approves ${rowWords(row)} twice: take one of its rows out`),
       ),
       ...notes,
       shownWords(

@@ -353,6 +353,9 @@ importers:
       dalbo-vitest-preset:
         specifier: workspace:*
         version: link:../vitest-preset
+      quickpickle:
+        specifier: 1.12.0
+        version: 1.12.0(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
 
   packages/shared-dalbo-folder:
     dependencies:

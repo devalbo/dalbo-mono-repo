@@ -21,7 +21,7 @@ name, an option or its `describe`'s, fails the run unless it has a tag the run i
 for some of its tests, by a name, a line or a tag, isn't held to it, since Vitest gives those left out the same mode. **None is
 marked `only`:** `allowOnly` is false for every run.
 
-A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why.
+A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why; `coverageExclusions.ts` holds every package and the whole list to that at once, a row for a package that's gone too (slice-023h).
 
 **A test's temp folder** is `tempFolder("<prefix>-")`: made under the system's temp folder, and removed at its file's end by
 `inTests/tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
@@ -127,6 +127,8 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
     kept under the commit's name.
   - **Each commit on the branch's own line is a landing to it,** so it's run on `main`. More than one since the last record, and the older are
     named as having none of their own.
+- **With `--json`,** `lint-dailies`, `dead-code`, `tests:kept` and `coverageExclusions.ts` print what they counted as every checker of ours does
+  (slice-023h; `packages/lint/README.md`), and without it what's said here.
 - **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
   `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, its own eleven plugins' too
   (slice-023d; `packages/lint`, placed by `ownPlugins.ts`), and the seven smells, at their

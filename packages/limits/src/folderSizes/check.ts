@@ -1,4 +1,4 @@
-import { counted, freeText, shownWords } from "dalbo-brands";
+import { counted, countsInOrder, freeText, shownWords } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { LIMITS } from "../limits.ts";
@@ -113,17 +113,32 @@ export const sizesReport = (
 ): CheckReport => {
   const found = measured(sizes, rows);
   const lines = refusalLines(found);
+  /** Each past its limit, listed or not, at what it holds. */
+  const counts = countsInOrder(
+    sizes
+      .filter(({ entries, limit }) => entries > limit)
+      .map(({ folder, entries }) => ({
+        of: "entries",
+        in: folder,
+        many: entries,
+        needsApproval: true,
+      })),
+  );
   const count = `${String(sizes.length)} folder${sizes.length === 1 ? "" : "s"}`;
   return lines.length === 0
     ? passing(
         shownWords(
           `folder-sizes ✓: ${count}, none past its package's limit but the ${String(rows.length)} listed`,
         ),
+        counts,
       )
-    : failing([
-        ...lines,
-        shownWords(
-          `folder-sizes ✗: ${String(found.unlisted.length)} unlisted, ${String(found.grown.length)} grown, ${String(found.shrunk.length)} shrunk, ${String(found.stale.length)} stale, of ${count}`,
-        ),
-      ]);
+    : failing(
+        [
+          ...lines,
+          shownWords(
+            `folder-sizes ✗: ${String(found.unlisted.length)} unlisted, ${String(found.grown.length)} grown, ${String(found.shrunk.length)} shrunk, ${String(found.stale.length)} stale, of ${count}`,
+          ),
+        ],
+        counts,
+      );
 };

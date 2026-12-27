@@ -52,7 +52,7 @@ describe("doc-links, a link linkinator skipped", () => {
     const { report } = run([READ, doc, link({}), web], files);
 
     // Assert
-    expect(report.passed).toBe(true);
+    expect(report.exit).toBe(0);
   });
 });
 
@@ -73,7 +73,7 @@ describe("closed-sets-spelled-once, what's a set and what's source", () => {
     );
 
     // Assert
-    expect(alone.passed).toBe(true);
+    expect(alone.exit).toBe(0);
     expect(twice.lines[0]).toContain('["first","second"]');
   });
 });

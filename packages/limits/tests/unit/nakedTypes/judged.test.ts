@@ -9,18 +9,19 @@ const B = "packages/b/src/b.ts";
 const WHY = "it makes the brands";
 type Report = ReturnType<typeof nakedReport>;
 /** What it says of a file, each a line; the summary, which names none, left out. */
-const saidOf = ({ lines }: Report, file: string) => lines.filter((line) => line.includes(file));
+const saidOf = ({ lines }: Report, file: typeof A | typeof B) =>
+  lines.filter((line) => line.includes(file));
 
 describe("a file not listed", () => {
   it("passes with none, and says it did", () => {
     const report = nakedReport([], held(A), listOf([]));
-    expect(report.passed).toBe(true);
+    expect(report.exit).toBe(0);
     expect(report.lines).toHaveLength(1);
   });
 
   it("fails with one, by its line and column, each said", () => {
     const report = nakedReport(naked(A, 2), held(A), listOf([]));
-    expect(report.passed).toBe(false);
+    expect(report.exit).toBe(1);
     expect(saidOf(report, A)).toEqual([
       `✗ ${A}:1:5: a naked string: give it a brand (the style guide's "Every string is branded")`,
       `✗ ${A}:2:5: a naked string: give it a brand (the style guide's "Every string is branded")`,
@@ -30,12 +31,12 @@ describe("a file not listed", () => {
 
 describe("a listed file", () => {
   it("passes at its count", () => {
-    expect(nakedReport(naked(A, 3), held(A), listOf([[A, 3]])).passed).toBe(true);
+    expect(nakedReport(naked(A, 3), held(A), listOf([[A, 3]])).exit).toBe(0);
   });
 
   it("fails grown, each place said, since which is new can't be known", () => {
     const report = nakedReport(naked(A, 3), held(A), listOf([[A, 2]]));
-    expect(report.passed).toBe(false);
+    expect(report.exit).toBe(1);
     const [said = "", ...more] = saidOf(report, A);
     expect(more).toEqual([]);
     expect(said).toMatch(
@@ -46,11 +47,11 @@ describe("a listed file", () => {
 
   it("fails shrunk, till its row is lowered to what it says", () => {
     const report = nakedReport(naked(A, 3), held(A), listOf([[A, 4]]));
-    expect(report.passed).toBe(false);
+    expect(report.exit).toBe(1);
     expect(saidOf(report, A)).toEqual([
       `✗ ${A}: 3 naked types, below the 4 naked-types.approved.json lists: lower its row to 3, so it's kept`,
     ]);
-    expect(nakedReport(naked(A, 3), held(A), listOf([[A, 3]])).passed).toBe(true);
+    expect(nakedReport(naked(A, 3), held(A), listOf([[A, 3]])).exit).toBe(0);
   });
 
   it.each([
@@ -58,9 +59,9 @@ describe("a listed file", () => {
     ["gone", held(B)],
   ])("fails %s, till its row is off", (_name, files) => {
     const report = nakedReport([], files, listOf([[A, 2]]));
-    expect(report.passed).toBe(false);
+    expect(report.exit).toBe(1);
     expect(saidOf(report, A)).toEqual([expect.stringContaining("remove its row")]);
-    expect(nakedReport([], files, listOf([])).passed).toBe(true);
+    expect(nakedReport([], files, listOf([])).exit).toBe(0);
   });
 
   it("isn't made up for by another: one grown and one shrunk by as many are both said", () => {
@@ -132,7 +133,7 @@ const forGood = () => listOf([[A, 3]], [[A, WHY]]);
 
 describe("a file that has to have them", () => {
   it("passes at its count", () => {
-    expect(nakedReport(naked(A, 3), held(A), forGood()).passed).toBe(true);
+    expect(nakedReport(naked(A, 3), held(A), forGood()).exit).toBe(0);
   });
 
   it.each([
@@ -141,7 +142,7 @@ describe("a file that has to have them", () => {
     ["cleared", 0, "remove its row"],
   ])("is refused %s, as any other is", (_name, many, says) => {
     const report = nakedReport(naked(A, many), held(A), forGood());
-    expect(report.passed).toBe(false);
+    expect(report.exit).toBe(1);
     expect(saidOf(report, A)).toEqual([expect.stringContaining(says)]);
   });
 });

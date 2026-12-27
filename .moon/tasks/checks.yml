@@ -66,8 +66,3 @@ tasks:
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
-  # A file left out of coverage has devalbo's approval (slice-014, bfg-mono-repo's check).
-  exclusions:
-    command: "node"
-    args: ["../vitest-preset/bin/coverageExclusions.ts"]
-    inputs: ["package.json", "/coverage-exclusions.approved.json", "/pnpm-lock.yaml"]

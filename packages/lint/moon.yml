@@ -1,12 +1,18 @@
 tags: ["library"]
 layer: "library"
 tasks:
-  # One of the unit tests holds this repo's own settings to what its checks run (slice-023f).
+  # One of the unit tests holds this repo's own settings to what its checks run (slice-023f), and one the list of checkers to
+  # what the checks and every program that prints a result are (slice-023h).
   coverage:
     inputs:
       [
         "/config-conventions.json",
         "/dev-checks.json",
+        "/package.json",
+        "/moon.yml",
+        "/.moon/tasks/*.yml",
+        "/packages/*/moon.yml",
+        "/packages/*/{bin,tests}/**/*.ts",
         "/packages/vitest-preset/src/daily/check*.ts",
       ]
   quick-unit:
@@ -14,6 +20,11 @@ tasks:
       [
         "/config-conventions.json",
         "/dev-checks.json",
+        "/package.json",
+        "/moon.yml",
+        "/.moon/tasks/*.yml",
+        "/packages/*/moon.yml",
+        "/packages/*/{bin,tests}/**/*.ts",
         "/packages/vitest-preset/src/daily/check*.ts",
       ]
   # The real tools over the fixtures, so what they find of each is held (slice-023a, slice-023e).
@@ -27,13 +38,18 @@ tasks:
         "bin/**/*",
         "fixtures/**/*",
         "tests/integration/**/*",
+        "tests/features/**/*",
         "tests/helpers/**/*",
         "package.json",
         "vitest.integration.config.ts",
-        "/packages/limits/bin/nodePorts.ts",
         # The dailies' lint, whose rules one of these reads (slice-023d).
         "/oxlint.dailies.config.ts",
-        "/packages/vitest-preset/src/daily/lintCounts/**/*",
+        # Every checker of ours is run here over a small repo (slice-023h), with the root's config two of them read.
+        "/packages/{brands,limits,vitest-preset}/{src,bin}/**/*",
+        "/packages/dalbo/{src,bin}/**/*",
+        "/packages/dalbo/tests/tags/**/*",
+        "/knip.jsonc",
+        "/package.json",
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]

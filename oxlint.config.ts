@@ -221,7 +221,7 @@ export default defineConfig({
       files: [`${folder}/src/**/*.ts`, `${folder}/bin/**/*.ts`],
       rules: refusing(node ? "sqlite" : "node"),
     })),
-    { files: ["packages/limits/bin/*.ts"], rules: refusing("sqlite") },
+    { files: ["packages/brands/bin/*.ts", "packages/limits/bin/*.ts"], rules: refusing("sqlite") },
     // What this file loads of dalbo-limits, whole: its entry, and the packages' rules.
     {
       files: ["*", "lint/*", "packageRules/*"].map((name) => `packages/limits/src/${name}.ts`),

@@ -2,18 +2,21 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { nodePortsAt } from "dalbo-limits/node-ports";
-import { LIST_FILE } from "../src/codeSmells/check.ts";
-import { codeSmellsRun } from "../src/codeSmells/command.ts";
+import { printReport, toolIn } from "dalbo-brands/print-report";
+import { LIST_FILE } from "#src/codeSmells/check.ts";
+import { codeSmellsRun } from "#src/codeSmells/command.ts";
 import { lintAt } from "./oxlintAt.ts";
 
-/** code-smells, `node packages/lint/bin/codeSmells.ts` (src/codeSmells/command.ts). */
+/** code-smells, `node packages/lint/bin/codeSmells.ts [--json]` (src/codeSmells/command.ts). */
 
-const { exit, lines } = codeSmellsRun(process.argv.slice(2), {
-  portsAt: nodePortsAt,
-  lintAt,
-  writeList: (root, text) => {
-    writeFileSync(join(root, LIST_FILE), text);
-  },
-});
-for (const line of lines) process.stdout.write(`${line}\n`);
-process.exitCode = exit;
+await printReport(
+  { checker: "code-smells", measuredBy: [toolIn(new URL("../../../", import.meta.url), "oxlint")] },
+  (argv) =>
+    codeSmellsRun(argv, {
+      portsAt: nodePortsAt,
+      lintAt,
+      writeList: (root, text) => {
+        writeFileSync(join(root, LIST_FILE), text);
+      },
+    }),
+);

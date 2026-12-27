@@ -33,6 +33,8 @@ const FILES = {
   "tsconfig.json": `{ "compilerOptions": { "strict": true }, "include": ["packages"] }`,
   [SETTINGS]: `export { default } from ${JSON.stringify(join(REPO, SETTINGS))};\n`,
   "packages/one/bin/four.ts": FOUR,
+  // Made to go against it, and not counted: a fixture (slice-023h).
+  "packages/one/fixtures/a-repo/apps/four.ts": FOUR,
   "packages/one/shared-test/four.ts": FOUR,
   "packages/one/src/deep/four.ts": FOUR,
   "packages/one/src/tangled.ts": TANGLED,

@@ -61,13 +61,13 @@ export const judged = (
   held: readonly unknown[] = [SRC, TEST],
   read = held,
 ) => {
-  const { passed, lines } = switchedOffJudged({
+  const { exit, lines } = switchedOffJudged({
     found: finds,
     list,
     held: files(held),
     read: files(read),
   });
-  return { passed, all: lines.join("\n"), last: String(lines.at(-1) ?? "") };
+  return { exit, all: lines.join("\n"), last: String(lines.at(-1) ?? "") };
 };
 
 const listable = (what: object): ListableSwitchOff => listableSwitchOffSchema.parse(what);

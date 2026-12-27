@@ -1,6 +1,6 @@
 import { shownWords } from "dalbo-brands";
 import { parseSync } from "vite";
-import { failing } from "../report.ts";
+import { unable } from "../report.ts";
 import {
   type HeldSource,
   lintRuleSchema,
@@ -83,7 +83,7 @@ export const switchedOffIn: SwitchedOffIn = ({ file, text }) => {
   if (error !== undefined)
     return {
       is: "not-parsed",
-      report: failing([
+      report: unable([
         shownWords(
           `✗ ${file}: it doesn't parse, so what it switches off isn't known: ${error.message}`,
         ),

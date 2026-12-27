@@ -42,6 +42,10 @@ describe("code-smells over its fixture", () => {
         "✗ code-smells.approved.json allows packages/p src: cast 1, and there's none: take its row out",
         "code-smells ✗: 2 past, 1 under, 0 listed twice, of 3 smells",
       ],
+      counts: [
+        { of: "let", in: "packages/p/src/twice.ts", many: 1, needsApproval: true },
+        { of: "unknown", in: "packages/p/src/twice.ts", many: 2, needsApproval: true },
+      ],
     });
   });
 });
@@ -49,14 +53,14 @@ describe("code-smells over its fixture", () => {
 describe("doc-links over its fixture", () => {
   it("names the file and the heading that aren't there", () => {
     // Act
-    const { passed, lines } = docLinksRun([fixtureAt("doc-links")], {
+    const { exit, lines } = docLinksRun([fixtureAt("doc-links")], {
       portsAt: listing("README.md"),
       linksAt,
     });
 
     // Assert
-    expect({ passed, lines: lines.toSorted() }).toStrictEqual({
-      passed: false,
+    expect({ exit, lines: lines.toSorted() }).toStrictEqual({
+      exit: 1,
       lines: [
         "doc-links ✗: 2 broken: point each at where it went, or take it out",
         "✗ README.md: README.md#gone: no such heading in it",
@@ -69,13 +73,13 @@ describe("doc-links over its fixture", () => {
 describe("closed-sets-spelled-once over its fixture", () => {
   it("names the set, and both packages that spell it out", () => {
     // Act
-    const { passed, lines } = spelledOnceRun(
+    const { exit, lines } = spelledOnceRun(
       [fixtureAt("closed-sets-twice")],
       listing("packages/ids/src/sides.ts", "packages/room/src/seats.ts"),
     );
 
     // Assert
-    expect(passed).toBe(false);
+    expect(exit).toBe(1);
     expect(lines[0]).toBe(
       '✗ ["first","second"]: packages/ids/src/sides.ts:3, packages/room/src/seats.ts:3',
     );

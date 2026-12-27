@@ -11,7 +11,9 @@ import type { AskGit } from "./onBranch.ts";
  * branch is its subject alone. The `commit-msg` hook says so as it's made; this is for what got past it.
  */
 
-export const USAGE = shownWords("usage: node packages/limits/bin/commitMessages.ts [<root>]");
+export const USAGE = shownWords(
+  "usage: node packages/limits/bin/commitMessages.ts [<root>] [--json]",
+);
 
 /** Judged, or git couldn't say, which never passes. */
 export type MessagesRun =

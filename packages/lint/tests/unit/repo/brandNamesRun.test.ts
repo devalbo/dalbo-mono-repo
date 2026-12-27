@@ -15,10 +15,10 @@ describe("brand-names", () => {
     const repo = repoOf({ [HERE]: TEXT + TEXT, "packages/limits/src/folders.ts": FOLDER });
 
     // Act
-    const { passed, lines } = brandNamesRun([], repo);
+    const { exit, lines } = brandNamesRun([], repo);
 
     // Assert
-    expect(passed).toBe(true);
+    expect(exit).toBe(0);
     expect(lines.join("\n")).toMatch(/\b2\b/u);
   });
 
@@ -37,11 +37,11 @@ describe("brand-names", () => {
     const repo = repoOf({ [HERE]: TEXT, [there]: `\n${TEXT}` });
 
     // Act
-    const { passed, lines } = brandNamesRun([], repo);
+    const { exit, lines } = brandNamesRun([], repo);
 
     // Assert
     const [first, second] = [`${HERE}:1`, `${there}:2`].toSorted();
-    expect(passed).toBe(false);
+    expect(exit).toBe(1);
     expect(lines).toContain(`✗ FileText is defined in ${first} and ${second}`);
   });
 });
@@ -52,10 +52,10 @@ describe("brand-names, of names that aren't written out and of many at once", ()
     const repo = repoOf({ [HERE]: `${TEXT}${HELPER}` });
 
     // Act
-    const { passed, lines } = brandNamesRun([], repo);
+    const { exit, lines } = brandNamesRun([], repo);
 
     // Assert
-    expect(passed).toBe(false);
+    expect(exit).toBe(1);
     expect(lines).toContain(`✗ ${HERE}:2 gives a brand's name as a variable: write it out there`);
   });
 
@@ -67,11 +67,16 @@ describe("brand-names, of names that aren't written out and of many at once", ()
     });
 
     // Act
-    const { lines } = brandNamesRun([], repo);
+    const { counts, lines } = brandNamesRun([], repo);
 
     // Assert
     const refused = lines.filter((line) => /^✗ (?:FileText|PackageFolder|packages\/)/u.test(line));
     expect(refused).toHaveLength(4);
+    expect(counts).toStrictEqual([
+      { of: "defined-twice", in: HERE, many: 2, needsApproval: false },
+      { of: "defined-twice", in: "packages/limits/src/paths.ts", many: 2, needsApproval: false },
+      { of: "name-not-written", in: "packages/limits/src/paths.ts", many: 2, needsApproval: false },
+    ]);
   });
 });
 
@@ -86,10 +91,10 @@ describe("brand-names, of files that aren't a package's own code", () => {
     const repo = repoOf({ [HERE]: TEXT, [there]: TEXT + HELPER });
 
     // Act
-    const { passed } = brandNamesRun([], repo);
+    const { exit } = brandNamesRun([], repo);
 
     // Assert
-    expect(passed).toBe(true);
+    expect(exit).toBe(0);
   });
 });
 
@@ -109,10 +114,10 @@ describe("brand-names, refusing to judge", () => {
     },
   ])("says so where $where", ({ repo, says }) => {
     // Act
-    const { passed, lines } = brandNamesRun([], repo);
+    const { exit, lines } = brandNamesRun([], repo);
 
     // Assert
-    expect(passed).toBe(false);
+    expect(exit).toBe(2);
     expect(lines.join("\n")).toContain(says);
   });
 
@@ -121,6 +126,6 @@ describe("brand-names, refusing to judge", () => {
     const report = brandNamesRun([".", "more"], repoOf({}));
 
     // Assert
-    expect(report).toStrictEqual({ passed: false, lines: [BRAND_NAMES_USAGE] });
+    expect(report).toStrictEqual({ exit: 2, counts: [], lines: [BRAND_NAMES_USAGE] });
   });
 });

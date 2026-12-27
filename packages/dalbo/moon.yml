@@ -29,7 +29,7 @@ tasks:
         "/docs/dalbo/features/**/*",
         "/packages/vitest-preset/src/**/*",
         "/packages/shared-dalbo-folder/src/**/*",
-        "/packages/brands/src/**/*",
+        "/packages/brands/{src,bin}/**/*",
         "src/catalog/**/*",
         "package.json",
         "/packages/*/package.json",
