@@ -24,7 +24,7 @@ import { responseSaid } from "./owedCli.ts";
  */
 
 /** A message by its writer and number, as each it relates to is named. */
-type Named = Pick<MessagePage["supersededBy"][number], "writer" | "number">;
+type Named = MessagePage["supersededBy"][number];
 const named = ({ writer, number }: Named): ShownWords => shownWords(`${writer}/${String(number)}`);
 
 /** What follows a message's first line (answer 3): `(request)`, then supersedes, both ways. */

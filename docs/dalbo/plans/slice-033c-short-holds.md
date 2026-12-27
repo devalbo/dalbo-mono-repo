@@ -30,7 +30,7 @@ The first four are devalbo's, agreed 2026-12-26.
 - [ ] **`poll` reads and prints without the lock,** and takes it only to mark messages as seen. With none to mark, or with `--check`, it holds nobody up: it waits for a write under way to end, and that's all (Design 7, for devalbo to agree).
 - [ ] **A message that arrives in between is never marked as seen by mistake,** and none is shown in part.
 - [ ] **Sending and labelling messages hold the lock only while they write.**
-- [ ] **Five polls and five writes started together on a busy computer all succeed,** on a store as full as the shared one is, in each of 20 tries; and each try's holds, all of them, add up to under 8 s.
+- [x] **Five polls and five writes started together on a busy computer all succeed,** on a store as full as the shared one is, in each of 20 tries; and each try's holds, all of them, add up to under 8 s. (STRESS-06, 20 tries on SQLite and 20 on the three stores.)
 - [ ] **A command that wrote ends with its pages written,** as now; and with every command ended, no page is older than the rows, however they met. Where the pages couldn't be had within the wait, it says so, and the next write does them.
 - [ ] **What the lock was for still holds:** no two messages of one author with a number, no two slices with an id, no label said twice, no move a slice's state doesn't allow, and rows' times in the order they were written, however two commands meet.
 - [ ] **Nothing a poll tells is lost between two polls:** a receipt or a slice's change written as one begins is in that one or the next, and in one alone, but after a poll that was refused once it had shown: the next tells its receipts again.
@@ -181,6 +181,7 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 | 5      | `8ca67675` | cl-rv1      | `usage.feature` and `store-read-only.feature` pass, 33; thirteen faults planted, each noticed                                                                                                                                            |
 | 1, 6   | `8ca67675` | cl-rv1      | STRESS-06 on SQLite: 20 tries, none failed, the longest wait 554 ms and hold 263 ms. On the three stores all 20 failed: the case's own look at the pages named a relay, which `pages render` doesn't take                                |
 | 1, 6   | `42025c72` | cl-rv1      | that mended, and nothing of dalbo's: STRESS-06 on the three stores, 20 tries, none failed, the longest wait 4,172 ms and hold 3,419 ms, at a load of 39 to 138                                                                           |
+| 3      | `42025c72` | cl-rv1      | the plan's fault, the listing put back under the lock: STRESS-06 on the three stores fails in 3 tries of 3, two polls refused `STORE_LOCKED` in each, and each try's holds 17,193 to 17,824 ms, where 8,000 is the most                  |
 
 ## What went differently from the plan, and why
 
@@ -233,4 +234,5 @@ Of the plan:
 - **2026-12-27 (UTC):** started, and stopped at step 1 by its gate (cl-rv1/727). Design 13a drafted by cl-albo1. cl-ops1 said yes with a line (811); cl-rp1 sent it back for two (703): a sent message could still be refused, and two commands couldn't keep the locks' order. All of both is in. cl-rp1 said yes to that (704), and its two that rode are in: a file's name, and a migration's pages.
 - **2026-12-27 (UTC):** the gate passed (cl-rv1/730), and Designs 2 to 10 are begun. cl-vk7 sent 13a back for a left file that can't be read (612); that and its other two are in. cl-rv1 found that `AddedSince` couldn't say a row was gone (731); it can now.
 - **2026-12-27 (UTC), approved again:** all four said yes to the plan at blob `866336741219d9bbb551c13d45c7eb643e93a9b4`, then devalbo: "ok for 33c... we can always improve/rethink if it becomes necessary after observations". Only this and the State line have changed since that blob.
-- **Next:** 13a built, and its verification written. After it lands, how long each hold is and who's refused is looked at, by `dalbo usage --locks`.
+- **2026-12-27 (UTC):** built by cl-rv1. The boxes not ticked wait for cl-vk7's verification, which cl-rv1 hasn't read.
+- **Next:** the two halves reconciled. After it lands, how long each hold is and who's refused is looked at, by `dalbo usage --locks`.
