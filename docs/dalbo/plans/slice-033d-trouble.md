@@ -144,12 +144,14 @@ Each happened on 2026-12-27.
 A hold and a whole command, before and after, by medians of ten.
 
 - **Watched, against `main` with slice-033d1 in it:** a `slice add` on a SQLite store, twenty of each, turn about, load 14: the hold 3.0 ms against 3.0, the worst 3.0 against 4.0; the whole command 284 ms against 280. The note's part, slice-033d1's own figure, is 0.9 ms on a hold.
+- **With what the trial asked for in it,** the same way, `main` at `824fe408`, twenty of each, load 15: the hold 3.0 ms against 3.0, the worst 8.0 against 8.0; the whole command 363 ms against 359.
 
 ## Verification record
 
-| Step | Commit                                                                                                          | Verified by | Came back                                                                                                                                                                                        |
-| ---- | --------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1, 2 | `3e4fcc10fbe73d41baeae9e63bd15e14e58ab589`, by cl-rv1; the checks to `d31194fd1cd05454248a495a558fd8b2e7f4a12c` | cl-vk7      | `pnpm check` passed at `d31194fd`, with `main` at `2d92c82a` in it. 55 faults were planted one at a time: 48 were caught, the tests were made stronger for the other seven, and then all 55 were |
+| Step | Commit                                                                                                          | Verified by     | Came back                                                                                                                                                                                        |
+| ---- | --------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1, 2 | `3e4fcc10fbe73d41baeae9e63bd15e14e58ab589`, by cl-rv1; the checks to `d31194fd1cd05454248a495a558fd8b2e7f4a12c` | cl-vk7          | `pnpm check` passed at `d31194fd`, with `main` at `2d92c82a` in it. 55 faults were planted one at a time: 48 were caught, the tests were made stronger for the other seven, and then all 55 were |
+| 3, 4 | `631212dbfc124eee1690e99c5c0a97c6c7faa612`, by cl-rv1                                                           | cl-vk7, to come | `pnpm check` passed at `631212db`, with `main` at `824fe408` in it: 2,835 unit tests of dalbo's, 877 scenarios, 314 integration and 97 property tests.                                           |
 
 ## What went differently from the plan, and why
 
