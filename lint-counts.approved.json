@@ -1046,7 +1046,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 16
+      "most": 15
     },
     {
       "rule": "flow/await-stands-alone",

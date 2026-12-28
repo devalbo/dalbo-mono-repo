@@ -30,18 +30,24 @@ export const setAside = (files: readonly FilePath[], now: ReturnType<Clock["now"
   return shownWords(moves.join(", then "));
 };
 
-/** SQLite's file moved aside, with what's beside it and why where there's anything, then filled again from the other stores. */
+/** Why more than SQLite's file is moved, where there's anything beside it. */
+const withIt = (files: readonly FilePath[]): ShownWords =>
+  shownWords(
+    files.length === 1 ? "" : ", with what SQLite keeps beside it and would write over the new one",
+  );
+
+/** SQLite's file moved aside, with what's beside it, for a store made where it was. */
+export const movedAside = (files: readonly FilePath[], now: ReturnType<Clock["now"]>): Message =>
+  message`move it aside${withIt(files)}: ${commandLine(setAside(files, now))}, then run this again`;
+
+/** SQLite's file moved aside, with what's beside it, then filled again from the other stores. */
 const filledAgain = (
   files: readonly FilePath[],
   now: ReturnType<Clock["now"]>,
   asMe: ShownWords,
 ): Message => {
-  const withIt =
-    files.length === 1
-      ? ""
-      : ", with what SQLite keeps beside it and would write over the new one,";
   const moves = `${setAside(files, now)}, then ${suggested("facts copy", [], asMe)}`;
-  return message`move it aside${withIt} and fill it from the other store: ${commandLine(moves)}`;
+  return message`move it aside${withIt(files)}${files.length === 1 ? "" : ","} and fill it from the other store: ${commandLine(moves)}`;
 };
 
 /** SQLite's file, not a database: moved aside with what's beside it and filled again, or put back from a backup where it's the only store. */

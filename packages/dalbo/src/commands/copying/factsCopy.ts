@@ -1,13 +1,10 @@
 import type { FilePath } from "dalbo-facts";
-import { StoreUnreadable } from "dalbo-store-json";
 import type { Context } from "#src/adapters/ports.ts";
-import { type CopyDone, copiedIn } from "./filling.ts";
-import { isStopped, stoppedRefusal } from "./stoppedRefusal.ts";
-import { StoreMovedOn } from "#src/commands/store/judged.ts";
-import { logUnreadable, refusedBy, slowOrConfig } from "#src/commands/store/refusals.ts";
-import { toldOf } from "#src/recording/trouble/watch/faults.ts";
 import type { CommandResult } from "#src/commands/result.ts";
 import { placeOf, whereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
+import { copyRefused } from "./copyRefused.ts";
+import { type CopyDone, copiedIn } from "./filling.ts";
+import { copyReached } from "./stopped.ts";
 
 /**
  * `dalbo facts copy` (slice-002a2, Design 5; slice-003a3, Designs 5 and 6): writes every fact one
@@ -29,14 +26,10 @@ export const copyFacts = async (
     return place;
   }
   const where = await whereOf(ctx, place.data);
+  const asked = { place: place.data, where, reached: copyReached() };
   try {
-    return await copiedIn(ctx, place.data, where);
+    return await copiedIn(ctx, asked);
   } catch (thrown) {
-    return refusedBy(thrown, (error) => {
-      if (isStopped(error)) return toldOf(ctx, stoppedRefusal(error, place.data), place.data.me);
-      if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
-      if (error instanceof StoreUnreadable) return logUnreadable(error, where.asMe);
-      return slowOrConfig(error, where.now);
-    });
+    return copyRefused(ctx, thrown, asked);
   }
 };
