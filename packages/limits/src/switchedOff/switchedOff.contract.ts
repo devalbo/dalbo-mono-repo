@@ -171,10 +171,3 @@ export type SwitchedOffJudged = (asked: {
   readonly held: readonly HeldSource["file"][];
   readonly read: readonly HeldSource["file"][];
 }) => CheckReport;
-
-/**
- * A test's sample of coverage's own comment, put together as it runs (devalbo, 2026-12-23: "i like coverageComment
- * helper"). The coverage tool reads each line, a string's too, so one written whole switches coverage off in the test's
- * own file. In `packages/limits/tests/helpers/`, and the one place that does it.
- */
-export type CoverageComment = (word: "start" | "stop") => HeldSource["text"];

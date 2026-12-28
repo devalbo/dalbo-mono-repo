@@ -3,8 +3,9 @@ import { renderSharingSchema, SHARED_LOCK } from "../../../src/pages/sharing.ts"
 import { type FileOps, type JsonPath, jsonPathSchema } from "../../../src/fileOps.ts";
 import { jsonFilesAt } from "../../../src/jsonFiles.ts";
 import { pagesMade, everyPageOver, renderingOver } from "../../helpers/madeUp.ts";
-import { staleIn } from "../../../src/pages/pagesWritten.ts";
-import { measureValueSchema } from "dalbo-facts";
+import { staleIn } from "#src/pages/staleNames.ts";
+import { type durationMsSchema, measureValueSchema } from "dalbo-facts";
+import type { z } from "zod";
 import type { PagePath, PageRow } from "../../../src/pages/pagesOfRows.ts";
 import { JSON_ROOT } from "../../../shared-test/jsonStores.ts";
 import { steppedClock } from "dalbo-facts/shared-test";
@@ -17,8 +18,10 @@ import { everyPageShared } from "../../../src/pages/pagesShared.ts";
 
 const FILES = jsonFilesAt(JSON_ROOT);
 const at = (page: PagePath): JsonPath => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
-const n = (count: number) => measureValueSchema.parse(count);
-const rowsFor = (folders: number, pages: number) => manyPages(n(folders), n(pages));
+type FilesInMemory = ReturnType<typeof memoryFileOps>["files"];
+type Counted = z.input<typeof measureValueSchema>;
+const n = (count: Counted) => measureValueSchema.parse(count);
+const rowsFor = (folders: Counted, pages: Counted) => manyPages(n(folders), n(pages));
 
 /** The rows' own logs in memory, and each page they make as `state` has it. */
 const storeOf = (rows: readonly PageRow[], state: "none" | "right") => {
@@ -30,7 +33,11 @@ const storeOf = (rows: readonly PageRow[], state: "none" | "right") => {
 };
 
 /** `ops` whose every page written takes `ms` by `clock`. */
-const slowed = (ops: FileOps, clock: ReturnType<typeof steppedClock>, ms: number): FileOps => ({
+const slowed = (
+  ops: FileOps,
+  clock: ReturnType<typeof steppedClock>,
+  ms: z.input<typeof durationMsSchema>,
+): FileOps => ({
   ...ops,
   writeWhole: async (path, text) => {
     if (path.endsWith(".md")) await clock.sleep(ms);
@@ -39,7 +46,7 @@ const slowed = (ops: FileOps, clock: ReturnType<typeof steppedClock>, ms: number
 });
 
 /** Each page as the logs now make it, or the first that isn't. */
-const wrongIn = (files: ReadonlyMap<JsonPath, string>, rows: readonly PageRow[]) =>
+const wrongIn = (files: FilesInMemory, rows: readonly PageRow[]) =>
   pagesMade(rows)
     .filter(({ page, text }) => files.get(at(page)) !== text)
     .map(({ page }) => page);
@@ -96,7 +103,7 @@ describe("a render's turns", () => {
 });
 
 /** A write while the lock is free: its row in its log and its page written, as the row makes it. */
-const writes = (files: Map<JsonPath, string>, before: readonly PageRow[], row: PageRow): void => {
+const writes = (files: FilesInMemory, before: readonly PageRow[], row: PageRow): void => {
   logged(files, [row]);
   for (const { page, text } of pagesMade([...before, row])) {
     if (!pagesMade(before).some((had) => had.page === page && had.text === text)) {
@@ -182,7 +189,7 @@ describe("a render only looking", () => {
 const NEWER_JOURNAL = '{"rows":1}\n{"newer":true}';
 
 /** Refused at the `turn`th hold. */
-const movedAt = (turn: number) => {
+const movedAt = (turn: Counted) => {
   let asked = 0;
   return () => {
     asked += 1;

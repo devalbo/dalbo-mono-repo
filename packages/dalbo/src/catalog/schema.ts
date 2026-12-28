@@ -23,21 +23,18 @@ export const catalogLineSchema = defaultBranded(
     .max(400)
     .regex(/^[^\n\r]+$/u, "a line of the catalog is one line"),
 ).schema();
-export type CatalogLine = Inferred<typeof catalogLineSchema>;
 
 /** Longer words, a line an entry, since JSON has no text of several lines. */
 const linesSchema = z.array(catalogLineSchema);
 
 /** An option's id, never changed: its word without its dashes when it was named (`state`). */
 export const optionIdSchema = defaultBranded("OptionId", z.string().regex(WORD)).schema();
-export type OptionId = Inferred<typeof optionIdSchema>;
 
 /** An option's word, as typed: `--state`. */
 export const optionWordSchema = defaultBranded(
   "OptionWord",
   z.string().regex(/^--[a-z][a-z0-9-]*$/u, "an option's word is -- and a lowercase word"),
 ).schema();
-export type OptionWord = Inferred<typeof optionWordSchema>;
 
 /** A command's or a group's word, as typed: `slices`, `start`. */
 export const commandWordSchema = defaultBranded("CommandWord", z.string().regex(WORD)).schema();
@@ -45,7 +42,6 @@ export type CommandWord = Inferred<typeof commandWordSchema>;
 
 /** A group's id, never changed: `slice`, `facts`. */
 export const groupIdSchema = defaultBranded("GroupId", z.string().regex(WORD)).schema();
-export type GroupId = Inferred<typeof groupIdSchema>;
 
 /** An argument's id, never changed: `slice`. */
 export const argumentIdSchema = defaultBranded("ArgumentId", z.string().regex(WORD)).schema();

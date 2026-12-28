@@ -15,12 +15,8 @@ import { createServer, type Server } from "node:net";
 import type { Duplex } from "node:stream";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import {
-  DALBO_EVOLU,
-  type EvoluFolder,
-  evoluFolderSchema,
-  openEvoluStore,
-} from "../../src/evoluStore.ts";
+import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
+import { type EvoluFolder, evoluFolderSchema } from "#src/node/files.ts";
 import { startRelay } from "../../src/node/evoluRelay.ts";
 import { RelaySlow } from "../../src/waitFor.ts";
 import { kindsContract, sliceAddedFact, wsAt } from "dalbo-facts/shared-test";

@@ -16,14 +16,12 @@ export const sharedTsconfigSchema = defaultBranded(
   "SharedTsconfig",
   z.string().regex(/\.json$/u),
 ).schema();
-export type SharedTsconfig = Inferred<typeof sharedTsconfigSchema>;
 
 /** A task by its name, as its runner has it: `typecheck`, `check:all`. Every runner has names of its own, so only a space is refused. */
 export const conventionTaskSchema = defaultBranded(
   "ConventionTask",
   z.string().regex(/^\S+$/u),
 ).schema();
-export type ConventionTask = Inferred<typeof conventionTaskSchema>;
 
 /**
  * What a task runs, in one line, as its runner settles it: `oxlint --type-aware .`. Compared as text. Whatever changes whether a failure
@@ -139,7 +137,5 @@ export type TaskDifferences = (
   tasks: readonly PackageTask[],
 ) => readonly TaskDifference[];
 
-/** Every workspace package's folder, by the repo's own `pnpm-workspace.yaml`, those it leaves out left out. */
-export type WorkspaceFolders = (root: FilePath) => readonly FilePath[];
 /** Which parts there was anything said for. Shared tasks listed where no runner we read is in the repo is a stop, before this. */
 export type PartsJudged = (conventions: Conventions) => readonly ConventionPart[];

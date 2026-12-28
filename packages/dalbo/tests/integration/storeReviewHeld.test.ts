@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onSqlite } from "../helpers/heldStores.ts";
+import { onSqlite, sqlSchema } from "../helpers/heldStores.ts";
 import { AUTHORS, refusedAs, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/older/olderStores.ts";
 import { VERSION_1 } from "../helpers/storeConfigs.ts";
 import { dalbo, freshWorkspace } from "../helpers/realDalbo.ts";
@@ -23,6 +23,7 @@ import {
  */
 
 const OTHER = "0".repeat(64);
+const WITHOUT_SLICE_002 = sqlSchema.parse("DELETE FROM slice WHERE slice = 'slice-002'");
 
 describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
   it(
@@ -48,7 +49,7 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
       const workspace = await versionOneIn("sqlite");
       const hash = await reviewHash(workspace);
       // As an older dalbo's write would: this one refuses a store it finds older.
-      onSqlite(workspace, "DELETE FROM slice WHERE slice = 'slice-002'");
+      onSqlite(workspace, WITHOUT_SLICE_002);
       const before = await storeFilesOf(workspace);
       refusedAs(
         await reviewedRun(workspace, "sqlite", hash),
@@ -103,7 +104,7 @@ describe("V29: a pair whose two stores hold different rows", () => {
     "refused at the first run, MIGRATE_STORES_DIFFER, nothing changed",
     async () => {
       const workspace = await versionOneIn("parity");
-      onSqlite(workspace, "DELETE FROM slice WHERE slice = 'slice-002'");
+      onSqlite(workspace, WITHOUT_SLICE_002);
       const before = await storeFilesOf(workspace);
       refusedAs(
         await reviewRun(workspace),

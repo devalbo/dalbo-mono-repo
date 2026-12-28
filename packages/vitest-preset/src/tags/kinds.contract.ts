@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred, shownWords } from "dalbo-brands";
+import { defaultBranded, shownWords } from "dalbo-brands";
 import { z } from "zod";
 
 /**
@@ -11,7 +11,7 @@ export const testTypeSchema = defaultBranded(
   "TestType",
   z.enum(["unit", "property", "integration", "e2e", "stress"]),
 ).schema();
-export type TestType = Inferred<typeof testTypeSchema>;
+
 export type TestTypeWord = z.input<typeof testTypeSchema>;
 
 /** The kinds that are a folder of their own under a package's `tests/`: what the fences, `quick`'s edited tests and a task's inputs go by. */
@@ -57,7 +57,6 @@ export const joinsValueSchema = defaultBranded(
       { error: shownWords("two different names, in the alphabet's order") },
     ),
 ).schema();
-export type JoinsValue = Inferred<typeof joinsValueSchema>;
 
 /** What `test-tags` says more of. */
 export const joinsFaultSchema = defaultBranded(

@@ -1,4 +1,3 @@
-import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
   agentSchema,
@@ -31,7 +30,6 @@ const slice = z.strictObject({
   plan: planPathSchema.nullable(),
   at: atSchema,
 });
-export type Slice = Inferred<typeof slice>;
 
 /** A change to a slice: its state, its owner, or both, with a note. Null leaves one as it was. */
 const sliceUpdate = z.strictObject({
@@ -42,7 +40,6 @@ const sliceUpdate = z.strictObject({
   note: noteSchema.nullable(),
   at: atSchema,
 });
-export type SliceUpdate = Inferred<typeof sliceUpdate>;
 
 /**
  * A slice started (slice-002's plan, Design §1): the decision `slice start` records, once, that the
@@ -69,7 +66,6 @@ const sliceStarted = z.strictObject({
   from: planSourceSchema,
   at: atSchema,
 });
-export type SliceStarted = Inferred<typeof sliceStarted>;
 
 /** Version 1's facts, by type: what a version-1 store holds. */
 export const V1_FACTS = { slice, sliceUpdate, sliceStarted } as const;

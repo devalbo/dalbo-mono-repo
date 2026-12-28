@@ -1,16 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  agentsOf,
-  agentsSchema,
-  unread,
-  unreadSchema,
-} from "../../../../src/sliks/queries/views.ts";
+import { agentsOf, unread } from "../../../../src/sliks/queries/views.ts";
+import { unseenCountSchema } from "#src/sliks/queries/views.contract.ts";
 import { owner, sliceRowsOf } from "./sliceRows.ts";
 import { ALBO1, message, rowsOf, RV1, seen, VK7 } from "./sliksRows.ts";
 
 /**
  * `agentsOf` and `unread` (slice-012e, Design 5; IF-02): the agents the rows name, each
- * one's unseen count and oldest, under their schemas.
+ * one's unseen count and oldest.
  */
 
 const NONE = sliceRowsOf();
@@ -20,7 +16,6 @@ describe("agentsOf: the agents the rows name (answers 8 and 13)", () => {
     const rows = rowsOf(message("A", "cl-vk7", 1, 0, ["cl-rv1", "devalbo"]));
     const slices = sliceRowsOf(owner("slice-007", "cl-albo1", 1), owner("slice-008", "cl-vk7", 2));
     expect(agentsOf(rows, slices)).toEqual([ALBO1, RV1, VK7, "devalbo"]);
-    expect(agentsSchema.parse(agentsOf(rows, slices))).toEqual([ALBO1, RV1, VK7, "devalbo"]);
   });
 
   it("a slice's owner now, never one before it; nobody never (F5)", () => {
@@ -43,7 +38,6 @@ describe("unread: each agent with messages unseen, its count and oldest (answer 
         oldest: { writer: ALBO1, number: 1, at: "2026-12-21T10:01:00.000Z" },
       },
     ]);
-    expect(unreadSchema.parse(unread(rows, NONE))).toEqual(unread(rows, NONE));
   });
 
   it("a tie in time goes to the writer in byte order, then the lower number", () => {
@@ -70,9 +64,6 @@ describe("unread: each agent with messages unseen, its count and oldest (answer 
     expect(
       unread(rowsOf(message("A", "cl-vk7", 1, 0, ["cl-rv1"]), seen("A", "cl-rv1", 1)), NONE),
     ).toEqual([]);
-    const none = [
-      { agent: RV1, count: 0, oldest: { writer: VK7, number: 1, at: "2026-12-21T10:00:00.000Z" } },
-    ];
-    expect(unreadSchema.safeParse(none).success).toBe(false);
+    expect(unseenCountSchema.safeParse(0).success).toBe(false);
   });
 });

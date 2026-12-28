@@ -33,6 +33,3 @@ export const PAGES: PagesOfRows = {
   mayWrite,
   flagged: isSlikPage,
 };
-
-/** Every page the rows make, by path: each text the same as `pageText(page, rows)`. */
-export const pagesMade = (rows: readonly PageRow[]): readonly PageMade[] => PAGES.of(rows).made();

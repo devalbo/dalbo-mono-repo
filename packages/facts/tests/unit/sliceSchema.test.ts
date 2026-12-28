@@ -2,9 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   agentSchema,
   atSchema,
-  blobSchema,
-  branchNameSchema,
-  commitSchema,
   canMove,
   holdsState,
   isSmelly,
@@ -14,11 +11,12 @@ import {
   SLICE_MOVES,
   SLICE_STATES,
   sliceIdSchema,
-  sliceNameSchema,
 } from "../../src/sliceSchema.ts";
+import { blobSchema, branchNameSchema, commitSchema, sliceNameSchema } from "#src/kinds/brands.ts";
 
 describe("slice id shapes", () => {
   it("accepts levels alternating a letter and a number, a letter first, and nothing else", () => {
+    // Arrange
     const accepted = [
       "slice-273",
       "slice-273c",
@@ -41,6 +39,8 @@ describe("slice id shapes", () => {
       "slice-007ab",
       "slice-225cca1",
     ];
+
+    // Act, Assert
     expect(accepted.filter((id) => !sliceIdSchema.safeParse(id).success)).toEqual([]);
     expect(refused.filter((id) => sliceIdSchema.safeParse(id).success)).toEqual([]);
   });
@@ -48,15 +48,20 @@ describe("slice id shapes", () => {
 
 describe("the slice facts' fields", () => {
   it("takes repos, agents and times in their shapes only", () => {
-    expect(repoSchema.safeParse("dalbo-mono-repo").success).toBe(true);
-    expect(repoSchema.safeParse("Dalbo Mono").success).toBe(false);
-    expect(agentSchema.safeParse("clanker-d-albo-1").success).toBe(true);
-    expect(agentSchema.safeParse("-clanker").success).toBe(false);
-    expect(atSchema.safeParse("2026-12-05T23:10:39.894Z").success).toBe(true);
-    expect(atSchema.safeParse("yesterday").success).toBe(false);
+    // Act, Assert
+    expect(
+      ["dalbo-mono-repo", "Dalbo Mono"].map((raw) => repoSchema.safeParse(raw).success),
+    ).toStrictEqual([true, false]);
+    expect(
+      ["clanker-d-albo-1", "-clanker"].map((raw) => agentSchema.safeParse(raw).success),
+    ).toStrictEqual([true, false]);
+    expect(
+      ["2026-12-05T23:10:39.894Z", "yesterday"].map((raw) => atSchema.safeParse(raw).success),
+    ).toStrictEqual([true, false]);
   });
 
   it("refuses an empty name, plan or note", () => {
+    // Act, Assert
     expect(
       [sliceNameSchema, planPathSchema, noteSchema].map((s) => s.safeParse("").success),
     ).toEqual([false, false, false]);
@@ -65,8 +70,11 @@ describe("the slice facts' fields", () => {
 
 describe("git's names", () => {
   it("takes a commit or a blob in full, SHA-1 or SHA-256, and nothing shorter or upper case", () => {
+    // Arrange
     const sha1 = "0123456789abcdef0123456789abcdef01234567";
     const sha256 = `${sha1}0123456789abcdef01234567`;
+
+    // Act, Assert
     for (const schema of [commitSchema, blobSchema]) {
       expect([sha1, sha256].map((hash) => schema.safeParse(hash).success)).toEqual([true, true]);
       expect(
@@ -78,6 +86,7 @@ describe("git's names", () => {
   });
 
   it("takes a branch name as git would, cut to letters, digits and ._/-", () => {
+    // Arrange
     const accepted = ["main", "slice-003-some-short-name", "feature/x.y", "v1.2_rc"];
     const refused = [
       "",
@@ -92,6 +101,8 @@ describe("git's names", () => {
       "a:b",
       "a~1",
     ];
+
+    // Act, Assert
     expect(accepted.filter((name) => !branchNameSchema.safeParse(name).success)).toEqual([]);
     expect(refused.filter((name) => branchNameSchema.safeParse(name).success)).toEqual([]);
   });
@@ -99,24 +110,39 @@ describe("git's names", () => {
 
 describe("the slice's state machine", () => {
   it("lets a slice with no state yet take any state", () => {
+    // Act, Assert
     expect(SLICE_STATES.filter((to) => !canMove(null, to))).toEqual([]);
   });
 
   it("moves only as the table says, and never out of a landed state", () => {
-    expect(canMove("planned", "building")).toBe(true);
-    expect(canMove("building", "landed-on-main")).toBe(true);
-    expect(canMove("building", "planned")).toBe(true);
-    expect(canMove("dropped", "planned")).toBe(true);
-    expect(canMove("dropped", "building")).toBe(false);
-    expect(canMove("building", "building")).toBe(false);
-    const final = ["landed-on-parent", "landed-on-main"] as const;
+    // Act, Assert
+    expect([
+      canMove("planned", "building"),
+      canMove("building", "landed-on-main"),
+      canMove("building", "planned"),
+      canMove("dropped", "planned"),
+    ]).toStrictEqual([true, true, true, true]);
+    expect([canMove("dropped", "building"), canMove("building", "building")]).toStrictEqual([
+      false,
+      false,
+    ]);
+
+    // Arrange
+    const final: readonly (typeof SLICE_STATES)[number][] = ["landed-on-parent", "landed-on-main"];
+
+    // Act, Assert
     expect(SLICE_STATES.filter((to) => final.some((from) => canMove(from, to)))).toEqual([]);
   });
+});
 
+describe("the slice's state machine, its landings and drops", () => {
   it("smells a landing that skipped the building, and no other move", () => {
+    // Act
     const smelly = SLICE_STATES.flatMap((from) =>
       SLICE_STATES.filter((to) => isSmelly(from, to)).map((to) => `${from} ${to}`),
     );
+
+    // Assert
     expect(smelly.toSorted()).toEqual([
       "backlog landed-on-main",
       "backlog landed-on-parent",
@@ -126,14 +152,18 @@ describe("the slice's state machine", () => {
   });
 
   it("holds landed-on-parent only for a subslice", () => {
+    // Act, Assert
     expect(SLICE_STATES.filter((state) => !holdsState(state, false))).toEqual(["landed-on-parent"]);
     expect(SLICE_STATES.filter((state) => !holdsState(state, true))).toEqual([]);
   });
 
   it("can drop a slice from every state that isn't final, or dropped", () => {
-    const open = SLICE_STATES.filter(
-      (state) => SLICE_MOVES[state].length > 0 && state !== "dropped",
+    // Arrange
+    const open = SLICE_STATES.filter((state) => SLICE_MOVES[state].length > 0).filter(
+      (state) => state !== "dropped",
     );
+
+    // Act, Assert
     expect(open.filter((state) => !canMove(state, "dropped"))).toEqual([]);
   });
 });

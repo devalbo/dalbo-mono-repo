@@ -18,6 +18,7 @@ import {
   commitSchema,
   planPathSchema,
 } from "dalbo-facts";
+import type { BranchAt } from "#src/facts/landing/landing.contract.ts";
 import type { z } from "zod";
 import { ROOT_COMMIT } from "dalbo-facts/shared-test";
 import { byteOrder, CommitUnknown } from "#src/adapters/node/committedFiles.ts";
@@ -32,6 +33,8 @@ export interface FakeCode {
   readonly branches?: Readonly<Record<BranchTyped, Commit>>;
   /** What each branch began with; a branch there with none given has nothing of its own yet. */
   readonly starts?: Readonly<Record<BranchTyped, BranchStart>>;
+  /** What git has of each branch, as `branchesAt` answers; a branch not here is gone (slice-059). */
+  readonly work?: Readonly<Record<BranchTyped, BranchAt>>;
   /** Whether the working tree has changes; none unless said. */
   readonly uncommitted?: boolean;
   /** The files each branch holds, by its name, as `holds` finds them; none unless said. */
@@ -98,6 +101,8 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
       return Promise.resolve({ is: "printed" });
     },
     startLooks: { ...NO_LOOKS },
+    branchesAt: (_cwd, asked) =>
+      Promise.resolve(asked.map(({ branch }) => state.work?.[branch] ?? "gone")),
     hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
     landed: landedOver(state.landed, state.landedAsked),
     filesAt: (_cwd, commit, folder) => {
