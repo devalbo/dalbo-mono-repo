@@ -1,6 +1,6 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   docLocationSchema,
@@ -13,11 +13,11 @@ import {
   type SliceId,
   type SliceState,
 } from "dalbo-facts";
-import { type CommandResult, failed, succeeded } from "./result.ts";
-import type { Signing, SomeFacts } from "./signing.ts";
-import type { HeldRows, HeldStart } from "./sliceStartChecks.ts";
-import { addedIds, firstStartOf, type SliceFacts, stateOf } from "./sliceView.ts";
-import { NAME_ASKED, suggested } from "../catalog/said.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import type { Signing, SomeFacts } from "#src/commands/signing.ts";
+import type { HeldRows, HeldStart } from "#src/commands/sliceStartChecks.ts";
+import { addedIds, firstStartOf, type SliceFacts, stateOf } from "#src/commands/sliceView.ts";
+import { NAME_ASKED, suggested } from "#src/catalog/said.ts";
 
 /**
  * What every start shares, a plan's (`sliceStart.ts`) and a purpose subslice's, with none

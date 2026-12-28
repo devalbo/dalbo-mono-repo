@@ -18,7 +18,12 @@ import type { Made } from "#src/commands/signing.ts";
 import { startsStill } from "#src/commands/starting/startsStill.ts";
 import type { Started } from "./sliceStart.ts";
 import { type Again, againOf, type HeldStart, parentEnded } from "./sliceStartChecks.ts";
-import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
+import {
+  ontoCommitOf,
+  startable,
+  startOf,
+  startRows,
+} from "#src/commands/starting/sliceStarting.ts";
 import { SLICE_KINDS, sliceFactsIn, type SliceFacts, type SliceKind } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import type { OptionId } from "../catalog/ids.ts";

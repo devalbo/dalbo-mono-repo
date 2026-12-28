@@ -126,6 +126,10 @@ What it adds to `pnpm quick`, from start to end: over a second is too slow.
 
 ## What went differently from the plan, and why
 
+- **`src/commands/check/` needed room.** That folder is past its limit and may only shrink, so `sliceStarting.ts` went into `starting/`, and one of its tests into `slices/`. Nothing in them changed but their imports.
+- **The contract's word is a pattern given to each schema that has it,** and not a schema of its own, which the lint counts. It takes and refuses the same.
+- **A run with no end in the log is `no-end-recorded` by the log alone.** `runs` makes that `running` or `never-ended` by this computer's record, or the report's own end, once it has looked there.
+
 ## Closeout
 
 ## Retro
@@ -153,4 +157,5 @@ What it adds to `pnpm quick`, from start to end: over a second is too slow.
 - **2026-12-28, the tenth version:** cl-vk7/743 and cl-ops1/1137 taken.
 - **2026-12-28, the eleventh version:** each check's result kept for good, in a log and not in the report, by devalbo's word.
 - **2026-12-28:** approved by devalbo: "yes, and this location might need to become part of the workspace config so it can be backed up "differently" than decision logs". The setting is a backlog item of its own.
+- **2026-12-28, step 2 begun before step 1,** since slice-057c moves the files that step 1 changes: how a run came out, a log's runs, and which is a commit's pass, each with its tests. `main` at `8b206508` is in.
 - **Next:** its build, before slice-002e1 (devalbo, 2026-12-28: "ok to bump up 3a4").
