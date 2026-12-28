@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { repoPathSchema } from "dalbo-limits";
+import { type RepoPath, repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
-import { type CodemodReport, codemodReportSchema } from "#src/codemod.contract.ts";
+import { codemodReportSchema } from "#src/codemod.contract.ts";
 import { askedOf, awaitAlone, FAR, TOP } from "#tests/helpers/cases.ts";
 import { type Files, ONE, ranOn, type Source, workspaceOf } from "#tests/helpers/onFiles.ts";
 
@@ -70,7 +70,7 @@ describe("run again", () => {
   it("changes nothing the second time, by each of the four", async () => {
     // Arrange
     const { run } = await workspaceOf({
-      [ONE]: `${TOP}const got = () => Promise.resolve([1]);\nconst add = (a: number, b = 1) => a + b;\nexpect(await got()).toEqual([add(1)]);\nvoid tidy;\n`,
+      [ONE]: `${TOP}const got = () => Promise.resolve([1]);\nconst add = (a: number, b = 1) => a + b;\nexpect(await got()).toEqual([1]);\nvoid add(1);\nvoid tidy;\n`,
     });
     const each = [
       askedOf("strict-equal"),
@@ -79,17 +79,21 @@ describe("run again", () => {
       askedOf("required-parameter"),
     ];
 
+    const changedBy = async (): Promise<readonly (readonly RepoPath[])[]> => {
+      const all: (readonly RepoPath[])[] = [];
+      for (const asked of each) {
+        const { answer } = await run({ asked });
+        all.push(codemodReportSchema.parse(answer).changed.map(({ file }) => file));
+      }
+      return all;
+    };
+
     // Act
-    for (const asked of each) {
-      await run({ asked });
-    }
-    const again: CodemodReport["changed"][] = [];
-    for (const asked of each) {
-      const { answer } = await run({ asked });
-      again.push(codemodReportSchema.parse(answer).changed);
-    }
+    const first = await changedBy();
+    const again = await changedBy();
 
     // Assert
+    expect(first).toStrictEqual([[ONE], [ONE], [], [ONE]]);
     expect(again).toStrictEqual([[], [], [], []]);
   });
 });
