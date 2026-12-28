@@ -107,6 +107,9 @@ wanted next is in [the backlog](docs/requirements.md).
   step's start and at each hand-off, before a message, a plan's State line or your memory, and say what it reads. Where it's
   wrong, give devalbo the `slice set` or `slice assign` to put it right; where it can't answer, say what you'd ask it, so the
   command can be added (the guide's merging 1 and building 1).
+  **Which command answers what is `docs/guide/recipes.md` on `records`: look there first.** Where the command isn't built yet,
+  reading a database by SQL is a last resort, and only to read (devalbo, 2026-12-28); add the question to that page, and how
+  often you've asked it. Often is a sign that a command is missing.
 - **Each question for devalbo is written down, one by one, as well as asked** (devalbo, 2026-12-15: "yes, clankers can
   put their questions in that directory for me, one by one"): an ask of kind decide in your own
   `backlogs/for-devalbo/from-<you>.md` on `records`, framed so it can be answered from there alone (how it came up, the
@@ -292,6 +295,7 @@ wanted next is in [the backlog](docs/requirements.md).
   a message says so, `--because "re cl-albo1 msg 213"` (slice-013a). The record dalbo keeps of every
   command run, a read's too (`commandRan`), is dalbo's own, not a write given to the maintainer: a
   read you run is kept at its author's next write.
+  `dalbo check` is run by whoever wants the checks: the run it keeps is theirs.
   **A scratch store is a test fixture, not a write** (devalbo, 2026-12-11: "i agree that scratch
   store is test fixture"): any agent may run dalbo against a throwaway store, `TEST_DALBO_STORE_DIR`
   set to a scratch folder, in a scratch clone or folder, deleted after, as the integration tests
