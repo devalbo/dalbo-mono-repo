@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { type FileText, fileTextSchema } from "dalbo-facts";
+import { filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import { fsUsedIn, sourcesOfPackages } from "#tests/stress/killing/fsUsed.ts";
 
 // Its tests start programs (slice-031h).
@@ -47,7 +47,7 @@ const calledTo = (used: Used, at: 0 | 1) => {
 
 const called = (used: Used) => calledTo(used, 0);
 /** What's used in the text of one file, `a.ts`. */
-const usedInOne = (text: FileText) => fsUsedIn(new Map<"a.ts", FileText>([["a.ts", text]]));
+const usedInOne = (text: FileText) => fsUsedIn(new Map([[filePathSchema.parse("a.ts"), text]]));
 
 const CHANGING = [...USED.names].filter((used) => changes(used)).toSorted();
 
