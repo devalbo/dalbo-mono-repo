@@ -19,8 +19,10 @@ const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 const ROOT = "/records/docs/dalbo/system-of-record";
 const AT_NEWEST = "at 20261206171733_facts";
 
-const fakeOn = (more: FakeOptions = {}) =>
+const fakeOn = (more: FakeOptions) =>
   fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: NOTHING, ...more });
+
+const ROOT_REFUSED: FakeOptions = { rootRefused: true };
 
 /** Nothing made, and no config written: a refusal's. */
 const UNCHANGED = { made: [], jsonMade: [], written: [] };
@@ -34,7 +36,7 @@ const rootWritten = ({ layout }: ReturnType<typeof fakeOn>): JsonRoot | undefine
 
 describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
   it("makes the JSON store alone at the root, then writes its config, and names the repo in it", async () => {
-    const fake = fakeOn();
+    const fake = fakeOn({});
     const { code, printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);
     expect(code).toBe(0);
     expect(fake.layout).toMatchObject({
@@ -52,7 +54,7 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
   });
 
   it("makes the three for the trio, its parity entry naming them", async () => {
-    const fake = fakeOn();
+    const fake = fakeOn({});
     const { printed } = await cli(fake, "init", "--store", "trio", "--root", ROOT);
     expect(fake.layout).toMatchObject({
       made: ["sqlite", "evolu"],
@@ -102,7 +104,7 @@ describe("dalbo init's root, refused, nothing made", () => {
   it.each(["jsonl-fs", "trio"])(
     "is refused, ROOT_REQUIRED, for %s with none and no terminal to ask in",
     async (store) => {
-      const fake = fakeOn();
+      const fake = fakeOn({});
       const { code, printed } = await cli(fake, "init", "--store", store);
       expect({ code, words: printed.join("\n") }).toEqual({
         code: 2,
@@ -116,20 +118,20 @@ describe("dalbo init's root, refused, nothing made", () => {
   it.each([
     [
       "given for a store that isn't the JSON store's",
-      ["sqlite", ROOT],
+      ["sqlite", "--root", ROOT],
       {},
       /it's the JSON store's, and sqlite keeps none\n {2}leave it out, or give --store jsonl-fs or trio/u,
     ],
-    ["the whole disk", [JSONL_FS, "/"], {}, /--root: \/ can't be the JSON store's root/u],
+    ["the whole disk", [JSONL_FS, "--root", "/"], {}, /--root: \/ can't be the JSON store's root/u],
     [
       "one it can't write in",
-      ["trio", ROOT],
-      { rootRefused: true },
+      ["trio", "--root", ROOT],
+      ROOT_REFUSED,
       /system-of-record\/store can't be made: EACCES: permission denied/u,
     ],
-  ] as const)("is refused, VALUE_INVALID, %s", async (_, [store, root], more, words) => {
+  ])("is refused, VALUE_INVALID, %s", async (_, given, more, words) => {
     const fake = fakeOn(more);
-    const { code, printed } = await cli(fake, "init", "--store", store, "--root", root);
+    const { code, printed } = await cli(fake, "init", "--store", ...given);
     expect(code).toBe(2);
     expect(printed.join("\n")).toMatch(/^dalbo: VALUE_INVALID: /u);
     expect(printed.join("\n")).toMatch(words);
@@ -146,14 +148,26 @@ const importOn = async (more: FakeOptions) => {
 
 describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 504)", () => {
   it.each([
-    ["jsonl-fs", [], null, "2"],
-    ["trio", ["made sqlite", "made evolu"], null, "2"],
-    ["jsonl-fs", [], "kept by hand\n", "1, 1 left as they are"],
-  ])("builds %s apart, checked, then put in place", async (store, made, kept, pages) => {
+    { store: "jsonl-fs", made: [], there: [], page: "slice-001", pages: "2" },
+    {
+      store: "trio",
+      made: ["made sqlite", "made evolu"],
+      there: [],
+      page: "slice-001",
+      pages: "2",
+    },
+    {
+      store: "jsonl-fs",
+      made: [],
+      there: ["kept by hand\n"],
+      page: "kept by hand\n",
+      pages: "1, 1 left as they are",
+    },
+  ])("builds $store apart, checked, then put in place", async (each) => {
     // Arrange
-    const fake = await importOn({ store });
+    const fake = await importOn({ store: each.store });
     const slices = jsonPathSchema.parse(`${ROOT}/slices.md`);
-    if (kept !== null) fake.json.files.set(slices, kept);
+    for (const text of each.there) fake.json.files.set(slices, text);
 
     // Act
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip", "--root", ROOT);
@@ -161,14 +175,19 @@ describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 5
     // Assert
     expect([code, printed.at(-1)]).toEqual([
       0,
-      `dalbo: the JSON store in ${ROOT}/store, its pages written: ${pages}`,
+      `dalbo: the JSON store in ${ROOT}/store, its pages written: ${each.pages}`,
     ]);
-    expect([fake.layout.imported, rootWritten(fake)]).toEqual([["begun", ...made, "done"], ROOT]);
-    expect(fake.json.files.get(slices)).toContain(kept ?? "slice-001");
+    expect([fake.layout.imported, rootWritten(fake)]).toEqual([
+      ["begun", ...each.made, "done"],
+      ROOT,
+    ]);
+    expect(fake.json.files.get(slices)).toContain(each.page);
     const left = [...fake.json.files.keys()].filter((at) => at.includes("importing/json/store"));
     expect(left).toEqual([]);
   });
+});
 
+describe("facts import into a JSON store, refused before anything's built", () => {
   it("is refused, IMPORT_NOT_EMPTY, at a root holding a store/ already, nothing built", async () => {
     const fake = await importOn({
       store: "jsonl-fs",
@@ -181,9 +200,7 @@ describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 5
     ]);
     expect(fake.layout).toMatchObject({ imported: [], written: [] });
   });
-});
 
-describe("facts import into a JSON store, refused before anything's built", () => {
   it.each(["jsonl-fs", "trio"])(
     "is refused, CONFIG_INVALID, at a root whose config.json is wrong, no %s built (slice-043)",
     async (store) => {

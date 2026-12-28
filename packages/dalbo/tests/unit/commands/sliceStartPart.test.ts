@@ -48,8 +48,10 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
     expect(await refusedStart(fake)).toEqual(
       nothingWritten(shownWords("sqlite didn't take them (disk full)")),
     );
-    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
-    expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded"]);
+    expect([typesIn(fake.rows.sqlite), typesIn(fake.rows.evolu)]).toStrictEqual([
+      ["sliceAdded"],
+      ["sliceAdded"],
+    ]);
     // The advice followed (the Gherkin guide's rule 11): the disk freed, the same start, run again.
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(again.success).toBe(true);
@@ -85,16 +87,14 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
     const fake = starting({ failingCommit: true });
     seedBoth(fake.rows, sliceAddedFact(), null);
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
-    expect(fake.startsAsked).toEqual([]);
-    expect(plainError(errorOf(result)).message).toBe(
+    expect([fake.startsAsked, plainError(errorOf(result)).message]).toStrictEqual([
+      [],
       `sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author devalbo\n${PLAN_LINE}`,
-    );
+    ]);
     expect(errorOf(result).output).toMatch(/^# slice-001: /u);
-    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
-    expect(typesIn(fake.rows.evolu)).toEqual([
-      "sliceAdded",
-      "sliceStartedOnBranch",
-      "sliceStateSet",
+    expect([typesIn(fake.rows.sqlite), typesIn(fake.rows.evolu)]).toStrictEqual([
+      ["sliceAdded"],
+      ["sliceAdded", "sliceStartedOnBranch", "sliceStateSet"],
     ]);
   });
 

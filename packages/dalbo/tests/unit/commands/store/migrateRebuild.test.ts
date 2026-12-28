@@ -3,7 +3,7 @@ import { manifestFileOf } from "../../../../src/facts/export/manifest.ts";
 import { zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
 import { reviewHashOf } from "../../../../src/facts/migrating/steps.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
-import { seedBoth } from "../../../helpers/fakeContext.ts";
+import { type FakeOptions, seedBoth } from "../../../helpers/fakeContext.ts";
 import {
   BUILDER,
   migrating,
@@ -34,10 +34,17 @@ describe("the second run: one store rebuilt, the old one aside, the config's ver
       ].join("\n"),
     });
     const { rebuild } = fake.layout;
-    expect(rebuild.moved).toEqual(["aside sqlite", "in sqlite"]);
-    expect(rebuild.made?.steps.rebuilt.map(({ store }) => store)).toEqual(["sqlite"]);
-    expect(fake.layout.written.at(-1)?.stores[0]).toMatchObject({ version: VERSION_2.at(-1) });
-    expect(fake.layout.imported).toEqual(["begun", "made sqlite"]);
+    expect({
+      moved: rebuild.moved,
+      rebuilt: rebuild.made?.steps.rebuilt.map(({ store }) => store),
+      written: fake.layout.written.at(-1)?.stores[0],
+      imported: fake.layout.imported,
+    }).toMatchObject({
+      moved: ["aside sqlite", "in sqlite"],
+      rebuilt: ["sqlite"],
+      written: { version: VERSION_2.at(-1) },
+      imported: ["begun", "made sqlite"],
+    });
     const evolu = await migrating(fake, "evolu", "--reviewed", hash);
     expect(evolu.words).toMatch(
       /\ndalbo: the migration is done: dalbo-store-migrating is removed$/u,
@@ -56,6 +63,14 @@ describe("the second run: one store rebuilt, the old one aside, the config's ver
     );
   });
 });
+
+type OnRead = NonNullable<NonNullable<FakeOptions["rebuild"]>["onRead"]>;
+/** SQLite written to as it's read for the fourth time, once the new one is built. */
+const changedOnceBuilt =
+  (old: Awaited<ReturnType<typeof oldRows>>): OnRead =>
+  (rebuild, reads) => {
+    if (reads === 4) rebuild.old.sqlite = { ...old, sliceUpdate: [] };
+  };
 
 describe("the second run refused, nothing moved", () => {
   it("refuses with no review, MIGRATE_NOT_STARTED; and a hash not new.zip's, MIGRATE_NOT_REVIEWED", async () => {
@@ -88,11 +103,7 @@ describe("the second run refused, nothing moved", () => {
   it("refuses a store written to while the new one was built, dropping the build", async () => {
     const old = await oldRows();
     const fake = rebuildFake(old, "parity", {
-      rebuild: {
-        onRead: (rebuild, reads) => {
-          if (reads === 4) rebuild.old.sqlite = { ...old, sliceUpdate: [] };
-        },
-      },
+      rebuild: { onRead: changedOnceBuilt(old) },
     });
     const hash = await reviewed(fake);
     expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toMatch(
@@ -106,18 +117,26 @@ describe("the second run refused, nothing moved", () => {
 describe("the second run by an unreleased dalbo on the shared store", () => {
   it("refuses it DALBO_UNRELEASED, building nothing", async () => {
     const reviewing = rebuildFake(await oldRows());
-    await reviewed(reviewing);
+    const hash = await reviewed(reviewing);
     const fake = rebuildFake(await oldRows(), "parity", {
       code: { landed: { is: "not-landed", why: "commit" } },
     });
     fake.layout.rebuild.made = reviewing.layout.rebuild.made;
-    const hash = fake.layout.rebuild.made?.steps.hash ?? "";
     expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toMatch(
       /^dalbo: DALBO_UNRELEASED: /u,
     );
     expect(fake.layout.imported).toEqual([]);
   });
 });
+
+/** The review's new.zip put in another's place. */
+const replaceNewZip = (
+  { layout: { rebuild } }: ReturnType<typeof rebuildFake>,
+  newZip: Uint8Array,
+) => {
+  if (rebuild.made === null) throw new Error("the review is made");
+  rebuild.made = { ...rebuild.made, newZip };
+};
 
 describe("the second run: the store built from new.zip refused, nothing moved", () => {
   it("refuses a store that doesn't export as new.zip, dropping it", async () => {
@@ -140,7 +159,6 @@ describe("the second run: the store built from new.zip refused, nothing moved", 
   it("refuses a new.zip that isn't a zip, or whose rows can't be read", async () => {
     const fake = rebuildFake(await oldRows());
     await reviewed(fake);
-    const { rebuild } = fake.layout;
     const odd = [
       {
         name: zipNameSchema.parse("sliceAdded.csv"),
@@ -153,7 +171,7 @@ describe("the second run: the store built from new.zip refused, nothing moved", 
       new TextEncoder().encode("not a zip"),
       zipOf([...odd, await manifestFileOf(odd, repo, VERSION_2.at(-1))]),
     ]) {
-      if (rebuild.made !== null) rebuild.made = { ...rebuild.made, newZip };
+      replaceNewZip(fake, newZip);
       const hash = await reviewHashOf(newZip);
       expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toMatch(
         /^dalbo: MIGRATE_FAILED: new.zip in .*dalbo-store-migrating can't be read: .*\n {2}nothing was changed: make the review again$/u,

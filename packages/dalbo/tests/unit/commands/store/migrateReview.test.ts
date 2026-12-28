@@ -58,7 +58,9 @@ describe("the first run: every store read, the review made, no store changed", (
       ].join("\n"),
     );
   });
+});
 
+describe("the first run, a note it can't read", () => {
   it("counts a note nothing was read in", async () => {
     const unread = await stored(v1SliceUpdateFact({ note: "devalbo's own" }));
     const fake = rebuildFake({ ...(await oldRows()), sliceUpdate: [unread] });

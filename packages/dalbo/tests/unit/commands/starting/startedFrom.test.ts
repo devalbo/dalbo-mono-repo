@@ -35,13 +35,13 @@ describe("the commit a start's branch is from", () => {
   });
 
   it.each([
-    ["with its plan's commit", "unlock"],
-    ["with nothing on it yet", "add"],
+    ["with its plan's commit", ["worktree", "unlock"]],
+    ["with nothing on it yet", ["add"]],
   ])("is where it began, for a branch there already %s", async (_with, stop) => {
     // Arrange
     const at = await world();
     const began = at.git.branches.get(MAIN);
-    at.git.failAt("git", ...(stop === "add" ? ["add"] : ["worktree", stop]));
+    at.git.failAt("git", ...stop);
     await byIn(at);
     const now = at.git.grow(MAIN, new Map());
 

@@ -8,33 +8,37 @@ import { cli } from "../../../helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { StoreLocked, TEN_SECONDS, JSONL_FS, storeFolderSchema, factIdSchema } from "dalbo-facts";
+import {
+  type HeldStore,
+  StoreLocked,
+  TEN_SECONDS,
+  JSONL_FS,
+  storeFolderSchema,
+  factIdSchema,
+} from "dalbo-facts";
 
 const BACKUP = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const FOURTH = VERSION_1.at(3);
 const NEWEST = VERSION_1.at(-1);
 
-/** The pair's config, with each of `older` at version 1's fourth migration. */
-const pairWith = (older: readonly ("sqlite" | "evolu")[]): StoreConfig => {
-  const config = configOf("parity", FAKE_REPO);
-  return {
-    ...config,
-    stores: config.stores.map((entry) =>
-      (entry.type === "sqlite" || entry.type === "evolu") &&
-      older.includes(entry.type) &&
-      FOURTH !== undefined
-        ? { ...entry, version: FOURTH }
-        : entry,
-    ),
-  };
-};
-const seenWith = (older: readonly ("sqlite" | "evolu")[]): StoreSeen => ({
+/** The config, with each of `older` at version 1's fourth migration. */
+const behind = (config: StoreConfig, older: readonly HeldStore[]): StoreConfig => ({
+  ...config,
+  stores: config.stores.map((entry) =>
+    entry.type !== "parity" && older.includes(entry.type) && FOURTH !== undefined
+      ? { ...entry, version: FOURTH }
+      : entry,
+  ),
+});
+/** The pair's, so. */
+const pairWith = (older: readonly HeldStore[]) => behind(configOf("parity", FAKE_REPO), older);
+const seenWith = (older: readonly HeldStore[]): StoreSeen => ({
   config: readConfig(JSON.stringify(pairWith(older))),
   sqlite: { migrations: older.includes("sqlite") ? VERSION_1.slice(0, 4) : VERSION_1 },
   evolu: "there",
   [JSONL_FS]: "absent",
 });
-const migrated = async (seen: StoreSeen, more: FakeOptions = {}) => {
+const migrated = async (seen: StoreSeen, more: FakeOptions) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
   const done = await cli(fake, "facts", "migrate");
   return { fake, code: done.code, words: done.printed.join("\n") };
@@ -44,11 +48,9 @@ const EVOLU_OLDER = seenWith(["evolu"]);
 
 describe("facts migrate, one store a run (Design 2; devalbo: one store at a time)", () => {
   it("refuses the pair, unset or named, naming the run for each store", async () => {
-    for (const store of [undefined, "parity"]) {
-      const { fake, code, words } = await migrated(
-        SQLITE_OLDER,
-        store === undefined ? {} : { store },
-      );
+    const settings: readonly FakeOptions[] = [{}, { store: "parity" }];
+    for (const setting of settings) {
+      const { fake, code, words } = await migrated(SQLITE_OLDER, setting);
       expect(code).toBe(2);
       expect(words).toBe(
         "dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate",
@@ -67,27 +69,21 @@ describe("facts migrate, one store a run (Design 2; devalbo: one store at a time
     expect((await migrated(NOTHING, { store: "sqlite" })).words).toMatch(
       /^dalbo: STORE_NOT_SET_UP/u,
     );
-    const missing = { ...SQLITE_OLDER, sqlite: "absent" } as const;
+    const missing: StoreSeen = { ...SQLITE_OLDER, sqlite: "absent" };
     expect((await migrated(missing, { store: "sqlite" })).words).toMatch(/^dalbo: STORE_MISSING/u);
   });
 });
 
 describe("facts migrate on the trio, one store a run (slice-030, Design 1: item 174)", () => {
   it("refuses the trio, naming a run for each of its three stores, the JSON store's too (slice-030, Design 1)", async () => {
-    const trio = configOf("trio", FAKE_REPO);
-    const behind: StoreConfig = {
-      ...trio,
-      stores: trio.stores.map((entry) =>
-        entry.type === JSONL_FS && FOURTH !== undefined ? { ...entry, version: FOURTH } : entry,
-      ),
-    };
+    const trio = behind(configOf("trio", FAKE_REPO), [JSONL_FS]);
     const seen: StoreSeen = {
-      config: readConfig(JSON.stringify(behind)),
+      config: readConfig(JSON.stringify(trio)),
       sqlite: { migrations: VERSION_1 },
       evolu: "there",
       [JSONL_FS]: "there",
     };
-    const { fake, code, words } = await migrated(seen);
+    const { fake, code, words } = await migrated(seen, {});
     expect(code).toBe(2);
     expect(words).toBe(
       "dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate",
@@ -150,8 +146,9 @@ describe("facts migrate, a lock held past its wait at a step (slice-033, C7)", (
       TEN_SECONDS.ms(),
       "sqlite",
     );
-    for (const step of ["backUp", "bringUp"] as const) {
-      const facts = { ...fake.ctx.facts, [step]: () => Promise.reject(locked) };
+    const refuse = () => Promise.reject(locked);
+    for (const step of [{ backUp: refuse }, { bringUp: refuse }]) {
+      const facts = { ...fake.ctx.facts, ...step };
       const { code, printed } = await cli(
         { ...fake, ctx: { ...fake.ctx, facts } },
         "facts",

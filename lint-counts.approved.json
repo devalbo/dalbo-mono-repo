@@ -1445,7 +1445,7 @@
       "rule": "eslint/prefer-named-capture-group",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 238
+      "most": 237
     },
     {
       "rule": "eslint/prefer-named-capture-group",
@@ -1613,7 +1613,7 @@
       "rule": "flow/calls-nest-three-deep",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 49
+      "most": 45
     },
     {
       "rule": "flow/calls-nest-three-deep",
@@ -1679,7 +1679,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 28
+      "most": 27
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1841,7 +1841,7 @@
       "rule": "import/max-dependencies",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 72
+      "most": 71
     },
     {
       "rule": "import/max-dependencies",
@@ -2051,7 +2051,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 214
+      "most": 191
     },
     {
       "rule": "parameters/no-defaults",
@@ -2681,7 +2681,7 @@
       "rule": "unicorn/no-unreadable-array-destructuring",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 6
+      "most": 3
     },
     {
       "rule": "unicorn/no-unreadable-array-destructuring",
@@ -2723,7 +2723,7 @@
       "rule": "unicorn/prefer-array-find",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 6
+      "most": 5
     },
     {
       "rule": "unicorn/prefer-array-find",
@@ -2999,7 +2999,7 @@
       "rule": "vitest/max-expects",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 68
+      "most": 62
     },
     {
       "rule": "vitest/max-expects",
@@ -3035,7 +3035,7 @@
       "rule": "vitest/no-conditional-expect",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 11
+      "most": 9
     },
     {
       "rule": "vitest/no-conditional-expect",
@@ -3053,7 +3053,7 @@
       "rule": "vitest/no-conditional-in-test",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 153
+      "most": 122
     },
     {
       "rule": "vitest/no-conditional-in-test",
@@ -3191,7 +3191,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1467
+      "most": 1456
     },
     {
       "rule": "vitest/prefer-strict-equal",

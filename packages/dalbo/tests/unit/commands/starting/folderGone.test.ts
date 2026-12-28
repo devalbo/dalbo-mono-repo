@@ -11,21 +11,26 @@ import {
 } from "#tests/helpers/git/startGit/bothWays.ts";
 import { describe, expect, it } from "vitest";
 
+/** How git has the folder: locked with these words, or with no lock. */
+type Lock = readonly Parameters<typeof checkedOut>[2][];
+
 describe("a start by --in, its folder gone from the disk", () => {
-  it.each([
+  it.each<readonly [Lock[number], Lock, Lock]>([
     [
       "its own mark",
-      MARK,
+      ["--lock", "--reason", MARK],
       ["git worktree unlock /w/dalbo-044", "git worktree remove /w/dalbo-044"],
     ],
-    ["another's lock", "a disk that's away", ["locked: a disk that's away"]],
-    ["no lock", null, ["git worktree remove /w/dalbo-044"]],
-  ])("says what clears it, git having it with %s", async (_with, mark, said) => {
+    [
+      "another's lock",
+      ["--lock", "--reason", "a disk that's away"],
+      ["locked: a disk that's away"],
+    ],
+    ["no lock", [], ["git worktree remove /w/dalbo-044"]],
+  ])("says what clears it, git having it with %s", async (_with, lock, said) => {
     // Arrange
     const at = await world();
-    await (mark === null
-      ? checkedOut(at, FOLDER)
-      : checkedOut(at, FOLDER, "--lock", "--reason", mark));
+    await checkedOut(at, FOLDER, ...lock);
     goneFrom(at);
 
     // Act

@@ -25,26 +25,26 @@ type Text = z.input<typeof csvTextSchema>;
 const head = (type: FactType<DalboFacts>) => `${columnsOf(type).join(",")}\r\n`;
 
 /** A zip's kinds' files, each empty but for what's given. */
+const EMPTY = Object.fromEntries(FACT_TYPES.map((type) => [`${type}.csv`, head(type)]));
 const files = (
-  texts: Readonly<Record<PropertyKey, Text | Uint8Array>> = {},
+  texts: Readonly<Record<PropertyKey, Text | Uint8Array>>,
 ): ReadonlyMap<ZipName, Uint8Array> =>
   new Map(
-    Object.entries({
-      ...Object.fromEntries(FACT_TYPES.map((type) => [`${type}.csv`, head(type)])),
-      ...texts,
-    }).map(([name, text]) => [
+    Object.entries({ ...EMPTY, ...texts }).map(([name, text]) => [
       zipNameSchema.parse(name),
       typeof text === "string" ? new TextEncoder().encode(text) : text,
     ]),
   );
 
 const { type: _type, ...slice } = sliceAddedFact();
-const sliceLine = (
-  author: Text,
-  fields: Readonly<Record<PropertyKey, Text>> = {},
-  id: Text = idOf(sliceAddedFact(), CLANKER),
-) =>
+const SLICE_ID = idOf(sliceAddedFact(), CLANKER);
+/** A slice's row in its file, with `fields` over its own. */
+const sliceLineWith = (author: Text, fields: Readonly<Record<PropertyKey, Text>>, id: Text) =>
   `${head("sliceAdded")}${id},${author},${Object.values({ ...slice, parentSliceId: "", ...fields }).join(",")}\r\n`;
+
+const sliceLine = (author: Text) => sliceLineWith(author, {}, SLICE_ID);
+
+const ONE_SLICE = FACT_TYPES.map((type) => ({ type, count: type === "sliceAdded" ? 1 : 0 }));
 
 describe("a zip's rows read back (slice-003a2d)", () => {
   it("gives each kind's rows by their authors, each its id and author as given, and each kind's count", () => {
@@ -57,12 +57,14 @@ describe("a zip's rows read back (slice-003a2d)", () => {
             [{ id: idOf(sliceAddedFact(), CLANKER), author: CLANKER, fact: sliceAddedFact() }],
           ],
         ]),
-        counts: FACT_TYPES.map((type) => ({ type, count: type === "sliceAdded" ? 1 : 0 })),
+        counts: ONE_SLICE,
       },
       ids: new Map(),
     });
   });
+});
 
+describe("a zip's rows that can't be read back (slice-003a2d)", () => {
   it.each([
     [{ "extra.csv": "" }, "extra.csv isn't a kind of dalbo's facts"],
     [{ "sliceAdded.csv": new Uint8Array([0xff]) }, "sliceAdded.csv isn't UTF-8"],
@@ -79,11 +81,11 @@ describe("a zip's rows read back (slice-003a2d)", () => {
       "sliceAdded.csv's row 1 has no author an agent can be, so no store takes it",
     ],
     [
-      { "sliceAdded.csv": sliceLine(CLANKER, {}, "anyid") },
+      { "sliceAdded.csv": sliceLineWith(CLANKER, {}, "anyid") },
       "sliceAdded.csv's row 1 has no id a fact's can be",
     ],
     [
-      { "sliceAdded.csv": sliceLine(CLANKER, { sliceId: "nine" }) },
+      { "sliceAdded.csv": sliceLineWith(CLANKER, { sliceId: "nine" }, SLICE_ID) },
       "sliceAdded.csv's row 1 isn't a sliceAdded dalbo writes",
     ],
   ])("refuses %o: %s", (given, why) => {
@@ -91,14 +93,14 @@ describe("a zip's rows read back (slice-003a2d)", () => {
   });
 
   it("refuses a zip without a kind's file", () => {
-    const all = new Map(files());
+    const all = new Map(files({}));
     all.delete(zipNameSchema.parse("sliceStateSet.csv"));
     expect(rowsOf(all)).toEqual({ is: "refused", why: "it has no sliceStateSet.csv" });
   });
 });
 
 /** A zip's files as the dalbo before slice-012c exported them, holding `rows` and `more`. */
-const olderFiles = (rows: readonly OldRow[], more: Readonly<Record<PropertyKey, Text>> = {}) =>
+const olderFiles = (rows: readonly OldRow[], more: Readonly<Record<PropertyKey, Text>>) =>
   new Map(
     Object.entries(olderTexts(rows, more)).map(([name, text]) => [
       zipNameSchema.parse(name),
@@ -113,14 +115,17 @@ const whyRefused = async (given: ReturnType<typeof olderFiles>) => {
   return read.why;
 };
 
+/** An older zip's files read; thrown, saying why, when they're refused. */
+const rowsRead = async (given: ReturnType<typeof olderFiles>) => {
+  const read = await olderRowsOf(given, REWRITER);
+  if (read.is !== "read") throw new Error(read.why);
+  return read;
+};
+
 describe("a zip from the version before slice-012c's, its rows rewritten (R8; round 7, 24)", () => {
   it("rewrites its old rows as facts migrate does, every other row kept as it was", async () => {
     const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
-    const read = await olderRowsOf(
-      olderFiles(OLD_MESSAGES, { "sliceAdded.csv": sliceLine(CLANKER) }),
-      REWRITER,
-    );
-    if (read.is !== "read") throw new Error(read.why);
+    const read = await rowsRead(olderFiles(OLD_MESSAGES, { "sliceAdded.csv": sliceLine(CLANKER) }));
     expect(read.ids).toEqual(expected.ids);
     const held = [...read.rows.byAuthor.values()].flat().map(({ id }) => id);
     expect(held.toSorted()).toEqual(
@@ -132,10 +137,9 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
   });
 
   it("refuses a row an older dalbo didn't write, naming it, before anything is rewritten", async () => {
-    const [, , , answer] = OLD_MESSAGES;
-    if (answer === undefined) throw new Error("the answer");
+    const answer = mustBe(OLD_MESSAGES.at(3), shownWords("answer"));
     const odd = { ...answer, fields: { ...answer.fields, answersSlikId: "nine" } };
-    expect(await whyRefused(olderFiles([odd]))).toMatch(
+    expect(await whyRefused(olderFiles([odd], {}))).toMatch(
       /^slikAnswers\.csv's row 1: not a valid slikAnswers as an older dalbo wrote it/u,
     );
   });
@@ -148,7 +152,7 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
 });
 
 /** A fake with no store in its folder, the zip given at `ZIP`, Evolu's authors as the zip's. */
-const into = (zip: Uint8Array, options: Parameters<typeof workspace>[0] = {}) => {
+const into = (zip: Uint8Array, options: Parameters<typeof workspace>[0]) => {
   const fake = workspace({ seen: NOTHING, authors: [DEVALBO, CLANKER], ...options });
   fake.bytes.set(ZIP, zip);
   return fake;
@@ -222,7 +226,7 @@ describe("facts import of a zip from slice-012c's version, with a migration afte
 });
 
 /** A zip whose one row is a rowLabelled on a message, of `fields`. */
-const labelledZip = (fields: Record<PropertyKey, unknown>) => {
+const labelledZip = (fields: Parameters<typeof rawRowOf>[1]) => {
   const fact = ANY_FACT.parse({
     ...rawRowOf("rowLabelled", { aboutKind: "slikWritten", ...fields }),
     type: "rowLabelled",
@@ -259,10 +263,9 @@ describe("a zip's rowLabelled its label's rules refuse (slice-012c, M5)", () => 
 
 describe("a zip from before slice-012c's, its rowLabelled its label's rules refuse (slice-012c, M5)", () => {
   it("refuses a declined with no reason, naming the row, before anything is rewritten", async () => {
-    const [, , , , labelled] = OLD_MESSAGES;
-    if (labelled === undefined) throw new Error("the label");
+    const labelled = mustBe(OLD_MESSAGES.at(4), shownWords("label"));
     const declined = { ...labelled, fields: { ...labelled.fields, label: "declined" } };
-    expect(await whyRefused(olderFiles([declined]))).toMatch(
+    expect(await whyRefused(olderFiles([declined], {}))).toMatch(
       /^rowLabelled\.csv's row 1: declined: it needs a reason/u,
     );
   });

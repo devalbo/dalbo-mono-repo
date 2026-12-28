@@ -1,3 +1,4 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import {
   type Agent,
@@ -13,7 +14,7 @@ import { succeeded } from "#src/commands/result.ts";
 import { writeSigned } from "#src/commands/signed/signedCommand.ts";
 import { withStore } from "#src/commands/storeAccess.ts";
 import { asMeOf } from "#src/commands/storeChoice.ts";
-import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { type FakeOptions, fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { plainResult } from "#tests/helpers/plainError.ts";
@@ -24,13 +25,13 @@ import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
 const ME = agentSchema.parse("cl-vk7");
 const THEM = agentSchema.parse("cl-b");
 const IN_REPO = path("/repo/packages/p");
-const WRITE = { author: ME, relay: null } as const;
+const WRITE: Parameters<typeof withStore>[2] = { author: ME, relay: null };
 const FACT = sliceAddedFact();
 const SHORT = idOf(FACT, ME).slice(0, 8);
 const LOG = jsonPathSchema.parse(`${JSON_ROOT}/store/agents/agents.log.jsonl`);
 
 /** A context whose store folder is set up as the trio. */
-const onTrio = (options: Parameters<typeof fakeContext>[0] = {}) =>
+const onTrio = (options: FakeOptions) =>
   fakeContext({ files: workspaceFiles(), seen: TRIO_SEEN, ...options });
 
 const written = (fake: ReturnType<typeof onTrio>) =>
@@ -47,7 +48,7 @@ const inThePair = (fake: ReturnType<typeof onTrio>, author: Agent) => {
 
 describe("a gap in the trio (slice-003a3, Design 5)", () => {
   it("names the JSON store, and anyone copies into it", async () => {
-    const fake = onTrio();
+    const fake = onTrio({});
     inThePair(fake, THEM);
     expect(plainResult(await listed(fake))).toEqual({
       success: false,
@@ -59,7 +60,7 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
   });
 
   it("in two of the three is said for each", async () => {
-    const fake = onTrio();
+    const fake = onTrio({});
     fake.rows.sqlite.set(idOf(FACT, ME), { fact: FACT, author: ME });
     expect(plainResult(await listed(fake))).toMatchObject({
       error: {
@@ -94,7 +95,7 @@ describe("a write the trio refuses", () => {
   });
 
   it("is refused as the log's, not as the write's, when a line of it has gone bad", async () => {
-    const fake = onTrio();
+    const fake = onTrio({});
     fake.json.files.set(LOG, "<<<<<<< HEAD\n{}\n");
     expect(plainResult(await written(fake))).toMatchObject({
       error: { code: "STORE_UNREADABLE" },
@@ -128,11 +129,11 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
 });
 
 describe("stores and rows as a refusal names them", () => {
-  it.each([
-    [["sqlite"], "sqlite"],
-    [["sqlite", "evolu"], "sqlite and evolu"],
-    [["sqlite", "evolu", JSONL_FS], "sqlite, evolu and jsonl-fs"],
-  ] as const)("says %j as %s", (stores, words) => {
+  it.each<readonly [Parameters<typeof storesSaid>[0], ShownWords]>([
+    [["sqlite"], shownWords("sqlite")],
+    [["sqlite", "evolu"], shownWords("sqlite and evolu")],
+    [["sqlite", "evolu", JSONL_FS], shownWords("sqlite, evolu and jsonl-fs")],
+  ])("says %j as %s", (stores, words) => {
     expect(storesSaid(stores)).toBe(words);
   });
 

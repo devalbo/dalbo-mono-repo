@@ -40,11 +40,11 @@ const BY_CHANGES: Landed = {
 };
 
 /** `args` run on `seen`, dalbo landed as `landed` says: what it printed, and which folders git was asked of. */
-const ran = async (
+const ranWith = async (
   seen: StoreSeen,
   landed: Landed | "fails",
   args: readonly z.input<typeof cliWordSchema>[],
-  more: FakeOptions = {},
+  more: FakeOptions,
 ) => {
   const landedAsked: FilePath[] = [];
   const fake = fakeContext({
@@ -58,6 +58,8 @@ const ran = async (
   const done = await cli(fake, ...args);
   return { words: done.printed.join("\n"), landedAsked, migrated: fake.layout.migrated };
 };
+const ran = (...given: readonly [StoreSeen, Landed | "fails", Parameters<typeof ranWith>[2]]) =>
+  ranWith(...given, {});
 const MIGRATE = ["facts", "migrate"];
 
 describe("an unreleased dalbo never migrates the shared store (V36)", () => {
@@ -88,7 +90,7 @@ describe("an unreleased dalbo never migrates the shared store (V36)", () => {
       { storeDir: "/home/me/.local/share/../share/dalbo" },
       { storeDir: "/elsewhere", links: { "/elsewhere": "/home/me/.local/share/dalbo" } },
     ]) {
-      expect((await ran(OLDER, BY_COMMIT, MIGRATE, more)).words).toMatch(
+      expect((await ranWith(OLDER, BY_COMMIT, MIGRATE, more)).words).toMatch(
         /^dalbo: DALBO_UNRELEASED: /u,
       );
     }
@@ -97,13 +99,13 @@ describe("an unreleased dalbo never migrates the shared store (V36)", () => {
 
 describe("a released dalbo, another folder, and a store that isn't older (V36)", () => {
   it("migrates another folder, and gives its STORE_OLDER the first words, git not asked", async () => {
-    const other = await ran(OLDER, BY_COMMIT, MIGRATE, { storeDir: "/elsewhere" });
+    const other = await ranWith(OLDER, BY_COMMIT, MIGRATE, { storeDir: "/elsewhere" });
     expect([other.migrated.at(-1), other.landedAsked]).toEqual(["brought up sqlite", []]);
-    const read = await ran(OLDER, BY_COMMIT, ["slices"], { storeDir: "/elsewhere" });
+    const read = await ranWith(OLDER, BY_COMMIT, ["slices"], { storeDir: "/elsewhere" });
     expect(read.words).toMatch(
       /^dalbo: STORE_OLDER: the store at \/elsewhere\/0123456789ab was made by an older dalbo: /u,
     );
-    const test = await ran(OLDER, BY_COMMIT, MIGRATE, { testStoreDir: SHARED });
+    const test = await ranWith(OLDER, BY_COMMIT, MIGRATE, { testStoreDir: SHARED });
     expect([test.migrated.at(-1), test.landedAsked]).toEqual(["brought up sqlite", []]);
   });
 

@@ -15,7 +15,7 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const THERE: FakeOptions = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
-const said = async (seen: StoreSeen, more: FakeOptions = {}) => {
+const said = async (seen: StoreSeen, more: FakeOptions) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
   return (await cli(fake, "slices")).printed.join("\n");
 };
@@ -58,8 +58,9 @@ const SLOW = new RelaySlow(wsAt("localhost:4398/"), 5000);
 const RELAY_SLOW = `dalbo: RELAY_SLOW: the relay at ${wsAt("localhost:4398/")} didn't answer within 5000 ms, so other authors' facts may be missing
   nothing was written: run this again`;
 
+type Command = readonly ("copy" | "facts" | "slices")[];
 /** A command run with every store's opening refused as a relay silent past the wait. */
-const slowly = (...command: ("copy" | "facts" | "slices")[]) => {
+const slowly = (...command: Command) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: SET_UP });
   const facts = { ...fake.ctx.facts, open: () => Promise.reject(SLOW) };
   return cli({ ...fake, ctx: { ...fake.ctx, facts } }, ...command);
@@ -67,7 +68,7 @@ const slowly = (...command: ("copy" | "facts" | "slices")[]) => {
 
 describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", () => {
   it("refuses a read, and facts copy, naming the relay and the wait", async () => {
-    const commands: readonly Parameters<typeof slowly>[] = [["slices"], ["facts", "copy"]];
+    const commands: readonly Command[] = [["slices"], ["facts", "copy"]];
     for (const command of commands) {
       const ran = await slowly(...command);
       expect([ran.code, ran.printed.join("\n")], command.join(" ")).toEqual([2, RELAY_SLOW]);

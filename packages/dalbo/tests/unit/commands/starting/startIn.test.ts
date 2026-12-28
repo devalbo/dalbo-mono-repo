@@ -103,13 +103,13 @@ const grown = new Map([[path("more.md"), fileTextSchema.parse("more")]]);
 
 describe("a start by --in, stopped and run again as typed", () => {
   it.each([
-    ["folder", ["git", "worktree", "add"]],
-    ["install", ["pnpm"]],
-    ["branch", ["git", "switch"]],
-    ["add-plan", ["git", "add"]],
-    ["commit-plan", ["git", "commit"]],
-    ["unmark-folder", ["git", "worktree", "unlock"]],
-  ])("ends the same, stopped at %s, main moved on or not", async (at, words) => {
+    ["folder", ["git", "worktree", "add"], []],
+    ["install", ["pnpm"], [grown]],
+    ["branch", ["git", "switch"], [grown]],
+    ["add-plan", ["git", "add"], [grown]],
+    ["commit-plan", ["git", "commit"], [grown]],
+    ["unmark-folder", ["git", "worktree", "unlock"], [grown]],
+  ])("ends the same, stopped at %s, main moved on or not", async (at, words, since) => {
     // Arrange
     const [whole, still, moved] = [await world(), await world(), await world()];
     ok(await byIn(whole));
@@ -118,7 +118,7 @@ describe("a start by --in, stopped and run again as typed", () => {
 
     // Act
     const stops = [await byIn(still), await byIn(moved)];
-    if (at !== "folder") moved.git.grow(MAIN, grown);
+    for (const files of since) moved.git.grow(MAIN, files);
     const agains = [await byIn(still), await byIn(moved)];
 
     // Assert

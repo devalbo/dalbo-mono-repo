@@ -1,6 +1,5 @@
-import { StoreWriteError } from "dalbo-facts";
-import { describe, expect, it } from "vitest";
-import type { GivenVariables } from "#src/adapters/git/startSteps.contract.ts";
+import { agentSchema, StoreWriteError } from "dalbo-facts";
+import { describe, expect, it, vi } from "vitest";
 import type { Context } from "#src/adapters/ports.ts";
 import type { CommandResult } from "#src/commands/result.ts";
 import { type Started, startSlice } from "#src/commands/sliceStart.ts";
@@ -18,7 +17,6 @@ import type { Word } from "#tests/helpers/git/startGit/repo.ts";
 import { id, IN_REPO, set, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { start } from "#tests/helpers/sliceStarting.ts";
 import { shortNameSchema } from "#src/commands/planFile.ts";
-import { agentSchema } from "dalbo-facts";
 
 /** What's written by a start by `--in`, once its steps are done: by whom, when, and what if it can't be (slice-044, Designs 4, 5, 7 and 10). */
 
@@ -154,7 +152,7 @@ describe("a start by --in, its steps kept", () => {
       expect.objectContaining({ type: "runEnded", runOutcome: "every-stage-passed" }),
     );
     expect(kept(whole).filter(({ type }) => type === "runStageReached")).toHaveLength(14);
-    const [run] = kept(whole).filter((fact) => fact.type === "runStarted");
+    const run = kept(whole).find((fact) => fact.type === "runStarted");
     expect(run?.runKind).toBe("command-block");
     expect(run?.targetsTyped).toMatch(/^"slice start slice-001" -- .*pnpm install --offline/u);
     expect(kept(stopped)).toContainEqual(
@@ -180,17 +178,13 @@ describe("a start by --in, and the workspace's install", () => {
   it("gives the install its variables", async () => {
     // Arrange
     const at = await world();
-    const given: GivenVariables[] = [];
-    const run: Context["processes"]["run"] = (...asked) => {
-      const [tool, , , , variables] = asked;
-      if (tool === "pnpm" && variables !== undefined) given.push(variables);
-      return at.git.processes.run(...asked);
-    };
+    const run = vi.fn<Context["processes"]["run"]>((...asked) => at.git.processes.run(...asked));
 
     // Act
     await byIn({ ...at, ctx: { ...at.ctx, processes: { ...at.ctx.processes, run } } });
 
     // Assert
-    expect(given).toEqual([{ CI: "true" }]);
+    const installs = run.mock.calls.filter(([tool]) => tool === "pnpm");
+    expect(installs.map((asked) => asked.at(4))).toStrictEqual([{ CI: "true" }]);
   });
 });

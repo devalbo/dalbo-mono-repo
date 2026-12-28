@@ -4,13 +4,7 @@ import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { importFacts } from "../../../../src/commands/store/import.ts";
 import { filesOf, zipOf } from "../../../../src/facts/export/zip.ts";
-import {
-  type DalboFacts,
-  type FactType,
-  repoIdSchema,
-  repoSchema,
-  type SliceId,
-} from "dalbo-facts";
+import { repoIdSchema, repoSchema } from "dalbo-facts";
 import { setUpFor } from "../../../../src/facts/layout/setUp.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { cli } from "../../../helpers/cli.ts";
@@ -39,31 +33,29 @@ const FACTS = [
 ];
 
 /** A fake with no store in its folder, the zip given at `ZIP`, Evolu's authors as the zip's. */
-const into = (zip: Uint8Array, options: Parameters<typeof workspace>[0] = {}) => {
+const intoWith = (zip: Uint8Array, options: Parameters<typeof workspace>[0]) => {
   const fake = workspace({ seen: NOTHING, authors: [DEVALBO, CLANKER], ...options });
   fake.bytes.set(ZIP, zip);
   return fake;
 };
 
-/** A row as far as it's looked at: not every kind of fact is of a slice. */
-interface Kept {
-  readonly fact: { readonly type: FactType<DalboFacts>; readonly sliceId?: SliceId | null };
-  readonly author: unknown;
-}
+const into = (zip: Uint8Array) => intoWith(zip, {});
 
-/** Each row a store holds: its type, its slice, its author. */
-const held = (rows: ReadonlyMap<unknown, Kept>) =>
-  [...rows.values()]
-    .map(({ fact, author }) => `${fact.type} ${fact.sliceId} ${String(author)}`)
-    .toSorted();
+/** Each row a store holds, whatever its order: the fact, and its author. */
+const held = (rows: ReturnType<typeof workspace>["rows"]["sqlite"]) =>
+  new Set([...rows.values()].map(({ fact, author }) => ({ fact, author })));
 
-const WANTED = FACTS.map(({ fact, author }) => `${fact.type} ${fact.sliceId} ${author}`).toSorted();
+type Database = "sqlite" | "evolu";
 
 describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
-  it.each(["sqlite", "evolu", "parity"] as const)(
+  it.each<readonly [Database | "parity", readonly Database[]]>([
+    ["sqlite", ["sqlite"]],
+    ["evolu", ["evolu"]],
+    ["parity", ["sqlite", "evolu"]],
+  ])(
     "builds %s from the zip, each author's rows theirs, checks it, then writes its config",
-    async (store) => {
-      const fake = into(await exportedOf(FACTS), { store });
+    async (store, over) => {
+      const fake = intoWith(await exportedOf(FACTS), { store });
       const done = await cli(fake, "facts", "import", "facts.zip");
       expect(done).toEqual({
         code: 0,
@@ -72,7 +64,7 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
           "dalbo: checked: the store exports as the zip",
         ],
       });
-      const made = store === "parity" ? ["made sqlite", "made evolu"] : [`made ${store}`];
+      const made = over.map((one) => `made ${one}`);
       expect(fake.layout.imported).toEqual(["begun", ...made, "done"]);
       expect(fake.layout.written).toEqual([
         setUpFor([], { store }, fake.ctx.facts.known, {
@@ -84,13 +76,12 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
       expect(new Set(wrote.map(({ choice }) => choice.author))).toEqual(
         new Set([DEVALBO, CLANKER]),
       );
-      if (store !== "evolu") expect(held(fake.rows.sqlite)).toEqual(WANTED);
-      if (store !== "sqlite") expect(held(fake.rows.evolu)).toEqual(WANTED);
+      expect(over.map((one) => held(fake.rows[one]))).toEqual(over.map(() => new Set(FACTS)));
     },
   );
 
   it("builds an empty store from a zip with no rows, for no one", async () => {
-    const fake = into(await exportedOf([]), { store: "sqlite" });
+    const fake = intoWith(await exportedOf([]), { store: "sqlite" });
     const done = await cli(fake, "facts", "import", "facts.zip");
     expect(done.printed[0]).toBe(
       "dalbo: imported no rows into /home/me/.local/share/dalbo/0123456789ab, as sqlite, for no one's",
@@ -109,7 +100,7 @@ const refusal = async (fake: ReturnType<typeof into>) => {
 
 describe("facts import, refused", () => {
   it("is refused, IMPORT_NOT_EMPTY, in a folder holding a store, saying what's there", async () => {
-    const fake = into(await exportedOf(FACTS), { seen: SET_UP });
+    const fake = intoWith(await exportedOf(FACTS), { seen: SET_UP });
     expect(await refusal(fake)).toBe(
       "dalbo: IMPORT_NOT_EMPTY: /home/me/.local/share/dalbo/0123456789ab holds a store already: a config, dalbo-db.sqlite, dalbo-db-evolu\n  import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR",
     );
@@ -117,7 +108,7 @@ describe("facts import, refused", () => {
   });
 
   it("is refused when a store was made there while it waited for the lock", async () => {
-    const fake = into(await exportedOf(FACTS), {
+    const fake = intoWith(await exportedOf(FACTS), {
       underLock: (layout) => {
         layout.seen = { ...NOTHING, evolu: "there" };
       },
@@ -127,7 +118,7 @@ describe("facts import, refused", () => {
   });
 
   it("is refused, STORE_LOCKED, while another dalbo holds the folder", async () => {
-    const fake = into(await exportedOf(FACTS), { locked: true });
+    const fake = intoWith(await exportedOf(FACTS), { locked: true });
     expect(await refusal(fake)).toMatch(/^dalbo: STORE_LOCKED: /u);
   });
 });
@@ -146,25 +137,26 @@ describe("facts import, refused for its zip", () => {
   });
 });
 
+const renamed = (bytes: Uint8Array) => {
+  const text = new TextDecoder().decode(bytes);
+  return new TextEncoder().encode(text.replace("promote", "Promote"));
+};
+/** The zip with a slice's name changed, its manifest kept as it was: a zip whole, and not the one named. */
+const renamedIn = (zip: Uint8Array) => {
+  const read = filesOf(zip);
+  if (read.is !== "read") throw new Error("the export's own zip reads");
+  return zipOf(
+    read.files.map(({ name, bytes }) => ({
+      name,
+      bytes: name === "sliceAdded.csv" ? renamed(bytes) : bytes,
+    })),
+  );
+};
+
 describe("facts import, refused for what its zip holds", () => {
   it("is refused for a file whose hash isn't its manifest's", async () => {
     const zip = await exportedOf(FACTS);
-    // A slice's name changed, its manifest kept as it was: a zip whole, and not the one named.
-    const read = filesOf(zip);
-    const files = read.is === "read" ? read.files : [];
-    const changed = zipOf(
-      files.map(({ name, bytes }) =>
-        name === "sliceAdded.csv"
-          ? {
-              name,
-              bytes: new TextEncoder().encode(
-                new TextDecoder().decode(bytes).replace("promote", "Promote"),
-              ),
-            }
-          : { name, bytes },
-      ),
-    );
-    expect(await refusal(into(changed))).toMatch(
+    expect(await refusal(into(renamedIn(zip)))).toMatch(
       /can't be imported: sliceAdded\.csv isn't the one its manifest names\n {2}import takes a zip/u,
     );
   });
@@ -210,32 +202,35 @@ describe("facts import, refused for another repo's zip", () => {
     const other = await zipWith(textsOf(await exportedOf(FACTS)), {
       repo: { id: "fedcba987654", name: "other-repo" },
     });
-    const fake = into(other, { testStoreDir: "/scratch/store" });
+    const fake = intoWith(other, { testStoreDir: "/scratch/store" });
     expect((await cli(fake, "facts", "import", "facts.zip")).code).toBe(0);
     expect(fake.layout.written[0]?.repo).toBeNull();
   });
 
   it("is refused by its author", async () => {
-    const fake = into(await exportedOf(FACTS), { author: undefined });
+    const fake = intoWith(await exportedOf(FACTS), { author: undefined });
     expect(await refusal(fake)).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
   });
 
   it("reads DALBO_STORE as the store to build, there being no config to name it (slice-003a3)", async () => {
-    const fake = into(await exportedOf(FACTS), { store: "main" });
+    const fake = intoWith(await exportedOf(FACTS), { store: "main" });
     expect(await refusal(fake)).toBe(
       "dalbo: VALUE_INVALID: DALBO_STORE: main can't be read as STORE\n  give jsonl-fs, sqlite, evolu, parity, or trio, or leave it unset for parity",
     );
   });
 });
 
+/** Its slices' rows in another order than export writes them: the store keeps them, and exports them in its own. */
+const swapped = (texts: ReturnType<typeof textsOf>) => {
+  const slices = texts["sliceAdded.csv"] ?? "";
+  const [columns = "", first = "", second = "", ...rest] = slices.split("\r\n");
+  return { ...texts, "sliceAdded.csv": [columns, second, first, ...rest].join("\r\n") };
+};
+
 describe("facts import's check (Design 5)", () => {
   it("is refused, IMPORT_CHECK_FAILED, when what it built doesn't export as the zip, keeping none", async () => {
     const texts = textsOf(await exportedOf(FACTS));
-    const slices = texts["sliceAdded.csv"] ?? "";
-    // Its rows in another order than export writes them: the store keeps them, and exports them in its own.
-    const [columns = "", first = "", second = "", ...rest] = slices.split("\r\n");
-    const swapped = [columns, second, first, ...rest].join("\r\n");
-    const fake = into(await zipWith({ ...texts, "sliceAdded.csv": swapped }), { store: "sqlite" });
+    const fake = intoWith(await zipWith(swapped(texts)), { store: "sqlite" });
     expect(await refusal(fake)).toBe(
       `dalbo: IMPORT_CHECK_FAILED: the store built from ${ZIP} doesn't export as it: sqlite's sliceAdded.csv differs\n  nothing was kept: its rows aren't as dalbo writes them`,
     );
@@ -243,7 +238,7 @@ describe("facts import's check (Design 5)", () => {
   });
 
   it("is refused when the JSON store built doesn't export as the zip, its root left (item 166)", async () => {
-    const fake = into(await exportedOf(FACTS), { store: "jsonl-fs" });
+    const fake = intoWith(await exportedOf(FACTS), { store: "jsonl-fs" });
     const built = jsonRootSchema.parse(
       "/home/me/.local/share/dalbo/0123456789ab/dalbo-store-importing/json",
     );
@@ -257,13 +252,13 @@ describe("facts import's check (Design 5)", () => {
   });
 
   it("is refused when Evolu's authors together don't hold what was written", async () => {
-    const fake = into(await exportedOf(FACTS), { store: "evolu", authors: [] });
+    const fake = intoWith(await exportedOf(FACTS), { store: "evolu", authors: [] });
     expect(await refusal(fake)).toContain("evolu's sliceAdded.csv differs");
     expect(fake.layout.imported.at(-1)).toBe("dropped");
   });
 
   it("drops what it built when a write fails, and says why", async () => {
-    const fake = into(await exportedOf(FACTS), { store: "sqlite", failing: "sqlite" });
+    const fake = intoWith(await exportedOf(FACTS), { store: "sqlite", failing: "sqlite" });
     await expect(importFacts(fake.ctx, IN_REPO, IMPORT_ARGS, path(ZIP))).rejects.toThrow(
       "disk full",
     );

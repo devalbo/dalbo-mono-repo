@@ -19,20 +19,18 @@ const PLAN = {
   blob: blobSchema.parse("3".repeat(40)),
 };
 
-/** slice-003, started on `main`, its branch as `branch` says; not started when null. */
-const view = (branch: BranchSeen | null, started = true): SliceView => ({
+/** slice-003, started on `main`, its branch as `branch` says; null where it isn't looked at. */
+const view = (branch: BranchSeen | null): SliceView => ({
   slice: sliceIdSchema.parse("slice-003"),
   name: null,
   parent: null,
   plan: PLAN.path,
-  started: started
-    ? {
-        branch: BRANCH,
-        onto: branchNameSchema.parse("main"),
-        plan: PLAN,
-        at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
-      }
-    : null,
+  started: {
+    branch: BRANCH,
+    onto: branchNameSchema.parse("main"),
+    plan: PLAN,
+    at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
+  },
   branch,
   state: "planned",
   owner: null,
@@ -41,19 +39,19 @@ const view = (branch: BranchSeen | null, started = true): SliceView => ({
   added: null,
 });
 
-/** A workspace with the plan in the working copy (or not), and `main` unless `branches` say. */
-const kept = (branches?: FakeCode["branches"], planThere = true) =>
+const WORKSPACE = { "/repo/pnpm-workspace.yaml": "packages:\n  - packages/*\n" };
+const ON_MAIN: FakeCode = { branches: { main: MAIN_HEAD } };
+
+/** A workspace with the plan in the working copy, and the branches `code` has. */
+const keptWith = (code: FakeCode) =>
   workspace({
-    files: {
-      "/repo/pnpm-workspace.yaml": "packages:\n  - packages/*\n",
-      ...(planThere ? { [`/repo/${PLAN.path}`]: "# slice-003: start it\n" } : {}),
-    },
-    code: { branches: branches ?? { main: MAIN_HEAD } },
+    files: { ...WORKSPACE, [`/repo/${PLAN.path}`]: "# slice-003: start it\n" },
+    code,
   });
 
 describe("the git commands again", () => {
   it("are asked of Code for a branch not made or with no commit, from what's recorded", async () => {
-    const fake = kept();
+    const fake = keptWith(ON_MAIN);
     await printStartsAgain(fake.ctx, IN_REPO, [
       view({ kind: "not-made" }),
       view({ kind: "no-commit" }),
@@ -61,7 +59,7 @@ describe("the git commands again", () => {
       view({ kind: "merged" }),
       view({ kind: "onto-missing" }),
       view(null),
-      view({ kind: "not-made" }, false),
+      { ...view({ kind: "not-made" }), started: null },
     ]);
     const again = { slice: "slice-003", branch: BRANCH, onto: MAIN_HEAD, plan: PLAN, into: null };
     // Not made: made; no commit of its own: switched to (cl-rp1's finding 2).
@@ -73,7 +71,7 @@ describe("the git commands again", () => {
   });
 
   it("say first when the plan isn't in the working copy", async () => {
-    const fake = kept(undefined, false);
+    const fake = workspace({ files: WORKSPACE, code: ON_MAIN });
     await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
     expect(fake.printed).toEqual([
       `dalbo: slice-003's plan isn't at ${PLAN.path} in the working copy\n  git add needs it there`,
@@ -88,7 +86,7 @@ describe("the git commands again", () => {
   });
 
   it("say, in words, when the branch to start on has gone, and give no commands (cl-rp1's finding 4)", async () => {
-    const fake = kept({});
+    const fake = keptWith({ branches: {} });
     await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
     expect(fake.printed).toEqual([
       `dalbo: slice-003's branch ${BRANCH} can't be made: there's no branch main now, which it starts on\n  bring main back, then pnpm dalbo slices gives the git commands`,

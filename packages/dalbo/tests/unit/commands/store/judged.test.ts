@@ -25,15 +25,16 @@ import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, type Held, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 
 const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
-const fakeOn = (seen: StoreSeen, more: FakeOptions = {}) =>
+const fakeOn = (seen: StoreSeen, more: FakeOptions) =>
   fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
 const setUpAs = (stores: Held): StoreSeen["config"] =>
   readConfig(JSON.stringify(configOf(stores, FAKE_REPO)));
-const said = async (seen: StoreSeen, more: FakeOptions = {}) => {
+const saidWith = async (seen: StoreSeen, more: FakeOptions) => {
   const fake = fakeOn(seen, more);
   const ran = await cli(fake, "slices");
   return { fake, code: ran.code, words: ran.printed.join("\n") };
 };
+const said = (seen: StoreSeen) => saidWith(seen, {});
 const OLDER = { migrations: VERSION_1.slice(0, 4) };
 const DRAFT = migrationSchema.parse({ name: "20261213000000_draft", hash: "b".repeat(64) });
 
@@ -61,9 +62,9 @@ describe("DALBO_STORE, an id of the config (V20, V43)", () => {
   });
 
   it("set, opens the store it names, and refuses one the config doesn't have, naming its ids", async () => {
-    const alone = await said(SET_UP, { store: "sqlite" });
+    const alone = await saidWith(SET_UP, { store: "sqlite" });
     expect(alone.fake.opened.map((o) => o.choice.kind)).toEqual(["sqlite"]);
-    const refused = await said(
+    const refused = await saidWith(
       { ...SET_UP, config: setUpAs("sqlite"), evolu: "absent" },
       { store: "evolu" },
     );
@@ -77,7 +78,7 @@ describe("DALBO_STORE, an id of the config (V20, V43)", () => {
 describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20)", () => {
   const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), [JSONL_FS]: "there" };
   it("opens the JSON store at the root its entry names, under the store folder's lock", async () => {
-    const { fake, code } = await said(TRIO, { store: JSONL_FS });
+    const { fake, code } = await saidWith(TRIO, { store: JSONL_FS });
     expect(code).toBe(0);
     expect(fake.opened.map((o) => [o.folder, o.choice.kind])).toEqual([[FOLDER, JSONL_FS]]);
   });
@@ -86,9 +87,9 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
     const raw = configOf("parity", FAKE_REPO);
     const renamed = JSON.stringify(raw).replaceAll('"sqlite","type"', '"main","type"');
     const ids = readConfig(renamed.replace('"stores":["sqlite"', '"stores":["main"'));
-    const main = await said({ ...SET_UP, config: ids }, { store: "main" });
+    const main = await saidWith({ ...SET_UP, config: ids }, { store: "main" });
     expect(main.fake.opened.map((o) => o.choice.kind)).toEqual(["sqlite"]);
-    expect((await said({ ...SET_UP, config: ids }, { store: "sqlite" })).words).toMatch(
+    expect((await saidWith({ ...SET_UP, config: ids }, { store: "sqlite" })).words).toMatch(
       /VALUE_INVALID: DALBO_STORE: sqlite isn't a store .* names\n.*give main, evolu, parity/u,
     );
   });
@@ -151,8 +152,8 @@ describe("each store judged, and only those opened (V3, V44; Done when 9)", () =
   });
 
   it("opens SQLite alone beside an Evolu missing, and refuses the pair for it", async () => {
-    const seen = { ...SET_UP, evolu: "absent" } as const;
-    expect((await said(seen, { store: "sqlite" })).code).toBe(0);
+    const seen: StoreSeen = { ...SET_UP, evolu: "absent" };
+    expect((await saidWith(seen, { store: "sqlite" })).code).toBe(0);
     expect((await said(seen)).words).toMatch(
       /STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made\n {2}its secrets went with it, and no backup has them\n {2}or fill it from the others under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy/u,
     );
@@ -187,14 +188,10 @@ describe("a config that isn't this dalbo's to read (Design 1)", () => {
     expect((await said({ ...SET_UP, config: readConfig("{") })).words).toMatch(
       /STORE_CONFIG_INVALID: .*\n.*the file: isn't JSON/u,
     );
-    expect(
-      (
-        await said({
-          ...SET_UP,
-          config: readConfig(JSON.stringify({ ...configOf("parity", FAKE_REPO), format: 2 })),
-        })
-      ).words,
-    ).toMatch(/STORE_DIVERGED: .*its config says format 2/u);
+    const format2 = JSON.stringify({ ...configOf("parity", FAKE_REPO), format: 2 });
+    expect((await said({ ...SET_UP, config: readConfig(format2) })).words).toMatch(
+      /STORE_DIVERGED: .*its config says format 2/u,
+    );
     const newerType = {
       ...configOf("parity", FAKE_REPO),
       stores: [{ id: "pg", type: "postgres" }],
@@ -212,7 +209,7 @@ describe("a config that isn't this dalbo's to read (Design 1)", () => {
   });
 
   it("is refused for facts copy too, until step 5 lets it fill a lost store", async () => {
-    const ran = await cli(fakeOn(NOTHING), "facts", "copy");
+    const ran = await cli(fakeOn(NOTHING, {}), "facts", "copy");
     expect(ran.printed.join("\n")).toMatch(/STORE_NOT_SET_UP/u);
   });
 
@@ -260,7 +257,7 @@ describe("the opens take a judged store, and nothing else (choice 5)", () => {
     expectTypeOf<StoreFolder>().not.toExtend<Takes>();
     expectTypeOf<{ readonly folder: StoreFolder }>().not.toExtend<Takes>();
     expectTypeOf<JudgedStore>().toEqualTypeOf<Takes>();
-    const { ctx } = fakeOn(SET_UP);
+    const { ctx } = fakeOn(SET_UP, {});
     const judged = judgedStoreOf(
       storeFolderSchema.parse("/store"),
       { is: "current" },

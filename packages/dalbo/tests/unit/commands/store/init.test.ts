@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
-import { sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
+import { type StoreSeen, sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
 import { cli } from "../../../helpers/cli.ts";
-import type { FakeOptions } from "../../../helpers/fakeContext.ts";
-import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
+import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { changed, configOf, rawConfigOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 
@@ -13,45 +11,52 @@ const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 const REPO = FAKE_REPO;
 
 /** A config of the fake repo's, from data built for this one's. */
-const ours = (data: Record<PropertyKey, unknown>): Record<PropertyKey, unknown> => ({
+const ours = (data: ReturnType<typeof rawConfigOf>): ReturnType<typeof rawConfigOf> => ({
   ...data,
   repo: REPO,
 });
 
-const fakeOn = (seen: StoreSeen, more: FakeOptions = {}) =>
+const fakeWith = (seen: StoreSeen, more: FakeOptions) =>
   fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
+const fakeOn = (seen: StoreSeen) => fakeWith(seen, {});
 
 /** Version 1's stores, made with no config: the shared store as this slice finds it. */
 const VERSION_1_PAIR: StoreSeen = { ...NOTHING, sqlite: { migrations: VERSION_1 }, evolu: "there" };
 const sixth = () => migrationSchema.parse({ name: "20261213000000_facts", hash: "a".repeat(64) });
-const configRead = (data: unknown): StoreSeen["config"] => readConfig(JSON.stringify(data));
+const configRead = (
+  data: ReturnType<typeof rawConfigOf> | ReturnType<typeof configOf>,
+): StoreSeen["config"] => readConfig(JSON.stringify(data));
 
 const AT_NEWEST = "at 20261206171733_facts";
 /** The repo's name, written by `init` (slice-003a2a, G7). */
-const NAMED = /^dalbo: repo named dalbo-mono-repo: [\w-]{8} to (sqlite|evolu|sqlite and evolu)$/u;
+const NAMED = /^dalbo: repo named dalbo-mono-repo: [\w-]{8} to (?:sqlite|evolu|sqlite and evolu)$/u;
 const WROTE = {
   sqlite: `sqlite ${AT_NEWEST}`,
   evolu: `evolu ${AT_NEWEST}`,
   parity: `sqlite ${AT_NEWEST}; evolu ${AT_NEWEST}; parity, the pair of sqlite and evolu`,
-} as const;
+};
+type Database = "sqlite" | "evolu";
 
 describe("dalbo init on nothing (V46)", () => {
-  it.each(["sqlite", "evolu", "parity"] as const)(
-    "makes %s whole, then writes its config",
-    async (store) => {
-      const fake = fakeOn(NOTHING);
-      const ran = await cli(fake, "init", "--store", store);
-      expect(ran.code).toBe(0);
-      expect(fake.layout.made).toEqual(store === "parity" ? ["sqlite", "evolu"] : [store]);
-      expect(fake.layout.written).toEqual([configOf(store, REPO)]);
-      expect(ran.printed[0]).toBe(`dalbo: ${FOLDER} holds no store yet`);
-      expect(ran.printed.at(-2)).toBe(`dalbo: wrote ${FOLDER}/dalbo-store.json: ${WROTE[store]}`);
-      expect(ran.printed.at(-1)).toMatch(NAMED);
-    },
-  );
+  it.each<readonly [Database | "parity", readonly Database[]]>([
+    ["sqlite", ["sqlite"]],
+    ["evolu", ["evolu"]],
+    ["parity", ["sqlite", "evolu"]],
+  ])("makes %s whole, then writes its config", async (store, over) => {
+    const fake = fakeOn(NOTHING);
+    const ran = await cli(fake, "init", "--store", store);
+    expect(ran.code).toBe(0);
+    expect(fake.layout.made).toEqual(over);
+    expect(fake.layout.written).toEqual([configOf(store, REPO)]);
+    expect([ran.printed[0], ran.printed.at(-2)]).toStrictEqual([
+      `dalbo: ${FOLDER} holds no store yet`,
+      `dalbo: wrote ${FOLDER}/dalbo-store.json: ${WROTE[store]}`,
+    ]);
+    expect(ran.printed.at(-1)).toMatch(NAMED);
+  });
 
   it("asks in a terminal, the JSON store first, the pair and the trio said to be for developing dalbo", async () => {
-    const fake = fakeOn(NOTHING, { answers: ["evolu"] });
+    const fake = fakeWith(NOTHING, { answers: ["evolu"] });
     expect((await cli(fake, "init")).code).toBe(0);
     expect(fake.layout.asked).toEqual([
       {
@@ -79,7 +84,7 @@ describe("dalbo init on nothing (V46)", () => {
 
 describe("dalbo init on nothing, in a test's folder or after a making stopped (V46)", () => {
   it("writes no repo under TEST_DALBO_STORE_DIR, where git isn't asked", async () => {
-    const fake = fakeOn(NOTHING, { testStoreDir: "/tmp/store" });
+    const fake = fakeWith(NOTHING, { testStoreDir: "/tmp/store" });
     await cli(fake, "init", "--store", "sqlite");
     expect(fake.layout.written).toEqual([configOf("sqlite", null)]);
   });
@@ -98,19 +103,21 @@ describe("dalbo init on what an older dalbo made (V46; S15)", () => {
     const ran = await cli(fake, "init", "--store", "parity");
     expect(fake.layout.made).toEqual([]);
     const [written] = fake.layout.written;
-    expect(
-      written?.stores.map((entry) => ("version" in entry ? entry.version.name : entry.id)),
-    ).toEqual([older.at(-1)?.name, "20261206171733_facts", "parity"]);
+    expect(written?.stores).toMatchObject([
+      { version: { name: older.at(-1)?.name } },
+      { version: { name: "20261206171733_facts" } },
+      { id: "parity" },
+    ]);
     expect(ran.printed[0]).toBe(
       `dalbo: ${FOLDER} holds what an older dalbo made, with no config: sqlite at 20261206042022_facts, evolu at 20261206171733_facts`,
     );
   });
 
   it("offers what's there, and the pair only when both are (M1)", async () => {
-    const pair = fakeOn(VERSION_1_PAIR, { answers: ["parity"] });
+    const pair = fakeWith(VERSION_1_PAIR, { answers: ["parity"] });
     await cli(pair, "init");
     expect(pair.layout.asked[0]?.choices).toHaveLength(3);
-    const one = fakeOn({ ...NOTHING, evolu: "there" }, { answers: ["evolu"] });
+    const one = fakeWith({ ...NOTHING, evolu: "there" }, { answers: ["evolu"] });
     await cli(one, "init");
     expect(one.layout.asked[0]?.choices).toEqual(["evolu: Evolu's databases, one an author"]);
   });
@@ -140,7 +147,7 @@ describe("dalbo init on a folder set up (V46; S16; V9)", () => {
   });
 
   it("says the config another init wrote while it waited for the lock, making nothing", async () => {
-    const fake = fakeOn(NOTHING, {
+    const fake = fakeWith(NOTHING, {
       underLock: (layout) => {
         layout.seen = { ...layout.seen, config: configRead(configOf("evolu", REPO)) };
       },
@@ -155,34 +162,37 @@ describe("dalbo init on a folder set up (V46; S16; V9)", () => {
   });
 });
 
+/** Each row's type, or the name it gives the repo; each init's own commandRan left out (slice-013a, Design 15). */
+const namesIn = ({ rows }: ReturnType<typeof fakeOn>) =>
+  [...rows.sqlite.values()].flatMap(({ fact }) => {
+    if (fact.type === "commandRan") return [];
+    return [fact.type === "repoNamed" ? fact.repoName : fact.type];
+  });
+
 describe("dalbo init naming the repo (slice-003a2a, V30, G7)", () => {
   it("names the repo again when it goes by another name, its newest name the one now (V30)", async () => {
     const clock = Array.from({ length: 60 }, (_, second) => Date.UTC(2026, 11, 5, 23, 0, second));
-    const fake = fakeOn(SET_UP, { clock });
+    const fake = fakeWith(SET_UP, { clock });
     await cli(fake, "init", "--store", "sqlite");
     fake.files.set("/repo/package.json", JSON.stringify({ name: "renamed" }));
     const again = await cli(fake, "init", "--store", "sqlite");
     expect(again.printed.at(-1)).toMatch(
       /^dalbo: repo named renamed: [\w-]{8} to sqlite and evolu$/u,
     );
-    // Each init's own commandRan left out (slice-013a, Design 15).
-    const names = [...fake.rows.sqlite.values()].flatMap(({ fact }) =>
-      fact.type === "commandRan" ? [] : [fact.type === "repoNamed" ? fact.repoName : fact.type],
-    );
-    expect(names.toSorted()).toEqual(["dalbo-mono-repo", "renamed"]);
+    expect(namesIn(fake).toSorted()).toEqual(["dalbo-mono-repo", "renamed"]);
     expect((await cli(fake, "init", "--store", "sqlite")).printed.at(-1)).toBe(
       "dalbo: nothing changed",
     );
   });
 
   it("is refused while another dalbo holds the lock", async () => {
-    const ran = await cli(fakeOn(NOTHING, { locked: true }), "init", "--store", "sqlite");
+    const ran = await cli(fakeWith(NOTHING, { locked: true }), "init", "--store", "sqlite");
     expect(ran.code).toBe(2);
     expect(ran.printed.join("\n")).toMatch(/STORE_LOCKED: another dalbo has been using the store/u);
   });
 
   it("is refused on a store set up while another dalbo holds the lock, naming nothing (slice-022a, A16)", async () => {
-    const fake = fakeOn(SET_UP, { locked: true });
+    const fake = fakeWith(SET_UP, { locked: true });
     const ran = await cli(fake, "init", "--store", "sqlite");
     expect(ran.code).toBe(2);
     expect(ran.printed.join("\n")).toMatch(/STORE_LOCKED: another dalbo has been using the store/u);
