@@ -150,7 +150,9 @@ describe("slice assign", () => {
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
     expect(dataOf(listed).map((view) => view.owner)).toEqual([CLANKER]);
   });
+});
 
+describe("slice assign, refused", () => {
   it("refuses a slice that wasn't added", async () => {
     const assigned = await assignSlice(workspace().ctx, IN_REPO, WRITE, {
       slice: id("slice-009"),

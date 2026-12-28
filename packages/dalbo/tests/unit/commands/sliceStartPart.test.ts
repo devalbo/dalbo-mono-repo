@@ -97,7 +97,9 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
       ["sliceAdded", "sliceStartedOnBranch", "sliceStateSet"],
     ]);
   });
+});
 
+describe("slice start, SQLite's COMMIT failing once, then finished as advised", () => {
   it("finishes as the advice says: copied, then the same start run again (rule 11)", async () => {
     const fake = starting({ failingCommit: true, failTimes: 1 });
     seedBoth(fake.rows, sliceAddedFact(), null);

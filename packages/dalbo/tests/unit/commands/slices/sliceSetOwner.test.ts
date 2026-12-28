@@ -27,7 +27,9 @@ describe("slice set: owner and note", () => {
     );
     expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
   });
+});
 
+describe("slice set: an owner alone, with a note", () => {
   it("sets an owner alone, with its note, leaving the state, which then still moves from where it was", async () => {
     const fake = await sliceIn(SLICE, "building");
     const owned = await updateSlice(
