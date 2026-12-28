@@ -55,6 +55,17 @@ const openedWith = (more: "" | ", undefined") => {
   return { status, stderr, isCounted: existsSync(log) };
 };
 
+/** The steps counted of a file written so, with the module loaded. */
+const writtenBy = (given: FileText) => {
+  const folder = tempFolder("dalbo-steps-");
+  const log = join(folder, "steps");
+  const writes = `const { openSync, writeFileSync } = await import("node:fs"); writeFileSync(${given}, "written");`;
+  const args = ["--import", MODULE, "--input-type=module", "--eval", writes, join(folder, "new")];
+  const env = { ...process.env, TEST_STEPS: log };
+  const { stderr } = spawnSync(process.execPath, args, { env, encoding: "utf8" });
+  return { stderr, steps: readFileSync(log, "utf8").split("\n").filter(Boolean) };
+};
+
 const called = (used: Used) => calledTo(used, 0);
 /** What's used in the text of one file, `a.ts`. */
 const usedInOne = (text: FileText) => fsUsedIn(new Map([[filePathSchema.parse("a.ts"), text]]));
@@ -134,4 +145,27 @@ describe("a file opened to read", () => {
       expect(openedWith(more)).toStrictEqual({ status: 0, stderr: "", isCounted: false });
     },
   );
+});
+
+describe("a file that's written", () => {
+  it.each([
+    {
+      what: "a URL",
+      given: "new URL('file://' + process.argv[1])",
+      steps: /^1 writeFileSync new$/u,
+    },
+    { what: "bytes", given: "Buffer.from(process.argv[1])", steps: /^1 writeFileSync new$/u },
+    {
+      what: "an open file's number",
+      given: "openSync(process.argv[1], 'a')",
+      steps: /^1 open new, 2 writeFileSync \d+$/u,
+    },
+  ])("is named in its step, given as $what", ({ given, steps }) => {
+    // Act
+    const written = writtenBy(fileTextSchema.parse(given));
+
+    // Assert
+    expect(written.stderr).toBe("");
+    expect(written.steps.join(", ")).toMatch(steps);
+  });
 });
