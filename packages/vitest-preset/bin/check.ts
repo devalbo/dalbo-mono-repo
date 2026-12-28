@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { moonWordSchema } from "#src/daily/checkList.contract.ts";
 import { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
+import { tellingIn } from "#bin/check/telling.ts";
+import { handedIn } from "#src/runs/handed.ts";
 import { moonStartOf } from "#src/runs/moonStart.ts";
-import { stagesSaid } from "#src/runs/stages.ts";
+import { hasPassed, stagesSaid } from "#src/runs/stages.ts";
 import { inStages } from "#bin/check/inStages.ts";
 
 /**
@@ -14,14 +16,15 @@ import { inStages } from "#bin/check/inStages.ts";
  */
 
 const NOT_STARTED = 2;
+const { rest, reviewing, toldIn } = handedIn(process.argv.slice(2));
 const typedSchema = z.tuple([checkCommandSchema.extract(["check", "check:all"])], moonWordSchema);
-const [command, ...typed] = typedSchema.parse(process.argv.slice(2));
-const start = moonStartOf(command, typed);
+const [command, ...typed] = typedSchema.parse(rest);
+const start = moonStartOf(command, typed, reviewing);
 if (start.is === "refused") {
   process.stderr.write(`${start.why}\n`);
   process.exitCode = NOT_STARTED;
 } else {
-  const ended = await inStages(start);
+  const ended = await inStages(start, tellingIn(toldIn));
   for (const line of stagesSaid(command, ended)) process.stdout.write(`${line}\n`);
-  process.exitCode = ended.tests.is === "passed" ? 0 : 1;
+  process.exitCode = hasPassed(ended) ? 0 : 1;
 }

@@ -21,13 +21,14 @@ const UNIT = devCheck("coverage");
 /** The step that says which packages' contracts changed: `quick` names it itself, as `quick-unit` waits for no package's own (slice-047g). */
 export const CONTRACT = quickStepSchema.parse("contract");
 
-/** Each check, and `contract` in the packages that have it. */
+/** Each check of `quick`, and `contract` in the packages that have it. */
 export const tasksToRun = (
   places: DevCheckPlaces,
   withContract: Readonly<ReturnType<typeof stepPlacesIn>>,
+  quick: readonly DevCheckType[],
 ): Tasks => [
   ...withContract.map((name) => taskSchema.parse(`${name}:${CONTRACT}`)),
-  ...QUICK.flatMap((check) => everywhere(check, places)),
+  ...quick.flatMap((check) => everywhere(check, places)),
 ];
 
 /** What `check` runs and a quick run leaves out, but the unit tests. */

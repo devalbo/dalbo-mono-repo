@@ -4,6 +4,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { listedReportSchema } from "#src/daily/testsListed.ts";
 import {
   type FileText,
+  fileTextSchema,
   type PackageFolder,
   type QuickRun,
   type TaskRan,
@@ -41,24 +42,28 @@ const linesOfWrong = (stdout: FileText, all: readonly TaskRan[]): readonly Shown
     .map((line) => shownWords(line));
 };
 
+interface MoonRan {
+  readonly tasks: readonly TaskRan[];
+  /** moon's own report of it; null where it wrote none. */
+  readonly report: FileText | null;
+}
 /** moon's run of these, past any that fails. What a failed one wrote is printed; the rest is in the log. */
 export const moon = async (
   tasks: readonly TaskRan["task"][],
   more: readonly "--force"[],
-): Promise<readonly TaskRan[]> => {
+): Promise<MoonRan> => {
   const begun = Date.now();
   const flags = ["exec", "--on-failure", "continue", "--summary", "none"];
   const args = argumentsOf(...flags, ...more, ...tasks);
   const { stdout, stderr } = await ran({ cwd: ROOT, command: "moon", args });
   appendFileSync(LOG, stdout + stderr);
   const written = hasWritten(begun);
-  const report = written
-    ? reportSchema.parse(JSON.parse(readFileSync(REPORT, "utf8")))
-    : { actions: [] };
-  const all = tasksRan(report, tasks);
+  const report = written ? fileTextSchema.parse(readFileSync(REPORT, "utf8")) : null;
+  const read = report === null ? { actions: [] } : reportSchema.parse(JSON.parse(report));
+  const all = tasksRan(read, tasks);
   for (const line of linesOfWrong(stdout, all)) say(line);
   if (!written) say(shownWords(stderr));
-  return all;
+  return { tasks: all, report };
 };
 /** How many tests a task's report says ran. */
 export const testsRun = (folder: PackageFolder, kind: TestReport): QuickRun["unitTests"] => {

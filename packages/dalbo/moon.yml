@@ -87,6 +87,9 @@ tasks:
         "/packages/vitest-preset/bin/ran.ts",
         # What ends a program a test started, once its suite is gone (slice-031h2).
         "/packages/vitest-preset/bin/endsLeft.ts",
+        # The repo's own program for its checks, and those it starts, which another runs (slice-003a4).
+        "/packages/vitest-preset/bin/{checks,checkRun,check,daily,passingStops}.ts",
+        "/packages/vitest-preset/bin/check/*.ts",
         # `pnpm dead-code`, and the settings it reads, which another runs (slice-023c).
         "/packages/vitest-preset/bin/deadCode.ts",
         "/knip.jsonc",

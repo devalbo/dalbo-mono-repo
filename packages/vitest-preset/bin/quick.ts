@@ -5,6 +5,12 @@ import { parseArgs } from "node:util";
 import { shownWords } from "dalbo-brands";
 import { branchSchema, secondsSchema } from "#src/quick/quick.contract.ts";
 import { quickRunKeptSchema } from "#src/quick/runs.ts";
+import { tellingIn } from "#bin/check/telling.ts";
+import { checksOf } from "#src/daily/checksOf.ts";
+import { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
+import { handedIn } from "#src/runs/handed.ts";
+import { reviewingOnly } from "#src/runs/steps.ts";
+import { quickTelling } from "#bin/quick/telling.ts";
 import { askedOf, lookedAt } from "#bin/quick/looked.ts";
 import { ranOf, saidOf } from "#bin/quick/ranOf.ts";
 import { begin, NUMBERS, say } from "#bin/quick/runs.ts";
@@ -15,10 +21,14 @@ import { begin, NUMBERS, say } from "#bin/quick/runs.ts";
  * graph and cache decide what's run; this asks git what changed, reads what came back, and says it. It never writes git.
  */
 
+const { rest, reviewing, toldIn } = handedIn(process.argv.slice(2));
 const { values, positionals } = parseArgs({
   options: { base: { type: "string", default: "main" } },
   allowPositionals: true,
+  args: [...rest],
 });
+const checks = reviewingOnly(checksOf(checkCommandSchema.parse("quick")), reviewing);
+const telling = quickTelling(tellingIn(toldIn), checks);
 const started = Date.now();
 const asked = askedOf(positionals);
 const looked = await lookedAt(branchSchema.parse(values.base), asked);
@@ -27,7 +37,9 @@ if (looked.files.length === 0 && asked.length === 0) {
   say(shownWords(`quick: nothing has changed since ${values.base}`));
 } else {
   begin();
-  const ran = await ranOf(asked, looked.edited);
+  telling.began();
+  const ran = await ranOf(asked, telling.hasTests ? looked.edited : [], checks);
+  telling.ended(ran);
   const took = secondsSchema.parse((Date.now() - started) / 1000);
   const { lines, exit, sums } = saidOf(looked, ran, took);
   for (const line of [...lines, ...looked.tested.lines]) say(line);
