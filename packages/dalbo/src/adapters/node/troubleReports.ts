@@ -34,8 +34,6 @@ const namesIn = async (folder: FilePath): Promise<readonly ReportName[]> => {
   });
 };
 
-const DAY_MS = 86_400_000;
-
 /** A moment as names begin with it, so that they sort by when they're from. */
 const inNames = (at: Report["at"]) => at.replaceAll(":", "-");
 
@@ -57,18 +55,24 @@ const put = async (file: FilePath, report: Report): Promise<void> => {
 const putTimed = async (file: FilePath, report: Report): Promise<void> => {
   const began = performance.now();
   await put(file, report);
-  const diskWriteMs = durationMsSchema.parse(Math.round(performance.now() - began));
+  const took = Math.round(performance.now() - began);
+  const diskWriteMs = durationMsSchema.parse(took);
   await put(file, { ...report, computer: { ...report.computer, diskWriteMs } }).catch(nothing);
 };
 
 /** The oldest there may be as `report` is written. */
-const keptFrom = ({ at }: Report) =>
-  inNames(timestampSchema.parse(new Date(Date.parse(at) - KEPT_FOR_DAYS * DAY_MS).toISOString()));
+const keptFrom = ({ at }: Report) => {
+  const from = new Date(at);
+  from.setUTCDate(from.getUTCDate() - KEPT_FOR_DAYS);
+  const oldest = timestampSchema.parse(from.toISOString());
+  return inNames(oldest);
+};
 
 /** One read by its schema; null where it can't be. */
 const readReport = async (file: FilePath): Promise<Report | null> => {
   try {
-    return reportSchema.parse(JSON.parse(await readFile(file, "utf8")));
+    const text = await readFile(file, "utf8");
+    return reportSchema.parse(JSON.parse(text));
   } catch {
     return null;
   }

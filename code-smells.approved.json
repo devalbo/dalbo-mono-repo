@@ -67,7 +67,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "folder-reach",
-      "most": 242
+      "most": 240
     },
     {
       "package": "packages/dalbo",
