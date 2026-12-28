@@ -133,68 +133,68 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 147
+      "most": 131
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "deep-import",
-      "most": 949
+      "most": 931
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 664,
+      "most": 654,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "hand-narrowing",
-      "most": 32
+      "most": 24
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 112
+      "most": 84
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 28
+      "most": 20
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "mutable",
-      "most": 100
+      "most": 97
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "near-file-cap",
-      "most": 6
+      "most": 4
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "near-function-cap",
-      "most": 17
+      "most": 15
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 1215
+      "most": 987
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1033,
+      "most": 1016,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -219,14 +219,14 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "unknown",
-      "most": 165,
+      "most": 149,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "untyped-argument",
-      "most": 21
+      "most": 19
     },
     {
       "package": "packages/facts",
