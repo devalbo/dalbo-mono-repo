@@ -49,15 +49,16 @@ Feature: dalbo runs
         """
       Then it exits 0
       And the run is listed for its commit, and is no pass of review
+      And run 1 of the list has "<says>"
 
       Examples:
-        | id       | does                                                                   | typed                             |
-        | RUNS-03a | passes them all                                                        | --before next-edit                |
-        | RUNS-03b | runs sizes alone, and says what it leaves out                          | --before review --reviewing docs  |
-        | RUNS-03c | passes them all, from the cache, for a step that asks for a fresh run  | --before review --cached          |
-        | RUNS-03d | changes a file before its first line                                   | --before review                   |
-        | RUNS-03e | changes a file as it runs                                              | --before review                   |
-        | RUNS-03f | passes them all, a file changed and the log closed once they've begun  | --before review                   |
+        | id       | does                                                                   | typed                             | says                                                       |
+        | RUNS-03a | passes them all                                                        | --before next-edit                | passed                                                     |
+        | RUNS-03b | runs sizes alone, and says what it leaves out                          | --before review --reviewing docs  | passed in part                                             |
+        | RUNS-03c | passes them all, from the cache, for a step that asks for a fresh run  | --before review --cached          | passed, from the cache, and this step asks for a fresh run |
+        | RUNS-03d | changes a file before its first line                                   | --before review                   | passed, files moved as it ran                              |
+        | RUNS-03e | changes a file as it runs                                              | --before review                   | passed, files moved as it ran                              |
+        | RUNS-03f | passes them all, a file changed and the log closed once they've begun  | --before review                   | passed, files moved as it ran                              |
 
     @test-id:RUNS-15
     Scenario: I committed as it ran: what passed is neither commit's
@@ -67,6 +68,7 @@ Feature: dalbo runs
         pnpm dalbo check --before review --author cl-vk7
         """
       Then the run is listed for its commit, and is no pass of review
+      And run 1 of the list has "passed, files moved as it ran"
 
     @test-id:RUNS-04
     Scenario Outline: A file wasn't committed as it began: said, and no pass: <there>
@@ -78,7 +80,7 @@ Feature: dalbo runs
         """
       Then it exits 0
       And the run is listed for its commit, and is no pass of review
-      And dalbo says "files not committed"
+      And run 1 of the list has "passed, files not committed"
 
       Examples:
         | id       | there                                           |
@@ -171,6 +173,7 @@ Feature: dalbo runs
       Then it exits 0
       And it lists 20 runs
       And they're listed newest first
+      And dalbo says "the newest 20 of 23"
 
     @test-id:RUNS-11
     Scenario: One clanker's runs
