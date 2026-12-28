@@ -1,0 +1,217 @@
+import { copyFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { durationMsSchema, type FilePath, filePathSchema, timestampSchema } from "dalbo-facts";
+import { scratchFolder } from "dalbo-facts/shared-test";
+import { describe, expect, it } from "vitest";
+import { nodeReports } from "#src/adapters/node/troubleReports.ts";
+import {
+  KEPT_FOR_DAYS,
+  type Report,
+  REPORTS_A_DAY,
+  reportSchema,
+  type TroubleReports,
+} from "#src/recording/trouble/trouble.contract.ts";
+import { reportWith } from "#tests/unit/recording/trouble/reports.ts";
+
+/** The reports as files (slice-033d, Design 6): kept 14 days, 200 a day, and never a reason a command fails. */
+
+const DAY_MS = durationMsSchema.parse(86_400_000);
+/** Noon, UTC, so many days from today. */
+const noon = (days: Parameters<typeof Array.prototype.at>[0]): Report["at"] => {
+  const today = Math.floor(Date.now() / DAY_MS) * DAY_MS;
+  return timestampSchema.parse(new Date(today + DAY_MS * (days + 0.5)).toISOString());
+};
+
+/** A folder for the reports, not made yet, as a repo's first trouble finds it. */
+interface ReportsFolder {
+  readonly folder: FilePath;
+  readonly reports: TroubleReports;
+}
+const reportsFolder = (): ReportsFolder => {
+  const folder = filePathSchema.parse(join(scratchFolder().folder, "trouble"));
+  return { folder, reports: nodeReports(folder) };
+};
+
+/** A report's file, which was written. */
+const kept = async (reports: TroubleReports, report: Report): Promise<FilePath> => {
+  const file = await reports.keep(report);
+  expect(file).not.toBeNull();
+  return filePathSchema.parse(file);
+};
+
+/** `file` again under the names of so many other processes. */
+const copiedAs = (file: FilePath, processes: readonly Report["process"][]): void => {
+  for (const process of processes) {
+    copyFileSync(file, join(dirname(file), basename(file).replace("4712", String(process))));
+  }
+};
+const others = (count: Parameters<typeof Array>[0]) =>
+  Array.from({ length: count }, (_, n) => reportWith({ process: 5000 + n }).process);
+
+const readBack = (file: FilePath): Report =>
+  reportSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+
+describe("a report kept (slice-033d)", () => {
+  it("is the one file there, whole, with how long its own write took", async () => {
+    // Arrange
+    const { folder, reports } = reportsFolder();
+    const report = reportWith({ at: noon(0), computer: { load: 9, cores: 14, diskWriteMs: null } });
+
+    // Act
+    const file = await kept(reports, report);
+
+    // Assert
+    const { computer, ...rest } = readBack(file);
+    expect({ ...rest, computer: { ...computer, diskWriteMs: null } }).toStrictEqual(report);
+    expect(computer.diskWriteMs).not.toBeNull();
+    expect(readdirSync(folder)).toStrictEqual([basename(file)]);
+  });
+
+  it("is each in a file of its own, ten at once", async () => {
+    // Arrange
+    const { folder, reports } = reportsFolder();
+    const ten = Array.from({ length: 10 }, (_, n) => reportWith({ at: noon(0), process: 100 + n }));
+
+    // Act
+    const files = await Promise.all(ten.map((report) => reports.keep(report)));
+
+    // Assert
+    expect(new Set(files).size).toBe(10);
+    expect(readdirSync(folder)).toHaveLength(10);
+  });
+});
+
+describe("a report written again (slice-033d)", () => {
+  it("is written over, whole, as its command ends", async () => {
+    // Arrange
+    const { folder, reports } = reportsFolder();
+    const file = await kept(reports, reportWith({ at: noon(0), ended: false }));
+
+    // Act
+    await reports.again(file, reportWith({ at: noon(0), ended: true, tookMs: 70_000 }));
+
+    // Assert
+    expect(readBack(file)).toMatchObject({ ended: true, tookMs: 70_000 });
+    expect(readdirSync(folder)).toHaveLength(1);
+  });
+
+  it("is never seen half written, though it's read as it's written over", async () => {
+    // Arrange
+    const { reports } = reportsFolder();
+    const steps = Array.from({ length: 2000 }, (_, n) => ({
+      step: `step ${String(n)}`,
+      inside: null,
+      times: 1,
+      ms: n,
+      through: null,
+    }));
+    const long = reportWith({ at: noon(0), outside: steps });
+    const file = await kept(reports, long);
+
+    // Act
+    const writing = Promise.all(Array.from({ length: 5 }, () => reports.again(file, long)));
+    const seen = await Promise.all(Array.from({ length: 20 }, () => reports.all(null)));
+    await writing;
+
+    // Assert
+    expect(seen.flatMap((each) => [...each.values()]).filter((each) => each === null)).toHaveLength(
+      0,
+    );
+  });
+});
+
+describe("how many reports are kept (slice-033d)", () => {
+  it("is 200 of a day, and the next day afresh", async () => {
+    // Arrange
+    const { folder, reports } = reportsFolder();
+    const first = await kept(reports, reportWith({ at: noon(-1) }));
+    copiedAs(first, others(REPORTS_A_DAY - 2));
+
+    // Act
+    const last = await reports.keep(reportWith({ at: noon(-1), process: 9001 }));
+    const past = await reports.keep(reportWith({ at: noon(-1), process: 9002 }));
+    const next = await reports.keep(reportWith({ at: noon(0), process: 9003 }));
+
+    // Assert
+    expect([last === null, past, next === null]).toStrictEqual([false, null, false]);
+    expect(readdirSync(folder)).toHaveLength(REPORTS_A_DAY + 1);
+  });
+
+  it("is of 14 days: one a day older goes as the next is written, and one a day younger stays", async () => {
+    // Arrange
+    const { folder, reports } = reportsFolder();
+    const younger = await kept(reports, reportWith({ at: noon(1 - KEPT_FOR_DAYS) }));
+    const older = basename(younger).replace(
+      noon(1 - KEPT_FOR_DAYS).slice(0, 10),
+      noon(-1 - KEPT_FOR_DAYS).slice(0, 10),
+    );
+    copyFileSync(younger, join(folder, older));
+
+    // Act
+    const today = await kept(reports, reportWith({ at: noon(0) }));
+
+    // Assert
+    expect(older).not.toBe(basename(younger));
+    expect(readdirSync(folder).toSorted()).toStrictEqual(
+      [basename(younger), basename(today)].toSorted(),
+    );
+  });
+});
+
+describe("the reports read (slice-033d)", () => {
+  it("are none where there's no folder", async () => {
+    // Act
+    const all = await reportsFolder().reports.all(null);
+
+    // Assert
+    expect(all.size).toBe(0);
+  });
+
+  it("are those from a time on", async () => {
+    // Arrange
+    const { reports } = reportsFolder();
+    await kept(reports, reportWith({ at: noon(-2) }));
+    const later = await kept(reports, reportWith({ at: noon(0) }));
+
+    // Act
+    const all = await reports.all(noon(-1));
+
+    // Assert
+    expect([...all.keys()]).toStrictEqual([later]);
+  });
+
+  it("are null for one half written, and for a newer dalbo's, the rest read", async () => {
+    // Arrange
+    const { folder, reports } = reportsFolder();
+    const whole = await kept(reports, reportWith({ at: noon(0) }));
+    const text = readFileSync(whole, "utf8");
+    const named = (process: "4713" | "4714") =>
+      join(folder, basename(whole).replace("4712", process));
+    writeFileSync(named("4713"), text.slice(0, text.length / 2));
+    writeFileSync(named("4714"), JSON.stringify({ ...readBack(whole), memory: 12 }));
+
+    // Act
+    const all = await reports.all(null);
+
+    // Assert
+    expect([...all.values()].filter((each) => each === null)).toHaveLength(2);
+    expect(all.get(whole)).toStrictEqual(readBack(whole));
+  });
+});
+
+describe("a report that can't be written (slice-033d)", () => {
+  it("is null, and throws nothing, nor does writing it again or reading", async () => {
+    // Arrange
+    const file = join(scratchFolder().folder, "a-file");
+    writeFileSync(file, "");
+    const under = filePathSchema.parse(join(file, "trouble"));
+    const reports = nodeReports(under);
+
+    // Act, Assert
+    await expect(reports.keep(reportWith({}))).resolves.toBeNull();
+    await expect(
+      reports.again(filePathSchema.parse(join(under, "a.json")), reportWith({})),
+    ).resolves.toBeUndefined();
+    await expect(reports.all(null)).resolves.toStrictEqual(new Map());
+  });
+});
