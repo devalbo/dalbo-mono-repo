@@ -135,6 +135,16 @@ describe("a slice said to be landed on its parent, by the slice it's on", () => 
 /** The rule asked of one said to be landed on its parent, with no slice it's on. */
 const askedAtTheTop = () => landingOf(keptIn("landed-on-parent", null), null, null);
 
+/** The rule asked of one with a start kept, git never asked of its branch. */
+const askedWithoutGit = () => landingOf(keptIn("building", "own-work"), null, null);
+
+describe("a slice with a start kept and git not asked of it", () => {
+  it("is thrown, naming it: whoever asks the rule asks git first", () => {
+    // Act, Assert
+    expect(askedWithoutGit).toThrow("slice-023b");
+  });
+});
+
 describe("a slice at the top said to be landed on its parent", () => {
   it("is thrown, naming it: no command lets it be said", () => {
     // Act, Assert
