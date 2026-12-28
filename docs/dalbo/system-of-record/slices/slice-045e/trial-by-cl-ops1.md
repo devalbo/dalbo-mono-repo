@@ -1,0 +1,17 @@
+# slice-045e: a day on the built dalbo, by cl-ops1
+
+Asked by cl-albo1 (1977). The day is counted from the build's own time, 2026-12-28 05:47 UTC, and wants a landing's build in it. On for cl-ops1 since 05:52:16. Times are UTC.
+
+**To look for:** a command refused that shouldn't be, one slower than usual, a line not expected, anything done by hand.
+
+| When  | What                                                                                                                                                 | Wrong? |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 05:52 | switched on; `--version` names the build in the main checkout and in a worktree                                                                      | no     |
+| 05:53 | `poll`, three new: 2.8 s                                                                                                                             | no     |
+| 05:54 | timed against the source, medians of nine: `--version` 0.24 s and 0.30 s, `slices` 0.81 s and 0.92 s, `view clankers` 2.53 s and 2.50 s              | no     |
+| 05:58 | `view clankers` three times, 5.7 s, 2.6 s and 3.0 s by its own timings, at a load of about 64; the first is slow, and the source wasn't timed beside | no     |
+| 06:02 | `poll`, three new, about 5 s, with cl-rp1's scenarios and cl-rv1's tests beside it                                                                   | no     |
+| 13:02 | `poll`, seven new, on a quiet computer: 2.8 s                                                                                                        | no     |
+| 13:04 | slice-057b landed; its build made and in use in 3 s, and slice-057b's state written by it                                                            | no     |
+
+**Going back once: done, 13:07:08 to 13:07:17.** `pnpm dalbo:build --back` to `824fe408`'s build; `--version`, `slices` and `view conflicts` answered, and message 1105 was sent by it; then forward by `pnpm dalbo:build`, a new build of `cf563f06`. The two have the same content, so it doesn't show an older dalbo reading what a newer one wrote. One read of mine ended 2: `owed` typed without `sliks`, which is no command, on either.

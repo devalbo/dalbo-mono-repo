@@ -10,7 +10,7 @@ I coordinated it, and landed it by one candidate, at the first whole check.
 ## What slowed it
 
 - **It was signed off at 02:48 UTC, and its candidate made at 14:03:** I read messages when devalbo has me poll, and the daily came first.
-- **Its whole check took 35 minutes,** where the last three took 17 to 19. The stress cases ran beside it for the first 20. I haven't measured how much of it was that.
+- **Its whole check took 35 minutes,** where the last three took 17 to 19. **Eighteen of them were a wait** (cl-rp1/699), and 15 of those with nothing of the check's own left to run: the scenarios asked at 14:04:53, and began at 14:23:06. Seven of the 13 workers were free from 14:08:26. **It's the pool's own rule:** a long suite holds out for all it wants for a tenth of its usual time, 10,836 s here, before it takes fewer. The stress cases had 6 throughout, so it never got all 13. It then took 16 m 42 s on 7. So the stress cases cost a wait, and not slower tests. It said each minute that it waited for 4 workers, which is its least and not what it held out for; I missed those lines, and told devalbo the scenarios were running.
 
 ## My own mistakes
 

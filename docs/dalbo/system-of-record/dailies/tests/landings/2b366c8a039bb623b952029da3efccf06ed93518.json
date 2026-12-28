@@ -1,0 +1,389 @@
+{
+  "format": 1,
+  "commit": "2b366c8a039bb623b952029da3efccf06ed93518",
+  "before": "45c323c3d533a30ca71d0a7d9c22e294d5298acf",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 740
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2540
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 295
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 224
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1155
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 95
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 185
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 850
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/store-evolu/tests/unit/evolu.test.ts",
+        "tests": [
+          {
+            "name": "an Evolu store read with every author's database (cl-rv1's finding 1) keeps an author's row over one with no author under the same id, either way round",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/evoluTables.test.ts",
+        "tests": [
+          {
+            "name": "evolu's tables take null in a column of yes, no or null, and nowhere else",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/folderLocked.test.ts",
+        "tests": [
+          {
+            "name": "Evolu alone, its folder's lock held by another past the wait, refuses each, which writes nothing, and still lists",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Evolu alone, its folder's lock is never taken under the hold it was opened with",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/madeWhole.test.ts",
+        "tests": [
+          {
+            "name": "an author's database, made whole is left as it is when it's there, its secrets too",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an author's database, made whole is thrown, its making folder gone, when it can't be made",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/otherAuthors.test.ts",
+        "tests": [
+          {
+            "name": "an author who first writes while a store is open is said when their database can't be opened, and tried again by the next list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/waitFor.test.ts",
+        "tests": [
+          {
+            "name": "waitFor gives up after the wait, saying it timed out (slice-022a, A17)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/journal.test.ts",
+        "tests": [
+          {
+            "name": "replayOf, a whole journal (Design 3) cuts a log's torn last line before appending, its row appended whole",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "replayOf, a whole journal (Design 3) reads a log's other lines' ids whatever they hold, a line with none skipped",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/jsonStoreRead.test.ts",
+        "tests": [
+          {
+            "name": "the hold it's given (chosen 2) refuses a hold of another folder's lock",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the hold it's given (chosen 2) is refused STORE_LOCKED past the wait while another holds the lock",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/jsonStoreStops.test.ts",
+        "tests": [
+          {
+            "name": "a write stopped after each operation (Design 11) holds all or none when the replay, too, is stopped after each of its operations (G1)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/memoryFileOps.test.ts",
+        "tests": [
+          {
+            "name": "file operations in memory (Design 11) reads, cuts by bytes, and lists under a folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/pages/pagesShared.test.ts",
+        "tests": [
+          {
+            "name": "a render's turns are none with every page right and no name: the lock taken once, nothing written (case 7)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a render's turns take out the name of a page stale and right already, the page not written (case 7)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write while a render has let the lock go every time the lock is free, still ends: the third empty turn makes them held (case 4)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write while a render has let the lock go that names a page stale and stops: the name isn't lost, though the render settles its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/pages/pagesWritten.test.ts",
+        "tests": [
+          {
+            "name": "every page rendered again (slice-012c, part 8: pages render) checked, writes nothing, naming each page missing or stale",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "every page rendered again (slice-012c, part 8: pages render) leaves a page kept by hand, says so, finds it stale and names it so",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/pages/storePages.test.ts",
+        "tests": [
+          {
+            "name": "a journal left, the store moved on (case 8) is still there, the same, when the staging is refused, its body never run and no page written",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a journal left, the store moved on (case 8) isn't asked about when no journal is there: an open and a list judge nothing again",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what a staging leaves, and what it says leaves a page kept by hand, said once though the render said it too, and named stale",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/nodeLock.test.ts",
+        "tests": [
+          {
+            "name": "the store folder's lock, on Node leaves an empty file, and nothing beside it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the store folder's lock, on Node says what went wrong when it isn't another's hold: no folder, or a file that isn't a lock",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/sqliteStore.test.ts",
+        "tests": [
+          {
+            "name": "the sqlite store's exclusive section keeps nothing it wrote when its body throws",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the sqlite store's writes, all or none (slice-003a1, Design 3) keeps none of a write whose refusal ended the whole transaction, in it or not",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/sqliteTables.test.ts",
+        "tests": [
+          {
+            "name": "the SQLite tables, made from the fact schemas names a table, and a column, in snake case",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the SQLite tables, made from the fact schemas refuses a kind of field the stores don't keep: a number not whole",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the SQLite tables, made from the fact schemas keeps a whole number as an integer, and yes or no as 1 or 0, with a CHECK each",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 62,
+    "added": 88,
+    "weaker": [],
+    "fewer": []
+  }
+}

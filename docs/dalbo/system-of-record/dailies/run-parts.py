@@ -4,7 +4,7 @@
 # during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
-#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 32 33 (all, by default), and 31, asked for after `pnpm daily`; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 32 33 34 (all, by default), and 31, asked for after `pnpm daily`; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
 #
 # Writes, in ../historic/dailies/<date>/:
 #   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
@@ -13,7 +13,7 @@
 import hashlib, json, os, platform, random, re, subprocess, sys, time
 
 date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
-wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26', '32', '33']
+wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26', '32', '33', '34']
 here = os.path.dirname(os.path.abspath(__file__))
 # each day's folder, moved out of dailies/ as slice-023h landed, 2026-12-27
 DAYS = os.path.abspath(os.path.join(here, '..', 'historic', 'dailies'))
@@ -235,11 +235,12 @@ parts = {
     '5': lambda: run('5', f'fresh property seed {seed}',
                      [f'DALBO_SEED={seed} DALBO_TEST_RUN=daily npx moon run :property'],  # every package tagged `property` (slice-022c), those tagged `test-phase:daily+` too (slice-031f)
                      property_) | {'seed': seed},
-    '6': lambda: run('6', 'a timing', ['/usr/bin/time -p node packages/dalbo/bin/dalbo.ts slices >/dev/null'] * 3,
+    # what `pnpm dalbo` runs, without pnpm's own start, so its times go on beside the days' before (slice-045d)
+    '6': lambda: run('6', 'a timing', ['/usr/bin/time -p node packages/dalbo/bin/here.ts dalbo slices >/dev/null'] * 3,
                      timings, env={'DALBO_TIMINGS': '1'}),
     '8': lambda: run('8', 'code smells', ['pnpm -s lint-dailies', 'node packages/limits/bin/switchedOff.ts'], smells),
     '9': lambda: run('9', 'branches', [BRANCHES], branches),
-    '17': lambda: run('17', 'the backlog', ['echo "=== slices"; node packages/dalbo/bin/dalbo.ts slices'], backlog),
+    '17': lambda: run('17', 'the backlog', ['echo "=== slices"; pnpm --silent dalbo slices'], backlog),
 }
 RECORDS = os.path.abspath(os.path.join(here, '..', '..', '..', '..'))
 TOOL = lambda name: f'python3 -I {os.path.join(here, name)}'
@@ -344,6 +345,17 @@ def counts_kept(text, codes):
 
 
 parts['33'] = lambda: run('33', "every checker's counts", [f"pnpm --silent counts:keep {os.path.join(DAYS, '..', 'runs')}"], counts_kept)
+
+
+# The build of dalbo in use, held to `main`'s head, and who's on it (slice-045d, Design 8): a landing that made no build is
+# seen here and nowhere else. The second command is exit 1 where it isn't `main`'s, so the part isn't passed.
+def build_in_use(text, codes):
+    used = re.search(r'the build in use is (\S+)', text)
+    return {'build': used.group(1) if used else None, "main's head": codes[1] == 0, 'said': text.splitlines()[:3]}
+
+
+parts['34'] = lambda: run('34', 'the build of dalbo in use',
+                          ['pnpm --silent dalbo:use', 'pnpm --silent dalbo:use | grep -qF "is $(git rev-parse main | cut -c1-12)-"'], build_in_use)
 parts['11'] = parts['9']
 runs = []
 entry = {'machine': machine, 'outcome': 'begun, and not ended', 'parts': runs}

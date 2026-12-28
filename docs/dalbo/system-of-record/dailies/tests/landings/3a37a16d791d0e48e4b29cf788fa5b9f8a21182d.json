@@ -1,0 +1,832 @@
+{
+  "format": 1,
+  "commit": "3a37a16d791d0e48e4b29cf788fa5b9f8a21182d",
+  "before": "2b366c8a039bb623b952029da3efccf06ed93518",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 740
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2540
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 295
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 224
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1155
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 95
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 185
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 850
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/dalbo/tests/unit/commands/cmd/block.test.ts",
+        "tests": [
+          {
+            "name": "a block's lines, read refuses a block with no lines but blank ones",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/cmd/runBlock.test.ts",
+        "tests": [
+          {
+            "name": "a block's other lines: cd and git's keeps a line that couldn't run as the run unable to, then throws it on",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/factsCopyFill.test.ts",
+        "tests": [
+          {
+            "name": "facts copy's second look, once the lock is had (choice 9) is refused, STORE_LOCKED, with the lock held past the wait",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts copy's second look, once the lock is had (choice 9) is refused as every command is when there's worse beside the lost one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts copy's second look, once the lock is had (choice 9) is refused once the lock is had, when another dalbo left worse",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/factsCopyTrio.test.ts",
+        "tests": [
+          {
+            "name": "facts copy over the trio: what each store takes leaves a fact with no author, saying each store that won't take it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a JSON store added to the config by hand (Design 6; Done when 5) is there once copied even with no fact to fill it with",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a JSON store added to the config by hand (Design 6; Done when 5) is filled with SQLite's lost file, both from Evolu",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/nodeVersion.test.ts",
+        "tests": [
+          {
+            "name": "node version refuses an older Node, naming both, and saying nvm use",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "node version is checked before a command runs, so nothing is opened; help still prints",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/planFile.test.ts",
+        "tests": [
+          {
+            "name": "the plan template is a template with no headings, which is broken, so it throws",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a plan refused by the template refuses a branch line missing, naming no slice, or with a short name that isn't one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a plan refused by the template refuses a title line and a branch line that name different slices",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/sliceAdd.test.ts",
+        "tests": [
+          {
+            "name": "slice add takes the next id past one only set, never added, and past other repos' none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice add takes a parent's next child: a letter under a number, a number under a letter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice assign refuses a slice that wasn't added",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice add --owner: added and assigned in one write (slice-012c, item 160) keeps neither when a store refuses the owner's fact",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice add --owner: added and assigned in one write (slice-012c, item 160) assigns none when the slice is refused",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/slicePlan.test.ts",
+        "tests": [
+          {
+            "name": "slice start --title refuses a title of more than one line (both or neither is the parser's, START-25)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/slicePurpose.test.ts",
+        "tests": [
+          {
+            "name": "slice add --purpose adds a part under it as under any slice, a letter after a dot (ADD-14)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice add --purpose: refused refuses a slice without a purpose given no name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice start on a purpose subslice switches to its branch when it's there already, made by hand or by a run before",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice start on a purpose subslice finishes nothing when it's started already, and refuses saying so",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/sliceSet.test.ts",
+        "tests": [
+          {
+            "name": "slice set refuses landed-on-parent to a slice at the top, first state or not",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice set: refusals and the rest passes the state a slice is in already, writing nothing; or only what else is given (Design 18)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice set: owner and note sets an owner alone, with its note, leaving the state, which then still moves from where it was",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice set: a state and an owner together (slice-003a2a) keeps neither of the two when a store refuses them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/sliceStart.test.ts",
+        "tests": [
+          {
+            "name": "slice start: the plan in the working copy refuses, the start recorded, when the plan can't be written, asking for no branch",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice start: the short name refuses --short against the plan's own, and a title that gives none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice start: the slice and its plan refuses a plan that's missing, isn't the template, or names another slice",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/sliceStartPart.test.ts",
+        "tests": [
+          {
+            "name": "slice start, SQLite's COMMIT failing after Evolu stored (the pair's one gap) finishes as the advice says: copied, then the same start run again (rule 11)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/sliceStartRerun.test.ts",
+        "tests": [
+          {
+            "name": "slice start run again: its own plan file and branch, there already (B6) switches to its branch, made already",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/sliceView.test.ts",
+        "tests": [
+          {
+            "name": "slices shows each slice as its newest facts make it, by id",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slices: a slice started holds to its first start, should a second be written anyway",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/starting/startsAgain.test.ts",
+        "tests": [
+          {
+            "name": "the git commands again are nothing outside a workspace",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the git commands again say, in words, when the branch to start on has gone, and give no commands (cl-rp1's finding 4)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/import.test.ts",
+        "tests": [
+          {
+            "name": "facts import (slice-003a2d, Designs 3 to 5) builds an empty store from a zip with no rows, for no one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import, refused for what its zip holds is refused, IMPORT_OLDER, for a zip an older dalbo wrote, naming its migration (V31)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import, refused for what its zip holds is refused for a kind's rows dalbo couldn't take",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import, refused for another repo's zip is refused by its author",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import, refused for another repo's zip reads DALBO_STORE as the store to build, there being no config to name it (slice-003a3)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import's check (Design 5) is refused when Evolu's authors together don't hold what was written",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import's check (Design 5) drops what it built when a write fails, and says why",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/importRows.test.ts",
+        "tests": [
+          {
+            "name": "a zip's rows read back (slice-003a2d) refuses { 'extra.csv': '' }: extra.csv isn't a kind of dalbo's facts",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip's rows read back (slice-003a2d) refuses { 'sliceAdded.csv': [Uint8Array] }: sliceAdded.csv isn't UTF-8",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip's rows read back (slice-003a2d) refuses { 'sliceAdded.csv': 'id\r\n' }: sliceAdded.csv: its columns aren't id,author,repoId,atTime,sliceId,sliceName,parentSliceId",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip's rows read back (slice-003a2d) refuses { …(1) }: sliceAdded.csv's row 1 has no author an agent can be, so no store takes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip's rows read back (slice-003a2d) refuses { …(1) }: sliceAdded.csv's row 1 has no author an agent can be, so no store takes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip's rows read back (slice-003a2d) refuses { …(1) }: sliceAdded.csv's row 1 has no id a fact's can be",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip's rows read back (slice-003a2d) refuses { …(1) }: sliceAdded.csv's row 1 isn't a sliceAdded dalbo writes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip's rows read back (slice-003a2d) refuses a zip without a kind's file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import of a zip from the version before slice-012c's (R8; round 7, 24) is refused, IMPORT_OLDER, for a zip from before that",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/init.test.ts",
+        "tests": [
+          {
+            "name": "dalbo init on nothing (V46) is refused, naming --store, with no terminal to ask in, writing nothing (S17)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo init on what an older dalbo made (V46; S15) leaves a store it isn't told to keep, and names it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo init naming the repo (slice-003a2a, V30, G7) is refused while another dalbo holds the lock",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo init naming the repo (slice-003a2a, V30, G7) is refused on a store set up while another dalbo holds the lock, naming nothing (slice-022a, A16)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/json/init.test.ts",
+        "tests": [
+          {
+            "name": "dalbo init --store jsonl-fs or trio, at --root (Done when 6) keeps a JSON store already under the root as it is, as a clone of the repo has",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo init --store jsonl-fs or trio, at --root (Done when 6) leaves a store it found and wasn't told to keep",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo init's root, refused, nothing made is refused, VALUE_INVALID, given for a store that isn't the JSON store's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo init's root, refused, nothing made is refused, VALUE_INVALID, the whole disk",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo init's root, refused, nothing made is refused, VALUE_INVALID, one it can't write in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import into a JSON store, at --root (slice-012c, item 166; msg 504) is refused, IMPORT_NOT_EMPTY, at a root holding a store/ already, nothing built",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import into a JSON store, refused before anything's built refuses jsonl-fs given [] by init's rules, ROOT_REQUIRED, nothing built",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts import into a JSON store, refused before anything's built refuses sqlite given [ '--root', …(1) ] by init's rules, VALUE_INVALID, nothing built",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/json/migrate.test.ts",
+        "tests": [
+          {
+            "name": "facts migrate brings the JSON store up, every row read (slice-012c, Design 7, A) rewrites its old rows, signed by the runner, and says each old id's new one (R8)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate brings the JSON store up, every row read (slice-012c, Design 7, A) says it current on a second run too, a review's hash given",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate refuses the JSON store, its claim not moved (slice-012c, Design 7, A) refuses an unreleased dalbo, DALBO_UNRELEASED, reading nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate refuses the JSON store, its claim not moved (slice-012c, Design 7, A) refuses it missing as any command does, and names a run for each store, its own too (slice-030)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/judged.test.ts",
+        "tests": [
+          {
+            "name": "DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20) refuses the trio with its JSON store missing, in the others' words, naming its root and facts copy",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20) names the JSON store's root beside a store lost from the store folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "each store judged, and only those opened (V3, V44; Done when 9) refuses a store diverged, unlisted or unreadable",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a config that isn't this dalbo's to read (Design 1) refuses a SQLite file the config doesn't name, beside an Evolu it does",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a config that isn't this dalbo's to read (Design 1) is refused for facts copy too, until step 5 lets it fill a lost store",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a config that isn't this dalbo's to read (Design 1) judges once a command (cl-rv1's Q5)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrate.test.ts",
+        "tests": [
+          {
+            "name": "facts migrate brings an older store up (Design 2, its 1 to 6) finds the store brought up by another once the lock is had: already current",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate brings an older store up (Design 2, its 1 to 6) is refused, STORE_LOCKED, with the lock held past the wait",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate's backups said (Design 2: over 3; cl-rp1's I) names the whole backup a stopped run left as the store as it was before (V32)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate's backups said (Design 2: over 3; cl-rp1's I) says a backup left partway, to delete, and doesn't count it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrateRebuild.test.ts",
+        "tests": [
+          {
+            "name": "the second run: one store rebuilt, the old one aside, the config's version last refuses --reviewed on the pair, naming each store's second run",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run refused, nothing moved refuses a store written to while the new one was built, dropping the build",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run: the store built from new.zip refused, nothing moved refuses a new.zip that isn't a zip, or whose rows can't be read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrateReview.test.ts",
+        "tests": [
+          {
+            "name": "the first run: every store read, the review made, no store changed reads every store whatever DALBO_STORE names, and says the review before is replaced",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the first run: every store read, the review made, no store changed counts a note nothing was read in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrateStops.test.ts",
+        "tests": [
+          {
+            "name": "G11: a second run stopped partway, then finished refuses the finishing run a hash not the review's, as any second run",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/released.test.ts",
+        "tests": [
+          {
+            "name": "an unreleased dalbo never migrates the shared store (V36) knows the shared store by its folder: DALBO_STORE_DIR naming it with a / at its end, through .., or by a link",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a released dalbo, another folder, and a store that isn't older (V36) opens a current shared store, and refuses one not set up STORE_NOT_SET_UP, as any dalbo, git not asked",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/repoName.test.ts",
+        "tests": [
+          {
+            "name": "the config's repo (V38) none, stays none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the config's repo (V38) another's, is refused, naming both",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/storeAccess.test.ts",
+        "tests": [
+          {
+            "name": "withStore (slice-002a2, Design 1) refuses outside a workspace, without an author, and with a DALBO_STORE it can't read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "withStore: stores that differ names who copies each gap: anyone into SQLite, only its author into Evolu (cl-rv1's validation)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "withStore: stores that differ lets any other failure through",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/storeChoice.test.ts",
+        "tests": [
+          {
+            "name": "the author (slice-002a2, Design 2) refuses a DALBO_AUTHOR that isn't an agent, in dalbo's words",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the author (slice-002a2, Design 2) is in a suggested command when --author named it, and not when DALBO_AUTHOR did",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 133,
+    "added": 93,
+    "weaker": [],
+    "fewer": []
+  }
+}

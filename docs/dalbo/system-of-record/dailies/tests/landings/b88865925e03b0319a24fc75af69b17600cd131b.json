@@ -1,0 +1,405 @@
+{
+  "format": 1,
+  "commit": "b88865925e03b0319a24fc75af69b17600cd131b",
+  "before": "18bf2a1a6a484d8efb12b12563a3b5a328bc0c45",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 740
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2429
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 294
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 199
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1155
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 95
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 180
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 846
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "docs/dalbo/features/usage.feature",
+        "tests": [
+          {
+            "name": "Feature: dalbo usage Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) Scenario: a write on the JSON store takes the folder's lock alone",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "json-only"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/pairs/storeParity.test.ts",
+        "tests": [
+          {
+            "name": "parity's two looks, over the pair P7: the same inside exclusive, after one look (case 7)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parity's two looks, over the trio P7: the same inside exclusive, after one look (case 7)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/factsCopyTrio.test.ts",
+        "tests": [
+          {
+            "name": "a JSON store added to the config by hand (Design 6; Done when 5) is filled with every fact, each with its author, under one hold of the lock, by one write",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/signing.test.ts",
+        "tests": [
+          {
+            "name": "signAndWrite makes the fact from who, when and which repo, and writes it to both stores",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWrite writes nothing when the fact can't be made, and says why",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWrite says which store failed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith writes facts together, in order, handing back each as signed and what making them gave",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith, one write a command (slice-003a1, V7) asks the store for one write with all the facts",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith, one write a command (slice-003a1, V7) keeps none of them when the sqlite store refuses the second (V7)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith, one write a command (slice-003a1, V7) keeps none of them when the evolu store refuses the second (V7)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith, one write a command (slice-003a1, V7) keeps none of them when the parity store refuses the second (V7)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith, one write a command (slice-003a1, V7) says each fact new or already there, by the ids the write added",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith, SQLite's COMMIT failing at the end of exclusive (slice-003a1, V10, B5, V21) after Evolu stored: Evolu holds them, SQLite none, and copying completes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith, SQLite's COMMIT failing at the end of exclusive (slice-003a1, V10, B5, V21) after Evolu refused: nothing held, run it again",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith, SQLite's COMMIT failing at the end of exclusive (slice-003a1, V10, B5, V21) in SQLite alone: nothing written, run it again (V21)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "signAndWriteWith, SQLite's COMMIT failing at the end of exclusive (slice-003a1, V10, B5, V21) lets any other failure of exclusive through",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/storeAccess.test.ts",
+        "tests": [
+          {
+            "name": "writeTo names sqlite when it fails under parity, keeping none in either, and says run it again (V10)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "writeTo names evolu when it fails under parity, keeping none in either, and says run it again (V10)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "writeTo says copying completes a write Evolu holds, SQLite's COMMIT having failed after it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/looks.test.ts",
+        "tests": [
+          {
+            "name": "a list inside the command's own exclusive looks once, and never waits on itself",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "several at once in one store throws for an exclusive asked for while a body runs, which would wait on itself (C13)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/trio.test.ts",
+        "tests": [
+          {
+            "name": "a write through the trio (slice-003a3, chosen 1) refused by the JSON store, is in none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write through the trio (slice-003a3, chosen 1) refused by Evolu, is in none, the JSON store's undone under the lock",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write through the trio (slice-003a3, chosen 1) not kept by SQLite's COMMIT, is held by the JSON store and Evolu, said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a keep through the trio (slice-003a3, chosen 1) refused by the JSON store, is in none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a keep through the trio (slice-003a3, chosen 1) refused by Evolu, is in none, the JSON store's undone under the lock",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a keep through the trio (slice-003a3, chosen 1) not kept by SQLite's COMMIT, is held by the JSON store and Evolu, said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write in exclusive through the trio (slice-003a3, chosen 1) refused by the JSON store, is in none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write in exclusive through the trio (slice-003a3, chosen 1) refused by Evolu, is in none, the JSON store's undone under the lock",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write in exclusive through the trio (slice-003a3, chosen 1) not kept by SQLite's COMMIT, is held by the JSON store and Evolu, said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/pages/flags.test.ts",
+        "tests": [
+          {
+            "name": "a write's pages, the slik pages only with messagePages on (answer 1) leave the slik pages out with it off, a slik page named stale before dropped too",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/reads/receipts.test.ts",
+        "tests": [
+          {
+            "name": "sliks receipts, what's a look (SINCE-01, SINCE-02) a look at an exact time shows what's at that time (SINCE-03)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/facts/tests/unit/basics/lockTiming.test.ts",
+        "tests": [
+          {
+            "name": "the lists the types of a lock and a database's store come from (slice-023e1) names the folder's lock and SQLite's, and nothing else",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/facts/tests/unit/stores/storeWhere.test.ts",
+        "tests": [
+          {
+            "name": "where a store is keeps each store under a name based on dalbo's, the folder's own as dalbo-store, and the config's copy",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/pages/pagesWritten.test.ts",
+        "tests": [
+          {
+            "name": "a page that can't be written names the stale list, and when that can't be written either, says so, the facts kept",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 11,
+    "added": 447,
+    "weaker": [],
+    "fewer": []
+  }
+}

@@ -622,3 +622,239 @@ echo "dalbo: end branch-031h-ops1"
 - **The commands:** the blocks of `slices/slice-047g/landing.md`, but for `| tail` on the merges' output, and `tests:kept`'s kept in a file.
 - **What devalbo changed:** nothing. "read the failure" of the daily's stress case came first, and it holds up nothing.
 - **Outcome: done.** `8fdbdea6`, on `candidate/main/2026-12-27-4-attempt-1`, 14:04:36 to 14:39:50, passed. Landed 14:40:39; state row `1L-oJZn-`; pushed 14:40:59; 7,077 tests recorded, 10 gone; 19 checkers' counts kept.
+
+## 36. 2026-12-27 (UTC), the daily's backup: `records` committed and pushed, and three open slices' branches pushed
+
+- **Asked:** "yes", to "Do you want me to run these two blocks, committing the daily and landing records and pushing `records` and the three slice branches to GitHub?"
+- **The commands:** `checkpoint-1227-ops1` and `push-1227-ops1`, as shown, but that the checkpoint's output went to a file, its commit was read as a count and its list of deletions, and the last `ls-remote` was cut to these branches.
+- **What devalbo changed:** nothing.
+- **Outcome: done,** 14:46:44 to 14:47:17 UTC. `records` at `9b05ff1f65e799b671a1e73fb0b5310d64df1d4b`, 619 files by dalbo's count; 123 deleted: the dailies' 122, each the same in `historic/`, and the quiet file. origin has the same, and slices 047b, 033c and 031h1's branches at the local heads. None forced.
+- **Left out:** the other clankers' documents, for cl-albo1's next checkpoint.
+
+## 37. 2026-12-27 (UTC), slice-047b: its candidate, check and counts, then its land, state, push and records
+
+- **Asked:** with the land, state and push seen, "yes, land 47b once rp1 says yes".
+- **The commands:** the blocks of `slices/slice-047b/landing.md`, but for `| tail` on the candidate's merge, `echo "exit $?"` after the state, and `tests:kept`'s output kept in a file.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `770e7a53`, on `candidate/main/2026-12-27-5-attempt-1`, 15:00:53 to 15:17:44, passed. Landed 15:18:36; state row `L7pU6AG3`; pushed by 15:18:55; 11 tests gone, as named; 19 checkers' counts kept.
+
+## 38. 2026-12-27 (UTC), slice-023b1: its candidate, check and counts by cl-ops1; its land, state and push by devalbo
+
+- **Asked:** I showed the land, the state and the push while the check was running, and asked for a go. devalbo ran the lines: "oh, because command was there, i thought it was OK t orun".
+- **The commands:** the lines of blocks 4 to 6 of `slices/slice-023b1/landing.md`, by devalbo at 16:41, the reason left as `devalbo: <your words>`; blocks 1 to 3 and 7 by cl-ops1.
+- **From here:** a landing's commands are shown once its check has passed and its review is in, with nothing in them to fill in.
+- **Outcome: done, and sound.** `6c08355d`, on `candidate/main/2026-12-27-6-attempt-1`; pushed; state row `Wuq_R3f5`. cl-rp1's yes came at 16:43, and the check passed at 16:45. 4 tests gone, as named; 20 checkers' counts kept.
+
+## 39. 2026-12-27 (UTC), slice-038d: its candidate, check, counts, land, state and push, by cl-ops1
+
+- **Asked:** the land, the state and the push shown once the check had passed and cl-vk7's review was in. devalbo: "yes, land 38d".
+- **The commands:** `slices/slice-038d/landing.md`, blocks 1 to 7, to the letter.
+- **Outcome: done.** `6e0ce49c`, on `candidate/main/2026-12-27-7-attempt-1`. Landed 17:48:54; state row `yfDdYZ-T`; pushed by 17:49:02; no test gone, seven under another heading; 20 checkers' counts kept.
+
+## 40. 2026-12-27 (UTC), slice-055a: its candidate, check, counts, land, state and push, by cl-ops1
+
+- **Asked:** the land, the state and the push shown once the check had passed and cl-vk7's review was in. devalbo: "yes", asked "Shall I land 55a on `main`, record it as landed, and push `main` to GitHub?".
+- **The commands:** `slices/slice-055a/landing.md`, blocks 1 to 7. The state's block had an `echo "exit $?"` besides, and the tests' record was cut to its last 30 lines as shown.
+- **Outcome: done.** `625ac384`, on `candidate/main/2026-12-27-8-attempt-1`. Landed 19:34:00; state row `s2pkiCud`; pushed by 19:34:09; no test gone, five under another heading; 20 checkers' counts kept.
+
+## 41. 2026-12-27 (UTC), slice-023j: its candidate, check, counts, land, state and push, by cl-ops1
+
+- **Asked:** the land, the state and the push shown once the check had passed and cl-rp1 had read the commands. devalbo: "yes", asked "May I land slice-023j on `main`, record it as landed, and push `main` to GitHub?".
+- **The commands:** `slices/slice-023j/landing.md`, blocks 1 to 7. The counts' output was cut to how many were kept, and the state's block had an `echo "exit $?"` besides.
+- **Outcome: done.** `a9edb58f`, on `candidate/main/2026-12-27-9-attempt-1`. Landed 20:07:55; state row `z5tTamhq`; pushed by 20:08:04; 33 tests added, none gone; 20 checkers' counts kept.
+
+## 42. 2026-12-27 (UTC), slice-055b: its candidate, check, counts, land, state and push, by cl-ops1
+
+- **Asked:** the land, the state and the push shown once the check had passed and cl-vk7 had read the commands. devalbo: "yes, land 55b", after asking whether it went before slice-055a, which had landed at 19:34.
+- **The commands:** `slices/slice-055b/landing.md`, blocks 1 to 7. What the merge printed was cut to its last lines, the tests' record went to a file and was read there, and the state's block had an `echo "exit $?"` besides.
+- **Outcome: done.** `0cd5b774`, on `candidate/main/2026-12-27-10-attempt-1`. Landed 20:47:47; state row `HLsRJyz2`; pushed by 20:47:56; no test gone but by its heading; 20 checkers' counts kept.
+
+## 43. 2026-12-27 (UTC), slices 055c, 057a and 023k as one: their candidate, check, counts, land, states and push, by cl-ops1
+
+- **Asked:** the land, the states and the push shown once each of the check's 60 tasks had passed and cl-rv1 had read the commands. devalbo: "yes, land 55c, 57a and 23k", after asking for the landing order.
+- **Put together by cl-ops1:** all three were ready at once. "i defer to you for landing decisions and combining landings/merges".
+- **The commands:** `slices/slice-023k/landing.md`, blocks 1 to 7. What the merge printed was cut to its last lines, the tests' record went to a file, and the states' block had an `echo "exit $?"` after each.
+- **Outcome: done.** `18bf2a1a`, on `candidate/main/2026-12-27-11-attempt-1`. Landed 22:28:22; pushed by 22:28:37. **No one run of the whole check passed:** two tests timed out in the first, and those two suites passed whole in a second, stopped there.
+
+## 44. 2026-12-28 (UTC), slice-033c: its candidate, check, counts, land, state, push and the pages drawn, by cl-ops1
+
+- **Asked:** all four blocks shown once the check had passed and cl-rp1 had read them, with the candidate's branch, the box left open and how it would be taken out again. devalbo: "yes".
+- **The commands:** `slices/slice-033c/landing.md`, blocks 1 to 8. What the merge printed was cut to its last lines, and the pages', counts' and tests' output went to files.
+- **Outcome: done.** `b8886592`, on `candidate/main/2026-12-27-12-attempt-1`; the check passed in one run, 17 m 23 s. Landed 00:41:36; pushed by 00:41:48; the pages by 00:42:01, none written.
+
+## 45. 2026-12-28 (UTC), slice-055d: its candidate, check, counts, land, state and push, by cl-ops1
+
+- **Asked:** the land, the state and the push shown once each of the check's 60 tasks had passed and cl-vk7 had read them, with the candidate's branch and the one failure told. devalbo: "yes".
+- **The commands:** `slices/slice-055d/landing.md`, blocks 1 to 7. What the merge printed was cut to its last lines, and the tests' record went to a file.
+- **Outcome: done.** `80977d22`, on `candidate/main/2026-12-28-1-attempt-1`. Landed 01:31:32; pushed by 01:31:46. **No one run of the whole check passed:** dalbo's unit suite failed once, on a fault `main` had already (item 305, slice-062's), and passed whole when run again with the cache off.
+
+## 46. 2026-12-28 (UTC), slice-033d: started, by cl-ops1, the first by the new way
+
+- **Asked:** three blocks shown, the start, `main` merged in and the contract, once cl-rv1 had said it could be (818). devalbo: "ok to start 33d".
+- **Held to `main` first:** its plan at `48110f99`; its parent, slice-033, was started, so no `--onto`, and it began on `slice-033-store-holding`.
+- **The commands,** as shown and as run, what the merge, the install and the commits printed cut to their last lines:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice start slice-033d --short trouble --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-033d/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: ok to start 33d"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d
+  git merge --no-ff --no-commit main
+  CI=true pnpm install --offline --frozen-lockfile
+  git commit -m "merge: main"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d
+  mkdir -p docs/dalbo/system-of-record/slices/slice-033d
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-033d/trouble.contract.ts docs/dalbo/system-of-record/slices/slice-033d/trouble.contract.ts
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-033d/trouble.examples.ts docs/dalbo/system-of-record/slices/slice-033d/trouble.examples.ts
+  git add docs/dalbo/system-of-record/slices/slice-033d
+  git commit -m "plan: the contract and its examples, as approved"
+  ```
+
+- **Outcome: done,** from 01:43:52: its start `l2pO3-9R`, `building` `HpYmZ3-Q`; `slice-033d-trouble` at `be471fa5`, three files more than `main` at `80977d22`.
+- **Would be:** `slice start` alone, with items 284 and 302.
+
+## 47. 2026-12-28 (UTC), slice-055e: its candidate, check, counts, land, state and push, by cl-ops1
+
+- **Asked:** the land, the state and the push shown once the check had passed and cl-rv1 had read them, with the candidate's branch. devalbo: "yes".
+- **The commands:** `slices/slice-055e/landing.md`, blocks 1 to 7. What the merge printed was cut to its last lines, and the counts' and tests' output went to files.
+- **Outcome: done.** `f46acaa9`, on `candidate/main/2026-12-28-2-attempt-1`; the check passed in one run, 22 m 53 s. Landed 02:01:05; pushed by 02:01:18.
+
+## 48. 2026-12-28 (UTC), slices 023c1, 059 and 055f as one: the candidate, check, counts, land, states and push, by cl-ops1
+
+- **Asked:** the land, the states and the push shown once the check had passed and cl-rv1 had read them, with the candidate's branch. devalbo: "yes". That the three go together was cl-ops1's to decide (devalbo, 2026-12-26).
+- **The commands:** `slices/slice-023c1/landing.md`, blocks 1 to 7. What the merge printed was cut to its last lines, and the counts' and tests' output went to files.
+- **Outcome: done.** `45c323c3`, on `candidate/main/2026-12-28-3-attempt-2`; the check passed in one run, 19 m 19 s. Landed 02:30:50; pushed by 02:31:15.
+
+## 49. 2026-12-28 (UTC), slices 033d1 and 055g as one: the candidate, check, counts, land, states and push, by cl-ops1
+
+- **Asked:** the land, the states and the push shown once the check had passed and cl-vk7 had read them, with the candidate's branch. devalbo: "land 33d1 and 55g". That the two go together was cl-ops1's to decide (devalbo, 2026-12-26).
+- **The commands:** `slices/slice-033d1/landing.md`, blocks 1 to 7. What the merge printed was cut to its last lines, and the counts' and tests' output went to files.
+- **Outcome: done,** at the second candidate. The first, `329717d8`, failed in 10 s on `sizes`, and no test was run. `2b366c8a`, on `candidate/main/2026-12-28-4-attempt-2`, passed in one run, 19 m 14 s. Landed 03:23:39; pushed by 03:23:56.
+
+## 50. 2026-12-28 (UTC), slice-055h, with two edits of cl-ops1's: the candidate, check, counts, land, state and push, by cl-ops1
+
+- **Asked:** the land, the state and the push shown once the check had passed and cl-vk7 had read them, with the candidate's branch and the two edits' words. devalbo: "yes".
+- **The commands:** `slices/slice-055h/landing.md`, blocks 1 to 7. Block 7 was run in `dalbo-mono-repo-ops1-059`, the candidate's folder being in use. What the merge printed was cut to its last lines, and the counts' and tests' output went to files.
+- **Outcome: done.** `3a37a16d`, on `candidate/main/2026-12-28-5-attempt-1`; the check passed in one run, 20 m 50 s. Landed 04:21:54; pushed by 04:22:05.
+
+## 51. 2026-12-28 (UTC), slice-057b: started, by cl-ops1
+
+- **Asked:** by cl-rp1 (796); the command shown. devalbo: "yes".
+- **Held to `main` first:** its plan at `ac7e9c8f`; its parent, slice-057, was never started, so `--onto main`. It has no contract, so there was one block:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice start slice-057b --short limits-lint-clean --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057b --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-057b/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+- **Outcome: done,** 04:34:48 to 04:34:59: its start `OrCMVLoX`; `slice-057b-limits-lint-clean` at `960eab92ca846c1a6b10f0725aa96bf5dc420ff7`, from `main` at `3a37a16d`.
+
+## 52. 2026-12-28 (UTC), slices 061 and 055i, with an edit of cl-ops1's: the candidate, check, counts, land, states and push, by cl-ops1
+
+- **Asked:** the land, the states and the push shown once the check had passed and cl-rv1 had read them, with the candidate's branch and the edit's words. devalbo: "yes, land 61 and 55i".
+- **The commands:** `slices/slice-061/landing.md`, blocks 1 to 7. What the merge and the push printed was cut to its last lines, and the counts' and tests' output went to files.
+- **Outcome: done.** `2d92c82a`, on `candidate/main/2026-12-28-6-attempt-2`; the check passed in one run, 20 m 4 s. Landed 04:43:13; pushed by 04:43:23.
+
+## 53. 2026-12-28 (UTC), slice-064a: started, by cl-ops1
+
+- **Asked:** devalbo: "let's assign clankers to get 64a underway now as well". The commands weren't shown first: they had just seen slice-057b's, of the same form, and asked for this one to be got underway.
+- **Held to `main` first:** its plan at `9d205780`, its contract at `0ca676d4`, checked and passed at `2d92c82a`; its parent, slice-064, was never started, so `--onto main`.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice start slice-064a --short clean-ups --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-064a --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-064a/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: let's assign clankers to get 64a underway now as well"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-064a
+  mkdir -p docs/dalbo/system-of-record/slices/slice-064a
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-064a/codemod.contract.ts docs/dalbo/system-of-record/slices/slice-064a/codemod.contract.ts
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-064a/codemod.examples.ts docs/dalbo/system-of-record/slices/slice-064a/codemod.examples.ts
+  git add docs/dalbo/system-of-record/slices/slice-064a
+  git commit -m "plan: the contract and its examples, as approved"
+  ```
+
+- **Outcome: done,** from 04:45:07: its start `HWqgM6RJ`; `slice-064a-clean-ups` at `df83f7e6`, from `main` at `2d92c82a`.
+
+## 54. 2026-12-28 (UTC), slice-062a: started, by cl-ops1
+
+- **Asked:** both blocks shown, to be run once cl-rv1 had handed slice-045d off, which they did (868). devalbo: "yes, start 62a once rv1 hands off 45d".
+- **Held to `main` first:** its plan at `d526efe6`, its contract at `6adc1c44`, checked and passed at `2d92c82a`; its parent, slice-062, was never started, so `--onto main`.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice start slice-062a --short sqlite-behind --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-062a --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062a/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes, start 62a once rv1 hands off 45d"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-062a
+  mkdir -p docs/dalbo/system-of-record/slices/slice-062a
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062a/storeKeeping.contract.ts docs/dalbo/system-of-record/slices/slice-062a/storeKeeping.contract.ts
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062a/storeKeeping.examples.ts docs/dalbo/system-of-record/slices/slice-062a/storeKeeping.examples.ts
+  git add docs/dalbo/system-of-record/slices/slice-062a
+  git commit -m "plan: the contract and its examples, as approved"
+  ```
+
+- **Outcome: done,** from 05:17:36: its start `OZt5n0II`; `slice-062a-sqlite-behind` at `5f894eef`, from `main` at `2d92c82a`.
+
+## 55. 2026-12-28 (UTC), slice-052a: started, by cl-ops1
+
+- **Asked:** by cl-rp1 (796, 804); the command shown. devalbo: "yes".
+- **Held to `main` first:** its plan at `b396a683`; 31 files listed, none changed by a branch being built; its parent, slice-052, was never started, so `--onto main`. It has no contract, so there was one block:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice start slice-052a --short steps-plain --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-052a --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-052a/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+- **Outcome: done,** 05:35:39 to 05:35:52: its start `4kyXEZWt`; `slice-052a-steps-plain` at `d52dcfac`, from `main` at `2d92c82a`.
+
+## 56. 2026-12-28 (UTC), slice-045d, with an edit of cl-ops1's: the candidate, check, counts, land, install, first build, state and push, by cl-ops1
+
+- **Asked:** the land, the install, the build, the state and the push shown once the check had passed and cl-rp1 had read them, with the candidate's branch and the edit's words. devalbo: "yes".
+- **The commands:** `slices/slice-045d/landing.md`, blocks 1 to 9. What the merge and the push printed was cut to its last lines, and the counts' and tests' output went to files.
+- **Outcome: done.** `824fe408`, on `candidate/main/2026-12-28-7-attempt-1`. Landed 05:47:11; the build in use by 05:47:19, on for nobody; pushed by 05:47:27.
+
+## 57. 2026-12-28 (UTC), the built dalbo switched on for cl-ops1 alone, by cl-ops1
+
+- **Asked:** the command shown, once the daily's look at it was in place (cl-rp1/801#3). devalbo: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo:use built --for cl-ops1
+  ```
+
+- **Outcome: done,** 05:52:16: on for cl-ops1, by the build of `824fe408`; `pnpm dalbo --version` names it in the main checkout and in a worktree, and says "run from its source" with `DALBO_CLANKER` set to another's name, tried with that one read. `slices` took 0.9 s by either.
+- **To go back:** `pnpm dalbo:use source --for cl-ops1`.
+
+## 58. 2026-12-28 (UTC), slice-051: started, by cl-ops1
+
+- **Asked:** devalbo: "ok, assign to vk7 since i think it's wrapping up 64a"; the two blocks shown; then "yes".
+- **Held to `main` first:** its plan at `acf15900`, its contract at `b711abe3`, which passed at `824fe408`; no parent, so `--onto main`.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice start slice-051 --short imports-by-name --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-051 --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-051/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-051
+  mkdir -p docs/dalbo/system-of-record/slices/slice-051
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-051/importsByName.contract.ts docs/dalbo/system-of-record/slices/slice-051/importsByName.contract.ts
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-051/importsByName.examples.ts docs/dalbo/system-of-record/slices/slice-051/importsByName.examples.ts
+  git add docs/dalbo/system-of-record/slices/slice-051
+  git commit -m "plan: the contract and its examples, as approved"
+  ```
+
+- **Outcome: done,** from 06:13:19: its start `1IBAiXzh`; `slice-051-imports-by-name` at `bc89dc64`, from `main` at `824fe408`.
+
+## 59. 2026-12-28 (UTC), slice-057b: the candidate, check, counts, land, install, build, state and push, by cl-ops1
+
+- **Asked:** the land, the install, the build, the state and the push shown once the check had passed and cl-rv1 had read them, with the candidate's branch. devalbo: "yes... what is 57b".
+- **The commands:** `slices/slice-057b/landing.md`, blocks 1 to 9. What the merge and the push printed was cut to its last lines, and the counts' and tests' output went to files.
+- **Outcome: done.** `cf563f06`, on `candidate/main/2026-12-28-8-attempt-1`; the check passed in one run, 27 m 54 s. Landed 13:04:30; pushed by 13:04:46.

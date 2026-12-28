@@ -1,0 +1,312 @@
+{
+  "format": 1,
+  "commit": "45c323c3d533a30ca71d0a7d9c22e294d5298acf",
+  "before": "f46acaa9d1f834bbb8640593e89c067a9a623d99",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 740
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2512
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 295
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 199
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1155
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 95
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 180
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 850
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/brands/tests/unit/brandRegistry.test.ts",
+        "tests": [
+          {
+            "name": "a brand registry refuses a name defined differently",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a brand registry lets two registries define one name differently",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/facts/tests/unit/basics/sliceIds.test.ts",
+        "tests": [
+          {
+            "name": "slice ids gives a child under a number its parent's first free letter, and none after z",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice ids gives a child under a letter its parent's first free number, past 9",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice ids with a purpose, read and made (slice-003a2a, Design 6) gives a purpose slice's first child a letter after a dot, then goes on as any slice's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice ids with a purpose, read and made (slice-003a2a, Design 6) says the purpose an id has or is under, and the purpose child a slice may have",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/facts/tests/unit/fieldKinds.test.ts",
+        "tests": [
+          {
+            "name": "a field's kind (slice-003a2a) is read for each of a kind's fields, a branded one as its kind",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a field's kind (slice-003a2a) is worked out once a schema, since every row Evolu gives asks",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/facts/tests/unit/kinds/lists.test.ts",
+        "tests": [
+          {
+            "name": "the lists (slice-003a2a; the data's closed lists) starts a repo with version 1's six states, dalbo's labels, and no stages or measures",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the lists (slice-003a2a; the data's closed lists) takes a word its list holds, and `line-<n>` as a stage on any run, never `lin-1`",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/facts/tests/unit/labels/labelRules.test.ts",
+        "tests": [
+          {
+            "name": "a label's on and because, over the fact (slice-012c, Design 7, B) throws for checkFacts on a rowLabelled refused, and passes any other fact",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a label's by, and what's said already, before a writer writes (Design 7, B) refuses a status the same as the agent's latest, and takes a change of it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a label's by, and what's said already, before a writer writes (Design 7, B) refuses a label of each kind the agent gave already, the same words, and takes it with others",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/facts/tests/unit/sliceSchema.test.ts",
+        "tests": [
+          {
+            "name": "the slice's state machine smells a landing that skipped the building, and no other move",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the slice's state machine holds landed-on-parent only for a subslice",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the slice's state machine can drop a slice from every state that isn't final, or dropped",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/facts/tests/unit/stores/lockHeld.test.ts",
+        "tests": [
+          {
+            "name": "holdLock, waiting by the clock (Design 11) waits, under its own hold, as any other take does: never had by counting",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store that takes its folder's lock itself (slice-033) takes it again after an exclusive that failed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store that takes its folder's lock itself (slice-033) never takes it when opened under a hold",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/facts/tests/unit/stores/storeWhere.test.ts",
+        "tests": [
+          {
+            "name": "where a store is is under the home's .local/share/dalbo, its last slash or none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a store is keeps each store under a name based on dalbo's, the folder's own as dalbo-store and dalbo-pages, and the config's copy",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a store is is told by its path's last part, whichever slash it's written with",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/tags/known.test.ts",
+        "tests": [
+          {
+            "name": "a tag is the same made as read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 0,
+    "added": 111,
+    "weaker": [],
+    "fewer": []
+  }
+}

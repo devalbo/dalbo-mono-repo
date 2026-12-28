@@ -38,7 +38,7 @@ for line in tree.splitlines():
     else:
         statuses['other'] += 1
 
-out = subprocess.run(['node', 'packages/dalbo/bin/dalbo.ts', 'help', '--author', 'cl-ops1'], cwd=main,
+out = subprocess.run(['pnpm', '--silent', 'dalbo', 'help', '--author', 'cl-ops1'], cwd=main,
                      capture_output=True, text=True).stdout
 helped = set()
 for line in out.splitlines():
@@ -58,7 +58,7 @@ print('not in the tree:', sorted(n for n in helped if n not in names))
 # A landed slice still said unlanded in the guide: a line naming a slice `landed-on-main` (from `dalbo slices`) beside
 # "on its branch", "not landed", "until it lands" or "building" (the guide's pages are its catalog's company).
 landed = set()
-rows = subprocess.run(['node', 'packages/dalbo/bin/dalbo.ts', 'slices', '--author', 'cl-ops1'], cwd=main,
+rows = subprocess.run(['pnpm', '--silent', 'dalbo', 'slices', '--author', 'cl-ops1'], cwd=main,
                       capture_output=True, text=True).stdout
 for line in rows.splitlines():
     f = line.strip().split('  ')

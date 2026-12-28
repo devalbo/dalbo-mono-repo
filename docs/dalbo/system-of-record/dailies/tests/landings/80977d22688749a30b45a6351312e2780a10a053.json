@@ -1,0 +1,451 @@
+{
+  "format": 1,
+  "commit": "80977d22688749a30b45a6351312e2780a10a053",
+  "before": "b88865925e03b0319a24fc75af69b17600cd131b",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 740
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2429
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 294
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 199
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1155
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 95
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 180
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 846
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/dalbo/tests/unit/facts/export/zip.test.ts",
+        "tests": [
+          {
+            "name": "a zip refused for a file in it with a file's bytes changed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip refused for a file in it with a file's header not where its list says",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip refused for a file in it with a file's header past its end",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip refused for a file in it with a file shorter than its list says",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/backup.test.ts",
+        "tests": [
+          {
+            "name": "a store's backup: Evolu's, and its name (choice 8) copies Evolu's folder and the relay's as files, permissions kept, the secrets with them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store's backup: Evolu's, and its name (choice 8) takes the next free second for two in one, and leaves a stopped one -partial, uncounted",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store's backup: Evolu's, and its name (choice 8) finds a repo's by its id, its name changed, a store at a time; with no id, by its name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/bringUp.test.ts",
+        "tests": [
+          {
+            "name": "Evolu brought up (Design 2, its 5; cl-rv1's F3) names the author whose database couldn't be opened",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Evolu brought up (Design 2, its 5; cl-rv1's F3) passes a lock held past its wait on, no author's database failing (slice-033)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/importing.test.ts",
+        "tests": [
+          {
+            "name": "a store built apart by facts import (slice-003a2d, Designs 3 and 5) is dropped, the folder left as it was, and one a stopped import left deleted first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a JSON store built apart by facts import (slice-012c, item 166; msg 504) is copied, then deleted, where it can't be renamed, as across two disks",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/lock.test.ts",
+        "tests": [
+          {
+            "name": "the lock, in one process (choice 2) says, once the wait is out, that another dalbo holds it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the lock, in one process (choice 2) refuses at once a lock file that isn't one, which nothing else may open (H)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/look.test.ts",
+        "tests": [
+          {
+            "name": "a store folder, looked at (Design 1) says SQLite's words for a file it can't read, and a config that's a mistake",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store folder, looked at (Design 1) throws what isn't a config's absence, as a folder where the config should be",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/migrations.test.ts",
+        "tests": [
+          {
+            "name": "a store's list, from a -wal alone, an empty file, or what isn't one refuses at once, in SQLite's words, what isn't a database or isn't a file (F2)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's tried again, and for how long (F2) says it waited, and for what, once the wait is out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's tried again, and for how long (F2) says SQLite's lock was held, never that the file can't be read, once the wait is out (slice-033)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/rebuild.test.ts",
+        "tests": [
+          {
+            "name": "a rebuild's files names the folder an old store goes to as a backup's, free from the time given",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a rebuild's files reads no zips when one is gone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/version.test.ts",
+        "tests": [
+          {
+            "name": "a folder's version, by what's in it (Design 1) judges the stores a command opens, and no other (Done when 9)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/classify.test.ts",
+        "tests": [
+          {
+            "name": "classify: a note read into a label reads \"picked up by cl-vk7\" as picked-up",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: a note read into a label reads \"landed at 944bb20\" as landed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: a note read into a label reads \"landed on slice-003a2\" as landed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: a note read into a label reads \"folded into slice-003a2a\" as folded-into-another-slice",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: a note read into a label reads \"parked: until the release\" as parked",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: a note read into a label reads \"held: a dependency not yet on main\" as waiting-on-a-dependency",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: a note read into a label reads \"devalbo's own\" as null",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: a note read into a label reads \"Picked up, but capitalized\" as null",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: refused, nothing made refuses an update of another repo, or one whose note is read, too long to keep",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: refused, nothing made refuses a row whose new kind won't take a value, in the kind's words",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/evoluRewrite.test.ts",
+        "tests": [
+          {
+            "name": "Evolu's older dalbo's rows rewritten in place (slice-012c, R8) marks deleted each old row a database holds from a sync, every author's written once",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Evolu's older dalbo's rows rewritten in place (slice-012c, R8) refuses a rewrite whose row's author has no database here, nothing written",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/readOld.test.ts",
+        "tests": [
+          {
+            "name": "a version-1 SQLite store read for its rebuild reads what's in SQLite's -wal too, a writer still holding it open",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a version-1 SQLite store read for its rebuild reads a table SQLite hasn't got, behind version 1's last migration, as no rows",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/sqliteRewrite.test.ts",
+        "tests": [
+          {
+            "name": "SQLite's older dalbo's rows rewritten in place (slice-012c, R8) finds nothing to rewrite at a rerun, its store current",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "SQLite's older dalbo's rows rewritten in place (slice-012c, R8) keeps the old rows when a rewritten one is refused: one transaction, all or none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/devParityStore.test.ts",
+        "tests": [
+          {
+            "name": "DevParityStore over stores in memory says which store refused a write, in the refusal's own words",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore over stores in memory runs an exclusive body under SQLite's lock, and closes every store",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore on the real stores: another author's database leaves out an author with a secret and no database, making no file for them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore on the real stores: the write held open (slice-003a1, V10) says Evolu holds what SQLite's failed COMMIT didn't keep, outside exclusive, its own COMMIT, and facts copy completes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore on the real stores: the write held open (slice-003a1, V10) says Evolu holds what SQLite's failed COMMIT didn't keep, through exclusive, as every command writes, and facts copy completes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 32,
+    "added": 42,
+    "weaker": [],
+    "fewer": []
+  }
+}

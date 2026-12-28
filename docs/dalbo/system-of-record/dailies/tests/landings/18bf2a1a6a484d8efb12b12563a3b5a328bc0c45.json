@@ -1,0 +1,3683 @@
+{
+  "format": 1,
+  "commit": "18bf2a1a6a484d8efb12b12563a3b5a328bc0c45",
+  "before": "0cd5b774c86405ba228173cba5f607cae3e69da0",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 732
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 7
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2336
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 280
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 178
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1155
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 85
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 227
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 171
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 209
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 846
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/dalbo/tests/integration/bins/compileCache.test.ts",
+        "tests": [
+          {
+            "name": "a compile cache that can't be used, or that eight fill at once goes on without one it can't write, or can't make",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a compile cache that can't be used, or that eight fill at once prints the same from eight at once, the cache empty",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's run and said with a compile cache runs a file as edited, its length and its time the same",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's run and said with a compile cache is said with the timings, on or off",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's run and said with a compile cache is kept in the package's own node_modules",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/steps/tags/features.test.ts",
+        "tests": [
+          {
+            "name": "a feature's scenarios are all a Rule's by the Rule's own line, and never by another's",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a feature's scenarios is run by its line though a tag would skip it, an Outline's rows all together",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/catalog/againstCode.test.ts",
+        "tests": [
+          {
+            "name": "the catalog held to the code, the other way (slice-016a, Done when 2) refuses a catalog that isn't valid at load, saying where",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/cli/help.test.ts",
+        "tests": [
+          {
+            "name": "--help (slice-016a, Design 7) prints a group's page, and every command's, first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "--help (slice-016a, Design 7) is kept as a run of help, a withheld value withheld",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "--help (slice-016a, Design 7) is a value where an option takes one: a note of --help, not the page",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/cli/main.test.ts",
+        "tests": [
+          {
+            "name": "dalbo's command line runs validation's commands, with the output the plan expects",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo's command line: what slices shows says when a store had the fact already",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo's command line: refusals serves the relay until stopped, on the port asked, and refuses one that isn't",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/cli/renderSlices.test.ts",
+        "tests": [
+          {
+            "name": "renderSlices: a plan changed, a slice merged puts slices' own --author in the command, and none when DALBO_AUTHOR named it (002a2, Design 2)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "renderSlices: a plan changed, a slice merged wraps what's wrong under itself, never as what to do (Design 17)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/cli/sliceStartCli.test.ts",
+        "tests": [
+          {
+            "name": "dalbo's command line: slice start is followed by slices saying the branch isn't made, and asking for the commands again",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/cli/views/printed.test.ts",
+        "tests": [
+          {
+            "name": "--show-grid drops an emoji the cut falls inside, its lines as wide as they were (cl-rp1/473#1)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "--show-grid cuts nothing of full's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/secrets/scan/repo.test.ts",
+        "tests": [
+          {
+            "name": "repoScan, the files read (Design 2) names a stop by file, line and kind, a line each, never its text or its hash",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "repoScan, the files read (Design 2) doesn't stop on the words already put in a secret's place",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "repoScan, a row refused (Designs 3 and 9) refuses a row listed twice, naming it once",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/rules/capSmells.test.ts",
+        "tests": [
+          {
+            "name": "near-file-cap valid a file under its package's 98%",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "near-file-cap valid a short file in no package, by the style guide's 300",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "near-file-cap valid a short file where the package.json can't be read, by the same",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "near-file-cap invalid a file at its package's cap, its last newline ending a line",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "near-file-cap invalid a file at its cap with no last newline",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "near-function-cap valid a function under its package's 98%",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "near-function-cap invalid an arrow function at its package's cap",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "near-function-cap invalid a declaration and an expression, each near it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/rules/commentSmells.test.ts",
+        "tests": [
+          {
+            "name": "ts-suppression valid a comment mentioning one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "ts-suppression valid a string holding one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "ts-suppression invalid a ts-ignore",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "ts-suppression invalid an expect-error",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lint-disable valid a comment mentioning one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lint-disable invalid an oxlint disable",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lint-disable invalid an eslint disable",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "mutable valid a readonly field in a test",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "mutable valid a mutable field in source, which the lint refuses",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "mutable invalid each @mutable tag in source",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "mutable invalid a field and a list without readonly in a test",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/rules/importSmells.test.ts",
+        "tests": [
+          {
+            "name": "deep-import valid one folder up",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "deep-import valid a package",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "deep-import valid an export of its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "deep-import valid an import by a name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "deep-import invalid two folders up",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "deep-import invalid a re-export three up",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "deep-import invalid an export of all",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "deep-import invalid an import()",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach valid files of its own folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach valid one file each of two folders",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach valid one file of a folder, twice",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach valid packages and names",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach valid a folder's entry re-exporting its files",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach invalid two files of a sibling folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach invalid two files of the folder above, one by import()",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parent-import valid its own folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parent-import valid its package's #src",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parent-import valid a package",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parent-import valid an import by a name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parent-import invalid one folder up",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parent-import invalid a re-export two up",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parent-import invalid an export of all",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parent-import invalid an import()",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "subfolder-import valid its own folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "subfolder-import valid its package's #src",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "subfolder-import valid a folder up, parent-import's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "subfolder-import valid a package's subpath",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "subfolder-import valid an import by a name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "subfolder-import invalid one folder down",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "subfolder-import invalid a re-export two down",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "subfolder-import invalid an export of all",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "subfolder-import invalid an import()",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stray-re-export valid the package's entry",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stray-re-export valid a subpath's condition",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stray-re-export valid an export of its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stray-re-export valid an export list of its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stray-re-export invalid a folder's barrel",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stray-re-export invalid an export of all",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stray-re-export invalid a package with no exports",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stray-re-export invalid an unreadable package.json",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stray-re-export invalid no package",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/rules/sourceSmells.test.ts",
+        "tests": [
+          {
+            "name": "let valid a const",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "let invalid a let",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "let invalid a loop's let",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing valid typeof another type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing valid typeof against a name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing valid an ordering",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing valid two words",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing valid a key in a name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing valid a number in a list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing valid a sum",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing invalid typeof x === object",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing invalid object !== typeof x",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "hand-narrowing invalid a key written out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid a named export",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid an export renamed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid a re-export",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid a story",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid a tool's config",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid a Vitest config",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid a CSS module's types",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid an oxlint plugin",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid a Vitest config by its folder's name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid a config named so",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid ambient declarations",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid knip's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export valid Storybook's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export invalid export default",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export invalid as default",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export invalid as a quoted default",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "default-export invalid a re-export as default",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/rules/testSmells.test.ts",
+        "tests": [
+          {
+            "name": "aaa-crowded valid sections spaced, the first opening its block",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "aaa-crowded valid sections crowded outside tests",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "aaa-crowded valid a comment that names no section",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "aaa-crowded valid a block comment",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "aaa-crowded invalid Act and Assert crowded",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "aaa-crowded invalid a joined one crowded",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa valid a test with its sections",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa valid a test with one section, joined",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa valid a test of a table",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa valid a test with none outside tests",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa valid a test to do",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa valid Playwright's group, step and hook, and another call",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa valid a section comment outside the test",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa invalid a test with none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa invalid a skipped test of a table, a function expression",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-aaa invalid a test whose sections are its neighbour's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/rules/typeSmells.test.ts",
+        "tests": [
+          {
+            "name": "unknown valid a Record<string, unknown>, loose-shape's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "unknown valid another of zod's schemas",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "unknown valid a call on another object",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "unknown valid a call of a function",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "unknown invalid unknown in a parameter and a return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "unknown invalid unknown in a type argument",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "unknown invalid z.unknown()",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "any valid a named type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "any invalid any in a parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "satisfies valid an annotation",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "satisfies invalid satisfies",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "cast valid as const",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "cast valid <const>",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "cast invalid an as cast",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "cast invalid an angle-bracket cast",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "cast invalid a cast to a qualified name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "as-const valid a cast",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "as-const valid an angle-bracket cast",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "as-const invalid as const",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "as-const invalid <const>",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "non-null valid an optional chain",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "non-null invalid a non-null !",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "loose-shape valid a record of numbers",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "loose-shape valid a record keyed by a brand",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "loose-shape valid a map",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "loose-shape valid a bare Record",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "loose-shape valid a qualified name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "loose-shape invalid Record<string, unknown>",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "loose-shape invalid object as a type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument valid a named type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument valid an object type in an alias",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument valid an object type in a variable",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument valid an object type returned",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument valid an object type in a field",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument invalid a parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument invalid a destructured one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument invalid one with a default",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument invalid one in an intersection",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "untyped-argument invalid a callback's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/immutable/immutablePlugin.test.ts",
+        "tests": [
+          {
+            "name": "no-assign-onto-existing valid a copy by spread",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing valid Object.assign onto a new empty object",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing valid Object.assign onto an object literal made there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing valid Object.assign onto a new error, an array, a function and a class made there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing valid Object.assign onto globalThis, a global set on purpose",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing valid another assign that isn't Object's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing valid Object.assign named by a computed key",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing valid Object.assign with no arguments",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing invalid Object.assign onto a value passed in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing invalid Object.assign onto another global's name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-assign-onto-existing invalid Object.assign onto a value held elsewhere",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/immutable/inferredReadonly.test.ts",
+        "tests": [
+          {
+            "name": "inferred-readonly valid a schema's value, read through Inferred",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "inferred-readonly valid a schema's own type naming its output",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "inferred-readonly valid a helper over any schema, naming its type parameter's output",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "inferred-readonly valid zod's input type, before a schema reads it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "inferred-readonly invalid z.infer with no schema named",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "inferred-readonly invalid z.infer of a schema",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "inferred-readonly invalid z.output of a named schema, as a function's return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/immutable/readonlyFields.test.ts",
+        "tests": [
+          {
+            "name": "readonly-fields valid readonly fields in an interface and a type literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields valid a readonly index signature",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields valid readonly lists, nested and in a parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields valid a list a function fills and returns, its own, made there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields valid a type argument in an expression, a cast, and a class's own field",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields valid a field, and a whole type, written in place, each tagged with its reason",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields valid a method, which isn't a field",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields invalid a field without readonly",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields invalid a type literal's field without readonly",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields invalid an index signature without readonly",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields invalid a list type without readonly, and the readonly list's mutable inner list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields invalid a callback field, even one tagged @mutable",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields invalid a callback field that may be none, tagged @mutable",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields invalid a list in an abstract method's parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields invalid a tag without its reason",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "readonly-fields invalid a list in a type alias, a return, and a field of a variable's own type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/lintCounts/lintCounts.test.ts",
+        "tests": [
+          {
+            "name": "each find is its rule, which kind it is, its file, and its line, the first where none is said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/closedSets/asConst.test.ts",
+        "tests": [
+          {
+            "name": "no-unexplained-as-const valid an as const with its reason on the line above",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unexplained-as-const valid a <const> with its reason on the line above",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unexplained-as-const valid another type assertion",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unexplained-as-const valid a typed constant",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unexplained-as-const invalid an as const with no callout",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unexplained-as-const invalid a callout with no reason",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unexplained-as-const invalid a callout two lines up",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unexplained-as-const invalid a block comment, not a line callout",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unexplained-as-const invalid a <const> with no callout",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/closedSets/boundedIntegers.test.ts",
+        "tests": [
+          {
+            "name": "no-plain-schema-leaf, on numbers valid an integer bounded at both ends",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf, on numbers valid an int bounded at both ends",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf, on numbers valid a 32-bit integer, bounded by its kind",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf, on numbers valid a bounded integer read for a property, not called on",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf, on numbers invalid a plain number from zod's mini subpath",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf, on numbers invalid an integer with only a lower bound",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf, on numbers invalid a number bounded at both ends that isn't an integer",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/closedSets/closedSetsNames.test.ts",
+        "tests": [
+          {
+            "name": "no-bare-closed-name valid a typed kind",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name valid free text under a closed name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name valid a string under another name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name valid an unannotated parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name valid a computed property",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name valid a name that only ends like a closed one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name valid a typed kind that may be null",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name valid a list of a typed kind",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name valid a generic of something else",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid prose left a bare string",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid a closed name the old list missed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid a camelCase id",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid a closed name that may be null",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid an optional closed name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid a list under a closed name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid an Array under a closed name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid a ReadonlyArray under prose",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid a property",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name invalid a parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-numeric-name valid a log place",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-numeric-name valid a count under another name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-numeric-name valid a version that may be unpublished",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-numeric-name valid a string under a numeric name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-numeric-name valid a computed property",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-numeric-name invalid a bare place",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-numeric-name invalid a bare version parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-numeric-name invalid a list of bare seqs",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/closedSets/closedSetsPlugin.test.ts",
+        "tests": [
+          {
+            "name": "no-plain-schema-leaf valid an enum and a literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf valid a count",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf valid a brand",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf valid a brand on the app registry",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf valid a format",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf valid a member of another object",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf valid a computed member",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf valid a z that isn't zod",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf valid a z from another module",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf valid another name from zod",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf invalid a plain string",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf invalid a plain number, refined",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf invalid a plain string inside another call",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf invalid a plain string in an object a brand wraps",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf invalid a plain string in an object a count wraps",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf invalid a plain int",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf invalid a coerced number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf invalid zod under another name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-plain-schema-leaf invalid zod as a namespace",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection valid a typed set",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection valid a set of numbers",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection valid an empty set",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection valid a set of something else",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection valid a map keyed by numbers",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection valid a map of empty pairs",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection valid another class",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection valid a constructed class",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection invalid a set of strings",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-untyped-literal-collection invalid a map keyed by strings",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-tag-by-reflection valid a tag read off a parsed value",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-tag-by-reflection valid a comparison that isn't equality",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-tag-by-reflection valid Reflect.get of a computed key",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-tag-by-reflection valid Reflect.get with no key",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-tag-by-reflection valid Reflect.get against a non-string",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-tag-by-reflection invalid a tag compared",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-tag-by-reflection invalid a tag compared the other way round",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-string-default valid a constraint with no default",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-string-default valid a default that names the set",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-string-default invalid a string default",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-enum-as-pattern valid a real pattern",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-enum-as-pattern valid a pattern made at run time",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-enum-as-pattern valid a list as a string, not a regex",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-enum-as-pattern valid another method",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-enum-as-pattern valid a computed member",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-enum-as-pattern invalid a list of words",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-brand valid a brand made with branded",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-brand valid a brand made with defaultBranded",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-brand valid a brand read off an object",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-brand valid a computed member",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-brand valid a plain call",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-brand invalid a type-only brand",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/closedSets/componentProps.test.ts",
+        "tests": [
+          {
+            "name": "no-bare-closed-name, on a component's props valid a label in a Props interface",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props valid a label in a Props type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props valid a label in a component's own parameter type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props valid a label in an arrow component's parameter type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props invalid a closed set's name in a Props interface",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props invalid a label in data, not props",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props invalid a label in a Props interface outside a component file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props invalid a label in a lower-case function's parameter type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props invalid a label in a second parameter's type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props invalid a label in a component's return type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props invalid a label in an anonymous function's parameter type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props invalid a label in an arrow given to a destructuring",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-bare-closed-name, on a component's props invalid a label in an anonymous arrow's parameter type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/commentsPlugin.test.ts",
+        "tests": [
+          {
+            "name": "time-as-plain-number valid a branded duration and a branded instant",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number valid a branded time to the microsecond",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number valid a branded constant",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number valid a class field not named for a time",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number valid a numeric key, which names no time",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number valid a plain number not named for milliseconds",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number valid a computed number in a ms-named constant isn't a bare number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a ms-named parameter typed number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid `ms` itself typed number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a ms-named constant holding a bare number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a ms-named constant holding a negated number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a ms-named variable typed number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a ms-named property in a type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a ms-named class field",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a quoted ms-named property",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a quoted ms-named class field",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a us-named parameter typed number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid `us` itself typed number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a Micros-named property",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "time-as-plain-number invalid a _US-named constant holding a bare number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock valid a closed result, its cases named",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock valid a docblock saying undefined when, on a type without it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock valid an empty-holding type whose docblock says nothing of it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock valid an empty-holding type with no comment at all",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock valid a function without a return type, its docblock saying undefined when",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock valid a constant that isn't a function, its docblock saying null if",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock valid a variable declared without a value, its docblock saying undefined until",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock valid a destructured declaration, which declares no one type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock valid a line comment, not a docblock",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock invalid an exported arrow function's return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock invalid a function declaration's return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock invalid an interface property",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock invalid a class field",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nullable-said-in-docblock invalid a typed variable",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-docblock-between-imports valid a docblock above every import",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-docblock-between-imports valid a docblock after the imports",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-docblock-between-imports valid a line comment on one import, which moves with it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-docblock-between-imports invalid a file's docblock the import sort carried below an import",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-docblock-between-imports invalid a docblock between type imports",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/flow/flowPlugin.test.ts",
+        "tests": [
+          {
+            "name": "no-await-in-condition valid awaited first, then branched on",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition valid an await in an if's body, not its condition",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition valid for await, and an await in a for's body",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition valid a choice holding a function whose own body awaits",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition valid a switch on an awaited value held first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition valid a choice between work made in a small function, its promise awaited once",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition valid a top-level await outside any choice",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await in an if's condition",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await nested in a call in an if's condition",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await in a while's condition",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await in a do's condition",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await in a for's condition",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await in a switch's value",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await in a ?:'s branch",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await in a ?:'s condition",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await on the right of &&",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await on the left of ||",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid an await on the right of ??",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid a ?: inside an await",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid a && inside an await",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid a || inside an await",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-await-in-condition invalid a ?? inside an await",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid three deep",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid three deep twice side by side",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid a call's callee chain, not its arguments",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid a callback's body, starting again",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid a JSX element's attribute, starting again",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid Zod's builder reached through an optional chain",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid a call of literals alone at the fourth level",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid a conversion at the fourth level",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid Zod's builder, nested by design",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid a test's expect and its matcher",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep valid the fourth level allowed where deepest is five",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid four deep",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid five deep, refused once, where the fourth starts",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid four deep through an object, a list and an operator",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid four deep with a new",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid four deep, its fourth a template with a value in it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid four deep, its fourth a negated flag",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid four deep, its fourth a positive number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid four deep, its fourth called on a value with no name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid four deep through an optional call",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "calls-nest-three-deep invalid three deep, where deepest is three, as the smell's count finds it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone valid a using's whole value, and an await using's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone valid a const's whole value",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone valid a statement of its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone valid a return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone valid a const's whole value, as a type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone valid a return, as a type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone valid an arrow's body, what it returns",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone valid a top-level const's whole value",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid in an object",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid in a list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid in a call's arguments",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid on an operator's side",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid in a template",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid a let's value, which isn't a const",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid assigned to a name already there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid a member of what it awaits",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid in a call's arguments, as a type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "await-stands-alone invalid a const destructuring an awaited value's part",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/namedShapesPlugin.test.ts",
+        "tests": [
+          {
+            "name": "no-unnamed-return-shape valid a named return type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape valid a named union return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape valid an inline parameter type, left alone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape valid an arrow with an inline parameter type and a named return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape valid no written return type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape valid a Promise of a named type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an object literal return type on a function",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an object literal return type on an arrow",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a union of object literals",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a Promise of an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a method's object literal return type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a named type unioned with an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an array of object literals",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a tuple holding an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an optional tuple element holding an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a rest tuple element holding an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a named tuple member holding an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a parenthesized object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a readonly array of object literals",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an intersection of object literals",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a function type that returns an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a mapped type whose values are object literals",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a conditional type with an object literal arm",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an indexed access into an object literal type",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a constructor type that returns an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a function type with a defaulted parameter object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a function type whose parameter is an object literal, nested in the return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a function type with a rest parameter object literal, nested in the return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a function type with an untyped parameter, returning an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an import type with an object literal type argument",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a declare function with an object literal return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an abstract method with an object literal return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an interface method with an object literal return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an interface call signature with an object literal return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid an interface construct signature with an object literal return",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-unnamed-return-shape invalid a type predicate with an object literal",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/namingPlugin.test.ts",
+        "tests": [
+          {
+            "name": "no-capitalised-function valid a lower-case function declaration",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid a lower-case arrow",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid a capitalised value that isn't a function",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid a capitalised class",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid a destructured binding",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid a component whose body holds JSX, in a .tsx file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid an arrow component holding a fragment, in a .tsx file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid a component the file renders, though it returns null",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid a component declared to return JSX.Element, its JSX drawn by a helper",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid an arrow component declared to return ReactNode",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid a component rendered through a namespace is not one this file declares",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid a variable with no initial value",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function valid an anonymous default function",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function invalid a capitalised function declaration",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function invalid a capitalised arrow",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function invalid a capitalised function expression",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function invalid JSX in a .ts file doesn't make a component",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function invalid a capitalised helper in a .tsx file that neither holds nor renders JSX",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-capitalised-function invalid a JSX return type in a .ts file doesn't make a component",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/noPassThroughInTests.test.ts",
+        "tests": [
+          {
+            "name": "no-pass-through-in-tests valid a fixture that declares something of its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-pass-through-in-tests valid a test",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-pass-through-in-tests valid a setup module that only imports",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-pass-through-in-tests valid a package's entry, outside its tests/",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-pass-through-in-tests valid a module outside every package",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-pass-through-in-tests invalid a kit of the package's own modules",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-pass-through-in-tests invalid a module passing on other packages' names",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-pass-through-in-tests invalid names imported, then exported",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/packageBoundaryPlugin.test.ts",
+        "tests": [
+          {
+            "name": "stay-in-package valid import { z } from \"zod\";\nexport { z };",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stay-in-package valid export * from \"./brand\";",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stay-in-package valid export const n = 1;",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stay-in-package invalid import { x } from \"../../identity/src/keys\";\nexport { x };",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stay-in-package invalid export { y } from \"../../../src/store/x\";",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stay-in-package invalid export * from \"../../room/src/index\";",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stay-in-package invalid export const load = (): Promise<unknown> => import(\"../../room/src/index\");",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, valid imports entry-exported-in-tests valid valid an internal name, still from src",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, valid imports entry-exported-in-tests valid valid the same name from a file outside the export chain",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, valid imports entry-exported-in-tests valid valid already through the package entry",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, valid imports entry-exported-in-tests valid valid a side-effect import",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, valid imports entry-exported-in-tests valid valid a relative import that doesn't resolve on disk",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, valid imports entry-exported-in-tests valid valid a relative import that resolves outside src",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, valid imports entry-exported-in-tests valid valid a file outside every package",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, valid imports entry-exported-in-tests valid valid a file outside tests/",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, empty map entry-exported-in-tests with no exports map valid nothing to refuse when the package exports nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, refused relative imports entry-exported-in-tests invalid paths invalid a published name from a relative path into src",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, refused relative imports entry-exported-in-tests invalid paths invalid a published name from a re-exporter in the chain",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, refused relative imports entry-exported-in-tests invalid paths invalid a type-only import of a published name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, refused import forms entry-exported-in-tests invalid forms invalid only the published name among a mixed import",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, refused import forms entry-exported-in-tests invalid forms invalid a string-literal imported name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "entry-exported-in-tests, refused import forms entry-exported-in-tests invalid forms invalid a default import beside a published name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/parametersPlugin.test.ts",
+        "tests": [
+          {
+            "name": "no-defaults valid every parameter passed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults valid a destructuring default in a const",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults valid a rest parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults valid a catch clause's binding, and one with none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults valid a constructor's parameter property with no default",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults valid a default in a function's body, not its parameters",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default in an arrow's list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default in a function declaration's list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default in a function expression's list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default inside a destructured parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default deep in nesting",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default on a destructured parameter and inside it, each refused",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default inside a rest parameter's pattern",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default on a constructor's parameter property",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default on a method",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a hole, a default and a rest pattern in an array parameter",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-defaults invalid a default in a catch's destructured binding, at any depth",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/processesPlugin.test.ts",
+        "tests": [
+          {
+            "name": "no-child-process valid a file of a package's bin/, in a folder there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-child-process valid dalbo's adapter for Node",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-child-process valid the hold on a test's programs, by its path in Windows",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-child-process valid another of Node's modules, and an import with no module named",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-child-process valid a dynamic import of a computed name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-child-process invalid an import of node:child_process",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-child-process invalid an import of it without Node's prefix",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-child-process invalid a re-export of it, named or whole",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-child-process invalid a dynamic import of it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/sitePathsPlugin.test.ts",
+        "tests": [
+          {
+            "name": "no-root-path valid a link built by the site's accessors",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path valid a relative link, a protocol-relative one and a whole one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path valid a fetch and a URL under the site's base",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path valid a root path where no URL is written: a key, a label, a schema's message",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path valid an assignment to something else: a field, a destructuring",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path valid a deeper member, a computed one: room.location.label, location[key]",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path valid a method named as a navigation's on something else: a string's replace, a room's open",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path valid a navigation under the site's base",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path valid a template opening on an expression",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path valid another attribute, another function's call, and another class made",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path invalid a link's root path",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path invalid a link's root path in braces, and an image's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path invalid a fetch of a root path",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path invalid a URL made from a root path",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path invalid a navigation by call: assign, replace, open, pushState and replaceState",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path invalid an element's href, and document's location",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-root-path invalid a root path given to location, to its href, and to its href by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/plugins/unwritablePlugin.test.ts",
+        "tests": [
+          {
+            "name": "no-throw valid making an error, without throwing it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw valid can't happen, with why",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw valid fails loudly, with why",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw valid a class on the list, failing loudly",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw valid above the if it's in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw valid a why over more than one line, itself indented",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw valid what's caught, thrown on",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid no comment",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid nothing after the colon",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a comment of another kind",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid the why not first in its comment",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a blank line between",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a class of its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid one failing loudly, not on the list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a class on the list that can't happen",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a wrap",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a value held",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a value's part",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a class by its path",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid another name than the catch's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a catch with no name for it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid what's caught, thrown later by a function",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "no-throw invalid a class on no list, no options given",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "throw-fails-loudly valid can't happen",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "throw-fails-loudly valid a refusal, no-throw's to report",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "throw-fails-loudly invalid the world outside failing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "throw-fails-loudly invalid a class on the list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 78,
+    "added": 616,
+    "weaker": [],
+    "fewer": []
+  }
+}

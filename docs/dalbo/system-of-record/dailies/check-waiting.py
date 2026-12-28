@@ -11,7 +11,7 @@ tree = sys.argv[1]
 if len(sys.argv) > 2:
     said = open(sys.argv[2]).read()
 else:
-    p = subprocess.run(['node', 'packages/dalbo/bin/dalbo.ts', 'slices'], cwd=tree, capture_output=True, text=True)
+    p = subprocess.run(['pnpm', '--silent', 'dalbo', 'slices'], cwd=tree, capture_output=True, text=True)
     if p.returncode:
         sys.exit(f'dalbo slices failed, exit {p.returncode}: {p.stderr.strip()[:300]}')
     said = p.stdout

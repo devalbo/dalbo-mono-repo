@@ -1,0 +1,600 @@
+{
+  "format": 1,
+  "commit": "2d92c82a8f1a0cd092d085fe009fae16cab30080",
+  "before": "3a37a16d791d0e48e4b29cf788fa5b9f8a21182d",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 740
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2553
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 295
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 224
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1155
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 95
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 185
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 850
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/dalbo/tests/integration/pairs/checkpoints.test.ts",
+        "tests": [
+          {
+            "name": "G-SAME, git's adapter, over the stand-in: the looks changed: a new, a changed and a removed file, and a folder with one in it; not the rest",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "G-SAME, the fake in memory: the looks changed: a new, a changed and a removed file, and a folder with one in it; not the rest",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "G-SAME, git's adapter, over the stand-in: what a staging leaves out stage: a name's never a pattern, and one with a line break goes by its folder",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "G-SAME, the fake in memory: what a staging leaves out stage: a name's never a pattern, and one with a line break goes by its folder",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "G-SAME, git's adapter, over the stand-in: refused, and busy busy: at the staging, at the commit and at the unstaging, and nothing's lost by it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "G-SAME, the fake in memory: refused, and busy busy: at the staging, at the commit and at the unstaging, and nothing's lost by it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/pairs/lockTold.test.ts",
+        "tests": [
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) holdLock, its body throwing",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) holdingLock, its body throwing",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) a hold passed in, told once, its body throwing",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) a held write, its body throwing",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) exclusive, two writes in it, its body throwing",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) holdingSqlite, its body throwing",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/pairs/otherAuthors.test.ts",
+        "tests": [
+          {
+            "name": "the other authors, looked for at each list O3: one that fails to open is said, and tried again by the next list (case 15)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/pairs/storeParity.test.ts",
+        "tests": [
+          {
+            "name": "parity's two looks, over the pair P8: with no gap, exclusive is never taken (case 8)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parity's two looks, over the pair P9: a gap, and the lock held past its wait, is the lock's refusal (case 9)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parity's two looks, over the trio P8: with no gap, exclusive is never taken (case 8)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parity's two looks, over the trio P9: a gap, and the lock held past its wait, is the lock's refusal (case 9)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lists at once, over the pair P16: a list begun before exclusive waits for its body, and both end (case 16)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lists at once, over the trio P16: a list begun before exclusive waits for its body, and both end (case 16)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/property/parityLooks.test.ts",
+        "tests": [
+          {
+            "name": "P-ORDER: in any order, a list is given, or says what's truly missing, and ends",
+            "type": "property",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/docs/stress/eachTry.test.ts",
+        "tests": [
+          {
+            "name": "what a case prints is each other failed try's faults too, by its seed, so none hides behind the first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what a case prints says of a command that it was ended by a signal, or killed at its bound",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/docs/stress/judged.test.ts",
+        "tests": [
+          {
+            "name": "a try of sends at once gone wrong fails on a message every store lost, and a number twice in every store, the stores agreeing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/docs/stress/rowsKept.test.ts",
+        "tests": [
+          {
+            "name": "what a try kept beside its messages isn't right with one there twice, or one nobody asked for",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what a try kept beside its messages isn't right with one about a message that isn't there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/docs/stress/setting.test.ts",
+        "tests": [
+          {
+            "name": "the gate gives back the places of one that failed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the gate isn't gone round where it isn't there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/label.test.ts",
+        "tests": [
+          {
+            "name": "label (slice-012c, Design 1 and 7) takes a label anyone gives from anyone, the message to no one, one no one signed not counted",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "label refused (slice-012c, Design 7) refuses each of its rules' refusals, naming the message, nothing written",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/poll/hook.test.ts",
+        "tests": [
+          {
+            "name": "the poll hook at poll's 0 (POLL-08) ping by name: run by name, then that it's poll's old name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the poll hook at poll's 0 (POLL-08) typed as ping: its line, then that it's poll's old name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the poll hook lets the prompt through (POLL-08) no DALBO_CLANKER: silent, poll never run",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the poll hook lets the prompt through (POLL-08) no DALBO_AUTHOR (POLL-08c, answer 30): poll never run, and the line says why",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the poll hook lets the prompt through (POLL-08) another prompt with no DALBO_AUTHOR: silent",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/queries/changed.test.ts",
+        "tests": [
+          {
+            "name": "each fact of the agent's slices since its last look (CHG-01) gives them oldest first, whatever order they're kept in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the agent's slices: owned now, or a purpose subslice of them owned (Design 5) gives the slice the agent owns a purpose subslice of, and the subslice's own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the agent's slices: owned now, or a purpose subslice of them owned (Design 5) never gives the parent of a slice under a purpose, which has a plan of its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/queries/listed.test.ts",
+        "tests": [
+          {
+            "name": "listed: every message, oldest first, the filters narrowing --unseen or --owed without --to keeps nothing: the mount refuses it first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "listed: every message, oldest first, the filters narrowing its page gives supersedes both ways and each addressee's line",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/queries/views.test.ts",
+        "tests": [
+          {
+            "name": "unread: each agent with messages unseen, its count and oldest (answer 8) nothing unseen: no line; a count under 1 refused by its schema",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/reads/boxes.test.ts",
+        "tests": [
+          {
+            "name": "the reads refuse a box not imported (IMP-01) sliks rx cl-vk7: every message with its row, taken",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the reads refuse a box not imported (IMP-01) sliks owed cl-vk7: every message with its row, taken",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the reads refuse a box not imported (IMP-01) sliks receipts cl-vk7: every message with its row, taken",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the reads refuse a box not imported (IMP-01) poll cl-vk7 undefined: every message with its row, taken",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the reads refuse a box not imported (IMP-01) sliks --to cl-vk7: every message with its row, taken",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the reads refuse a box not imported (IMP-01) inbox --unread undefined: every message with its row, taken",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the reads refuse a box not imported (IMP-01) status --agent cl-vk7: every message with its row, taken",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the reads refuse a box not imported (IMP-01) no JSON store: a box is no store's, taken",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the reads refuse a box not imported (IMP-01) after the agent's refusal: another's agent refused, not the box",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/reads/changed.test.ts",
+        "tests": [
+          {
+            "name": "slices --changed refused (answer 26) --changed with neither: AGENT_REQUIRED, said as slices --changed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slices --changed refused (answer 26) --self not the author: AGENT_NOT_YOU (answer 27)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/reads/list.test.ts",
+        "tests": [
+          {
+            "name": "sliks: every message, oldest first (SLIKS-01, 02, 06) none: no messages; nothing written",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/reads/looks.test.ts",
+        "tests": [
+          {
+            "name": "a run read back as a look is none for a run its command skips, as poll's --check will be",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a run read back as a look anyOf: the first look that says it was one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/reads/receipts.test.ts",
+        "tests": [
+          {
+            "name": "sliks receipts, what's a look (SINCE-01, SINCE-02) a look of another repo's, in the pending file, isn't one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "sliks receipts, what's a look (SINCE-01, SINCE-02) what's timed as a look begins is told by the next, and by it alone (SINCE-03)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/rx/rxRefusals.test.ts",
+        "tests": [
+          {
+            "name": "sliks rx refused, nothing marked the runner is the author, never DALBO_CLANKER (answer 23)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "sliks rx refused, nothing marked an agent and --self both: a usage error, exit 2",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/tx.test.ts",
+        "tests": [
+          {
+            "name": "a message to one agent (TX-01) writes its page with a JSON store, and prints where",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a message to one agent (TX-01) reads its text from a file, the folder it's run in first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "whom it's to (TX-02, TX-09) --asks to two: a direct request to each, numbered in turn, each naming the other",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 28,
+    "added": 74,
+    "weaker": [],
+    "fewer": []
+  }
+}

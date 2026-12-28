@@ -41,7 +41,7 @@ def check(now, last):
     text = open(now, encoding='utf-8', errors='replace').read()
     left = [t for t in before if t not in ended]
     waiting = {}
-    for name, held in re.findall(r'([\w-]+:[\w-]+) \| vitest-preset: waiting for \d+ workers; held by (.*)', text):
+    for name, held in re.findall(r'([\w-]+:[\w-]+) \| dalbo workers: waiting for \d+ workers?; held by (.*)', text):
         waiting[name] = held
     for name in re.findall(r'([\w-]+:[\w-]+) \| .*?\d+ of \d+ workers', text):
         waiting.pop(name, None)
@@ -52,6 +52,8 @@ def check(now, last):
     for t in sorted(left, key=lambda t: -before[t]):
         state = f'waiting, workers held by {waiting[t]}' if t in waiting else 'running' if t in begun else 'not begun'
         print(f'  {t}: {state}; took {shown(before[t])} last time')
+    for stage, how in re.findall(r'^check: (static|tests): (.*)$', text, re.M):
+        print(f'  stage {stage}: {how}')
     files = len(re.findall(r'\| +✓ ', text))
     print(f'test files done: {files}; failures printed: {len(re.findall(r"[|] +(?:FAIL|✗|×|❯) ", text))}')
 

@@ -1,0 +1,21 @@
+{"format":1,"checker":"tests-kept","countedAt":"2026-12-27T20:02:55Z","commit":"a9edb58f8d2f6c964e067ec8755b7a9546d3f015","readFrom":{"kind":"commit"},"measuredBy":["vitest 5.1.2"],"passed":true,"counts":[
+{"of":"integration/blocked","in":"docs/dalbo/features","many":28,"needsApproval":false},
+{"of":"integration/check+","in":"docs/dalbo/features","many":732,"needsApproval":false},
+{"of":"integration/check+","in":"packages/dalbo","many":280,"needsApproval":false},
+{"of":"integration/check+","in":"packages/lint","many":75,"needsApproval":false},
+{"of":"integration/check+","in":"packages/shared-dalbo-folder","many":44,"needsApproval":false},
+{"of":"integration/check+","in":"packages/store-tests","many":209,"needsApproval":false},
+{"of":"integration/quick+","in":"docs/dalbo/features","many":33,"needsApproval":false},
+{"of":"property/check+","in":"packages/dalbo","many":97,"needsApproval":false},
+{"of":"stress/daily+","in":"docs/dalbo/features","many":7,"needsApproval":false},
+{"of":"unit/check+","in":"packages/brands","many":73,"needsApproval":false},
+{"of":"unit/check+","in":"packages/dalbo","many":2336,"needsApproval":false},
+{"of":"unit/check+","in":"packages/facts","many":178,"needsApproval":false},
+{"of":"unit/check+","in":"packages/limits","many":436,"needsApproval":false},
+{"of":"unit/check+","in":"packages/lint","many":1126,"needsApproval":false},
+{"of":"unit/check+","in":"packages/shared-dalbo-folder","many":226,"needsApproval":false},
+{"of":"unit/check+","in":"packages/store-evolu","many":85,"needsApproval":false},
+{"of":"unit/check+","in":"packages/store-json","many":227,"needsApproval":false},
+{"of":"unit/check+","in":"packages/store-sqlite","many":171,"needsApproval":false},
+{"of":"unit/check+","in":"packages/vitest-preset","many":846,"needsApproval":false}
+]}

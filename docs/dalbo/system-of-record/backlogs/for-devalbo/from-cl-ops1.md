@@ -209,3 +209,28 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
   - **Recommended, (a).**
 - **Blocks:** slice-043's check and its land; nothing else.
 - **Answered,** 2026-12-24 01:18 UTC: "no", asked "Can a file that's only been moved keep its place on the list of plain types, with the same count?". So (b): a move is an edit.
+
+### cl-ops1 ask 10: may slice-023j be built before slice-045d? - done 2026-12-27
+
+- **Kind:** decide.
+- **Why:** devalbo's order is "start 45d, then 23j" (2026-12-27). Since then they've made cl-rp1's next slice, the lint rules' tests as ordinary tests, wait for slice-023j to land.
+- **The options:**
+  1. **slice-023j first** (recommended). It's one small lint rule, its cases are written, and cl-rp1's next slice opens as soon as it lands. Cost: slice-045d starts later, by as long as that rule takes.
+  2. **slice-045d first,** as it stands. Cost: cl-rp1's next slice waits for the whole of slice-045d as well.
+- **Outcome:** the order cl-rv1 builds in, after slice-033c.
+- **Waits on it:** nothing till slice-033c's build is handed over.
+- **Asked:** 2026-12-27, in the session.
+- **Answered,** 2026-12-27, in the session: "yes", asked "Should cl-rv1 build 23j before 45d?". So slice-023j is first.
+
+### cl-ops1 ask 11: may slice-023j's new rule be added to what `lint-counts` measures? - done 2026-12-27
+
+- **Kind:** decide.
+- **Why:** the list you approved says which rules it measures. A new rule is a new line there, and the check refuses it without your words (cl-rv1/744).
+- **The rule:** `flow/no-bare-return-beside-value`, the one you asked for on 2026-12-27 in place of `consistent-return`: a function that returns a value somewhere has no bare `return;`.
+- **The options:**
+  1. **Yes** (recommended). The rule is held as an error from the start, with nothing found by it today. No count rises. Cost: none I know of.
+  2. **No.** slice-023j can't pass its check, and cl-rp1's next slice waits with it.
+- **Outcome:** one line under `measured` in `lint-counts.approved.json`, with your words, written by cl-rv1.
+- **Waits on it:** slice-023j's whole check, its landing, and slice-057a after it.
+- **Asked:** 2026-12-27, in the session.
+- **Answered,** 2026-12-27, to cl-rv1 in its session (cl-rv1/747): "yes". The line is in at `269c92e8`, with their words.

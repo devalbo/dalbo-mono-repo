@@ -1,0 +1,333 @@
+{
+  "format": 1,
+  "commit": "0cd5b774c86405ba228173cba5f607cae3e69da0",
+  "before": "a9edb58f8d2f6c964e067ec8755b7a9546d3f015",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 732
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 7
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2336
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 280
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 178
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1126
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 75
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 85
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 227
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 171
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 209
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 846
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/vitest-preset/tests/unit/daily/devCheckFiles.test.ts",
+        "tests": [
+          {
+            "name": "the checks a package runs aren't a shared one with no command, or noop, unless the package has its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the checks a package runs aren't one it turns to noop",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a form of moon's that isn't one of those read is refused, by its file and line but not a comment, an empty line, or an option that's known",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/daily/devCheckPlaces.test.ts",
+        "tests": [
+          {
+            "name": "where each check runs, by its file is held to dev-checks.json, whichever of the two was changed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where each check runs, by its file is all new where dev-checks.json says nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where each check runs, by its file is refused where dev-checks.json is gone, or names what isn't a check",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/inTests/seeded.test.ts",
+        "tests": [
+          {
+            "name": "a seeded generator (slice-022c, Design 3) runs a check that waits the same, one case after another",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/inTests/tempFolders.test.ts",
+        "tests": [
+          {
+            "name": "a test's temp folders (slice-022a, A13) removes a folder a test locked to read only, and the folders inside it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a test's temp folders (slice-022a, A13) says each folder it couldn't remove, after trying them all, and keeps them to try again",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/pool/usualTime.test.ts",
+        "tests": [
+          {
+            "name": "a suite's usual time, kept from its last whole run stays as it was where the run failed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a suite's usual time, kept from its last whole run is none where what's kept can't be read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/quick/contract/valuesWritten.test.ts",
+        "tests": [
+          {
+            "name": "what an entry exports by value is other for a Map's key, and the same whatever order the exports are in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what an entry exports by value refuses what it can't write, by where it is, but for what's named",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/quick/notOnceQuick.test.ts",
+        "tests": [
+          {
+            "name": "a command's quick scenario isn't one that something blocks, since it never runs",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a command's quick scenario isn't a TypeScript test, nor an Outline counted again by its Examples",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/quick/quickRule.test.ts",
+        "tests": [
+          {
+            "name": "the quick tasks' inputs have, for contract, the script it runs and all that imports: mended, it writes every fingerprint again",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/quick/said.test.ts",
+        "tests": [
+          {
+            "name": "a quick run, by what it can't say more of counts an edited file as one, and adds up one kind's tests",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/tags/plugin.test.ts",
+        "tests": [
+          {
+            "name": "a feature's tests, for Vitest are at their scenarios' lines, its feature and Rule at their own, and the rest at none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a feature's tests, for Vitest are at their lines in a long feature too",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a feature's tests, for Vitest are left as they are in any other file, and in a feature with none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/tags/report.test.ts",
+        "tests": [
+          {
+            "name": "the check's report says each fault, and what would be right",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/timings.test.ts",
+        "tests": [
+          {
+            "name": "the stopwatch never keeps a negative time, should the clock go back",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the stopwatch reads the real clock when given none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the stopwatch refuses a step with no name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 0,
+    "added": 24,
+    "weaker": [],
+    "fewer": []
+  }
+}

@@ -1,0 +1,490 @@
+{
+  "format": 1,
+  "commit": "f46acaa9d1f834bbb8640593e89c067a9a623d99",
+  "before": "80977d22688749a30b45a6351312e2780a10a053",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 740
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 73
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2429
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 294
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 199
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 436
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1155
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 226
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 95
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 180
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 846
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/dalbo/tests/unit/adapters/ask.test.ts",
+        "tests": [
+          {
+            "name": "ask, over readline (choice 11) takes any words typed as a text, trimmed, asking again for an empty line",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "ask, over readline (choice 11) is refused when the input ends with no text given",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "ask, over readline (choice 11) says there's a terminal to ask in only when both ends are one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/facts.test.ts",
+        "tests": [
+          {
+            "name": "factsOver, the JSON store (slice-003a3, chosen 9) says a torn last line through what it's given, once a command however often it's read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "factsOver, the JSON store (slice-003a3, chosen 9) refuses it where the judged config names no JSON store",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/git.test.ts",
+        "tests": [
+          {
+            "name": "Code in git: the repo says whether the working tree has changes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: the repo says whether a branch holds a file, by the whole tree, not the folder it runs in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: the repo hashes text as git would commit it, given on stdin, writing nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: starting a slice, by hand styles the commands as commands, and not the line that introduces them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/gitLanded.test.ts",
+        "tests": [
+          {
+            "name": "Code.landed: whether dalbo is released (Design 4; V35) isn't, by its commit: off main's first-parent line, or no main",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed: whether dalbo is released (Design 4; V35) throws when git fails, never released",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't where git tracks no package.json in packages/brands",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't where git tracks no package.json in packages/dalbo",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't where git tracks no package.json in packages/facts",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't where git tracks no package.json in packages/store-evolu",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't where git tracks no package.json in packages/store-json",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't where git tracks no package.json in packages/store-sqlite",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) names the first folder, when more than one has changes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/node.test.ts",
+        "tests": [
+          {
+            "name": "nodeFiles writes a file, making its folders",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nodeFiles writes bytes to a new file, making its folders, and refuses one there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nodeContext prints a refusal that comes with output to stderr (Design 21)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "nodeContext says stderr's messages as stderr's terminal wants, not stdout's (stdout sent to a file)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/node/committedFiles.test.ts",
+        "tests": [
+          {
+            "name": "filesAt in git is COMMIT_UNKNOWN for a commit git doesn't have",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "filesAt in git throws with git's words when listing or reading fails",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/node/fileOps.test.ts",
+        "tests": [
+          {
+            "name": "Node's file operations, writing (Design 11) cuts a file back to its first bytes, counted as bytes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Node's file operations, writing (Design 11) removes a file, and a file that isn't there is nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Node's file operations, reading and syncing (Design 11) says what it can't do, other than a file not there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/paint.test.ts",
+        "tests": [
+          {
+            "name": "paint styles each kind of words for a terminal when coloring",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "paint leaves words as they are when not coloring",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/timings.test.ts",
+        "tests": [
+          {
+            "name": "dalbo's own timings time each store's open, writes, lists and close apart, and pass the rest through",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commits/checkpoint.test.ts",
+        "tests": [
+          {
+            "name": "a checkpoint finds the store in the repo when its root is written through a link, as git never gives it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/pages/render.test.ts",
+        "tests": [
+          {
+            "name": "pages render --check: nothing written (slice-012c, Design 7) says only how many are current, and exits 0, when every page is",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "pages render --check: nothing written (slice-012c, Design 7) names a page kept by hand stale",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/recording/reader.test.ts",
+        "tests": [
+          {
+            "name": "the reader: each word's part (slice-012b, Design 1) reads --, and every word after it as a positional; a value given inline is the option's word",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the reader: each word's part (slice-012b, Design 1) takes a dash word a read command has no option for as the argument Optique took it as",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a relay's value after --, withheld (cl-rv1's review of slice-012b, 1) withholds the word after a lone --relay after -- in a command read (cl-albo1 msg 344)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/recording/scrub.test.ts",
+        "tests": [
+          {
+            "name": "what a command not read keeps (A2) withholds a key's armor given as a dashed word, no option's name having a space",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a block's lines, each judged as its own (Design 1, In a block) judges git, echo and cd by shape alone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a block's lines, each judged as its own (Design 1, In a block) puts a line with a quote left open as redacted, whole",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/recording/typed.test.ts",
+        "tests": [
+          {
+            "name": "what's kept of what was typed (slice-013a, Design 2, chosen 4 and 7) scrubs --relay's value, after it or in --relay= (slice-012a)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/recording/usage/lockTimes.test.ts",
+        "tests": [
+          {
+            "name": "a run's lock times, gathered counts each refusal, and is emptied by the asking, so the next run has its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/recording/usage/measuresKept.test.ts",
+        "tests": [
+          {
+            "name": "where a run's measures go wait with a read's run, and both go in together",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a run's measures go are missing the stores they haven't reached, apart from their run's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "whose measures they are name the id their run is written with, its words changed by a newer scrubber (case 13)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/recording/why.test.ts",
+        "tests": [
+          {
+            "name": "--keep-output: what it printed, as a file of its own keeps outputs beside the store a test gives, or under DALBO_STORE_DIR",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "--keep-output: what it printed, as a file of its own gives git's blob of the bytes, by Web Crypto",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 104,
+    "added": 46,
+    "weaker": [],
+    "fewer": []
+  }
+}

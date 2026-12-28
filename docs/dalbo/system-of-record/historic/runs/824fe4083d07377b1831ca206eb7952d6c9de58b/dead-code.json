@@ -1,0 +1,11 @@
+{"format":1,"checker":"dead-code","countedAt":"2026-12-28T05:45:03Z","commit":"824fe4083d07377b1831ca206eb7952d6c9de58b","readFrom":{"kind":"commit"},"measuredBy":["knip 6.57.0"],"passed":true,"counts":[
+{"of":"export","in":"packages/facts/src/index.ts","many":2,"needsApproval":false},
+{"of":"production/export","in":"packages/dalbo/src/workspace/shipped/builtHere.contract.ts","many":1,"needsApproval":false},
+{"of":"production/file","in":"packages/dalbo/src/facts/landing/landing.ts","many":1,"needsApproval":false},
+{"of":"production/file","in":"packages/dalbo/src/facts/landing/landingDrawn.ts","many":1,"needsApproval":false},
+{"of":"production/file","in":"packages/dalbo/src/facts/landing/landingTable.ts","many":1,"needsApproval":false},
+{"of":"production/file","in":"packages/dalbo/src/facts/landing/landingsOf.ts","many":1,"needsApproval":false},
+{"of":"production/type","in":"packages/dalbo/src/facts/landing/landing.contract.ts","many":5,"needsApproval":false},
+{"of":"type","in":"packages/facts/shared-test/index.ts","many":1,"needsApproval":false},
+{"of":"type","in":"packages/facts/src/index.ts","many":4,"needsApproval":false}
+]}

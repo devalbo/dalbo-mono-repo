@@ -95,9 +95,9 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-023](slices/slice-023/slice.md): every bfg-mono-repo code check here, run with the dailies; no state; no owner
   - [slice-023a](slices/slice-023a/slice.md): code smells counted in a list that only goes down, and their trend by landing; landed-on-main; cl-albo1
   - [slice-023b](slices/slice-023b/slice.md): oxlint's own rules, counted with the dailies; landed-on-main; cl-albo1
-    - [slice-023b1](slices/slice-023b1/slice.md): what oxlint's rules flag only goes down; no state; cl-albo1
+    - [slice-023b1](slices/slice-023b1/slice.md): what oxlint's rules flag only goes down; landed-on-main; cl-albo1
   - [slice-023c](slices/slice-023c/slice.md): knip finds unused files, exports and dependencies; landed-on-main; cl-albo1
-    - [slice-023c1](slices/slice-023c1/slice.md): what knip finds is cleared, and unused code is gone; no state; cl-albo1
+    - [slice-023c1](slices/slice-023c1/slice.md): what knip finds is cleared, and unused code is gone; landed-on-main; cl-albo1
   - [slice-023d](slices/slice-023d/slice.md): bfg's eleven lint plugins, ported with their tests; landed-on-main; cl-albo1
   - [slice-023e](slices/slice-023e/slice.md): bfg's repo-wide checks: repeated lists, one version each, package cycles, config by convention, doc links (item 258); landed-on-main; cl-albo1
     - [slice-023e1](slices/slice-023e1/slice.md): each closed set is written once, and pnpm check holds it; landed-on-main; cl-albo1
@@ -106,6 +106,8 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-023g](slices/slice-023g/slice.md): every commit message on a branch is checked, not by the hook alone (item 265); landed-on-main; cl-albo1
   - [slice-023h](slices/slice-023h/slice.md): every checker gives a typed result, and history says which landing moved a count; landed-on-main; cl-albo1
   - [slice-023i](slices/slice-023i/slice.md): long tests that report no progress are counted, and the dailies clear them; no state; cl-albo1
+  - [slice-023j](slices/slice-023j/slice.md): consistent-return is off, and a rule of our own refuses a bare return beside a returned value; landed-on-main; no owner
+  - [slice-023k](slices/slice-023k/slice.md): what a check finds can go in a bucket: counted and shown each day, and fails nothing; landed-on-main; no owner
 - [slice-024](slices/slice-024/slice.md): the scan before a push, its files listed itself and its accepted lines approved; landed-on-main; cl-vk7
   - [slice-024.implementation](slices/slice-024/slice.md): implementation: the scan before a push, its files listed itself and its accepted lines approved; landed-on-parent; cl-vk7
   - [slice-024.reconciliation](slices/slice-024/slice.md): reconciliation: the scan before a push, its files listed itself and its accepted lines approved; landed-on-parent; cl-albo1
@@ -143,7 +145,9 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-033b.implementation](slices/slice-033b/slice.md): implementation: dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-vk7
     - [slice-033b.reconciliation](slices/slice-033b/slice.md): reconciliation: dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-ops1
     - [slice-033b.verification](slices/slice-033b/slice.md): verification: dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-rv1
-  - [slice-033c](slices/slice-033c/slice.md): the store's lock is held only while writing, so a slow poll blocks nobody; building; no owner
+  - [slice-033c](slices/slice-033c/slice.md): the store's lock is held only while writing, so a slow poll blocks nobody; landed-on-main; no owner
+  - [slice-033d](slices/slice-033d/slice.md): when dalbo is in trouble it says who holds the lock, and leaves a report to find the cause by; building; no owner
+    - [slice-033d1](slices/slice-033d1/slice.md): one that's refused a lock says who had it; landed-on-main; no owner
 - [slice-034](slices/slice-034/slice.md): a slice's life as a petri net, drawn and checked, a spike of the libraries first (item 207); backlog; cl-albo1
 - [slice-035](slices/slice-035/slice.md): messages that say what they do, in fields dalbo checks (item 208); no state; cl-albo1
   - [slice-035a](slices/slice-035a/slice.md): our message history sorted by the same form, and drawn (item 208); no state; cl-albo1
@@ -156,7 +160,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-038a](slices/slice-038a/slice.md): a check's name is a DevCheckType, and a renamed check is never skipped unseen (item 245); landed-on-main; cl-albo1
   - [slice-038b](slices/slice-038b/slice.md): plain strings and numbers refused, those there today listed and only going down (item 235); landed-on-main; cl-albo1
   - [slice-038c](slices/slice-038c/slice.md): the first 20 files cleared of naked types; landed-on-main; cl-albo1
-  - [slice-038d](slices/slice-038d/slice.md): 20 files of the secrets code cleared of naked types; no state; cl-albo1
+  - [slice-038d](slices/slice-038d/slice.md): 20 files of the secrets code cleared of naked types; landed-on-main; cl-albo1
 - [slice-039](slices/slice-039/slice.md): dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101); landed-on-main; cl-albo1
 - [slice-040](slices/slice-040/slice.md): each check switched off in the code on an approved list, and how many over time (item 237); landed-on-main; cl-albo1
   - [slice-040a](slices/slice-040a/slice.md): the readonly rules on, and the dailies clear them a section at a time; landed-on-main; cl-albo1
@@ -171,7 +175,8 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-045a](slices/slice-045a/slice.md): a candidate's check takes the scenarios that passed from the cache (item 252); no state; cl-albo1
   - [slice-045b](slices/slice-045b/slice.md): dalbo is built, and each build says when, from which git hash, and what it holds (item 257); landed-on-main; cl-albo1
   - [slice-045c](slices/slice-045c/slice.md): the scenarios run on what's built, and again only when it or their data changes (item 253); no state; cl-albo1
-  - [slice-045d](slices/slice-045d/slice.md): this repo runs the dalbo it built: made, tried and put in use at each landing; no state; no owner
+  - [slice-045d](slices/slice-045d/slice.md): this repo runs the dalbo it built: made, tried and put in use at each landing; landed-on-main; no owner
+  - [slice-045e](slices/slice-045e/slice.md): the built dalbo is tried by use, then everyone runs it, and the flag goes; no state; no owner
 - [slice-046](slices/slice-046/slice.md): views that stay on the screen, and dashboards of them (items 101 and 289); no state; cl-albo1
   - [slice-046a](slices/slice-046a/slice.md): a view stays in place and updates itself: --watch, view roadmap first (item 289); no state; cl-albo1
   - [slice-046b](slices/slice-046b/slice.md): what is outstanding for devalbo, or for any agent: dalbo view questions (item 109); landed-on-main; cl-albo1
@@ -184,11 +189,60 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-046i](slices/slice-046i/slice.md): `every queue in one command: dalbo view queue <type>, and alone, how many wait in each and who has the next act`; no state; cl-albo1
 - [slice-047](slices/slice-047/slice.md): the checks organized: one list, run in stages (items 292, 279, 288); no state; cl-albo1
   - [slice-047a](slices/slice-047a/slice.md): one list of the checks, each with its stage, the runs it's in and its approved list; nothing runs differently; landed-on-main; cl-albo1
-  - [slice-047b](slices/slice-047b/slice.md): a check runs in stages: all of a stage reports, and a failed one skips those after it (item 292); building; cl-albo1
+  - [slice-047b](slices/slice-047b/slice.md): a check runs in stages: all of a stage reports, and a failed one skips those after it (item 292); landed-on-main; cl-albo1
   - [slice-047c](slices/slice-047c/slice.md): what's missing from a check: a name defined twice, every test loaded, the root's config files, dead commands out (items 279 and 288); landed-on-main; cl-albo1
   - [slice-047d](slices/slice-047d/slice.md): the approved lists alike, and a row raised above main's refused without the words that approve it; no state; cl-albo1
   - [slice-047e](slices/slice-047e/slice.md): any level of check over any area of the code, in one command (items 232 and 241); no state; cl-albo1
   - [slice-047f](slices/slice-047f/slice.md): no test is lost without a word: tests-kept, in pnpm quick and reported by the daily; landed-on-main; cl-albo1
   - [slice-047g](slices/slice-047g/slice.md): the kinds of test, folded: seams into integration, each test naming the pair it joins, and contract a step of quick; landed-on-main; no owner
 - [slice-048](slices/slice-048/slice.md): which branches in flight conflict with main, or with those ahead of them; landed-on-main; cl-albo1
-  - [slice-048a](slices/slice-048a/slice.md): branches in flight tried on each other too; no state; cl-albo1
+  - [slice-048a](slices/slice-048a/slice.md): branches in flight tried on each other too; dropped; cl-albo1
+- [slice-049](slices/slice-049/slice.md): a top level that registers and routes every command, what they do in libraries under it (item 328); no state; no owner
+- [slice-050](slices/slice-050/slice.md): asks and skeins: a question kept with all that was said, and where it stands (item 312); no state; no owner
+  - [slice-050a](slices/slice-050a/slice.md): dalbo view questions reads each ask's mark, and never guesses from its words; no state; no owner
+  - [slice-050b](slices/slice-050b/slice.md): skeins: a question's back-and-forth kept together (item 25); no state; no owner
+  - [slice-050c](slices/slice-050c/slice.md): asks kept as rows, each with its skein (item 63); no state; no owner
+- [slice-051](slices/slice-051/slice.md): every import by its package's name, and none by a path of dots (item 329); building; no owner
+- [slice-052](slices/slice-052/slice.md): no plain string or number as a type is left (item 329); no state; no owner
+  - [slice-052a](slices/slice-052a/slice.md): dalbo's integration tests have no plain string or number as a type; building; no owner
+- [slice-053](slices/slice-053/slice.md): no loose type is left: unknown, as const, casts and the like (item 329); no state; no owner
+- [slice-054](slices/slice-054/slice.md): nothing changes that needn't: let, mutable and the readonly rule (item 329); no state; no owner
+- [slice-055](slices/slice-055/slice.md): every test is laid out in its three parts (item 329); no state; no owner
+  - [slice-055a](slices/slice-055a/slice.md): every test in packages/limits is laid out in its three parts; landed-on-main; no owner
+  - [slice-055b](slices/slice-055b/slice.md): every test in packages/vitest-preset is laid out in its three parts; landed-on-main; no owner
+  - [slice-055c](slices/slice-055c/slice.md): dalbo's cli, secrets, catalog, bins and steps tests are laid out in their three parts; landed-on-main; no owner
+  - [slice-055d](slices/slice-055d/slice.md): dalbo's facts tests are laid out in their three parts; landed-on-main; no owner
+  - [slice-055e](slices/slice-055e/slice.md): dalbo's recording, adapters, commits and pages tests are laid out in their three parts; landed-on-main; no owner
+  - [slice-055f](slices/slice-055f/slice.md): the facts and brands packages' tests are cleaned of all but their imports; landed-on-main; no owner
+  - [slice-055g](slices/slice-055g/slice.md): the three stores' own tests are cleaned of all but their imports; landed-on-main; cl-rp1
+  - [slice-055h](slices/slice-055h/slice.md): the tests of dalbo's commands are cleaned of all but their imports; landed-on-main; cl-rp1
+  - [slice-055i](slices/slice-055i/slice.md): dalbo's message, docs, pairs and property tests are cleaned of all but their imports; landed-on-main; cl-rp1
+- [slice-056](slices/slice-056/slice.md): the few smells of each other kind are cleared (item 329); no state; no owner
+- [slice-057](slices/slice-057/slice.md): what oxlint's design rules flag is cleared (item 329); no state; no owner
+  - [slice-057a](slices/slice-057a/slice.md): a lint rule's cases are ordinary tests; landed-on-main; no owner
+  - [slice-057b](slices/slice-057b/slice.md): the limits and lint packages are cleaned of all but what a script clears; landed-on-main; no owner
+  - [slice-057c](slices/slice-057c/slice.md): the vitest-preset package is cleaned of all but what a script clears; no state; no owner
+  - [slice-057d](slices/slice-057d/slice.md): the shared folder's package is cleaned of all but what a script clears; no state; no owner
+  - [slice-057e](slices/slice-057e/slice.md): the facts and brands packages are cleaned of all but what a script clears; no state; no owner
+  - [slice-057f](slices/slice-057f/slice.md): the three stores' packages are cleaned of all but what a script clears; no state; no owner
+  - [slice-057g](slices/slice-057g/slice.md): the codemods are run over every package but dalbo's; no state; no owner
+  - [slice-057h](slices/slice-057h/slice.md): the codemods are run over dalbo's unit tests; no state; no owner
+  - [slice-057i](slices/slice-057i/slice.md): the codemods are run over dalbo's source and its other tests; no state; no owner
+- [slice-058](slices/slice-058/slice.md): a slice has the parents it's given, one, several or none, each added or taken away (item 330); no state; no owner
+- [slice-059](slices/slice-059/slice.md): whether a slice has landed is worked out in one place; landed-on-main; no owner
+  - [slice-059a](slices/slice-059a/slice.md): slice start asks whether the parent has landed, and starts from the right branch; no state; no owner
+  - [slice-059b](slices/slice-059b/slice.md): the slice lists, the roadmap and the start's checks ask it too; no state; no owner
+  - [slice-059c](slices/slice-059c/slice.md): the rest of the code reviewed for where it should ask whether a slice has landed; no state; no owner
+  - [slice-059d](slices/slice-059d/slice.md): existing designs updated to ask whether a slice has landed; no state; no owner
+  - [slice-059e](slices/slice-059e/slice.md): a command shows where a slice has got to, and how that was decided, as a diagram; no state; no owner
+- [slice-060](slices/slice-060/slice.md): public reads: a command that only reads needs no name; building; no owner
+- [slice-061](slices/slice-061/slice.md): a message is looked up, never searched for; landed-on-main; no owner
+- [slice-062](slices/slice-062/slice.md): a good store is never called broken because it was being written; no state; no owner
+  - [slice-062a](slices/slice-062a/slice.md): all of SQLite's code is behind an interface to a store; building; no owner
+- [slice-063](slices/slice-063/slice.md): a check holds each part of dalbo to the packages it may use; no state; no owner
+- [slice-064](slices/slice-064/slice.md): renames, moves and clean-ups across the code are made by a command; no state; no owner
+  - [slice-064a](slices/slice-064a/slice.md): clean-ups across the code are made by a command; building; no owner
+  - [slice-064b](slices/slice-064b/slice.md): renames and moves across the code are made by a command; no state; no owner
+- [slice-065](slices/slice-065/slice.md): no file reaches into the inside of another folder, and a new one that does fails; no state; no owner
+- [slice-066](slices/slice-066/slice.md): version control is asked through an interface, and git is behind it; no state; no owner
+- [slice-067](slices/slice-067/slice.md): one migration adds the rows for check runs, a slice's parents, paused slices and clankers' queues; no state; no owner
