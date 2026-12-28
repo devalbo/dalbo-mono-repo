@@ -4,6 +4,7 @@ import {
   lintConfigSchema,
 } from "../../../src/switchedOff/switchedOff.contract.ts";
 import { categoriesHeld, rulesOffIn } from "../../../src/switchedOff/rulesOff.ts";
+import type { Fields, Json, Words } from "../../helpers/written.ts";
 import { wordsOf } from "./asked.ts";
 
 /** OFF-01 and OFF-02 (slice-040): what a config of ours turns off, and the three categories it holds. */
@@ -11,15 +12,15 @@ import { wordsOf } from "./asked.ts";
 const FILE = "oxlint.config.ts";
 
 /** Asked of a config, and of its text: written from it, a line a value, unless given. */
-const asked = (config: object, text: unknown = JSON.stringify(config, null, 1)) =>
+const asked = (config: Json, text: Words = JSON.stringify(config, null, 1)) =>
   rulesOffIn(lintConfigSchema.parse(config), heldSourceSchema.parse({ file: FILE, text }));
-const offIn = (config: object, text?: unknown) => {
+const offIn = (config: Json, text?: Words) => {
   const said = asked(config, text);
   if (said.is === "not-in-text") return "not-in-text";
   return said.found.map(({ file, what }) => `${file} ${wordsOf(what)}`);
 };
 
-const over = (rules: object) => ({ files: ["a.ts"], rules });
+const over = (rules: Json) => ({ files: ["a.ts"], rules });
 
 describe("a rule turned off in a config", () => {
   it.each([["off"], ["allow"], [0], [["off"]], [["allow", { max: 4 }]], [[0]]])(
@@ -90,12 +91,12 @@ describe("where a rule is turned off", () => {
 
   it.each([["of"], ["OFF"], [3], [false], [[]]])("isn't read at all, written %j", (setting) => {
     // Act, Assert
-    expect(() => offIn({ rules: { "no-eval": setting } })).toThrow();
+    expect(() => offIn({ rules: { "no-eval": setting } })).toThrow("no-eval");
   });
 });
 
 /** One at `undefined` isn't written. */
-const held = (categories: object) => {
+const held = (categories: Fields) => {
   const written = Object.entries(categories).filter(([, level]) => level !== undefined);
   return categoriesHeld(lintConfigSchema.parse({ categories: Object.fromEntries(written) }));
 };

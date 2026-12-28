@@ -1,5 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
+import type { Words } from "../written.ts";
 
 /** A row of the fences' table, in rows.ts, and what makes one (slice-031f, FENCE-1). */
 
@@ -37,20 +38,20 @@ export interface FenceRow {
 
 /** Each code in each place, all with one outcome. */
 export const rows = (
-  places: readonly unknown[],
-  codes: readonly unknown[],
+  places: readonly Words[],
+  codes: readonly Words[],
   refusedBy: FenceRow["refusedBy"],
 ): readonly FenceRow[] =>
   places.flatMap((place) =>
     codes.map((code) => ({
-      at: plantedAtSchema.parse(`packages/${String(place)}`),
+      at: plantedAtSchema.parse(`packages/${place}`),
       code: plantedCodeSchema.parse(code),
       refusedBy,
     })),
   );
-export const whole = (...from: readonly unknown[]): readonly PlantedCode[] =>
+export const whole = (...from: readonly Words[]): readonly PlantedCode[] =>
   from.map((path) =>
-    plantedCodeSchema.parse(`import * as it from "${String(path)}";\nexport const planted = it;\n`),
+    plantedCodeSchema.parse(`import * as it from "${path}";\nexport const planted = it;\n`),
   );
-export const inEach = (packages: readonly unknown[], file: unknown) =>
-  packages.map((name) => `${String(name)}/${String(file)}`);
+export const inEach = (packages: readonly Words[], file: Words): readonly Words[] =>
+  packages.map((name) => `${name}/${file}`);

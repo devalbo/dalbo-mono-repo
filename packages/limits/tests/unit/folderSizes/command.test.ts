@@ -3,6 +3,7 @@ import { folderSizesRun, USAGE } from "../../../src/folderSizes/command.ts";
 import type { Entries } from "../../../src/folderSizes/sizes.ts";
 import type { FolderPath } from "../../../src/report.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import type { Words } from "../../helpers/written.ts";
 
 /** folder-sizes over a repo, git and the files stood in (src/folderSizes/command.ts; slice-017). */
 
@@ -114,11 +115,16 @@ const UNUSABLE_LISTS = [
   },
 ];
 
+/** The repo with its list as given, or without one. */
+const repoWith = (list: Words | undefined) => {
+  const { "folder-sizes.approved.json": _, ...rest } = REPO;
+  return list === undefined ? rest : { ...rest, "folder-sizes.approved.json": list };
+};
+
 describe("folderSizesRun, refusing its files", () => {
   it.each(UNUSABLE_LISTS)("names a list that's $what", ({ list, says }) => {
     // Arrange
-    const { "folder-sizes.approved.json": _, ...rest } = REPO;
-    const repo = list === undefined ? rest : { ...rest, "folder-sizes.approved.json": list };
+    const repo = repoWith(list);
 
     // Act
     const report = folderSizesRun([], fakePortsAt(fakePorts(repo)));

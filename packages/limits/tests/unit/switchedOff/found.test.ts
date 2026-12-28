@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Words } from "../../helpers/written.ts";
 import { coverageComment } from "../../helpers/coverageComment.ts";
 import { foundIn, SRC, TEST } from "./asked.ts";
 
@@ -85,7 +86,10 @@ describe("a comment that switches a check off", () => {
 
     // Act, Assert
     expect(new Set(foundIn(`${comment}\n${CODE}\n`))).toEqual(
-      new Set(["1 lint-rule-hidden no-eval", "1 lint-rule-hidden typescript/no-explicit-any"]),
+      new Set<Words>([
+        "1 lint-rule-hidden no-eval",
+        "1 lint-rule-hidden typescript/no-explicit-any",
+      ]),
     );
   });
 

@@ -5,6 +5,7 @@ import { z } from "zod";
 import config from "../../../../oxlint.config.ts";
 import { limitRules } from "../../src/lint/limitRules.ts";
 import { limitsWith, overridesOf } from "../../src/limits.ts";
+import type { Words } from "../helpers/written.ts";
 
 /**
  * The repo's oxlint.config.ts read back (slice-017, Done when 2): each package's file and function
@@ -16,14 +17,18 @@ import { limitsWith, overridesOf } from "../../src/limits.ts";
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 
 /** The rules that apply to a file of `folder`: the shared ones, then each override for it, in order. */
-const rulesFor = (folder: unknown) =>
-  config.overrides
-    .filter(({ files }) => files.some((glob) => glob === `${String(folder)}/**`))
-    .reduce((rules, { rules: own }) => ({ ...rules, ...own }), config.rules);
+const rulesFor = (folder: Words) => {
+  const own = config.overrides.filter(({ files }) => files.some((glob) => glob === `${folder}/**`));
+  return Object.fromEntries(
+    [config.rules, ...own.map(({ rules }) => rules)].flatMap((rules) =>
+      Object.entries(rules ?? {}),
+    ),
+  );
+};
 
 const packages = globSync("packages/*/package.json", { cwd: ROOT }).map((path) => ({
   folder: dirname(path),
-  json: z.unknown().parse(JSON.parse(readFileSync(join(ROOT, path), "utf8"))),
+  json: z.json().parse(JSON.parse(readFileSync(join(ROOT, path), "utf8"))),
 }));
 
 describe("the repo's lint, read back", () => {

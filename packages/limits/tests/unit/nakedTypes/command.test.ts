@@ -3,6 +3,7 @@ import { type LintAt, nakedTypesRun, USAGE } from "../../../src/nakedTypes/comma
 import { lintOutputSchema } from "../../../src/nakedTypes/naked.contract.ts";
 import type { FolderPath, RepoPath } from "../../../src/report.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import type { Keeps, Words } from "../../helpers/written.ts";
 import { listText } from "./asked.ts";
 
 /** naked-types over a repo, git, the files and the lint stood in (src/nakedTypes/command.ts; slice-038b). */
@@ -25,7 +26,7 @@ const REPO = {
 };
 const HELD = Object.keys(REPO).filter((file) => /^(?:packages.*|oxlint[^/]*)\.m?tsx?$/u.test(file));
 
-const finding = (file: unknown) => ({
+const finding = (file: Words) => ({
   message: "a naked string: give it its brand",
   code: "brands(no-naked-types)",
   filename: file,
@@ -37,7 +38,7 @@ interface Asked {
 }
 /** A lint that reads every file it's asked, and finds one naked type in each of `found`. */
 const lintFinding =
-  (found: readonly unknown[], asked: Asked[] = []): LintAt =>
+  (found: readonly Words[], asked: Keeps<Asked> = Array.of<Asked>()): LintAt =>
   (root, files) => {
     asked.push({ root, files });
     return lintOutputSchema.parse(

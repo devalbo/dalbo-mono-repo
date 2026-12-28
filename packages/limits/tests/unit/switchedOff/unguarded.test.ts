@@ -1,19 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { switchedOffRun } from "../../../src/switchedOff/command.ts";
+import { type ConfigAt, switchedOffRun } from "../../../src/switchedOff/command.ts";
 import { rulesOffIn } from "../../../src/switchedOff/rulesOff.ts";
 import {
   heldSourceSchema,
   lintConfigSchema,
 } from "../../../src/switchedOff/switchedOff.contract.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import type { Fields, Words } from "../../helpers/written.ts";
 import { found, judged, NEXT, RULE_OFF } from "./asked.ts";
 
 /** What faults planted in slice-040 got by, at 2a04324b (cl-vk7, who wrote its checks and didn't build it). */
 
 const CONFIG = "oxlint.config.ts";
 const HELD = { correctness: "error", suspicious: "error", pedantic: "error" };
-const offIn = (rules: object, text: unknown) =>
+const offIn = (rules: Fields, text: Words) =>
   rulesOffIn(lintConfigSchema.parse({ rules }), heldSourceSchema.parse({ file: CONFIG, text }));
+/** The root's config holding its categories, and any other turning a rule off. */
+const configAt: ConfigAt = (_root, file) =>
+  Promise.resolve(file === CONFIG ? { categories: HELD } : { rules: { "no-eval": "off" } });
 
 describe("where a rule is turned off", () => {
   it.each(["off", "allow"])("is the line that turns it %s, not one that speaks of it", (word) => {
@@ -45,9 +49,7 @@ describe("a config in JSON with comments", () => {
     };
 
     // Act
-    const report = await switchedOffRun([], fakePortsAt(fakePorts(files)), (_root, file) =>
-      Promise.resolve(file === CONFIG ? { categories: HELD } : { rules: { "no-eval": "off" } }),
-    );
+    const report = await switchedOffRun([], fakePortsAt(fakePorts(files)), configAt);
 
     // Assert
     expect(report.exit).toBe(1);

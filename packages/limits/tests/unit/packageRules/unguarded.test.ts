@@ -1,20 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { packageRulesRun } from "../../../src/packageRules/command.ts";
 import type { PackageRule } from "../../../src/packageRules/rules.ts";
-import { packageNameSchema } from "../../../src/limitsApproved/check.ts";
-import { repoPathSchema } from "../../../src/report.ts";
-import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { type FakeFiles, fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { rule } from "../../helpers/packageRule.ts";
 
 /** What faults planted in slice-023e's three lines of package-rules got by, at de893f73 (cl-rv1). */
 
 const HERE = "workspace:*";
-const rule = (name: unknown, ...uses: readonly unknown[]): PackageRule => ({
-  name: packageNameSchema.parse(name),
-  folder: repoPathSchema.parse(`packages/${String(name)}`),
-  uses: uses.map((used) => packageNameSchema.parse(used)),
-  node: false,
-});
-const linesOf = (files: object, rules: readonly PackageRule[]) =>
+const linesOf = (files: FakeFiles, rules: readonly PackageRule[]) =>
   packageRulesRun(
     [],
     fakePortsAt(fakePorts({ "package.json": '{ "name": "root" }', ...files })),
@@ -22,7 +15,7 @@ const linesOf = (files: object, rules: readonly PackageRule[]) =>
   ).lines;
 
 /** Package `a` as given, beside `b`, which has zod 4.6.7. */
-const besideB = (a: object) =>
+const besideB = (a: Readonly<Record<PropertyKey, FakeFiles>>) =>
   linesOf(
     {
       "packages/a/package.json": JSON.stringify({ name: "a", ...a }),

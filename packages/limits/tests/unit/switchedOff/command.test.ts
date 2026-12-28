@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type ConfigAt, switchedOffRun, USAGE } from "../../../src/switchedOff/command.ts";
 import type { Argv, FolderPath } from "../../../src/report.ts";
-import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { type FakeFiles, fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import type { Fields, Json, Keeps, Words } from "../../helpers/written.ts";
 
 /** switched-off-checks over a repo, git, the files and the configs' loading stood in (src/switchedOff/command.ts; slice-040). */
 
@@ -9,7 +10,7 @@ const A = "packages/a/src/a.ts";
 const LIST = "switched-off-checks.approved.json";
 const CONFIG = "oxlint.config.ts";
 const HELD = { correctness: "error", suspicious: "error", pedantic: "error" };
-const listText = (...approved: readonly object[]) => JSON.stringify({ approved });
+const listText = (...approved: readonly Fields[]) => JSON.stringify({ approved });
 const ROW = {
   kind: "lint-rule-off",
   rule: "no-eval",
@@ -25,16 +26,19 @@ const REPO = {
 };
 const CONFIGS = { [CONFIG]: { categories: HELD, rules: { "no-eval": "off" } } };
 
+/** Each config by its path, as its file would give it. */
+type Configs = Readonly<Record<PropertyKey, Json>>;
+type Asked = Parameters<ConfigAt>;
 const configsOf =
-  (configs: object, asked: unknown[] = []): ConfigAt =>
+  (configs: Configs, asked: Keeps<Asked> = Array.of<Asked>()): ConfigAt =>
   (root, file) => {
     asked.push([root, file]);
-    const loaded: unknown = new Map<unknown, unknown>(Object.entries(configs)).get(file);
+    const loaded = new Map(Object.entries(configs)).get(file);
     return loaded === undefined
       ? Promise.reject(new Error("no such config"))
       : Promise.resolve(loaded);
   };
-const run = (files: object, configs: object = CONFIGS) =>
+const run = (files: FakeFiles, configs: Configs = CONFIGS) =>
   switchedOffRun([], fakePortsAt(fakePorts(files)), configsOf(configs));
 
 const runWithNoGit = (argv: Argv) =>
@@ -44,7 +48,7 @@ describe("switched-off-checks, over a repo", () => {
   it("reads each package's code and the root's, and each oxlint config of ours, at the root given", async () => {
     // Arrange
     const roots: FolderPath[] = [];
-    const asked: unknown[] = [];
+    const asked: Asked[] = [];
     const hidden = "// @ts-ignore\n";
     const files = {
       ...REPO,
@@ -135,7 +139,7 @@ describe("a row with nothing to match", () => {
 describe("a rule turned off in two places of one config", () => {
   const off = { rules: { "no-eval": "off" } };
   const configs = { [CONFIG]: { categories: HELD, ...off, overrides: [off] } };
-  const said = async (text: unknown) =>
+  const said = async (text: Words) =>
     (await run({ ...REPO, [LIST]: listText(), [CONFIG]: text }, configs)).lines
       .slice(0, -1)
       .map((line) => line.split(": ", 1)[0]);

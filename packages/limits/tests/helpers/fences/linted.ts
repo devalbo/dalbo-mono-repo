@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, freeText, type Inferred } from "dalbo-brands";
 import { tempFolder } from "dalbo-vitest-preset";
 import { z } from "zod";
 import type { Fence, FenceRow } from "./planted.ts";
@@ -23,10 +23,10 @@ export type Linted = readonly (readonly LintRefusal[])[];
 const saidSchema = z.object({
   diagnostics: z.array(
     z.object({
-      code: z.string(),
-      message: z.string(),
-      help: z.string().default(""),
-      filename: z.string(),
+      code: freeText("a rule, as the lint names it"),
+      message: freeText("what the lint says"),
+      help: freeText("what the lint suggests").prefault(""),
+      filename: freeText("a planted file, by its row's folder"),
     }),
   ),
 });

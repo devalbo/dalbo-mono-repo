@@ -5,6 +5,7 @@ import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { branchCommitSchema } from "../../../src/commitMessages/commitMessages.contract.ts";
 import { messagesJudged } from "../../../src/commitMessages/judge.ts";
+import type { Words } from "../../helpers/written.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -15,7 +16,7 @@ const BIN = join(import.meta.dirname, "..", "..", "..", "bin", "commitMessages.t
 const [MAIN, HEAD] = ["a".repeat(40), "b".repeat(40)];
 
 /** The bin run on a root, `git` a script that keeps where and how it was asked, and answers by what it's asked. */
-const runOver = (log: unknown) => {
+const runOver = (log: Words) => {
   const [root, path] = [realpathSync(tempFolder("root-")), tempFolder("git-")];
   const kept = join(path, "asked.txt");
   writeFileSync(
@@ -26,7 +27,7 @@ case "$*" in
   *is-shallow*) echo false ;;
   *HEAD*) echo ${HEAD} ;;
   *refs/heads/main*) echo ${MAIN} ;;
-  *log*) ${String(log)} ;;
+  *log*) ${log} ;;
 esac
 `,
   );
