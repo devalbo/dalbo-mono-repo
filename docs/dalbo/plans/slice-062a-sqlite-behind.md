@@ -93,6 +93,18 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 
 ## What went differently from the plan, and why
 
+- **The contract was added to, with devalbo's yes** (ask 209, 2026-12-28; `amendment-problem.md` on `records`). `main` gained slice-033d after the plan was agreed, and with it each store's fault said as a store and a number. So a list that can't be read has its `problem` beside its words, and `storeProblemSchema`, `StoreProblem` and `sqliteNumberSchema` are in `store-interface`.
+- **`problemIn` moved to `store-interface` too,** with its tests, since the list's reading needs it and names no store by it.
+- **`StoreUnwritable` is `StoreUnwritableError`,** as the lint asks of an error's class. Nothing prints its name.
+- **The trying again of a list's read is written anew,** `keeping/tried.ts`, with no variable that changes: the counts of `store-sqlite` were lower than what moved would have made them. What it does is what `retried.test.ts` held before the move.
+- **Two types are exported beyond the contract's:** `MigrationName` and `StoreSaid`, which what's around the interface has to name.
+- **The two programs that hold and write a store in tests** are in `store-sqlite/shared-test/busy/`, run by that package's tests alone. `writeLoop.ts`, which only the backup's test runs, stays in `dalbo`.
+- **Tests made another way,** their titles and what they expect as they were: `bringUp.test.ts` and `migrateHeld.test.ts` call `makeSqliteStore` where `bringUpSqlite` was; the list's read is in four files by what it's of (`read`, `retried`, `copyRead`, `known`, with `notWritable`).
+- **One line taken out of a test:** in `problemIn.test.ts`, that the words haven't the secret, beside a `toStrictEqual` that already allows nothing else.
+- **`listFound`'s list of none** has a case in `look.test.ts`, since `dalbo`'s own tests no longer went through it.
+- **Seven files on the list of plain types keep theirs,** their import lines alone changed (AGENTS.md, 2026-12-28).
+- **Nothing fails if a file outside `adapters` imports `dalbo-store-sqlite` again:** it's found by a search, as the plan has it.
+
 ## Closeout
 
 ## Retro
