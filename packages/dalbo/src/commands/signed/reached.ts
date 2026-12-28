@@ -3,7 +3,7 @@ import type { Context } from "#src/adapters/ports.ts";
 import { StoreLocked, type StoreLockedOf } from "dalbo-facts";
 import { StoreUnreadable } from "dalbo-store-json";
 import { isForEveryCommand } from "dalbo-store-sqlite";
-import type { CommandError, CommandResult } from "#src/commands/result.ts";
+import type { CommandError, Refused } from "#src/commands/result.ts";
 import { intoOf, NOTHING_JOINED } from "#src/commands/signing.ts";
 import type { Writer } from "#src/commands/storeAccess.ts";
 import { refusalOf } from "#src/commands/signed/storeRefusals.ts";
@@ -51,7 +51,7 @@ export const refusalAfter = <B>(
   thrown: Parameters<typeof refusalOf>[0],
   reached: Reached<B>,
   { command: { heldOff }, asMe }: Refusing<B>,
-): CommandResult<never> | null => {
+): Refused | null => {
   const held = heldIn(reached);
   if (thrown instanceof StoreLocked && held !== undefined && heldOff !== undefined)
     return { success: false, error: heldOff(thrown, held.found) };

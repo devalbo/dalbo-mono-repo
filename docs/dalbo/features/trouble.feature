@@ -1,0 +1,147 @@
+Feature: What goes wrong leaves a report
+
+  **slice-033d (its Designs 2 to 10).** Any command with something wrong leaves a report on this computer, in `trouble/`, beside the store and
+  never in it, and says so on a last line on stderr:
+
+  ```text
+  dalbo: trouble: slice add: refused the folder lock: <folder>/trouble/2026-12-28T04-00-00.000Z-4712.json
+  ```
+
+  What it prints and how it exits are as they'd have been. **In a test it's off unless `TEST_DALBO_TROUBLE_MS` is set,** which is every limit in
+  one, in ms. A minute is a limit nothing here goes past, so what's reported then is a refusal, a fault or a crash. No scenario looks at an exact
+  time. Which sets a scenario runs on, by its tags, is `store-held.feature`'s.
+
+  Background:
+    Given the store is the set's
+    And these slices have been added:
+      | slice     | name  |
+      | slice-001 | first |
+
+  Rule: A run that's well leaves nothing, and says nothing
+
+    @slice:033d @test-id:TROUBLE-01 @store-setup:each
+    Scenario: a write inside every limit
+      Given dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it says on stderr:
+        """
+        """
+      And no report is left
+      And it exits 0
+
+    @slice:033d @test-id:TROUBLE-02 @store-setup:folder-lock
+    Scenario: a test that asks for no reports, refused a lock
+      Given another dalbo holds the store's folder
+      And dalbo waits 200 ms for a lock
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then no report is left
+      And it exits 2
+
+  Rule: What's wrong is said last, and changes nothing else
+
+    @slice:033d @test-id:TROUBLE-03 @store-setup:each
+    Scenario: a lock refused, by the one who had it
+      Given cl-b is running "pnpm dalbo slice add --name second", stopped as it has the lock
+      And dalbo reports what takes more than 60000 ms
+      And dalbo waits 200 ms for a lock
+      When I run "pnpm dalbo slice add --name third --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: cl-b's `slice add`, for all of it
+          run this again once it's done
+        """
+      And it exits 2
+      And its last line on stderr names a report of slice add, lock-refused
+      And that report has cl-b's slice add seen with the lock
+
+    @slice:033d @test-id:TROUBLE-04 @store-setup:folder-lock
+    Scenario: a lock had, after a long wait
+      Given another dalbo holds the store's folder
+      And dalbo reports what takes more than 1000 ms
+      When I run "pnpm dalbo slice add --name second --author devalbo" and the other dalbo lets go 2 s later
+      Then it exits 0
+      And its last line on stderr names a report of slice add, waited-long
+
+    @slice:033d @test-id:TROUBLE-05 @store-setup:each
+    Scenario: a command over its time, which goes on
+      Given dalbo reports what takes more than 1 ms
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+      And it exits 0
+      And its last line on stderr names a report of slices, too-slow
+
+    @slice:033d @test-id:TROUBLE-06 @store-setup:sqlite-only
+    Scenario: an error dalbo doesn't know, by its name and never its words
+      Given SQLite has lost its sliceAdded table
+      And dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it says the error and its stack on stderr
+      And it exits 2
+      And its last line on stderr names a report of slices, unknown-error
+      And no report has "no such table" in it
+
+    @slice:033d @test-id:TROUBLE-07 @store-setup:sqlite-and-evolu
+    Scenario: the stores differ, by the row they differ on
+      Given slice-002 "second" has been added to SQLite alone
+      And dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it exits 2
+      And its last line on stderr names a report of slices, store-fault
+      And that report's fault is over a sliceAdded
+
+    @slice:033d @test-id:TROUBLE-08 @store-setup:sqlite-only
+    Scenario: a command that waits for what never comes
+      Given dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slice add --name second --author devalbo", and what it waits for never comes
+      Then its last line on stderr names a report of slice add, ended-early
+      And that report says it hadn't ended
+
+  Rule: Whoever holds a lock for long says so itself
+
+    @slice:033d @test-id:TROUBLE-09 @store-setup:each
+    Scenario: the holder's report and the waiter's are of one hold
+      Given dalbo reports what takes more than 100 ms
+      And cl-b is running "pnpm dalbo slice add --name second", stopped as it has the lock
+      And dalbo waits 200 ms for a lock
+      When I run "pnpm dalbo slice add --name third --author devalbo"
+      Then cl-b's slice add is reported as not ended
+      When the other dalbo lets go
+      Then cl-b's slice add is reported as ended, held-too-long
+      And the hold it reports is the one that was seen by whoever waited
+
+  Rule: No report has a command's words in it
+
+    @slice:033d @test-id:TROUBLE-10 @store-setup:folder-lock
+    Scenario: a message refused a lock
+      Given another dalbo holds the store's folder
+      And dalbo reports what takes more than 1 ms
+      And dalbo waits 200 ms for a lock
+      When I run "pnpm dalbo sliks tx "tell nobody" --to cl-c --author devalbo"
+      Then its last line on stderr names a report of sliks tx, lock-refused
+      And no report has "tell nobody" in it
+      And no report has "cl-c" in it
+
+  Rule: The reports are added up, whatever the store is doing
+
+    @slice:033d @test-id:TROUBLE-11 @store-setup:folder-lock
+    Scenario: usage --trouble while the store is held
+      Given another dalbo holds the store's folder
+      And dalbo reports what takes more than 60000 ms
+      And dalbo waits 200 ms for a lock
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      And I run "pnpm dalbo usage --trouble --author devalbo"
+      Then what it prints names lock-refused, slice add
+      And it exits 0
+
+    @slice:033d @test-id:TROUBLE-12
+    Scenario: usage --trouble where nothing's been wrong
+      When I run "pnpm dalbo usage --trouble --author devalbo"
+      Then it prints:
+        """
+        dalbo: no trouble reported
+        """
+      And it exits 0

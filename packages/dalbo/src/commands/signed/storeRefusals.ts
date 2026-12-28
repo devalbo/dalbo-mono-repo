@@ -11,7 +11,7 @@ import {
   StoreWriteError,
   whyOf,
 } from "dalbo-facts";
-import type { CommandError, CommandResult, Refused } from "#src/commands/result.ts";
+import type { CommandError, Refused } from "#src/commands/result.ts";
 import type { Writer } from "#src/commands/storeAccess.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
@@ -98,11 +98,11 @@ const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): Shown
  * (Design 5). For `writeTo`, and for a COMMIT failing at the end of `exclusive`, after the body
  * (`signAndWriteWith`).
  */
-export const refusalOf = (error: unknown, asMe: ShownWords): CommandResult<never> => {
+export const refusalOf = (error: unknown, asMe: ShownWords): Refused => {
   if (error instanceof ConfigInvalid) return { success: false, error: error.refusal };
   // Held by another store, or perhaps the JSON store alone: written in part, for a command that
   // goes on after its facts to say so.
-  const partly = (advice: ShownWords): CommandResult<never> => ({
+  const partly = (advice: ShownWords): Refused => ({
     success: false,
     error: {
       code: "STORE_WRITE_FAILED",

@@ -130,6 +130,17 @@ describe("who held the lock most (slice-033d)", () => {
     expect(rows).toMatchObject([{ heldMost: "cl-rp1", heldMostBy: "poll" }]);
   });
 
+  it("is the first by name where two are level, whichever was seen first", () => {
+    // Arrange
+    const [one, other] = [filed(refusedBy([SENT], [OTHER])), filed(refusedBy([OTHER], [SENT]))];
+
+    // Act
+    const most = [one, other].map((files) => addedUp(files).rows.map((row) => row.heldMost));
+
+    // Assert
+    expect(most).toStrictEqual([["cl-rp1"], ["cl-rp1"]]);
+  });
+
   it("counts reports and not holds, so one bad hour of one run isn't most", () => {
     // Arrange
     const files = filed(refusedBy([OTHER, OTHER, OTHER, OTHER], [SENT], [SENT]));

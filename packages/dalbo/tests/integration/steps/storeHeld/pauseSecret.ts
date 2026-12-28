@@ -2,7 +2,7 @@
  * Loaded before dalbo by `NODE_OPTIONS` (makingSteps.ts): `writeFile`, which makes a file and then writes it, is held
  * between the two for the first file whose path has `TEST_PAUSED_ON`, till `TEST_PAUSED_GO` is there. `TEST_PAUSED_AT`
  * says it's held. With `TEST_PAUSED_WHEN` as `written` it's held once it's written whole (namedSteps.ts): a command that has a
- * lock, and has left its note of it (slice-033d1).
+ * lock, and has left its note of it (slice-033d1). As `never` it waits there for what never comes, so Node ends it (slice-033d).
  */
 import { existsSync, writeFileSync } from "node:fs";
 import fsp from "node:fs/promises";
@@ -17,6 +17,12 @@ const pausing: typeof fsp.writeFile = async (path, data, options) => {
   if (!named || at === undefined || go === undefined || existsSync(at)) {
     await written(path, data, options);
     return;
+  }
+  if (when === "never") {
+    writeFileSync(at, path);
+    await new Promise(() => {
+      // what it waits for never comes, and keeps nothing alive
+    });
   }
   if (when === "written") {
     await written(path, data, options);

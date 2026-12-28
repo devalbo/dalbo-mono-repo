@@ -4,9 +4,10 @@ Feature: dalbo usage
   ```text
   dalbo usage [--command <name>] [--agent <agent>] [--since <when>] [--block <id>] [--author <agent>]
   dalbo usage --locks [--command <name>] [--agent <agent>] [--since <when>] [--author <agent>]
+  dalbo usage --trouble [--json] [--command <name>] [--agent <agent>] [--since <when>] [--author <agent>]
   ```
 
-  **On `main`:** built by slice-013a, `--block` with `dalbo cmd`; `--locks` is slice-033a's, on its branch.
+  **On `main`:** built by slice-013a, `--block` with `dalbo cmd`; `--locks` by slice-033a; `--trouble` by slice-033d, whose scenarios are in [trouble.feature](trouble.feature).
 
   What's been run with dalbo, from the `commandRan` rows every command writes as it ends: a line a
   command, with its runs, how many were done, refused and failed, and its median and longest time; by

@@ -56,4 +56,19 @@ describe("dalbo's own timings of processes", () => {
       ].join("\n"),
     );
   });
+
+  it("time a program run as it was typed by its name alone, since its next word is somebody's", async () => {
+    // Arrange
+    const timing = timingOn(stepping());
+    const processes = timing.processes(answering);
+
+    // Act
+    await processes.runAsTyped?.(GIT, args("a secret"), path("/r"));
+
+    // Assert
+    expect(timing.timings.report()).toBe("dalbo: timings, in ms, 4.0 in all:\n  git  2.0");
+    expect(timing.takeSteps()).toStrictEqual([
+      { step: "git", inside: null, through: null, from: 4, to: 6 },
+    ]);
+  });
 });
