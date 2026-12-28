@@ -1307,7 +1307,7 @@
       "rule": "eslint/prefer-destructuring",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 5
+      "most": 4
     },
     {
       "rule": "eslint/prefer-destructuring",
@@ -1385,7 +1385,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1483
+      "most": 1482
     },
     {
       "rule": "flow/await-stands-alone",
@@ -2423,7 +2423,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 381
+      "most": 380
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -2837,7 +2837,7 @@
       "rule": "vitest/no-conditional-in-test",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 136
+      "most": 135
     },
     {
       "rule": "vitest/no-conditional-in-test",

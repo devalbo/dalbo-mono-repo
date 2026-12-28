@@ -110,6 +110,12 @@ describe("sliks receipts, what's a look (SINCE-01, SINCE-02)", () => {
   });
 });
 
+/** The pending file's lines, said to be another repo's. */
+const pendingOfAnother = ({ files }: Awaited<ReturnType<typeof answered>>) => {
+  const [file, lines = ""] = [...files].find(([path]) => path.includes("pending")) ?? [];
+  files.set(String(file), lines.replaceAll(/"repoId":"\w+"/gu, '"repoId":"ffffffffffff"'));
+};
+
 describe("sliks receipts, a look elsewhere or as it begins (SINCE-01, SINCE-02)", () => {
   it("a look of another repo's, in the pending file, isn't one", async () => {
     // Arrange
@@ -119,8 +125,7 @@ describe("sliks receipts, a look elsewhere or as it begins (SINCE-01, SINCE-02)"
     await receipts(fake, "cl-vk7");
 
     // Arrange
-    const [file, lines = ""] = [...fake.files].find(([path]) => path.includes("pending")) ?? [];
-    fake.files.set(String(file), lines.replaceAll(/"repoId":"\w+"/gu, '"repoId":"ffffffffffff"'));
+    pendingOfAnother(fake);
 
     // Act, Assert
     expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toStrictEqual([

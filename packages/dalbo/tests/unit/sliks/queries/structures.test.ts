@@ -47,6 +47,7 @@ describe("each query's structure under its schema (IF-01)", () => {
           toldFrom(null),
         ),
     ],
+    // as const: each row keeps its own schema beside its own query, where a list type would mix them
   ] as const)("%s gives what its schema reads back, and gives some", (_name, schema, query) => {
     // Act
     const given = query();

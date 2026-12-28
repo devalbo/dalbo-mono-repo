@@ -64,7 +64,9 @@ describe("poll, a message written while it shows (RX-06)", () => {
     expect(rowsOf(fake, "slikSeen")).toHaveLength(2);
 
     // Act
-    const next = (await cli(fake, "poll", "cl-vk7")).printed[0];
+    const {
+      printed: [next],
+    } = await cli(fake, "poll", "cl-vk7");
 
     // Assert
     expect(next).toMatch(/^## new\npong: 1 new\n.*\[msg 3\]: three/u);
