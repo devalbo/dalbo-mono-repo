@@ -2,6 +2,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { heldStoreSchema } from "dalbo-facts";
 import type { StoreUnreadable } from "dalbo-store-json";
 import { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "dalbo-store-interface";
+import type { Where, Writing } from "./storeFault.contract.ts";
 import { type ProblemSaid, type Trouble } from "./trouble.contract.ts";
 
 /** What was wrong in a store, said in dalbo's own words (slice-033d, Design 3): never the error's, which can quote what it was given. */
@@ -67,8 +68,11 @@ export const problemSaid: ProblemSaid = (problem) => {
 
 type Fault = Extract<Trouble, { readonly is: "store-fault" }>;
 export type FaultCode = Fault["code"];
-/** A store's fault as its refusal has it: which stores, one at least, and what was wrong. */
-export type FaultFound = Pick<Fault, "stores" | "problem">;
+/** A store's fault as its refusal has it: which stores, one at least, what was wrong and where, and what was being written: null for either that isn't known, and never left out. */
+export interface FaultFound extends Pick<Fault, "stores" | "problem"> {
+  readonly where: Where | null;
+  readonly writing: Writing | null;
+}
 
 /** Which of `compared` a difference is put down to: the one the rest agree without, or all of them where none can be told. */
 export const storesAtFault = (

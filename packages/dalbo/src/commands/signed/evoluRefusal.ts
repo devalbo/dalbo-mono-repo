@@ -1,5 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Clock } from "dalbo-facts";
+import { evoluWhere } from "./faultWhere.ts";
 import { setAside } from "./setAside.ts";
 import { problemIn } from "dalbo-store-interface";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
@@ -50,6 +51,8 @@ const evoluUnreadable = (error: EvoluUnreadableError, now: Clock["now"]): Comman
   return faulted("STORE_UNREADABLE", adviceFor(error, problemSaid(problem), now), {
     stores: ["evolu"],
     problem,
+    where: evoluWhere(error),
+    writing: null,
   });
 };
 

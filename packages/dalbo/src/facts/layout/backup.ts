@@ -73,7 +73,8 @@ const PARTIAL = "-partial";
 export const backupsBeside = (folder: StoreFolder): BackupPath =>
   backupPathSchema.parse(join(dirname(folder), "backups"));
 
-const timeOf = (ms: Now): BackupTime =>
+/** A time as a file's name can have it: `2026-12-12T08-00-00Z`. */
+export const timeOf = (ms: Now): BackupTime =>
   backupTimeSchema.parse(
     new Date(ms)
       .toISOString()

@@ -126,6 +126,9 @@ export interface Writer {
   readonly holds: readonly HeldStore[];
 }
 
+/** Whose a refusal is, and what a command it suggests takes to run as them. */
+export type SignedAs = Pick<Writer, "me" | "asMe">;
+
 /** What of a writer says which stores its rows go into. */
 export type WriterStores = Pick<Writer, "kind" | "holds">;
 

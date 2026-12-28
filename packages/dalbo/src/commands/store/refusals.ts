@@ -10,9 +10,16 @@ import type { Clock, Repo, RepoId, StoreFolder } from "dalbo-facts";
 import { filePathSchema, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { type CommandError, type CommandResult, failed, faulted } from "#src/commands/result.ts";
+import {
+  type CommandError,
+  type CommandResult,
+  failed,
+  type Faulted,
+  faulted,
+} from "#src/commands/result.ts";
 import { setAside } from "#src/commands/signed/setAside.ts";
 import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
+import { fileWhere, SQLITES } from "#src/commands/signed/faultWhere.ts";
 import type { JudgedWhere } from "./judged.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { lineProblem } from "#src/recording/trouble/problems.ts";
@@ -122,7 +129,7 @@ export const storesOf = (config: StoreConfig): readonly StoreId[] =>
 
 /** Where there's no store to fill from: the newest backup, or none (choice 8). */
 export const backupWords = (newest: BackupPath | null): Message =>
-  message`${newest === null ? message`there's no backup` : message`the newest backup: ${value(newest)}`}${lineBreak()}or start with an empty store: move ${STORE_FILES.config} aside`;
+  message`${newest === null ? message`there's no backup` : message`the newest backup: ${value(newest)}${lineBreak()}move any ${STORE_FILES.sqlite}-wal and -shm aside before one of its is put back: SQLite would write them over it`}${lineBreak()}or start with an empty store: move ${STORE_FILES.config} aside`;
 
 /**
  * A store lost (Design 1): filled from the others by `facts copy`; Evolu's under new secrets, what a
@@ -167,11 +174,11 @@ export const missingRefusal = (
  * A JSON store's line before its last that isn't a fact (slice-003a3, Design 3, amended): never
  * dropped or repaired; put back from git, or the store moved aside and filled from the others.
  */
-export const logUnreadable = (error: StoreUnreadable, asMe: ShownWords): CommandResult<never> =>
+export const logUnreadable = (error: StoreUnreadable, asMe: ShownWords): Faulted =>
   faulted(
     "STORE_UNREADABLE",
     message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(suggested("facts copy", [], asMe))}`,
-    { stores: [JSONL_FS], problem: lineProblem(error) },
+    { stores: [JSONL_FS], problem: lineProblem(error), where: fileWhere(error.log), writing: null },
   );
 
 /** Why this dalbo isn't released, as the look at it says. */
@@ -244,7 +251,7 @@ export const refusalFor = (
     return faulted(
       "STORE_UNREADABLE",
       message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? backupWords(newest) : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,
-      { stores: ["sqlite"], problem: version.problem },
+      { stores: ["sqlite"], problem: version.problem, where: SQLITES, writing: null },
     );
   }
   if (version.is === "not-set-up") return notSetUp(version.found, where);

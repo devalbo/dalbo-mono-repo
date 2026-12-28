@@ -1,6 +1,5 @@
 import { lineBreak, message } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { JournalLeftError } from "dalbo-store-json";
 import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import {
   type HeldStore,
@@ -12,7 +11,8 @@ import {
 } from "dalbo-facts";
 import type { CommandError, Refused } from "#src/commands/result.ts";
 import type { Writer } from "#src/commands/storeAccess.ts";
-import { differing, gapWords, refusedFault } from "./faultsFound.ts";
+import { differing, gapWords } from "./faultsFound.ts";
+import { mayHaveKept, refusedFault, type Refusing } from "./refusedFault.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
@@ -72,13 +72,10 @@ const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): Shown
  * (Design 5). For `writeTo`, and for a COMMIT failing at the end of `exclusive`, after the body
  * (`signAndWriteWith`).
  */
-export const refusalOf = (
-  error: unknown,
-  asMe: ShownWords,
-  into: readonly HeldStore[],
-): Refused => {
+export const refusalOf = (error: unknown, asMe: ShownWords, write: Refusing): Refused => {
   if (error instanceof ConfigInvalid) return { success: false, error: error.refusal };
-  const fault = refusedFault(error instanceof Error ? error : new Error("not an error"), into);
+  const thrown = error instanceof Error ? error : new Error("not an error");
+  const fault = refusedFault(thrown, write);
   const refused = (advice: ShownWords, more: Pick<CommandError, "partly" | "row">): Refused => ({
     success: false,
     error: {
@@ -92,12 +89,9 @@ export const refusalOf = (
   // goes on after its facts to say so.
   if (error instanceof StoreWriteError && error.heldBy.length > 0)
     return refused(completing(error, asMe), { partly: true });
-  if (error instanceof JournalLeftError) {
+  if (mayHaveKept(thrown)) {
     const look = suggested("slices", [], asMe);
     return refused(shownWords(`look for them before running it again: ${look}`), { partly: true });
   }
-  return refused(
-    shownWords("they weren't written: run it again"),
-    over(error instanceof Error ? rowRefusedIn(error) : null),
-  );
+  return refused(shownWords("they weren't written: run it again"), over(rowRefusedIn(thrown)));
 };

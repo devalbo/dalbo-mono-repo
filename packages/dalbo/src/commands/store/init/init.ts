@@ -25,6 +25,7 @@ import { partwayIn } from "#src/commands/store/rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { newestFirst, ofRepo } from "#src/commands/factRows.ts";
 import type { Signed } from "#src/commands/signing.ts";
+import { SQLITES } from "#src/commands/signed/faultWhere.ts";
 import { settleAndWrite } from "#src/commands/signed/checkedWrites.ts";
 import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "./asked.ts";
@@ -81,7 +82,7 @@ const storeRefusal = (
     return faulted(
       "STORE_UNREADABLE",
       message`${value(`${folder}/dalbo-db.sqlite`)} isn't a SQLite database: ${seen.sqlite.unreadable}${lineBreak()}move it aside, then run this again`,
-      { stores: ["sqlite"], problem: seen.sqlite.problem },
+      { stores: ["sqlite"], problem: seen.sqlite.problem, where: SQLITES, writing: null },
     );
   }
   const { known } = ctx.facts;

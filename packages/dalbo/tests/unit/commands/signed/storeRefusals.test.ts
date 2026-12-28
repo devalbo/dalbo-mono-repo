@@ -77,6 +77,16 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
   });
 });
 
+/** The fact, on its way to all three and kept in none. */
+const IN_NONE = {
+  rows: [{ type: "sliceAdded", many: 1 }],
+  stores: [
+    { store: "sqlite", has: "not-kept" },
+    { store: "evolu", has: "not-kept" },
+    { store: JSONL_FS, has: "not-kept" },
+  ],
+};
+
 describe("a write the trio refuses", () => {
   it("is written in none when Evolu refuses: run it again", async () => {
     // Arrange
@@ -112,14 +122,24 @@ describe("a write the trio refuses", () => {
 
     // Act, Assert
     expect(plainResult(await written(fake))).toMatchObject({
-      error: { code: "STORE_UNREADABLE" },
+      error: {
+        code: "STORE_UNREADABLE",
+        fault: {
+          where: { is: "file", file: "store/agents/agents.log.jsonl" },
+          writing: IN_NONE,
+        },
+      },
     });
   });
 });
 
 describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
   const asMe = asMeOf(ME);
-  const TRIO: Parameters<typeof refusalOf>[2] = ["sqlite", "evolu", JSONL_FS];
+  const TRIO: Parameters<typeof refusalOf>[2] = {
+    me: ME,
+    into: ["sqlite", "evolu", JSONL_FS],
+    types: [factTypeNameSchema.parse("sliceAdded")],
+  };
   it("says the JSON store may hold them, and to make the stores the same first", () => {
     // Act
     const refused = refusalOf(

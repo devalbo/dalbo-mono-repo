@@ -50,7 +50,7 @@ describe("refusals naming the newest backup (choice 8)", () => {
 
   it("no store left to fill from, and an unreadable file with one store: the newest backup", async () => {
     // Arrange
-    const newest = `\\n {2}the newest backup: ${BACKUPS}-sqlite-2026-12-12T08-00-00Z\\n {2}or start with an empty store`;
+    const newest = `\\n {2}the newest backup: ${BACKUPS}-sqlite-2026-12-12T08-00-00Z\\n {2}move any dalbo-db.sqlite-wal and -shm aside before one of its is put back: SQLite would write them over it\\n {2}or start with an empty store`;
 
     // Act, Assert
     expect(await said(oneSqlite("absent"), THERE)).toMatch(new RegExp(newest, "u"));

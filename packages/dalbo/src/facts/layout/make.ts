@@ -20,6 +20,7 @@ import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
+import { timeOf } from "./backup.ts";
 
 /** What making, or bringing up, a store is given: SQLite's, in whichever folder, and which processes run. */
 export interface Making extends Pick<FactsTimed, "running"> {
@@ -60,6 +61,26 @@ export const writeConfig = async (folder: StoreFolder, config: StoreConfig): Pro
   await rename(`${file}.new`, file);
 };
 
+/**
+ * What a lost SQLite file left beside it, set aside by a name that says when, never deleted: SQLite
+ * writes a `-wal` it finds over whatever file has the name, so the new one would silently be the old
+ * one again, and `integrity_check` say `ok` (tried, slice-033d2; sqlite.org/howtocorrupt.html, 1.4).
+ */
+const leftAside = async (folder: StoreFolder): Promise<void> => {
+  const now = timeOf(Date.now());
+  const aside = async (left: FilePath) => {
+    if (existsSync(left)) await rename(left, `${left}-aside-${now}`);
+  };
+  await aside(filePathSchema.parse(join(folder, `${STORE_FILES.sqlite}-wal`)));
+  await aside(filePathSchema.parse(join(folder, `${STORE_FILES.sqlite}-shm`)));
+};
+
+/** SQLite's file, built whole in `at`, put in its place in `folder`. */
+const sqlitePlaced = async (at: StoreFolder, folder: StoreFolder): Promise<void> => {
+  await leftAside(folder);
+  await rename(join(at, STORE_FILES.sqlite), join(folder, STORE_FILES.sqlite));
+};
+
 /** A lost SQLite file being filled, and how it's put in its place once it's closed. */
 export interface Filling {
   readonly store: JudgedStore;
@@ -69,7 +90,7 @@ export interface Filling {
 /**
  * A lost SQLite file filled in a folder of its own, `dalbo-store-filling/` (implementation, choice
  * 9): one a stopped copy left is deleted first, and a store made there. Once it's filled and closed,
- * `done` renames it into place, so one stopped partway is still missing, never a part-filled store.
+ * `done` renames it into place, what the lost one left beside it set aside, so one stopped partway is still missing, never a part-filled store.
  */
 export const fillingSqlite = async (
   folder: StoreFolder,
@@ -82,7 +103,7 @@ export const fillingSqlite = async (
   return {
     store: madeStoreOf(at, null),
     done: async () => {
-      await rename(join(at, STORE_FILES.sqlite), join(folder, STORE_FILES.sqlite));
+      await sqlitePlaced(at, folder);
       await rm(at, { recursive: true, force: true });
     },
   };
@@ -157,9 +178,9 @@ export const importingInto = async (
   return {
     store: madeStoreOf(at, json === null ? null : jsonBuiltAt(built, json.version)),
     done: async () => {
-      for (const name of [STORE_FILES.sqlite, STORE_FILES.evolu]) {
-        if (existsSync(join(at, name))) await rename(join(at, name), join(folder, name));
-      }
+      if (existsSync(join(at, STORE_FILES.sqlite))) await sqlitePlaced(at, folder);
+      if (existsSync(join(at, STORE_FILES.evolu)))
+        await rename(join(at, STORE_FILES.evolu), join(folder, STORE_FILES.evolu));
       if (json !== null) {
         const [from, to] = [jsonFilesAt(built).store, jsonFilesAt(json.root).store];
         await moved(filePathSchema.parse(from), filePathSchema.parse(to));

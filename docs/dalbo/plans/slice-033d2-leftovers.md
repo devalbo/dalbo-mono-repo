@@ -132,6 +132,22 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 
 ## What went differently from the plan, and why
 
+- **Two pieces of `store-evolu` weren't in the plan,** `drivenIn` and `untilStopped`: a platform tells of its end only once, so what's asked after it has to be told too.
+- **`SecretCutShort` is `SecretCutShortError`:** the lint holds that an error's name ends so.
+- **The `mv` for an author's database takes its `-wal` and `-shm` too.** With a `-wal` beside it, Evolu's driver says error 14 of a spoilt file, and not 26.
+- **`facts copy`'s code is in a folder of its own,** `commands/copying/`, split so that it can say what each store has; `facts copy` does what it did.
+- **A finding, mended here: a refilled SQLite file could silently become the old one again.** The advice moved the spoilt file and left its `-wal`, and SQLite writes a `-wal` it finds over whatever file has the name. Tried on throwaway files: 2,000 new rows were gone, the old 2 back, and `integrity_check` said `ok`. `facts copy` and `facts import` now set aside one that's left, never deleting it, before the new file takes its place; and the words that name a backup say to do the same.
+- **In `storeFault.contract.ts` one group of a pattern is `(?:…)`,** which matches the same: the lint counts a group with no name.
+- **`trouble.contract.ts` takes `sqliteNumberSchema` and `storeProblemSchema` from `dalbo-store-interface`,** where slice-062a put them, and the slice's own copy spells them out.
+- **Tests that hold something else now:** "goes on throwing what's none of these", of `facts copy`, was for the bare error that Design 2 ends; it's "says a store that won't take them, as a write is, and not as a bare error".
+
+### What it rests on, that the plan hadn't
+
+| What                                                             | Where it says so                                                                                              |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| An Evolu database is a file `<name>.db` in the working directory | Evolu's driver: "It stores a database in the file `<name>.db`, relative to the working directory at the open" |
+| A `-wal` left beside another file is written over it             | sqlite.org/howtocorrupt.html, 1.4, and tried as above                                                         |
+
 ## Closeout
 
 ## Retro

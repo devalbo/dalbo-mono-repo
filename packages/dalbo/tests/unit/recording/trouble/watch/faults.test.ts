@@ -26,6 +26,8 @@ const UNREADABLE = new StoreUnreadable(
 const FAULT: NonNullable<Refused["error"]["fault"]> = {
   stores: ["jsonl-fs"],
   problem: { is: "differ", facts: 1 },
+  where: null,
+  writing: null,
 };
 const faultOver = (row: RowAt | undefined): Refused => ({
   success: false,
@@ -97,6 +99,8 @@ describe("a store that can't be read (slice-033d)", () => {
           code: "STORE_UNREADABLE",
           stores: ["jsonl-fs"],
           problem: { is: "log-line", log: "store/days/d.log.jsonl", line: 3 },
+          where: { is: "file", file: "store/days/d.log.jsonl" },
+          writing: null,
           row: null,
         },
       ],
