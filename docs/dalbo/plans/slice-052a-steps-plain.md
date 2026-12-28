@@ -70,13 +70,14 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 | 1, the steps                                             | `45f17faf` | cl-rp1, its builder | the `sliks`, `pages` and `secrets-scan` scenarios run partway: 8 of 365 failed, by a count quickpickle had made a number already; put right |
 | 2, the other tests, and the lists                        | `1501fec5` | cl-rp1              | `pnpm check` passed, whole, exit 0: 847 scenarios, 295 integration tests                                                                    |
 | ten changed steps, their words spoiled in a scratch copy | `1501fec5` | cl-rp1              | 11 scenarios, each with one word changed, on the paired stores: all 11 failed                                                               |
-| three types more                                         | `238ec87f` | cl-rp1              | the static checks, 113 scenarios and 4 tests that they reach passed; `pnpm check` is in the hand-off                                        |
+| three types more                                         | `238ec87f` | cl-rp1              | the static checks, 113 scenarios and 4 tests that they reach passed; its whole check is the next row                                        |
+| the whole of it                                          | `a16fbe72` | cl-rp1              | `pnpm check` passed, whole, exit 0: 847 scenarios, 2,357 skipped; 295 integration tests; dalbo's 2,553 unit tests                           |
 
 ## What went differently from the plan, and why
 
 - **31 files and 323 types, for 32 and 327:** one had been cleaned by the time the build began.
 - **A step's words are read by one function,** `reading`, in the new `steps/reading.ts`: `reading(wordsOf([sliceIdSchema, agentSchema]), async (world, slice, agent) => …)`. It gives each word to its schema before the step does anything. The words several folders take are there too: a message, how many, a fact's type, a text under a step.
-- **Reading them found one that wasn't what the step said:** quickpickle gives a pattern's `(\d+)` as a number where it stands alone, and four steps had it as a `string`. `manySchema` takes either.
+- **Reading them found one that wasn't what the step said:** quickpickle gives a pattern's `(\d+)` as a number where it stands alone, and five steps had it as a `string`. `manySchema` takes either.
 - **What's new, moved or split,** since a file or its imports would have passed a limit:
   - `steps/standInGit.ts` is in `steps/secretsScan/`, the one folder that uses it, as `steps/` was at its twelve;
   - the scan's steps are in three: the files put in place, the links, and the rest;
