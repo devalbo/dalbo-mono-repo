@@ -8,6 +8,7 @@ import {
   type RunningRelay,
   STORE_FILES,
 } from "dalbo-facts";
+import type { z } from "zod";
 import { drivenIn } from "./drivenIn.ts";
 import "./evoluNode.ts";
 
@@ -17,7 +18,10 @@ import "./evoluNode.ts";
  * in it are encrypted with the group's key. Evolu's relay takes no host, so it listens on every
  * interface: the machine's firewall decides who else can reach it. The `address` says which port.
  */
-export const startRelay = async (folder: RelayFolder, port: number): Promise<RunningRelay> => {
+export const startRelay = async (
+  folder: RelayFolder,
+  port: z.input<typeof relayPortSchema>,
+): Promise<RunningRelay> => {
   await mkdir(folder, { recursive: true });
   const deps = createRelayDeps();
   const run = createRun({ ...deps, createSqliteDriver: drivenIn(folder, deps.createSqliteDriver) });

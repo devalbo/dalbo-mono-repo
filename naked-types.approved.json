@@ -87,8 +87,6 @@
     "packages/dalbo/tests/stress/running/heldNow.ts": 1,
     "packages/dalbo/tests/stress/running/relayed.ts": 3,
     "packages/dalbo/tests/stress/steps/killedSteps.ts": 3,
-    "packages/store-evolu/src/node/evoluRelay.ts": 1,
-    "packages/store-evolu/src/node/madeWhole.ts": 3,
     "packages/store-json/shared-test/memoryFileOps.ts": 14,
     "packages/store-json/src/fileOps.ts": 1,
     "packages/store-json/src/journal.ts": 3,

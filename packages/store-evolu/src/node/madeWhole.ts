@@ -22,7 +22,7 @@ export const MAKING = "making-";
  * The author and the process a making folder is named for, read from its end, so an author's `-`
  * never misleads it: `making-<author>-<pid>-<unique>`, `<unique>` letters and digits alone.
  */
-const madeBy = (name: string) => {
+const madeBy = (name: FilePath) => {
   const [, author, pid] = /^making-(.+)-([1-9]\d*)-[a-z0-9]+$/u.exec(name) ?? [];
   return pid === undefined ? null : { author, pid: pidSchema.parse(Number(pid)) };
 };
@@ -30,7 +30,7 @@ const madeBy = (name: string) => {
 /** This author's making folders whose process is gone, removed: killed before it could, it left them. */
 const clearLeft = async (folder: EvoluFolder, author: Agent, running: Running): Promise<void> => {
   for (const name of await readdir(folder)) {
-    const by = madeBy(name);
+    const by = madeBy(filePathSchema.parse(name));
     if (by?.author === author && !(await running(by.pid))) {
       await rm(join(folder, name), { recursive: true, force: true, maxRetries: 3 });
     }
@@ -44,15 +44,15 @@ const isThere = (file: FilePath): Promise<boolean> =>
   );
 
 /** `made` given the name `as`, unless another command's is there by then: theirs is the one. */
-export const linkedAs = async (made: string, as: string): Promise<void> => {
-  await link(made, as).catch((error: unknown) => {
-    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
+export const linkedAs = async (made: FilePath, as: FilePath): Promise<void> => {
+  await link(made, as).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "EEXIST") throw error;
   });
 };
 
 /** A secret of its own, readable by this user alone, written whole in `making`, then linked to `file`. */
 const secretMade = async (making: FilePath, file: FilePath): Promise<void> => {
-  const made = join(making, basename(file));
+  const made = filePathSchema.parse(join(making, basename(file)));
   await writeFile(made, randomBytes(32).toString("base64url"), { mode: 0o600, flag: "wx" });
   await linkedAs(made, file);
 };
@@ -79,7 +79,8 @@ const databaseMade = async (
     }
   }
   for (const name of (await readdir(making)).filter((each) => each.endsWith(".db"))) {
-    await linkedAs(join(making, name), join(folder, name));
+    const made = filePathSchema.parse(join(making, name));
+    await linkedAs(made, filePathSchema.parse(join(folder, name)));
   }
 };
 
