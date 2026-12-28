@@ -28,10 +28,10 @@ dalbo: trouble: evolu can't be read: SQLite error 26: it isn't a SQLite database
 
 ## Done when
 
-- [ ] **A trouble report also says which file it was,** whether the row was saved in each store, and how long the command was allowed.
-- [ ] **One author's spoilt file doesn't shut down another author's healthy store,** and nobody is told to move aside the folder that holds everyone's secrets.
-- [ ] **If a new author's Evolu folder can't be made, the error names the store.**
-- [ ] **The eight tests already written are in,** and they catch the seven faults they were written for.
+- [x] **A trouble report also says which file it was,** whether the row was saved in each store, and how long the command was allowed.
+- [x] **One author's spoilt file doesn't shut down another author's healthy store,** and nobody is told to move aside the folder that holds everyone's secrets.
+- [x] **If a new author's Evolu folder can't be made, the error names the store.**
+- [x] **The eight tests already written are in,** and they catch the seven faults they were written for.
 
 **What isn't part of it:** which dalbo may use the store, and moving this code: slice-062's.
 
@@ -129,8 +129,12 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step             | Commit                   | Verified by                                                                               | Came back                                                                                  |
+| ---------------- | ------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1. the platforms | `806acfb0d`              | cl-rv1, building: a fault for each of cl-vk7/747's seven, and four more                   | two got past; mended at `5b2328b20`                                                        |
+| 2. the refusals  | `3873034f1`              | cl-rv1: each secret, the folder and a new author's, in the real command                   | right                                                                                      |
+| 3. the report    | `414e331bd`, `7ee7f2ada` | cl-rv1: sixteen faults; Design 2's table, `facts copy` and an import, in the real command | two got past, and two wrong sayings found; mended at `ee0e8ee3e`, `2c0917dda`, `5b2328b20` |
+| the whole        | `5b2328b20`              | `pnpm check`, whole                                                                       | passed                                                                                     |
 
 ## What went differently from the plan, and why
 
@@ -143,6 +147,7 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 - **Found by trying Design 2's table in the real command, and mended here: a row could be said not written when two stores had it.** Where SQLite failed at a step between the others' writes and its COMMIT, as its savepoint is let go, dalbo said "they weren't written: run it again". It says now which stores have it, as at the COMMIT itself. It was so before this slice.
 - **`facts copy` said "sqlite didn't take them" twice** where SQLite's COMMIT failed. It says it once.
 - **Of cl-vk7/747's faults, planted again, two got past.** "A close that waits for its sync after a stop" is held now by a store whose relay is never reached: where the relay is known to be gone, a close never waited. "An open that a stop doesn't end" changed nothing any more, since what's around the open (`openedAs`) ends it, and the working folder is changed for one call alone (`drivenIn`): that second race is taken out, and a test holds that the open itself is refused.
+- **Tests whose names went, each with what holds it now:** "stops no store opened after it" is "opens after it, and is read"; "ends the calls of a store that was open beside it" is six cases of "answers as if nothing had happened", with a second reader's and a stopped store's own; "is one platform for the whole process" is "is one platform for all the stores of an author's database, and another for any other's"; "ends every open database's calls" is "ends the calls of every open store of its database", with "isn't told to another database's store"; "refuses a read, and facts copy, naming the file" is a case for each fault; two more say what they hold in other words. None went without one.
 - **The tries of the Validation list were made with the real command on throwaway trios,** a fault put in by a module loaded before dalbo. One row of Design 2's table wasn't reached so, the JSON store's own undo failing with nothing else: the unit tests hold it. A full disk was `ENOSPC` thrown as the secret is written, and not a limit on a file's size.
 - **Of slice-033d's sixteen trial reports the last six are read,** as an older dalbo's. The first ten were made before its contract was settled, and weren't to be.
 - **In `storeFault.contract.ts` one group of a pattern is `(?:…)`,** which matches the same: the lint counts a group with no name.
@@ -170,4 +175,5 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 - **2026-12-28, the third version:** cl-rv1/929's one and cl-rp1/848's four; the second is `reviews/design/plan-second.md`.
 - **2026-12-28, the fourth version:** all four readers' yes; cl-vk7/760's line and cl-ops1/1189's #3 and #4.
 - **2026-12-28:** approved by devalbo, "yes", with its two contracts. Handed to cl-ops1's queue.
-- **Next:** its build, from slice-062a's head.
+- **2026-12-28:** built by cl-rv1, from slice-062a's head, `main` merged in at `aad5fc588`. Handed over to cl-vk7 to read, plant and set the trial with two readers.
+- **Next:** cl-vk7's review.
