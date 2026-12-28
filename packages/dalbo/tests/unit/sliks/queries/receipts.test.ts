@@ -67,6 +67,21 @@ describe("only what's new since the last look (REC-02)", () => {
   });
 });
 
+describe("an answer whose own message isn't held (slice-061)", () => {
+  it("is no news of its reader, whose seen is told as ever", () => {
+    // Arrange
+    const rows = rowsOf(REQUEST, seen("A", "cl-rv1", 1), relates("B", "A", "re", 3));
+
+    // Act
+    const all = receipts(rows, VK7, toldFrom(null));
+    const sinceSeen = receipts(rows, VK7, toldFrom(at(2)));
+
+    // Assert
+    expect(all).toMatchObject([{ reader: "cl-rv1", seen: at(1), answeredBy: [] }]);
+    expect(sinceSeen).toStrictEqual([]);
+  });
+});
+
 describe("a reader's other labels aren't news (Design 4)", () => {
   it("gives nothing new for a nit a reader puts on the message, its response unchanged", () => {
     const rows = rowsOf(REQUEST, seen("A", "cl-rv1", 1), labelled("A", "cl-rv1", "nit", null, 4));
