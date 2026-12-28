@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { keptRun } from "#tests/unit/sliks/keptRun.ts";
 import { CHANGED_LOOKS } from "../../../../src/cli/sliceCli.ts";
-import { KINDS, agentSchema } from "dalbo-facts";
-import { POLL_LOOKS } from "../../../../src/poll/pollWords.ts";
+import { POLL_LOOKS as pollLooks } from "../../../../src/poll/pollWords.ts";
 import { RECEIPTS_LOOKS } from "../../../../src/sliks/reads/receiptsCli.ts";
-import { rawRowOf } from "dalbo-facts/shared-test";
 
 /**
  * A look kept with a value withheld (slice-012d, Design 6; slice-012a, A1): a `--relay` is kept as
@@ -14,27 +13,15 @@ import { rawRowOf } from "dalbo-facts/shared-test";
 
 const WITHHELD = '"<withheld: a relay address>"';
 
-/** A kept run of `name`, typed as `typed`, by cl-vk7. */
-const ran = (name: string, typed: string) => ({
-  author: agentSchema.parse("cl-vk7"),
-  ran: KINDS.commandRan.parse(
-    rawRowOf("commandRan", {
-      commandName: name,
-      commandTyped: typed,
-      commandOutcome: "done",
-      startedAt: "2026-12-21T00:00:00.000Z",
-    }),
-  ),
-});
-
 describe("a look kept with its relay withheld", () => {
   it.each([
-    ["poll", `dalbo poll cl-vk7 --relay ${WITHHELD}`, POLL_LOOKS],
-    ["poll", `dalbo poll --relay=${WITHHELD} --self`, POLL_LOOKS],
+    ["poll", `dalbo poll cl-vk7 --relay ${WITHHELD}`, pollLooks],
+    ["poll", `dalbo poll --relay=${WITHHELD} --self`, pollLooks],
     ["sliks receipts", `dalbo sliks receipts --self --relay ${WITHHELD}`, RECEIPTS_LOOKS],
     ["slices", `dalbo slices --changed --self --relay ${WITHHELD}`, CHANGED_LOOKS],
   ])("%s: %s, still a look", (name, typed, looks) => {
-    expect(looks(ran(name, typed))).toBe("cl-vk7");
+    // Act, Assert
+    expect(looks(keptRun("cl-vk7", name, typed))).toBe("cl-vk7");
   });
 
   it.each([
@@ -42,6 +29,7 @@ describe("a look kept with its relay withheld", () => {
     ["a withheld word after --check", 'dalbo poll cl-vk7 --check "<withheld>"'],
     ["a relay with no value, last", "dalbo poll cl-vk7 --relay"],
   ])("%s: no look", (_, typed) => {
-    expect(POLL_LOOKS(ran("poll", typed))).toBeNull();
+    // Act, Assert
+    expect(pollLooks(keptRun("cl-vk7", "poll", typed))).toBeNull();
   });
 });

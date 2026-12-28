@@ -1,5 +1,6 @@
 import { shownWords } from "dalbo-brands";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { z } from "zod";
 import { envValueSchema } from "../../../../src/adapters/ports.ts";
 import {
   hookDecision,
@@ -19,16 +20,16 @@ const SESSION = { clanker: VK7, author: VK7 };
 const IDLE = "--self is cl-vk7, from DALBO_CLANKER\nnothing new for cl-vk7 since cl-rv1/1\n";
 
 /** A `poll` that gives `code` and `stdout`, keeping the words it was run with. */
-const pollGiving = (code: number | null, stdout = IDLE) => {
-  const ran: (readonly string[])[] = [];
-  const poll = (words: readonly string[]): Promise<PollRan> => {
-    ran.push(words);
-    return Promise.resolve({ code, stdout: shownWords(stdout) });
-  };
-  return { ran, poll };
+const pollSaying = (stdout: Parameters<typeof shownWords>[0], code: PollRan["code"]) => {
+  const poll = vi.fn<Parameters<typeof hookDecision>[2]>(() =>
+    Promise.resolve({ code, stdout: shownWords(stdout) }),
+  );
+  return { ran: () => poll.mock.calls.flat(), poll };
 };
+const pollGiving = (code: PollRan["code"]) => pollSaying(IDLE, code);
 
-const prompt = (typed: string) => hookInputSchema.parse({ prompt: typed, session_id: "s" });
+const prompt = (typed: z.input<typeof hookInputSchema>["prompt"]) =>
+  hookInputSchema.parse({ prompt: typed, session_id: "s" });
 
 const FIRED = "poll hook fired: nothing to do, answered without the model";
 
@@ -42,33 +43,47 @@ describe("the poll hook at poll's 0 (POLL-08)", () => {
   it.each(["/dalbo poll --self", "  /dalbo  poll --self \n"])(
     "%j: blocked with the hook's line, then poll's, poll run as --self --exit-code --check",
     async (typed) => {
+      // Arrange
       const { ran, poll } = pollGiving(0);
+
+      // Act, Assert
       expect(await hookDecision(prompt(typed), SESSION, poll)).toEqual(BLOCK);
-      expect(ran).toEqual([["poll", "--self", "--exit-code", "--check"]]);
+      expect(ran()).toEqual([["poll", "--self", "--exit-code", "--check"]]);
     },
   );
 
   it("by name: poll run by name, its lines as they are, nothing dropped (HOOK-06)", async () => {
-    const { ran, poll } = pollGiving(0, "nothing new for cl-vk7 since cl-rv1/1\n");
+    // Arrange
+    const { ran, poll } = pollSaying("nothing new for cl-vk7 since cl-rv1/1\n", 0);
+
+    // Act, Assert
     expect(await hookDecision(prompt("/dalbo poll cl-vk7"), SESSION, poll)).toEqual({
       ...BLOCK,
       reason: `${FIRED}\nnothing new for cl-vk7 since cl-rv1/1`,
     });
-    expect(ran).toEqual([["poll", "cl-vk7", "--exit-code", "--check"]]);
+    expect(ran()).toEqual([["poll", "cl-vk7", "--exit-code", "--check"]]);
     expect(hookPoll("cl-vk7")).toEqual(["poll", "cl-vk7", "--exit-code", "--check"]);
   });
+});
 
+describe("the poll hook by poll's old name (POLL-08)", () => {
   it("ping by name: run by name, then that it's poll's old name", async () => {
-    const { ran, poll } = pollGiving(0, "nothing new for cl-vk7 since cl-rv1/1\n");
+    // Arrange
+    const { ran, poll } = pollSaying("nothing new for cl-vk7 since cl-rv1/1\n", 0);
+
+    // Act, Assert
     expect(await hookDecision(prompt("/dalbo ping cl-vk7"), SESSION, poll)).toEqual({
       ...BLOCK,
       reason: `${FIRED}\nnothing new for cl-vk7 since cl-rv1/1\nping is poll's old name, being retired`,
     });
-    expect(ran).toEqual([["poll", "cl-vk7", "--exit-code", "--check"]]);
+    expect(ran()).toEqual([["poll", "cl-vk7", "--exit-code", "--check"]]);
   });
 
   it("typed as ping: its line, then that it's poll's old name", async () => {
+    // Arrange
     const { poll } = pollGiving(0);
+
+    // Act, Assert
     expect(await hookDecision(prompt("/dalbo ping --self"), SESSION, poll)).toEqual({
       ...BLOCK,
       reason: `${BLOCK.reason}\nping is poll's old name, being retired`,
@@ -83,7 +98,10 @@ describe("the poll hook lets the prompt through (POLL-08)", () => {
     [70, "poll hook fired: poll was refused, passed to cl-vk7"],
     [null, "poll hook fired: poll didn't end in time, passed to cl-vk7"],
   ])("poll's %s: the hook's line alone, no decision (answer 80)", async (code, line) => {
+    // Arrange
     const { poll } = pollGiving(code);
+
+    // Act, Assert
     expect(await hookDecision(prompt("/dalbo poll --self"), SESSION, poll)).toEqual({
       systemMessage: line,
     });
@@ -98,29 +116,43 @@ describe("the poll hook lets the prompt through (POLL-08)", () => {
     "please poll",
     "",
   ])("%j: not the session's own poll, silent, poll never run", async (typed) => {
+    // Arrange
     const { ran, poll } = pollGiving(0);
-    expect(await hookDecision(prompt(typed), SESSION, poll)).toBe(null);
-    expect(ran).toEqual([]);
-  });
 
+    // Act, Assert
+    expect(await hookDecision(prompt(typed), SESSION, poll)).toBeNull();
+    expect(ran()).toEqual([]);
+  });
+});
+
+describe("the poll hook with no agent or author (POLL-08)", () => {
   it("no DALBO_CLANKER: silent, poll never run", async () => {
+    // Arrange
     const { ran, poll } = pollGiving(0);
     const session = { clanker: null, author: VK7 };
-    expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toBe(null);
-    expect(ran).toEqual([]);
+
+    // Act, Assert
+    expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toBeNull();
+    expect(ran()).toEqual([]);
   });
 
   it("no DALBO_AUTHOR (POLL-08c, answer 30): poll never run, and the line says why", async () => {
+    // Arrange
     const { ran, poll } = pollGiving(0);
     const session = { clanker: VK7, author: null };
+
+    // Act, Assert
     expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toEqual({
       systemMessage: "poll hook fired: DALBO_AUTHOR is unset, passed to cl-vk7",
     });
-    expect(ran).toEqual([]);
+    expect(ran()).toEqual([]);
   });
 
   it("another prompt with no DALBO_AUTHOR: silent", async () => {
+    // Arrange
     const session = { clanker: VK7, author: null };
-    expect(await hookDecision(prompt("please poll"), session, pollGiving(0).poll)).toBe(null);
+
+    // Act, Assert
+    expect(await hookDecision(prompt("please poll"), session, pollGiving(0).poll)).toBeNull();
   });
 });

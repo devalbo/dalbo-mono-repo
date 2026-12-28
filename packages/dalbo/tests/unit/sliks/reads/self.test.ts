@@ -9,7 +9,10 @@ import { tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 describe("--self naming another than the author (answer 27)", () => {
   it.each(["owed", "receipts"])("sliks %s: said first, then refused", async (word) => {
+    // Arrange
     const fake = await txWorld("sqlite", "cl-rv1");
+
+    // Act, Assert
     expect(await cli(fake, "sliks", word, "--self")).toEqual({
       code: 2,
       printed: [
@@ -20,17 +23,29 @@ describe("--self naming another than the author (answer 27)", () => {
   });
 
   it("a refused receipts moves no since: the news is there after", async () => {
+    // Arrange
     const fake = await txWorld("sqlite", "cl-rv1");
     await tx(fake, "hi", "--to", "cl-vk7", "--author", "cl-rv1");
+
+    // Act
     await cli(fake, "sliks", "rx", "cl-vk7");
     await cli(fake, "sliks", "receipts", "--self");
+
+    // Arrange
     const later = { ...fake, ctx: { ...fake.ctx, now: () => 1000 } };
+
+    // Act
     const ran = await cli(later, "sliks", "receipts", "cl-rv1", "--author", "cl-rv1");
+
+    // Assert
     expect(ran.printed[0]).toMatch(/^ {2}cl-vk7 saw your 1/u);
   });
 
   it.each(["owed", "receipts"])("sliks %s: another's name is its view", async (word) => {
+    // Arrange
     const fake = await txWorld("sqlite", "cl-vk7");
+
+    // Act, Assert
     expect((await cli(fake, "sliks", word, "cl-rv1")).code).toBe(0);
   });
 });

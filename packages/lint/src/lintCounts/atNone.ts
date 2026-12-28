@@ -7,7 +7,7 @@ import { rulesNamed } from "./rulesNamed.ts";
 export const AT_NONE = rulesNamed({
   eslint: `
     default-param-last func-name-matching func-style id-denylist id-match logical-assignment-operators
-    no-extra-label no-implicit-coercion no-label-var no-labels no-multi-assign no-new-func no-return-assign
+    no-extra-label no-implicit-coercion no-label-var no-labels no-multi-assign no-multi-str no-new-func no-return-assign
     no-script-url no-unreachable-loop no-useless-call object-shorthand operator-assignment prefer-arrow-callback
     prefer-const prefer-exponentiation-operator prefer-numeric-literals prefer-object-has-own
     prefer-object-spread prefer-regex-literals prefer-rest-params prefer-spread prefer-template yoda`,
@@ -44,7 +44,7 @@ export const AT_NONE = rulesNamed({
     no-restricted-vi-methods no-test-prefixes no-test-return-statement no-unneeded-async-expect-function
     prefer-called-exactly-once-with prefer-called-times prefer-each prefer-equality-matcher
     prefer-expect-type-of prefer-import-in-mock prefer-importing-vitest-globals prefer-mock-promise-shorthand
-    prefer-mock-return-shorthand prefer-snapshot-hint prefer-spy-on prefer-to-be-object
+    prefer-mock-return-shorthand prefer-snapshot-hint prefer-spy-on prefer-to-be prefer-to-be-object
     prefer-to-have-been-called-times prefer-todo require-awaited-expect-poll
     require-local-test-context-for-concurrent-snapshots valid-describe-callback valid-expect-in-promise
     warn-todo`,
