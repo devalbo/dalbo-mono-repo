@@ -141,6 +141,7 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 - **In `storeFault.contract.ts` one group of a pattern is `(?:…)`,** which matches the same: the lint counts a group with no name.
 - **`trouble.contract.ts` takes `sqliteNumberSchema` and `storeProblemSchema` from `dalbo-store-interface`,** where slice-062a put them, and the slice's own copy spells them out.
 - **Tests that hold something else now:** "goes on throwing what's none of these", of `facts copy`, was for the bare error that Design 2 ends; it's "says a store that won't take them, as a write is, and not as a bare error".
+- **HELD-01 and HELD-02 could pass with no wait at all,** where dalbo was slower to start than the two seconds the lock was held for. The two seconds now begin once it's seen to wait: a write by its look at who has the lock, as cl-ops1's mend of TROUBLE-04 has it, and a read, whose wait is inside SQLite, by its asking for the file, right before it opens it. The step they had is gone, as nothing else used it. Their titles, and what they expect, are as they were.
 
 ### What it rests on, that the plan hadn't
 

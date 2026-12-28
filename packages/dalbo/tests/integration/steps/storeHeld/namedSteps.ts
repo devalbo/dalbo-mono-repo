@@ -1,7 +1,7 @@
 import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Agent, FilePath } from "dalbo-facts";
+import { type Agent, type FilePath, STORE_FILES } from "dalbo-facts";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
@@ -20,10 +20,16 @@ interface Stopped {
   readonly vars: ShownWords;
 }
 
-/** A command stopped as its note of the lock is `written`, till it's let go on; or there for ever, waiting for nothing. Or not stopped, and said to be waiting once it has `looked` at who has the lock. */
-export const stoppedBy = (world: Scenario, when: "written" | "never" | "looked"): Stopped => {
+type StoppedWhen = "written" | "never" | "looked" | "opened";
+
+/** The file it's told by: SQLite's own as it's opened, and else the note of who has the lock. */
+const toldBy = (when: StoppedWhen) =>
+  when === "opened" ? STORE_FILES.sqlite : shownWords(".holder.json");
+
+/** A command stopped as its note of the lock is `written`, till it's let go on; or there for ever, waiting for nothing. Or not stopped, and said to be waiting once it has `looked` at who has the lock, or `opened` SQLite's file. */
+export const stoppedBy = (world: Scenario, when: StoppedWhen): Stopped => {
   const [at, go] = [world.path("note-left"), world.path("goes-on")];
-  const on = `NODE_OPTIONS=--import=${HOLD} TEST_PAUSED_ON=.holder.json TEST_PAUSED_WHEN=${when}`;
+  const on = `NODE_OPTIONS=--import=${HOLD} TEST_PAUSED_ON=${toldBy(when)} TEST_PAUSED_WHEN=${when}`;
   return { at, go, vars: shownWords(`${on} TEST_PAUSED_AT=${at} TEST_PAUSED_GO=${go}`) };
 };
 
@@ -50,11 +56,11 @@ const ranAsAsked = async (world: Scenario, command: ShownWords): Promise<RealRun
   return world.ran;
 };
 
-// Timed from when it began to wait, and not from when it was started: on a slow machine the two are seconds apart.
+// Timed from when it began to wait, and not from when it was started: on a slow machine the two are seconds apart. A read waits inside SQLite, from when it opens the file.
 When(
-  /^I run "(?<command>.*)" and the other dalbo lets go 2 s after it began to wait$/u,
-  async (world: Scenario, command: ShownWords) => {
-    const { at, vars } = stoppedBy(world, "looked");
+  /^I run "(?<command>.*)" and the other dalbo lets go 2 s after it (?<did>began to wait|opened SQLite's file)$/u,
+  async (world: Scenario, command: ShownWords, did: ShownWords) => {
+    const { at, vars } = stoppedBy(world, did === "began to wait" ? "looked" : "opened");
     const running = ranAsAsked(world, shownWords(`${vars} ${command}`));
     await expect(thereBeforeEnd(at, running), "it waited before it ended").resolves.toBe(true);
     await letGoLater(world);
