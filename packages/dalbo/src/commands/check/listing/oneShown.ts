@@ -3,10 +3,9 @@ import type { DurationMs } from "dalbo-facts";
 import type { RunListed } from "#src/commands/check/dalboCheck.contract.ts";
 import { type Column, tableOf } from "#src/recording/usage/table.ts";
 import type { CheckSeen } from "./checksSeen.ts";
-import { endSaid, tookSaid } from "./howSaid.ts";
-import { minuteOf, unreadableSaid } from "./runsShown.ts";
-import type { RunSeen } from "./runsIn.ts";
-import type { OneRunSeen } from "./runsRead.ts";
+import { endSaid, minuteOf, type RunShownWith, tookSaid } from "./howSaid.ts";
+import { unreadableSaid } from "./runsShown.ts";
+import type { OneRunSeen } from "./runsSeen.ts";
 
 /** `dalbo runs <run>`, printed (slice-003a4, Designs 12 and 13): the run whole, its stages, and each of its checks. */
 
@@ -26,17 +25,18 @@ interface Fact {
   readonly said: Words | null;
 }
 
-const busySaid = ({ loadAtStart, coreCount }: RunSeen["began"]): Words | null =>
+const busySaid = ({ loadAtStart, coreCount }: RunShownWith["began"]): Words | null =>
   loadAtStart === null || coreCount === null
     ? null
     : `${loadAtStart.toFixed(1)} processes for ${String(coreCount)} cores, as it began`;
 
-const leftOutSaid = ({ leftOut }: RunSeen["began"]): Words => {
+const leftOutSaid = ({ listed, began: { leftOut } }: RunShownWith): Words => {
+  if (listed.how.is === "nothing-changed") return "nothing: there was nothing to run";
   if (leftOut === null) return "not known: the program didn't say";
   return leftOut.length === 0 ? "nothing" : leftOut.join(", ");
 };
 
-const factsOf = (run: RunSeen): readonly Fact[] => {
+const factsOf = (run: RunShownWith): readonly Fact[] => {
   const { listed, began } = run;
   return [
     { name: "run", said: listed.run },
@@ -46,7 +46,7 @@ const factsOf = (run: RunSeen): readonly Fact[] => {
     { name: "commit", said: listed.commit },
     { name: "over", said: treeSaid(listed) },
     { name: "cache", said: listed.cache },
-    { name: "left out", said: leftOutSaid(began) },
+    { name: "left out", said: leftOutSaid(run) },
     { name: "began", said: minuteOf(began.at) },
     { name: "ended", said: endSaid(run) },
     { name: "started", said: listed.startedCommand.join(" ") },
@@ -58,7 +58,7 @@ const factsOf = (run: RunSeen): readonly Fact[] => {
 };
 
 const NAMES_WIDE = 10;
-const factsShown = (run: RunSeen): readonly Words[] =>
+const factsShown = (run: RunShownWith): readonly Words[] =>
   factsOf(run).flatMap(({ name, said }) =>
     said === null ? [] : [`${name.padEnd(NAMES_WIDE)}${said}`],
   );

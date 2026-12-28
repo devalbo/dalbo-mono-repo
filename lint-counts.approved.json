@@ -1148,7 +1148,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/vitest-preset",
       "part": "src",
-      "most": 8
+      "most": 6
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1838,7 +1838,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/vitest-preset",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "unicorn/no-nested-ternary",
@@ -2216,7 +2216,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/vitest-preset",
       "part": "tests",
-      "most": 327
+      "most": 324
     },
     {
       "rule": "vitest/prefer-to-contain",

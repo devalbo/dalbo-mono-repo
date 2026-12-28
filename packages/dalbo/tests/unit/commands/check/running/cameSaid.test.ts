@@ -13,6 +13,7 @@ const PASSED = {
   exited: exitedSchema.parse(0),
   how: runShownSchema.parse({ is: "passed", partial: false }),
   leftOut: [],
+  stoodOn: null,
   not: [],
 };
 

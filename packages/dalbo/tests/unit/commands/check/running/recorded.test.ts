@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CheckLogs } from "#src/commands/check/checkLogs.ts";
 import { checkNamedSchema, exitedSchema } from "#src/commands/check/dalboCheck.contract.ts";
 import type { ToldRead } from "#src/commands/check/followed.ts";
-import { recorderOf, type RunEnd } from "#src/commands/check/recorded.ts";
+import { recorderOf, type RunEnd } from "#src/commands/check/running/recorded.ts";
 import {
   begins,
   checkEnded,
@@ -49,7 +49,12 @@ describe("a run that's recorded", () => {
 
     // Assert
     const { runs, checks } = await keptIn(logs);
-    expect(came).toStrictEqual({ how: { is: "passed", partial: false }, leftOut: [], not: [] });
+    expect(came).toStrictEqual({
+      how: { is: "passed", partial: false },
+      leftOut: [],
+      stoodOn: null,
+      not: [],
+    });
     expect(runs).toMatchObject([
       { is: "began", leftOut: [], cache: "none" },
       { is: "stage", stage: "static", how: "began", at: NOW },

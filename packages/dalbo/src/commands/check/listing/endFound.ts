@@ -1,7 +1,8 @@
 import type { MachineName, Timestamp } from "dalbo-facts";
 import type { Processes } from "#src/adapters/ports.ts";
-import type { RunListed } from "#src/commands/check/dalboCheck.contract.ts";
+import type { RunListed, RunLogged } from "#src/commands/check/dalboCheck.contract.ts";
 import { howToldEnded } from "#src/commands/check/howItEnded.ts";
+import { shownBy } from "./standsOn.ts";
 import type { ReportRead } from "./reportRead.ts";
 import { type RunSeen, treeAt } from "./runsIn.ts";
 
@@ -11,6 +12,8 @@ export interface EndPorts {
   readonly machineName: MachineName;
   readonly bootedAt: Timestamp;
   readonly running: Processes["running"];
+  /** The log's, for the run that one with nothing to run stands on. */
+  readonly lines: readonly RunLogged[];
   readonly reportOf: (run: RunListed["run"]) => ReportRead;
 }
 
@@ -19,19 +22,20 @@ export interface EndPorts {
  * still there with its end written is about to add it to the log.
  */
 const byItsReport = async (
-  { bootedAt, running, reportOf }: EndPorts,
+  { bootedAt, running, lines, reportOf }: EndPorts,
   { listed, began }: RunSeen,
 ): Promise<RunListed> => {
   const report = reportOf(listed.run);
   const start = await report.start();
   if (start === null) return listed;
   const isSinceBoot = Date.parse(began.at) >= Date.parse(bootedAt);
-  const isGoing = isSinceBoot && (await running(start.process));
+  const isThere = await running(start.process);
   const end = await report.end();
-  if (end === null) return { ...listed, how: { is: isGoing ? "running" : "never-ended" } };
+  if (end === null)
+    return { ...listed, how: { is: isSinceBoot && isThere ? "running" : "never-ended" } };
   const told = await report.told();
-  const how = howToldEnded(end.exited, told);
-  return { ...listed, how, tree: treeAt(began, end), endRecorded: isGoing };
+  const how = shownBy(howToldEnded(end.exited, told), lines);
+  return { ...listed, how, tree: treeAt(began, end), endRecorded: isSinceBoot && isThere };
 };
 
 /** `run`, with what its report and its process say where the log has no end. One from another computer stays as the log has it: its processes can't be seen from here. */

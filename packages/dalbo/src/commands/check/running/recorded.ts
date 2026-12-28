@@ -1,8 +1,14 @@
 import type { Timestamp } from "dalbo-facts";
-import type { CheckLogs, WhyNot } from "./checkLogs.ts";
-import type { CheckLogged, CheckTold, RunLogged } from "./dalboCheck.contract.ts";
-import type { ToldRead } from "./followed.ts";
-import { howToldEnded } from "./howItEnded.ts";
+import type { CheckLogs, WhyNot } from "#src/commands/check/checkLogs.ts";
+import type {
+  CheckLogged,
+  CheckTold,
+  HowTold,
+  RunLogged,
+} from "#src/commands/check/dalboCheck.contract.ts";
+import type { ToldRead } from "#src/commands/check/followed.ts";
+import { howToldEnded } from "#src/commands/check/howItEnded.ts";
+import { shownBy, stoodOnBy } from "#src/commands/check/listing/standsOn.ts";
 
 /**
  * A run of checks put in the logs as it goes (slice-003a4, Designs 3, 4 and 13): its start once the program has said what it leaves out, each stage and each
@@ -25,6 +31,8 @@ export interface NotRecorded {
 /** How it came out, what it left out where it said, and what of it isn't recorded. */
 export interface RunOver
   extends Pick<LoggedOf<"ended">, "how">, Pick<LoggedOf<"began">, "leftOut"> {
+  /** The first line of the run it stands on, where nothing had changed and the log has one. */
+  readonly stoodOn: ReturnType<typeof stoodOnBy>;
   readonly not: readonly NotRecorded[];
 }
 
@@ -110,6 +118,17 @@ const addEnd = async (
   missed.add("end", why);
 };
 
+/** The log's lines where they're asked for, so a run that had something to run never reads them; none where they can't be read. */
+const linesFor = async (logs: CheckLogs, how: HowTold): Promise<readonly RunLogged[]> => {
+  if (how.is !== "nothing-changed") return [];
+  try {
+    const { lines } = await logs.runs();
+    return lines;
+  } catch {
+    return [];
+  }
+};
+
 export const recorderOf = (logs: CheckLogs, start: RunStart, now: () => Timestamp): RunRecorder => {
   const lines = new Set<ToldRead>();
   const missed = missing();
@@ -127,10 +146,12 @@ export const recorderOf = (logs: CheckLogs, start: RunStart, now: () => Timestam
     },
     ended: async (end) => {
       if (lines.size === 0) await begin();
-      const how = howToldEnded(end.exited, [...lines]);
+      const howTold = howToldEnded(end.exited, [...lines]);
+      const runs = await linesFor(logs, howTold);
+      const how = shownBy(howTold, runs);
       if (!missed.has("start")) await addEnd(recording, { how, ...end });
       const leftOut = beginsIn([...lines][0])?.leavesOut ?? null;
-      return { how, leftOut, not: missed.all() };
+      return { how, leftOut, stoodOn: stoodOnBy(how, runs), not: missed.all() };
     },
   };
 };

@@ -7,7 +7,7 @@ import {
   type RunLogged,
   runLoggedSchema,
 } from "#src/commands/check/dalboCheck.contract.ts";
-import type { RunStart } from "#src/commands/check/recorded.ts";
+import type { RunStart } from "#src/commands/check/running/recorded.ts";
 
 /** What a program of checks tells of a run, and a log's lines (slice-003a4), each a good one but for what a test says of it. */
 
@@ -39,6 +39,10 @@ export const stageEnded = (more: Of<ToldTyped, "stage-ended">): CheckTold =>
   told({ stage: "static", passed: true, failed: [], ...more, is: "stage-ended" });
 export const ended = (passed: Extract<ToldTyped, { readonly is: "ended" }>["passed"]): CheckTold =>
   told({ is: "ended", passed });
+
+const SAME_AS = "98f885d4b260323f08893854870a5897c882fca6";
+/** That nothing has changed since one commit, the same each time. */
+export const unchanged = (): CheckTold => told({ is: "nothing-changed", sameAs: SAME_AS });
 
 type LoggedTyped = z.input<typeof runLoggedSchema>;
 const RUN = "8QmTq0aXb1cD2eF3gH4iJw";
@@ -84,13 +88,24 @@ export const runStage = (more: Of<LoggedTyped, "stage">): RunLogged =>
     is: "stage",
   });
 
+/** A run of the commit that `unchanged` is the same as, which passed before `main` but for what `began` and `ended` say. */
+export const passedOf = (
+  run: z.input<typeof checkLoggedSchema>["run"],
+  began: Of<LoggedTyped, "began">,
+  end: Of<LoggedTyped, "ended">,
+): readonly RunLogged[] => [
+  runBegan({ run, commit: SAME_AS, before: "main", ...began }),
+  runEnded({ run, ...end }),
+];
+
 /** A check's line in the log of results: `lint` in `facts`, run and passed, but for what `result` says. */
 export const checkKept = (
-  { run = RUN }: Partial<Pick<z.input<typeof checkLoggedSchema>, "run">>,
+  ofRun: Partial<Pick<z.input<typeof checkLoggedSchema>, "run">>,
   result: Partial<ResultTyped>,
 ): CheckLogged =>
   checkLoggedSchema.parse({
-    run,
+    run: RUN,
+    ...ofRun,
     at: "2026-12-28T02:17:00.000Z",
     stage: "static",
     result: {

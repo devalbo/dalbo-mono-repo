@@ -17,7 +17,7 @@ import {
   type RunEnd,
   type RunOver,
   type RunStart,
-} from "#src/commands/check/recorded.ts";
+} from "./recorded.ts";
 import type { RunReport } from "./runReport.ts";
 
 /** The checks run and recorded as they go (slice-003a4, Designs 2 to 4). Whatever can't be recorded, they're run, and their exit is the answer. */
@@ -44,7 +44,7 @@ export interface RunPorts {
 }
 
 /** How it ended, and what of it isn't recorded. */
-export interface RunCame extends Pick<RunOver, "leftOut" | "not"> {
+export interface RunCame extends Pick<RunOver, "leftOut" | "stoodOn" | "not"> {
   readonly exited: Exited;
   /** Null where nobody could be told how it went. */
   readonly how: RunOver["how"] | null;
@@ -57,7 +57,7 @@ export const runUnrecorded = async (
   why: NotRecorded["why"],
 ): Promise<RunCame> => {
   const exited = await starts(tool, args, root);
-  return { exited, how: null, leftOut: null, not: [{ part: "start", why }] };
+  return { exited, how: null, leftOut: null, stoodOn: null, not: [{ part: "start", why }] };
 };
 
 /** Whether anything moved. Where git can't say, it's taken to have: nobody saw that it hadn't. */

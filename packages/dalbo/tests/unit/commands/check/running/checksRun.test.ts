@@ -96,6 +96,7 @@ describe("a run of checks", () => {
       exited: 0,
       how: { is: "passed", partial: false },
       leftOut: [],
+      stoodOn: null,
       not: [],
     });
     expect(starts).toHaveBeenCalledExactlyOnceWith(
@@ -132,6 +133,7 @@ describe("a run of checks whose report can't be written", () => {
       exited: 0,
       how: null,
       leftOut: null,
+      stoodOn: null,
       not: [{ part: "start", why: "ENOSPC: no space left" }],
     });
     expect(starts).toHaveBeenCalledExactlyOnceWith("node", ["checks.ts"], ROOT);

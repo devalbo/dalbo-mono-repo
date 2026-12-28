@@ -99,7 +99,13 @@ describe("dalbo check", () => {
     // Assert
     expect(came).toStrictEqual({
       success: true,
-      data: { exited: 0, how: { is: "passed", partial: true }, leftOut: ["types"], not: [] },
+      data: {
+        exited: 0,
+        how: { is: "passed", partial: true },
+        leftOut: ["types"],
+        stoodOn: null,
+        not: [],
+      },
     });
     expect(starts).toHaveBeenCalledExactlyOnceWith(
       "node",
@@ -181,7 +187,7 @@ describe("a run that can't be recorded", () => {
     // Assert
     expect(came).toStrictEqual({
       success: true,
-      data: { exited: 0, how: null, leftOut: null, not: [{ part: "start", why }] },
+      data: { exited: 0, how: null, leftOut: null, stoodOn: null, not: [{ part: "start", why }] },
     });
     expect(starts).toHaveBeenCalledExactlyOnceWith("node", WORDS, "/repo");
     expect(logged).toStrictEqual([]);

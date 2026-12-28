@@ -1,23 +1,15 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Timestamp } from "dalbo-facts";
 import { type Column, tableOf } from "#src/recording/usage/table.ts";
-import { endSaid } from "./howSaid.ts";
-import type { RunSeen } from "./runsIn.ts";
-import type { RunsSeen } from "./runsRead.ts";
+import { endSaid, hashSaid, minuteOf, type RunShownWith } from "./howSaid.ts";
+import type { RunsSeen } from "./runsSeen.ts";
 
 /** `dalbo runs`, printed (slice-003a4, Design 12): a line a run, newest first. */
 
-/** A moment as a list has it: its month, day and minute, by UTC. */
-export const minuteOf = (at: Timestamp): ShownWords =>
-  shownWords(at.slice("2026-".length, "2026-12-28T02:14".length).replace("T", " "));
-
-const HASH_SHOWN = 8;
-
-const COLUMNS: readonly Column<RunSeen>[] = [
+const COLUMNS: readonly Column<RunShownWith>[] = [
   { head: "RUN", cell: ({ listed }) => listed.run, flush: "left" },
   { head: "WHO", cell: ({ listed }) => listed.who, flush: "left" },
   { head: "BEFORE", cell: ({ listed }) => listed.before ?? "-", flush: "left" },
-  { head: "COMMIT", cell: ({ listed }) => listed.commit.slice(0, HASH_SHOWN), flush: "left" },
+  { head: "COMMIT", cell: ({ listed }) => hashSaid(listed.commit), flush: "left" },
   { head: "BEGAN", cell: ({ began }) => minuteOf(began.at), flush: "left" },
   { head: "HOW IT ENDED", cell: endSaid, flush: "left" },
 ];

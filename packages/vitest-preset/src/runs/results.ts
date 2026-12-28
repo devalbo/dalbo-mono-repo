@@ -55,9 +55,9 @@ export interface CheckEnded {
 
 /** What's known of a stage's run beside its report. */
 export interface RunSeen {
-  /** When it was told to stop; null where nobody told it. */
+  /** The moment it was told to stop. */
   readonly stoppedAt: Millis | null;
-  /** How long a check waited for workers there; null where it asks for none, or nobody knows. */
+  /** A check's own wait for workers there. */
   readonly waited: (check: DevCheckType, place: CheckEnded["place"]) => Millis | null;
 }
 

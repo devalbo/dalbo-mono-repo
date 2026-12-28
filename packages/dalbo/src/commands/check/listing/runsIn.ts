@@ -35,6 +35,13 @@ const listedOf = (began: LoggedOf<"began">, ended: LoggedOf<"ended"> | undefined
   typedInFolder: began.typedInFolder,
 });
 
+export const isCommitsPass: IsCommitsPass = ({ how, before, tree, cache }, step) =>
+  how.is === "passed" &&
+  !how.partial &&
+  before === step &&
+  tree === "as-committed" &&
+  (cache === "none" || cache === "allowed");
+
 /** A run as it's listed, with its own first line, and when it ended. */
 export interface RunSeen {
   readonly listed: RunListed;
@@ -57,10 +64,3 @@ export const runsSeenIn = (lines: readonly RunLogged[]): readonly RunSeen[] => {
 };
 
 export const runsIn: RunsIn = (lines) => runsSeenIn(lines).map((run) => run.listed);
-
-export const isCommitsPass: IsCommitsPass = ({ how, before, tree, cache }, step) =>
-  how.is === "passed" &&
-  !how.partial &&
-  before === step &&
-  tree === "as-committed" &&
-  (cache === "none" || cache === "allowed");

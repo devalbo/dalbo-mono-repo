@@ -4,7 +4,7 @@ import {
   startedCommandSchema,
   typedInFolderSchema,
 } from "#src/commands/check/dalboCheck.contract.ts";
-import type { RunStart } from "#src/commands/check/recorded.ts";
+import type { RunStart } from "#src/commands/check/running/recorded.ts";
 
 /**
  * Where a run of checks was, as its log has it (slice-003a4, Design 3): each path from its worktree's root, since a line will be a row in git and a person's own

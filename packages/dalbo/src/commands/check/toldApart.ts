@@ -12,6 +12,7 @@ export interface ToldApart {
   readonly results: readonly ToldOf<"check-ended">["result"][];
   readonly stagesEnded: readonly ToldOf<"stage-ended">[];
   readonly ends: readonly ToldOf<"ended">[];
+  readonly unchanged: readonly ToldOf<"nothing-changed">[];
 }
 
 export const toldApart = (told: readonly CheckTold[]): ToldApart => ({
@@ -22,4 +23,5 @@ export const toldApart = (told: readonly CheckTold[]): ToldApart => ({
   results: told.flatMap((line) => (line.is === "check-ended" ? [line.result] : [])),
   stagesEnded: told.flatMap((line) => (line.is === "stage-ended" ? [line] : [])),
   ends: told.flatMap((line) => (line.is === "ended" ? [line] : [])),
+  unchanged: told.flatMap((line) => (line.is === "nothing-changed" ? [line] : [])),
 });

@@ -27,8 +27,10 @@ export const stagesAmong = (checks: readonly DevCheckType[]): ReturnType<StagesO
   return { static: having("static"), tests: having("tests") };
 };
 
-export const stagesOf: StagesOf = (command, reviewing) =>
-  stagesAmong(reviewingOnly(checksOf(checkCommandSchema.parse(command)), reviewing));
+export const stagesOf: StagesOf = (command, reviewing) => {
+  const checks = checksOf(checkCommandSchema.parse(command));
+  return stagesAmong(reviewingOnly(checks, reviewing));
+};
 
 const UNREAD =
   "didn't pass, and moon's report names no check that failed: it was stopped, ended early, or had no check to run";

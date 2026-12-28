@@ -24,7 +24,8 @@ if (asked.is === "refused") {
   process.stdout.write(`${JSON.stringify(OFFERS)}\n`);
 } else {
   const { run, toldIn } = asked;
-  const tells = tellingIn(toldIn);
+  // A quick run tells its own beginning and end: only it knows whether there's anything to run.
+  const tells = tellingIn(run.command === "quick" ? null : toldIn);
   tells({ is: "begins", runs: run.runs, leavesOut: run.leavesOut, cache: run.cache });
   const exit = await runPassingStops(startOf(asked, import.meta.dirname), {
     ...process.env,

@@ -87,6 +87,8 @@ export const checkResultSchema = z.strictObject({
 });
 export type CheckResult = Inferred<typeof checkResultSchema>;
 
+const unchangedSchema = z.strictObject({ is: z.literal("nothing-changed"), sameAs: commitSchema });
+type NothingChanged = Inferred<typeof unchangedSchema>;
 /** One line of the file the program writes, at the path it's given by `--told-in`. In order: one `begins`, then stages, each with its checks' results before its end, then one `ended`. */
 export const checkToldSchema = z.discriminatedUnion("is", [
   z.strictObject({
@@ -111,13 +113,15 @@ export const checkToldSchema = z.discriminatedUnion("is", [
     failed: z.array(checkNamedSchema),
   }),
   z.strictObject({ is: z.literal("ended"), passed: z.boolean() }),
+  /** Alone in the file: every file of the worktree, those not committed among them, is as it is in `sameAs`, so there was nothing to run. */
+  unchangedSchema,
 ]);
 export type CheckTold = Inferred<typeof checkToldSchema>;
 
 /**
  * How a run is shown. **Passed takes it all:** the program's exit 0; one `begins`, first; every check it named in a stage that began; every stage
  * that began ended, and passed; one result at least told for each check it named, and every one of them `passed`; and one `ended`, last, that says it passed. Exit 0 with anything less is `disagrees`, and so is a stage that
- * passed with a check in `failed`.
+ * passed with a check in `failed`. `nothing-changed` is told alone and with exit 0, or it `disagrees`.
  */
 export const runShownSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("passed"), partial: z.boolean() }),
@@ -128,6 +132,8 @@ export const runShownSchema = z.discriminatedUnion("is", [
   }),
   /** It exits 0 and what was told is less than a pass, or it said it passed and exits otherwise: a failure, said as this. No word and an exit but 0 is `failed`. */
   z.strictObject({ is: z.literal("disagrees"), why: nonEmptyFreeText("how the two differ") }),
+  /** No failure, and no pass of its own. `standsOn`: the newest run that's that commit's pass, by `IsCommitsPass` for the step it was before; null where the log has none. */
+  unchangedSchema.extend({ standsOn: runIdSchema.nullable() }),
   z.strictObject({ is: z.literal("running") }),
   z.strictObject({ is: z.literal("never-ended") }),
   /** Run on another computer, whose processes can't be seen from here. */
@@ -137,10 +143,12 @@ export type RunShown = Inferred<typeof runShownSchema>;
 
 /** The program's exit code; null where a signal ended it. */
 export const exitedSchema = counted("an exit code", z.number().int().min(0).max(255)).nullable();
+/** How it ended by what was told alone: which run a `nothing-changed` stands on is put in by whoever has the log. */
+export type HowTold = Exclude<RunShown, NothingChanged> | NothingChanged;
 export type HowItEnded = (
   exited: Inferred<typeof exitedSchema>,
   told: readonly CheckTold[],
-) => RunShown;
+) => HowTold;
 
 /**
  * What it was run on: `as-committed`, every file of the worktree committed as it began, and neither the commit nor a file moved by its end. A file
@@ -174,10 +182,7 @@ export const reportStartSchema = z.strictObject({
 });
 
 /** The end, in the run's report, written before the row is: all that `runs` needs where the row couldn't be. */
-export const reportEndSchema = z.strictObject({
-  exited: exitedSchema,
-  treeMoved: z.boolean(),
-});
+export const reportEndSchema = z.strictObject({ exited: exitedSchema, treeMoved: z.boolean() });
 
 /**
  * One line of the log of checks' results, `check-results.log.jsonl`, beside the log of runs and kept as it is: a check in a package a line, added as its stage ends. **Never cut,** and each has what its row
@@ -211,7 +216,7 @@ export const runLoggedSchema = z.discriminatedUnion("is", [
     machineName: machineNameSchema,
     worktreeName: worktreeNameSchema,
     before: beforeSchema.nullable(),
-    /** Null where the program ended without a word. */
+    /** Null where the program ended without a word, or had nothing to run. */
     leftOut: z.array(checkNamedSchema).nullable(),
     cache: cacheUsedSchema.nullable(),
     filesUncommitted: z.boolean(),
@@ -258,7 +263,7 @@ export const runListedSchema = z.strictObject({
   /** Null for checks named one by one. */
   before: beforeSchema.nullable(),
   tree: runTreeSchema,
-  /** Null where the program ended without a word. */
+  /** Null where the program ended without a word, or had nothing to run. */
   cache: cacheUsedSchema.nullable(),
   /** False where its end couldn't be added to the log: how it ended is from its report. */
   endRecorded: z.boolean(),

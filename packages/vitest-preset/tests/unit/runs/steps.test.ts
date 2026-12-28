@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { devCheckTypeSchema } from "#src/daily/checkList.contract.ts";
-import { checksOf } from "#src/daily/checksOf.ts";
-import { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
+import { checkCommandSchema, checksOf } from "dalbo-vitest-preset";
 import { runWordSchema } from "#src/runs/checkRun.ts";
 import { askedIn, startOf } from "#src/runs/checksAsked.ts";
 import { OFFERS } from "#src/runs/steps.ts";

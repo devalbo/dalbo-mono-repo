@@ -15,13 +15,16 @@ const TESTS_OF = new Map<DevCheckType, ShownWords>([
 ]);
 const testsOf = (check: DevCheckType) => TESTS_OF.get(check) ?? check;
 
-/** The last suite of its kind in its package: null where none ended there with workers. */
-export const waitedIn =
-  (suites: Suites): RunSeen["waited"] =>
-  (check, place) => {
-    const suite = suites.findLast(
+const waitOf = (suite: Suites[number] | undefined) => {
+  if (suite === undefined || suite.startedAt === null) return null;
+  return Date.parse(suite.startedAt) - Date.parse(suite.askedAt);
+};
+
+/** By the last suite of its kind in its package that ended there with workers. */
+export const waitedIn = (suites: Suites): RunSeen["waited"] => {
+  const lastOf = (check: DevCheckType, place: Parameters<RunSeen["waited"]>[1]) =>
+    suites.findLast(
       (each) => String(each.package) === place && String(each.tests) === testsOf(check),
     );
-    if (suite === undefined || suite.startedAt === null) return null;
-    return Date.parse(suite.startedAt) - Date.parse(suite.askedAt);
-  };
+  return (check, place) => waitOf(lastOf(check, place));
+};

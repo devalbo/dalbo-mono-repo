@@ -29,7 +29,10 @@ export const ranOf = async (
   );
   const inMoon = async () => {
     const others = tasks.filter((task) => !afresh.includes(task));
-    if (afresh.length === 0) return [await moon(others, [])];
+    if (afresh.length === 0) {
+      const all = await moon(others, []);
+      return [all];
+    }
     const forced = await moon(afresh, ["--force"]);
     const rest = await moon(others, []);
     return [forced, rest];

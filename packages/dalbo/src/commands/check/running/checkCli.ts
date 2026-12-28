@@ -4,7 +4,7 @@ import { nameOf } from "#src/catalog/parsers.ts";
 import { toolArgSchema } from "#src/adapters/ports.ts";
 import { type Exit, PASSED, settle } from "#src/cli/args.ts";
 import { recorded } from "#src/recording/recorded.ts";
-import { cameSaid } from "./cameSaid.ts";
+import { answerSaid, cameSaid } from "./cameSaid.ts";
 import type { RunCame } from "./checksRun.ts";
 import { checkWords } from "./checkWords.ts";
 import { checksRunFor } from "./theChecks.ts";
@@ -23,6 +23,8 @@ export const CHECK = recorded(nameOf("check"), checkWords, async (ctx, asked, cw
   const typed = { before, reviewing, through, author: asked.author ?? null };
   const ran = await checksRunFor(ctx, cwd, typed);
   return settle(ctx, ran, (came) => {
+    const answer = answerSaid(came);
+    if (answer !== null) ctx.print(answer);
     for (const words of cameSaid(came)) ctx.printError(words);
     const exit = exitOf(came);
     if (exit !== PASSED) ctx.recording?.found();

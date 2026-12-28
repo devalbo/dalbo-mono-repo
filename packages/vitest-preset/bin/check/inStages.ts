@@ -22,42 +22,61 @@ type Start = Extract<ReturnType<MoonStartOf>, { readonly is: "start" }>;
 /** When moon last wrote its report; undefined where it never has. */
 const written = () => statSync(REPORT, { throwIfNoEntry: false })?.mtimeMs;
 
-/** Each stage's end, told as it comes; what's kept of the last run's is taken away first. */
+/** The last run's, taken away: a stage that isn't run would leave its own there as if it were this one's. */
+const clearKept = () => {
+  mkdirSync(NUMBERS, { recursive: true });
+  rmSync(KEPT.static, { force: true });
+  rmSync(KEPT.tests, { force: true });
+};
+
+type Moon = ReturnType<typeof moonGroup>;
+const passes = async (moon: Moon, words: Start["words"][CheckStage]): Promise<boolean> => {
+  const stopped = await moon.stoppedByNow();
+  if (stopped) return false;
+  const code = await moon.run(words);
+  return code === 0 && !moon.stopped();
+};
+
+/** moon's report of the stage just run, kept as the stage's own. */
+const reportKept = (stage: CheckStage) => {
+  copyFileSync(REPORT, KEPT[stage]);
+  return fileTextSchema.parse(readFileSync(KEPT[stage], "utf8"));
+};
+
+interface StageTold {
+  readonly stage: CheckStage;
+  readonly tells: Tells;
+}
+const stageRun = async (
+  moon: Moon,
+  { runs, words, stopsAtFirst }: Start,
+  { stage, tells }: StageTold,
+): Promise<StageEnd> => {
+  if (runs[stage].length === 0) return { is: "not-asked" };
+  const teller = stageTeller(tells, stage, runs[stage]);
+  teller.began();
+  const before = written();
+  const right = await passes(moon, words[stage]);
+  const wrote = written() !== before;
+  const report = wrote ? reportKept(stage) : null;
+  const end = stageEndOf({ right, report, stopsAtFirst });
+  const seen = { stoppedAt: moon.stoppedAt(), waited: waitedNow() };
+  teller.ended(end.is === "passed", resultsIn(report, seen));
+  return end;
+};
+
+/** Each stage's end, told as it comes. */
 export const inStages = async (
   start: Start,
   tells: Tells,
 ): Promise<Readonly<Record<CheckStage, StageEnd>>> => {
-  mkdirSync(NUMBERS, { recursive: true });
-  // The last run's: a stage that isn't run would leave its own there as if it were this one's.
-  rmSync(KEPT.static, { force: true });
-  rmSync(KEPT.tests, { force: true });
+  clearKept();
   const moon = moonGroup(
     start.testRun === null ? process.env : { ...process.env, DALBO_TEST_RUN: start.testRun },
   );
-  const passes = async (stage: CheckStage): Promise<boolean> => {
-    const stopped = await moon.stoppedByNow();
-    if (stopped) return false;
-    const code = await moon.run(start.words[stage]);
-    return code === 0 && !moon.stopped();
-  };
-  const ended = async (stage: CheckStage): Promise<StageEnd> => {
-    if (start.runs[stage].length === 0) return { is: "not-asked" };
-    const teller = stageTeller(tells, stage, start.runs[stage]);
-    teller.began();
-    const before = written();
-    const right = await passes(stage);
-    const wrote = written() !== before;
-    if (wrote) copyFileSync(REPORT, KEPT[stage]);
-    const report = wrote ? fileTextSchema.parse(readFileSync(KEPT[stage], "utf8")) : null;
-    const end = stageEndOf({ right, report, stopsAtFirst: start.stopsAtFirst });
-    teller.ended(
-      end.is === "passed",
-      resultsIn(report, { stoppedAt: moon.stoppedAt(), waited: waitedNow() }),
-    );
-    return end;
-  };
-  const first = await ended("static");
+  const first = await stageRun(moon, start, { stage: "static", tells });
   if (first.is !== "passed" && first.is !== "not-asked")
     return { static: first, tests: SINCE_STATIC };
-  return { static: first, tests: await ended("tests") };
+  const tests = await stageRun(moon, start, { stage: "tests", tells });
+  return { static: first, tests };
 };

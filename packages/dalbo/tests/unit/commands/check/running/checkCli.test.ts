@@ -1,41 +1,22 @@
-import { exitCodeSchema } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
-import { type Context, toolOutputSchema } from "#src/adapters/ports.ts";
 import { runCli } from "#src/cli/commands.ts";
 import { cliWordSchema } from "#src/cli/words.ts";
 import type { ChecksOutside } from "#src/commands/check/checkPorts.ts";
 import { exitedSchema } from "#src/commands/check/dalboCheck.contract.ts";
 import type { Exited } from "#src/commands/check/followed.ts";
 import { checksStoodIn } from "#tests/helpers/across/checks/checksStoodIn.ts";
+import { IN_REPO, offered } from "#tests/helpers/across/checks/offering.ts";
 import { fakeContext, path } from "#tests/helpers/fakeContext.ts";
 
 /** `dalbo check` on the command line (slice-003a4). */
 
-const OFFERS = {
-  before: ["next-edit", "review"],
-  unlessTyped: "next-edit",
-  reviewing: ["docs", "tests"],
-  checks: ["lint"],
-  places: [],
-};
-const FILES = {
-  "/repo/pnpm-workspace.yaml": "",
-  "/repo/package.json": `{"dalbo":{"checksBy":["node","bin/checks.ts"]}}`,
-};
-const run: Context["processes"]["run"] = () =>
-  Promise.resolve({
-    code: exitCodeSchema.parse(0),
-    stdout: toolOutputSchema.parse(JSON.stringify(OFFERS)),
-    stderr: toolOutputSchema.parse(""),
-  });
-
 type Typed = readonly Parameters<typeof cliWordSchema.parse>[0][];
 /** `dalbo check` typed with `words`, over a program that ends with `exited`; nobody is named, so it isn't recorded. */
 const typed = async (words: Typed, exited: Exited) => {
-  const { ctx, printed, printedError } = fakeContext({ files: FILES });
+  const { ctx, printed, printedError } = fakeContext({ files: IN_REPO });
   const starts = vi.fn<ChecksOutside["starts"]>(() => Promise.resolve(exited));
   const exit = await runCli(
-    { ...ctx, processes: { ...ctx.processes, run }, checks: checksStoodIn({ starts }) },
+    { ...ctx, processes: { ...ctx.processes, run: offered }, checks: checksStoodIn({ starts }) },
     ["check", ...words].map((word) => cliWordSchema.parse(word)),
     path("/repo"),
   );

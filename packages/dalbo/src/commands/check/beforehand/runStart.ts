@@ -8,7 +8,7 @@ import {
   whyOf,
 } from "dalbo-facts";
 import type { Context, ToolArg } from "#src/adapters/ports.ts";
-import type { RunStart } from "#src/commands/check/recorded.ts";
+import type { RunStart } from "#src/commands/check/running/recorded.ts";
 import { storeFolderOf } from "#src/commands/storeAccess.ts";
 import { authorOf } from "#src/commands/storeChoice.ts";
 import { machineNameOf } from "#src/recording/conditions.ts";

@@ -6,6 +6,7 @@ import {
   ended,
   stageBegan,
   stageEnded,
+  unchanged,
 } from "#tests/helpers/across/checks/checksTold.ts";
 
 /** How a run of checks came out, by its program's exit and what it told (slice-003a4, Design 2). */
@@ -92,6 +93,25 @@ describe("a run whose program ended well", () => {
   it.each(LESS)("disagrees where less than that was: $why", ({ why, told }) => {
     // Act, Assert
     expect(howItEnded(0, told)).toStrictEqual({ is: "disagrees", why });
+  });
+});
+
+const NOT_ALONE = "it said that nothing had changed, and more than that or an exit that isn't 0";
+
+describe("a run that had nothing to run", () => {
+  it("is as it was told, where it was told alone and the program ended well", () => {
+    // Act, Assert
+    expect(howItEnded(0, [unchanged()])).toStrictEqual(unchanged());
+  });
+
+  it.each([
+    { with: "a whole run", exited: 0, told: [...WHOLE, unchanged()] },
+    { with: "itself again", exited: 0, told: [unchanged(), unchanged()] },
+    { with: "an exit of 1", exited: 1, told: [unchanged()] },
+    { with: "a signal", exited: null, told: [unchanged()] },
+  ])("disagrees with $with", ({ exited, told }) => {
+    // Act, Assert
+    expect(howItEnded(exited, told)).toStrictEqual({ is: "disagrees", why: NOT_ALONE });
   });
 });
 

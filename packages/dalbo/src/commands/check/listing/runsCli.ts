@@ -15,19 +15,23 @@ const RUN = runIdSchema.parse("8QmTq0aXb1cD2eF3gH4iJw");
 const COMMIT = commitSchema.parse("93f24a25c5e1b7d0a4f8e6923b1d5c7f0a9e8b64");
 const AGENT = agentSchema.parse("cl-vk7");
 
-const runsWords = merge(
-  object({
-    run: withDefault(argumentOf("runs", "run", runIdSchema, RUN), null),
-    commit: withDefault(optionOf("commit", commitSchema, "HASH", COMMIT), null),
-    agent: withDefault(optionOf("agent", agentSchema, "AGENT", AGENT), null),
-    author,
-  }),
-  WHY,
-);
+const run = argumentOf("runs", "run", runIdSchema, RUN);
+const commit = optionOf("commit", commitSchema, "HASH", COMMIT);
+const agent = optionOf("agent", agentSchema, "AGENT", AGENT);
+const which = object({
+  run: withDefault(run, null),
+  commit: withDefault(commit, null),
+  agent: withDefault(agent, null),
+  author,
+});
+const runsWords = merge(which, WHY);
 
 export const RUNS = recorded(nameOf("runs"), runsWords, async (ctx, asked, cwd) => {
-  const { run, commit, agent } = asked;
-  const read = await readRuns(ctx, cwd, { run, commit, agent });
+  const read = await readRuns(ctx, cwd, {
+    run: asked.run,
+    commit: asked.commit,
+    agent: asked.agent,
+  });
   return settle(ctx, read, (seen) => {
     ctx.print(seen.is === "one" ? oneShown(seen) : runsShown(seen));
     return PASSED;
