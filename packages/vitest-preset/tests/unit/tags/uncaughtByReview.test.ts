@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { writtenInTypeScript } from "#src/daily/testsKept/written.ts";
-import { generated } from "#src/inTests/seeded.ts";
+import { generated, seededRandom } from "#src/inTests/seeded.ts";
 import { tagFaults } from "#src/tags/faults.ts";
 import { taggedInTypeScript } from "#src/tags/inTypeScript.ts";
 import { tagsReport } from "#src/tags/report.ts";
@@ -92,6 +92,17 @@ describe("what's said of a tag, where a fault got by", () => {
 });
 
 describe("a check run over seeds, where a fault got by", () => {
+  it("draws mulberry32's own numbers from a seed, each after the last", () => {
+    // Arrange
+    const random = seededRandom(1);
+
+    // Act
+    const drawn = Array.from({ length: 4 }, () => random.below(1000));
+
+    // Assert
+    expect(drawn).toStrictEqual([627, 2, 527, 981]);
+  });
+
   it("is given other numbers each time", () => {
     // Arrange
     const drawn = vi.fn<(n: ReturnType<typeof Math.floor>) => void>();
