@@ -545,7 +545,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 44
+      "most": 41
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
@@ -611,7 +611,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 55
+      "most": 52
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -875,7 +875,7 @@
       "rule": "comments/time-as-plain-number",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 41
+      "most": 40
     },
     {
       "rule": "comments/time-as-plain-number",
@@ -935,7 +935,7 @@
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 21
+      "most": 20
     },
     {
       "rule": "complexity/complexity",
@@ -1019,7 +1019,7 @@
       "rule": "eslint/init-declarations",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 17
+      "most": 1
     },
     {
       "rule": "eslint/init-declarations",
@@ -1289,7 +1289,7 @@
       "rule": "eslint/new-cap",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 25
+      "most": 15
     },
     {
       "rule": "eslint/new-cap",
@@ -1307,7 +1307,7 @@
       "rule": "eslint/no-continue",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 6
+      "most": 5
     },
     {
       "rule": "eslint/no-continue",
@@ -1409,7 +1409,7 @@
       "rule": "eslint/prefer-destructuring",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 16
+      "most": 11
     },
     {
       "rule": "eslint/prefer-destructuring",
@@ -1445,7 +1445,7 @@
       "rule": "eslint/prefer-named-capture-group",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 240
+      "most": 238
     },
     {
       "rule": "eslint/prefer-named-capture-group",
@@ -1511,7 +1511,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1528
+      "most": 1505
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1613,7 +1613,7 @@
       "rule": "flow/calls-nest-three-deep",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 55
+      "most": 49
     },
     {
       "rule": "flow/calls-nest-three-deep",
@@ -1679,7 +1679,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 29
+      "most": 28
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1841,7 +1841,7 @@
       "rule": "import/max-dependencies",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 77
+      "most": 72
     },
     {
       "rule": "import/max-dependencies",
@@ -1919,7 +1919,7 @@
       "rule": "import/no-unassigned-import",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 4
+      "most": 3
     },
     {
       "rule": "import/no-unassigned-import",
@@ -1937,7 +1937,7 @@
       "rule": "named-shapes/no-unnamed-return-shape",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 19
+      "most": 18
     },
     {
       "rule": "named-shapes/no-unnamed-return-shape",
@@ -2003,7 +2003,7 @@
       "rule": "naming/no-capitalised-function",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 12
+      "most": 8
     },
     {
       "rule": "naming/no-capitalised-function",
@@ -2051,7 +2051,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 245
+      "most": 233
     },
     {
       "rule": "parameters/no-defaults",
@@ -2471,7 +2471,7 @@
       "rule": "typescript/method-signature-style",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 7
+      "most": 5
     },
     {
       "rule": "typescript/prefer-string-starts-ends-with",
@@ -2495,7 +2495,7 @@
       "rule": "unicorn/catch-error-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 7
+      "most": 4
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -2582,12 +2582,6 @@
       "most": 2
     },
     {
-      "rule": "unicorn/error-message",
-      "package": "packages/dalbo",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "src",
@@ -2597,7 +2591,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 393
+      "most": 392
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -2687,7 +2681,7 @@
       "rule": "unicorn/no-unreadable-array-destructuring",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 7
+      "most": 6
     },
     {
       "rule": "unicorn/no-unreadable-array-destructuring",
@@ -2810,12 +2804,6 @@
       "most": 2
     },
     {
-      "rule": "unicorn/prefer-spread",
-      "package": "packages/dalbo",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "unicorn/prefer-string-raw",
       "package": "packages/dalbo",
       "part": "src",
@@ -2843,7 +2831,7 @@
       "rule": "unicorn/prefer-structured-clone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 3
+      "most": 2
     },
     {
       "rule": "unicorn/prefer-ternary",
@@ -2999,7 +2987,7 @@
       "rule": "vitest/expect-expect",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 10
+      "most": 6
     },
     {
       "rule": "vitest/expect-expect",
@@ -3011,7 +2999,7 @@
       "rule": "vitest/max-expects",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 87
+      "most": 79
     },
     {
       "rule": "vitest/max-expects",
@@ -3065,7 +3053,7 @@
       "rule": "vitest/no-conditional-in-test",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 251
+      "most": 212
     },
     {
       "rule": "vitest/no-conditional-in-test",
@@ -3143,7 +3131,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 598
+      "most": 579
     },
     {
       "rule": "vitest/prefer-expect-resolves",
@@ -3203,7 +3191,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1508
+      "most": 1475
     },
     {
       "rule": "vitest/prefer-strict-equal",
@@ -3269,7 +3257,7 @@
       "rule": "vitest/prefer-to-have-length",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 4
+      "most": 3
     },
     {
       "rule": "vitest/prefer-to-have-length",
@@ -3371,7 +3359,7 @@
       "rule": "vitest/require-to-throw-message",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 3
+      "most": 2
     },
     {
       "rule": "vitest/require-to-throw-message",
@@ -3407,7 +3395,7 @@
       "rule": "vitest/require-top-level-describe",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 26
+      "most": 12
     },
     {
       "rule": "vitest/require-top-level-describe",
