@@ -1,7 +1,9 @@
 import { shownWords } from "dalbo-brands";
+import { storeFolderSchema } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
+import { NO_VERSION } from "#src/recording/conditions.ts";
 import { watching } from "#src/recording/trouble/watch/watching.ts";
-import { fakeContext } from "#tests/helpers/fakeContext.ts";
+import { fakeContext, path } from "#tests/helpers/fakeContext.ts";
 import { DEVALBO } from "#tests/helpers/sliceCommands.ts";
 import { bench, named, only, RUN, SINCE } from "./bench.ts";
 
@@ -11,6 +13,7 @@ const SECRET = "the words of a message";
 const sayLast = () => {
   throw new Error("no stderr");
 };
+const noGit = () => Promise.reject(new Error("no git"));
 const failing = (thrown: Error | typeof SECRET) =>
   vi.fn<() => Promise<never>>().mockRejectedValue(thrown);
 
@@ -71,6 +74,41 @@ describe("a watch that goes wrong, or has no name (slice-033d)", () => {
 
     // Assert
     expect(only(at)?.command).toBe("dalbo");
+  });
+});
+
+describe("a report made where something's missing (slice-033d)", () => {
+  it("is kept in a test's store's own folder, run in no repo", async () => {
+    // Arrange
+    const at = bench({});
+    const ctx = {
+      ...at.ctx,
+      env: { ...at.ctx.env, testStoreDir: storeFolderSchema.parse("/a-store") },
+    };
+
+    // Act
+    await watching(ctx, { ...RUN, cwd: path("/elsewhere") }, () => {
+      at.waited("folder", 90, "refused");
+      return Promise.resolve("done");
+    });
+
+    // Assert
+    expect([...at.files.keys()]).toStrictEqual(["/a-store/trouble/1.json"]);
+  });
+
+  it("is kept with no version, where which dalbo it is can't be told", async () => {
+    // Arrange
+    const at = bench({});
+    const ctx = { ...at.ctx, code: { ...at.ctx.code, running: noGit } };
+
+    // Act
+    await watching(ctx, RUN, () => {
+      at.waited("folder", 90, "refused");
+      return Promise.resolve("done");
+    });
+
+    // Assert
+    expect(only(at)?.dalbo).toBe(NO_VERSION);
   });
 });
 

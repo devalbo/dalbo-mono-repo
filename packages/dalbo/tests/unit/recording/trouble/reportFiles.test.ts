@@ -186,6 +186,22 @@ describe("the reports read (slice-033d)", () => {
     // Assert
     expect([...all.keys()]).toStrictEqual([later]);
   });
+});
+
+describe("the reports read beside what isn't one (slice-033d)", () => {
+  it("are dalbo's own alone, whatever else is in the folder let be", async () => {
+    // Arrange
+    const { folder, reports } = reportsFolder();
+    const own = await kept(reports, reportWith({ at: noon(0) }));
+    writeFileSync(join(folder, "notes.json"), "{}");
+
+    // Act
+    const all = await reports.all(null);
+
+    // Assert
+    expect([...all.keys()]).toStrictEqual([own]);
+    expect(readdirSync(folder)).toContain("notes.json");
+  });
 
   it("are null for one half written, and for a newer dalbo's, the rest read", async () => {
     // Arrange
