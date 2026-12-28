@@ -1,22 +1,7 @@
-import { counted, type Inferred } from "dalbo-brands";
 import { durationMsSchema } from "dalbo-facts";
-import { z } from "zod";
-import type { Hold, Step } from "./trouble.contract.ts";
+import type { Hold, HoldOf, Step, StepDone, Stretch } from "./trouble.contract.ts";
 
 /** Where a hold's time went, by when each step began and ended (slice-033d, Design 4). */
-
-/** A moment by the command's own clock, which only goes forward: ms, and parts of one. */
-export const momentSchema = counted("a moment by a command's clock, in ms", z.number());
-export type Moment = Inferred<typeof momentSchema>;
-
-/** From one moment to another. */
-export interface Stretch {
-  readonly from: Moment;
-  readonly to: Moment;
-}
-
-/** A step, each time it was done: what it was, the step it was done in, and how much it went through. */
-export interface StepDone extends Stretch, Pick<Step, "step" | "inside" | "through"> {}
 
 /** The stretches that overlap or meet made one, in order, so none is counted twice. */
 const joined = (stretches: readonly Stretch[]): readonly Stretch[] => {
@@ -45,7 +30,7 @@ const within = (whole: Stretch, stretches: readonly Stretch[]): readonly Stretch
     .filter(({ from, to }) => to > from);
 
 /** The time in `whole` that no step covers: what's between them, found by its ends, so it's never less than none. */
-export const inNoStep = (whole: Stretch, steps: readonly Stretch[]): Hold["inNoStepMs"] => {
+const inNoStep = (whole: Stretch, steps: readonly Stretch[]): Hold["inNoStepMs"] => {
   const covered = joined(within(whole, steps));
   const starts = [...covered.map(({ from }) => from), whole.to];
   const ends = [whole.from, ...covered.map(({ to }) => to)];
@@ -71,3 +56,12 @@ export const stepsOf = (done: readonly StepDone[]): readonly Step[] => {
     ];
   });
 };
+
+export const holdOf: HoldOf = ({ lock, since, waitedInsideMs, from, to }, steps) => ({
+  lock,
+  since,
+  ms: durationMsSchema.parse(Math.floor(to - from)),
+  waitedInsideMs,
+  steps: [...stepsOf(steps)],
+  inNoStepMs: inNoStep({ from, to }, steps),
+});

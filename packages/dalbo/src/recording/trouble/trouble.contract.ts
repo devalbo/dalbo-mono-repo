@@ -170,3 +170,38 @@ export const troubleAddedUpSchema = z.strictObject({
 export type TroubleAddedUp = Inferred<typeof troubleAddedUpSchema>;
 /** Each file with its report, null where it couldn't be read. */
 export type AddedUp = (reports: ReadonlyMap<FilePath, Report | null>) => TroubleAddedUp;
+
+// ---- What each half of the build calls these by, by cl-rv1, 2026-12-28
+
+/** A moment by the command's own clock, which only goes forward: ms, and parts of one. */
+export const momentSchema = counted("a moment by a command's clock, in ms", z.number());
+export type Moment = Inferred<typeof momentSchema>;
+
+/** From one moment to another. */
+export interface Stretch {
+  readonly from: Moment;
+  readonly to: Moment;
+}
+
+/** A step, each time it was done: what it was, the step it was done in, and how much it went through. */
+export interface StepDone extends Stretch, Pick<Step, "step" | "inside" | "through"> {}
+
+/** A hold as it's timed: its lock, when it began for people and by the clock, and what was waited in it. */
+export interface HoldDone extends Stretch, Pick<Hold, "lock" | "since" | "waitedInsideMs"> {}
+
+/** A hold with its steps added up: `holdOf`. A step that began before it or ended after counts here only for its time in it, and in `steps` whole. */
+export type HoldOf = (hold: HoldDone, steps: readonly StepDone[]) => Hold;
+
+/**
+ * The reports in a folder, `trouble/`, on Node: `nodeReports`. **None of the three ever throws:** a report that can't be written changes nothing.
+ *
+ * - `keep` writes one, in a file of its own, then its `diskWriteMs` by a rename; takes away those over 14 days; null where the day has its 200, or it couldn't be written.
+ * - `again` writes the same file over, whole, as the command its timer told of ends.
+ * - `all` is each file from a time on, by its name's, null for one that can't be read.
+ */
+export interface TroubleReports {
+  readonly keep: (report: Report) => Promise<FilePath | null>;
+  readonly again: (file: FilePath, report: Report) => Promise<void>;
+  readonly all: (since: Report["at"] | null) => Promise<ReadonlyMap<FilePath, Report | null>>;
+}
+export type ReportsIn = (folder: FilePath) => TroubleReports;
