@@ -80,6 +80,11 @@ A hold and a whole command, before and after, by medians of ten.
 
 ## What went differently from the plan, and why
 
+- **The first try of SQLite's lock waits for nothing,** then come the turns of 200 ms. With a first turn of 200 ms, a lock held all along was said as "for at least 3.1 s", since the first look came after it.
+- **The notes are given by the folder they're in** (`HolderNaming.notesIn`), where the contract's first draft named one place for all: a store's folder isn't known until it's opened.
+- **`STORE_LOCKED` has a line of its own for it,** `who had it: …`, under the one there was, so what that says is unchanged but for the new line; the tests and the feature that hold its words were given it.
+- **No test was taken out, and none is weaker.**
+
 ## Closeout
 
 ## Retro
@@ -90,4 +95,5 @@ A hold and a whole command, before and after, by medians of ten.
 
 - **2026-12-28 (UTC):** cut out of slice-033d's third version.
 - **2026-12-28 (UTC):** approved by devalbo, "yes".
-- **Next:** added, started, and handed to its builder.
+- **2026-12-28 (UTC):** started, and built by cl-rv1; its checks are cl-vk7's.
+- **Next:** its tests' results, then handed to cl-vk7 and cl-rp1.
