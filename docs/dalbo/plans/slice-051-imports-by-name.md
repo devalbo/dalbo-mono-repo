@@ -127,4 +127,5 @@ Tried: the rewrite 1.1 s, `--settle` 7 s for 35 files. Asked for: both, once, by
 - **Next:** devalbo's approval, with `folder-reach` for later and `entry-exported-in-tests`' rows raised.
 - **2026-12-28 (UTC):** approved by devalbo, with `folder-reach` counted and not held for now, and handed to cl-ops1's build queue.
 - **2026-12-28 (UTC):** built by cl-vk7. Fourteen faults planted, one at a time, each failing a test. `pnpm quick` goes by each package's contract sum: a change inside `packages/facts` left it be, and a new export changed it, before the rewrite and after.
-- **Next:** cl-rp1's review, and its tests of the two rules and of `--settle`.
+- **2026-12-28 (UTC):** cl-rp1's tests merged in, 37 cases, none of them failing on the build. `settle` has the contract's shape now, and `DOESNT_PARSE` is said by the command, which looks first (cl-rp1/813#1). slice-033d's branch at `ff31b7e9`, tried again: 19 of 21 settled, 4.3 s.
+- **Next:** cl-rp1's review.

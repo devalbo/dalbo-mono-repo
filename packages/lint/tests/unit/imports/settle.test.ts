@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import type { MergedFile } from "#src/imports/importsByName.contract.ts";
 import { isReadable, settle } from "#src/imports/settle.ts";
-import { mergeByLine } from "#tests/helpers/mergeByLine.ts";
+import { mergeByLine } from "./mergeByLine.ts";
 
 /** One file a merge left in conflict, settled where only how its imports are written was between the two (slice-051's contract, `Settle`). */
 
