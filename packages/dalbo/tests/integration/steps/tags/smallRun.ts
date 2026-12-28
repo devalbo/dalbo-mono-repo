@@ -2,9 +2,9 @@ import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
-import { type FilePath, filePathSchema, type fileTextSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { z } from "zod";
-import { type toolArgSchema, type ToolOutput, toolOutputSchema } from "#src/adapters/ports.ts";
+import { toolArgSchema, type ToolOutput, toolOutputSchema } from "#src/adapters/ports.ts";
 
 /** Vitest, quickpickle and the preset, run for real on a few small files (slice-031f, TAG-06 and TAG-07). */
 
@@ -54,9 +54,9 @@ export type SmallTest = z.infer<
 const listSchema = z.array(z.object({ name: z.string() }));
 
 type TestRun = "check" | "daily";
-/** A word given to vitest. */
+/** A word given to vitest, before it's read. */
 type Arg = z.input<typeof toolArgSchema>;
-/** Files by their paths, as a test writes them. */
+/** Files by their paths, as a test writes them, before they're read. */
 type Files = Readonly<Record<z.input<typeof filePathSchema>, z.input<typeof fileTextSchema>>>;
 /** What a run printed. */
 interface Printed {
@@ -69,7 +69,7 @@ const vitestIn = (root: FilePath, args: readonly Arg[], run: TestRun) => {
   const { promise, resolve } = Promise.withResolvers<Printed>();
   execFile(
     join(ROOT, "node_modules", ".bin", "vitest"),
-    args,
+    args.map((arg) => toolArgSchema.parse(arg)),
     { cwd: root, env },
     (_, out, err) => {
       resolve({ out: toolOutputSchema.parse(out), err: toolOutputSchema.parse(err) });
@@ -89,8 +89,9 @@ const written = (files: Files): FilePath => {
   const packages = realpathSync(tempFolder("tagged-"));
   const all = { "a/vitest.config.ts": CONFIG, "a/steps.ts": STEPS, ...files };
   for (const [path, text] of Object.entries(all)) {
-    mkdirSync(dirname(join(packages, path)), { recursive: true });
-    writeFileSync(join(packages, path), text);
+    const at = filePathSchema.parse(join(packages, path));
+    mkdirSync(dirname(at), { recursive: true });
+    writeFileSync(at, fileTextSchema.parse(text));
   }
   const modules = join(packages, "node_modules");
   mkdirSync(modules);

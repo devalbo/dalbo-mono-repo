@@ -64,10 +64,12 @@ const LINES: Readonly<Record<SecretName, PlainText>> = {
 };
 
 /** What the scrubber takes out of a line judged alone (Design 3, A2). */
-export const matchesIn = (line: z.input<typeof plainTextSchema>): readonly PlainText[] =>
-  secretsIn(line, placeholdersIn(line)).map(({ start, end }) =>
+export const matchesIn = (words: z.input<typeof plainTextSchema>): readonly PlainText[] => {
+  const line = plainTextSchema.parse(words);
+  return secretsIn(line, placeholdersIn(line)).map(({ start, end }) =>
     plainTextSchema.parse(line.slice(start, end)),
   );
+};
 
 /** The SHA-256 of `text`, in lower-case hex (A2, 4). */
 export const sha256 = (text: PlainText): Sha256 =>

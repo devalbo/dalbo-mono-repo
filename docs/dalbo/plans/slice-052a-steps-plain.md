@@ -83,6 +83,7 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
   - the scan's steps are in three: the files put in place, the links, and the rest;
   - three steps left `steps.ts` for `storeHeld/`: a refused `slice add` to `unwritableSteps.ts`, and two stores written by hand to `heldSteps.ts`;
   - `scrubbed/scrubCheck.ts` is the run of the check, from `checkFixtures.ts`.
+- **Five files had a plain string by another name,** `z.input<typeof schema>` where nothing read it (cl-rv1/903#1). Each value is read by its schema now, where it's used: `smallRun.ts`, `failedSteps.test.ts`, `export.test.ts`, `checkFixtures.ts` and `secretsScanNames.ts`.
 - **A word that's wrong on purpose is `saidSchema`'s,** the one brand for words as a feature has them. Commands are `FeatureCommand`, which was there.
 
 ## Closeout
@@ -96,4 +97,5 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 - **2026-12-28 (UTC):** asked for by devalbo, added, drafted, counted.
 - **2026-12-28 (UTC):** approved by devalbo, "52a - approved", and handed to cl-ops1's build queue.
 - **2026-12-28 (UTC):** built by cl-rp1, and handed to cl-ops1.
-- **Next:** its review, by one who isn't cl-rp1.
+- **2026-12-28 (UTC):** read whole by cl-rv1, and sent back for one thing, which is mended.
+- **Next:** cl-rv1 reads the mend.

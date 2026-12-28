@@ -5,13 +5,13 @@ import { filesOf } from "../../../src/facts/export/zip.ts";
 import { setUpJson } from "../../helpers/jsonStoreHeld.ts";
 import { dalbo, relayForTests, setUpWorkspace } from "../../helpers/realDalbo.ts";
 import type { z } from "zod";
-import { type agentSchema, JSONL_FS } from "dalbo-facts";
+import { agentSchema, JSONL_FS } from "dalbo-facts";
 import { wsAt } from "dalbo-facts/shared-test";
 
 /** Four spawns to write, three to export. */
 const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
-const as = (author: z.input<typeof agentSchema>) => ({ DALBO_AUTHOR: author });
+const as = (author: z.input<typeof agentSchema>) => ({ DALBO_AUTHOR: agentSchema.parse(author) });
 
 /** A zip's sliceAdded rows: each one's author, repo, slice and name, the header first. */
 const addedIn = (zip: Uint8Array | undefined) => {

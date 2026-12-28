@@ -3,7 +3,7 @@ import { expect, it, type TestContext } from "vitest";
 import type { z } from "zod";
 import { Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema } from "#tests/helpers/featureWords.ts";
-import { reading, type saidSchema, wordsOf } from "#tests/integration/steps/reading.ts";
+import { reading, type Said, saidSchema, wordsOf } from "#tests/integration/steps/reading.ts";
 import { RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
 import "../steps.ts";
 import "./failedSteps.ts";
@@ -27,29 +27,36 @@ Given("it fails, having run nothing", () => {
   throw new Error("failed here");
 });
 
-/** A step's words, as quickpickle is given them. */
+/** A step's words as a test writes them, before they're read. */
 type StepWords = z.input<typeof saidSchema>;
 type Step = readonly [type: "Context" | "Action" | "Outcome", step: StepWords, doc?: StepWords];
 
 /** Runs the steps as a feature's are run, and gives the message of the first that fails. */
-const failureOf = async (
-  context: TestContext,
-  steps: readonly Step[],
-): Promise<Error["message"]> => {
+const failureOf = async (context: TestContext, given: readonly Step[]): Promise<Said> => {
+  const steps = given.map(([type, step, doc]) => ({
+    type,
+    step: saidSchema.parse(step),
+    data: doc === undefined ? undefined : { content: saidSchema.parse(doc) },
+  }));
   process.env["DALBO_FEATURE_STORE"] = "sqlite";
   const config = { ...defaultConfig, stepTimeout: SPAWNS_MS };
-  const info = { config, feature: "f", scenario: "s", tags: [], steps: steps.map(([, s]) => s) };
+  const info = {
+    config,
+    feature: "f",
+    scenario: "s",
+    tags: [],
+    steps: steps.map(({ step }) => step),
+  };
   const world = new Scenario(context, { ...info, common: { info } });
   await world.init();
-  for (const [at, [type, step, doc]] of steps.entries()) {
-    const data = doc === undefined ? undefined : { content: doc };
+  for (const [at, { type, step, data }] of steps.entries()) {
     try {
       await gherkinStep(type, step, world, at + 1, at + 1, undefined, data);
     } catch (error) {
-      return error instanceof Error ? error.message : String(error);
+      return saidSchema.parse(error instanceof Error ? error.message : String(error));
     }
   }
-  return "no step failed";
+  return saidSchema.parse("no step failed");
 };
 
 it(

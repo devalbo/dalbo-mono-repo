@@ -62,7 +62,7 @@ export const written = async (): Promise<Written> => {
   return { folder, zip, pending, rowId: factIdSchema.parse(row?.["id"]) };
 };
 
-/** A file's text, or words in it, as a test writes them. */
+/** A file's text, or words in it, as a test writes them, before they're read. */
 type Text = z.input<typeof fileTextSchema>;
 
 /** The zip with `placeholder` replaced by `secret` in every file; with `only`, just those files. */
@@ -74,9 +74,10 @@ export const zipWith = (
 ): Uint8Array => {
   const read = filesOf(zip);
   if (read.is === "refused") throw new Error(read.why);
+  const [from, to] = [fileTextSchema.parse(placeholder), fileTextSchema.parse(secret)];
   const files = read.files.flatMap(({ name, bytes }) => {
     if (only !== null && !only(name)) return [];
-    const text = new TextDecoder().decode(bytes).replaceAll(placeholder, secret);
+    const text = new TextDecoder().decode(bytes).replaceAll(from, to);
     return [{ name: zipNameSchema.parse(name), bytes: new TextEncoder().encode(text) }];
   });
   return zipOf(files);
@@ -89,6 +90,6 @@ export const fileIn = async (
   content: Text | Uint8Array,
 ): Promise<FilePath> => {
   const path = filePathSchema.parse(join(folder, name));
-  await writeFile(path, content);
+  await writeFile(path, typeof content === "string" ? fileTextSchema.parse(content) : content);
   return path;
 };
