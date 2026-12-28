@@ -1,7 +1,7 @@
+import type { Workers } from "dalbo-shared-dalbo-folder";
 import { z } from "zod";
 import { onThisProcess } from "#src/node/onThisProcess.ts";
 import type { FolderPath } from "#src/node/places.ts";
-import type { Workers } from "#src/machine.contract.ts";
 import { CHECKED } from "./actingSchema.ts";
 import { type Asked, asks } from "./processes.ts";
 

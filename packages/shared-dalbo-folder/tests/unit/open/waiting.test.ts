@@ -1,5 +1,5 @@
+import { poolWorkspaceSchema } from "dalbo-shared-dalbo-folder";
 import { describe, expect, it, vi } from "vitest";
-import { poolWorkspaceSchema } from "#src/machine.contract.ts";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
 import type { Living } from "#src/sharedDalboFolder.contract.ts";
 import { suiteStarted } from "#src/open/suiteStarting.ts";
