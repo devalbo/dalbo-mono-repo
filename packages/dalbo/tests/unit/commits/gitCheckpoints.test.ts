@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type ProcessOutput, type Processes } from "../../../src/adapters/ports.ts";
+import type { z } from "zod";
+import type { ProcessOutput, Processes, ToolArg, ToolInput } from "../../../src/adapters/ports.ts";
 import { filePathSchema } from "dalbo-facts";
 import {
+  type ChangedFile,
+  type changedFileSchema,
   checkpointPathSchema,
   checkpointSubjectSchema,
   stagedTreeSchema,
@@ -20,20 +23,22 @@ const ADD = "--literal-pathspecs add --pathspec-from-file=- --pathspec-file-nul"
 const MERGE = "rev-parse --quiet --verify MERGE_HEAD";
 const COMMITS = "commit --quiet --message=records: a line";
 const BUSY = out("", 128, "fatal: Unable to create '/records/.git/index.lock': File exists.");
-const changed = (...names: readonly string[]) =>
+const changed = (...names: readonly z.input<typeof changedFileSchema>[]) =>
   out(["# branch.head records", ...names.map((name) => `? ${name}`), ""].join("\0"));
 
+const lineOf = (args: readonly ToolArg[]) => args.join(" ");
+
 /** git answering each command from its list, in order, the last again; and all it was asked. */
-const git = (script: Readonly<Record<string, ProcessOutput | readonly ProcessOutput[]>>) => {
-  const asked: string[] = [];
-  const inputs: (string | null)[] = [];
+const git = (script: Readonly<Record<PropertyKey, ProcessOutput | readonly ProcessOutput[]>>) => {
+  const asked: ReturnType<typeof lineOf>[] = [];
+  const inputs: (ToolInput | null)[] = [];
   const processes: Processes = {
     ...noProcesses(),
-    run: (tool, args, cwd, input = null) => {
-      const line = args.join(" ");
+    run: (tool, args, cwd, input) => {
+      const line = lineOf(args);
       const times = asked.filter((each) => each === line).length;
       asked.push(line);
-      inputs.push(input);
+      inputs.push(input ?? null);
       expect([tool, cwd]).toEqual(["git", TOP]);
       const answers = [script[line] ?? []].flat();
       const answer = answers[times] ?? answers.at(-1);
@@ -45,12 +50,12 @@ const git = (script: Readonly<Record<string, ProcessOutput | readonly ProcessOut
   return { checkpoints: gitCheckpoints(processes), asked, inputs };
 };
 
-const paths = (...names: readonly string[]) =>
+const paths = (...names: readonly z.input<typeof checkpointPathSchema>[]) =>
   names.map((name) => checkpointPathSchema.parse(name));
 const SUBJECT = checkpointSubjectSchema.parse("records: a line");
 const tree = stagedTreeSchema.parse(TREE);
 const all = () => true;
-const butOne = (name: string) => name !== "docs/not.md";
+const butOne = (name: ChangedFile) => name !== "docs/not.md";
 
 describe("the records' state", () => {
   it.each([
@@ -121,7 +126,7 @@ describe("a staging git can't do", () => {
       "reset --quiet": reset,
     });
     expect(await checkpoints.stage(TOP, paths("e.md"), all)).toEqual({ is: "busy", stillStaged });
-    expect(asked.filter((line) => line === "reset --quiet").length).toBe(1);
+    expect(asked.filter((line) => line === "reset --quiet")).toHaveLength(1);
   });
 
   it("throws git's words for an add that fails otherwise", async () => {

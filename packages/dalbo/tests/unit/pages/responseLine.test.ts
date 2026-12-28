@@ -16,7 +16,7 @@ const page = messagePageQuery(
 );
 if (page === null) throw new Error("the fixture's message 1");
 
-const linesWith = (response: (typeof page.agents)[number]["response"]): readonly string[] =>
+const linesWith = (response: (typeof page.agents)[number]["response"]) =>
   messagePageText({
     ...page,
     agents: page.agents.map((one) => (one.agent.agent === "cl-rv1" ? { ...one, response } : one)),

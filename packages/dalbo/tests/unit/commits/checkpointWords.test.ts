@@ -12,9 +12,9 @@ import {
 } from "../../../src/commits/checkpoint.contract.ts";
 
 /** slice-033b's contract's words: each read into data, and said again the same. */
-const said = <Data>(one: Said<Data>, words: string) => ({
+const said = <Data>(one: Said<Data>, words: Parameters<typeof one.read>[0]) => ({
   words,
-  again: (): string => one.say(one.read(words)),
+  again: () => one.say(one.read(words)),
 });
 
 const SAID = [

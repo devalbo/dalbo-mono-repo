@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { jsonPathSchema } from "dalbo-store-json";
+import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
 import { cli } from "../../helpers/cli.ts";
-import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { type Fake, fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { NOTHING } from "../../helpers/fakeLayout.ts";
 
 /**
@@ -15,12 +15,18 @@ const SLICES = jsonPathSchema.parse(`${ROOT}/slices.md`);
 const SLICE = jsonPathSchema.parse(`${ROOT}/slices/slice-001/slice.md`);
 
 /** A JSON store at `ROOT` holding one slice, its two pages written by the write. */
-const withSlice = async (store = "jsonl-fs") => {
+const withSliceOn = async (store: "jsonl-fs" | "trio") => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: NOTHING });
   await cli(fake, "init", "--store", store, "--root", ROOT);
   await cli(fake, "slice", "add", "--name", "one");
   return fake;
 };
+const withSlice = () => withSliceOn("jsonl-fs");
+
+/** A page's text as it is now, none where there's no page. */
+const textAt = (fake: Fake, page: JsonPath) => fake.json.files.get(page) ?? "";
+
+const BOTH: readonly Parameters<typeof withSliceOn>[0][] = ["jsonl-fs", "trio"];
 
 describe("pages render (slice-012c, R1)", () => {
   it("finds every page current, writing none, when the rows' writes made them", async () => {
@@ -34,8 +40,8 @@ describe("pages render (slice-012c, R1)", () => {
   });
 
   it("writes a page gone again, naming it, and the trio's the same", async () => {
-    for (const store of ["jsonl-fs", "trio"]) {
-      const fake = await withSlice(store);
+    for (const store of BOTH) {
+      const fake = await withSliceOn(store);
       const before = fake.json.files.get(SLICE);
       fake.json.files.delete(SLICE);
       const { code, printed } = await cli(fake, "pages", "render");
@@ -49,7 +55,7 @@ describe("pages render (slice-012c, R1)", () => {
 
   it("writes over a rendered page changed, and leaves one kept by hand, counting it", async () => {
     const fake = await withSlice();
-    const before = fake.json.files.get(SLICES) ?? "";
+    const before = textAt(fake, SLICES);
     fake.json.files.set(SLICES, `${before}a line more\n`);
     fake.json.files.set(SLICE, "kept by hand\n");
     const { code, printed } = await cli(fake, "pages", "render");
@@ -64,7 +70,7 @@ describe("pages render (slice-012c, R1)", () => {
 describe("pages render --check: nothing written (slice-012c, Design 7)", () => {
   it("names each page missing or stale, and exits 1", async () => {
     const fake = await withSlice();
-    const before = fake.json.files.get(SLICES) ?? "";
+    const before = textAt(fake, SLICES);
     fake.json.files.set(SLICES, `${before}a line more\n`);
     fake.json.files.delete(SLICE);
     const { code, printed } = await cli(fake, "pages", "render", "--check");

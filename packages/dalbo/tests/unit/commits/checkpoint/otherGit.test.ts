@@ -1,0 +1,70 @@
+import { describe, expect, it, vi } from "vitest";
+import type { ErrorCode } from "#src/commands/result.ts";
+import type { Checkpoints, CheckpointState } from "#src/commits/checkpoint.contract.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { type At, LINE, name, records, recordsOver, refused } from "./given.ts";
+
+/** `records checkpoint` as something else is at work in the same repo (slice-033b, Design 2): another git, or a change since its first look. */
+
+const saidBy = async (at: At) => (await cli(at.fake, ...LINE)).printed.join("\n");
+
+describe("a checkpoint with another git at work", () => {
+  const DONE = "dalbo: GIT_BUSY: another git is using the records: run this again once it's done.";
+
+  it("at the staging, is refused with nothing staged", async () => {
+    const at = await records();
+    await at.git.busy(true);
+    expect(await saidBy(at)).toBe(DONE);
+    expect(await at.git.staged()).toEqual([]);
+  });
+
+  it("at the staging, once something is staged, says what still is", async () => {
+    const at = await recordsOver("jsonl-fs", (git) => ({
+      stage: async (...given) => {
+        await git.stage(...given);
+        return { is: "busy", stillStaged: true };
+      },
+    }));
+    expect(await saidBy(at)).toMatch(
+      /^.*done\. Still staged: .*slice\.md.*\. Take them out: git reset$/u,
+    );
+  });
+
+  it("at the commit, takes out what it staged, or says it's still there", async () => {
+    const free = await recordsOver("jsonl-fs", () => ({
+      commit: () => Promise.resolve({ is: "busy" }),
+    }));
+    expect(await saidBy(free)).toBe(DONE);
+    expect(await free.git.staged()).toEqual([]);
+    const still = await records();
+    await still.git.beforeCommit(() => still.git.busy(true));
+    expect(await saidBy(still)).toMatch(/Still staged: /u);
+  });
+});
+
+/** Something that came after git was first looked at: what it is, how it's refused, and the state then. */
+type Since = readonly [
+  what: "the branch" | "a merge" | "a file staged",
+  code: ErrorCode,
+  since: Partial<CheckpointState>,
+];
+
+const SINCE: readonly Since[] = [
+  ["the branch", "NOT_ON_RECORDS", { branch: null }],
+  ["a merge", "CHECKPOINT_MERGING", { merging: true }],
+  ["a file staged", "CHECKPOINT_STAGED", { staged: [name("a.md")] }],
+];
+
+describe("git looked at again under the lock", () => {
+  it.each(SINCE)("refuses for %s that came since the first look", async (_what, code, since) => {
+    const at = await recordsOver("jsonl-fs", (git) => ({
+      state: vi
+        .fn<Checkpoints["state"]>(async (top) => ({ ...(await git.state(top)), ...since }))
+        .mockImplementationOnce((top) => git.state(top)),
+    }));
+    const { code: exit, printed } = await cli(at.fake, ...LINE);
+    expect(exit).toBe(2);
+    expect(printed.join("\n")).toMatch(refused(code));
+    expect([await at.git.staged(), at.fake.json.lock.held.size]).toEqual([[], 0]);
+  });
+});

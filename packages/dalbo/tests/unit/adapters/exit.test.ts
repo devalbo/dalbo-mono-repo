@@ -1,14 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { exitOf } from "../../../src/adapters/node/exit.ts";
 
 /** A run's exit, a crash's too (slice-033, Design 6; case 13). */
 
-const ran = async (run: () => Promise<number>) => {
-  const said: string[] = [];
-  const code = await exitOf(run, (text) => {
-    said.push(text);
-  });
-  return { code, said: said.join("") };
+const ran = async (run: Parameters<typeof exitOf>[0]) => {
+  const printError = vi.fn<Parameters<typeof exitOf>[1]>();
+  const code = await exitOf(run, printError);
+  return { code, said: printError.mock.calls.flat().join("") };
 };
 
 describe("a run's exit", () => {

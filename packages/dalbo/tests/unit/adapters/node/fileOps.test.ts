@@ -1,21 +1,23 @@
 import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { nodeFileOps } from "../../../../src/adapters/node/fileOps.ts";
 import { fileTextSchema } from "dalbo-facts";
 import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
 import { scratchFolder } from "dalbo-facts/shared-test";
 
-let place: ReturnType<typeof scratchFolder>;
-beforeEach(() => {
-  place = scratchFolder();
-});
-
-const at = (...parts: string[]): JsonPath => jsonPathSchema.parse(join(place.folder, ...parts));
-const text = (words: string) => fileTextSchema.parse(words);
+/** A new folder's own paths, each by its parts. */
+const placed = () => {
+  const { folder } = scratchFolder();
+  return (...parts: Readonly<Parameters<typeof join>>): JsonPath =>
+    jsonPathSchema.parse(join(folder, ...parts));
+};
+const text = (words: z.input<typeof fileTextSchema>) => fileTextSchema.parse(words);
 
 describe("Node's file operations, writing (Design 11)", () => {
   it("appends, making the file and its folders, and reads it back", async () => {
+    const at = placed();
     const log = at("slices", "slice-1", "slice.log.jsonl");
     await nodeFileOps.append(log, text("one\n"));
     await nodeFileOps.append(log, text("two\n"));
@@ -23,6 +25,7 @@ describe("Node's file operations, writing (Design 11)", () => {
   });
 
   it("writes a file whole, over what it held", async () => {
+    const at = placed();
     const journal = at("journal.jsonl");
     await nodeFileOps.writeWhole(journal, text("a long first\n"));
     await nodeFileOps.writeWhole(journal, text("b\n"));
@@ -31,6 +34,7 @@ describe("Node's file operations, writing (Design 11)", () => {
   });
 
   it("writes a file whole beside it and renames it over, so a read-only folder refuses it, the old text kept", async () => {
+    const at = placed();
     const page = at("slices/slice-001/slice.md");
     await nodeFileOps.writeWhole(page, text("old\n"));
     chmodSync(dirname(page), 0o555);
@@ -43,6 +47,7 @@ describe("Node's file operations, writing (Design 11)", () => {
   });
 
   it("cuts a file back to its first bytes, counted as bytes", async () => {
+    const at = placed();
     const log = at("a.jsonl");
     writeFileSync(log, "é1\npartial");
     await nodeFileOps.cutTo(log, 4);
@@ -50,6 +55,7 @@ describe("Node's file operations, writing (Design 11)", () => {
   });
 
   it("removes a file, and a file that isn't there is nothing", async () => {
+    const at = placed();
     const journal = at("journal.jsonl");
     writeFileSync(journal, "x");
     await nodeFileOps.remove(journal);
@@ -60,6 +66,7 @@ describe("Node's file operations, writing (Design 11)", () => {
 
 describe("Node's file operations, reading and syncing (Design 11)", () => {
   it("lists every file under a folder, however deep, and none under a folder not there", async () => {
+    const at = placed();
     mkdirSync(at("runs"));
     writeFileSync(at("runs", "2026-12-14.log.jsonl"), "");
     mkdirSync(at("slices", "slice-1"), { recursive: true });
@@ -72,6 +79,7 @@ describe("Node's file operations, reading and syncing (Design 11)", () => {
   });
 
   it("syncs a file and its folder, and a removed file's folder alone", async () => {
+    const at = placed();
     const journal = at("journal.jsonl");
     writeFileSync(journal, "x");
     await expect(nodeFileOps.sync(journal)).resolves.toBeUndefined();
@@ -80,6 +88,7 @@ describe("Node's file operations, reading and syncing (Design 11)", () => {
   });
 
   it("says what it can't do, other than a file not there", async () => {
+    const at = placed();
     const locked = at("locked");
     mkdirSync(locked);
     writeFileSync(join(locked, "a.jsonl"), "x");

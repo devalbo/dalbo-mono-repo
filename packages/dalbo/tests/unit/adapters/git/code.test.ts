@@ -1,4 +1,3 @@
-import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import type { AddedFile } from "#src/adapters/ports.ts";
@@ -7,12 +6,10 @@ import {
   blobSchema,
   fileTextSchema,
   branchNameSchema,
-  commitSchema,
   planPathSchema,
-  sliceIdSchema,
 } from "dalbo-facts";
-import { path } from "../../helpers/fakeContext.ts";
-import { out, scripted } from "../../helpers/git/scriptedGit.ts";
+import { path } from "#tests/helpers/fakeContext.ts";
+import { out, scripted } from "#tests/helpers/git/scriptedGit.ts";
 
 const HERE = path("/r");
 const OLDEST = "fedcba9876543210fedcba9876543210fedcba98";
@@ -114,13 +111,13 @@ describe("Code in git: what a slice's branch began with", () => {
 
   it("finds its first commit, that commit's parent, and the files it added", async () => {
     const plan = "docs/dalbo/plans/slice-003-some-short-name.md";
+    const own = fileAt(PLAN_BLOB, plan);
+    const spaced = fileAt(blobSchema.parse(OLDEST), "with space.md");
     const { code } = scripted({
       ...there,
       [OWN]: out(`${FIRST}\n${HEAD}\n`),
       [PARENTS]: out(`${FIRST} ${PARENT}\n`),
-      [DIFF]: out(
-        `${added(fileAt(PLAN_BLOB, plan))}${added(fileAt(blobSchema.parse(OLDEST), "with space.md"))}`,
-      ),
+      [DIFF]: out(`${added(own)}${added(spaced)}`),
     });
     expect(await code.sliceStart(HERE, SLICE, MAIN)).toEqual({
       kind: "began",
@@ -138,92 +135,15 @@ describe("Code in git: a branch whose beginning can't be read", () => {
   it("throws for a first commit with no parent, or output it can't account for", async () => {
     const orphan = scripted({ ...there, [OWN]: out(`${FIRST}\n`), [PARENTS]: out(`${FIRST}\n`) });
     await expect(orphan.code.sliceStart(HERE, SLICE, MAIN)).rejects.toThrow("has no parent");
+    const file = added(fileAt(PLAN_BLOB, "a.md"));
     const garbled = scripted({
       ...there,
       [OWN]: out(`${FIRST}\n`),
       [PARENTS]: out(`${FIRST} ${PARENT}\n`),
-      [DIFF]: out(`${added(fileAt(PLAN_BLOB, "a.md"))}:000000 100644 ${ZERO} ${BLOB} M\0b.md\0`),
+      [DIFF]: out(`${file}:000000 100644 ${ZERO} ${BLOB} M\0b.md\0`),
     });
     await expect(garbled.code.sliceStart(HERE, SLICE, MAIN)).rejects.toThrow(
       "output that isn't only files added",
     );
-  });
-});
-
-describe("Code in git: starting a slice, by hand", () => {
-  it("prints the maintainer's three commands to make the branch, the plan written already", async () => {
-    const { code, printed, seen } = scripted({});
-    await code.startSlice(HERE, {
-      slice: sliceIdSchema.parse("slice-003"),
-      branch: SLICE,
-      onto: commitSchema.parse(HEAD),
-      plan: { path: planPathSchema.parse("docs/dalbo/plans/it's a plan.md"), blob: PLAN_BLOB },
-      made: false,
-      into: null,
-    });
-    expect(printed).toEqual([
-      [
-        "For the maintainer, git (from Code's by-hand implementer):",
-        `  git switch -c ${SLICE} ${HEAD}`,
-        "  git add 'docs/dalbo/plans/it'\\''s a plan.md'",
-        "  git commit -m 'plan: approved'",
-      ].join("\n"),
-    ]);
-    expect(seen).toEqual([]);
-  });
-
-  it("styles the commands as commands, and not the line that introduces them", async () => {
-    const { code, printed } = scripted({}, (style, words) =>
-      shownWords(`<${style}>${words}</${style}>`),
-    );
-    await code.startSlice(HERE, {
-      slice: sliceIdSchema.parse("slice-003"),
-      branch: SLICE,
-      onto: commitSchema.parse(HEAD),
-      plan: { path: planPathSchema.parse("docs/dalbo/plans/p.md"), blob: PLAN_BLOB },
-      made: false,
-      into: null,
-    });
-    expect(printed[0]?.split("\n")).toEqual([
-      "For the maintainer, git (from Code's by-hand implementer):",
-      `<command>  git switch -c ${SLICE} ${HEAD}</command>`,
-      "<command>  git add docs/dalbo/plans/p.md</command>",
-      "<command>  git commit -m 'plan: approved'</command>",
-    ]);
-  });
-});
-
-describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, Design 6)", () => {
-  it("prints the command for its branch alone, with no commit", async () => {
-    const { code, printed } = scripted({});
-    await code.startSlice(HERE, {
-      slice: sliceIdSchema.parse("slice-003.verification"),
-      branch: SLICE,
-      onto: commitSchema.parse(HEAD),
-      plan: null,
-      made: false,
-      into: null,
-    });
-    expect(printed).toEqual([
-      [
-        "For the maintainer, git (from Code's by-hand implementer):",
-        `  git switch -c ${SLICE} ${HEAD}`,
-      ].join("\n"),
-    ]);
-  });
-});
-
-describe("Code in git: a slice's branch made already (cl-rp1's finding 2 on slice-002a)", () => {
-  it("switches to a branch there already, rather than make it again (cl-rp1's finding 2)", async () => {
-    const { code, printed } = scripted({});
-    await code.startSlice(HERE, {
-      slice: sliceIdSchema.parse("slice-003"),
-      branch: SLICE,
-      onto: commitSchema.parse(HEAD),
-      plan: { path: planPathSchema.parse("docs/dalbo/plans/p.md"), blob: PLAN_BLOB },
-      made: true,
-      into: null,
-    });
-    expect(printed[0]?.split("\n")[1]).toBe(`  git switch ${SLICE}`);
   });
 });

@@ -1,11 +1,11 @@
-import type { Said } from "dalbo-brands";
+import { type Said, type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { LOCK_SENTENCES, LOCKS_ROW } from "../../../../src/recording/usage/lockWords.contract.ts";
 
 /** slice-033a's contract's words: each read into data, and said again the same. */
-const said = <Data>(one: Said<Data>, words: string) => ({
+const said = <Data>(one: Said<Data>, words: Parameters<typeof one.read>[0]) => ({
   words,
-  again: (): string => one.say(one.read(words)),
+  again: (): ShownWords => shownWords(one.say(one.read(words))),
 });
 
 const SAID = [

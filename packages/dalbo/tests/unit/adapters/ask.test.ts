@@ -1,28 +1,39 @@
 import { PassThrough } from "node:stream";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { askOver } from "../../../src/adapters/ask.ts";
 
-const CHOICES = [
+/** A store to choose, and the words it's shown by. */
+interface Choice {
+  readonly value: "sqlite" | "evolu";
+  readonly words: ShownWords;
+}
+const CHOICES: readonly Choice[] = [
   { value: "sqlite", words: shownWords("sqlite: one SQLite file") },
   { value: "evolu", words: shownWords("evolu: Evolu's databases") },
-] as const;
+];
 
 /** A stream that says it's a terminal, as a TTY's does. */
 const terminal = (): PassThrough => Object.assign(new PassThrough(), { isTTY: true });
 
+/** What's written to `output`, whenever it's asked for. */
+const shownOn = (output: PassThrough) => {
+  const chunks: Buffer[] = [];
+  output.on("data", (chunk: Buffer) => {
+    chunks.push(chunk);
+  });
+  return () => Buffer.concat(chunks).toString();
+};
+
 /** Asks with `answers` typed one a line, and gives what was picked and what was shown. */
-const asked = async (answers: readonly string[]) => {
+const asked = async (answers: readonly Parameters<PassThrough["end"]>[0][]) => {
   const input = new PassThrough();
   const output = new PassThrough();
-  let shown = "";
-  output.on("data", (chunk: Buffer) => {
-    shown += chunk.toString();
-  });
+  const shown = shownOn(output);
   const ask = askOver(input, output);
   const picked = ask.choose(shownWords("which store?"), CHOICES);
-  input.end(answers.map((answer) => `${answer}\n`).join(""));
-  return { picked: await picked, shown };
+  input.end(answers.map((answer) => `${String(answer)}\n`).join(""));
+  return { picked: await picked, shown: shown() };
 };
 
 describe("ask, over readline (choice 11)", () => {
@@ -46,14 +57,11 @@ describe("ask, over readline (choice 11)", () => {
 
   it("takes any words typed as a text, trimmed, asking again for an empty line", async () => {
     const [input, output] = [new PassThrough(), new PassThrough()];
-    let shown = "";
-    output.on("data", (chunk: Buffer) => {
-      shown += chunk.toString();
-    });
+    const shown = shownOn(output);
     const answer = askOver(input, output).text(shownWords("which folder?"));
     input.end("\n  docs/record \n");
     expect(await answer).toBe("docs/record");
-    expect(shown).toBe("which folder? which folder? ");
+    expect(shown()).toBe("which folder? which folder? ");
   });
 
   it("is refused when the input ends with no text given", async () => {

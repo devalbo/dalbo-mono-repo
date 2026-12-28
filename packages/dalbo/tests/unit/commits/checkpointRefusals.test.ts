@@ -1,11 +1,12 @@
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { changedFileSchema } from "../../../src/commits/checkpoint.contract.ts";
 import { namesSaid } from "../../../src/commits/checkpointRefusals.ts";
 
 /** slice-033b: a refusal's list of files, each on one line, ten at most. */
 
-const said = (...names: readonly string[]) =>
+const said = (...names: readonly z.input<typeof changedFileSchema>[]) =>
   formatMessage(namesSaid(names.map((name) => changedFileSchema.parse(name))), { quotes: false });
 
 describe("the files a refusal names", () => {

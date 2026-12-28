@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FACT_TYPES, slikNumberSchema, agentSchema } from "dalbo-facts";
 import { pagesTouched } from "../../../src/pages/kinds.ts";
 import {
@@ -23,7 +23,7 @@ const VK7 = agentSchema.parse("cl-vk7");
 const RV1 = agentSchema.parse("cl-rv1");
 
 /** The row of the fixture's with this letter's id. */
-const rowOf = (letter: string): PageRow => {
+const rowOf = (letter: Parameters<typeof idOf>[0]): PageRow => {
   const found = SLIK_ROWS.find(({ id }) => id === idOf(letter));
   if (found === undefined) throw new Error(`no row ${letter}`);
   return found;
@@ -93,14 +93,10 @@ describe("the pages a write's rows touch, or don't (slice-012c, Design 2)", () =
 
 describe("the rows held, read for the sliks' pages (slice-012c, part 6)", () => {
   it("are read once for a write with two slik rows, and not at all for one with none", () => {
-    let reads = 0;
-    const read = () => {
-      reads += 1;
-      return slikRowsOf(SLIK_ROWS);
-    };
+    const read = vi.fn<() => ReturnType<typeof slikRowsOf>>(() => slikRowsOf(SLIK_ROWS));
     pagesTouchedBy([rowOf("a"), rowOf("d")], read);
     pagesTouchedBy([{ type: "sliceAdded", sliceId: "slice-007" }], read);
-    expect(reads).toBe(1);
+    expect(read).toHaveBeenCalledTimes(1);
   });
 });
 

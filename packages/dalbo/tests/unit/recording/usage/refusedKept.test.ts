@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
+import type { Fake } from "../../../helpers/fakeContext.ts";
 import { workspace } from "../../../helpers/sliceCommands.ts";
 
 /**
  * The runs a write takes with it are put back when it's refused (slice-013a, chosen 10; slice-033a, case 14): its
  * author's next write has them, and none is lost.
  */
+
+/** Each run SQLite holds: its command, why, and how it ended. */
+const ranIn = (fake: Pick<Fake, "rows">) =>
+  [...fake.rows.sqlite.values()].flatMap(({ fact }) =>
+    fact.type === "commandRan"
+      ? [[fact.commandName, fact.invokedBecause, fact.commandOutcome]]
+      : [],
+  );
 
 describe("a run waiting, taken by a write that's refused", () => {
   it("goes in with its author's next write", async () => {
@@ -14,11 +23,7 @@ describe("a run waiting, taken by a write that's refused", () => {
     expect((await cli(fake, "slice", "add", "--name", "one")).code).not.toBe(0);
     expect(fake.rows.sqlite.size).toBe(0);
     expect((await cli(fake, "slice", "add", "--name", "two")).code).toBe(0);
-    const ran = [...fake.rows.sqlite.values()].flatMap(({ fact }) =>
-      fact.type === "commandRan"
-        ? [[fact.commandName, fact.invokedBecause, fact.commandOutcome]]
-        : [],
-    );
+    const ran = ranIn(fake);
     expect(ran).toHaveLength(3);
     expect(ran).toEqual(
       expect.arrayContaining([

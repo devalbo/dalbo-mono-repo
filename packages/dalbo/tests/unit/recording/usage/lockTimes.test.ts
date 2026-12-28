@@ -10,16 +10,19 @@ import { takenLocks } from "dalbo-facts/shared-test";
 
 const ms = (n: z.input<typeof durationMsSchema>): DurationMs => durationMsSchema.parse(n);
 
+/** What each of three holds waited, and how long it held. */
+const WAITED_HELD: readonly (readonly [waited: DurationMs, held: DurationMs])[] = [
+  [ms(3), ms(40)],
+  [ms(0), ms(61)],
+  [ms(20), ms(7)],
+];
+
 describe("a run's lock times, gathered", () => {
   it("adds the waits up and keeps the longest hold (case 11)", () => {
     const { times, take } = gatheredLockTimes();
-    for (const [waited, held] of [
-      [3, 40],
-      [0, 61],
-      [20, 7],
-    ] as const) {
-      times.waited("folder", ms(waited));
-      times.held("folder", ms(held));
+    for (const [waited, held] of WAITED_HELD) {
+      times.waited("folder", waited);
+      times.held("folder", held);
     }
     expect(take()).toEqual([
       { measureName: "folder-lock-waited", measuredValue: 23, measureUnit: "ms" },

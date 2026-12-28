@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { DalboFacts, FactOf } from "dalbo-facts";
 import { cli } from "../../../helpers/cli.ts";
+import type { Fake } from "../../../helpers/fakeContext.ts";
 import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";
 import { joined } from "dalbo-facts/shared-test";
 import { workspace } from "../../../helpers/sliceCommands.ts";
@@ -7,6 +9,12 @@ import { workspace } from "../../../helpers/sliceCommands.ts";
 /** Lines an older dalbo left in the pending file itself, as its author's next write takes them in. */
 
 const PENDING = "/home/me/.local/share/dalbo/pending/0123456789ab.jsonl";
+
+/** The first run SQLite holds that `is` says yes to. */
+const runOf = (fake: Pick<Fake, "rows">, is: (run: FactOf<DalboFacts, "commandRan">) => boolean) =>
+  [...fake.rows.sqlite.values()]
+    .flatMap(({ fact }) => (fact.type === "commandRan" ? [fact] : []))
+    .find((run) => is(run));
 
 describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, Design 4)", () => {
   it("scrubs a pending row's line, what it resolved to and why, as it's written in", async () => {
@@ -18,20 +26,16 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
       .replace('"first"', joined('"p', 'assword=hunter2"'));
     leaveWaiting(fake, PENDING, PENDING, old);
     await cli(fake, "slice", "add", "--name", "one");
-    const slices = [...fake.rows.sqlite.values()].find(
-      ({ fact }) => fact.type === "commandRan" && fact.commandName === "slices",
-    );
-    expect(slices?.fact).toMatchObject({
+    const slices = runOf(fake, ({ commandName }) => commandName === "slices");
+    expect(slices).toMatchObject({
       // the relay refuses an address with a login, so the line isn't read: --because's text withheld (A5)
       commandTyped: 'dalbo slices --relay "<withheld: a relay address>" --because <withheld>',
       invokedBecause: "password=<withheld: a named secret>",
     });
-    expect(JSON.stringify(slices?.fact)).not.toContain("hunter2");
-    expect(JSON.stringify(slices?.fact)).not.toContain("me:pw");
-    const refused = [...fake.rows.sqlite.values()].find(
-      ({ fact }) => fact.type === "commandRan" && fact.resolvedToCommand === null,
-    );
-    expect(refused?.fact).toMatchObject({
+    expect(JSON.stringify(slices)).not.toContain("hunter2");
+    expect(JSON.stringify(slices)).not.toContain("me:pw");
+    const refused = runOf(fake, ({ resolvedToCommand }) => resolvedToCommand === null);
+    expect(refused).toMatchObject({
       commandTyped: 'dalbo slices --relay "<withheld: a relay address>" --rely <withheld>',
     });
   });
@@ -50,9 +54,8 @@ describe("a long line at the drain (slice-012a, cl-rv1's V1)", () => {
       pendingText(fake, PENDING).replace('"dalbo slices"', JSON.stringify(cutLine)),
     );
     await cli(fake, "slice", "add", "--name", "one");
-    const slices = [...fake.rows.sqlite.values()].find(
-      ({ fact }) => fact.type === "commandRan" && fact.commandName === "slices",
-    );
-    expect(slices?.fact).toMatchObject({ commandTyped: "dalbo slices --owner cl-vk7 <withheld>" });
+    expect(runOf(fake, ({ commandName }) => commandName === "slices")).toMatchObject({
+      commandTyped: "dalbo slices --owner cl-vk7 <withheld>",
+    });
   });
 });

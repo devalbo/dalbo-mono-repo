@@ -26,8 +26,11 @@ const [VK7, RV1, ALBO1, OPS1, RP1] = [
   agentSchema.parse("cl-ops1"),
   agentSchema.parse("cl-rp1"),
 ];
-const n = (raw: number) => slikNumberSchema.parse(raw);
-const marked = (agent: string) => ({ agent, ...markOf(agentSchema.parse(agent)) });
+const n = (raw: 1 | 2 | 9) => slikNumberSchema.parse(raw);
+const marked = (agent: "cl-vk7" | "cl-rv1" | "cl-albo1") => ({
+  agent,
+  ...markOf(agentSchema.parse(agent)),
+});
 const SLIKS = slikRowsOf(SLIK_ROWS);
 
 describe("the sliks' query functions (slice-012c, Design 2)", () => {

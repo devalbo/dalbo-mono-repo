@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import {
   batchFiles,
   byteOrder,
@@ -9,7 +10,7 @@ import { filesOver } from "../../../helpers/fakeFiles.ts";
 import { codeOver } from "../../../helpers/fakeCode.ts";
 import { path } from "../../../helpers/fakeContext.ts";
 import { out, scripted } from "../../../helpers/git/scriptedGit.ts";
-import { commitSchema } from "dalbo-facts";
+import { commitSchema, type fileTextSchema } from "dalbo-facts";
 
 /**
  * `Code.filesAt` (slice-012f, answer 8): every file under a folder at a commit, by path in byte
@@ -22,7 +23,7 @@ const AT = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
 const BOXES = path("sliks/messages");
 const KNOWN = `rev-parse --verify --quiet ${AT}^{commit}`;
 const LISTED = `ls-tree -r -z --name-only ${AT} -- ${BOXES}`;
-const blob = (text: string) =>
+const blob = (text: z.input<typeof fileTextSchema>) =>
   `${"a".repeat(40)} blob ${String(new TextEncoder().encode(text).length)}\n${text}\n`;
 
 describe("filesAt in git", () => {

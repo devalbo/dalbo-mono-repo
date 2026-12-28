@@ -12,15 +12,19 @@ const LOCKED = new StoreLocked(FOLDER, TEN_SECONDS.ms(), "sqlite");
 const SAID =
   "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/a for more than 10 s\n  run this again once it's done";
 
+/** Where a command can meet a store it can't have. */
+type Met = "look" | "open";
+const MET: readonly Met[] = ["look", "open"];
+
 /** A workspace whose stores throw `error` as `at` says: the look, or the open. */
-const throwing = (at: "look" | "open", error: Error) => {
+const throwing = (at: Met, error: Error) => {
   const fake = workspace();
   const facts = { ...fake.ctx.facts, [at]: () => Promise.reject(error) };
   return { ...fake, ctx: { ...fake.ctx, facts } };
 };
 
 describe("a lock held past its wait", () => {
-  it.each(["look", "open"] as const)("at the %s, is refused, exit 2, no stack", async (at) => {
+  it.each(MET)("at the %s, is refused, exit 2, no stack", async (at) => {
     const ran = await cli(throwing(at, LOCKED), "slices");
     expect([ran.code, ran.printed.join("\n")]).toEqual([2, SAID]);
   });
@@ -35,10 +39,10 @@ describe("a lock held past its wait", () => {
   it("keeps the run's row pending, refused, with its code (C6)", async () => {
     const fake = throwing("open", LOCKED);
     await cli(fake, "slice", "add", "--name", "one");
-    const kept = [...fake.files].flatMap(([path, text]) =>
-      path.includes("/pending/") ? [text] : [],
+    const kept = [...fake.files].filter(([path]) => path.includes("/pending/"));
+    expect(kept.map(([, text]) => text).join("")).toMatch(
+      /"commandOutcome":"refused".*"refusalCode":"STORE_LOCKED"/u,
     );
-    expect(kept.join("")).toMatch(/"commandOutcome":"refused".*"refusalCode":"STORE_LOCKED"/u);
   });
 });
 
@@ -76,7 +80,7 @@ describe("how a throw is said", () => {
 describe("a SQLite file that can't be written (slice-031a, item 54)", () => {
   const FILE = unwritablePathSchema.parse("/stores/a/dalbo-db.sqlite");
 
-  it.each(["look", "open"] as const)("at the %s, is refused, exit 2, no stack", async (at) => {
+  it.each(MET)("at the %s, is refused, exit 2, no stack", async (at) => {
     const ran = await cli(throwing(at, new StoreUnwritable(FILE)), "slices");
     expect([ran.code, ran.printed.join("\n")]).toEqual([
       2,

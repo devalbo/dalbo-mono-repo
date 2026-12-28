@@ -1,0 +1,83 @@
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { filePathSchema, JSONL_FS } from "dalbo-facts";
+import { sliceAddedFact } from "dalbo-facts/shared-test";
+import { parityOver } from "#src/adapters/parity.ts";
+import { storeConfigSchema } from "#src/facts/layout/config.ts";
+import { judgedStoreOf } from "#src/facts/layout/version.ts";
+import { fakeContext } from "#tests/helpers/fakeContext.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { judgedAt } from "#tests/helpers/storeFiles.ts";
+import { freshFolder, JSON_CHOICE, realFacts, trioAt } from "./given.ts";
+
+/** The two that are kept beside the JSON store, and the three. */
+type Beside = "sqlite" | "evolu";
+const PAIR: readonly Beside[] = ["sqlite", "evolu"];
+const TRIO: readonly (Beside | typeof JSONL_FS)[] = [...PAIR, JSONL_FS];
+
+/** The trio's config with `beside` and the JSON store alone, parity over the two. */
+const pairOf = (beside: Beside) => {
+  const trio = configOf("trio");
+  const kept = trio.stores.filter(({ type }) => type === beside || type === JSONL_FS);
+  const parity = { id: "parity", type: "parity", config: { stores: [beside, JSONL_FS] } };
+  return storeConfigSchema.parse({ ...trio, stores: [...kept, parity] });
+};
+
+describe("factsOver, under parityOver (slice-002a2)", () => {
+  it("opens parity over both, through parityOver, its facts in each (slice-002a2)", async () => {
+    const folder = freshFolder();
+    const facts = parityOver(realFacts());
+    const parity = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind: "parity" });
+    expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
+    await parity[Symbol.asyncDispose]();
+    for (const kind of PAIR) {
+      const one = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind });
+      expect(await one.list("sliceAdded")).toHaveLength(1);
+      await one[Symbol.asyncDispose]();
+    }
+    expect(await facts.authorsIn(await judgedAt(folder))).toEqual(["agent-a"]);
+    const reader = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind: "reader" });
+    expect(await reader.list("sliceAdded")).toHaveLength(1);
+    await reader[Symbol.asyncDispose]();
+    await expect(
+      realFacts().open(await judgedAt(folder), {
+        ...JSON_CHOICE,
+        kind: "parity",
+      }),
+    ).rejects.toThrow("parity is opened over the stores, by parityOver");
+  });
+});
+
+describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
+  it.each(PAIR)(
+    "opens %s and the JSON store, as the config names them, and no third",
+    async (beside) => {
+      const { ctx, opened } = fakeContext();
+      const judged = judgedStoreOf(freshFolder(), { is: "current" }, pairOf(beside));
+      const pair = await ctx.facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+      expect(await pair.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+      expect(opened.map(({ choice }) => choice.kind)).toEqual([JSONL_FS, beside]);
+    },
+  );
+});
+
+describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => {
+  it("opens the three on this machine, a fact in each, under the folder's lock", async () => {
+    const folder = freshFolder();
+    await judgedAt(folder);
+    const root = filePathSchema.parse(join(folder, "..", "records-trio"));
+    const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
+    const facts = parityOver(realFacts());
+    const trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+    expect(await trio.exclusive(() => trio.write([sliceAddedFact()]))).toMatchObject({
+      written: 1,
+    });
+    expect(await trio.list("sliceAdded")).toHaveLength(1);
+    await trio[Symbol.asyncDispose]();
+    for (const kind of TRIO) {
+      const one = await facts.open(judged, { ...JSON_CHOICE, kind });
+      expect(await one.list("sliceAdded")).toHaveLength(1);
+      await one[Symbol.asyncDispose]();
+    }
+  });
+});

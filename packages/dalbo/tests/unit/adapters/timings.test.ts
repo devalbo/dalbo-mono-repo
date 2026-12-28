@@ -1,6 +1,13 @@
 import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
-import { relayAddressSchema, agentSchema, exitCodeSchema, storeFolderSchema } from "dalbo-facts";
-import { describe, expect, it } from "vitest";
+import {
+  agentSchema,
+  exitCodeSchema,
+  relayAddressSchema,
+  type sliceIdSchema,
+  storeFolderSchema,
+} from "dalbo-facts";
+import { describe, expect, it, type Mock, vi } from "vitest";
+import type { z } from "zod";
 import {
   type Facts,
   type Processes,
@@ -9,7 +16,12 @@ import {
   toolSchema,
 } from "../../../src/adapters/ports.ts";
 import { compileCacheState } from "../../../src/adapters/node/compileCache.ts";
-import { NO_TIMINGS, timingOn, withCompileCache } from "../../../src/adapters/timings.ts";
+import {
+  type Clock,
+  NO_TIMINGS,
+  timingOn,
+  withCompileCache,
+} from "../../../src/adapters/timings.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { fakeContext, path } from "../../helpers/fakeContext.ts";
 import { idOf, sliceAddedFact, wsAt } from "dalbo-facts/shared-test";
@@ -21,12 +33,9 @@ import { configOf } from "../../helpers/storeConfigs.ts";
  * fake's stores and processes that answer at once.
  */
 
-const stepping = () => {
-  let at = 0;
-  return () => {
-    at += 2;
-    return at;
-  };
+const stepping = (): Clock => {
+  const clock: Mock<Clock> = vi.fn<Clock>(() => clock.mock.calls.length * 2);
+  return clock;
 };
 
 const FOLDER = storeFolderSchema.parse("/store");
@@ -34,7 +43,8 @@ const JUDGED = judgedStoreOf(FOLDER, { is: "current" }, configOf("parity"));
 /** Node's own word for a cache that's off. */
 const NO_FOLDER: Parameters<typeof compileCacheState>[0] = undefined;
 const GIT = toolSchema.parse("git");
-const args = (...raw: unknown[]) => raw.map((arg) => toolArgSchema.parse(arg));
+const args = (...raw: readonly z.input<typeof toolArgSchema>[]) =>
+  raw.map((arg) => toolArgSchema.parse(arg));
 const answering: Processes = {
   ...noProcesses(),
   run: () =>
@@ -76,11 +86,9 @@ describe("dalbo's own timings", () => {
     expect(await store.list("sliceAdded")).toHaveLength(1);
     expect(await store.exclusive(() => Promise.resolve("held"))).toBe("held");
     await store[Symbol.asyncDispose]();
-    const started: unknown[] = [];
-    await facts.serveRelay(FOLDER, 4398, (address) => {
-      started.push(address);
-    });
-    expect(started).toEqual([wsAt("localhost:4398/")]);
+    const started = vi.fn<Parameters<Facts["serveRelay"]>[2]>();
+    await facts.serveRelay(FOLDER, 4398, started);
+    expect(started.mock.calls).toEqual([[wsAt("localhost:4398/")]]);
     expect(await facts.authorsIn(JUDGED)).toEqual([]);
     expect(timing.timings.report()).toBe(
       [
@@ -141,7 +149,7 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
     const author = agentSchema.parse("agent-a");
     const sqlite = await facts.openSqlite(JUDGED, author);
-    const row = (slice: unknown) => {
+    const row = (slice: z.input<typeof sliceIdSchema>) => {
       const fact = sliceAddedFact({ sliceId: slice });
       return { id: idOf(fact, author), author, fact };
     };

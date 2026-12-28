@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { toolOutputSchema } from "../../../src/adapters/ports.ts";
 import {
   type ChangedFile,
@@ -9,13 +10,14 @@ import { changedAmong, inByteOrder, pickedOf, statusOf } from "../../../src/comm
 
 /** slice-033b: git's list of what's changed, read, and what of it a checkpoint takes. */
 
-const output = (...entries: readonly string[]) =>
+const output = (...entries: readonly z.input<typeof toolOutputSchema>[]) =>
   toolOutputSchema.parse(entries.map((entry) => `${entry}\0`).join(""));
 const HASHES = `100644 100644 100644 ${"a".repeat(40)} ${"b".repeat(40)}`;
-const change = (xy: string, name: string) => `1 ${xy} N... ${HASHES} ${name}`;
-const files = (...names: readonly string[]): readonly ChangedFile[] =>
+const change = (xy: ".M" | "M." | "D.", name: z.input<typeof changedFileSchema>) =>
+  `1 ${xy} N... ${HASHES} ${name}`;
+const files = (...names: readonly z.input<typeof changedFileSchema>[]): readonly ChangedFile[] =>
   names.map((name) => changedFileSchema.parse(name));
-const paths = (...names: readonly string[]) =>
+const paths = (...names: readonly z.input<typeof checkpointPathSchema>[]) =>
   names.map((name) => checkpointPathSchema.parse(name));
 
 describe("git's status, read", () => {

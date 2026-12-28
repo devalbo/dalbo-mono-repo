@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import {
   factId,
   commandNameSchema,
@@ -20,7 +21,9 @@ import { workspace } from "../../../helpers/sliceCommands.ts";
 const ALL: UsageAsked = { command: null, agent: null, since: null };
 const NONE = "dalbo: no command has taken a lock";
 
-const ms = (n: number) => durationMsSchema.parse(n);
+/** Milliseconds, as a test writes them. */
+type Ms = z.input<typeof durationMsSchema>;
+const ms = (raw: Ms) => durationMsSchema.parse(raw);
 
 /** A run's measures as a store lists them, from what its locks were told. */
 const measuresOf = async (
@@ -36,30 +39,26 @@ const measuresOf = async (
 
 /** Waited `waited`, and held it `held`, or was refused. */
 const took =
-  (lock: "folder" | "sqlite", waited: number, held: number | null) =>
+  (lock: "folder" | "sqlite", waited: Ms, held: Ms | null) =>
   (times: LockTimes): void => {
     times.waited(lock, ms(waited));
     if (held === null) times.refused(lock);
     else times.held(lock, ms(held));
   };
 
+/** A run, and what its locks were told. */
+type Told = readonly [run: RanStored, tell: ReturnType<typeof took>];
+
 describe("the lines", () => {
   it("one a command and lock: its runs, those refused, the lower middle and the longest of each", async () => {
-    const runs = [
-      await stored("sliks tx", DONE, 1),
-      await stored("sliks tx", DONE, 2),
-      await stored("sliks tx", DONE, 3),
-      await stored("init", DONE, 4),
+    const told: readonly Told[] = [
+      [await stored("sliks tx", DONE, 1), took("sqlite", 0, 31)],
+      [await stored("sliks tx", DONE, 2), took("sqlite", 3, 40)],
+      [await stored("sliks tx", DONE, 3), took("sqlite", 200, null)],
+      [await stored("init", DONE, 4), took("folder", 9, 8)],
     ];
-    const tells = [
-      took("sqlite", 0, 31),
-      took("sqlite", 3, 40),
-      took("sqlite", 200, null),
-      took("folder", 9, 8),
-    ];
-    const measures = await Promise.all(
-      runs.map((run, at) => measuresOf(run, tells[at] ?? took("folder", 0, 0))),
-    );
+    const runs = told.map(([run]) => run);
+    const measures = await Promise.all(told.map(([run, tell]) => measuresOf(run, tell)));
     // a run listed twice, in the store and waiting, counts once
     expect(locksUsageOf([...runs, ...runs], measures.flat(), ALL)).toEqual([
       {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
+import type { z } from "zod";
 import {
   commandFreeTextSchema,
+  type commandNameSchema,
   mostOf,
   targetsFreeTextSchema,
   type DalboFacts,
@@ -9,6 +10,7 @@ import {
   type FactType,
 } from "dalbo-facts";
 import { cli } from "../../helpers/cli.ts";
+import { cliWordSchema } from "../../../src/cli/words.ts";
 import type { Fake } from "../../helpers/fakeContext.ts";
 import { memoryStore, joined } from "dalbo-facts/shared-test";
 import { workspace } from "../../helpers/sliceCommands.ts";
@@ -23,7 +25,7 @@ const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
   memoryStore(FACTS, fake.rows.sqlite, null).list(type);
 
 /** The `commandRan` row of the command named `name`, once a write has drained the pending file. */
-const ranOf = async (fake: Fake, name: string | null) => {
+const ranOf = async (fake: Fake, name: z.input<typeof commandNameSchema> | null) => {
   await cli(fake, "slice", "add", "--name", "drain");
   return (await rowsOf(fake, "commandRan")).find(({ commandName }) => commandName === name);
 };
@@ -31,7 +33,7 @@ const ranOf = async (fake: Fake, name: string | null) => {
 describe("a command past the most its row keeps (A4)", () => {
   it("reads the most from the brand", () => {
     expect([MOST, mostOf(targetsFreeTextSchema)]).toEqual([8000, 8000]);
-    expect(() => mostOf(z.string())).toThrow("a brand with no most has none to read");
+    expect(() => mostOf(cliWordSchema)).toThrow("a brand with no most has none to read");
   });
 
   it("is refused before it runs, its length and the most said, its row as A2 keeps it", async () => {

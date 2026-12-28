@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { fileTextSchema } from "dalbo-facts";
 import { mergeBodyRefusal } from "../../../src/commits/mergeMessage.ts";
 
@@ -9,7 +10,8 @@ import { mergeBodyRefusal } from "../../../src/commits/mergeMessage.ts";
  * them as comments.
  */
 
-const refused = (message: string) => mergeBodyRefusal(fileTextSchema.parse(message));
+const refused = (message: z.input<typeof fileTextSchema>) =>
+  mergeBodyRefusal(fileTextSchema.parse(message));
 
 describe("a merge's message", () => {
   it("takes a subject alone, with or without its newline", () => {
