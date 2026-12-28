@@ -25,6 +25,7 @@ import {
 } from "#src/commands/signing.ts";
 import { type WriteArgs, type Writer, withStore } from "#src/commands/storeAccess.ts";
 import type { CommandStore } from "./commandStore.ts";
+import { toldOf } from "#src/recording/trouble/watch/faults.ts";
 import { got, heldIn, joinedFor, type Reached, reachedFrom, refusalAfter } from "./reached.ts";
 
 /**
@@ -184,9 +185,9 @@ const runAs = <T extends Kind, F, B, M extends SomeMade, R>(
       const made = await after(ran.data, writer);
       return succeeded(made);
     } catch (error) {
-      const refusal = refusalAfter(error, reached, { command, asMe: writer.asMe });
+      const refusal = refusalAfter(error, reached, { command, ...writer });
       if (refusal === null) throw error;
-      return refusal;
+      return toldOf(ctx, refusal, writer.me);
     } finally {
       await heldIn(reached)?.joined.settle(got(reached, "wrote"));
     }

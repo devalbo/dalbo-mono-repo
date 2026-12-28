@@ -13,6 +13,8 @@ import {
   type RowsOf,
 } from "dalbo-facts";
 import type { EvoluSchema } from "#src/evoluStore.ts";
+import { thrownFrom, type Whose } from "#src/faults/thrownFrom.ts";
+import { watchingWorkers, type WorkerWatch } from "#src/faults/workerFaults.ts";
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu, fromEvolu } from "#src/evoluTables.ts";
 
 /** One author's Evolu database, a store by itself, asked for its ids and for rows by them too (slice-033c, Design 4). */
@@ -97,5 +99,34 @@ export const lookOver = <S extends FactSchemas<S>>(
     rowsOf,
     // One author's database has one row of an id.
     everyRowOf: rowsOf,
+  };
+};
+
+/**
+ * The database `open` gives, with whatever Evolu throws as it opens, and from it after, said as `whose`; and what stops Evolu's
+ * worker, which no call is told of, ending each that waits (slice-033d, Design 3).
+ */
+export const openedAs = async <S extends FactSchemas<S>>(
+  open: (watch: WorkerWatch) => Promise<EvoluDatabase<S>>,
+  whose: Whose,
+): Promise<EvoluDatabase<S>> => {
+  const thrown = thrownFrom(whose);
+  await using opening = new AsyncDisposableStack();
+  const watch = opening.use(watchingWorkers());
+  const told = <R>(asked: Promise<R>): Promise<R> =>
+    Promise.race([watch.stopped, asked]).catch(thrown);
+  const database = await told(open(watch));
+  opening.use(database);
+  const opened = opening.move();
+  return {
+    batches: database.batches,
+    write: (facts) => told(database.write(facts)),
+    keep: (rows) => told(database.keep(rows)),
+    list: (kind) => told(database.list(kind)),
+    idsOf: (kind) => told(database.idsOf(kind)),
+    rowsOf: (kind, ids) => told(database.rowsOf(kind, ids)),
+    everyRowOf: (kind, ids) => told(database.everyRowOf(kind, ids)),
+    exclusive: (body) => database.exclusive(body),
+    [Symbol.asyncDispose]: () => opened.disposeAsync(),
   };
 };

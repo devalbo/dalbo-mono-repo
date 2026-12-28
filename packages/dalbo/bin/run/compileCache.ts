@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { enableCompileCache } from "node:module";
 import { dirname, join } from "node:path";
-import type { CompileCacheOn } from "#src/adapters/node/compileCache.contract.ts";
+import type { CompileCacheOn } from "#src/adapters/node/compileCache/compileCache.contract.ts";
 
 type Folder = ImportMeta["dirname"];
 

@@ -7,7 +7,7 @@ import type { ContextAsCommand } from "#src/recording/usage/lockTimings.contract
 /** Who a process of dalbo's is, as each lock it has says (slice-033d1): its clanker, and the command it's at, one of a `dalbo cmd`'s lines at a time. */
 
 /** What a lock is given to say it by, and what sets the command. */
-interface ThisCommand extends ContextAsCommand {
+export interface ThisCommand extends ContextAsCommand {
   readonly naming: HolderNaming;
 }
 

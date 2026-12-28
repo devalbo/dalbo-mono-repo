@@ -224,12 +224,14 @@ export const partStarted = <T>(
   slice: SliceId,
   made: { readonly plan: PlanPath; readonly text: PlanText },
   error: CommandError,
-): CommandResult<T> =>
-  failed(
-    error.code,
-    [
+): CommandResult<T> => ({
+  success: false,
+  error: {
+    ...error,
+    message: [
       ...error.message,
       ...message`${lineBreak()}${value(slice)}'s plan isn't written to ${value(made.plan)}, nor git's commands printed: once they're copied, run this slice start again, which writes it and gives them (its text is on stdout, this on stderr)`,
     ],
-    shownWords(made.text),
-  );
+    output: shownWords(made.text),
+  },
+});

@@ -9,21 +9,19 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
-import { getCompileCacheDir } from "node:module";
 import { dirname, join, resolve as absolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUILT, runningOver } from "#src/workspace/shipped/running.ts";
 import { askOver } from "./ask.ts";
-import { lockWaitOf, syncWaitOf, testNowOf } from "#src/adapters/node/testOnly.ts";
+import { lockWaitOf, syncWaitOf, testNowOf, troubleLimitOf } from "#src/adapters/node/testOnly.ts";
 import { checkoutCommit } from "#src/adapters/node/checkout.ts";
-import { compileCacheState } from "./node/compileCache.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
-import { NO_TIMINGS, type Timing, timingOn, withCompileCache } from "./timings.ts";
+import { timedOn } from "./timings/timedOn.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
 import { storeFolderSchema, filePathSchema, fileTextSchema, realClock } from "dalbo-facts";
 import {
@@ -87,6 +85,7 @@ type VarName =
   | "TEST_DALBO_NOW"
   | "TEST_DALBO_SYNC_WAIT_MS"
   | "TEST_DALBO_LOCK_WAIT_MS"
+  | "TEST_DALBO_TROUBLE_MS"
   | "NO_COLOR"
   | "DALBO_TIMINGS"
   | "DALBO_AUTHOR"
@@ -149,10 +148,6 @@ const sayOnStderr = (noColor: ReturnType<typeof setIn>): Context["sayError"] =>
     widthWanted(process.stderr.isTTY, process.stderr.columns),
   );
 
-/** The timings taken, if any, and whether Node's compile cache was on (slice-031c). */
-const timingsSaid = (timing: Timing | null): Context["timings"] =>
-  withCompileCache(timing?.timings ?? NO_TIMINGS, compileCacheState(getCompileCacheDir()));
-
 /** Which dalbo this is. Under TEST_DALBO_STORE_DIR the source says no commit, so a row is the same whatever checkout a test runs in. */
 const runningIn = ({ testStoreDir }: Context["env"]): Context["code"]["running"] =>
   runningOver(BUILT, nodeFiles.readText, (folder) =>
@@ -181,13 +176,17 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
   const paint = paintFor(colored);
   const say = sayFor(colored, widthWanted(process.stdout.isTTY, process.stdout.columns));
   const sayError = sayOnStderr(setIn(vars, "NO_COLOR"));
-  const timing = setIn(vars, "DALBO_TIMINGS") === null ? null : timingOn(() => performance.now());
-  const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
+  const timing = timedOn(setIn(vars, "DALBO_TIMINGS"));
+  const processes = timing.processes(nodeProcesses);
   const env = environmentFrom(vars);
   const syncWaitMs = syncWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_SYNC_WAIT_MS"));
-  // The run's own times always, and DALBO_TIMINGS' lines with them when it's set (slice-033a).
+  // Each taken always: the run's own times, DALBO_TIMINGS' lines, printed when it's set (slice-033a), and what a report's made from (slice-033d).
   const { times, take } = gatheredLockTimes();
   const { naming, asCommand } = thisCommand(processes, env);
+  const watched = timing.watched(naming, {
+    inTest: env.testStoreDir !== null,
+    limitMs: troubleLimitOf(setIn(vars, "TEST_DALBO_TROUBLE_MS")),
+  });
   const facts = factsOver({
     stopper: process,
     said: (words) => {
@@ -195,8 +194,8 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     },
     lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
     clock: realClock,
-    lockTimes: timing === null ? times : bothLockTimes(times, timing.lockTimes),
-    naming,
+    lockTimes: bothLockTimes(times, bothLockTimes(timing.lockTimes, watched.times)),
+    naming: watched.naming,
     running: processes.running,
     syncWaitMs,
   });
@@ -206,7 +205,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     ...ranBy(processes),
     files: nodeFiles,
     code: codeBy({ processes, env, paint }),
-    facts: parityOver(timing === null ? facts : timing.facts(facts)),
+    facts: parityOver(timing.facts(facts)),
     now: () => (env.testNow === null ? Date.now() : Date.parse(env.testNow)),
     env,
     print,
@@ -215,7 +214,8 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     say,
     sayError,
     terminalAcross: widthWanted(process.stdout.isTTY, process.stdout.columns),
-    timings: timingsSaid(timing),
+    timings: watched.said,
+    ...watched.trouble,
     ask: askOver(process.stdin, process.stderr),
   };
 };
