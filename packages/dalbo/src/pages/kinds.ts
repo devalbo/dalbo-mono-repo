@@ -9,6 +9,7 @@ import {
   type SlikRows,
   slikRowsOf,
 } from "./sliks.ts";
+import { once } from "#src/sliks/queries/once.ts";
 import { slicePageText, slicesPageText } from "./templates/slices.ts";
 import { inboxPageText, indexPageText, messagePageText } from "./templates/sliks.ts";
 import { pagesTouchedBy } from "./touched.ts";
@@ -24,15 +25,6 @@ export interface RowsRead {
   readonly slices: () => SliceRows;
   readonly sliks: () => SlikRows;
 }
-
-/** `make`'s answer, made the first time it's asked for and kept. */
-const once = <T>(make: () => T): (() => T) => {
-  let made: { readonly answer: T } | null = null;
-  return () => {
-    made ??= { answer: make() };
-    return made.answer;
-  };
-};
 
 export const rowsRead = (rows: readonly PageRow[]): RowsRead => ({
   slices: once(() => sliceRowsOf(rows)),
@@ -81,7 +73,7 @@ const GENERATED = /^Rendered by dalbo from .+ never edited by hand\./mu;
  * five kinds, and the file there is absent or carries the generated line. So a box kept by hand,
  * with no such line, is never written over, and `board.md`, of no kind, never written.
  */
-export const mayWrite = (page: PagePath, present: string | null): boolean =>
+export const mayWrite = (page: PagePath, present: FileText | null): boolean =>
   (pageSliceOf(page) !== undefined || isSlikPage(page)) &&
   (present === null || GENERATED.test(present));
 

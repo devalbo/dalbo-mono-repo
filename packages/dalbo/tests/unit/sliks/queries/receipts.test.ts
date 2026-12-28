@@ -83,4 +83,17 @@ describe("a message superseded (REC-03)", () => {
     ]);
     expect(receipts(rows, VK7, toldFrom(at(6)))).toStrictEqual([]);
   });
+
+  it("gives nothing new for a reader when the message's other reader responds (slice-061)", () => {
+    // Arrange
+    const toTwo = message("A", "cl-vk7", 1, 0, ["cl-rv1", "cl-albo1"]);
+    const rows = rowsOf(toTwo, labelled("A", "cl-albo1", "accepted", null, 4));
+
+    // Act
+    const news = receipts(rows, VK7, toldFrom(null));
+
+    // Assert
+    expect(news).toHaveLength(1);
+    expect(news).toMatchObject([{ reader: "cl-albo1" }]);
+  });
 });

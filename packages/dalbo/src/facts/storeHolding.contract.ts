@@ -19,7 +19,7 @@ import type { Stopper } from "../adapters/facts.ts";
 import type { Inferred } from "dalbo-brands";
 import type { Context, EvoluChoice, Facts } from "../adapters/ports.ts";
 import type { CommandResult } from "../commands/result.ts";
-import type { slikNamedSchema } from "../pages/sliks.ts";
+import type { slikNamedSchema } from "../pages/templates/slikShapes.ts";
 import type { ListRead } from "./layout/migrations.ts";
 import type { JudgedStore } from "./layout/version.ts";
 import type { SqliteFile, SqliteSchema, SqliteStore } from "dalbo-store-sqlite";

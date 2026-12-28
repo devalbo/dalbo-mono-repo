@@ -1055,7 +1055,7 @@
       "rule": "eslint/max-lines",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 12
+      "most": 11
     },
     {
       "rule": "eslint/max-lines",

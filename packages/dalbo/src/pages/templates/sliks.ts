@@ -1,5 +1,5 @@
 import { type FileText, fileTextSchema } from "dalbo-facts";
-import type { InboxPage, IndexPage, Marked, MessagePage } from "../sliks.ts";
+import type { InboxPage, IndexPage, Marked, MessagePage } from "./slikShapes.ts";
 
 /**
  * The sliks' three pages' templates (slice-012c, R7: a typed TypeScript function from a structure

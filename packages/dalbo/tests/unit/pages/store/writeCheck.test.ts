@@ -1,3 +1,4 @@
+import { fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import {
   jsonPathSchema,
@@ -46,6 +47,8 @@ describe("the write check (slice-012c, Design 2)", () => {
     ["sliks/messages/by-cl-vk7/msg-007.md", null, false],
     ["roadmap.md", null, false],
   ])("lets dalbo write %s over %o: %s", (page, present, may) => {
-    expect(mayWrite(pagePathSchema.parse(page), present)).toBe(may);
+    expect(mayWrite(pagePathSchema.parse(page), fileTextSchema.nullable().parse(present))).toBe(
+      may,
+    );
   });
 });

@@ -1,7 +1,9 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { timestampSchema, type Agent, agentSchema, type Timestamp } from "dalbo-facts";
-import { messagePageSchema, pageOfMessage, type Slik, slikNamedSchema } from "../../pages/sliks.ts";
+import { pageOfMessage } from "../../pages/sliks.ts";
+import { messagePageSchema, slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
+import type { Slik } from "./lookups.ts";
 import { ownersNow } from "./changed.ts";
 import { isRequest, newSliks, owed } from "./sliks.ts";
 import {
