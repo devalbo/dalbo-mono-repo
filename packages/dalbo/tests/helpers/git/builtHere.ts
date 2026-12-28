@@ -1,8 +1,9 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { type FilePath, filePathSchema } from "dalbo-facts";
+import { durationMsSchema, type FilePath, filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { onTestFinished } from "vitest";
 import { z } from "zod";
 import {
   type BuildName,
@@ -53,10 +54,16 @@ const first = (): Promise<First> => {
 interface Copied extends First {
   readonly name: BuildName;
 }
-/** A copy of it, for one test. Its links are kept as they are, since none leads out of the build. */
+/** How long a copy may take to remove: with its libraries it's 87 MB, on a loaded computer. */
+const REMOVED_MS = durationMsSchema.parse(60_000);
+/**
+ * A copy of it, for one test. Its links are kept as they are, since none leads out of the build. Removed as its test ends: all of
+ * them left to the file's end are more than the preset's cleanup has time for.
+ */
 export const copied = async (): Promise<Copied> => {
   const made = await first();
   const dist = freshDist();
+  onTestFinished(() => rm(dist, { recursive: true, force: true }), REMOVED_MS);
   await cp(made.dist, dist, { recursive: true, verbatimSymlinks: true });
   const { builds } = await listIn(dist);
   const [name] = z.tuple([buildNameSchema]).parse(builds);

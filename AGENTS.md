@@ -264,7 +264,7 @@ wanted next is in [the backlog](docs/requirements.md).
 
   ```sh
   cd <the main checkout>
-  pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author devalbo
+  pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
   ```
 
   (or `--title "<title>"` in place of `--plan-from`, for dalbo to draft the plan from the template),

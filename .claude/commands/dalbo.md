@@ -19,7 +19,7 @@ clanker handles it?").
 
    ```sh
    cd <the main checkout>
-   pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author devalbo
+   pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
    ```
 
 2. **A write, never run, but your own messaging writes** (slice-012d, Design 8; devalbo: "(a) Yes, messaging

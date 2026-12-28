@@ -23,12 +23,12 @@ The dalbo that last landed is built, and anyone can be switched to it or back in
 
 ## Done when
 
-- [ ] **It lands switched off, and nothing changes for anybody:** `pnpm dalbo` and the poll hook run what they ran before.
-- [ ] **It's switched on for one clanker, or for everyone, and off again, with one command,** which works whatever state the built dalbo is in.
+- [x] **It lands switched off, and nothing changes for anybody:** `pnpm dalbo` and the poll hook run what they ran before.
+- [x] **It's switched on for one clanker, or for everyone, and off again, with one command,** which works whatever state the built dalbo is in.
 - [ ] **Whoever it's on for runs the one build, the main checkout's,** in the main checkout and in every worktree, and `pnpm dalbo --version` names the commit that last landed.
 - [ ] **A landing makes it,** after `main` has moved: installed, built, tried, and only then the one to use. One that doesn't run isn't, and whoever is on it goes on with the one before.
-- [ ] **A worktree's own source is run by a name of its own, `pnpm dalbo:dev`,** on a store of its own, and never reaches the shared one.
-- [ ] **A build that needs a library dalbo doesn't name, or names at another version than it's tested with, isn't used,** and says which.
+- [x] **A worktree's own source is run by a name of its own, `pnpm dalbo:dev`,** on a store of its own, and never reaches the shared one.
+- [x] **A build that needs a library dalbo doesn't name, or names at another version than it's tested with, isn't used,** and says which.
 - [ ] The docs in the same commits: the README, `AGENTS.md`, `.claude/commands/dalbo.md`, each saying what's so with it off and with it on; on `records`, `merging.md`, `concepts.md` and `dailies.md`.
 
 ## Design and contracts
@@ -150,10 +150,24 @@ What's known: a build 0.6 s, and its libraries 0.9 s; a start 0.22 s by the buil
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                           | Commit     | Verified by                                                                                                                               | Came back                                                                                                                                                                   |
+| ------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 to 4                         | `f0542501` | cl-rv1, who built it: its unit run, 2,650 passed, statements at 100%; `tests/integration/bins`, 54 passed; 11 faults planted, each caught | its cleanup, below                                                                                                                                                          |
+| all, with `main` at `2d92c82a` | `8d222ffb` | cl-rv1: `pnpm check`                                                                                                                      | passed at the merge, 20 m 6 s beside another whole check: 2,663 of dalbo's unit tests, 314 integration, 97 property, 847 scenarios; load 35 as it began, seen as high as 95 |
+| all                            |            | cl-rp1, who didn't build it                                                                                                               |                                                                                                                                                                             |
+
+**Not ticked in Done when:** the two that a landing alone can show, the build made by one and named by `pnpm dalbo --version`; and the docs, as `dailies.md` is cl-ops1's to write. The rest of the docs are in.
+
+**Not shown by any test:** the trial's own store, all three kinds, syncs to a relay on this computer where one runs, with keys of its own, and to no other.
 
 ## What went differently from the plan, and why
+
+- **`--back` threw where a build before had its `build.json` cut short,** found by trying it. It's passed over now, as one that doesn't run is, with a case.
+- **A cleanup ran out of time once,** on a loaded computer, with a fault planted: `inUse.test.ts` makes some fifteen builds of 87 MB, and they were all removed in the preset's 15 s. Each test removes its own copy now, as it ends.
+- **`spelled.ts` allows four option words in the source:** the contract's `--version`, `--store` and `--root`, which are what the trial types, and the launcher's `--for`. The launcher can't load the catalog.
+- **Merged with slices 055h, 061 and 055i:** `AGENTS.md` has both sides, that cl-ops1 starts a build, and the command as it is here. **cl-ops1 signs it,** with devalbo's words of go (devalbo, 2026-12-28: "clankers that run commands on their own now sign it as themselves since i'm not directly approving them").
+- **The guide's words** in `merging.md`, `concepts.md` and `building.md` say they're so from this slice's landing.
+- **No test went.** `built.test.ts` lost its table of libraries linked by hand, as planned, and its helpers are in a file others use.
 
 ## Closeout
 
@@ -175,4 +189,5 @@ What's known: a build 0.6 s, and its libraries 0.9 s; a start 0.22 s by the buil
 - **2026-12-27 (UTC), the eighth version:** a flag, by devalbo's word, so it lands sooner and is tried by use; the launcher called that.
 - **2026-12-27 (UTC):** approved by devalbo, "yes", before its readers had answered.
 - **2026-12-27 (UTC), corrected:** cl-rp1's six (753), cl-rv1's two (781) and cl-ops1's line (969) are in. The refusal in a worktree with no main checkout is gone, since it could never be reached; `--for` adds. Told to devalbo.
-- **Next:** this in the slice's branch, by cl-rv1, then step 2.
+- **2026-12-28 (UTC):** built by cl-rv1, all four steps, and eleven faults planted, each caught.
+- **Next:** cl-rp1's review.

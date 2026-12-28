@@ -528,7 +528,7 @@ From the repo's root: `pnpm dalbo <command>`.
 
   ```sh
   cd <the main checkout>
-  pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author devalbo
+  pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
   ```
 
 - **Every command judges its store folder before it opens a store** (slice-003a2c, Design 1, step
