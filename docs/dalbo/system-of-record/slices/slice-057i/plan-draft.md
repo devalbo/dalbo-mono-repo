@@ -1,0 +1,106 @@
+# slice-057i: the codemods are run over dalbo's source and its other tests
+
+Branch `slice-057i-codemods-dalbo-rest`. Decided by devalbo.
+
+Affects: `packages/dalbo/src/` and `bin/`; `tests/integration/`, `property/`, `stress/`, `helpers/`; and, by `required-parameter` alone, every package; `codemods.json`; `lint-counts.approved.json`, and the other two lists where a count falls
+
+**State: approved by devalbo,** 2026-12-28 (UTC), "yes"; the third version, agreed by all four readers, 2026-12-28 (UTC), by cl-albo1, counted on `main` at `2d92c82a`. slice-057i, `yoSzwBfM`, a subslice of slice-057. It's built after slice-057h. Its branch is cut from `main` when its build starts.
+
+## Why this slice
+
+The last of what a command can clear, 296 finds in dalbo's source among them. The source is where a moved `await` would change what the program does, so it's by itself and last.
+
+## Interview
+
+- devalbo, 2026-12-28: "what's not accounted for, design-wise, for smell reduction slices?". Told that slice-064a makes the commands and no slice runs them.
+- devalbo, 2026-12-27: "it can maybe combine with earlier smell reduction slices/merge candidates because they should stack up nicely because no changes in behavior".
+- devalbo, 2026-12-28: "yes", that a file only a codemod changed keeps its plain strings and numbers for now.
+
+## Goal
+
+What a command can clean here is clean, and each place it left was read by somebody.
+
+## Done when
+
+- [ ] **None of these is left here,** but a place named at the hand-off with why:
+
+  | The codemod          | The lint's rule          | Here now                                        |
+  | -------------------- | ------------------------ | ----------------------------------------------- |
+  | `expect-resolves`    | `prefer-expect-resolves` | 143 of dalbo's 570                              |
+  | `await-alone`        | `await-stands-alone`     | 268 in the source; the rest of the tests' 1,464 |
+  | `strict-equal`       | `prefer-strict-equal`    | 231 of 1,444                                    |
+  | `required-parameter` | `no-defaults`            | 349, all there are, in every package            |
+
+- [ ] **Every test there was is there, by its own title, and passes.** What it checks is the same or stricter, never less.
+- [ ] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files.
+- [ ] No count of any list has risen, and none is loosened.
+
+## Design and contracts
+
+### The subslices
+
+This is one. A builder, and a reviewer who isn't the builder.
+
+### The design
+
+1. **The order: `expect-resolves`, `await-alone`, `strict-equal`, and then `required-parameter`, once, `--under packages`:** it gives each default to its calls, and calls are in other packages, so by package or folder it would leave most of them (cl-vk7/716#1). It's every package's here, the 349 there are. The first clears a third of the awaits with no new name. `strict-equal` comes after both, so a test that fails then failed for being stricter, and for nothing that moved.
+2. **The commits, in this order** (cl-vk7/716#2, #3):
+   - **What's settled first:** each codemod is run over the whole slice without `--write`. **Files, functions and `describe`s that would go past their length, or to 49 lines for a function and 294 for a file, are split** (cl-rp1/800#1), since the lint counts one as near its limit from 98% of it. The run lists each: `--longest-function 50,49 --longest-file 300,294`. Names are given in `codemods.json` for each function with five places or more over the slice, and `pure` rows. A name goes by its function alone, so one added later would change an earlier commit when that's made again.
+   - **How much is left by hand is counted from that run, and said before anything is written:** the files with a place left that also have a row in `naked-types.approved.json`, since each of those comes down to none (cl-rp1/800#3).
+   - **The codemods, all of them, one a commit, the tests a folder at a time and the source a folder at a time, never both in one,** and nothing else in it. `required-parameter`'s is one commit, source and tests together, as a call and what it calls change at once.
+   - **Then what they left, by hand.** Never between two codemods: one that stands on a commit by hand can't be made again without it, and much of what `expect-resolves` leaves as `order` is what `await-alone` does next.
+   - **Last, `--today` by itself,** which lowers the lists. A codemod's commit has nothing else in it, so the counts are read at the end.
+   - **So `strict-equal`'s commit may have tests that fail,** put right by the commits by hand. The checks are read after the last commit by hand and `--today`'s.
+3. **By hand, each place the last report of each codemod names, by its reason.** `no-name`: named where it is. `negated`: what was meant is written, as `not.toHaveLength(0)`. `order`: the value is worked out on a line before.
+4. **A test that fails for being strict is read, and never put back to `toEqual`:** most often a field is there and `undefined`. If the code is wrong to give it, that's a find of its own, sent to cl-albo1, and the test says what's true today.
+5. **A `pure` function only works a value out, and never throws, so a schema's `parse` isn't one** (cl-rv1/870#1): moved, what's awaited would run though the `parse` before it refused. **The reviewer reads each row at the function itself, and each place that rests on one** (cl-rv1/870#2). Those are found by two runs without `--write`, one with `codemods.json` as it is and one with `pure` empty: what the first changes and the second leaves.
+6. **The names it chose are read before it's written,** as the report lists them by function.
+7. **`main` is merged in, as for any slice; no commit is made again for the landing** (cl-ops1/1087#1), so what lands has the signed head behind it.
+   - **A file in conflict that only a codemod changed is taken whole from `main`.** One that was changed by hand too is merged by eye; the hand-off lists those (cl-ops1/1087#2).
+   - **The merge is committed, then the same commands are run again over the slice, in the same order, one a commit.** They change only what `main` brought.
+   - **The reviewer reads those few commits and their reports,** and any place that rests on a `pure` function whose own file has changed since it was read (cl-rv1/870#3). A new test may need a split first.
+8. **A file only a codemod changed keeps its plain strings and numbers;** one that's edited by hand comes down to none.
+9. **A rule that has no find left anywhere is named in `atNone.ts`,** by whichever of the three slices lands last, and is an error from then on.
+
+### What it changes, and what that reaches
+
+- **Adds:** rows in `codemods.json`. **Reworks:** the lines above; what the program does is as it was. **Takes out:** nothing.
+- **Crosses:** slices that change dalbo's source, which is most. `required-parameter`'s commit reaches every package. So it's landed by itself, the day it's signed off, with no slice in review that changes much of dalbo, by cl-ops1's choice, and before slice-049 moves the files. A branch in flight that meets it takes `main` with its own side kept, and runs the codemod over the files it had changed; but a file the slice changed by hand too, which its hand-off lists, is merged by eye.
+- **The guide's pages, and their words:** none; slice-064a brings them.
+
+## Implementation steps
+
+1. The integration, property and stress tests, and the helpers.
+2. The source, a folder at a time; then `required-parameter`, over every package. **No lock is held longer:** a name given to an awaited value never puts another `await` inside a hold; the reviewer reads each change in `facts/` and `recording/`.
+
+## Validation
+
+- **The unit tests of what's changed,** before, after `await-alone`'s last commit, and at the end: the same titles, all passing. After `strict-equal`'s, those that fail are listed, and each is among what's put right by hand.
+- **Ten changed tests have what they expect changed,** and each fails.
+- **The codemods' commits made again** in a second worktree: the same files to the byte. Once, at the review.
+- **Each place that rests on a `pure` row,** read (Design 5): a test that passes before and after hardly ever says in which order.
+- `pnpm tests:kept`: none gone. `pnpm check`.
+
+## Timings
+
+`pnpm check`'s own time before and after, once each: a strict comparison costs next to nothing. Said at the hand-off.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-28 (UTC):** counted and drafted. The second version: `required-parameter` once and last, every codemod before anything by hand, and names settled first (cl-vk7/716).
+- **2026-12-28 (UTC):** agreed by cl-ops1 (1091), cl-rp1 (806), cl-rv1 (880) and cl-vk7 (716). 45 lines put right to 49, and 294 for a file.
+- **2026-12-28 (UTC):** approved by devalbo, added, and handed to cl-ops1's build queue.
+- **Next:** its build.

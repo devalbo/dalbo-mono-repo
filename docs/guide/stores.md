@@ -80,8 +80,8 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
 
 - **JSON,** **built** (slice-003a3, on `main`), **and in the shared store since 2026-12-15:** a log per slice, per day of check runs and of
   candidates, one for agents and one a day for any other fact, under `store/` in the root its config names
-  (`records`' system of record, here); beside them only the journal, `journal.jsonl`, and the stale pages'
-  names, `pages-stale.jsonl`. Renderings for people, `slices.md` and each slice's `slices/<slice>/slice.md`, are
+  (`records`' system of record, here); beside them only the journal, `journal.jsonl`, the stale pages'
+  names, `pages-stale.jsonl`, and `pages-to-write/`, a file for each write whose pages are still to come (slice-033c). Renderings for people, `slices.md` and each slice's `slices/<slice>/slice.md`, are
   written outside it, beside `store/`, by every write; `roadmap.md` stays kept by hand. So are the sliks' pages
   (slice-012c): a message's `msg-<N>.md`, an `inbox.md` and a `to-<agent>.md`, in `sliks/messages/by-<agent>/`, each
   only where a slik row puts it; the boxes kept by hand were replaced by these at slice-012f's switch-over (2026-12-22). **The write
@@ -122,18 +122,30 @@ The same for every command (slice-033):
 - **Held past the wait, `STORE_LOCKED`,** whichever lock it was, the store folder's or SQLite's: exit 2, run it again.
   A write refused so is in no store; a command that wrote and then lists can meet it after its write. On SQLite alone or the pair, only SQLite's own lock is taken; with a JSON store, or Evolu alone, the
   folder's.
+- **One that's refused says who had it,** by a note the holder leaves beside the lock (slice-033d1): the clanker and its command,
+  or how many dalbos there were and the longest. It's a note and never the lock, `<the lock's file>.holder.json`, taken away before
+  the lock's let go. One that left none, as a dalbo from before it, is said to be one.
 - **An author's Evolu database appears whole or not at all:** made in a folder of its own, `making-<author>-…`, then
   linked to its name. One left by a dalbo that was killed is cleared at that author's next open, and a backup leaves it out.
-- **A read takes no lock,** so it can list one store before another's write and the next after it. A difference it
-  finds is looked for once more with every writer held off, and `STORE_PARITY` is said only of one still there. The
+- **A command reads first, and holds the store only to write** (slice-033c). With no lock it reads the kinds it named,
+  works out what it can, and prints. Then it takes the lock, reads what's been added since, decides again by both,
+  writes, and lets go. So one that reads for seconds keeps nobody waiting.
+- **The JSON store's pages are written once the store is let go** (slice-033c), under a lock of their own,
+  `dalbo-pages.lock`, by one dalbo at a time, for every write that's waiting. A command ends once its pages are there.
+  Where that lock can't be had within the wait, the command says so and ends as it would have, its facts kept, and the
+  next write does its pages.
+- **A read takes no lock.** In the combined store alone, that lets it list one store before another's write and the next
+  after it. Where one store has a row and another hasn't, every store is asked again for those rows alone, first with no
+  lock and then under it (slice-033c), and `STORE_PARITY` is said only of a gap still there. A row no store has any more
+  was a write undone, and is no gap. The
   other authors' databases are looked for at each list, so a new author's is never missed.
-- **A long render shares the lock** (slice-033b): `pages render`, and `--check`, read the
+- **A long render shares the lock** (slice-033b), and the pages' with it, taken first (slice-033c): `pages render`, and `--check`, read the
   logs under the lock and make and compare the pages without it, then write a folder's pages a turn, letting the lock go
   between turns. A write made meanwhile is seen at the next turn, and the pages are made again from it. A process that
   never stops writing slows a render a lot, and isn't itself refused. **A render refused at a later turn,** `STORE_LOCKED`
   or the store no longer this dalbo's to write, has already written the pages of the turns before: each is whole, the
   rows are untouched, and running it again writes the rest.
-- **A checkpoint stages under the lock** (slice-033b): `records checkpoint` brings the pages up to date, stages the logs
+- **A checkpoint stages under the lock** (slice-033b), and the pages', taken first (slice-033c), so no commit has a row without its page: `records checkpoint` brings the pages up to date, stages the logs
   and pages as one state, lets the lock go, then commits.
 - **Closed whatever happens,** in the reverse of opening. A close that fails is said on stderr after the command's own
   refusal, never in place of it; when the command did all it was asked, it's a crash, exit 2.
@@ -142,6 +154,15 @@ The same for every command (slice-033):
 
 A store that's wrong is **restarted, never patched**: moved aside, and refilled from another store
 (`dalbo facts copy`, slice-002a2), never fixed with facts written by hand.
+
+**Each author's Evolu database has a platform of its own in the process,** so one that's spoilt ends no other
+(slice-033d2). **`facts copy` fills its stores one after another:** where one won't take what it lacks, it says which had
+theirs, and running it again goes on from there.
+
+**A `-wal` goes wherever its SQLite file goes.** SQLite writes one it finds over whatever file has the name, so a new file
+put beside the old one's silently becomes the old one again, and its own check says `ok` (tried, slice-033d2). `facts copy` and
+`facts import` set one that's left aside, never deleted, before the new file takes its place; by hand, as a backup is put
+back, you do.
 
 Or **built again from its last export** (slice-003a2d): `dalbo facts export <zip>` writes every row
 of a store to one zip, a CSV a kind, the same bytes from any store; `dalbo facts import <zip>`
@@ -157,6 +178,11 @@ export** (`dalbo facts export`, then `facts import` into the scratch folder), wh
 **A copy of the shared store's folder only when devalbo says so for that run** (devalbo, 2026-12-15,
 asked after cl-rv1's slice-003a3 E1 ran on a copy: "Copy, with asking"): a copy carries Evolu's
 secrets, so it's run with the relay pointed where nothing listens, and deleted after.
+
+**A copy still writes to the real records until its config is changed** (cl-vk7, 2026-12-28): the copied `dalbo-store.json`
+names the shared JSON store's `root` by its full path, so a write on the copy goes to the real logs and pages. Before any
+dalbo opens it, `root` is changed to a folder inside the copy that has its own copy of `store/`, and is looked at again to
+see that it was. Until slice-045e, nothing refuses a copy that wasn't.
 
 ## The system of record
 

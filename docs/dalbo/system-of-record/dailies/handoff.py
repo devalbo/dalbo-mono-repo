@@ -6,7 +6,7 @@ properly". Not reviewed, and it has no tests: where it says something odd, look 
 
 From your slice's worktree, once `pnpm check` has passed on what you're handing over:
 
-    python3 -I ../dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/handoff.py [--head <branch or hash>] [--main <branch>]
+    python3 -I ../dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/handoff.py [--head <branch or hash>] [--main <branch>] [--planted-from <hash>]
 
 It takes a few seconds, runs no check of its own, and writes nothing: git and this computer's shared record are read.
 
@@ -28,6 +28,7 @@ import sys
 ap = argparse.ArgumentParser(add_help=True)
 ap.add_argument("--head", default="HEAD")
 ap.add_argument("--main", default="main")
+ap.add_argument("--planted-from", help="the commit your throwaway copy was made from, where the faults were planted")
 args = ap.parse_args()
 
 
@@ -71,6 +72,13 @@ def json_at(commit, file):
     return None if text is None else json.loads(text)
 
 
+IMPORTS = re.compile(r"^(?:import|export)\b[^;'\"]*?(?:from\s*)?['\"][^'\"\n]+['\"];?[ \t]*\n", re.M)
+
+
+def no_imports(text):
+    return re.sub(r"\s+", "", IMPORTS.sub("", text or ""))
+
+
 wrong = 0
 
 
@@ -105,6 +113,25 @@ if not re.match(r"slice-\d", branch):
 changed = [f for f in git("diff", "-z", "--name-only", base, head).split("\0") if f]
 kept = [f for f in git("diff", "-z", "--name-only", "--diff-filter=d", base, head).split("\0") if f]
 
+# 1b. Where the faults were planted: devalbo, 2026-12-28, "yes" to cl-rp1's ask 51, a clean-up's in a throwaway copy, before its hand-off
+if args.planted_from is None:
+    said("say", "which commit your faults were planted from, in a throwaway copy: give it as `--planted-from <hash>`, or say that none were planted and why")
+else:
+    planted = git("rev-parse", "--verify", f"{args.planted_from}^{{commit}}").strip()
+    if subprocess.run(["git", "merge-base", "--is-ancestor", planted, head]).returncode != 0:
+        said("WRONG", f"the faults were planted from {planted[:8]}, which isn't in this head")
+    else:
+        since_planted = [
+            f for f in git("diff", "-z", "--name-only", planted, head).split("\0")
+            if f in changed and re.match(r"packages/[^/]+/(src|bin)/", f) and no_imports(text_at(planted, f)) != no_imports(text_at(head, f))
+        ]
+        said(
+            "say" if since_planted else "right",
+            f"faults were planted from {planted[:8]}, and source this branch changes has changed since: it's for the reviewer to read" if since_planted
+            else f"faults were planted from {planted[:8]}, and no source has changed since but imports",
+            since_planted,
+        )
+
 # 2. `pnpm check` passed on it, by the shared record
 passed = None
 try:
@@ -137,13 +164,6 @@ if runs is not None:
             said("say", f"`pnpm check` passed at {passed[0][:8]}, and only docs have changed since: run `static-checks.sh` on this head", moved)
 
 # 3. Plain types: a listed file that's edited comes down to none, but where only its imports changed
-IMPORTS = re.compile(r"^(?:import|export)\b[^;'\"]*?(?:from\s*)?['\"][^'\"\n]+['\"];?[ \t]*\n", re.M)
-
-
-def no_imports(text):
-    return re.sub(r"\s+", "", IMPORTS.sub("", text or ""))
-
-
 fetch(base, changed)
 fetch(head, changed)
 types_now = (json_at(head, "naked-types.approved.json") or {}).get("files", {})
@@ -265,6 +285,7 @@ Only you can say these, so say each in the hand-off:
   - the tests the plan names were run, by name
   - the docs went in with the code: the catalog, the README, the features, the changelog's words
   - each file, function or block split for its size, and each approval, in devalbo's words, with where they are
+  - what your code came to rest on, of a library, a tool or the computer, that the plan hadn't: a row each for "What it rests on", in the source's own words
   - what to look at hardest, and who's asked for what
 """
 )

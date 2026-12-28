@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "commit": "aad5fc588e207c71515ced862a13fecf5e815d2d",
+  "before": "98f885d4b260323f08893854870a5897c882fca6",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 33
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 760
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 77
+    },
+    {
+      "place": "packages/codemods",
+      "type": "unit",
+      "runs": "check+",
+      "many": 236
+    },
+    {
+      "place": "packages/codemods",
+      "type": "integration",
+      "runs": "check+",
+      "many": 89
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2821
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 97
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 314
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 267
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 444
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1269
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 249
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 44
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 111
+    },
+    {
+      "place": "packages/store-interface",
+      "type": "unit",
+      "runs": "check+",
+      "many": 18
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 221
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 859
+    }
+  ],
+  "compared": {
+    "gone": [],
+    "moved": 27,
+    "added": 80,
+    "weaker": [],
+    "fewer": []
+  }
+}

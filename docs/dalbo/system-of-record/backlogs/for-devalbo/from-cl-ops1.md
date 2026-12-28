@@ -234,3 +234,18 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Waits on it:** slice-023j's whole check, its landing, and slice-057a after it.
 - **Asked:** 2026-12-27, in the session.
 - **Answered,** 2026-12-27, to cl-rv1 in its session (cl-rv1/747): "yes". The line is in at `269c92e8`, with their words.
+
+### cl-ops1 ask 12: is slice-065 dropped, since bfg settled its question the other way? - done 2026-12-28
+
+- **Kind:** decide.
+- **Why:** devalbo, 2026-12-28: "regarding 65, i believe we went through this exercise in bfg monorepo a while back". They did, in bfg's slice-307, 2026-12-04 and 05, read by cl-ops1 at bfg's `7ce6e0de0`:
+  - **They were asked whether a folder inside a package may have an `index.ts` that passes on its files' names,** and answered "None but declared exports (Recommended)". A file is imported from where it is, by `#src/…`. It's bfg's code-style-rule-56, and it took bfg's 42 such files out.
+  - **bfg's plan has `folder-reach` retired:** "whose fix is a folder entry | retired: barrels are refused, and `#src` names the file". That step isn't done there: the rule is still in bfg's list.
+  - **dalbo has both rules, and they pull apart.** `stray-re-export` came from bfg with that answer, and counts each folder entry that slice-065 would add. `folder-reach` counts each import that doesn't go through one: 2,829 at `98f885d4`. There's no folder entry inside any package here today, only the packages' own.
+- **The options:**
+  1. **As bfg has it** (recommended): slice-065 is dropped, and `folder-reach` retired, by a small change to the lint. A package's entry stays its only way in, which is held already. Cost: nothing holds one folder of a package apart from another; bfg's answer for that is a declared order of folders, where one is wanted.
+  2. **slice-065 as it is:** an entry for each folder, 2,829 imports changed, and `stray-re-export` changed to allow them. Cost: a large change to files everywhere, and the opposite of bfg's rule.
+- **Outcome:** what cl-albo1 does with slice-065, and what slice-049 is to start from, which was to come after it.
+- **Waits on it:** slice-065's design. Nothing being built.
+- **Asked:** 2026-12-28, in the session.
+- **Answered,** 2026-12-28, in the session: "yes, and i think this is related to us separating contracts from implementations in this repo (see other slices)", asked "Do you want to drop 65 and retire that rule, as bfg decided?". Option 1. Sent to cl-albo1, with the slices it's related to.

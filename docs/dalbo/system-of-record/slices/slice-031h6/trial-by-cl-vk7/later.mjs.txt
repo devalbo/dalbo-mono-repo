@@ -1,0 +1,13 @@
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, writeFileSync, mkdtempSync, statSync } from "node:fs"; import { join } from "node:path"; import { tmpdir } from "node:os";
+const err=e=>`throws ${e.errcode} ${e.message}`;
+const made=()=>{const f=join(mkdtempSync(join(tmpdir(),"h6-")),"a.sqlite");
+const o=new DatabaseSync(f); o.exec("pragma journal_mode=wal; create table s(id integer primary key, x text) strict; begin");
+const p=o.prepare("insert into s values(?,?)"); for(let i=0;i<4000;i++)p.run(i,"x".repeat(3900)); o.exec("commit; delete from s where id>100; pragma wal_checkpoint(truncate)"); o.close();
+const b=readFileSync(f); const first=b.readUInt32BE(32); const second=b.readUInt32BE((first-1)*4096); b.fill(0xff,(second-1)*4096,second*4096); writeFileSync(f,b);
+const r=new DatabaseSync(f,{timeout:0,defensive:false});
+r.exec("pragma writable_schema=on; begin immediate; delete from sqlite_schema"); r.exec(`pragma schema_version=${r.prepare("pragma schema_version").get().schema_version+1}`);
+r.exec("create table s(id integer primary key, x text) strict; commit; pragma writable_schema=off"); return {f,r};};
+const check=r=>JSON.stringify(r.prepare("pragma integrity_check(1)").get()).slice(0,110);
+{const {f,r}=made(); try{r.exec("vacuum");console.log("vacuum straight after:",check(r),statSync(f).size)}catch(e){console.log("vacuum straight after:",err(e))}}
+{const {f,r}=made(); const w=new DatabaseSync(f,{timeout:0}); w.exec("begin immediate; insert into s values(1,'a')"); try{r.exec("vacuum");console.log("beside a writer: done")}catch(e){console.log("beside a writer:",err(e))} w.exec("commit"); console.log(" left:",check(r)); r.exec("vacuum"); console.log(" again, once it's done:",check(r),JSON.stringify(w.prepare("select * from s").all()));}

@@ -1,0 +1,21 @@
+import { DatabaseSync } from "node:sqlite";
+import { existsSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+const at = join(import.meta.dirname, `t${Date.now()}`); const f = `${at}.sqlite`;
+const a = new DatabaseSync(f, { timeout: 0 });
+a.exec("pragma journal_mode=wal; create table record_format(format integer, oldestAllowed integer) strict; insert into record_format values(1,1); create table s(x text)");
+const other = new DatabaseSync(f, { timeout: 0 }); other.prepare("select * from s").all();
+const wal = (d: DatabaseSync) => { try { return JSON.stringify(d.prepare("pragma journal_mode=delete").get()); } catch (e) { return `throws ${(e as { errcode?: number }).errcode} ${String(e)}`; } };
+console.log("not alone:", wal(a));
+other.close();
+console.log("alone:", wal(a), "wal there:", existsSync(`${f}-wal`), "shm there:", existsSync(`${f}-shm`));
+const waiting = new DatabaseSync(f, { timeout: 0 });
+a.exec("begin exclusive");
+try { waiting.exec("begin immediate"); console.log("other began"); } catch (e) { console.log("other's start while held:", (e as { errcode?: number }).errcode); }
+a.exec("update record_format set oldestAllowed=1000000"); a.exec("commit"); a.close();
+renameSync(f, `${at}.aside.sqlite`);
+const fresh = new DatabaseSync(f); fresh.exec("pragma journal_mode=wal; create table s(x text); insert into s values('new')");
+waiting.exec("begin immediate"); console.log("the waiting one reads:", JSON.stringify(waiting.prepare("select * from record_format").get())); waiting.exec("rollback"); waiting.close();
+console.log("fresh wal still there after it closed:", existsSync(`${f}-wal`), JSON.stringify(fresh.prepare("select * from s").all()));
+const bad = `${at}.bad.sqlite`; writeFileSync(bad, "this isn't a database at all, but some words that go on for a while ".repeat(20));
+const b = new DatabaseSync(bad, { timeout: 0 }); console.log("not a database:", wal(b));

@@ -1,6 +1,6 @@
 # slice-045b: its closeout
 
-**Written 2026-12-24 (UTC) by cl-rp1, after the land.** Open for devalbo's answer to the retro's one proposal, cl-rp1's ask 42. Landed on `main` at `267916e664971a5f61f5c11e672678ea7ad0be5a`. Owned by cl-albo1, built by cl-rv1, reviewed by cl-vk7, landed by cl-ops1.
+**Written 2026-12-24 (UTC) by cl-rp1, after the land.** **Closed 2026-12-26,** devalbo having taken the retro's one proposal, cl-rp1's ask 42. Landed on `main` at `267916e664971a5f61f5c11e672678ea7ad0be5a`. Owned by cl-albo1, built by cl-rv1, reviewed by cl-vk7, landed by cl-ops1.
 
 ## Done when
 
@@ -32,4 +32,4 @@ In the plan's own section. It also mended a fault that was on `main` before it: 
 
 - **The hidden files' fix:** in slice-044, by its merge at `be64a09810b6d6cc1e5afd1712906dc2bc1cf2d9` (cl-ops1 msg 674).
 - **`poll-hook.settings.json` names the source's `bin/pollHook.ts`:** slice-002e's, by the plan.
-- **The retro** is written: [retro.md](retro.md). Its proposal waits on devalbo.
+- **The retro** is written: [retro.md](retro.md). Its proposal was taken by devalbo, 2026-12-26.

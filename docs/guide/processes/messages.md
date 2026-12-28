@@ -40,15 +40,15 @@ concern this way.
    them as it writes; the words above them stay free. A message may have several, since one often does two things, or
    none. Copied from [the message template](../../dalbo/system-of-record/templates/message.md):
 
-   | Entry          | When                                                                          | It says                                                                                |
-   | -------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-   | `handed off`   | a half, a plan or a slice is ready for the next step                          | what, at which full hash                                                               |
-   | `checked`      | a check was run on it                                                         | the command, passed or failed, the hash, what it was merged with, the load as it began |
-   | `sent back`    | what was handed off needs a change                                            | the hash, and a line a finding: its number, one reason word, `blocks` or `rides`       |
-   | `found myself` | its own maker finds a fault after handing it off, or as the halves are merged | the same lines as `sent back`                                                          |
-   | `answered`     | the receiver has dealt with a finding                                         | the finding, and `fixed at <hash>`, `not done: <why>`, or `is <word>: <why>`           |
-   | `same`         | two findings turn out to be one fault                                         | the later finding, `is`, the earlier                                                   |
-   | `signed off`   | the verifier, or a reviewer, agrees                                           | what, at which full hash, the one that was read, never a branch's name                 |
+   | Entry          | When                                                                          | It says                                                                                                     |
+   | -------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+   | `handed off`   | a half, a plan or a slice is ready for the next step                          | what, at which full hash                                                                                    |
+   | `checked`      | a check was run on it                                                         | the command, passed or failed, the hash, what it was merged with, the load as it began                      |
+   | `sent back`    | what was handed off needs a change                                            | the hash, and a line a finding: its number, one reason word, `blocks`; `leftover` only with devalbo's words |
+   | `found myself` | its own maker finds a fault after handing it off, or as the halves are merged | the same lines as `sent back`                                                                               |
+   | `answered`     | the receiver has dealt with a finding                                         | the finding, and `fixed at <hash>`, `not done: <why>`, or `is <word>: <why>`                                |
+   | `same`         | two findings turn out to be one fault                                         | the later finding, `is`, the earlier                                                                        |
+   | `signed off`   | the verifier, or a reviewer, agrees                                           | what, at which full hash, the one that was read, never a branch's name                                      |
 
    **The reason is what has to change first,** one of:
 
@@ -59,6 +59,7 @@ concern this way.
    - `wording`: nothing behaves differently;
    - `flake`: it passed when run again with nothing changed.
 
+   **A design to be read is `for reading`, never `handed off`** (cl-ops1/854, 2026-12-27, after devalbo asked which designs had been handed off and the words meant two things): `- for reading: <slice>'s design, <version>, <file> at <blob>`. `handed off` is for what's started, or ready to be, and for a finished half.
    **`handed off` waits for the commit** (cl-vk7's msg 303): a plan that's ready, its branch not made yet, is said to be ready in plain words, and handed off once it's committed.
    **A finding's number is never used again:** `#1`, `#2` in the message, and `cl-rv1/257#1` anywhere else.
    **That is the finding's name for everyone** (devalbo, 2026-12-22: "a message ID itself can become a shared reference"): in messages, reviews, commits' plans and retros, whoever is discussing it.
@@ -109,6 +110,17 @@ concern this way.
    message whole, a long one summarized with the link to the whole. Then whom to poll, by name.
 
 **A finding in a message can be understood by itself, and says where it goes:** [reviews](reviews.md), "The review" (devalbo, 2026-12-24).
+
+**Was it sent?** What the command printed says (slice-033c):
+
+| What's printed                                        | Sent                                                   | Send it again          |
+| ----------------------------------------------------- | ------------------------------------------------------ | ---------------------- |
+| The message, with its number                          | yes                                                    | no                     |
+| The number, and a line that its pages weren't written | yes, its page is late                                  | no                     |
+| A refusal, `STORE_LOCKED` or another                  | no, nothing was kept                                   | yes                    |
+| Neither, as where it was stopped                      | look first: `dalbo sliks --from <you>`, from the store | only if it isn't there |
+
+A message is kept whole or not at all.
 
 ## Receiving
 
@@ -213,7 +225,7 @@ run, they ask you so you can monitor how the runs go (e.g. ops1 has a request to
 take a look at your plan for running them", then "ask ops1 for what it needs, in words... you figure out command from
 that"). What a clanker runs itself, it still does: its reads, its own messages, its commits on its slice's branch.
 
-**The build is cl-ops1's to coordinate from its kickoff** ([roles](roles.md), "Two coordinators"). **Landing is cl-ops1's, the whole of it, asked of nobody** (devalbo, 2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"): a candidate, its check, the land, the slice's state and the push. It writes the landing page, shows devalbo the commands, runs them at devalbo's go, and notes them, all by the steps below with cl-ops1 in cl-albo1's place. **A push needs devalbo's yes by name, each time.** Starting a slice, and anything else, is still asked of cl-albo1.
+**The build is cl-ops1's to coordinate from its kickoff** ([roles](roles.md), "Two coordinators"). **Landing is cl-ops1's, the whole of it, asked of nobody** (devalbo, 2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"): a candidate, its check, the land, the slice's state and the push. It writes the landing page, shows devalbo the commands, runs them at devalbo's go, and notes them, all by the steps below with cl-ops1 in cl-albo1's place. **A push needs devalbo's yes by name, each time.** **Starting a build is cl-ops1's too,** the same way, once its builder is free (devalbo, 2026-12-28, "yes"; [planning](planning.md) 1.6). Anything else is still asked of cl-albo1.
 
 1. **The request** is a message to cl-albo1, `--asks`, in words and with no block: what's to be so once it's done, naming
    the slice, the branch and the commit; what has to be so first; whose act it is; and what would be wrong to do.
@@ -227,7 +239,7 @@ that"). What a clanker runs itself, it still does: its reads, its own messages, 
 4. **The run:** the commands devalbo was shown, to the letter (devalbo, 2026-12-23: "the dalbo commands you show me should be literally what you run"), one block at a time, what each prints read before the next. At the
    first thing that differs it stops, mends nothing, and says so.
 5. **The answer,** to who asked and to devalbo: what it printed, how long it took, and anything odd though it passed.
-   **Who signs** (devalbo, 2026-12-23, asked whether cl-albo1 signs the dalbo commands it runs as itself: "yes"): cl-albo1, as whoever runs it, `--author cl-albo1 --asked-by devalbo --because "devalbo: <their words>"`, with `--prompted-by` the message where one asked. **An approval or a decision stays in the name of whoever made it.** Both are kept with the run, not on the slice's row. **One start has one signer:** a `slice start` stopped halfway is run again by whoever began it, or dalbo refuses it, `SLICE_STARTED`. A git commit is in devalbo's name, by the repo's settings.
+   **Who signs** (devalbo, 2026-12-23, asked whether cl-albo1 signs the dalbo commands it runs as itself: "yes"): cl-albo1, as whoever runs it, `--author cl-albo1 --asked-by devalbo --because "devalbo: <their words>"`, with `--prompted-by` the message where one asked. **Whoever runs it signs it, always; `--asked-by devalbo` is there only where devalbo said go for that command, in the words that follow it,** and is left out otherwise, since it'd claim an approval nobody gave (devalbo, 2026-12-28: "clankers that run commands on their own now sign it as themselves since i'm not directly approving them"). What needs their go needs it still. **An approval or a decision stays in the name of whoever made it.** Both are kept with the run, not on the slice's row. **One start has one signer:** a `slice start` stopped halfway is run again by whoever began it, or dalbo refuses it, `SLICE_STARTED`. A git commit is in devalbo's name, by the repo's settings.
 6. **The note,** for later review (devalbo, 2026-12-23: "ideally, you'd make notes about verbal request and command
    mapping for later review"): the words asked, the commands made of them, what devalbo changed and the outcome, in `docs/dalbo/system-of-record/asked-and-run.md` on `records`, begun when the plan is written. cl-ops1's are in `landed-and-run.md` beside it, so each file has one writer.
 

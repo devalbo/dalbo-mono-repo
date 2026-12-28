@@ -4,7 +4,7 @@ Branch `slice-047a-check-list`. Decided by devalbo.
 
 Affects: `packages/vitest-preset`: `src/daily/`, `src/quick/tasks.ts`, `bin/`; the root's `package.json`; the README, `AGENTS.md`; the guide's concepts
 
-**State: approved** by devalbo, 2026-12-26 (UTC): "yes", to the plan at blob `3b6b7deb2bcb8681b1895b8e79b5621f4c403dd3`, `checkWords.contract.ts` at `ca778a67dc01c88efa85cce2d93befe5b0dd2953` and `checkList.contract.ts` at `46a0817cbb776c38eb7c6be73c02c7120b40daf1`, to start once slice-031h2 is on `main`. **Amended since, Design 11, approved by devalbo the same day:** "yes", at plan blob `f7c0228587fb06c9439bd5ac81081d03a0218f9b` and `checkList.contract.ts` `22888bbfe94c7560a57cd96779742e9fbf6400a5`. By cl-albo1, up to date with `main` at `597d1daac263b98cb97feb9b2a1b88e1b06eff74`. Its id is `OAjp13JK`.
+**State: approved** by devalbo, 2026-12-26 (UTC): "yes", to the plan at blob `3b6b7deb2bcb8681b1895b8e79b5621f4c403dd3`, `checkWords.contract.ts` at `ca778a67dc01c88efa85cce2d93befe5b0dd2953` and `checkList.contract.ts` at `46a0817cbb776c38eb7c6be73c02c7120b40daf1`, to start once slice-031h2 is on `main`. **Amended since, Design 11, approved by devalbo the same day:** "yes", at plan blob `f7c0228587fb06c9439bd5ac81081d03a0218f9b` and `checkList.contract.ts` `22888bbfe94c7560a57cd96779742e9fbf6400a5`. By cl-albo1, up to date with `main` at `2a13ca37cbfe963a7d1241dbfb4cca05f543b585`, slice-031h2 landed. Its id is `OAjp13JK`.
 
 ## Why this slice
 
@@ -59,15 +59,15 @@ None: a builder, and one reviewer who isn't the builder, both named at its kicko
 
 ### Tried
 
-The list's names beside `main`'s, by `trial.ts`, 2026-12-26, slice-047c landed:
+The list's names beside `main`'s, by `trial.ts`, 2026-12-26, slice-031h2 landed:
 
-| Command     | `main` at `597d1daa` | In the list | In the list and not there                                      |
-| ----------- | -------------------- | ----------- | -------------------------------------------------------------- |
-| `check`     | 23                   | 25          | slice-031h2's `one-way-to-home` and `vitest-configs-by-preset` |
-| `check:all` | 23                   | 25          | the same                                                       |
-| `quick`     | 21                   | 23          | the same                                                       |
-| `daily`     | 6                    | 6           | none                                                           |
-| `stress`    | 1                    | 1           | none                                                           |
+| Command     | `main` at `2a13ca37` | In the list | In one and not the other |
+| ----------- | -------------------- | ----------- | ------------------------ |
+| `check`     | 25                   | 25          | none                     |
+| `check:all` | 25                   | 25          | none                     |
+| `quick`     | 23                   | 23          | none                     |
+| `daily`     | 6                    | 6           | none                     |
+| `stress`    | 1                    | 1           | none                     |
 
 Nothing is there that the list hasn't. **The contract check passed with the two contracts given together,** since one imports the other; given `checkList.contract.ts` alone it can't find `checkWords.contract.ts`, which is the checker's fault and not the contract's (cl-vk7/563#1). A row with no `runs`, with an empty one, and with a command there isn't were each refused by the compiler.
 
@@ -79,7 +79,7 @@ Nothing is there that the list hasn't. **The contract check passed with the two 
 - **Reaches:** every hand-off, candidate and landing, by `pnpm check` and `check:all`: the commands are typed the same, and print the same but for the order of the names. **`packages/dalbo/tests/unit/docs/stress/stressApart.test.ts`** finds `pnpm check`'s tasks in `package.json`, to keep stress out of them: it reads the list, whose file goes in the inputs of `dalbo`'s `coverage` and `quick-unit`, or it would pass from the cache. **slice-047c's `kindsNoCheckRuns`,** which `tests-load` goes by, reads `pnpm check`'s names in `package.json` too: it reads the list, and that file goes in the inputs of `tests-load`; a test that it still loads stress alone. **slice-031h2's case 65,** in `packages/shared-dalbo-folder/tests/integration/cases/commands.test.ts`, runs the five scripts in a made-up repo: `bin/check.ts` and the list have to be in that repo, and it's run before the hand-off (cl-rp1/640#1).
 - **Crosses:** slice-031h2, which starts the five scripts through `checkRun.ts` and adds two checks, `one-way-to-home` and `vitest-configs-by-preset`; slice-047f, in `quick` and in `package.json`.
 
-**Starts once slice-031h2 is on `main`,** slice-047c being there, or the five scripts are merged twice, and its list is held to `main` again that day.
+**Started once slice-031h2 was on `main`,** or the five scripts are merged twice, and its list is held to `main` again that day.
 
 ## Implementation steps
 
@@ -117,4 +117,5 @@ What `pnpm check` takes with everything cached, before and after: over a second 
 - **2026-12-26 (UTC), approved by devalbo:** "yes".
 - **2026-12-26 (UTC), amended,** Design 11: a stop passed on to moon, and three constants typed, from cl-rv1's and cl-vk7's reading of slice-047b.
 - **2026-12-26 (UTC), the amendment approved by devalbo:** "yes".
-- **Next:** started once slice-031h2 is on `main`, held to it again that day.
+- **2026-12-26 (UTC), held to `main` again** at `2a13ca37`, slice-031h2 landed: the list and the five commands are the same, by name.
+- **Next:** started, on devalbo's go; its builder and reviewer named by cl-ops1.

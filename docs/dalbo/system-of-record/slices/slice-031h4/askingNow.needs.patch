@@ -1,0 +1,26 @@
+diff --git a/packages/shared-dalbo-folder/src/machine.contract.ts b/packages/shared-dalbo-folder/src/machine.contract.ts
+index e7eb026..c064427 100644
+--- a/packages/shared-dalbo-folder/src/machine.contract.ts
++++ b/packages/shared-dalbo-folder/src/machine.contract.ts
+@@ -35,6 +35,8 @@ export const machineSettingsSchema = z.strictObject({
+      * such limit (devalbo, 2026-12-24: "even if i have 14 cores, i can give dalbo an upper limit anyway").
+      */
+     maxCoresAllowed: counted("cores, one or more", z.number().int().positive()).optional(),
++    /** The most any one suite may have, so a long one leaves some for the rest (slice-031h4). Left out, `PERCENT_PER_SUITE_UNSET`. */
++    maxWorkersPerSuite: workersSchema.optional(),
+   }),
+ });
+ export type MachineSettings = Inferred<typeof machineSettingsSchema>;
+diff --git a/packages/shared-dalbo-folder/src/sharedDalboFolder.contract.ts b/packages/shared-dalbo-folder/src/sharedDalboFolder.contract.ts
+index 24275e1..b091801 100644
+--- a/packages/shared-dalbo-folder/src/sharedDalboFolder.contract.ts
++++ b/packages/shared-dalbo-folder/src/sharedDalboFolder.contract.ts
+@@ -136,6 +136,8 @@ export interface RecordChanges {
+   readonly progress?: Pick<Suite, "id" | "done" | "of" | "progressAt">;
+   readonly run?: CheckRun;
+   readonly suite?: Suite;
++  /** A suite that waits needs fewer than it did: its row's `least`, which those behind keep for it. Not a thing that happened, so no row in `changes` (slice-031h4). */
++  readonly needs?: Pick<Suite, "id" | "least">;
+   /** Taken now, for a suite that waited. */
+   readonly workers?: readonly TakenWorker[];
+   /** What this suite's own workers are on. */

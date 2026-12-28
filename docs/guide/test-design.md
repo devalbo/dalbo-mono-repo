@@ -34,18 +34,18 @@ From the [software principles](software-principles.md), by their numbers there:
 
 ## Which kind of test
 
-| Kind            | What it catches                                                        | Where                                                                                            | Whose        |
-| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------ |
-| **unit**        | one function's logic; no code left untested                            | `tests/unit/`                                                                                    | the builder  |
-| **property**    | a law broken by a case nobody thought of                               | `tests/property/`                                                                                | the verifier |
-| **seams**       | a part and its port disagreeing, a real one and its fake differing     | `tests/seams/`                                                                                   | the verifier |
-| **integration** | what the real binary and real stores do: a command's scenarios, mostly | `docs/dalbo/features/`, `tests/integration/`, and `packages/store-tests` for the stores together | the verifier |
-| **e2e**         | a person's goal, over several commands and real git                    | `docs/dalbo/features/e2e/`                                                                       | the verifier |
-| **stress**      | what goes wrong once in many tries: writers at once, one killed        | `docs/dalbo/features/stress/`                                                                    | the verifier |
+| Kind            | What it catches                                                                                                                        | Where                                                                                                                        | Whose        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| **unit**        | one function's logic; no code left untested                                                                                            | `tests/unit/`                                                                                                                | the builder  |
+| **property**    | a law broken by a case nobody thought of                                                                                               | `tests/property/`                                                                                                            | the verifier |
+| **integration** | what the real binary and real stores do: a command's scenarios, mostly; two things that must agree, a real one and its fake among them | `docs/dalbo/features/`, `tests/integration/`, `tests/integration/pairs/`, and `packages/store-tests` for the stores together | the verifier |
+| **e2e**         | a person's goal, over several commands and real git                                                                                    | `docs/dalbo/features/e2e/`                                                                                                   | the verifier |
+| **stress**      | what goes wrong once in many tries: writers at once, one killed                                                                        | `docs/dalbo/features/stress/`                                                                                                | the verifier |
 
-_In use:_ the first four, and stress. _Agreed:_ e2e's folder (slice-002e).
+_In use:_ the first three, and stress. _Agreed:_ e2e's folder (slice-002e).
 
 - **What every store owes is one shared test,** run on each store, below any command. A scenario is for a command's behaviour, not for finding a store that differs. _Agreed: slice-031a, slice-031d._
+- **A lint rule's cases are ordinary tests,** by `problemWith` (`packages/lint/tests/helpers/problemWith.ts`): never `tester.run` outside one. _In use: slice-057a._
 - **Coverage counts `tests/unit/` alone,** so nothing else goes in it. In the other folders a test may be put where it's handy and sorted out later, its type said by its tag (devalbo, 2026-12-22).
 - **Any kind may use any other's helpers** (devalbo: "nothing prevents steps from leveraging integration or other test type infrastructure!").
 - **A command's integration tests are scenarios, not TypeScript,** but for what a scenario can't say ([building](processes/building.md) 1).
@@ -65,7 +65,7 @@ _In use:_ the first four, and stress. _Agreed:_ e2e's folder (slice-002e).
 | how a check is run: a script, a task's inputs, a config, a list | it passes and has stopped looking, or passes from an old cache | the check itself on a planted fault; an input changed, and the task seen to run again |
 | what a command says or does                                     | a person is misled                                             | scenarios                                                                             |
 
-**A seam is two things that must agree,** two packages, or a real thing and its stand-in. Its tests go into integration, each naming the pair (devalbo, 2026-12-26: "yes"); until that's built they stay in `tests/seams/`.
+**A seam is two things that must agree,** two packages, or a real thing and its stand-in. Its tests are integration's, in `tests/integration/pairs/`, each naming the two by a tag in the alphabet's order, `joins:checkpoints+its-fake` (devalbo, 2026-12-26: "yes"; slice-047g); `test-tags` refuses one there that names none, one elsewhere that does, and one that names two.
 
 ### What 100% coverage is for
 
@@ -78,7 +78,8 @@ Two phases, and the daily runs everything the check does. _In use, since slice-0
 - **`check+`: it fails every time something's wrong.** Nearly every test. Too slow for a check is a reason to make it faster.
 - **`daily+`: it fails only sometimes,** so it's tried many times.
 - **The daily is a group of kinds, not a kind** (devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types"). `pnpm daily` runs them all, with more tries, and `pnpm stress` the stress tests alone. **Stress runs last in `pnpm daily`, and by itself:** beside the scenarios its tries would be slowed past their bounds.
-- **No test is marked for a landing** (devalbo, 2026-12-22: "i don't think we need tests marked for landing... that's implied by being on the verification branch"). There, the same tests are run whole: from no cache, and on every store set.
+- **No hand-off or sign-off waits for a stress run by default** (devalbo, 2026-12-27: "i don't think stress tests should be "by default" types of handoff checks, either, though"). The daily runs them. A plan that needs one before its landing says which case, how many tries, and why the daily is too late for it.
+- **No test is marked for a landing** (devalbo, 2026-12-22: "i don't think we need tests marked for landing... that's implied by being on the verification branch"). There, the same tests are run whole, on every store set, what has passed over the same files taken from the cache; the daily runs them from no cache (devalbo, 2026-12-28, to cl-ops1: "let's have landing checks use cached results, then dailies can do everything afresh").
 - **How hard it's tried is the run's, not a tag:** a property test runs a few cases in a check, more in the whole one, most in the daily.
 - **A fault met once in fifty tries isn't found by a check that tries once.** Say in the test how many tries there are, and what they rule out.
 - **Each check runs what the change can break, once.** Everything is still run whole before `main` changes. _Agreed: slice-031d._
@@ -126,21 +127,23 @@ _In use_ for scenarios written from the next slice on. Those already being writt
 
 ## Tags
 
-**None is required, and each says what a person decided that a run can't find out.** How it exited, how long it took and which stores it had are the run's to record. One form, `group:value`, and one meaning on every kind of test: `@slice:012d` in Gherkin, `{ tags: ["slice:012d"] }` in TypeScript. _In use, since slice-031f._ How a scenario has them, and how some are run: [writing Gherkin](gherkin.md), rule 9.
+**None is required, but `joins` in `pairs/`, and each says what a person decided that a run can't find out.** How it exited, how long it took and which stores it had are the run's to record. One form, `group:value`, and one meaning on every kind of test: `@slice:012d` in Gherkin, `{ tags: ["slice:012d"] }` in TypeScript. _In use, since slice-031f._ How a scenario has them, and how some are run: [writing Gherkin](gherkin.md), rule 9.
 
-| Group         | Says                                                                                                  | Such as                                                        | Left out                |
-| ------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------- |
-| `slice`       | the slices it was written for, or changed by                                                          | `slice:012d`                                                   | not known               |
-| `test-id`     | which test it is, for good, beside its file and line                                                  | `test-id:TX-02`                                                | known by file and title |
-| `command`     | what it tests                                                                                         | `command:sliks-tx`                                             | not known               |
-| `test-type`   | its kind, where the folder doesn't say it                                                             | `test-type:property`                                           | the folder's            |
-| `test-phase`  | the first phase it runs in                                                                            | `test-phase:check+`, `daily+`, `by-hand`                       | its type's usual one    |
-| `store-setup` | the stores it's set up with; left out, all together in an ordinary check and every set in a whole one | `store-setup:all-together`, `each`, `with-json`, `sqlite-only` | any                     |
-| `blocked-by`  | what has to come first; it's skipped till then                                                        | `blocked-by:slice-002e`, `blocked-by:item-54`                  | nothing                 |
-| `flaky`       | it has failed with nothing wrong, and what it seems sensitive to                                      | `flaky:load`, `timing`, `order`, `relay`, `unknown`            | not known to be         |
+| Group         | Says                                                                                                                 | Such as                                                        | Left out                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------- |
+| `slice`       | the slices it was written for, or changed by                                                                         | `slice:012d`                                                   | not known               |
+| `test-id`     | which test it is, for good, beside its file and line                                                                 | `test-id:TX-02`                                                | known by file and title |
+| `command`     | what it tests                                                                                                        | `command:sliks-tx`                                             | not known               |
+| `test-type`   | its kind, where the folder doesn't say it                                                                            | `test-type:property`                                           | the folder's            |
+| `test-phase`  | the first phase it runs in                                                                                           | `test-phase:check+`, `daily+`, `by-hand`                       | its type's usual one    |
+| `store-setup` | the stores it's set up with; left out, all together in an ordinary check and every set in a whole one                | `store-setup:all-together`, `each`, `with-json`, `sqlite-only` | any                     |
+| `blocked-by`  | what has to come first; it's skipped till then                                                                       | `blocked-by:slice-002e`, `blocked-by:item-54`                  | nothing                 |
+| `joins`       | the two things that must agree, in the alphabet's order; only in `tests/integration/pairs/`, where each test has one | `joins:checkpoints+its-fake`, `joins:dalbo+store-sqlite`       | refused in `pairs/`     |
+| `flaky`       | it has failed with nothing wrong, and what it seems sensitive to                                                     | `flaky:load`, `timing`, `order`, `relay`, `unknown`            | not known to be         |
 
 Every value: `TAG_GROUPS`, in `packages/vitest-preset/src/tags/tags.contract.ts`. The sets each `store-setup` runs on: [slice-031f](../dalbo/system-of-record/slices/slice-031/031f-tags.plan-draft.md).
 
+- **`by-hand` isn't for what's hard to test:** it's for a `Then` that needs somebody's reading. How one is written, run and kept: [the Gherkin rules](gherkin.md), rule 9.
 - **Use them to start a slice:** find the tests there already for its command and the slices it builds on, and say in the plan what you take from them (devalbo: "work/patterns on a slice could be useful/be leveraged for the future").
 - **Suggest one** in a hand-off: the question it would answer, and three tests it fits. They're decided together when the slice closes.
 - **One for a while is fine,** through a migration, say, if its row says from the start what ends it. Then it's taken off, and its row stays, marked retired.
@@ -158,6 +161,7 @@ Every value: `TAG_GROUPS`, in `packages/vitest-preset/src/tags/tags.contract.ts`
 - **Faults are planted in settings too,** `moon.yml` and the lint's config, where a slice's rule is held by one. **On trial** (devalbo, 2026-12-24, slice-031g's retro, 2: "try it and we'll see how it goes"); slice-031h is the first.
 - **A tool that lists what it finds has one of each kind planted, and looked for in its list, before its count is believed** (devalbo, 2026-12-24, slice-023c's retro: "generally, yes").
 - **A setup that tidies its input hides the faults in it.** A path made real first never meets the link a person's would go through, and that was a fault in slice-033b (cl-vk7, 2026-12-22).
+- **Two callers at once, wherever work can stop partway or is left for later** (devalbo, 2026-12-28, slice-033c's retro): two commands arrive together, one of them while the other's is half done. Asked for in the design, and not remembered at the review.
 - **Read to have run:** passed, and not skipped, in the set it's for. A scenario that's skipped holds nothing.
 - **No test is expected to fail** (devalbo, 2026-12-22: "in general, i'm not a fan of expected test failures"; 2026-12-23, asked to stop allowing them: "yes"). A fault known and not mended is a backlog item, and its test is written with its fix. `pnpm check` refuses a mark (slice-031a).
 - **Something wanted and not built yet is different from a fault** (devalbo, 2026-12-23: "one case for "failing tests" is making assertions that we want to work at some point, but aren't implemented yet", then "i'd be OK if slice planning sets up failing test cases"). Its test may be written at planning, from the contract, and fail till the slice builds it. Two places for one:

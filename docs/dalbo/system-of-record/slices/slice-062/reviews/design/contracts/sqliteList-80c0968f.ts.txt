@@ -1,0 +1,96 @@
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+
+/**
+ * slice-062: SQLite's own list of migrations, held to this dalbo's wherever the file is used. By cl-albo1, 2026-12-28, the third version. In
+ * `packages/store-interface/src/`, beside `StoreKeeping`, which gives a store's list in these words. What reads SQLite's list, and holds each
+ * open, read and write to it, is in `store-sqlite`. The three migration schemas move from `dalbo` as they are.
+ */
+
+export const migrationNameSchema = defaultBranded(
+  "MigrationName",
+  z.string().regex(/^\d{14}_[a-z0-9_]+$/u),
+).schema();
+export const migrationHashSchema = defaultBranded(
+  "MigrationHash",
+  z.string().regex(/^[0-9a-f]{64}$/u),
+).schema();
+/** Known by its name and its hash, both. */
+export const migrationSchema = z.strictObject({
+  name: migrationNameSchema,
+  hash: migrationHashSchema,
+});
+export type Migration = Inferred<typeof migrationSchema>;
+
+/** Why SQLite couldn't read the file, in its words. */
+export const sqliteSaidSchema = defaultBranded("SqliteSaid", z.string().min(1)).schema();
+
+/**
+ * What's in the place of the file: `none` for one with no list of dalbo's, empty or somebody else's. Busy past its wait is `StoreLocked`,
+ * thrown, and one that can't be opened for its permissions is `StoreUnwritable`, as they are.
+ */
+export const listFoundSchema = z.discriminatedUnion("is", [
+  z.strictObject({ is: z.literal("no-file") }),
+  z.strictObject({ is: z.literal("none") }),
+  z.strictObject({ is: z.literal("unreadable"), why: sqliteSaidSchema }),
+  z.strictObject({ is: z.literal("list"), migrations: z.array(migrationSchema).min(1) }),
+]);
+export type ListFound = Inferred<typeof listFoundSchema>;
+
+/** Why the file isn't this dalbo's to use. */
+export const listDiffersSchema = z.discriminatedUnion("is", [
+  z.strictObject({ is: z.literal("missing"), found: z.enum(["no-file", "none"]) }),
+  z.strictObject({ is: z.literal("unreadable"), why: sqliteSaidSchema }),
+  /** What it hasn't got, of this dalbo's, in order. */
+  z.strictObject({ is: z.literal("older"), missing: z.array(migrationNameSchema).min(1) }),
+  /** The first this dalbo doesn't know, or knows by another hash. */
+  z.strictObject({ is: z.literal("diverged"), unknown: migrationNameSchema }),
+]);
+export type ListDiffers = Inferred<typeof listDiffersSchema>;
+
+/** Null where the two are the same, each and in order. `own` is never empty. */
+export type ListHeldTo = (found: ListFound, own: readonly Migration[]) => ListDiffers | null;
+
+/**
+ * Thrown by the store's open, by each read and by each write, before any row is read or written; by a write inside its transaction, which
+ * is undone. `dalbo` refuses the command with it, in the plan's words.
+ */
+export interface SqliteListDiffers extends Error {
+  readonly name: "SqliteListDiffers";
+  readonly differs: ListDiffers;
+}
+
+/** What `SqliteStore` gains: its list held to again, on the open connection, for `stillCurrent`. Rejected with `SqliteListDiffers`. */
+export interface ListHeldAgain {
+  readonly stillItsList: () => Promise<void>;
+}
+
+/** For `facts migrate` and `init`, and a backup's own file: the list by an ordinary connection, opened so that it makes no file. */
+export type ListIn<File> = (file: File) => Promise<ListFound>;
+
+/** What `facts migrate` does with one store's SQLite file, by its list and its config's version. */
+export const migrateTodoSchema = z.discriminatedUnion("is", [
+  z.strictObject({ is: z.literal("nothing") }),
+  /**
+   * Backed up; the migrations in `missing` added, none where a stopped run added them all; the old rows rewritten; then the config. `rowsFrom` is
+   * where the old rows are read: `the-file`; or, for a file that's past its config, which a stopped run left, the newest whole backup whose own
+   * file has that version, since the file may have lost them. Nobody can have written to it since: an older dalbo is refused by its list, a newer one by its config.
+   */
+  z.strictObject({
+    is: z.literal("bring-up"),
+    /** The file's own version, written in the config before the backup, where the file is behind its config: an old one put back. Else null. */
+    configFirst: migrationSchema.nullable(),
+    missing: z.array(migrationNameSchema),
+    rowsFrom: z.union([z.literal("the-file"), z.strictObject({ backupAt: migrationSchema })]),
+  }),
+  z.strictObject({ is: z.literal("refused"), differs: listDiffersSchema }),
+  /** The config's version isn't one of this dalbo's: `STORE_DIVERGED`, before the file is asked. */
+  z.strictObject({ is: z.literal("config-unknown"), version: migrationNameSchema }),
+]);
+export type MigrateTodo = Inferred<typeof migrateTodoSchema>;
+/** `config` is what the config says of SQLite's store. A file at this dalbo's version, its config too, is `nothing`. */
+export type MigrateTodoOf = (
+  found: ListFound,
+  config: Migration,
+  own: readonly Migration[],
+) => MigrateTodo;

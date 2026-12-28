@@ -1,0 +1,15 @@
+set -e
+T=$(mktemp -d $PWD/w.XXXX); E=$T/one/dalbo-db-evolu; mkdir -p $E $T/one/dalbo-db-relay $T/two
+node relay.ts $T/one/dalbo-db-relay > $T/relay.out 2>&1 & RP=$!
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do grep -q 'ws://' $T/relay.out && break; sleep 1; done
+R=$(grep -o 'ws://.*' $T/relay.out)
+node store.ts write $E agent-a $R 4000 grow
+node store.ts hold $E agent-b $R 100
+cp -R $E $T/two/dalbo-db-evolu
+ls -l $E $T/one/dalbo-db-relay | awk '/db$/{print $5,$9}'
+node store.ts hold $E agent-b $R 23000 & H=$!
+sleep 3
+node store.ts write $T/two/dalbo-db-evolu agent-a $R 15000 more & W=$!
+node bytes.mjs $T/one $T/copies 16000 > $T/copier.out 2>&1
+wait $W $H; kill $RP; cat $T/copier.out
+ls -d $T/copies/m* | xargs -P 6 -n 1 sh look.sh | sort -V

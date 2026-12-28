@@ -1,0 +1,70 @@
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { type FactId, factIdSchema, type LockHold } from "dalbo-facts";
+import { z } from "zod";
+
+/**
+ * slice-033c, what the JSON store adds: its pages are written once the store's lock has been let go. By cl-albo1, 2026-12-27, since working
+ * them out was four fifths of a hold (cl-rv1/727). In `packages/store-json/src/pages/`. SQLite and Evolu have no pages, so none of it.
+ */
+
+/** Beside `dalbo-store.lock`, in the store's folder, and had in the same way: whoever writes pages has it, one at a time. */
+export const PAGES_LOCK = "dalbo-pages.lock";
+
+/**
+ * A hold of the pages' lock. **Every writer of a page is given one,** so a page written without it doesn't compile. **It's taken before the
+ * store's and never by one that has the store's,** or two would wait for each other: so it can be asked for only where there's no `LockHold` yet.
+ */
+export interface PagesHold {
+  readonly of: typeof PAGES_LOCK;
+}
+export type HoldingPages = <R>(
+  storeHeld: null,
+  body: (pages: PagesHold) => Promise<R>,
+) => Promise<R>;
+
+/**
+ * What a write leaves to be done, a file of its own in `store/pages-to-write/`, named by its first row: its rows' ids, and no page's name, since
+ * finding which pages they touch takes 0.1 to 0.3 s. Written and synced under the store's lock before the facts are, as the stale pages' names
+ * are now. A file each, so taking one away changes nobody else's and needs no lock of the store.
+ */
+export const LEFT_FOLDER = "pages-to-write";
+export const leftToPageSchema = z.strictObject({ rows: z.array(factIdSchema).min(1) });
+export type LeftToPage = Inferred<typeof leftToPageSchema>;
+export const leftFileSchema = defaultBranded("LeftFile", z.string().min(1)).schema();
+export type LeftFile = Inferred<typeof leftFileSchema>;
+
+/** What's read under the store's lock, for an instant: 15 ms for 27 MB of logs. Every write is over then, so each file's rows are all there or, undone or stopped, not at all. */
+export interface ReadForPages<Texts> {
+  readonly logs: Texts;
+  readonly left: ReadonlyMap<LeftFile, LeftToPage>;
+}
+/** The store still this dalbo's, a stopped write's journal replayed, then the reading. */
+export type ReadsForPages<Texts> = (
+  pages: PagesHold,
+  store: LockHold,
+) => Promise<ReadForPages<Texts>>;
+
+/** The rows to find pages by: those left that are in the logs. One that isn't was undone or never written, and its file goes with the rest. */
+export type RowsToPage = (
+  left: ReadForPages<unknown>["left"],
+  inLogs: ReadonlySet<FactId>,
+) => readonly FactId[];
+
+/**
+ * A write's last part, once it has let the store go, and before its command ends:
+ *
+ * 1. Is its own file still there? If not, somebody else has written its pages, and it's done.
+ * 2. The pages' lock, waited for as the store's is; then the same look again.
+ * 3. The store's, for `ReadsForPages`, and let go.
+ * 4. Every page anyone's rows left, and every one in `pages-stale.jsonl`, worked out and written, with no lock of the store.
+ * 5. The files it read taken away, by name. One refused, or kept by hand, is named in `pages-stale.jsonl`, which only a `PagesHold` changes.
+ *
+ * **So an older page is never written last:** whoever writes read the logs after they had the pages' lock, so after everyone who wrote before.
+ * And of ten at once, the first does its own, and the second the other nine's.
+ */
+export type PagesCameTo =
+  | "written"
+  | "written-by-another"
+  /** The pages' lock couldn't be had within the wait. The facts are kept, the command ends as it would have, and the file is there for whoever is next. */
+  | "left-for-the-next";
+export type WritesPages = (own: LeftFile) => Promise<PagesCameTo>;

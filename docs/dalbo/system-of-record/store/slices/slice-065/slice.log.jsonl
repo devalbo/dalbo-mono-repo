@@ -1,1 +1,2 @@
 {"atTime":"2026-12-28T03:33:19.067Z","author":"cl-albo1","id":"9Gf19PbH7MWq0J1aFVoAkA","parentSliceId":null,"repoId":"a5e9d7879587","sliceId":"slice-065","sliceName":"no file reaches into the inside of another folder, and a new one that does fails","type":"sliceAdded"}
+{"atCommit":null,"atTime":"2026-12-28T18:51:30.739Z","author":"cl-albo1","id":"KI1kgegIHvmCipyTBIzXEw","note":"folder-reach is retired, as bfg decided","repoId":"a5e9d7879587","sliceId":"slice-065","sliceState":"dropped","stateReason":null,"type":"sliceStateSet"}

@@ -1,6 +1,6 @@
 # slice-023d: its closeout
 
-**Written 2026-12-24 (UTC) by cl-rp1, after the land.** Open for two lines of the guide. Landed on `main` at `fc91582224ba24e90af05b40a770cb64da564b81`. Owned by cl-albo1, built by cl-vk7, reviewed by cl-rv1, landed by cl-ops1.
+**Written 2026-12-24 (UTC) by cl-rp1, after the land.** Open for one line of the guide, principle 4's, and one finding. Landed on `main` at `fc91582224ba24e90af05b40a770cb64da564b81`. Owned by cl-albo1, built by cl-vk7, reviewed by cl-rv1, landed by cl-ops1.
 
 ## Done when
 
@@ -30,7 +30,8 @@ In the plan's own section. The largest: the readonly lint finds 117 places in `s
 
 ## What's left
 
-- **The guide's words:** the style guide's are in. The dailies' part (cl-ops1's) and principle 4's (cl-albo1's, shown to devalbo first) aren't yet.
+- **The guide's words:** the style guide's and the dailies' part 8 are in. Principle 4's isn't: it's shown to devalbo first.
+- **Looked at again, 2026-12-28:** #1, the overflow, was mended at `f1917e3d`. **#2 is still so on `main`:** two files that re-export each other, and the second's names are kept short once the first has been read (tried). #3 and #4 I didn't try again.
 - **Four findings that ride** (cl-rv1/601#1 to #4), cl-vk7's, in the next change in `packages/lint/src/plugins/`. The third is ten faults no test catches. If no such change is planned by the time slice-023f lands, they want a slice of their own.
 - **`packages/lint/src` can't be cleared of the readonly rule** till there's an answer for syntax trees: nobody's yet.
 - **The retro** is written: [retro.md](retro.md). It asks devalbo nothing.

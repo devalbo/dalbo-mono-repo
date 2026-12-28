@@ -115,7 +115,7 @@ By cl-albo1, 2026-12-23. **In the guide since 2026-12-23, once it was on `main` 
 ## For `AGENTS.md`, on `main`, with the next change to it
 
 - [ ] **cl-albo1, once devalbo has said yes to it** (cl-ops1/607)**:** where it says "each landing's exact commands shown to devalbo first and run once they say go": "**Which signed slices land, in what order and which together, and the go for a landing's commands, are cl-ops1's** (devalbo, 2026-12-24: "i defer to you for landing decisions and combining landings/merges"). Still asked of devalbo each time: a row raised or added on an approved list, a new library, a change to a store's shape, and what a plan says is theirs." The same in `.claude/commands/dalbo.md`.
-- [ ] **cl-albo1, with slice-031h2:** beside "Don't stop processes you didn't start": "`pnpm workers:tidy` is the one exception, by devalbo's word."
+- [x] **cl-albo1, with slice-031h2** (in its branch, on `main` at `2a13ca37`)**:** beside "Don't stop processes you didn't start": "`pnpm workers:tidy` is the one exception, by devalbo's word."
 
 ## slice-023e: the guide's words, once it lands
 
@@ -187,4 +187,49 @@ By cl-albo1, 2026-12-24.
 
 ## slice-047f: the guide's words, once it lands
 
-- [ ] **cl-albo1, `processes/merging.md` 2,** in place of its "By hand, until" (cl-ops1/755): "`pnpm quick` names them on a branch, and `pnpm tests:kept` at the landing."
+- [x] **cl-albo1, `processes/merging.md` 2,** in place of its "By hand, until" (cl-ops1/755): "`pnpm quick` names them on a branch, and `pnpm tests:kept` at the landing."
+- [x] **cl-albo1, `concepts.md`, beside `pnpm dead-code`** (cl-rp1/660): "**A test gone or made weaker:** `tests-kept` (slice-047f). `pnpm quick` names each on a branch, and `pnpm tests:kept`, at each landing and in the daily, names each since the last record with the landings that changed its file. It fails nothing for one that's gone (exit 2 where it can't look): the hand-off says why each went, and the review agrees or not."
+
+## slice-031h1: the guide's words, once it lands
+
+- [x] The line for `test-design.md` (cl-rv1/708) isn't put in: the design is taken up again, 2026-12-27.
+
+## slice-047a, landed 2026-12-27 at `b8271d95`
+
+- [x] **`style-guide.md`, "How it's run", and `merging.md` 3,** the plan's words. The concepts needed none.
+
+## slice-023h: the guide's words, once it lands (cl-rv1/713)
+
+- [x] **cl-albo1, `concepts.md`, under the smells, after "Code smells held by a list":** "**What every checker counted, at each landing:** `pnpm counts:keep <folder>` keeps each checker's counts at a commit, in one shape, and `pnpm counts:trend <folder>` says what rose or fell over them, and in which file. **Built,** slice-023h."
+- [x] **cl-albo1, `style-guide.md`, "How it's run":** "**A checker of ours takes `--json`,** and prints what it counted in the one shape (slice-023h); a new one goes in `packages/lint/src/checkers/checkers.ts`, and a check that isn't there fails `lint`'s unit tests."
+- [x] **cl-ops1, `processes/dailies.md`:** its line; the days' folders into `historic/`; `run-parts.py` and `check-values.py` over what's kept.
+- **Not `commands.md`:** it's dalbo's own commands, and has none of the `pnpm` ones.
+- [x] **cl-albo1, `merging.md`:** `counts:keep` once the candidate's check has passed (cl-ops1/796).
+
+## slice-047g: the guide's words, once it lands (cl-rv1/717, cl-rp1/684)
+
+- [x] **cl-albo1, `test-design.md`, "Which kind of test":** the `seams` row goes. `integration`'s "What it catches" gains "; two things that must agree, a real one and its fake among them", and its "Where" gains `tests/integration/pairs/`. "_In use:_ the first four, and stress" becomes "the first three, and stress".
+- [x] **cl-albo1, `test-design.md`, "A seam is two things that must agree":** its last sentence becomes "Its tests are integration's, in `tests/integration/pairs/`, each naming the two by a tag in the alphabet's order, `joins:checkpoints+its-fake` (devalbo, 2026-12-26: "yes"); `test-tags` refuses one there that names none, one elsewhere that does, and one that names two."
+- [x] **cl-albo1, `processes/planning.md` section 2:** "in `tests/seams/`, a run of their own" becomes "in `tests/integration/pairs/`, each naming its pair".
+- [x] **cl-rp1, `software-principles.md`, "The seams":** "in `tests/seams/`" becomes "in `tests/integration/pairs/`".
+- [x] **cl-albo1, `concepts.md`, "The kinds of test, and coverage":** five kinds, and apart from them five runs of Vitest; the scenarios are a run, and integration tests.
+- **Not the style guide:** it points to the list since slice-047a, and names no `seams`.
+
+## slice-047b: the guide's words, once it lands (cl-vk7/604, cl-rp1/686)
+
+- [x] **cl-albo1, `concepts.md`, beside "A check run":** "**A check's two stages** (slice-047b): `pnpm check` and `check:all` run every static check, and then, only if those passed, every test. Each goes on past a failure, and the last two lines say how each ended; `--stop-at-first-failure` stops at the first. A check's stage comes from what it has under review, so a new one has it already."
+- [x] **cl-ops1, `processes/dailies.md`, part 15:** it reads the two reports kept in `.check/numbers/`, since moon's own has the last stage alone.
+
+## slice-057a: the guide's words, once it lands (done 2026-12-27, in `test-design.md`)
+
+By cl-albo1, 2026-12-27, from cl-rp1/750.
+
+- [ ] **`docs/guide/test-design.md`, as the plan has it:** "**A lint rule's cases are ordinary tests,** by `problemWith`: never `tester.run` outside one."
+
+## As slice-033d1 lands (done 2026-12-28, landed at `ce8a228b`)
+
+- **`docs/guide/commands.md`, `STORE_LOCKED`** (cl-rp1/779#5): after "its folder's lock or SQLite's", add "naming who had it: the clanker, the command, and for how long it was seen".
+
+## As slice-057c lands
+
+- [ ] **`docs/guide/style-guide.md`:** "`max-depth` 4" becomes "`max-depth` 3", held in every package (cl-rp1/833).

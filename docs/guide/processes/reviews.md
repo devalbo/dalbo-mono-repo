@@ -50,7 +50,7 @@ proposal 4: "Everywhere"; slice-022a's and 022b's starts failed for want of it, 
 
 **The change is held to the areas its plan names.** One outside them isn't refused: the plan's "What went differently" says it, and why.
 
-**A finding can be understood by itself, and says where it goes** (devalbo, 2026-12-24: "a finding without being able to figure out what it's referring to is not very helpful"): what it's about, by file and line or by case; and, where it rides, the slice or backlog item it goes to, or that it's dropped. Never "yours to take or leave".
+**A finding can be understood by itself, and says where it goes** (devalbo, 2026-12-24: "a finding without being able to figure out what it's referring to is not very helpful"): what it's about, by file and line or by case; and what would mend it, in this slice; where devalbo has let it wait, their words and where it went. Never "yours to take or leave".
 
 **A claim about every moon task is checked against moon's resolved tasks** (devalbo, 2026-12-20, slice-027's retro
 proposal 2, cl-rv1's: "Take it"): `moon task <id> --json` for each, what moon will run, not the `moon.yml` files read
@@ -74,6 +74,8 @@ for a test gives the fault to try.**
    **A finding's lookalikes are checked before the review goes** (devalbo, 2026-12-16, at the interview on the unanswered items, slice-017's retro proposal 3: "Take it"): the code
    built the same way for a parallel job (in slice-017, the folder-size list and the limits list, one duplicate-key bug
    in both) is read for the same fault, and said either way.
+   **A reviewer's yes waits till the faults they've planted have finished running** (devalbo, 2026-12-26: "1 - a; 2 - a; 3 - a; 4 - a"; cl-rp1's ask 44, slice-044's retro).
+
 1. **Alone.** Each reviewer writes its report without seeing the other's, as its brief says, with
    the sniff test, a light review inside the full one, among its points: a smell repeated or invited is a finding, named by its type.
 2. **Answering.** The maintainer gives each the other's report. Each answers every point: agree,

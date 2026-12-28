@@ -1,0 +1,16 @@
+// copies the folder as backup.ts does (cp, recursive, preserveTimestamps), again and again, while others go on
+import { cp, mkdir, stat, readdir } from "node:fs/promises";
+import { join } from "node:path";
+const [from, to, ms, relay] = process.argv.slice(2);
+const shape = async (d) => (await Promise.all((await readdir(d)).filter((f) => f.includes("dalbo-db-")).sort().map(async (f) => { const s = await stat(join(d, f), { bigint: true }).catch(() => null); return `${f.slice(9, 16)}${f.slice(-8)}:${s?.size}:${s?.mtimeNs}`; }))).join(" ");
+const end = Date.now() + Number(ms);
+for (let i = 0; Date.now() < end; i++) {
+  const before = await shape(from), t = Date.now();
+  await mkdir(join(to, `c${i}`), { recursive: true });
+  let said = "copied";
+  await cp(from, join(to, `c${i}`, "dalbo-db-evolu"), { recursive: true, preserveTimestamps: true }).catch((e) => { said = `cp ${e.code} ${(e.path ?? "").slice(-14)}`; });
+  await cp(relay, join(to, `c${i}`, "dalbo-db-relay"), { recursive: true, preserveTimestamps: true }).catch((e) => { said += ` relay ${e.code} ${(e.path ?? "").slice(-14)}`; });
+  const after = await shape(from);
+  console.log(`c${i}`, said, `${Date.now() - t}ms`, before === after ? "still" : "MOVED", (await readdir(join(to, `c${i}`, "dalbo-db-evolu"))).filter((f) => /journal|wal/.test(f)).length, "journals");
+  await new Promise((r) => setTimeout(r, 350));
+}

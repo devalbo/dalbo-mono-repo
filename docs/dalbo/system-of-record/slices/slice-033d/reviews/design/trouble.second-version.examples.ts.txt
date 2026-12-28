@@ -1,0 +1,82 @@
+const holder = {
+  process: 4711,
+  clanker: "cl-rp1",
+  command: "sliks tx",
+  since: "2026-12-27T21:00:00.000Z",
+};
+const since = "2026-12-27T21:00:00.000Z";
+const computer = { load: 110.4, cores: 14, diskWriteMs: 5 };
+const step = { step: "sqlite commit", times: 1, ms: 40, through: null };
+const hold = { lock: "sqlite", since, ms: 417, waitedInsideMs: 0, steps: [step], inNoStepMs: 119 };
+const row = { type: "measured", author: "cl-vk7", at: since, dalbo: null };
+const report = {
+  at: "2026-12-27T21:00:10.000Z",
+  process: 4712,
+  clanker: null,
+  command: "label",
+  dalbo: "0".repeat(40),
+  ended: true,
+  troubles: [{ is: "lock-refused", lock: "folder" }],
+  tookMs: 10_120,
+  waits: [{ lock: "folder", waitedMs: 10_020, seen: [{ holder, seenForMs: 9_800 }] }],
+  holds: [hold],
+  outside: [{ ...step, step: "sqlite readTogether", through: 60_000 }],
+  computer,
+};
+/** What each schema of the contract beside this takes and refuses. */
+export const EXAMPLES = {
+  holderSchema: {
+    takes: [holder, { ...holder, clanker: null }],
+    refuses: [{ ...holder, process: 0 }, { ...holder, words: "--to cl-ops1" }, {}],
+  },
+  seenHoldingSchema: { takes: [{ holder, seenForMs: 0 }], refuses: [{ holder }] },
+  waitSeenSchema: {
+    takes: [{ lock: "sqlite", waitedMs: 10_000, seen: [] }],
+    refuses: [{ lock: "mine", waitedMs: 1, seen: [] }],
+  },
+  longestSchema: {
+    takes: [
+      { is: "ms", ownMs: 15_000, holdMs: 2_000, why: "over the slowest kept" },
+      { is: "none", why: "runs till it's stopped" },
+    ],
+    refuses: [{ is: "ms", ownMs: 15_000, holdMs: 2_000 }, { is: "none" }, {}],
+  },
+  rowAtFaultSchema: { takes: [row], refuses: [{ ...row, words: "text" }] },
+  troubleSchema: {
+    takes: [
+      { is: "too-slow", ownMs: 16_000 },
+      { is: "waited-long", lock: "folder", ms: 6_000 },
+      { is: "store-fault", code: "STORE_WRITE_FAILED", row },
+      { is: "unknown-error", name: "SyntaxError", code: null, where: ["src/sliks/tx.ts:40"] },
+      { is: "ended-early" },
+    ],
+    refuses: [
+      { is: "store-fault", code: "VALUE_INVALID", row: null },
+      { is: "unknown-error", name: "SyntaxError", code: null, where: [], said: "a message" },
+      { is: "slow" },
+    ],
+  },
+  stepSchema: { takes: [step, { ...step, through: 5_000 }], refuses: [{ ...step, times: 0 }] },
+  holdSchema: { takes: [hold], refuses: [{ ...hold, inNoStepMs: -1 }] },
+  troubleRowSchema: {
+    takes: [
+      {
+        trouble: "lock-refused",
+        command: "label",
+        reports: 3,
+        longestMs: 10_020,
+        heldMost: "cl-rp1",
+        worst: "trouble/a.json",
+      },
+    ],
+    refuses: [{}],
+  },
+  computerSchema: { takes: [computer, { ...computer, diskWriteMs: null }], refuses: [{}] },
+  reportSchema: {
+    takes: [report],
+    refuses: [
+      { ...report, troubles: [] },
+      { ...report, words: ["--to"] },
+    ],
+  },
+};

@@ -1,0 +1,482 @@
+▮▮▮▮ dalbo:coverage (63ade424)
+▮▮▮▮ dalbo:coverage (running for 30s)
+▮▮▮▮ dalbo:coverage (running for 60s)
+                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:scenarios 9 (cl-rp1's check, process 25142)
+▮▮▮▮ dalbo:coverage (running for 90s)
+▮▮▮▮ dalbo:coverage (running for 120s)
+                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:scenarios 9 (cl-rp1's check, process 25142)
+▮▮▮▮ dalbo:coverage (running for 150s)
+▮▮▮▮ dalbo:coverage (running for 180s)
+                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:scenarios 9 (cl-rp1's check, process 25142)
+▮▮▮▮ dalbo:coverage (running for 210s)
+▮▮▮▮ dalbo:coverage (running for 240s)
+                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:scenarios 9 (cl-rp1's check, process 25142)
+▮▮▮▮ dalbo:coverage (running for 270s)
+▮▮▮▮ dalbo:coverage (running for 300s)
+                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:scenarios 9 (cl-rp1's check, process 25142)
+▮▮▮▮ dalbo:coverage (running for 330s)
+▮▮▮▮ dalbo:coverage (running for 360s)
+                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:scenarios 9 (cl-rp1's check, process 25142)
+▮▮▮▮ dalbo:coverage (running for 390s)
+▮▮▮▮ dalbo:coverage (running for 420s)
+                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:scenarios 9 (cl-rp1's check, process 25142)
+▮▮▮▮ dalbo:coverage (running for 450s)
+▮▮▮▮ dalbo:coverage (running for 480s)
+                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:stress 6 (cl-ops1's daily, process 31307), codemods:unit 4 (cl-vk7's vitest, process 34810)
+▮▮▮▮ dalbo:coverage (running for 510s)
+▮▮▮▮ dalbo:coverage (running for 540s)
+                 dalbo:coverage | vitest-preset: 4 of 13 workers for dalbo-mono-repo dalbo:unit
+                 dalbo:coverage | 
+                 dalbo:coverage |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-051/packages/dalbo
+                 dalbo:coverage |       Coverage enabled with v8
+                 dalbo:coverage | 
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/sets/rowsCompared.test.ts (10 tests) 3265ms
+                 dalbo:coverage |    ✓ every row, across the three stores (7)
+                 dalbo:coverage |      ✓ is alike where each keeps the same, a null left out or not 410ms
+                 dalbo:coverage |      ✓ differs where sqlite keeps a field wrongly 347ms
+                 dalbo:coverage |    ✓ a scenario that ends with its stores apart (2)
+                 dalbo:coverage |      ✓ is let by with as many rows in that store alone as it said, and no more or fewer 661ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/stressApart.test.ts (2 tests) 4731ms
+                 dalbo:coverage |    ✓ a stress case (2)
+                 dalbo:coverage |      ✓ is taken by no config of pnpm check's, which take the other features 4729ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/stepsCounted.test.ts (44 tests) 2544ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/bringUp.test.ts (9 tests) 7783ms
+                 dalbo:coverage |    ✓ Evolu brought up (Design 2, its 5; cl-rv1's F3) (2)
+                 dalbo:coverage |      ✓ opens each author's database, one fact type listed, its facts kept, none made for another 3818ms
+                 dalbo:coverage |    ✓ Evolu not brought up, one author's database refused (Design 2) (2)
+                 dalbo:coverage |      ✓ passes a lock held past its wait on, no author's database failing (slice-033) 3676ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/whoHadSqlite.test.ts (5 tests) 1805ms
+                 dalbo:coverage |    ✓ who had SQLite's lock (slice-033d1) (3)
+                 dalbo:coverage |      ✓ is the one that has it alone, for all of the wait, by its own note 582ms
+                 dalbo:coverage |      ✓ is one with no note, though I have the folder's lock myself 580ms
+                 dalbo:coverage |      ✓ isn't said for certain to be one that has the folder's, who may only be waiting too 584ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/rebuild/timings.test.ts (1 test) 249ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/migrateHeld.test.ts (2 tests) 3666ms
+                 dalbo:coverage |    ✓ facts migrate, between its steps (Design 2) (2)
+                 dalbo:coverage |      ✓ makes a new fact's table in an author's Evolu, its files grown, seen without opening it (V23) 3606ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/lock.test.ts (6 tests) 1130ms
+                 dalbo:coverage |    ✓ the lock, between two processes (choice 2) (2)
+                 dalbo:coverage |      ✓ is waited for while another holds it, and had once it lets go 497ms
+                 dalbo:coverage |      ✓ is had after its holder is killed, leaving nothing behind 441ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/rebuild/secondRun.test.ts (4 tests) 747ms
+                 dalbo:coverage |    ✓ slice-022a, Design 2: evolu's second run on the tree (2)
+                 dalbo:coverage |      ✓ stopped at each writing call, holds a store whole, and the next run finishes it 347ms
+                 dalbo:coverage |  ❯ |unit| tests/unit/facts/layout/migrations/read.test.ts (11 tests | 1 failed) 1543ms
+                 dalbo:coverage |    ✓ this dalbo's migrations (1)
+                 dalbo:coverage |      ✓ are version 1's five, the sixth, the seventh and the eighth, by name and hash, as drizzle reads them 2ms
+                 dalbo:coverage |    ✓ a store's list, read changing nothing in its folder (choice 1; V8) (2)
+                 dalbo:coverage |      ✓ reads a store closed cleanly 4ms
+                 dalbo:coverage |      ✓ reads what's only in the -wal of a store another process holds open 107ms
+                 dalbo:coverage |    ✓ a store's list, from a -wal alone, an empty file, or what isn't one (2)
+                 dalbo:coverage |      ✓ reads a -wal with no -shm beside it from a copy, making neither 133ms
+                 dalbo:coverage |      ✓ reads an empty file as a list of none: its making was stopped 4ms
+                 dalbo:coverage |    ✓ a store's list, from what isn't one (1)
+                 dalbo:coverage |      ✓ refuses at once, in SQLite's words, what isn't a database or isn't a file (F2) 5ms
+                 dalbo:coverage |    ❯ a store's list, read beside a busy store (choice 1) (2)
+                 dalbo:coverage |      ✓ leaves this process able to write the file, another holding it open 109ms
+                 dalbo:coverage |      × reads beside a process that writes, checkpoints, closes and opens without pause 1132ms
+                 dalbo:coverage |    ✓ a copy's read (choice 1) (2)
+                 dalbo:coverage |      ✓ is the files moved when one is gone by the time it's copied 3ms
+                 dalbo:coverage |      ✓ is SQLite's error when the copy isn't a database 2ms
+                 dalbo:coverage |    ✓ a store's file that can't be written, on disk (1)
+                 dalbo:coverage |      ✓ isn't taken for one that's no database when its list is read 33ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/v1.test.ts (5 tests) 389ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/devParityHeld.test.ts (3 tests) 776ms
+                 dalbo:coverage |    ✓ DevParityStore on the real stores: SQLite's COMMIT failing (slice-003a1, V10) (2)
+                 dalbo:coverage |      ✓ says Evolu holds what SQLite's failed COMMIT didn't keep, outside exclusive, its own COMMIT, and facts copy completes it 351ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/make.test.ts (9 tests) 778ms
+                 dalbo:coverage |    ✓ the lock through the facts (choice 2) (2)
+                 dalbo:coverage |      ✓ is held, giving what its body gave, and is `StoreLocked` while another process keeps it 528ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/boxes.test.ts (28 tests) 466ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/devParityStore.test.ts (9 tests) 790ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/context.test.ts (9 tests) 452ms
+                 dalbo:coverage |    ✓ nodeContext, TEST_DALBO_LOCK_WAIT_MS (slice-033, Design 1) (2)
+                 dalbo:coverage |      ✓ is what the lock is waited for 425ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/json/init.test.ts (21 tests) 170ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/startedFrom.test.ts (7 tests) 66ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/importing.test.ts (6 tests) 390ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/readOld.test.ts (5 tests) 459ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/changed.test.ts (14 tests) 165ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/values/valuesRefused.test.ts (32 tests) 369ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/tx.test.ts (11 tests) 138ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/backup.test.ts (7 tests) 622ms
+                 dalbo:coverage |    ✓ a store's backup (choice 8) (2)
+                 dalbo:coverage |      ✓ refuses another process's write for the whole of SQLite's copy, which is whole (cl-rv1's F1) 560ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/facts/overParity.test.ts (4 tests) 482ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/lookStart.test.ts (9 tests) 240ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/metAtLock.test.ts (7 tests) 453ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/rebuild/firstRun.test.ts (1 test) 218ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/tooLong.test.ts (6 tests) 227ms
+                 dalbo:coverage | stdout | tests/unit/adapters/facts/opened.test.ts > factsOver > opens Evolu as an author, on the relay it serves
+                 dalbo:coverage | Started on port 52413
+                 dalbo:coverage | 
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/facts/opened.test.ts (5 tests) 395ms
+                 dalbo:coverage | stdout | unknown test
+                 dalbo:coverage | WebSocketServer closed
+                 dalbo:coverage | 
+                 dalbo:coverage | stdout | unknown test
+                 dalbo:coverage | HTTP server closed
+                 dalbo:coverage | 
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/importing/import.test.ts (8 tests) 124ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/help/help.test.ts (5 tests) 260ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/txRefusals.test.ts (15 tests) 209ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/owed.test.ts (6 tests) 163ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/receipts.test.ts (7 tests) 227ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/facts/readOld.test.ts (1 test) 392ms
+                 dalbo:coverage |    ✓ factsOver, for facts migrate's rebuild (slice-003a2a) (1)
+                 dalbo:coverage |      ✓ reads a version-1 store by its kind, each from its own file in the folder 388ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/sqliteRewrite.test.ts (5 tests) 389ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/migrateRebuild.test.ts (9 tests) 137ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/startIn.test.ts (14 tests) 269ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/rx/rx.test.ts (6 tests) 208ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/processes.test.ts (5 tests) 156ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/importing/importOlder.test.ts (8 tests) 117ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/list.test.ts (7 tests) 227ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/flagsRefused.test.ts (5 tests) 92ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/fileOps.test.ts (8 tests) 32ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/importing/importRefused.test.ts (12 tests) 174ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/spelled.test.ts (10 tests) 152ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/pollFault.test.ts (7 tests) 159ms
+                 dalbo:coverage | stdout | tests/unit/adapters/node/relayStopped.test.ts > the relay, stopped > ends on a signal that comes the moment it's said to be there
+                 dalbo:coverage | Started on port 52459
+                 dalbo:coverage | 
+                 dalbo:coverage | stdout | tests/unit/adapters/node/relayStopped.test.ts > the relay, stopped > ends on a signal that comes the moment it's said to be there
+                 dalbo:coverage | WebSocketServer closed
+                 dalbo:coverage | 
+                 dalbo:coverage | stdout | tests/unit/adapters/node/relayStopped.test.ts > the relay, stopped > ends on a signal that comes the moment it's said to be there
+                 dalbo:coverage | HTTP server closed
+                 dalbo:coverage | 
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/relayStopped.test.ts (1 test) 29ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/evoluRewrite.test.ts (4 tests) 26030ms
+                 dalbo:coverage |    ✓ Evolu's older dalbo's rows rewritten in place (slice-012c, R8) (2)
+                 dalbo:coverage |      ✓ leaves each author's rewritten rows in their own database, the labels in the runner's 8588ms
+                 dalbo:coverage |      ✓ finds nothing to rewrite at a rerun, this dalbo's messages read as its own 4578ms
+                 dalbo:coverage |    ✓ Evolu's older rows held from a sync, rewritten in place (slice-012c, R8) (2)
+                 dalbo:coverage |      ✓ marks deleted each old row a database holds from a sync, every author's written once 8717ms
+                 dalbo:coverage |      ✓ refuses a rewrite whose row's author has no database here, nothing written 4135ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/poll.test.ts (9 tests) 195ms
+▮▮▮▮ dalbo:coverage (running for 570s)
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/setting.test.ts (31 tests) 98ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/anothers.test.ts (20 tests) 125ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slices/sliceSet.test.ts (7 tests) 271ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/pollMarks.test.ts (5 tests) 164ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/txAbout.test.ts (6 tests) 156ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/pendingFiles.test.ts (15 tests) 93ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/facts/json.test.ts (4 tests) 282ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpoint/made.test.ts (6 tests) 101ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/migrateStops.test.ts (4 tests) 162ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpoint/otherGit.test.ts (6 tests) 139ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/configCli.test.ts (12 tests) 183ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpoint/refused.test.ts (10 tests) 270ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/written.test.ts (9 tests) 161ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/pollHeldOff.test.ts (6 tests) 101ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/render.test.ts (7 tests) 125ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/startCli.test.ts (6 tests) 99ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/lookups/lookups.test.ts (9 tests) 90ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/rx/rxRefusals.test.ts (7 tests) 118ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/jsonRewrite.test.ts (8 tests) 107ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/status.test.ts (4 tests) 131ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/mainWrites.test.ts (7 tests) 115ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/factsCopyTrio.test.ts (16 tests) 84ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/migrateReview.test.ts (8 tests) 75ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/tries.test.ts (10 tests) 76ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/main.test.ts (8 tests) 88ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/rebuild/moves.test.ts (2 tests) 61ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/scrubBecause.test.ts (1 test) 79ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/nobody.test.ts (7 tests) 101ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/measuresKept.test.ts (8 tests) 99ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/pollLooks.test.ts (7 tests) 104ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/check.test.ts (8 tests) 95ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/self.test.ts (5 tests) 70ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/rx/rxMarks.test.ts (2 tests) 113ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/unguarded.test.ts (16 tests) 108ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/rebuild.test.ts (6 tests) 165ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/json/pagesAfterHold.test.ts (9 tests) 90ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/trio.test.ts (26 tests) 163ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/cmd/runBlock.test.ts (8 tests) 92ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/pollUnseen.test.ts (1 test) 79ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/inbox.test.ts (3 tests) 88ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/sliceStartCli.test.ts (3 tests) 83ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/checkout.test.ts (4 tests) 159ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/asks/questionsCli.test.ts (6 tests) 63ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/locksUsage.test.ts (8 tests) 54ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceStartRerun.test.ts (14 tests) 64ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/viewCli.test.ts (9 tests) 78ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/export.test.ts (5 tests) 55ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceAdd.test.ts (13 tests) 75ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/unread.test.ts (3 tests) 54ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/values/values.test.ts (15 tests) 70ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/noStubs.test.ts (5 tests) 79ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/repoName.test.ts (5 tests) 59ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/sliceStartIn.test.ts (4 tests) 59ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/cmd/blockView.test.ts (2 tests) 50ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/init/init.test.ts (10 tests) 46ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/run/pending.test.ts (4 tests) 49ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/migrating/migrateFails.test.ts (10 tests) 49ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/factsCopyFill.test.ts (15 tests) 44ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/init/initAgain.test.ts (14 tests) 49ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/holderNotes.test.ts (18 tests) 35ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/run/drain.test.ts (3 tests) 59ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/judged/judged.test.ts (11 tests) 39ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/factsCopy.test.ts (6 tests) 38ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/judged/judgedChoice.test.ts (8 tests) 45ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/pendingOld.test.ts (2 tests) 38ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/purpose.test.ts (12 tests) 48ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/label.test.ts (9 tests) 49ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/receipts.test.ts (10 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/factsConfig.test.ts (3 tests) 44ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/why.test.ts (5 tests) 43ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceStartSubslice.test.ts (5 tests) 44ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/usage.test.ts (7 tests) 39ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slices/sliceStartNamed.test.ts (5 tests) 64ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/mainPurpose.test.ts (1 test) 37ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/pendingTaken.test.ts (2 tests) 40ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/released.test.ts (6 tests) 54ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpointPages.test.ts (1 test) 38ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceView.test.ts (10 tests) 38ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/waits.test.ts (3 tests) 36ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/locked.test.ts (8 tests) 35ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/json/migrate.test.ts (9 tests) 39ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/run/trio.test.ts (1 test) 37ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/files.test.ts (6 tests) 20ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/conflictsCli.test.ts (4 tests) 33ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/run/notKept.test.ts (3 tests) 35ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/migrating/migrate.test.ts (9 tests) 31ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/repoMeasures.test.ts (14 tests) 33ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceStartPart.test.ts (6 tests) 33ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/refusedKept.test.ts (1 test) 42ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/flags.test.ts (8 tests) 37ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/json/movedOn.test.ts (5 tests) 32ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/refusals.test.ts (6 tests) 29ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/closing/closing.test.ts (4 tests) 33ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slicePurpose.test.ts (8 tests) 55ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/versionOneIds.test.ts (1 test) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slicePlan.test.ts (2 tests) 34ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slices/sliceStart.test.ts (7 tests) 43ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/rewrite.test.ts (8 tests) 53ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/signed/storeRefusals.test.ts (11 tests) 46ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/shippedFiles.test.ts (38 tests) 21ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/pagesRewritten.test.ts (2 tests) 25ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/signed/metAtTheLock.test.ts (5 tests) 25ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/pagesMade.test.ts (2 tests) 24ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/storeAccess.test.ts (14 tests) 25ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/folderGone.test.ts (4 tests) 24ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/configWords.test.ts (29 tests) 23ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/timings/stores.test.ts (10 tests) 24ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/export/manifest.test.ts (13 tests) 16ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/throughTheStore.test.ts (2 tests) 19ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/sliks.test.ts (19 tests) 19ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slices/sliceSetOwner.test.ts (5 tests) 28ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/asks/asksRead.test.ts (16 tests) 18ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/signed/signing.test.ts (6 tests) 19ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/clankers/clankersMade.test.ts (7 tests) 21ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/look.test.ts (5 tests) 38ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/landing/landingDrawn.test.ts (13 tests) 16ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/shortReads.test.ts (13 tests) 17ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/signed/signingRefused.test.ts (7 tests) 21ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git/startSteps.test.ts (12 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/againstCode.test.ts (4 tests) 20ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/rows.test.ts (12 tests) 16ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/repoList.test.ts (21 tests) 16ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/nodeVersion.test.ts (6 tests) 13ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slices/planLines.test.ts (10 tests) 12ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/oldKinds.test.ts (6 tests) 13ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/printed.test.ts (12 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/signed/signedCommand.test.ts (4 tests) 17ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/stressCases.test.ts (11 tests) 16ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/branchSeen.test.ts (4 tests) 16ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/unguarded.test.ts (5 tests) 14ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/scrub/within.test.ts (2 tests) 15ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/looks.test.ts (13 tests) 17ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slices/planFile.test.ts (10 tests) 13ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/withheldLooks.test.ts (7 tests) 15ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/configFiles.test.ts (2 tests) 26ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/typed.test.ts (5 tests) 14ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/asks/stands.test.ts (48 tests) 13ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/configRead.test.ts (40 tests) 13ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/scrub/block.test.ts (4 tests) 15ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/classify.test.ts (10 tests) 14ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/closing/closingTrio.test.ts (2 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/run/byHand.test.ts (2 tests) 14ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/touched.test.ts (24 tests) 14ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/review.test.ts (6 tests) 17ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/running.test.ts (13 tests) 11ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/contextJson.test.ts (1 test) 20ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/repo.test.ts (11 tests) 15ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/landing/rule.test.ts (31 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/cmd/block.test.ts (6 tests) 9ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/writeCheck.test.ts (9 tests) 15ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/slices.test.ts (2 tests) 9ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/marks.test.ts (6 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/judged.test.ts (32 tests) 10ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/shapes.test.ts (17 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/importing/importRows.test.ts (12 tests) 12ms
+▮▮▮▮ dalbo:coverage (running for 600s)
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/problems.test.ts (22 tests) 11ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/listed.test.ts (5 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/row.test.ts (13 tests) 13ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/owed.test.ts (15 tests) 10ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/pages.test.ts (9 tests) 10ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/schema.test.ts (11 tests) 13ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/migrations/retried.test.ts (6 tests) 9ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/storeChoice.test.ts (6 tests) 11ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/factRows.test.ts (2 tests) 11ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/renderSlices.test.ts (9 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpointWords.test.ts (63 tests) 10ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/triedMerges.test.ts (14 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/holds.test.ts (9 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/newSliks.test.ts (8 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/answered.test.ts (6 tests) 9ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/sections.test.ts (13 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/looks.test.ts (8 tests) 10ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/judged.test.ts (22 tests) 10ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git/code.test.ts (13 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/thisCommand.test.ts (5 tests) 11ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/structures.test.ts (4 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/scrub/byPlace.test.ts (8 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/ask.test.ts (6 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/version/lists.test.ts (7 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/changed.test.ts (10 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git/branchesAt.test.ts (19 tests) 9ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/made.test.ts (13 tests) 10ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/sets/setsFor.test.ts (16 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/environment.test.ts (4 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/rowsKept.test.ts (15 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/commands.test.ts (2 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/gitStatus.test.ts (6 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/notes.test.ts (8 tests) 3ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/featureWords.test.ts (15 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/eachTry.test.ts (10 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/lockWords.test.ts (20 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/responseLine.test.ts (2 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/reader.test.ts (11 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/export/csv.test.ts (9 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/landing/landingsOf.test.ts (9 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/launcher/switching.test.ts (28 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/views.test.ts (5 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/startsAgain.test.ts (4 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/startsStill.test.ts (3 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/gitCheckpoints.test.ts (17 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/version/folders.test.ts (11 tests) 8ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/gitLanded.test.ts (17 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/builds/said.test.ts (25 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/libraries.test.ts (3 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/releasedBuild.test.ts (5 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/hook.test.ts (19 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/committedFiles.test.ts (9 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/versionOneFacts.test.ts (3 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpointPaths.test.ts (23 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/builds/kept.test.ts (9 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/lockTimes.test.ts (6 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/recording/scrub/byShape.test.ts (5 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/launcher/flag.test.ts (19 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/repoRoot.test.ts (4 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/asks/asksPrinted.test.ts (3 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/pagesLeft.test.ts (2 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/paint.test.ts (8 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/holes.test.ts (8 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/configSchemaFile.test.ts (1 test) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/export/zip.test.ts (16 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/landing/purpose.test.ts (4 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/told.test.ts (5 tests) 3ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/sliceLifecycle.test.ts (2 tests) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/conflictsPrinted.test.ts (2 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/exit.test.ts (2 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/launcher/here.test.ts (22 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/landing/sliceItIsOn.test.ts (5 tests) 7ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/mergeMessage.test.ts (3 tests) 3ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/said.test.ts (2 tests) 3ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/pendingBeside.test.ts (5 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/clankers/clankersPrinted.test.ts (2 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/pages/marks.test.ts (2 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/since.test.ts (5 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git/starting.test.ts (4 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/asked.test.ts (18 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/docs/landingPage.test.ts (1 test) 6ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/devStore.test.ts (2 tests) 3ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/result.test.ts (2 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/rebuildZips.test.ts (4 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/toldApart.test.ts (7 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/boxFilesRefusal.test.ts (2 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/committed.test.ts (9 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/timings/processes.test.ts (1 test) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/gaps.test.ts (4 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/launcher/fits.test.ts (2 tests) 3ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/parsers.test.ts (3 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpointRefusals.test.ts (2 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/commits/conflicts.test.ts (2 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/optionLine.test.ts (3 tests) 3ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/bodyError.test.ts (3 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git/startLooks.test.ts (2 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/withheld.test.ts (1 test) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git/runSteps.test.ts (3 tests) 4ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/files.test.ts (4 tests) 3ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/cli/help/helpPage.test.ts (3 tests) 5ms
+                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/ownFolders.test.ts (1 test) 3ms
+                 dalbo:coverage | 
+                 dalbo:coverage | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+                 dalbo:coverage | 
+                 dalbo:coverage |  FAIL  |unit| tests/unit/facts/layout/migrations/read.test.ts > a store's list, read beside a busy store (choice 1) > reads beside a process that writes, checkpoints, closes and opens without pause
+                 dalbo:coverage | AssertionError: expected [ …(113) ] to strictly equal [ …(113) ]
+                 dalbo:coverage | 
+                 dalbo:coverage | - Expected
+                 dalbo:coverage | + Received
+                 dalbo:coverage | 
+                 dalbo:coverage | @@ -1798,32 +1798,11 @@
+                 dalbo:coverage |           "name": "20261206171733_facts",
+                 dalbo:coverage |         },
+                 dalbo:coverage |       ],
+                 dalbo:coverage |     },
+                 dalbo:coverage |     {
+                 dalbo:coverage | -     "migrations": [
+                 dalbo:coverage | -       {
+                 dalbo:coverage | -         "hash": "869c136370728765ec78a6b5553a4f162a3efb28f1a87e62c2de4874ff9e3fa5",
+                 dalbo:coverage | -         "name": "20261206015751_facts",
+                 dalbo:coverage | -       },
+                 dalbo:coverage | -       {
+                 dalbo:coverage | -         "hash": "0e3c58c54ce79f8f52ca44192d41da42eb86f4eaf60dcbf94b653ed54e5c3245",
+                 dalbo:coverage | -         "name": "20261206040501_facts",
+                 dalbo:coverage | -       },
+                 dalbo:coverage | -       {
+                 dalbo:coverage | -         "hash": "407bc91f56ef49d7dbfab050cc64500ced00e78d876209ac20062a433e5857bb",
+                 dalbo:coverage | -         "name": "20261206042022_facts",
+                 dalbo:coverage | -       },
+                 dalbo:coverage | -       {
+                 dalbo:coverage | -         "hash": "1c902d81765b77b1ac9652ad8df71a01bf5b2f5839421846b81d38758a61247f",
+                 dalbo:coverage | -         "name": "20261206052526_facts",
+                 dalbo:coverage | -       },
+                 dalbo:coverage | -       {
+                 dalbo:coverage | -         "hash": "8551454e4fe7b33f2bacf2620b59de46313cc8b1b66f5c0c790c72c10ba9c3cc",
+                 dalbo:coverage | -         "name": "20261206171733_facts",
+                 dalbo:coverage | -       },
+                 dalbo:coverage | -     ],
+                 dalbo:coverage | +     "unreadable": "database disk image is malformed",
+                 dalbo:coverage |     },
+                 dalbo:coverage |     {
+                 dalbo:coverage |       "migrations": [
+                 dalbo:coverage |         {
+                 dalbo:coverage |           "hash": "869c136370728765ec78a6b5553a4f162a3efb28f1a87e62c2de4874ff9e3fa5",
+                 dalbo:coverage | 
+                 dalbo:coverage |  ❯ tests/unit/facts/layout/migrations/read.test.ts:146:21
+                 dalbo:coverage |     144|       while (Date.now() < until) reads.push(await readMigrations(file,…
+                 dalbo:coverage |     145|       expect(reads.length).toBeGreaterThan(10);
+                 dalbo:coverage |     146|       expect(reads).toStrictEqual(reads.map(() => ({ migrations: VERSI…
+                 dalbo:coverage |        |                     ^
+                 dalbo:coverage |     147|     } finally {
+                 dalbo:coverage |     148|       await churning.release();
+                 dalbo:coverage | 
+                 dalbo:coverage | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+                 dalbo:coverage | 
+                 dalbo:coverage | 
+                 dalbo:coverage |  Test Files  1 failed | 306 passed (307)
+                 dalbo:coverage |       Tests  1 failed | 2662 passed (2663)
+                 dalbo:coverage |    Start at  08:50:07
+                 dalbo:coverage |    Duration  68.14s (import 48%, tests 32%, transform 12%, setup 7%, worker 1%)
+                 dalbo:coverage | 
+                 dalbo:coverage |      Import  |unit| 943 modules were evaluated 80769 times · 109.29s total, 48% of tracked time
+                 dalbo:coverage |              ~26.45s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+                 dalbo:coverage |              learn more: https://vitest.dev/guide/improving-performance#test-isolation
+                 dalbo:coverage | 
+                 dalbo:coverage | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-051/packages/dalbo/.check/numbers/unit-tests.json
+▮▮▮▮ dalbo:coverage (10m 10s 847ms, 63ade424)
+check: tests: failed: dalbo:coverage

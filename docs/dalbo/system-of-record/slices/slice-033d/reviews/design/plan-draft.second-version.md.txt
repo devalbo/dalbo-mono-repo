@@ -1,0 +1,144 @@
+# slice-033d: when dalbo is in trouble it says who holds the lock, and leaves a report to find the cause by
+
+Branch `slice-033d-trouble`. Decided by devalbo.
+
+Affects: `packages/facts` (the locks), `packages/store-sqlite`; `packages/dalbo`: `src/recording/`, `src/catalog/`, `usage`; the stress cases
+
+**State: the second version, for its readers,** 2026-12-27 (UTC), by cl-albo1, over slice-033c as joined, with `main` at `18bf2a1a6a484d8efb12b12563a3b5a328bc0c45`. slice-033d, `fobBfasD`. It has what the four clankers sent of their own troubles (cl-vk7/678 and 681, cl-rv1/793 and 794, cl-rp1/756 and 760, cl-ops1/993). It starts once slice-033c has landed. The first draft is `../slice-033c/trouble.amendment.md`.
+
+## Why this slice
+
+A clanker that's refused the lock is told "another dalbo", and no more. All four have run the command again and never learned whose it was. Where a hold is slow, what it was spent on is worked out by hand, with builds turn about, copies of the store and a profile.
+
+## Interview
+
+devalbo, 2026-12-27:
+
+- "are we logging enough that we'd be able to have some data if the issue happened again?"
+- "how hard would it be to assign blame to the lock holding dalbo? if we do get into a stress situation, being able to record system metrics would be useful as well, not just for this... if the tool is having issues, we should be able to report basic info on it... and yeah, it'd be good to do an analysis or dump of info we have at hand into a log/exception output for later"
+- "and maybe each command should have a "max allowed" length, which the exception checks against"
+- to its being a slice right after slice-033c: "yes, and let's make sure it's well suited for helping diagnose/troubleshoot these types of issues going forward... solicit to see if there's any other types of info/details that could help from other clankers in design as well".
+
+## Goal
+
+Somebody who wasn't there can say from what was left behind what went wrong, and whose it was.
+
+## Done when
+
+- [ ] **One that's refused the lock says who had it:** the clanker and the command, or how many there were and the longest.
+- [ ] **When something's wrong a report is left on this computer,** and the last line names it: a lock refused, or had after a long wait; a hold or a command too long; a store's fault; an error dalbo doesn't know; a command that ended before it was done.
+- [ ] **A report says where the time went, the part with no name too,** and how slow the disk was.
+- [ ] **Each command has a longest time in the catalog, with why,** and a new one can't be added without it.
+- [ ] **A day's reports can be added up:** by trouble and command, who held the lock most, and the worst of each.
+- [ ] **A run that's well leaves nothing and prints what it did,** and no report has a command's words or a message's text in it.
+- [ ] **Troubles that have happened are told apart by their reports.** Each in the table below is made again on a throwaway store, and somebody who didn't make it says what it was from the report alone.
+
+## Design and contracts
+
+### The subslices
+
+This is one. A builder, another for its tests, and a reviewer.
+
+### The troubles it's for
+
+Each happened on 2026-12-27.
+
+| What happened                                                            | What there was to go on     | What would have settled it                               | Here                                       |
+| ------------------------------------------------------------------------ | --------------------------- | -------------------------------------------------------- | ------------------------------------------ |
+| `STORE_LOCKED` on sends, labels, polls and `usage --locks`, to all four  | "another dalbo"             | whose, which command, one or many                        | 1, 2                                       |
+| A send held the lock 417 ms, and 119 ms of it was in no step             | the longest hold            | the step with no name, and how many rows it went through | 4                                          |
+| Ten holds of a second each, 9.0 s together, with nobody refused          | their sum                   | each hold's parts; how long a write to disk took         | 3 (a long wait), 4, 5; the stress print    |
+| A longest wait of 10.7 s where the limit is 10                           | a run's waits added up      | each wait by itself, by lock                             | 4                                          |
+| Two tests over their time, as four programs wrote to the disk            | the load, 7 to 19, and fine | how long a small write took                              | 5, for dalbo's own; the tests' is item 347 |
+| `STORE_WRITE_FAILED` for a row an older run had left, and "run it again" | the row's fault             | whose row, when, by which dalbo                          | 3                                          |
+
+### The design
+
+1. **The holder writes a note beside the lock,** once it has it, and removes it before it lets go: the process, the clanker, the command's name, since when. **It's a note and never the lock.** One whose process has gone names nobody. **SQLite's is written only where the folder's isn't held round it,** so a send on three stores writes two notes and not three, one of them with the folder's lock in hand (cl-rv1/793#2).
+2. **One that waits looks at the note every 200 ms** and keeps each hold it saw, so one long hold and seven short ones are told apart. **SQLite's own wait is made of the same turns:** `BEGIN IMMEDIATE` waits 200 ms, the note's looked at, and it's begun again till the 10 s are out (cl-rv1/793). A `BEGIN` that's refused has started nothing. A migration's wait isn't async, and looks once, as it's refused.
+3. **What's a trouble,** and no refusal that's the asker's to put right is one:
+   - **a lock refused; or had after more than 5 s,** half of what anyone waits. Many short holds are seen there and nowhere else (cl-vk7/681);
+   - **a hold over its time, less what it waited for another lock in it** (cl-vk7/678#3), so nobody's blamed for somebody else's. **The holder leaves its own report,** since that's where the time went, and it and the waiter's have the same process and `since`;
+   - **a command over its time,** its own, less its waits;
+   - **a store's fault,** with the row it was: its kind, whose, when, and by which dalbo;
+   - **an error dalbo doesn't know: its name, its code, and where in our code,** and never what it said, since an error quotes what it was given (cl-vk7/678#2, cl-rp1/756#12);
+   - **a command that ended before it was done:** Node ends one that waits for what never comes, saying little. It's told as the process ends.
+4. **Each hold by itself, with its steps:** what each took, how many rows or files it went through, and **the time in no step, worked out and said.** Each wait by itself too, by lock.
+5. **The computer: the load, its cores, and how long the report's own write took, flushed as Node flushes it,** 5 ms here on a good day. The report is written first, then that number put in it.
+   - **What's usual** the daily keeps, one measured each day. A number alone says nothing (cl-rp1/760).
+   - **Not here: memory,** since macOS keeps little free on purpose, and swap can't be had from Node simply; **what else was running,** which would take another program started at the worst time, and four that write to the disk top no list. Which checks were running is in the shared record by its time, and `dailies.md` says so.
+6. **The report is a file, `trouble/` in dalbo's own folder for the repo,** beside the store and never in it. A test's store has its own, in its own folder.
+   - **It's written once the lock is let go,** but for a timer's: that's written as it's due, a lock in hand or not, or a hang would never be told.
+   - **Kept for 14 days. At 2,000 files no more are written,** and the line says so, till the old ones go: some 6 MB at most. So the first of a bad hour are kept, and whoever reads 2,000 knows there were more (cl-ops1/993, in place of a count).
+   - **One line on stderr, always begun `dalbo: trouble:`,** so it's never taken for a message's text (cl-rv1/794).
+7. **Past its time a command is reported, and goes on.** One stopped halfway through a write leaves work for the next.
+   - **What the timer reaches: a command that's waiting for something,** a lock, a file, git. One that's stuck in SQLite or in a sum of ours can't be told by its own timer. It's told by whoever waits for its lock, and by its own report if it ever comes back (cl-rv1/793#1).
+   - **The timer doesn't keep a command alive,** and is cleared as it ends.
+8. **In a test it's off, unless asked for.** Many tests hold stderr to be empty, and on a busy computer a right command would add a line (cl-vk7/678#1, cl-rp1/756#13). With `TEST_DALBO_STORE_DIR` set there's no report, but where `TEST_DALBO_TROUBLE_MS` gives the limits, in a few ms, as the tests of this slice do. **Who had the lock is said in `STORE_LOCKED` either way.**
+9. **The numbers, each from what `dalbo usage` has kept,** looked at again as those change:
+
+   | Commands                                                                       | Own time | Why                                                                           |
+   | ------------------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------- |
+   | `poll`, `view clankers`, `sliks receipts`, `records checkpoint`, `slice start` | 30 s     | the slowest kept are 27, 28, 16 and 19 s; a start makes a folder and installs |
+   | `pages render`                                                                 | 3 min    | the slowest is 1 min 49 s                                                     |
+   | `relay`, `cmd`                                                                 | none     | one runs till it's stopped, the other as long as what it's given              |
+   | every other                                                                    | 15 s     | the slowest kept is 14.7 s, `usage`; those of 10 s were mostly waiting        |
+
+   **A hold: 2 s,** a fifth of what anyone waits, so a sixth in line would be refused. **10 s for `records checkpoint`, `pages render`, `facts migrate`, `facts copy` and `facts import`,** each long by design.
+
+10. **`dalbo usage --trouble` adds them up,** with `--since` as it has it: by trouble and command, how many, the longest, who held the lock most often, and the worst one's file. `--json` gives them whole. It reads the files and opens no store, so it works while the store is stuck.
+11. **Nothing's added to a store,** so an older dalbo reads what this one leaves. A public read (slice-060) leaves no report when it's run by no one, and says who had the lock all the same.
+12. **Node's parts are in an adapter:** the notes, the files, the load, the timer, the process's end.
+13. **A stress try over its gate prints each command's holds with their steps, and the load.**
+14. **The contract:** [trouble.contract.ts](trouble.contract.ts).
+
+### What it changes, and what that reaches
+
+- **Adds:** the notes; `recording/trouble/`; `longest` in every catalog entry; `usage --trouble`. **Reworks:** `holdLock` and SQLite's wait; `StoreLocked`'s words; `timingOn`, always on, by hold, with its counts; the stress print. **Takes out:** nothing.
+- **Crosses:** slice-060, which adds a field to every catalog entry too: whichever lands second takes the other's. slice-061, in no file.
+- **The guide's pages, and their words:**
+  - `stores.md`, under holding the store: "**One that's refused says who had it,** by a note the holder leaves beside the lock (slice-033d)."
+  - `commands.md`: "**When something's wrong dalbo leaves a report** on this computer, and says so on a last line begun `dalbo: trouble:`. A command past its longest time, which its entry gives, is reported and goes on." And `usage --trouble`.
+  - `building.md`: "**Go by the exit code, not by a word in the output:** a message's text can have `STORE_LOCKED` in it."
+  - `dailies.md`, by cl-ops1: `usage --trouble` since the last daily; a small write timed, for what's usual; which checks were running, by the shared record.
+
+## Implementation steps
+
+1. The notes, SQLite's wait in turns, and who's named in `STORE_LOCKED`.
+2. Holds with their steps; the report; the stress print. What they cost a command, timed.
+3. The longest times, and `usage --trouble`.
+
+## Validation
+
+- **The holder, on each kind of store:** one long hold; several short; a note whose process has gone, one that can't be read, one that can't be written, and the command goes on. **Two locks and two holders:** each wait names who had the one waited for.
+- **Each trouble leaves one report,** and a run that's well leaves none, by a stepped clock. A command over its time is told before it ends. One that ends before it's done is told, a timer left going never keeps a command, and a report that can't be written changes nothing.
+- **None of a command's words in a report,** tried with a message's text, an option marked withheld, and an error thrown with that text in it.
+- **Ten reports at once,** each its own file. At 2,000, none written and the line says so. One of 15 days ago gone.
+- **In a test's store:** no line and no report without the setting, and none ever in the real folder.
+- **The troubles in the table, made again,** by the checks' writer; the reviewer, told only the reports, says what each was. What they can't tell is a gap, and comes back here.
+- **What it costs,** with it and without, turn about: **more than 10 ms on a hold is too much,** and comes back here, since ten in line would lose a tenth of a second.
+- **STRESS-06, 20 tries, before it lands:** two file writes more are in each hold, and the daily would find it only once everyone runs it.
+- `pnpm check`.
+
+## Timings
+
+A hold and a whole command, before and after, by medians of ten.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-27 (UTC):** asked for by devalbo, through cl-rv1; drafted as part of slice-033c, then made a slice, "yes".
+- **2026-12-27 (UTC), the second version:** the four clankers' own troubles, and their finds in the first.
+- **Next:** its readers; then devalbo's approval.

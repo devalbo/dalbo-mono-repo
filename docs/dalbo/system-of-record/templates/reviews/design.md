@@ -1,6 +1,6 @@
 # Reviewing a design
 
-Template: review guide: design, version 5, 2026-12-26T20:35Z.
+Template: review guide: design, version 6, 2026-12-28T18:45Z.
 
 <!--
 The guide for a design review (bfg-mono-repo's docs/principles/practices/STARTING_A_SLICE.md, "A plan in three"),
@@ -8,6 +8,7 @@ by any peer but its author, before the other plans are approved. The review itse
 docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/design/by-<reviewer>.md.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 6, 2026-12-28T18:45Z: what it rests on, judged and not looked up again (devalbo, 2026-12-28: "how do we get "check the docs, look at the source code" to be a more native behavior?"; then "yes").
 - 5, 2026-12-26T20:35Z: what's added, reworked and taken out (devalbo, 2026-12-26).
 - 4, 2026-12-11T00:10Z: by any peer but the author, not an assigner (slice-002's reviews: devalbo, 2026-12-10, peers, not roles).
 - 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
@@ -31,3 +32,6 @@ Read design.md whole, its definition of done first (refuse it empty), against th
    too: look for what the new thing replaces and the design doesn't say goes. A surprise at the build is this review's miss as well as the design's.
 8. **The rules:** fail loudly, no loose strings, no compatibility shims in dev, no new outside
    dependency without the user, no server unless the user asked.
+9. **What it rests on: judge the reasoning, and don't look it all up again** (devalbo, 2026-12-28: "why would the reviewers want to check the links vs. the
+   implementer stating where the docs support their decision?"). Does each quote bear out what's made of it? **What does the design rely on that has no row?**
+   That's the one its author couldn't see. Has each "only tried" a test? Open the source only where a quote doesn't seem to fit.

@@ -71,7 +71,7 @@ Asked 2026-12-23, ask 30.
 
 - **1, taken:** "i think i was talking toa clanker about using compiled version as input to cache along with data/config". That's backlog item 253, and 1 is item 252's. Then, of 252 first, a build with an identity next, and 253 after: "yeah, build time, git hash, some type of date/timestamp should be the main build identifiers".
 - **2, taken:** "this makes sense".
-- **3, made stronger:** "in general, we shouldn't let holes ride, right?" So a hole is mended before the land, and not weighed.
+- **3, made stronger:** "in general, we shouldn't let holes ride, right?" So a hole is mended before the land, and not weighed. **Changed 2026-12-27,** after the walk through past decisions (cl-albo1/101): it is weighed, by what could go wrong if it's left: "the "size" of the hole is the risk if it isn't handled". The words are in `processes/merging.md`, approved: "yes".
 
 ## Onto the backlog
 

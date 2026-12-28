@@ -385,3 +385,15 @@
 - **Waits on it:** nothing is stopped; the next slice started by `--in`.
 - **Asked:** 2026-12-26, in the session.
 - **Answer:** option 1's value: "yes" (devalbo, 2026-12-26, to block 1 of cl-albo1's plan, which set it; cl-albo1/1518).
+
+### cl-vk7 ask 18: may one row of `lint-counts` go up by one, for slice-023j's new rule? - withdrawn 2026-12-27
+
+- **Kind:** decide.
+- **Why:** slice-023j adds a lint rule, and its tests are one more `tester.run(…)`, the lint library's own way to test a rule. `vitest/require-hook` counts each of those lines, and `packages/lint`'s tests are at the 79 their row allows. Nothing there can be put together to make up for it: no rule is tested in two blocks. The rule's finds aren't a fault in the test; it takes the line for set-up code outside a hook.
+- **The options:**
+  1. **The row goes from 79 to 80** (recommended): `vitest/require-hook`, `packages/lint`, tests. Cost: one more find on the list. Each rule added later asks again, till the bucket of slice-023k can take these lines.
+  2. **Wait for the bucket,** and put these lines in it. Cost: slice-023j waits for slice-023k, which isn't designed yet.
+- **Outcome:** `lint-counts.approved.json`, in slice-023j.
+- **Waits on it:** slice-023j's `pnpm check`. Its building doesn't: it begins after slice-045d.
+- **Asked:** 2026-12-27, in the session.
+- **Answer:** no row goes up: "why would i approve raising it? don't we have the rule to try to ratchet down code smells/issues during development?" (devalbo, 2026-12-27, in the session). cl-vk7 had asked too soon, having looked only for rule tests to put together. Looked at since, by devalbo's next question, "are you deleting it because it's easy or because you're making it better?": the 21 lines in `countsSteps.ts` each do a job, and `ruleTester.ts`' wrapper of `describe` is there for two other rules, so nothing was taken out to make room. The find is still one too many, and goes to slice-023k's design.

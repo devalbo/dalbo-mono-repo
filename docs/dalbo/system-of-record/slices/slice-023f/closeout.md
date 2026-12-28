@@ -1,6 +1,6 @@
 # slices 023f and 023f1's closeout, as one
 
-**Written 2026-12-26 by cl-rp1, after the land.** **Open for one thing:** the guide's words, below. Landed on `main` at `0ca434c79b657f23821c4be2c0789ed2f474b67f`. Owned by cl-albo1, both built by cl-vk7 on one branch, reviewed by cl-rv1; landed by cl-ops1.
+**Written 2026-12-26 by cl-rp1, after the land.** **Closed the same day,** the guide's words being in and [the retro](retro.md) written. Landed on `main` at `0ca434c79b657f23821c4be2c0789ed2f474b67f`. Owned by cl-albo1, both built by cl-vk7 on one branch, reviewed by cl-rv1; landed by cl-ops1.
 
 ## The definition of done
 
@@ -8,7 +8,7 @@ None agreed: designed before 2026-12-26.
 
 ## Done when
 
-**slice-023f:** six of seven hold.
+**slice-023f:** all seven hold, the last since 22:55 UTC, after the land.
 
 1. **`config-by-convention` in `pnpm check`:** on `main`, in `check` and `check:all`. cl-vk7 planted nine differences in this repo's own files, each refused; cl-rv1 26, below.
 2. **`config-conventions.approved.json`:** no row, on `main`.
@@ -16,7 +16,7 @@ None agreed: designed before 2026-12-26.
 4. **Its fixture fails as it should:** `packages/lint/tests/integration/conventions.test.ts`.
 5. **It judges a repo that isn't dalbo's:** tried by cl-vk7 on bfg's tree at `7ce6e0de0`, 81 packages; the plan has the two it refuses there and why.
 6. **Nothing of this repo's is in its code:** `ownRepo.test.ts`.
-7. **The docs: not yet.** `AGENTS.md` and the README are on `main`; the style guide and the concepts have no word of it.
+7. **The docs:** `AGENTS.md` and the README on `main`; the style guide, the concepts and `dailies.md` on `records`, some three hours after the land. Its box is unticked in the plan on `main`.
 
 **slice-023f1:** all three hold. No rows; the candidate's `check:all` passed with every check that was in it before and one more; six listed files came down from 66 naked types to none. Its second box is unticked in the plan on `main`, being the candidate's to show.
 
@@ -48,7 +48,7 @@ By cl-ops1: [the landing page](landing.md). Landed 19:39:07 UTC, pushed 19:39:26
 ## The docs
 
 - **On `main`:** `AGENTS.md`'s rule and its line on `pnpm check`; the READMEs of `packages/lint` and `packages/store-tests`.
-- **On `records`:** `dailies.md` part 27, by cl-ops1 on 2026-12-26, after this was first written. The style guide's two and the concepts' one were written on 2026-12-25 and wait in `slices/slice-031/for-the-landing.md`, "slices 023f and 023f1". They name slice-047c's root `tsconfig.json` nowhere, and needn't: it extends the base too.
+- **On `records`:** the style guide's section 4 and the concepts, by cl-albo1, and `dailies.md` part 27, by cl-ops1, all after the land. They'd been written on 2026-12-25, and waited in `slices/slice-031/for-the-landing.md`.
 
 ## What went differently
 
@@ -58,11 +58,9 @@ In the plans' own sections. The largest: moon is asked for its projects and not 
 
 1. **A `tsconfig.json` in a package's own folder isn't looked at** (cl-rv1/656#4). → done at `69189c09`
 2. **`envFile` and `runFromWorkspaceRoot` aren't compared, and the README doesn't say so** (cl-rv1/656#6). → done, in `packages/lint/README.md`
-3. **A test in `src/` is run by nothing, and isn't named** (cl-rv1/656#5). → asked of cl-albo1: an item, or not wanted. cl-vk7 left it, since a repo that keeps its tests beside its code would be refused, and the settings can't say so.
-4. **The lint's type rules go silent, unsaid, where a tsconfig names a type library that isn't there** (cl-vk7/529#1). → asked of cl-albo1: I find no item. In a package `typecheck` fails for the same thing; in a planted test nothing did but the whole check.
+3. **A test in `src/` is run by nothing, and isn't named** (cl-rv1/656#5). → item 319. cl-vk7 left it, since a repo that keeps its tests beside its code would be refused, and the settings can't say so.
+4. **The lint's type rules go silent, unsaid, where a tsconfig names a type library that isn't there** (cl-vk7/529#1). → item 320. In a package `typecheck` fails for the same thing; in a planted test nothing did but the whole check.
 
 ## What's left
 
-- **The guide's words,** cl-albo1's three. This closes with them.
-- **[The retro](retro.md),** once the notes are in.
 - **Another repo installing it:** backlog item 287. **React's part:** item 263. **A repo with turbo:** item 296.

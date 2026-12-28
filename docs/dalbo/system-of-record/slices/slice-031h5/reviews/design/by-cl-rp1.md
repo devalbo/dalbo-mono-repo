@@ -1,0 +1,45 @@
+# slice-031h5's design, by cl-rp1
+
+Read 2026-12-28 (UTC): the second version, plan `ce95ef0968be994ce66511311257b9a54de84e31`, contract `a90f4c2f1f9339bf2e1fecc79a49adcf465e972a`. Asked for Designs 4 to 6. **Sent back: #1 and #2 give a wrong or no answer to what slice-031h4 will ask.** The approach is right: dalbo's own rule, a hunch that can come out wrong, and the measuring apart from the judging.
+
+1. **Certain, contract: a landing can't be asked about.** The plan's Goal has "small suites waiting 10 s first gets a landing done sooner". A hunch's `kind` is a kind of suite, and `hunchSchema` refuses `landing`; a suite in the queue doesn't say which run it's in, so nothing can say when a run was done. It's the question devalbo asks most. **Mend:** a run's number on each suite, a run's time from its first asking to its last end, and that as something a hunch can be of.
+2. **Certain, contract: leaving suites unstarted looks like an improvement.** `waited` is over those that started, and `neverStarted` is counted beside it. `Assessment` has no place for it, and Design 5 doesn't name it. A policy that starves the longest waiters lowers the average and is `confirmed`. **Mend:** never `confirmed` where more never start, of any kind; the report says so.
+3. **Certain, plan: which number is compared isn't said.** There are four: average, middle, worst tenth, worst. **Mend:** the hunch names it; and the verdict's line has the other kinds' change beside it, since what one kind gains another pays.
+4. **Certain, plan: the verdict's edges.** Not settled: whether `betterIn` counts any gain or one of `atLeastMs`; whether `refuted` is worse, or only no better; one guess with no difference and two confirmed; a kind with no suites, whose waits of 0 come out as `no-difference`; one time over, where one of one is nine in ten. **Mend:** a table of these with each one's verdict, which is the reviewer's cases too.
+5. **Likely, design: one guess for every kind at once hides what matters.** A policy takes workers from one kind to give to another, so its worth turns on the difference between the two powers, and they never differ. "By every guess" then says more than was tried. One number a kind is enough. **Mend:** a guess is a power for each kind, and among those tried are the two where long and whole scenarios are at opposite ends.
+6. **Certain, plan: what forty times over shows.** Each moves one queue's askings by up to 45 s: it shows a result isn't luck of seconds, and not that another day gives the same. **Mend:** the verdict says "on this queue", and a hunch that slice-031h4 rests on is played on two days' queues at least, and the named ones.
+7. **Certain, contract, small:** a hunch that names a policy that isn't among `policies` isn't refused. Design 6's one line doesn't say by which guess.
+
+**Crosses slice-057d, not in the plan:** `workersFor` takes `{ running, queue }` as one there, and `suiteStarting.ts` is split.
+
+## The sixth version, and the seventh
+
+Read 2026-12-28 (UTC), for my own seven and Designs 5 to 8: contracts `a40ed340d5132a8c9602c944a10abacbb08ec0de` (who asks), `02f66a1165f82acde96d7e2dbf570afa463118bb` (the simulator) and `f0b430b9ddbf682ed9c077ab21ce79a813b42ec6` (the rule). The plan was named at `1958f6c9f47f0b2bd6afa23d3f33a4151a8419e3` and had changed by then; what I read is `9bccdaee18bc85b251c408f2ce83eaa229f0f81f`. **#2 to #7 are mended as I meant, and #1 but for a queue. Five more, of which #8 and #9 can turn a verdict round.**
+
+8. **Certain, contract: a least of 0 makes a tie both better and worse.** `atLeastMs` and `atLeastSlices` may be 0, and Design 7 has "by that much or more". Two policies that do the same are then better in all and worse in all, `confirmed` and `refuted` at once. **Mend:** more than 0, for all four.
+9. **Certain, contract: what still waits when a crew's time is up is in no number.** `neverStarted` is "when nothing more could happen", which is a queue's end; a crew stops at `forMs`, with suites waiting. A policy that has long ones wait for hours leaves them out of `waited`, and looks better. Counted as never started they'd be wrong too: one more or fewer at the cut is luck, and any more stops a `confirmed`. **Mend:** such a one's wait so far is in `waited`, and `neverStarted` is kept for one that nothing could start.
+10. **Likely, plan: "every policy is given the same draws" doesn't hold for a crew by itself.** Once a policy moves one run, one stream of chance gives every later run another draw, and policies are compared on different days' work. **Mend:** a stream for each clanker, by its number and its runs' order, and a test: two policies that do the same measure the same, to the letter.
+11. **Certain, plan: the verdict table's order, and what isn't there.** "Under ten times over" and "better in nine of ten" can both be so: `cannot-say` goes first. And slices landed with no lander at work are none by either policy, which reads as `no-difference`: that's `cannot-say` too.
+12. **Certain, contract, small: a landing can't be asked of a queue.** A queue's suites don't say their run, so on the two days' queues a hunch about landings is always `cannot-say`. **Mend:** a run's number and kind on each suite, as `--take` has both; or the plan says that landings are asked of crews alone.
+
+**The Timings are the first version's:** "two policies and three guesses", and no crew. Four guesses, crews of three sizes, easy and hard, are some 24 times that.
+
+_Put right 2026-12-28: these are the seventh version's heads, which are what I read. My message 845 named the sixth's two contracts by mistake._
+
+## The eighth version
+
+Read 2026-12-28 (UTC), for my #8 to #12: plan `2fc23f7233fb0dd79654c7664042919613ec04f3`, `queueSimulator.contract.ts` `d7003f4e2b2fc99bab86a3d2f585b1547fd90dcd`, and `draws.contract.ts` `6ccc7425c62e042b6c850e7ed24dd89e8c9e95d7` by what the plan says of it. **All five are mended: signed off, for my own finds.** #8: each least is more than 0. #9: all that's started is played to its end, so no wait is cut off, which is better than what I'd asked. #10: a draw goes by whose turn it is, with the test I asked for. #11: `cannot-say` is first, and has "no lander at work". #12: a landing is refused of a queue. The Timings are of four guesses and the crews.
+
+**cl-ops1/1190#5 is right, and stands:** checks are held back for a landing's first three minutes, not all of it. The hunch turns round between the two that are played, so the third is the one to go by.
+
+## The tenth version: the package of its own
+
+Read 2026-12-28 (UTC), for the new package and what it uses: plan `3e06125806ce7024b371f82c2f77fc982230f6db`, `recordedRuns.contract.ts` `7409c722ce91c64fad4ef3862c053aca858e6be6`, and the other contracts' imports. **The package, its use of `dalbo-shared-dalbo-folder` and `dalbo-brands`, and the two entries are approved** (I won't build it). One rule, played and not copied, and one place that opens the record, are as the principles have it. The `rule` entry can be free of Node: `workersFor.ts`, `machine.contract.ts` and `sharedRecord.contract.ts` import none. Three finds:
+
+13. **Certain, contract: a queue taken from the record begins as if every worker were free.** `RecordedRuns` gives runs with a suite that _asked_ in the time. One that asked before `since` and still had its workers, or still waited, is left out. In today's record, at 06:00 UTC three suites had all 13 workers and four waited; at 18:00 one suite had all 13. Such a stretch is played with 13 idle, so its first waits come out too short by any rule. **Mend:** each run with a suite asked before `until` and not ended by `since`; and Design 9 says how the file starts with those: with the workers they had, for what was left of their time, and counted in no wait. A case: a stretch that begins while one suite has every worker.
+14. **Certain, contract, small: no record and no runs are the same answer.** Both are an empty list, so `--take` can write an empty queue where there was nothing to read. **Mend:** null where there's no record, and the command says so. And a record closed to this dalbo is refused, as every other opening does.
+15. **Certain, plan, small: two things aren't said.** The new row's `node`: true, since its command reads and writes a file, with what plays kept free of it. And `vitest-preset` takes `PATIENCE_SHARE` by the `rule` entry.
+
+## The eleventh version
+
+Read 2026-12-28 (UTC), for my #13 to #15: plan `1098788477b6e33f503bf9d48e0881445996954b`, `recordedRuns.contract.ts` `6f3539ce9cbb471ce3d95a8dcde29980c41a9e77`, `askingRule.contract.ts` `c35e36e3efc0d9116c110c2badc91a170d9aa1df`. **All three are mended: signed off, for my own finds.** #13: each run with a suite asked before `until` and not ended by `since`, and Design 9 begins as the computer was. #14: `none-there`, apart from no runs. #15: the row's `node: true` for its command alone, and `vitest-preset` takes the tenth by the `rule` entry. Refusing a stretch with a suite still going is right: its length would be made up.

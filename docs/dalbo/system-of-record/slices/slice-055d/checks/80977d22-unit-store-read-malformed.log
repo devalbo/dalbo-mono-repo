@@ -1,0 +1,449 @@
+▮▮▮▮ dalbo:coverage (ec44c8c9)
+▮▮▮▮ dalbo:coverage (running for 30s)
+▮▮▮▮ dalbo:coverage (running for 60s)
+dalbo workers: waiting for 4 workers; held by dalbo:scenarios 4 (cl-vk7's check, process 50966), shared-dalbo-folder:integration 7 (cl-ops1's check:all, process 84874)
+▮▮▮▮ dalbo:coverage (running for 90s)
+▮▮▮▮ dalbo:coverage (running for 120s)
+dalbo workers: waiting for 4 workers; held by dalbo:scenarios 4 (cl-vk7's check, process 50966), dalbo:integration 8 (cl-ops1's check:all, process 84866), limits:unit 1 (cl-ops1's check:all, process 84861)
+▮▮▮▮ dalbo:coverage (running for 150s)
+vitest-preset: 4 of 13 workers for dalbo-mono-repo dalbo:unit
+
+ RUN  v5.1.2 /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo
+      Coverage enabled with v8
+
+▮▮▮▮ dalbo:coverage (running for 180s)
+ ✓ |unit| tests/unit/facts/layout/migrateHeld.test.ts (2 tests) 5280ms
+   ✓ facts migrate, between its steps (Design 2) (2)
+     ✓ makes a new fact's table in an author's Evolu, its files grown, seen without opening it (V23) 5196ms
+ ✓ |unit| tests/unit/facts/layout/bringUp.test.ts (9 tests) 15309ms
+   ✓ Evolu brought up (Design 2, its 5; cl-rv1's F3) (2)
+     ✓ opens each author's database, one fact type listed, its facts kept, none made for another 6216ms
+   ✓ Evolu not brought up, one author's database refused (Design 2) (2)
+     ✓ names the author whose database couldn't be opened 690ms
+     ✓ passes a lock held past its wait on, no author's database failing (slice-033) 7645ms
+ ✓ |unit| tests/unit/docs/stress/stressApart.test.ts (2 tests) 21532ms
+   ✓ a stress case (2)
+     ✓ is taken by no config of pnpm check's, which take the other features 21530ms
+ ✓ |unit| tests/unit/docs/stress/stepsCounted.test.ts (44 tests) 3652ms
+ ✓ |unit| tests/unit/facts/parity/devParityStore.test.ts (9 tests) 1046ms
+   ✓ DevParityStore on the real stores (1)
+     ✓ throws for a fact in SQLite alone, one in an Evolu database alone, and one under another author 343ms
+ ✓ |unit| tests/unit/facts/sets/rowsCompared.test.ts (10 tests) 9350ms
+   ✓ every row, across the three stores (7)
+     ✓ is alike where each keeps the same, a null left out or not 1589ms
+     ✓ differs where sqlite keeps a field wrongly 2251ms
+     ✓ differs where evolu keeps a field wrongly 995ms
+     ✓ differs where jsonl-fs keeps a field wrongly 436ms
+     ✓ differs where sqlite hasn't one 606ms
+     ✓ differs where evolu hasn't one 691ms
+     ✓ differs where jsonl-fs hasn't one 339ms
+   ✓ a scenario that ends with its stores apart (2)
+     ✓ is let by with as many rows in that store alone as it said, and no more or fewer 1478ms
+     ✓ is still held to every row in two or more 384ms
+   ✓ a store that isn't looked at (1)
+     ✓ is one of SQLite and Evolu, one a migration behind, and one broken by hand; none changed 498ms
+stdout | tests/unit/adapters/facts.test.ts > factsOver > opens Evolu as an author, on the relay it serves
+Started on port 60649
+
+stdout | tests/unit/adapters/facts.test.ts > factsOver, under parityOver (slice-002a2) > opens parity over both, through parityOver, its facts in each (slice-002a2)
+WebSocketServer closed
+
+stdout | tests/unit/adapters/facts.test.ts > factsOver, under parityOver (slice-002a2) > opens parity over both, through parityOver, its facts in each (slice-002a2)
+HTTP server closed
+
+ ✓ |unit| tests/unit/facts/layout/lock.test.ts (6 tests) 1420ms
+   ✓ the lock, between two processes (choice 2) (2)
+     ✓ is waited for while another holds it, and had once it lets go 597ms
+     ✓ is had after its holder is killed, leaving nothing behind 631ms
+ ✓ |unit| tests/unit/adapters/facts.test.ts (14 tests) 4050ms
+   ✓ factsOver, under parityOver (slice-002a2) (1)
+     ✓ opens parity over both, through parityOver, its facts in each (slice-002a2) 862ms
+   ✓ factsOver, under parityOver: the trio (slice-003a3, Design 5) (1)
+     ✓ opens the three on this machine, a fact in each, under the folder's lock 1623ms
+   ✓ factsOver, the JSON store (slice-003a3, chosen 9) (3)
+     ✓ opens it at the root its judged config names, its lock the store folder's 385ms
+   ✓ factsOver, for facts migrate's rebuild (slice-003a2a) (1)
+     ✓ reads a version-1 store by its kind, each from its own file in the folder 544ms
+▮▮▮▮ dalbo:coverage (running for 210s)
+ ✓ |unit| tests/unit/facts/layout/make.test.ts (9 tests) 1350ms
+   ✓ the lock through the facts (choice 2) (2)
+     ✓ is held, giving what its body gave, and is `StoreLocked` while another process keeps it 1043ms
+ ✓ |unit| tests/unit/facts/rebuild/secondRun.test.ts (4 tests) 8178ms
+   ✓ slice-022a, Design 2: sqlite's second run on the tree (2)
+     ✓ rebuilds it unstopped: the new in its place, the old aside, current after 578ms
+     ✓ stopped at each writing call, holds a store whole, and the next run finishes it 3223ms
+   ✓ slice-022a, Design 2: evolu's second run on the tree (2)
+     ✓ stopped at each writing call, holds a store whole, and the next run finishes it 4305ms
+ ✓ |unit| tests/unit/facts/rebuild/timings.test.ts (1 test) 4185ms
+   ✓ slice-022a, Design 1: measured in process (kept, never asserted on) (1)
+     ✓ times the rebuild's steps in memory and on disk, and SQLite in a file and in :memory: 4144ms
+ ✓ |unit| tests/unit/adapters/node.test.ts (21 tests) 1538ms
+   ✓ nodeContext, TEST_DALBO_LOCK_WAIT_MS (slice-033, Design 1) (2)
+     ✓ is what the lock is waited for 1182ms
+ ✓ |unit| tests/unit/sliks/reads/boxes.test.ts (28 tests) 710ms
+ ✓ |unit| tests/unit/facts/migrating/readOld.test.ts (5 tests) 364ms
+ ✓ |unit| tests/unit/facts/v1.test.ts (5 tests) 578ms
+   ✓ the evolu store's batch, all or none (slice-003a1, Design 3, V8) (1)
+     ✓ refuses a batch with a fact over maxMutationSize before its first upsert, storing none 396ms
+ ✓ |unit| tests/unit/facts/layout/backup.test.ts (7 tests) 822ms
+   ✓ a store's backup (choice 8) (2)
+     ✓ refuses another process's write for the whole of SQLite's copy, which is whole (cl-rv1's F1) 548ms
+ ✓ |unit| tests/unit/facts/layout/importing.test.ts (6 tests) 491ms
+ ✓ |unit| tests/unit/commands/store/import.test.ts (20 tests) 711ms
+   ✓ facts import (slice-003a2d, Designs 3 to 5) (4)
+     ✓ builds sqlite from the zip, each author's rows theirs, checks it, then writes its config 351ms
+ ✓ |unit| tests/unit/commands/starting/metAtLock.test.ts (7 tests) 1276ms
+   ✓ two commands about a slice meeting at the lock, wherever the first asks for it (2)
+     ✓ two moves of a slice: it ends landed, and a move from there is refused 803ms
+ ✓ |unit| tests/unit/cli/values/valuesRefused.test.ts (32 tests) 567ms
+ ✓ |unit| tests/unit/commands/starting/startIn.test.ts (14 tests) 988ms
+ ✓ |unit| tests/unit/sliks/reads/receipts.test.ts (7 tests) 391ms
+ ✓ |unit| tests/unit/facts/migrating/evoluRewrite.test.ts (4 tests) 44778ms
+   ✓ Evolu's older dalbo's rows rewritten in place (slice-012c, R8) (2)
+     ✓ leaves each author's rewritten rows in their own database, the labels in the runner's 18578ms
+     ✓ finds nothing to rewrite at a rerun, this dalbo's messages read as its own 5365ms
+   ✓ Evolu's older rows held from a sync, rewritten in place (slice-012c, R8) (2)
+     ✓ marks deleted each old row a database holds from a sync, every author's written once 15425ms
+     ✓ refuses a rewrite whose row's author has no database here, nothing written 5373ms
+ ✓ |unit| tests/unit/cli/help/help.test.ts (5 tests) 1492ms
+   ✓ --help (slice-016a, Design 7) (2)
+     ✓ prints every string of each command's and group's entry, each whole, exiting 0 (Done when 5) 1186ms
+ ✓ |unit| tests/unit/facts/migrating/sqliteRewrite.test.ts (5 tests) 201ms
+ ✓ |unit| tests/unit/facts/rebuild/firstRun.test.ts (1 test) 381ms
+   ✓ slice-022a, Design 2: facts migrate's first run on the tree (1)
+     ✓ stopped at each writing call, leaves the stores, and runs whole again 379ms
+ ✓ |unit| tests/unit/sliks/txRefusals.test.ts (15 tests) 465ms
+ ✓ |unit| tests/unit/recording/tooLong.test.ts (6 tests) 550ms
+   ✓ a block's lines past the most (A4) (2)
+     ✓ keeps lines a scrub took past it as one <withheld>, never cut 389ms
+ ✓ |unit| tests/unit/sliks/tx.test.ts (11 tests) 166ms
+ ✓ |unit| tests/unit/sliks/reads/list.test.ts (7 tests) 127ms
+ ✓ |unit| tests/unit/commands/sliceSet.test.ts (12 tests) 134ms
+ ✓ |unit| tests/unit/commits/checkpoint.test.ts (22 tests) 151ms
+ ✓ |unit| tests/unit/sliks/reads/changed.test.ts (14 tests) 161ms
+ ✓ |unit| tests/unit/sliks/reads/owed.test.ts (6 tests) 362ms
+ ✓ |unit| tests/unit/commands/store/migrateRebuild.test.ts (9 tests) 317ms
+ ✓ |unit| tests/unit/sliks/poll/poll.test.ts (9 tests) 108ms
+ ✓ |unit| tests/unit/sliks/poll/lookStart.test.ts (9 tests) 149ms
+ ✓ |unit| tests/unit/adapters/node/fileOps.test.ts (8 tests) 50ms
+ ✓ |unit| tests/unit/commands/store/migrateStops.test.ts (4 tests) 102ms
+ ✓ |unit| tests/unit/sliks/rx/rx.test.ts (6 tests) 218ms
+ ✓ |unit| tests/unit/pages/render.test.ts (7 tests) 82ms
+ ✓ |unit| tests/unit/workspace/pollFault.test.ts (7 tests) 99ms
+ ✓ |unit| tests/unit/commands/store/json/init.test.ts (21 tests) 123ms
+ ✓ |unit| tests/unit/cli/main.test.ts (8 tests) 77ms
+ ✓ |unit| tests/unit/docs/stress/setting.test.ts (31 tests) 327ms
+ ✓ |unit| tests/unit/commands/factsCopyTrio.test.ts (16 tests) 74ms
+ ✓ |unit| tests/unit/commands/starting/anothers.test.ts (20 tests) 100ms
+ ✓ |unit| tests/unit/workspace/unguarded.test.ts (16 tests) 64ms
+ ✓ |unit| tests/unit/workspace/factsConfig.test.ts (3 tests) 32ms
+ ✓ |unit| tests/unit/commands/starting/written.test.ts (9 tests) 108ms
+ ✓ |unit| tests/unit/pages/flagsRefused.test.ts (5 tests) 258ms
+ ✓ |unit| tests/unit/sliks/txAbout.test.ts (6 tests) 376ms
+ ✓ |unit| tests/unit/commands/store/importRows.test.ts (20 tests) 160ms
+ ✓ |unit| tests/unit/sliks/rx/rxMarks.test.ts (2 tests) 56ms
+ ✓ |unit| tests/unit/recording/usage/measuresKept.test.ts (8 tests) 67ms
+ ✓ |unit| tests/unit/recording/scrubBecause.test.ts (1 test) 71ms
+ ✓ |unit| tests/unit/docs/stress/tries.test.ts (10 tests) 500ms
+   ✓ the step a seed kills before (6)
+     ✓ is each of 279 steps once, in turn, for as many seeds 467ms
+ ✓ |unit| tests/unit/sliks/poll/pollHeldOff.test.ts (6 tests) 216ms
+ ✓ |unit| tests/unit/facts/migrating/jsonRewrite.test.ts (8 tests) 87ms
+ ✓ |unit| tests/unit/catalog/spelled.test.ts (9 tests) 97ms
+ ✓ |unit| tests/unit/cli/mainWrites.test.ts (7 tests) 99ms
+ ✓ |unit| tests/unit/sliks/rx/rxRefusals.test.ts (7 tests) 126ms
+▮▮▮▮ dalbo:coverage (running for 240s)
+ ✓ |unit| tests/unit/sliks/poll/pollMarks.test.ts (4 tests) 748ms
+   ✓ poll stopped while showing (POLL-03) (1)
+     ✓ marks nothing seen, and the next poll shows them all 455ms
+ ✓ |unit| tests/unit/adapters/node/checkout.test.ts (4 tests) 143ms
+ ✓ |unit| tests/unit/workspace/configCli.test.ts (12 tests) 183ms
+ ✓ |unit| tests/unit/recording/run.test.ts (13 tests) 72ms
+ ✓ |unit| tests/unit/sliks/reads/status.test.ts (4 tests) 70ms
+ ✓ |unit| tests/unit/secrets/check.test.ts (8 tests) 57ms
+ ✓ |unit| tests/unit/recording/usage/pendingFiles.test.ts (15 tests) 63ms
+ ✓ |unit| tests/unit/commands/store/migrateReview.test.ts (8 tests) 93ms
+ ✓ |unit| tests/unit/sliks/reads/nobody.test.ts (7 tests) 134ms
+ ✓ |unit| tests/unit/commands/store/init.test.ts (24 tests) 119ms
+ ✓ |unit| tests/unit/commands/starting/startCli.test.ts (6 tests) 119ms
+ ✓ |unit| tests/unit/sliks/poll/pollLooks.test.ts (7 tests) 126ms
+ ✓ |unit| tests/unit/commands/starting/startedFrom.test.ts (7 tests) 132ms
+ ✓ |unit| tests/unit/commands/store/json/pagesAfterHold.test.ts (9 tests) 197ms
+ ✓ |unit| tests/unit/sliks/reads/self.test.ts (5 tests) 87ms
+ ✓ |unit| tests/unit/commands/cmd/runBlock.test.ts (8 tests) 148ms
+ ✓ |unit| tests/unit/commands/store/migrate.test.ts (19 tests) 97ms
+ ✓ |unit| tests/unit/sliks/reads/inbox.test.ts (3 tests) 78ms
+ ✓ |unit| tests/unit/commands/sliceStart.test.ts (12 tests) 100ms
+ ✓ |unit| tests/unit/commands/store/export.test.ts (5 tests) 54ms
+ ✓ |unit| tests/unit/commands/slicePurpose.test.ts (20 tests) 124ms
+ ✓ |unit| tests/unit/cli/views/asks/questionsCli.test.ts (6 tests) 118ms
+ ✓ |unit| tests/unit/cli/views/viewCli.test.ts (9 tests) 104ms
+ ✓ |unit| tests/unit/cli/sliceStartCli.test.ts (3 tests) 141ms
+ ✓ |unit| tests/unit/commands/store/judged.test.ts (19 tests) 131ms
+ ✓ |unit| tests/unit/secrets/unread.test.ts (3 tests) 83ms
+ ✓ |unit| tests/unit/recording/usage/locksUsage.test.ts (8 tests) 112ms
+ ✓ |unit| tests/unit/commands/sliceStartRerun.test.ts (14 tests) 114ms
+ ✓ |unit| tests/unit/commands/cmd/blockView.test.ts (2 tests) 66ms
+ ✓ |unit| tests/unit/facts/layout/rebuild.test.ts (6 tests) 119ms
+ ✓ |unit| tests/unit/sliks/poll/pollUnseen.test.ts (1 test) 80ms
+ ✓ |unit| tests/unit/commands/sliceAdd.test.ts (13 tests) 126ms
+ ✓ |unit| tests/unit/cli/values/values.test.ts (15 tests) 59ms
+ ✓ |unit| tests/unit/cli/sliceStartIn.test.ts (4 tests) 125ms
+ ✓ |unit| tests/unit/commands/store/repoName.test.ts (5 tests) 84ms
+ ✓ |unit| tests/unit/facts/rebuild/moves.test.ts (2 tests) 97ms
+ ✓ |unit| tests/unit/facts/parity/trio.test.ts (26 tests) 116ms
+ ✓ |unit| tests/unit/sliks/label.test.ts (9 tests) 93ms
+ ✓ |unit| tests/unit/recording/why.test.ts (5 tests) 63ms
+ ✓ |unit| tests/unit/cli/factsCopy.test.ts (6 tests) 60ms
+ ✓ |unit| tests/unit/commands/sliceStartSubslice.test.ts (5 tests) 72ms
+ ✓ |unit| tests/unit/recording/usage/pendingOld.test.ts (2 tests) 42ms
+ ✓ |unit| tests/unit/facts/migrating/rewrite.test.ts (8 tests) 74ms
+ ✓ |unit| tests/unit/commits/checkpointPages.test.ts (1 test) 47ms
+ ✓ |unit| tests/unit/commands/sliceView.test.ts (14 tests) 106ms
+ ✓ |unit| tests/unit/commands/factsCopyFill.test.ts (15 tests) 50ms
+ ✓ |unit| tests/unit/commands/store/released.test.ts (6 tests) 42ms
+ ✓ |unit| tests/unit/recording/usage/usage.test.ts (7 tests) 46ms
+ ✓ |unit| tests/unit/commands/store/json/migrate.test.ts (9 tests) 43ms
+ ✓ |unit| tests/unit/pages/store/throughTheStore.test.ts (4 tests) 45ms
+ ✓ |unit| tests/unit/recording/usage/repoMeasures.test.ts (14 tests) 34ms
+ ✓ |unit| tests/unit/recording/usage/refusedKept.test.ts (1 test) 32ms
+ ✓ |unit| tests/unit/sliks/reads/waits.test.ts (3 tests) 42ms
+ ✓ |unit| tests/unit/commands/store/refusals.test.ts (6 tests) 38ms
+ ✓ |unit| tests/unit/facts/layout/look.test.ts (5 tests) 31ms
+ ✓ |unit| tests/unit/recording/usage/noStubs.test.ts (5 tests) 25ms
+ ✓ |unit| tests/unit/cli/views/asks/asksRead.test.ts (16 tests) 18ms
+ ✓ |unit| tests/unit/pages/store/pagesMade.test.ts (2 tests) 27ms
+ ✓ |unit| tests/unit/secrets/scan/repoList.test.ts (21 tests) 17ms
+ ✓ |unit| tests/unit/facts/parity/shortReads.test.ts (13 tests) 16ms
+ ✓ |unit| tests/unit/facts/migrating/classify.test.ts (10 tests) 15ms
+ ✓ |unit| tests/unit/workspace/shipped/running.test.ts (13 tests) 14ms
+ ✓ |unit| tests/unit/cli/views/conflictsCli.test.ts (4 tests) 33ms
+ ✓ |unit| tests/unit/cli/mainPurpose.test.ts (1 test) 42ms
+ ✓ |unit| tests/unit/recording/locked.test.ts (8 tests) 30ms
+ ✓ |unit| tests/unit/facts/layout/migrations/retried.test.ts (6 tests) 26ms
+ ✓ |unit| tests/unit/commands/signed/storeRefusals.test.ts (11 tests) 24ms
+ ✓ |unit| tests/unit/commands/sliceStartPart.test.ts (6 tests) 43ms
+ ✓ |unit| tests/unit/facts/layout/version/folders.test.ts (11 tests) 7ms
+ ❯ |unit| tests/unit/facts/layout/migrations/read.test.ts (11 tests | 1 failed) 1469ms
+   ✓ this dalbo's migrations (1)
+     ✓ are version 1's five, the sixth, the seventh and the eighth, by name and hash, as drizzle reads them 3ms
+   ✓ a store's list, read changing nothing in its folder (choice 1; V8) (2)
+     ✓ reads a store closed cleanly 12ms
+     ✓ reads what's only in the -wal of a store another process holds open 72ms
+   ✓ a store's list, from a -wal alone, an empty file, or what isn't one (2)
+     ✓ reads a -wal with no -shm beside it from a copy, making neither 84ms
+     ✓ reads an empty file as a list of none: its making was stopped 2ms
+   ✓ a store's list, from what isn't one (1)
+     ✓ refuses at once, in SQLite's words, what isn't a database or isn't a file (F2) 2ms
+   ❯ a store's list, read beside a busy store (choice 1) (2)
+     ✓ leaves this process able to write the file, another holding it open 84ms
+     × reads beside a process that writes, checkpoints, closes and opens without pause 1170ms
+   ✓ a copy's read (choice 1) (2)
+     ✓ is the files moved when one is gone by the time it's copied 4ms
+     ✓ is SQLite's error when the copy isn't a database 3ms
+   ✓ a store's file that can't be written, on disk (1)
+     ✓ isn't taken for one that's no database when its list is read 28ms
+ ✓ |unit| tests/unit/facts/layout/version/lists.test.ts (7 tests) 8ms
+ ✓ |unit| tests/unit/cli/views/clankers/clankersMade.test.ts (7 tests) 18ms
+ ✓ |unit| tests/unit/pages/flags.test.ts (8 tests) 32ms
+stdout | tests/unit/adapters/node/relayStopped.test.ts > the relay, stopped > ends on a signal that comes the moment it's said to be there
+Started on port 61330
+
+stdout | tests/unit/adapters/node/relayStopped.test.ts > the relay, stopped > ends on a signal that comes the moment it's said to be there
+WebSocketServer closed
+
+stdout | tests/unit/adapters/node/relayStopped.test.ts > the relay, stopped > ends on a signal that comes the moment it's said to be there
+HTTP server closed
+
+ ✓ |unit| tests/unit/adapters/node/relayStopped.test.ts (1 test) 26ms
+ ✓ |unit| tests/unit/commands/store/json/movedOn.test.ts (5 tests) 30ms
+ ✓ |unit| tests/unit/cli/closing/closing.test.ts (4 tests) 33ms
+ ✓ |unit| tests/unit/recording/pendingTaken.test.ts (2 tests) 27ms
+ ✓ |unit| tests/unit/commands/starting/folderGone.test.ts (4 tests) 32ms
+ ✓ |unit| tests/unit/commands/signed/metAtTheLock.test.ts (5 tests) 27ms
+ ✓ |unit| tests/unit/commands/planFile.test.ts (20 tests) 20ms
+ ✓ |unit| tests/unit/adapters/timings.test.ts (11 tests) 29ms
+ ✓ |unit| tests/unit/commands/signing.test.ts (13 tests) 21ms
+ ✓ |unit| tests/unit/pages/sliks.test.ts (19 tests) 17ms
+ ✓ |unit| tests/unit/workspace/configWords.test.ts (29 tests) 21ms
+ ✓ |unit| tests/unit/commands/storeAccess.test.ts (14 tests) 22ms
+ ✓ |unit| tests/unit/commands/slicePlan.test.ts (2 tests) 21ms
+ ✓ |unit| tests/unit/facts/export/manifest.test.ts (13 tests) 14ms
+ ✓ |unit| tests/unit/recording/scrub.test.ts (17 tests) 18ms
+ ✓ |unit| tests/unit/commands/signed/signedCommand.test.ts (4 tests) 16ms
+ ✓ |unit| tests/unit/catalog/againstCode.test.ts (4 tests) 17ms
+ ✓ |unit| tests/unit/docs/shippedFiles.test.ts (38 tests) 20ms
+ ✓ |unit| tests/unit/cli/views/rows.test.ts (12 tests) 15ms
+ ✓ |unit| tests/unit/docs/stress/stressCases.test.ts (11 tests) 16ms
+ ✓ |unit| tests/unit/cli/views/asks/stands.test.ts (48 tests) 14ms
+ ✓ |unit| tests/unit/recording/scrubWithin.test.ts (2 tests) 15ms
+ ✓ |unit| tests/unit/cli/views/unguarded.test.ts (5 tests) 14ms
+ ✓ |unit| tests/unit/facts/layout/configRead.test.ts (40 tests) 14ms
+ ✓ |unit| tests/unit/adapters/node/configFiles.test.ts (2 tests) 14ms
+ ✓ |unit| tests/unit/sliks/poll/withheldLooks.test.ts (7 tests) 14ms
+ ✓ |unit| tests/unit/sliks/reads/looks.test.ts (13 tests) 16ms
+ ✓ |unit| tests/unit/commands/nodeVersion.test.ts (6 tests) 14ms
+ ✓ |unit| tests/unit/facts/migrating/review.test.ts (6 tests) 14ms
+ ✓ |unit| tests/unit/pages/touched.test.ts (23 tests) 11ms
+ ✓ |unit| tests/unit/commands/storeChoice.test.ts (6 tests) 10ms
+ ✓ |unit| tests/unit/recording/typed.test.ts (5 tests) 12ms
+ ✓ |unit| tests/unit/secrets/scan/row.test.ts (13 tests) 12ms
+ ✓ |unit| tests/unit/pages/store/pages.test.ts (9 tests) 9ms
+ ✓ |unit| tests/unit/pages/store/writeCheck.test.ts (9 tests) 12ms
+ ✓ |unit| tests/unit/catalog/schema.test.ts (11 tests) 10ms
+ ✓ |unit| tests/unit/facts/migrating/oldKinds.test.ts (6 tests) 11ms
+ ✓ |unit| tests/unit/workspace/problems.test.ts (22 tests) 11ms
+ ✓ |unit| tests/unit/sliks/queries/owed.test.ts (15 tests) 9ms
+ ✓ |unit| tests/unit/commands/factRows.test.ts (2 tests) 9ms
+ ✓ |unit| tests/unit/workspace/shipped/made.test.ts (13 tests) 14ms
+ ✓ |unit| tests/unit/workspace/judged.test.ts (22 tests) 10ms
+ ✓ |unit| tests/unit/commands/cmd/block.test.ts (6 tests) 9ms
+ ✓ |unit| tests/unit/workspace/sections.test.ts (13 tests) 8ms
+ ✓ |unit| tests/unit/facts/parity/looks.test.ts (8 tests) 10ms
+ ✓ |unit| tests/unit/secrets/scan/repo.test.ts (11 tests) 12ms
+ ✓ |unit| tests/unit/commits/checkpointWords.test.ts (63 tests) 14ms
+ ✓ |unit| tests/unit/docs/stress/judged.test.ts (32 tests) 10ms
+ ✓ |unit| tests/unit/sliks/queries/views.test.ts (5 tests) 8ms
+ ✓ |unit| tests/unit/pages/answered.test.ts (6 tests) 9ms
+ ✓ |unit| tests/unit/sliks/queries/changed.test.ts (10 tests) 8ms
+ ✓ |unit| tests/unit/cli/commands.test.ts (2 tests) 9ms
+ ✓ |unit| tests/unit/sliks/queries/structures.test.ts (4 tests) 8ms
+ ✓ |unit| tests/unit/cli/renderSlices.test.ts (9 tests) 8ms
+ ✓ |unit| tests/unit/sliks/queries/newSliks.test.ts (8 tests) 9ms
+ ✓ |unit| tests/unit/adapters/git.test.ts (17 tests) 8ms
+ ✓ |unit| tests/unit/commits/triedMerges.test.ts (14 tests) 5ms
+ ✓ |unit| tests/unit/secrets/shapes.test.ts (17 tests) 7ms
+ ✓ |unit| tests/unit/pages/responseLine.test.ts (2 tests) 9ms
+ ✓ |unit| tests/unit/sliks/queries/listed.test.ts (5 tests) 6ms
+ ✓ |unit| tests/unit/recording/usage/lockWords.test.ts (20 tests) 7ms
+ ✓ |unit| tests/unit/docs/stress/rowsKept.test.ts (15 tests) 7ms
+ ✓ |unit| tests/unit/pages/slices.test.ts (2 tests) 7ms
+ ✓ |unit| tests/unit/commits/gitCheckpoints.test.ts (17 tests) 9ms
+ ✓ |unit| tests/unit/commands/starting/startsAgain.test.ts (4 tests) 7ms
+ ✓ |unit| tests/unit/adapters/node/committedFiles.test.ts (9 tests) 6ms
+ ✓ |unit| tests/unit/recording/reader.test.ts (11 tests) 8ms
+ ✓ |unit| tests/unit/sliks/queries/receipts.test.ts (8 tests) 7ms
+ ✓ |unit| tests/unit/cli/closing/closingTrio.test.ts (2 tests) 7ms
+ ✓ |unit| tests/unit/adapters/ask.test.ts (6 tests) 6ms
+ ✓ |unit| tests/unit/adapters/gitLanded.test.ts (17 tests) 7ms
+ ✓ |unit| tests/unit/recording/marks.test.ts (6 tests) 8ms
+ ✓ |unit| tests/unit/docs/stress/eachTry.test.ts (10 tests) 6ms
+ ✓ |unit| tests/unit/facts/migrating/versionOneFacts.test.ts (3 tests) 6ms
+ ✓ |unit| tests/unit/facts/migrating/versionOneIds.test.ts (1 test) 7ms
+ ✓ |unit| tests/unit/facts/export/zip.test.ts (16 tests) 5ms
+ ✓ |unit| tests/unit/cli/views/printed.test.ts (12 tests) 6ms
+ ✓ |unit| tests/unit/adapters/paint.test.ts (8 tests) 5ms
+ ✓ |unit| tests/unit/docs/stress/holds.test.ts (9 tests) 6ms
+ ✓ |unit| tests/unit/adapters/git/startSteps.test.ts (12 tests) 7ms
+ ✓ |unit| tests/unit/docs/featureWords.test.ts (15 tests) 5ms
+ ✓ |unit| tests/unit/docs/sliceLifecycle.test.ts (2 tests) 10ms
+ ✓ |unit| tests/unit/commits/checkpointPaths.test.ts (23 tests) 5ms
+ ✓ |unit| tests/unit/pages/store/pagesLeft.test.ts (2 tests) 5ms
+ ✓ |unit| tests/unit/commands/repoRoot.test.ts (4 tests) 5ms
+ ✓ |unit| tests/unit/commands/starting/startsStill.test.ts (3 tests) 5ms
+ ✓ |unit| tests/unit/secrets/scan/asked.test.ts (18 tests) 4ms
+ ✓ |unit| tests/unit/facts/sets/setsFor.test.ts (16 tests) 5ms
+ ✓ |unit| tests/unit/sliks/poll/hook.test.ts (19 tests) 5ms
+ ✓ |unit| tests/unit/facts/parity/devParityHeld.test.ts (3 tests) 631ms
+ ✓ |unit| tests/unit/adapters/exit.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/pages/marks.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/sliks/queries/since.test.ts (5 tests) 5ms
+ ✓ |unit| tests/unit/recording/usage/lockTimes.test.ts (6 tests) 6ms
+ ✓ |unit| tests/unit/cli/views/holes.test.ts (8 tests) 4ms
+ ✓ |unit| tests/unit/commands/result.test.ts (2 tests) 4ms
+▮▮▮▮ dalbo:coverage (running for 270s)
+ ✓ |unit| tests/unit/cli/views/conflictsPrinted.test.ts (2 tests) 6ms
+ ✓ |unit| tests/unit/cli/views/asks/asksPrinted.test.ts (3 tests) 6ms
+ ✓ |unit| tests/unit/workspace/shipped/releasedBuild.test.ts (5 tests) 6ms
+ ✓ |unit| tests/unit/facts/export/csv.test.ts (9 tests) 4ms
+ ✓ |unit| tests/unit/adapters/environment.test.ts (4 tests) 4ms
+ ✓ |unit| tests/unit/cli/views/clankers/clankersPrinted.test.ts (2 tests) 5ms
+ ✓ |unit| tests/unit/sliks/queries/told.test.ts (5 tests) 3ms
+ ✓ |unit| tests/unit/catalog/parsers.test.ts (3 tests) 5ms
+ ✓ |unit| tests/unit/sliks/reads/boxFilesRefusal.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/facts/migrating/notes.test.ts (8 tests) 3ms
+ ✓ |unit| tests/unit/commands/store/rebuildZips.test.ts (4 tests) 4ms
+ ✓ |unit| tests/unit/facts/layout/configSchemaFile.test.ts (1 test) 4ms
+ ✓ |unit| tests/unit/secrets/scan/committed.test.ts (9 tests) 4ms
+ ✓ |unit| tests/unit/secrets/pendingBeside.test.ts (5 tests) 4ms
+ ✓ |unit| tests/unit/commits/conflicts.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/commits/gitStatus.test.ts (6 tests) 5ms
+ ✓ |unit| tests/unit/facts/parity/gaps.test.ts (4 tests) 4ms
+ ✓ |unit| tests/unit/facts/parity/toldApart.test.ts (7 tests) 4ms
+ ✓ |unit| tests/unit/adapters/git/runSteps.test.ts (3 tests) 4ms
+ ✓ |unit| tests/unit/facts/parity/bodyError.test.ts (3 tests) 4ms
+ ✓ |unit| tests/unit/commits/checkpointRefusals.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/secrets/scan/files.test.ts (4 tests) 3ms
+ ✓ |unit| tests/unit/catalog/withheld.test.ts (1 test) 3ms
+ ✓ |unit| tests/unit/adapters/git/startLooks.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/catalog/optionLine.test.ts (3 tests) 3ms
+ ✓ |unit| tests/unit/catalog/said.test.ts (2 tests) 3ms
+ ✓ |unit| tests/unit/commits/mergeMessage.test.ts (3 tests) 2ms
+ ✓ |unit| tests/unit/cli/help/helpPage.test.ts (3 tests) 3ms
+ ✓ |unit| tests/unit/adapters/ownFolders.test.ts (1 test) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/facts/layout/migrations/read.test.ts > a store's list, read beside a busy store (choice 1) > reads beside a process that writes, checkpoints, closes and opens without pause
+AssertionError: expected [ …(128) ] to strictly equal [ …(128) ]
+
+- Expected
++ Received
+
+@@ -2542,32 +2542,11 @@
+          "name": "20261206171733_facts",
+        },
+      ],
+    },
+    {
+-     "migrations": [
+-       {
+-         "hash": "869c136370728765ec78a6b5553a4f162a3efb28f1a87e62c2de4874ff9e3fa5",
+-         "name": "20261206015751_facts",
+-       },
+-       {
+-         "hash": "0e3c58c54ce79f8f52ca44192d41da42eb86f4eaf60dcbf94b653ed54e5c3245",
+-         "name": "20261206040501_facts",
+-       },
+-       {
+-         "hash": "407bc91f56ef49d7dbfab050cc64500ced00e78d876209ac20062a433e5857bb",
+-         "name": "20261206042022_facts",
+-       },
+-       {
+-         "hash": "1c902d81765b77b1ac9652ad8df71a01bf5b2f5839421846b81d38758a61247f",
+-         "name": "20261206052526_facts",
+-       },
+-       {
+-         "hash": "8551454e4fe7b33f2bacf2620b59de46313cc8b1b66f5c0c790c72c10ba9c3cc",
+-         "name": "20261206171733_facts",
+-       },
+-     ],
++     "unreadable": "database disk image is malformed",
+    },
+    {
+      "migrations": [
+        {
+          "hash": "869c136370728765ec78a6b5553a4f162a3efb28f1a87e62c2de4874ff9e3fa5",
+
+ ❯ tests/unit/facts/layout/migrations/read.test.ts:146:21
+    144|       while (Date.now() < until) reads.push(await readMigrations(file,…
+    145|       expect(reads.length).toBeGreaterThan(10);
+    146|       expect(reads).toStrictEqual(reads.map(() => ({ migrations: VERSI…
+       |                     ^
+    147|     } finally {
+    148|       await churning.release();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 259 passed (260)
+      Tests  1 failed | 2428 passed (2429)
+   Start at  20:01:29
+   Duration  94.39s (tests 44%, import 36%, transform 15%, setup 5%, worker 1%)
+
+     Import  |unit| 847 modules were evaluated 68079 times · 120.15s total, 36% of tracked time
+             ~28.97s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+JSON report written to /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/unit-tests.json
+▮▮▮▮ dalbo:coverage (4m 33s 562ms, ec44c8c9)

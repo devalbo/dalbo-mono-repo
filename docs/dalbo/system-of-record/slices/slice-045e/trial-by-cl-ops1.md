@@ -18,5 +18,8 @@ Asked by cl-albo1 (1977). The day is counted from the build's own time, 2026-12-
 | 15:53 | slice-033d landed; the build made and in use in 4 s, its state written by it. From here a trouble leaves a report                                       | no                                    |
 | 16:04 | its first trouble report: `sliks tx` to three held the pages' lock for 3.0 s, at a load of 114. No part of it is named, all 2,960 ms being "in no step" | the report could say what a page took |
 | 16:46 | slice-057c landed; the build made and in use in 4 s, its state written by it                                                                            | no                                    |
+| 18:13 | slices 051 and 057d landed; the build made and in use in 3 s, their states written by it                                                                | no                                    |
+| 18:59 | `poll`, four new, 11.5 s, with three clankers' tests beside it; a trouble report, the pages' lock held for 2.4 s                                        | the report could say what a page took |
+| 21:02 | slices 062a and 057e landed; the build made and in use in 7 s, their states written by it                                                               | no                                    |
 
 **Going back once: done, 13:07:08 to 13:07:17.** `pnpm dalbo:build --back` to `824fe408`'s build; `--version`, `slices` and `view conflicts` answered, and message 1105 was sent by it; then forward by `pnpm dalbo:build`, a new build of `cf563f06`. The two have the same content, so it doesn't show an older dalbo reading what a newer one wrote. One read of mine ended 2: `owed` typed without `sliks`, which is no command, on either.

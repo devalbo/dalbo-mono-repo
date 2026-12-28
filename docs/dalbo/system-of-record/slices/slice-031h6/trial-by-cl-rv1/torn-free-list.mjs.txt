@@ -1,0 +1,22 @@
+// A record whose list of free pages is torn, its tables whole, and a process that opened it before. Can a change begin? The cut? backup()?
+import { DatabaseSync, backup } from "node:sqlite"; import { spawn } from "node:child_process"; import fs from "node:fs"; import { createInterface } from "node:readline"; import { join } from "node:path";
+const S = import.meta.dirname; const MAKE = "create table record_format(format,oldestAllowed); create table workers(worker integer primary key,suite text) strict; create table suites(id text primary key, pad text) strict; insert into record_format values(1,1);";
+const e2 = (e) => `threw ${e.errcode} ${e.message}`;
+for (const how of ["schema", "cut", "backup"]) for (const opened of [true, false]) {
+  const dir = fs.mkdtempSync(join(S, "f-")); const f = join(dir, "shared.sqlite"); const out = [how, opened ? "one has it open" : "nobody"];
+  { const d = new DatabaseSync(f); d.exec("pragma journal_mode=wal"); d.exec(MAKE + "create table gone(x);"); const p = d.prepare("insert into gone values(?)"); for (let i = 0; i < 90; i++) p.run("x".repeat(3000)); d.exec("drop table gone; pragma wal_checkpoint(truncate)"); d.close(); }
+  { const b = fs.readFileSync(f); const trunk = b.readUInt32BE(32); b.writeUInt32BE(0x7fffffff, 32); out.push(`free pages ${b.readUInt32BE(36)}, trunk ${trunk}`); fs.writeFileSync(f, b); }
+  let child, ask = async () => "-";
+  if (opened) { child = spawn(process.execPath, [join(S, "opener.mjs"), f], { stdio: ["pipe", "pipe", "ignore"] }); child.stdin.on("error", () => {}); const l = createInterface({ input: child.stdout })[Symbol.asyncIterator](); ask = async (w) => { if (w) child.stdin.write(w + "\n"); return (await l.next()).value ?? "ended"; }; out.push(await ask()); }
+  let r;
+  try {
+    if (how === "schema") { r = new DatabaseSync(f, { timeout: 0, defensive: false }); r.exec("begin immediate"); out.push("begins"); r.exec("pragma writable_schema=on; delete from sqlite_schema"); r.exec("pragma writable_schema=reset"); r.exec(MAKE); r.exec("commit"); }
+    if (how === "cut") { fs.rmSync(f + "-wal", { force: true }); fs.rmSync(f + "-shm", { force: true }); fs.truncateSync(f, 0); r = new DatabaseSync(f, { timeout: 0 }); r.exec(`begin immediate; ${MAKE} commit`); }
+    if (how === "backup") { const g = join(dir, "fresh"); const m = new DatabaseSync(g); m.exec("pragma journal_mode=wal"); m.exec(MAKE); await Promise.race([backup(m, f), new Promise((_, no) => setTimeout(() => no(new Error("still waiting after 3 s")), 3000))]); m.close(); }
+    out.push("made");
+  } catch (e) { out.push(e2(e)); }
+  if (opened) out.push(await Promise.race([ask("take"), new Promise((y) => setTimeout(() => y("no answer"), 3000))]));
+  try { const n = new DatabaseSync(f, { timeout: 0 }); out.push("newcomer sees " + JSON.stringify(n.prepare("select * from workers").all()), n.prepare("pragma integrity_check").get().integrity_check.slice(0, 60)); } catch (e) { out.push("newcomer " + e2(e)); }
+  child?.kill(); console.log(out.join(" | "));
+}
+process.exit(0);

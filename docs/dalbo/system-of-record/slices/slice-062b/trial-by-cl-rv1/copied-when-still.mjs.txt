@@ -1,0 +1,21 @@
+// each author's database copied till it held still: no journal, the same size and time before and after; the relay's by SQLite's backup()
+import { copyFile, mkdir, stat, readdir, constants, cp } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { DatabaseSync, backup } from "node:sqlite";
+import { join } from "node:path";
+const [one, to, ms] = process.argv.slice(2);
+const E = join(one, "dalbo-db-evolu"), R = join(one, "dalbo-db-relay", "dalbo-db-relay.db");
+const look = async (f) => { if (existsSync(`${f}-journal`) || existsSync(`${f}-wal`)) return null; const s = await stat(f, { bigint: true }); return `${s.size}:${s.mtimeNs}`; };
+const still = async (f, t) => { for (let n = 1; n <= 400; n++) { const a = await look(f); if (a !== null) { await copyFile(f, t, constants.COPYFILE_FICLONE); if (a === (await look(f))) return n; } await new Promise((r) => setTimeout(r, 10)); } return "never"; };
+const first = (await readdir(E)).find((f) => f.endsWith(".db"));
+try { const d = new DatabaseSync(join(E, first), { readOnly: true }); await backup(d, join(to + "-enc.db")); console.log("backup() of Evolu's: worked"); } catch (e) { console.log("backup() of Evolu's:", e.message); }
+const end = Date.now() + Number(ms);
+for (let i = 0; Date.now() < end; i++) {
+  const c = join(to, `m${i}`), t0 = Date.now(); await mkdir(join(c, "dalbo-db-evolu"), { recursive: true }); await mkdir(join(c, "dalbo-db-relay"));
+  await cp(join(E, "authors"), join(c, "dalbo-db-evolu", "authors"), { recursive: true }); await cp(join(E, "group.secret"), join(c, "dalbo-db-evolu", "group.secret"));
+  const tries = []; for (const f of (await readdir(E)).filter((f) => f.endsWith(".db"))) tries.push(await still(join(E, f), join(c, "dalbo-db-evolu", f)));
+  const t1 = Date.now(); let said = "ok";
+  try { const d = new DatabaseSync(R, { readOnly: true, timeout: 5000 }); await backup(d, join(c, "dalbo-db-relay", "dalbo-db-relay.db")); d.close(); } catch (e) { said = e.message; }
+  console.log(`m${i} tries ${tries} ${t1 - t0}ms, relay ${said} ${Date.now() - t1}ms`);
+  await new Promise((r) => setTimeout(r, 200));
+}

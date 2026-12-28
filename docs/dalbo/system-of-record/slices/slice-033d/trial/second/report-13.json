@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-28T15:07:52.217Z",
+  "firstToldAt": "2026-12-28T15:07:52.217Z",
+  "ended": false,
+  "process": 60056,
+  "clanker": "cl-albo1",
+  "command": "slice add",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "troubles": [
+    {
+      "is": "too-slow",
+      "ownMs": 601
+    }
+  ],
+  "tookMs": 601,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T15:07:51.655Z",
+      "ended": false,
+      "ms": 561,
+      "waitedInsideMs": 0,
+      "steps": [],
+      "inNoStepMs": 561
+    }
+  ],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": null
+    }
+  ],
+  "outsideInNoStepMs": 36,
+  "computer": {
+    "load": 54.60888671875,
+    "cores": 14,
+    "diskWriteMs": 16
+  }
+}

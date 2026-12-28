@@ -70,8 +70,8 @@ set beyond them, the fences by folder, the types, the format and the commits. Wh
   (`typescript/consistent-type-assertions`); and no rule is disabled in the code.
 - **The sizes held to,** each written once in `packages/limits` and checked by `pnpm check` (slice-017; the
   [style guide](../style-guide.md), 1):
-  - **50 lines a function, 300 a file:** read by the lint from `packages/limits`. `.oxlintrc.smells.json` warns sooner,
-    at 30 and 200, run by no check yet (slice-010).
+  - **50 lines a function, 300 a file:** read by the lint from `packages/limits`. **Past 30 and 200 it's counted,** and
+    `lint-counts` refuses one more than its row in `lint-counts.approved.json` (slice-023b1).
   - **12 entries a folder, files and folders both:** the `sizes` task, a ratchet. The nine folders over it when it came in
     are listed in `folder-sizes.approved.json` and may only shrink, a shrink lowering the row in the same commit; a folder
     at twelve is split before it's added to, and said in the plan.

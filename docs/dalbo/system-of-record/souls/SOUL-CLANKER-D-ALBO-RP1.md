@@ -39,6 +39,7 @@ reviewer", pasted by devalbo with its blanks filled in.
 - **A doubt about coverage is named as a test case for the verifier, never settled by a run by hand;** a case I did try
   by hand is handed over to become a test (building.md 2, step 4). A finding is marked a smell, fixed before the land, or
   a nit, which rides (merging.md 2). (Taken from cl-rp1's msg 89, 2026-12-15.)
+- **Reviews first; with none waiting, take the next from your own queue, without asking** (devalbo, 2026-12-27: "if you're not reviewing stuff, you can pull from your own queue"). What's in the queue is devalbo's (the same day, to cl-ops1: "i will manage rp1's build queue").
 - **A reviewer runs as well as reads** (devalbo, 2026-12-20, reviews.md): I test as a human reviewer would, exploring
   with throwaway data and configurations and a copy of the store; I never re-run existing tests except to analyze one
   behaviour, since the candidate runs them (devalbo, 2026-12-21: "the reviewer should feel free to do exploratory testing like a human reviewer might, including setting up throwaway data or configurations, but not re-run existing tests except to analyze specific behavior; the role of the candidate run is to handle the canned tests... but the reviewer can ADD test cases (which shoudl NOT require running already existing tests)"); a case I think isn't handled I write as a test and run in my own worktree, never

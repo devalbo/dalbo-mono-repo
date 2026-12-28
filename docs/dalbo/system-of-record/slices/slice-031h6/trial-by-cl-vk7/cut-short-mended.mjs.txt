@@ -1,0 +1,18 @@
+import { backup, DatabaseSync } from "node:sqlite";
+import { readFileSync, truncateSync, mkdtempSync, openSync, writeSync, closeSync, existsSync, rmSync, statSync } from "node:fs";
+import { join } from "node:path";
+const dir = mkdtempSync(join(import.meta.dirname, "run-"));
+const make = (name, rows) => { const at = join(dir, name); const d = new DatabaseSync(at); d.exec("pragma journal_mode=wal; create table suites(id integer primary key, pad); create table workers(n integer primary key); begin"); const i = d.prepare("insert into suites(pad) values(?)"); for (let k = 0; k < rows; k++) i.run("x".repeat(900)); d.exec("commit; pragma wal_checkpoint(truncate)"); d.close(); return at; };
+const well = (at) => { try { const d = new DatabaseSync(at); const r = d.prepare("pragma integrity_check").get().integrity_check; const n = d.prepare("select count(*) c from suites").get().c; d.close(); return `${r}, suites ${n}`; } catch (e) { return `unreadable: ${e.message}`; } };
+const over = async (at, progress = () => {}) => { const s = new DatabaseSync(from); try { return `done ${await backup(s, at, { rate: 1, progress })}`; } catch (e) { return `stopped: ${e.message}`; } finally { s.close(); } };
+const from = make("new.sqlite", 0);
+const put = (at, bytes, pos) => { const f = openSync(at, "r+"); writeSync(f, bytes, 0, bytes.length, pos); closeSync(f); };
+for (const [name, harm] of [
+  ["cut short, at half its pages", (at) => truncateSync(at, Math.floor(statSync(at).size / 8192) * 4096)],
+  ["cut short, to its first page", (at) => truncateSync(at, 4096)],
+  ["cut short, mid-page", (at) => truncateSync(at, 4096 * 5 + 100)],
+  ["first page torn after its header", (at) => put(at, Buffer.alloc(3996, 0xa7), 100)],
+  ["its page size made wrong", (at) => put(at, Buffer.from([0x20, 0x00]), 16)],
+  ["its format's number made higher", (at) => put(at, Buffer.from([9, 9]), 18)],
+]) { const at = make(`${name.replaceAll(/\W+/g, "-")}.sqlite`, 300); harm(at); const before = readFileSync(at); const was = well(at); const err = await over(at); let looks = 0; truncateSync(at, 0); for (const e of ["-wal","-shm"]) if (existsSync(at + e)) rmSync(at + e); const r = await over(at, () => { looks++; }); console.log(`${name}: ${err}; cut to nothing: ${r}, ${looks} looks; ${well(at)}`); }
+const s = make("sync.sqlite", 300); console.log("a look that isn't awaited, and finds somebody:", await over(s, () => { throw new Error("somebody's running"); }), "; after:", well(s));

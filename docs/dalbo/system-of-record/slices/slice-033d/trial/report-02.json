@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-28T05:09:56.378Z",
+  "process": 21200,
+  "clanker": "cl-rv1",
+  "command": "slice add",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "ended": false,
+  "troubles": [
+    {
+      "is": "ended-early"
+    }
+  ],
+  "tookMs": 24,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "through": null
+    }
+  ],
+  "computer": {
+    "load": 50.3076171875,
+    "cores": 14,
+    "diskWriteMs": 9
+  }
+}

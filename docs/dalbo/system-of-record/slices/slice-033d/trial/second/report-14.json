@@ -1,0 +1,172 @@
+{
+  "at": "2026-12-28T15:07:52.463Z",
+  "firstToldAt": null,
+  "ended": true,
+  "process": 60105,
+  "clanker": "devalbo",
+  "command": "slice add",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "troubles": [
+    {
+      "is": "store-fault",
+      "code": "STORE_WRITE_FAILED",
+      "stores": [
+        "evolu"
+      ],
+      "problem": {
+        "is": "sqlite",
+        "number": 8
+      },
+      "row": null,
+      "message": "SQLite error 8: it can't be written"
+    }
+  ],
+  "tookMs": 264,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T15:07:52.365Z",
+      "ended": true,
+      "ms": 80,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite addedSince sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStateSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceOwnerSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStartedOnBranch",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "evolu write",
+          "inside": "sqlite writeHeld",
+          "times": 1,
+          "ms": 40,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "sqlite writeHeld",
+          "inside": null,
+          "times": 1,
+          "ms": 42,
+          "ended": true,
+          "through": null
+        }
+      ],
+      "inNoStepMs": 36
+    }
+  ],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "evolu open",
+      "inside": null,
+      "times": 1,
+      "ms": 122,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "evolu list sliceStateSet",
+      "inside": null,
+      "times": 1,
+      "ms": 8,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 11,
+      "ended": true,
+      "through": 2
+    },
+    {
+      "step": "evolu list sliceOwnerSet",
+      "inside": null,
+      "times": 1,
+      "ms": 17,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list sliceStartedOnBranch",
+      "inside": null,
+      "times": 1,
+      "ms": 21,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    }
+  ],
+  "outsideInNoStepMs": 32,
+  "computer": {
+    "load": 54.60888671875,
+    "cores": 14,
+    "diskWriteMs": 7
+  }
+}

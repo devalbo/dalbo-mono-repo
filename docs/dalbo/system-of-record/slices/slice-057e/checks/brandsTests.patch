@@ -1,0 +1,34 @@
+diff --git a/packages/brands/tests/unit/notBuilt.test.ts b/packages/brands/tests/unit/notBuilt.test.ts
+index 6bb420f9b..1d0274153 100644
+--- a/packages/brands/tests/unit/notBuilt.test.ts
++++ b/packages/brands/tests/unit/notBuilt.test.ts
+@@ -7,4 +7,9 @@ describe("a stub's body", () => {
+     expect(() => notBuilt("readLocksUsage")).toThrow(NotBuilt);
+     expect(() => notBuilt("readLocksUsage")).toThrow("not built yet: readLocksUsage");
+   });
++
++  it("says its own name, as a run's output shows it", () => {
++    // Assert
++    expect(new NotBuilt("readLocksUsage").name).toBe("NotBuilt");
++  });
+ });
+diff --git a/packages/brands/tests/unit/words.test.ts b/packages/brands/tests/unit/words.test.ts
+index a3980eaf8..e71856bb4 100644
+--- a/packages/brands/tests/unit/words.test.ts
++++ b/packages/brands/tests/unit/words.test.ts
+@@ -121,3 +121,15 @@ describe("a sentence's words", () => {
+     expect(line.say(data)).toBe(said);
+   });
+ });
++
++describe("a word with its unit", () => {
++  it("is refused without it, not read as what's left once its last letters are cut", () => {
++    // Arrange
++    const line = sentence("poll took {wait…}", { wait: ms });
++
++    // Assert
++    expect(line.read("poll took 6100 ms")).toStrictEqual({ wait: 6100 });
++    expect(() => line.read("poll took 6100")).toThrow(z.ZodError);
++    expect(() => ms.parse("61 kb")).toThrow(z.ZodError);
++  });
++});

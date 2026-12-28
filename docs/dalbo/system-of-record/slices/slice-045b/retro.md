@@ -52,7 +52,7 @@ Counted from the entries that name the slice, a finding sent to several once.
 
 ## Proposals, for devalbo
 
-1. **Once a head is signed, nobody adds to that branch: it's landed as it was signed.** What's found after goes on a branch of its own, or into the next slice. Asked as cl-rp1's ask 42.
+1. **Once a head is signed, nobody adds to that branch: it's landed as it was signed.** What's found after goes on a branch of its own, or into the next slice. Asked as cl-rp1's ask 42. **Taken,** devalbo, 2026-12-26: "2 - a".
 
 ## Onto the backlog
 

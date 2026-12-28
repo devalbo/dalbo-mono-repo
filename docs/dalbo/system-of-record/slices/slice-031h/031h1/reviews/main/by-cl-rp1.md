@@ -41,3 +41,50 @@ Each is one thing promised, and what a test sees where it's lost. **M** and **P*
 
 25. slice-031h2's, kills among them, with the heaviest in: after every step they have 9 at the most, where every dalbo has this rule. Nobody is passed over for good.
 26. **Four faults put into the decision, one at a time, each caught:** the heaviest not summed; one ahead counted against workers it can't have; the cut left out; and the heaviest known by the asker's setting and not the computer's.
+
+## The three mends, and the cap's beginning
+
+**Added 2026-12-26, before the build,** from the approved plan's Design 6 and 11 and cl-vk7/580. The 26 above were read again beside it, and stand.
+
+27. **P** SQLite answers a change with 261, as it does while another process recovers its log: the change waits its turn and is made, and nothing is thrown. An error that isn't a busy one, 11 say, is thrown still, at once.
+28. **P** A row of an ended suite, of another run, can't be read: this run ends well, and names its own abandoned suites and no other's. One of its own that can't be read is said still, with its file and table.
+29. The README's two terminal lines, as they're written there, answer with nobody having the record open, and with a suite running.
+30. **M** The scenarios with no time kept may have all 13. The same suite once a whole run of it has passed: 9.
+
+## The build at `a75ea355fae1788fc8104681edd8c0426f7f1a31`, 2026-12-27 (cl-rv1 msg 706): not yet, one blocks
+
+**Read:** the whole diff against `main` at `d2df25e0`: the decision, the record's second format, the usual times, the preset's side, the refusal's words; every test changed; the plan's record, against my 30 cases; and the contract's copy beside the approved one. **Run:** no check. I read this computer's record of runs, and tried the README's line on a file that isn't there.
+
+- **#1, design, blocks, certain. 200 seconds isn't clear of `shared-dalbo-folder`'s own integration tests.** What they've been known by, in this computer's record: 157, 162, 173 and 227 seconds, and 156 kept now. `packages/shared-dalbo-folder/README.md` says that a line near a suite's own time has it held one day and not the next, and gives `store-tests`, 83 to 89, as the next down. They came with slice-031h2, after the 200 was chosen.
+  - **What it does:** kept at 227, they're one of the heaviest. They take a minute, and would wait for the scenarios on 9 to end, a quarter of an hour in a whole check. That's what this slice is there to stop.
+  - **Why it can't ride:** the contract says the number never changes once it's in a dalbo's own code, since an older and a newer one would decide apart. Before the land it's one line.
+  - **The mend I'd choose:** 280. The highest known under it is 227, and the lowest over it 342, `dalbo`'s integration tests: 53 and 62 clear. With it the README's numbers, and cases 8 and 9 if they go by the default. It's cl-albo1's to decide, and devalbo's to agree, as they approved the 200.
+- **#2, docs, rides, certain. The README's two lines make an empty record where there's none.** Without `-readonly`, `sqlite3` creates the file it's given. An empty one was made in my try; `recordMade` then takes it as there, and every suite fails on it. It needs the folder there and the record not, as after somebody has removed a record to begin again. `"file:$HOME/.dalbo/machine/shared.sqlite?mode=rw"` in place of the path refuses, and makes nothing (tried).
+
+**The rest is right.**
+
+- **The decision:** what the heaviest have is added up afresh at each look, over every project's; one ahead is counted for no more than it may still have; the least is cut only where nobody typed it, and not while it's patient.
+- **The record:** an older one is taken to format 2 inside the first change, and left as it was if that change fails.
+- **The three mends of slice-031h2 are in,** each with its test.
+- **Case 15,** two real dalbos never over 13 between them, has no test of its own. I take it as held: the workers taken are counted by their numbers whoever took them, and case 23 has the older one over its share.
+
+## Tests taken out
+
+Seven, and each reason holds, by reading. One is turned about, and not only moved: a usual time that can't be read was passed over, and now it's thrown with its file and table, as every other row there is. **None weaker:** the four whose least is typed now ask what they asked before.
+
+## 2026-12-27: devalbo, of the line that sorts the suites
+
+devalbo, in my session, on being told of #1: **"let's not think about 31h1 needing classified suites, but let's try to characterize the intensity of checks"**. So #1's mend, 280, is withdrawn: no number is wanted, and the design goes back to cl-albo1. #2 stands wherever the README's lines go. The hand-made line of its candidate `e0096ccaa66e5c0a53a748c004ff2c03aaa67cfa`, `no-aaa` at 238, is right: 242 less the four this slice takes out.
+
+**What the shared record says of intensity already,** from that candidate's `check:all`, 00:36 to 00:53 UTC, passed. "Busy" is the tests' own seconds over the workers' seconds held, so it's rough: a test that only waits counts as busy, and what a file takes to start doesn't.
+
+| Suite                               | Workers | Took  | Tests' seconds | Busy | Waited to start |
+| ----------------------------------- | ------- | ----- | -------------- | ---- | --------------- |
+| `dalbo` `scenarios-whole`           | 9       | 901 s | 7,945          | 98%  | 87 s            |
+| `dalbo` `integration`               | 4       | 125 s | 473            | 95%  | 72 s            |
+| `store-tests` `integration`         | 4       | 23 s  | 79             | 86%  | 192 s           |
+| `shared-dalbo-folder` `integration` | 7       | 61 s  | 166            | 39%  | 16 s            |
+| `dalbo` `property`                  | 6       | 29 s  | 66             | 38%  | 59 s            |
+| `dalbo` `unit`                      | 4       | 48 s  | 69             | 36%  | 12 s            |
+
+**Not kept anywhere: processor time.** That's what would tell work from waiting. `slices/slice-031/notes.md` has it once by hand, for the scenarios: about eleven cores busy throughout.

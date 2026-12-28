@@ -1,0 +1,25 @@
+// role: write (a's facts, for ever, big batches) | hold (b's store open with the relay: writes nothing) | count
+import { DALBO_EVOLU, openEvoluStore } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d2/packages/store-evolu/src/evoluStore.ts";
+import { openEvoluReader } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d2/packages/store-evolu/src/evoluReader.ts";
+import { realClock } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d2/packages/facts/src/index.ts";
+import { sliceAddedFact } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d2/packages/facts/shared-test/index.ts";
+const [role, folder, author, relay, ms, tag] = process.argv.slice(2) as never[] as string[];
+const common = { folder, author, relay, clock: realClock, running: () => Promise.resolve(true), syncWaitMs: 4000 } as never;
+if (role === "count") {
+  try {
+    const s = await openEvoluReader(DALBO_EVOLU, { folder, author } as never);
+    console.log("rows", (await s.list("sliceAdded")).length);
+  } catch (e) { console.log("FAILED", String(e).slice(0, 200), String((e as Error).cause ?? "").slice(0, 200)); }
+  process.exit(0);
+}
+const s = await openEvoluStore(DALBO_EVOLU, common);
+console.log("open", role);
+const end = Date.now() + Number(ms);
+let n = 0;
+if (role === "write") while (Date.now() < end) {
+  const facts = Array.from({ length: 40 }, () => { n += 1; return sliceAddedFact({ sliceName: `${tag} ${n} ${"x".repeat(60)}` } as never); });
+  await s.write(facts as never);
+}
+else await new Promise((r) => setTimeout(r, Number(ms)));
+console.log("done", role, n, (await s.list("sliceAdded")).length);
+process.exit(0);

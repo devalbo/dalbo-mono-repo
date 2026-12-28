@@ -1,0 +1,97 @@
+{
+  "at": "2026-12-28T15:07:52.618Z",
+  "firstToldAt": null,
+  "ended": true,
+  "process": 60131,
+  "clanker": "cl-rp1",
+  "command": "slice assign",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "troubles": [
+    {
+      "is": "store-fault",
+      "code": "STORE_WRITE_FAILED",
+      "stores": [
+        "sqlite"
+      ],
+      "problem": {
+        "is": "sqlite",
+        "number": 1811
+      },
+      "row": {
+        "type": "commandRan",
+        "author": "cl-rp1",
+        "at": "2026-12-28T15:07:51.518Z",
+        "dalbo": "0000000000000000000000000000000000000000"
+      },
+      "message": "SQLite error 1811: a trigger refused the row"
+    }
+  ],
+  "tookMs": 95,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T15:07:52.598Z",
+      "ended": true,
+      "ms": 14,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite addedSince sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "sqlite write",
+          "inside": null,
+          "times": 1,
+          "ms": 3,
+          "ended": true,
+          "through": null
+        }
+      ],
+      "inNoStepMs": 10
+    }
+  ],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    }
+  ],
+  "outsideInNoStepMs": 76,
+  "computer": {
+    "load": 54.60888671875,
+    "cores": 14,
+    "diskWriteMs": 6
+  }
+}

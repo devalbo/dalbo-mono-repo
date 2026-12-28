@@ -1,0 +1,118 @@
+{
+  "at": "2026-12-28T05:09:59.356Z",
+  "process": 21226,
+  "clanker": "cl-ops1",
+  "command": "slice set",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "ended": true,
+  "troubles": [
+    {
+      "is": "waited-long",
+      "lock": "sqlite",
+      "ms": 2377
+    },
+    {
+      "is": "store-fault",
+      "code": "STORE_WRITE_FAILED",
+      "row": {
+        "type": "commandRan",
+        "author": "cl-ops1",
+        "at": "2026-12-28T05:09:56.965Z",
+        "dalbo": "0000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "tookMs": 2401,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 2377,
+      "seen": [
+        {
+          "beside": "sqlite",
+          "holder": {
+            "process": 21201,
+            "clanker": "cl-rp1",
+            "command": "slice add",
+            "since": "2026-12-28T05:09:56.616Z"
+          },
+          "seenForMs": 2255
+        }
+      ]
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T05:09:59.344Z",
+      "ms": 7,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite addedSince sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 2,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStateSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceOwnerSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStartedOnBranch",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite write",
+          "inside": null,
+          "times": 1,
+          "ms": 2,
+          "through": null
+        }
+      ],
+      "inNoStepMs": 1
+    }
+  ],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "through": null
+    }
+  ],
+  "computer": {
+    "load": 48.28076171875,
+    "cores": 14,
+    "diskWriteMs": 8
+  }
+}

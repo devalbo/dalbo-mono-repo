@@ -41,7 +41,7 @@ flowchart TD
   review --> reconciled["2. Hand-off and reviews read against each other<br/>(scribe)"]
   reconciled --> answered{"2. Findings answered<br/>(user)"}
   answered -->|"holds the landing: changes"| fix["Fixed on the slice's branch<br/>(builder, or the scribe only to unblock)"]
-  answered -->|"approved; the rest rides"| candidate
+  answered -->|"approved, all of it mended"| candidate
   candidate -->|"a conflict"| fix
   candidate --> check{"3. The candidate's check passes?<br/>(scribe)"}
   check -->|"no"| fix
@@ -51,7 +51,7 @@ flowchart TD
   again -->|"a new hand-off, a new head pinned"| asked
   check -->|"yes"| shown{"4. The land's commands shown, and read first where 4 says so: go?<br/>(user)"}
   shown -->|"main has moved"| candidate
-  shown -->|"go"| land["4. Landed: fast-forward, the slice's state set, pushed<br/>(build coordinator)"]
+  shown -->|"go"| land["4. Landed: fast-forward, dalbo built and tried, the slice's state set, pushed<br/>(build coordinator)"]
   land --> recorded["4. Recorded in landing.md<br/>(scribe)"]
   recorded --> notes["5. A retro note from each peer<br/>(builder, verifier, reviewers, reconciler, scribe, slice owner)"]
   notes --> retro{"5. Retro written, or skipped<br/>with the user's permission?<br/>(plan reviewer)"}
@@ -104,6 +104,10 @@ found the head refusing the store `STORE_OLDER` as it should, and items 174 and 
 **The scribe reads a head only at its hand-off, not ahead** (devalbo, 2026-12-20, slice-024's retro proposal 4, cl-ops1's
 own): a branch still moving isn't read for the landing until its hand-off names it.
 
+**Once a head is signed off, nobody adds to it: it's landed as it was signed** (devalbo, 2026-12-26: "1 - a; 2 - a; 3 - a; 4 - a"; cl-rp1's ask 42, slice-045b's
+retro). What's found after goes in the next slice, or on a branch of its own. A fault that should stop the landing still stops it. `main` merged in
+because the head no longer fits it is allowed, and what that decided by hand is read.
+
 0. **Reads the slice's row in the store, and says it** (devalbo, 2026-12-15, taking slice-003a3's retro proposal 2: "that's
    what it's there for - feel free to use it!!!"): `pnpm dalbo slices`, the slice's state, its owner, each purpose
    subslice's owner. Whatever isn't so is put right first, its `slice set` or `slice assign` given to the user, and the
@@ -132,7 +136,7 @@ own): a branch still moving isn't read for the landing until its hand-off names 
    changes, the tests searched and run>; <what's left undone, and where it went>.`
    ([P14](../practices.md), what a hand-off says).
    **It names each test the branch took out, and why:** what it tested went too, or which test has it now. The reviewer reads that against the plan's Takes out and Reworks (devalbo,
-   2026-12-26: "deleting a test is not a "normal operation" if we're adding code/features... but if we're deleting/refactoring, it could be part of the rework"): one the plan has is as expected. **One it hasn't is a surprise:** small, and with its reason, it's agreed or not there; with no reason it's sent back; more than small, it goes to the design's owner before the land, and is written in the retro as a design and review smell. A plan from before 2026-12-26 has no such lines, and is read by what its slice is for. By hand, until slice-047f's `tests-kept` names them.
+   2026-12-26: "deleting a test is not a "normal operation" if we're adding code/features... but if we're deleting/refactoring, it could be part of the rework"): one the plan has is as expected. **One it hasn't is a surprise:** small, and with its reason, it's agreed or not there; with no reason it's sent back; more than small, it goes to the design's owner before the land, and is written in the retro as a design and review smell. A plan from before 2026-12-26 has no such lines, and is read by what its slice is for. `pnpm quick` names them on a branch, and `pnpm tests:kept` at the landing.
 
 **A slice with no reconciliation,** one too small for multiple subslices ([building](building.md#exceptions)),
 is still handed off to the scribe for its candidate, by its builder, the same way (devalbo, 2026-12-13:
@@ -170,11 +174,11 @@ heads. The plan reviewer alone: the scribe still reads a head only at its hand-o
 2026-12-20, slice-024's retro proposal 3, cl-rp1's): a case the list holds isn't tried again by hand; a new one is named
 in the review, and handed over to become a test (building.md 2, 4).
 
-**`pnpm check:all` is run once, by the reconciler, on the candidate, and `pnpm check` by whoever hands off, who attests it** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof of `pnpm check` (1), and `landing.md`'s of the full one. A reviewer reads it and needn't
+**`pnpm check:all --cached` is run once, by the reconciler, on the candidate, and `pnpm check` by whoever hands off, who attests it** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof of `pnpm check` (1), and `landing.md`'s of the full one. A reviewer reads it and needn't
 run it again; it runs it where it doubts the proof, and says why. It has the slice's new tests in it: the candidate runs the canned tests; a reviewer explores,
 and runs only the cases it writes ([reviews](reviews.md#the-review): "A reviewer runs as well as reads", devalbo,
-2026-12-20). Until `dalbo check` records the run (slice-003a),
-the attestation is the hand-off's words.
+2026-12-20). **A hand-off names its run,** from `dalbo runs --commit <full hash>`,
+once slice-003a4 has landed; till then the attestation is the hand-off's words.
 
 **Nobody holds off for another's check, or asks another to** (devalbo, 2026-12-24, told by cl-rp1, msg 492: "as for heavy runs, yeah, let's leave that alone for the time being and clankers have to accept they can't have perfectly clean runs and build in fault tolerance"). A run that fails on a time limit is run again, and the test that couldn't stand a busy machine is mended.
 
@@ -236,8 +240,20 @@ the user answers each, with a fix, an amendment or a follow-up. **A nit is fixed
 to the user. **But a smell isn't let in** (devalbo, 2026-12-15, of cl-vk7's finding on slice-017, a folder listed twice
 loosening the ratchet: "that seems like a smell anyway... let's not let smells in"): a finding that is a
 [smell](../concepts.md#smell-and-its-types), friction to come in what lands, is fixed before the land, as an amendment,
-never left to ride or sent to the backlog; and a nit is fixed in the rework as well, its next touch, unless the user lets it ride.
-**A gap that a few lines of test would close is closed in the slice it's found in,** and doesn't ride (devalbo, 2026-12-24, slice-031c's retro, told by cl-rp1, msg 491: "yes, but not sure why that arose in retro other than clankers were slacking").
+never a leftover; and a nit is fixed in the rework as well, its next touch, unless the user lets it be a leftover.
+
+**A hole is weighed by what could go wrong if it's left, not by how much work it is to close** (devalbo, 2026-12-27, asks cl-albo1/101 and cl-rp1/30: "the "size" of the hole is the risk if it isn't handled... timing/slowness is less short-term risky vs something that is wrong"; the words below approved the same day: "yes"). A hole is something that says it's protected and isn't, or a check that passes where it should fail.
+
+- **Something could be wrong, and nobody would see it:** the higher risk. Facts lost or damaged always hold the landing.
+- **Something would only be slower:** the lower risk in the short term.
+- **Any hole that lands, by devalbo's word,** is written where its users will read it, devalbo is told before the land, and it has a slice that links back to what was found (devalbo: "another slice with notes linking back to what had happened/notes so that a full design/analysis could occur"; and "same rule even if it's only speed").
+- **Holes of one kind, however small each is,** are a sign that the pattern is wrong. They go to one slice that looks at the design, and aren't closed one by one (devalbo: "a redesign/analysis of a not so good pattern might be more of the answer than fixing the individual holes").
+
+**No leftovers by default** (devalbo, 2026-12-28: "things should "not ride" by default; and moving a "thing that rides" to another slice is a kind of smell, because the process made it less desirable to fix immediately"). What a review, a check or a trial finds is mended in the slice it's found in, before the land, nits too, **and whoever's work it came from** (the same day: "if there are gaps detected while testing a slice, they should be cleaned up even if they aren't directly attributed to work from this slice"). A finding that doesn't say is one to mend.
+
+- **Only devalbo lets one be a [leftover](../concepts.md#leftover),** or lets a hole land, by their words, quoted beside it in `landing.md`. Whoever sees a cost in mending it now, as a gap that's a piece of work of its own, brings it to them, and doesn't move it alone.
+- **One that's moved to another slice is a smell,** and the daily counts them. The mend that waits is one the process made easy to put off.
+- It takes the place of the habit of 2026-12-24, that a gap a few lines of test would close is closed where it's found.
 
 **Reconciled, the scribe running point** (cl-ops1's proposal, msg 19, from the first, slice-002's
 third interim landing; devalbo, 2026-12-12: "how about you act as reconciler now then?"). Once the
@@ -282,8 +298,8 @@ changed.
 The scribe then runs, in the candidate worktree, `pnpm install` where a lockfile or `package.json`
 changed, then a check, **always, on the candidate itself** (devalbo, 2026-12-23: "for cleanliness of process, we should always run a candidate check, but i'm ok leveraging caches for prior results"):
 
-- **The full check's own tasks, with moon's cache,** where its tree is the one the full check passed at, or differs in the slice's plan alone: `check:all`'s line in `package.json` without its `--force`. **Not `pnpm check`,** whose tests have other names or settings, so what the full check passed doesn't serve for them. `landing.md` has how many came from the cache, and the names of the files that differ. _On the way: `pnpm check:candidate`, and the scenarios from the cache too (backlog item 252); till then they run in full, some minutes._
-- **`pnpm check:all`,** where it differs in anything else: the full check, everything from no cache and each scenario on every store it could differ on (slice-031d).
+- **`pnpm check:all --cached`, always** (devalbo, 2026-12-28, to cl-ops1: "let's have landing checks use cached results, then dailies can do everything afresh"): what has passed over the same files is taken from moon's cache, and the rest is run. **Not `pnpm check`,** whose tests have other names or settings. `landing.md` has how many came from the cache. The whole scenarios are never from it till slice-003e, so they run in full.
+- **The daily runs every check from no cache,** tests and static checks both ([dailies](dailies.md), 24 and 35). One that fails there and passed from the cache at its landing has a list of files that's wrong: devalbo is told that day, and it's fixed.
 
 It isn't landed till that passes (and, once slice-002e is in, the e2e tier). The result
 goes in the slice's `landing.md`: the candidate's commit, each check's summary, the time, and why
@@ -291,6 +307,8 @@ any earlier try failed. **Into `main`, the tests counted by kind** (devalbo, 202
 unit, property, integration, the scenarios by store set, from a whole run, the only one that has all four, and e2e, each passed and skipped, the
 target's last check against the candidate's and the difference; the skipped by their tag (`blocked-by:…`, `test-phase:by-hand`, and what a `store-setup:…` leaves out of a set); and the test files added, changed and removed, by folder. By hand until
 `dalbo candidate build` writes it (backlog item 79).
+
+**Once the candidate's check has passed, `pnpm counts:keep <a folder outside the repo>` in its folder** (slice-023h; cl-ops1/796). It has to end 0 with every checker kept before the land; it's copied into `historic/runs/` after it.
 
 **The candidate's `pnpm check:all` is the secrets scan before its push** (slice-024, from its own land on:
 Designs 1 and 6): `secrets-scan` reads every file git has or would add, but the archives, so nothing is
@@ -369,11 +387,29 @@ git rev-parse <target branch>
 
 `git fetch .` refuses a branch that's checked out, so it's never used for `main`.
 
+**Then the build, for whoever it's switched on for** (slice-045d, from its own landing on), in the main checkout, once `main` has moved:
+
+```sh
+CI=true pnpm install --offline --frozen-lockfile
+echo "exit $?"
+```
+
+**Where it doesn't end 0, nothing after it is run, and devalbo is told:** `main` has moved on this computer by then, and nowhere else. Only at 0, in a block of its own (cl-rp1/803#1):
+
+```sh
+pnpm dalbo:build
+pnpm dalbo:use
+```
+
+The last names the build in use, which has the commit that landed in its name, and who's on. A build that doesn't run isn't used, and what's printed says which one is: tell devalbo, and go on with the landing. **A store is migrated only once the new build is in use,** or whoever is on an older one is refused by it. `pnpm dalbo:build --back` goes back to the one before.
+
 **Then the slice's state, once the head shows the candidate**, never before: run first, the store said `landed-on-main` for minutes while `main` hadn't moved (slice-014's landing):
 
 ```sh
-pnpm dalbo slice set <slice> --state <landed-on-main|landed-on-parent> --author devalbo
+pnpm dalbo slice set <slice> --state <landed-on-main|landed-on-parent> --author <you> --asked-by devalbo --because "devalbo: <their go>"
 ```
+
+Signed by whoever runs it ([messages](messages.md), "Something to be run", 5).
 
 `dalbo candidate land` will do both, in that order (slice-003c).
 
@@ -391,7 +427,7 @@ slice owner), in `closeout.md` in the slice's folder on `records`, beside `landi
 `retro.md`, since the plan is on `main` by then and isn't changed for it. It holds what the plan's Closeout section
 names: each Done when line and its proof (ticked at the hand-off, 1), the branch and its commits, the final `pnpm
 check` (the candidate's), the merge and the landing, the slice's facts from the store, the docs, `pnpm outdated -r`,
-the findings that rode, and what's left. The plan's State line, Closeout and Retro point to these files when the plan
+the leftovers, and what's to do. The plan's State line, Closeout and Retro point to these files when the plan
 is next changed. Before 2026-12-15 the template had the closeout committed as the branch's last commit; slice-013a's
 was written before its candidate.
 
@@ -418,14 +454,15 @@ template's line in place of one (slice-003a, 003a2, 003a2c, 014).
    what the slice's story shows that no note says (a stop, a finding that came late, a time over its estimate).
    **A change to the process it suggests goes to the user as a proposal,** never straight into a rule (P15); what the
    user takes goes into the guide, quoted and dated, as any rule does.
-   **It looks through what's planned** (devalbo, 2026-12-24, through cl-ops1/623: "part of retro review should be going through our backlog and seeing if we have stuff planned that would have prevented items brought up"). Beside each thing that didn't go well: **planned,** the item or slice by its id, and whether it would have prevented all of it or part; **not planned,** a new backlog item, handed to cl-albo1; or **no feature,** a rule or a habit, and where it's written. One that's already built is a finding of its own: we had it, and didn't use it. cl-albo1 writes on each planned one which retro named it.
-3. **What rode, onto the backlog:** each finding left riding (a nit rides only where devalbo let it, P29) stays in
-   `closeout.md`, as it was, under its `## What rode`,
+   **It looks through what's planned** (devalbo, 2026-12-24, through cl-ops1/623: "part of retro review should be going through our backlog and seeing if we have stuff planned that would have prevented items brought up"). Beside each thing that didn't go well: **planned,** the item or slice by its id, and whether it would have prevented all of it or part; **not planned,** a new backlog item, handed to cl-albo1; or one of the endings below. One that's already built is a finding of its own: we had it, and didn't use it.
+   **Each thing that went wrong has one of four endings** (devalbo, 2026-12-28, of "no feature", which 16 retros had ended in: "have albo1 replace that no feature bit in the retro template"): **a check or a tool** that catches it; **a step in the process,** on the page where it's met at that moment; **a question for devalbo;** or **accepted,** with why, which the daily shows them. A habit that didn't hold is none of these. **The third time a thing is named, it's proposed:** `dailies/retro-outcomes.md` says what was named before. cl-albo1 writes on each planned one which retro named it.
+3. **Leftovers, onto the backlog:** each stays, with their words, in
+   `closeout.md`, as it was, under its `## Leftovers`,
    one line each ending `→ <where it went>` ([the template](../../dalbo/system-of-record/templates/closeout.md); cl-ops1
-   msg 160, finding 11: 17 of 43 riders in seven closeouts said nothing of where they went); the retro is what
+   msg 160, finding 11: 17 of 43 leftovers in seven closeouts said nothing of where they went); the retro is what
    puts it on the backlog, a line in the retro naming the item, or saying why it isn't one (devalbo, 2026-12-14, of the retros' proposal 3: "findings should stay closeout note... retro is what gets them onto backlog").
-4. **The findings curated,** by the slice owner ([roles](roles.md#slice-owner)): each settled, joined or left to ride on
-   purpose.
+4. **The findings curated,** by the slice owner ([roles](roles.md#slice-owner)): each settled or joined, or
+   left by devalbo's word.
 5. **Closed:** the scribe notes it in the slice's `landing.md`, with the retro's commit on `records`.
 
 **Skipping it:** only with the user's permission, asked by the plan reviewer with why (devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and

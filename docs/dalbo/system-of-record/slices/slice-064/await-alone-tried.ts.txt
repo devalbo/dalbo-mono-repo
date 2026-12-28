@@ -1,0 +1,21 @@
+// bfg's await-alone, over a scratch clone of dalbo's packages. By cl-albo1.
+import { readdirSync } from "node:fs";
+const B = "/Users/ajb/Projects/brute-force-games/bfg-mono-repo/tooling/codemods/";
+const { workspaceProject } = await import(B + "src/workspace.ts");
+const { runCodemod } = await import(B + "src/codemod.ts");
+const { awaitAlone } = await import(B + "src/codemods/sweeps/awaitAlone.ts");
+const { awaitsNotAlone } = await import(B + "src/codemods/sweeps/awaitAlone/standing.ts");
+const root = process.argv[2];
+let before = 0, after = 0, files = 0; const why = new Map(); const slow = [];
+for (const p of readdirSync(root + "/packages")) {
+  const t = Date.now();
+  let project;
+  try { project = workspaceProject(root + "/packages/" + p); } catch (e) { console.log(p, String(e).slice(0, 90)); continue; }
+  const count = () => project.getSourceFiles().filter((f) => f.getFilePath().includes("/packages/" + p + "/")).reduce((n, f) => n + awaitsNotAlone(f).length, 0);
+  const b = count(); before += b;
+  const changed = runCodemod(project, awaitAlone, { argv: ["--under", p, "--pure", ""], saving: "write", workingFolder: root + "/packages", note: (l) => { const w = /: left, ([^:]*)/.exec(l)?.[1] ?? l; why.set(w, (why.get(w) ?? 0) + 1); } });
+  const a = count(); after += a; files += changed.length;
+  console.log(p, "before", b, "after", a, "files", changed.length, ((Date.now() - t) / 1000).toFixed(1) + " s");
+}
+console.log("ALL before", before, "after", after, "files", files);
+for (const [k, v] of [...why].sort((x, y) => y[1] - x[1])) console.log("  left:", v, k);

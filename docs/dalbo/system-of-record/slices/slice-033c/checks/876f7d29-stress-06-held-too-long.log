@@ -1,0 +1,365 @@
+$ node packages/vitest-preset/bin/checkRun.ts stress -- moon run dalbo:stress -- full-store
+▮▮▮▮ dalbo:stress (5bc96bce)
+vitest-preset: 6 of 13 workers for dalbo-mono-repo dalbo:stress
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-vk7-r038d/packages/dalbo
+
+▮▮▮▮ dalbo:stress (running for 30s)
+▮▮▮▮ dalbo:stress (running for 60s)
+▮▮▮▮ dalbo:stress (running for 90s)
+▮▮▮▮ dalbo:stress (running for 120s)
+▮▮▮▮ dalbo:stress (running for 150s)
+▮▮▮▮ dalbo:stress (running for 180s)
+▮▮▮▮ dalbo:stress (running for 210s)
+▮▮▮▮ dalbo:stress (running for 240s)
+▮▮▮▮ dalbo:stress (running for 270s)
+ ✓ |stress-on-full-sqlite-store| ../../docs/dalbo/features/stress/full-store.feature (1 test) 269355ms
+   ✓ Feature: A full store on a busy computer (1)
+     ✓ Scenario: polls and sends at once on a full store are none of them refused (@slice:033c @test-id:STRESS-06 @store-setup:with-sqlite) 269318ms
+▮▮▮▮ dalbo:stress (running for 300s)
+▮▮▮▮ dalbo:stress (running for 330s)
+▮▮▮▮ dalbo:stress (running for 360s)
+▮▮▮▮ dalbo:stress (running for 390s)
+▮▮▮▮ dalbo:stress (running for 420s)
+▮▮▮▮ dalbo:stress (running for 450s)
+▮▮▮▮ dalbo:stress (running for 480s)
+▮▮▮▮ dalbo:stress (running for 510s)
+▮▮▮▮ dalbo:stress (running for 540s)
+▮▮▮▮ dalbo:stress (running for 570s)
+▮▮▮▮ dalbo:stress (running for 600s)
+▮▮▮▮ dalbo:stress (running for 630s)
+▮▮▮▮ dalbo:stress (running for 660s)
+▮▮▮▮ dalbo:stress (running for 690s)
+▮▮▮▮ dalbo:stress (running for 720s)
+▮▮▮▮ dalbo:stress (running for 750s)
+▮▮▮▮ dalbo:stress (running for 780s)
+▮▮▮▮ dalbo:stress (running for 810s)
+▮▮▮▮ dalbo:stress (running for 840s)
+▮▮▮▮ dalbo:stress (running for 870s)
+▮▮▮▮ dalbo:stress (running for 900s)
+▮▮▮▮ dalbo:stress (running for 930s)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |stress-on-full-all-together| ../../docs/dalbo/features/stress/full-store.feature > Feature: A full store on a busy computer > Scenario: polls and sends at once on a full store are none of them refused (@slice:033c @test-id:STRESS-06 @store-setup:with-sqlite)
+AssertionError: Scenario finished with 1 errors:
+
+each time every message is there once, and nobody is refused (#11)
+STRESS-06 on all-together: 1 of 20 tries failed, the first at seed 14
+  held-too-long: 9030 ms in all, and 8000 is the most
+  pnpm dalbo poll cl-p5 --author cl-p5: exit 0
+    ## new
+    pong: 1 new
+    🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
+    ## To
+    - 🐞 cl-p1: not seen
+    - 🦊 cl-p2: not seen
+    - 🦔 cl-p3: not seen
+    - 🦭 cl-p4: not seen
+    - 🐢 cl-p5: not seen
+    respond to each request, do what they ask, send on what follows
+    ## owed
+    nothing owed
+    ## receipts
+    no news on what you sent
+    ## your slices
+    no change to your slices
+  pnpm dalbo sliks tx "from cl-s1" --to cl-c --author cl-s1: exit 0
+    cl-s1 → cl-c @ Dec 27 21:08:01 UTC [msg 1]: from cl-s1
+      sliks/messages/by-cl-s1/msg-1.md on records
+      poll cl-c
+  pnpm dalbo poll cl-p2 --author cl-p2: exit 0
+    ## new
+    pong: 1 new
+    🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
+    ## To
+    - 🐞 cl-p1: not seen
+    - 🦊 cl-p2: not seen
+    - 🦔 cl-p3: not seen
+    - 🦭 cl-p4: not seen
+    - 🐢 cl-p5: not seen
+    respond to each request, do what they ask, send on what follows
+    ## owed
+    nothing owed
+    ## receipts
+    no news on what you sent
+    ## your slices
+    no change to your slices
+  pnpm dalbo sliks tx "from cl-s3" --to cl-c --author cl-s3: exit 0
+    cl-s3 → cl-c @ Dec 27 21:08:03 UTC [msg 1]: from cl-s3
+      sliks/messages/by-cl-s3/msg-1.md on records
+      poll cl-c
+  pnpm dalbo sliks tx "from cl-s5" --to cl-c --author cl-s5: exit 0
+    cl-s5 → cl-c @ Dec 27 21:08:06 UTC [msg 1]: from cl-s5
+      sliks/messages/by-cl-s5/msg-1.md on records
+      poll cl-c
+  pnpm dalbo poll cl-p3 --author cl-p3: exit 0
+    ## new
+    pong: 1 new
+    🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
+    ## To
+    - 🐞 cl-p1: not seen
+    - 🦊 cl-p2: not seen
+    - 🦔 cl-p3: not seen
+    - 🦭 cl-p4: not seen
+    - 🐢 cl-p5: not seen
+    respond to each request, do what they ask, send on what follows
+    ## owed
+    nothing owed
+    ## receipts
+    no news on what you sent
+    ## your slices
+    no change to your slices
+  pnpm dalbo sliks tx "from cl-s4" --to cl-c --author cl-s4: exit 0
+    cl-s4 → cl-c @ Dec 27 21:08:02 UTC [msg 1]: from cl-s4
+      sliks/messages/by-cl-s4/msg-1.md on records
+      poll cl-c
+  pnpm dalbo poll cl-p1 --author cl-p1: exit 0
+    ## new
+    pong: 1 new
+    🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
+    ## To
+    - 🐞 cl-p1: not seen
+    - 🦊 cl-p2: not seen
+    - 🦔 cl-p3: not seen
+    - 🦭 cl-p4: not seen
+    - 🐢 cl-p5: not seen
+    respond to each request, do what they ask, send on what follows
+    ## owed
+    nothing owed
+    ## receipts
+    no news on what you sent
+    ## your slices
+    no change to your slices
+  pnpm dalbo poll cl-p4 --author cl-p4: exit 0
+    ## new
+    pong: 1 new
+    🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
+    ## To
+    - 🐞 cl-p1: not seen
+    - 🦊 cl-p2: not seen
+    - 🦔 cl-p3: not seen
+    - 🦭 cl-p4: not seen
+    - 🐢 cl-p5: not seen
+    respond to each request, do what they ask, send on what follows
+    ## owed
+    nothing owed
+    ## receipts
+    no news on what you sent
+    ## your slices
+    no change to your slices
+  pnpm dalbo sliks tx "from cl-s2" --to cl-c --author cl-s2: exit 0
+    cl-s2 → cl-c @ Dec 27 21:08:04 UTC [msg 1]: from cl-s2
+      sliks/messages/by-cl-s2/msg-1.md on records
+      poll cl-c
+  pnpm dalbo usage --locks --author cl-a: exit 0
+    command   lock    runs  refused  median wait  longest wait  median hold  longest hold
+    init      folder     1        0         0 ms          0 ms       155 ms        155 ms
+    init      sqlite     1        0         0 ms          0 ms        49 ms         49 ms
+    poll      folder     5        0      4372 ms       5466 ms       261 ms        822 ms
+    poll      pages      5        0      1149 ms       2886 ms         1 ms       1392 ms
+    poll      sqlite     5        0         0 ms          0 ms       261 ms        821 ms
+    sliks tx  folder     6        0      1797 ms       4983 ms      1191 ms       1754 ms
+    sliks tx  pages      6        0      1035 ms       6556 ms         0 ms       5479 ms
+    sliks tx  sqlite     6        0         0 ms          3 ms      1190 ms       1747 ms
+  pnpm dalbo pages render --check --author cl-a: exit 0
+    4347 current
+  again: DALBO_SEED=14 pnpm stress --tagsFilter test-id:STRESS-06 --project stress-on-full-all-together: expected 'STRESS-06 on all-together: 1 of 20 tr…' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ STRESS-06 on all-together: 1 of 20 tries failed, the first at seed 14
++   held-too-long: 9030 ms in all, and 8000 is the most
++   pnpm dalbo poll cl-p5 --author cl-p5: exit 0
++     ## new
++     pong: 1 new
++     🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
++     ## To
++     - 🐞 cl-p1: not seen
++     - 🦊 cl-p2: not seen
++     - 🦔 cl-p3: not seen
++     - 🦭 cl-p4: not seen
++     - 🐢 cl-p5: not seen
++     respond to each request, do what they ask, send on what follows
++     ## owed
++     nothing owed
++     ## receipts
++     no news on what you sent
++     ## your slices
++     no change to your slices
++   pnpm dalbo sliks tx "from cl-s1" --to cl-c --author cl-s1: exit 0
++     cl-s1 → cl-c @ Dec 27 21:08:01 UTC [msg 1]: from cl-s1
++       sliks/messages/by-cl-s1/msg-1.md on records
++       poll cl-c
++   pnpm dalbo poll cl-p2 --author cl-p2: exit 0
++     ## new
++     pong: 1 new
++     🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
++     ## To
++     - 🐞 cl-p1: not seen
++     - 🦊 cl-p2: not seen
++     - 🦔 cl-p3: not seen
++     - 🦭 cl-p4: not seen
++     - 🐢 cl-p5: not seen
++     respond to each request, do what they ask, send on what follows
++     ## owed
++     nothing owed
++     ## receipts
++     no news on what you sent
++     ## your slices
++     no change to your slices
++   pnpm dalbo sliks tx "from cl-s3" --to cl-c --author cl-s3: exit 0
++     cl-s3 → cl-c @ Dec 27 21:08:03 UTC [msg 1]: from cl-s3
++       sliks/messages/by-cl-s3/msg-1.md on records
++       poll cl-c
++   pnpm dalbo sliks tx "from cl-s5" --to cl-c --author cl-s5: exit 0
++     cl-s5 → cl-c @ Dec 27 21:08:06 UTC [msg 1]: from cl-s5
++       sliks/messages/by-cl-s5/msg-1.md on records
++       poll cl-c
++   pnpm dalbo poll cl-p3 --author cl-p3: exit 0
++     ## new
++     pong: 1 new
++     🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
++     ## To
++     - 🐞 cl-p1: not seen
++     - 🦊 cl-p2: not seen
++     - 🦔 cl-p3: not seen
++     - 🦭 cl-p4: not seen
++     - 🐢 cl-p5: not seen
++     respond to each request, do what they ask, send on what follows
++     ## owed
++     nothing owed
++     ## receipts
++     no news on what you sent
++     ## your slices
++     no change to your slices
++   pnpm dalbo sliks tx "from cl-s4" --to cl-c --author cl-s4: exit 0
++     cl-s4 → cl-c @ Dec 27 21:08:02 UTC [msg 1]: from cl-s4
++       sliks/messages/by-cl-s4/msg-1.md on records
++       poll cl-c
++   pnpm dalbo poll cl-p1 --author cl-p1: exit 0
++     ## new
++     pong: 1 new
++     🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
++     ## To
++     - 🐞 cl-p1: not seen
++     - 🦊 cl-p2: not seen
++     - 🦔 cl-p3: not seen
++     - 🦭 cl-p4: not seen
++     - 🐢 cl-p5: not seen
++     respond to each request, do what they ask, send on what follows
++     ## owed
++     nothing owed
++     ## receipts
++     no news on what you sent
++     ## your slices
++     no change to your slices
++   pnpm dalbo poll cl-p4 --author cl-p4: exit 0
++     ## new
++     pong: 1 new
++     🦊 cl-a → cl-p1, cl-p2, cl-p3, cl-p4, cl-p5 @ Dec 27 20:58:07 UTC [msg 1]: before
++     ## To
++     - 🐞 cl-p1: not seen
++     - 🦊 cl-p2: not seen
++     - 🦔 cl-p3: not seen
++     - 🦭 cl-p4: not seen
++     - 🐢 cl-p5: not seen
++     respond to each request, do what they ask, send on what follows
++     ## owed
++     nothing owed
++     ## receipts
++     no news on what you sent
++     ## your slices
++     no change to your slices
++   pnpm dalbo sliks tx "from cl-s2" --to cl-c --author cl-s2: exit 0
++     cl-s2 → cl-c @ Dec 27 21:08:04 UTC [msg 1]: from cl-s2
++       sliks/messages/by-cl-s2/msg-1.md on records
++       poll cl-c
++   pnpm dalbo usage --locks --author cl-a: exit 0
++     command   lock    runs  refused  median wait  longest wait  median hold  longest hold
++     init      folder     1        0         0 ms          0 ms       155 ms        155 ms
++     init      sqlite     1        0         0 ms          0 ms        49 ms         49 ms
++     poll      folder     5        0      4372 ms       5466 ms       261 ms        822 ms
++     poll      pages      5        0      1149 ms       2886 ms         1 ms       1392 ms
++     poll      sqlite     5        0         0 ms          0 ms       261 ms        821 ms
++     sliks tx  folder     6        0      1797 ms       4983 ms      1191 ms       1754 ms
++     sliks tx  pages      6        0      1035 ms       6556 ms         0 ms       5479 ms
++     sliks tx  sqlite     6        0         0 ms          3 ms      1190 ms       1747 ms
++   pnpm dalbo pages render --check --author cl-a: exit 0
++     4347 current
++   again: DALBO_SEED=14 pnpm stress --tagsFilter test-id:STRESS-06 --project stress-on-full-all-together
+
+ ❯ ../../docs/dalbo/features/stress/full-store.feature:11:1
+      9|     Given a store as full as the setting says, and a message to each w…
+     10|     When half of them poll and half send, all at once on a busy comput…
+     11|     Then each time every message is there once, and nobody is refused
+       | ^
+     12|
+
+ ❯ notice
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ some more rows kept
+   ↳ one more try
+   ↳ one more try
+ ❯ |stress-on-full-all-together| ../../docs/dalbo/features/stress/full-store.feature (1 test | 1 failed) 931814ms
+   ❯ Feature: A full store on a busy computer (1)
+     × Scenario: polls and sends at once on a full store are none of them refused (@slice:033c @test-id:STRESS-06 @store-setup:with-sqlite) 919574ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:56:20
+   Duration  932.88s (tests 100%)
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-vk7-r038d/packages/dalbo/.check/numbers/stress-tests.json
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+   ↳ one more try
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+task_runner::run_failed
+
+  × Task dalbo:stress failed to run.
+  ╰─▶ Process node failed: exit code 1
+
+▮▮▮▮ dalbo:stress (15m 36s 361ms, 5bc96bce)
+[ELIFECYCLE] Command failed with exit code 1.

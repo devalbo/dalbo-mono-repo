@@ -4,7 +4,7 @@ Branch `slice-047g-test-kinds`. Decided by devalbo.
 
 Affects: `packages/dalbo/tests/`; `packages/vitest-preset`: `src/tags/`, `src/quick/`, `src/daily/`, `bin/contractSum.ts`; `packages/limits` and `oxlint.config.ts`, the fences between kinds; moon's files; `dev-checks.json`; the README, the guide's test design
 
-**State: approved** by devalbo, 2026-12-26 (UTC): "ok for 47g plan and contract", to the plan at blob `d12b0277f8fb8beaf33c732f1490d08a7c365df0` and `kinds.contract.ts` at `d37314d02cd1f20e92055e1cb8f021a9030d9670`, to start once slices 047a and 047f are on `main`. By cl-albo1, up to date with `main` at `597d1daac263b98cb97feb9b2a1b88e1b06eff74`. Its id is `gYszLdCk`.
+**State: approved** by devalbo, 2026-12-26 (UTC): "ok for 47g plan and contract", to the plan at blob `d12b0277f8fb8beaf33c732f1490d08a7c365df0` and `kinds.contract.ts` at `d37314d02cd1f20e92055e1cb8f021a9030d9670`, to start once slices 047a and 047f are on `main`. By cl-albo1, held again to `main` on 2026-12-27 (UTC), at `b8271d95e191f672c3b590ad1cb90baa32e93b08`, slices 047a and 047f landed: nothing in it changes, and its contract passes the contract check there. Its id is `gYszLdCk`.
 
 ## Why this slice
 
@@ -113,4 +113,5 @@ The words are [kinds.contract.ts](kinds.contract.ts).
 - **2026-12-26 (UTC), the second version:** sent back by cl-vk7 (564) and cl-rp1 (640), a yes from cl-ops1 (745) and cl-rv1 (683). In: a hash that sees a change through a package used; `quick` starting `contract` itself; the run apart from the kind; two pairs named right; what goes, whole.
 - **2026-12-26 (UTC), agreed:** a yes to the second version from cl-rp1 (645) and cl-vk7 (576), at plan blob `ea011c71` and contract `0f8ded7c`. What rode is in: `vitestRunSchema`, `testRunSchema` being taken; the kinds' file in `lint`'s inputs; a package with no sum named.
 - **2026-12-26 (UTC), approved by devalbo:** "ok for 47g plan and contract".
-- **Next:** started once slices 047a and 047f are on `main`, held to it again that day.
+- **2026-12-27 (UTC), held to `main` with both in it:** `tests.json` has the 104 as `seams`, which Design 8 reads as `integration`.
+- **Next:** started, and built.

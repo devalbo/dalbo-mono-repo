@@ -1,15 +1,17 @@
 import { counted, defaultBranded, type Inferred } from "dalbo-brands";
-import { sliceIdSchema, type SliceState } from "dalbo-facts";
+import { sliceIdSchema } from "dalbo-facts";
 import { z } from "zod";
+import type { SliceFacts } from "../../commands/sliceView.ts";
 import {
   broughtBySchema,
   roadmapHoleColumnSchema,
   roadmapHoleListedSchema,
-} from "./view.contract.ts";
+} from "../../pages/views/view.contract.ts";
+import type { Landing, LandingAsks } from "../landing/landing.contract.ts";
 
 /**
  * slice-041: a test of what isn't built yet, let by. By cl-albo1, 2026-12-23, from cl-rv1's `checks/qualified.contract.ts`,
- * which its checks were written from. In `packages/dalbo/src/pages/views/`, to the line that says otherwise.
+ * which its checks were written from. In `packages/dalbo/src/facts/notBuilt/`, to the line that says otherwise: no command's, so each that says "not built yet" asks it.
  */
 
 /** A command, or a command's option, that's planned: `next`, `slice link`, `next --all`. */
@@ -20,7 +22,7 @@ export const plannedCommandSchema = defaultBranded(
 export type PlannedCommand = Inferred<typeof plannedCommandSchema>;
 
 /**
- * slice-039's one list, commands in it too: once this is built it's the only one, and `HolesStanding` is given its columns.
+ * slice-039's one list, commands in it too: once this is built it's the only one, and `NotBuiltYet` takes the place of `HolesStanding`.
  */
 export const notBuiltThingSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("column"), ...roadmapHoleListedSchema.shape }),
@@ -31,6 +33,35 @@ export const notBuiltThingSchema = z.discriminatedUnion("is", [
   }),
 ]);
 export type NotBuiltThing = Inferred<typeof notBuiltThingSchema>;
+
+/**
+ * Where what brings a thing stands. In place of `broughtStandsSchema`, which goes; the three taken from `view.contract.ts` above move here as they are, and it takes them from here.
+ *
+ * - `overdue`: its slice has landed on `main`, and the thing is still listed. `merged-still-open`: all that slice has is on `main`, and nobody has said it's landed.
+ * - `not-here`: the list's row isn't in this store: another repo's, shown as `to-come`; in dalbo's own, a finding of the daily.
+ * - `not-known`: version control couldn't answer. Shown with what brings it from the list alone, and never as well by the daily.
+ */
+export const notBuiltStandsSchema = z.enum([
+  "to-come",
+  "merged-still-open",
+  "overdue",
+  "dropped",
+  "no-slice",
+  "not-here",
+  "not-known",
+]);
+export type NotBuiltStands = Inferred<typeof notBuiltStandsSchema>;
+export type NotBuiltStanding = NotBuiltThing & { readonly stands: NotBuiltStands };
+/**
+ * **The one query of what isn't built yet:** a planned command's refusal, the roadmap's holes and the daily ask it, and only show what it gives, in the list's order.
+ * Whether a slice has landed is `landingsOf`'s, by `asks`, the interface to version control: it names no system, and runs none. Where that throws, each thing whose
+ * slice is here is `not-known`, and this doesn't throw. A slice is looked up by its row, as another repo has a `slice-020` of its own.
+ */
+export type NotBuiltYet = (
+  asks: LandingAsks,
+  facts: SliceFacts,
+  list: readonly NotBuiltThing[],
+) => Promise<readonly NotBuiltStanding[]>;
 
 /** One word of what was typed after `dalbo`. */
 export const typedWordSchema = defaultBranded("TypedWord", z.string().min(1)).schema();
@@ -93,17 +124,20 @@ export const waitingBySliceSchema = z.strictObject({
 });
 export type WaitingBySlice = Inferred<typeof waitingBySliceSchema>;
 
-/** What names a slice as still to come, for the daily: a test by its tag, or the list by its column or command. */
+/** A test that names a slice as still to come, by its tag, for the daily. What the list names is the query's to say. */
 export const namesToComeSchema = z.strictObject({
   slice: sliceIdSchema,
   by: defaultBranded("NamedBy", z.string().min(1)).schema(),
 });
 export type NamesToCome = Inferred<typeof namesToComeSchema>;
 /**
- * The daily's findings: each naming whose slice isn't open, and why. None is right. In `states`, null is a slice there with
- * no state, which is open; one with no key isn't in the store, `not-there`.
+ * The daily's findings: each naming whose slice isn't open, and why. None is right. `landings` is
+ * slice-059's answer for each slice named; one with no key isn't in the store, `not-there`. `merged-still-open` is one where its
+ * `line` is `main`; on another line it's still to come, as `landed-on-slice` is. `purpose` never comes here: a tag that names one is refused.
  */
 export type NoLongerToCome = (
   naming: readonly NamesToCome[],
-  states: ReadonlyMap<Inferred<typeof sliceIdSchema>, SliceState | null>,
-) => readonly (NamesToCome & { readonly why: "landed-on-main" | "dropped" | "not-there" })[];
+  landings: ReadonlyMap<Inferred<typeof sliceIdSchema>, Landing>,
+) => readonly (NamesToCome & {
+  readonly why: "landed-on-main" | "merged-still-open" | "dropped" | "not-there";
+})[];

@@ -1,0 +1,80 @@
+import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import type { FilePath } from "dalbo-facts";
+import { z } from "zod";
+import type { Build } from "#src/workspace/shipped/build.contract.ts";
+
+/**
+ * This repo runs the dalbo it built (devalbo, 2026-12-27: "we should update our landing to publish to that dist directory and use that
+ * for this repo now"). By cl-albo1, 2026-12-27, over slice-045b's `build.contract.ts`, of which nothing changes. In
+ * `packages/dalbo/src/workspace/shipped/`.
+ */
+
+/** Beside `dist`, in dalbo's package, and ignored by git: a folder each build, by its name. `dist` is a link to one of them. */
+export const BUILDS_FOLDER = "builds";
+/** How many are kept, the one in use among them. A command that's running has its own till it ends, so the last ones aren't taken from under it. */
+export const BUILDS_KEPT = 3;
+
+/** The first 12 of its commit, and of its content: two landings with the same code are two builds, since each says its own commit. */
+export const buildNameSchema = defaultBranded(
+  "BuildName",
+  z.string().regex(/^[0-9a-f]{12}-[0-9a-f]{12}$/u),
+).schema();
+export type BuildName = Inferred<typeof buildNameSchema>;
+export type NameOf = (build: Pick<Build, "commit" | "content">) => BuildName;
+
+/** What dalbo's package says of where it is, read from its folders and never asked of git, as it's read at each command's start. */
+export interface Here {
+  /** The repo's `.git` is a folder. In a worktree it's a file. */
+  readonly mainCheckout: boolean;
+  /** `dist` leads to a build that's there. */
+  readonly built: boolean;
+}
+
+/**
+ * Which dalbo `pnpm dalbo` and the poll hook run. **A worktree's own source, always,** whatever was built there, so a builder runs what they
+ * wrote. The main checkout's build; and with none, its source, saying so in one line on stderr, with the command that makes one.
+ */
+export type WhichDalbo = (here: Here) => "built" | "source" | "source, for want of a build";
+
+/** The bins that are chosen so. `commitMsg` and `scrubCheck` aren't: each is run by path, on the source it checks. */
+export const CHOSEN_BINS = ["dalbo", "pollHook"] as const;
+
+/** Why a build isn't put in use. The one before stays, and the command ends 1. */
+export type NotUsed =
+  /** In the main checkout alone: its commit isn't on `main`, or something wasn't committed. */
+  | { readonly because: "not-landed"; readonly from: Exclude<Build["from"], "landed"> }
+  /** An outside library that dalbo's `dependencies` don't name: whoever installs dalbo wouldn't have it. */
+  | { readonly because: "library-not-named"; readonly libraries: readonly ShownWords[] }
+  /** One of what's tried didn't end 0. */
+  | { readonly because: "didnt-run"; readonly tried: ShownWords; readonly said: ShownWords };
+
+/**
+ * What's tried of a new build before it's used, one after another, in a throwaway folder with a store of its own, `init`'s root in it: that it loads, that it reads its own files, and
+ * that it makes and reads all three stores, so each outside library has been loaded.
+ */
+export const TRIED = [["--version"], ["help"], ["init", "--store", "trio"], ["slices"]] as const;
+
+/** `dist` made to lead to it, in one step: a new link beside it, renamed over it. Whoever starts at any moment has the one before or this one. */
+export type PutInUse = (name: BuildName) => Promise<void>;
+
+/** Which builds go once one is put in use: the oldest by `builtAt` over `BUILDS_KEPT`, never the one in use, nor the one it took over from. */
+export type BuildsToRemove = (
+  builds: readonly { readonly name: BuildName; readonly build: Build }[],
+  inUse: BuildName,
+  before: BuildName | null,
+) => readonly BuildName[];
+
+/** `pnpm dalbo:build --back`: the newest built before the one in use; null where there's none, which it says, ending 1. */
+export type BuildBefore = (
+  builds: readonly { readonly name: BuildName; readonly build: Build }[],
+  inUse: BuildName,
+) => BuildName | null;
+
+/** The outside libraries a build asks for, as the bundler gives them, which aren't in dalbo's own `dependencies`. */
+export type LibrariesNotNamed = (
+  asked: readonly ShownWords[],
+  dependencies: ReadonlySet<ShownWords>,
+) => readonly ShownWords[];
+
+/** What it prints last: the version's line, and the folder it's in. */
+export type BuiltSaid = (build: Build, folder: FilePath) => readonly ShownWords[];

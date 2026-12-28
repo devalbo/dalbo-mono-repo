@@ -117,8 +117,12 @@ not repeated here; earlier decisions keep their quotes.
   for whoever has time (backlog item 53; items 22, 44).
 
   **The next touch is the review's own rework** (devalbo, 2026-12-16: "when i say "to the next touch", isn't the reword/feedback integration the next fucking touch, you clanker?!?!"; and "if you find a nit, it should be handled in rework unless there's an identifiable cost... and i don't trust a clanker's evaluation of the cost, so objections should be brought to me"): a nit a review finds is made in the
-  rework that answers the review, with its findings, before the land, never carried past it. It rides only where the user
+  rework that answers the review, with its findings, before the land, never carried past it. It's a leftover only where the user
   lets it, for a cost they judge: a clanker that sees a cost brings its objection to the user, never decides it alone.
+
+  **And there are no leftovers by default, a nit or not** (devalbo, 2026-12-28: "things should "not ride" by default; and moving a "thing that rides" to another slice is a kind of smell, because the process made it less desirable to fix immediately"): what's found in a slice is mended in it, before the land, and only devalbo lets one wait ([merging](processes/merging.md)). The nitlist is for what's noticed outside any slice.
+
+  **A hole is never a nit,** however small: it's weighed by its risk, as [merging](processes/merging.md) says (devalbo, 2026-12-27).
 
 - **P42. Land at good enough, and make change cheap: adopted** (devalbo, 2026-12-13: "i also think we
   need to focus slices on getting them landed to good enough and creating a robust process so it's not
@@ -129,15 +133,17 @@ not repeated here; earlier decisions keep their quotes.
     and nothing in it is a [one-way door](principles.md#two-way-doors) left unsettled.
   - **Settled before landing, however long it takes,** since it's dear to change after: a fact's fields
     and its id, what's written to disk, a step that could lose someone's facts.
-  - **Never holds a landing:** a better structure, a faster way, an output's wording, a case nobody has
-    met. Each is a nit (P29) or a backlog item, and lands as a small change of its own.
+  - **Never holds a landing:** a better structure, a faster way, an output's wording. Each is a wish
+    for later, a backlog item. A fault that's found is not one of these, however small.
+  - **A hole is weighed by its risk,** one nobody has met too: [merging](processes/merging.md) says which hold a
+    landing, and what one that lands needs first (devalbo, 2026-12-27).
   - **What makes the later change cheap:** the checks say what's seen from outside, never how it's
     built, so an implementation can be replaced under them; a store carries its version and is backed up
     before it's migrated; the slices are small.
-  - **A finding says which it is:** "holds the landing", naming the line or the one-way door, or "rides".
-    One that doesn't say rides.
-    _How dalbo embodies it:_ by hand now; a review's findings each marked as holding the landing or
-    riding (slice-003b's `dalbo review`), and the nitlist (item 53).
+  - **A finding is one to mend before the land,** whether it says so or not; "leftover" is said only with devalbo's
+    words beside it (2026-12-28; until then, one that didn't say was let wait).
+    _How dalbo embodies it:_ by hand now; a review's findings each to be mended, or let be a leftover
+    by devalbo (slice-003b's `dalbo review`), and the nitlist (item 53).
 - **P43. Work with a purpose of its own has a worktree of its own: adopted** (devalbo, 2026-12-24: "for dedicated and
   ad hoc processes, it's probably good practice to have a separate, dedicated worktree"). A daily, a candidate, a trial or
   a rehearsal runs in one made for it and named for it, so it waits for nobody's branch and nobody's branch waits for it.

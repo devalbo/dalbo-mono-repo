@@ -1,0 +1,133 @@
+import { counted, defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import type { FilePath } from "dalbo-facts";
+import { z } from "zod";
+import type { Build } from "#src/workspace/shipped/build.contract.ts";
+
+/**
+ * slice-045d: this repo runs the dalbo it built (devalbo, 2026-12-27: "we should update our landing to publish to that dist directory and
+ * use that for this repo now"). By cl-albo1, 2026-12-27, the second version, over slice-045b's `build.contract.ts`, of which nothing
+ * changes. In `packages/dalbo/src/workspace/shipped/`.
+ */
+
+/**
+ * A build's folder in `dist/`: the first 12 of its commit, and when it was begun, to the millisecond, which is its `builtAt` too. **Known before
+ * it's built, and never the same twice,** so it's made where it stays, and one made again at a commit is another.
+ */
+export const buildNameSchema = defaultBranded(
+  "BuildName",
+  z.string().regex(/^[0-9a-f]{12}-\d{8}T\d{9}Z$/u),
+).schema();
+export type BuildName = Inferred<typeof buildNameSchema>;
+export type NameOf = (build: Pick<Build, "commit" | "builtAt">) => BuildName;
+
+/** How many of those that were put in use are kept: the one in use, and two to go back to. */
+export const BUILDS_KEPT = 3;
+/**
+ * `dist/in-use.json`: which build is run, the last of these, and those it took over from, the oldest first. **A file and not a link:** on macOS a
+ * link renamed over another is missing to a reader now and then, and a file isn't (cl-rv1/722, 1,952 of 247,880 looks, and none of 163,540).
+ * Written beside itself and renamed over, so a reader has the one before or this one.
+ */
+export const IN_USE_FILE = "in-use.json";
+export const inUseSchema = z.strictObject({
+  builds: z.array(buildNameSchema).min(1).max(BUILDS_KEPT),
+});
+export type InUse = Inferred<typeof inUseSchema>;
+
+/** A build put in use: it goes last, and the oldest over `BUILDS_KEPT` goes. */
+export type PutInUse = (before: InUse | null, name: BuildName) => InUse;
+/** `--back`: the last one taken off, so a build that was gone back from is never gone back to. Null where there's none before it. */
+export type GoneBack = (now: InUse) => InUse | null;
+
+/** A folder in `dist/` whose name is a build's. `build` is null where its `build.json` isn't there: under way, or stopped half way. */
+export interface BuildFolder {
+  readonly name: BuildName;
+  readonly build: Build | null;
+}
+/** How old one with no `build.json` has to be, by its name, before it's taken for one that stopped. A build takes seconds. */
+export const STOPPED_AFTER_MS = 3_600_000;
+/** Those that go as a build is put in use: every one not in `InUse`, but one that may be under way. Nothing else in `dist/` is ever looked at. */
+export type BuildsToRemove = (
+  folders: readonly BuildFolder[],
+  now: InUse,
+  at: Build["builtAt"],
+) => readonly BuildName[];
+
+/** What dalbo's package says of where it is, by its own folders, git asked nothing. */
+export interface Here {
+  /** The repo's `.git` is a folder. In a worktree it's a file. */
+  readonly mainCheckout: boolean;
+  /** The one in use, read once, its folder there; null for none, or a file that can't be read. */
+  readonly inUse: BuildName | null;
+}
+/**
+ * Which dalbo `pnpm dalbo` and the poll hook run. **A worktree's own source, always,** whatever was built there, so a builder runs what they
+ * wrote. The main checkout's build, by its own folder's path; and with none, its source, `pnpm dalbo` saying so in one line on stderr with the
+ * command that makes one, and the hook nothing.
+ */
+export type WhichDalbo = (
+  here: Here,
+) =>
+  | { readonly run: "source"; readonly wanted: "source" | "build" }
+  | { readonly run: "build"; readonly name: BuildName };
+
+/** The bins chosen so. `commitMsg` and `scrubCheck` aren't: each is run by path, on the source it checks. */
+export const CHOSEN_BINS = ["dalbo", "pollHook"] as const;
+
+const exitSchema = counted("what a trial has to end with", z.number().int().nonnegative());
+/**
+ * What's tried of a build, in order, in a throwaway folder with a `pnpm-workspace.yaml`, a store and an author of its own, whatever the shell
+ * has set: **every bin that's built, and all three stores made and read.** `scrubCheck` with nothing to read gives its usage, 2; one that can't load ends 1.
+ */
+export const TRIED = [
+  { bin: "dalbo", args: ["--version"], stdin: null, ends: 0 },
+  { bin: "dalbo", args: ["help"], stdin: null, ends: 0 },
+  { bin: "dalbo", args: ["init", "--store", "trio"], stdin: null, ends: 0 },
+  { bin: "dalbo", args: ["slices"], stdin: null, ends: 0 },
+  { bin: "pollHook", args: [], stdin: "{}", ends: 0 },
+  { bin: "commitMsg", args: ["<a file with a subject>"], stdin: null, ends: 0 },
+  { bin: "scrubCheck", args: [], stdin: null, ends: 2 },
+] as const;
+export type Tried = typeof TRIED extends readonly (infer Each)[] ? Each : never;
+
+/** Why a build isn't put in use. */
+export type NotUsed =
+  /** In the main checkout alone: its commit isn't on `main`, or something wasn't committed. */
+  | { readonly because: "not-landed"; readonly from: Exclude<Build["from"], "landed"> }
+  /** Outside libraries that dalbo's `dependencies` don't name: whoever installs dalbo wouldn't have them. */
+  | { readonly because: "library-not-named"; readonly libraries: readonly ShownWords[] }
+  /** Ones it names at another version than the package of ours that imports them: what's run wouldn't be what was tested. */
+  | { readonly because: "library-differs"; readonly libraries: readonly ShownWords[] }
+  /** One of `TRIED` ended with something else, or `--version` didn't name this build's commit and content, as where `build.json` is gone. */
+  | {
+      readonly because: "didnt-run";
+      readonly tried: Tried;
+      readonly ended: Inferred<typeof exitSchema> | null;
+      readonly said: ShownWords;
+    };
+
+/** What our own packages name, each with its version, by the package's name. */
+export type Named = ReadonlyMap<ShownWords, ReadonlyMap<ShownWords, ShownWords>>;
+/**
+ * The outside libraries a build asks for that dalbo doesn't name, or names at another version. By the library's own name: the bundler may give
+ * a path within one, `drizzle-orm/…`, and `node:` ones, which are passed over.
+ */
+export type LibrariesWrong = (
+  asked: readonly ShownWords[],
+  dalbos: ShownWords,
+  named: Named,
+) => Extract<NotUsed, { because: "library-not-named" | "library-differs" }> | null;
+
+/**
+ * What came of `pnpm dalbo:build`, or of it with `--back`, which tries the one before in the same way. **Where a build isn't used, the one in
+ * use is tried too,** since an install changes the libraries under every build. Where that one doesn't run either, `in-use.json` is taken
+ * away, and the main checkout runs its source. Ends 0 for `used` alone.
+ */
+export type CameOf =
+  | { readonly is: "used"; readonly build: Build; readonly folder: FilePath }
+  | {
+      readonly is: "not-used";
+      readonly why: NotUsed | { readonly because: "none-before" };
+      /** What everyone runs now. */
+      readonly now: "the one before" | "the source";
+    };
+export type SaidOf = (came: CameOf) => readonly ShownWords[];

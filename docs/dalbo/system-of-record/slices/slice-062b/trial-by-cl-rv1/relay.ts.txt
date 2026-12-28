@@ -1,0 +1,4 @@
+import { startRelay } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d2/packages/store-evolu/src/node/evoluRelay.ts";
+const r = await startRelay(process.argv[2] as never, 0);
+console.log(r.address);
+setTimeout(() => process.exit(0), 100000);

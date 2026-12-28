@@ -365,7 +365,7 @@ def static_afresh(text, codes):
 
 
 parts['35'] = lambda: run('35', 'every static check, afresh',
-                          [f'sh {here}/static-checks.sh --force --on-failure continue --summary normal'], static_afresh)
+                          [f'sh {here}/static-checks.sh --force --summary normal'], static_afresh)
 parts['11'] = parts['9']
 runs = []
 entry = {'machine': machine, 'outcome': 'begun, and not ended', 'parts': runs}

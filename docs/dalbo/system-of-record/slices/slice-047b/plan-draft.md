@@ -4,7 +4,7 @@ Branch `slice-047b-check-stages`. Decided by devalbo.
 
 Affects: `packages/vitest-preset`: `bin/check.ts`, `src/daily/`; the README, `AGENTS.md`'s line on `pnpm check`; the guide's concepts, and `processes/dailies.md`'s part 15 where it reads moon's report
 
-**State: approved** by devalbo, 2026-12-26 (UTC): "yes", after a walk-through, to the plan at blob `3e6d661426a726274520812591b2071121f93e7c` and `stages.contract.ts` at `6d8d698aa9ca6692f69c2027208e77555fcb9349`, `--stop-at-first-failure` included, to start once slice-047a is on `main`. By cl-albo1, up to date with `main` at `597d1daac263b98cb97feb9b2a1b88e1b06eff74`. Its id is `O1jDW_WS`.
+**State: approved** by devalbo, 2026-12-26 (UTC): "yes", after a walk-through, to the plan at blob `3e6d661426a726274520812591b2071121f93e7c` and `stages.contract.ts` at `6d8d698aa9ca6692f69c2027208e77555fcb9349`, `--stop-at-first-failure` included, to start once slice-047a is on `main`. By cl-albo1, held again to `main` on 2026-12-27 (UTC), at `b8271d95e191f672c3b590ad1cb90baa32e93b08`, slices 047a and 047f landed: nothing in it changes, and its contract passes the contract check there. Its id is `O1jDW_WS`.
 
 ## Why this slice
 
@@ -110,4 +110,5 @@ The words are [stages.contract.ts](stages.contract.ts).
 - **2026-12-26 (UTC):** what done means agreed by devalbo. Timed, and designed by cl-albo1.
 - **2026-12-26 (UTC), agreed** by cl-ops1 (748), cl-rp1 (641), cl-vk7 (573) and cl-rv1 (690), at plan blob `653fab48`; what rode is in, and `--stop-at-first-failure` added at devalbo's word.
 - **2026-12-26 (UTC), approved by devalbo:** "yes", after a walk-through.
-- **Next:** started once slice-047a is on `main`, held to it again that day.
+- **2026-12-27 (UTC), held to `main` with slice-047a in it:** moon is a group of its own in `bin/check.ts` now, and a stop reaches all of it, so box 6 is of both stages' groups.
+- **Next:** started, and built.

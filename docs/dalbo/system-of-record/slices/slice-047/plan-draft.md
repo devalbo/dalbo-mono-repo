@@ -18,6 +18,8 @@ A check of dalbo's starts everything at once and stops at the first failure, so 
 - devalbo, 2026-12-23: "in bfg monorepo, we had the concept of being able to run different levels of checks in different areas of code so clankers could run checks ad hoc as they saw fit".
 - devalbo, 2026-12-24: "is it clear that i want to be able to run these smell checks and other types of checks in projects that import dalbo for usage?"
 
+- devalbo, 2026-12-28: "i want the checks all cleaned up and running reliably and well so we can get to thinking about performance improvements, but on well-defined behavior we can trust".
+
 ## Goal
 
 Each check is said once: what it is, when it runs, and what it may let by. A run goes through the quick ones first and tells of every one that's wrong, and no long suite starts on code that's already known to fail.

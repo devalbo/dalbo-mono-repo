@@ -1,0 +1,148 @@
+{
+  "at": "2026-12-28T05:09:59.288Z",
+  "process": 21180,
+  "clanker": "cl-rp1",
+  "command": "slice add",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "ended": true,
+  "troubles": [
+    {
+      "is": "waited-long",
+      "lock": "sqlite",
+      "ms": 2580
+    }
+  ],
+  "tookMs": 3131,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 2580,
+      "seen": [
+        {
+          "beside": "sqlite",
+          "holder": {
+            "process": 21182,
+            "clanker": "cl-ops1",
+            "command": "slice add",
+            "since": "2026-12-28T05:09:56.120Z"
+          },
+          "seenForMs": 249
+        },
+        {
+          "beside": "sqlite",
+          "holder": {
+            "process": 21183,
+            "clanker": "cl-albo1",
+            "command": "slice add",
+            "since": "2026-12-28T05:09:56.641Z"
+          },
+          "seenForMs": 453
+        },
+        {
+          "beside": "sqlite",
+          "holder": {
+            "process": 21178,
+            "clanker": "cl-ops1",
+            "command": "slice add",
+            "since": "2026-12-28T05:09:57.158Z"
+          },
+          "seenForMs": 220
+        },
+        {
+          "beside": "sqlite",
+          "holder": {
+            "process": 21179,
+            "clanker": "cl-albo1",
+            "command": "slice add",
+            "since": "2026-12-28T05:09:57.696Z"
+          },
+          "seenForMs": 228
+        },
+        {
+          "beside": "sqlite",
+          "holder": {
+            "process": 21181,
+            "clanker": "cl-rv1",
+            "command": "slice add",
+            "since": "2026-12-28T05:09:58.214Z"
+          },
+          "seenForMs": 457
+        }
+      ]
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T05:09:58.758Z",
+      "ms": 523,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite addedSince sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStateSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceOwnerSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStartedOnBranch",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite write",
+          "inside": null,
+          "times": 1,
+          "ms": 2,
+          "through": 2
+        }
+      ],
+      "inNoStepMs": 519
+    }
+  ],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    }
+  ],
+  "computer": {
+    "load": 48.28076171875,
+    "cores": 14,
+    "diskWriteMs": 13
+  }
+}

@@ -1,0 +1,102 @@
+# slice-023c1: what knip finds is cleared, and unused code is gone
+
+Branch `slice-023c1-unused-cleared`. Decided by devalbo.
+
+Affects: about 52 files of source in ten packages, and the tests that use what goes; `packages/store-tests`' `package.json`, the lockfile, `rules.ts` in `packages/limits`; `knip.jsonc`; the approved lists, lowered
+
+**State: the second version, for its readers and then devalbo again,** 2026-12-27 (UTC), by cl-albo1, up to date with `main` at `6e0ce49cd105ac777d863c486d7b90b274a9fe69`, from [cl-ops1's reading](../slice-023c1/reviews/design/by-cl-ops1.md). devalbo approved [the first](../slice-023c1/reviews/design/plan-approved-2026-12-24.md) on 2026-12-24, "23c1 plan looks good", when the list was 80 names. It's 177 now, and one of its two boxes can't be met as it was written. slice-023c1.
+
+## Why this slice
+
+slice-023c lists code nobody uses, and clears none of it. Listed each day and left there, it's noise nobody reads.
+
+## Interview
+
+- devalbo, the same day: the two under "Done when".
+- devalbo, 2026-12-27, to cl-ops1, of what's built next: "start 45d, then 23j", then "then 23c1 should go"; and "23c1 - get to cleanin up its plan".
+- devalbo, 2026-12-24, approving slice-023c: "yes for 23c, but there should be a 23c1 to clear up the findings and get rid of unused code in here".
+
+## Goal
+
+knip detects nothing, and no check is impacted.
+
+## Done when
+
+devalbo, 2026-12-24: "acceptance criteria for that would be the check detects nothing and no checks are impacted".
+
+- [ ] **knip detects nothing,** in both its runs. **What's in use and knip can't see is named in `knip.jsonc`, with why, and nothing else is:** the thirteen in Design 1 as slice-023c1 starts. That's changed from "with no exception added", which would have taken the lint's own plugins out.
+- [ ] **No check is impacted:** `pnpm check:all` passes with the same checks in it, `dev-checks.json` as it was; no approved list has a row more or a count raised, and coverage is at 100% still. A test goes only where the code it tested has gone, each named below.
+
+## Design and contracts
+
+### The subslices
+
+One slice, whole: a builder, and one reviewer who isn't the builder, both named at its kickoff.
+
+### The design
+
+1. **What there is,** by `pnpm dead-code` on `main` at `6e0ce49c`: **177 finds. 13 are in use and stay; 164 go, in 52 files.** The builder goes by the list on the day.
+
+   | Package                              | To clear |
+   | ------------------------------------ | -------- |
+   | `dalbo`                              | 49       |
+   | `facts`                              | 32       |
+   | `vitest-preset`                      | 29       |
+   | `lint`                               | 14       |
+   | `brands`                             | 13       |
+   | `limits`                             | 12       |
+   | `shared-dalbo-folder`, `store-evolu` | 5 each   |
+   | `store-json`                         | 4        |
+   | `store-tests`                        | 1        |
+
+   **The 13 in use, all in `packages/lint`:** its plugins, which oxlint loads by their path, and what they load; and two names that the root's `oxlint.config.ts` imports. Tried by cl-albo1: `"src/**/*Plugin.ts!"` among that package's entries, and `bin/boundariesPlugin.ts` beside `smellsPlugin.ts` in `ignoreIssues`, take 11 off the list, with none new and none of the 164 hidden. The two, `AT_NONE_OVERRIDES` and `AT_NONE_PLUGINS`, stayed when the root's config was named as an entry: the builder finds the narrowest line for them, and it hides no other name of `dailyLint.ts`.
+
+2. **A name nothing uses:** the code goes, where nothing else in its file uses it. One only passed on from another file, as `withheldAs` from `recording/scrub.ts`, loses that line alone.
+3. **A name only tests use, one at a time:** the test goes through what the program uses, and the name is no longer exported; or, where the program doesn't need the code at all, it goes with its tests. **One that seems to have to stay is asked of devalbo,** since a line for it would be an exception.
+4. **A type in a contract,** 37 finds in 19 files, is there to be built to. Where the code is built by it, it's used, and it's imported there; where it isn't, it goes.
+5. **The old format's code, `facts/v1/`, 3 names,** is looked at last: a migration may read by it, and then it's in use and knip should see it.
+6. **One library:** `dalbo-brands` goes from `packages/store-tests`, with its place in `PACKAGE_RULES`. The four others the first version had are gone already.
+7. **Plain types:** 10 of the files are on the list, with 44 between them, and each comes down to none. **No row of `code-smells` or `lint-counts` goes up,** and `--today` lowers both in the same commit.
+8. **A commit a package,** so each can be read by itself. **The seven files slice-033c changes too go last,** once it's on `main`: `pagesMade.ts`, `lockTimings.contract.ts` and `lockWords.contract.ts` in `dalbo`, `evoluReader.ts` and `evoluStore.ts`, `pagesShared.ts` and `pagesWritten.ts`. They hold 10 of the finds. So it needn't wait for slice-033c to start.
+9. **slice-045d names three libraries** in dalbo's `package.json` that only its build uses, and puts them in `knip.jsonc` with why. Those are its own.
+
+### What it changes, and what that reaches
+
+- **Changes:** ten packages, a few names in each of about 52 files. **Adds:** two or three lines in `knip.jsonc`.
+- **Reaches:** nothing outside: what goes, nothing uses.
+- **Crosses:** slice-033c, by 8. **Before slice-051,** which rewrites the imports of most of these files and hides nine finds from knip (cl-ops1/865).
+
+## Implementation steps
+
+1. `knip.jsonc`, and the library.
+2. What nothing uses, a package at a time.
+3. What only tests use, a package at a time.
+
+## Validation
+
+`pnpm check` after each package, knip's list read again after each, and `pnpm check:all` once, on its candidate.
+
+## Timings
+
+None expected to change.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-24 (UTC):** asked for by devalbo as they approved slice-023c; drafted by cl-albo1.
+- **2026-12-24 (UTC):** a yes from cl-ops1 (408) and cl-rp1 (499); what rode is in.
+- **2026-12-24 (UTC):** approved by devalbo.
+- **2026-12-27 (UTC):** read against `main` by cl-ops1, at devalbo's word, and sent back; the second version.
+- **Next:** its readers; devalbo's approval again; started after slices 045d and 023j.

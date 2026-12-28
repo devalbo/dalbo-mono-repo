@@ -1,0 +1,15 @@
+# a dalbo killed as it writes: is a -journal left, does it go, and is a copy of the file alone whole?
+set -e
+T=$(mktemp -d $PWD/k.XXXX); E=$T/dalbo-db-evolu; mkdir -p $E
+node store.ts write $E agent-a ws://127.0.0.1:9/ 3000 grow > /dev/null
+for n in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  node store.ts write $E agent-a ws://127.0.0.1:9/ 20000 k$n > $T/out 2>&1 & P=$!
+  sleep 1.$n; kill -9 $P; wait $P 2>/dev/null || true
+  if ls $E/*-journal >/dev/null 2>&1; then echo "killed $n times: left"; ls -l $E | grep journal | awk '{print $5,$9}' | sed 's/-[A-Za-z0-9_-]*\.db/-….db/'; break; fi
+done
+ls $E/*-journal >/dev/null 2>&1 || { echo "no journal was left in 12"; exit 0; }
+sleep 2; ls $E/*-journal >/dev/null 2>&1 && echo "still there 2 s later, with nothing running"
+mkdir $T/alone $T/both; cp -R $E $T/alone/dalbo-db-evolu; cp -R $E $T/both/dalbo-db-evolu; rm $T/alone/dalbo-db-evolu/*-journal
+echo "the file without it:"; node store.ts count $T/alone/dalbo-db-evolu agent-a 2>&1 | cut -c1-170
+echo "the two together:"; node store.ts count $T/both/dalbo-db-evolu agent-a 2>&1 | cut -c1-170
+ls $T/both/dalbo-db-evolu/*-journal >/dev/null 2>&1 && echo "after a read, the journal is still there" || echo "after a read, the journal is gone"

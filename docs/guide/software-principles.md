@@ -71,7 +71,10 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
 9. **Assume it's broken until verified.** Automated tests are needed, not enough: what's done is checked against its
    acceptance criteria. _Here:_ the verifier writes its half apart from the builder's and plants faults; the
    reviewers explore by hand. **A new check is switched off once by its builder, and something has to fail,** or it could stop looking
-   and nobody would know (devalbo, 2026-12-23: "yes, this is generally good design/testing anyway").
+   and nobody would know (devalbo, 2026-12-23: "yes, this is generally good design/testing anyway"). **What's found while a slice is
+   tested is mended in that slice, whoever's work it came from** (devalbo, 2026-12-28: "if there are gaps detected while
+   testing a slice, they should be cleaned up even if they aren't directly attributed to work from this slice"). Moved to
+   another slice it's a leftover, and a smell; only devalbo lets one be left.
 10. **The safe path is the default path.** The checked thing is what runs by default; opting out for speed is said.
     _Here:_ `pnpm check` is every check, and a land runs it whole.
 11. **Portability over convenience.** The core never branches on its platform; differences live in adapters.
@@ -133,7 +136,8 @@ costs little when it's wrong; one that can't is asked first.
 - **<a id="seams"></a>The seams:** each port injected, the functions that take it, what it's asked and its fake (7,
   11). They're chosen at design by the planner, builder and verifier together, a design and testability decision
   (8), so the system stays composable and every seam is a two-way door: code can move across it, or parts be
-  re-organized, without the contract changing. The verifier's seam checks are written from them, in `tests/seams/`.
+  re-organized, without the contract changing. The verifier's seam checks are written from them, in `tests/integration/pairs/`,
+  each naming its pair.
 - **Where, how and when data persists, decided at design** (devalbo, 2026-12-21: "as a general rule, where/how/when data persists (if there aren't established patterns already) are some of the most important decisions to handle in DESIGN PHASE... once patterns are there, builder should leverage those, but shouldn't be pioneering new methods without design feedback"): the store's shapes are the system's
   most lasting choice, a one-way door where the code around them is two-way (6, 7); a design names each new thing kept
   and the pattern it follows, and the builder follows the patterns there, asking before a new one.

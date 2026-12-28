@@ -1,0 +1,186 @@
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import {
+  agentNameSchema,
+  becauseFreeTextSchema,
+  commandFreeTextSchema,
+  rowIdSchema,
+  runIdSchema,
+  sliceIdSchema,
+  timestampSchema,
+} from "#src/kinds/brands.ts";
+import { rowKindSchema } from "#src/kinds/lists.ts";
+import { bothOrNeither, setWhen } from "#src/kinds/rules.ts";
+import { repoIdSchema } from "#src/stores/storeWhere.ts";
+
+/**
+ * slice-067: one migration adds the rows for check runs, a slice's parents, paused slices, who does what on a slice, and queues (devalbo, 2026-12-28: "anything that requires migrations, i'd rather
+ * hold those off and group them up"). By cl-albo1, 2026-12-28. In `packages/facts/src/kinds/`, each kind on the page it belongs to.
+ *
+ * **Twelve new kinds, and no field added to one there is.** A row's id is made from all of it, so a field more on `runStarted` would give each run kept already a new id, and leave what names it
+ * naming nothing. Every kind has its author, as all do. `RowKind` takes these twelve as well.
+ */
+
+/** A word of a list a workspace keeps, never one the store knows: a word added or renamed is no migration. */
+const WORD = z
+  .string()
+  .max(250)
+  .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u);
+const IN_A_REPO = { repoId: repoIdSchema, atTime: timestampSchema };
+const OF_A_SLICE = { ...IN_A_REPO, sliceId: sliceIdSchema };
+
+// ---- A slice's parents
+
+/**
+ * A slice's parents now: the one it was added with (`sliceAdded`), and each added, less each removed; of two rows about the same parent, the later wins. Adding one that would make a slice its own
+ * ancestor is the command's to refuse, slice-058's.
+ */
+export const sliceParentAddedSchema = z.strictObject({
+  ...OF_A_SLICE,
+  parentSliceId: sliceIdSchema,
+  parentBecause: becauseFreeTextSchema,
+});
+export const sliceParentRemovedSchema = z.strictObject({
+  ...OF_A_SLICE,
+  parentSliceId: sliceIdSchema,
+  parentBecause: becauseFreeTextSchema,
+});
+
+// ---- A slice paused
+
+export const pauseIdSchema = defaultBranded("PauseId", rowIdSchema).schema();
+/**
+ * A mark beside a slice's state, which stays what it was. What it waits for is a row, as another slice's `sliceAdded`, or only the words. **One that waits for a slice is over once that has landed,**
+ * worked out as it's looked at, with no row.
+ */
+export const slicePausedSchema = z
+  .strictObject({
+    ...OF_A_SLICE,
+    pausedBecause: becauseFreeTextSchema,
+    waitsForKind: rowKindSchema.nullable(),
+    waitsForId: rowIdSchema.nullable(),
+  })
+  .refine((row) => bothOrNeither(row.waitsForKind, row.waitsForId), {
+    error: "a pause waits for a row by its kind and its id, or for none",
+  });
+export const sliceResumedSchema = z.strictObject({
+  ...IN_A_REPO,
+  pauseId: pauseIdSchema,
+  resumedBecause: becauseFreeTextSchema.nullable(),
+});
+
+// ---- Who does what on a slice
+
+/** `designs`, `builds`, `checks` or `reviews`, where a workspace says none of its own (devalbo, 2026-12-28). Checked against its list as it's written, and never as it's read. */
+export const sliceRoleSchema = defaultBranded("SliceRole", WORD).schema();
+/** Several may have one role, and one may have several. Of two rows about the same slice, role and agent, the later wins. The slice's owner is as it is. */
+export const sliceRoleGivenSchema = z.strictObject({
+  ...OF_A_SLICE,
+  sliceRole: sliceRoleSchema,
+  roleAgent: agentNameSchema,
+});
+export const sliceRoleTakenSchema = z.strictObject({
+  ...OF_A_SLICE,
+  sliceRole: sliceRoleSchema,
+  roleAgent: agentNameSchema,
+});
+
+// ---- A queue's order
+
+/** `design`, `build`, or `agent`, one agent's own. A word, so that another queue is no migration. */
+export const queueNameSchema = defaultBranded("QueueName", WORD).schema();
+const OF_A_QUEUE = {
+  ...IN_A_REPO,
+  queueName: queueNameSchema,
+  queueAgent: agentNameSchema.nullable(),
+};
+interface OfAQueue {
+  readonly queueName: Inferred<typeof queueNameSchema>;
+  readonly queueAgent: Inferred<typeof agentNameSchema> | null;
+}
+const agentsOwn = (row: OfAQueue) => setWhen(row.queueAgent, row.queueName === "agent");
+const AGENTS_OWN = { error: "a queue names its agent when, and only when, it's an agent's own" };
+
+/** What's in a queue is worked out; its order is too, but for these. `after` is null for the top. The latest about a thing wins; one that's to come after something no longer there is where it would have been. */
+export const queuePlaceMovedSchema = z
+  .strictObject({
+    ...OF_A_QUEUE,
+    movedKind: rowKindSchema,
+    movedId: rowIdSchema,
+    afterKind: rowKindSchema.nullable(),
+    afterId: rowIdSchema.nullable(),
+  })
+  .refine(agentsOwn, AGENTS_OWN)
+  .refine((row) => bothOrNeither(row.afterKind, row.afterId), {
+    error: "a place is after a row by its kind and its id, or at the top",
+  });
+export const queuePieceFreeTextSchema = defaultBranded(
+  "QueuePieceFreeText",
+  z.string().min(1).max(4000),
+).schema();
+/** Work that's no slice and no message. It goes to the end. */
+export const queuePieceAddedSchema = z
+  .strictObject({ ...OF_A_QUEUE, pieceText: queuePieceFreeTextSchema })
+  .refine(agentsOwn, AGENTS_OWN);
+export const queuePieceIdSchema = defaultBranded("QueuePieceId", rowIdSchema).schema();
+export const queuePieceDoneSchema = z.strictObject({ ...IN_A_REPO, pieceId: queuePieceIdSchema });
+
+// ---- A run of the checks, beside its `runStarted` and `runEnded`
+
+export const checkWordSchema = defaultBranded("CheckWord", WORD).schema();
+/** The words started, as a JSON list, so each is had again just as it was. */
+export const startedWordsSchema = defaultBranded("StartedWords", commandFreeTextSchema).schema();
+/** A row holds whole numbers alone: a load of 9.41 is 941. */
+export const loadHundredthsSchema = defaultBranded("LoadHundredths", z.int().min(0)).schema();
+export const coreCountSchema = defaultBranded("CoreCount", z.int().min(1)).schema();
+export const checkExitCodeSchema = defaultBranded("CheckExitCode", z.int().min(0)).schema();
+
+/** What slice-003a4's log says as a run began, that `runStarted` has no place for. `cacheUsed` null: the program ended without a word, so what it left out isn't known. */
+export const checkRunStartedSchema = z.strictObject({
+  atTime: timestampSchema,
+  runId: runIdSchema,
+  checkedBefore: checkWordSchema.nullable(),
+  cacheUsed: checkWordSchema.nullable(),
+  filesUncommitted: z.boolean(),
+  runFor: becauseFreeTextSchema.nullable(),
+  startedWords: startedWordsSchema,
+  typedInFolder: commandFreeTextSchema,
+  loadAtStart: loadHundredthsSchema.nullable(),
+  coreCount: coreCountSchema.nullable(),
+});
+/** A check that was left out of a run, or that failed in it, one a row, since a row holds no list. One left out makes the run partial, and never its commit's pass. */
+export const checkInRunSchema = z.strictObject({
+  atTime: timestampSchema,
+  runId: runIdSchema,
+  checkNamed: checkWordSchema,
+  checkWas: z.enum(["left-out", "failed"]),
+});
+/** How it ended, by what was told and the exit together. `disagrees` is a failure, and says how the two differ. The exit code is null where a signal ended it. */
+export const checkRunEndedSchema = z
+  .strictObject({
+    atTime: timestampSchema,
+    runId: runIdSchema,
+    checkRunWas: z.enum(["passed", "failed", "disagrees"]),
+    disagreesBecause: becauseFreeTextSchema.nullable(),
+    checkExitCode: checkExitCodeSchema.nullable(),
+    treeMoved: z.boolean(),
+  })
+  .refine((row) => setWhen(row.disagreesBecause, row.checkRunWas === "disagrees"), {
+    error: "a run says how the two differ when, and only when, they do",
+  });
+
+/** The twelve, by name: what `KINDS` takes. */
+export const GROUPED_KINDS = {
+  sliceParentAdded: sliceParentAddedSchema,
+  sliceParentRemoved: sliceParentRemovedSchema,
+  slicePaused: slicePausedSchema,
+  sliceResumed: sliceResumedSchema,
+  sliceRoleGiven: sliceRoleGivenSchema,
+  sliceRoleTaken: sliceRoleTakenSchema,
+  queuePlaceMoved: queuePlaceMovedSchema,
+  queuePieceAdded: queuePieceAddedSchema,
+  queuePieceDone: queuePieceDoneSchema,
+  checkRunStarted: checkRunStartedSchema,
+  checkInRun: checkInRunSchema,
+  checkRunEnded: checkRunEndedSchema,
+} as const;

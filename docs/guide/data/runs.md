@@ -51,7 +51,7 @@ dashboard at some point, i want to be able to show where progress is without hav
 - **A run names the exact list it started with,** by blob, so an old run still reads rightly after the list changes.
 - **Where it's at is then a small read:** the stages expected, against the last `runStageReached` of each. Expected and not reached is to come; started and not
   passed is the one that's active. The report isn't opened.
-- **A `check` run's stages are its checks,** from `dalbo/checks.json`, in its order (slice-003a4, cl-rp1's review, msg 44).
+- **A `check` run's stages are the two its program tells of,** `static` and `tests`, and each check's result is a line of its own (slice-003a4, in place of `dalbo/checks.json`).
 - **A `command-block` run's stages are its lines,** `line-1` on, needing no list: the one kind whose stages are numbered, not the repo's (slice-013a; cl-rp1's review, msg 41).
   A `StageName` of `line-<n>` is taken on any run, since `runStageReached` holds the run's id and not its kind; only a `command-block` is written with one, which is its writer's to hold, not the schema's
   (cl-albo1, 2026-12-13, settling cl-rv1's msg 56).

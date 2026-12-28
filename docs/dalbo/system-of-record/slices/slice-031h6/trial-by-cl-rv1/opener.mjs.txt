@@ -1,0 +1,10 @@
+// As a suite does before it holds its file: opens the record to change and to read, reads its format; then waits to be told.
+import { DatabaseSync } from "node:sqlite"; import { createInterface } from "node:readline";
+const f = process.argv[2]; const c = new DatabaseSync(f, { timeout: 0 }); const r = new DatabaseSync(f, { timeout: 5000, readOnly: true });
+console.log("open", JSON.stringify(r.prepare("select format from record_format").all()));
+for await (const line of createInterface({ input: process.stdin })) {
+  try {
+    if (line === "take") { c.exec("begin immediate"); c.exec(`insert into workers values (1,'opener')`); c.exec("commit"); }
+    console.log(line, JSON.stringify(r.prepare("select worker,suite from workers").all()));
+  } catch (e) { console.log(line, "threw", e.errcode, e.message); }
+}

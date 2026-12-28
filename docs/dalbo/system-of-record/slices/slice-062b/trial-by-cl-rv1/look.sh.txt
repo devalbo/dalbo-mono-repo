@@ -1,0 +1,4 @@
+# one copy: b's database opened by Evolu and counted, and the relay's by SQLite
+c=$1; b=$(node store.ts count $c/dalbo-db-evolu agent-b 2>&1 | grep -E "rows|FAILED" | cut -c1-170)
+r=$(node -e 'const {DatabaseSync}=require("node:sqlite");try{const d=new DatabaseSync(process.argv[1]);console.log(Object.values(d.prepare("pragma integrity_check").get())[0].slice(0,70).replaceAll("\n"," "))}catch(e){console.log("FAILED",e.message)}' $c/dalbo-db-relay/dalbo-db-relay.db 2>/dev/null)
+echo "$(basename $c): b $b | relay $r"

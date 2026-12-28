@@ -74,7 +74,7 @@ going to be a thing").
 
    ```sh
    cd <main checkout>
-   pnpm dalbo records checkpoint --subject "records: <one line>" --author devalbo docs/guide/commands.md
+   pnpm dalbo records checkpoint --subject "records: <one line>" --author <you> --asked-by devalbo --because "devalbo: <their go>" docs/guide/commands.md
    ```
 
    **Until then, `pages render --check` holds the store's lock for about a minute** (57.4 s, 2026-12-22, and longer as pages are added; backlog item 203), and any other write meanwhile
@@ -83,7 +83,7 @@ going to be a thing").
 
    ```sh
    cd <main checkout>
-   pnpm dalbo pages render --check --author devalbo
+   pnpm dalbo pages render --check --author <you>
    ```
 
    **The JSON store is on `records`** (the shared store's since 2026-12-15, after slice-012a's gate; cl-ops1 msg 143): `store/`

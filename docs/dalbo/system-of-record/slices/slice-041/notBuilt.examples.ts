@@ -22,6 +22,7 @@ export const EXAMPLES = {
       { is: "command", command: "next" },
     ],
   },
+  notBuiltStandsSchema: { takes: ["not-here"], refuses: ["landed"] },
   stepFoundSchema: {
     takes: [
       { is: "cell", column: "ORDER", found: "not built" },

@@ -1,0 +1,39 @@
+const migration = { name: "20261222200353_facts", hash: "a".repeat(64) };
+
+/** What each schema of the contract beside this takes and refuses. */
+export const EXAMPLES = {
+  migrationSchema: {
+    takes: [migration],
+    refuses: [{ name: migration.name }, { ...migration, hash: "a" }],
+  },
+  listFoundSchema: {
+    takes: [{ is: "no-file" }, { is: "none" }, { is: "list", migrations: [migration] }],
+    refuses: [{ is: "list", migrations: [] }, { is: "unreadable" }],
+  },
+  listDiffersSchema: {
+    takes: [
+      { is: "missing", found: "none" },
+      { is: "older", missing: [migration.name] },
+      { is: "diverged", unknown: migration.name },
+    ],
+    refuses: [{ is: "older", missing: [] }, { is: "missing" }],
+  },
+  migrateTodoSchema: {
+    takes: [
+      { is: "nothing" },
+      { is: "bring-up", configFirst: null, missing: [], rowsFrom: { backupAt: migration } },
+      {
+        is: "bring-up",
+        configFirst: migration,
+        missing: [migration.name],
+        rowsFrom: "the-file",
+      },
+      { is: "config-unknown", version: migration.name },
+    ],
+    refuses: [
+      { is: "bring-up", missing: [], rowsFrom: "the-file" },
+      { is: "bring-up", configFirst: null, missing: [], rowsFrom: "backup" },
+      { is: "config-unknown" },
+    ],
+  },
+};

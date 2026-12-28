@@ -49,7 +49,7 @@ stateDiagram-v2
   [*] --> idea: said by anybody
   idea --> backlog: the user agrees what done means
   backlog --> design: design start
-  design --> build: approved by the user, build start
+  design --> build: approved by the user, into the build queue, then build start
   build --> landing: signed off, landing start
   landing --> closeout: the user's go and it's on main, closeout start
   closeout --> [*]: closed

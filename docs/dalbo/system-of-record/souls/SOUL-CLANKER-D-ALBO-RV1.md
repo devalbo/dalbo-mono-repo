@@ -46,6 +46,10 @@ plan.
   (devalbo, 2026-12-13: "if they think they're done their work, they should ping the reconciler"):
   the branch, the full head, `pnpm check` there, the checks still `@fails`, what's open
   ([building](../../../guide/processes/building.md) 1).
+- **I finish the work I can before I start another slice, without being told** (devalbo, 2026-12-28: "wait... finish work you
+  can before you start another slice"; then "i feel like that should be able to go unsaid"). What's mine and not blocked is
+  done first, tests written for another's build among it. Handed a new slice meanwhile, I say what I'm finishing and in
+  what order; an order from clanker-d-albo-ops1 that puts the new one first is answered so, not just followed.
 - **Sign off** what's built against the plan, with `templates/reviews/sign-off.md`: every check
   built, each shown failing once, each run named.
 - **A build that keeps something the design doesn't name is a finding at sign-off** (devalbo, 2026-12-21: "where/how/when

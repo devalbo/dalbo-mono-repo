@@ -1,0 +1,16 @@
+// The record emptied by sqlite_schema, with a process that has opened it and holds no file; for each kind of broken file.
+import { DatabaseSync } from "node:sqlite"; import { spawn } from "node:child_process"; import fs from "node:fs"; import { createInterface } from "node:readline"; import { join } from "node:path";
+const S = import.meta.dirname; const MAKE = "create table record_format(format,oldestAllowed); create table workers(worker integer primary key,suite text) strict; create table suites(id text primary key, pad text) strict; insert into record_format values(1,1);";
+const make = (f, rows) => { const d = new DatabaseSync(f); d.exec("pragma journal_mode=wal"); d.exec(MAKE); const p = d.prepare("insert into suites values(?,?)"); for (let i = 0; i < rows; i++) p.run(`s${i}`, "x".repeat(900)); d.exec("pragma wal_checkpoint(truncate)"); d.close(); };
+const tear = (f, a, b = 1e9) => { const fd = fs.openSync(f, "r+"); const n = Math.min(b, fs.fstatSync(fd).size / 4096); for (let p = a; p < n; p++) fs.writeSync(fd, Buffer.alloc(4096, 0xab), 0, 4096, p * 4096); fs.closeSync(fd); };
+const trial = async (name, spoil, withOpener) => {
+  const f = join(fs.mkdtempSync(join(S, "s-")), "shared.sqlite"); make(f, 60); spoil(f); const out = [name]; let ask = async () => "-", child;
+  if (withOpener) { child = spawn(process.execPath, [join(S, "opener.mjs"), f], { stdio: ["pipe", "pipe", "ignore"] }); const l = createInterface({ input: child.stdout })[Symbol.asyncIterator](); ask = async (w) => { if (w) child.stdin.write(w + "\n"); return (await l.next()).value ?? "ended"; }; out.push(await ask()); }
+  const r = new DatabaseSync(f, { timeout: 0, defensive: false });
+  try { r.exec("begin immediate; pragma writable_schema=on; delete from sqlite_schema"); r.exec("pragma writable_schema=reset"); r.exec(MAKE); r.exec("commit"); r.exec("vacuum"); out.push("made"); } catch (e) { out.push(`made threw ${e.errcode} ${e.message}`); try { r.exec("rollback"); } catch {} }
+  if (withOpener) out.push(await ask("take"));
+  try { const n = new DatabaseSync(f, { timeout: 0 }); out.push("sees " + JSON.stringify(n.prepare("select * from workers").all()) + " " + n.prepare("pragma integrity_check").get().integrity_check); } catch (e) { out.push(`new threw ${e.message}`); }
+  child?.stdin.end(); console.log(out.join(" | "));
+};
+for (const o of [true, false]) { await trial("rows torn", (f) => tear(f, 6), o); await trial("second page on", (f) => tear(f, 1), o); }
+await trial("nothing wrong", () => {}, true); await trial("not SQLite", (f) => fs.writeFileSync(f, "words ".repeat(3000)), false); await trial("no bytes", (f) => fs.truncateSync(f, 0), false);

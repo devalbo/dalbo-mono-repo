@@ -1,0 +1,124 @@
+# slice-062: a good store is never called broken because it was being written
+
+Branch `slice-062-good-store`. Decided by devalbo.
+
+Affects: `packages/store-sqlite`: its open, its reads and its writes; `packages/dalbo`: the look, the judging, the stores' opening order, `facts migrate`, `init`; `packages/facts`: a migration's name and hash
+
+**State: the fourth version, with its contract, for its readers,** 2026-12-28 (UTC), by cl-albo1, read against `main` at `45c323c3`. All four agreed the third's shape, and their finds are in. slice-062, `aPOVht5b`. Ahead of slice-061. Its branch is cut when its build starts.
+
+## Why this slice
+
+A command that reads the store's version as another writes the file can be told `isn't a SQLite database`, and to `mv` the store aside (item 305), or be given a list that's short and believe it (cl-rv1/817#1; cl-vk7 has it on `main` 5 times of 5). It's been on `main` since 2026-12-22, and failed slice-055d's candidate.
+
+## Interview
+
+- devalbo, 2026-12-28: "do we know why it's possible for that error to occur?"; of the mend of it, "i guess i'm wondering why we need to be reading version at all"; and to this, "i think so".
+- **Why it occurs.** The look at the version may change nothing in the folder, so it doesn't open the file as SQLite does by default. It promises SQLite that nobody will write it, and another dalbo does.
+- **Why the version is wanted:** many dalbos, of many versions, share one store. One that doesn't know the store's version has to stop before it writes.
+- **Why it was read from the file:** where SQLite's list and the config disagree, the list is right (slice-003a2c, Design 1). But the config has SQLite's version as well, written last and whole, and it's all that Evolu's and the JSON store's have.
+- **Tried by cl-albo1,** 40 s on a throwaway file, one process writing, checkpointing, closing and opening without pause, 30,720 writes. `ordinary-read/`, beside this.
+
+  | The list read           | Reads   | Right   | Short | Error 11 |
+  | ----------------------- | ------- | ------- | ----- | -------- |
+  | the ordinary way        | 219,043 | 219,043 | 0     | 0        |
+  | `immutable=1`, no stamp | 289,377 | 287,503 | 348   | 1,526    |
+
+## Goal
+
+dalbo says a store is broken only when it is, since it never reads one without SQLite's locks.
+
+## Done when
+
+- [ ] **A good store is never called broken because it was being written,** and its list is never short.
+- [ ] **One that's really broken is told,** by the first command that opens it.
+- [ ] **A dalbo older or newer than the store is refused before it writes to any of its stores,** at the first write and at each one after.
+- [ ] **Nothing opens SQLite's file by `immutable=1`, `readonly_shm` or a copy to learn its version,** and the code that did is gone.
+
+## Design and contracts
+
+### The subslices
+
+This is one. A builder, another for its tests, and a reviewer.
+
+### The design
+
+1. **Before a store is opened, its version is the config's, for all three alike.** The look reads `dalbo-store.json` and whether each store's files are there. It opens no store, so a refusal leaves the folder as it was.
+2. **SQLite's own list is held to this dalbo's wherever its file is used,** by the store's package itself, so no caller can forget. The same: on. Otherwise it's refused, nothing read or written, in the words of the table.
+   - **As it's opened,** on the connection just opened, by a way that makes no file where there's none.
+   - **In each write, just after `BEGIN IMMEDIATE`,** and so under the lock that a migration needs. This mends a fault of today's: with `DALBO_STORE=sqlite` nothing looks again before a write (cl-rv1/826#1).
+   - **In each read, in the read's own transaction,** so the list and the rows are of one moment (cl-ops1/1038).
+3. **SQLite is opened before the other stores.** Opening the JSON store replays a stopped write's journal, and Evolu's first read brings its tables up, so a dalbo that's refused would have written already (cl-rp1/778#5).
+4. **`stillCurrent`, asked under the folder's lock before a journal is replayed, asks the config and then the open connection's list** (cl-rv1/826#1, cl-rp1/778#6). `facts migrate` needs that lock too, so nothing moves on after.
+
+   | The file's list           | How it comes about                         | Refused as                                                                                                                                                           |
+   | ------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | shorter than this dalbo's | an old file put back, its config not       | `STORE_OLDER`: `facts migrate`, and then, over several stores, `STORE_PARITY` and `facts copy`                                                                       |
+   | longer, or another's      | a newer dalbo brought it up since the look | `STORE_DIVERGED`, no longer saying to move the store aside                                                                                                           |
+   | none of dalbo's at all    | an empty file, or somebody else's          | `STORE_MISSING`, by `facts migrate` too, or it'd make an empty store and hide that the facts are gone                                                                |
+   | no file                   | taken away since the look                  | `STORE_MISSING`                                                                                                                                                      |
+   | can't be read             | a broken file, or not SQLite's             | `STORE_UNREADABLE`: SQLite's words; move the file, its `-wal` and its `-shm` together; then fill it from the others, or, where it's the one store, the newest backup |
+
+   A file that can't be opened or written for its permissions stays `STORE_WRITE_FAILED`.
+
+5. **`facts migrate` and `init` ask the file, not the config,** by an ordinary connection. They're what puts the two right. `facts migrate` holds the folder's lock; `init`'s first look is before it has it, and its second under it.
+   - **An old file put back:** the config says current, and `facts migrate` brings the file up all the same.
+   - **No config, and a file:** `init` judges it, as now.
+6. **A file that's past its config was left by a stopped `facts migrate`, and its old rows may be gone from it.** SQLite's migrations are kept before the old rows are written again, and one of them drops a table (cl-vk7/697#1). Today that's found current, and nobody's told. So the config isn't written till the rewrite is known to be done:
+   - **The old rows are taken from the backup that run made,** rewritten, and what the file lacks is written. A rewritten row's id is its content, so where it was done already there's nothing to write. Then the config.
+   - **Where the file is still behind this dalbo as well,** the migrations it lacks are added first, and the old rows are from that backup all the same.
+   - **Which backup: the newest whole one whose own SQLite file has the config's version.** The config copied beside it can't say, since a second run's backup has the old config and the new file.
+   - **With no such backup it's refused,** `MIGRATE_FAILED`, no config written: over several stores, move the SQLite file aside, and `facts copy` fills it once the others are brought up; where it's the one store, it says that rows may be missing and which migrations were added.
+   - **Not one transaction for the two,** which would leave no such moment: Drizzle's `migrate` begins its own. And not a copy put in the file's place: a dalbo that has the old file open would go on writing to it.
+7. **`facts import` asks only whether anything's there.** So does the message boxes' read, which wants the config alone and takes `configOf`.
+8. **Taken out:** `tryList`, `listOfCopy`, the stamps, the momentary errors' tries, and their tests. Waiting for SQLite's lock is as any open's.
+9. **Left as it is, and said:** a file put in the place of one that's open, of the same version or another, isn't seen by the connection that has the old one. Moving a store's files while a dalbo runs isn't safe today either.
+10. **The contract:** [sqliteList.contract.ts](sqliteList.contract.ts).
+
+### What it changes, and what that reaches
+
+- **Adds:** a query of eight rows at each open, read and write of SQLite's store. **Reworks:** the look, `judge`, the open, `facts migrate`, `init`. **Takes out:** most of `migrations.ts`, and an open of the file before each command.
+- **Crosses:** slice-033d1, whose holder is told for the look's wait, which goes. slice-060, whose reads for no one say what an open does: this one's query is in it. slice-063's list is shorter by what goes.
+- **A case that changes:** a file past its config counts as current today, and is older till `facts migrate` is run. A scenario of slice-003a2c may hold it.
+- **The guide's pages, and their words:** `commands.md`, "What every command that opens the stores may be refused": "A store's version is its config's before it's opened, and SQLite's own list is asked as it's opened, and at each read and write: a dalbo that doesn't know it is refused before it writes to any store." And `STORE_UNREADABLE`, `STORE_MISSING` and `STORE_OLDER`, as Design 4 has them. `stores.md`, the same sentence.
+
+## Implementation steps
+
+1. The test, failing.
+2. The mend.
+
+## Validation
+
+- **Each row of the table,** by a real file, on SQLite alone, the pair and the trio: refused, and every store as it was, a journal left in the JSON store among them.
+- **An older dalbo that has the store open,** a newer one's `facts migrate` stopped before the config, then the older one's read and its write: both refused, no store written.
+- **A `facts migrate` stopped at each point,** then run again: after the backup; after the migrations, with an older dalbo's `slikAnswers` in the store, which is there afterwards as a `slikRelatesTo`; after the rewrite; twice over; by one dalbo, then finished by a newer one with a migration more; and with the backup gone.
+- **An old file put back,** to the end: `facts migrate`, `STORE_PARITY`, `facts copy`, and every row there.
+- **A write begins only on a list that's held:** the check taken out of `transacted`, and out of a read, each fails a test.
+- **A process that writes, checkpoints, closes and opens without pause, and commands beside it:** none refused, for as many reads as gave one before (cl-ops1's trial).
+- **cl-vk7's `mid-read-by-cl-vk7.ts`:** has nothing left to catch, and is run once to show it.
+- **Refused by the config, the folder is byte for byte as it was.**
+- `pnpm check`.
+
+## Timings
+
+One open of the file fewer a command, and a small query more at each read and write. Said at the hand-off, by `DALBO_TIMINGS`, before and after.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-24:** seen by cl-rv1 (624), item 305. **2026-12-28:** its cause found and made to happen by cl-ops1 (1017); added by devalbo.
+- **2026-12-28, the second version:** the stamp before the choice (cl-rv1), whether they moved in the whole wait (cl-ops1), and cl-vk7's way to make each happen. The first is `reviews/design/plan-first-50bea199.md`.
+- **2026-12-28, the third version:** devalbo asked why the version is read at all, so the way of reading goes, in place of its mend. The second is `reviews/design/plan-second-04ddc609.md`.
+- **2026-12-28, the fourth version:** the list held at each read and write, SQLite opened first, and a stopped `facts migrate` finished from its backup. The third is `reviews/design/plan-third-33c76adf.md`.
+- **Next:** its readers, on Designs 2 to 6 and the contract; devalbo's approval.

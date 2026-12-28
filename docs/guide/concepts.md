@@ -772,7 +772,9 @@ stateDiagram-v2
 Any state but a landing moves to `dropped` by `slice set`, by any peer. **Built now** instead:
 six states (`planned`, `backlog`, `building`, `landed-on-parent`, `landed-on-main`, `dropped`),
 moved by `slice set` alone, as [the slice lifecycle](../dalbo/slice-lifecycle.md) draws them; the
-default workflow replaces them in slice-002c. **How a slice goes by hand now, in five stages, from the idea and what done means for it, each with an owner of its own,** is
+default workflow replaces them in slice-002c. **Where a slice has got to** is worked out from its state and from git, in one
+place (slice-059): being built, merged and still open, landed on another slice's branch or on `main`. A command asks that, and
+never compares a state by itself. **How a slice goes by hand now, in five stages, from the idea and what done means for it, each with an owner of its own,** is
 [drawn in the processes](processes/README.md#a-slices-stages); whether the default workflow takes that shape is backlog item 303's.
 
 ### Finding
@@ -780,17 +782,22 @@ default workflow replaces them in slice-002c. **How a slice goes by hand now, in
 Something somebody noticed while looking at work, that the work's side has to answer (devalbo, 2026-12-13: "do we have the
 concept of findings? are they related to decisions?"). It's **about a piece of work under way**, and is linked
 to it (devalbo: "because it's impacting a work in progress"): a plan's text, work done or accepted, a merge asked for, a
-candidate, or the slice itself. It says what's seen, and whether it **holds** the landing or
-**rides** ([P42](practices.md)). It's raised by a reviewer of a design, a plan or a merge, by the verifier at the sign-off, by the
+candidate, or the slice itself. It says what's seen, and it's mended before
+the land; it's a [leftover](#leftover) only by devalbo's word ([P42](practices.md)). It's raised by a reviewer of a design, a plan or a merge, by the verifier at the sign-off, by the
 reconciler, or by the daily.
 
-**A finding asks; a decision answers.** Every finding is settled: fixed, left to ride, moved to
-another slice, the duplicate of another, or dropped, with why. Choosing which
+**A finding asks; a decision answers.** Every finding is settled: fixed, or, by devalbo's word, a leftover, which is a smell; the duplicate of another, or dropped, with why. Choosing which
 is a [decision](#decision), made by whoever the finding goes up to, and recorded where the finding is settled, not on its own.
 Most decisions have no finding behind them: they answer a question asked in planning.
 
-Near it, and not it: a [smell](#smell-and-its-types) is friction to come, with nobody owing an answer; a nit is a finding entered as one, small, fixed in the rework, its next touch, unless the user lets it ride (P29); a hole in the tests is a finding about what isn't there. **By hand,** in each review's file; **designed:** a highlight with a label, and how it was settled
+Near it, and not it: a [smell](#smell-and-its-types) is friction to come, with nobody owing an answer; a nit is a finding entered as one, small, fixed in the rework, its next touch, unless the user lets it be a leftover (P29); a hole in the tests is a finding about what isn't there. **By hand,** in each review's file; **designed:** a highlight with a label, and how it was settled
 ([what's said about a row](data/said-about-rows.md), slice-003a2a).
+
+### Leftover
+
+A [finding](#finding) that its slice landed without mending (devalbo, 2026-12-28: "i like the term "leftovers", though not that they happen - we should try to use that consistently"). **There are none by default:** only devalbo lets one be, their words beside it
+([merging](processes/merging.md), "No leftovers by default"). It's one wherever it goes next, to the backlog or to another slice, and each is a [smell](#smell-and-its-types), counted in the daily. Its
+slice's `closeout.md` lists it under `## Leftovers`, with where it went. Until 2026-12-28 it was said to ride, and was called a rider, or what rode; older pages keep those words.
 
 ### Decision
 
@@ -811,16 +818,20 @@ in the run's report. **Designed:** [the data](data/runs.md), slice-003a2a.
 
 dalbo made into one folder that runs from anywhere, by `pnpm dalbo:build`. It says when it was built, from which commit, whether that had landed, and a hash of what's in it, which is the same for the same source. On a store others share, only a build of what landed may be used. **Built:** slice-045b.
 
+**In this repo, for whoever it's switched on for (`pnpm dalbo:use` says who), `pnpm dalbo` and the poll hook run the one that last landed, in the main checkout and in every worktree.** For anyone else they run the source of the folder they're typed in. `pnpm dalbo:dev` runs the folder's own source, on a store of its own (slice-045d, from its landing on).
+
 ### Check, check run, and their outcome
 
 **A check** is one named thing the repo holds itself to, which dalbo ships and a repo turns on and sets in `dalbo/checks.json`: typecheck, lint, format, coverage from unit tests, coverage exclusions
 approved, every test in a kind's folder. Each comes with a **failing case**, something made to fail it, so a check that has stopped checking is found. (bfg-mono-repo calls a check a _gate_, and its
 failing case a _fixture_; here a fixture is test data, so the words aren't taken over.)
 
-**A check run** is what `dalbo check` records: one go of the repo's checks at a commit, through moon, a [run](data/runs.md) of kind `check`, each task a stage with its time, whether it was cached, and its
-status, ending in one **outcome**: `every-stage-passed`, `failed-at-a-stage`, `unable-to-run`, `stopped`. Not a verdict: a verdict is a review's. A **quick** run is the sender's, of what's changed since the
-branch left its target; the **full** one the candidate's ([P6](practices.md)). A failure put down to a flake is logged first, as a **suspected flake** ([P7](practices.md)). **Designed:** `dalbo check`,
-`runs`, `outcome` (slice-003a4). **By hand:** `pnpm check`.
+**A check's two stages** (slice-047b): `pnpm check` and `check:all` run every static check, and then, only if those passed, every test. Each goes on past a failure, and the last two lines say how each ended; `--stop-at-first-failure` stops at the first. A check's stage comes from what it has under review, so a new one has it already.
+
+**A check run** is what `dalbo check` keeps: one go of the repo's checks at a commit, by the repo's own program, before a step: the next edit, a review, `main`, or the next day. It has its two stages, and each
+check in each package: whether it passed, was run or taken from the cache, and how long it took and waited. **It's kept by dalbo as it's run; one with no end never passed.** It's its commit's pass only where it was whole, before the step that's asked
+for, with every file committed as it began and nothing moved by its end. Not a verdict: a verdict is a review's. A failure put down to a flake is logged first, as a **suspected flake** ([P7](practices.md)).
+**Built:** `dalbo check` and `runs` (slice-003a4), kept in two logs on this computer, and in the store once its rows are made. **By hand till that lands:** `pnpm check`.
 
 ### Contract check
 
@@ -840,9 +851,9 @@ node ../dalbo-mono-repo-records/docs/dalbo/system-of-record/contract-check/check
 
 ### The kinds of test, and coverage
 
-Each kind of test is a folder of its own and a run of its own (slice-014, from bfg-mono-repo): **unit**, `tests/unit/`, the only kind counted toward **coverage**; **integration**, `tests/integration/`, the
-real binary; **property**, `tests/property/`, laws over generated cases; the **scenarios**, the commands' contracts in Gherkin, a set for each store; and **e2e**, in `docs/dalbo/features/e2e/` (none yet), several commands to an
-objective, slice-002e's. A package's **coverage minimum** is in its package.json, 100 here. A file it leaves out of coverage is an **exclusion**, and needs the user's approval, with why
+There are five kinds of test (slice-047g), each a folder of its own (slice-014, from bfg-mono-repo): **unit**, `tests/unit/`, the only kind counted toward **coverage**; **integration**, `tests/integration/`, the
+real binary, two things that must agree, in its `pairs/`, and the **scenarios**, the commands' contracts in Gherkin, a set for each store; **property**, `tests/property/`, laws over generated cases; **stress**, `tests/stress/`, many real dalbos at once; and **e2e**, in `docs/dalbo/features/e2e/` (none yet), several commands to an
+objective, slice-002e's. **Apart from the kinds are Vitest's runs,** five of them: the scenarios are a run of their own, and integration tests. A package's **coverage minimum** is in its package.json, 100 here. A file it leaves out of coverage is an **exclusion**, and needs the user's approval, with why
 (`coverage-exclusions.approved.json`). **On a branch:** slice-014.
 
 **How they run** (slice-022a, landed 2026-12-16): every kind's files together, integration and property too, one file at a
@@ -1100,18 +1111,20 @@ or invites is a finding, named by its type ([the review process](processes/revie
 the reviewers' briefs on `main`). The types so far:
 
 - **Code smells held by a list:** `code-smells` (slice-023a), in `pnpm check`: 23 kinds, counted by package, source and tests apart, each count at its row or below. The dailies' part says what each land did to them.
+- **What every checker counted, at each landing:** `pnpm counts:keep <folder>` keeps each checker's counts at a commit, in one shape, and `pnpm counts:trend <folder>` says what rose or fell over them, and in which file. **Built,** slice-023h.
 - **A rare case excused in a comment** (devalbo, 2026-12-24: "if a rare case is mentioned in code, that's a smell... more design work should be done to avoid "rare case" exception"): "a third, at the same moment, could". The design lets it happen, so it goes back to be designed until it can't. Seen by whoever reads the code; no check looks for it.
-- **Code smells:** what a linter flags beyond the checks (`.oxlintrc.smells.json`; the dailies'
-  part 8; the archive's `dalbo smells`). Counted daily by `pnpm lint-dailies` (**built,** slice-023b), warnings and never a gate; **designed:** slice-010.
+- **Lint rules held by a list:** `lint-counts` (slice-023b1), in `pnpm check`: each lint rule about design is an error, or its finds are counted in `lint-counts.approved.json` and only go down. `pnpm lint-dailies` counts what no check holds.
 - **What's switched off:** `switched-off-checks` (slice-040), in `pnpm check`: each check switched off in the code is on an approved list, and its last line counts them by kind.
 - **Links in the docs:** `doc-links` (slice-023e), in `pnpm check`: a link in one of the repo's docs that leads nowhere fails.
 - **A closed set written out twice:** `closed-sets-spelled-once` (slice-023e1), in `pnpm check`: the one set is taken from the other, or marked `distinct set: <why>`.
 - **A brand's name defined in two files:** `brand-names` (slice-047c), in `pnpm check`.
 - **Packages set up otherwise than the rest:** `config-by-convention` (slice-023f), in `pnpm check`: TypeScript's settings, what each shared task runs, and tests nothing runs. It works in any pnpm workspace, by that repo's own `config-conventions.json`.
+- **A second way to what this computer's projects share:** `one-way-to-home` and `vitest-configs-by-preset` (slice-031h2), in `pnpm check`: only `packages/shared-dalbo-folder` reaches `~/.dalbo`, and each Vitest config is made by the preset, so no test run goes uncounted.
 - **A stress case that can't load:** `tests-load` (slice-047c), in `pnpm check`, which loads the kinds of test no check runs, and runs none.
 - **How the packages fit together:** `package-rules`, in `pnpm check`, refuses since slice-023e two versions of one library and a ring of packages too.
 - **What a commit says:** `commit-messages` (slice-023g), in `pnpm check`: each commit on the branch is a subject alone.
 - **What nothing uses:** `pnpm dead-code` lists the files, names and libraries nothing uses, or only tests do. It isn't a check: it's a list for the dailies' part 2, and passes whatever it finds (exit 2 where it can't run). **Built,** slice-023c; slice-023c1 clears it.
+- **A test gone or made weaker:** `tests-kept` (slice-047f). `pnpm quick` names each on a branch, and `pnpm tests:kept`, at each landing and in the daily, names each since the last record with the landings that changed its file. It fails nothing for one that's gone (exit 2 where it can't look): the hand-off says why each went, and the review agrees or not.
 - **Tooling smells: a check switched off in the code** (devalbo, 2026-12-23: "we should keep track of their counts over time as a
   code/process/tooling smell"): a comment that hides a lint rule, a type error or code no test covers, and `.only`. Each one
   approved is a smell accepted, with why; one not approved is refused, once backlog item 237 is built. What's watched is how many, by kind,

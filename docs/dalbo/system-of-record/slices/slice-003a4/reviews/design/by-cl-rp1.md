@@ -109,3 +109,29 @@ Asked in cl-albo1 msg 183 (devalbo: "no disagreements"). Read: the plan draft's 
 ## Back and forth
 
 <!-- Appended, oldest first: one line each, by anyone. -->
+
+## The new design, its first version, 2026-12-28
+
+`plan-draft.md` at `05a34bb4005ac2d9cc40527f2949bda32be6bcb6`, `dalboCheck.contract.ts` at `2439142cc863f6203ab0c06e9eccb652cec2dced`, against `main` at `45c323c3`, by reading. Numbered afresh. **The shape is right: a program of the repo's, a file between the two, the exit code the answer. Three block.**
+
+**What would make a run read as passed that wasn't?**
+
+- **#1, design, certain, blocks: files not committed.** A run's row has `atCommit` and nothing of the working copy. A check that passes with a mend not committed reads as that commit's pass, and `dalbo runs --commit` is what a hand-off is to name. The same where the commit moves on, or a file is edited, while it runs. Say on the row whether anything was uncommitted, asked at the start and again at the end, and never show such a run as the commit's pass.
+- **#2, contract, certain, blocks: a stage that failed, or never ended, in a run that says it passed.** "Passed takes both", the exit and the last line, and neither looks at the stages told between. `ended: passed` after a `stage-ended` with `passed: false`, or a stage begun and not ended, is `disagrees`. So is a passed run that told of no stage at all.
+- **#3, design, certain, blocks: no author.** With neither `--author` nor `DALBO_AUTHOR`, a command that touches the stores is refused, `AUTHOR_REQUIRED`, so `pnpm check` would run nothing in a shell where it runs today. By this plan's own rule it costs the record and nothing else: `not recorded: AUTHOR_REQUIRED`, and the checks are run.
+- **#4, contract, certain, rides: where the row keeps `partial`, the step and what was left out.** "By the rows there are", and `runStarted` has no column for any of the three. `targetsTyped` could hold the words typed, as a block's does, but `partial` would then be read out of prose. Name the column, or say that the row gains some, which is a migration.
+- **#5, wording, rides: which config has `checksBy`.** It has to be one that's read without the stores, or a store that isn't there takes the checks with it.
+
+## The new design's second version, 2026-12-28
+
+`plan-draft.md` at `32429f976faa39af24f296f7a124e3f4daf68daf`, `dalboCheck.contract.ts` at `286d38b1f6cacd924ef2259b0c28586ee3432af1`: what's new alone, by reading. **Yes. Nothing blocks.** #1 to #5 are in, and five fields by a migration is right: none of them is read out of prose.
+
+- **#6, contract, certain, rides: `runsAskedSchema` has no agent,** and Design 12 has `dalbo runs --agent <who>`. `runListedSchema` doesn't say whose run it is either.
+
+## The new design's third version, 2026-12-28
+
+`plan-draft.md` at `9ab4f55f5c37b6875da966bd02a788db98ec0441`, `dalboCheck.contract.ts` at `020e6fecf56c9b8b960b3a611bc13824a75c5caa`: Designs 2 to 5 and 12, by reading. **Yes, once #7, which is one line and needn't come back to me.** #6 is in.
+
+- **#7, contract, certain, blocks: a quick run counts as what a hand-off may rest on.** `IsCommitsPass` is "whether a hand-off may rest on it: passed, whole, of a step", and `next-edit` is a step, the one taken where none is typed. So `pnpm quick`, on a clean tree, gives yes. I should have seen it in the second version. Ask it for a step: a run is the commit's pass _for the step it was run before_, and a hand-off asks for `review`'s. A case: a `next-edit` run that passed isn't `review`'s pass.
+- **#8, contract, certain, rides: a program that ends without a word and exits 1.** Design 3 says it's `disagrees`; the contract keeps `disagrees` for exit 0, and has `failed` with no stage. Either is a failure; say which.
+- **#9, design, a question, rides: "before any check begins".** dalbo writes the start's row once it has read `begins`, and nothing says the program waits for that. Either it waits, or the words are "as soon as it has said".

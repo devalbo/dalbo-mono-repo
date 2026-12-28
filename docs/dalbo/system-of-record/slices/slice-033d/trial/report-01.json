@@ -1,0 +1,55 @@
+{
+  "at": "2026-12-28T05:09:56.361Z",
+  "process": 21197,
+  "clanker": "cl-rp1",
+  "command": "slices",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "ended": true,
+  "troubles": [
+    {
+      "is": "unknown-error",
+      "name": "Error",
+      "code": "ERR_SQLITE_ERROR",
+      "where": [
+        "packages/store-sqlite/src/tables/sqliteReads.ts:71",
+        "packages/store-sqlite/src/tables/sqliteReads.ts:109",
+        "packages/store-sqlite/src/sqliteFile.ts:132",
+        "packages/store-sqlite/src/tables/sqliteReads.ts:107",
+        "packages/facts/src/stores/holding/watching.ts:93",
+        "packages/store-sqlite/src/tables/sqliteReads.ts:107",
+        "packages/store-sqlite/src/tables/sqliteReads.ts:109"
+      ]
+    }
+  ],
+  "tookMs": 17,
+  "waits": [],
+  "holds": [],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "through": null
+    }
+  ],
+  "computer": {
+    "load": 50.3076171875,
+    "cores": 14,
+    "diskWriteMs": 13
+  }
+}

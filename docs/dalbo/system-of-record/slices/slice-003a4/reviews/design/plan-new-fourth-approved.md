@@ -1,0 +1,123 @@
+# slice-003a4: dalbo check, and each check kept as a run
+
+Branch `slice-003a4-dalbo-check`. Decided by devalbo.
+
+Affects: `packages/dalbo`: two commands and a setting; `packages/vitest-preset`: the program dalbo starts; the root's `package.json`; `docs/dalbo/features/`
+
+**State: approved by devalbo, its migration of eight fields with it,** 2026-12-28 (UTC), "yes"; the new design's fourth version, with the command started and its folder kept, as they asked; the third was agreed by all four readers; 2026-12-28 (UTC), by cl-albo1, read against `main` at `3a37a16d`, with its contract. It takes the place of the one approved on 2026-12-14, `reviews/design/plan-approved-2026-12-14.md`. Its definition of done is agreed. **It has a migration, approved with it.**
+
+## Why this slice
+
+A check's result is in whoever's terminal ran it. A hand-off says "`pnpm check` passes" in words, and nobody can ask dalbo what was run on a commit, by whom, or how it ended.
+
+## Interview
+
+- devalbo, 2026-12-26: "and should there be a dalbo string in there somehwere?"; "so these frameworks should map to the check commands/arguments"; "at least 1 and 3"; then "yes" to `--before` and `--reviewing`, `--all` gone; and "yes" to what done means.
+- devalbo, 2026-12-13: "if i build a web dashboard at some point, i want to be able to show where progress is without having to process a report every time".
+- devalbo, 2026-12-28: "i want the checks all cleaned up and running reliably and well so we can get to thinking about performance improvements, but on well-defined behavior we can trust".
+
+## Goal
+
+```text
+$ pnpm dalbo check --before review
+$ pnpm dalbo runs
+RUN       WHO      BEFORE     COMMIT    BEGAN          HOW IT ENDED
+8Qm2…     cl-vk7   review     93f24a25  12-28 02:14    passed, 11 m
+f0Wd…     cl-rp1   review     797d5ffc  12-28 01:58    failed: static: naked-types
+Lx7c…     cl-rv1   main       4ec1b54a  12-28 01:40    never ended
+```
+
+## Done when
+
+- [ ] **`dalbo check --before review` runs what `pnpm check` runs,** and so for each step: `next-edit`, `review`, `main`, `next-day`.
+- [ ] **The run is in dalbo as it ends,** with its commit, who, how it ended, and what failed.
+- [ ] **One killed partway shows as never ended,** and never as passed.
+- [ ] **`--reviewing` narrows it, says what it left out, and is never shown as the step's pass.**
+- [ ] **dalbo never changes the answer:** the exit code is the checks' own, and a store that's busy, older or not there costs the record and nothing else.
+- [ ] The docs in the same commits.
+
+**What isn't part of it:** checks in another project (item 287); one package or folder (slice-047e); choosing by risk.
+
+## Design and contracts
+
+### The subslices
+
+One, whole: a builder, and a reviewer who writes its scenarios.
+
+### The design
+
+Contract: [dalboCheck.contract.ts](dalboCheck.contract.ts).
+
+1. **dalbo doesn't know our checks; it starts the repo's program for them,** named by one setting in dalbo's config, `checksBy`. Here it's `packages/vitest-preset/bin/checks.ts`, which starts today's four, unchanged. So another repo gives a program of its own, whatever runs its tasks, and there's one list of checks, slice-047a's. In place of `dalbo/checks.json`. **It's the program of the worktree the command is typed in, over that worktree's files,** though the dalbo that starts it may be from anywhere: its path is from that worktree's root (cl-rv1/849). **`checksBy` is in the config that's read without the stores,** or a store that isn't there would take the checks with it.
+2. **The two talk by a file of JSON lines,** its path given to the program: what it's about to run and what it leaves out; each stage begun and ended; the end. What the program prints goes to the terminal as it is. **Its exit code is the answer,** and never its words. One that says it passed and exits 1 has failed, and dalbo says they differ. **Exit 0 alone isn't a pass:** there's one `begins`, first, with a check at least; every check it named is in a stage that began; every stage that began ended, and passed; and one `ended`, last. Anything less is `disagrees`, a stage that passed with a check in `failed` among them (cl-vk7/711#6).
+3. **What's kept is a run, by the kinds of row there are:** `runStarted` as soon as the program's first line is read, which says what it'll run; `runStageReached` for each stage begun and ended; `runEnded`. **A stage is slice-047b's, `static` or `tests`,** and not each check: 28 checks at two rows each would be 56 rows a run, and every poll reads every row. Which checks failed is in `errorMessage`, and all the rest in the run's report.
+   - **Written then, and not before the program is started,** since what's left out is the program's to say. The program doesn't wait for it, so a check may have begun (cl-rv1/859#5). **The commit, the files not committed and the time are looked at before the program is started,** held, and written with it (cl-vk7/714). One that ends without a word has its start written as it ends, `leftOut` null: `disagrees` where it exits 0, and else `failed`, with no stage.
+   - **`runStarted` gains seven fields and `runEnded` one, so there's a migration:** `checkedBefore`, null with no step; `leftOut`, the checks; `cache`; `filesUncommitted`; `runFor`, from `DALBO_CHECK_FOR`; `startedCommand`; `typedInFolder`; and, at the end, `treeMoved`. Never read out of the words typed.
+   - **The command that was started and the folder it was typed in** (devalbo, 2026-12-28: "should the checks also include start command and working directory?"), so a run can be done again as it was. The row has the worktree's name, the computer and what was typed already. The command is each word dalbo started, `checksBy`'s among them, which another day's config may not have. The folder is from the worktree's root, and so is any path in the command: these rows go into git, and a person's own folders don't. **The worktree's whole path is in the run's report,** on this computer alone.
+   - **A run is its commit's pass only where every file was committed as it began,** and neither the commit nor a file had moved by its end; and it's a whole step, none left out, **the step that's asked for:** a hand-off asks for `review`'s, so a `next-edit` that passed isn't one (cl-rp1/791#3) (cl-ops1, cl-rp1, cl-vk7 and cl-rv1, each). Git is asked at both. Any other is shown as `passed, files not committed`, or `passed in part`. `runs --commit` shows them so, and a hand-off can't rest on one.
+   - **One that may take passes from the cache says so,** in `cache`, by the program's word: `none`, `allowed`, or `not-for-this-step`, as `--before main --cached` is. The last is no commit's pass (cl-vk7/711#5). So dalbo needn't know which steps ask for a fresh run.
+   - **Where nobody looked at its end, it's `not-known`,** still going or never ended, and no commit's pass (cl-rv1/853#1).
+4. **It writes three times and holds the store for none of the time between.** Where the store can't be had, or nobody's name is known, dalbo says `not recorded: STORE_LOCKED`, or `AUTHOR_REQUIRED`, and the checks run. A run whose start wasn't recorded has nothing recorded. **The report is written first, with how it ended and whether anything moved,** so where the end couldn't be, `runs` takes both from there, and says `end not recorded`.
+5. **Never ended** is a `runStarted` with no `runEnded`. The shared record of this computer knows whether its process is there still, so `runs` says `running` there and `never ended` where it's gone; on another computer it says `no end recorded`.
+6. **`--before` and `--reviewing` are slice-047a's words,** enums both. Left out, `--before next-edit`. With `--reviewing` the run is `partial`, on its row and on the screen, and names each check it left out.
+7. **`pnpm check`, `check:all`, `quick` and `daily` are `dalbo check --before` each step.** `pnpm check:direct` starts the program with no dalbo: for when dalbo itself is what's broken. **It's the built dalbo that runs them** (slice-045d), so a branch that breaks dalbo can still be checked. The candidate's page names `check:direct`. **`pnpm quick` goes through dalbo last,** once the hand-off has said how many rows a day of them adds, six each: every poll reads every row.
+8. **What slice-047e needs is in the contract now** (cl-rv1/849): the program says, in answer to `--offers`, its checks and its places too, and a run may have no step.
+9. **It has no longest time,** by slice-033d's list, or it would leave a trouble report each run.
+10. **`--stop-at-first-failure` and `--cached` go through as they are.**
+11. **The report** is a file beside the stores, a folder a run, for thirty days; its blob is on the row for good.
+12. **`dalbo runs [<run>] [--commit <hash>] [--agent <who>]`,** newest first, twenty; one, with its stages, the command that was started, the worktree and the folder. Each says whose it is (cl-rp1/789#3). By rows alone, but for an end that wasn't recorded. No `--watch`: slice-046a's.
+
+**What's no longer here,** of the design of 2026-12-14: `checks.json` and its seven checks, the failing case each ships with, `dalbo init` writing them, `--quick` by moon's affected projects, `outcome`. They're built otherwise, or item 287's.
+
+### What it changes, and what that reaches
+
+- **Adds:** `dalbo check`, `dalbo runs`, `checksBy`, `checks.ts`, `pnpm check:direct`. **Reworks:** four of the root's scripts. **Takes out:** nothing that's run.
+- **Reaches:** every hand-off and landing, which rest on `pnpm check`: cl-ops1's steps first. The landing's record can name a run.
+- **After:** slice-045d. **Before:** slice-047e, which adds `--in`.
+- **The guide's pages, and their words:** `commands.md`, both as built; `concepts.md`, "Check run": "kept by dalbo as it's run; one with no end never passed". `building.md`: "A hand-off names its run, from `dalbo runs --commit`." `AGENTS.md`, where it says who runs a write, by cl-ops1: "`dalbo check` is run by whoever wants the checks: the run it keeps is theirs."
+
+## Implementation steps
+
+1. `checks.ts` and the file it writes, over the four there are.
+2. `dalbo check`, and the three writes.
+3. `dalbo runs`; the scripts; the docs.
+
+## Validation
+
+- **Scenarios,** on a made-up program that says what it's told to: passed; failed at each stage; killed between two; one that says it passed and exits 1; one that writes nothing; one that ran no check; a stage that failed, and one that never ended, in a run that says it passed; a check named and never run; narrowed; each step's word; no `checksBy`.
+- **What's a commit's pass:** a file changed between the program's start and its first line, a `next-edit` run asked for as `review`'s, a file changed before, one changed as it runs, another commit by its end, one git doesn't know, one that never ended, `main`'s from the cache, one whose end wasn't recorded and a file moved: each shown, and none the commit's. Git is given.
+- **Two worktrees whose programs differ,** one dalbo: each runs its own.
+- **The store:** locked at the start, and at the end alone; older; not set up; and no name given: the checks' own exit each time, and what's said.
+- **`pnpm check` before and after:** the same tasks by name, as slice-047a's test has it.
+- **The command and the folder:** typed at the root and in a folder of a package; the same run in two worktrees has the same command; no row has the worktree's whole path, and the report has it.
+- **Two at once** in two worktrees: two runs, neither's stages in the other.
+- `pnpm check`, by `check:direct` too.
+
+## Timings
+
+What it adds to `pnpm quick`, from start to end: over a second is too slow.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-13 to 14:** designed and approved, before there was a list of checks.
+- **2026-12-26:** what done means, agreed; `--before` and `--reviewing`.
+- **2026-12-28:** designed again, much smaller.
+- **2026-12-28, the second version:** when a run is its commit's pass, and when passed is passed; five fields. The first is `reviews/design/plan-new-first-05a34bb4.md`.
+- **2026-12-28, the third version:** a run nobody saw end can't say its files stood still; the cache is a field, and the first row is written once what's left out is known; six fields. The second is `reviews/design/plan-new-second-32429f97.md`.
+- **2026-12-28:** all four agree; when git is asked, and whose step a pass is, said.
+- **2026-12-28, the fourth version:** shown to devalbo, who asked for the start command and the working directory. The third is `reviews/design/plan-new-third-51e5cb2e.md`.
+- **2026-12-28:** approved by devalbo, the migration with it, and handed to cl-ops1's build queue.
+- **Next:** its build, after slice-045d.

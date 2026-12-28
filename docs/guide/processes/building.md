@@ -55,8 +55,8 @@ flowchart TD
 ```mermaid
 stateDiagram-v2
   direction LR
-  [*] --> queued: the build's start
-  queued --> building: the build coordinator names a builder, who merges main in
+  [*] --> queued: approved, and handed over with no branch
+  queued --> building: a builder is named and free, and the build coordinator starts it from main
   building --> waiting_reviewer: handed off at a head, its checks passed
   waiting_reviewer --> in_review: a reviewer begins
   in_review --> building: sent back, with why
@@ -73,11 +73,13 @@ stateDiagram-v2
 
 ## 1. Built, and the checks written, apart and at once
 
-**Before the first line of it: `main` as it is now, merged into the slice's branch** (devalbo, 2026-12-24: "whenever a slice starts, it should update to current main first... i thought this could go unsaid"), or its parent's where the slice has one that's started. However new the branch is, `git merge main` is the first thing run, and it says so when there's nothing to bring in. Then `pnpm install`, since a slice that landed may have added a library, and the contract check, on what that gave. The same whenever work is taken up again after something has landed.
+**Before the first line of it: `main` as it is now, merged into the slice's branch** (devalbo, 2026-12-24: "whenever a slice starts, it should update to current main first... i thought this could go unsaid"), or its parent's where the slice has one that's started. However new the branch is, `git merge main` is the first thing run, and it says so when there's nothing to bring in. Then `pnpm install`, since a slice that landed may have added a library, and the contract check, on what that gave. The same whenever work is taken up again after something has landed. Where slice-051 comes in with it: `pnpm imports:by-name --settle`, before any conflict is settled by hand.
 
 **The builder ticks each box of the plan's Done when as they hand off, with its proof beside it,** in a slice with no halves too, which has no reconciler to do it: [merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1.1 (slice-023b's were missed).
 
 **A file in `naked-types.approved.json` that you edit at all is cleared of naked types, and its row taken off,** before the hand-off.
+
+**A file, a function or a block that would pass its size limit is split, and nobody is asked** (devalbo, 2026-12-27: "why do you need approval to split files up? as long as the functionality is the same and code doesn't get too long, i think clankers should be able to clank"). What it does stays the same, no limit is raised, and what moved is named at the hand-off.
 
 **Each step starts by reading the slice's row in the store** (devalbo, 2026-12-15, slice-003a3's retro proposal 2): `pnpm
 dalbo slices`, its state and owners, as a hand-off does ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1, step 0);
@@ -121,6 +123,20 @@ slice promises that faults are caught (devalbo, 2026-12-23, slice-031a's retro, 
 tests that expect failure cases as part of normal test-writing"). So the tests of what goes wrong, each refusal and fault, are written with the
 others; that's not a test marked as expected to fail, which is refused. **Its time is kept,** as above, in the retro note.
 
+**A clean-up plants faults too, in what it cleans, before it's handed over** (devalbo, 2026-12-28, "yes", slice-057c's retro, cl-rp1's ask 51), and not
+only the review after it. By the same yes, so that none can be left in:
+
+1. **Everything is committed first.**
+2. **Faults are planted only in a throwaway copy** that nothing is ever committed from, and never in the slice's folder. The tests can't say that one was
+   left, since a fault that got past them once does so again.
+3. **The hand-off names the commit it was copied from,** with nothing uncommitted in the slice's folder. The reviewer reads what the source has changed since.
+
+**Do the same for any slice's new code:** devalbo was asked of clean-ups, and the danger is the same. In `packages/shared-dalbo-folder`, `HOME` is a new
+folder too, since its code works on everybody's worker record.
+
+**The builder of a new check plants two kinds more before the hand-off:** whatever switches off each thing the check leans on, and another way of
+writing each file it reads by hand (devalbo, 2026-12-26: "1 - a; 2 - a; 3 - a; 4 - a"; cl-rp1's ask 45, slice-023f's retro). Its review holds it.
+
 **A new command starts as its catalog entry** (devalbo, 2026-12-16: "one of the benefits of all this deliberate command
 construction is that unit testing/design should be easier for new commands and integration tests should be stringing
 together commands (using gherkin) for "known use cases""; asked whether this is the default for new commands, "yeah").
@@ -152,10 +168,15 @@ a command's words, what a scenario may rely on) is welcome at any time, through 
 answer goes to both, and into the design when it changes it. **Why:** checks written against the build test what
 was built; written against the contract, they test what was asked, so where the two meet is the slice's evidence.
 
+**What the build comes to rest on, and the plan hadn't, is a row in the hand-off** (devalbo, 2026-12-28, "yes"): what it relies on of a library or a tool, the source's
+own words, where, and what's done by it, as the plan's table "What it rests on". What was only tried has a test.
+
 **The verifier tries its checks on a small stand-in written from the contract,** before its hand-off (devalbo, 2026-12-22,
 slice-012's retro proposal 2: "Take it (Recommended)"): enough code to run each check, made from the contract and never
 from the build, and never handed over. In slice-012f's last part it was done, and every check passed on the real build
 the first time.
+
+**Try what you're writing with `pnpm dalbo:dev`** (slice-045d, from its landing on): your worktree's source, on a store of its own. `pnpm dalbo` there is your own source on the shared store, unless the built one is switched on for you: don't try with it. `dalbo:dev` writes to real git all the same: try `slice start` in a scratch clone.
 
 **A prototype, a trial by hand or a rehearsal says what it doesn't try** (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 5: "Take it (Recommended)"), in the message or page that gives its result: what was left out, and what real use has that it hadn't. slice-033's prototype only read, so a new author's first write failed 24 times of 24 on the build; its rehearsal had no land in it, so `slices` came back different at the sitting.
 
@@ -163,7 +184,7 @@ the first time.
 2026-12-23, slice-031a's retro, cl-rp1's ask 25, 4: "static checks should be part of the quick run, which is really what should be run at
 non-candidate handoffs by default"; asked which, "All but joined"). A small fix, the same. **The joined branch has one full check,** which serves
 for the candidate too where the code is identical ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1). **Till `pnpm quick` is built,**
-every static check is run by hand before a hand-off, with the tests of what changed, and the message says which ran. A run's exit code is read before its words.
+every static check is run by hand before a hand-off, with the tests of what changed, and the message says which ran. **Go by the exit code, not by a word in the output:** a message's text can have `STORE_LOCKED` in it (slice-033d1).
 
 **The tests a plan says its change reaches are run before the hand-off, by name, and not the slice's own scenarios alone** (cl-albo1, 2026-12-24, from slice-048: its first two candidates failed on `view.feature`'s ROAD-06, which the plan named and nobody opened, and on `commandsRecorded.test.ts`). A plan's Validation lists them by file.
 

@@ -1,0 +1,118 @@
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+
+/**
+ * slice-031i: where a scenario's time went, put together and kept. By cl-albo1, 2026-12-28. In `packages/vitest-preset/src/scenarioTimes/`. It knows nothing of dalbo: a repo's own tests say what
+ * their commands' parts were.
+ */
+
+/** Whole ms: parts are rounded so that they still come to the whole. */
+export const partMsSchema = counted("ms of a scenario", z.int().nonnegative());
+export const startsSchema = counted(
+  "times a scenario started the command it tests",
+  z.int().nonnegative(),
+);
+const scenariosSchema = counted("scenarios", z.int().nonnegative());
+
+/** From the root, as `docs/dalbo/features/start.feature`. */
+export const featurePathSchema = defaultBranded(
+  "TimedFeature",
+  z.string().regex(/^(?!\/).+\.feature$/u),
+).schema();
+/** Its title as Vitest has it, an example's number with it: with the feature and the set, one scenario. */
+export const scenarioTitleSchema = defaultBranded("TimedScenario", z.string().min(1)).schema();
+/** The Vitest project it ran in, as `scenarios-on-evolu-store`: the set of stores. */
+export const ranInSchema = defaultBranded("TimedProject", z.string().min(1)).schema();
+export const atCommitSchema = defaultBranded(
+  "TimedCommit",
+  z.string().regex(/^[0-9a-f]{40}$/u),
+).schema();
+
+/**
+ * One stretch of a scenario. **All but the last two are in no two at once, and come to `ms`.** Two commands at once share it by the order here, the first having it before the second. `notTold`
+ * is what no part has: said, and never spread over the others.
+ */
+export const stretchSchema = z.strictObject({
+  ms: partMsSchema,
+  waitingForLocks: partMsSchema,
+  inPrograms: partMsSchema,
+  inStores: partMsSchema,
+  ownWork: partMsSchema,
+  starting: partMsSchema,
+  ending: partMsSchema,
+  /** A command that was killed, and so said nothing of itself. */
+  notSaid: partMsSchema,
+  /** The step's own work, with no command going. */
+  testsOwn: partMsSchema,
+  notTold: partMsSchema,
+  starts: startsSchema,
+  /**
+   * Beside the parts, since any of them may be held up: of the commands' time, what was spent neither with a core, nor on a lock, nor on a program. For a core, the disk or the relay: which of
+   * the three isn't known.
+   */
+  waiting: partMsSchema,
+});
+export type Stretch = Inferred<typeof stretchSchema>;
+
+/** One scenario on one set of stores. `settingUp` is till its first `When`; `clearingAway`, what's after its last step. */
+export const scenarioTimedSchema = z.strictObject({
+  feature: featurePathSchema,
+  scenario: scenarioTitleSchema,
+  ranIn: ranInSchema,
+  settingUp: stretchSchema,
+  tested: stretchSchema,
+  clearingAway: stretchSchema,
+});
+export type ScenarioTimed = Inferred<typeof scenarioTimedSchema>;
+
+/** `scenario-times.json`: the last whole run's, every scenario, written over at each. */
+export const lastTimesSchema = z.strictObject({
+  commit: atCommitSchema,
+  scenarios: z.array(scenarioTimedSchema),
+});
+export type LastTimes = Inferred<typeof lastTimesSchema>;
+
+/** `scenario-times/<commit>.json`: a feature on a set of stores, its scenarios added up. Kept for good, so it's small. */
+export const landingTimesSchema = z.strictObject({
+  commit: atCommitSchema,
+  features: z.array(
+    z.strictObject({
+      feature: featurePathSchema,
+      ranIn: ranInSchema,
+      scenarios: scenariosSchema,
+      settingUp: stretchSchema,
+      tested: stretchSchema,
+      clearingAway: stretchSchema,
+    }),
+  ),
+});
+export type LandingTimes = Inferred<typeof landingTimesSchema>;
+
+/** Half as long again as was expected, and a second more: tried on two runs of one commit, which name nothing, before it's trusted. */
+export const SLOWER_BY = { times: 1.5, atLeastMs: 1000 } as const;
+
+/**
+ * One that's slower than its last. **Expected is its last time, by how busy the computer was:** the middle one of every scenario's time over its last. `more-starts` needs no such care, and is
+ * told whatever the time. A scenario that's new or gone is neither.
+ */
+export const slowerSchema = z.discriminatedUnion("is", [
+  z.strictObject({
+    is: z.literal("slower"),
+    feature: featurePathSchema,
+    scenario: scenarioTitleSchema,
+    ranIn: ranInSchema,
+    ms: partMsSchema,
+    expectedMs: partMsSchema,
+  }),
+  z.strictObject({
+    is: z.literal("more-starts"),
+    feature: featurePathSchema,
+    scenario: scenarioTitleSchema,
+    ranIn: ranInSchema,
+    starts: startsSchema,
+    were: startsSchema,
+  }),
+]);
+export type Slower = Inferred<typeof slowerSchema>;
+/** The longest over first. */
+export type SlowerThan = (now: LastTimes, was: LastTimes) => readonly Slower[];

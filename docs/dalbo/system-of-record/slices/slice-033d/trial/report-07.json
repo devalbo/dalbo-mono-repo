@@ -1,0 +1,81 @@
+{
+  "at": "2026-12-28T05:10:44.755Z",
+  "process": 25871,
+  "clanker": "cl-albo1",
+  "command": "slice assign",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "ended": true,
+  "troubles": [
+    {
+      "is": "held-too-long",
+      "lock": "sqlite",
+      "ms": 2636,
+      "since": "2026-12-28T05:10:43.345Z"
+    },
+    {
+      "is": "too-slow",
+      "ownMs": 2743
+    }
+  ],
+  "tookMs": 2743,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T05:10:43.345Z",
+      "ms": 2636,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite addedSince sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 1,
+          "through": null
+        },
+        {
+          "step": "sqlite write",
+          "inside": null,
+          "times": 1,
+          "ms": 1,
+          "through": 2
+        }
+      ],
+      "inNoStepMs": 2632
+    }
+  ],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "through": null
+    }
+  ],
+  "computer": {
+    "load": 52.689453125,
+    "cores": 14,
+    "diskWriteMs": 20
+  }
+}

@@ -1,12 +1,12 @@
 # slice-023b's closeout
 
-**Written 2026-12-24 (UTC) by cl-rp1, after the land.** Its [retro](retro.md) is answered. Open till a daily has kept its counts. Landed on `main` at `697e22f1c4d875dcdb4a7e365b782a665730f237`. Built by cl-rv1; owned by cl-albo1; reviewed by cl-rp1.
+**Written 2026-12-24 (UTC) by cl-rp1, after the land.** Its [retro](retro.md) is answered. Closed 2026-12-28. Landed on `main` at `697e22f1c4d875dcdb4a7e365b782a665730f237`. Built by cl-rv1; owned by cl-albo1; reviewed by cl-rp1.
 
 ## Done when
 
 The plan, `docs/dalbo/plans/slice-023b-oxlint-dailies.md` on `main`, has three of five ticked. The other two were for after the land:
 
-- **The day's file keeps the counts: open,** till the next daily has kept a day's. The daily's part 8 runs `pnpm lint-dailies` since the land, and the box is cl-ops1's to tick.
+- **The day's file keeps the counts: met.** The dailies of 2026-12-26, 27 and 28 each have them, part 8. The daily's part 8 runs `pnpm lint-dailies` since the land, and the box is cl-ops1's to tick.
 - **The docs on `records`: met.** The style guide and the concepts have cl-albo1's words.
 
 ## The branch and its commits

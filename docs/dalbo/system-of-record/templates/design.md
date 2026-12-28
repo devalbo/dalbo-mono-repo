@@ -1,6 +1,6 @@
 # slice-NNN's design: <what it does, in one line>
 
-Template: design, version 7, 2026-12-26T20:35Z.
+Template: design, version 10, 2026-12-28T18:45Z.
 
 Kind: <feature, migration, maintenance or spike: what its verification is about, [concepts](../../../guide/concepts.md#slice)>.
 
@@ -13,6 +13,9 @@ what, never how. It's reviewed by any peer but its author, first, before the oth
 docs/dalbo/system-of-record/templates/reviews/design.md as the reviewer's guide.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 10, 2026-12-28T18:45Z: "What it rests on", required, its sources quoted (devalbo, 2026-12-28: "how do we get "check the docs, look at the source code" to be a more native behavior?"; then "yes").
+- 9, 2026-12-28T16:30Z: two callers at once, where work can stop partway (devalbo, 2026-12-28).
+- 8, 2026-12-26T23:10Z: Affects names the guide's pages, their words written with the plan (three slices landed that day with a page not written).
 - 7, 2026-12-26T20:35Z: Affects says what's added, reworked and taken out, tests too (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design").
 - 6, 2026-12-26T19:00Z: the definition of done is the one agreed as an idea, copied and not written again (devalbo, 2026-12-26: "answer the question "what's the definition of done?"").
 - 5, 2026-12-24T00:20Z: "The subslices", each phase tied to what it's verified and signed off by, before approval (devalbo, 2026-12-23: "maybe post planning of a slice, it should be to take phases and tie them out to subslices for verificatoin/sign off").
@@ -59,7 +62,17 @@ $ <an example run>
 <The schemas, as code, every object strict; the interfaces between layers, as TypeScript, with
 their signatures; the rules they hold to (what's refused, what's derived and never stored, what's
 UTC). Nothing that crosses an interface is a function. A ratchet or an approved list: what makes it well formed, each
-key once, what a shrink does, what a row that matches nothing does.>
+key once, what a shrink does, what a row that matches nothing does. **Can it stop partway, or leave work for later?** Then a test with two commands arriving at once, and what each finds (devalbo, 2026-12-28). Else say that it can't.>
+
+## What it rests on
+
+<Each thing it takes for so of a library, a tool or the computer, looked up **before any trial of it**: in its own docs at the version we have, then in its
+code where they're silent. The words themselves, quoted by whoever decides by them, and not a link alone. What nobody promises says "only tried", and has a
+test. A trial shows what one version did once. With none, this one line and no table: Nothing outside our own code.>
+
+| It relies on                       | The source says                                       | Where                                 | So                                                    |
+| ---------------------------------- | ----------------------------------------------------- | ------------------------------------- | ----------------------------------------------------- |
+| <what has to be so for it to work> | "<its own words>", or: only tried, <by whom, on what> | <a link, or a file and line; version> | <what the design does by it; the test, if only tried> |
 
 ## The subslices
 
@@ -97,5 +110,6 @@ lands (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 1: "Table + one
 - **Adds:** <the bulk of it, or "nothing">
 - **Reworks:** <what's there now and is changed or moved, its tests too, or "nothing">
 - **Takes out:** <code, commands and tests that go, and what has their job now, or "nothing">
+- **The guide's pages:** <each by name, its words written with this plan in for-the-landing.md, or "none"; a check added has a line in the concepts>
 - **Reaches:** <what uses those and could be changed by it, or "nothing outside">
 - **Crosses:** <each slice under way that names the same area, and which lands first>

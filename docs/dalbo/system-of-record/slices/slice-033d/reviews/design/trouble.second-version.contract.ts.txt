@@ -1,0 +1,195 @@
+import { counted, type Inferred, shownWordsSchema } from "dalbo-brands";
+import {
+  agentSchema,
+  commandNameSchema,
+  dalboVersionSchema,
+  type DurationMs,
+  durationMsSchema,
+  type FilePath,
+  type HeldLock,
+  heldLockSchema,
+  timestampSchema,
+} from "dalbo-facts";
+import { z } from "zod";
+
+/**
+ * slice-033d: what dalbo says when it's in trouble (devalbo, 2026-12-27: "how hard would it be to assign blame to the lock holding dalbo?"; "if the tool is having
+ * issues, we should be able to report basic info on it"). By cl-albo1, 2026-12-27, the second version. The note is in `packages/facts/src/stores/`, the report in `packages/dalbo/src/recording/trouble/`.
+ *
+ * **Nothing here is in a store,** so no store's format changes, and an older dalbo reads what this one leaves. Nor does it decide anything: a note or a report that can't be
+ * written changes nothing a command does.
+ */
+
+const processSchema = counted("a process's number", z.int().positive());
+
+/**
+ * Who has a lock, in a small file beside it, `<the lock's file>.holder.json`: written once the lock is had, removed just before it's let go. SQLite's only where the folder's isn't held round it. **It's a note, and never the lock.** It can't be
+ * in the lock's own file, which nobody else can read while it's held. `clanker` is `DALBO_CLANKER`, null where it's unset. The command's name alone, none of its words.
+ */
+export const holderSchema = z.strictObject({
+  process: processSchema,
+  clanker: agentSchema.nullable(),
+  command: commandNameSchema,
+  since: timestampSchema,
+});
+export type Holder = Inferred<typeof holderSchema>;
+
+/** The notes, by a port. **`who` is null where nobody can be named:** no note, one that can't be read, or one whose process has gone. None of the three ever throws. */
+export interface HolderNotes {
+  readonly had: (lock: HeldLock, holder: Holder) => Promise<void>;
+  readonly letGo: (lock: HeldLock) => Promise<void>;
+  readonly who: (lock: HeldLock) => Promise<Holder | null>;
+}
+
+/** How often one that waits looks at the note, and how long SQLite is let wait at a time. So a hold shorter than this may go unseen, and what's said is "at least". */
+export const LOOKS_EVERY_MS = 200;
+
+/** One hold as a waiter saw it: whose, and from the first look that had it to the last. Two holds by one process are two, by `since`. */
+export const seenHoldingSchema = z.strictObject({
+  holder: holderSchema,
+  seenForMs: durationMsSchema,
+});
+export type SeenHolding = Inferred<typeof seenHoldingSchema>;
+
+/** Every hold that was seen in one wait, in order. **One long hold and many short ones are two different faults,** and the last alone would often blame the wrong one. */
+export const waitSeenSchema = z.strictObject({
+  lock: heldLockSchema,
+  waitedMs: durationMsSchema,
+  seen: z.array(seenHoldingSchema),
+});
+export type WaitSeen = Inferred<typeof waitSeenSchema>;
+
+/**
+ * How long a command may take before dalbo reports it, in its catalog entry as `"longest"`. **Never left out,** so a new command can't be added without one (devalbo, 2026-12-27: "maybe
+ * each command should have a "max allowed" length"). `ownMs` is its whole time less what it waited for locks, since one that waited 9 s for another isn't the slow one. `why` is where the
+ * numbers come from. `none` is for what runs till it's stopped, or as long as what it's given.
+ */
+export const longestSchema = z.discriminatedUnion("is", [
+  z.strictObject({
+    is: z.literal("ms"),
+    ownMs: durationMsSchema,
+    holdMs: durationMsSchema,
+    why: shownWordsSchema,
+  }),
+  z.strictObject({ is: z.literal("none"), why: shownWordsSchema }),
+]);
+export type Longest = Inferred<typeof longestSchema>;
+
+const placeSchema = shownWordsSchema;
+/** A row a store wouldn't take, so that a fault left by another run isn't put down to this one (cl-vk7/681). `dalbo` is that of the run that made it, null where it isn't kept. */
+export const rowAtFaultSchema = z.strictObject({
+  type: shownWordsSchema,
+  author: agentSchema,
+  at: timestampSchema,
+  dalbo: dalboVersionSchema.nullable(),
+});
+export type RowAtFault = Inferred<typeof rowAtFaultSchema>;
+
+/** A wait that's a trouble though the lock was had: half of what anyone waits. Many short holds are seen there and nowhere else. */
+export const LONG_WAIT_MS = 5_000;
+
+/** Why a report is made. A refusal that's the asker's to put right, as a wrong word, is none of these. */
+export const troubleSchema = z.discriminatedUnion("is", [
+  z.strictObject({ is: z.literal("lock-refused"), lock: heldLockSchema }),
+  z.strictObject({ is: z.literal("waited-long"), lock: heldLockSchema, ms: durationMsSchema }),
+  /** `ms` is less what was waited in it for another lock. Left by the holder; `since` is its note's, by which a waiter's report is found. */
+  z.strictObject({
+    is: z.literal("held-too-long"),
+    lock: heldLockSchema,
+    ms: durationMsSchema,
+    since: timestampSchema,
+  }),
+  /** Its own time went past `ownMs`: told while it runs, and the same file written over as it ends. */
+  z.strictObject({ is: z.literal("too-slow"), ownMs: durationMsSchema }),
+  z.strictObject({
+    is: z.literal("store-fault"),
+    code: z.enum(["STORE_WRITE_FAILED", "STORE_PARITY"]),
+    row: rowAtFaultSchema.nullable(),
+  }),
+  /** Thrown, and no refusal dalbo knows. **Never what it said, which can quote a message's text** (cl-vk7/678, cl-rp1/756): its name, its code, and where in our own files. */
+  z.strictObject({
+    is: z.literal("unknown-error"),
+    name: shownWordsSchema,
+    code: shownWordsSchema.nullable(),
+    where: z.array(placeSchema),
+  }),
+  /** The process ended with the command not done, as Node ends one that waits for what never comes. */
+  z.strictObject({ is: z.literal("ended-early") }),
+]);
+export type Trouble = Inferred<typeof troubleSchema>;
+
+const goneThroughSchema = counted("rows or files a step went through", z.int().nonnegative());
+const timesSchema = counted("how many times a step was done", z.int().positive());
+/** A step of a hold, or of the command outside one: `DALBO_TIMINGS`' own labels. `through` is null where there's nothing to count. **Counts, and never which.** */
+export const stepSchema = z.strictObject({
+  step: shownWordsSchema,
+  times: timesSchema,
+  ms: durationMsSchema,
+  through: goneThroughSchema.nullable(),
+});
+export type Step = Inferred<typeof stepSchema>;
+/** One hold: its time, its steps, and **the time in none of them, worked out here and never left to be** (cl-rv1/794). */
+export const holdSchema = z.strictObject({
+  lock: heldLockSchema,
+  since: timestampSchema,
+  ms: durationMsSchema,
+  waitedInsideMs: durationMsSchema,
+  steps: z.array(stepSchema),
+  inNoStepMs: durationMsSchema,
+});
+export type Hold = Inferred<typeof holdSchema>;
+
+const coresSchema = counted("a computer's cores", z.int().positive());
+/** The computer as the report is made. `diskWriteMs` is the report's own first write, flushed as Node does it, put in by a second; null where that couldn't be. `load` is over the last minute. */
+export const computerSchema = z.strictObject({
+  load: counted("processes wanting a core", z.number().nonnegative()),
+  cores: coresSchema,
+  diskWriteMs: durationMsSchema.nullable(),
+});
+export type Computer = Inferred<typeof computerSchema>;
+
+/**
+ * A report: `trouble/<when>-<process>.json` in dalbo's own folder for this repo, beside the store and never in it, since the store may be what's stuck. **None of the command's words are
+ * in it,** nor any message's text: its name alone. `outside` are its steps in no hold. Written once no lock is held, but by a timer.
+ */
+export const reportSchema = z.strictObject({
+  at: timestampSchema,
+  process: processSchema,
+  clanker: agentSchema.nullable(),
+  command: commandNameSchema,
+  dalbo: dalboVersionSchema,
+  ended: z.boolean(),
+  troubles: z.array(troubleSchema).min(1),
+  tookMs: durationMsSchema,
+  waits: z.array(waitSeenSchema),
+  holds: z.array(holdSchema),
+  outside: z.array(stepSchema),
+  computer: computerSchema,
+});
+export type Report = Inferred<typeof reportSchema>;
+
+/** A report older than this is removed as one more is written. */
+export const KEPT_FOR_DAYS = 14;
+/** At this many no more are written till old ones go, and the line says so. So the first of a bad hour are kept, and one who finds this many knows there were more. Some 3 KB each. */
+export const REPORTS_AT_MOST = 2_000;
+/** With a test's store there's no report and no line, unless this gives every limit, in ms: tests hold stderr to be empty, and on a busy computer a right command goes over. */
+export const TEST_LIMIT_NAMED_BY = "TEST_DALBO_TROUBLE_MS";
+
+/** What each report says on stderr, always begun `dalbo: trouble:`, once, whatever its troubles: what's wrong in a few words, and the file. What the command prints, and how it ends, are as they'd have been. */
+export type ReportLine = (report: Report, file: FilePath) => Inferred<typeof shownWordsSchema>;
+/** Who had it, for `STORE_LOCKED`'s own words: "cl-rp1's `sliks tx`, all of it", or "at least 7 dalbos, none for more than 1.4 s". Null where nobody was seen. */
+export type HeldBy = (wait: WaitSeen) => Inferred<typeof shownWordsSchema> | null;
+/** The timer's: how long till it's worth looking again, by what it's had of its own; null once it's past. */
+export type LooksAgainIn = (longest: Longest, ownSoFar: DurationMs) => DurationMs | null;
+
+/** `dalbo usage --trouble`: one row a trouble and command, over the files since a time. `heldMost` is who was seen holding in most of them. No store is opened. */
+export const troubleRowSchema = z.strictObject({
+  trouble: shownWordsSchema,
+  command: commandNameSchema,
+  reports: counted("reports of a trouble", z.int().positive()),
+  longestMs: durationMsSchema,
+  heldMost: agentSchema.nullable(),
+  worst: shownWordsSchema,
+});
+export type TroubleRow = Inferred<typeof troubleRowSchema>;
+export type AddedUp = (reports: ReadonlyMap<FilePath, Report>) => readonly TroubleRow[];

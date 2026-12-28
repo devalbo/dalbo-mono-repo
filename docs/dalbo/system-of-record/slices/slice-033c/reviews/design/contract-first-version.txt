@@ -1,0 +1,74 @@
+import type { Agent, DalboFacts, FactId, FactSchemas, FactType, StoredOf } from "dalbo-facts";
+
+/**
+ * slice-033c: a command reads with no lock, and takes it only to decide and write (devalbo, 2026-12-26: "i believe there's a lock that
+ * can be managed better"). By cl-albo1, 2026-12-26. In `packages/facts/src/stores/`, beside `FactStore`, which has `readThenHeld`
+ * in place of `exclusive`, as a command sees it.
+ */
+
+/** The rows of the kinds a command named, read already: no store is asked again. A kind it didn't name doesn't compile. */
+export interface RowsRead<S extends FactSchemas<S>, T extends FactType<S>> {
+  readonly list: <K extends T>(kind: K) => readonly StoredOf<S, K>[];
+}
+
+/** What was worked out before the lock: that there's something to decide under it, or that the command is done, and it's never taken. */
+export type Before<B, R> =
+  | { readonly then: "hold"; readonly found: B }
+  | { readonly then: "done"; readonly answer: R };
+
+/** A command's two halves. */
+export interface ReadThenHeld<S extends FactSchemas<S>, T extends FactType<S>, B, R> {
+  /** Every kind either half reads. */
+  readonly kinds: readonly T[];
+  /** With no lock: it may print, and take its time. */
+  readonly before: (rows: RowsRead<S, T>) => Promise<Before<B, R>>;
+  /**
+   * Under the lock, `rows` being those `before` had and every one added since, so what it decides by is so when it writes: the
+   * highest number, whether a label was said, the next slice id. It asks no file, no git and no clock but the time it's given, and
+   * prints nothing.
+   */
+  readonly held: (rows: RowsRead<S, T>, found: B) => Promise<R>;
+}
+
+/**
+ * On `FactStore`. The kinds are read, in parity as now; `before`; the lock; what's been added since; `held`; the lock let go. A write in
+ * `held` is all or none, as in `exclusive`. A store that moved on to another version meanwhile throws `StoreMovedOn`, nothing written.
+ */
+export type ReadsThenHolds<S extends FactSchemas<S>> = <T extends FactType<S>, B, R>(
+  command: ReadThenHeld<S, T, B, R>,
+) => Promise<R>;
+
+/**
+ * Each store's part: the rows of a kind whose ids aren't in `known`, asked under the lock. By id and never by time, place or row number,
+ * so a row imported with an old date is one, and a file compacted meanwhile changes nothing. `gone` is how many of `known` it hasn't got:
+ * rows are never taken away but by a migration, so any at all is a store that has moved on.
+ *
+ * SQLite asks for the ids alone, then those rows. The JSON store reads its logs once in a hold, and its write uses that reading. Evolu,
+ * and only where it's the one store, lists again.
+ */
+export type AddedSince<S extends FactSchemas<S>> = <T extends FactType<S>>(
+  kind: T,
+  known: ReadonlySet<FactId>,
+) => Promise<{ readonly rows: readonly StoredOf<S, T>[]; readonly gone: ReadonlySet<FactId> }>;
+
+/**
+ * With two stores or three: SQLite's `AddedSince`, and the JSON store's, which have to give the same ids, or `StoreParityError`, nothing
+ * written. Evolu isn't asked: a write goes to the JSON store before it, so Evolu has no row the JSON store never had.
+ */
+export type AddedSinceInParity<S extends FactSchemas<S>> = AddedSince<S>;
+
+/**
+ * A read's second look, where the stores differ by some rows: those stores that lack them are asked for those ids alone, with no lock;
+ * and only for one still missing, once more under it. Then it's a real gap. Nothing is listed whole under the lock.
+ */
+export type SecondLook<S extends FactSchemas<S>> = <T extends FactType<S>>(
+  kind: T,
+  missing: ReadonlySet<FactId>,
+) => Promise<ReadonlySet<FactId>>;
+
+/** The messages a poll or `sliks rx` marks: those it showed, less any this agent has marked since, by a poll of its own beside it. */
+export type MarksOf = (
+  shown: readonly FactId[],
+  seen: readonly StoredOf<DalboFacts, "slikSeen">[],
+  agent: Agent,
+) => readonly FactId[];

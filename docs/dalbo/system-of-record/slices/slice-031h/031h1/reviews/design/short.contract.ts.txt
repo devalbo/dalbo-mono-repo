@@ -1,0 +1,59 @@
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import { machineSettingsSchema, poolWorkspaceSchema } from "./machine.contract.ts";
+import type { WorkersFor } from "./sharedDalboFolder.contract.ts";
+import { type Suite, suiteSchema } from "./sharedRecord.contract.ts";
+
+/**
+ * slice-031h1: a short suite that finds no worker free starts over the limit, a few at once. By cl-albo1, 2026-12-28. In
+ * `packages/shared-dalbo-folder/src/`, over slice-031h2's two contracts.
+ */
+
+/** With no setting: one. Each dalbo has it in its own code, and one that knows nothing of it is only more careful (Design 3). */
+export const SHORT_OVER_LIMIT_UNSET = 1;
+
+/** The computer's settings, with one more: how many short suites may be over the limit at once, everyone's together. 0 lets none. */
+export const machineShortSchema = machineSettingsSchema.shape.pool.extend({
+  shortOverLimit: counted("short suites over the limit", z.number().int().nonnegative()).optional(),
+});
+export type MachineShort = Inferred<typeof machineShortSchema>;
+
+/** The longest a long suite waits for its most, before its least will do: a tenth of its usual time, and never more than this. */
+export const PATIENCE_AT_MOST_SECONDS = 300;
+
+/** A row each workspace, package and kind of test: what its files' tests took, added up, in its last whole run that passed. */
+export const usualTimeSchema = z.strictObject({
+  workspace: poolWorkspaceSchema,
+  package: suiteSchema.shape.package,
+  tests: suiteSchema.shape.tests,
+  seconds: suiteSchema.shape.usualSeconds.unwrap(),
+  at: suiteSchema.shape.askedAt,
+});
+export type UsualTime = Inferred<typeof usualTimeSchema>;
+
+/** What's added to the interface: usual times, kept once for the computer. */
+export interface UsualTimesKept {
+  /** Null where no worktree of this computer has kept one: such a suite counts as long. */
+  readonly usualSeconds: (
+    of: Pick<UsualTime, "workspace" | "package" | "tests">,
+  ) => UsualTime["seconds"] | null;
+  /** Said as a whole run that passed ends. Where the record is busy it's dropped, never waited for and never thrown. */
+  readonly wholeRunTook: (seconds: UsualTime["seconds"]) => void;
+}
+
+/**
+ * The decision, with this added to slice-031h2's:
+ *
+ * - **A worker numbered over `inAll` is one over the limit.** It counts for nobody's share of the limit, and is let go as any is.
+ * - **One that would wait, and `mayGoOver`, gets one such worker,** where fewer than `overLimit` are taken. In turn: the first of them to ask.
+ * - **`overLimit` is what the setting says, and never so many that all have more than `maxCoresAllowed`,** where the computer has that.
+ */
+export type WorkersForWithShort = (
+  /** `mayGoOver`: its usual time is known and is under its project's `longFromSeconds`, nobody typed its number, and it isn't left open. */
+  suite: Parameters<WorkersFor>[0] & { readonly mayGoOver: boolean },
+  running: Parameters<WorkersFor>[1],
+  queue: readonly (Suite & { readonly mayGoOver: boolean })[],
+  limits: Parameters<WorkersFor>[3] & {
+    readonly overLimit: NonNullable<MachineShort["shortOverLimit"]>;
+  },
+) => ReturnType<WorkersFor>;

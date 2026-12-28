@@ -932,3 +932,46 @@ echo "dalbo: end branch-031h-ops1"
 - **Asked:** blocks 4 to 8 shown once the check had passed, cl-vk7 having read them (756). devalbo: "yes".
 - **The commands:** `slices/slice-057c/landing.md`, blocks 1 to 9. The merge's output was cut to its last lines, and the counts' and tests' to theirs. Three candidates before it were stopped, as what its review found was put in.
 - **Outcome: done.** `fb92d93c`, on `candidate/main/2026-12-28-12-attempt-4`. Landed 16:45:39; pushed by 16:46:03.
+
+## 69. 2026-12-28 (UTC), the daily's second backup: `records` committed, and five branches pushed, by cl-ops1
+
+- **Asked:** the commands shown; devalbo: "yes".
+- **The commands:** `checkpoint-1228-ops2`, its output to a file, and `push-1228-ops2`, each push's output cut to its last lines.
+- **Outcome: done,** 16:49:22 to 16:49:43. `records` at `41a343198bede817e37a96f0ee0f36660dbc0239`, 445 files, none deleted. origin has the same, and the branches of slices 062a, 003a4 and 057d, and 057d's join, at the local heads. None forced.
+- **Left out:** the other clankers' documents, for a checkpoint of their own; and slice-051's branch, which cl-vk7 is merging `main` into.
+
+## 70. 2026-12-28 (UTC), slice-057e started for cl-rp1
+
+- **Asked:** the command shown, with cl-rp1 named as its builder; devalbo: "yes".
+- **The command,** its output cut to its last lines: `pnpm dalbo slice start slice-057e --short facts-brands-clean --onto main --in …/dalbo-mono-repo-057e --plan-from …/slices/slice-057e/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"`.
+- **Outcome: done,** 16:49:43 to 16:49:50. `sliceStartedOnBranch` `4Q8rFIzm`; the branch from `main` at `fb92d93c`, its plan at `c002d428`.
+
+## 71. 2026-12-28 (UTC), slice-031i started for cl-rv1
+
+- **Asked:** the command shown; devalbo: "yes, start 31i with rv1".
+- **The command,** its output cut to its last lines: `pnpm dalbo slice start slice-031i --short scenario-times --onto main --in …/dalbo-mono-repo-031i --plan-from …/slices/slice-031i/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes, start 31i with rv1"`.
+- **Outcome: done,** 17:23:13 to 17:23:25. `sliceStartedOnBranch` `8D-ar-pD`; the branch from `main` at `fb92d93c`, its plan at `db1e1ec3`.
+
+## 72. 2026-12-28 (UTC), slices 051 and 057d together: the candidate, check, counts, land, install, build, states and push, by cl-ops1
+
+- **Asked:** blocks 4 to 8 shown once the check had passed, cl-rp1 having read them (854) and cl-rv1 having said yes to `0ff50be1` (942). devalbo: "yes".
+- **The commands:** `slices/slice-051/landing.md`, blocks 1 to 9. The merge's output was cut to its last lines, and its two times weren't printed; an `echo "exit $?"` was put after each state and the push.
+- **Outcome: done.** `98f885d4`, on `candidate/main/2026-12-28-13-attempt-1`. Landed 18:13:45; pushed by 18:14:13.
+
+## 73. 2026-12-28 (UTC), slice-033d2 started for cl-rv1
+
+- **Asked:** both commands shown, with who builds and slice-031i's pause; devalbo: "yes". They had approved the plan just before: "yes, approve 33d2".
+- **The commands,** the second's output cut to its last lines: `git fetch . main:slice-033d-trouble`, `4caeedf8` to `98f885d4`, since dalbo starts it from its parent's branch; then `pnpm dalbo slice start slice-033d2 --short leftovers --in …/dalbo-mono-repo-033d2 --plan-from …/slices/slice-033d2/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"`.
+- **Outcome: done,** by 18:23:40. `sliceStartedOnBranch` `jvDXOl5o`; its plan at `6d08dbc59`.
+
+## 74. 2026-12-28 (UTC), slice-057j started for cl-rp1
+
+- **Asked:** the command shown, with cl-rp1 named as its builder, as work between reviews; devalbo: "yes".
+- **The command,** its output to a file and the last lines read: `pnpm dalbo slice start slice-057j --short stress-clean --onto main --in …/dalbo-mono-repo-057j --plan-from …/slices/slice-057j/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"`.
+- **Outcome: done,** begun 20:23:16. `sliceStartedOnBranch` `d_QjAucJ`; the branch from `main` at `98f885d4`, its plan at `b4ecebd1`.
+
+## 75. 2026-12-28 (UTC), slices 062a and 057e together: the candidates, checks, counts, land, install, build, states and push, by cl-ops1
+
+- **Asked:** blocks 4 to 8 shown once the check had passed, cl-rp1 having read them (873) and cl-rv1 having said yes to the mend (959). devalbo: "yes... and the clanker using the built dalbo version will start using this new one, right?"
+- **The commands:** `slices/slice-062a/landing.md`, blocks 1 to 9.
+- **Outcome: done,** at the second candidate. The first, `75e484a6`, failed on TROUBLE-04 and is withdrawn. `aad5fc58`, on `candidate/main/2026-12-28-14-attempt-2`, passed in one run, 56 m 35 s. Landed 21:01:57; pushed by 21:02:22.

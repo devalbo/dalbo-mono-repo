@@ -1,0 +1,31 @@
+const row = {
+  workspace: "dalbo-mono-repo",
+  package: "brands",
+  tests: "unit",
+  seconds: 9,
+  at: "2026-12-28T01:00:00.000Z",
+};
+
+/** What each schema of the contract beside this takes and refuses. */
+export const EXAMPLES = {
+  machineShortSchema: {
+    takes: [
+      { coresPercent: 95 },
+      { coresPercent: 95, shortOverLimit: 0 },
+      { coresPercent: 95, maxCoresAllowed: 10, shortOverLimit: 3 },
+    ],
+    refuses: [
+      { coresPercent: 95, shortOverLimit: -1 },
+      { coresPercent: 95, shortOverLimit: 1.5 },
+      { shortOverLimit: 1 },
+    ],
+  },
+  usualTimeSchema: {
+    takes: [row, { ...row, seconds: 0 }],
+    refuses: [
+      { ...row, seconds: -1 },
+      { ...row, seconds: null },
+      { ...row, package: undefined },
+    ],
+  },
+};

@@ -4,7 +4,7 @@ Every rule a check refuses code for, written here, so a clanker knows it before 
 (devalbo, 2026-12-14: "if we have linting rules in place, there should be a style guide that documents them so clankers
 aren't surprised"). Read with [getting started, from the tech side](processes/getting-started.md), before a first
 change. Read from the configs on `main` at `be25bc9`: `.oxlintrc.json` (`oxlint.config.ts` from slice-017),
-`.oxlintrc.smells.json`, `tsconfig.base.json`, `.oxfmtrc.json`, `.commitlintrc.json` and `.moon/tasks/checks.yml`; and
+`lint-counts.approved.json` (slice-023b1), `tsconfig.base.json`, `.oxfmtrc.json`, `.commitlintrc.json` and `.moon/tasks/checks.yml`; and
 from slice-017, `packages/limits`, `folder-sizes.approved.json` and `limits.approved.json`.
 
 **Kept with the configs:** a slice that changes a config changes this page in the same commit, as its other docs
@@ -64,17 +64,16 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
 
 ## How it's run
 
-`pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format
-:sizes :limits :package-rules :test-tags :secrets-scan`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.98.0, with
+`pnpm check` runs, through moon, every check whose row in `packages/vitest-preset/src/daily/checkList.contract.ts` says so, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.98.0, with
 `oxlint-tsgolint` 7.1.2000 for the type-aware rules, which reads deprecations too), so rules that need types (`strict-boolean-expressions`,
 `no-unsafe-*`) hold. `docs/` and `archive/` aren't linted. **Tests are linted as code is,** every limit included: a `describe` is a
 function, so one over 50 lines is refused, and a test file is split into `describe`s by subject (cl-vk7's msg 99).
 
-**A check is added in three places, and a test holds them to each other** (slice-038a): its name in `DEV_CHECK_TYPES`
-(`packages/vitest-preset/src/daily/devCheck.contract.ts`), its task in moon's files, and its name in the root's `check` and
-`check:all`. Then `pnpm dev-checks:write`, and the diff of `dev-checks.json` is read in review: a package gone from a check
+**A check is added in two places, and a test holds them to each other** (slices 038a, 047a): its row in that list, which says what it's for and when it runs, and its task in moon's files. Then `pnpm dev-checks:write`, and the diff of `dev-checks.json` is read in review: a package gone from a check
 is asked about by name. In code a check is named by `devCheck("…")`. Moon's files are written in the forms `moonForms.ts`
 lists; a new one is added there once what it does to a check has been looked at.
+
+**A checker of ours takes `--json`,** and prints what it counted in the one shape (slice-023h). A new one goes in `packages/lint/src/checkers/checkers.ts`, and a check that isn't there fails `lint`'s unit tests.
 
 **A test over a limit is split, never squeezed** (devalbo, 2026-12-20, to cl-vk7, given in its msg 212: "add extra
 file/test cases rather than try to avoid max line limits when dealing with tests!"): a new case gets its own `it`, and a
@@ -100,7 +99,7 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
   package may set its own in its `package.json`'s `"limits"`, each `{ "most", "why" }`; a stricter one is free, and a
   looser one needs a row in `limits.approved.json` with devalbo's words, held by the `limits` task, one row a package's limit. The other three size
   rules `pedantic` holds are written in `oxlint.config.ts` at the values it held them by: `max-classes-per-file` 1,
-  `max-depth` 4, `max-nested-callbacks` 10. A file near 300 is split by subject before it's added to. **Never squeezed to fit** (devalbo, 2026-12-16, of a
+  `max-depth` 3, `max-nested-callbacks` 10. A file near 300 is split by subject before it's added to. **Never squeezed to fit** (devalbo, 2026-12-16, of a
   test's assertion cut to keep its file at 300: "shortening an assertion to cheat line count limits?!?!?!"): no check
   shortened or loosened, no comment dropped or trimmed, no branch folded to come in under a limit; the file is split.
 - **The folder limit is a ratchet** (devalbo, 2026-12-15: "Ratchet, as bfg (Recommended)"): `folder-sizes.approved.json`
@@ -144,9 +143,10 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
 
 - **`@evolu/*`** only in `packages/store-evolu/src/` (slice-003a2a, Design 8; a package of its own since slice-031b).
 - **`node:sqlite`** only in `packages/store-sqlite/src/sqliteFile.ts`: SQLite is opened one way, by `openedSqlite`, so no file is met before its wait is set (slice-033, Design 1).
-- **`node:*`** nowhere in `dalbo-facts` or `dalbo-store-json`. In `dalbo-store-sqlite`, only `sqliteFile.ts`, `sqliteStore.ts` and `nodeLock.ts`; in `dalbo-store-evolu`, only four files of `src/node/`; in `packages/dalbo/src/facts/`, only six of `layout/`'s and `migrating/readOld.ts`: each named in the config. Elsewhere in dalbo's
+- **`node:*`** nowhere in `dalbo-facts` or `dalbo-store-json`. In `dalbo-store-interface`, nowhere (slice-062a). In `dalbo-store-sqlite`, only `sqliteFile.ts`, `sqliteStore.ts`, `nodeLock.ts` and `keeping/`'s; in `dalbo-store-evolu`, only four files of `src/node/`; in `packages/dalbo/src/facts/`, only six of `layout/`'s and `migrating/readOld.ts`: each named in the config. Elsewhere in dalbo's
   `src/` it isn't refused by the lint yet, though the rule is the same: `node:*` only in `src/adapters/` and Node's
   stores (AGENTS.md; backlog item 86).
+- **What `dalbo` asks of a store is in `packages/store-interface`,** which names none. A store's own package gives it, and `adapters` alone puts the two together (slice-062a).
 - **`v1/`** imported only by the migration that rebuilds a version-1 store (slice-003a2a, chosen 11).
 - **`createdAt`, `updatedAt`** never read outside `packages/store-evolu/src/`: dalbo reads a row's `atTime` (slice-003a2a, G1).
 - **A package is imported by its name, never by its folder,** and what tests share (`…/shared-test`, `dalbo-vitest-preset`) never from a `src/` or a `bin/` (slice-031b). Which package may use which is `packages/limits/src/packageRules/rules.ts`, held by `:package-rules`.
@@ -172,15 +172,15 @@ clock touches a real timer ([software principle 14](software-principles.md#async
 **No rule disabled in the code** (`// oxlint-disable…`): a rule that's wrong here is changed in the config, asked of
 devalbo, with this page.
 
-## 2. The smells (`.oxlintrc.smells.json`): warnings, run by no check yet
+## 2. The lint's design rules (`lint-counts.approved.json`): none, or only going down
 
-Stricter, and warnings; for `src/` only, tests left out of **the smells**, not of the lint, which holds tests to its
-own limits (§ How it's run): `complexity` 8, `max-depth` 3, `max-lines` 200 and
-`max-lines-per-function` 30 (blank lines and comments not counted), `max-nested-callbacks` 3, `max-params` 3,
-`max-statements` 15. Run by hand, `npx oxlint -c .oxlintrc.smells.json packages`, as the dailies do (item 8); a check
-for them is slice-010's. Aim for them; the lint's limits are where it refuses.
+**Each lint rule about design is an error, or its finds are counted in `lint-counts.approved.json` and only go down** (slice-023b1): `--today` lowers a row, and a rise is devalbo's to approve. `lint-counts`, in `pnpm check`, holds it. As it landed 222 rules were at none, each an error in `oxlint.config.ts`, and 95 had rows, 11,697 finds. A rule that comes to none is named in `packages/lint/src/lintCounts/atNone.ts`, and stays an error.
 
-**The dailies count these seven, and each rule bfg-mono-repo has on that `pnpm check` doesn't hold,** by `pnpm lint-dailies` (slice-023b): `oxlint.dailies.config.ts`, its rules by name in `packages/vitest-preset/src/daily/lintCounts/dailyRules.ts`. A `design` rule is counted by folder; a `layout` rule, put right by blank lines, braces or order alone, goes into one number. **bfg's eleven plugins are counted by `pnpm lint-dailies` too** (slice-023d), and don't fail a check. What each counts is in `packages/lint/README.md`.
+**A scenario's steps, and a message given to `expect`, are counted for later and fail nothing** (slice-023k). `pnpm counts:for-later` shows them.
+
+**The sizes among them,** for `src/` only: `complexity` 8, `max-depth` 3, `max-lines` 200 and `max-lines-per-function` 30 (blank lines and comments not counted), `max-nested-callbacks` 3, `max-params` 3, `max-statements` 15. New code keeps to them, as a find more than the row fails.
+
+**`pnpm lint-dailies` counts every rule bfg-mono-repo has on that the check doesn't hold as an error,** its eleven plugins' too (slices 023b, 023d): `oxlint.dailies.config.ts`, its rules by name in `packages/lint/src/lintCounts/dailyRules.ts`. A `design` rule is counted by folder; a `layout` rule, put right by blank lines, braces or order alone, goes into one number, and nothing holds it. For the history, `lint-counts` is the one read. What each counts is in `packages/lint/README.md`.
 
 ## 3. Not in any config, held by hand
 
@@ -193,11 +193,13 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
   (slice-022a, A15; devalbo: "yeah, i don't think we need disk kills at all"): the command's own runs on a `node:vfs` tree,
   stopped at each writing call; a watch for a file appearing comes after a short run has ended on macOS, and a kill never
   tested a power cut's durability.
+- **A function that returns a value anywhere has no bare `return;`** (`flow/no-bare-return-beside-value`, slice-023j): write its type, and `return undefined;`. A `switch` over every case returns from each, with no `default`.
 - **No check is switched off in the code without its row** (slice-040): `switched-off-checks` refuses a comment that hides a lint rule, a type error or coverage, a lint rule set off, and the like, but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve and whose count only goes down. A new tool with a comment of its own that switches it off is added to the check with the tool. `packages/limits/README.md` has each kind.
 - **Write a closed set once, and take the others from it** (slice-023e1; devalbo's list of the ones there were). Where two only happen to match, say `distinct set: <why>` above one. `closed-sets-spelled-once` holds it.
 - **Define a brand's name in one file, and write it out there,** never given as a variable (slice-047c). Where two packages each need one and neither may use the other's, each name says whose it is, as `QuickFileText`. `brand-names`, in `pnpm check`, names both places.
 - **A doc on `records` links to a file on `main` by its path,** as it will be once it's archived there, so `doc-links` holds it (slice-023e). On `records` by itself such a link opens nothing.
-- **A package's code smells only go down** (slice-023a): `code-smells` counts 23 in its source and in its tests, each count held to its row in `code-smells.approved.json`. Import out of a folder by `#src/…` or `#tests/…`, and give each test its Arrange, Act and Assert. Clear one, and the row comes down with it, by `--today`; raising one takes devalbo's words. `packages/lint/README.md` has the 23.
+- **A package's code smells only go down** (slice-023a): `code-smells` counts 23 in its source and in its tests, each count held to its row in `code-smells.approved.json`. Give each test its Arrange, Act and Assert. Clear one, and the row comes down with it, by `--today`; raising one takes devalbo's words. `packages/lint/README.md` has the 23.
+- **An import out of its folder is by its package's name for it,** `#src/…`, `#tests/…`, `#shared-test/…` or `#bin/…` (slice-051); one in the same folder is `./x.ts`. `pnpm imports:by-name` writes them.
 - **What nothing uses is listed each day,** by `pnpm dead-code`, knip run with the tests and without (slice-023c). It stops nothing. An exception in `knip.jsonc` is for what knip can't see, and says why.
 - **What a function is given, it can't change** (slice-040a): each parameter's type is readonly, and a type says `ReadonlyMap` or `ReadonlySet`; `new Map()` inside a function is fine. A schema's type is `Inferred<typeof schema>`. A function that would fill what it's given returns the new value. The lint can't see a field of a mapped type, so reviews hold that.
 - **Every string branded,** tests too (AGENTS.md, devalbo 2026-12-05). **A listed file that's edited at all, or moved, comes down to none** (devalbo, 2026-12-24, asked whether a file only moved keeps its place on the list: "no"). **`naked-types` holds it:** a `string` or `number` written as a type fails, but in the files `naked-types.approved.json` lists, whose counts only go down. `X[number]`, one of a list's items, is let by. **A type is borrowed only from where its value comes from** (devalbo, 2026-12-24): `AddressInfo["port"]` for a port, and never `ReadonlySet<unknown>["size"]` for a count.

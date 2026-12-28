@@ -1,0 +1,192 @@
+{
+  "at": "2026-12-28T15:07:52.744Z",
+  "firstToldAt": null,
+  "ended": true,
+  "process": 60136,
+  "clanker": "cl-albo1",
+  "command": "slices",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "troubles": [
+    {
+      "is": "store-fault",
+      "code": "STORE_PARITY",
+      "stores": [
+        "jsonl-fs"
+      ],
+      "problem": {
+        "is": "differ",
+        "facts": 1
+      },
+      "row": {
+        "type": "sliceAdded",
+        "author": "devalbo",
+        "at": "2026-12-28T15:07:49.596Z",
+        "dalbo": null
+      },
+      "message": "1 fact differs"
+    }
+  ],
+  "tookMs": 170,
+  "waits": [
+    {
+      "lock": "folder",
+      "waitedMs": 0,
+      "seen": []
+    },
+    {
+      "lock": "sqlite",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T15:07:52.723Z",
+      "ended": true,
+      "ms": 10,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite list sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "ended": true,
+          "through": 2
+        },
+        {
+          "step": "jsonl-fs list sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 4,
+          "ended": true,
+          "through": 1
+        },
+        {
+          "step": "evolu list sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 7,
+          "ended": true,
+          "through": 2
+        }
+      ],
+      "inNoStepMs": 2
+    },
+    {
+      "lock": "folder",
+      "since": "2026-12-28T15:07:52.722Z",
+      "ended": true,
+      "ms": 12,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite list sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "ended": true,
+          "through": 2
+        },
+        {
+          "step": "jsonl-fs list sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 4,
+          "ended": true,
+          "through": 1
+        },
+        {
+          "step": "evolu list sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 7,
+          "ended": true,
+          "through": 2
+        }
+      ],
+      "inNoStepMs": 4
+    }
+  ],
+  "outside": [
+    {
+      "step": "jsonl-fs open",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "evolu open",
+      "inside": null,
+      "times": 1,
+      "ms": 96,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 2
+    },
+    {
+      "step": "jsonl-fs list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 1
+    },
+    {
+      "step": "evolu list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 27,
+      "ended": true,
+      "through": 2
+    },
+    {
+      "step": "evolu close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "jsonl-fs close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    }
+  ],
+  "outsideInNoStepMs": 30,
+  "computer": {
+    "load": 54.60888671875,
+    "cores": 14,
+    "diskWriteMs": 12
+  }
+}

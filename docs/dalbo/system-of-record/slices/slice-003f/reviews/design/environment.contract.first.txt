@@ -1,0 +1,168 @@
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+
+/**
+ * In `packages/environment/src/contract/` (slice-003f): what a program is given of the world it runs in, and the one
+ * way to it. **No Node in it.** `packages/environment-node` does it on Node, and only where a program starts is that used: what it
+ * gives is handed on, each function the part it needs. Files, other programs and git have interfaces of their own.
+ */
+
+/** What a variable is to a check: `changes-results`, so it's among a check's inputs and a clean room gives it; `describes`, said and no more. */
+export const variableUseSchema = z.enum(["changes-results", "describes"]);
+export type VariableUse = Inferred<typeof variableUseSchema>;
+
+/** Every variable our programs read. One that isn't here can't be asked for: it doesn't compile. */
+export const variableNameSchema = z.enum([
+  "CI",
+  "DALBO_AUTHOR",
+  "DALBO_CHECK_FOR",
+  "DALBO_CHECK_RUN",
+  "DALBO_CLANKER",
+  "DALBO_FEATURE_STORE",
+  "DALBO_MACHINE",
+  "DALBO_ONLY_LISTS_TESTS",
+  "DALBO_RUN_HAS_WORKERS",
+  "DALBO_SCENARIOS",
+  "DALBO_SEED",
+  "DALBO_STORE",
+  "DALBO_STORE_DIR",
+  "DALBO_TEST_RUN",
+  "DALBO_TIMINGS",
+  "INIT_CWD",
+  "PATH",
+  "TEST_DALBO_LOCK_WAIT_MS",
+  "TEST_DALBO_NOW",
+  "TEST_DALBO_STORE_DIR",
+  "TEST_DALBO_SYNC_WAIT_MS",
+  "TMPDIR",
+]);
+export type VariableName = Inferred<typeof variableNameSchema>;
+
+/** A variable's value as it's given, not yet read as what it names. */
+export const variableValueSchema = defaultBranded("VariableValue", z.string()).schema();
+export type VariableValue = Inferred<typeof variableValueSchema>;
+
+/** Any variable's name, ours or not. */
+export const anyVariableNameSchema = defaultBranded(
+  "AnyVariableName",
+  z.string().regex(/^[^=\0]+$/u),
+).schema();
+
+/** Every variable a program that's started is given. */
+export const handedOnSchema = z.record(anyVariableNameSchema, variableValueSchema);
+export type HandedOn = Inferred<typeof handedOnSchema>;
+
+/** A folder's whole path. */
+export const folderPathSchema = defaultBranded("EnvironmentFolder", z.string().min(1)).schema();
+export type EnvironmentFolder = Inferred<typeof folderPathSchema>;
+
+/** A moment by the clock on the wall, in UTC to the ms. */
+export const clockTimeSchema = defaultBranded(
+  "ClockTime",
+  z.iso.datetime({ precision: 3 }),
+).schema();
+export type ClockTime = Inferred<typeof clockTimeSchema>;
+
+/** Ms on a clock that only goes forward, from no moment in particular: for how long a thing took, by taking one from another. */
+export const steadyMsSchema = counted("ms", z.number().min(0));
+export type SteadyMs = Inferred<typeof steadyMsSchema>;
+
+export const coresSchema = counted("cores", z.int().min(1));
+export type Cores = Inferred<typeof coresSchema>;
+
+/** How many programs want a core, over the last minute. */
+export const loadSchema = counted("programs wanting a core", z.number().min(0));
+export type Load = Inferred<typeof loadSchema>;
+
+export const programArgSchema = defaultBranded("ProgramArg", z.string()).schema();
+export type ProgramArg = Inferred<typeof programArgSchema>;
+
+export const programPidSchema = defaultBranded("ProgramPid", z.int().min(1)).schema();
+export type ProgramPid = Inferred<typeof programPidSchema>;
+
+/** `other` for a system we've no case for. */
+export const systemSchema = z.enum(["macos", "linux", "windows", "other"]);
+export type System = Inferred<typeof systemSchema>;
+
+export const runtimeVersionSchema = defaultBranded(
+  "RuntimeVersion",
+  z.string().regex(/^\d+\.\d+\.\d+/u),
+).schema();
+export type RuntimeVersion = Inferred<typeof runtimeVersionSchema>;
+
+export const newIdSchema = defaultBranded("NewId", z.uuid()).schema();
+export type NewId = Inferred<typeof newIdSchema>;
+
+export const byteCountSchema = counted("bytes", z.int().min(1).max(1024));
+export type ByteCount = Inferred<typeof byteCountSchema>;
+
+/** As they were when the program started: one that's changed after isn't seen. */
+export interface Variables {
+  /** Null where it isn't set, or is set to nothing. */
+  readonly read: (name: VariableName) => VariableValue | null;
+  /**
+   * All that this program was given, ours or not, with `added` over them: for another program it starts, in place of changing its own.
+   * Never to be printed, kept or looked in: a person's secrets are among them.
+   */
+  readonly handOn: (added: Readonly<Partial<Record<VariableName, VariableValue>>>) => HandedOn;
+}
+
+/** Where the program was started, once. There's no way here to change it. */
+export interface WorkingFolder {
+  readonly startedIn: EnvironmentFolder;
+}
+
+export interface Computer {
+  readonly home: EnvironmentFolder;
+  readonly temporary: EnvironmentFolder;
+  readonly cores: Cores;
+  /** As it is when it's asked. */
+  readonly load: () => Load;
+  readonly system: System;
+}
+
+export interface Program {
+  /** What was typed after the program's own name. */
+  readonly args: readonly ProgramArg[];
+  readonly pid: ProgramPid;
+  readonly runtime: RuntimeVersion;
+}
+
+export interface Clock {
+  readonly now: () => ClockTime;
+  readonly steady: () => SteadyMs;
+}
+
+export interface Chance {
+  readonly newId: () => NewId;
+  readonly bytes: (count: ByteCount) => Uint8Array;
+}
+
+/** All of it, as a program's first function is given it. Below that, a function asks for the parts it uses, and never for this. */
+export interface Environment {
+  readonly variables: Variables;
+  readonly folder: WorkingFolder;
+  readonly computer: Computer;
+  readonly program: Program;
+  readonly clock: Clock;
+  readonly chance: Chance;
+}
+
+/** What `packages/environment-node` exports, and all it does. */
+export type EnvironmentOnNode = () => Environment;
+
+/** What a test says of its environment. A variable that isn't set is given as null, so it's said too. */
+export interface Given {
+  readonly variables?: Readonly<Partial<Record<VariableName, VariableValue | null>>>;
+  readonly folder?: Partial<WorkingFolder>;
+  readonly computer?: Partial<Computer>;
+  readonly program?: Partial<Program>;
+  readonly clock?: Partial<Clock>;
+  readonly chance?: Partial<Chance>;
+}
+
+/** For tests alone. **What's asked for and wasn't given fails the test,** naming it: it never reads the real one, nor says null. */
+export type GivenEnvironment = (given: Given) => Environment;
+
+/** What each variable is to a check. A name with no row doesn't compile. */
+export type VariableUses = Readonly<Record<VariableName, VariableUse>>;

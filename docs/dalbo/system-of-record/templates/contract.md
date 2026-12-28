@@ -44,6 +44,8 @@ exposed functinoality"). A helper inside a file is the builder's, named in its p
 A function **behind a port** names the port (`ctx.files`, `ctx.facts`, `ctx.code`) in its comment. Each can be moved
 without its contract changing; a change to a signature is a contract change.
 
+**Can it stop partway, or leave work for later?** Then a test with two commands arriving at once, and what each finds (devalbo, 2026-12-28). Else say that it can't.
+
 **The refusals,** a table for every command (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 1), each code, the commands that give it, and in which order a command's refusals come, first
 to last (cl-rp1, 2026-12-21, slice-012e's design review round 4, as slice-012d's Design 1 listed them).
 

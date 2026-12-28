@@ -1,11 +1,12 @@
 # slice-NNN's retro
 
-Template: retro, version 2, 2026-12-24T15:45Z.
+Template: retro, version 3, 2026-12-28T16:30Z.
 
 <!--
 Copy it to docs/dalbo/system-of-record/slices/slice-NNN/retro.md, by the plan reviewer, once the slice has landed (merging.md 5.2); replace each <…>; drop this comment.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 3, 2026-12-28T16:30Z: four endings in place of "no feature" (devalbo, 2026-12-28: "have albo1 replace that no feature bit in the retro template").
 - 2, 2026-12-24T15:45Z: everyone's own mistakes together, and what's planned that would have prevented each thing (devalbo, 2026-12-24, through cl-ops1/619 and 623).
 - 1, 2026-12-22T19:30Z: first (devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items for future harvesting"), its shape slice-012d's.
 -->
@@ -18,7 +19,7 @@ Versions (newest first; a change bumps the number and the time, and says what ch
 
 ## Didn't go well
 
-- <…> (<who said it>). **<planned: the item or slice, and all of it or part | not planned: the new item | no feature: the rule or habit, and where it's written | built already, and not used>.**
+- <…> (<who said it>). **<a check or tool: the slice or item that brings it, a new one, or one we had and didn't use | a step in the process: the page where it's met at that moment | a question for devalbo: the ask | accepted: why>.**
 
 ## Our own mistakes
 
@@ -42,8 +43,8 @@ Versions (newest first; a change bumps the number and the time, and says what ch
 
 ## Proposals, for devalbo
 
-1. <The change to the process, and what here shows it's needed>.
+1. <The change to the process, and what here shows it's needed>. <"None" only once `dailies/retro-outcomes.md` has been looked in: what's been named three times is proposed.>
 
 ## Onto the backlog
 
-- <each finding that rode, and its item; or why it isn't one>.
+- <each leftover, devalbo's words, and its item>.

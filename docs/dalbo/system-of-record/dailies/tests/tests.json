@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "fb92d93c23f3b776d1edea4568911bde7fde8bb1",
+  "commit": "aad5fc588e207c71515ced862a13fecf5e815d2d",
   "kinds": [
     {
       "kind": "unit",
@@ -164,6 +164,12 @@
             },
             {
               "name": "the app's registry names every app brand once, each a different schema",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a brand registry, a schema with no JSON Schema defines a brand whose schema JSON Schema has no words for",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -465,6 +471,12 @@
               "type": "unit",
               "runs": "check+",
               "setup": "any"
+            },
+            {
+              "name": "a stub's body says its own name, as a run's output shows it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
             }
           ]
         },
@@ -497,6 +509,18 @@
             },
             {
               "name": "a sentence's slots, and a row never says what it couldn't read back",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a sentence's words a sentence whose words are given in another order than its slots",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word with its unit is refused without it, not read as what's left once its last letters are cut",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -2571,6 +2595,12 @@
               "setup": "any"
             },
             {
+              "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/store-interface: changed, staged or a new file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/store-json: changed, staged or a new file",
               "type": "unit",
               "runs": "check+",
@@ -2602,6 +2632,12 @@
             },
             {
               "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/store-evolu",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/store-interface",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -3617,6 +3653,12 @@
             },
             {
               "name": "no word of the catalog's spelled in src/ (slice-016a, Done when 3) is spelled only in the catalog's data, in packages/store-evolu",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "no word of the catalog's spelled in src/ (slice-016a, Done when 3) is spelled only in the catalog's data, in packages/store-interface",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -11629,6 +11671,17 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/facts/layout/backupRefused.test.ts",
+          "tests": [
+            {
+              "name": "a backup refused SQLite's lock says who has it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/facts/layout/bringUp.test.ts",
           "tests": [
             {
@@ -12041,6 +12094,12 @@
               "setup": "any"
             },
             {
+              "name": "a store folder that can't be read, looked at (Design 1) takes a SQLite file with no list in it as one that lacks every migration (slice-062a)",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a store folder that can't be read, looked at (Design 1) says SQLite's words for a file it can't read, and a config that's a mistake",
               "type": "unit",
               "runs": "check+",
@@ -12130,118 +12189,6 @@
             },
             {
               "name": "facts migrate, between its steps (Design 2) makes a new fact's table in an author's Evolu, its files grown, seen without opening it (V23)",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
-          "file": "packages/dalbo/tests/unit/facts/layout/migrations/read.test.ts",
-          "tests": [
-            {
-              "name": "this dalbo's migrations are version 1's five, the sixth, the seventh and the eighth, by name and hash, as drizzle reads them",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store's list, read changing nothing in its folder (choice 1; V8) reads a store closed cleanly",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store's list, read changing nothing in its folder (choice 1; V8) reads what's only in the -wal of a store another process holds open",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store's list, from a -wal alone, an empty file, or what isn't one reads a -wal with no -shm beside it from a copy, making neither",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store's list, from a -wal alone, an empty file, or what isn't one reads an empty file as a list of none: its making was stopped",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store's list, from what isn't one refuses at once, in SQLite's words, what isn't a database or isn't a file (F2)",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store's list, read beside a busy store (choice 1) leaves this process able to write the file, another holding it open",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store's list, read beside a busy store (choice 1) reads beside a process that writes, checkpoints, closes and opens without pause",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a copy's read (choice 1) is the files moved when one is gone by the time it's copied",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a copy's read (choice 1) is SQLite's error when the copy isn't a database",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store's file that can't be written, on disk isn't taken for one that's no database when its list is read",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
-          "file": "packages/dalbo/tests/unit/facts/layout/migrations/retried.test.ts",
-          "tests": [
-            {
-              "name": "what's tried again, and for how long (F2) tries SQLite's busy, locked, read-only and can't-open again, and a read the files moved under",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what's said once the wait is out (F2) says it waited, and for what, once the wait is out",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what's said once the wait is out (F2) says SQLite's lock was held, never that the file can't be read, once the wait is out (slice-033)",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what isn't tried again (F2) is unreadable at once, an error without SQLite's code too",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a look at the migrations, told once as it ends nothing when no try was busy; its whole wait when some were",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a look at the migrations, told once as it ends its wait, then the refusal, busy past it",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -12677,6 +12624,17 @@
             },
             {
               "name": "a version-1 Evolu store read for its rebuild reads a row both authors' databases hold once, as the first author's by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/facts/migrating/readOldLeft.test.ts",
+          "tests": [
+            {
+              "name": "what's left after a version-1 store is read is no copy",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -14914,60 +14872,6 @@
           "file": "packages/dalbo/tests/unit/recording/trouble/problems.test.ts",
           "tests": [
             {
-              "name": "what was wrong, by what was thrown is SQLite's number, whole",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what was wrong, by what was thrown is SQLite's number under another's error",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what was wrong, by what was thrown is the computer's code for a file",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what was wrong, by what was thrown is SQLite's number before a code beside it",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what was wrong, by what was thrown is its name, where it has neither",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what was wrong, by what was thrown is the name of what's under it",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what was wrong, by what was thrown is no name that's words",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what was wrong, by what was thrown is no code that's words",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what was wrong, by what was thrown has no number where SQLite gave none",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
               "name": "a problem's words are, for {\"is\":\"sqlite\",\"number\":1811}, SQLite error 1811: a trigger refused the row",
               "type": "unit",
               "runs": "check+",
@@ -15961,6 +15865,12 @@
             },
             {
               "name": "no stub left in src/ calls notBuilt nowhere, in packages/store-evolu",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "no stub left in src/ calls notBuilt nowhere, in packages/store-interface",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -20694,6 +20604,47 @@
           ]
         },
         {
+          "file": "packages/facts/tests/unit/basics/fieldValue.test.ts",
+          "tests": [
+            {
+              "name": "an enum's value, as it's written into SQL is letters, digits and dashes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an enum's value, as it's written into SQL is never \"a' OR 1\", which could end it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an enum's value, as it's written into SQL is never \"'a\", which could end it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an enum's value, as it's written into SQL is never \"a b\", which could end it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an enum's value, as it's written into SQL is never \"a_b\", which could end it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an enum's value, as it's written into SQL is never \"\", which could end it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/facts/tests/unit/basics/lockTiming.test.ts",
           "tests": [
             {
@@ -21041,6 +20992,202 @@
             },
             {
               "name": "the most a text brand holds (slice-012a, A4) is read from the brand, one with none refused",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/facts/tests/unit/kinds/fullRows.test.ts",
+          "tests": [
+            {
+              "name": "each kind's full row, for the stores' tests (slice-057e's review) has a value in every field, but those its rules forbid beside the rest",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/facts/tests/unit/kinds/heldToTheirWords.test.ts",
+          "tests": [
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is 250 characters at the most, for SliceState",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is 250 characters at the most, for StageName",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is 250 characters at the most, for Label",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is 250 characters at the most, for MeasureName",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is 250 characters at the most, for WorkflowName",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is refused by its own name, SliceState",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is refused by its own name, StageName",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is refused by its own name, Label",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is refused by its own name, MeasureName",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word of a repo's lists (slice-057e's review) is refused by its own name, WorkflowName",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is 22 characters, no fewer and no more, for RowId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is 22 characters, no fewer and no more, for SlikId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is 22 characters, no fewer and no more, for RunId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is 22 characters, no fewer and no more, for CandidateId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is 22 characters, no fewer and no more, for MergeRequestId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is 22 characters, no fewer and no more, for BlockId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is refused by its own name, RowId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is refused by its own name, SlikId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is refused by its own name, RunId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is refused by its own name, CandidateId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is refused by its own name, MergeRequestId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's id (slice-057e's review) is refused by its own name, BlockId",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word taken whatever the list (slice-057e's review) is each of dalbo's own measures of the folder lock",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word taken whatever the list (slice-057e's review) is each of dalbo's own measures of the sqlite lock",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word taken whatever the list (slice-057e's review) is each of dalbo's own measures of the pages lock",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word taken whatever the list (slice-057e's review) isn't my-folder-lock-waited, as a measure",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word taken whatever the list (slice-057e's review) isn't folder-lock-waited-long, as a measure",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word taken whatever the list (slice-057e's review) isn't line-1, as a measure",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word taken whatever the list (slice-057e's review) is one of dalbo's measures as a measure alone, and `line-<n>` whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a word taken whatever the list (slice-057e's review) isn't the beginning of a word its list holds",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -22398,6 +22545,12 @@
               "setup": "any"
             },
             {
+              "name": "the lint's fences fail the rows they held, once taken out: only its src/adapters",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "the lint's fences fail the rows they held, once taken out: Evolu stays behind its fence",
               "type": "unit",
               "runs": "check+",
@@ -22828,6 +22981,12 @@
             },
             {
               "name": "the repo's lint, read back holds packages/store-json to its own limits",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the repo's lint, read back holds packages/store-interface to its own limits",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -25171,6 +25330,12 @@
               "setup": "any"
             },
             {
+              "name": "forLaterRun, of one that waits for a slice names the slice, after the scenarios' and before the junk drawer",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "forLaterRun, of as many, and of no smells goes by name where there are as many, of files and of rules",
               "type": "unit",
               "runs": "check+",
@@ -26280,6 +26445,30 @@
               "setup": "any"
             },
             {
+              "name": "deep-import refuses: a type's import()",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach lets by: files of its own folder, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach lets by: one file, by name and by a dot",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach lets by: files of no package's of its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "folder-reach lets by: files of its own folder",
               "type": "unit",
               "runs": "check+",
@@ -26305,6 +26494,18 @@
             },
             {
               "name": "folder-reach lets by: a folder's entry re-exporting its files",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach refuses: two files of a folder, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach refuses: two files of a folder, one by name and one by a dot",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -26370,6 +26571,12 @@
               "setup": "any"
             },
             {
+              "name": "parent-import refuses: a type's import()",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "subfolder-import lets by: its own folder",
               "type": "unit",
               "runs": "check+",
@@ -26419,6 +26626,12 @@
             },
             {
               "name": "subfolder-import refuses: an import()",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "subfolder-import refuses: a type's import()",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -27080,6 +27293,12 @@
             },
             {
               "name": "config-by-convention, refusing refuses one of each kind, and each row nothing needs any more",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "config-by-convention, the names of a package's folders refuses a package whose package.json has none for a folder it has",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -28321,6 +28540,605 @@
           ]
         },
         {
+          "file": "packages/lint/tests/unit/imports/byName.test.ts",
+          "tests": [
+            {
+              "name": "an import that leaves its folder is by its package's name for it: an import by ../",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is by its package's name for it: a type alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is by its package's name for it: one for what it does",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is by its package's name for it: a subfolder's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is by its package's name for it: a re-export",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is by its package's name for it: a re-export of all",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is by its package's name for it: an import()",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is by its package's name for it: a type's import()",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is by its package's name for it: in single quotes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is by its package's name for it: after letters that take two units",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that leaves its folder is each of them, and nothing else in the file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is as it was, and nothing's said: one in its folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is as it was, and nothing's said: one by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is as it was, and nothing's said: a package",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is as it was, and nothing's said: a string",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is as it was, and nothing's said: a vi.mock's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is as it was, and nothing's said: an import() of what isn't a string",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is as it was, and nothing's said: an import() of a number",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is as it was, and nothing's said: what a file has of its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is told of where it has no name: another package's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is told of where it has no name: the root's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is told of where it has no name: in a folder with no name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's let be is told of where it has no name: not a .ts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file read again, or not at all has none to write the second time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file read again, or not at all is null where it doesn't parse",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/imports/command.test.ts",
+          "tests": [
+            {
+              "name": "pnpm imports:by-name writes each file that has one, formats those together, and names what's left",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name writes none and formats none where there's none to write",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name, where it can't writes nothing with a file it can't read, naming it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name, where it can't says that the formatter couldn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name, where it can't says that git couldn't list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name, where it can't has its usage for [\"--write\"]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name, where it can't has its usage for [\"--settle\",\"a\"]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle settles one that only the names kept apart, and tells git",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle marks a real one in its file, and leaves it to be added by hand",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle, a file it lets be is as git left it, and named: a version of it can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle, a file it lets be is as git left it, and named: a side has none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle, a file it lets be is none, with no merge stopped",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle, a file it's been run on or somebody has begun on is as somebody has it, and named: settled by hand, whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle, a file it's been run on or somebody has begun on is as somebody has it, and named: settled by hand in part",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle, a file it's been run on or somebody has begun on is as somebody has it, and named: taken away by hand",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle, what it calls one it had settled or marked is no real one where it's by hand just what the script would make of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm imports:by-name --settle, what it calls one it had settled or marked is one it marked before, a second time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/imports/foldersNamed.test.ts",
+          "tests": [
+            {
+              "name": "a package's names for its folders are right where each folder it has has its own, and no other does",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package's names for its folders are refused: one that's missing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package's names for its folders are refused: both, with no names at all",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package's names for its folders are refused: a folder it hasn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package's names for its folders are refused: one that goes elsewhere",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package's names for its folders are refused: a package.json that can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package's names for its folders, elsewhere are the root's own, in a repo that's one package",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package's names for its folders, elsewhere are none in a folder with no package.json, and none of these folders",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package's names for its folders, elsewhere aren't looked at where the repo names no folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/imports/reachedBy.test.ts",
+          "tests": [
+            {
+              "name": "the file an import reaches is found by a file beside it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is found by a subfolder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is found by a folder up",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is found by `#src`",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is found by `#tests`",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is found by `#shared-test`",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is found by `#bin`",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is found by two folders up, to `bin`",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is none of this package's for zod",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is none of this package's for node:fs",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is none of this package's for dalbo-facts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is none of this package's for dalbo-facts/shared-test",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is none of this package's for ../../../facts/src/index.ts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches is in the package of the file that asks, where two packages have the same path",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches, by a name or a place that's no package's is none by a name that no folder of a package has",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file an import reaches, by a name or a place that's no package's is one of the root's own by a dot, and none by a name, from a file in no package",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/imports/seenAlike.test.ts",
+          "tests": [
+            {
+              "name": "folder-reach lets by: one file each of two folders, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach lets by: one file, by dots and by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach lets by: files of its own folder, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach lets by: folders of one name in `src` and `tests`",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach lets by: a folder's entry re-exporting its files, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach refuses: two files of a folder, by dots",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach refuses: two files of a folder, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach refuses: two files of a folder, one by dots and one by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "folder-reach refuses: two files of the helpers, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "entry-exported-in-tests lets by: a name the entry doesn't have, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "entry-exported-in-tests lets by: the same name from the tests' own helpers, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "entry-exported-in-tests lets by: a file that isn't there, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "entry-exported-in-tests lets by: the package's own source, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "entry-exported-in-tests refuses: a name the entry exports, by dots, the entry's own path by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "entry-exported-in-tests refuses: a name the entry exports, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "entry-exported-in-tests refuses: a name two files along from the entry, by dots",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "entry-exported-in-tests refuses: a name two files along from the entry, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/imports/settle.test.ts",
+          "tests": [
+            {
+              "name": "a file in conflict, settled keeps the branch's change to a line the script rewrote, and the rewrite",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file in conflict, settled keeps a real change of each side, to two lines",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file the branch moved, settled reads each version by the path it had there, so a line main alone changed is main's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file with a real conflict has that alone marked, its imports by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file with a real conflict is one where the two sides import a name from two places",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what git's own merge is given is all three by name, ours, then base, then theirs, and what it says is what's said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file with a version that can't be read is said not to be, for the command to leave, and that version is merged as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/imports/versions.test.ts",
+          "tests": [
+            {
+              "name": "where a file in conflict was in each version is where it is, moved by neither",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a file in conflict was in each version is where it was, but for the side that moved it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a file in conflict was in each version is each file's own, of several that moved",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/lint/tests/unit/lintCounts/dailyRules.test.ts",
           "tests": [
             {
@@ -29536,7 +30354,7 @@
               "setup": "any"
             },
             {
-              "name": "path helpers knows a relative import under src",
+              "name": "path helpers knows an import under src, by a dot and by name",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29554,6 +30372,12 @@
             },
             {
               "name": "namesExportedFrom, re-exports names an export * as namespace",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "namesExportedFrom, by a package's own names follows an export * and a named one, types too",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29613,6 +30437,18 @@
             },
             {
               "name": "namesExportedFrom, through an export type * over a cycle follows a cycle of type re-exports without looping",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an export type * onto files that export each other comes to an end, with every name: each all of the other's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an export type * onto files that export each other comes to an end, with every name: each the other's types",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -32213,6 +33049,12 @@
               "setup": "any"
             },
             {
+              "name": "vitest-configs-by-preset lets the preset's own, by its name for it by",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "vitest-configs-by-preset refuses one made by hand",
               "type": "unit",
               "runs": "check+",
@@ -32238,6 +33080,12 @@
             },
             {
               "name": "vitest-configs-by-preset refuses one from another file by the same name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "vitest-configs-by-preset refuses one from another package's own",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -33126,6 +33974,47 @@
           ]
         },
         {
+          "file": "packages/shared-dalbo-folder/tests/unit/node/freed.test.ts",
+          "tests": [
+            {
+              "name": "the next change frees the workers of a suite whose run has ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the next change is refused where a newer dalbo closed the record while this one had it open",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file of a process that isn't one of ours stays where we may not signal it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file of a process that isn't one of ours stays while somebody holds it, though that process is gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process that's to be ended is ended where it went between the look and the kill",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process that's to be ended is thrown where we may not end it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/shared-dalbo-folder/tests/unit/node/life.test.ts",
           "tests": [
             {
@@ -33166,6 +34055,36 @@
             },
             {
               "name": "a file nobody holds with a name that isn't one of these is left alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a journal is taken away with its file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a journal is taken away where its file is gone already",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a journal that isn't a dead one's is left where its process is there, though its file is gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a journal that isn't a dead one's is left where its file is held, whoever's process the name has",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a journal that isn't a dead one's with a name that isn't one of these is left alone",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -33355,6 +34274,35 @@
             },
             {
               "name": "a record this dalbo can't use names the file and the table of a row that's wrong",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/node/rowsKept.test.ts",
+          "tests": [
+            {
+              "name": "two runs in the record have each its own suites, and not the other's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "two runs in the record have each its own that ended, first to last",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite in the record has the file its worker is on, and then how it ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a change on this computer is kept with the limit there was",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -33749,6 +34697,64 @@
             },
             {
               "name": "tidying what's stopped, or has nobody to read it ends one that has no row yet, by its file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/open/told.test.ts",
+          "tests": [
+            {
+              "name": "a suite that waited asked after the change before it, and started when it had its workers",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the file a worker is on is said since it began, as its suite tells of more, and since nothing where there's none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this process counts a second as a second, and says whose its lines are",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/open/waiting.test.ts",
+          "tests": [
+            {
+              "name": "a suite that waits says it's alive at each look, so nobody else that waits ends it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite that waits takes away what the dead left as it starts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite that waits with others leaves another project's what the first of them needs, and not the last",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite that waits with others says one it ended was abandoned, though the record was busy long after",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run and its suite in one process have the view's second counted once",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -34522,6 +35528,129 @@
             },
             {
               "name": "a relay silent past the wait (slice-022a, A17) names the relay and the wait",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-interface/tests/unit/problemIn.test.ts",
+          "tests": [
+            {
+              "name": "what was wrong, by what was thrown is SQLite's number, whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is SQLite's number under another's error",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is the computer's code for a file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is SQLite's number before a code beside it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is its name, where it has neither",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is the name of what's under it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is no name that's words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is no code that's words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown has no number where SQLite gave none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-interface/tests/unit/storeKeeping.test.ts",
+          "tests": [
+            {
+              "name": "a migration is known by its name and its hash, both",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, as it's found can be no-file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, as it's found can be none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, as it's found can be list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, as it's found can be unreadable",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, as it's found is never a list with nothing in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, as it's found is never unreadable, with no reason",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, as it's found is never unreadable, with no problem",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-interface/tests/unit/unwritable.test.ts",
+          "tests": [
+            {
+              "name": "a refusal every command meets the same way is a lock's or a file that can't be written, and nothing else thrown",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -36731,6 +37860,288 @@
           ]
         },
         {
+          "file": "packages/store-sqlite/tests/unit/keeping/copied.test.ts",
+          "tests": [
+            {
+              "name": "SQLite's file copied is whole with the store still open, a quote in its folder's name, and has its permissions",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/emptyYesOrNo.test.ts",
+          "tests": [
+            {
+              "name": "a yes or no that's empty is read as empty, and never as no",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/copyRead.test.ts",
+          "tests": [
+            {
+              "name": "a copy's read (choice 1) is the files moved when one is gone by the time it's copied",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a copy's read (choice 1) is SQLite's error when the copy isn't a database",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/filesLooked.test.ts",
+          "tests": [
+            {
+              "name": "what's left after a look is no copy, read or not",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file's stamp is another once it's written again, its size as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file's stamp, its time as it was is another once the file has more in it, or is another file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "files that move while they're read give nothing, whichever it is that moved",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this dalbo's migrations are the folders alone, whatever file is beside them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/known.test.ts",
+          "tests": [
+            {
+              "name": "this dalbo's migrations are version 1's five, the sixth, the seventh and the eighth, by name and hash, as drizzle reads them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/notWritable.test.ts",
+          "tests": [
+            {
+              "name": "a store's file that can't be written, on disk isn't taken for one that's no database when its list is read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/read.test.ts",
+          "tests": [
+            {
+              "name": "a store's list, read changing nothing in its folder (choice 1; V8) reads a store closed cleanly",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, read changing nothing in its folder (choice 1; V8) reads what's only in the -wal of a store another process holds open",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, from a -wal alone, an empty file, or what isn't one reads a -wal with no -shm beside it from a copy, making neither",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, from a -wal alone, an empty file, or what isn't one reads an empty file as a list of none: its making was stopped",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, from what isn't one refuses at once, in SQLite's words, what isn't a database or isn't a file (F2)",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, read beside a busy store (choice 1) leaves this process able to write the file, another holding it open",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's list, read beside a busy store (choice 1) reads beside a process that writes, checkpoints, closes and opens without pause",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/replacedAsRead.test.ts",
+          "tests": [
+            {
+              "name": "a store's file replaced as its list is read is read again, and the list given is the new file's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/retried.test.ts",
+          "tests": [
+            {
+              "name": "what's tried again, and for how long (F2) tries SQLite's busy, locked, read-only and can't-open again, and a read the files moved under",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's said once the wait is out (F2) says it waited, and for what, once the wait is out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's said once the wait is out (F2) says SQLite's lock was held, never that the file can't be read, once the wait is out (slice-033)",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't tried again (F2) is unreadable at once, an error without SQLite's code too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a look at the migrations, told once as it ends nothing when no try was busy; its whole wait when some were",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a look at the migrations, told once as it ends its wait, then the refusal, busy past it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/waitTold.test.ts",
+          "tests": [
+            {
+              "name": "a look's wait, told is told where a try was busy and the next only found the files moved",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a look's wait, told is told with the refusal where the first try is the last",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/rowsAsWritten.test.ts",
+          "tests": [
+            {
+              "name": "SQLite's rows as they were written are every kind's, each field as the store gives it, a yes or no as one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "SQLite's rows as they were written are none of a kind that isn't asked for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "SQLite's rows as they were written are none where a file has no table of dalbo's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "SQLite's rows as they were written are refused while another holds the whole file, once the wait's out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-sqlite/tests/unit/keeping/sqliteKeeping.test.ts",
+          "tests": [
+            {
+              "name": "what a folder's store is found to be is no file, and not there, in an empty folder, and makes none by being asked",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a folder's store is found to be is none for an empty file, and why for one that's no database",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a folder's store is found to be is this dalbo's list, and there, once it's brought up from nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a folder's store, written, copied and written again gives a copy what it held, as it was written, and keeps the copy apart",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a folder's store, written, copied and written again takes out the rows that are gone and keeps those given, whoever wrote them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a folder's store that can't be opened rejects, never throws at once, where the file can't be opened",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/store-sqlite/tests/unit/kinds.test.ts",
           "tests": [
             {
@@ -36976,12 +38387,6 @@
             },
             {
               "name": "what SQLite refuses (slice-031b, case 7) is said in SQLite's words, never as the query drizzle ran",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a refusal every command meets the same way is a lock's or a file that can't be written, and nothing else thrown",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -47461,12 +48866,6 @@
               "type": "integration",
               "runs": "check+",
               "setup": "any"
-            },
-            {
-              "name": "27: killed at any step of a change leaves the record as it was before it or as after, and the last change agrees",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
             }
           ]
         },
@@ -47475,6 +48874,17 @@
           "tests": [
             {
               "name": "25: processes killed at random for a minute never have more than the limit between them",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/integration/cases/killedInChange.test.ts",
+          "tests": [
+            {
+              "name": "27: killed at any step of a change leaves the record as it was before it or as after, and the last change agrees",
               "type": "integration",
               "runs": "check+",
               "setup": "any"

@@ -80,6 +80,8 @@ context, the set-up to paste, the command, and the outcome against the one expec
      `@command:slice-start`, and its scenarios have it from there.
    - **`@blocked-by:slice-002e`,** what has to come first: it's skipped till then. What needs real git waits for slice-002e; a command designed and not built,
      for the slice that builds it. **`@test-phase:by-hand`** is one done by hand, skipped too.
+   - **What a trial is to show is a scenario as well** (devalbo, 2026-12-28: "it establishes the conditions, sets the trigger, and defines the expectations, all via words but in an organized fashion"): whether a trouble report tells its reader what went wrong, what a codemod did to the code. **Written with the plan,** and run by a test where it can be. Where a `Then` needs somebody's reading it's `@test-phase:by-hand`: a clanker runs it as it's written, and
+     says what came of it in the slice's folder, `by-hand/<test-id>.md`: the commit, each step, what was seen, and whether each `Then` held.
    - **`@store-setup:…`** only where it needs certain stores. Left out, it runs on all the stores together in an ordinary check, and on every set in a whole one; `@store-setup:each` runs it on each alone in both (slice-031d). **A tag that narrows takes a check away: look at which sets it drops first** (cl-vk7/358, who lost three so).
    - **Some of them run,** from `packages/dalbo`: `npx vitest run --config vitest.scenarios.config.ts --project scenarios-on-sqlite-store --tagsFilter 'slice:012d && !blocked-by:*'`; without `--project`, on the sets an ordinary check gives it, and with `DALBO_TEST_RUN=whole` before it, on every set, which takes minutes. What's skipped:
      the same with `vitest list` and `'blocked-by:*'`.
@@ -126,6 +128,8 @@ context, the set-up to paste, the command, and the outcome against the one expec
 16. **No test relies on an order it didn't ask for** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 3): "maybe we need to ask for a sort order or
     explicitly test to accommodate unsorted... hoping for a certain sorting is bad news". Where order matters, the
     contract names a key of the rows' own and the scenario checks it; where it doesn't, the `Then` compares without order.
+
+**How a step's code is written isn't settled yet** (item 333).
 
 ## An example: START-25, before and after
 

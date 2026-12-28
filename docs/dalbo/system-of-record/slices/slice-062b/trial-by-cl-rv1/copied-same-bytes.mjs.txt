@@ -1,0 +1,29 @@
+// What the docs say. SQLite, howtocorrupt.html 1.2: safe to copy "as long as there are no transactions in progress". SQLite, backup.html: a backup "restarted
+// frequently enough" "may never run to completion"; one step holds a shared lock for as long as it lasts. Node, sqlite.html: `rate` is a "Positive number of pages
+// to be transmitted in each batch", 100 by default; other connections' changes "will cause the backup process to restart".
+// Tried: each author's database copied, then read again and compared byte for byte, no -journal or -wal beside it before or after; the relay's in one step.
+import { copyFile, mkdir, readFile, readdir, constants, cp } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { DatabaseSync, backup } from "node:sqlite";
+import { join } from "node:path";
+const [one, to, ms] = process.argv.slice(2);
+const E = join(one, "dalbo-db-evolu"), R = join(one, "dalbo-db-relay", "dalbo-db-relay.db");
+const busy = (f) => existsSync(`${f}-journal`) || existsSync(`${f}-wal`);
+const why = { journal: 0, differed: 0, after: 0 };
+const still = async (f, t) => { for (let n = 1; n <= 400; n++) {
+  if (busy(f)) why.journal++;
+  else { await copyFile(f, t, constants.COPYFILE_FICLONE); const same = (await readFile(f)).equals(await readFile(t));
+    if (!same) why.differed++; else if (busy(f)) why.after++; else return n; }
+  await new Promise((r) => setTimeout(r, 10)); } return "never"; };
+for (const rate of [-1, 0]) try { const d = new DatabaseSync(R, { readOnly: true }); await backup(d, `${to}-r.db`, { rate }); console.log(`rate ${rate}: taken`); } catch (e) { console.log(`rate ${rate}:`, e.message); }
+const end = Date.now() + Number(ms);
+for (let i = 0; Date.now() < end; i++) {
+  const c = join(to, `m${i}`), t0 = Date.now(); await mkdir(join(c, "dalbo-db-evolu"), { recursive: true }); await mkdir(join(c, "dalbo-db-relay"));
+  await cp(join(E, "authors"), join(c, "dalbo-db-evolu", "authors"), { recursive: true }); await cp(join(E, "group.secret"), join(c, "dalbo-db-evolu", "group.secret"));
+  const tries = []; for (const f of (await readdir(E)).filter((f) => f.endsWith(".db"))) tries.push(await still(join(E, f), join(c, "dalbo-db-evolu", f)));
+  const t1 = Date.now(); let said = "ok", steps = 0;
+  try { const d = new DatabaseSync(R, { readOnly: true, timeout: 5000 }); await backup(d, join(c, "dalbo-db-relay", "dalbo-db-relay.db"), { rate: 2 ** 31 - 1, progress: () => { steps++; } }); d.close(); } catch (e) { said = e.message; }
+  console.log(`m${i} tries ${tries} ${t1 - t0}ms, relay ${said}, more steps ${steps}, ${Date.now() - t1}ms`);
+  await new Promise((r) => setTimeout(r, 200));
+}
+console.log("tried again for:", JSON.stringify(why));

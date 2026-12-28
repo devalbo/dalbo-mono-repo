@@ -1,0 +1,299 @@
+Feature: Public reads: a command that only reads needs no name
+
+  **slice-060 (its Designs 1 to 13).** Written by cl-rv1, its verifier, from the design alone. Anybody at this computer can ask
+  dalbo what it knows without saying who they are. Run by no one, a public read prints what it prints for an author, leaves
+  every file as it was, takes no lock, and holds nobody up.
+
+  Every command here has no `--author`, and `DALBO_AUTHOR` and `DALBO_CLANKER` are unset, unless it says so. "Every file" is
+  each in the store, the workspace, the home folder and the temporary one, all in one folder of the scenario's own: a file by
+  its bytes, a folder by its entries and when it last changed. Three things aren't counted: Node's cache of dalbo's compiled
+  code; SQLite's `-shm`, and its `-wal` where that's empty; and, with Evolu alone, when the temporary folder last changed.
+
+  The rows of PUB-01, 02 and 03 are held to the catalog by `publicReads.test.ts`.
+
+  Background:
+    Given the store is the set's
+    And these slices have been added:
+      | slice     | name  |
+      | slice-001 | first |
+    And cl-b has run "pnpm dalbo sliks tx "please review" --to cl-c"
+
+  Rule: A public read runs with no name
+
+    @slice:060 @test-id:PUB-01 @store-setup:each
+    Scenario Outline: asking dalbo what it knows, without saying who I am: <command>
+
+      I'm in a session with no clanker name, and only want to look. I'm told what anybody with a name is told.
+
+      When I run "pnpm dalbo <command>"
+      Then it prints what "pnpm dalbo <command> --author devalbo" prints of the same store
+      And it exits 0
+      And no name is said that isn't in the store's rows
+
+      Examples:
+        | command               |
+        | slices                |
+        | slices --changed cl-b |
+        | view roadmap          |
+        | view clankers         |
+        | status                |
+        | usage                 |
+        | inbox --unread        |
+        | sliks                 |
+        | sliks owed cl-b       |
+        | sliks receipts cl-b   |
+        | view                  |
+        | view questions        |
+        | config                |
+        | help                  |
+
+    @slice:060 @test-id:PUB-02 @store-setup:each
+    Scenario Outline: nothing is left where I looked: <command>
+
+      Given every file is looked at
+      When I run "pnpm dalbo <command>"
+      Then it exits 0
+      And every file is as it was
+
+      Examples:
+        | command               |
+        | slices                |
+        | slices --changed cl-b |
+        | view roadmap          |
+        | view clankers         |
+        | status                |
+        | usage                 |
+        | inbox --unread        |
+        | sliks                 |
+        | sliks owed cl-b       |
+        | sliks receipts cl-b   |
+        | view                  |
+        | view questions        |
+        | config                |
+        | help                  |
+
+    @slice:060 @test-id:PUB-03 @store-setup:single
+    Scenario Outline: a command that isn't a public read still needs a name: <command>
+
+      Given every file is looked at
+      When I run:
+        """
+        pnpm dalbo <command>
+        """
+      Then it refuses, AUTHOR_REQUIRED
+      And every file is as it was
+
+      Examples:
+        | command                                        |
+        | slice add --name "second"                      |
+        | slice assign slice-001 cl-b                    |
+        | slice set slice-001 --state building           |
+        | slice start slice-001 --title "first"          |
+        | facts copy                                     |
+        | facts migrate                                  |
+        | facts export out.zip                           |
+        | facts import out.zip                           |
+        | pages render                                   |
+        | pages render --check                           |
+        | records checkpoint --subject "records: a line" |
+        | label cl-b/1 accepted                          |
+        | cmd a-block -- "dalbo slices"                  |
+        | sliks tx "one" --to cl-b                       |
+        | sliks rx cl-b                                  |
+        | poll cl-b                                      |
+        | poll cl-b --check                              |
+        | view conflicts                                 |
+
+    @slice:060 @test-id:PUB-04 @store-setup:single
+    Scenario: a name got wrong isn't no name
+      When I run "DALBO_AUTHOR="Not An Agent" pnpm dalbo slices"
+      Then it refuses, VALUE_INVALID
+
+    @slice:060 @test-id:PUB-05a @store-setup:single
+    Scenario: asking a public read to keep its output, which makes a file
+      Given every file is looked at
+      When I run "pnpm dalbo slices --keep-output"
+      Then it refuses, AUTHOR_REQUIRED
+      And every file is as it was
+
+    @slice:060 @test-id:PUB-05b @store-setup:with-evolu
+    Scenario: asking a relay with no name: a sync is an author's
+      Given every file is looked at
+      When I run "pnpm dalbo slices --relay ws://localhost:1/"
+      Then it refuses, AUTHOR_REQUIRED
+      And every file is as it was
+
+    @slice:060 @test-id:PUB-06a @store-setup:single
+    Scenario: --self with no author is the clanker whose session it is
+      Given cl-c has run sliks rx
+      When I run "DALBO_CLANKER=cl-c pnpm dalbo sliks owed --self"
+      Then what it prints names cl-b/1
+      And it exits 0
+
+    @slice:060 @test-id:PUB-06b @store-setup:single
+    Scenario: --self with neither an author nor a clanker
+      When I run "pnpm dalbo sliks owed --self"
+      Then it exits 2
+      And no name is said that isn't in the store's rows
+
+    @slice:060 @test-id:PUB-07 @store-setup:single
+    Scenario: a run by no one isn't in the record, and one by an author is
+      Given I run "pnpm dalbo slices"
+      And I run "pnpm dalbo slices --author cl-d"
+      When I run "pnpm dalbo usage --command slices --author devalbo"
+      Then it lists 1 run of slices, by cl-d
+
+  Rule: It takes no lock, and holds nobody up
+
+    @slice:060 @test-id:PUB-10a @store-setup:folder-lock
+    Scenario Outline: looking while another dalbo has the store's folder: <command>
+
+      Given dalbo waits 200 ms for a lock
+      And another dalbo holds the store's folder
+      When I run "pnpm dalbo <command>"
+      Then it exits 0
+
+      Examples:
+        | command               |
+        | slices                |
+        | slices --changed cl-b |
+        | view roadmap          |
+        | view clankers         |
+        | status                |
+        | usage                 |
+        | inbox --unread        |
+        | sliks                 |
+        | sliks owed cl-b       |
+        | sliks receipts cl-b   |
+
+    @slice:060 @test-id:PUB-10b @store-setup:with-sqlite
+    Scenario: looking while another dalbo is writing to SQLite
+      Given dalbo waits 200 ms for a lock
+      And another dalbo is writing to SQLite
+      When I run "pnpm dalbo slices"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+      And it exits 0
+
+    @slice:060 @test-id:PUB-11 @store-setup:evolu-only
+    Scenario: a writer isn't kept waiting by somebody looking
+      Given no one is running "pnpm dalbo slices", over and over
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it exits 0
+      And its write waited for no run by no one
+      And no copy of an Evolu database is left
+
+  Rule: A write that was stopped is left for somebody with a name to finish
+
+    @slice:060 @test-id:PUB-12a @store-setup:with-json
+    Scenario Outline: looking when a write was stopped halfway: <command>
+
+      I'm told that a write was stopped, or is still going, and never shown half of one.
+
+      Given dalbo waits 200 ms for a lock
+      And a write of slice-002 "second" was stopped halfway in the JSON store
+      And every file is looked at
+      When I run "pnpm dalbo <command>"
+      Then it refuses, STORE_LOCKED
+      And every file is as it was
+
+      Examples:
+        | command      |
+        | slices       |
+        | view roadmap |
+        | sliks        |
+
+    @slice:060 @test-id:PUB-12b @store-setup:with-json
+    Scenario: looking again once a command with a name has finished it
+      Given a write of slice-002 "second" was stopped halfway in the JSON store
+      And I run "pnpm dalbo slices --author devalbo"
+      When I run "pnpm dalbo slices"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        slice-002  -  -  second
+        """
+      And it exits 0
+
+    @slice:060 @test-id:PUB-13a @store-setup:sqlite-only
+    Scenario: looking after a writer was killed, its write whole
+      Given a dalbo adding slice-002 "second" was killed once SQLite had it
+      And every file is looked at
+      When I run "pnpm dalbo slices"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        slice-002  -  -  second
+        """
+      And it exits 0
+      And every file is as it was
+
+    @slice:060 @test-id:PUB-13b @store-setup:sqlite-only
+    Scenario: looking after a writer was killed, its write not made yet
+      Given a dalbo adding slice-002 "second" was killed before SQLite had it
+      And every file is looked at
+      When I run "pnpm dalbo slices"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+      And it exits 0
+      And every file is as it was
+
+    @slice:060 @test-id:PUB-13c @store-setup:evolu-only
+    Scenario: looking after a writer was killed before its write was made, with Evolu alone
+      Given dalbo waits 200 ms for a lock
+      And a dalbo adding slice-002 "second" was killed before Evolu had it
+      And every file is looked at
+      When I run "pnpm dalbo slices"
+      Then it refuses, STORE_LOCKED
+      And every file is as it was
+
+    @slice:060 @test-id:PUB-14 @store-setup:all-together
+    Scenario: the stores differ, and still do at the second look
+      Given dalbo waits 200 ms for a lock
+      And slice-002 "second" has been added to SQLite alone
+      And every file is looked at
+      When I run "pnpm dalbo slices"
+      Then it refuses, STORE_PARITY
+      And what it prints names --author <you>
+      And every file is as it was
+
+  Rule: A store that can't be written
+
+    @slice:060 @test-id:PUB-16 @store-setup:sqlite-only
+    Scenario: looking when SQLite's folder can only be read: I'm told what somebody with a name is
+      Given the store is read-only
+      And every file is looked at
+      When I run "pnpm dalbo slices"
+      Then it prints:
+        """
+        dalbo: STORE_WRITE_FAILED: …/dalbo-db.sqlite can't be written, and SQLite needs to write there, even to read the store
+          make it writable, then run this again
+        """
+      And it exits 2
+      And every file is as it was
+
+  Rule: Reading the settings makes no copy of them
+
+    @slice:060 @test-id:PUB-15a @store-setup:single
+    Scenario Outline: config.json was edited, and is right: reading it leaves no copy, <who>
+      Given config.json is edited, and is right
+      And every file is looked at
+      When I run "pnpm dalbo config <author>"
+      Then it exits 0
+      And config.json's copy is as it was
+
+      Examples:
+        | who          | author           |
+        | by no one    |                  |
+        | by an author | --author devalbo |
+
+    @slice:060 @test-id:PUB-15b @store-setup:single
+    Scenario: the next write makes it
+      Given config.json is edited, and is right
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it exits 0
+      And config.json's copy is config.json

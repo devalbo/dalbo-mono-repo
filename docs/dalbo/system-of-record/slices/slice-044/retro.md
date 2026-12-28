@@ -54,8 +54,8 @@ Counted from the entries that name the slice, a finding by two readers once. cl-
 
 My ask 44, each answered by itself:
 
-1. **A plan that adds a setting says what it's to be in this repo, and who asks devalbo for it before the land.**
-2. **A reviewer's yes is sent once their planted faults have finished,** or it says what's still running and that the head should wait for it.
+1. **A plan that adds a setting says what it's to be in this repo, and who asks devalbo for it before the land.** **Taken,** devalbo, 2026-12-26: "3 - a".
+2. **A reviewer's yes is sent once their planted faults have finished,** or it says what's still running and that the head should wait for it. **Taken,** devalbo, 2026-12-26: "4 - a". As it was put to them that day: it waits.
 
 ## Onto the backlog
 

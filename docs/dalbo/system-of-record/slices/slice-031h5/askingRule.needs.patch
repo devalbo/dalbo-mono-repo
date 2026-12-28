@@ -1,0 +1,21 @@
+--- a/packages/shared-dalbo-folder/package.json
++++ b/packages/shared-dalbo-folder/package.json
+@@ -9,7 +9,9 @@
+     "#tests/*.ts": "./tests/*.ts"
+   },
+   "exports": {
+-    ".": "./src/index.ts"
++    ".": "./src/index.ts",
++    "./recorded": "./src/recorded/recordedRuns.contract.ts",
++    "./rule": "./src/rule.ts"
+   },
+   "dependencies": {
+     "dalbo-brands": "workspace:*",
+--- /dev/null
++++ b/packages/shared-dalbo-folder/src/rule.ts
+@@ -0,0 +1,5 @@
++/** The rule by which workers are given out, and the shapes it goes by, with no Node in it: for the simulator, which plays it (slice-031h5). */
++export * from "#src/decide/askingRule.contract.ts";
++export { workersFor } from "#src/decide/workersFor.ts";
++export { poolWorkspaceSchema, workersSchema } from "#src/machine.contract.ts";
++export { momentSchema, suiteSchema } from "#src/sharedRecord.contract.ts";

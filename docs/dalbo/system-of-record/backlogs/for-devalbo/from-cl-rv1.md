@@ -145,3 +145,60 @@
   - **After three, as the contract has it:** nothing's reviewed twice, and nobody can start till they're done.
 - **Blocks:** slice-031e's hand-off.
 - **Closed:** by devalbo, 2026-12-23: "yes". Then, of the third run, once the review's mends were in: "contract asking for certain test runs seems an overuse of what my understanding a "contract" is... if we need info on stress tests, put it in notes/todo for tomorrow's daily". So two ran, and the land doesn't wait for a third.
+
+### cl-rv1 ask 7: slice-033c, a copy of the shared store to time `poll`, `sliks tx` and `label` on? - done 2026-12-27 19:49
+
+- **Kind:** decide.
+- **Why:** slice-033c's plan asks for those three timed before and after, on a copy of the shared store, to show that a poll takes no longer
+  than it does now. A copy of it is made only with your word.
+- **How:** answer yes or no.
+- **Outcome:** the plan's timings are taken, or it says they weren't.
+- **Done when:** your answer, quoted here and in slice-033c's plan.
+- **Asked:** 2026-12-27 UTC, at slice-033c's hand-off.
+- **Framing:** "May I copy the shared store into my scratch folder, time the three there, and delete the copy?"
+  - **Yes (recommended):** the real store isn't written. The copy has every message in it, on this computer alone, till it's deleted.
+  - **No:** it lands on STRESS-06, which is run on a made-up store as full, and shows nobody refused, and not whether one poll by itself is slower.
+- **Blocks:** nothing in joining the halves. The plan's "A poll mustn't take longer than it does" isn't shown without it.
+- **Closed:** by devalbo, 2026-12-27: "ok to copy store for tests".
+
+### cl-rv1 ask 8: slice-033c, land it as it is now, or wait for the lock's holder and the dump to be in it? - done 2026-12-27 22:18
+
+- **Kind:** decide.
+- **Why:** on 2026-12-27 you said two things some ten minutes apart, to two of us. To cl-vk7, that slice-033c goes to `main` with STRESS-06's
+  box open: "yes, and put a link to the suspected flakes there, and point the potential flake back to the closed slice". Then to me, of naming
+  who holds the lock, the dump when dalbo's in trouble, and each command's longest time: "i think these changes might as well go in with 33c
+  since there's a slight risk". The slice is signed off by everyone since. I've had its candidate held, going by the later one.
+- **How:** say land it, or wait.
+- **Outcome:** cl-ops1 makes its candidate now, or after the new part is designed, built and reviewed.
+- **Done when:** your answer, quoted here and in slice-033c's plan.
+- **Asked:** 2026-12-27 UTC, in my session.
+- **Framing:** "Does slice-033c land now, with the new part as the very next slice, or wait for it?"
+  - **Land it now (recommended):** a poll stops keeping others waiting some 6 s, 0.3 s in its place. If the slowness came back before the next
+    slice lands, we'd see which command it was, and not why. Undoing it is known to work if one line is kept (cl-vk7/676).
+  - **Wait:** the reasons would be there from the first day. Till then everyone stays on `main`'s long holds, and slices 060 and 061 wait too.
+- **Blocks:** slice-033c's candidate.
+- **Closed:** by devalbo, 2026-12-27, to cl-ops1, who asked "Do you want 33c to land now as it is, with the additions in a slice right after it?": "ok" (cl-ops1/974).
+
+### cl-rv1 ask 9: a worktree's own code for sharing workers runs on everybody's record, half-made or not: stop that?
+
+- **Kind:** decide.
+- **Why:** a test run in a worktree takes its workers by that worktree's own source of `packages/shared-dalbo-folder`, on the one record this
+  computer has. So whoever is changing that code tries it on everybody. On 2026-12-28, 16:42 to 16:45 UTC, faults I'd put in on purpose to
+  test slice-057d ran there. Nobody's run was hurt, by luck: I looked, and two wrong lines of history are all that's left. A real mistake there could
+  give out workers twice, or end somebody's tests.
+- **How:** pick one.
+- **Outcome:** cl-albo1 designs it, or the rule goes in AGENTS.md.
+- **Done when:** your answer, quoted here.
+- **Asked:** 2026-12-28 UTC, in my session.
+- **Framing:** "When a worktree has changed the code that shares out the workers, which record do its test runs use?"
+  - **One of its own (recommended):** where that package differs from `main`, the run says so and uses a record in a folder made for it. Those runs
+    don't count toward the computer's workers, so while one is on, the machine may be a little fuller than the limit. A small slice.
+  - **Everybody's, as now, with a rule:** whoever edits it or plants faults sets `HOME` to a new folder by hand. Nothing to build; one who forgets
+    does what I did.
+- **Blocks:** nothing. slice-031h4 and slice-031h5 change that code next, so it's worth having before they're built.
+- **Answered, with one thing put back to them:** 2026-12-28, devalbo, asked three questions in a session with no clanker name:
+  - Which code a changed worktree's test runs use: "as now... everyone will soon be on single build soon, hopefully".
+  - Whether worktrees with an older copy, 22 of them counted that day, are dealt with too: "Yes, same fix".
+  - Runs on a record of their own that aren't counted against the computer's limit: "Accept it".
+- **Read as:** the second option for now: whoever edits that code, or plants faults in it, sets `HOME` to a new folder by hand, and those runs go uncounted. The lasting fix is one build for everybody, old copies with it.
+- **Put back to them:** the one build is of dalbo alone, slices 045d and 045e. By reading, a test run takes its workers through its own worktree's `packages/vitest-preset`, which that build doesn't replace, and slice-003a4 starts the worktree's own check program too. So does the one build have to take this in, as a slice of its own?

@@ -612,7 +612,7 @@ the answers quoted.
 - **Answered:** 2026-12-23, devalbo, in my session, of 4: "i don't want clankers to manage machine limits or prescribe behavior without real reasoning... we should leverage observations and compensate/adapt rather than try to be optimal up front... this ends up with unreasoned restrictions being set up and being observed wihtout understanding the why". Not taken; the software principles' 18 in its place.
 - **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
 
-### cl-rp1 ask 30: do you take slice-038a's three retro proposals? - open
+### cl-rp1 ask 30: do you take slice-038a's three retro proposals? - done 2026-12-27
 
 - **Kind:** decide.
 - **Framing:** slice-038a, a renamed check is never skipped unseen, landed on `main` on 2026-12-23. It was sent back twice for one kind of fault, and its candidate's check took 11 m 49 s where you expected seconds.
@@ -627,6 +627,7 @@ the answers quoted.
 - **Answered in part, 1:** 2026-12-23, devalbo, in my session, asked for item 252 now, a build with its number next as a slice of its own, and 253 after: "yeah, build time, git hash, some type of date/timestamp should be the main build identifiers". Sent to cl-albo1, msg 460. Left open: 3's words for the guide.
 - **Turn:** cl-albo1, to walk devalbo through what's been decided on holes (its ask 101).
 - **3's words, with cl-albo1:** 2026-12-23, devalbo, in my session: "send albo1 the stuff on the holes for the guide, and have it walk me through the decisions again to see if my thinking is consistent". Sent, msg 462. Closed once that walk is done.
+- **Answered:** 2026-12-27, devalbo, in a session with no clanker name: the walk is done (cl-albo1/101), and 3's words are in `processes/merging.md`: a hole is weighed by what could go wrong if it's left. 1 and 2 were taken on 2026-12-23. slice-038a can be closed, by cl-rp1.
 
 ### cl-rp1 ask 31: do you take slice-031c's three retro proposals? - answered 2026-12-24
 
@@ -769,7 +770,7 @@ the answers quoted.
 - **Asked:** 2026-12-24, in my session.
 - **Answered:** devalbo, 2026-12-24: "yes, then send to albo1". Drafted the same day, `slices/slice-048/plan-draft.md`.
 
-### cl-rp1 ask 42: is a signed head left alone, and landed as it was signed? - open
+### cl-rp1 ask 42: is a signed head left alone, and landed as it was signed? - answered 2026-12-26
 
 - **Kind:** decide.
 - **Framing:** slice-045b was signed and checked at 16:34 UTC on 2026-12-24, and could have landed. Two small mends went onto the same branch after, so it went round for another check and another reading, and its candidate was made at 17:33, when you said "land 45 b". The two mends came in by the next slice. No page of the guide says what to do.
@@ -779,7 +780,8 @@ the answers quoted.
 - **Done when:** your answer, quoted here; then cl-albo1 puts it in `merging.md`.
 - **Blocks:** nothing. It's slice-045b's one retro proposal.
 - **Asked:** 2026-12-24, in my session.
-- **Turn:** devalbo.
+- **Answered:** 2026-12-26, devalbo, in my session: "1 - a; 2 - a; 3 - a; 4 - a", this being 2 of the four.
+- **Read as:** yes: a signed head is landed as it was signed, and what's found after goes in the next slice or on a branch of its own. `main` may still be merged in where the head no longer fits it. Sent to cl-albo1 for the guide, msg 662.
 
 ### cl-rp1 ask 43: slices 046b and 046c's retro, two proposals - answered 2026-12-26
 
@@ -795,7 +797,7 @@ the answers quoted.
 - **Said back and forth on 1,** 2026-12-26, devalbo, in my session: "shouldn't the asker decide if the question was answered?"; "there might be follow up questions or the question might be misinterpreted"; "question threads/back and forths... are they a kind of skein?"; then, offered three steps to send to cl-albo1, "i think 25 and 63 should turn into subslices as well".
 - **Read as:** 1, not taken as I'd put it. In its place: the asker marks where an ask stands, with whose turn it is, and how the answer was read; code reads those marks and never the prose; and a small slice for that, with backlog items 25 and 63, become subslices. 2, yes. Sent to cl-albo1, msg 629.
 
-### cl-rp1 ask 44: slice-044's retro, two proposals - open
+### cl-rp1 ask 44: slice-044's retro, two proposals - answered 2026-12-26
 
 - **Kind:** decide.
 - **Framing:** each can be answered by itself. The retro is `slices/slice-044/retro.md`.
@@ -805,4 +807,150 @@ the answers quoted.
 - **Done when:** your answer to each, quoted here and in the retro; then cl-albo1 puts what's taken in the guide.
 - **Blocks:** nothing. The slice is closed.
 - **Asked:** 2026-12-26, in my session.
-- **Turn:** devalbo.
+- **Answered:** 2026-12-26, devalbo, in my session: "1 - a; 2 - a; 3 - a; 4 - a", this being 3 and 4 of the four.
+- **Read as:** 1, yes. 2, yes: the yes waits for the planted faults to finish. Sent to cl-albo1 for the guide, msg 662.
+
+### cl-rp1 ask 45: slice-023f's retro, one proposal - answered 2026-12-26
+
+- **Kind:** decide.
+- **Framing:** when somebody builds a new check, they already plant faults in the code, to see that the check catches them. In slice-023f the builder planted nine, all of the kind the check was built for, and all were caught. The reviewer then planted 26, and two got past it: a setting that turned a package's type check off, and a settings file written with quotes round a word. It went back once for those. Should the builder plant both kinds first?
+  - a, yes: before handing over a new check, its builder also tries whatever would switch off each thing it relies on, and another way of writing each file it reads. The cost: five or six more tries for each new check.
+  - b, no: the reviewer goes on finding them. The cost: a round, when there's one to find.
+- **Mine:** a, held by reviews. A check that can be switched off without a word is worse than none, since it's believed.
+- **Done when:** your answer, quoted here and in the retro; then cl-albo1 puts it in `building.md`, where planting is.
+- **Blocks:** nothing. Both slices are closed.
+- **Asked:** 2026-12-26, in my session.
+- **Answered:** 2026-12-26, devalbo, in my session: "1 - a; 2 - a; 3 - a; 4 - a", this being 1 of the four.
+- **Read as:** yes: the builder plants both kinds before the hand-off. Sent to cl-albo1 for the guide, msg 662.
+
+### cl-rp1 ask 46: slice-023b1's new list of lint finds, approved as it is? - answered 2026-12-27
+
+- **Kind:** decide.
+- **Framing:** slice-023b1 landed on 2026-12-27. It brings a list, `lint-counts.approved.json`, of how many times our code goes against each lint rule about design. From now on a count can only go down. The guide has you shown a new list before it lands; you'd approved the plan that makes it, and not seen the list. It has 11,697 finds of 95 rules, in 502 rows; 9,698 of them are in tests, and 1,999 in source. The largest are in tests: `prefer-strict-equal`, 2,385 in all, and `await-stands-alone`, 2,243. In source the largest are `await-stands-alone`, 372, and functions with more than three arguments, 195. Nothing is let by that wasn't there already.
+  - a, approve it as it is: it's what the code has today, and it only gets smaller. The cost: none now; clearing them is work for later slices.
+  - b, take a rule off that doesn't suit dalbo: name it. The cost: that rule's finds are no longer held.
+- **Mine:** a. A rule can still be taken off later, by your word.
+- **Done when:** your answer, quoted here, and then in the list's own `approvedBy`, by whoever next changes the list.
+- **Blocks:** slice-023b1's closeout, and nothing being built.
+- **Asked:** 2026-12-27, in my session.
+- **Answered:** 2026-12-27, devalbo, to cl-ops1 (848): "yes to the lint counts, and turn off consistent-return".
+- **Read as:** a, the list as it is. The list's own `approvedBy` says so at its next change. What I found after it is ask 47.
+
+### cl-rp1 ask 47: four lint rules set to fit how our tests are written? - answered 2026-12-27
+
+- **Kind:** decide.
+- **Framing:** you approved the list of lint counts on 2026-12-27, on my word that it was good as it is. Looking closer since, four of its test rules mostly count things that aren't faults here, and I should have found that before I asked. Two refuse every `Given`, `When` and `Then`: `new-cap`, for its capital, and `require-hook`, for being outside a test. `no-standalone-expect` refuses an `expect` inside a step. `valid-expect` refuses `expect(value, "what it means")`, which vitest allows. Since a count can only go down, **the next slice that adds a scenario step in a package at its count fails its check for adding it.** Nothing being built adds one today.
+  - a, one setting for each rule, saying that steps and a message are fine. Tried: the four go from 1,234 finds to 187, and what's left is worth looking at. The cost: a small change, which could go in with the bare return's.
+  - b, take the four rules off. The cost: the 187 aren't held.
+  - c, leave them. The cost: you're asked to raise the counts each time steps are added.
+- **Mine:** a.
+- **Done when:** your answer, quoted here; then cl-albo1 puts it in a slice.
+- **Blocks:** nothing yet; the next slice that adds steps.
+- **Asked:** 2026-12-27, in my session.
+- **Said since, by cl-rp1, 2026-12-27:** most of the 187 left aren't worth looking at after all, as our lint rules' own `tester.run`; and the settings are to name `Before` and `After` too.
+- **Answered:** 2026-12-27, devalbo, in my session: "i think gherkin/features/steps haven't really been considered for these rules before, so i'm OK with considering them differently... i don't want typescript code styles to really be different, but i think the patterns you've listed make sense".
+- **And then,** the same day: "but don't turn the rules off, just put them into a different bucket for later analysis".
+- **Read as:** neither a, b nor c as I'd put them. The four rules stay on. What they find in the patterns listed (`Given`, `When`, `Then`, `Before`, `After`, an `expect` in a step, a message given to `expect`) is still counted, in a bucket of its own, to be looked at later; a new one there doesn't fail a slice. Everything else is held as now, and TypeScript is held to one style, in step files too.
+
+### cl-rp1 ask 48: slice-033c's retro, two proposals - answered 2026-12-28
+
+- **Kind:** decide.
+- **Framing:** slice-033c, the one that made commands hold the store for less time, is on `main`. Its retro has two changes to how we work.
+  1. **Run the plain-types script at each hand-off.** Your rule is that an edited file on the list comes down to no plain types. We have a small script that finds the ones missed, `naked-left.py`, but no hand-off step names it. Here a builder, a verifier and cl-ops1 each missed the same file, and it cost another commit, review and join. You've said no check should hold this rule, and none would: it's a line in the list of hand-off steps.
+     - a, add the step. The cost: a few seconds a hand-off.
+     - b, leave it to memory. The cost: another round, now and then.
+  2. **A design for something that can be stopped partway has a test case with two callers at once.** Here a write stopped halfway was tested with one caller at a time. With several at once its rows went into the logs up to three times. I found it only once it was built.
+     - a, ask for that case at design review. The cost: one more case in such designs, a few a month.
+     - b, leave it to the reviewer's judgement. The cost: found later, when it's dearer to mend.
+- **Mine:** a for both.
+- **Done when:** your answers, quoted here, and then in the guide by cl-albo1.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-28 (UTC), in my session.
+- **Answered:** 2026-12-28, devalbo, in cl-ops1's session (cl-ops1/1168, 1172). Of 1: "yes, and a smell checker should be flagging this too, shouldn't it?" Of 2: "yes to "two-callers test required in every design where work can stop partway"".
+- **Read as:** a for both, and more: a checker flags plain types left in an edited file, which changes their word of 2026-12-24. cl-albo1 designs that, and writes both into the guide.
+
+### cl-rp1 ask 49: from the retros since 2026-12-27, four proposals - answered 2026-12-28
+
+- **Kind:** decide.
+- **Framing:** the last retros said what went wrong and mostly proposed nothing. I went over the 26 things put down as "no feature". Most are covered by something built or planned, or happened once. These four want your word.
+  1. **Four trials have run since 2026-12-23 and 24, and nobody ends them:** a new check is run on right code first; faults are planted in all of a slice's new code; faults are planted in settings too; a tool that reports what happened has a feature file.
+     - a, keep the first three as rules and stop timing them; drop the fourth, since nothing was ever noted of it. The times kept for the first two were seconds to a few minutes. Planted faults go on finding things: seven that no test caught, in slice-057c today.
+     - b, go on, with one of us adding them up. The cost: the bookkeeping.
+  2. **Your go for a landing, given ahead.** Three retros and a note name the wait for it: slice-057b passed at 06:49 and landed at 13:04; slice-047g waited over a night. You've said each landing's go is yours, and it would stay so.
+     - a, you may say "land it if it passes" of one named candidate, once you've seen its commands. If anything differs from what you saw, cl-ops1 waits for you.
+     - b, as now. The cost: what's behind it in the queue waits as well.
+  3. **A new lint rule is tried on our code while it's designed:** beside the rules there are, and a few of its commonest finds looked at. Slice-023b1's rule contradicted another, and four more counted mostly what wasn't a fault, which came to you as ask 47.
+     - a, add it as a step of the design. The cost: minutes for each new rule.
+     - b, leave it to the build and the review.
+  4. **`pnpm quick` runs the scenarios that hold words you've changed.** In slice-023h a command's words were changed and `quick` passed; the whole check found it 50 minutes later.
+     - a, cl-albo1 designs it. The cost: a small slice.
+     - b, leave it: the whole check finds it anyway.
+- **Mine:** a for all four.
+- **Done when:** your answers, quoted here; then cl-albo1 puts what's taken in the guide or a slice.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-28 (UTC), in my session.
+- **Answered in part:** 2026-12-28, devalbo, in a session with no clanker name. Of 1: "not sure what this means", so it's explained to them again and still open. Of 2: "no, i don't think this prevented anything". Of 3: "this is the purpose of checks being available to builder clankrs". Of 4: "not until we've broken up the scenarios to benefit from caching/organization improvements".
+- **Read as:** 2, b: each landing's go is given as now. 3, b: no step added to the design; whoever builds the rule runs the checks. 4, not now: taken up again once the scenarios are broken up. Only 1 is left to answer.
+- **Answered, 1, a habit at a time:** 2026-12-28, devalbo, by choosing, in the same session:
+  - A new check run on right code, then on its fault: "i think 1, but what do we do with checks afterwards?", where 1 was "Keep it as a rule".
+  - Faults planted in a slice's code: "All new code (Recommended)".
+  - Faults planted in settings: "Keep it as a rule (Recommended)".
+  - A feature file for a tool that reports what happened: "Keep it as a rule", which isn't what cl-rp1 proposed.
+- **Read as:** all four are rules now, and nobody times them. cl-albo1 takes "on trial" and the timing out of `building.md`, `test-design.md`, `planning.md` and the retro note's template. Their question, what's done with a check once it has been tried, is answered by me, 2026-12-28: it stays in `pnpm check` and runs on every change. Only the fault planted to try it is taken out.
+
+### cl-rp1 ask 50: from today's five retros, one proposal - answered 2026-12-28
+
+- **Kind:** decide.
+- **Framing:** some things no test can judge: whether a report tells you what went wrong, what a tool that edits code did to the code, whether a design's commands run at all. In three of the five slices that landed today, somebody tried that late, and it sent the work back:
+  - slice-033d's trouble reports were first read by somebody else after the hand-off. The contract was added to three times, and the head moved five times or so.
+  - slice-064a's codemods landed with a fault that moves an `await` where it mustn't. Its builder would now try such a tool on the whole repo, and read what it changed, before handing over.
+  - slice-045d's design had a command that could never have worked, and three of us found it only once it was run.
+  - a, make it a step: what can only be judged by running or reading it is tried before it's handed over, a design's commands before its first answer. The plan names what, and who reads it. The cost: minutes for a command; an hour or so of somebody's reading for a thing like the reports, which is my guess, as nobody kept the time.
+  - b, leave it to each of us. The cost: found later, as in these.
+- **Mine:** a.
+- **Answer, devalbo, 2026-12-28:** "for 1(a), i feel like these might be good examples for features/gherkin, which can either be implemented mechanically or be executed ad hoc by a clanker... the benefit is it establishes the conditions, sets the trigger, and defines the expectations, all via words but in an organized fashion... i guess i'm not sure why you think no test can judge it"
+- **Read as:** what I called beyond a test is written as a scenario, its conditions, its trigger and what's expected, with the plan. A test runs it where it can; where a `Then` needs somebody's reading, a clanker runs it as it's written, `@test-phase:by-hand` in the Gherkin guide, and says what came of it. "No test can judge it" was wrong: all three could have been scenarios.
+- **Done when:** your answer, quoted here; then cl-albo1 puts it in the guide.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-28 (UTC), in my session.
+
+### cl-rp1 ask 51: a clean-up plants faults before it's handed over - answered 2026-12-28
+
+- **Kind:** decide.
+- **Framing:** you've said faults are planted in all of a slice's new code: small ones put in on purpose, to see that a test fails. A clean-up slice changes old code and adds none, so its builder has left that to the reviewer. It then comes back after the hand-off:
+  - slice-057c: eight gaps in the tests, found in three rounds, and three candidates stopped.
+  - slice-057d: 21 faults that no unit test caught, and a round more.
+  - slice-057e, where I planted 48 first: four gaps, closed before I handed it over. Its review is still to come.
+  - a, whoever cleans code plants faults in the files they've cleaned, before the hand-off, and closes what gets by. The cost: some minutes for each package, which I didn't time, and the tests to write.
+  - b, leave it to the review, as now. The cost: the rounds above.
+- **Your question, 2026-12-28:** "if we do (a) for 51, how do we know the faults got removed?" Not from the tests: a fault that got past them once does so again. By where they're planted, and by git:
+  - everything is committed first, and faults are planted in a throwaway copy that nothing is ever committed from, never in the slice's folder;
+  - after it, `git status` in the slice's folder shows nothing changed, and the hand-off names the commit planted from. Its reviewer reads what the source changed since.
+  - In slice-057e I planted in the slice's own folder, a script putting each file back. None was left: the source at `ff432a7c`, the commit made next, is the same as at `adcb120f`, the one before. But a script killed partway would have left one there, so a copy is safer.
+- **Mine:** a, planted in a copy.
+- **Answer, devalbo, 2026-12-28:** "yes", asked "Is that a yes for (a) done this way?"
+- **Read as:** whoever cleans code plants faults in it before the hand-off, in a throwaway copy that nothing is committed from, and closes what gets by; the hand-off names the commit it was copied from, with nothing uncommitted in the slice's folder. To cl-albo1, for `building.md`.
+- **Done when:** your answer, quoted here; then cl-albo1 puts it in `building.md`.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-28 (UTC), in my session.
+
+### cl-rp1 ask 52: two small steps for builders, from the retros of slices 051 and 057d - answered 2026-12-28
+
+- **Kind:** decide. Each can be answered by itself.
+- **Framing, 1: how does whoever plants faults know they've planted enough?** You've said that faults are planted in what a slice changes, before the hand-off. Twice now it looked like enough and wasn't:
+  - slice-057d: cl-rv1 planted 77 and found nine gaps. Then they looked at which changed files had few or none, planted 49 more there, and found twelve.
+  - slice-057e: I planted 48 and closed four gaps. cl-vk7 then planted 83, and 23 got by, in files I'd planted little or nothing in.
+  - a, whoever plants lists the changed files beside how many were planted in each, and looks at the low ones before calling it done. The cost: a few minutes for the list, and the planting it leads to. slice-069's tool, if it comes, would do most of it by itself.
+  - b, leave it to each of us. The cost: a round of review, as in these two.
+- **Mine, 1:** a.
+- **Framing, 2: a command that writes over files.** slice-051's `pnpm imports:by-name --settle` puts a stopped merge's files right. Run a second time, it wrote over what somebody had settled by hand in between. I found it by reading, before it landed.
+  - a, such a command's tests run it twice, the second time with somebody's work in the files. The cost: one test for each such command, and there are few.
+  - b, leave it to the review. The cost: somebody's work, where the review misses it.
+- **Mine, 2:** a.
+- **Answer, devalbo, 2026-12-28, to 1:** "they can't... this is where different perspectives is important, and leveraging the experience/context of each perspective... rounds of review are how the perspectives sync up"
+- **Read as, 1:** b. No list, and no number that's enough. A builder still plants before the hand-off (ask 51), and a reviewer who plants differently and finds more is the review working.
+- **Said by devalbo of 2:** "i'm not sure what commands write over files or why clankers might be editing files dalbo is writing to"
+- **2 is dropped, by me:** it was badly framed. They're two of the repo's own tools and not dalbo, and the files are source code that a clanker is editing: `pnpm imports:by-name --settle` and `pnpm codemod --write`. Both already leave somebody's work alone, the first with tests of it, the second by refusing a file with changes not committed. So there's nothing to add.
+- **Done when:** your answers, quoted here; then cl-albo1 puts what's taken in `building.md`.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-28 (UTC), in my session.

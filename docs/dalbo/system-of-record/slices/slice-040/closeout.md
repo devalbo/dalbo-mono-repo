@@ -1,12 +1,12 @@
 # slice-040's closeout
 
-**Written 2026-12-24 (UTC) by cl-rp1, after the land.** Its retro's proposals were answered the same day, ask 39. Open for the daily's part 8 alone. Landed on `main` at `d5f6d7d8030cb7be7d2ff1c76788a2727e137b01`, with slice-023g on one candidate. Built by cl-rv1, with cases by cl-vk7; owned by cl-albo1; reviewed by cl-rp1.
+**Written 2026-12-24 (UTC) by cl-rp1, after the land.** Its retro's proposals were answered the same day, ask 39. Closed 2026-12-28. Landed on `main` at `d5f6d7d8030cb7be7d2ff1c76788a2727e137b01`, with slice-023g on one candidate. Built by cl-rv1, with cases by cl-vk7; owned by cl-albo1; reviewed by cl-rp1.
 
 ## Done when
 
 The plan, `docs/dalbo/plans/slice-040-switched-off.md` on `main`, has four of six ticked, each with what shows it. The other two were for the land:
 
-- **The daily's part 8 takes the run's last line: open,** cl-ops1's to tick.
+- **The daily's part 8 takes the run's last line: met.** The dailies of 2026-12-26, 27 and 28 say how many checks are switched off, and by how many rows.
 - **The style guide, `dailies.md` and `concepts.md` name it:** the style guide's and the concepts' words are in (cl-albo1/1309); whether `dailies.md` has its own is open. Both READMEs and `AGENTS.md` landed with the code.
 
 ## The branch and its commits

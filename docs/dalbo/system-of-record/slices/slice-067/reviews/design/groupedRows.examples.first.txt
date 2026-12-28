@@ -1,0 +1,102 @@
+const id = "8QmTq0aXb1cD2eF3gH4iJw";
+const at = "2026-12-28T06:00:00.000Z";
+const repo = { repoId: "45c323c3d533", atTime: at };
+const slice = { ...repo, sliceId: "slice-003a4" };
+const parent = { ...slice, parentSliceId: "slice-047", parentBecause: "it goes with the checks" };
+const paused = {
+  ...slice,
+  pausedBecause: "its build needs the built dalbo",
+  waitsForKind: "sliceAdded",
+  waitsForId: id,
+};
+const role = { ...slice, sliceRole: "builds", roleAgent: "cl-rv1" };
+const own = { ...repo, queueName: "agent", queueAgent: "cl-rp1" };
+const build = { ...repo, queueName: "build", queueAgent: null };
+const moved = { movedKind: "sliceAdded", movedId: id, afterKind: null, afterId: null };
+const began = {
+  atTime: at,
+  runId: id,
+  checkedBefore: "review",
+  cacheUsed: "allowed",
+  filesUncommitted: false,
+  runFor: null,
+  startedWords: '["node","bin/checks.ts"]',
+  typedInFolder: ".",
+  loadAtStart: 941,
+  coreCount: 14,
+};
+const ended = {
+  atTime: at,
+  runId: id,
+  checkRunWas: "passed",
+  disagreesBecause: null,
+  checkExitCode: 0,
+  treeMoved: false,
+};
+const inRun = { atTime: at, runId: id, checkNamed: "unit", checkWas: "failed" };
+/** What each schema of the contract beside this takes and refuses. */
+export const EXAMPLES = {
+  sliceParentAddedSchema: { takes: [parent], refuses: [{ ...parent, parentSliceId: null }] },
+  sliceParentRemovedSchema: { takes: [parent], refuses: [{ ...parent, parentBecause: "" }] },
+  pauseIdSchema: { takes: [id], refuses: ["short"] },
+  slicePausedSchema: {
+    takes: [paused, { ...paused, waitsForKind: null, waitsForId: null }],
+    refuses: [
+      { ...paused, waitsForId: null },
+      { ...paused, pausedBecause: "" },
+    ],
+  },
+  sliceResumedSchema: {
+    takes: [{ ...repo, pauseId: id, resumedBecause: null }],
+    refuses: [{ ...repo, resumedBecause: null }],
+  },
+  sliceRoleSchema: { takes: ["builds", "signs-off"], refuses: ["Builds", ""] },
+  sliceRoleGivenSchema: { takes: [role], refuses: [{ ...role, roleAgent: null }] },
+  sliceRoleTakenSchema: { takes: [role], refuses: [{ ...role, sliceRole: "a role" }] },
+  queueNameSchema: { takes: ["design", "agent"], refuses: ["Design"] },
+  queuePlaceMovedSchema: {
+    takes: [
+      { ...own, ...moved },
+      { ...build, ...moved, afterKind: "slikWritten", afterId: id },
+    ],
+    refuses: [
+      { ...own, ...moved, queueAgent: null },
+      { ...build, ...moved, queueAgent: "cl-rp1" },
+      { ...build, ...moved, afterId: id },
+    ],
+  },
+  queuePieceFreeTextSchema: { takes: ["count the smells again"], refuses: [""] },
+  queuePieceAddedSchema: {
+    takes: [{ ...own, pieceText: "count the smells again" }],
+    refuses: [{ ...build, queueAgent: "cl-rp1", pieceText: "one" }],
+  },
+  queuePieceIdSchema: { takes: [id], refuses: [""] },
+  queuePieceDoneSchema: { takes: [{ ...repo, pieceId: id }], refuses: [repo] },
+  checkWordSchema: { takes: ["left-out"], refuses: ["Left out"] },
+  startedWordsSchema: { takes: [began.startedWords], refuses: [""] },
+  loadHundredthsSchema: { takes: [0, 941], refuses: [9.41, -1] },
+  coreCountSchema: { takes: [14], refuses: [0] },
+  checkExitCodeSchema: { takes: [0, 137], refuses: [-1] },
+  checkRunStartedSchema: {
+    takes: [
+      began,
+      { ...began, checkedBefore: null, cacheUsed: null, loadAtStart: null, coreCount: null },
+    ],
+    refuses: [
+      { ...began, filesUncommitted: null },
+      { ...began, startedWords: undefined },
+    ],
+  },
+  checkInRunSchema: { takes: [inRun], refuses: [{ ...inRun, checkWas: "passed" }] },
+  checkRunEndedSchema: {
+    takes: [
+      ended,
+      { ...ended, checkRunWas: "disagrees", disagreesBecause: "exit 0, and a stage failed" },
+      { ...ended, checkRunWas: "failed", checkExitCode: null },
+    ],
+    refuses: [
+      { ...ended, checkRunWas: "disagrees" },
+      { ...ended, disagreesBecause: "why" },
+    ],
+  },
+};

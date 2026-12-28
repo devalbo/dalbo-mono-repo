@@ -1,0 +1,108 @@
+{
+  "at": "2026-12-28T05:09:59.227Z",
+  "process": 21204,
+  "clanker": "cl-albo1",
+  "command": "slice set",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "ended": true,
+  "troubles": [
+    {
+      "is": "waited-long",
+      "lock": "sqlite",
+      "ms": 2512
+    }
+  ],
+  "tookMs": 2547,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 2512,
+      "seen": [
+        {
+          "beside": "sqlite",
+          "holder": {
+            "process": 21190,
+            "clanker": "cl-rv1",
+            "command": "slice add",
+            "since": "2026-12-28T05:09:56.280Z"
+          },
+          "seenForMs": 2469
+        }
+      ]
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T05:09:59.205Z",
+      "ms": 6,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite addedSince sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 1,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStateSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceOwnerSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStartedOnBranch",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite write",
+          "inside": null,
+          "times": 1,
+          "ms": 2,
+          "through": 2
+        }
+      ],
+      "inNoStepMs": 2
+    }
+  ],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "through": null
+    }
+  ],
+  "computer": {
+    "load": 48.28076171875,
+    "cores": 14,
+    "diskWriteMs": 17
+  }
+}

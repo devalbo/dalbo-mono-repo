@@ -1,0 +1,144 @@
+{
+  "at": "2026-12-28T15:07:52.079Z",
+  "firstToldAt": null,
+  "ended": true,
+  "process": 60080,
+  "clanker": "cl-ops1",
+  "command": "slice add",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "troubles": [
+    {
+      "is": "store-fault",
+      "code": "STORE_WRITE_FAILED",
+      "stores": [
+        "jsonl-fs"
+      ],
+      "problem": {
+        "is": "file",
+        "code": "EACCES"
+      },
+      "row": null,
+      "message": "file error EACCES: it isn't allowed"
+    }
+  ],
+  "tookMs": 212,
+  "waits": [
+    {
+      "lock": "folder",
+      "waitedMs": 2,
+      "seen": []
+    },
+    {
+      "lock": "pages",
+      "waitedMs": 0,
+      "seen": []
+    },
+    {
+      "lock": "folder",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [
+    {
+      "lock": "folder",
+      "since": "2026-12-28T15:07:51.957Z",
+      "ended": true,
+      "ms": 101,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "jsonl-fs addedSince sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 7,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "jsonl-fs addedSince sliceStateSet",
+          "inside": null,
+          "times": 1,
+          "ms": 7,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "jsonl-fs addedSince sliceOwnerSet",
+          "inside": null,
+          "times": 1,
+          "ms": 7,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "jsonl-fs addedSince sliceStartedOnBranch",
+          "inside": null,
+          "times": 1,
+          "ms": 7,
+          "ended": true,
+          "through": null
+        },
+        {
+          "step": "jsonl-fs write",
+          "inside": null,
+          "times": 1,
+          "ms": 89,
+          "ended": true,
+          "through": null
+        }
+      ],
+      "inNoStepMs": 3
+    },
+    {
+      "lock": "folder",
+      "since": "2026-12-28T15:07:52.062Z",
+      "ended": true,
+      "ms": 8,
+      "waitedInsideMs": 0,
+      "steps": [],
+      "inNoStepMs": 8
+    },
+    {
+      "lock": "pages",
+      "since": "2026-12-28T15:07:52.061Z",
+      "ended": true,
+      "ms": 11,
+      "waitedInsideMs": 0,
+      "steps": [],
+      "inNoStepMs": 11
+    }
+  ],
+  "outside": [
+    {
+      "step": "jsonl-fs open",
+      "inside": null,
+      "times": 1,
+      "ms": 6,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "jsonl-fs readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 11,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "jsonl-fs close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    }
+  ],
+  "outsideInNoStepMs": 80,
+  "computer": {
+    "load": 54.60888671875,
+    "cores": 14,
+    "diskWriteMs": 7
+  }
+}

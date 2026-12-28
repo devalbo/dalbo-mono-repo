@@ -1,0 +1,60 @@
+import re, collections, subprocess
+from pathlib import Path
+B = Path("/Users/ajb/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo"); SRC = B / "src"
+files = {p.relative_to(SRC).as_posix(): p.read_text() for p in SRC.rglob("*.ts")}
+imp = re.compile(r'(?:import|export)\s+(type\s+)?(?:[^;"\']*?\sfrom\s+)?["\']([^"\']+)["\']', re.S)
+def to(f, s):
+    if s.startswith("#src/"): t = s[5:]
+    elif s.startswith("."):
+        t = (SRC / f).parent.joinpath(s).resolve(); t = t.relative_to(SRC.resolve()).as_posix() if str(t).startswith(str(SRC.resolve())) else None
+    else: return None
+    return t if t in files else None
+E = collections.defaultdict(set); ext = collections.defaultdict(set)
+for f, t in files.items():
+    for ty, s in imp.findall(t):
+        x = to(f, s)
+        if x: E[f].add(x)
+        else: ext[f].add(s if s.startswith("@") is False else s)
+M = {f for f in files if f.startswith(("sliks/", "poll/")) or f in ("catalog/commands/sliksCommands.ts","catalog/sliksOptions.ts","pages/sliks.ts","pages/templates/sliks.ts","pages/templates/slikShapes.ts")}
+print("messages", len(M), "files", sum(files[f].count("\n") for f in M), "lines; all", len(files), sum(t.count("\n") for t in files.values()))
+top = lambda f: "/".join(f.split("/")[:-1]) or f
+use = collections.Counter(); by = collections.Counter(); usef=collections.defaultdict(set); byf=collections.defaultdict(set)
+for f in files:
+    for g in E[f]:
+        if f in M and g not in M: use[top(g)] += 1; usef[g].add(f)
+        if f not in M and g in M: by[top(f)] += 1; byf[f].add(g)
+print("USES:"); [print(" ", n, k) for k, n in use.most_common()]
+print("files used directly", len(usef))
+seen=set(usef); st=list(seen)
+while st:
+    for g in E[st.pop()]:
+        if g not in seen and g not in M: seen.add(g); st.append(g)
+print("files reached in all, outside messages:", len(seen), collections.Counter(f.split("/")[0] for f in seen).most_common())
+print("USED BY:"); [print(" ", f, "->", sorted(g)) for f, g in sorted(byf.items())]
+c = collections.Counter(s for f in M for s in ext[f]); print("packages:", c.most_common())
+print("optique in messages:", sorted(f for f in M if any("optique" in s for s in ext[f])))
+print("optique in all:", sum(any("optique" in s for s in ext[f]) for f in files))
+# strongly connected
+import sys; sys.setrecursionlimit(9999)
+idx={};low={};stk=[];on=set();out=[];n=[0]
+def go(v):
+    idx[v]=low[v]=n[0]; n[0]+=1; stk.append(v); on.add(v)
+    for w in E[v]:
+        if w not in idx: go(w); low[v]=min(low[v],low[w])
+        elif w in on: low[v]=min(low[v],idx[w])
+    if low[v]==idx[v]:
+        c=[]
+        while True:
+            w=stk.pop(); on.discard(w); c.append(w)
+            if w==v: break
+        if len(c)>1: out.append(c)
+for f in files:
+    if f not in idx: go(f)
+print("file cycles:", [len(c) for c in out], [sorted(c)[:6] for c in out][:4])
+D=collections.defaultdict(collections.Counter)
+for f in files:
+    for g in E[f]:
+        a,b=f.split("/")[0],g.split("/")[0]
+        if a!=b: D[a][b]+=1
+print("FOLDER -> FOLDER"); [print(" ", a, dict(D[a])) for a in sorted(D)]
+print("DIRECT:"); [print(" ", len(v), g) for g, v in sorted(usef.items(), key=lambda x:-len(x[1]))]

@@ -1,0 +1,31 @@
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, writeFileSync, copyFileSync, statSync } from "node:fs";
+import { mkdtempSync } from "node:fs"; import { join } from "node:path"; import { tmpdir } from "node:os";
+const at=mkdtempSync(join(tmpdir(),"h6-")); const err=e=>`throws ${e.errcode} ${e.message}`;
+const MAKE="create table record_format(format integer not null, oldestAllowed integer not null) strict; insert into record_format values(1,1); create table suites(id text primary key not null, most integer not null) strict; create table workers(worker integer primary key not null, suite text references suites(id)) strict; create index sg on suites(most); create view v as select * from suites;";
+const g=join(at,"whole.sqlite"); { const o=new DatabaseSync(g); o.exec(`pragma journal_mode=wal; ${MAKE}`); const p=o.prepare("insert into suites values(?,1)"); for(let i=0;i<3000;i++)p.run(`s${i}`.padEnd(60,"x")); o.exec("delete from suites where rowid between 500 and 1500"); o.close(); }
+const pages=statSync(g).size/4096;
+const cases={middle:[2,12],allButFirst:[1,pages],lastHalf:[pages>>1,pages],second:[1,2]};
+for(const [name,[from,to]] of Object.entries(cases)){
+  const f=join(at,`${name}.sqlite`); const b=readFileSync(g); b.fill(0xff,4096*from,4096*to); writeFileSync(f,b);
+  const other=new DatabaseSync(f,{timeout:0}); try{other.prepare("select count(*) from record_format").get()}catch{}
+  const start=new DatabaseSync(f,{timeout:0});
+  for (const way of ["schema"]) {
+    const r=new DatabaseSync(f,{timeout:0,defensive:false});
+    try{
+      r.exec("pragma foreign_keys=off; pragma writable_schema=on; begin immediate");
+      try{start.exec("begin immediate");console.log(name,"OTHER BEGAN");start.exec("rollback")}catch(e){console.log(name,"other's start, held:",e.errcode)}
+      r.exec("delete from sqlite_schema");
+      const vb=r.prepare("pragma schema_version").get().schema_version;
+      r.exec(`pragma schema_version=${vb+1}`);
+      let how; try{r.exec(MAKE);how="made in it"}catch(e){how="make: "+err(e)}
+      if(how==="made in it"){r.exec("commit; pragma writable_schema=off");}else{r.exec("rollback")}
+      console.log(name,how, JSON.stringify(r.prepare("pragma quick_check(2)").all()).slice(0,160));
+      if(how==="made in it"){
+        for(const [n,d] of [["had read",other],["unread",start]]){d.exec("begin immediate");d.prepare("insert into suites values(?,1)").run(n);d.exec("commit")}
+        try{r.exec("vacuum");console.log(name,"vacuumed",statSync(f).size/4096,"pages")}catch(e){console.log(name,"vacuum:",err(e))}
+        console.log(name,JSON.stringify(other.prepare("select id from suites").all()),JSON.stringify(start.prepare("pragma integrity_check").all()));
+      }
+    }catch(e){console.log(name,err(e))}
+  }
+}

@@ -1,0 +1,35 @@
+import { counted, type Inferred } from "dalbo-brands";
+import { durationMsSchema } from "dalbo-facts";
+import { z } from "zod";
+
+/**
+ * slice-031i: where one dalbo command's time went, said by the command itself to the test that started it. By cl-albo1, 2026-12-28. In `packages/dalbo/src/recording/usage/`.
+ *
+ * It's written as the command ends, one line added to the file that `TIMES_FILE_NAMED_BY` names, in one write. That's read under `TEST_DALBO_STORE_DIR` alone, so no real run has it. A file that
+ * can't be written changes nothing: neither what's printed nor how it exits.
+ */
+export const TIMES_FILE_NAMED_BY = "TEST_DALBO_TIMES_FILE";
+
+/** A moment by the computer's clock, in ms since 1970, a part of one too: two processes compare theirs. */
+export const clockMsSchema = counted(
+  "a moment in ms, by the computer's clock",
+  z.number().positive(),
+);
+
+/**
+ * One command. **Its four parts are in no two at once,** and come to `endedAt` less `beganAt`: where two go at once, `waitingForLocksMs` has the time before `inProgramsMs`, that before `inStoresMs`,
+ * and `ownWorkMs` is what's left. Starting and ending are outside these two moments, and are the test's to know.
+ */
+export const commandTimesSchema = z.strictObject({
+  /** dalbo's first line, once Node and our code are loaded. */
+  beganAt: clockMsSchema,
+  /** Its last, as the line is written. */
+  endedAt: clockMsSchema,
+  waitingForLocksMs: durationMsSchema,
+  inProgramsMs: durationMsSchema,
+  inStoresMs: durationMsSchema,
+  ownWorkMs: durationMsSchema,
+  /** How long it had a core, Node's start and every thread with it: more than the time it took, where two threads worked at once. */
+  hadCoreMs: durationMsSchema,
+});
+export type CommandTimes = Inferred<typeof commandTimesSchema>;

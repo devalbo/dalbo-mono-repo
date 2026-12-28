@@ -1,0 +1,14 @@
+import { DatabaseSync } from "node:sqlite";
+import { mkdtempSync } from "node:fs"; import { join } from "node:path"; import { tmpdir } from "node:os";
+const f=join(mkdtempSync(join(tmpdir(),"h6-")),"a.sqlite");
+const o=new DatabaseSync(f,{timeout:0}); o.exec("pragma journal_mode=wal; create table s(id text primary key, n integer) strict; create table w(k integer primary key, s text not null references s(id) on delete cascade) strict; insert into s values('a',1); insert into w values(1,'a'); create table odd(\"a b\" text); create view \"v 1\" as select * from s; create trigger t after insert on s begin select 1; end; create virtual table vt using fts5(x)");
+const held=o.prepare("select * from s"); held.all();
+const r=new DatabaseSync(f,{timeout:0,defensive:false});
+r.exec("pragma foreign_keys=off; pragma writable_schema=on; begin immediate; delete from sqlite_schema");
+r.exec(`pragma schema_version=${r.prepare("pragma schema_version").get().schema_version+1}`);
+r.exec("create table s(id text primary key, n integer) strict; insert into s values('new',2)");
+console.log("before it's kept, another reads",JSON.stringify(held.all()));
+r.exec("commit; pragma writable_schema=off");
+console.log("a statement made before",JSON.stringify(held.all()),"tables",JSON.stringify(o.prepare("select name from sqlite_schema").all()),JSON.stringify(o.prepare("pragma integrity_check").all()));
+const plain=new DatabaseSync(f); try{plain.exec("pragma writable_schema=on; delete from sqlite_schema");console.log("without defensive off: let")}catch(e){console.log("without defensive off:",e.message)}
+const two=new DatabaseSync(f,{timeout:0,defensive:false}); two.exec("pragma writable_schema=on; begin immediate; delete from sqlite_schema"); two.close(); console.log("stopped before it's kept:",JSON.stringify(o.prepare("select * from s").all()));

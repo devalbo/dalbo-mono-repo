@@ -1,0 +1,188 @@
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import { poolWorkspaceSchema, workersSchema } from "#src/machine.contract.ts";
+import { momentSchema, suiteSchema } from "#src/sharedRecord.contract.ts";
+
+/**
+ * slice-031h5: the queue for workers, played again from a file. By cl-albo1, 2026-12-28. In `packages/shared-dalbo-folder/src/simulator/`, with an entry of its own,
+ * `dalbo-shared-dalbo-folder/simulator`, so no suite loads it. **Inputs and a seed, then what's measured, then what's made of it, each apart** (devalbo, 2026-12-28).
+ */
+
+export const msSchema = counted("milliseconds, whole", z.number().int().nonnegative());
+export type Ms = Inferred<typeof msSchema>;
+const manySchema = counted("how many, none or more", z.number().int().nonnegative());
+/** A part of a whole, from 0 to 1. */
+export const shareSchema = counted("a share, 0 to 1", z.number().min(0).max(1));
+
+/** What a waiting suite asks for as time goes. `hold-out`: all it may have till its patience ends, as today. `half-after`: all, then half. `halving`: half again at each step. */
+export const askingShapeSchema = z.enum(["half-after", "halving", "hold-out"]);
+export type AskingShape = Inferred<typeof askingShapeSchema>;
+
+/** What others keep free for a suite that's ahead: its fewest, as today, or what it asks for now. */
+export const keptForItSchema = z.enum(["its-least", "what-it-asks"]);
+
+/** How suites ask. Today's is `hold-out`, `its-least`, and no most. */
+export const askingRuleSchema = z.strictObject({
+  shape: askingShapeSchema,
+  stepMs: msSchema.min(1),
+  /** The most any one suite may have: null for as many as there are. */
+  maxWorkersPerSuite: workersSchema.nullable(),
+  kept: keptForItSchema,
+});
+export type AskingRule = Inferred<typeof askingRuleSchema>;
+
+export const asksNowSchema = z.strictObject({
+  /** The most it takes, the fewest it starts with now, and what those behind keep for it. */
+  most: workersSchema,
+  need: workersSchema,
+  kept: workersSchema,
+});
+export type AsksNow = Inferred<typeof asksNowSchema>;
+
+/**
+ * What a suite asks for once it has waited so long: **the one place that says it,** taken out of `suiteStarting.ts`, where it's a line of `triedAt`. A real suite and a simulated one
+ * both ask by this, and are both answered by `workersFor`. Real ones ask by today's rule till slice-031h4.
+ */
+export type AskingNow = (
+  suite: Pick<Inferred<typeof suiteSchema>, "most" | "least" | "typed">,
+  waited: { readonly waitedMs: Ms; readonly patienceMs: Ms },
+  rule: AskingRule,
+) => AsksNow;
+
+/** A suite within a queue's file. Numbered, so the file has nobody's ids. */
+export const simulatedSuiteIdSchema = counted("a suite of the queue", z.number().int().positive());
+/** `long` is one whose fewest is more than one; `typed`, one whose number a person gave. */
+export const suiteKindSchema = z.enum(["long", "short", "typed", "whole-scenarios"]);
+export type SuiteKind = Inferred<typeof suiteKindSchema>;
+
+/** When it asks: so long after the queue begins, or so long after another has ended, as it starts up (devalbo, 2026-12-28: "a suite should ask when it's starting up, right?"). */
+export const startsUpSchema = z.discriminatedUnion("by", [
+  z.strictObject({ by: z.literal("time"), atMs: msSchema }),
+  z.strictObject({ by: z.literal("after"), suite: simulatedSuiteIdSchema, gapMs: msSchema }),
+]);
+
+/** How long it ran, and with how many: what every other number of workers is worked out from. */
+export const tookSchema = z.strictObject({ ms: msSchema, workers: workersSchema });
+
+export const simulatedSuiteSchema = z.strictObject({
+  id: simulatedSuiteIdSchema,
+  kind: suiteKindSchema,
+  package: suiteSchema.shape.package,
+  tests: suiteSchema.shape.tests,
+  workspace: poolWorkspaceSchema,
+  workspaceMost: suiteSchema.shape.workspaceMost,
+  typed: suiteSchema.shape.typed,
+  most: workersSchema,
+  least: workersSchema,
+  patienceMs: msSchema,
+  startsUp: startsUpSchema,
+  /** Null for one that never ends. */
+  took: tookSchema.nullable(),
+  /** Gave up waiting after so long, as one whose clanker stopped it: null for one that didn't. */
+  gaveUpAfterMs: msSchema.nullable(),
+  /** What really happened, for a recorded one: null for a made-up one. */
+  waitedMs: msSchema.nullable(),
+});
+export type SimulatedSuite = Inferred<typeof simulatedSuiteSchema>;
+
+/** A queue, whole: from this computer's record, or made up. It has no person, folder, branch or purpose in it, so it can be kept in git. */
+export const simulatedQueueSchema = z.strictObject({
+  name: defaultBranded("QueueName", z.string().regex(/^[a-z0-9][a-z0-9-]*$/u)).schema(),
+  from: z.enum(["made-up", "recorded"]),
+  /** When a recorded one's stretch began. */
+  began: momentSchema.nullable(),
+  workersInAll: workersSchema,
+  suites: z.array(simulatedSuiteSchema).min(1),
+});
+export type SimulatedQueue = Inferred<typeof simulatedQueueSchema>;
+
+/**
+ * How a suite's time goes by its workers: `took × (its workers then ÷ its workers now) ^ power`. 0 is as long whatever it has; 1, half as long with twice. Fitted on one stretch and tried on
+ * another; `suites` is how many it rests on, none for a guess.
+ */
+export const timeByWorkersSchema = z.strictObject({
+  kind: suiteKindSchema,
+  power: shareSchema,
+  suites: manySchema,
+});
+
+export const seedSchema = counted("a seed", z.number().int().nonnegative());
+export const policySchema = z.strictObject({
+  name: defaultBranded("PolicyName", z.string().regex(/^[^\n]{1,60}$/u)).schema(),
+  rule: askingRuleSchema,
+});
+export type Policy = Inferred<typeof policySchema>;
+
+/** All that a simulation turns on. The same one gives the same measurements, to the letter. */
+export const simulationInputSchema = z.strictObject({
+  queue: simulatedQueueSchema,
+  policies: z.array(policySchema).min(1),
+  times: z.array(timeByWorkersSchema),
+  seed: seedSchema,
+  /** How many times over, and by how much each asking is moved at most, by the seed. */
+  repeats: counted("times over", z.number().int().positive()),
+  movedByMs: msSchema,
+});
+export type SimulationInput = Inferred<typeof simulationInputSchema>;
+
+export const spreadSchema = z.strictObject({
+  average: msSchema,
+  middle: msSchema,
+  worstTenth: msSchema,
+  worst: msSchema,
+});
+/** One policy, one time over, one kind. */
+export const measuredSchema = z.strictObject({
+  policy: policySchema.shape.name,
+  repeat: manySchema,
+  kind: suiteKindSchema,
+  suites: manySchema,
+  waited: spreadSchema,
+  /** From asking till it ended. */
+  done: spreadSchema,
+  /** Those still waiting when nothing more could happen, as behind one that never ends. */
+  neverStarted: manySchema,
+});
+export type Measured = Inferred<typeof measuredSchema>;
+
+/** A recorded queue by the rule in force then, beside what happened. */
+export const heldAgainstSchema = z.strictObject({
+  kind: suiteKindSchema,
+  suites: manySchema,
+  waitedMs: msSchema,
+  saidMs: msSchema,
+  within10s: shareSchema,
+});
+export type HeldAgainst = Inferred<typeof heldAgainstSchema>;
+
+/** For one kind. `best` is null where the first two are nearer each other than the simulator is to what happened, or than luck is. */
+export const assessmentSchema = z.strictObject({
+  kind: suiteKindSchema,
+  by: z.enum(["done", "waited"]),
+  best: policySchema.shape.name.nullable(),
+  /** Of the times over, how many it came first in. */
+  firstIn: manySchema,
+  aheadByMs: msSchema,
+  /** Nothing finer than this is said: null for a made-up queue, which has nothing to be held against. */
+  offByMs: msSchema.nullable(),
+});
+export type Assessment = Inferred<typeof assessmentSchema>;
+
+export const simulationReportSchema = z.strictObject({
+  input: simulationInputSchema,
+  measured: z.array(measuredSchema),
+  /** Null for a made-up queue. */
+  heldAgainst: z.array(heldAgainstSchema).nullable(),
+  assessment: z.array(assessmentSchema),
+});
+export type SimulationReport = Inferred<typeof simulationReportSchema>;
+
+/** Plays it. No clock, no chance but the seed's, and nothing read. */
+export type Simulated = (input: SimulationInput) => readonly Measured[];
+/** By today's rule, in stretches, each begun from what was really running and waiting then. */
+export type HeldAgainstRecord = (input: SimulationInput, stretchMs: Ms) => readonly HeldAgainst[];
+/** From the measurements alone, so it can be made again from a report that's kept. */
+export type Assessed = (
+  measured: readonly Measured[],
+  heldAgainst: readonly HeldAgainst[] | null,
+) => readonly Assessment[];

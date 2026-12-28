@@ -1,6 +1,6 @@
 # slice-NNN's plan: <what it changes, in one line>
 
-Template: plan, version 8, 2026-12-26T20:35Z.
+Template: plan, version 9, 2026-12-28T18:45Z.
 
 Author: <a name as dalbo's --author takes it (cl-albo1, devalbo)>. Asked by: <who asked>.
 Reviewer: <any peer but the author>.
@@ -15,6 +15,7 @@ reviewer, any peer but the author, with templates/reviews/review.md as the form;
 is ready to pick up, by the reviewer or any peer (formats.md 13, 14).
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 9, 2026-12-28T18:45Z: "What it rests on", required, its sources quoted (devalbo, 2026-12-28: "how do we get "check the docs, look at the source code" to be a more native behavior?"; then "yes").
 - 8, 2026-12-26T20:35Z: says what's added, reworked and taken out, tests too (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design").
 - 7, 2026-12-24T00:20Z: says it's one phase to sign, or is planned by the design template (devalbo, 2026-12-23: "maybe post planning of a slice, it should be to take phases and tie them out to subslices for verificatoin/sign off").
 - 6, 2026-12-23T13:45Z: what a checkout runs after the merge, and a count taken again at the start (devalbo, slice-031b's retro, 3 and 4).
@@ -51,9 +52,19 @@ what real history should show once it holds.>
 
 1. **<The choice>:** "<the answer, quoted>" (<date>). Rejected: <what, and why>.
 
+## What it rests on
+
+<Each thing it takes for so of a library, a tool or the computer, looked up **before any trial of it**: in its own docs at the version we have, then in its
+code where they're silent. The words themselves, quoted by whoever decides by them, and not a link alone. What nobody promises says "only tried", and has a
+test. A trial shows what one version did once. With none, this one line and no table: Nothing outside our own code.>
+
+| It relies on                       | The source says                                       | Where                                 | So                                                    |
+| ---------------------------------- | ----------------------------------------------------- | ------------------------------------- | ----------------------------------------------------- |
+| <what has to be so for it to work> | "<its own words>", or: only tried, <by whom, on what> | <a link, or a file and line; version> | <what the design does by it; the test, if only tried> |
+
 ## How it's checked
 
-<One phase, verified and signed whole. With two that would be signed apart, it's planned by templates/design.md, which ties each to a subslice.>
+<**Can it stop partway, or leave work for later?** Then a test with two commands arriving at once, and what each finds (devalbo, 2026-12-28). Else say that it can't. One phase, verified and signed whole. With two that would be signed apart, it's planned by templates/design.md, which ties each to a subslice.>
 
 <The unit tests at 100% coverage of what it changes; any test past them, and what only it shows;
 what's run by hand.>

@@ -1,0 +1,27 @@
+// slice-031h6, by cl-albo1, 2026-12-28: is backup() onto the same file enough by itself? Throwaway files alone.
+import { execFileSync, spawn } from "node:child_process";
+import { mkdtempSync, openSync, writeSync, closeSync, readFileSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { backup, DatabaseSync } from "node:sqlite";
+const dir = mkdtempSync(join(tmpdir(), "one-way-"));
+const make = (at, rows) => { const d = new DatabaseSync(at); d.exec("pragma journal_mode=wal; create table suites(id integer primary key, most, pad); create table workers(n integer primary key, suite)"); const i = d.prepare("insert into suites(most,pad) values(?,?)"); d.exec("begin"); for (let k = 0; k < rows; k++) i.run(k, "x".repeat(900)); d.exec("commit"); return d; };
+const pages = (at) => readFileSync(at).length / 4096;
+const tear = (at, from) => { const f = openSync(at, "r+"); for (let p = from; p < pages(at); p++) writeSync(f, Buffer.alloc(4096, 0xa7), 0, 4096, p * 4096); closeSync(f); };
+const tryStart = (at) => { try { return String(execFileSync(process.execPath, ["-e", `const {DatabaseSync}=require("node:sqlite");const d=new DatabaseSync(${JSON.stringify(at)},{timeout:0});d.exec("begin immediate");d.exec("insert into workers values(1,'newcomer')");d.exec("commit");console.log("started")`], { stdio: ["ignore", "pipe", "pipe"] })).trim(); } catch (e) { return String(e.stderr).match(/Error: (.*)/)?.[1] ?? "failed"; } };
+const opened = async (at) => { const c = spawn(process.execPath, ["-e", `const {DatabaseSync}=require("node:sqlite");const d=new DatabaseSync(${JSON.stringify(at)},{timeout:2000});try{d.prepare("select count(*) c from sqlite_schema").get()}catch{};console.log("open");process.stdin.once("data",()=>{try{d.exec("insert into workers values(7,'was open')");console.log("took 7")}catch(e){console.log("refused: "+e.message)}process.exit()})`]); await new Promise((r) => c.stdout.once("data", r)); return { go: () => new Promise((r) => { c.stdout.once("data", (b) => r(String(b).trim())); c.stdin.write("go\n"); }) }; };
+const reset = async (at, look) => { const from = join(dir, "new.sqlite"); let s; try { s = make(from, 0); } catch { s = new DatabaseSync(from); } let looks = 0; try { await backup(s, at, { rate: 1, progress: () => { looks++; look?.(); } }); return `done, ${looks} looks under the lock`; } catch (e) { return "stopped: " + e.message; } finally { s.close(); } };
+const well = (at) => { try { const d = new DatabaseSync(at); const a = d.prepare("pragma integrity_check").all().map((r) => r.integrity_check).slice(0, 1).join(); const n = d.prepare("select (select count(*) from suites) s,(select group_concat(n) from workers) w").get(); d.close(); return `${a}; suites ${n.s}, workers ${n.w}`; } catch (e) { return "can't be read: " + e.message; } };
+const cases = { "a bad row, file well": () => {}, "torn from page 2": (at) => tear(at, 1), "torn from page 7": (at) => tear(at, 6),
+  "free list torn past its first link": null };
+for (const [name, harm] of Object.entries(cases)) {
+  const at = join(dir, name.replaceAll(/\W+/g, "-") + ".sqlite"); let d = make(at, 6000);
+  if (harm === null) { d.exec("delete from suites where id>5; pragma wal_checkpoint(truncate)"); const b = readFileSync(at); const first = b.readUInt32BE(32); const second = readFileSync(at).readUInt32BE((first - 1) * 4096); d.close(); const f = openSync(at, "r+"); writeSync(f, Buffer.alloc(4096, 0xa7), 0, 4096, (second - 1) * 4096); closeSync(f); console.log(`  (free list ${first} -> ${second})`); } else { d.exec("pragma wal_checkpoint(truncate)"); d.close(); harm(at); }
+  const beside = await opened(at); let during; const before = readFileSync(at);
+  const no = await reset(at, () => { during ??= tryStart(at); throw new Error("somebody's running"); });
+  const same = before.equals(readFileSync(at)); const yes = await reset(at);
+  console.log(`${name}\n  looked under the lock and refused: ${no}; a start then: ${during}; the file as it was: ${same}\n  put right: ${yes}; ${well(at)}\n  the one that had it open: ${await beside.go()}; a newcomer: ${tryStart(at)}; ${well(at)}`);
+}
+const junk = join(dir, "junk.sqlite"); writeSync(openSync(junk, "w"), Buffer.alloc(9000, 0x41)); console.log("not SQLite:", await reset(junk));
+const busy = join(dir, "busy.sqlite"); const b = make(busy, 3); b.exec("begin immediate; insert into workers values(3,'mid-change')");
+const t = Date.now(); const r = await Promise.race([reset(busy), new Promise((ok) => setTimeout(() => ok("still waiting"), 4000))]); console.log("another in the middle of a change:", r, Date.now() - t, "ms"); process.exit();

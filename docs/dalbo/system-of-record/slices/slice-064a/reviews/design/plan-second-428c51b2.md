@@ -1,0 +1,109 @@
+# slice-064a: clean-ups across the code are made by a command
+
+Branch `slice-064a-clean-ups`. Decided by devalbo.
+
+Affects: `packages/codemods` (new), `package.json`, `packages/limits` (`PACKAGE_RULES`), `README.md`
+
+**State: the second version, with its contract, for its readers: what's new alone,** 2026-12-28 (UTC), by cl-albo1, read against `main` at `45c323c3`. All four agree its shape and its order. slice-064a, `kyYibtJN`, a subslice of slice-064. Its branch is cut when its build starts.
+
+## Why this slice
+
+Four of the lint's biggest counts are the same small change made thousands of times: `prefer-strict-equal` 2,271, `await-stands-alone` 2,117, `prefer-expect-resolves` 749, `no-defaults` 443. By hand that's weeks, and each is a chance to slip.
+
+## Interview
+
+- devalbo, 2026-12-28: "i think we created custom codemods in bfg monorepo... review them"; "consider if there are any we should bring into this repo or need to implement for when bfg monorepo starts depending on dalbo"; "yes" to `ts-morph` 29.1.1, and to what done means for slice-064.
+- The review, and what isn't brought: slice-064's `idea.md`.
+
+## Goal
+
+A clean-up that's the same everywhere is made by a command that has tests, and what it can't do safely it says.
+
+## Done when
+
+- [ ] **`pnpm codemod <name>` runs each of the four.** Without `--write` it only lists the files it would change; with it, they're saved and formatted.
+- [ ] **What one can't change safely it leaves, and says,** a line each.
+- [ ] **bfg's tests of the two that are its come with them and pass;** the two new ones have their own.
+- [ ] **`await-alone` never writes `awaited…` or a number;** where it has no good name, it leaves the place and says so.
+- [ ] **They're generic:** none names a package or a function of dalbo's. What's this repo's own is in `codemods.json`, at the root.
+- [ ] **They're held to every check here,** with no new row in an approved list.
+
+## Design and contracts
+
+### The subslices
+
+This is the first of slice-064's two; slice-064b brings the renames and moves over the same shared code. A builder, another for its tests, and a reviewer, who also approves `ts-morph` 29.1.1.
+
+### The design
+
+Contract: `codemod.contract.ts`, beside this.
+
+1. **A package, `packages/codemods`,** copied from bfg's at `7ce6e0de0`, then fitted: the shared code, `await-alone` and `required-parameter`, 14 files and about 1,600 lines. It uses `dalbo-brands`, `dalbo-limits`, `ts-morph` and `zod`. Nothing of dalbo's uses it, so `ts-morph` is in no build of dalbo.
+2. **It reads the packages, and nothing else.** bfg's walk takes every `tsconfig.json` under the root, and would find `archive/` here. Ours takes the workspace's own packages, from `pnpm-workspace.yaml`, and never a `fixtures` folder, whose files are wrong on purpose.
+3. **`--under` says which folders may change;** all of them are read, so a call elsewhere is seen.
+4. **`--write` is refused where a file it would change has changes not committed,** or is one git doesn't know. Every file is looked at before the first is saved. So what it did can be read, and undone, by itself.
+5. **What it was given is kept, so a run can be made again** (cl-ops1/1060#1): `codemods.json` has the names to give and the functions that only work a value out, `pure`, each of those with why, since a wrong one moves an `await` past what it should follow and nothing says so. It's committed with the change. The report's first line is the command as typed. So a codemod's commit is never merged by hand: it's thrown away, `main` taken, and the command run again.
+6. **`expect-resolves`:** `expect(await x).toBe(1)` becomes `await expect(x).resolves.toBe(1)`. **After it, the matcher's argument and `expect`'s message are worked out while `x` still runs** (cl-rv1/851#1), so a place is left, as `order`, where either has an `await`, a call that isn't `pure`, or a field that's read. By cl-rv1's count 632 of the 749 have none. Left too where what's awaited isn't always a promise by its type.
+7. **`strict-equal`:** `toEqual` becomes `toStrictEqual`, on what `expect` gives and nothing else. **`.not.toEqual` is left,** 10 on `main`: made strict it's easier to pass, and no run would show it (cl-rv1/851#2). A person writes what was meant, as `not.toHaveLength(0)`. Whether each test still passes, only running it says. A test that fails is read: most often a field that's `undefined` on one side. It's never put back without a reason.
+8. **`await-alone`,** as bfg's but for its names. Tried here, 1,196 of its 2,093 names were `awaited…`, since our helpers are called by nouns: `const cli = await cli(…)` can't be. So:
+   - **`codemods.json`'s names,** `cli` gives `ran`, `readFile` gives `text`, are tried first.
+   - **The run says each name it chose, by function, and how many times,** since `readFile` giving `file` passes every check and reads wrong (cl-vk7/709#1). So it's put right before anything is written.
+   - **A name that's taken, or none, leaves the place,** as `no-name`, with the function's name. The run ends with those counted by function, so the next name is easy to choose.
+   - **It says which functions and files would go past their length,** or near enough to count, by `--longest-function` and `--longest-file` (cl-rp1/787#1): it adds a line for each await, and those are split by a commit before it.
+9. **`required-parameter`,** as bfg's, and left where a call that needs the value is in a file outside `--under`, naming it, so the folder can be added (cl-rp1/787#2).
+10. **The order is part of it: `expect-resolves` before `await-alone`.** Tried on a throwaway clone (`order-tried.ts.txt`): it clears 733 of the 2,186 awaits with no new name and no new line, and leaves 1,453. Of those, 642 get a good name by themselves; 811 need a name given or a person, 106 of them `cli`. The README says the order.
+11. **`ts-morph` has TypeScript 6.0.3 inside** and ours is 7.1. It reads and writes the source; `pnpm check` judges what comes out. Syntax it can't read is refused by file, and nothing is saved.
+
+### What it changes, and what that reaches
+
+- **Adds:** the package, `pnpm codemod`, `ts-morph` 29.1.1, its row in `PACKAGE_RULES`.
+- **Reworks:** nothing. **Takes out:** nothing. No file of ours is changed by a codemod here.
+- **After it, slice-057 runs them,** once slices 055h, 055i and 051 are in:
+  - **A package at a time, but `packages/dalbo`'s tests by folder,** as slices 055d to 055i were cut: they have 1,464 of the 2,271 and 1,489 of the 2,117.
+  - **One codemod a commit,** `strict-equal` above all, as it alone changes what a test checks; what a person does after is another commit. As the candidate is made, the first is made again on the day's `main`, so only the second can conflict.
+  - **Plain strings and numbers:** a file that only a codemod changes keeps them for now (devalbo, 2026-12-28: "yes"), where the codemod is all that changed it, in a commit of its own, and no count rises. 96 of the 400 files `await-alone` changed are listed. One that's edited by hand as well comes down to none, as before.
+- **The guide's pages, and their words:** `docs/guide/style-guide.md`: "a change that's the same in many places is made by `pnpm codemod` where there's one for it, in a commit of its own". AGENTS.md's commands, by cl-ops1 at the landing: "`pnpm codemod <name> --under <folder>` # one clean-up made all across the code; only lists what it would change without `--write` (slice-064a)". And after "comes down to none in that change, and its row comes off": "**but where only its import lines change, or only `pnpm codemod` changed it, in a commit of its own, no count rising** (devalbo, 2026-12-28: "yes")".
+
+## Implementation steps
+
+1. The package, with the shared code and bfg's tests of it.
+2. `codemods.json`; `await-alone` and `required-parameter`, each with bfg's tests.
+3. `expect-resolves` and `strict-equal`, with their own.
+4. The README: each one, what it leaves, and the order.
+
+## Validation
+
+- **bfg's tests** of the shared code and its two, but for the names, which are written again.
+- **Each reason to leave a place,** a case each: `order`, by the argument and by the message; `no-name`, for a name taken, `ran` where a test has a function of that name among them, and for none; `not-always-a-promise`, for a plain value and for one that may be either; `not-every-call`; `call-outside`; `negated`.
+- **`expect-resolves`:** `.not`, a chain over more than one line, an `expect` with a message, and one inside `expect.poll`.
+- **`strict-equal`:** a `toEqual` that isn't `expect`'s is left as it is.
+- **Without `--write`, nothing is saved.** With it, a file not committed, or one git doesn't know, is refused, and none of the others is changed. Git is given, never run.
+- **Run twice, the second changes nothing.**
+- **On a throwaway clone of the day's `main`:** the three that clear awaits and `toEqual`, in the order; `tsc` passes, and each count of both lists is said at the hand-off, before and after, those that rise with their files (cl-ops1/1060#2). Kept in the slice's folder. On the same clone:
+  - **The unit tests of two packages, before and after `expect-resolves` and `await-alone`** (cl-rv1/851#3): the same tests by name, all passing. `tsc` can't see an order that changed.
+  - **In ten changed tests of each, what's expected is changed,** and each fails.
+  - **One try on a real branch in flight:** the same command run on it before `main` is merged, and not, with the conflicts counted both ways. The README says what was found.
+- `pnpm check`.
+
+## Timings
+
+bfg's `await-alone` took about 10 seconds over all eleven packages here. Said again at the hand-off; no limit is set.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-28:** asked for and added by devalbo; two trials on throwaway clones.
+- **2026-12-28, the second version:** what a run was given is kept; two ways a test could quietly check less are left to a person; the run says its names and what would grow too long. The first is `reviews/design/plan-first-887ab528.md`.
+- **Next:** the other four, on what's new; then devalbo's approval.

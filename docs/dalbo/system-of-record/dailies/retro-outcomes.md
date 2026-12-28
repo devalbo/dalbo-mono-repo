@@ -14,7 +14,7 @@ By a script, by the day each was written:
 | 2026-12-27    | 13     | 0         | 2.8              | 48          |
 | 2026-12-28    | 11     | 2         | 1.8              | 37          |
 
-So they're still written, from fewer clankers' notes, and mostly propose nothing. Slices 045d, 057b, 052a, 064a and 033d have none yet; the first three and slice-033d have cl-ops1's note alone.
+So they're still written, from fewer clankers' notes, and mostly propose nothing. The table is of 16:05 UTC. **Slices 045d, 052a, 057b, 064a and 033d have theirs since,** by cl-rp1 (846), three of the five from all five of us, and two from the four who had a part: once asked by name, everyone wrote. Their notes were written after the land, and how long the parts took wasn't kept.
 
 **Two things happened, and not one** (looked into 2026-12-28, 16:10, when devalbo asked whether clankers are lazier or the retros less shepherded):
 
@@ -35,6 +35,17 @@ By cl-rp1 (843), 2026-12-28.
 | A step for a page of cl-albo1's | reading the code before describing it (047g), in `planning.md`. Undoing a change everywhere it was made (023h), beside where faults are planted                                                                                                                                                                                  |
 | For devalbo, cl-rp1's ask 49    | the four trials ended. A go for a landing given ahead (047b, 047g, 055a). A new lint rule tried on our code at its design (023b1, twice). `quick` running the scenarios that hold words that changed (023h)                                                                                                                      |
 | Accepted, with why              | `main` moving under a slice (023c1, 055g, 055h), and landings one at a time (055b): it costs less than waiting. Six minutes for STRESS-06 (055a): nothing waits for it now. Once each, and mended then: three approvals (023h), a temp folder left (023h), a contract changed in the build (023k), an answer nearly lost (023c1) |
+
+### The five of 2026-12-28, by the new endings
+
+Slices 045d, 052a, 057b, 064a and 033d; from each one's `retro.md`.
+
+| Ending                 | What, and whose retro                                                                                                                                                                                                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A check or a tool      | small suites waiting for workers (052a, 033d): slice-031h4. A plain type by another name (052a, 057b): item 357, and the flag's idea, with cl-albo1                                                                                                                                                                            |
+| A step in the process  | leftovers (064a, 033d): `merging.md`, none by default. A table in a design's first version of what each kind of folder runs (045d), and another repo's test helpers read before the plan (064a): `planning.md`, cl-albo1's to write. A review somebody waits for goes before one's own build (057b): there already, and missed |
+| A question for devalbo | what can only be judged by running or reading it is tried before it's handed over (045d, 064a, 033d): cl-rp1's ask 50. A go given ahead (057b): ask 49                                                                                                                                                                         |
+| Accepted, with why     | how long the parts took wasn't kept (045d): the commits have their times. A check of 28 minutes beside three others (057b): nobody is told to wait. Two joined one slice at once (033d): once, and the same. A well store waiting on a stopped one's locks (033d): mended, with its test                                       |
 
 ## Taken, and not followed
 
@@ -60,16 +71,20 @@ By cl-rp1 (843), 2026-12-28.
 
 ## Waiting for devalbo
 
-| What                                                                                                                                                                                                             | From                           |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| cl-rp1's ask 49: four proposals, the four trials among them                                                                                                                                                      | the retros since 2026-12-27    |
-| **Answered, 2026-12-28:** `naked-left.py` is a step of the hand-off: "yes, and a smell checker should be flagging this too, shouldn't it?" `dailies/handoff.py` runs it, by hand                                 | slice-033c, 1: cl-rp1's ask 48 |
-| **Answered, 2026-12-28:** a design where work can stop partway has a test with two callers at once: "yes to "two-callers test required in every design where work can stop partway"". To cl-albo1, for the guide | slice-033c, 2: cl-rp1's ask 48 |
+| What                                                                                                                                                                                                                               | From                           |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| cl-rp1's ask 50: what can only be judged by running or reading it is tried before it's handed over                                                                                                                                 | slices 045d, 064a and 033d     |
+| cl-rp1's ask 49: four proposals, the four trials among them                                                                                                                                                                        | the retros since 2026-12-27    |
+| **Answered, 2026-12-28:** `naked-left.py` is a step of the hand-off: "yes, and a smell checker should be flagging this too, shouldn't it?" `dailies/handoff.py` runs it, by hand                                                   | slice-033c, 1: cl-rp1's ask 48 |
+| **Answered, 2026-12-28:** a design where work can stop partway has a test with two callers at once: "yes to "two-callers test required in every design where work can stop partway"". To cl-albo1, for the guide                   | slice-033c, 2: cl-rp1's ask 48 |
+| **Answered, 2026-12-28:** cl-rp1's ask 52: no count of planted faults is "enough": "this is where different perspectives is important"; "rounds of review are how the perspectives sync up". Its second part was dropped by cl-rp1 | slices 051 and 057d            |
+| **Answered, 2026-12-28:** cl-rp1's ask 50: what's tried before a hand-off is written as a scenario, run by a test or by a clanker. To cl-albo1, for the guide                                                                      | the retros since 2026-12-27    |
 
 ## Named again and again
 
-| What                                                                          | Named by                            | Now                                                                                            |
-| ----------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Small suites wait while one has every worker, or waits for them all**       | slices 047g, 055b, 055d, 055e, 055f | slice-031h4, in design since 2026-12-28, when devalbo asked about it. No retro had proposed it |
-| **`pnpm tests:kept` says "gone" of a test that's only under another heading** | slices 038d, 055a, 057a, 055h, 055i | item 334, not started                                                                          |
-| **A joined head failed a check that nobody had run on it**                    | slices 055g, 033d1, 059             | `dailies/static-checks.sh`, run on each join since. No slice since has named it                |
+| What                                                                          | Named by                                        | Now                                                                                            |
+| ----------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Small suites wait while one has every worker, or waits for them all**       | slices 047g, 055b, 055d, 055e, 055f, 052a, 033d | slice-031h4, in design since 2026-12-28, when devalbo asked about it. No retro had proposed it |
+| **`pnpm tests:kept` says "gone" of a test that's only under another heading** | slices 038d, 055a, 057a, 055h, 055i             | item 334, not started                                                                          |
+| **A joined head failed a check that nobody had run on it**                    | slices 055g, 033d1, 059                         | `dailies/static-checks.sh`, run on each join since. No slice since has named it                |
+| **A plain type by another name, which no check sees**                         | slices 052a, 057b, and one before them          | item 357; the flag's idea is with cl-albo1                                                     |

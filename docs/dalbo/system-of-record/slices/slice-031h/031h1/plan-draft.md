@@ -1,98 +1,73 @@
-# slice-031h1: the heaviest suites leave room for the rest
+# slice-031h1: the two big scenario suites ask for 9 workers, not all 13
 
-Branch `slice-031h1-room-for-the-rest`. Decided by devalbo.
+Branch `slice-031h1-nine-workers`. Decided by devalbo.
 
-Affects: `packages/shared-dalbo-folder`; `packages/vitest-preset`; `~/.dalbo/machine/shared.sqlite`, a table more; the README, `AGENTS.md`
+Affects: `packages/dalbo/moon.yml`, `packages/vitest-preset/README.md`
 
-**State: the sixth version, for cl-rv1 and cl-ops1 to say yes to what changed,** 2026-12-26 (UTC), by cl-albo1, on slice-031h2's record as built, read by cl-rv1 at `0ed2103a`; then for devalbo to approve. The third was approved by devalbo on 2026-12-24, before slice-031h2 was put ahead of it. A subslice of slice-031h (`3QEUvW44`), straight after slice-031h2.
+**State: on hold till the scenarios are in chunks,** by devalbo, 2026-12-28 (UTC): "i think we should leave this alone until we have smaller scenario chunks, which can be run with more, but shorter, suites". That's slice-049's, the big package reorganized. Written 2026-12-28 by cl-albo1, read against `main` at `f46acaa9d1f834bbb8640593e89c067a9a623d99`. It takes the place of the one built and held, `reviews/design/plan-held-2026-12-26.md`, on `slice-031h1-room-for-the-rest` at `a75ea355`, which doesn't land. The slice is started already, so there's no `slice start`: the new branch is cut from `main` when this is built.
 
 ## Why this slice
 
-In slice-031h's run of three checks at once, two scenario suites held 10 of the 13 workers, in two worktrees. 3 stood free for many minutes, and every other suite waited for 4. `brands`, with a second or two of tests, waited 13 minutes (cl-rv1/562). Nothing failed: the small suites' answers came late.
+A check's scenarios take all 13 workers, and everything else on the computer waits. By the record they're no faster for it: `scenarios-whole` took 15.0 minutes on 9, once, and 15.0 on 13, the average of 15; `scenarios` 6.2 on 9, twice, and 5.9 on 13, of 6.
 
 ## Interview
 
-- devalbo, 2026-12-24, to cl-rv1, told that small suites waited behind the scenarios (and that these held all 13 workers, which cl-rv1 put right after: it was 10): "those little suites led me to some of the reserved/light check only workers/locks in bfg monorepo so that they couldn't get long-term starved".
-- devalbo, then: "yes, we had decided it was ok to cap workers for the heavier loads to keep the lighter loads able to move... also, different stages had different worker caps/thresholds".
-- **What bfg has, by reading at `7ce6e0de0`:** both are there. `AGENTS.md` has "Light checks, which wait on no one" (2026-11-03): one package's compiler, the formatter, one test file, outside every lock. slice-256 (2026-11-24) capped by lane, "Full 8, each --quick 3", of 14 cores; its pool took that place on 2026-12-02.
+- devalbo, 2026-12-28 (UTC): "instead of priority, can we have a test or check run request a number of workers?"; and to these two asking for 9: "yes".
+- 2026-12-27: "let's not think about 31h1 needing classified suites". Nothing here sorts a suite.
 
 ## Goal
 
-a short or middling suite starts within minutes, whatever the heaviest are doing.
+While the scenarios run, other suites have 4 workers to run on.
 
 ## Done when
 
-- [ ] **The heaviest suites hold 9 of 13 between them at the most,** all worktrees together, and never more where two start at once.
-- [ ] **A new worktree knows a suite's usual time** from any other worktree's last whole run that passed.
-- [ ] **A short suite with a time kept never waits for one of the heaviest,** in a worktree that has never run it. It may wait for other short ones.
-- [ ] **A heaviest suite that waits holds no short one back,** and with one run left open a middling suite still starts beside the scenarios.
-- [ ] **slice-031h2's thousands of made-up orders pass with this rule in,** the heaviest never over what they may have among what's looked at in each step.
-- [ ] **An older format's dalbo and this one share the record:** slice-031h2's test over the formats, with this one's.
-- [ ] **What's cached doesn't change:** the same files give the same moon hash.
-- [ ] The docs in the same commits: the README and `AGENTS.md`'s "Running things"; on `records`, `test-design.md`.
+- [ ] `pnpm check` and `pnpm check:all` start their scenarios on 9 workers of this computer's 13, and say so.
+- [ ] A smaller suite starts beside them.
+- [ ] A candidate is no slower than those before it: `scenarios-whole` in 17 minutes or less.
 
 ## Design and contracts
 
 ### The subslices
 
-One slice, whole: a builder, and one reviewer who isn't the builder, both named at its kickoff.
+One, whole: a builder, and a reviewer.
 
 ### The design
 
-1. **Two causes, and each needs its own cure.** By a rough model of the rules as built, [cap-model.py](cap-model.py), in minutes, the middle and the worst. Its suites' times are set so that it gives what was measured (cl-rp1/561#1): 460 s for one check alone, and 934, 1,240 and 1,358 s for the three.
+1. **One argument on two tasks,** `scenarios` and `scenarios-whole` in `packages/dalbo/moon.yml`: `--maxWorkers=65%`. Nothing else in the code changes, and there's no contract.
+2. **How it's read, as `main` has it.** `workersTyped` takes the percent of the computer's cores, 65% of 14 being 9. A number typed is asked for as both the most and the least, so the suite waits for 9 or doesn't start; `withWorkers` then writes the 9 it was given into Vitest's config.
+3. **A percent, and not 9,** so a smaller computer isn't refused: of 8 cores it's 5, and the pool there is 7.
+4. **Two at once take turns,** 9 and 9 being more than 13. While the second waits, new suites behind it can't have the 4, as it's ahead of them. Replayed, that costs little.
+5. **What it isn't:** `scenarios-quick`, stress, or a run by hand with `npx vitest`, which asks as today.
+6. **To undo it,** the argument is taken out.
 
-   | Rule                                   | One check alone | Three at once | A small suite waits | A middling one waits |
-   | -------------------------------------- | --------------- | ------------- | ------------------- | -------------------- |
-   | no times kept, no cap (a new worktree) | 9, 18           | 19, 27        | 5, 19               | 6, 17                |
-   | times kept, no cap                     | 7, 7            | 18, 21        | 0, 0                | 12, 21               |
-   | the same, a middling least of 3        | 7, 7            | 18, 21        | 0, 0                | 12, 21               |
-   | times kept, 10 at the most             | 9, 9            | 24, 27        | 0, 0                | 10, 27               |
-   | the same, a middling least of 3        | 8, 9            | 17, 26        | 0, 0                | 1, 6                 |
-   | **times kept, 9 at the most**          | **9, 10**       | **18, 27**    | **0, 0**            | **1, 5**             |
-   | times kept, 8 at the most              | 11, 11          | 21, 31        | 0, 0                | 1, 3                 |
+**The record replayed,** `replay11.py`, first if the scenarios are as fast on 9, then if they're slower by the number:
 
-   **It leaves out what a crowded machine costs,** as slice-031h's did, so it's for choosing between rules.
-
-2. **The cap is said as what's kept free, 4,** and not as 9, since computers differ in size. **Under 4 it does nothing:** a middling suite waits for 4, so with 3 free it waits as long as with none. That's the 10 row, and it's what happened in the run.
-3. **It's a limit more in the one decision, `WorkersFor`,** over what's in the record. No folder of slots, and nothing else to take or give back: a suite's row says its usual time, so everyone who decides knows which are the heaviest and what they have.
-4. **The heaviest are those of 200 seconds of tests or more,** and `pnpm stress` always (cl-ops1/627#1): beside a candidate's scenarios on 9 it would else take exactly the 4 kept free. Today that's the scenarios, 2,306 s and up, and `dalbo`'s integration tests, 361 to 442 s. The next down is `store-tests`' integration tests, 83 to 89 s. A line near a suite's own time would cap it one day and not the next (cl-rv1/564#1), so the README says to set it well clear of any, with the times it was set by.
-   - **It's the computer's setting now, and not each project's,** as the approved version had it: whoever decides has to know which of another project's suites are the heaviest too, and each has to come to the same answer.
-   - **With no setting it's 200, and 4 kept,** in every dalbo's own code, so neither ever changes there.
-5. **Three rules meet the queue,** which slice-031h2 has and the approved version hadn't:
-   - **One ahead is counted only against workers it could be given** (cl-ops1/602). A heaviest suite that waits can't have the 4 kept free, so it doesn't hold a short one back from them.
-   - **A least nobody typed is never more than what's kept free, less the runs left open** (cl-rp1/584#1), for a suite that isn't one of the heaviest. Scenarios on 9 and one watching leave 3, and a middling suite starts on those.
-     - **What's kept free is what's really left,** the limit less what the heaviest may have, and not the setting (cl-ops1/714#1): with a limit of 6 it's 2, and a middling suite starts on 2.
-     - **On a limit of 5 it's 1,** so a long suite can start on one there and keep it (cl-vk7/519#1). None of ours is that small; the README says so.
-     - **Where that's none, nothing is cut** (cl-ops1/714#2, cl-rp1/615#2), or a long suite would start on one worker and keep it.
-     - **It's the suite's own least that's cut, once its patience is over** (cl-rp1/615#1). Till then it waits for its most, as slice-031h2 has it.
-   - **A number typed for a heaviest suite that's over 9 is refused,** saying what's kept and by which setting.
-   - **Modelled,** [turns-model.py](turns-model.py): 2,192 made-up orders, with patience, runs left open, typed numbers, two projects with limits of their own, and computers of 2 to 13 workers. None over the limit, none over the heaviest's, none over a project's, and no suite stuck. It leaves out suites killed, and what a crowded computer costs. **It doesn't show a short suite waiting less in the ordinary run of things:** with the rules or without, about 30 steps in the middle, 19 in 20 under 150. They're for the one that would wait on a whole check, and that's to be timed on the real thing.
-6. **Usual times are kept once for the computer,** in a table of the record, `usual_times`, a row each workspace, package and kind: the last whole run that passed. It's format 2, a table more, which an older dalbo doesn't look at. Two worktrees whose suites differ share a row, so a wrong guess costs one slow run. Only a suite never run on this computer counts as long. The files each worktree keeps today aren't carried over: the first run of each makes its row. **So the cap begins with a suite's second whole run on a computer,** and the README says so (cl-rv1/697#1). It's written as a passed run ends, and dropped where the record is busy (cl-rp1/615#3).
-7. **It costs a check by itself about 3 minutes, 7 to 10,** by the model, as a suite keeps what it starts with and can't take the free 4 later. **A landing's `check:all` may cost more, and that isn't modelled:** nearly all of it is scenarios, 12 m 28 s for slice-023a, and with 9 workers for 13 it could take about 18. So its candidate is checked as any is, and passes or fails by that; **then `pnpm check:all` is run once more, and that one is timed,** since the first has no time kept for the scenarios and so no cap on them, and would say the cap costs nothing (cl-rv1/697#1). It's one whole check more, for this slice alone. It's timed on a quiet computer, straight after slice-031h2's on the same (cl-ops1/714), today's having gone from 11 m 19 s to 15 m 27 s by what ran beside them; over 3 minutes longer, and Design 8 is asked of devalbo again.
-8. **One number for every kind of run.** bfg's lanes differ, 8 and 3. Here `pnpm quick` seldom runs a heaviest suite, so a cap for it would hold nothing. A candidate could be let have all 13, and finish sooner when it's alone; then everyone else's middling suites wait for it, as now. All four clankers said no.
-9. **A worktree without this slice isn't held to it,** till it takes `main`: it's never over the whole limit, and its heaviest may take the 4. So cl-ops1 says so in the landing's message, as for slice-031h2.
-10. **Where a workspace has a limit of its own, its heaviest may hold all of that,** and its own middling suites wait, as now (cl-rp1/561#4). None sets it today. The README says it.
-11. **The contract:** [heaviest.contract.ts](heaviest.contract.ts), over slice-031h2's two.
+| Rule                    | All waited, but big suites in whole checks | Longest, outside a whole check | A candidate's scenarios, asked to ended |
+| ----------------------- | ------------------------------------------ | ------------------------------ | --------------------------------------- |
+| today's                 | 37 h                                       | 18.3 m                         | 21.9 m                                  |
+| **they ask for 9**      | **24 h**, or 40                            | **6.1 m**, or 8.4              | **19.1 m**, or 25.9                     |
+| the one built, at 1,500 | 22 h, or 34                                | 10.0 m, or 11.9                | 21.2 m, or 27.7                         |
 
 ### What it changes, and what that reaches
 
-- **Changes:** in `packages/shared-dalbo-folder`, the decision, the settings, the record's format and two calls more; in `packages/vitest-preset`, `usualTime.ts` loses the file it keeps, and it asks and tells the package.
-- **Reaches:** every package's tests, by how many run at once, and never by what they hold.
+- **Adds:** the argument, twice. **Reworks:** nothing. **Takes out:** nothing on `main`.
+- **Left on the held branch,** for a slice of its own: three mends of slice-031h2, and usual times kept once for the computer (backlog item 350).
+- **Reaches:** both tasks run once more from no cache, their arguments being changed.
+- **The guide's pages:** none. The README of `packages/vitest-preset`, under "A number typed": "dalbo's two big scenario tasks type 65%, so other suites have workers beside them."
 
 ## Implementation steps
 
-1. The table, its format, and the two calls.
-2. The rule in `WorkersFor`, with the two settings.
-3. The preset asks and tells the package; its own file of usual times goes, and the reading of it. How many files a config runs, what a suite asks for, and adding up a report's times stay the preset's, in `usualTime.ts`.
-4. The docs.
+1. The argument on both tasks, and the README's line.
 
 ## Validation
 
-slice-031h2's cases again with this rule, and its own: two heaviest suites that start together have 9 between them; a middling one starts while they run; a limit of 8, of 6 and of 2; a time kept by one worktree and read by another; stress beside the scenarios; one ahead that can't have what's kept; one run left open. cl-rp1 writes them, the earlier 6, 7, 13 and 15 written again among them. Then `pnpm check`, and `pnpm check:all` twice, on its candidate: the first to pass, the second timed beside slice-031h2's.
+- `pnpm check`: its scenarios say `9 of 13 workers`, and another suite starts while they run.
+- `packages/vitest-preset` has tests of a typed percent already; none is added.
+- The candidate's `check:all`: how long `scenarios-whole` took.
 
 ## Timings
 
-None asked for. What each landing's check takes is kept already.
+The candidate's `scenarios-whole` beside the 13.0 to 16.7 minutes before it. Over 17, it doesn't land till devalbo has seen it. After five candidates the daily says how they went.
 
 ## Verification record
 
@@ -109,15 +84,6 @@ None asked for. What each landing's check takes is kept already.
 
 ## The story so far
 
-- **2026-12-24 (UTC):** drafted by cl-albo1, and its rules tried in a model.
-- **2026-12-24 (UTC), the second version:** the model held to what was measured, and why it's needed put right: 10 workers were held, and not 13 (cl-rp1/561, cl-rv1/562).
-- **2026-12-24 (UTC), the third version:** agreed by cl-rp1 and cl-ops1, and by cl-rv1 with one number changed: the heaviest are from 200 s.
-- **2026-12-24 (UTC):** cl-ops1 saw it on slice-031h's candidate: one check by itself had its scenarios take all 13 workers at the start, and ten other suites wait (cl-ops1/546). So it's needed with one check too. The two lists that hold its code put in.
-- **2026-12-24 (UTC):** **approved by devalbo,** design and contract: "Approve (Recommended)". Asked first "this would be per clanker/worktree, right?": no, for the machine, every worktree's together. The README says so in its first line on it.
-- **2026-12-24 (UTC), 14:31:** added to dalbo, slice-031h1 `3QEUvW44`.
-- **2026-12-24 (UTC), not started:** devalbo reviewed it and put another first: "if not, we need to consolidate this shit first". That's slice-031h2, one package and one record for `~/.dalbo`, and this is built on it: the usual times are a table more in its record, and the room kept from the heaviest suites is a limit more in its `WorkersFor`. **With turns, one ahead in the queue is counted only against the workers it could be given:** a heaviest suite that waits can't have the 4 kept free, so it mustn't hold a short one back from them (cl-ops1/602). **`pnpm stress` counts as one of the heaviest** (cl-ops1/627#1): beside a candidate's scenarios on 9 it would else take exactly the 4 kept free. **And a least nobody typed, of a suite that isn't one of the heaviest, is never more than what's kept free less the runs left open** (cl-rp1/584#1): scenarios on 9 and one watching leave 3, and a middling suite takes those. Two orders for its cases. The two land one right after the other. **To be changed here once slice-031h2 is approved:** where the code and the contract go. **And one thing more:** its cost is modelled for `pnpm check` alone. A landing's `check:all` is nearly all scenarios, 12 m 28 s for slice-023a, and with 9 workers for 13 could take up to about 18. So its candidate's check is timed; if it's over 3 minutes longer, Design 7 is asked of devalbo again.
-- **2026-12-24 (UTC), the fourth version,** slice-031h2 being approved and started: a limit in its decision in place of a folder of slots; the usual times a table in its record; which suites are the heaviest the computer's to say; and what the three rules do with a queue, modelled.
-- **2026-12-24 (UTC), the fifth version:** cl-rp1's four that blocked (615) and cl-ops1's two that rode (714): when a least is cut, to what, and where it isn't; how the usual times are read and written; and a "Done when" that couldn't be true. Patience is in the model now.
-- **2026-12-24 (UTC):** yes from all four, cl-rv1's (640) to the fourth version. What rode is in: the decision is told whether a suite is patient (cl-rp1/618#1).
-- **2026-12-26 (UTC), the sixth version:** cl-rv1 read it against slice-031h2 as built (697): the timed check would have had no cap, so a second is timed; and the contract's import is from where those three are now.
-- **Next:** a yes from cl-rv1 and cl-ops1; then approved by devalbo, told that the model shows no gain in the ordinary run of things, and that the timing decides if it was worth it.
+- **2026-12-24 to 27:** a limit on the heaviest suites, designed, built and held: its line at 200 seconds ran through suites' own times.
+- **2026-12-28:** the record replayed under some twenty rules. Asking for 9 does as well as any that needs no new rule.
+- **Next:** its readers; devalbo's approval.

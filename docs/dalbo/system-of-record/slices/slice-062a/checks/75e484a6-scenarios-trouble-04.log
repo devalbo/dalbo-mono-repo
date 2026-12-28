@@ -1,0 +1,78 @@
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole | stdout | ../../docs/dalbo/features/trouble.feature
+          dalbo:scenarios-whole | HTTP server closed
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole |  ❯ |scenarios-on-evolu-store| ../../docs/dalbo/features/trouble.feature (19 tests | 1 failed | 8 skipped) 35486ms
+          dalbo:scenarios-whole |    ❯ Feature: What goes wrong leaves a report (19)
+          dalbo:scenarios-whole |      ✓ Rule: A run that's well leaves nothing, and says nothing (2)
+          dalbo:scenarios-whole |        ✓ Scenario: a write inside every limit (@slice:033d @test-id:TROUBLE-01 @store-setup:each) 2593ms
+          dalbo:scenarios-whole |        ✓ Scenario: a test that asks for no reports, refused a lock (@slice:033d @test-id:TROUBLE-02 @store-setup:folder-lock) 3174ms
+          dalbo:scenarios-whole |      ❯ Rule: What's wrong is said last, and changes nothing else (13)
+          dalbo:scenarios-whole |        ✓ Scenario: a lock refused, by the one who had it (@slice:033d @test-id:TROUBLE-03 @store-setup:each) 3270ms
+          dalbo:scenarios-whole |        × Scenario: a lock had, after a long wait (@slice:033d @test-id:TROUBLE-04 @store-setup:folder-lock) 4805ms
+          dalbo:scenarios-whole |        ✓ Scenario: a command over its time, which goes on (@slice:033d @test-id:TROUBLE-05 @store-setup:each) 2567ms
+          dalbo:scenarios-whole |        ↓ Scenario: an error dalbo doesn't know, by its name and never its words (@slice:033d @test-id:TROUBLE-06 @store-setup:sqlite-only) 3ms
+          dalbo:scenarios-whole |        ↓ Scenario: the stores differ, by the row they differ on (@slice:033d @test-id:TROUBLE-07 @store-setup:sqlite-and-evolu) 2ms
+          dalbo:scenarios-whole |        ↓ Scenario: a JSON store's log with a line that's no row (@slice:033d @test-id:TROUBLE-13 @store-setup:json-only) 3ms
+          dalbo:scenarios-whole |        ↓ Scenario: SQLite's file, not a database (@slice:033d @test-id:TROUBLE-14 @store-setup:sqlite-and-evolu) 1ms
+          dalbo:scenarios-whole |        ↓ Scenario: a row SQLite won't take, left by an earlier run (@slice:033d @test-id:TROUBLE-15 @store-setup:sqlite-only) 4ms
+          dalbo:scenarios-whole |        ↓ Scenario: a JSON store whose logs can't be written (@slice:033d @test-id:TROUBLE-16 @store-setup:json-only) 3ms
+          dalbo:scenarios-whole |        ✓ Scenario: Evolu's store, not to be written (@slice:033d @test-id:TROUBLE-17 @store-setup:with-evolu) 2648ms
+          dalbo:scenarios-whole |        ✓ Scenario: Evolu's file, not a database (@slice:033d @test-id:TROUBLE-18 @store-setup:with-evolu) 2359ms
+          dalbo:scenarios-whole |        ↓ Scenario: three stores, one of them without a fact the others have (@slice:033d @test-id:TROUBLE-19 @store-setup:all-together) 3ms
+          dalbo:scenarios-whole |        ↓ Scenario: a command that waits for what never comes (@slice:033d @test-id:TROUBLE-08 @store-setup:sqlite-only) 2ms
+          dalbo:scenarios-whole |      ✓ Rule: Whoever holds a lock for long says so itself (1)
+          dalbo:scenarios-whole |        ✓ Scenario: the holder's report and the waiter's are of one hold (@slice:033d @test-id:TROUBLE-09 @store-setup:each) 3712ms
+          dalbo:scenarios-whole |      ✓ Rule: No report has a command's words in it (1)
+          dalbo:scenarios-whole |        ✓ Scenario: a message refused a lock (@slice:033d @test-id:TROUBLE-10 @store-setup:folder-lock) 3856ms
+          dalbo:scenarios-whole |      ✓ Rule: The reports are added up, whatever the store is doing (2)
+          dalbo:scenarios-whole |        ✓ Scenario: usage --trouble while the store is held (@slice:033d @test-id:TROUBLE-11 @store-setup:folder-lock) 4123ms
+          dalbo:scenarios-whole |        ✓ Scenario: usage --trouble where nothing's been wrong (@slice:033d @test-id:TROUBLE-12) 2276ms
+          dalbo:scenarios-whole | stdout | ../../docs/dalbo/features/label-build.feature
+          dalbo:scenarios-whole |        ✓ Scenario: sent, polled, accepted, answered, the answer polled, nothing owed (@command:poll @slice:012d @test-id:TRIP-01) 3075ms
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole |  FAIL  |scenarios-on-evolu-store| ../../docs/dalbo/features/trouble.feature > Feature: What goes wrong leaves a report > Rule: What's wrong is said last, and changes nothing else > Scenario: a lock had, after a long wait (@slice:033d @test-id:TROUBLE-04 @store-setup:folder-lock)
+          dalbo:scenarios-whole | AssertionError: Scenario finished with 1 errors:
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole | its last line on stderr names a report of slice add, waited-long (#64)
+          dalbo:scenarios-whole | expected '' to match /^dalbo: trouble: .+\.json$/u
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole | ran: DALBO_STORE=evolu TEST_DALBO_TROUBLE_MS=1000 dalbo slice add --name second --author devalbo --relay <withheld: a relay address>
+          dalbo:scenarios-whole | exit: 0
+          dalbo:scenarios-whole | stdout:
+          dalbo:scenarios-whole | dalbo: slice-002 added N4CtZMVa to evolu
+          dalbo:scenarios-whole | stderr: nothing
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole | - Expected:
+          dalbo:scenarios-whole | /^dalbo: trouble: .+\.json$/u
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole | + Received:
+          dalbo:scenarios-whole | ""
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole |  Test Files  1 failed | 171 passed (172)
+          dalbo:scenarios-whole |       Tests  1 failed | 2316 passed | 967 skipped (3284)
+          dalbo:scenarios-whole |    Start at  14:37:54
+          dalbo:scenarios-whole |    Duration  1056.75s (tests 98%, setup 1%)
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole |  ❯ ../../docs/dalbo/features/trouble.feature:64:1
+          dalbo:scenarios-whole |      62|       When I run "pnpm dalbo slice add --name second --author devalbo"…
+          dalbo:scenarios-whole |      63|       Then it exits 0
+          dalbo:scenarios-whole |      64|       And its last line on stderr names a report of slice add, waited-…
+          dalbo:scenarios-whole |        | ^
+          dalbo:scenarios-whole |      65|
+          dalbo:scenarios-whole |      66|     @slice:033d @test-id:TROUBLE-05 @store-setup:each
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+          dalbo:scenarios-whole | 
+          dalbo:scenarios-whole | JSON report written to /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/scenarios-whole-tests.json
+▮▮▮▮ dalbo:scenarios-whole (22m 32s 204ms, 0d972da6)
+
+Tasks: 19 completed, 1 failed
+ Time: 22m 56s 409ms
+
+check:all: static: passed
+check:all: tests: failed: dalbo:scenarios-whole
+[ELIFECYCLE] Command failed with exit code 1.

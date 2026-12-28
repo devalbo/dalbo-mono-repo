@@ -1,0 +1,102 @@
+{
+  "at": "2026-12-28T05:09:56.722Z",
+  "process": 21205,
+  "clanker": "cl-ops1",
+  "command": "slice add",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "ended": true,
+  "troubles": [
+    {
+      "is": "store-fault",
+      "code": "STORE_WRITE_FAILED",
+      "row": {
+        "type": "commandRan",
+        "author": "cl-ops1",
+        "at": "2026-12-28T05:09:56.715Z",
+        "dalbo": "0000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "tookMs": 22,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T05:09:56.716Z",
+      "ms": 3,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite addedSince sliceAdded",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStateSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceOwnerSet",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite addedSince sliceStartedOnBranch",
+          "inside": null,
+          "times": 1,
+          "ms": 0,
+          "through": null
+        },
+        {
+          "step": "sqlite write",
+          "inside": null,
+          "times": 1,
+          "ms": 1,
+          "through": null
+        }
+      ],
+      "inNoStepMs": 0
+    }
+  ],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "through": null
+    }
+  ],
+  "computer": {
+    "load": 48.28076171875,
+    "cores": 14,
+    "diskWriteMs": 8
+  }
+}

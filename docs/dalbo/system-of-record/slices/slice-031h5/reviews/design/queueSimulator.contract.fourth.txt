@@ -1,0 +1,263 @@
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import { poolWorkspaceSchema, workersSchema } from "#src/machine.contract.ts";
+import { momentSchema, suiteSchema } from "#src/sharedRecord.contract.ts";
+import { askingRuleSchema, msSchema } from "./askingRule.contract.ts";
+
+/**
+ * slice-031h5: the queue for workers, played again from a file. By cl-albo1, 2026-12-28. In `packages/shared-dalbo-folder/src/simulator/`, with an entry of its own,
+ * `dalbo-shared-dalbo-folder/simulator`, so no suite loads it. **Inputs and a seed, then what's measured, then what's made of it, each apart** (devalbo, 2026-12-28).
+ */
+
+const manySchema = counted("how many, none or more", z.number().int().nonnegative());
+/** A part of a whole, from 0 to 1. */
+export const shareSchema = counted("a share, 0 to 1", z.number().min(0).max(1));
+
+/** A suite within a queue's file. Numbered, so the file has nobody's ids. */
+export const simulatedSuiteIdSchema = counted("a suite of the queue", z.number().int().positive());
+/** `long` is one whose fewest is more than one; `typed`, one whose number a person gave. */
+export const suiteKindSchema = z.enum(["long", "short", "typed", "whole-scenarios"]);
+export type SuiteKind = Inferred<typeof suiteKindSchema>;
+
+/** When it asks: so long after the queue begins, or so long after another has ended, as it starts up (devalbo, 2026-12-28: "a suite should ask when it's starting up, right?"). */
+export const startsUpSchema = z.discriminatedUnion("by", [
+  z.strictObject({ by: z.literal("time"), atMs: msSchema }),
+  z.strictObject({ by: z.literal("after"), suite: simulatedSuiteIdSchema, gapMs: msSchema }),
+]);
+
+/** How long it ran, and with how many: what every other number of workers is worked out from. */
+export const tookSchema = z.strictObject({ ms: msSchema, workers: workersSchema });
+
+export const simulatedSuiteSchema = z.strictObject({
+  id: simulatedSuiteIdSchema,
+  kind: suiteKindSchema,
+  package: suiteSchema.shape.package,
+  tests: suiteSchema.shape.tests,
+  workspace: poolWorkspaceSchema,
+  workspaceMost: suiteSchema.shape.workspaceMost,
+  typed: suiteSchema.shape.typed,
+  most: workersSchema,
+  least: workersSchema,
+  patienceMs: msSchema,
+  startsUp: startsUpSchema,
+  /** Null for one that never ends. */
+  took: tookSchema.nullable(),
+  /** Gave up waiting after so long, as one whose clanker stopped it: null for one that didn't. */
+  gaveUpAfterMs: msSchema.nullable(),
+  /** What really happened, for a recorded one: null for a made-up one. */
+  waitedMs: msSchema.nullable(),
+});
+export type SimulatedSuite = Inferred<typeof simulatedSuiteSchema>;
+
+/** A queue, whole: from this computer's record, or made up. It has no person, folder, branch or purpose in it, so it can be kept in git. */
+export const simulatedQueueSchema = z.strictObject({
+  name: defaultBranded("QueueName", z.string().regex(/^[a-z0-9][a-z0-9-]*$/u)).schema(),
+  from: z.enum(["made-up", "recorded"]),
+  /** When a recorded one's stretch began. */
+  began: momentSchema.nullable(),
+  suites: z.array(simulatedSuiteSchema).min(1),
+});
+export type SimulatedQueue = Inferred<typeof simulatedQueueSchema>;
+
+/** One run as a clanker starts it: its suites, each asking by time from the run's start, or after another of the same run. `quick` for a clanker's own, as `pnpm quick`. */
+export const simulatedRunSchema = z.strictObject({
+  quick: z.boolean(),
+  suites: z.array(simulatedSuiteSchema).min(1),
+});
+export type SimulatedRun = Inferred<typeof simulatedRunSchema>;
+
+/**
+ * So many clankers at work (devalbo, 2026-12-28: "inputs to the simulator should be number of clankers involved and number of workers on machine"). Each rests, starts a run, waits till all
+ * of it has ended, and rests again, so one that's held up asks later, as in life. The run and the rest are drawn by the seed from what's here: the record's own, or made up.
+ */
+export const crewSchema = z.strictObject({
+  clankers: counted("clankers, one or more", z.number().int().positive()),
+  forMs: msSchema.min(1),
+  runs: z.array(simulatedRunSchema).min(1),
+  /**
+   * How long till the next, by what the last one was: a clanker chains commands within seconds, or codes for a while and checks again (devalbo, 2026-12-28: "we should account for delays from dev clankers doing a
+   * dev cycle before spinning up a quick check again"). So quick checks have a spawn rate, and one that's held up lowers it.
+   */
+  restsMs: z.strictObject({
+    afterQuick: z.array(msSchema).min(1),
+    afterOther: z.array(msSchema).min(1),
+  }),
+  /** How many times as long every rest over 15 seconds is: 1 as they were, 0.5 for quick checks that come faster. */
+  codingTimes: counted("times as long", z.number().positive().max(20)),
+});
+export type Crew = Inferred<typeof crewSchema>;
+
+/** Who asks: a crew, which is the usual, or one queue as it was or as it's made up. */
+export const askersSchema = z.discriminatedUnion("by", [
+  z.strictObject({ by: z.literal("crew"), crew: crewSchema }),
+  z.strictObject({ by: z.literal("queue"), queue: simulatedQueueSchema }),
+]);
+export type Askers = Inferred<typeof askersSchema>;
+
+/**
+ * How much the same suite's time varies, for suites that usually take under `underMs`, null for the longest: about two in three come within its usual time divided or multiplied by `timesOrOver`.
+ * 1 is not at all. **From the record** (devalbo, 2026-12-28: "yes, use real data to help inform the variance"), with `from` how many suites it rests on, none for a guess.
+ */
+export const varianceSchema = z.strictObject({
+  underMs: msSchema.min(1).nullable(),
+  timesOrOver: counted("times or over", z.number().min(1).max(10)),
+  from: manySchema,
+});
+export type Variance = Inferred<typeof varianceSchema>;
+
+/**
+ * A guess at how a suite's time goes by its workers: `took × (its workers then ÷ its workers now) ^ power`. 0 is as long whatever it has; 1, half as long with twice. **A power for each kind,** since a
+ * policy takes workers from one kind to give to another, and is worth what they differ by.
+ */
+export const timeGuessSchema = z.strictObject({
+  name: defaultBranded("TimeGuessName", z.string().regex(/^[^\n]{1,60}$/u)).schema(),
+  powers: z.record(suiteKindSchema, shareSchema),
+});
+export type TimeGuess = Inferred<typeof timeGuessSchema>;
+
+/** What's measured: a kind of suite, or a run from its first asking to its last end. `landing` is a run with the whole scenarios in it; `quick-run`, a clanker's own. */
+export const measuredOfSchema = z.enum([
+  "landing",
+  "long",
+  "quick-run",
+  "short",
+  "typed",
+  "whole-scenarios",
+]);
+export type MeasuredOf = Inferred<typeof measuredOfSchema>;
+/** Which number of them all. */
+export const atSchema = z.enum(["average", "middle", "worst", "worst-tenth"]);
+/** `idle-workers`: minutes that workers stood free while somebody waited (devalbo, 2026-12-28: "clankers not clanking is a smell"). */
+export const comparesSchema = z.discriminatedUnion("by", [
+  z.strictObject({ by: z.literal("waited"), of: measuredOfSchema, at: atSchema }),
+  z.strictObject({ by: z.literal("done"), of: measuredOfSchema, at: atSchema }),
+  z.strictObject({ by: z.literal("idle-workers") }),
+]);
+
+export const seedSchema = counted("a seed", z.number().int().nonnegative());
+export const policySchema = z.strictObject({
+  name: defaultBranded("PolicyName", z.string().regex(/^[^\n]{1,60}$/u)).schema(),
+  rule: askingRuleSchema,
+});
+export type Policy = Inferred<typeof policySchema>;
+
+/** What somebody thinks, in a form that can come out wrong (devalbo, 2026-12-28: the simulator is "to help confirm/refute hunches"). */
+export const hunchSchema = z.strictObject({
+  says: defaultBranded("HunchWords", z.string().regex(/^[^\n]{1,200}$/u)).schema(),
+  better: policySchema.shape.name,
+  than: policySchema.shape.name,
+  compares: comparesSchema,
+  /** Less than this is no difference worth having. */
+  atLeastMs: msSchema,
+});
+export type Hunch = Inferred<typeof hunchSchema>;
+
+/** All that a simulation turns on. The same one gives the same measurements, to the letter. */
+export const simulationInputSchema = z
+  .strictObject({
+    /** This computer's, or any other's. */
+    workersInAll: workersSchema,
+    askers: askersSchema,
+    /** From the shortest suites to the longest. */
+    varies: z.array(varianceSchema).min(1),
+    policies: z.array(policySchema).min(1),
+    hunches: z.array(hunchSchema).min(1),
+    timeGuesses: z.array(timeGuessSchema).min(1),
+    seed: seedSchema,
+    /** How many times over, each with its own draws by the seed; and by how much each asking of a queue is moved at most. */
+    repeats: counted("times over", z.number().int().positive()),
+    movedByMs: msSchema,
+  })
+  .refine(
+    ({ policies, hunches }) => {
+      const names = new Set(policies.map(({ name }) => name));
+      return hunches.every(({ better, than }) => names.has(better) && names.has(than));
+    },
+    { error: "a hunch names a policy that isn't among the policies" },
+  );
+export type SimulationInput = Inferred<typeof simulationInputSchema>;
+
+export const spreadSchema = z.strictObject({
+  average: msSchema,
+  middle: msSchema,
+  worstTenth: msSchema,
+  worst: msSchema,
+});
+const changeMsSchema = counted("milliseconds, whole, either way", z.number().int());
+
+/** One policy, by one guess, one time over. */
+export const measuredSchema = z.strictObject({
+  policy: policySchema.shape.name,
+  timeGuess: timeGuessSchema.shape.name,
+  repeat: manySchema,
+  /** Worker-milliseconds free while a suite waited. */
+  idleWorkerMs: msSchema,
+  /** The spawn rate, as it came out: quick runs that each clanker started in an hour; null for a queue. */
+  quickRunsAnHour: counted("runs an hour", z.number().nonnegative()).nullable(),
+  of: z.array(
+    z.strictObject({
+      of: measuredOfSchema,
+      many: manySchema,
+      waited: spreadSchema,
+      /** From asking till it ended. */
+      done: spreadSchema,
+      /** Those still waiting when nothing more could happen: in none of the spreads, so a verdict looks at them by themselves. */
+      neverStarted: manySchema,
+    }),
+  ),
+});
+export type Measured = Inferred<typeof measuredSchema>;
+
+/** A recorded queue by today's rule, beside what happened: shown, so a reader sees it isn't nonsense. **Nothing is decided by it,** and there's no nearness to reach. */
+export const besideRecordSchema = z.strictObject({
+  timeGuess: timeGuessSchema.shape.name,
+  of: measuredOfSchema,
+  waitedMs: msSchema,
+  saidMs: msSchema,
+});
+export type BesideRecord = Inferred<typeof besideRecordSchema>;
+
+/** Which is said when: the plan's table, Design 7. */
+export const verdictSchema = z.enum([
+  "cannot-say",
+  "confirmed",
+  "depends",
+  "no-difference",
+  "refuted",
+]);
+export const assessmentSchema = z.strictObject({
+  hunch: hunchSchema,
+  verdict: verdictSchema,
+  byGuess: z
+    .array(
+      z.strictObject({
+        timeGuess: timeGuessSchema.shape.name,
+        /** Of the times over, those it was better in by `atLeastMs` or more, and those it was worse in by as much. */
+        betterIn: manySchema,
+        worseIn: manySchema,
+        betterByMs: changeMsSchema,
+        moreNeverStarted: changeMsSchema,
+      }),
+    )
+    .min(1),
+  /** What everybody else gains or pays by it, on average over the guesses, waiting: under none where they wait less. */
+  others: z.array(z.strictObject({ of: measuredOfSchema, waitsMoreByMs: changeMsSchema })),
+});
+export type Assessment = Inferred<typeof assessmentSchema>;
+
+export const simulationReportSchema = z.strictObject({
+  input: simulationInputSchema,
+  measured: z.array(measuredSchema),
+  /** Null for a made-up queue. */
+  besideRecord: z.array(besideRecordSchema).nullable(),
+  assessment: z.array(assessmentSchema),
+});
+export type SimulationReport = Inferred<typeof simulationReportSchema>;
+
+/** Plays it. No clock, no chance but the seed's, and nothing read. */
+export type Simulated = (input: SimulationInput) => readonly Measured[];
+/** From the hunches and the measurements alone, so it can be made again from a report that's kept. */
+export type Assessed = (
+  hunches: readonly Hunch[],
+  measured: readonly Measured[],
+) => readonly Assessment[];

@@ -20,8 +20,8 @@ clanker holds which now is in the [souls](../../dalbo/system-of-record/souls/), 
 | [Plan reviewer](#plan-reviewer)           | was this the right thing, in the right shape?       | reviews the design                                                                 |                                                   | reviews what goes into `main`                             |
 | [Builder](#builder)                       | makes it                                            | alignment, the implementation plan                                                 | the build, its unit tests                         | fixes; hands off a slice with no reconciliation           |
 | [Verifier](#verifier)                     | shows it holds                                      | the test analysis, the verification plan                                           | integration, e2e and property tests; the sign-off | reviews what goes into `main`; signs off a fix again      |
-| [Design coordinator](#design-coordinator) | gets designs ready, and hands each on               | the order, the design queue, the approval asked, the start                         | takes back what needs its design changed          |                                                           |
-| [Build coordinator](#build-coordinator)   | takes a started slice to `main`                     | holds the plan to `main` at the kickoff                                            | names who does what, clears what's stuck          | sees it land                                              |
+| [Design coordinator](#design-coordinator) | gets designs ready, and hands each on               | the order, the design queue, the approval asked, the hand-over                     | takes back what needs its design changed          |                                                           |
+| [Build coordinator](#build-coordinator)   | takes an approved slice to `main`                   | holds the plan to `main`, and starts the build                                     | names who does what, clears what's stuck          | sees it land                                              |
 | [Reconciler](#reconciler)                 | makes the two sides agree                           | brings the implementation and verification plans together                          | brings the build and the checks together          | hands off                                                 |
 | [Scribe](#scribe)                         | keeps it moving and on record                       | records the order                                                                  |                                                   | reviews carried, the candidate, the record of the landing |
 
@@ -53,7 +53,7 @@ unblocked"). **Each stage of a slice has its own owner, named as it starts** ([a
   answer back to whoever's waiting.
 - **Keeps its retro note** in `retro-notes/by-<agent>.md` as the slice goes, finished when the plan reviewer asks, who writes the closeout and the retro ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5; devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and retros going forward").
 - **Curates its findings** (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings"): when the slice is picked up, at its closeout, and when the daily says they've piled up.
-  Each is settled, joined to another that says the same, or left to ride on purpose; none is left only because nobody looked.
+  Each is settled, joined to another that says the same, or left by devalbo's word; none is left only because nobody looked.
 - **Sweeps the docs** before the plans are written: every note about the slice since its design was approved, taken in or left with why ([planning](planning.md) 2).
 - **Sees it integrated:** the hand-off made, the candidate through, the slice landed, or stopped and said so.
 
@@ -91,7 +91,7 @@ other's before both are handed off; answers questions about the design's contrac
 - **Reviews the design** before it's approved ([planning](planning.md#1-the-design) 1.3, [reviews](reviews.md)).
 - **Holds the plan to the definition of done:** each line of it is in "Done when", or the plan says where it is (cl-rp1/637).
 - **Reviews a slice going into `main`,** whole ([merging](merging.md) 2).
-- **Says of each finding** whether it holds the landing, and why, or rides ([P42](../practices.md)).
+- **Says of each finding** what mends it, before the land. None is a leftover but by devalbo's word ([merging](merging.md), P42).
 - **Owns the closeout stage: coordinates the closeout and the retro** once the slice has landed, and says whether the definition of done agreed as an idea is so (devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and retros going forward"): asks each peer to finish its note in `retro-notes/by-<agent>.md`,
   writes `closeout.md` and `retro.md` in the slice's folder on `records`, or asks the user's permission to skip the
   retro and says so ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5).
@@ -131,23 +131,24 @@ builder nothing of its plan before then; asks about the contract at any time
 
 ## Design coordinator
 
-**Gets designs ready to build, and hands each on once** (devalbo, 2026-12-24: "we also might need roles for what albo1 and ops1 do in planning to design to build handoffs"; the two names are cl-albo1's proposal). Of every slice at once, where a [slice owner](#slice-owner) has one: from a wish on the backlog to the build's start.
+**Gets designs ready to build, and hands each on once** (devalbo, 2026-12-24: "we also might need roles for what albo1 and ops1 do in planning to design to build handoffs"; the two names are cl-albo1's proposal). Of every slice at once, where a [slice owner](#slice-owner) has one: from a wish on the backlog to the build queue.
 
 - **Helps the user administer and track the ideas** ([planning](planning.md#0-the-idea) 0): keeps each as it's said, in the user's words; drafts what done means and asks what's missing; keeps [the list](../../dalbo/system-of-record/ideas.md); and brings the next one that's ready. It never agrees to one for them.
 - **Owns each slice's design stage,** from the user's yes to what done means, to the user's approval of the design.
 - **Keeps the order, and the design queue, loosely joined:** what's needed soon and what's quick to design both count ([the roadmap](../../dalbo/system-of-record/roadmap.md)): what's designed next, who's to read it, what waits on whom.
 - **Brings each design to devalbo ready:** its contract checked, its readers' yeses in, its subslices with their ids, one question at a time.
-- **Starts it:** the folder, the branch, the plan's commit, `building`, each command shown to devalbo first.
-- **Hands it to the build coordinator, never to a builder** (devalbo, 2026-12-24: "you should hand over designed work to ops1 to put into its build queue, not assign to builders directly"), in one message: what's started, where, at which commit, which roles it needs, what it meets in other branches, and what its landing needs.
+- **Hands it to the build coordinator, never to a builder** (devalbo, 2026-12-24: "you should hand over designed work to ops1 to put into its build queue, not assign to builders directly"), as soon as it's approved, in one message: the plan and its contract on `records`, by their blobs, which roles it needs, what it waits for, what it meets in other branches, and what its landing needs.
 - **Takes back** what needs its design changed, an amendment, and whatever becomes a slice or a backlog item. It comes back to the build by a new kickoff message.
 
-Names no builder and no reviewer, and doesn't run a landing.
+Cuts no branch, names no builder and no reviewer, and doesn't run a landing.
 
 ## Build coordinator
 
-**Takes a started slice to `main`** (devalbo, 2026-12-23: "once you've handed off design and build kickoff to ops1, let it coordinate the build/landing cycles"). Of every slice from its kickoff on. **It owns the build stage and the landing's.**
+**Takes an approved slice to `main`** (devalbo, 2026-12-23: "once you've handed off design and build kickoff to ops1, let it coordinate the build/landing cycles"). Of every slice from its kickoff on. **It owns the build stage and the landing's.**
 
 - **Keeps the build queue:** who builds, checks and reviews, named by who's free, and what each does next; what's stuck; which of two that meet lands first.
+  - **Not one clanker's: cl-rp1's builds are devalbo's to give** (devalbo, 2026-12-27: "i will manage rp1's build queue"). The build coordinator names cl-rp1 for no build, and whoever has one that would suit it says so to devalbo. Reviews are asked of it as before, and what it has built is coordinated and landed as any.
+- **Starts each build, once its builder is free to begin and not before** (devalbo, 2026-12-28: "maybe the git branches shouldn't be cut until the build starts, not at the handoff between design and build", then "yes"): the folder, the branch from that day's `main`, the plan's commit, `building`, the contract's ([planning](planning.md) 1.6), each command shown to devalbo first. One of cl-rp1's too, once devalbo has given it. **The slice's branch and its folder are made as part of the kickoff, before the builder is told,** and the kickoff names both and the commit they were cut from (devalbo, the same day: "it needs to do this as part of kicking off a slice").
 - **At each kickoff, and after each land for what's next, it holds the plan and its contracts to `main`** (devalbo, 2026-12-24: "when a slice lands and you're picking the next slice to hand off to builders, review design and contracts to make sure they are up to date with the state of main in case stuff got out of date or sync"): the contract check run again there, and what the plan names, its files, scripts, checks and counts, looked for in it. It says at which commit.
 - **Clears conflicts out of the queue in its downtime** (devalbo, 2026-12-24: "part of queue maintenance can be to resolve conflicts in downtime"): tries each branch in flight on `main`, and on those ahead of it, and gives each conflict to that branch's builder for their next gap. One with `main` is resolved then. One between two branches waits for the first to land, but which side's lines stand is agreed and written down now, so the merge after is quick. Whoever wrote the branch resolves it; one whose builder is busy may be given to a clanker who's free, by the builder's word.
 - **What needs its design changed goes back to the design coordinator, and leaves the build queue** (devalbo, the same day: "if a design change is required, it should go back to albo1 and leave your queue"): no builder, and no place in the build order. It comes back by a new kickoff message.
@@ -160,7 +161,7 @@ Doesn't change a design, or settle a question about one: the builder and the rev
 
 ## Reconciler
 
-**Watches for naked types in what a slice edits** (devalbo, 2026-12-24: "i'd like that if a file with a plain string or number in it is edited at all, it has to go down to zero naked types"; then "let's not enforce that rule other than clankers "doing the right thing" about how to handle those files, and calling it on reviews"; "the reconciler should really watch for it"): at each hand-off, `python3 -I docs/dalbo/system-of-record/dailies/naked-left.py <repo> <branch>`, whose lines are what's sent back.
+**Watches for naked types in what a slice edits** (devalbo, 2026-12-24: "i'd like that if a file with a plain string or number in it is edited at all, it has to go down to zero naked types"; then "let's not enforce that rule other than clankers "doing the right thing" about how to handle those files, and calling it on reviews"; "the reconciler should really watch for it"): at each hand-off, `python3 -I docs/dalbo/system-of-record/dailies/naked-left.py <repo> <branch>`, whose lines are what's sent back. **Whoever hands a head over runs it first,** and hands over none (devalbo, 2026-12-28, of plain types looked for at each hand-off: "yes, and a smell checker should be flagging this too, shouldn't it?"). The check that flags it is to come.
 
 **Two reconciliations, two takers, on trial** (devalbo, 2026-12-21: "yes, let's try cl-ops1 running reconciliation for now", after "i don't need you tied up"): the plans' (planning 3) is the planner's, design work; the
 build's (building 2 to 4), the scribe's, who takes it on through the candidate and the land, so one run is both the

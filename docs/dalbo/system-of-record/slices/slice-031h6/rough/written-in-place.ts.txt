@@ -1,0 +1,38 @@
+import { DatabaseSync } from "node:sqlite";
+import { existsSync, renameSync, truncateSync, writeFileSync, readFileSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+const err = (e: unknown) => `throws ${(e as { errcode?: number }).errcode} ${(e as Error).message}`;
+const at = join(import.meta.dirname, `p${Date.now()}`);
+const MAKE = "create table record_format(format integer not null, oldestAllowed integer not null) strict; insert into record_format values(1,1); create table suites(id text primary key not null, most integer not null) strict; create table workers(worker integer primary key not null, suite text references suites(id)) strict;";
+const drop = (d: DatabaseSync) => { for (const { type, name } of d.prepare("select type, name from sqlite_master where type in ('table','view') and name not like 'sqlite_%'").all()) d.exec(`drop ${type} "${name}"`); };
+const f = `${at}.sqlite`;
+{ // 1. a row that can't be read; another process's connection open all along
+  const old = new DatabaseSync(f, { timeout: 0 }); old.exec(`pragma journal_mode=wal; ${MAKE} insert into suites values('broken', -5); insert into workers values(1,'broken')`);
+  const waiting = new DatabaseSync(f, { timeout: 0 }); waiting.prepare("select * from suites").all();
+  const unread = new DatabaseSync(f, { timeout: 0 });
+  const r = new DatabaseSync(f, { timeout: 0 }); r.exec("pragma foreign_keys=off; begin immediate");
+  try { waiting.exec("begin immediate"); } catch (e) { console.log("1 a start, while it's rewritten:", err(e)); }
+  execFileSync("cp", [f, `${at}.aside.sqlite`]); execFileSync("cp", [`${f}-wal`, `${at}.aside.sqlite-wal`]);
+  drop(r); r.exec(MAKE); r.exec("insert into suites values('new', 3)"); r.exec("commit");
+  for (const [n, d] of [["had read", waiting], ["unread", unread]] as const) {
+    d.exec("begin immediate"); console.log(`1 one open before, ${n}:`, JSON.stringify(d.prepare("select * from suites").all())); d.exec(`insert into suites values('by ${n}', 1)`); d.exec("commit"); }
+  console.log("1 all:", JSON.stringify(r.prepare("select * from suites").all()), JSON.stringify(r.prepare("pragma integrity_check").get()));
+  const aside = new DatabaseSync(`${at}.aside.sqlite`); console.log("1 aside:", JSON.stringify(aside.prepare("select * from suites").all()));
+}
+{ // 2. not SQLite at all, with an old wal beside it
+  const g = `${at}.bad.sqlite`; writeFileSync(g, "some words that go on for a while ".repeat(300)); writeFileSync(`${g}-wal`, "junk".repeat(3000));
+  const before = new DatabaseSync(g, { timeout: 0 });
+  const r = new DatabaseSync(g, { timeout: 0 }); try { r.exec("begin immediate"); } catch (e) { console.log("2 begin:", err(e)); } r.close();
+  const ino = statSync(g).ino; execFileSync("cp", [g, `${at}.bad.aside`]); console.log("2 wal left after an open:", existsSync(`${g}-wal`)); if (existsSync(`${g}-wal`)) renameSync(`${g}-wal`, `${at}.bad.aside-wal`); truncateSync(g, 0);
+  const n = new DatabaseSync(g, { timeout: 0 }); n.exec("pragma journal_mode=wal"); n.exec(`begin immediate; ${MAKE} commit`);
+  console.log("2 same file:", statSync(g).ino === ino, JSON.stringify(n.prepare("select * from record_format").get()), JSON.stringify(n.prepare("pragma integrity_check").get()));
+  before.exec("begin immediate"); before.exec("insert into suites values('before',1); commit"); console.log("2 one open before, unread:", JSON.stringify(n.prepare("select * from suites").all()));
+}
+{ // 3. a page overwritten in the middle
+  const g = `${at}.torn.sqlite`; const o = new DatabaseSync(g); o.exec(`pragma journal_mode=wal; ${MAKE}`); const p = o.prepare("insert into suites values(?,1)"); for (let i = 0; i < 3000; i++) p.run(`s${i}`.padEnd(60, "x")); o.close();
+  const b = readFileSync(g); b.fill(0xff, 4096 * 2, 4096 * 12); writeFileSync(g, b);
+  const r = new DatabaseSync(g, { timeout: 0 }); r.exec("pragma foreign_keys=off");
+  try { r.exec("begin immediate"); drop(r); r.exec(MAKE); r.exec("commit"); console.log("3 rewritten", JSON.stringify(r.prepare("pragma integrity_check").get())); } catch (e) { console.log("3 rewriting a torn one:", err(e)); try { r.exec("rollback"); } catch {} }
+}
+console.log(existsSync(f));

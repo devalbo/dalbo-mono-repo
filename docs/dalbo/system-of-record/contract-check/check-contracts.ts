@@ -20,6 +20,8 @@ import { pathToFileURL } from "node:url";
  *
  *   node ../dalbo-mono-repo-records/docs/dalbo/system-of-record/contract-check/check-contracts.ts <file>.contract.ts …
  *
+ * `--on <commit>` first, for a contract over what isn't on `main` yet: it's that commit's code in `main`'s place.
+ *
  * It copies `main` as git has it into a scratch folder, puts each contract where its own words say it will be, and there:
  * compiles it, lints it, looks for a type written `string` or `number`, and tries its examples, `<file>.examples.ts`
  * beside it. A contract that needs a change to code already there has it as `<file>.needs.patch` beside it, made in the
@@ -27,7 +29,9 @@ import { pathToFileURL } from "node:url";
  */
 
 const main = process.cwd();
-const given = process.argv.slice(2).map((path) => resolve(path));
+const typed = process.argv.slice(2);
+const on = typed[0] === "--on" ? (typed[1] ?? "") : "main";
+const given = typed.slice(on === "main" ? 0 : 2).map((path) => resolve(path));
 if (given.length === 0 || !existsSync(join(main, "oxlint.config.ts"))) {
   console.error("contract-check: run it from the main checkout, with each contract's path");
   process.exit(2);
@@ -40,7 +44,7 @@ const git = (...words: string[]) =>
 execFileSync("tar", ["-x", "-C", scratch], {
   input: git(
     "archive",
-    "main",
+    on,
     "packages",
     "tsconfig.base.json",
     "oxlint.config.ts",
@@ -58,8 +62,10 @@ const ours = new Map(
   }),
 );
 for (const folder of packages) {
-  const modules = join(main, "packages", folder, "node_modules");
-  if (!existsSync(modules)) continue;
+  const installed = join(main, "packages", folder, "node_modules");
+  /** One that isn't on `main` yet, by `--on`, has none installed: it gets `packages/limits`' own, and ours. */
+  const isNew = !existsSync(installed);
+  const modules = isNew ? join(main, "packages/limits/node_modules") : installed;
   const here = join(scratch, "packages", folder, "node_modules");
   mkdirSync(here);
   for (const name of readdirSync(modules)) {
@@ -69,6 +75,11 @@ for (const folder of packages) {
       join(here, name),
     );
   }
+  /** By `--on`, one that's installed may use one of ours that `main` hasn't yet. */
+  if (!isNew && on === "main") continue;
+  for (const [name, own] of ours)
+    if (own !== folder && !existsSync(join(here, name)))
+      symlinkSync(join(scratch, "packages", own), join(here, name));
 }
 
 /** A package a contract brings, not there yet: set up as `packages/limits` is, with our packages it may use beside it. */
@@ -133,7 +144,7 @@ const run = (tool: string, words: readonly string[]) => {
   return { status, said: `${stdout}${stderr}` };
 };
 
-console.log(`contract-check, against main at ${String(git("rev-parse", "main")).trim()}`);
+console.log(`contract-check, against ${on} at ${String(git("rev-parse", on)).trim()}`);
 
 const compiled = [...new Set(placed.map((each) => each.package))].flatMap((folder) => {
   const { status, said } = run("tsc", ["-p", join(folder, "tsconfig.json"), "--pretty", "false"]);

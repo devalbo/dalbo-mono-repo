@@ -1,0 +1,20 @@
+// slice-031h6, by cl-rv1, 2026-12-28: while a cut record is held by a process that had it open, what can that one do, and what can a newcomer?
+// The docs say: "If a database file is separated from its WAL file, then transactions that were previously committed to the database might be lost, or the database file might become corrupted." (sqlite.org/wal.html)
+// So this tries: the plan's cut, which takes `-wal` and `-shm` away, with such a process there; and the same without taking them away.
+// It's as expected if: no worker is given to both. If not: the cut can give one worker out twice.
+// It touches: throwaway files alone.
+import { DatabaseSync, backup } from "node:sqlite"; import { spawn } from "node:child_process";
+import { mkdtempSync, truncateSync, rmSync, openSync, writeSync, closeSync, statSync, existsSync } from "node:fs"; import { createInterface } from "node:readline"; import { join } from "node:path";
+const here = import.meta.dirname;
+const make = (f, n) => { const d = new DatabaseSync(f); d.exec("pragma journal_mode=wal; create table record_format(format int); insert into record_format values(1); create table workers(worker integer primary key, suite text); create table filler(x)"); for (let i = 0; i < n; i++) d.exec("insert into filler values (randomblob(3000))"); d.exec("pragma wal_checkpoint(truncate)"); d.close(); };
+const damages = { "cut to half": (f) => truncateSync(f, Math.floor(statSync(f).size / 8192) * 4096), "cut to its first page": (f) => truncateSync(f, 4096), "page size in the header": (f) => { const h = openSync(f, "r+"); writeSync(h, Buffer.from([0x20, 0]), 0, 2, 16); closeSync(h); } };
+const ways = { "-wal and -shm taken away": (f) => { truncateSync(f, 0); rmSync(f + "-wal", { force: true }); rmSync(f + "-shm", { force: true }); }, "-wal and -shm left": (f) => truncateSync(f, 0), "-wal cut too, -shm left": (f) => { truncateSync(f, 0); if (existsSync(f + "-wal")) truncateSync(f + "-wal", 0); } };
+const one = async (dn, wn) => {
+  const dir = mkdtempSync(join(here, "t-")); const f = join(dir, "shared.sqlite"), n = join(dir, "new.sqlite"); make(f, 20); make(n, 3);
+  const kid = spawn(process.execPath, [join(here, "opener.mjs"), f], { stdio: ["pipe", "pipe", "ignore"] }); const lines = createInterface({ input: kid.stdout })[Symbol.asyncIterator](); const next = async () => (await lines.next()).value;
+  await next(); damages[dn](f); ways[wn](f); const out = [];
+  kid.stdin.write("take\n"); out.push("opener " + (await next()));
+  try { const late = new DatabaseSync(f, { timeout: 1000 }); try { out.push("newcomer sees " + JSON.stringify(late.prepare("select name from sqlite_master").all())); late.exec("begin immediate; create table workers(worker integer primary key, suite text); insert into workers values (1,'newcomer'); commit"); out.push("NEWCOMER MADE ITS OWN AND TOOK WORKER 1"); } finally { late.close(); } } catch (e) { out.push("newcomer threw " + e.message); }
+  kid.kill("SIGKILL"); console.log(dn, "|", wn, "|\n    " + out.join("\n    "));
+};
+await one(process.argv[2], process.argv[3]);

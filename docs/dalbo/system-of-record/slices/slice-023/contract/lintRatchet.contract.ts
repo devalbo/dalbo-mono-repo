@@ -1,4 +1,5 @@
 import {
+  type CheckCount,
   counted,
   defaultBranded,
   type Inferred,
@@ -6,9 +7,7 @@ import {
   type ShownWords,
 } from "dalbo-brands";
 import { z } from "zod";
-
-import type { CheckCount } from "../../../brands/src/checkResult.contract.ts";
-import { smellPackageSchema, smellPartSchema } from "./codeSmells.contract.ts";
+import { smellPackageSchema, smellPartSchema, smellSchema } from "./codeSmells.contract.ts";
 
 /**
  * slice-023b1: what oxlint's design rules flag only goes down. By cl-albo1, 2026-12-24. In
@@ -37,6 +36,11 @@ export type LintRow = Inferred<typeof lintRowSchema>;
 export const lintMeasuredSchema = z.strictObject({
   /** Every design rule, by name, with its options as the config has them; null for one with none. */
   designRules: z.record(heldRuleNameSchema, z.json()),
+  /**
+   * Each design rule that a smell of `code-smells` counts already, with that smell: `closed-sets/no-unexplained-as-const`, by `as-const`. It has
+   * no row here and needn't be an error, so each find has one home. It's in `measured`, so naming another asks devalbo's word (cl-ops1/820).
+   */
+  countedBySmell: z.record(heldRuleNameSchema, smellSchema),
   /** What the config leaves out, each pattern as written, in byte order. */
   leftOut: z.array(defaultBranded("LeftOutPattern", z.string().min(1)).schema()),
 });
@@ -64,7 +68,7 @@ export type LintSite = Inferred<typeof lintSiteSchema>;
  * Today's sites against the list. `exit` is 0 when each count is its row's. Refused: a count past its row, or with none, naming
  * the rule, the package, the part and each place; one under it, saying what to lower it to, or to take it out; a row listed twice; a
  * row for a rule that `oxlint.config.ts` has as an error, or that isn't marked `design`; a design rule with no row that isn't
- * an error there (cl-rp1/499#3); and anything measured otherwise than the list says, each difference named.
+ * an error there (cl-rp1/499#3) nor in `countedBySmell`; one in `countedBySmell` that has a row, or that isn't a design rule; and anything measured otherwise than the list says, each difference named.
  *
  * It can't see one taken out and another put in, in the same row.
  */

@@ -1,0 +1,101 @@
+import {
+  counted,
+  defaultBranded,
+  type Inferred,
+  nonEmptyFreeText,
+  type ShownWords,
+} from "dalbo-brands";
+import { z } from "zod";
+
+/**
+ * slice-047d: no row of an approved list goes up without the words that approve it. By cl-albo1, 2026-12-28, the first version. In
+ * `packages/lint/src/counts/held/`; run by `packages/lint/bin/listsHeld.ts`.
+ */
+
+/** What a row says of who approved it: on the row itself, and never the list's. Words today; an approval's own id once dalbo keeps them. */
+export const rowApprovedBySchema = nonEmptyFreeText("who approved it, when, in their words");
+const mostSchema = counted("how many a row lets by", z.number().int().positive());
+
+/** What every row has, whatever it's for: `most` is left out where it lets by a thing, and no count. */
+export const listRowSchema = z.looseObject({
+  most: mostSchema.optional(),
+  approvedBy: rowApprovedBySchema.optional(),
+});
+export type ListRow = Inferred<typeof listRowSchema>;
+
+/** The one form. A list may have more beside its rows, as `forLater` and `measured`; whoever approved the last change to that is beside it. */
+export const approvedListSchema = z.looseObject({
+  approvedBy: rowApprovedBySchema,
+  measuredApprovedBy: rowApprovedBySchema.optional(),
+  rows: z.array(listRowSchema),
+});
+export type ApprovedList = Inferred<typeof approvedListSchema>;
+
+/** The commit the lists are compared with. */
+export const comparedWithSchema = defaultBranded(
+  "ComparedWith",
+  z.string().regex(/^[0-9a-f]{40}$/u),
+).schema();
+
+/** A list's file, at the root. */
+export const listFileSchema = defaultBranded(
+  "ListFile",
+  z.string().regex(/^[a-z-]+\.approved\.json$/u),
+).schema();
+export type ListFile = Inferred<typeof listFileSchema>;
+
+/**
+ * A row as the reader of all the lists gives it. `name` is what it's for: two of one name are refused, `TWO_OF_A_NAME`. What's beside the rows is
+ * given as rows too, each entry of `forLater` and `forGood` by its name, and `measured` as one, its text the name.
+ */
+export interface RowRead {
+  readonly name: ShownWords;
+  readonly says: Inferred<typeof mostSchema> | null;
+  readonly approvedBy: Inferred<typeof rowApprovedBySchema> | null;
+}
+
+/** A row that's new, `was` null; higher than it was; or with a count then and none now. */
+export interface Raised {
+  readonly list: ListFile;
+  readonly row: RowRead;
+  readonly was: RowRead | null;
+  /** A row of the same list that fell by as much, or went: where it may have moved from. It excuses nothing. */
+  readonly perhapsFrom: ShownWords | null;
+}
+
+/**
+ * Whether a list has ever had these words, in any row or over the whole, up to `upTo`, the commit it's compared with, and never `main` as it is now:
+ * landed and not pushed, `main` has the approved words already. Asked only of a raised row that has some. The words are looked for as JSON writes them.
+ */
+export type EverSaid = (
+  upTo: Inferred<typeof comparedWithSchema>,
+  list: ListFile,
+  words: Inferred<typeof rowApprovedBySchema>,
+) => Promise<boolean>;
+
+/** `withWords`: words `main` never had. Every raised row is in one of the two. */
+export interface Held {
+  readonly withWords: readonly Raised[];
+  readonly without: readonly Raised[];
+}
+/** `before` is null where that commit hasn't the list: nothing of it is raised then, and the run says so. */
+export type HeldTo = (
+  list: ListFile,
+  upTo: Inferred<typeof comparedWithSchema>,
+  before: readonly RowRead[] | null,
+  now: readonly RowRead[],
+  everSaid: EverSaid,
+) => Promise<Held>;
+
+/** Why it can't say: it fails then, and never passes. */
+export const cantCompareSchema = z.enum([
+  "NO_MAIN",
+  "NO_COMMON_COMMIT",
+  /** A shallow clone: old words would look new. */
+  "HISTORY_CUT_SHORT",
+  "LIST_UNREADABLE",
+  /** One of the nine isn't there. */
+  "LIST_GONE",
+  "TWO_OF_A_NAME",
+]);
+export type CantCompare = Inferred<typeof cantCompareSchema>;

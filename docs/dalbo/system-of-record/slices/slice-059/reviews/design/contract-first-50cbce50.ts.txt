@@ -1,0 +1,147 @@
+import type { Inferred, ShownWords } from "dalbo-brands";
+import {
+  branchNameSchema,
+  type FilePath,
+  planPathSchema,
+  type SliceId,
+  sliceIdSchema,
+  type SliceState,
+} from "dalbo-facts";
+import { z } from "zod";
+import type { SliceFacts } from "#src/commands/sliceView.ts";
+
+/**
+ * slice-059: where a slice's work has got to, worked out in one place (devalbo, 2026-12-27: "knowing if a slice has landed in general sounds like a potentially
+ * useful bit of functionality"). By cl-albo1, 2026-12-27, the first version. In `packages/dalbo/src/slices/`. It only answers: what's done about it is each command's.
+ *
+ * Not `Landed` in `ports.ts`, which is whether the dalbo that's running has landed.
+ */
+
+/** The branch work is on besides the slice's own: `main`, or the one it started on, its parent's. */
+export const lineSchema = z.enum(["main", "parent"]);
+export type Line = Inferred<typeof lineSchema>;
+
+/**
+ * Where a slice has got to. **Every case is one a command has to consider: a `switch` over `is` has no `default`.**
+ *
+ * - `purpose`: a purpose subslice, `slice-003.implementation`, which never lands by itself: ask of the slice it's `of`.
+ * - `not-started`: no start is kept, and nobody has said it's being built.
+ * - `branch-unknown`: it's said to be building, and no start is kept, as one started by hand: which branch can't be told.
+ * - `branch-not-there`: a start is kept, and there's no such branch: its git commands weren't run, or it was deleted.
+ * - `being-built`: its branch has work that's on no other, or has nothing yet.
+ * - `merged-still-open`: all its branch has is on `line`, and nobody has said it's landed. Not a fault: a parent whose subslices land one at a time is so between them.
+ * - `landed`: said to be, and `line` is how far it has got: a subslice landed on its parent is on `main` once the parent is. `whole` is false where its branch has
+ *   commits that aren't there, made since.
+ * - `dropped`.
+ */
+export const landingSchema = z.discriminatedUnion("is", [
+  z.strictObject({ is: z.literal("purpose"), of: sliceIdSchema }),
+  z.strictObject({ is: z.literal("not-started") }),
+  z.strictObject({ is: z.literal("branch-unknown") }),
+  z.strictObject({ is: z.literal("branch-not-there"), branch: branchNameSchema }),
+  z.strictObject({ is: z.literal("being-built"), branch: branchNameSchema }),
+  z.strictObject({
+    is: z.literal("merged-still-open"),
+    branch: branchNameSchema,
+    line: lineSchema,
+  }),
+  z.strictObject({ is: z.literal("landed"), line: lineSchema, whole: z.boolean() }),
+  z.strictObject({ is: z.literal("dropped") }),
+]);
+export type Landing = Inferred<typeof landingSchema>;
+
+/** What the rule asks, one at a time, in the order the plan's drawing has them. */
+export const landingQuestionSchema = z.enum([
+  "is-it-a-purpose",
+  "what-is-said",
+  "where-is-landed-work",
+  "has-its-parent-landed",
+  "is-a-start-kept",
+  "where-is-open-work",
+]);
+export type LandingQuestion = Inferred<typeof landingQuestionSchema>;
+/** What a question got: from the slice's state, its start, or git. */
+export const landingGotSchema = z.enum([
+  "yes",
+  "no",
+  "open",
+  "building",
+  "said-on-main",
+  "said-on-parent",
+  "dropped",
+  "not-asked",
+  "gone",
+  "nothing-yet",
+  "own-work",
+  "on-main",
+  "on-parent",
+]);
+export type LandingGot = Inferred<typeof landingGotSchema>;
+/** One question on the way to an answer, and what it got. */
+export const landingStepSchema = z.strictObject({
+  asked: landingQuestionSchema,
+  got: landingGotSchema,
+});
+export type LandingStep = Inferred<typeof landingStepSchema>;
+
+/** An answer, and each question it went through, the first first (devalbo, 2026-12-27: "we should be able to show its flow/decision making process and answer via diagram"). */
+export interface LandingFound {
+  readonly landing: Landing;
+  readonly by: readonly LandingStep[];
+}
+
+/**
+ * The rule drawn, as Mermaid's own text: every question, what each can get, and every answer. Given what was found of a slice, the way it went and its answer are
+ * marked; null, the rule alone. **Drawn from the same table the rule is worked out by,** so the drawing can't say otherwise.
+ */
+export type LandingDrawn = (found: LandingFound | null) => ShownWords;
+
+/** A started slice's branch, to be looked for: `onto`, the one it started on; `plan`, where its first commit put its plan. */
+export const branchAskedSchema = z.strictObject({
+  branch: branchNameSchema,
+  onto: branchNameSchema,
+  plan: planPathSchema,
+});
+export type BranchAsked = Inferred<typeof branchAskedSchema>;
+
+/**
+ * What git has of it. `all-on`: every commit it has is on that line, and so is its plan. `nothing-yet`: every commit is, and its plan isn't, so none is its own.
+ * `main` is said before `parent` where it's on both.
+ */
+export const branchAtSchema = z.discriminatedUnion("is", [
+  z.strictObject({ is: z.literal("not-there") }),
+  z.strictObject({ is: z.literal("nothing-yet") }),
+  z.strictObject({ is: z.literal("own-work") }),
+  z.strictObject({ is: z.literal("all-on"), line: lineSchema }),
+]);
+export type BranchAt = Inferred<typeof branchAtSchema>;
+
+/**
+ * Behind `ctx.code`, and all it asks of git. An answer for each asked, in the order asked. **As few git commands as there are lines, never one a slice:** every
+ * branch on `main` is one command. It reads, and changes nothing. Git failing is thrown, never taken for an answer.
+ */
+export type BranchesAt = (
+  cwd: FilePath,
+  asked: readonly BranchAsked[],
+) => Promise<readonly BranchAt[]>;
+
+/** The rule, pure: what's kept of a slice, and what git has of its branch, null where no start is kept. The plan's table is its cases. */
+export type LandingOf = (kept: KeptOfSlice, at: BranchAt | null) => LandingFound;
+export interface KeptOfSlice {
+  readonly slice: SliceId;
+  readonly state: SliceState | null;
+  readonly started: BranchAsked | null;
+}
+
+/**
+ * What commands call: each slice asked, with where it has got to, in the order asked. One with nothing kept of it is `not-started`. **One landed whole on its
+ * parent is on `main` where its parent is `landed`, `main`, whole,** up as many parents as there are.
+ */
+export type LandingsOf = (
+  asks: { readonly branchesAt: BranchesAt; readonly cwd: FilePath },
+  facts: SliceFacts,
+  slices: readonly SliceId[],
+) => Promise<readonly SliceLanding[]>;
+export interface SliceLanding extends LandingFound {
+  readonly slice: SliceId;
+}

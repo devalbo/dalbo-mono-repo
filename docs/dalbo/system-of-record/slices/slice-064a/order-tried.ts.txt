@@ -1,0 +1,43 @@
+// slice-064a's trial: expect-resolves first, then what names await-alone would give. By cl-albo1. Saves only the first.
+import { readdirSync } from "node:fs";
+import { createRequire } from "node:module";
+const B = "/Users/ajb/Projects/brute-force-games/bfg-mono-repo/tooling/codemods/";
+const { SyntaxKind, Node } = createRequire(B + "package.json")("ts-morph");
+const { workspaceProject } = await import(B + "src/workspace.ts");
+const { awaitsNotAlone } = await import(B + "src/codemods/sweeps/awaitAlone/standing.ts");
+const { nameFor } = await import(B + "src/codemods/sweeps/awaitAlone/naming.ts");
+const root = process.argv[2];
+let resolves = 0, notPromise = 0, before = 0, after = 0, strict = 0, good = 0, bad = 0;
+const taken = new Map();
+for (const p of readdirSync(root + "/packages")) {
+  const project = workspaceProject(root + "/packages/" + p);
+  for (const f of project.getSourceFiles()) {
+    if (!f.getFilePath().includes("/try064/packages/" + p + "/")) continue;
+    before += awaitsNotAlone(f).length;
+    const calls = f.getDescendantsOfKind(SyntaxKind.CallExpression);
+    strict += calls.filter((c) => Node.isPropertyAccessExpression(c.getExpression()) && c.getExpression().getName() === "toEqual").length;
+    const edits = [];
+    for (const c of calls) {
+      if (c.getExpression().getText() !== "expect" || c.getArguments().length !== 1) continue;
+      const a = c.getArguments()[0];
+      if (!Node.isAwaitExpression(a)) continue;
+      const inner = a.getExpression();
+      let top = c; while (Node.isPropertyAccessExpression(top.getParent()) || (Node.isCallExpression(top.getParent()) && top.getParent().getExpression() === top)) top = top.getParent();
+      if (!Node.isExpressionStatement(top.getParent())) { notPromise++; continue; }
+      edits.push([top.getStart(), "await "], [a.getStart(), null, inner.getStart()], [c.getEnd(), ".resolves"]);
+      resolves++;
+    }
+    if (edits.length > 0) {
+      let t = f.getFullText();
+      for (const [at, put, end] of edits.sort((x, y) => y[0] - x[0])) t = put === null ? t.slice(0, at) + t.slice(end) : t.slice(0, at) + put + t.slice(at);
+      f.replaceWithText(t); f.saveSync();
+    }
+    for (const { awaited, standing } of awaitsNotAlone(f).map((x) => (x.awaited ? x : { awaited: x, standing: x }))) {
+      after++;
+      let n; try { n = nameFor(awaited, standing); } catch { n = "?"; }
+      if (/^awaited|\d$/.test(n)) { bad++; const e = awaited.getExpression(); const k = Node.isCallExpression(e) ? e.getExpression().getText().split(".").pop() : "(other)"; taken.set(k, (taken.get(k) ?? 0) + 1); } else good++;
+    }
+  }
+}
+console.log({ before, resolves, leftOverExpect: notPromise, after, good, bad, strict });
+console.log([...taken].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v + " " + k).join(", "));

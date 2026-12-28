@@ -159,7 +159,7 @@ A refused label says so, and how to wish for it: `dalbo wish "a label for <what>
 
 ## What's open
 
-**A finding isn't a table, it's a view:** any row with a label that expects an answer, and no `rowSettled`. One that blocks nothing rides, with nothing written to say so.
+**A finding isn't a table, it's a view:** any row with a label that expects an answer, and no `rowSettled`. One that blocks nothing is mended before the land too; a [leftover](../concepts.md#leftover) has devalbo's words.
 
 **Blocking is one thing, for slices and for findings.** A slice waits on another slice, or on a nit that turned out to matter: the same row. It's lifted when what blocks is done,
 a slice landed or a finding settled, which is worked out, or by a `rowUnblocked` when it was wrong. A circle is refused, with the circle named. A slice that's blocked isn't handed off

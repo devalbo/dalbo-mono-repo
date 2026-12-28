@@ -61,7 +61,8 @@ flowchart TD
   reviewed -->|"too small for multiple subslices: no contract"| approved
   back(["From building: the design is wrong"]) -->|"an amendment"| approved
   approved -->|"no"| design
-  approved -->|"yes"| started["1.5 The build's start: a branch from main as it is<br/>(design coordinator, at the user's go)"]
+  approved -->|"yes"| queued["1.5 Handed to the build queue, with no branch<br/>(design coordinator)"]
+  queued -->|"a builder is free"| started["1.6 The build's start: a branch from main as it is<br/>(build coordinator, at the user's go)"]
   started -->|"too small for multiple subslices"| small(["To building, with no reconciliation"])
   started --> sweep["2. Docs swept: notes since approval,<br/>taken in or left with why<br/>(slice owner)"]
   sweep --> align{"2.1 Aligned with the code at hand:<br/>soul, capability, understanding?<br/>(builder)"}
@@ -108,7 +109,7 @@ stateDiagram-v2
   state "put off" as put_off
 ```
 
-**The design as a stage** ([a slice's stages](README.md#a-slices-stages)), 1.1 to 1.5:
+**The design as a stage** ([a slice's stages](README.md#a-slices-stages)), 1.1 to 1.5, its hand-over:
 
 ```mermaid
 stateDiagram-v2
@@ -120,7 +121,7 @@ stateDiagram-v2
   being_read --> drafting: sent back, with why
   being_read --> waiting_approval: every reader's yes
   waiting_approval --> drafting: changes asked
-  waiting_approval --> [*]: approved, then the build's start
+  waiting_approval --> [*]: approved, and handed to the build queue
   state "waiting for a planner" as waiting
   state "waiting for its readers" as waiting_readers
   state "being read" as being_read
@@ -148,7 +149,11 @@ A design found wrong as it's built comes back in at `drafting`.
 
 **A plan names the areas of code it will change, and what those reach** (devalbo, 2026-12-24: "yes, step 1 with next plans"), a few lines under its design: **Changes,** each package, and within `dalbo` each folder of `src/`; **Reaches,** what uses those and could be changed by it, or "nothing outside"; **Crosses,** each slice under way that names the same area. The review holds the change to them.
 
-**It says too what's added, what's reworked and what's taken out,** the tests that go with it among them (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design (at least the bulk of the changes); if it's a surprise at implementation, that's a design/review smell"): **Adds, Reworks, Takes out,** a line each, "nothing" where there's none. The bulk of it, not every line. The design's reviewer asks what's missing from Takes out: what the new thing replaces, and the tests of that. The build's hand-off is read against it ([merging](merging.md) 1), and what's a surprise there is a [process smell](../concepts.md#smell-and-its-types).
+**It says too what's added, what's reworked and what's taken out,** the tests that go with it among them (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design (at least the bulk of the changes); if it's a surprise at implementation, that's a design/review smell"): **Adds, Reworks, Takes out,** a line each, "nothing" where there's none. The bulk of it, not every line.
+
+**And which pages of the guide it changes, by name, with their words written beside the plan,** in `slices/slice-031/for-the-landing.md`, or that it changes none. A plan that adds a check has a line in the concepts to write. Slices 047c, 023f and 031h2 all landed on 2026-12-26 with a page not written, and one of the plans had named none (cl-rp1/641, 649, 653). The design's reviewer asks what's missing from Takes out: what the new thing replaces, and the tests of that. The build's hand-off is read against it ([merging](merging.md) 1), and what's a surprise there is a [process smell](../concepts.md#smell-and-its-types).
+
+**A plan that adds a setting says what its value is to be in this repo, and who asks devalbo for it before the land** (devalbo, 2026-12-26: "1 - a; 2 - a; 3 - a; 4 - a"; cl-rp1's ask 44, slice-044's retro).
 
 **What a new check finds is cleared by a slice right after it, and never left to the backlog** (devalbo, 2026-12-24: "we should work through it while we're bring over the checks functionality"). It's done when the check finds nothing, no other check is impacted, and `pnpm check` holds it. Where it can, it lands with the check.
 
@@ -158,7 +163,7 @@ A design found wrong as it's built comes back in at `drafting`.
 
 1. **Taken up,** once the user has agreed what done means (0). It's in dalbo with no owner (`slice add`, and no `--owner`), since nothing is assigned until its design is complete
    (devalbo, 2026-12-26: "we shouldn't be assigning ANYTHING until design is complete"); its owner there is set once it is. Its draft is made from the
-   template in its folder on `records`, `docs/dalbo/system-of-record/slices/<slice>/`. No branch yet: that's the build's start, 5.
+   template in its folder on `records`, `docs/dalbo/system-of-record/slices/<slice>/`. No branch yet: that's the build's start, 6.
 2. **Interviewed and designed** by the planner, in that draft: every answer that decides it
    a row in its Interview, quoted and dated; the concept sweep run
    ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
@@ -301,7 +306,31 @@ A design found wrong as it's built comes back in at `drafting`.
 
 **A change to the catalog's shape is a contract change, decided at the design** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 2): a command's
 words, its options, what it prints, its refusals and their order are the contract's, so a change to any of them is
-asked and answered as a contract question, never made at the build. 5. **The build's start, from `main` as it is that minute** (devalbo, 2026-12-24: "whenever a slice starts, it should update to current main first... i thought this could go unsaid"), as soon as it's approved, whoever is free or not (the same day: "don't worry about builder states!!!"). The design coordinator shows the user the commands and runs them at their go: a folder from `main`, never from a hash written in when they were shown, or from its parent's branch; `slice start --in <folder>`, which makes the folder and the branch, installs, commits the plan, and records the start and `building`, in one (slice-044); then the contract as approved, copied in and committed by hand (backlog item 302). A subslice whose parent has landed still starts on the parent's branch unless told `--onto main` (item 284). **Then handed to the build coordinator, never to a builder,** with `git merge main` said as the builder's first step ([building](building.md) 1).
+asked and answered as a contract question, never made at the build.
+
+5. **Handed to the build queue, with no branch yet** (devalbo, 2026-12-28: "maybe the git branches shouldn't be cut until the build starts, not at the handoff between design and build", then "yes"). Approved, the design coordinator hands it to the build coordinator, never to a builder, in one message: the plan, the contract and its examples on `records`, each by its blob, which stay as they were approved; the roles it needs; what it waits for, and what it meets. **Nothing's started: no branch, no folder, no `building`.** One that waits would fall behind `main`, and dalbo would call it under way with nobody on it.
+6. **The build's start, once its builder is free to begin, from `main` as it is that minute** (devalbo, 2026-12-24: "whenever a slice starts, it should update to current main first... i thought this could go unsaid"). **The build coordinator's:** it holds the plan and its contract to `main` first ([roles](roles.md#build-coordinator)), shows the user the commands, and runs them at their go, asked a little before the builder is free so nobody waits on it. A folder from `main`, never from a hash written in when they were shown, or from its parent's branch; `slice start --in <folder>`, which makes the folder and the branch, installs, commits the plan, and records the start and `building`, in one (slice-044); then the contract as approved, copied in and committed by hand (backlog item 302). A subslice whose parent has landed still starts on the parent's branch unless told `--onto main` (item 284). `git merge main` is still the builder's first step ([building](building.md) 1). **Slices 055e to 055i, 060 and 061 were started before this, and stay as they are.**
+
+**Before a start is written, look whether its parent was started** (`pnpm dalbo slices` gives a started slice its plan): if it was, landed or not, leave `--onto` out, since the start is made on the parent's branch and `main` is merged in after; if it wasn't, `--onto main`. Three starts were refused for this, slices 040a, 031h2 and 031h1. **And the start is a block by itself, looked at before the next is run,** whose git lines each name their folder, `git -C <folder>`: on 2026-12-26 a refused start's block went on, and committed on the local `main`. **From a parent's old branch, the merge of `main` is `--no-commit`, then the install, then its commit:** the hook runs from the packages `main` brought (slice-033c, 2026-12-27).
+
+- **Where a slice changes what runs in which folder,** the plan's first version has a table of it: each kind of folder, the main checkout, a worktree, a scratch folder, another repo, and what runs there (slice-045d's retro, 2026-12-28: it was settled one answer at a time, over eight versions).
+- **Where code comes from another repo,** its tests' own helpers are read before the plan, since they may lean on what isn't coming (slice-064a's retro: bfg's tests had to be written again, found in the build).
+
+**A plan that changes how something is written looks for every check that reads it as text,** and says what each will see after (slice-051's retro, cl-vk7, 2026-12-28).
+
+**What a library promises is looked up before a trial of it is written** (devalbo, 2026-12-28: "do you check the documentation/expected behavior before you write
+trial code?"), in its own docs at our version, and then in its code where they're silent. A trial shows what one version did once.
+
+- **Each new plan has a table, "What it rests on"** (devalbo, the same day: "yes"): what it relies on, the source's own words, where, and what the design does by it.
+  **Whoever decides by it quotes it.** What was only tried says so, and has a test. In a plan that `slice start` takes, it's a `###` under "Design and contracts".
+- **The plan check refuses a plan without it:** from the main checkout,
+  `node ../dalbo-mono-repo-records/docs/dalbo/system-of-record/plan-check/check-plan.ts <plan>`. It's run before a plan goes to its readers. Plans approved
+  before this are left alone.
+- **A trial script opens with what the docs say,** by [its template](../../dalbo/system-of-record/templates/trial.md).
+- **A reader judges the reasoning,** and looks for what has no row; the source is opened only where a quote doesn't seem to fit.
+
+**A plan about a rule or a tool that came from bfg says what bfg has done with it since** (slice-051's retro, cl-albo1, 2026-12-28): slice-065 was added to
+bring down a rule that bfg had already decided to retire.
 
 ## 2. The implementation and the verification, apart and at once
 
@@ -323,7 +352,7 @@ in for it, so each subsystem can be verified on its own (devalbo, 2026-12-21: "a
 be explicit about what will be injected where, so subsystems can be verified more piecemeal"). The seams are chosen at design by the planner, builder and verifier together, for a system that's composable
 and two-way door friendly (devalbo, 2026-12-21: "the seams should really be a design and testability mutual decision... they should be such
 that the system is composable and can be re-organized/two-way door friendly"). The checks at the seams are the verifier's, from that table ("yes, i love the idea of "the seams"!"), in
-`tests/seams/`, a run of their own.
+`tests/integration/pairs/`, each naming its pair.
 **An answer that changes what a command prints changes the contract's examples in the same commit** (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 2).
 **The contract check passes before the design is handed off, and again when the contract changes** ([concepts](../concepts.md#contract-check); devalbo, 2026-12-23): it's there as code, compiles, lints, has no naked type, and each shape's examples are tried. Whoever designs it runs it, and the hand-off says it passed, at which blobs.
 A contract commit needs to compile, not a full `pnpm check` (devalbo, 2026-12-21, of slice-012e's: "we just need to
@@ -450,15 +479,19 @@ as they were begun.
 
    **Each check names the fault it's to catch, and what's printed with that fault in** (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 4: "Take it (Recommended)"): where that's the same as what's printed without it, the check can't fail, and its set-up is wrong. Three of slice-033's checks passed with their fault planted, and reading them again hadn't shown it.
 
-   **Advice, and not a rule: where a check has to match what another tool accepts, its variations are tried on the real tool first,** and listed in the design (devalbo, 2026-12-24: "this is an experience thing and is part of what reviews are... you can document it into the process, but can't rely on it being in the documentation"). Nothing is sent back for lacking the list, and a reviewer goes on looking for what it missed.
+   **Advice, and not a rule: where a check has to match what another tool accepts, its variations are tried on the real tool first,** and listed in the design (devalbo, 2026-12-24: "this is an experience thing and is part of what reviews are... you can document it into the process, but can't rely on it being in the documentation"). Nothing is sent back for lacking the list, and a reviewer goes on looking for what it missed. **A check that reads what another tool reads is held against that tool from its first round,** by files a script changes and not a list of ours; and the script is kept, to ask the tool again when it's upgraded (slice-038a's retro, 2).
 
    **A check is designed for any repo, and not this one alone** (devalbo, 2026-12-24: "i want to be able to run these smell checks and other types of checks in projects that import dalbo for usage"): it's given the repo's folder, what's a repo's own is in that repo's settings or list and never in the check's code, and where a repo has no list yet, the check can make its first.
 
    **A slice about speed says two things with its times** (devalbo, 2026-12-24, slice-031g's retro, 1: "i don't think it can hurt"): what ran, beside what should have, and what the slice itself adds to a whole check.
 
+   **Where work can stop partway, or is left for later, the design has a test with two callers at once** (devalbo, 2026-12-28: "yes to "two-callers test required in every design where work can stop partway""): two commands arrive together, and the plan's Validation says what each is to find ([test design](../test-design.md)).
+
    **The plan of a new view says how slow is too slow, and who times it,** on a copy of the day's rows, before the hand-off (devalbo, 2026-12-26, slices 046b and 046c's retro, cl-rp1's ask 43, 2: "a", yes, held by reviews). It goes in the plan's Timings, with the number and the name of the role. `dalbo view clankers` landed taking 4 to 8 s, its plan having asked for a time with neither. No check holds it: reviews do.
 
    **A tool that reports what happened is designed with its feature file,** each outcome a row, on trial: [test design](../test-design.md#a-scenario-is-for-a-person).
+
+   **Found once the slice is being built or tested, it's closed in that slice** (devalbo, 2026-12-28; [merging](merging.md), "No leftovers by default"). What follows is for one noticed while planning.
 
    **A hole in the existing tests is a decision of its own, the slice owner's** (devalbo, 2026-12-13: "if a test hold/coverage gap is noticed, that should become its own decision for maintainer"): something the code already
    does that no test holds, as against what's new, which the plan covers anyway. Whoever notices one, here or

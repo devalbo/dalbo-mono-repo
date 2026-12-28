@@ -1,0 +1,872 @@
+225:                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:unit 7 (cl-rp1's check, process 78802), dalbo:stress 6 (cl-vk7's stress, process 74257)
+226:              dalbo:integration | dalbo workers: waiting for 4 workers; held by dalbo:unit 7 (cl-rp1's check, process 78802), dalbo:stress 6 (cl-vk7's stress, process 74257)
+267:                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:property 7 (cl-rp1's check, process 78806), dalbo:stress 6 (cl-vk7's stress, process 74257)
+268:              dalbo:integration | dalbo workers: waiting for 4 workers; held by dalbo:property 7 (cl-rp1's check, process 78806), dalbo:stress 6 (cl-vk7's stress, process 74257)
+309:                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:property 7 (cl-rp1's check, process 78806), dalbo:stress 6 (cl-vk7's stress, process 74257)
+310:              dalbo:integration | dalbo workers: waiting for 4 workers; held by dalbo:property 7 (cl-rp1's check, process 78806), dalbo:stress 6 (cl-vk7's stress, process 74257)
+351:                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by dalbo:integration 7 (cl-rp1's check, process 78808), dalbo:stress 6 (cl-vk7's stress, process 74257)
+352:              dalbo:integration | dalbo workers: waiting for 4 workers; held by dalbo:integration 7 (cl-rp1's check, process 78808), dalbo:stress 6 (cl-vk7's stress, process 74257)
+746:              dalbo:integration | dalbo workers: waiting for 4 workers; held by vitest-preset:unit 6 (cl-ops1's check:all, process 81726), lint:unit 1 (cl-ops1's check:all, process 81756), dalbo:scenarios 5 (cl-rp1's check, process 78804)
+749:                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by vitest-preset:unit 6 (cl-ops1's check:all, process 81726), lint:unit 1 (cl-ops1's check:all, process 81756), dalbo:scenarios 5 (cl-rp1's check, process 78804)
+974:              dalbo:integration | dalbo workers: waiting for 4 workers; held by lint:integration 7 (cl-ops1's check:all, process 81774), dalbo:scenarios 5 (cl-rp1's check, process 78804)
+975:                 dalbo:coverage | dalbo workers: waiting for 4 workers; held by lint:integration 7 (cl-ops1's check:all, process 81774), dalbo:scenarios 5 (cl-rp1's check, process 78804)
+1029:              dalbo:integration | vitest-preset: 4 of 13 workers for dalbo-mono-repo dalbo:integration
+1030:                 dalbo:coverage | vitest-preset: 4 of 13 workers for dalbo-mono-repo dalbo:unit
+1031:              dalbo:integration | 
+1032:              dalbo:integration |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo
+1033:              dalbo:integration | 
+1034:                 dalbo:coverage | 
+1035:                 dalbo:coverage |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo
+1036:                 dalbo:coverage |       Coverage enabled with v8
+1037:                 dalbo:coverage | 
+1038:              dalbo:integration | stdout | tests/integration/storeRefusalsHeld.test.ts
+1039:              dalbo:integration | Started on port 65054
+1040:              dalbo:integration | 
+1041:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/stressApart.test.ts (2 tests) 3110ms
+1042:                 dalbo:coverage |    ✓ a stress case (2)
+1043:                 dalbo:coverage |      ✓ is taken by no config of pnpm check's, which take the other features 3109ms
+1044:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/migrateHeld.test.ts (2 tests) 9759ms
+1045:                 dalbo:coverage |    ✓ facts migrate, between its steps (Design 2) (2)
+1046:                 dalbo:coverage |      ✓ keeps a write made after the copy and before the migrations, in the store alone (V28) 4095ms
+1047:                 dalbo:coverage |      ✓ makes a new fact's table in an author's Evolu, its files grown, seen without opening it (V23) 4635ms
+1049:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/stepsCounted.test.ts (44 tests) 5871ms
+1058:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/bringUp.test.ts (9 tests) 21866ms
+1059:                 dalbo:coverage |    ✓ SQLite brought up (Design 2, its 4; Design 3) (2)
+1060:                 dalbo:coverage |      ✓ from version 1's first four to all five, its facts unchanged 2877ms
+1061:                 dalbo:coverage |      ✓ to a schema with an invented fact: its table made, the facts there kept 2720ms
+1062:                 dalbo:coverage |    ✓ Evolu brought up (Design 2, its 5; cl-rv1's F3) (4)
+1063:                 dalbo:coverage |      ✓ opens each author's database, one fact type listed, its facts kept, none made for another 4387ms
+1064:                 dalbo:coverage |      ✓ names the author whose database couldn't be opened 1025ms
+1065:                 dalbo:coverage |      ✓ passes a lock held past its wait on, no author's database failing (slice-033) 4123ms
+1066:                 dalbo:coverage |    ✓ the seventh migration, slikRelatesTo in place of slikAnswers (slice-012c, Design 1) (1)
+1067:                 dalbo:coverage |      ✓ brings a store at the sixth up, every row in a table it rebuilds kept, a slik's relation taken 3060ms
+1068:                 dalbo:coverage |    ✓ a store in a folder brought up, by its type (the adapter's port) (2)
+1069:                 dalbo:coverage |      ✓ brings SQLite up, no author for it; Evolu with none, none 2189ms
+1073:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/sets/rowsCompared.test.ts (10 tests) 21898ms
+1074:                 dalbo:coverage |    ✓ every row, across the three stores (7)
+1075:                 dalbo:coverage |      ✓ is alike where each keeps the same, a null left out or not 2164ms
+1076:                 dalbo:coverage |      ✓ differs where sqlite keeps a field wrongly 2075ms
+1077:                 dalbo:coverage |      ✓ differs where evolu keeps a field wrongly 2098ms
+1078:                 dalbo:coverage |      ✓ differs where jsonl-fs keeps a field wrongly 1520ms
+1079:                 dalbo:coverage |      ✓ differs where sqlite hasn't one 1833ms
+1080:                 dalbo:coverage |      ✓ differs where evolu hasn't one 1294ms
+1081:                 dalbo:coverage |      ✓ differs where jsonl-fs hasn't one 1927ms
+1082:                 dalbo:coverage |    ✓ a scenario that ends with its stores apart (2)
+1083:                 dalbo:coverage |      ✓ is let by with as many rows in that store alone as it said, and no more or fewer 2445ms
+1084:                 dalbo:coverage |      ✓ is still held to every row in two or more 1821ms
+1085:                 dalbo:coverage |    ✓ a store that isn't looked at (1)
+1086:                 dalbo:coverage |      ✓ is one of SQLite and Evolu, one a migration behind, and one broken by hand; none changed 1832ms
+1088:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/rebuild/secondRun.test.ts (4 tests) 739ms
+1089:                 dalbo:coverage |    ✓ slice-022a, Design 2: evolu's second run on the tree (2)
+1090:                 dalbo:coverage |      ✓ stopped at each writing call, holds a store whole, and the next run finishes it 402ms
+1091:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/migrations.test.ts (17 tests) 6097ms
+1092:                 dalbo:coverage |    ✓ a store's list, read changing nothing in its folder (choice 1; V8) (2)
+1093:                 dalbo:coverage |      ✓ reads a store closed cleanly 318ms
+1094:                 dalbo:coverage |      ✓ reads what's only in the -wal of a store another process holds open 375ms
+1095:                 dalbo:coverage |    ✓ a store's list, from a -wal alone, an empty file, or what isn't one (3)
+1096:                 dalbo:coverage |      ✓ reads a -wal with no -shm beside it from a copy, making neither 569ms
+1097:                 dalbo:coverage |    ✓ a store's list, read beside a busy store (choice 1) (2)
+1098:                 dalbo:coverage |      ✓ leaves this process able to write the file, another holding it open 392ms
+1099:                 dalbo:coverage |      ✓ reads beside a process that writes, checkpoints, closes and opens without pause 1700ms
+1100:                 dalbo:coverage |    ✓ a copy's read (choice 1) (2)
+1101:                 dalbo:coverage |      ✓ is the files moved when one is gone by the time it's copied 447ms
+1102:                 dalbo:coverage |    ✓ a store's file that can't be written, on disk (1)
+1103:                 dalbo:coverage |      ✓ isn't taken for one that's no database when its list is read 1365ms
+1104:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/lock.test.ts (6 tests) 1597ms
+1105:                 dalbo:coverage |    ✓ the lock, between two processes (choice 2) (2)
+1106:                 dalbo:coverage |      ✓ is waited for while another holds it, and had once it lets go 447ms
+1107:                 dalbo:coverage |      ✓ is had after its holder is killed, leaving nothing behind 468ms
+1108:              dalbo:integration |  ✓ |integration| tests/integration/jsonStoreBroken.test.ts (9 tests) 31226ms
+1109:              dalbo:integration |    ✓ a write stopped partway (J3) (1)
+1110:              dalbo:integration |      ✓ a torn last line is dropped and said once, and the next write's line is its own 3546ms
+1111:              dalbo:integration |    ✓ a journal left by a stopped write (J3) (3)
+1112:              dalbo:integration |      ✓ a whole journal is replayed where its facts are missing, each once, and removed 2950ms
+1113:              dalbo:integration |      ✓ a torn journal, stopped mid-line, is removed, nothing of it kept 2543ms
+1114:              dalbo:integration |      ✓ a torn journal, stopped at a line's end, before its count, is removed, nothing of it kept 2661ms
+1115:              dalbo:integration |    ✓ a real write killed (J3) (1)
+1116:              dalbo:integration |      ✓ killed when its journal appears, its facts are all there after, or none 5224ms
+1117:              dalbo:integration |    ✓ commands at once on one store (J7) (1)
+1118:              dalbo:integration |      ✓ each ends with its facts all there, once, or refused STORE_LOCKED with none 3346ms
+1119:              dalbo:integration |    ✓ a bad line before the last (J8) (3)
+1120:              dalbo:integration |      ✓ not JSON: a read and a write refused, the log, line and ways out named, nothing changed 2890ms
+1121:              dalbo:integration |      ✓ JSON not valid for its kind: a read and a write refused, the log, line and ways out named, nothing changed 3134ms
+1122:              dalbo:integration |      ✓ a merge's markers: a read and a write refused, the log, line and ways out named, nothing changed 3106ms
+1123:              dalbo:integration | stdout | tests/integration/jsonStoreHeld.test.ts
+1124:              dalbo:integration | Started on port 65273
+1125:              dalbo:integration | 
+1126:                 dalbo:coverage | stdout | tests/unit/adapters/facts.test.ts > factsOver > opens Evolu as an author, on the relay it serves
+1127:                 dalbo:coverage | Started on port 65292
+1128:                 dalbo:coverage | 
+1129:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/make.test.ts (9 tests) 6936ms
+1130:                 dalbo:coverage |    ✓ a store made whole (choice 3) (2)
+1131:                 dalbo:coverage |      ✓ makes SQLite's file at this dalbo's newest, and closes it, leaving no -wal 1574ms
+1132:                 dalbo:coverage |      ✓ makes the author's Evolu database, its tables made by a list 934ms
+1133:                 dalbo:coverage |    ✓ the lock through the facts (choice 2) (2)
+1134:                 dalbo:coverage |      ✓ is held, giving what its body gave, and is `StoreLocked` while another process keeps it 484ms
+1135:                 dalbo:coverage |    ✓ the wait, given to what else waits for the store (slice-033, Design 1) (1)
+1136:                 dalbo:coverage |      ✓ is the backup's and the bring-up's, SQLite held past it, and nothing is left whole 1644ms
+1137:                 dalbo:coverage |    ✓ a lost SQLite file filled apart (choice 9) (1)
+1138:                 dalbo:coverage |      ✓ deletes one a stopped copy left, makes it current, and puts it in place once done 1546ms
+1139:                 dalbo:coverage | stdout | tests/unit/adapters/facts.test.ts > factsOver, under parityOver (slice-002a2) > opens parity over both, through parityOver, its facts in each (slice-002a2)
+1140:                 dalbo:coverage | WebSocketServer closed
+1141:                 dalbo:coverage | 
+1142:                 dalbo:coverage | stdout | tests/unit/adapters/facts.test.ts > factsOver, under parityOver (slice-002a2) > opens parity over both, through parityOver, its facts in each (slice-002a2)
+1143:                 dalbo:coverage | HTTP server closed
+1144:                 dalbo:coverage | 
+1145:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/evoluRewrite.test.ts (4 tests) 37228ms
+1146:                 dalbo:coverage |    ✓ Evolu's older dalbo's rows rewritten in place (slice-012c, R8) (4)
+1147:                 dalbo:coverage |      ✓ leaves each author's rewritten rows in their own database, the labels in the runner's 12376ms
+1148:                 dalbo:coverage |      ✓ finds nothing to rewrite at a rerun, this dalbo's messages read as its own 6434ms
+1149:                 dalbo:coverage |      ✓ marks deleted each old row a database holds from a sync, every author's written once 12769ms
+1150:                 dalbo:coverage |      ✓ refuses a rewrite whose row's author has no database here, nothing written 5281ms
+1151:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/startIn.test.ts (14 tests) 240ms
+1152:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/devParityStore.test.ts (12 tests) 25850ms
+1153:                 dalbo:coverage |    ✓ DevParityStore on the real stores (1)
+1154:                 dalbo:coverage |      ✓ throws for a fact in SQLite alone, one in an Evolu database alone, and one under another author 4471ms
+1155:                 dalbo:coverage |    ✓ DevParityStore on the real stores: another author's database (2)
+1156:                 dalbo:coverage |      ✓ reads another author's database without writing it, and leaves the working folder 3306ms
+1157:                 dalbo:coverage |      ✓ leaves out an author with a secret and no database, making no file for them 2789ms
+1158:                 dalbo:coverage |    ✓ an author's Evolu database, found by its name (2)
+1159:                 dalbo:coverage |      ✓ is none, for any author, in a folder no author has opened 1264ms
+1160:                 dalbo:coverage |      ✓ is the author's own, not one whose name only begins with theirs 2489ms
+1161:                 dalbo:coverage |    ✓ DevParityStore on the real stores: the write held open (slice-003a1, V10) (3)
+1162:                 dalbo:coverage |      ✓ keeps none in SQLite when Evolu refuses under the hold 2790ms
+1163:                 dalbo:coverage |      ✓ says Evolu holds what SQLite's failed COMMIT didn't keep, outside exclusive, its own COMMIT, and facts copy completes it 3847ms
+1164:                 dalbo:coverage |      ✓ says Evolu holds what SQLite's failed COMMIT didn't keep, through exclusive, as every command writes, and facts copy completes it 4372ms
+1166:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/readOld.test.ts (5 tests) 7872ms
+1167:                 dalbo:coverage |    ✓ a version-1 SQLite store read for its rebuild (3)
+1168:                 dalbo:coverage |      ✓ reads SQLite's rows, each with its id and author, its files as they were 1475ms
+1169:                 dalbo:coverage |      ✓ reads what's in SQLite's -wal too, a writer still holding it open 1573ms
+1170:                 dalbo:coverage |      ✓ reads a table SQLite hasn't got, behind version 1's last migration, as no rows 934ms
+1171:                 dalbo:coverage |    ✓ a version-1 Evolu store read for its rebuild (2)
+1172:                 dalbo:coverage |      ✓ reads Evolu's rows from every author's database, each once, its files as they were 1694ms
+1173:                 dalbo:coverage |      ✓ reads a row both authors' databases hold once, as the first author's by name 1622ms
+1180:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/facts.test.ts (14 tests) 19013ms
+1181:                 dalbo:coverage |    ✓ factsOver (3)
+1182:                 dalbo:coverage |      ✓ opens SQLite as dalbo-db.sqlite in the folder, making the folder 1720ms
+1183:                 dalbo:coverage |      ✓ opens Evolu with a test's wait for its relay, given one (slice-022a, A17) 2316ms
+1184:                 dalbo:coverage |      ✓ opens Evolu as an author, on the relay it serves 3275ms
+1185:                 dalbo:coverage |    ✓ factsOver, under parityOver (slice-002a2) (1)
+1186:                 dalbo:coverage |      ✓ opens parity over both, through parityOver, its facts in each (slice-002a2) 3461ms
+1187:                 dalbo:coverage |    ✓ factsOver, under parityOver: the trio (slice-003a3, Design 5) (1)
+1188:                 dalbo:coverage |      ✓ opens the three on this machine, a fact in each, under the folder's lock 3649ms
+1189:                 dalbo:coverage |    ✓ factsOver, the JSON store (slice-003a3, chosen 9) (3)
+1190:                 dalbo:coverage |      ✓ opens it at the root its judged config names, its lock the store folder's 451ms
+1191:                 dalbo:coverage |    ✓ factsOver, for facts migrate's rebuild (slice-003a2a) (1)
+1192:                 dalbo:coverage |      ✓ reads a version-1 store by its kind, each from its own file in the folder 3021ms
+1193:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/rebuild/firstRun.test.ts (1 test) 162ms
+1195:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/import.test.ts (20 tests) 194ms
+1199:                 dalbo:coverage |  ❯ |unit| tests/unit/facts/rebuild/timings.test.ts (1 test | 1 failed) 17453ms
+1200:                 dalbo:coverage |    ❯ slice-022a, Design 1: measured in process (kept, never asserted on) (1)
+1201:                 dalbo:coverage |      × times the rebuild's steps in memory and on disk, and SQLite in a file and in :memory: 15004ms
+1202:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/migrateRebuild.test.ts (9 tests) 104ms
+1203:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/importing.test.ts (6 tests) 7822ms
+1204:                 dalbo:coverage |    ✓ a store built apart by facts import (slice-003a2d, Designs 3 and 5) (3)
+1205:                 dalbo:coverage |      ✓ is built in its own folder, then its stores moved into place, the folder gone 2694ms
+1206:                 dalbo:coverage |      ✓ moves only what was built 1728ms
+1207:                 dalbo:coverage |      ✓ is dropped, the folder left as it was, and one a stopped import left deleted first 1658ms
+1208:                 dalbo:coverage |    ✓ a JSON store built apart by facts import (slice-012c, item 166; msg 504) (3)
+1209:                 dalbo:coverage |      ✓ is built at a root of its own there, and its store/ moved to the root's once done 761ms
+1210:                 dalbo:coverage |      ✓ is dropped with nothing reaching the root 517ms
+1211:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/written.test.ts (9 tests) 83ms
+1212:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/importRows.test.ts (20 tests) 106ms
+1214:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/migrateReview.test.ts (8 tests) 54ms
+1215:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/migrateStops.test.ts (4 tests) 87ms
+1216:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/anothers.test.ts (20 tests) 89ms
+1217:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/startCli.test.ts (6 tests) 80ms
+1218:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/export.test.ts (5 tests) 44ms
+1219:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/pendingFiles.test.ts (15 tests) 75ms
+1220:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/repoList.test.ts (21 tests) 11ms
+1221:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/boxes.test.ts (28 tests) 380ms
+1222:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node.test.ts (21 tests) 1085ms
+1223:                 dalbo:coverage |    ✓ nodeContext, TEST_DALBO_LOCK_WAIT_MS (slice-033, Design 1) (2)
+1224:                 dalbo:coverage |      ✓ is what the lock is waited for 357ms
+1225:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceSet.test.ts (12 tests) 125ms
+1226:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/receipts.test.ts (7 tests) 191ms
+1227:              dalbo:integration | stdout | tests/integration/jsonStoreHeld.test.ts
+1228:              dalbo:integration | WebSocketServer closed
+1229:              dalbo:integration | 
+1230:              dalbo:integration | stdout | tests/integration/jsonStoreHeld.test.ts
+1231:              dalbo:integration | HTTP server closed
+1232:              dalbo:integration | 
+1233:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/txRefusals.test.ts (15 tests) 165ms
+1234:                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpoint.test.ts (22 tests) 132ms
+1235:              dalbo:integration |  ✓ |integration| tests/integration/jsonStoreHeld.test.ts (7 tests) 31997ms
+1236:              dalbo:integration |    ✓ init makes a JSON store at its root (J1) (2)
+1237:              dalbo:integration |      ✓ the logs' folder at the root, the config naming it, nothing else in the store's folder 989ms
+1238:              dalbo:integration |      ✓ refused with no --root, naming it, nothing made 447ms
+1239:              dalbo:integration |    ✓ the logs on disk (J2) (1)
+1240:              dalbo:integration |      ✓ each line one fact, canonical, valid by its schema file, its id its own, in its slice's log or its day's 2972ms
+1241:              dalbo:integration |    ✓ every command's row in the logs (J6) (1)
+1242:              dalbo:integration |      ✓ a read's and a refused write's commandRan in the log of their own day 2381ms
+1243:              dalbo:integration |    ✓ the trio (J4) (1)
+1244:              dalbo:integration |      ✓ its JSON store lost is said, and filled by facts copy, every fact with its author 12097ms
+1245:              dalbo:integration |    ✓ the pages, on every write (J5) (1)
+1246:              dalbo:integration |      ✓ say the slice's name, state and owner; one that can't be written is said, named stale, then rewritten 4105ms
+1247:              dalbo:integration |    ✓ a store moved aside and filled again (J8, the second way out) (1)
+1248:              dalbo:integration |      ✓ in the trio, store/ moved aside and facts copy gives every fact back 7055ms
+1249:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/json/init.test.ts (21 tests) 119ms
+1250:              dalbo:integration | stdout | tests/integration/bins/bin.test.ts
+1251:              dalbo:integration | Started on port 49195
+1252:              dalbo:integration | 
+1253:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/changed.test.ts (14 tests) 128ms
+1254:              dalbo:integration |  ✓ |integration| tests/integration/commandsRecorded.test.ts (10 tests) 64987ms
+1255:              dalbo:integration |    ✓ R1: every command dalbo has, reads too, kept as it ends (Done when 1; Design 1, 2) (1)
+1256:              dalbo:integration |      ✓ each command help names, run once, has a commandRan, every field filled or none 16706ms
+1257:              dalbo:integration |    ✓ R2: how it ended, and the refusal's code (Design 2) (1)
+1258:              dalbo:integration |      ✓ a read done, a write refused with the code it printed, each signed by who ran it 4797ms
+1259:              dalbo:integration |    ✓ R3: --because and --prompted-by, on every command (Done when 3; Design 4) (1)
+1260:              dalbo:integration |      ✓ kept on a read and on a write, what each prints unchanged 6426ms
+1261:              dalbo:integration |    ✓ R12: --keep-output, the output kept as a file only when asked (Design 2; reconciliation G1) (1)
+1262:              dalbo:integration |      ✓ asked, its location and blob kept, the file what it printed; not asked, neither 5090ms
+1263:              dalbo:integration |    ✓ R4: a command that can't reach the store, kept and written later (Done when 4; 7, 9) (1)
+1264:              dalbo:integration |      ✓ refused in a folder not set up, then written in, oldest first, once the store is set up 5093ms
+1265:              dalbo:integration |    ✓ R8: a store of the pair run alone leaves the pair level (cl-rv1's hole H2) (1)
+1266:              dalbo:integration |      ✓ DALBO_STORE=sqlite slices, then the pair's slices, not refused as differing 4733ms
+1267:              dalbo:integration |    ✓ R8b: a command's row in both stores of the pair, however it was run (Design 16) (1)
+1268:              dalbo:integration |      ✓ run on SQLite alone, its row is in Evolu too once the pair has run 6985ms
+1269:              dalbo:integration |    ✓ R9: a command with no author keeps no row (Design 18) (1)
+1270:              dalbo:integration |      ✓ slices with no author, refused, then with one: one row, signed 4279ms
+1271:              dalbo:integration |    ✓ R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1) (1)
+1272:              dalbo:integration |      ✓ a login in the relay's address refused, and never kept, its kind where it was (slice-012b, Design 10; slice-012a, Design 1) 5662ms
+1273:              dalbo:integration |    ✓ R11: the relay, stopped by a signal, kept as done (Design 23) (1)
+1274:              dalbo:integration |      ✓ dalbo relay served, then stopped: its row, done 4211ms
+1275:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/sqliteRewrite.test.ts (5 tests) 14940ms
+1276:                 dalbo:coverage |    ✓ SQLite's older dalbo's rows rewritten in place (slice-012c, R8) (5)
+1277:                 dalbo:coverage |      ✓ reads every row as it was written, the older kinds too, before its migrations run 2326ms
+1278:                 dalbo:coverage |      ✓ holds the rewrite's rows after, none of the old, the same ids as every store's rewrite 3394ms
+1279:                 dalbo:coverage |      ✓ refuses a row it can't read as its kind, naming it, before anything is changed 2395ms
+1280:                 dalbo:coverage |      ✓ finds nothing to rewrite at a rerun, its store current 3223ms
+1281:                 dalbo:coverage |      ✓ keeps the old rows when a rewritten one is refused: one transaction, all or none 2699ms
+1282:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/tooLong.test.ts (6 tests) 160ms
+1283:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceView.test.ts (14 tests) 33ms
+1284:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/tx.test.ts (11 tests) 110ms
+1285:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/values/values.test.ts (15 tests) 40ms
+1286:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/rx/rx.test.ts (6 tests) 126ms
+1287:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/poll.test.ts (9 tests) 95ms
+1288:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/list.test.ts (7 tests) 113ms
+1289:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/flagsRefused.test.ts (5 tests) 89ms
+1290:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/v1.test.ts (5 tests) 8817ms
+1291:                 dalbo:coverage |    ✓ version 1, kept to read (slice-003a2a, implementation 11) (2)
+1292:                 dalbo:coverage |      ✓ has its three facts' tables as its five migrations made them, every column and CHECK 935ms
+1293:                 dalbo:coverage |    ✓ the guard on a version-1 store's rows (slice-003a2a, Design 5) (2)
+1294:                 dalbo:coverage |      ✓ refuses this dalbo's migrations on a file whose version-1 tables hold a row, changing nothing 1256ms
+1295:                 dalbo:coverage |      ✓ migrates one holding none, dropping version 1's tables; and version 1's own schemas pass 4688ms
+1296:                 dalbo:coverage |    ✓ the evolu store's batch, all or none (slice-003a1, Design 3, V8) (1)
+1297:                 dalbo:coverage |      ✓ refuses a batch with a fact over maxMutationSize before its first upsert, storing none 752ms
+1298:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/owed.test.ts (6 tests) 121ms
+1299:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/pollFault.test.ts (7 tests) 94ms
+1300:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/rx/rxRefusals.test.ts (7 tests) 67ms
+1301:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/factsConfig.test.ts (3 tests) 679ms
+1302:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceStartRerun.test.ts (14 tests) 55ms
+1303:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/txAbout.test.ts (6 tests) 89ms
+1304:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/main.test.ts (8 tests) 94ms
+1305:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/pollLooks.test.ts (7 tests) 61ms
+1306:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/asks/questionsCli.test.ts (6 tests) 51ms
+1307:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/startedFrom.test.ts (7 tests) 75ms
+1308:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/status.test.ts (4 tests) 74ms
+1309:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/check.test.ts (8 tests) 89ms
+1310:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/mainWrites.test.ts (7 tests) 76ms
+1311:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slicePurpose.test.ts (20 tests) 54ms
+1312:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/configCli.test.ts (12 tests) 74ms
+1313:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/nobody.test.ts (7 tests) 57ms
+1314:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/trio.test.ts (26 tests) 39ms
+1315:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/cmd/runBlock.test.ts (8 tests) 74ms
+1316:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/run.test.ts (13 tests) 82ms
+1317:                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/spelled.test.ts (9 tests) 66ms
+1318:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/render.test.ts (7 tests) 65ms
+1319:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/migrate.test.ts (19 tests) 45ms
+1320:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/rebuild/moves.test.ts (2 tests) 38ms
+1321:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/locksUsage.test.ts (8 tests) 49ms
+1322:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/init.test.ts (24 tests) 56ms
+1323:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/measuresKept.test.ts (8 tests) 83ms
+1324:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/setting.test.ts (25 tests) 83ms
+1325:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/locked.test.ts (8 tests) 25ms
+1326:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/factsCopy.test.ts (6 tests) 31ms
+1327:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/scrubBecause.test.ts (1 test) 75ms
+1328:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/pollMarks.test.ts (3 tests) 56ms
+1330:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/sliceStartCli.test.ts (3 tests) 49ms
+1331:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/unguarded.test.ts (16 tests) 341ms
+1332:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/label.test.ts (9 tests) 34ms
+1333:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/jsonRewrite.test.ts (8 tests) 45ms
+1337:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/storeRefusals.test.ts (11 tests) 17ms
+1338:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/sliceStartIn.test.ts (4 tests) 52ms
+1342:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceStartPart.test.ts (6 tests) 26ms
+1343:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceAdd.test.ts (13 tests) 41ms
+1344:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/rebuild.test.ts (6 tests) 2525ms
+1345:                 dalbo:coverage |    ✓ a rebuild's files (3)
+1346:                 dalbo:coverage |      ✓ writes the four files new, reads its steps and zips back, and removes them 491ms
+1347:                 dalbo:coverage |    ✓ a rebuild's moves (2)
+1348:                 dalbo:coverage |      ✓ puts SQLite's old files aside with the config and both zips, then the new one in 439ms
+1350:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/factsCopyTrio.test.ts (16 tests) 56ms
+1351:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/factsCopyFill.test.ts (15 tests) 28ms
+1352:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/signing.test.ts (13 tests) 22ms
+1353:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceStart.test.ts (12 tests) 43ms
+1354:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/mainPurpose.test.ts (1 test) 28ms
+1355:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/flags.test.ts (7 tests) 24ms
+1356:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/slicePlan.test.ts (2 tests) 17ms
+1357:                 dalbo:coverage |  ✓ |unit| tests/unit/commits/gitStatus.test.ts (6 tests) 3ms
+1358:                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/againstCode.test.ts (4 tests) 15ms
+1359:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/sliks.test.ts (19 tests) 14ms
+1360:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/touched.test.ts (23 tests) 9ms
+1361:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/timings.test.ts (9 tests) 17ms
+1362:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/shippedFiles.test.ts (38 tests) 12ms
+1364:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/planFile.test.ts (20 tests) 14ms
+1365:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/factRows.test.ts (2 tests) 9ms
+1366:                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/schema.test.ts (11 tests) 9ms
+1367:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/gitLanded.test.ts (17 tests) 5ms
+1368:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/nodeVersion.test.ts (6 tests) 11ms
+1369:                 dalbo:coverage |  ✓ |unit| tests/unit/commits/gitCheckpoints.test.ts (17 tests) 6ms
+1370:                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpointWords.test.ts (63 tests) 8ms
+1371:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/renderSlices.test.ts (9 tests) 7ms
+1372:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git.test.ts (17 tests) 7ms
+1373:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/sliceLifecycle.test.ts (2 tests) 4ms
+1374:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/responseLine.test.ts (2 tests) 8ms
+1375:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/slices.test.ts (2 tests) 6ms
+1376:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/answered.test.ts (6 tests) 7ms
+1377:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/commands.test.ts (2 tests) 7ms
+1378:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/printed.test.ts (12 tests) 6ms
+1379:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/why.test.ts (5 tests) 31ms
+1380:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/help/help.test.ts (5 tests) 166ms
+1381:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/sliceStartSubslice.test.ts (5 tests) 33ms
+1383:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/rx/rxMarks.test.ts (2 tests) 52ms
+1385:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/values/valuesRefused.test.ts (32 tests) 196ms
+1386:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/viewCli.test.ts (9 tests) 50ms
+1389:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/usage.test.ts (7 tests) 32ms
+1390:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/pollUnseen.test.ts (1 test) 38ms
+1391:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/judged.test.ts (19 tests) 43ms
+1392:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/tries.test.ts (10 tests) 56ms
+1393:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/inbox.test.ts (3 tests) 52ms
+1394:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/self.test.ts (5 tests) 57ms
+1395:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/cmd/blockView.test.ts (2 tests) 40ms
+1396:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/rewrite.test.ts (8 tests) 24ms
+1397:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/json/migrate.test.ts (9 tests) 27ms
+1398:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/pendingOld.test.ts (2 tests) 39ms
+1399:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/repoName.test.ts (5 tests) 43ms
+1400:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/judged.test.ts (32 tests) 8ms
+1401:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/export/manifest.test.ts (13 tests) 11ms
+1402:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/conflictsCli.test.ts (4 tests) 28ms
+1403:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/fileOps.test.ts (8 tests) 1044ms
+1404:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/export/csv.test.ts (9 tests) 4ms
+1405:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/rows.test.ts (12 tests) 13ms
+1406:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/unguarded.test.ts (5 tests) 12ms
+1407:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/committedFiles.test.ts (9 tests) 5ms
+1408:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/closing/closingTrio.test.ts (2 tests) 6ms
+1409:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/closing/closing.test.ts (4 tests) 19ms
+1410:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/unread.test.ts (3 tests) 42ms
+1411:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/repoMeasures.test.ts (11 tests) 25ms
+1412:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/repo.test.ts (11 tests) 8ms
+1413:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/listed.test.ts (5 tests) 6ms
+1414:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/refusals.test.ts (6 tests) 23ms
+1415:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/throughTheStore.test.ts (4 tests) 26ms
+1416:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/released.test.ts (6 tests) 30ms
+1417:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/versionOneIds.test.ts (1 test) 6ms
+1418:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/oldKinds.test.ts (6 tests) 9ms
+1419:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/pendingTaken.test.ts (2 tests) 24ms
+1420:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/json/movedOn.test.ts (5 tests) 23ms
+1421:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/pagesMade.test.ts (2 tests) 19ms
+1422:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/running.test.ts (13 tests) 9ms
+1423:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/refusedKept.test.ts (1 test) 27ms
+1424:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/looks.test.ts (10 tests) 10ms
+1425:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/folderGone.test.ts (4 tests) 19ms
+1426:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/classify.test.ts (18 tests) 10ms
+1427:                 dalbo:coverage | stdout | tests/unit/adapters/node/relayStopped.test.ts > the relay, stopped > ends on a signal that comes the moment it's said to be there
+1428:                 dalbo:coverage | Started on port 49553
+1429:                 dalbo:coverage | 
+1430:                 dalbo:coverage | stdout | tests/unit/adapters/node/relayStopped.test.ts > the relay, stopped > ends on a signal that comes the moment it's said to be there
+1431:                 dalbo:coverage | WebSocketServer closed
+1432:                 dalbo:coverage | 
+1433:                 dalbo:coverage | stdout | tests/unit/adapters/node/relayStopped.test.ts > the relay, stopped > ends on a signal that comes the moment it's said to be there
+1434:                 dalbo:coverage | HTTP server closed
+1435:                 dalbo:coverage | 
+1436:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/relayStopped.test.ts (1 test) 563ms
+1437:                 dalbo:coverage |    ✓ the relay, stopped (1)
+1438:                 dalbo:coverage |      ✓ ends on a signal that comes the moment it's said to be there 504ms
+1439:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/storeAccess.test.ts (14 tests) 15ms
+1440:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/configFiles.test.ts (2 tests) 200ms
+1441:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/backup.test.ts (7 tests) 52176ms
+1442:                 dalbo:coverage |    ✓ a store's backup (choice 8) (2)
+1443:                 dalbo:coverage |      ✓ copies SQLite through SQLite, with its permissions and the config, named for the repo and time 566ms
+1444:                 dalbo:coverage |      ✓ refuses another process's write for the whole of SQLite's copy, which is whole (cl-rv1's F1) 48516ms
+1445:                 dalbo:coverage |    ✓ a store's backup: Evolu's, and its name (choice 8) (3)
+1446:                 dalbo:coverage |      ✓ takes the next free second for two in one, and leaves a stopped one -partial, uncounted 541ms
+1447:                 dalbo:coverage |      ✓ finds a repo's by its id, its name changed, a store at a time; with no id, by its name 605ms
+1448:                 dalbo:coverage |    ✓ a store's backup: its version, from its config (Design 2, V32) (1)
+1449:                 dalbo:coverage |      ✓ reads the store's version from the config copied with it, none where it names no such store 822ms
+1450:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/withheldLooks.test.ts (7 tests) 12ms
+1451:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/noStubs.test.ts (5 tests) 12ms
+1452:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/made.test.ts (13 tests) 7ms
+1453:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/review.test.ts (6 tests) 10ms
+1454:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/configWords.test.ts (29 tests) 17ms
+1455:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/files.test.ts (4 tests) 3ms
+1456:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/asks/asksRead.test.ts (16 tests) 15ms
+1457:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/lockTimes.test.ts (6 tests) 5ms
+1458:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/row.test.ts (13 tests) 8ms
+1459:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/scrub.test.ts (17 tests) 16ms
+1460:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/pages.test.ts (9 tests) 10ms
+1461:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/clankers/clankersMade.test.ts (7 tests) 16ms
+1462:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/store/writeCheck.test.ts (9 tests) 10ms
+1463:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/look.test.ts (5 tests) 632ms
+1464:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/node/checkout.test.ts (4 tests) 579ms
+1465:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/judged.test.ts (22 tests) 8ms
+1466:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/stressCases.test.ts (10 tests) 13ms
+1467:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/reads/looks.test.ts (13 tests) 12ms
+1468:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/configRead.test.ts (40 tests) 13ms
+1469:              dalbo:integration |  ✓ |integration| tests/integration/scrubbed/check.test.ts (7 tests) 33203ms
+1470:              dalbo:integration |    ✓ slice-012a, V8: bin/scrubCheck.ts (Design 4) (1)
+1471:              dalbo:integration |      ✓ rows with secrets: counted by kind and file, each named, none shown; exit 1. Clean: exit 0 4863ms
+1472:              dalbo:integration |    ✓ slice-012a, V8: bin/scrubCheck.ts, empty reads (Design 4) (1)
+1473:              dalbo:integration |      ✓ an empty read, or what it can't read, exits 2; an empty --pending counts 0 5956ms
+1474:              dalbo:integration |    ✓ slice-012a, V8: bin/scrubCheck.ts, --text (Design 4) (1)
+1475:              dalbo:integration |      ✓ --text: each message whole by scrubText, a change named by file and line; clean exits 0 4788ms
+1476:              dalbo:integration |    ✓ bin/scrubCheck.ts, the files a run waits in (slice-033a, case 19) (4)
+1477:              dalbo:integration |      ✓ SCRUB-01: a secret in a .waiting- file alone, the pending file not there: found, and that file named 4237ms
+1478:              dalbo:integration |      ✓ SCRUB-01: a secret in a .draining- file alone, the pending file not there: found, and that file named 4209ms
+1479:              dalbo:integration |      ✓ SCRUB-01: a secret in a .writing- file alone, the pending file not there: found, and that file named 4237ms
+1480:              dalbo:integration |      ✓ SCRUB-01: another store's beside it isn't read, and one named twice is counted once 4323ms
+1481:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/asks/stands.test.ts (48 tests) 10ms
+1482:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/version.test.ts (18 tests) 10ms
+1483:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/scrubWithin.test.ts (2 tests) 13ms
+1484:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/cmd/block.test.ts (6 tests) 8ms
+1485:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/typed.test.ts (5 tests) 11ms
+1486:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/problems.test.ts (22 tests) 10ms
+1487:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/asked.test.ts (18 tests) 4ms
+1488:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/toldApart.test.ts (7 tests) 3ms
+1489:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/views.test.ts (5 tests) 7ms
+1490:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/owed.test.ts (15 tests) 8ms
+1491:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/newSliks.test.ts (8 tests) 7ms
+1492:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/storeChoice.test.ts (6 tests) 8ms
+1493:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/eachTry.test.ts (9 tests) 6ms
+1494:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/migrating/versionOneFacts.test.ts (3 tests) 5ms
+1495:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git/startLooks.test.ts (2 tests) 3ms
+1496:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/structures.test.ts (4 tests) 7ms
+1497:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/sections.test.ts (13 tests) 7ms
+1498:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/ask.test.ts (6 tests) 6ms
+1499:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/reader.test.ts (11 tests) 6ms
+1500:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/starting/startsAgain.test.ts (4 tests) 6ms
+1501:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/stress/rowsKept.test.ts (15 tests) 6ms
+1502:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/usage/lockWords.test.ts (20 tests) 6ms
+1503:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/changed.test.ts (10 tests) 7ms
+1504:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/scan/committed.test.ts (9 tests) 3ms
+1505:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/layout/configSchemaFile.test.ts (1 test) 3ms
+1506:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/shapes.test.ts (17 tests) 6ms
+1507:                 dalbo:coverage |  ✓ |unit| tests/unit/commits/triedMerges.test.ts (14 tests) 5ms
+1508:                 dalbo:coverage |  ✓ |unit| tests/unit/recording/marks.test.ts (6 tests) 6ms
+1509:                 dalbo:coverage |  ✓ |unit| tests/unit/commits/conflicts.test.ts (2 tests) 3ms
+1510:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/environment.test.ts (4 tests) 4ms
+1511:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/receipts.test.ts (8 tests) 5ms
+1512:                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/optionLine.test.ts (3 tests) 3ms
+1513:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git/startSteps.test.ts (12 tests) 5ms
+1514:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/sets/setsFor.test.ts (16 tests) 5ms
+1515:                 dalbo:coverage |  ✓ |unit| tests/unit/docs/featureWords.test.ts (15 tests) 5ms
+1516:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/poll/hook.test.ts (19 tests) 4ms
+1517:                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpointPaths.test.ts (21 tests) 4ms
+1518:                 dalbo:coverage |  ✓ |unit| tests/unit/pages/marks.test.ts (2 tests) 3ms
+1519:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/repoRoot.test.ts (4 tests) 4ms
+1520:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/exit.test.ts (2 tests) 4ms
+1521:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/export/zip.test.ts (16 tests) 4ms
+1522:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/paint.test.ts (8 tests) 4ms
+1523:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/conflictsPrinted.test.ts (2 tests) 4ms
+1524:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/asks/asksPrinted.test.ts (3 tests) 4ms
+1525:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/holes.test.ts (8 tests) 4ms
+1526:                 dalbo:coverage |  ✓ |unit| tests/unit/sliks/queries/since.test.ts (5 tests) 4ms
+1527:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/views/clankers/clankersPrinted.test.ts (2 tests) 4ms
+1528:                 dalbo:coverage |  ✓ |unit| tests/unit/secrets/pendingBeside.test.ts (5 tests) 3ms
+1529:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/ownFolders.test.ts (1 test) 2ms
+1530:                 dalbo:coverage |  ✓ |unit| tests/unit/workspace/shipped/releasedBuild.test.ts (5 tests) 4ms
+1531:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/result.test.ts (2 tests) 4ms
+1532:                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/said.test.ts (2 tests) 3ms
+1533:                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/parsers.test.ts (3 tests) 4ms
+1534:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/gaps.test.ts (4 tests) 3ms
+1535:                 dalbo:coverage |  ✓ |unit| tests/unit/commands/store/rebuildZips.test.ts (4 tests) 3ms
+1536:                 dalbo:coverage |  ✓ |unit| tests/unit/commits/checkpointRefusals.test.ts (2 tests) 3ms
+1537:                 dalbo:coverage |  ✓ |unit| tests/unit/facts/parity/bodyError.test.ts (3 tests) 3ms
+1538:                 dalbo:coverage |  ✓ |unit| tests/unit/adapters/git/runSteps.test.ts (3 tests) 3ms
+1539:                 dalbo:coverage |  ✓ |unit| tests/unit/commits/mergeMessage.test.ts (3 tests) 2ms
+1540:                 dalbo:coverage |  ✓ |unit| tests/unit/catalog/withheld.test.ts (1 test) 2ms
+1541:                 dalbo:coverage |  ✓ |unit| tests/unit/cli/help/helpPage.test.ts (3 tests) 3ms
+1543:                 dalbo:coverage | 
+1544:                 dalbo:coverage | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+1545:                 dalbo:coverage | 
+1546:                 dalbo:coverage |  FAIL  |unit| tests/unit/facts/rebuild/timings.test.ts > slice-022a, Design 1: measured in process (kept, never asserted on) > times the rebuild's steps in memory and on disk, and SQLite in a file and in :memory:
+1547:                 dalbo:coverage | TestTimeoutError: Test timed out in 15000ms.
+1548:                 dalbo:coverage | If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+1549:                 dalbo:coverage |  ❯ tests/unit/facts/rebuild/timings.test.ts:77:3
+1550:                 dalbo:coverage |      75|
+1551:                 dalbo:coverage |      76| describe("slice-022a, Design 1: measured in process (kept, never asser…
+1552:                 dalbo:coverage |      77|   it("times the rebuild's steps in memory and on disk, and SQLite in a…
+1553:                 dalbo:coverage |        |   ^
+1554:                 dalbo:coverage |      78|     // Arrange
+1555:                 dalbo:coverage |      79|     const watch = stopwatch();
+1556:                 dalbo:coverage | 
+1557:                 dalbo:coverage |  Test Files  1 failed | 241 passed (242)
+1558:                 dalbo:coverage |       Tests  1 failed | 2335 passed (2336)
+1559:                 dalbo:coverage |    Start at  16:55:41
+1560:                 dalbo:coverage |    Duration  106.76s (tests 76%, import 15%, transform 5%, setup 3%, worker 1%)
+1561:                 dalbo:coverage | 
+1562:                 dalbo:coverage | 
+1563:                 dalbo:coverage | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+1564:                 dalbo:coverage | 
+1565:                 dalbo:coverage | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/unit-tests.json
+1566:              dalbo:integration | stdout | tests/integration/bins/bin.test.ts
+1567:              dalbo:integration | WebSocketServer closed
+1568:              dalbo:integration | 
+1569:              dalbo:integration | stdout | tests/integration/bins/bin.test.ts
+1570:              dalbo:integration | HTTP server closed
+1571:              dalbo:integration | 
+1577:              dalbo:integration |  ✓ |integration| tests/integration/bins/bin.test.ts (7 tests) 44209ms
+1578:              dalbo:integration |    ✓ bin/dalbo.ts (2)
+1579:              dalbo:integration |      ✓ prints its usage for help and exits 0; exits 2 for a command it doesn't know 4226ms
+1580:              dalbo:integration |      ✓ keeps stderr clean when the shell running the tests sets FORCE_COLOR 400ms
+1581:              dalbo:integration |    ✓ bin/dalbo.ts: validation's commands (1)
+1582:              dalbo:integration |      ✓ runs validation's commands, writing both stores and reading each 9587ms
+1583:              dalbo:integration |    ✓ bin/dalbo.ts: its own timings (1)
+1584:              dalbo:integration |      ✓ prints them on stderr after the output, with DALBO_TIMINGS, the output unchanged 5005ms
+1585:              dalbo:integration |    ✓ bin/dalbo.ts: refusals (1)
+1586:              dalbo:integration |      ✓ refuses what validation expects it to, on stdout, with exit code 2 9369ms
+1587:              dalbo:integration |    ✓ bin/dalbo.ts: stores that differ (slice-002a2, Design 1) (1)
+1588:              dalbo:integration |      ✓ refuses every command once a fact is in SQLite alone, naming it and facts copy 5347ms
+1589:              dalbo:integration |    ✓ bin/dalbo.ts: facts copy (slice-002a2, Design 5) (1)
+1590:              dalbo:integration |      ✓ copies what each store is missing, another author's Evolu fact too, and parity holds 9036ms
+1598:              dalbo:integration | stdout | tests/integration/storeRefusalsHeld.test.ts
+1599:              dalbo:integration | WebSocketServer closed
+1600:              dalbo:integration | 
+1601:              dalbo:integration | stdout | tests/integration/storeRefusalsHeld.test.ts
+1602:              dalbo:integration | HTTP server closed
+1603:              dalbo:integration | 
+1604:              dalbo:integration |  ✓ |integration| tests/integration/storeRefusalsHeld.test.ts (13 tests) 122879ms
+1605:              dalbo:integration |    ✓ a refusal changes nothing but the lock file (V5, V7, V18, V42) (8)
+1606:              dalbo:integration |      ✓ STORE_NOT_SET_UP: a read, a write and facts migrate, each file the same after 11944ms
+1607:              dalbo:integration |      ✓ STORE_OLDER: a read, a write and facts migrate, each file the same after 10969ms
+1608:              dalbo:integration |      ✓ STORE_DIVERGED: a read, a write and facts migrate, each file the same after 11547ms
+1609:              dalbo:integration |      ✓ STORE_MISSING: a read, a write and facts migrate, each file the same after 12008ms
+1610:              dalbo:integration |      ✓ STORE_UNLISTED: a read, a write and facts migrate, each file the same after 12235ms
+1611:              dalbo:integration |      ✓ STORE_UNREADABLE: a read, a write and facts migrate, each file the same after 11468ms
+1612:              dalbo:integration |      ✓ STORE_CONFIG_INVALID: a read, a write and facts migrate, each file the same after 10805ms
+1613:              dalbo:integration |      ✓ a folder with only a relay, the archive's file and one set aside is new (V5) 568ms
+1614:              dalbo:integration |    ✓ init, on real files (V6, V14, V20) (2)
+1615:              dalbo:integration |      ✓ finishes a pair whose init was stopped with only its SQLite made, changing no fact 3299ms
+1616:              dalbo:integration |      ✓ writes no secret in the config, and says none (V14) 3540ms
+1617:              dalbo:integration |    ✓ an id is an id, not its store's type (V20) (3)
+1618:              dalbo:integration |      ✓ unset, opens the pair, whatever its id 10720ms
+1619:              dalbo:integration |      ✓ opens the store DALBO_STORE names by its id 9691ms
+1620:              dalbo:integration |      ✓ refuses a type that's no id here, naming the config's ids 9360ms
+1621:              dalbo:integration | stdout | tests/integration/factsCopyFill.test.ts
+1622:              dalbo:integration | Started on port 49866
+1623:              dalbo:integration | 
+1632:              dalbo:integration |  ✓ |integration| tests/integration/storeReviewHeld.test.ts (7 tests) 33643ms
+1633:              dalbo:integration |    ✓ V28: only what was reviewed is rebuilt (migration.md 3) (2)
+1634:              dalbo:integration |      ✓ a hash that isn't the one reviewed: refused, nothing changed 2384ms
+1635:              dalbo:integration |      ✓ a store written to since the first run: refused, nothing changed, and reviewed again 3279ms
+1636:              dalbo:integration |    ✓ V28: no review yet, and a pair rebuilt from one (migration.md 3) (2)
+1637:              dalbo:integration |      ✓ --reviewed with no first run: refused, nothing changed 1882ms
+1638:              dalbo:integration |      ✓ a first run with DALBO_STORE set takes both; --reviewed with none is refused; a first run with one rebuilt, refused 10603ms
+1639:              dalbo:integration |    ✓ V29: a pair whose two stores hold different rows (1)
+1640:              dalbo:integration |      ✓ refused at the first run, MIGRATE_STORES_DIFFER, nothing changed 3448ms
+1641:              dalbo:integration |    ✓ V5b: a value over its maximum, refused through a command (Design 3) (1)
+1642:              dalbo:integration |      ✓ slice add with a name of 1,000 characters: VALUE_INVALID, both numbers, nothing written (within slice-012a's command most, A4) 4126ms
+1643:              dalbo:integration |    ✓ V12: a store behind version 1's last migration, rebuilt as any version-1 store (cl-vk7's 1) (1)
+1644:              dalbo:integration |      ✓ SQLite at version 1's fourth: reviewed and rebuilt, every row read, the table it lacked as no rows 6260ms
+1645:              dalbo:integration | stdout | tests/integration/judged.test.ts
+1646:              dalbo:integration | Started on port 50099
+1647:              dalbo:integration | 
+1648:              dalbo:integration |  ✓ |integration| tests/integration/storeRebuildHeld.test.ts (5 tests) 45201ms
+1649:              dalbo:integration |    ✓ V12, V14: a version-1 store rebuilt (migration.md 1 to 5) (5)
+1650:              dalbo:integration |      ✓ sqlite: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current 7026ms
+1651:              dalbo:integration |      ✓ evolu: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current 7279ms
+1652:              dalbo:integration |      ✓ parity: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current 13612ms
+1653:              dalbo:integration |      ✓ evolu: each author's secret new, readable by this user alone; the old ones aside 5601ms
+1654:              dalbo:integration |      ✓ parity: each author's secret new, readable by this user alone; the old ones aside 9791ms
+1659:              dalbo:integration | stdout | tests/integration/factsCopyFill.test.ts
+1660:              dalbo:integration | WebSocketServer closed
+1661:              dalbo:integration | 
+1662:              dalbo:integration | stdout | tests/integration/factsCopyFill.test.ts
+1663:              dalbo:integration | HTTP server closed
+1664:              dalbo:integration | 
+1665:              dalbo:integration |  ✓ |integration| tests/integration/factsCopyFill.test.ts (5 tests) 35376ms
+1666:              dalbo:integration |    ✓ facts copy fills a lost store, on real files (choice 9) (2)
+1667:              dalbo:integration |      ✓ fills a lost SQLite file from Evolu, every other command refused until it has 7447ms
+1668:              dalbo:integration |      ✓ leaves one stopped partway still missing, not unlisted, and the next copy starts again 7615ms
+1669:              dalbo:integration |    ✓ facts copy on real files: a file set aside, Evolu lost, one store (choice 9) (3)
+1670:              dalbo:integration |      ✓ fills an unreadable SQLite file once it's set aside by the mv its refusal prints 8370ms
+1671:              dalbo:integration |      ✓ makes a lost Evolu folder again, the author's own facts copied back under new secrets 8215ms
+1672:              dalbo:integration |      ✓ says there's nothing to copy between with one store, the folder unchanged 2739ms
+1681:              dalbo:integration |  ✓ |integration| tests/integration/scrubbed/fields.test.ts (6 tests) 28535ms
+1682:              dalbo:integration |    ✓ slice-012a, V1: every field a command fills, scrubbed (Done when 1) (1)
+1683:              dalbo:integration |      ✓ --relay by place, read and not; --because with every kind; mistyped options; a positional 6617ms
+1684:              dalbo:integration |    ✓ slice-012a, V1: a command over its most refused, never cut (Design 1, A4) (1)
+1685:              dalbo:integration |      ✓ refused before it runs, COMMAND_TOO_LONG, its row as a command not read keeps it 4200ms
+1686:              dalbo:integration |    ✓ slice-012a, V1: a scrub's growth (Design 1, A4, 5) (1)
+1687:              dalbo:integration |      ✓ a line within its most that a scrub takes past it, kept as one not read, never cut 4235ms
+1688:              dalbo:integration |    ✓ slice-012a, V1: --because near its most (Design 1) (1)
+1689:              dalbo:integration |      ✓ a relay address at --because's end, near its 4,000, not kept 4185ms
+1690:              dalbo:integration |    ✓ slice-012a, V1: a safe value kept only as its brand takes it (A5); a glued password (A6) (1)
+1691:              dalbo:integration |      ✓ --owner given an address with a login, not read, withheld; PGPASSWORD= taken, MYTOKEN= kept 4340ms
+1692:              dalbo:integration |    ✓ slice-012a, V1: A5's place, a token, a brand that takes one, a good value (cl-albo1 msg 385) (1)
+1693:              dalbo:integration |      ✓ --owner given a token withheld; slice start's --onto given one, taken by shape (C12); --owner cl-vk7 kept 4485ms
+1695:              dalbo:integration | stdout | tests/integration/import.test.ts
+1696:              dalbo:integration | Started on port 50385
+1697:              dalbo:integration | 
+1700:              dalbo:integration |  ✓ |integration| tests/integration/steps/tags/testsKeptCommand.test.ts (12 tests) 24173ms
+1701:              dalbo:integration |    ✓ pnpm tests:kept, the first time (1)
+1702:              dalbo:integration |      ✓ keeps every test and the landing, says none were kept before, and runs none 1490ms
+1703:              dalbo:integration |    ✓ pnpm tests:kept, at the next landing (2)
+1704:              dalbo:integration |      ✓ names the test gone and the landing that took it, keeps both, and exits 0 2328ms
+1705:              dalbo:integration |      ✓ asks git for the branch's own line since the last record, each merge by what it brought 2200ms
+1706:              dalbo:integration |    ✓ pnpm tests:kept, where a landing has its record, or hasn't (2)
+1707:              dalbo:integration |      ✓ run once more at the same commit, finds nothing gone and leaves the landing's record 2793ms
+1708:              dalbo:integration |      ✓ names a landing that went by with no record of its own 2196ms
+1709:              dalbo:integration |    ✓ pnpm tests:kept, with its records in the repo (1)
+1710:              dalbo:integration |      ✓ doesn't take its own for a file that isn't committed 1276ms
+1711:              dalbo:integration |    ✓ pnpm tests:kept, where it can't look (6)
+1712:              dalbo:integration |      ✓ exits 2 where a test file doesn't load, saying so, and writes nothing 2032ms
+1713:              dalbo:integration |      ✓ exits 2 where git doesn't answer, saying so, and writes nothing 1545ms
+1714:              dalbo:integration |      ✓ exits 2 where a file isn't committed, saying so, and writes nothing 1591ms
+1715:              dalbo:integration |      ✓ exits 2 where its last record can't be read, saying so, and writes nothing 1556ms
+1716:              dalbo:integration |      ✓ exits 2 where no folder is named, and says to name one 487ms
+1717:              dalbo:integration |      ✓ exits 2 where no package has a Vitest config, and doesn't keep that there are none 575ms
+1718:              dalbo:integration | stdout | tests/integration/bins/built.test.ts
+1719:              dalbo:integration | Started on port 50474
+1720:              dalbo:integration | 
+1721:              dalbo:integration | stdout | tests/integration/judged.test.ts
+1722:              dalbo:integration | WebSocketServer closed
+1723:              dalbo:integration | 
+1724:              dalbo:integration | stdout | tests/integration/judged.test.ts
+1725:              dalbo:integration | HTTP server closed
+1726:              dalbo:integration | 
+1727:              dalbo:integration |  ✓ |integration| tests/integration/judged.test.ts (8 tests) 44694ms
+1728:              dalbo:integration |    ✓ one of the pair not stopped by the other's trouble (V44; Done when 9) (7)
+1729:              dalbo:integration |      ✓ SQLite alone lists and writes beside an Evolu older, and the pair is refused 5193ms
+1730:              dalbo:integration |      ✓ SQLite alone lists and writes beside an Evolu diverged, and the pair is refused 5006ms
+1731:              dalbo:integration |      ✓ SQLite alone lists and writes beside an Evolu missing, and the pair is refused 5036ms
+1732:              dalbo:integration |      ✓ Evolu alone lists and writes beside a SQLite older, and the pair is refused 6251ms
+1733:              dalbo:integration |      ✓ Evolu alone lists and writes beside a SQLite diverged, and the pair is refused 5813ms
+1734:              dalbo:integration |      ✓ Evolu alone lists and writes beside a SQLite missing, and the pair is refused 5668ms
+1735:              dalbo:integration |      ✓ Evolu alone lists and writes beside a SQLite unreadable, and the pair is refused 5964ms
+1736:              dalbo:integration |    ✓ an open during another's init (Design 1: an open that changes nothing doesn't take the lock) (1)
+1737:              dalbo:integration |      ✓ isn't kept waiting: refused as not set up before the config, and opened after it 5102ms
+1738:              dalbo:integration | stdout | tests/integration/import.test.ts
+1739:              dalbo:integration | WebSocketServer closed
+1740:              dalbo:integration | 
+1741:              dalbo:integration | stdout | tests/integration/import.test.ts
+1742:              dalbo:integration | HTTP server closed
+1743:              dalbo:integration | 
+1744:              dalbo:integration |  ✓ |integration| tests/integration/import.test.ts (2 tests) 18687ms
+1745:              dalbo:integration |    ✓ facts import, on real stores (slice-003a2d, done-when 2, 3 and 5) (1)
+1746:              dalbo:integration |      ✓ builds each store from the pair's zip, each author's rows theirs, and it exports as the zip 16071ms
+1747:              dalbo:integration |    ✓ facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-003a2d) (1)
+1748:              dalbo:integration |      ✓ writes every kind into real Evolu, each author's as theirs, and it exports as the zip 2108ms
+1749:              dalbo:integration |  ✓ |integration| tests/integration/releaseHeld.test.ts (4 tests) 7442ms
+1750:              dalbo:integration |    ✓ V30: init writes the repo's name (names.md, repoNamed) (3)
+1751:              dalbo:integration |      ✓ sqlite: once for a new store, not again for the same name, again for another 1603ms
+1752:              dalbo:integration |      ✓ parity: once for a new store, not again for the same name, again for another 1957ms
+1753:              dalbo:integration |      ✓ a store brought up from version 1 has none, and init writes it 3368ms
+1754:              dalbo:integration |    ✓ V31: a zip from before this release (migration.md, the way back) (1)
+1755:              dalbo:integration |      ✓ given to facts import: refused, IMPORT_OLDER, no store made 396ms
+1756:              dalbo:integration | stdout | tests/integration/exports/export.test.ts
+1757:              dalbo:integration | Started on port 50768
+1758:              dalbo:integration | 
+1763:              dalbo:integration | stdout | tests/integration/bins/built.test.ts
+1764:              dalbo:integration | WebSocketServer closed
+1765:              dalbo:integration | 
+1766:              dalbo:integration | stdout | tests/integration/bins/built.test.ts
+1767:              dalbo:integration | HTTP server closed
+1768:              dalbo:integration | 
+1771:              dalbo:integration |  ✓ |integration| tests/integration/bins/built.test.ts (11 tests) 15240ms
+1772:              dalbo:integration |    ✓ a build (3)
+1773:              dalbo:integration |      ✓ holds the same, built again in another folder, and says so 1108ms
+1774:              dalbo:integration |      ✓ isn't of what landed with the lockfile changed, though dalbo's own folders aren't 647ms
+1775:              dalbo:integration |      ✓ is never made in a folder that holds something, which is left as it was 376ms
+1776:              dalbo:integration |    ✓ a build, installed outside the repo (5)
+1777:              dalbo:integration |      ✓ sets up a store, writes and reads it, and changes nothing of its own: sqlite 1166ms
+1778:              dalbo:integration |      ✓ sets up a store, writes and reads it, and changes nothing of its own: evolu 1384ms
+1779:              dalbo:integration |      ✓ sets up a store, writes and reads it, and changes nothing of its own: jsonl-fs 1435ms
+1780:              dalbo:integration |      ✓ sets up a store, writes and reads it, and changes nothing of its own: parity 1381ms
+1781:              dalbo:integration |      ✓ sets up a store, writes and reads it, and changes nothing of its own: trio 1861ms
+1782:              dalbo:integration |    ✓ a build says which it is, installed outside the repo (2)
+1783:              dalbo:integration |      ✓ says which it is, and keeps its commit with what it runs 1017ms
+1784:              dalbo:integration |      ✓ knows it's a build with its build.json gone, and that it can't say which 724ms
+1785:              dalbo:integration |    ✓ a build's poll hook (1)
+1786:              dalbo:integration |      ✓ starts the dalbo beside it from its poll hook 654ms
+1787:              dalbo:integration |  ❯ |integration| tests/integration/bins/compileCache.test.ts (10 tests | 1 failed) 198895ms
+1788:              dalbo:integration |    ❯ dalbo with Node's compile cache (2)
+1789:              dalbo:integration |      ✓ prints the same from an empty cache, and from a full one 54180ms
+1790:              dalbo:integration |      × prints the same with every file of it damaged 60002ms
+1791:              dalbo:integration |    ✓ a compile cache that can't be used (1)
+1792:              dalbo:integration |      ✓ goes on without one it can't write, or can't make 21143ms
+1793:              dalbo:integration |    ✓ a compile cache that eight fill at once (1)
+1794:              dalbo:integration |      ✓ prints the same from eight at once, the cache empty 52317ms
+1795:              dalbo:integration |    ✓ what's run with a compile cache (1)
+1796:              dalbo:integration |      ✓ runs a file as edited, its length and its time the same 1733ms
+1797:              dalbo:integration |    ✓ what's said of a compile cache, and where it is (2)
+1798:              dalbo:integration |      ✓ is said with the timings, on or off 1435ms
+1799:              dalbo:integration |      ✓ is kept in the package's own node_modules 1665ms
+1800:              dalbo:integration |    ✓ dalbo's other bins, with a compile cache (3)
+1801:              dalbo:integration |      ✓ commitMsg.ts keeps one in the same place, and says the same with it 465ms
+1802:              dalbo:integration |      ✓ scrubCheck.ts keeps one in the same place, and says the same with it 2003ms
+1803:              dalbo:integration |      ✓ pollHook.ts keeps one in the same place, and says the same with it 1655ms
+1805:              dalbo:integration |  ✓ |integration| tests/integration/exports/measureWords.test.ts (7 tests) 8594ms
+1806:              dalbo:integration |    ✓ the words dalbo and percent (slice-033a, case 10) (4)
+1807:              dalbo:integration |      ✓ sqlite keeps a row by dalbo and one of 250 percent, and gives them back 863ms
+1808:              dalbo:integration |      ✓ evolu keeps a row by dalbo and one of 250 percent, and gives them back 1561ms
+1809:              dalbo:integration |      ✓ jsonl-fs keeps a row by dalbo and one of 250 percent, and gives them back 1112ms
+1810:              dalbo:integration |      ✓ SQLite refuses each before facts migrate, and takes each after it 1310ms
+1811:              dalbo:integration |    ✓ an export from before the migration (slice-033a, case 21) (3)
+1812:              dalbo:integration |      ✓ sqlite: imported, every row there by its id, none rewritten 980ms
+1813:              dalbo:integration |      ✓ evolu: imported, every row there by its id, none rewritten 1467ms
+1814:              dalbo:integration |      ✓ jsonl-fs: imported, every row there by its id, none rewritten 1268ms
+1816:              dalbo:integration |  ✓ |integration| tests/integration/scrubbed/drain.test.ts (2 tests) 4737ms
+1817:              dalbo:integration |    ✓ slice-012a, V10: the drain (Design 4) (2)
+1818:              dalbo:integration |      ✓ a row in no store yet, a secret put back into it, is scrubbed as it's drained 1678ms
+1819:              dalbo:integration |      ✓ a row in one store of the pair, missing the other, drained into it as it is, the same id 3054ms
+1820:              dalbo:integration |  ✓ |integration| tests/integration/scrubbed/block.test.ts (2 tests) 5219ms
+1821:              dalbo:integration |    ✓ slice-012a, V3: a block's lines, each judged as its own (Design 1) (1)
+1822:              dalbo:integration |      ✓ nothing of a secret in cmd's row, the run's targetsTyped or a line's own row 2509ms
+1823:              dalbo:integration |    ✓ slice-012a, V7: only the command's record is scrubbed (Design 2) (1)
+1824:              dalbo:integration |      ✓ a note with a secret's shape kept as written in sliceStateSet, the commandRan of the same command scrubbed 2706ms
+1829:              dalbo:integration | stdout | tests/integration/exports/export.test.ts
+1830:              dalbo:integration | WebSocketServer closed
+1831:              dalbo:integration | 
+1832:              dalbo:integration | stdout | tests/integration/exports/export.test.ts
+1833:              dalbo:integration | HTTP server closed
+1834:              dalbo:integration | 
+1835:              dalbo:integration |  ✓ |integration| tests/integration/exports/export.test.ts (3 tests) 13294ms
+1836:              dalbo:integration |    ✓ facts export, on real stores (slice-003a2d, done-when 1) (1)
+1837:              dalbo:integration |      ✓ gives the same zip, byte for byte, from SQLite, Evolu and the pair, two authors' rows in it 4166ms
+1838:              dalbo:integration |    ✓ facts export, the JSON store among them (slice-003a3, cl-rv1's verification) (1)
+1839:              dalbo:integration |      ✓ gives the same zip, byte for byte, from each of the trio's three and the trio 4807ms
+1840:              dalbo:integration |    ✓ facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's finding 1) (1)
+1841:              dalbo:integration |      ✓ gives every author's rows from Evolu alone, though no author has synced (cl-rv1's finding 1) 4232ms
+1842:              dalbo:integration |  ✓ |integration| tests/integration/pairs/checkpoints.test.ts (20 tests) 9365ms
+1843:              dalbo:integration |    ✓ G-SAME, git's adapter, over the stand-in: the looks (2)
+1844:              dalbo:integration |      ✓ state: the branch, or none; a merge; what's staged, in byte order 712ms
+1845:              dalbo:integration |      ✓ changed: a new, a changed and a removed file, and a folder with one in it; not the rest 833ms
+1846:              dalbo:integration |    ✓ G-SAME, git's adapter, over the stand-in: a staging, then its commit (1)
+1847:              dalbo:integration |      ✓ stage: what's changed under the paths, a removal too, each once; then the commit has just that 1219ms
+1848:              dalbo:integration |    ✓ G-SAME, git's adapter, over the stand-in: what a staging leaves out (3)
+1849:              dalbo:integration |      ✓ stage: what `may` refuses is left out, inside a folder and by its own name 570ms
+1850:              dalbo:integration |      ✓ stage: nothing changed under the paths, with another file changed: nothing, and none staged 1024ms
+1851:              dalbo:integration |      ✓ stage: a name's never a pattern, and one with a line break goes by its folder 677ms
+1852:              dalbo:integration |    ✓ G-SAME, git's adapter, over the stand-in: a commit (2)
+1853:              dalbo:integration |      ✓ commit: another file staged since, before the commit's own look: changed, all still staged 562ms
+1854:              dalbo:integration |      ✓ commit: a file changed in the folder since it was staged: committed as it was staged 925ms
+1855:              dalbo:integration |    ✓ G-SAME, git's adapter, over the stand-in: refused, and busy (2)
+1856:              dalbo:integration |      ✓ commit: a hook's refusal, its words given, all still staged; then unstage, the files as they are 1498ms
+1857:              dalbo:integration |      ✓ busy: at the staging, at the commit and at the unstaging, and nothing's lost by it 1319ms
+1858:              dalbo:integration |  ✓ |integration| tests/integration/steps/tags/filters.test.ts (7 tests) 6272ms
+1859:              dalbo:integration |    ✓ a filter (5)
+1860:              dalbo:integration |      ✓ runs what it names and no more: slice:012d 1579ms
+1861:              dalbo:integration |      ✓ runs what it names and no more: test-id:TX-02* 903ms
+1862:              dalbo:integration |      ✓ runs what it names and no more: slice:012d && !test-id:TX-02 912ms
+1863:              dalbo:integration |      ✓ lists what's skipped, but for a shared test's, which a run can't tell apart: blocked-by:* 599ms
+1864:              dalbo:integration |      ✓ lists what's skipped, but for a shared test's, which a run can't tell apart: test-phase:daily+ || test-phase:by-hand || blocked-by:* 609ms
+1865:              dalbo:integration |    ✓ a run (2)
+1866:              dalbo:integration |      ✓ leaves out what's daily, by hand, stress or blocked, in a check, a shared test's too 800ms
+1867:              dalbo:integration |      ✓ leaves out what's by hand or blocked, in a daily 862ms
+1868:              dalbo:integration |  ✓ |integration| tests/integration/steps/tags/features.test.ts (5 tests) 4513ms
+1869:              dalbo:integration |    ✓ a feature's scenarios (3)
+1870:              dalbo:integration |      ✓ each have the tags of all they're under, an Outline's rows their own Examples' 1074ms
+1871:              dalbo:integration |      ✓ is run alone by its file and line: Scenario: plain 960ms
+1872:              dalbo:integration |      ✓ is run alone by its file and line: Scenario: last 871ms
+1873:              dalbo:integration |    ✓ a feature's scenarios, by a Rule's line or an Outline's (2)
+1874:              dalbo:integration |      ✓ are all a Rule's by the Rule's own line, and never by another's 790ms
+1875:              dalbo:integration |      ✓ is run by its line though a tag would skip it, an Outline's rows all together 813ms
+1876:              dalbo:integration |  ✓ |integration| tests/integration/storeNothingLost.test.ts (3 tests) 9187ms
+1877:              dalbo:integration |    ✓ V13: nothing lost (migration.md 5) (3)
+1878:              dalbo:integration |      ✓ sqlite: each store rebuilt exports as new.zip, row for row, and holds every old row's id 1974ms
+1879:              dalbo:integration |      ✓ evolu: each store rebuilt exports as new.zip, row for row, and holds every old row's id 3104ms
+1880:              dalbo:integration |      ✓ parity: each store rebuilt exports as new.zip, row for row, and holds every old row's id 4086ms
+1881:              dalbo:integration | stdout | tests/integration/jsonStoreAdded.test.ts
+1882:              dalbo:integration | Started on port 51204
+1883:              dalbo:integration | 
+1884:              dalbo:integration |  ✓ |integration| tests/integration/commandsReadLate.test.ts (1 test) 4765ms
+1885:              dalbo:integration |    ✓ R13: a read's row reaches the store at its author's next write (Design 24, amended 2026-12-14) (1)
+1886:              dalbo:integration |      ✓ not before, not by another's write, then once 4759ms
+1887:              dalbo:integration |  ✓ |integration| tests/integration/steps/tags/testsListed.test.ts (2 tests) 3566ms
+1888:              dalbo:integration |    ✓ pnpm tests:list (2)
+1889:              dalbo:integration |      ✓ says each test a real run has, a row of an Outline or an each its own, and runs none 2357ms
+1890:              dalbo:integration |      ✓ lists nothing and fails where a file doesn't load, naming it 1131ms
+1891:              dalbo:integration |  ✓ |integration| tests/integration/bins/suiteKilled.test.ts (2 tests) 4432ms
+1892:              dalbo:integration |    ✓ 52: a suite killed (2)
+1893:              dalbo:integration |      ✓ while its test has a real dalbo running leaves nothing of it a minute after 2530ms
+1894:              dalbo:integration |      ✓ while its test has a real relay running leaves nothing of it a minute after 1900ms
+1895:              dalbo:integration | stdout | tests/integration/jsonStoreAdded.test.ts
+1896:              dalbo:integration | WebSocketServer closed
+1897:              dalbo:integration | 
+1898:              dalbo:integration | stdout | tests/integration/jsonStoreAdded.test.ts
+1899:              dalbo:integration | HTTP server closed
+1900:              dalbo:integration | 
+1901:              dalbo:integration |  ✓ |integration| tests/integration/jsonStoreAdded.test.ts (1 test) 4682ms
+1902:              dalbo:integration |    ✓ a JSON store added by hand, on real files (1)
+1903:              dalbo:integration |      ✓ is missing until facts copy fills it, each fact as its author's, then takes every write 4626ms
+1904:              dalbo:integration | stdout | tests/integration/steps/failed/failedSteps.test.ts
+1905:              dalbo:integration | Started on port 51347
+1906:              dalbo:integration | 
+1907:              dalbo:integration |  ✓ |integration| tests/integration/pairs/lockTold.test.ts (30 tests) 5559ms
+1908:              dalbo:integration |    ✓ T-TOLD: each that waits for a lock tells it (slice-033a) (30)
+1909:              dalbo:integration |      ✓ holdLock, held off past its wait 624ms
+1910:              dalbo:integration |      ✓ holdingLock, held off past its wait 661ms
+1911:              dalbo:integration |      ✓ a hold passed in, told once, held off past its wait 638ms
+1912:              dalbo:integration |      ✓ openSqliteStore, held off past its wait 308ms
+1913:              dalbo:integration |      ✓ a write, held off past its wait 335ms
+1914:              dalbo:integration |      ✓ a held write, held off past its wait 363ms
+1915:              dalbo:integration |      ✓ exclusive, two writes in it, held off past its wait 334ms
+1916:              dalbo:integration |      ✓ holdingSqlite, held off past its wait 328ms
+1917:              dalbo:integration |      ✓ readMigrations, held off past its wait 345ms
+1918:              dalbo:integration |      ✓ sqliteRowsIn, held off past its wait 314ms
+1919:              dalbo:integration |  ✓ |integration| tests/integration/jsonPages.test.ts (1 test) 2592ms
+1920:              dalbo:integration |    ✓ the JSON store's pages, the real binary (slice-003a3, Design 7) (1)
+1921:              dalbo:integration |      ✓ writes a slice's page and slices.md at each write; a page folder made read-only is said, the facts kept, and caught up after 2588ms
+1922:              dalbo:integration |  ✓ |integration| tests/integration/initJson.test.ts (2 tests) 2461ms
+1923:              dalbo:integration |    ✓ dalbo init --store jsonl-fs, the real binary (slice-003a3, Design 6) (2)
+1924:              dalbo:integration |      ✓ makes it at the root, takes writes, and is set up again from its files alone, as a clone is 1987ms
+1925:              dalbo:integration |      ✓ is refused, ROOT_REQUIRED, with no --root and no terminal, and writes nothing 468ms
+1926:              dalbo:integration |  ✓ |integration| tests/integration/bins/init.test.ts (2 tests) 1530ms
+1927:              dalbo:integration |    ✓ dalbo init, the real binary (slice-003a2c, Design 1) (2)
+1928:              dalbo:integration |      ✓ two at once: one store left, made whole, the other init saying its config (V9) 1006ms
+1929:              dalbo:integration |      ✓ is refused, naming --store, with no terminal to ask in, and writes nothing (S17) 521ms
+1930:              dalbo:integration | stdout | tests/integration/steps/failed/failedSteps.test.ts
+1931:              dalbo:integration | WebSocketServer closed
+1932:              dalbo:integration | 
+1933:              dalbo:integration | stdout | tests/integration/steps/failed/failedSteps.test.ts
+1934:              dalbo:integration | HTTP server closed
+1935:              dalbo:integration | 
+1936:              dalbo:integration |  ✓ |integration| tests/integration/steps/failed/failedSteps.test.ts (4 tests) 2537ms
+1937:              dalbo:integration |    ✓ a setup step's: the command, its exit, and all it printed 449ms
+1938:              dalbo:integration |    ✓ a Then's: the command run before it, though steps came between, its secrets hidden 459ms
+1939:              dalbo:integration |    ✓ a scenario's that has run nothing: no command, never the scenario before's 491ms
+1940:              dalbo:integration |    ✓ a Then's after another that ran dalbo itself: the scenario's own command first, then that one's 899ms
+1941:              dalbo:integration |  ✓ |integration| tests/integration/steps/tags/quickTestsKept.test.ts (1 test) 611ms
+1942:              dalbo:integration |    ✓ are tests, what's shared, dalbo's features, and a package's own 605ms
+1943:              dalbo:integration |  ✓ |integration| tests/integration/pairs/workspaceConfig.test.ts (10 tests) 80ms
+1944:              dalbo:integration |  ✓ |integration| tests/integration/bins/deadCode.test.ts (2 tests) 786ms
+1945:              dalbo:integration |    ✓ pnpm dead-code (2)
+1946:              dalbo:integration |      ✓ finds one of each, and says which only a test uses 495ms
+1947:              dalbo:integration |  ✓ |integration| tests/integration/pairs/storeParity.test.ts (22 tests) 26ms
+1948:              dalbo:integration |  ✓ |integration| tests/integration/steps/tags/testsKept.test.ts (6 tests) 13ms
+1949:              dalbo:integration |  ✓ |integration| tests/integration/pairs/codeFilesAt.test.ts (9 tests) 78ms
+1950:              dalbo:integration |  ✓ |integration| tests/integration/pairs/boxesFirst.test.ts (10 tests) 988ms
+1951:              dalbo:integration | 
+1952:              dalbo:integration | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+1953:              dalbo:integration | 
+1954:              dalbo:integration |  FAIL  |integration| tests/integration/bins/compileCache.test.ts > dalbo with Node's compile cache > prints the same with every file of it damaged
+1955:              dalbo:integration | TestTimeoutError: Test timed out in 60000ms.
+1956:              dalbo:integration | If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+1957:              dalbo:integration |  ❯ tests/integration/bins/compileCache.test.ts:113:5
+1958:              dalbo:integration |     111|     );
+1959:              dalbo:integration |     112|
+1960:              dalbo:integration |     113|     it(
+1961:              dalbo:integration |        |     ^
+1962:              dalbo:integration |     114|       "prints the same with every file of it damaged",
+1963:              dalbo:integration |     115|       { tags: ["test-id:I-CACHE-2"] },
+1964:              dalbo:integration | 
+1965:              dalbo:integration | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+1966:              dalbo:integration | 
+1967:              dalbo:integration |  ✓ |integration| tests/integration/pairs/otherAuthors.test.ts (3 tests) 7ms
+1968:              dalbo:integration | 
+1969:              dalbo:integration |  Test Files  1 failed | 40 passed (41)
+1970:              dalbo:integration |       Tests  1 failed | 279 passed (280)
+1971:              dalbo:integration |    Start at  16:55:41
+1972:              dalbo:integration |    Duration  223.55s (tests 98%, import 1%)
+1973:              dalbo:integration | 
+1974:              dalbo:integration | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/integration-tests.json

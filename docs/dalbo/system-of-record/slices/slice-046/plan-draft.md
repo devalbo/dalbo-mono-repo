@@ -21,6 +21,8 @@ To see how work stands, devalbo types a view again and again, or asks a clanker,
 
 - devalbo, 2026-12-26, to cl-rp1 (cl-rp1/632 to 636): "it would be good to have menu/view navigation for the questions/asks"; "i guess, in theory, each view could have its own menu/subnavigation and it would be good to be consistent across views in terms of controls and UI/text formatting and colors"; "can we make a "table interface" so we can experiment with different "interface themes" by swapping out color codes and expressions?"; "same for layouts... i don't want to re-invent react, but i'm cool with leveraging react concepts"; "repo should have default theme, but we'll need to carve out ability for individual preferences to override".
 
+- devalbo, 2026-12-27, asked whether slice-046a moves up, to be designed right after slice-002e1, without waiting for the shared table and its themes: "yes". It takes on their look later.
+
 ## Goal
 
 One terminal, left open, shows what's outstanding for devalbo; another, how the work stands and whom to poll. Neither is more than a few seconds old.

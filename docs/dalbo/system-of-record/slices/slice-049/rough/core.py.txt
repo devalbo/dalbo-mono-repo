@@ -1,0 +1,42 @@
+import re, runpy, sys, io, contextlib, collections
+with contextlib.redirect_stdout(io.StringIO()): g = runpy.run_path(sys.argv[1])
+files, E, M, out = g["files"], g["E"], g["M"], g["out"]
+big = max(out, key=len); print("the loop, by folder:", collections.Counter("/".join(f.split("/")[:-1]) for f in big).most_common()); print(" messages in it:", sorted(set(big) & M))
+core = {f for f in M if not f.endswith("Cli.ts") and not f.startswith("catalog/")}
+print("core", len(core), sum(files[f].count("\n") for f in core), "lines; command-line side", sorted(M - core))
+u = collections.defaultdict(list)
+for f in sorted(core):
+    for x in E[f]:
+        if x not in core: u[x].append(f)
+imp = re.compile(r'import\s+(type\s+)?\{([^}]*)\}\s+from\s+"([^"]+)"', re.S)
+for x, fs in sorted(u.items(), key=lambda t: -len(t[1])):
+    names = collections.Counter()
+    for f in fs:
+        for ty, ns, s in imp.findall(files[f]):
+            if g["to"](f, s) == x:
+                for n in ns.split(","):
+                    n = n.strip()
+                    if n: names[("type " if ty or n.startswith("type ") else "") + n.removeprefix("type ")] += 1
+    print(f"  {len(fs)} {x}: {dict(names)}", "IN LOOP" if x in big else "")
+print("optique in core:", sorted(f for f in core if "@optique" in files[f]))
+# type-only imports left out: is the loop one of running code?
+E2 = collections.defaultdict(set)
+for f, t in files.items():
+    for ty, ns, s in imp.findall(t):
+        x = g["to"](f, s)
+        if x and not ty and any(n.strip() and not n.strip().startswith("type ") for n in ns.split(",")): E2[f].add(x)
+idx, low, st, on, res, n = {}, {}, [], set(), [], [0]
+def go(v):
+    idx[v] = low[v] = n[0]; n[0] += 1; st.append(v); on.add(v)
+    for w in E2[v]:
+        if w not in idx: go(w); low[v] = min(low[v], low[w])
+        elif w in on: low[v] = min(low[v], idx[w])
+    if low[v] == idx[v]:
+        c = []
+        while True:
+            w = st.pop(); on.discard(w); c.append(w)
+            if w == v: break
+        if len(c) > 1: res.append(sorted(c))
+for f in files:
+    if f not in idx: go(f)
+print("loops of running code, types left out:", res)

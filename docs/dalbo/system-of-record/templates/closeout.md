@@ -2,7 +2,7 @@
 
 Written after the land, by the plan reviewer, who coordinates the closeout and the retro (devalbo, 2026-12-20: "let's
 have plan reviewer coordinate closeouts and retros going forward"), in `slices/<slice>/closeout.md` on `records` ([merging](../../../guide/processes/merging.md),
-"The closeout is written after the land"). Every heading stays, as written here, so the dailies' part 13 reads the riders
+"The closeout is written after the land"). Every heading stays, as written here, so the dailies' part 13 reads the leftovers
 by tool (`check-findings.py`; cl-ops1 msg 160, finding 11).
 
 ## The definition of done
@@ -38,12 +38,9 @@ Each doc the slice changed, on `main` and on `records`; the catalog's rows.
 
 Short, pointing to the plan's own section for the whole.
 
-## What rode
+## Leftovers
 
-One line a rider, each ending with where it went. A nit is fixed in the review's rework, its next touch, and rides
-only where devalbo let it, for a cost they judged (devalbo, 2026-12-16: "if you find a nit, it should be handled in rework
-unless there's an identifiable cost... and i don't trust a clanker's evaluation of the cost, so objections should be
-brought to me"; P29); so a rider names devalbo's word:
+"None", as a rule: no leftovers by default (devalbo, 2026-12-28). Else one line each, with devalbo's words that let it, and where it went:
 
 1. **<the finding, in a few words>** (<reviewer>'s <n>): <what it is>. → item <N> / slice-<NNN> / done at `<commit>` / no
    item: <why>

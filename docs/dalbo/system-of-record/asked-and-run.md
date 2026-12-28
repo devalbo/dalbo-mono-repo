@@ -1664,3 +1664,913 @@ that had to be put right. An entry with no outcome is still open.
 - **The command,** shown to devalbo first, as run: block `add-047-kinds-albo1`, one `slice add --parent slice-047 --name … --author cl-albo1 --asked-by devalbo --because …`, with no owner, since it isn't approved. It's whole in `dalbo usage`.
 - **Outcome:** slice-047g, `gYszLdCk`, in all three stores, 20:50 UTC.
 - **Would be:** `slice add` as it is.
+
+## 69. 2026-12-26 (UTC), devalbo: commit the day's work on `records`
+
+- **Asked:** "yes", to the block shown, the third time it was shown, its subject line changed each time as more was approved.
+- **The command,** as run: block `checkpoint-records-2-albo1`, one `records checkpoint --subject … --author cl-albo1 --asked-by devalbo --because "devalbo: yes" docs`. It's whole in `dalbo usage`.
+- **Outcome: done,** 23:02:49 to 23:02:56 UTC: `acb1dd39`, 262 files, nothing left uncommitted. Not pushed: two commits are ahead of what was.
+- **Would be:** `records checkpoint` as it is.
+
+## 70. 2026-12-26 (UTC), devalbo: start slice-047a
+
+- **Asked:** "yes", to the block shown, after "what is 47a".
+- **The command,** as run: block `start-047a-albo1`: one `slice start slice-047a --short check-list --onto main --in … --plan-from … --author cl-albo1 --asked-by devalbo --because "devalbo: yes"`, then the contract and its examples copied in and committed. The start is whole in `dalbo usage`.
+- **Outcome: done,** 23:06:43 to 23:06:57 UTC: `slice-047a-check-list` in `dalbo-mono-repo-047a`, from `main` at `2a13ca37`, its head `3ea76e8f`; the plan and both contracts the same as those approved.
+- **Would be:** `slice start --in`, once it takes the slice's contract with its plan.
+
+## 71. 2026-12-26 (UTC), devalbo: start slice-031h1
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as run: block `start-031h1-albo1`: one `slice start slice-031h1 --short room-for-the-rest --onto main --in … --plan-from …`, then the contract and its examples copied in and committed.
+- **Outcome: failed, and it left a commit on the local `main`,** 23:12:21 to 23:12:24 UTC. The start was refused, `ONTO_INVALID`: slice-031h1 starts on `slice-031h-worker-pool`, its parent's branch. No folder was made, so the `cd` to it failed, and the lines after it ran in the main checkout: `efdb3528` on `main`, two new files, not pushed, on no other branch. The others were told not to merge or push `main`.
+- **Why:** cl-albo1 wrote `--onto main` for a slice whose parent has a branch. slice-031h2's first start was refused the same way on 2026-12-24 (above), and that wasn't looked at.
+- **What would have prevented it:** the start in a block by itself, looked at before anything is copied or committed, as slice-047f's was; and each git line naming its folder, `git -C <folder>`, so a failed `cd` can't move it to `main`.
+- **Would be:** `slice start --in`, taking the slice's contract with its plan, so there's nothing to commit after it.
+
+## 72. 2026-12-26 (UTC), devalbo: the local `main` put back
+
+- **Asked:** the block shown by cl-albo1, after entry 71. devalbo ran it themselves.
+- **The command,** as run: block `main-back-albo1`: `git reset --keep 2a13ca37cbfe963a7d1241dbfb4cca05f543b585` in the main checkout, looked at before and after.
+- **Outcome: done,** 23:14:00 to 23:14:01 UTC: `main` at `2a13ca37`, the same as what's pushed, nothing uncommitted; `efdb3528` is on no branch.
+- **The third of its kind:** slice-040a's start (entry 44), slice-031h2's (entry 60) and slice-031h1's (entry 71) were each refused for `--onto main` under a parent that was started. Entry 60 said "from here, looked at first", and it wasn't: a line in a log isn't read at the next start. It's in the guide now, `processes/planning.md`, where a start is written from.
+- **Would be:** nothing, once a start takes its contract too.
+
+## 73. 2026-12-26 (UTC), devalbo: slice-031h1 started
+
+- **Asked:** "yes", after "don't we have a start slice command" and "show me 31h1", to the two blocks shown.
+- **The commands,** as run: `start-031h1-2-albo1`, one `slice start` without `--onto`; looked at; then `branch-031h1-albo1`: `main` merged in, installed, and the contract and its examples copied in and committed, each git line with `-C` its folder.
+- **Outcome: done,** from 23:16:51 UTC: its start `yZuH-3PB`, its states `lOcKFOut` and `building` `9xIrUoP-`, in all three stores; `slice-031h1-room-for-the-rest` in `dalbo-mono-repo-031h1` at `da79d699a994a0583d93aad3b64280eb8ad55459`, which is `main`'s `2a13ca37` with the plan and the contract, as approved.
+- **Caught by devalbo:** its hand-off was drafted to its builder and reviewer, and not to cl-ops1 ("why isn't ops1 running this build?"). It was sent to cl-ops1 alone.
+- **Would be:** `slice start` alone, with items 284 and 321.
+
+## 74. 2026-12-26 (UTC), devalbo: slice-033c added
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as run: block `add-033-short-holds-albo1`, one `slice add` under slice-033, no owner. It's whole in `dalbo usage`.
+- **Outcome: done,** 23:38:01 to 23:38:02 UTC: slice-033c `5ZzLQZGg`, in all three stores.
+- **Would be:** `slice add` as it is.
+
+## 75. 2026-12-27 (UTC), devalbo: slices 047b and 047g started
+
+- **Asked:** "yes", to the two blocks shown, after "what is 47a and 47b/g".
+- **The commands,** as shown: block `start-047b-047g-albo1`, one `slice start … --onto main --in … --plan-from …` each; then, once both were looked at, block `contracts-047b-047g-albo1`, each one's contract and examples copied in and committed. The starts are whole in `dalbo usage`.
+- **Outcome: done,** 01:13:52 to 01:14:16 UTC, from `main` at `b8271d95`: `slice-047b-check-stages` in `dalbo-mono-repo-047b`, head `09a529e9`; `slice-047g-test-kinds` in `dalbo-mono-repo-047g`, head `cd1aaeb7`. Both contracts are the ones approved.
+- **Would be:** `slice start --in`, once it takes the slice's contract with its plan (items 284 and 321).
+
+## 76. 2026-12-27 (UTC), devalbo: slices 031i and 031j added
+
+- **Asked:** "yes", to the block shown, after "yes" to what done means for both.
+- **The commands,** as shown: block `add-scenario-times-albo1`, two `slice add … --parent slice-031`, with no owner. They're whole in `dalbo usage`.
+- **Outcome: done,** 01:19:17 to 01:19:20 UTC: `slice-031i` (`WR8CGI_u`), where each scenario's time goes; `slice-031j` (`riRsW_5s`), the scenarios made faster.
+- **Would be:** `slice add`, as it is.
+
+## 77. 2026-12-27 (UTC), devalbo: slice-033c started
+
+- **Asked:** "yes", to the two blocks shown.
+- **The commands,** as run: `start-033c-albo1`, one `slice start` without `--onto`, since slice-033 was started; looked at; then `branch-033c-albo1`: `main` merged in, installed, and the two contracts and their examples copied in and committed.
+- **Outcome: done,** 02:47:09 to 02:47:28 UTC: its start `W-9JM4tY`, its states `E_gsbJuL` and `building` `emDK297n`, in all three stores; `slice-033c-short-holds` in `dalbo-mono-repo-033c` at `540b651a8b1d530045d0b27a4b313ca4ef0ab868`, which is `main`'s `4e351943` with the plan and the contracts, as approved, and nothing else.
+- **What went wrong:** the merge's commit was refused by the `commit-msg` hook, which couldn't find `dalbo-facts`: slice-033's branch is from before that package, and the install came after the merge. The block went on, and its last commit finished the merge, so the merge is named "plan: the contracts and their examples, as approved". Its contents and its parents are right; it's left so.
+- **Next time,** from a parent's old branch: `git merge --no-commit`, then the install, then the commit, looked at before the contract is copied in.
+- **Would be:** `slice start` alone, with items 284 and 321.
+
+## 78. 2026-12-27 (UTC), devalbo: slice-045d added
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as run: `add-045d-albo1`, one `slice add` under slice-045, with no owner.
+- **Outcome: done,** 14:10:37 UTC: slice-045d, `Ipc-YSpY`, in all three stores.
+- **Would be:** the same.
+
+## 79. 2026-12-27 (UTC), devalbo: slice-002e1 added
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as run: `add-002e1-albo1`, one `slice add` under slice-002e, with no owner.
+- **Outcome: done,** 14:23:16 UTC: slice-002e1, `GLWIzagi`, in all three stores.
+- **Would be:** the same.
+
+## 80. 2026-12-27 (UTC), devalbo: slice-049 added
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as run: `add-top-level-albo1`, one `slice add` at the top, with no owner.
+- **Outcome: done,** 14:58:21 UTC: slice-049, `rN1z_Znr`, in all three stores.
+- **Would be:** the same.
+
+## 81. 2026-12-27 (UTC), devalbo: slice-023b1 started
+
+- **Asked:** "yes, then tell ops1 to start 23b1 build", to the two blocks shown; and before it, to cl-ops1, "yes, start building it" (cl-ops1/817).
+- **The commands,** as run: `start-023b1-albo1`, one `slice start`, looked at before the second; then `contract-023b1-albo1`, `main` merged in, installed, and the contract and its examples committed.
+- **Outcome: done,** 15:37:10 to 15:37:25 UTC: `slice-023b1-lint-ratchet` at `29696fff8d56e847ff3bc90249f0b19d95f846eb`, in `dalbo-mono-repo-023b1`, `main` at `770e7a53` in it.
+- **Would be:** `slice start` alone, with items 284 and 321.
+
+## 82. 2026-12-27 (UTC), devalbo: the seven smells' slices added
+
+- **Asked:** "yes", to the block shown, after "we need to turn item 329 into slices".
+- **The command,** as run: `add-smells-albo1`, seven `slice add` at the top, with no owner.
+- **Outcome: done,** 16:00:24 to 16:00:34 UTC: slices 051 `7oY2n1Oa`, 052 `aV9b0SzC`, 053 `BZeQ46wA`, 054 `WDcc-6nz`, 055 `HxUIm39l`, 056 `m4n5StZQ` and 057 `iPCdiDqL`, in all three stores.
+- **Would be:** the same.
+
+## 83. 2026-12-27 (UTC), devalbo: slice-058 added
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as run: `add-parents-albo1`, one `slice add` at the top, with no owner.
+- **Outcome: done,** 16:13:40 UTC: slice-058, `MnEze8MI`, in all three stores.
+- **Would be:** the same.
+
+## 84. 2026-12-27 (UTC), devalbo: slice-038d started
+
+- **Asked:** "yes", to the block shown, and to its being handed to cl-ops1.
+- **The command,** as shown and as run, `start-038d-albo1`:
+
+  ```sh
+  pnpm dalbo slice start slice-038d --short secrets --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-038d --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-038/038d-secrets.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+- **Outcome: done,** 16:59:57 to 17:00:10 UTC: `slice-038d-secrets` at `881f0113e9318b494a57e39cdf259f83e1be8e66`, in `dalbo-mono-repo-038d`, from `main` at `6c08355d`, the plan committed, nothing left over. It has no contract, so there was no second block.
+- **Would be:** `slice start` as it is.
+
+## 85. 2026-12-27 (UTC), devalbo: the bare return's slice added
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as shown and as run, `add-bare-return-albo1`:
+
+  ```sh
+  pnpm dalbo slice add --name "consistent-return is off, and a rule of our own refuses a bare return beside a returned value" --parent slice-023 --author cl-albo1 --asked-by devalbo --because "devalbo: turn off consistent-return; can we add this as a rule/check with one of the existing ones we already have?"
+  ```
+
+- **Outcome: done,** 17:17:29 to 17:17:32 UTC: slice-023j `OaCgT3cD`, no owner, in all three stores.
+- **Would be:** `slice add` as it is.
+
+## 86. 2026-12-27 (UTC), devalbo: slice-045d started
+
+- **Asked:** "yes", to the two blocks shown, and to its being handed to cl-ops1.
+- **The commands,** as shown and as run: `start-045d-albo1`, looked at before the second:
+
+  ```sh
+  pnpm dalbo slice start slice-045d --short built-here --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-045d --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-045/built-for-this-repo/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+  then `contract-045d-albo1`: installed, and the contract and its examples copied in and committed.
+
+- **Outcome: done,** 17:41:55 to 17:42:16 UTC: `slice-045d-built-here` at `ab5f8d8bb18cbee914e2dd4c9dac34fac9b61b00`, in `dalbo-mono-repo-045d`, from `main` at `6c08355d`; the plan and the contract there are the approved ones, by blob; nothing left over. In all three stores.
+- **Would be:** `slice start` alone, with items 284 and 321.
+
+## 87. 2026-12-27 (UTC), devalbo: slice-023j started
+
+- **Asked:** "yes", to the block shown, and to its being handed to cl-ops1.
+- **The command,** as shown and as run, `start-023j-albo1`:
+
+  ```sh
+  pnpm dalbo slice start slice-023j --short bare-return --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-023j --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023/bare-return/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+- **Outcome: done,** 17:49:19 to 17:49:29 UTC: `slice-023j-bare-return` at `fa3ce07da6694496756041949611b0c7be0f1bde`, in `dalbo-mono-repo-023j`, from `main` at `6e0ce49c`, slice-038d having landed since the plan was read against it; nothing left over. In all three stores. It has no contract, so there was no second block.
+- **Would be:** `slice start` as it is.
+
+## 88. 2026-12-27 (UTC), devalbo: the bucket's slice added
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as shown and as run, `add-bucket-albo1`:
+
+  ```sh
+  pnpm dalbo slice add --name "what a check finds can go in a bucket: counted and shown each day, and fails nothing" --parent slice-023 --author cl-albo1 --asked-by devalbo --because "devalbo: don't turn the rules off, just put them into a different bucket for later analysis"
+  ```
+
+- **Outcome: done,** 17:52:25 to 17:52:30 UTC: slice-023k `HL864iVe`, no owner, in all three stores.
+- **Would be:** `slice add` as it is.
+
+## 89. 2026-12-27 (UTC), devalbo: slice-055's first piece added
+
+- **Asked:** "yes", to the block shown, after "then, let's cut a subslice for one of the code smell slices to hand over to rp1".
+- **The command,** as shown and as run, `add-limits-tests-albo1`:
+
+  ```sh
+  pnpm dalbo slice add --name "every test in packages/limits is laid out in its three parts" --parent slice-055 --author cl-albo1 --asked-by devalbo --because "devalbo: let's cut a subslice for one of the code smell slices to hand over to rp1"
+  ```
+
+- **Outcome: done,** 17:55:42 to 17:55:43 UTC: slice-055a `Q9RsxzPf`, no owner, in all three stores.
+- **Would be:** `slice add` as it is.
+
+## 90. 2026-12-27 (UTC), devalbo: the slice that makes a lint rule's cases ordinary tests, added
+
+- **Asked:** "yes", to the block shown, after "and turn it into the next slice for rp1 to handle".
+- **The command,** as shown and as run, `add-rule-tests-albo1`:
+
+  ```sh
+  pnpm dalbo slice add --name "a lint rule's cases are ordinary tests" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: turn it into the next slice for rp1 to handle"
+  ```
+
+- **Outcome: done,** 18:13:42 to 18:13:44 UTC: slice-057a `xlndUXgk`, no owner, in all three stores.
+- **Would be:** `slice add` as it is.
+
+## 91. 2026-12-27 (UTC), devalbo: slice-055a started, for cl-rp1
+
+- **Asked:** "yes", to the block shown, which approved the plan too.
+- **The command,** as shown and as run, `start-055a-albo1`:
+
+  ```sh
+  pnpm dalbo slice start slice-055a --short limits-laid-out --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-055a --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-055/limits.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+- **Outcome: done,** 18:17:17 to 18:17:25 UTC: `slice-055a-limits-laid-out` at `2fa67cb07d5cfbc79172298cbb2b181fd056d82a`, from `main` at `6e0ce49c`, nothing uncommitted.
+- **Would be:** `slice start` as it is.
+
+## 92. 2026-12-27 (UTC), devalbo: slice-023c1's start, refused
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as shown and as run, `start-023c1-albo1`:
+
+  ```sh
+  pnpm dalbo slice start slice-023c1 --short unused-cleared --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-023c1 --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023/023c1-unused-cleared.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+- **Outcome: refused,** `ONTO_INVALID`, 18:19:52 to 18:19:55 UTC: it starts on `slice-023c-knip`, its parent's branch. Nothing was recorded, and no branch or folder was made.
+- **Why:** cl-albo1 wrote `--onto main` for a slice whose parent was started, for the fourth time (entries 44, 60 and 71), with the rule in `processes/planning.md` and not looked at. It did no harm this time, as the start was in a block by itself with each git line naming its folder.
+- **What would have prevented it:** a start that works out its own branch (backlog item 284).
+- **Would be:** `slice start` without `--onto`.
+
+## 93. 2026-12-27 (UTC), devalbo: slice-059 and its four subslices added
+
+- **Asked:** "there should be a slice to create the functionality, then update all the areas of code that can use it to use it as subslices, then a subslice to review other code areas, and a final subslice to update existing designs that might benefit from this"; then "don't do research now... just create the slice and subslices!!!". The commands weren't shown first, as that was the go.
+- **The commands,** as run: one `slice add`, then four with `--parent slice-059`, each `--author cl-albo1 --asked-by devalbo --because "devalbo: just create the slice and subslices"`. They're whole in `dalbo usage`.
+- **Outcome: done,** 18:26:04 to 18:26:18 UTC, no owner, in all three stores: slice-059 `mRwhDRff`, slice-059a `YnGeJZgC`, slice-059b `9JsHIGZ0`, slice-059c `MARnvR2b`, slice-059d `11JQMRuW`.
+- **Would be:** `slice add` as it is.
+
+## 94. 2026-12-27 (UTC), devalbo: slice-023c1 started
+
+- **Asked:** "yes", to the two blocks shown after entry 92.
+- **The commands,** as shown and as run: `start-023c1-2-albo1`, one `slice start` without `--onto`; looked at; then `branch-023c1-albo1`: `main` merged in and not committed, installed, committed.
+- **Outcome: done,** 18:27:28 to 18:27:44 UTC: its start `F-I_EOhe`, its states `WWYs3W38` and `building` `rxuQRSlD`, in all three stores; `slice-023c1-unused-cleared` in `dalbo-mono-repo-023c1` at `be819efdd1809eecdc3970c2d98b3ba6b8fb536d`, which is `main`'s `6e0ce49c` with the plan as approved, and nothing else.
+- **Would be:** `slice start` alone, once slice-059a is built.
+
+## 95. 2026-12-27 (UTC), devalbo: slice-059's diagram command added
+
+- **Asked:** "yes", to the block shown, after "we should be able to show its flow/decision making process and answer via diagram".
+- **The command,** as shown and as run, `add-059-drawn-albo1`:
+
+  ```sh
+  pnpm dalbo slice add --name "a command shows where a slice has got to, and how that was decided, as a diagram" --parent slice-059 --author cl-albo1 --asked-by devalbo --because "devalbo: we should be able to show its flow/decision making process and answer via diagram"
+  ```
+
+- **Outcome: done,** 18:41:36 to 18:41:39 UTC: slice-059e `HPcL-oax`, no owner, in all three stores.
+- **Would be:** `slice add` as it is.
+
+## 96. 2026-12-27 (UTC), devalbo: slice-055's second piece added
+
+- **Asked:** "create another smell reduction slice for rp1". Run on that, not shown first.
+- **The command,** as run:
+
+  ```sh
+  pnpm -s dalbo slice add --name "every test in packages/vitest-preset is laid out in its three parts" --parent slice-055 --author cl-albo1 --asked-by devalbo --because "devalbo: create another smell reduction slice for rp1"
+  ```
+
+- **Outcome: done,** 18:45:48 to 18:45:54 UTC: slice-055b `skwZVdKq`, no owner, in all three stores.
+- **Would be:** `slice add` as it is.
+
+## 97. 2026-12-27 (UTC), devalbo: slice-055b started, for cl-rp1
+
+- **Asked:** "yes, then send message", to the block shown, which approved the plan too.
+- **The command,** as shown and as run, `start-055b-albo1`:
+
+  ```sh
+  pnpm dalbo slice start slice-055b --short preset-laid-out --onto slice-055a-limits-laid-out --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-055b --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-055/vitest-preset.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+- **Outcome: done,** 18:47:12 to 18:47:23 UTC: `slice-055b-preset-laid-out` at `6f9a97b355c46735ef6274bae136d7ef8221fa10`, from slice-055a's `8533847a`, nothing uncommitted.
+- **Would be:** `slice start` as it is.
+
+## 98. 2026-12-27 (UTC), devalbo: slice-023k started
+
+- **Asked:** "yes, then we need to come up with name for this view", to the two blocks shown.
+- **The commands,** as shown and as run: `start-023k-albo1`, one `slice start slice-023k --short bucket --onto main --in … --plan-from …`; looked at; then `contract-023k-albo1`, the contract and its examples copied in and committed. The start is whole in `dalbo usage`.
+- **Outcome: done,** 18:50:03 to 18:50:21 UTC: `slice-023k-bucket` at `38e86ebad7160e625e44dd49db2eb8756538ecea`, from `main` at `6e0ce49c`, nothing uncommitted. Its parent was looked at first, and was never started.
+- **Would be:** `slice start` alone, once slice-059a is built.
+
+## 99. 2026-12-27 (UTC), devalbo: three more pieces of slice-055 added
+
+- **Asked:** "let's make a list of 3", of chunks for cl-rp1. Run on that, not shown first.
+- **The commands,** as run: three `slice add … --parent slice-055 --author cl-albo1 --asked-by devalbo --because "devalbo: let's make a list of 3"`. They're whole in `dalbo usage`.
+- **Outcome: done,** 19:36:14 to 19:36:20 UTC, no owner, in all three stores: slice-055c `uJSI8uYL`, slice-055d `rSwMWAvi`, slice-055e `ytL3eieY`.
+- **Would be:** `slice add` as it is.
+
+## 100. 2026-12-27 (UTC), devalbo: slice-055c started
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as shown and as run: `start-055c-albo1`, one `slice start slice-055c --short cli-clean --onto main --in … --plan-from …`. It's whole in `dalbo usage`.
+- **Outcome: done,** 19:51:56 to 19:52:10 UTC: `slice-055c-cli-clean` at `606abb4800ec56148015419aa2a31f2d8c2a2061`, from `main` at `625ac384`, nothing uncommitted.
+- **Would be:** `slice start` alone, once slice-059a is built.
+
+## 101. 2026-12-27 (UTC), devalbo: slice-059 started
+
+- **Asked:** "yes", to the two blocks shown.
+- **The commands,** as shown and as run: `start-059-albo1`, one `slice start slice-059 --short landing --in … --plan-from …`; looked at; then `contract-059-albo1`, the contract and its examples copied in and committed. The start is whole in `dalbo usage`.
+- **Outcome: done,** 20:07:01 to 20:07:20 UTC: `slice-059-landing` at `4585c7e9d678eec578d2a1b4bdb5b95c21013c1b`, from `main` at `625ac384`, nothing uncommitted.
+- **Would be:** `slice start` alone, once a contract beside the plan is taken with it.
+
+## 102. 2026-12-27 (UTC), devalbo: public reads added as a slice
+
+- **Asked:** "yes", to the command shown.
+- **The command,** as shown and as run: `slice add --name "public reads: a command that only reads needs no name"`. It's whole in `dalbo usage`.
+- **Outcome: done,** 20:24:24 to 20:24:27 UTC, no owner, in all three stores: slice-060 `OPZYNH8t`.
+- **Would be:** `slice add` as it is.
+
+## 103. 2026-12-27 (UTC), devalbo: slice-057a started
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as shown and as run: `start-057a-albo1`, one `slice start slice-057a --short rule-tests --onto main --in … --plan-from …`. It's whole in `dalbo usage`.
+- **Outcome: done,** 20:27:17 to 20:27:27 UTC: `slice-057a-rule-tests` at `634546c3df40ee7350070781d9c8222709b0d74f`, from `main` at `a9edb58f`, nothing uncommitted.
+- **Would be:** `slice start` alone, once slice-059a is built.
+
+## 104. 2026-12-27 (UTC), devalbo: the message lookup, added as a slice
+
+**Asked:** by cl-ops1/936, with devalbo's "yes, and for albo1 as well"; the block shown, devalbo: "yes".
+
+**The command,** at 20:51:
+
+```sh
+pnpm dalbo slice add --name "a message is looked up, never searched for" --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+```
+
+**Outcome:** slice-061, `K7MImq7M`, in all three stores.
+
+**Would be:** the same.
+
+## 105. 2026-12-27 (UTC), devalbo: four more cleaning slices added
+
+- **Asked:** "we should probably make some more cleanup subslices... how about 4 more?"; then "yes", to the block shown.
+- **The command,** as shown and as run: `add-055-four-albo1`, four `slice add --parent slice-055`. They're whole in `dalbo usage`.
+- **Outcome: done,** 21:09:45 to 21:09:58 UTC, no owner, in all three stores: slices 055f `gtQNee4Z`, 055g `VQdvyoNh`, 055h `1r9sm1HI`, 055i `kfxCPgGM`.
+- **Would be:** `slice add` as it is.
+
+## 106. 2026-12-27 (UTC), devalbo: slice-055d started
+
+- **Asked:** "can we hand anything over for rp1 to ops1?"; then "yes", to the block shown, and to starting it before slice-055c is signed off.
+- **The command,** as shown and as run: `start-055d-albo1`, one `slice start slice-055d --short facts-clean --onto slice-055c-cli-clean --in … --plan-from …`. It's whole in `dalbo usage`.
+- **Outcome: done,** 21:20:12 to 21:20:32 UTC: `slice-055d-facts-clean` at `4a5452c9`, from `84b6667a`, nothing uncommitted.
+- **Would be:** `slice start` alone, once slice-059a is built.
+
+## 107. 2026-12-27 (UTC), devalbo: slice-045e added
+
+- **Asked:** "yes", to the block shown.
+- **The command,** as shown and as run: `add-045e-albo1`, one `slice add --parent slice-045`. It's whole in `dalbo usage`.
+- **Outcome: done,** 21:38:00 to 21:38:02 UTC, no owner, in all three stores: slice-045e `00iVGZ9z`.
+- **Would be:** `slice add` as it is.
+
+## 108. 2026-12-27 (UTC), devalbo: slice-033d added
+
+- **Asked:** the trouble reporting as a slice of its own right after slice-033c, "yes, and let's make sure it's well suited for helping diagnose/troubleshoot these types of issues going forward"; then, shown the block, "yes".
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-trouble-albo1"
+  pnpm dalbo slice add --name "when dalbo is in trouble it says who holds the lock, and leaves a report to find the cause by" --parent slice-033 --author cl-albo1 --asked-by devalbo --because "devalbo: yes, and let's make sure it's well suited for helping diagnose/troubleshoot these types of issues going forward"
+  echo "dalbo: end add-trouble-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 22:29:17 UTC: slice-033d, `fobBfasD`, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 109. 2026-12-28 (UTC), devalbo: slices 055e to 055i started for cl-rp1
+
+- **Asked:** "i need the smell reduction slices started for rp1"; then, shown the block, "yes".
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run start-cleanups-albo1"
+  pnpm dalbo slice start slice-055e --short recording-clean --onto slice-055d-facts-clean --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-055e --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-055/recording.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: i need the smell reduction slices started for rp1"
+  pnpm dalbo slice start slice-055f --short facts-clean --onto slice-055d-facts-clean --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-055f --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-055/packages.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: i need the smell reduction slices started for rp1"
+  pnpm dalbo slice start slice-055g --short stores-clean --onto slice-055d-facts-clean --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-055g --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-055/stores.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: i need the smell reduction slices started for rp1"
+  pnpm dalbo slice start slice-055h --short commands-clean --onto slice-055d-facts-clean --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-055h --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-055/commands.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: i need the smell reduction slices started for rp1"
+  pnpm dalbo slice start slice-055i --short messages-clean --onto slice-055d-facts-clean --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-055i --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-055/messages.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: i need the smell reduction slices started for rp1"
+  git --no-pager worktree list
+  echo "dalbo: end start-cleanups-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 00:42:12 to 00:42:48 UTC, each from slice-055d's branch at `fc73bb48`, in its own new folder, nothing uncommitted: 055e at `262c49c9`, 055f at `bbff4c73`, 055g at `797d5ffc`, 055h at `4a62a8c3`, 055i at `f408d4e3`. slice-033c had reached `main` before it ran, two commits past slice-055d's branch, so each merges `main` before its first change.
+- **Would be:** `dalbo slice start`, as it is.
+
+## 110. 2026-12-28 (UTC), devalbo: slice-061 started
+
+- **Asked:** shown the block, "what is 61", then "yes".
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run start-061-albo1"
+  pnpm dalbo slice start slice-061 --short message-lookup --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-061 --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-061/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-061 --no-pager log --oneline -2
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-061 status --short
+  echo "dalbo: end start-061-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 00:47:15 to 00:47:29 UTC: on `slice-061-message-lookup`, from `main` at `b8886592`, its plan at `bb13a639`, nothing uncommitted.
+- **Would be:** `dalbo slice start`, as it is.
+
+## 111. 2026-12-28 (UTC), devalbo: slice-033d1 added and started
+
+- **Asked:** "yes" to the plans and contracts of slices 033d1 and 033d (ask 156); then, shown each block, "yes" and "yes".
+- **The command,** as shown and as run, three blocks:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-033d1-albo1"
+  pnpm dalbo slice add --name "one that's refused a lock says who had it" --parent slice-033d --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end add-033d1-albo1"
+  date -u
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run start-033d1-albo1"
+  pnpm dalbo slice start slice-033d1 --short holder --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1 --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-033d/holder.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1 --no-pager log --oneline -2
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1 status --short
+  echo "dalbo: end start-033d1-albo1"
+  date -u
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run contract-033d1-albo1"
+  mkdir -p /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1/docs/dalbo/system-of-record/slices/slice-033d1
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-033d/holder.contract.ts /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1/docs/dalbo/system-of-record/slices/slice-033d1/holder.contract.ts
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-033d/holder.examples.ts /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1/docs/dalbo/system-of-record/slices/slice-033d1/holder.examples.ts
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1 add docs/dalbo/system-of-record/slices/slice-033d1
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1 commit -m "plan: the contract and its examples, as approved"
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1 --no-pager log --oneline -3
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d1 status --short
+  echo "dalbo: end contract-033d1-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 00:55:04 to 00:55:45 UTC: slice-033d1, `MK27UuVs`; on `slice-033d1-holder` from `main` at `b8886592`, its plan at `d1f60f11`, its contract at `32910556`, nothing uncommitted. slice-033d isn't started: it's built over this one.
+- **Would be:** `dalbo slice add` and `slice start`, as they are; the contract's copy has no command yet.
+
+## 112. 2026-12-28 (UTC), devalbo: slice-060 started
+
+- **Asked:** "yes" to its plan and contract (ask 155); then, shown the blocks, "yes".
+- **The command,** as shown and as run, two blocks:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run start-060-albo1"
+  pnpm dalbo slice start slice-060 --short public-reads --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060 --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-060/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060 --no-pager log --oneline -2
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060 status --short
+  echo "dalbo: end start-060-albo1"
+  date -u
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run contract-060-albo1"
+  mkdir -p /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060/docs/dalbo/system-of-record/slices/slice-060
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-060/publicReads.contract.ts /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060/docs/dalbo/system-of-record/slices/slice-060/publicReads.contract.ts
+  cp /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-060/publicReads.examples.ts /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060/docs/dalbo/system-of-record/slices/slice-060/publicReads.examples.ts
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060 add docs/dalbo/system-of-record/slices/slice-060
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060 commit -m "plan: the contract and its examples, as approved"
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060 --no-pager log --oneline -3
+  git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-060 status --short
+  echo "dalbo: end contract-060-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 00:56:48 to 00:57:01 UTC: on `slice-060-public-reads` from `main` at `b8886592`, its plan at `36f08c7a`, its contract at `5e619d2e`, nothing uncommitted.
+- **Would be:** `dalbo slice start`, as it is; the contract's copy has no command yet.
+
+## 113. 2026-12-28 (UTC), devalbo: slice-062 added
+
+- **Asked:** "yes", to the block shown and what done means (ask 158).
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-good-store-albo1"
+  pnpm dalbo slice add --name "a good store is never called broken because it was being written" --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end add-good-store-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 01:18:31 UTC: slice-062, `aPOVht5b`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 114. 2026-12-28 (UTC), devalbo: slice-063 added
+
+- **Asked:** "let's do the version check fix for the immediate issue, then the enforced package separation as another check to enforce", then "yes" to the block and to what done means.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-separation-albo1"
+  pnpm dalbo slice add --name "a check holds each part of dalbo to the packages it may use" --author cl-albo1 --asked-by devalbo --because "devalbo: let's do the version check fix for the immediate issue, then the enforced package separation as another check to enforce"
+  echo "dalbo: end add-separation-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 01:30:50 UTC: slice-063, `fOW77tkM`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 115. 2026-12-28 (UTC), devalbo: slice-064 added
+
+- **Asked:** "yes" to planning the codemods as a slice, to what done means, and to the block.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-codemods-albo1"
+  pnpm dalbo slice add --name "renames, moves and clean-ups across the code are made by a command" --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end add-codemods-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 02:58:52 UTC: slice-064, `sSifLfXd`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 116. 2026-12-28 (UTC), devalbo: slices 064a and 064b added
+
+- **Asked:** "yes" to the block.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-codemod-parts-albo1"
+  pnpm dalbo slice add --name "clean-ups across the code are made by a command" --parent slice-064 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  pnpm dalbo slice add --name "renames and moves across the code are made by a command" --parent slice-064 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end add-codemod-parts-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 02:59:28 UTC: slice-064a, `kyYibtJN`, and slice-064b, `57rEyXgf`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 117. 2026-12-28 (UTC), devalbo: slices 057b, 057c and 052a added
+
+- **Asked:** "rp1 is getting low on smell reduction slices... we have slices/subslices we can hand over to ops1 for rp1 to work on, right?", then "yes" to the block.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-cleanups-albo1"
+  pnpm dalbo slice add --name "the limits and lint packages are cleaned of all but what a script clears" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  pnpm dalbo slice add --name "the vitest-preset package is cleaned of all but what a script clears" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  pnpm dalbo slice add --name "dalbo's integration tests have no plain string or number as a type" --parent slice-052 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end add-cleanups-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 03:22:46 UTC: slice-057b, `zkk-siL2`; slice-057c, `ws2JcFkc`; slice-052a, `m0nj7lNi`; no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 118. 2026-12-28 (UTC), devalbo: slice-065 added
+
+- **Asked:** "yes, with only counting for now", of slice-051, then "yes" to the block and to what done means.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-folder-reach-albo1"
+  pnpm dalbo slice add --name "no file reaches into the inside of another folder, and a new one that does fails" --author cl-albo1 --asked-by devalbo --because "devalbo: yes, with only counting for now"
+  echo "dalbo: end add-folder-reach-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 03:33:19 UTC: slice-065, `9Gf19PbH`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 119. 2026-12-28 (UTC), devalbo: slices 055g, 055h and 055i assigned to cl-rp1
+
+- **Asked:** by cl-rp1 (788), with devalbo's "ask albo1 to do this"; then, the lines shown, "in the meantime, run commands for slices for rp1".
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run assign-rp1-albo1"
+  pnpm dalbo slice assign slice-055g cl-rp1 --author cl-albo1 --asked-by devalbo --because "devalbo: ask albo1 to do this; re cl-rp1 msg 788"
+  pnpm dalbo slice assign slice-055h cl-rp1 --author cl-albo1 --asked-by devalbo --because "devalbo: ask albo1 to do this; re cl-rp1 msg 788"
+  pnpm dalbo slice assign slice-055i cl-rp1 --author cl-albo1 --asked-by devalbo --because "devalbo: ask albo1 to do this; re cl-rp1 msg 788"
+  echo "dalbo: end assign-rp1-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** as `slices --owner cl-rp1` lists them.
+- **Would be:** the owner kept as a build is started, item 354.
+
+## 120. 2026-12-28 (UTC), devalbo: slice-066 added
+
+- **Asked:** "yes", to the block and to what done means.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-version-control-albo1"
+  pnpm dalbo slice add --name "version control is asked through an interface, and git is behind it" --author cl-albo1 --asked-by devalbo --because "devalbo: the version control interface needs to become the thing other code talks to"
+  echo "dalbo: end add-version-control-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 04:11:40 UTC: slice-066, `qXuB_ifk`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 121. 2026-12-28 (UTC), devalbo: slice-062a added
+
+- **Asked:** "yes", to both parts of slice-062 and to the block.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-store-move-albo1"
+  pnpm dalbo slice add --name "all of SQLite's code is behind an interface to a store" --parent slice-062 --author cl-albo1 --asked-by devalbo --because "devalbo: can we move all the code to go behind the interface"
+  echo "dalbo: end add-store-move-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 04:21:12 UTC: slice-062a, `vdEi89wd`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 122. 2026-12-28 (UTC), devalbo: slices 057d, 057e and 057f added
+
+- **Asked:** "yes", to the three clean-up plans and to the block.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-small-cleanups-albo1"
+  pnpm dalbo slice add --name "the shared folder's package is cleaned of all but what a script clears" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: what's not accounted for, design-wise, for smell reduction slices?"
+  pnpm dalbo slice add --name "the facts and brands packages are cleaned of all but what a script clears" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: what's not accounted for, design-wise, for smell reduction slices?"
+  pnpm dalbo slice add --name "the three stores' packages are cleaned of all but what a script clears" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: what's not accounted for, design-wise, for smell reduction slices?"
+  echo "dalbo: end add-small-cleanups-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 04:28:22 UTC: slice-057d `oorfYokb`, slice-057e `F8ZtrZ6m`, slice-057f `mhRiQeVs`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 123. 2026-12-28 (UTC), devalbo: slice-067 added
+
+- **Asked:** "yes", to what done means and to the block.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-rows-slice-albo1"
+  pnpm dalbo slice add --name "one migration adds the rows for check runs, a slice's parents, paused slices and clankers' queues" --author cl-albo1 --asked-by devalbo --because "devalbo: anything that requires migrations, i'd rather hold those off and group them up"
+  echo "dalbo: end add-rows-slice-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 05:21:48 UTC: slice-067, `JuhINqJQ`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 124. 2026-12-28 (UTC), devalbo: slices 057g, 057h and 057i added
+
+- **Asked:** "yes", to the three plans and to the block.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-codemod-slices-albo1"
+  pnpm dalbo slice add --name "the codemods are run over every package but dalbo's" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  pnpm dalbo slice add --name "the codemods are run over dalbo's unit tests" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  pnpm dalbo slice add --name "the codemods are run over dalbo's source and its other tests" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end add-codemod-slices-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 06:07:27 UTC: slice-057g `i7IlWEd7`, slice-057h `P340yc7k`, slice-057i `yoSzwBfM`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 125. 2026-12-28 (UTC), devalbo: slice-003d added
+
+- **Asked:** "yes", to the block shown, once what done means for a clean room was agreed.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run clean-room-albo1"
+  pnpm dalbo slice add --name "a clean room for checks: all that could change a result is given to it from version control, so its passes can count toward a landing" --parent slice-003 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end clean-room-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 14:49:22 UTC: slice-003d `UVAjYH8X`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 126. 2026-12-28 (UTC), devalbo: slice-003e added
+
+- **Asked:** "yes", to the block shown, once what done means for the landing's list was agreed.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run landing-list-albo1"
+  pnpm dalbo slice add --name "a landing is a list of checks, each with its proof: what's passed stays passed, and nothing lands with a line open" --parent slice-003 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end landing-list-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 14:52:37 UTC: slice-003e `R-mPeoSY`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 127. 2026-12-28 (UTC), devalbo: slice-003f added
+
+- **Asked:** "run the block", the name changed once and shown again before it.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run surroundings-albo1"
+  pnpm dalbo slice add --name "one contract for the environment, apart from what reads it: each place that goes around it is counted, and only goes down" --parent slice-003 --author cl-albo1 --asked-by devalbo --because "devalbo: we should have a single access/interface/contract to do this, separated from implementation"
+  echo "dalbo: end surroundings-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 15:11:17 UTC: slice-003f `eB6SkAcZ`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 128. 2026-12-28 (UTC), devalbo: slice-031h4 added
+
+- **Asked:** "yes", to the block shown, once what done means was agreed.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run backoff-albo1"
+  pnpm dalbo slice add --name "no suite has more than a set number of workers, and one that waits asks for fewer the longer it waits" --parent slice-031h --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end backoff-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 15:35:30 UTC: slice-031h4 `_R1hzyKM`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 129. 2026-12-28 (UTC), devalbo: slice-031h5 added
+
+- **Asked:** "run the block to add simulator", to the block shown.
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run simulator-albo1"
+  pnpm dalbo slice add --name "a simulator of the queue for workers: inputs and a seed in, a report with its assessment out, by dalbo's own rule" --parent slice-031h --author cl-albo1 --asked-by devalbo --because "devalbo: i feel like you should build a simulator/model to capture these scenarios/measurements"
+  echo "dalbo: end simulator-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 15:49:18 UTC: slice-031h5 `C9e2lDoO`, no owner, in all three stores.
+- **Would be:** `dalbo slice add`, as it is.
+
+## 130. 2026-12-28 (UTC), devalbo: slice-033d's leftovers added as a slice
+
+- **Asked:** "yes", to the block shown, after "yes" to its four points of done (cl-albo1 ask 213).
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-leftovers-033d-albo1"
+  pnpm dalbo slice add --name "slice-033d's leftovers: trouble reports that say more, a well store left alone, and eight tests" --parent slice-033d --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  pnpm dalbo slices --owner none
+  echo "dalbo: end add-leftovers-033d-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 16:33:49 to 16:33:55 UTC: `slice-033d2 added nINChZR2`, to all three stores. The second line said `no slices`: `none` was read as an owner's name, cl-albo1's mistake, and changed nothing.
+- **Would be:** `slice add` alone, which says the id; and a way to list the slices nobody owns.
+
+## 131. 2026-12-28 (UTC), devalbo: add slice-069, StrykerJS for builders
+
+- **Asked:** "please add a slice, "builders can run StrykerJS on what they changed", and write its design. I've said go for adding it".
+- **The command,** as run; not shown first, since they gave the go, the name, the signing and the reason with it:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-stryker-albo1"
+  pnpm dalbo slice add --name "builders can run StrykerJS on what they changed" --author cl-albo1 --asked-by devalbo --because "devalbo: i'm ok with giving builders access to stryker, maybe as part of handoff"
+  echo "dalbo: end add-stryker-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 17:25:00 to 17:25:03 UTC: `slice-069 added rSNrbBxH`, to all three stores.
+- **Would be:** as it is.
+
+## 132. 2026-12-28 (UTC), devalbo: add slice-031h6, the worker record's reset
+
+- **Asked:** "Please put it in the backlog and design it; if it's to be a slice, show devalbo the `slice add` first"; shown, and "yes".
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-worker-reset-albo1"
+  pnpm dalbo slice add --name "the shared worker record can be put right by a command" --parent slice-031h --author cl-albo1 --asked-by devalbo --because "devalbo: yes, write up the worker count reset for albo1"
+  echo "dalbo: end add-worker-reset-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 17:33:59 to 17:34:05 UTC: `slice-031h6 added xNoj2uTg`, to all three stores.
+- **Would be:** as it is.
+
+## 133. 2026-12-28 (UTC), devalbo: drop slice-065, and add the rule's removal, Evolu's and the JSON store's
+
+- **Asked:** by cl-ops1/1216 and 1217, with devalbo's words; the block shown, and "yes to "Do you want me to run this block, which drops slice-065 and adds those three slices?"".
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run tidy-065"
+  pnpm dalbo slice set slice-065 --state dropped --note "folder-reach is retired, as bfg decided" --author cl-albo1 --asked-by devalbo --because "devalbo: yes, and i think this is related to us separating contracts from implementations in this repo"
+  pnpm dalbo slice add --name "the folder-reach rule is retired" --parent slice-023 --author cl-albo1 --asked-by devalbo --because "devalbo: yes, drop 65 and retire that rule"
+  pnpm dalbo slice add --name "all of Evolu's code is behind an interface to a store" --parent slice-062 --author cl-albo1 --asked-by devalbo --because "devalbo: yes, add the Evolu and JSON store slices, Evolu first"
+  pnpm dalbo slice add --name "all of the JSON store's code is behind an interface to a store" --parent slice-062 --author cl-albo1 --asked-by devalbo --because "devalbo: yes, add the Evolu and JSON store slices, Evolu first"
+  echo "dalbo: end tidy-065"
+  date -u
+  ```
+
+- **Outcome: done,** 18:51:29 to 18:51:35 UTC: slice-065 set `KI1kgegI`; `slice-023l added pMl9Gxbr`; `slice-062b added 1KgPN43w`; `slice-062c added fO1CgsCz`; to all three stores.
+- **Would be:** as it is.
+
+## 134. 2026-12-28 (UTC), devalbo: the old way of sharing workers' folder deleted
+
+- **Asked:** ask 218; what's in it looked at and the block shown, and "yes".
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run old-workers"
+  rm /Users/ajb/.dalbo/machine/workers-1/slot-3.claim.12319.new
+  rmdir /Users/ajb/.dalbo/machine/workers-1
+  echo "dalbo: end old-workers"
+  date -u
+  ```
+
+- **Outcome: done,** 19:16:03 to 19:16:04 UTC: the file and its folder are gone; the shared record and `running/` are there as before.
+- **Would be:** as it is.
+
+## 135. 2026-12-28 (UTC), devalbo: add slice-062d, what every store owes as one outline
+
+- **Asked:** their idea, "once we have all the stores behind the single interface, we should be able to create a scenario outline…"; the block shown, and "yes".
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-store-outline"
+  pnpm dalbo slice add --name "what every store owes is one scenario outline, run on each through the interface" --parent slice-062 --author cl-albo1 --asked-by devalbo --because "devalbo: once we have all the stores behind the single interface, we should be able to create a scenario outline that exercises all the stores to the same basic expectations"
+  echo "dalbo: end add-store-outline"
+  date -u
+  ```
+
+- **Outcome: done,** 19:23:22 to 19:23:24 UTC: `slice-062d added jknvnaEO`, to all three stores.
+- **Would be:** as it is.
+
+## 136. 2026-12-28 (UTC), devalbo: add four clean-up slices
+
+- **Asked:** "can we get some slices ready for rp1 to reduce smell counts?"; the block shown, asked about again by them, and "yes".
+- **The command,** as shown and as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run four-cleanups"
+  pnpm dalbo slice add --name "dalbo's stress tests are cleaned of all but what a script clears" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  pnpm dalbo slice add --name "dalbo's test helpers in folders are cleaned of all but what a script clears" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  pnpm dalbo slice add --name "dalbo's test helpers outside folders are cleaned of all but what a script clears" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  pnpm dalbo slice add --name "dalbo's pages, commits, workspace and secrets code is cleaned of all but what a script clears" --parent slice-057 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end four-cleanups"
+  date -u
+  ```
+
+- **Outcome: done,** 20:14:09 to 20:14:18 UTC: `slice-057j added qlvhURn7`, `slice-057k added uZ8a-dse`, `slice-057l added J9Fyj05s`, `slice-057m added FzxBnp1v`, to all three stores.
+- **Would be:** as it is.

@@ -1,0 +1,23 @@
+import { DatabaseSync, backup } from "node:sqlite"; import { spawn } from "node:child_process"; import fs from "node:fs"; import { createInterface } from "node:readline"; import { join } from "node:path";
+const S = import.meta.dirname;
+const MAKE = "create table record_format(format,oldestAllowed); create table workers(worker integer primary key,suite text) strict; create table suites(id text primary key, pad text) strict; insert into record_format values(1,1);";
+const make = (f, rows) => { const d = new DatabaseSync(f); d.exec("pragma journal_mode=wal"); d.exec(MAKE); const p = d.prepare("insert into suites values(?,?)"); for (let i = 0; i < rows; i++) p.run(`s${i}`, "x".repeat(900)); d.exec("pragma wal_checkpoint(truncate)"); d.close(); };
+const trial = async (how) => {
+  const dir = fs.mkdtempSync(join(S, how + "-")); const f = join(dir, "shared.sqlite"); make(f, 60);
+  const fd = fs.openSync(f, "r+"); const size = fs.fstatSync(fd).size; for (let p = 6; p < size / 4096; p++) fs.writeSync(fd, Buffer.alloc(4096, 0xab), 0, 4096, p * 4096); fs.closeSync(fd);
+  { const d = new DatabaseSync(f); try { d.prepare("select * from suites").all(); console.log(how, "not torn?"); } catch (e) { console.log(how, "torn:", e.message); } }
+  const child = spawn(process.execPath, [join(S, "opener.mjs"), f], { stdio: ["pipe", "pipe", "inherit"] }); const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+  const ask = async (w) => { if (w) child.stdin.write(w + "\n"); console.log("  opener:", (await lines.next()).value); };
+  await ask();
+  try {
+    if (how === "cut") { fs.rmSync(f + "-wal", { force: true }); fs.rmSync(f + "-shm", { force: true }); fs.truncateSync(f, 0); make(f, 0); }
+    else { const fresh = join(dir, "fresh.sqlite"); make(fresh, 0); const src = new DatabaseSync(fresh); await backup(src, f); src.close(); }
+    console.log("  reset: done");
+  } catch (e) { console.log("  reset threw", e.errcode, e.message); }
+  await ask("take");
+  const n = new DatabaseSync(f);
+  try { console.log("  a new suite sees", JSON.stringify(n.prepare("select worker,suite from workers").all())); n.exec("insert into workers values (1,'newcomer')"); console.log("  and is given worker 1 too"); } catch (e) { console.log("  new suite:", e.errcode, e.message); }
+  await ask("look"); child.stdin.end();
+  try { console.log("  integrity", JSON.stringify(n.prepare("pragma integrity_check").all()), n.prepare("pragma journal_mode").get()); } catch (e) { console.log("  integrity threw", e.message); }
+};
+await trial("cut"); await trial("backup");
