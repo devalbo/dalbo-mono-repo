@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { shownWords } from "dalbo-brands";
 import { BY_NAME_USAGE, byNameRun } from "#src/imports/command.ts";
-import { inConflict, portsOver } from "./given.ts";
+import { inConflict, leftByGit, portsOver } from "./given.ts";
 
 const A = "packages/a/src/deep/a.ts";
 const B = "packages/a/src/deep/b.ts";
+/** Three versions that differ by more than a name, and what they come to by name. */
+const REAL = ['import "../x.ts";', 'import "../x.ts";\nb;', 'import "../x.ts";\nc;'];
+const MARKED = `<<<<<<< ours
+import "#src/x.ts";
+b;
+
+=======
+import "#src/x.ts";
+c;
+
+>>>>>>> theirs`;
 
 describe("pnpm imports:by-name", () => {
   it("writes each file that has one, formats those together, and names what's left", () => {
@@ -95,7 +106,8 @@ describe("pnpm imports:by-name --settle", () => {
   it("settles one that only the names kept apart, and tells git", () => {
     // Arrange
     const versions = ['import "../x.ts";', 'import "#src/x.ts";', 'import "#src/x.ts";\nb;'];
-    const ports = portsOver({}, { conflicts: () => [inConflict(A, versions)] });
+    const files = { [A]: leftByGit(versions) };
+    const ports = portsOver(files, { conflicts: () => [inConflict(A, versions)] });
 
     // Act
     const { exit, lines } = byNameRun(["--settle"], ports);
@@ -109,7 +121,7 @@ describe("pnpm imports:by-name --settle", () => {
 
   it("marks a real one in its file, and leaves it to be added by hand", () => {
     // Arrange
-    const ports = portsOver({}, { conflicts: () => [inConflict(A, ["a;", "b;", "c;"])] });
+    const ports = portsOver({ [A]: leftByGit(REAL) }, { conflicts: () => [inConflict(A, REAL)] });
 
     // Act
     const { exit, lines } = byNameRun(["--settle"], ports);
@@ -117,7 +129,7 @@ describe("pnpm imports:by-name --settle", () => {
     // Assert
     expect(exit).toBe(1);
     expect(lines.at(-1)).toBe(`  ${A}: a real one, marked in it`);
-    expect(ports.writeText).toHaveBeenCalledExactlyOnceWith(A, "<<<<<<< b;\n");
+    expect(ports.writeText).toHaveBeenCalledExactlyOnceWith(A, MARKED);
     expect(ports.add).not.toHaveBeenCalled();
   });
 });
@@ -146,5 +158,37 @@ describe("pnpm imports:by-name --settle, a file it lets be", () => {
     // Assert
     expect(exit).toBe(2);
     expect(lines[0]).toContain("NO_MERGE");
+  });
+});
+
+describe("pnpm imports:by-name --settle, a file it's been run on or somebody has begun on", () => {
+  it.each([
+    ["settled by hand, whole", 'import "../x.ts";\nboth;'],
+    ["settled by hand in part", [leftByGit(REAL), "one more;"].join("\n")],
+    ["taken away by hand", null],
+  ])("is as somebody has it, and named: %s", (_what, now) => {
+    // Arrange
+    const ports = portsOver({ [A]: now }, { conflicts: () => [inConflict(A, REAL)] });
+
+    // Act
+    const { exit, lines } = byNameRun(["--settle"], ports);
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(lines.at(-1)).toContain("changed since the merge stopped, so it's let be");
+    expect(ports.writeText).not.toHaveBeenCalled();
+    expect(ports.add).not.toHaveBeenCalled();
+  });
+
+  it("is one it marked before, a second time", () => {
+    // Arrange
+    const ports = portsOver({ [A]: MARKED }, { conflicts: () => [inConflict(A, REAL)] });
+
+    // Act
+    const { lines } = byNameRun(["--settle"], ports);
+
+    // Assert
+    expect(lines.at(-1)).toBe(`  ${A}: a real one, marked in it already`);
+    expect(ports.writeText).not.toHaveBeenCalled();
   });
 });

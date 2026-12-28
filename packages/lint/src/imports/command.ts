@@ -96,6 +96,21 @@ const everyImport = (ports: ByNamePorts): ByNameRun => {
 /** Why nothing, or one file, is settled, by the contract's own word for it. */
 const refused = (why: SettleRefusal, said: ShownWords) => shownWords(`${why}: ${said}`);
 
+/** Git's marks with no name after them: it names the sides one way in a merge, and another by `merge-file`. */
+const markedAlike = (text: FileText): ReturnType<FileText["replaceAll"]> =>
+  text.replaceAll(/^(?<mark><{7}|\|{7}|>{7}) .*$/gmu, "$<mark>");
+
+/** Whether nobody has changed it since the merge stopped: what git makes of the three as they were. Else what they've settled by hand would be written over. */
+const isAsGitLeftIt = (
+  { readText, mergeFile }: ByNamePorts,
+  file: RepoPath,
+  { base, ours, theirs }: InConflict,
+): boolean => {
+  const now = readText(file);
+  const left = mergeFile(ours.text, base.text, theirs.text).text;
+  return now !== null && markedAlike(now) === markedAlike(left);
+};
+
 /** What came of one: settled, or why it's still somebody's to settle. */
 const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords | null => {
   if (versions === null) return shownWords(`${file}: a side has no such file`);
@@ -112,6 +127,12 @@ const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords 
       ports.formatText(theirs.path, other),
     ),
   );
+  if (!isAsGitLeftIt(ports, file, versions))
+    return ports.readText(file) === merged.text
+      ? shownWords(`${file}: a real one, marked in it already`)
+      : shownWords(
+          `${file}: changed since the merge stopped, so it's let be: \`git add\` it once it's done`,
+        );
   ports.writeText(file, merged.text);
   if (merged.is === "still-in-conflict") return shownWords(`${file}: a real one, marked in it`);
   ports.add(file);

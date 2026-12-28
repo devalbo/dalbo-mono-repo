@@ -28,6 +28,21 @@ export const inConflict = (file: Written, [base, ours, theirs]: readonly Written
   };
 };
 
+/** Two that say the same are settled: enough to tell that all three were written by name first. */
+const mergeFile: ByNamePorts["mergeFile"] = (ours, base, theirs) =>
+  ours === base
+    ? { is: "settled", text: theirs }
+    : {
+        is: "still-in-conflict",
+        text: textOf(`<<<<<<< ours\n${ours}\n=======\n${theirs}\n>>>>>>> theirs`),
+      };
+
+/** The file as git's merge leaves it, by its own names for the two sides. */
+export const leftByGit = ([base, ours, theirs]: readonly Written[]): Written =>
+  mergeFile(textOf(ours), textOf(base), textOf(theirs))
+    .text.replace("<<<<<<< ours", "<<<<<<< HEAD")
+    .replace(">>>>>>> theirs", ">>>>>>> main:its/old/path.ts");
+
 /** The ports over `files`, each one that writes a `vi.fn`, with whatever `given` has in place of them. */
 export const portsOver = (
   files: Parameters<typeof repoOf>[0],
@@ -38,11 +53,7 @@ export const portsOver = (
   format: vi.fn<ByNamePorts["format"]>(() => null),
   formatText: (_file, text) => textOf(`${text.trim()}\n`),
   conflicts: () => null,
-  // Two that say the same are settled: enough to tell that all three were written by name first.
-  mergeFile: (ours, base, theirs) =>
-    ours === base
-      ? { is: "settled", text: theirs }
-      : { is: "still-in-conflict", text: textOf(`<<<<<<< ${ours}`) },
+  mergeFile,
   add: vi.fn<ByNamePorts["add"]>(),
   ...given,
 });

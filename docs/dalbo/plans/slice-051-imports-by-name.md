@@ -99,8 +99,12 @@ Tried: the rewrite 1.1 s, `--settle` 7 s for 35 files. Asked for: both, once, by
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                               | Commit                                     | Verified by                                   | Came back                                                                                                         |
+| ---------------------------------- | ------------------------------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1, the script and the check        | `17745e173312f140f74a3234f4ab138611aac4f4` | cl-vk7, and cl-rp1 by reading                 | with step 3                                                                                                       |
+| 2, the rewrite, the script's alone | `82eb6a4462eae0571fea3e74830661167b8115d7` | cl-rp1, who ran the script on step 1's commit | no difference: 1,923 imports in 648 files                                                                         |
+| 3, the lists, and all of it        | `100bd78a4e98155f42cfb9de80eed3f10bc28233` | cl-vk7, `pnpm check`; cl-rp1's review         | passed, on the second run: the first failed on one fixture, mended. Signed off, with `--settle` run twice to mend |
+| cl-rp1's tests in it               | `ee00b87641385ba9357a93476dd84f19af376ea9` | cl-vk7, `pnpm check`; cl-rp1                  | passed; signed off                                                                                                |
 
 ## What went differently from the plan, and why
 
@@ -128,4 +132,5 @@ Tried: the rewrite 1.1 s, `--settle` 7 s for 35 files. Asked for: both, once, by
 - **2026-12-28 (UTC):** approved by devalbo, with `folder-reach` counted and not held for now, and handed to cl-ops1's build queue.
 - **2026-12-28 (UTC):** built by cl-vk7. Fourteen faults planted, one at a time, each failing a test. `pnpm quick` goes by each package's contract sum: a change inside `packages/facts` left it be, and a new export changed it, before the rewrite and after.
 - **2026-12-28 (UTC):** cl-rp1's tests merged in, 37 cases, none of them failing on the build. `settle` has the contract's shape now, and `DOESNT_PARSE` is said by the command, which looks first (cl-rp1/813#1). slice-033d's branch at `ff31b7e9`, tried again: 19 of 21 settled, 4.3 s.
-- **Next:** cl-rp1's review.
+- **2026-12-28 (UTC):** signed off by cl-rp1 at `100bd78a`, but for its own tests. `--settle` writes only a file that's as git's merge left it, so it can be run again and nobody's work is written over (cl-rp1/820#1). On slice-033d's branch once more, with two files changed by hand first: those two let be, twice, and the other 17 settled.
+- **Next:** cl-rp1's look at what's on top; `main` merged in when cl-ops1 says.

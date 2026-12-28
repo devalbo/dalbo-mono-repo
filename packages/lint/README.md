@@ -97,7 +97,8 @@ folder, by `../` or into a subfolder by `./`, by its package's name for it: `#sr
 second run writes none, and it names what has no such name, as a file of the root's. Where a file can't be read as TypeScript it writes nothing at all.
 
 **`pnpm imports:by-name --settle`** is for a merge that's stopped, before any conflict is settled by hand. It writes the imports by name in all three versions git kept of each
-`.ts` file in conflict, and merges those by git's own `merge-file`. What then agrees is written and added; what doesn't is marked in the file, not added, and named. It never picks a side.
+`.ts` file in conflict, and merges those by git's own `merge-file`. What then agrees is written and added; what doesn't is marked in the file, not added, and named. It never picks a side. A file
+that isn't as git's merge left it, since somebody has begun on it, is let be and named, so it can be run again.
 
 **A rule finds where an import goes by `reachedFrom`, in `src/imports/reachedBy.ts`, and in no other way,** so one written by name is seen as one written by dots is: `folder-reach` and
 `boundaries/entry-exported-in-tests` do. A file's package is the nearest `packages/<name>` over it.
