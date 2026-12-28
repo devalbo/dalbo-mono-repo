@@ -66,7 +66,8 @@ export const troubleSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("too-slow"), ownMs: durationMsSchema }),
   z.strictObject({
     is: z.literal("store-fault"),
-    code: z.enum(["STORE_WRITE_FAILED", "STORE_PARITY"]),
+    code: z.enum(["STORE_WRITE_FAILED", "STORE_PARITY", "STORE_UNREADABLE"]),
+    /** Null for `STORE_UNREADABLE`, always: no row was got. */
     row: rowAtFaultSchema.nullable(),
   }),
   /** Thrown, and no refusal dalbo knows. **Never what it said, which can quote a message's text** (cl-vk7/678, cl-rp1/756): its name, its code, and where in our own files. */

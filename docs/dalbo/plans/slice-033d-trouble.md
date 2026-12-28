@@ -144,6 +144,7 @@ A hold and a whole command, before and after, by medians of ten.
 - **A step that's still going when the timer tells isn't in that report:** a step is told of as it ends. The report written over at the end has it.
 - **`usage --json` needs `--trouble`,** and is refused by itself: the other tables have no such form.
 - **`tests/unit/catalog/spelled.ts` lets two files spell `--json`,** `checkPrinted.ts` and `asked.ts`: it's the checkers' own programs' option (slice-023h), and is now a word of dalbo's too.
+- **A store that can't be read leaves a report too,** `STORE_UNREADABLE`, with no row (devalbo, 2026-12-28: "yes"). It's told where every command's refusal is kept, so it's a JSON store's log and a SQLite file alike.
 - **No test was taken out, and none made weaker,** but for that.
 
 ## Closeout

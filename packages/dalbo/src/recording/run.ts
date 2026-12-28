@@ -27,7 +27,7 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import { conditionsOf, keepOutput } from "./conditions.ts";
 import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
 import type { LockMeasure, MeasuresWaiting } from "#src/recording/usage/lockTimings.contract.ts";
-import { faultTold } from "#src/recording/trouble/watch/faults.ts";
+import { faultTold, unreadableTold } from "#src/recording/trouble/watch/faults.ts";
 import { watching } from "#src/recording/trouble/watch/watching.ts";
 import { commandRow, timeOf, type Ending, type Ran } from "./row.ts";
 
@@ -93,10 +93,11 @@ interface Run {
 }
 
 /** What a run is told of how it ends: the refusal first given, and whether its exit is a finding. */
-const toldOf = () => {
+const toldOf = (ctx: Context) => {
   const told: { refusal: ErrorCode | null; found: boolean } = { refusal: null, found: false };
   const refused: Recording["refused"] = (code) => {
     told.refusal ??= code;
+    unreadableTold(ctx, code);
   };
   const found: Recording["found"] = () => {
     told.found = true;
@@ -111,7 +112,7 @@ const waitingFrom = (measures: readonly LockMeasure[]): MeasuresWaiting | null =
 const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   const startedAt = ctx.now();
   const conditions = conditionsOf(ctx, ran.usage);
-  const { told, refused, found } = toldOf();
+  const { told, refused, found } = toldOf(ctx);
   let placed: Placed | null = null;
   let taken: Taken | null = null;
   const printed: ShownWords[] | null = ran.why?.keepOutput === true ? [] : null;
