@@ -22,11 +22,11 @@ A file can be moved without mending its imports but those of its own folder, `./
 
 ## Done when
 
-- [ ] **`parent-import`, `deep-import` and `subfolder-import` are at none in every package,** their rows gone, so a new one fails `pnpm check`.
-- [ ] **The rules that ask where an import goes see `#` paths.** `boundaries/entry-exported-in-tests` is held at what it really finds. **`folder-reach` is counted at what it really finds, and holds nobody up** till the slice that brings it down.
-- [ ] **A branch that was being built takes it in by two commands,** and is left only the conflicts it would have had without it.
-- [ ] Only import lines differ in the commit that rewrites them.
-- [ ] The docs in the same commits: `packages/lint/README.md`, `AGENTS.md`; on `records`, the style guide.
+- [x] **`parent-import`, `deep-import` and `subfolder-import` are at none in every package,** their rows gone, so a new one fails `pnpm check`. _Shown by:_ `code-smells.approved.json`, whose only rows for the three are Design 3's: two imports in `packages/limits`' tests, to the root's config, and four in the root's own.
+- [x] **The rules that ask where an import goes see `#` paths.** `boundaries/entry-exported-in-tests` is held at what it really finds. **`folder-reach` is counted at what it really finds, and holds nobody up** till the slice that brings it down. _Shown by:_ the same counts before and after the rewrite, row by row: 641 for the first, held, and 2,576 for the second, for later, by slice-065.
+- [x] **A branch that was being built takes it in by two commands,** and is left only the conflicts it would have had without it, but for a file it deleted. _Shown by:_ slice-033d's branch, merged in a throwaway clone: below, What went differently, 1.
+- [x] Only import lines differ in the commit that rewrites them. _Shown by:_ `pnpm imports:by-name` run on `17745e17` gives `82eb6a44`, and nothing else is in it.
+- [x] The docs in the same commits: `packages/lint/README.md`, `AGENTS.md`; on `records`, the style guide. _Shown by:_ `1e8a7867`; and on `records`, `style-guide.md` and `processes/building.md`, for the next checkpoint.
 
 **Not as agreed:** that all four counts are at none. `folder-reach` reads only paths that begin with a dot. Once it reads the others too, as was also agreed, it finds what it had missed; and it isn't held for a while, Design 4.
 
@@ -95,7 +95,7 @@ One slice, whole: a builder, and a reviewer who isn't the builder, who writes th
 
 ## Timings
 
-Tried: the rewrite 1.1 s, `--settle` 7 s for 35 files. Asked for: both, once, by the builder. More than 30 s for either is too slow.
+Tried: the rewrite 1.1 s, `--settle` 7 s for 35 files. Asked for: both, once, by the builder. More than 30 s for either is too slow. **Taken, 2026-12-28:** the rewrite 2.0 s, `--settle` 6.1 s for 21 files.
 
 ## Verification record
 
@@ -103,6 +103,14 @@ Tried: the rewrite 1.1 s, `--settle` 7 s for 35 files. Asked for: both, once, by
 | ---- | ------ | ----------- | --------- |
 
 ## What went differently from the plan, and why
+
+1. **A file the branch deleted is left to settle by hand.** slice-033d's branch had 21 `.ts` files in conflict: 19 settled in 6 s, and two it had deleted, where the rewrite had changed an import, are named and left. The contract has three versions of a file, and one of these has two. After it the merge typechecks in every package, with nothing past either list.
+2. **More than three commits.** The first is in five, and two mends come after the third: `82eb6a44` is still the script's alone, on `17745e17`.
+3. **A third rule read a path's words:** `vitest-configs-by-preset` knew the preset's own config by `./src/index.ts`, and refused it once it was by name. It asks `reachedFrom` now.
+4. **The counts are of this `main`:** 641 and 2,576, where 526 and 2,217 were found on 2026-12-27; 1,923 imports in 648 files.
+5. **`commands/factsCopy.ts` was at 290 lines, and the longer names took it past the smell's cap.** What a copy did is told from what was compared, in place of two lists filled in a loop: 285.
+6. **A rider of cl-rv1's (msg 601, #1), in the walk this changes:** an `export type *` onto files that export each other overflowed the stack. It ends now, with a case for each of two rings.
+7. **`knip.jsonc` isn't changed:** `dead-code` names the same 17 before and after, as slice-023c1 keeps `shared-test/` in the run without tests.
 
 ## Closeout
 
@@ -118,3 +126,5 @@ Tried: the rewrite 1.1 s, `--settle` 7 s for 35 files. Asked for: both, once, by
 - **2026-12-28 (UTC), the fourth version:** the readers' last finds in, and the script tried on that day's `main`: nothing new is left over.
 - **Next:** devalbo's approval, with `folder-reach` for later and `entry-exported-in-tests`' rows raised.
 - **2026-12-28 (UTC):** approved by devalbo, with `folder-reach` counted and not held for now, and handed to cl-ops1's build queue.
+- **2026-12-28 (UTC):** built by cl-vk7. Fourteen faults planted, one at a time, each failing a test. `pnpm quick` goes by each package's contract sum: a change inside `packages/facts` left it be, and a new export changed it, before the rewrite and after.
+- **Next:** cl-rp1's review, and its tests of the two rules and of `--settle`.
