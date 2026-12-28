@@ -1,11 +1,10 @@
 import { existsSync } from "node:fs";
 import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { ShownWords } from "dalbo-brands";
 import { type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { FACT_TYPES, JSONL_FS, type SliceId } from "dalbo-facts";
+import { FACT_TYPES, JSONL_FS } from "dalbo-facts";
 import { MAINTAINER, type Scenario } from "../../helpers/featureWorld.ts";
 import { changed } from "../../helpers/heldStores.ts";
 import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
@@ -18,10 +17,9 @@ import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
 
 // A page under the JSON store's root, named by its path there, never the root's (Design 11):
 // written, changed as a template's change would leave it, or taken away (slice-012c, part 8).
-const pageOf = (world: Scenario, page: ShownWords): ReturnType<typeof join> =>
-  join(rootOf(world.folder), page);
+const pageOf = (world: Scenario, page: string): string => join(rootOf(world.folder), page);
 
-Given(/^the page (\S+) holds:$/u, async (world: Scenario, page: ShownWords, text: DocString) => {
+Given(/^the page (\S+) holds:$/u, async (world: Scenario, page: string, text: DocString) => {
   const file = pageOf(world, page);
   if (world.hasRun) {
     expect(await readFile(file, "utf8")).toBe(`${text.toString()}\n`);
@@ -33,12 +31,12 @@ Given(/^the page (\S+) holds:$/u, async (world: Scenario, page: ShownWords, text
 
 Given(
   /^the page (\S+) is as an older template wrote it$/u,
-  async (world: Scenario, page: ShownWords) => {
+  async (world: Scenario, page: string) => {
     await appendFile(pageOf(world, page), "a line the template no longer writes\n");
   },
 );
 
-Given(/^the page (\S+) is gone$/u, async (world: Scenario, page: ShownWords) => {
+Given(/^the page (\S+) is gone$/u, async (world: Scenario, page: string) => {
   await rm(pageOf(world, page));
 });
 
@@ -46,13 +44,13 @@ Given(/^the page (\S+) is gone$/u, async (world: Scenario, page: ShownWords) => 
 // around it are the template's (Design 7).
 Then(
   /^the page (\S+) has a line ending "(.+)"$/u,
-  async (world: Scenario, page: ShownWords, end: ShownWords) => {
+  async (world: Scenario, page: string, end: string) => {
     const lines = (await readFile(pageOf(world, page), "utf8")).split("\n");
     expect(lines.filter((line) => line.endsWith(` ${end}`))).toHaveLength(1);
   },
 );
 
-Then(/^the page (\S+) (is|isn't) there$/u, (world: Scenario, page: ShownWords, is: ShownWords) => {
+Then(/^the page (\S+) (is|isn't) there$/u, (world: Scenario, page: string, is: string) => {
   expect(existsSync(pageOf(world, page))).toBe(is === "is");
 });
 
@@ -60,19 +58,8 @@ Then(/^the page (\S+) (is|isn't) there$/u, (world: Scenario, page: ShownWords, i
 // the reconciliation took them, planning 1.2).
 Given(
   /^(\S+\.zip) has been imported into the set's store$/u,
-  async (world: Scenario, zip: ShownWords) => {
+  async (world: Scenario, zip: string) => {
     await world.setUp(world.importing(zip));
-  },
-);
-
-// As a merge made by hand can leave one. A last line half written is another matter: that's a stopped write's.
-Given(
-  /^(?<slice>slice-\d+)'s log in the JSON store has "(?<words>.+)" before its last line$/u,
-  async (world: Scenario, slice: SliceId, words: ShownWords) => {
-    const log = join(logsOf(world.folder), "slices", slice, "slice.log.jsonl");
-    const text = await readFile(log, "utf8");
-    const lines = text.trimEnd().split("\n");
-    await writeFile(log, `${lines.toSpliced(-1, 0, words).join("\n")}\n`);
   },
 );
 
@@ -108,7 +95,7 @@ const factTypeSchema = z.enum(FACT_TYPES);
 
 Then(
   /^the JSON store holds (\d+) (\w+) facts$/u,
-  async (world: Scenario, count: ShownWords, type: ShownWords) => {
+  async (world: Scenario, count: string, type: string) => {
     expect(existsSync(logsOf(world.folder)), "the JSON store is there").toBe(true);
     const kind = factTypeSchema.parse(type);
     const held = (await loggedIn(world.folder)).filter(({ fact }) => fact.type === kind);

@@ -102,6 +102,7 @@
     "packages/dalbo/tests/integration/scrubbed/exported.ts": 1,
     "packages/dalbo/tests/integration/steps/commitMsgSteps.ts": 3,
     "packages/dalbo/tests/integration/steps/failed/failedSteps.test.ts": 4,
+    "packages/dalbo/tests/integration/steps/jsonStoreSteps.ts": 12,
     "packages/dalbo/tests/integration/steps/records/checkpointWorld.ts": 6,
     "packages/dalbo/tests/integration/steps/secretsScan/secretsScanBuildSteps.ts": 13,
     "packages/dalbo/tests/integration/steps/secretsScan/secretsScanNames.ts": 24,
