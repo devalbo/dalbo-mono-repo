@@ -45,6 +45,18 @@ describe("who had it, one hold seen (slice-033d1)", () => {
     expect(said).toBe("cl-rp1's `sliks tx`, by the folder's lock, or a dalbo that left no note");
   });
 
+  it("is only one that may have it too, where it's the longest of several", () => {
+    // Act
+    const said = heldBy(
+      waitFor("sqlite", [seenFor(ONE, 1400, "folder"), seenFor(TWO, 200, "sqlite")]),
+    );
+
+    // Assert
+    expect(said).toBe(
+      "at least 2 dalbos, none seen for more than 1.4 s, the longest cl-rp1's `sliks tx`, by the folder's lock, or a dalbo that left no note",
+    );
+  });
+
   it("is named for certain by the note beside SQLite's own", () => {
     // Act
     const said = heldBy(waitFor("sqlite", [seenFor(ONE, 10_000, "sqlite")]));
