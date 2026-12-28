@@ -166,7 +166,21 @@ describe("a number typed that's more than one suite may have", () => {
     ]);
   });
 
-  it("is told to write every setting there was, and that one", () => {
+  it("is had once the settings are what it said", () => {
+    // Arrange
+    const typed = asking({ typed: 1, most: 13, least: 13 });
+    const machine = machineInMemory(14, { pool: { coresPercent: 95, maxWorkersPerSuite: 13 } });
+
+    // Act
+    const { workers } = suiteStarted(processOn(machine, ME), typed);
+
+    // Assert
+    expect(workers).toHaveLength(13);
+  });
+});
+
+describe("the settings to write for a number typed", () => {
+  it("are every one there was, and that one", () => {
     // Arrange
     const machine = machineInMemory(14, { pool: { coresPercent: 94, maxCoresAllowed: 13 } });
 
@@ -178,17 +192,5 @@ describe("a number typed that's more than one suite may have", () => {
     expect(starting).toThrow(
       'make that file { "pool": { "coresPercent": 94, "maxCoresAllowed": 13, "maxWorkersPerSuite": 13 } }',
     );
-  });
-
-  it("is had once the settings are what it said", () => {
-    // Arrange
-    const typed = asking({ typed: 1, most: 13, least: 13 });
-    const machine = machineInMemory(14, { pool: { coresPercent: 95, maxWorkersPerSuite: 13 } });
-
-    // Act
-    const { workers } = suiteStarted(processOn(machine, ME), typed);
-
-    // Assert
-    expect(workers).toHaveLength(13);
   });
 });
