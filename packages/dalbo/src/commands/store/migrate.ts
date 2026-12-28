@@ -4,7 +4,7 @@ import type { Context } from "../../adapters/ports.ts";
 import type { FilePath } from "dalbo-facts";
 import { JSONL_FS } from "dalbo-facts";
 import type { BackupOf, BackupPath, Backups } from "../../facts/layout/backup.ts";
-import type { MigrationName } from "../../facts/layout/config.ts";
+import type { MigrationName } from "dalbo-store-interface";
 import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
 import { judge, storesIn } from "../../facts/layout/version.ts";
 import type { Rewriter } from "../../facts/migrating/rewrite.ts";

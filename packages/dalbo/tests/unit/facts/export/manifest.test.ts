@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Migration, migrationSchema } from "../../../../src/facts/layout/config.ts";
+import { type Migration, migrationSchema } from "dalbo-store-interface";
 import {
   type Checked,
   checkedZip,

@@ -30,7 +30,7 @@ import {
   type MigrationsFolder,
   type SqliteFile,
 } from "dalbo-store-sqlite";
-import { type Migration, migrationSchema } from "./config.ts";
+import { type Migration, migrationSchema } from "dalbo-store-interface";
 import {
   type FileStamp,
   fileStampSchema,

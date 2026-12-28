@@ -22,5 +22,5 @@ export class StoreUnwritable extends Error {
  * Thrown on by whatever meets it, never said as that step's own failure: `runRecorded` refuses it, in
  * one place for every command.
  */
-export const isForEveryCommand = (thrown: unknown): thrown is StoreLocked | StoreUnwritable =>
+export const isForEveryCommand = <T>(thrown: T): thrown is T & (StoreLocked | StoreUnwritable) =>
   thrown instanceof StoreLocked || thrown instanceof StoreUnwritable;

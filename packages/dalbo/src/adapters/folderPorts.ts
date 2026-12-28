@@ -17,7 +17,8 @@ import type {
   DatabaseStore,
 } from "dalbo-facts";
 import type { BroughtUp } from "#src/facts/layout/bringUp.ts";
-import type { Migration, StoreConfig } from "#src/facts/layout/config.ts";
+import type { Migration } from "dalbo-store-interface";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "#src/facts/layout/make.ts";
 import type { Rebuilding } from "#src/facts/layout/rebuild.ts";
 import type { OldRows } from "#src/facts/migrating/classify.ts";

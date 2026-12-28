@@ -3,7 +3,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type { Facts } from "#src/adapters/ports.ts";
 import { refusalFor } from "#src/commands/store/refusals.ts";
 import { readConfig, configLineSchema } from "#src/facts/layout/configRead.ts";
-import { migrationSchema } from "#src/facts/layout/config.ts";
+import { migrationSchema } from "dalbo-store-interface";
 import {
   type JudgedStore,
   type StoreSeen,

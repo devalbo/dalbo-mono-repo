@@ -11,6 +11,12 @@ export interface SqliteOpening {
   readonly readOnly: boolean;
 }
 
+/** What a store's file is waited for with: for how long, and what times it. */
+export interface SqliteWaiting {
+  readonly lockWait: LockWait;
+  readonly timing: LockTiming;
+}
+
 /** `openedSqlite`, in `sqliteFile.ts`, the only file in `src/` that makes a `DatabaseSync`; closed by `using`. */
 export type OpenedSqlite = (file: OpenableSqlite, how: SqliteOpening) => SqliteConnection;
 

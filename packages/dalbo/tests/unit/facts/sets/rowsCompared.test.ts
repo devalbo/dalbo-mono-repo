@@ -16,7 +16,7 @@ import { evoluFolderSchema } from "dalbo-store-evolu";
 import { jsonRootSchema } from "dalbo-store-json";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
-import type { Migration } from "../../../../src/facts/layout/config.ts";
+import type { Migration } from "dalbo-store-interface";
 import { writeConfig } from "../../../../src/facts/layout/make.ts";
 import { logsOf, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";

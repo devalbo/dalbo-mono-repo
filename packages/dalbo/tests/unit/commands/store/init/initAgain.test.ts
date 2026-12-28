@@ -1,6 +1,6 @@
 import type { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { migrationSchema } from "#src/facts/layout/config.ts";
+import { migrationSchema } from "dalbo-store-interface";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import { type StoreSeen, sqliteWordsSchema } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";

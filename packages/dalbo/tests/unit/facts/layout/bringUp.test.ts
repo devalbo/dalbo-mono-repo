@@ -39,7 +39,7 @@ import {
   migrationsUpTo,
   sqliteUpTo,
 } from "../../../helpers/invented.ts";
-import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
+import { migrationNameSchema } from "dalbo-store-interface";
 import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
 import { factsGiven } from "../../../../shared-test/opening.ts";
 import { evoluAuthorMade } from "../../../helpers/storeFiles.ts";

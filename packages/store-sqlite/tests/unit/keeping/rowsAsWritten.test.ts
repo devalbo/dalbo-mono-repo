@@ -1,0 +1,80 @@
+import { agentSchema, FACTS, factTypeNameSchema, StoreLocked, TEN_SECONDS } from "dalbo-facts";
+import { factOf, KIND_NAMES, NODE_TIMING, waitOf } from "dalbo-facts/shared-test";
+import type { KindsAsWritten } from "dalbo-store-interface";
+import { describe, expect, it } from "vitest";
+import type { SqliteWaiting } from "#src/given.ts";
+import { sqliteRowsAsWritten } from "#src/keeping/rowsAsWritten.ts";
+import { openedSqlite } from "#src/sqliteFile.ts";
+import { DALBO_SQLITE, openSqliteStore } from "#src/sqliteStore.ts";
+import { madeFile, unmadeFile } from "#tests/helpers/madeFile.ts";
+
+/** A store's rows read with no migration run, as whoever brings one up reads them (slice-062a). */
+
+const BUILDER = agentSchema.parse("cl-rv1");
+
+const EVERY_KIND: KindsAsWritten = new Map(
+  KIND_NAMES.map((kind) => [factTypeNameSchema.parse(kind), FACTS[kind]]),
+);
+
+const WAITING: SqliteWaiting = { lockWait: TEN_SECONDS, timing: NODE_TIMING };
+
+/** A store with a row of every kind, and those rows as the store itself lists them. */
+const withEveryKind = async () => {
+  const file = madeFile();
+  await using store = openSqliteStore(DALBO_SQLITE, file, BUILDER, TEN_SECONDS, NODE_TIMING);
+  await store.write(KIND_NAMES.map((kind) => factOf(kind)));
+  const lists = await Promise.all(
+    KIND_NAMES.map(async (type) => {
+      const rows = await store.list(type);
+      return rows.map(({ id, author, ...fields }) => ({ type, id, author, fields }));
+    }),
+  );
+  return { file, listed: new Map(lists.flat().map((row) => [row.id, row])) };
+};
+
+describe("SQLite's rows as they were written", () => {
+  it("are every kind's, each field as the store gives it, a yes or no as one", async () => {
+    // Arrange
+    const { file, listed } = await withEveryKind();
+
+    // Act
+    const rows = sqliteRowsAsWritten(file, EVERY_KIND, WAITING);
+
+    // Assert
+    expect(rows).toHaveLength(KIND_NAMES.length);
+    expect(new Map(rows.map((row) => [row.id, row]))).toStrictEqual(listed);
+  });
+
+  it("are none of a kind that isn't asked for", async () => {
+    // Arrange
+    const { file } = await withEveryKind();
+    const asked = factTypeNameSchema.parse("sliceAdded");
+
+    // Act
+    const rows = sqliteRowsAsWritten(file, new Map([[asked, FACTS.sliceAdded]]), WAITING);
+
+    // Assert
+    expect(rows.map(({ type }) => type)).toStrictEqual(["sliceAdded"]);
+  });
+
+  it("are none where a file has no table of dalbo's", () => {
+    // Arrange
+    const file = unmadeFile();
+    openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false }).close();
+
+    // Act, Assert
+    expect(sqliteRowsAsWritten(file, EVERY_KIND, WAITING)).toStrictEqual([]);
+  });
+
+  it("are refused while another holds the whole file, once the wait's out", () => {
+    // Arrange
+    const file = madeFile();
+    using other = openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false });
+    other.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE");
+
+    // Act, Assert
+    expect(() =>
+      sqliteRowsAsWritten(file, EVERY_KIND, { ...WAITING, lockWait: waitOf(20) }),
+    ).toThrow(StoreLocked);
+  });
+});

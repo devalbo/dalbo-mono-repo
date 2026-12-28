@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Migration } from "../../../../../src/facts/layout/config.ts";
+import { type Migration } from "dalbo-store-interface";
 import { readConfig } from "../../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../../src/facts/layout/version.ts";
 import { factIdSchema, JSONL_FS } from "dalbo-facts";

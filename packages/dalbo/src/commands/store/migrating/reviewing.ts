@@ -10,7 +10,8 @@ import {
   type MeasureValue,
   measureValueSchema,
 } from "dalbo-facts";
-import type { Migration, StoreConfig } from "#src/facts/layout/config.ts";
+import type { Migration } from "dalbo-store-interface";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { type Classified, classify, type OldRows } from "#src/facts/migrating/classify.ts";
 import { oldFilesOf } from "#src/facts/migrating/oldFiles.ts";
 import { reviewText } from "#src/facts/migrating/review.ts";

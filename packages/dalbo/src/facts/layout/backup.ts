@@ -24,7 +24,7 @@ import {
 } from "dalbo-store-sqlite";
 import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Migration } from "./config.ts";
+import type { Migration } from "dalbo-store-interface";
 import { readConfig } from "./configRead.ts";
 
 /** A backup's folder, under `backups/` beside the stores' folders (slice-003a2c, choice 8). */

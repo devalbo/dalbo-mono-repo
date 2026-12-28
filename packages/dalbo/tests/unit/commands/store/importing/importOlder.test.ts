@@ -10,7 +10,7 @@ import { exportedOf, olderTexts, textsOf, ZIP, zipWith } from "#tests/helpers/ex
 import { cli } from "#tests/helpers/cli.ts";
 import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 import { VERSION_1 } from "#tests/helpers/storeConfigs.ts";
-import { migrationSchema } from "#src/facts/layout/config.ts";
+import { migrationSchema } from "dalbo-store-interface";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
 import { CLANKER, DEVALBO, workspace } from "#tests/helpers/sliceCommands.ts";

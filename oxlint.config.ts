@@ -262,13 +262,13 @@ export default defineConfig({
       files: ["packages/dalbo/src/facts/migrating/readOld.ts"],
       rules: refusing("sqlite", "evolu"),
     },
-    // SQLite's store: free of Node but for the two that name files, and the one that opens SQLite.
+    // SQLite's store: free of Node but for the two that name files, the one that copies one, and the one that opens SQLite.
     {
       files: ["packages/store-sqlite/src/**/*.ts"],
       rules: { ...refusing("node", "evolu", "v1"), ...NO_EVOLU_TIMES },
     },
     {
-      files: ["packages/store-sqlite/src/sqliteStore.ts", "packages/store-sqlite/src/nodeLock.ts"],
+      files: ["packages/store-sqlite/src/{sqliteStore,nodeLock,keeping/copied}.ts"],
       rules: refusing("sqlite", "evolu", "v1"),
     },
     { files: ["packages/store-sqlite/src/sqliteFile.ts"], rules: refusing("evolu", "v1") },

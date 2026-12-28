@@ -7,7 +7,7 @@ import {
   factIdSchema,
   agentSchema,
 } from "dalbo-facts";
-import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
+import { migrationNameSchema } from "dalbo-store-interface";
 import {
   OLD_WRITTEN,
   KIND_NAMING,

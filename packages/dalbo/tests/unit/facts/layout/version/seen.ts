@@ -1,11 +1,7 @@
 import { JSONL_FS, repoIdSchema } from "dalbo-facts";
 import type { z } from "zod";
-import {
-  type Migration,
-  migrationSchema,
-  type StoreId,
-  storeIdSchema,
-} from "#src/facts/layout/config.ts";
+import { type Migration, migrationSchema } from "dalbo-store-interface";
+import { type StoreId, storeIdSchema } from "#src/facts/layout/config.ts";
 import { type ConfigRead, readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { configOf, type Held, VERSION_1 } from "#tests/helpers/storeConfigs.ts";

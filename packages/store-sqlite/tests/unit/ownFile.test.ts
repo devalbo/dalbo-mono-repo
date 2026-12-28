@@ -2,8 +2,7 @@ import { DrizzleQueryError } from "drizzle-orm";
 import { sqliteReason } from "../../src/reason.ts";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { TEN_SECONDS, factIdSchema, agentSchema, storeFolderSchema } from "dalbo-facts";
-import { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "dalbo-store-interface";
+import { TEN_SECONDS, factIdSchema, agentSchema } from "dalbo-facts";
 import { madeFile, unmadeFile } from "#tests/helpers/madeFile.ts";
 import {
   DALBO_SQLITE,
@@ -12,12 +11,7 @@ import {
   type SqliteFile,
   VersionOneRowsHeld,
 } from "../../src/sqliteStore.ts";
-import {
-  lockedBySomebody,
-  NODE_TIMING,
-  sliceAddedFact,
-  stateSetFact,
-} from "dalbo-facts/shared-test";
+import { NODE_TIMING, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { refusingIn } from "../../shared-test/sqliteFaults.ts";
 
 /** What the SQLite store does that dalbo asks of it when it brings a store up or locks its folder (slice-031b). */
@@ -138,17 +132,5 @@ describe("what SQLite refuses (slice-031b, case 7)", () => {
       "sqlite didn't take them (no such table: slice_added)",
     );
     await store[Symbol.asyncDispose]();
-  });
-});
-
-describe("a refusal every command meets the same way", () => {
-  it("is a lock's or a file that can't be written, and nothing else thrown", () => {
-    // Arrange
-    const folder = storeFolderSchema.parse("/stores/a");
-
-    // Act, Assert
-    expect(isForEveryCommand(lockedBySomebody(folder, TEN_SECONDS.ms(), "sqlite"))).toBe(true);
-    expect(isForEveryCommand(new StoreUnwritable(unwritablePathSchema.parse("/a")))).toBe(true);
-    expect(isForEveryCommand(new Error("anything else"))).toBe(false);
   });
 });

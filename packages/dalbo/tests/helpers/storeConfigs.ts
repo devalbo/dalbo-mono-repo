@@ -1,9 +1,5 @@
-import {
-  type Migration,
-  type StoreConfig,
-  migrationSchema,
-  storeConfigSchema,
-} from "../../src/facts/layout/config.ts";
+import { type Migration, migrationSchema } from "dalbo-store-interface";
+import { type StoreConfig, storeConfigSchema } from "../../src/facts/layout/config.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../src/facts/layout/version.ts";
 import { JSONL_FS } from "dalbo-facts";

@@ -21,7 +21,7 @@ import {
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { OldRowsRewriter } from "dalbo-store-json";
 import { z } from "zod";
-import type { MigrationName } from "../layout/config.ts";
+import type { MigrationName } from "dalbo-store-interface";
 
 /**
  * Old rows rewritten into this dalbo's schema (slice-012c, Design 7, R8; one code path for

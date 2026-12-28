@@ -1,10 +1,9 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { JsonRoot } from "dalbo-store-json";
+import { type Migration, type MigrationName } from "dalbo-store-interface";
 import {
   jsonRootOf,
-  type Migration,
-  type MigrationName,
   type StoreConfig,
   type StoreEntry,
   type StoreId,

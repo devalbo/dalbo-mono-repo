@@ -3,7 +3,7 @@ import { shownWords } from "dalbo-brands";
 import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { VERSION_1 } from "#tests/helpers/storeConfigs.ts";
 import { filesOf, zipOf } from "#src/facts/export/zip.ts";
-import { migrationSchema } from "#src/facts/layout/config.ts";
+import { migrationSchema } from "dalbo-store-interface";
 import { cli } from "#tests/helpers/cli.ts";
 import { exportedOf, textsOf, ZIP, zipWith } from "#tests/helpers/exportZips.ts";
 import { NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";

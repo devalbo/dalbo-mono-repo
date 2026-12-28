@@ -20,7 +20,8 @@ import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
-import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
+import { migrationNameSchema } from "dalbo-store-interface";
+import { storeConfigSchema } from "../../../../src/facts/layout/config.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
 import { StoreLocked } from "dalbo-facts";
 
