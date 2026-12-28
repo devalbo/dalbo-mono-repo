@@ -19,8 +19,13 @@ const EVERY_ROW = [...PAGE_ROWS, ...SLIK_ROWS];
 
 describe("a write's pages (Design 7)", () => {
   it("are written after its facts, its slice's and slices.md, and nothing is left stale", async () => {
+    // Arrange
     const storage = jsonStorage();
+
+    // Act
     await (await storage.open(AUTHOR)).write([sliceAddedFact(), stateSetFact()]);
+
+    // Assert
     expect(storage.files.get(where(SLICE_001))).toContain("- **State:** building");
     expect(storage.files.get(where(SLICES_PAGE))).toContain(
       "[slice-001](slices/slice-001/slice.md)",

@@ -24,15 +24,20 @@ const NO_ANSWER: readonly Relation[] = ["adds", "corrects", "after", "supersedes
 
 describe("answered, an re by the agent itself (slice-012c, M1)", () => {
   it("counts each re cl-rv1 wrote to it, and no other", () => {
+    // Act, Assert
     expect(answeredFor("cl-rv1")).toEqual([5, 7]);
   });
 
   it.each(NO_ANSWER)("never counts an agent's message that %s it", (relation) => {
+    // Arrange
     const more = [written("X", "cl-rv1", 8, 40, "more"), relates("x", "X", "A", relation, 40)];
+
+    // Act, Assert
     expect(answeredFor("cl-rv1", ...more)).toEqual([5, 7]);
   });
 
   it("never counts another agent's re for this one: cl-albo1's msg 4 is cl-albo1's alone", () => {
+    // Act, Assert
     expect(answeredFor("cl-albo1")).toEqual([4]);
     expect(answeredFor("cl-rv1")).not.toContain(4);
   });

@@ -9,6 +9,7 @@ import { JSON_CHOICE, trioAt } from "#tests/unit/adapters/facts/given.ts";
 
 describe("nodeContext, the JSON store's words", () => {
   it("says what the JSON store says of a torn line on stderr, in dalbo's words (slice-003a3)", async () => {
+    // Arrange
     const folder = tempFolder("dalbo-node-json-");
     const store = storeFolderSchema.parse(join(folder, "store"));
     await mkdir(store);
@@ -19,7 +20,11 @@ describe("nodeContext, the JSON store's words", () => {
     const ctx = nodeContext({ HOME: "/home/me", NO_COLOR: "1" });
     const judged = judgedStoreOf(store, { is: "current" }, trio);
     const opened = await ctx.facts.open(judged, JSON_CHOICE);
+
+    // Act
     await opened.list("agentAdded");
+
+    // Assert
     expect(write).toHaveBeenCalledWith(
       "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (1 bytes)\n",
     );

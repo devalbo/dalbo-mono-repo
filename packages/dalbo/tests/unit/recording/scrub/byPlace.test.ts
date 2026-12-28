@@ -8,6 +8,7 @@ import { RELAY, scrubbed, SLICES_READ, SLICES_UNREAD } from "./given.ts";
 
 describe("an unknown option's value, in words dalbo couldn't read (Design 1)", () => {
   it("takes the next word, as its shape's kind or redacted", () => {
+    // Act, Assert
     expect(scrubbed(SLICES_UNREAD, "slices", "--rely", "hunter2")).toEqual([
       "slices",
       "--rely",
@@ -24,6 +25,7 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
   });
 
   it("withholds a safe option's free text, keeping a value its brand takes (A5)", () => {
+    // Act, Assert
     expect(
       scrubbed(
         SLICES_UNREAD,
@@ -46,6 +48,7 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
 
 describe("what a command not read keeps (A2)", () => {
   it("keeps the names, the option names and the safe options' values, A2's examples", () => {
+    // Act, Assert
     expect(scrubbed(SLICES_UNREAD, "slices", "--onwer", "cl-vk7", "--rely", "hunter2")).toEqual([
       "slices",
       "--onwer",
@@ -68,17 +71,24 @@ describe("what a command not read keeps (A2)", () => {
 
 describe("a key's armor in a command not read (A2)", () => {
   it("withholds a key's armor given as a dashed word, no option's name having a space", () => {
+    // Arrange
     const key = joined(
       "-",
       "----BEGIN RSA PRIVATE KEY----- MIIEpAIBAAKCAQEAq7Kz -----END RSA PRIVATE KEY-----",
     );
+
+    // Act, Assert
     expect(scrubbed(SLICES_UNREAD, "slices", "--relay", key, "x")).toEqual([
       "slices",
       "--relay",
       WITHHELD,
     ]);
     expect(scrubbed(SLICES_UNREAD, "slices", "--", key)).toEqual(["slices", "--", WITHHELD]);
+
+    // Arrange
     const armor = ["-----BEGIN", "RSA", "KEY-----", "MIIEpAIBAAKCAQEAq7Kz", "-----END"];
+
+    // Act, Assert
     expect(scrubbed(SLICES_UNREAD, "slices", ...armor)).toEqual(["slices", WITHHELD]);
     expect(scrubbed(SLICES_UNREAD, "slices", "-x", "—owner", "-1", "--a-2=y")).toEqual([
       "slices",
@@ -92,6 +102,7 @@ describe("a key's armor in a command not read (A2)", () => {
 
 describe("each dashed word an option of its own, in words not read (A2)", () => {
   it("judges each dashed word as an option of its own, a Mac's dash too", () => {
+    // Act, Assert
     expect(scrubbed(SLICES_UNREAD, "slices", "--onwer", "--rely", "hunter2")).toEqual([
       "slices",
       "--onwer",
@@ -108,6 +119,7 @@ describe("each dashed word an option of its own, in words not read (A2)", () => 
   });
 
   it("takes a value given after = or :, and leaves an empty one", () => {
+    // Act, Assert
     expect(scrubbed(UNREAD, "--rely=hunter2", "--rely:x", "--rely=")).toEqual([
       `--rely=${WITHHELD}`,
       `--rely:${WITHHELD}`,
@@ -118,6 +130,7 @@ describe("each dashed word an option of its own, in words not read (A2)", () => 
 
 describe("what an unknown option leaves (Design 1)", () => {
   it("leaves a dashed word Optique took as an argument, in a command read", () => {
+    // Act, Assert
     expect(scrubbed(SLICES_READ, "slices", "--", "--rely", "hunter2")).toEqual([
       "slices",
       "--",
@@ -127,6 +140,7 @@ describe("what an unknown option leaves (Design 1)", () => {
   });
 
   it("leaves what's already in a secret's place, so twice is once", () => {
+    // Act
     const once = scrubbed(
       SLICES_UNREAD,
       "slices",
@@ -134,6 +148,8 @@ describe("what an unknown option leaves (Design 1)", () => {
       "hunter2",
       joined("--relay=w", "s://x"),
     );
+
+    // Act, Assert
     expect(scrubbed(SLICES_UNREAD, ...once)).toEqual(once);
     expect(scrubbed(UNREAD, "--rely", "<withheld>", `--rely=${WITHHELD}`)).toEqual([
       "--rely",

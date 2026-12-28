@@ -41,22 +41,34 @@ const laidOut = async () => {
 
 describe("checkoutCommit", () => {
   it("reads a branch's loose ref, from a folder below the checkout's top", async () => {
+    // Arrange
     const at = await laidOut();
+
+    // Act, Assert
     expect(await at("main/packages/dalbo")).toBe(A);
   });
 
   it("follows a worktree's gitdir to the shared folder's packed refs", async () => {
+    // Arrange
     const at = await laidOut();
+
+    // Act, Assert
     expect(await at("wt")).toBe(C);
   });
 
   it("reads a detached head as it is", async () => {
+    // Arrange
     const at = await laidOut();
+
+    // Act, Assert
     expect(await at("detached")).toBe(B);
   });
 
   it("is null for a branch with no commit, a checkout with no HEAD, and no checkout", async () => {
+    // Arrange
     const at = await laidOut();
+
+    // Act, Assert
     expect(await at("gone")).toBeNull();
     expect(await at("empty")).toBeNull();
     expect(await checkoutCommit(path("/"))).toBeNull();

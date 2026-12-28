@@ -39,7 +39,10 @@ const partsOf = (given: readonly CliWord[], reading: Reading) =>
 
 describe("the reader: each word's part (slice-012b, Design 1)", () => {
   it("reads a command Optique read: the word after an option that takes a value is its value, whatever it is", () => {
+    // Arrange
     const given = words("slice", "set", "slice-001", "--note", "--relay", "--owner", "devalbo");
+
+    // Act, Assert
     expect(partsOf(given, SET_READ)).toEqual([
       COMMAND,
       COMMAND,
@@ -52,7 +55,10 @@ describe("the reader: each word's part (slice-012b, Design 1)", () => {
   });
 
   it("reads one Optique refused: a word with a dash is an option of its own, never another's value", () => {
+    // Arrange
     const given = words("slice", "set", "--note", "--relay", "hunter2", "--frob", "x");
+
+    // Act, Assert
     expect(partsOf(given, SET_UNREAD)).toEqual([
       COMMAND,
       COMMAND,
@@ -65,6 +71,7 @@ describe("the reader: each word's part (slice-012b, Design 1)", () => {
   });
 
   it("takes the word after --relay as its value always, in words that name no command", () => {
+    // Act, Assert
     expect(partsOf(words("frob", "--relay", "--secret"), UNREAD)).toEqual([
       POSITIONAL,
       option(false),
@@ -75,7 +82,10 @@ describe("the reader: each word's part (slice-012b, Design 1)", () => {
 
 describe("the reader: --, and a dash that's no option (slice-012b, Design 1)", () => {
   it("reads --, and every word after it as a positional; a value given inline is the option's word", () => {
+    // Arrange
     const given = words("slice", "set", "--state=building", "--", "--note", "--");
+
+    // Act, Assert
     expect(partsOf(given, SET_READ)).toEqual([
       COMMAND,
       COMMAND,
@@ -87,7 +97,10 @@ describe("the reader: --, and a dash that's no option (slice-012b, Design 1)", (
   });
 
   it("takes a dash word a read command has no option for as the argument Optique took it as", () => {
+    // Arrange
     const reading = { named: 2, options: FACTS_EXPORT.options.usage, read: true };
+
+    // Act, Assert
     expect(partsOf(words("facts", "export", "-facts.zip"), reading)).toEqual([
       COMMAND,
       COMMAND,
@@ -98,7 +111,10 @@ describe("the reader: --, and a dash that's no option (slice-012b, Design 1)", (
 
 describe("what's kept, from the one reading (slice-012b, Design 1)", () => {
   it("keeps --owner devalbo after --note --relay in a command read, and withholds nothing there", () => {
+    // Arrange
     const given = words("slice-001", "--note", "--relay", "--owner", "devalbo");
+
+    // Act, Assert
     expect(typedOf(words("slice", "set", ...given), "dalbo", SET_READ)).toBe(
       "dalbo slice set slice-001 --note --relay --owner devalbo",
     );
@@ -108,14 +124,20 @@ describe("what's kept, from the one reading (slice-012b, Design 1)", () => {
   });
 
   it("keeps no hunter2 from slices --note --relay hunter2, refused", () => {
+    // Arrange
     const reading = { named: 1, options: SLICES.options.usage, read: false };
+
+    // Act, Assert
     expect(typedOf(words("slices", "--note", "--relay", "hunter2"), "dalbo", reading)).toBe(
       `dalbo slices --note --relay "<withheld: a relay address>"`,
     );
   });
 
   it("puts the options first, then --, when a positional begins with a dash", () => {
+    // Arrange
     const given = words("--owner", "devalbo", "--", "-slice");
+
+    // Act, Assert
     expect(resolvedOf(SLICE_SET.name, given, SLICE_SET.options)).toBe(
       "dalbo slice set --owner devalbo -- -slice",
     );
@@ -124,8 +146,11 @@ describe("what's kept, from the one reading (slice-012b, Design 1)", () => {
 
 describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)", () => {
   it("withholds it in words not read, as main did", () => {
+    // Arrange
     const reading = { named: 1, options: SLICES.options.usage, read: false };
     const login = joined("--relay=ws", "://someone:a-secret@localhost:9/");
+
+    // Act, Assert
     expect(typedOf(words("slices", "--", login), "dalbo", reading)).toBe(
       `dalbo slices -- "--relay=<withheld: a relay address>"`,
     );
@@ -141,8 +166,11 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
   });
 
   it("withholds a lone --relay=… after -- in a command read, an argument there", () => {
+    // Arrange
     const login = joined("--relay=ws", "://someone:a-secret@localhost:9/");
     const reading = { named: 2, options: FACTS_EXPORT.options.usage, read: true };
+
+    // Act, Assert
     expect(typedOf(words("facts", "export", "--", login), "dalbo", reading)).toBe(
       `dalbo facts export -- "--relay=<withheld: a relay address>"`,
     );
@@ -154,6 +182,7 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
 
 describe("a relay's value after a lone --relay, withheld (cl-rv1's review of slice-012b, 1)", () => {
   it("withholds the word after a lone --relay after -- in a command read (cl-albo1 msg 344)", () => {
+    // Arrange
     const reading = { named: 1, options: CMD.options.usage, read: true };
     const given = words(
       "blk-1",
@@ -161,6 +190,8 @@ describe("a relay's value after a lone --relay, withheld (cl-rv1's review of sli
       "--relay",
       wsAt(joined("someone", ":a-secret@localhost:9/")),
     );
+
+    // Act, Assert
     expect(typedOf(words("cmd", ...given), "dalbo", reading)).toBe(
       `dalbo cmd blk-1 -- --relay "<withheld: a relay address>"`,
     );

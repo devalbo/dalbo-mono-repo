@@ -47,10 +47,13 @@ const gitBlob = (text: FileText): Blob =>
 
 describe("why a command was run, and who asked", () => {
   it("keeps --because, --prompted-by and --asked-by on the row, and prints what it would have", async () => {
+    // Arrange
     const plain = workspace();
     await cli(plain, "slices");
     const fake = workspace();
     const why = ["--because", "to see what's open", "--prompted-by", SLIK, "--asked-by", "devalbo"];
+
+    // Act, Assert
     expect((await cli(fake, "slices", ...why)).code).toBe(0);
     expect(fake.printed).toEqual(plain.printed);
     expect(factsIn(fake)).toMatchObject([
@@ -62,7 +65,10 @@ describe("why a command was run, and who asked", () => {
   });
 
   it("refuses a --prompted-by that isn't a row's id, as any value it can't read", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act, Assert
     expect((await cli(fake, "slices", "--prompted-by", "msg-93")).code).toBe(2);
     expect(factsIn(fake)).toMatchObject([{ commandName: "slices", promptedBySlikId: null }]);
   });
@@ -70,8 +76,13 @@ describe("why a command was run, and who asked", () => {
 
 describe("--keep-output: what it printed, as a file of its own", () => {
   it("keeps a write's row pending till its output is all printed, the file and its blob named", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act
     const { code } = await cli(fake, "slice", "add", "--name", "one", "--keep-output");
+
+    // Assert
     expect([code, ranIn(fake)]).toEqual([0, []]);
     const [row] = factsIn(fake);
     const location = docLocationSchema.parse(row?.outputLocation);
@@ -81,24 +92,40 @@ describe("--keep-output: what it printed, as a file of its own", () => {
     );
     expect(kept).toBe(fake.printed.map((words) => `${words}\n`).join(""));
     expect(row?.outputBlob).toBe(gitBlob(kept));
+
+    // Act
     await cli(fake, "slice", "add", "--name", "two");
+
+    // Assert
     expect(ranIn(fake).toSorted()).toEqual(["slice add", "slice add"]);
   });
 });
 
 describe("--keep-output: where the file is", () => {
   it("keeps outputs beside the store a test gives, or under DALBO_STORE_DIR", async () => {
+    // Arrange
     const printed = [shownWords("one"), shownWords("two")];
     const tested = fakeContext({ testStoreDir: "/work/space/store" });
+
+    // Act
     const inTest = await keepOutput(tested.ctx, REPO, printed);
+
+    // Assert
     expect(tested.bytes.has(`/work/space/${inTest.location}`)).toBe(true);
+
+    // Arrange
     const chosen = fakeContext({ storeDir: "/data/dalbo" });
+
+    // Act
     const inChosen = await keepOutput(chosen.ctx, REPO, printed);
+
+    // Assert
     expect(chosen.bytes.has(`/data/dalbo/${inChosen.location}`)).toBe(true);
     expect(inChosen.blob).toBe(gitBlob(fileTextSchema.parse("one\ntwo\n")));
   });
 
   it("gives git's blob of the bytes, by Web Crypto", async () => {
+    // Act, Assert
     expect(await gitBlobOf(new Uint8Array())).toBe("e69de29bb2d1d6434b8b29ae775ad8c2e48c5391");
   });
 });

@@ -33,34 +33,46 @@ const page = (
 
 describe("the pages, rendered (Design 7)", () => {
   it("writes a slice's page as its golden page: what's known, then its facts newest last, then each purpose subslice's", () => {
+    // Act, Assert
     expect(slicePage(slice("slice-001"), PAGE_ROWS)).toBe(golden("slice-001"));
   });
 
   it("writes words Markdown would read in code spans the formatter leaves, a line break as JSON", () => {
+    // Act, Assert
     expect(slicePage(slice("slice-002"), PAGE_ROWS)).toBe(golden("slice-002"));
   });
 
   it("writes slices.md as its golden page: every slice by its parent, a purpose subslice under its slice", () => {
+    // Act, Assert
     expect(slicesPage(PAGE_ROWS)).toBe(golden("slices"));
   });
 
   it("writes a slice with no fact but those of others as its id, nothing known, no facts", () => {
+    // Act, Assert
     expect(slicePage(slice("slice-009"), PAGE_ROWS)).toBe(golden("slice-009"));
   });
 
   it("says no slice yet when there are none, and leaves a row it can't read out", () => {
+    // Arrange
     const unread = { type: "sliceAdded", sliceId: "slice-001", id: "not an id", author: null };
+
+    // Act, Assert
     expect(slicesPage([unread, { type: "repoNamed" }])).toBe(golden("slices-none"));
   });
 
   it("puts a slice that's its own parent, or one whose parent isn't known, at the top", () => {
+    // Arrange
     const rows = [
       sliceAddedFact({ parentSliceId: "slice-001" }),
       sliceAddedFact({ sliceId: "slice-003b", parentSliceId: "slice-003" }),
     ].map((fact) => ({ ...fact, id: "0123456789abcdefghijkl", author: null }));
+
+    // Act
     const lines = slicesPage(rows)
       .split("\n")
       .filter((line) => line.startsWith("- ["));
+
+    // Assert
     expect(lines.map((line) => line.slice(0, 13))).toEqual(["- [slice-001]", "- [slice-003b"]);
   });
 });
@@ -76,10 +88,13 @@ const bareRow = (sliceId: "slice-001.implementation" | "slice-001.verification")
 
 describe("a slice's page, its parts", () => {
   it("puts its purpose subslices in order, and writes a row of a kind it doesn't know with no fields", () => {
+    // Act
     const written = slicePage(slice("slice-001"), [
       bareRow("slice-001.verification"),
       bareRow("slice-001.implementation"),
     ]);
+
+    // Assert
     const headings = written.split("\n").filter((line) => line.startsWith("## "));
     expect(headings).toEqual([
       "## Facts, newest last",
@@ -92,16 +107,20 @@ describe("a slice's page, its parts", () => {
 
 describe("the pages a write touches", () => {
   it("are each slice's, a purpose subslice's its slice's, once, then slices.md; none for rows about no slice", () => {
+    // Arrange
     const rows = [
       stateSetFact(),
       stateSetFact({ sliceId: "slice-001.verification" }),
       stateSetFact(),
     ];
+
+    // Act, Assert
     expect(pagesTouched(rows)).toEqual([page("slices/slice-001/slice.md"), SLICES_PAGE]);
     expect(pagesTouched([{ type: "repoNamed", repoName: "dalbo" }])).toEqual([]);
   });
 
   it("are read back to their slice, or slices.md's null, and no other path is a page", () => {
+    // Act, Assert
     expect(pageSliceOf(slicePageOf(slice("slice-003a3")))).toBe("slice-003a3");
     expect(pageSliceOf(SLICES_PAGE)).toBeNull();
     expect([

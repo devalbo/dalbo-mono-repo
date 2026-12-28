@@ -20,10 +20,13 @@ const MESSAGE_1 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md");
 
 describe("the write check (slice-012c, Design 2)", () => {
   it("writes over a page dalbo wrote, its generated line there", async () => {
+    // Arrange
     const { files } = memoryFileOps();
     files.set(where(MESSAGE_1), `old\n\n${SLIK_GENERATED}\n`);
     const { ops } = memoryFileOps(files);
     const rewriting = { holding: HOLDING_PAGES, pages: [MESSAGE_1], rows: SLIK_ROWS };
+
+    // Act, Assert
     expect(await rewritePages(pagePortsOver(ops), FILES, rewriting)).toEqual([]);
     expect(files.get(where(MESSAGE_1))).toContain("[msg 1]: the parent merged in");
   });
@@ -46,6 +49,7 @@ describe("the write check (slice-012c, Design 2)", () => {
     ["sliks/messages/by-cl-vk7/msg-007.md", null, false],
     ["roadmap.md", null, false],
   ])("lets dalbo write %s over %o: %s", (page, present, may) => {
+    // Act, Assert
     expect(mayWrite(pagePathSchema.parse(page), present)).toBe(may);
   });
 });

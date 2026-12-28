@@ -22,6 +22,7 @@ const paths = (...names: readonly z.input<typeof checkpointPathSchema>[]) =>
 
 describe("git's status, read", () => {
   it("is the branch, what's staged, and all that's changed, by byte", () => {
+    // Act
     const read = statusOf(
       output(
         `# branch.oid ${"c".repeat(40)}`,
@@ -35,6 +36,8 @@ describe("git's status, read", () => {
         "? new.md",
       ),
     );
+
+    // Assert
     expect(read).toEqual({
       branch: "records",
       staged: ["a removed one.md", "both.md", "staged.md"],
@@ -43,20 +46,29 @@ describe("git's status, read", () => {
   });
 
   it("has no branch when none is checked out, or none is said, and nothing changed in a clean repo", () => {
+    // Arrange
     const none = { branch: null, staged: [], changed: [] };
+
+    // Act, Assert
     expect(statusOf(output("# branch.head (detached)"))).toEqual(none);
     expect(statusOf(output())).toEqual(none);
   });
 
   it("takes a name as it is: spaces, a line break, U+2028, an accent", () => {
+    // Arrange
     const odd = ["two  spaces.md", "a\nline.md", "a\u2028b.md", "é.md"];
+
+    // Act
     const read = statusOf(output(...odd.map((name) => `? ${name}`)));
+
+    // Assert
     expect(new Set(read.changed)).toEqual(new Set(odd));
   });
 });
 
 describe("byte order", () => {
   it("is the names' UTF-8 bytes', a shorter first, each once, one past U+FFFF after one before it", () => {
+    // Act, Assert
     expect(inByteOrder(["b", "ab", "a", "a", "\u{1F600}", "\uFF5E", "a/b", "a.b"])).toEqual([
       "a",
       "a.b",
@@ -75,12 +87,14 @@ describe("what a checkpoint takes of what's changed", () => {
   const CHANGED = files("docs/a.md", "docs/b/c.md", "docs2/d.md", "e.md");
 
   it("is each path asked for that has a change, a folder by what's in it, each once", () => {
+    // Act, Assert
     expect(
       changedAmong(CHANGED, paths("e.md", "docs", "docs", "docs/b", "doc", "none.md")),
     ).toEqual(["docs", "docs/b", "e.md"]);
   });
 
   it("is each file under a path asked for, that may be, each once", () => {
+    // Act, Assert
     expect(pickedOf(CHANGED, paths("docs", "docs/b/c.md", "e.md"), notA)).toEqual([
       "docs/b/c.md",
       "e.md",

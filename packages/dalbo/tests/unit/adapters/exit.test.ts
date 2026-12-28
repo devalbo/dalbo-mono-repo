@@ -11,12 +11,18 @@ const ran = async (run: Parameters<typeof exitOf>[0]) => {
 
 describe("a run's exit", () => {
   it("is its own, nothing printed, when it ends", async () => {
+    // Act, Assert
     expect(await ran(() => Promise.resolve(1))).toEqual({ code: 1, said: "" });
   });
 
   it("is 2, never 1, when it throws, the error printed whole: its stack, and its cause", async () => {
+    // Arrange
     const cause = new Error("the disk is gone");
+
+    // Act
     const { code, said } = await ran(() => Promise.reject(new Error("broke", { cause })));
+
+    // Assert
     expect(code).toBe(2);
     expect(said).toMatch(/^Error: broke\n {4}at [\s\S]*the disk is gone/u);
   });

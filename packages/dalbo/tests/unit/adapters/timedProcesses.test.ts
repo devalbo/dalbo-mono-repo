@@ -29,15 +29,24 @@ const answering: Processes = {
 
 describe("dalbo's own timings of processes", () => {
   it("time each process by its tool and first argument, even when it fails", async () => {
+    // Arrange
     const timing = timingOn(stepping());
     const processes = timing.processes(answering);
+
+    // Act
     await processes.run(GIT, args("rev-parse", "--show-toplevel"), path("/r"));
     await processes.run(GIT, args(), path("/r"));
+
+    // Arrange
     const failing = timing.processes({
       ...noProcesses(),
       run: () => Promise.reject(new Error("no git")),
     });
+
+    // Act, Assert
     await expect(failing.run(GIT, args("status"), path("/r"))).rejects.toThrow("no git");
+
+    // Assert
     expect(timing.timings.report()).toBe(
       [
         "dalbo: timings, in ms, 14.0 in all:",

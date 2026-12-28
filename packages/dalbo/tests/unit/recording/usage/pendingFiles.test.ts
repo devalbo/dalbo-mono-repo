@@ -56,18 +56,28 @@ const withFiles = (fake: Fake, files: Partial<Context["files"]>): Fake => ({
 
 describe("a line kept", () => {
   it("is a file of its own, never added to another, its name never used twice", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act
     await cli(fake, "slices");
     await cli(fake, "slices");
+
+    // Assert
     const names = besideIn(fake);
     expect(names).toHaveLength(2);
     for (const name of names) expect(name).toMatch(/^\.waiting-\d+-[0-9a-f-]{36}$/u);
   });
 
   it("is seen only once it's whole: written under another name, then renamed", async () => {
+    // Arrange
     const fake = workspace();
     const writeText = vi.fn<typeof fake.ctx.files.writeText>(fake.ctx.files.writeText);
+
+    // Act
     await cli(withFiles(fake, { writeText }), "slices");
+
+    // Assert
     const written = writeText.mock.calls.map(([path]) => path.slice(PENDING.length));
     expect(written).toEqual([expect.stringMatching(/^\.writing-/u)]);
   });
@@ -86,13 +96,19 @@ const LIVE: readonly Beside[] = [".writing-999-a", ".draining-999-a"];
 
 describe("what a write takes", () => {
   it.each(TAKEN)("%s", async (_what, named) => {
+    // Arrange
     const fake = await leftIn(named, {});
+
+    // Act
     await add(fake);
+
+    // Assert
     expect(ranIn(fake)).toEqual(["slice add", "slices"]);
     expect(besideIn(fake)).toEqual([]);
   });
 
   it("not one a live run is writing or draining", async () => {
+    // Act, Assert
     for (const named of LIVE) {
       const fake = await leftIn(named, { running: [999] });
       await add(fake);
@@ -102,10 +118,15 @@ describe("what a write takes", () => {
   });
 
   it("not another repo's, nor a file named otherwise beside it", async () => {
+    // Arrange
     const fake = await leftIn(".waiting-1-a", {});
     const others = [PENDING.replace("0123456789ab", "ffffffffffff"), `${PENDING}.other`];
     for (const path of others) fake.files.set(path, "theirs\n");
+
+    // Act
     await add(fake);
+
+    // Assert
     expect(ranIn(fake)).toEqual(["slice add", "slices"]);
     expect(others.map((path) => fake.files.get(path))).toEqual(["theirs\n", "theirs\n"]);
   });
@@ -113,15 +134,21 @@ describe("what a write takes", () => {
 
 describe("what a write does with a torn line, and with another author's", () => {
   it("removes a torn line, its run gone, and nothing is refused for it", async () => {
+    // Arrange
     const fake = await tornIn(".writing-999-a");
+
+    // Act, Assert
     expect((await add(fake)).code).toBe(0);
     expect(ranIn(fake)).toEqual(["slice add"]);
     expect(besideIn(fake)).toEqual([]);
   });
 
   it("puts another author's lines back, and stopped before its drains are gone, leaves a row twice, counted once", async () => {
+    // Arrange
     const fake = await leftIn(".waiting-1-a", {});
     const stopped = withFiles(fake, { remove: () => Promise.reject(new Error("stopped")) });
+
+    // Act, Assert
     await expect(
       cli(stopped, "slice", "add", "--name", "one", "--author", "cl-rv1"),
     ).rejects.toThrow("stopped");
@@ -131,8 +158,14 @@ describe("what a write does with a torn line, and with another author's", () => 
       ".waiting",
       ".waiting",
     ]);
+
+    // Arrange
     fake.printed.length = 0;
+
+    // Act
     await cli(fake, "usage", "--command", "slices");
+
+    // Assert
     expect(fake.printed[0]).toMatch(/^slices +1 /mu);
   });
 });
@@ -158,19 +191,27 @@ const goneAt =
 
 describe("what a view sees", () => {
   it("a run a write settles between its two looks, once (case 16)", async () => {
+    // Arrange
     const fake = await leftIn(".waiting-1-a", {});
     const reading = settledBetween(fake);
     fake.printed.length = 0;
+
+    // Act
     await cli(reading, "usage", "--command", "slices");
+
+    // Assert
     expect(fake.printed.at(-1)).toMatch(/^slices +1 /mu);
     expect(fake.printedError).toEqual([]);
   });
 
   it("what's there after five looks, a file gone at each, and says so (case 17)", async () => {
+    // Arrange
     const fake = await leftIn(".waiting-1-a", {});
     fake.files.set(`${PENDING}.waiting-1-b`, "");
     const list = vi.fn<typeof fake.ctx.files.list>(fake.ctx.files.list);
     const { ctx } = withFiles(fake, { list, readText: goneAt(fake, "-b") });
+
+    // Act, Assert
     expect(await runsWaiting(ctx, PENDING)).toHaveLength(1);
     expect(list).toHaveBeenCalledTimes(5);
     expect(fake.printedError).toEqual([SAID]);
@@ -180,22 +221,33 @@ describe("what a view sees", () => {
   });
 
   it("not a line still being written; and a file it can't read is thrown", async () => {
+    // Act, Assert
     expect(await rowsWaiting((await leftIn(".writing-1-a", {})).ctx, PENDING)).toEqual([]);
+
+    // Arrange
     const fake = await leftIn(".waiting-1-a", {});
     const { ctx } = withFiles(fake, { readText: () => Promise.reject(new Error("EACCES")) });
+
+    // Act, Assert
     await expect(rowsWaiting(ctx, PENDING)).rejects.toThrow("EACCES");
   });
 });
 
 describe("a line, read back", () => {
   it("from before slice-033a has no locks, read as null, and is written with none (case 15)", async () => {
+    // Arrange
     const fake = await leftIn("", {});
     const line = pendingText(fake, PENDING).trim();
+
+    // Assert
     expect(line).not.toContain("locks");
+
+    // Act, Assert
     expect(pendingRowOf(fileTextSchema.parse(line))?.locks).toBeNull();
   });
 
   it("keeps the measures it has, through another author's write", async () => {
+    // Arrange
     const fake = await leftIn("", {});
     const locks = {
       measures: [{ measureName: "folder-lock-waited", measuredValue: 3, measureUnit: "ms" }],
@@ -203,7 +255,11 @@ describe("a line, read back", () => {
     };
     const line = JSON.stringify({ ...JSON.parse(pendingText(fake, PENDING)), locks });
     fake.files.set(PENDING, `${line}\n`);
+
+    // Act
     await cli(fake, "slice", "add", "--name", "one", "--author", "cl-rv1");
+
+    // Assert
     expect(pendingRowOf(fileTextSchema.parse(pendingText(fake, PENDING).trim()))?.locks).toEqual(
       locks,
     );

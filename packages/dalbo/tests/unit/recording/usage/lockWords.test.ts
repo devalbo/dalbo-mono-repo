@@ -26,11 +26,15 @@ const SAID = [
 
 describe("slice-033a's words", () => {
   it.each(SAID)("$words", ({ words, again }) => {
+    // Act, Assert
     expect(again()).toBe(words);
   });
 
   it.each(SAID)("$words: taken by one step at most", ({ words }) => {
+    // Act
     const takes = Object.values(LOCK_SENTENCES).filter(({ pattern }) => pattern.test(words));
+
+    // Assert
     expect(takes.length).toBeLessThanOrEqual(1);
   });
 });

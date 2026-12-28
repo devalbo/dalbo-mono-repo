@@ -18,11 +18,16 @@ const ranIn = (fake: Pick<Fake, "rows">) =>
 
 describe("a run waiting, taken by a write that's refused", () => {
   it("goes in with its author's next write", async () => {
+    // Arrange
     const fake = workspace({ store: "sqlite", failing: "sqlite", failTimes: 1 });
     await cli(fake, "slices", "--because", "the read");
+
+    // Act, Assert
     expect((await cli(fake, "slice", "add", "--name", "one")).code).not.toBe(0);
     expect(fake.rows.sqlite.size).toBe(0);
     expect((await cli(fake, "slice", "add", "--name", "two")).code).toBe(0);
+
+    // Assert
     const ran = ranIn(fake);
     expect(ran).toHaveLength(3);
     expect(ran).toEqual(

@@ -32,19 +32,25 @@ const ranOf = async (fake: Fake, name: z.input<typeof commandNameSchema> | null)
 
 describe("a command past the most its row keeps (A4)", () => {
   it("reads the most from the brand", () => {
+    // Act, Assert
     expect([MOST, mostOf(targetsFreeTextSchema)]).toEqual([8000, 8000]);
     expect(() => mostOf(cliWordSchema)).toThrow("a brand with no most has none to read");
   });
 
   it("is refused before it runs, its length and the most said, its row as A2 keeps it", async () => {
+    // Arrange
     const fake = workspace();
     const long = `${"a".repeat(MOST)} ${TOKEN}`;
+
+    // Act, Assert
     expect(await cli(fake, "slices", "--author", "devalbo", long)).toEqual({
       code: 2,
       printed: [
         `dalbo: COMMAND_TOO_LONG: the command is ${(long.length + 32).toLocaleString("en")} characters, and the most is 8,000\n  nothing was run: give a shorter one, or put what's long in a file, and say where`,
       ],
     });
+
+    // Assert
     const row = await ranOf(fake, "slices");
     expect(row).toMatchObject({
       commandTyped: "dalbo slices --author devalbo <withheld>",
@@ -58,8 +64,11 @@ describe("a command past the most its row keeps (A4)", () => {
 
 describe("a command a scrub takes past the most (A4)", () => {
   it("runs one at the most, which a scrub takes past it, keeping it as A2 does, never cut", async () => {
+    // Arrange
     const fake = workspace();
     const named = Array.from({ length: 360 }, () => joined("p", "assword=x")).join(" ");
+
+    // Act
     const added = await cli(
       fake,
       "slice",
@@ -71,6 +80,8 @@ describe("a command a scrub takes past the most (A4)", () => {
       "--author",
       "devalbo",
     );
+
+    // Assert
     expect(added.code).toBe(0);
     const row = (await rowsOf(fake, "commandRan")).find(
       ({ commandName }) => commandName === "slice add",
@@ -82,8 +93,11 @@ describe("a command a scrub takes past the most (A4)", () => {
   });
 
   it("keeps its name alone when A2's words are past the most too", async () => {
+    // Arrange
     const fake = workspace();
     const relays = Array.from({ length: 480 }, () => joined("--relay=w", "s://a/"));
+
+    // Act, Assert
     expect((await cli(fake, "slices", ...relays)).code).toBe(2);
     expect(await ranOf(fake, "slices")).toMatchObject({ commandTyped: "dalbo slices <withheld>" });
     expect((await cli(fake, "nosuch", ...relays)).code).toBe(2);
@@ -93,7 +107,10 @@ describe("a command a scrub takes past the most (A4)", () => {
 
 describe("a block's lines past the most (A4)", () => {
   it("refuses a block past it before any line runs", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act
     const ran = await cli(
       fake,
       "cmd",
@@ -101,15 +118,22 @@ describe("a block's lines past the most (A4)", () => {
       "dalbo slice add --name one",
       `echo ${"a".repeat(MOST)}`,
     );
+
+    // Assert
     expect(ran.code).toBe(2);
     expect(await rowsOf(fake, "sliceAdded")).toEqual([]);
     expect(await rowsOf(fake, "runStarted")).toEqual([]);
   });
 
   it("keeps lines a scrub took past it as one <withheld>, never cut", async () => {
+    // Arrange
     const fake = workspace();
     const named = Array.from({ length: 700 }, () => joined("p", "assword=x")).join(" ");
+
+    // Act, Assert
     expect((await cli(fake, "cmd", "blk-1", `echo ${named}`)).code).toBe(0);
+
+    // Assert
     const [started] = await rowsOf(fake, "runStarted");
     expect(started?.targetsTyped).toBe("blk-1 -- <withheld>");
   });

@@ -9,9 +9,12 @@ const PAIR: readonly ("sqlite" | "evolu")[] = ["sqlite", "evolu"];
 
 describe("factsOver, for facts migrate's rebuild (slice-003a2a)", () => {
   it("reads a version-1 store by its kind, each from its own file in the folder", async () => {
+    // Arrange
     const folder = freshFolder();
     await makeVersionOne(folder, "parity", relayAddressSchema.parse(wsAt("localhost:9/")));
     const facts = realFacts();
+
+    // Act, Assert
     for (const store of PAIR) {
       const old = await facts.readOld(folder, store);
       expect(old.slice.map(({ slice }) => slice).toSorted()).toEqual(["slice-001", "slice-002"]);

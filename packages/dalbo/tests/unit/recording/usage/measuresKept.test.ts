@@ -81,8 +81,13 @@ const idOf = (row: ReturnType<typeof linesIn>[number] | undefined) => {
 
 describe("a run's measures, kept", () => {
   it("wait alone once its run is written, then go in with its author's next write, about it", async () => {
+    // Arrange
     const fake = waiting([5, 7], {});
+
+    // Act
     await add(fake, "one");
+
+    // Assert
     expect(linesIn(fake)).toMatchObject([
       {
         fact: { commandName: "slice add" },
@@ -94,7 +99,11 @@ describe("a run's measures, kept", () => {
       },
     ]);
     expect(measuredIn(fake, "sqlite")).toEqual([]);
+
+    // Act
     await add(fake, "two");
+
+    // Assert
     for (const store of BOTH) {
       expect(measuredIn(fake, store)).toEqual(["slice add 5"]);
       expect(factsIn(fake, store, "commandRan")).toHaveLength(2);
@@ -112,11 +121,16 @@ describe("a run's measures, kept", () => {
 
 describe("where a run's measures go", () => {
   it("never go into a store without their run: one restarted since is given both", async () => {
+    // Arrange
     const fake = waiting([5], {});
     await add(fake, "one");
     fake.rows.sqlite.clear();
     fake.rows.evolu.clear();
+
+    // Act
     await add(fake, "two");
+
+    // Assert
     for (const store of BOTH) {
       expect(measuredIn(fake, store)).toEqual(["slice add 5"]);
       expect(factsIn(fake, store, "commandRan")).toHaveLength(2);
@@ -126,19 +140,37 @@ describe("where a run's measures go", () => {
 
 describe("where a read's measures go, and where one store has them", () => {
   it("wait with a read's run, and both go in together", async () => {
+    // Arrange
     const fake = waiting([3], {});
+
+    // Act
     await cli(fake, "slices");
+
+    // Assert
     expect(linesIn(fake)).toMatchObject([{ missing: null, locks: { missing: null } }]);
+
+    // Act
     await add(fake, "one");
+
+    // Assert
     expect(measuredIn(fake, "evolu")).toEqual(["slices 3"]);
     expect(linesIn(fake)).toEqual([]);
   });
 
   it("are missing the stores they haven't reached, apart from their run's", async () => {
+    // Arrange
     const fake = waiting([5], { store: "sqlite" });
+
+    // Act
     await add(fake, "one");
+
+    // Assert
     expect(linesIn(fake)).toMatchObject([{ missing: ["evolu"], locks: { missing: null } }]);
+
+    // Act
     await add(fake, "two");
+
+    // Assert
     expect(measuredIn(fake, "sqlite")).toEqual(["slice add 5"]);
     expect(linesIn(fake).map(({ missing, locks }) => [missing, locks?.missing])).toContainEqual([
       ["evolu"],
@@ -149,32 +181,51 @@ describe("where a read's measures go, and where one store has them", () => {
 
 describe("whose measures they are", () => {
   it("each command of a block's its own (case 12)", async () => {
+    // Arrange
     const fake = waiting([5, 7], {});
+
+    // Act
     await cli(fake, "cmd", "blk-1", "dalbo slices", "dalbo slice add --name one");
     await add(fake, "two");
+
+    // Assert
     expect(measuredIn(fake, "sqlite")).toEqual(["slice add 7", "slices 5"]);
   });
 
   it("a run's with no author are dropped, never the next command's (case 12)", async () => {
+    // Arrange
     const { times, take } = gatheredLockTimes();
     const asked = vi.fn<typeof take>(take);
     const fake = workspace({ author: undefined, lockTimes: { take: asked } });
     times.waited("folder", ms(9));
+
+    // Act
     await cli(fake, "slices");
+
+    // Assert
     expect(asked).toHaveBeenCalledTimes(1);
+
+    // Act
     await cli(fake, "slices", "--author", "devalbo");
+
+    // Assert
     expect(linesIn(fake)).toMatchObject([{ locks: null }]);
   });
 });
 
 describe("whose measures they are, and which are kept", () => {
   it("name the id their run is written with, its words changed by a newer scrubber (case 13)", async () => {
+    // Arrange
     const fake = waiting([5], {});
     await cli(fake, "slices", "--because", "first");
     const old = pendingText(fake, PENDING).replace('"first"', joined('"p', 'assword=hunter2"'));
     const [before] = rowsIn(fileTextSchema.parse(old));
     leaveWaiting(fake, PENDING, PENDING, old);
+
+    // Act
     await add(fake, "one");
+
+    // Assert
     expect(measuredIn(fake, "sqlite")).toEqual(["slices 5"]);
     const wasNamed = await idOf(before);
     expect(aboutIn(fake)).toHaveLength(1);
@@ -184,10 +235,15 @@ describe("whose measures they are, and which are kept", () => {
 
 describe("a hold, as it's kept and as it's shown (case 11)", () => {
   it("the longest kept, where DALBO_TIMINGS gives the total", () => {
+    // Arrange
     const { times, take } = gatheredLockTimes();
     const { lockTimes, timings } = timingOn(() => 0);
     const both = bothLockTimes(times, lockTimes);
+
+    // Act
     for (const held of [40, 61, 7]) both.held("sqlite", ms(held));
+
+    // Assert
     expect(take().map(({ measuredValue }) => measuredValue)).toEqual([61]);
     expect(timings.report()).toContain("sqlite lock held ×3  108.0");
   });

@@ -12,32 +12,45 @@ describe("a checkpoint with another git at work", () => {
   const DONE = "dalbo: GIT_BUSY: another git is using the records: run this again once it's done.";
 
   it("at the staging, is refused with nothing staged", async () => {
+    // Arrange
     const at = await records();
     await at.git.busy(true);
+
+    // Act, Assert
     expect(await saidBy(at)).toBe(DONE);
     expect(await at.git.staged()).toEqual([]);
   });
 
   it("at the staging, once something is staged, says what still is", async () => {
+    // Arrange
     const at = await recordsOver("jsonl-fs", (git) => ({
       stage: async (...given) => {
         await git.stage(...given);
         return { is: "busy", stillStaged: true };
       },
     }));
+
+    // Act, Assert
     expect(await saidBy(at)).toMatch(
       /^.*done\. Still staged: .*slice\.md.*\. Take them out: git reset$/u,
     );
   });
 
   it("at the commit, takes out what it staged, or says it's still there", async () => {
+    // Arrange
     const free = await recordsOver("jsonl-fs", () => ({
       commit: () => Promise.resolve({ is: "busy" }),
     }));
+
+    // Act, Assert
     expect(await saidBy(free)).toBe(DONE);
     expect(await free.git.staged()).toEqual([]);
+
+    // Arrange
     const still = await records();
     await still.git.beforeCommit(() => still.git.busy(true));
+
+    // Act, Assert
     expect(await saidBy(still)).toMatch(/Still staged: /u);
   });
 });
@@ -57,12 +70,17 @@ const SINCE: readonly Since[] = [
 
 describe("git looked at again under the lock", () => {
   it.each(SINCE)("refuses for %s that came since the first look", async (_what, code, since) => {
+    // Arrange
     const at = await recordsOver("jsonl-fs", (git) => ({
       state: vi
         .fn<Checkpoints["state"]>(async (top) => ({ ...(await git.state(top)), ...since }))
         .mockImplementationOnce((top) => git.state(top)),
     }));
+
+    // Act
     const { code: exit, printed } = await cli(at.fake, ...LINE);
+
+    // Assert
     expect(exit).toBe(2);
     expect(printed.join("\n")).toMatch(refused(code));
     expect([await at.git.staged(), at.fake.json.lock.held.size]).toEqual([[], 0]);

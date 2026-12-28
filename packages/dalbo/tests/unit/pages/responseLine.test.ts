@@ -24,12 +24,14 @@ const linesWith = (response: (typeof page.agents)[number]["response"]) =>
 
 describe("a response on a message's page (slice-012c, Design 7)", () => {
   it("says a response without a reason as its label alone", () => {
+    // Act, Assert
     expect(linesWith({ label: labelSchema.parse("accepted"), because: null })).toContain(
       "- 🦋 cl-rv1: seen Dec 20 10:05; accepted; answered by msg 5, msg 7",
     );
   });
 
   it("says one with a reason after it", () => {
+    // Act, Assert
     expect(
       linesWith({
         label: labelSchema.parse("questioned"),

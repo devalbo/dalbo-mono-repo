@@ -38,6 +38,7 @@ const asked = async (answers: readonly Parameters<PassThrough["end"]>[0][]) => {
 
 describe("ask, over readline (choice 11)", () => {
   it("shows the question and the choices numbered, and takes a number", async () => {
+    // Act, Assert
     expect(await asked(["2"])).toEqual({
       picked: "evolu",
       shown:
@@ -46,34 +47,49 @@ describe("ask, over readline (choice 11)", () => {
   });
 
   it("asks again until a choice's number is given", async () => {
+    // Act
     const { picked, shown } = await asked(["", "sqlite", "3", "1.0", " 1 "]);
+
+    // Assert
     expect(picked).toBe("sqlite");
     expect(shown.split("which, 1 to 2? ")).toHaveLength(6);
   });
 
   it("is refused when the input ends with no choice made", async () => {
+    // Act, Assert
     await expect(asked(["4"])).rejects.toThrow("no choice was made before the input ended");
   });
 });
 
 describe("ask for a text, and where there's a terminal (choice 11)", () => {
   it("takes any words typed as a text, trimmed, asking again for an empty line", async () => {
+    // Arrange
     const [input, output] = [new PassThrough(), new PassThrough()];
     const shown = shownOn(output);
+
+    // Act
     const answer = askOver(input, output).text(shownWords("which folder?"));
     input.end("\n  docs/record \n");
+
+    // Assert
     expect(await answer).toBe("docs/record");
     expect(shown()).toBe("which folder? which folder? ");
   });
 
   it("is refused when the input ends with no text given", async () => {
+    // Arrange
     const input = new PassThrough();
+
+    // Act
     const answer = askOver(input, new PassThrough()).text(shownWords("which folder?"));
     input.end("\n");
+
+    // Assert
     await expect(answer).rejects.toThrow("no answer was given before the input ended");
   });
 
   it("says there's a terminal to ask in only when both ends are one", () => {
+    // Act, Assert
     expect(askOver(terminal(), terminal()).inTerminal).toBe(true);
     expect(askOver(terminal(), new PassThrough()).inTerminal).toBe(false);
     expect(askOver(new PassThrough(), terminal()).inTerminal).toBe(false);

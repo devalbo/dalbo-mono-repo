@@ -29,11 +29,16 @@ const lockOf = (made: readonly At[]): LockIs =>
 
 describe("a checkpoint", () => {
   it("commits the logs, the pages, by-hand.md and the paths named, and nothing else changed", async () => {
+    // Arrange
     const at = await records();
     for (const each of ["by-hand.md", "roadmap.md", "slices/slice-001/plan.md"]) {
       await at.git.file(name(`${ROOT}/${each}`), fileTextSchema.parse("words\n"));
     }
+
+    // Act
     const { code, printed } = await cli(at.fake, ...LINE, `${ROOT}/roadmap.md`);
+
+    // Assert
     expect([code, printed.length]).toEqual([0, 1]);
     expect(printed[0]).toMatch(
       /^dalbo: committed [0-9a-f]{8} on records, files \d+: records: a line$/u,
@@ -56,10 +61,15 @@ describe("a checkpoint", () => {
   });
 
   it("writes a stale page first, saying how many, and commits it", async () => {
+    // Arrange
     const at = await records();
     const right = at.files.get(inJson(PAGE));
     at.files.delete(inJson(PAGE));
+
+    // Act
     const { printed } = await cli(at.fake, ...LINE);
+
+    // Assert
     expect(printed[0]).toBe("dalbo: pages rendered again: 1");
     expect((await held(at))?.get(name(PAGE))).toBe(right);
   });
@@ -67,13 +77,18 @@ describe("a checkpoint", () => {
 
 describe("a checkpoint whose root is written through a link", () => {
   it("finds the store in the repo when its root is written through a link, as git never gives it", async () => {
+    // Arrange
     const at = await records();
     const ctx = {
       ...at.fake.ctx,
       files: { ...at.fake.ctx.files, realPath: (path: FilePath) => Promise.resolve(real(path)) },
       code: { ...at.fake.ctx.code, repoRoot: () => Promise.resolve(real(TOP)) },
     };
+
+    // Act
     const { code } = await cli({ ...at.fake, ctx }, ...LINE);
+
+    // Assert
     expect(code).toBe(0);
     expect((await held(at))?.has(name(PAGE))).toBe(true);
   });
@@ -81,6 +96,7 @@ describe("a checkpoint whose root is written through a link", () => {
 
 describe("the lock, as a checkpoint is made", () => {
   it("stages while the lock is held, and commits once it's let go", async () => {
+    // Arrange
     const locks: `${"stage" | "commit"} ${LockIs}`[] = [];
     const made: At[] = [];
     const at = await recordsOver("jsonl-fs", (git) => ({
@@ -94,22 +110,36 @@ describe("the lock, as a checkpoint is made", () => {
       },
     }));
     made.push(at);
+
+    // Act
     await cli(at.fake, ...LINE);
+
+    // Assert
     expect(locks).toEqual(["stage held", "commit free"]);
   });
 });
 
 describe("what a checkpoint leaves out", () => {
   it("leaves a page kept by hand out, even in a folder named, but takes it named by itself", async () => {
+    // Arrange
     const at = await records();
     at.files.set(inJson(PAGE), "kept by hand\n");
+
+    // Act
     await cli(at.fake, ...LINE, `${ROOT}/slices`);
+
+    // Assert
     expect((await held(at))?.has(name(PAGE))).toBe(false);
+
+    // Act
     await cli(at.fake, ...LINE, PAGE);
+
+    // Assert
     expect((await held(at))?.get(name(PAGE))).toBe("kept by hand\n");
   });
 
   it("never takes the store's own files or a half-written one, a folder named or not", async () => {
+    // Arrange
     const at = await records();
     const never = [
       `${ROOT}/store/pages-stale.jsonl.writing`,
@@ -117,10 +147,18 @@ describe("what a checkpoint leaves out", () => {
       `${PAGE}.writing`,
     ];
     for (const each of never) at.files.set(inJson(each), "half");
+
+    // Act
     await cli(at.fake, ...LINE, "docs");
+
+    // Assert
     const names = await namesHeld(at);
     expect(names.filter((each) => each.endsWith(".writing"))).toEqual([]);
+
+    // Act
     const { printed } = await cli(at.fake, ...LINE, ...never);
+
+    // Assert
     expect(printed.join("\n")).toMatch(refused("PATH_NOT_CHANGED"));
   });
 });

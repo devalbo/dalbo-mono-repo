@@ -25,9 +25,12 @@ const pairOf = (beside: Beside) => {
 
 describe("factsOver, under parityOver (slice-002a2)", () => {
   it("opens parity over both, through parityOver, its facts in each (slice-002a2)", async () => {
+    // Arrange
     const folder = freshFolder();
     const facts = parityOver(realFacts());
     const parity = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind: "parity" });
+
+    // Act, Assert
     expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await parity[Symbol.asyncDispose]();
     for (const kind of PAIR) {
@@ -52,10 +55,15 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
   it.each(PAIR)(
     "opens %s and the JSON store, as the config names them, and no third",
     async (beside) => {
+      // Arrange
       const { ctx, opened } = fakeContext();
       const judged = judgedStoreOf(freshFolder(), { is: "current" }, pairOf(beside));
       const pair = await ctx.facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+
+      // Act, Assert
       expect(await pair.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+
+      // Assert
       expect(opened.map(({ choice }) => choice.kind)).toEqual([JSONL_FS, beside]);
     },
   );
@@ -63,12 +71,15 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
 
 describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => {
   it("opens the three on this machine, a fact in each, under the folder's lock", async () => {
+    // Arrange
     const folder = freshFolder();
     await judgedAt(folder);
     const root = filePathSchema.parse(join(folder, "..", "records-trio"));
     const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
     const facts = parityOver(realFacts());
     const trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+
+    // Act, Assert
     expect(await trio.exclusive(() => trio.write([sliceAddedFact()]))).toMatchObject({
       written: 1,
     });

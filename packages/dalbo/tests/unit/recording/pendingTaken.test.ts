@@ -21,13 +21,19 @@ const ranIn = (fake: Pick<Fake, "rows">) =>
 
 describe("the pending file, gone since it was looked for", () => {
   it("is another command's: the write goes on, with its own row alone", async () => {
+    // Arrange
     const fake = await takenAs(Object.assign(new Error("no such file"), { code: "ENOENT" }));
+
+    // Act, Assert
     expect((await cli(fake, "slice", "add", "--name", "one")).code).toBe(0);
     expect(ranIn(fake)).toEqual(["slice add"]);
   });
 
   it("is thrown when it can't be taken for any other reason", async () => {
+    // Arrange
     const fake = await takenAs(new Error("EACCES: permission denied"));
+
+    // Act, Assert
     await expect(cli(fake, "slice", "add", "--name", "one")).rejects.toThrow("EACCES");
   });
 });

@@ -18,6 +18,7 @@ const CMD = COMMANDS.find(({ name }) => name === "cmd") ?? missing();
 
 describe("a key pasted bare among cmd's lines (cl-rv1's E)", () => {
   it("keeps nothing of a key pasted bare after cmd's --, its block id refused (cl-rv1's E)", () => {
+    // Arrange
     const given = words(
       ...joined(
         "cmd -- --relay -",
@@ -26,7 +27,11 @@ describe("a key pasted bare among cmd's lines (cl-rv1's E)", () => {
       "dalbo slices",
     );
     const read = parseSync(CMD.options, given.slice(1)).success;
+
+    // Act
     const kept = scrubbed({ named: 1, options: CMD.options.usage, read }, ...given).join(" ");
+
+    // Assert
     expect(kept).not.toContain("MIIEpAIBAAKCAQEAq7Kz");
     expect(kept).not.toContain("Lx9mQ2wR");
   });
@@ -34,7 +39,10 @@ describe("a key pasted bare among cmd's lines (cl-rv1's E)", () => {
 
 describe("a word with spaces, judged inside (Design 1, In a block)", () => {
   it("judges cmd's lines inside its own words, and any other word with spaces by place and shape", () => {
+    // Arrange
     const reading: Reading = { named: 1, options: CMD.options.usage, read: true };
+
+    // Act, Assert
     expect([
       scrubbed(reading, "cmd", "blk-1", "--", "dalbo slices --rely hunter2"),
       scrubbed(reading, "cmd", "blk-1", "dalbo slices", "—relay", "pl4ce"),
@@ -45,8 +53,14 @@ describe("a word with spaces, judged inside (Design 1, In a block)", () => {
     expect(
       scrubbed(SLICES_READ, "slices", "--note", joined("fix -x thing --relay w", "s://y")),
     ).toEqual(["slices", "--note", `fix -x thing --relay "${RELAY}"`]);
+
+    // Act
     const inline = scrubbed(SLICES_READ, "slices", joined("--note=p", "assword=hunter2 named"));
+
+    // Assert
     expect(inline).toEqual(["slices", '--note="password=<withheld: a named secret>" named']);
+
+    // Act, Assert
     expect(scrubbed(SLICES_READ, ...inline)).toEqual(inline);
     expect([
       scrubbed(SLICES_READ, "slices", "--note", "a plain note"),

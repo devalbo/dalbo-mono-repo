@@ -19,7 +19,10 @@ const SLICE = branchNameSchema.parse("slice-003-some-short-name");
 
 describe("Code in git: starting a slice, by hand", () => {
   it("prints the maintainer's three commands to make the branch, the plan written already", async () => {
+    // Arrange
     const { code, printed, seen } = scripted({});
+
+    // Act
     await code.startSlice(HERE, {
       slice: sliceIdSchema.parse("slice-003"),
       branch: SLICE,
@@ -28,6 +31,8 @@ describe("Code in git: starting a slice, by hand", () => {
       made: false,
       into: null,
     });
+
+    // Assert
     expect(printed).toEqual([
       [
         "For the maintainer, git (from Code's by-hand implementer):",
@@ -42,9 +47,12 @@ describe("Code in git: starting a slice, by hand", () => {
 
 describe("Code in git: how the commands to start a slice are shown", () => {
   it("styles the commands as commands, and not the line that introduces them", async () => {
+    // Arrange
     const { code, printed } = scripted({}, (style, words) =>
       shownWords(`<${style}>${words}</${style}>`),
     );
+
+    // Act
     await code.startSlice(HERE, {
       slice: sliceIdSchema.parse("slice-003"),
       branch: SLICE,
@@ -53,6 +61,8 @@ describe("Code in git: how the commands to start a slice are shown", () => {
       made: false,
       into: null,
     });
+
+    // Assert
     expect(printed[0]?.split("\n")).toEqual([
       "For the maintainer, git (from Code's by-hand implementer):",
       `<command>  git switch -c ${SLICE} ${HEAD}</command>`,
@@ -64,7 +74,10 @@ describe("Code in git: how the commands to start a slice are shown", () => {
 
 describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, Design 6)", () => {
   it("prints the command for its branch alone, with no commit", async () => {
+    // Arrange
     const { code, printed } = scripted({});
+
+    // Act
     await code.startSlice(HERE, {
       slice: sliceIdSchema.parse("slice-003.verification"),
       branch: SLICE,
@@ -73,6 +86,8 @@ describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, D
       made: false,
       into: null,
     });
+
+    // Assert
     expect(printed).toEqual([
       [
         "For the maintainer, git (from Code's by-hand implementer):",
@@ -84,7 +99,10 @@ describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, D
 
 describe("Code in git: a slice's branch made already (cl-rp1's finding 2 on slice-002a)", () => {
   it("switches to a branch there already, rather than make it again (cl-rp1's finding 2)", async () => {
+    // Arrange
     const { code, printed } = scripted({});
+
+    // Act
     await code.startSlice(HERE, {
       slice: sliceIdSchema.parse("slice-003"),
       branch: SLICE,
@@ -93,6 +111,8 @@ describe("Code in git: a slice's branch made already (cl-rp1's finding 2 on slic
       made: true,
       into: null,
     });
+
+    // Assert
     expect(printed[0]?.split("\n")[1]).toBe(`  git switch ${SLICE}`);
   });
 });

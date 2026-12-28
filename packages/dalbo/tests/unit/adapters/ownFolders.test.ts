@@ -28,8 +28,11 @@ const USED = FOLDERS.filter(({ name }) => name === "dalbo")
 
 describe("dalbo's own folders", () => {
   it("are its own and those its package.json depends on in the workspace, by name", () => {
+    // Arrange
     const own = new Set(["dalbo", ...USED]);
     const expected = FOLDERS.filter(({ name }) => own.has(name)).map(({ folder }) => folder);
+
+    // Assert
     expect(OWN_FOLDERS).toEqual(expected.toSorted());
   });
 });

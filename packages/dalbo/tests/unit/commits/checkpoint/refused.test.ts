@@ -46,22 +46,31 @@ const STOPPED: readonly Stopped[] = [
 
 describe("a checkpoint refused, nothing committed", () => {
   it("for a store with no JSON store", async () => {
+    // Act, Assert
     expect(await refusing(await recordsOver("sqlite", () => ({})))).toMatch(
       refused("JSON_STORE_REQUIRED"),
     );
   });
 
   it.each(STOPPED)("for %s", async (_what, change, code, words) => {
+    // Arrange
     const at = await records();
     await change(at);
+
+    // Act
     const refusal = await refusing(at);
+
+    // Assert
     expect(refusal).toMatch(refused(code));
     expect(refusal).toContain(words);
     expect(await at.git.commits()).toEqual([]);
   });
 
   it("for a path with no change, each named, however many times it was given", async () => {
+    // Act
     const refusal = await refusing(await records(), "docs/none.md", "docs/none.md", "docs/also.md");
+
+    // Assert
     expect(refusal).toMatch(refused("PATH_NOT_CHANGED"));
     expect(refusal).toContain("no change to commit at: docs/none.md, docs/also.md\n");
   });
@@ -69,14 +78,20 @@ describe("a checkpoint refused, nothing committed", () => {
 
 describe("a checkpoint with nothing to commit, or refused its commit", () => {
   it("for nothing to commit", async () => {
+    // Arrange
     const at = await records();
     await cli(at.fake, ...LINE);
+
+    // Act, Assert
     expect(await refusing(at)).toMatch(refused("CHECKPOINT_NOTHING"));
   });
 
   it("in the hook's own words, a line each, nothing staged", async () => {
+    // Arrange
     const at = await records();
     await at.git.refusing(gitWordsSchema.parse("one\ntwo"));
+
+    // Act, Assert
     expect(await refusing(at)).toBe(
       "dalbo: COMMIT_REFUSED: git refused the commit, and nothing is staged:\n  one\n  two",
     );
@@ -84,10 +99,13 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
   });
 
   it("for something else staged as it ran, all of it left", async () => {
+    // Arrange
     const at = await records();
     const other = name("docs/other.md");
     await at.git.file(other, fileTextSchema.parse("another's\n"));
     await at.git.beforeCommit(() => at.git.stage(other));
+
+    // Act, Assert
     expect(await refusing(at)).toMatch(refused("CHECKPOINT_CHANGED"));
     expect(await at.git.staged()).toContain(other);
   });
@@ -95,9 +113,12 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
 
 describe("a root in no git repo", () => {
   it("is thrown, naming the root, with git's words under it", async () => {
+    // Arrange
     const { fake } = await records();
     const { code } = fake.ctx;
     const none = { ...code, repoRoot: () => Promise.reject(new Error("not a git repository")) };
+
+    // Act, Assert
     await expect(cli({ ...fake, ctx: { ...fake.ctx, code: none } }, ...LINE)).rejects.toThrow(
       `the JSON store's root, ${FILES.root}, isn't in a git repo`,
     );

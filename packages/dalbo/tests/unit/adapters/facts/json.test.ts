@@ -14,13 +14,18 @@ import { freshFolder, JSON_CHOICE, realFacts, trioAt } from "./given.ts";
 
 describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
   it("opens it at the root its judged config names, its lock the store folder's", async () => {
+    // Arrange
     const folder = freshFolder();
     await mkdir(folder, { recursive: true });
     const root = filePathSchema.parse(join(folder, "..", "records"));
     const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
     const store = await realFacts().open(judged, JSON_CHOICE);
     const fact = sliceAddedFact();
+
+    // Act, Assert
     expect(await store.write([fact])).toMatchObject({ written: 1 });
+
+    // Assert
     const log = join(root, "store", "slices", fact.sliceId, "slice.log.jsonl");
     expect(await readFile(log, "utf8")).toContain(`"sliceId":"${fact.sliceId}"`);
     await store[Symbol.asyncDispose]();
@@ -29,6 +34,7 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
 
 describe("factsOver, a JSON store's torn line (slice-003a3, chosen 9)", () => {
   it("says a torn last line through what it's given, once a command however often it's read", async () => {
+    // Arrange
     const folder = freshFolder();
     await mkdir(folder, { recursive: true });
     const root = filePathSchema.parse(join(folder, "..", "records"));
@@ -44,10 +50,14 @@ describe("factsOver, a JSON store's torn line (slice-003a3, chosen 9)", () => {
     await mkdir(join(root, "store", "agents"), { recursive: true });
     await writeFile(join(root, "store", "agents", "agents.log.jsonl"), '{"type":"agen');
     const store = await facts.open(judged, JSON_CHOICE);
+
+    // Act, Assert
     expect(await store.list("agentAdded")).toEqual([]);
     expect(await store.list("agentAdded")).toEqual([]);
     const again = await facts.openJson(judged, JSON_CHOICE);
     expect(await again.list("agentAdded")).toEqual([]);
+
+    // Assert
     expect(said.map((words) => formatMessage(words, { quotes: false }))).toEqual([
       "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (13 bytes)",
     ]);
@@ -56,7 +66,10 @@ describe("factsOver, a JSON store's torn line (slice-003a3, chosen 9)", () => {
 
 describe("factsOver, the JSON store, where the config names none (slice-003a3, chosen 9)", () => {
   it("refuses it where the judged config names no JSON store", async () => {
+    // Arrange
     const judged = judgedStoreOf(freshFolder(), { is: "current" }, configOf("parity"));
+
+    // Act, Assert
     await expect(realFacts().open(judged, JSON_CHOICE)).rejects.toThrow(
       "the JSON store is opened only at a root its judged config names",
     );
@@ -65,6 +78,7 @@ describe("factsOver, the JSON store, where the config names none (slice-003a3, c
 
 describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, A)", () => {
   it("rewrites its logs' old rows for facts migrate, refusing a line not a row (slice-012c, A, R8)", async () => {
+    // Arrange
     const root = jsonRootSchema.parse(join(freshFolder(), "records"));
     const facts = realFacts();
     const by = {
@@ -72,9 +86,15 @@ describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, 
       migration: migrationNameSchema.parse("20261220162356_facts"),
       labelsBlob: await defaultLabelsBlob(),
     };
+
+    // Act, Assert
     expect((await facts.rewriteJson(root, by)).gone).toEqual([]);
+
+    // Arrange
     await mkdir(join(root, "store", "agents"), { recursive: true });
     await writeFile(join(root, "store", "agents", "agents.log.jsonl"), '{"type":"slikAnswers"}\n');
+
+    // Act, Assert
     await expect(facts.rewriteJson(root, by)).rejects.toMatchObject({
       log: "store/agents/agents.log.jsonl",
       line: 1,

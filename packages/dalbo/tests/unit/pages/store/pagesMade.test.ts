@@ -13,15 +13,19 @@ const byPath = (a: Pick<PageMade, "page">, b: Pick<PageMade, "page">) => (a.page
 
 describe("every page made at once", () => {
   it("is each page the rows touch with a text, by path, the text the same as made alone", () => {
+    // Arrange
     const alone = pagesTouched(EVERY_ROW)
       .map((page) => ({ page, text: pageText(page, EVERY_ROW) }))
       .filter(({ text }) => text !== null)
       .toSorted(byPath);
+
+    // Act, Assert
     expect(pagesMade(EVERY_ROW)).toEqual(alone);
     expect(alone.length).toBeLessThan(pagesTouched(EVERY_ROW).length);
   });
 
   it("is none for no rows", () => {
+    // Act, Assert
     expect(pagesMade([])).toEqual([]);
   });
 });

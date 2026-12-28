@@ -51,6 +51,7 @@ type Told = readonly [run: RanStored, tell: ReturnType<typeof took>];
 
 describe("the lines", () => {
   it("one a command and lock: its runs, those refused, the lower middle and the longest of each", async () => {
+    // Arrange
     const told: readonly Told[] = [
       [await stored("sliks tx", DONE, 1), took("sqlite", 0, 31)],
       [await stored("sliks tx", DONE, 2), took("sqlite", 3, 40)],
@@ -59,6 +60,8 @@ describe("the lines", () => {
     ];
     const runs = told.map(([run]) => run);
     const measures = await Promise.all(told.map(([run, tell]) => measuresOf(run, tell)));
+
+    // Act, Assert
     // a run listed twice, in the store and waiting, counts once
     expect(locksUsageOf([...runs, ...runs], measures.flat(), ALL)).toEqual([
       {
@@ -87,11 +90,14 @@ describe("the lines", () => {
 
 describe("which runs and measures count", () => {
   it("the folder's before SQLite's, one refused on the lock it names alone, its hold none (case 18)", async () => {
+    // Arrange
     const run = await stored("sliks tx", DONE, 1);
     const measures = await measuresOf(run, (times) => {
       took("sqlite", 10_000, null)(times);
       took("folder", 12_000, 5)(times);
     });
+
+    // Act, Assert
     expect(
       locksUsageOf([run], measures, ALL).map(({ lock, refused, longestHold }) => [
         lock,
@@ -105,10 +111,13 @@ describe("which runs and measures count", () => {
   });
 
   it("leaves out measures about no run here, or by another than dalbo, and runs not asked for", async () => {
+    // Arrange
     const run = await stored("init", DONE, 1);
     const measures = await measuresOf(run, took("folder", 1, 1));
     const about = rowIdSchema.parse("zzzzzzzzzzzzzzzzzzzzzz");
     const asked = { ...ALL, agent: agentSchema.parse("cl-rv1") };
+
+    // Act, Assert
     expect(locksUsageOf([], measures, ALL)).toEqual([]);
     expect(locksUsageOf([run], measures, asked)).toEqual([]);
     expect(
@@ -130,11 +139,14 @@ describe("which runs and measures count", () => {
 
 describe("the table", () => {
   it("lines up as the contract's, a hold nobody had a dash; none at all says so", async () => {
+    // Arrange
     const run = await stored("sliks tx", DONE, 1);
     const measures = await measuresOf(run, (times) => {
       took("folder", 10_003, null)(times);
       took("sqlite", 3, 40)(times);
     });
+
+    // Act, Assert
     expect(renderLocks(locksUsageOf([run], measures, ALL))).toBe(
       [
         "command   lock    runs  refused  median wait  longest wait  median hold  longest hold",
@@ -154,27 +166,44 @@ const locked = () => {
 
 describe("dalbo usage --locks, through the CLI", () => {
   it("reads what's waiting and the store: the same line before its author's next write and after", async () => {
+    // Arrange
     const { fake, times } = locked();
     took("folder", 5, 6)(times);
     await cli(fake, "slice", "add", "--name", "one");
     const asked = ["usage", "--locks", "--command", "slice add"];
+
+    // Act
     const before = (await cli(fake, ...asked)).printed;
+
+    // Assert
     expect(before[0]).toContain("slice add  folder     1        0         5 ms");
+
+    // Arrange
     await cli(fake, "slice", "set", "slice-001", "--state", "building");
     fake.printed.length = 0;
+
+    // Act, Assert
     expect((await cli(fake, ...asked)).printed).toEqual(before);
   });
 
   it("says none has, where none has", async () => {
+    // Arrange
     const { fake } = locked();
     await cli(fake, "slices");
     fake.printed.length = 0;
+
+    // Act, Assert
     expect((await cli(fake, "usage", "--locks")).printed).toEqual([NONE]);
   });
 
   it("isn't asked with --block: a usage error", async () => {
+    // Arrange
     const { fake } = locked();
+
+    // Act
     const { code, printed } = await cli(fake, "usage", "--locks", "--block", "blk-1");
+
+    // Assert
     expect(code).toBe(2);
     expect(printed.join("\n")).toContain("cannot be used together");
   });
@@ -182,11 +211,16 @@ describe("dalbo usage --locks, through the CLI", () => {
 
 describe("the id a measure names", () => {
   it("is its run's", async () => {
+    // Arrange
     const fact = factOf("init", DONE, 1);
     const by = agentSchema.parse("cl-rv1");
     const { times, take } = gatheredLockTimes();
     took("folder", 1, 1)(times);
+
+    // Act
     const [row] = await measuredRows(fact, by, take());
+
+    // Assert
     expect(row).toMatchObject({
       aboutId: await factId(fact, by),
       atTime: fact.atTime,

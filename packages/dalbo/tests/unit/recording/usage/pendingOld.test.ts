@@ -18,14 +18,23 @@ const runOf = (fake: Pick<Fake, "rows">, is: (run: FactOf<DalboFacts, "commandRa
 
 describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, Design 4)", () => {
   it("scrubs a pending row's line, what it resolved to and why, as it's written in", async () => {
+    // Arrange
     const fake = workspace();
     await cli(fake, "slices", "--because", "first");
+
+    // Act, Assert
     expect((await cli(fake, "slices", "--rely", "hunter2")).code).toBe(2);
+
+    // Arrange
     const old = pendingText(fake, PENDING)
       .replaceAll('"dalbo slices', joined('"dalbo slices --relay ws', "://me:pw@host"))
       .replace('"first"', joined('"p', 'assword=hunter2"'));
     leaveWaiting(fake, PENDING, PENDING, old);
+
+    // Act
     await cli(fake, "slice", "add", "--name", "one");
+
+    // Assert
     const slices = runOf(fake, ({ commandName }) => commandName === "slices");
     expect(slices).toMatchObject({
       // the relay refuses an address with a login, so the line isn't read: --because's text withheld (A5)
@@ -43,6 +52,7 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
 
 describe("a long line at the drain (slice-012a, cl-rv1's V1)", () => {
   it("keeps a line cut inside a quote as its command, not withheld whole", async () => {
+    // Arrange
     const fake = workspace();
     await cli(fake, "slices");
     // As an older dalbo kept a long line: cut at 8,000 inside its quote.
@@ -53,7 +63,11 @@ describe("a long line at the drain (slice-012a, cl-rv1's V1)", () => {
       PENDING,
       pendingText(fake, PENDING).replace('"dalbo slices"', JSON.stringify(cutLine)),
     );
+
+    // Act
     await cli(fake, "slice", "add", "--name", "one");
+
+    // Assert
     expect(runOf(fake, ({ commandName }) => commandName === "slices")).toMatchObject({
       commandTyped: "dalbo slices --owner cl-vk7 <withheld>",
     });

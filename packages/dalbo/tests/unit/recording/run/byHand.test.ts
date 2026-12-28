@@ -39,8 +39,11 @@ type Joining = Awaited<ReturnType<typeof joinedBy>>;
 
 describe("a run called by hand: its writes, and a throw", () => {
   it("carries its own row in its first write alone", async () => {
+    // Arrange
     const fake = workspace();
     const carried: Joining[] = [];
+
+    // Act
     await runRecorded(
       fake.ctx,
       IN_REPO,
@@ -52,12 +55,17 @@ describe("a run called by hand: its writes, and a throw", () => {
       },
       refuse,
     );
+
+    // Assert
     expect(carried.map((joining) => joining?.facts.length)).toEqual([1, 0]);
     expect(pendingIn(fake)).toEqual([]);
   });
 
   it("keeps a throw as failed, and passes it on", async () => {
+    // Arrange
     const fake = workspace({ files: workspaceFiles() });
+
+    // Act, Assert
     await expect(
       runRecorded(fake.ctx, IN_REPO, TRY_IT, {}, () => Promise.reject(new Error("broke")), refuse),
     ).rejects.toThrow("broke");
