@@ -33,10 +33,10 @@ Feature: dalbo check
       And the checks program was started once, with "--before review"
       And the run is kept as passed
       And each of its checks is kept:
-        | check       | place | how    | took | waited |
-        | sizes       | root  | passed | 1200 | -      |
-        | naked-types | root  | passed | 1200 | -      |
-        | scenarios   | dalbo | passed | 9000 | 7000   |
+        | stage  | check       | place | how    | took | waited |
+        | static | sizes       | root  | passed | 1200 | -      |
+        | static | naked-types | root  | passed | 1200 | -      |
+        | tests  | scenarios   | dalbo | passed | 9000 | 7000   |
 
     @test-id:CHECKS-02
     Scenario Outline: A check fails: it exits as the checks did, and what failed is kept: <does>
@@ -78,6 +78,8 @@ Feature: dalbo check
         | CHECKS-03j | says static passed, and that naked-types isn't known    | 0    |
         | CHECKS-03k | says static passed, and nothing of naked-types          | 0    |
         | CHECKS-03l | tells a line that dalbo doesn't know, and says it passed | 0    |
+        | CHECKS-03m | never says what it runs, and says it passed              | 0    |
+        | CHECKS-03n | says that it failed, and exits 0                         | 0    |
 
     @test-id:CHECKS-04
     Scenario: It tells nothing and fails: a failure, in no stage
@@ -107,10 +109,10 @@ Feature: dalbo check
         """
       Then it exits 1
       And each of its checks is kept:
-        | check       | place | how       | took | waited |
-        | sizes       | root  | passed    | 1200 | -      |
-        | naked-types | root  | passed    | 1200 | -      |
-        | scenarios   | dalbo | not-known | 1200 | -      |
+        | stage  | check       | place | how       | took | waited |
+        | static | sizes       | root  | passed    | 1200 | -      |
+        | static | naked-types | root  | passed    | 1200 | -      |
+        | tests  | scenarios   | dalbo | not-known | 1200 | -      |
 
   Rule: What's asked for is the program's to understand
 

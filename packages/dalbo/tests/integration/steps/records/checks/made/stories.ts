@@ -121,6 +121,11 @@ const STORIES = {
     { does: "tells", line: { is: "tea-was-made" } },
     ...passes.slice(8),
   ]),
+  "never says what it runs, and says it passed": telling(
+    0,
+    without((line) => line.is === "begins"),
+  ),
+  "says that it failed, and exits 0": telling(0, [...ALL_PASSED.slice(0, -1), ENDED_BADLY]),
   "never says that it ended": telling(
     0,
     without((line) => line.is === "ended"),

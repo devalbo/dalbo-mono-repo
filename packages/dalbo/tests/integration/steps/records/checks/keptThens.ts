@@ -61,7 +61,8 @@ Then("each of its checks is kept:", (world: Scenario, table: DataTable) => {
   const repo = repoOf(world);
   const { run } = lastIn(repo);
   const kept = resultLines(repo).filter((line) => line.run === run);
-  const shown = kept.map(({ result: { check, place, how, tookMs, waitedMs } }) => ({
+  const shown = kept.map(({ stage, result: { check, place, how, tookMs, waitedMs } }) => ({
+    stage,
     check,
     place,
     how,
