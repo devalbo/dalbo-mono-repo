@@ -21,7 +21,7 @@ export const stamp = (path: FilePath): FileStamp | null => {
 /** What `read` gives, or null where the store's file or its `-wal` was moved, changed, made or taken away as it read. */
 export const unmoved = <Read>(store: SqliteFile, read: () => Read): Read | null => {
   const files = [filePathSchema.parse(store), filePathSchema.parse(`${store}-wal`)];
-  const before = files.map(stamp);
+  const before = files.map((file) => stamp(file));
   const gave = read();
   return files.every((file, at) => stamp(file) === before[at]) ? gave : null;
 };
