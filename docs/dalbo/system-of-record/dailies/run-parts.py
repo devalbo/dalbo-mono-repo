@@ -4,7 +4,7 @@
 # during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
-#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 32 33 34 (all, by default), and 31, asked for after `pnpm daily`; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 32 33 34 35 (all, by default), and 31, asked for after `pnpm daily`; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
 #
 # Writes, in ../historic/dailies/<date>/:
 #   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
@@ -13,7 +13,7 @@
 import hashlib, json, os, platform, random, re, subprocess, sys, time
 
 date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
-wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26', '32', '33', '34']
+wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26', '32', '33', '34', '35']
 here = os.path.dirname(os.path.abspath(__file__))
 # each day's folder, moved out of dailies/ as slice-023h landed, 2026-12-27
 DAYS = os.path.abspath(os.path.join(here, '..', 'historic', 'dailies'))
@@ -356,6 +356,16 @@ def build_in_use(text, codes):
 
 parts['34'] = lambda: run('34', 'the build of dalbo in use',
                           ['pnpm --silent dalbo:use', 'pnpm --silent dalbo:use | grep -qF "is $(git rev-parse main | cut -c1-12)-"'], build_in_use)
+
+
+# Every check that only reads the code, from no cache: a landing takes these from moon's cache since 2026-12-28, by devalbo:
+# "let's have landing checks use cached results, then dailies can do everything afresh". The tests, afresh, are part 24.
+def static_afresh(text, codes):
+    return {'tasks': re.findall(r'^Tasks: .*$', text, re.M), 'from the cache': len(re.findall(r'\(cached', text))}
+
+
+parts['35'] = lambda: run('35', 'every static check, afresh',
+                          [f'sh {here}/static-checks.sh --force --on-failure continue --summary normal'], static_afresh)
 parts['11'] = parts['9']
 runs = []
 entry = {'machine': machine, 'outcome': 'begun, and not ended', 'parts': runs}

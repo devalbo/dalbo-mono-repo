@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "cf563f06b3f3b9f1eb57a8a4158e406c79df1981",
+  "commit": "fb92d93c23f3b776d1edea4568911bde7fde8bb1",
   "kinds": [
     {
       "kind": "unit",
@@ -504,6 +504,1477 @@
           ]
         },
         {
+          "file": "packages/codemods/tests/unit/cli/asked.test.ts",
+          "tests": [
+            {
+              "name": "what's typed after pnpm codemod is a codemod and its folders, and only says what it would do",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed after pnpm codemod saves with --write",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed after pnpm codemod has await-alone's two lengths, each the most and from how many it's told of",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed wrongly after pnpm codemod is refused, saying what to type: no such codemod",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed wrongly after pnpm codemod is refused, saying what to type: two of them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed wrongly after pnpm codemod is refused, saying what to type: no folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed wrongly after pnpm codemod is refused, saying what to type: an option there isn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed wrongly after pnpm codemod is refused, saying what to type: no lengths",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed wrongly after pnpm codemod is refused, saying what to type: one length",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed wrongly after pnpm codemod is refused, saying what to type: a length of one number",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's typed wrongly after pnpm codemod is refused, saying what to type: a length for another codemod",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/cli/command.test.ts",
+          "tests": [
+            {
+              "name": "pnpm codemod ends 0 with a report, though it's only said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod ends 2 where it's typed wrongly",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod ends 2 where there's nothing to read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what git's asked is of each file by itself, one ignored or not known to it too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what git status told of is each path, changed, not known or ignored, as it's spelled",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what git status told of is nothing where it printed nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/cli/said.test.ts",
+          "tests": [
+            {
+              "name": "a report's words begin with a command that makes the run again",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report's words have each file changed, each place left and why, the names, and what's grown long",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a refusal's words say what to put right: {\"refused\":\"no-source\",\"under\":\"packages/a\"}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a refusal's words say what to put right: {\"refused\":\"not-committed\",\"files\":[\"packages/a/x.test.ts\",\"packages/a/y.test.ts\"]}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a refusal's words say what to put right: {\"refused\":\"unreadable\",\"files\":[\"packages/a/x.test.ts\"]}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a refusal's words have how it's typed, where it was typed wrongly",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/run/runCodemod.test.ts",
+          "tests": [
+            {
+              "name": "a run only says, without its being asked to write: nothing's saved, asked of git or formatted",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run asks of git once, saves, and has what it saved formatted once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a run reads and changes made twice changes nothing the second time, and has nothing formatted",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a run reads and changes changes what's under a folder alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a run reads and changes changes what's under a folder, with its slash alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a run reads and changes changes what's under a file alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a run reads and changes reads no archive, fixture, build or install",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's refused saves nothing over a file with changes not committed, naming each",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's refused saves nothing over a folder with no source, though another has some, and one that only begins the same",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run over what can't be read saves nothing over syntax it can't read, wherever that is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run over what can't be read saves nothing over a codemods.json that isn't as it should be, saying what",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/sweeps/awaitAlone/moving.test.ts",
+          "tests": [
+            {
+              "name": "an await that moves goes before its statement, from a call's argument",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from a property, its key written short",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from what a let is given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from what a field is given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, where its statement begins with it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from a let",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from what's thrown",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from a loop's list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from the names a loop goes over",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from where a loop starts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from an if's question",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, from a switch's question",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, with one inside it, the inner first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, with one after it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, under the comment on its statement",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, where it's what a statement begins with",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes before its statement, with an arrow in it that has one of its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves goes first in an arrow that's an expression, made a block",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await at the top of its file moves to after the imports, the line between them and its statement kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that stands alone is let be: a const's whole value",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that stands alone is let be: one in brackets, cast",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that stands alone is let be: a statement",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that stands alone is let be: what's returned",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that stands alone is let be: an arrow's body",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is a const for each, counted by its awaits",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with a type written, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with a rest, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with a hole, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with a default, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with a name in a name, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with a spread, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with more items than names, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with a let, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with two declared, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with a comment in its list, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list taken apart only to name its items is kept whole with a comment in its names, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list with more to it than its names and items is taken apart with the comments that are before it, or in an item",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list with more to it than its names and items is kept whole where it's exported, and its await moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list with more to it than its names and items is let be with no await in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's grown long is each function and file that a move makes that long, by where it begins now",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's grown long is nothing where they're still shorter",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/sweeps/awaitAlone/naming.test.ts",
+          "tests": [
+            {
+              "name": "the name of a moved await is what it holds, from a verb alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from a verb before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from a preposition after it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from two of them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from a call's call",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from a finder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from a call in brackets",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from a property",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from a new",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from capitals and a word",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what it holds, from capitals alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is what codemods.json gives, before the key it's the value of",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await is the next best where the best is taken",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await, by its key and in the report is what it holds where its key is in quotes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the name of a moved await, by its key and in the report is counted by function, the most given first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await left for want of a name as it's called what it gives",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await left for want of a name as what's called has no name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await left for want of a name as it's no call and no name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await left for want of a name as its name is what's awaited",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await left for want of a name as it would be a word of the language's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await left for want of a name as it would be undefined",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await left for want of a name as another in its function has it, or one around it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, declared around it: an import",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, declared around it: one renamed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, declared around it: a function",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, declared around it: a class",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, declared around it: a name in a name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, declared around it: what a function's given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, declared around it: a loop's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, declared around it: a catch's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, declared around it: the file's own, at its top",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach isn't given, had by the one inside it, which moves first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a name that's in reach is given where only a member has it: a property, a method or a type's part",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/sweeps/awaitAlone/placing.test.ts",
+          "tests": [
+            {
+              "name": "an await that's left where it is, for what it would run before as a ??= decides it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as an ||= decides it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as an && decides it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a choice decides it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as an optional call decides it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as an optional place decides it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a call is before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a call is before it in a list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a new is before it, over lines",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a field is read before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a let is read before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a let is added to",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a step is before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as an assignment is before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a list is spread before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's what a missing field is given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's what a missing item is given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's the name of the field that's taken",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's given in a list that's assigned",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's given in an object that's assigned",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's given in what a loop takes apart",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's in a later const of one statement",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a branch has no braces",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as a loop has no braces",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's an else if's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's a while's question",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's a loop's step",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's in a switch's case",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's a field's value",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as it's what a function is given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is, for what it would run before as another await of its statement stays, with its line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves past what comes before it as it's what's always there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves past what comes before it as it's a sum's left side",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves past what comes before it as it's the choice it makes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves past what comes before it as it's a const",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves past what comes before it as it's a function not called yet",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves past what comes before it as it's what expect was given, for its matcher",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that moves past what comes before it as it's a call codemods.json says is pure, and no other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/sweeps/expectResolves.test.ts",
+          "tests": [
+            {
+              "name": "an await given to expect goes before it, alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it, after a .not",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it, with a message",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it, softly",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it, in brackets",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it, over more than one line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it, awaited already",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it, with an await in what's called",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it where the matcher is given a const",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it where the matcher is given a const by its name alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it where the matcher is given words with what can't change",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it where the matcher is given a function by its name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it where the matcher is given a function, not called yet",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it where the matcher is given a pure function of a file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it where the matcher is given a pure function of a package",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await given to expect goes before it where the matcher is given what expect gives for a matcher",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given a call that isn't pure, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given an await, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given a new, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given a field that's read, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given a place in a list, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given a let, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given a let by its name alone, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given a let of another file, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given all of a list, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given all of an object, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given whether a field's there, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given an object in words, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given an assignment, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given a step before, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given a step after, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left where it is as the matcher is given one in a pure one's own, which it would run before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left for its message, its type, or a name that's another's as its message is made by a call",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left for its message, its type, or a name that's another's as it's a plain value, and not always a promise",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left for its message, its type, or a name that's another's as it's one that may be either, and not always a promise",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left for its message, its type, or a name that's another's as it's one of no known type, and not always a promise",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await that's left for its message, its type, or a name that's another's as the function is another's by a pure one's name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't an await given to expect is let be, and not told of: no await",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't an await given to expect is let be, and not told of: resolved already",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't an await given to expect is let be, and not told of: nothing given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't an await given to expect is let be, and not told of: polled",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/sweeps/requiredParameter.test.ts",
+          "tests": [
+            {
+              "name": "a default that goes is given where a call had it: left out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where a call had it: given undefined",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where a call had it: given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where a call had it: left out with all the rest",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where a call had it: left out after one that's optional",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where a call had it: left out inside another call of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where a call had it: a list or an object",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where a call had it: undefined, with a type",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where a call had it: a function expression's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where a call had it: after a this",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given in another file too, by the name it's imported as, and each place is counted",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is given where it's called through all its file exports",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that goes is nothing told of where it's a field's, in what a function's given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: a name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: worked out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: an object of names",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: a list with no type",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: null with no type",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: taken apart",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: that a call may mean by undefined",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: of a type of its own that has undefined in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: of any type at all",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: of any",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: a method's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: a constructor's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: of no name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: of a name in a list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: of a function handed on",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: of a function whose own member's called",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays says why: of a call that spreads",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default that stays keeps those after it, so no argument lands in another's place, and not those before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a call that's in a file it may not change keeps the default where it had it, and is named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a call that's in a file it may not change doesn't, where it gave its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/sweeps/strictEqual.test.ts",
+          "tests": [
+            {
+              "name": "a toEqual on what expect gives is made strict, alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a toEqual on what expect gives is made strict, with a message",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a toEqual on what expect gives is made strict, of a promise",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a toEqual on what expect gives is made strict, asked again",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a toEqual on what expect gives is made strict, over two lines",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a toEqual on what expect gives is left after a .not, alone, and its line told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a toEqual on what expect gives is left after a .not, of a promise, and its line told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a toEqual on what expect gives is made strict where expect was handed to the test",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "any other toEqual is let be: a function's of our own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "any other toEqual is let be: another library's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "any other toEqual is let be: a thing's own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "any other toEqual is let be: called by itself",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/unit/workspace/project.test.ts",
+          "tests": [
+            {
+              "name": "the workspace's packages are each folder with a package.json, where its list is all there is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the workspace's packages are each folder with a package.json, where more settings are around it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the workspace's packages are each folder with a package.json, where it names the archive, which isn't changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the project has the packages' source by the repo's own options, and nothing built, installed or wrong on purpose",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/adapters/ask.test.ts",
           "tests": [
             {
@@ -567,6 +2038,12 @@
             },
             {
               "name": "environmentFrom, TEST_DALBO_NOW (slice-003a3, Design 11) reads TEST_DALBO_NOW under TEST_DALBO_STORE_DIR alone, and refuses one that isn't a time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "TEST_DALBO_TROUBLE_MS, the one limit a test gives (slice-033d, Design 8) is none unset, a whole number of ms, and refused as anything else",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -1712,10 +3189,89 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/adapters/timings/going.test.ts",
+          "tests": [
+            {
+              "name": "a command's holds and steps (slice-033d) have a lock that's had and a step that's begun, till each has ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/timings/holdsSaid.test.ts",
+          "tests": [
+            {
+              "name": "dalbo's timings with each hold (slice-033d) are what they were, a line a hold by its steps, and the load",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo's timings with each hold (slice-033d) are none where none were asked for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/timings/processEnds.test.ts",
+          "tests": [
+            {
+              "name": "a process with nothing left to wait for (slice-033d) tells the innermost command, once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process with nothing left to wait for (slice-033d) tells none that has ended, and the one round it instead",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "something thrown outside any call (slice-033d) is told to the innermost command that hasn't ended, and to none where all have",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/adapters/timings/processes.test.ts",
           "tests": [
             {
               "name": "dalbo's own timings of processes time each process by its tool and first argument, even when it fails",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo's own timings of processes time a program run as it was typed by its name alone, since its next word is somebody's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/timings/sayLast.test.ts",
+          "tests": [
+            {
+              "name": "many commands in trouble in one process (slice-033d, Design 6) have one listener for its end between them, and each its line, in turn",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/timings/steps.test.ts",
+          "tests": [
+            {
+              "name": "a step timed (slice-033d) is said to be done in the nearest of those round it, and in none once they're over",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -1781,6 +3337,94 @@
             },
             {
               "name": "dalbo's own timings of the JSON store as the trio opens it (slice-003a3) times its open, its writes under the hold, not the lock's, and its every page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/timings/timedOn.test.ts",
+          "tests": [
+            {
+              "name": "DALBO_TIMINGS (slice-033d, Design 13) unset, says nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "DALBO_TIMINGS (slice-033d, Design 13) 1, says what it did",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "DALBO_TIMINGS (slice-033d, Design 13) holds, says each hold and the load too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/timings/watchedBy.test.ts",
+          "tests": [
+            {
+              "name": "what a command is held to (slice-033d, Design 8) is its own limits, on a real store, whatever a test's variable says",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a command is held to (slice-033d, Design 8) is the one limit a test gives in place of each, and none of its own time where it has none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a command is held to (slice-033d, Design 8) is nothing on a test's store that gives none, whose reports can be read all the same",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the locks, as they're told (slice-033d) come to the command's waits and holds, a hold by its note's since",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the locks, as they're told (slice-033d) have every hold there's been, whoever has asked before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a lock refused (slice-033d, cl-rp1/799#7) is waited for no longer, though who had it is looked at after",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the computer and the timer (slice-033d) has its load and cores, who this is, and the time for people",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the computer and the timer (slice-033d) goes off after its time, once, and never where it's stopped",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a timer that's set (slice-033d, Design 7) never keeps the process alive",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the last line (slice-033d, Design 6) is said on stderr as the process ends, and not before",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -2049,6 +3693,12 @@
             },
             {
               "name": "a close that fails after a command's refusal (C8) is thrown with the body's when that's no refusal",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's thrown and is no error is known for no refusal, so it's thrown on whole",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -4011,6 +5661,53 @@
             },
             {
               "name": "two starts that meet at the lock two `slice start` of one purpose subslice: the same",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/signed/refusedRows.test.ts",
+          "tests": [
+            {
+              "name": "the stores that differ, and by how many facts (slice-033d) are, for one missing from a store, both of a pair",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores that differ, and by how many facts (slice-033d) are, for the same fact missing from each, once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores that differ, and by how many facts (slice-033d) are, for one under two authors, the two that hold it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores that differ, and by how many facts (slice-033d) are, for one under two authors that aren't told, all there are",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the row a store's fault was over (slice-033d) is the first the stores differ on, or none where they name none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the row a store's fault was over (slice-033d) is the one a store wouldn't take, whoever left it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the row a store's fault was over (slice-033d) is none where what was thrown was over none, or is no error",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -6657,6 +8354,12 @@
             },
             {
               "name": "a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17) refuses a command under its lock the same, and lets anything else through",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an Evolu database that can't be read, refused STORE_UNREADABLE (slice-033d) refuses a read, and facts copy, naming the file, and what's wrong by SQLite's number",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -12857,6 +14560,17 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/recording/scrub/because.test.ts",
+          "tests": [
+            {
+              "name": "why it was run, scrubbed and cut (cl-rv1's implementation review, 1) cuts --because at 4,000 after its scrub, so a secret's longer words never take it past",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/recording/scrub/block.test.ts",
           "tests": [
             {
@@ -12991,17 +14705,6 @@
           ]
         },
         {
-          "file": "packages/dalbo/tests/unit/recording/scrubBecause.test.ts",
-          "tests": [
-            {
-              "name": "why it was run, scrubbed and cut (cl-rv1's implementation review, 1) cuts --because at 4,000 after its scrub, so a secret's longer words never take it past",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
           "file": "packages/dalbo/tests/unit/recording/tooLong.test.ts",
           "tests": [
             {
@@ -13036,6 +14739,898 @@
             },
             {
               "name": "a block's lines past the most (A4) keeps lines a scrub took past it as one <withheld>, never cut",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/addedUp.test.ts",
+          "tests": [
+            {
+              "name": "the reports added up (slice-033d) are none of none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the reports added up (slice-033d) pass over one that couldn't be read, and count it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the reports added up (slice-033d) are a row a trouble and command",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the worst of a row (slice-033d) is by that lock's own wait, where a lock was refused, whatever the command took",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the worst of a row (slice-033d) is by the trouble's own time, where it has one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the worst of a row (slice-033d) is by how long the command took, for any other, never by its limit",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who held the lock most (slice-033d) is the clanker and the command seen in most of the reports, each by itself",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who held the lock most (slice-033d) is the first by name where two are level, whichever was seen first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who held the lock most (slice-033d) counts reports and not holds, so one bad hour of one run isn't most",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who held the lock most (slice-033d) is nobody where none was seen",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who held the lock most (slice-033d) is no clanker where nobody was named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/held.test.ts",
+          "tests": [
+            {
+              "name": "what a command's locks came to (slice-033d) is each wait and hold, from when it began, and is given once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a command's locks came to (slice-033d) has a hold no note was left for by when it began, and never by an older one's note",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a lock given up, and one still waited for (slice-033d) has the last wait for that lock given up, and no other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "when a lock's been waited for (slice-033d) is never, for one refused with no wait told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "when a lock's been waited for (slice-033d) says since when a lock's waited for: from the first look at who has it, till that's over",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a look at who has a lock, after it's refused (slice-033d, cl-rp1/799#7) is the refusal's own where nobody was seen, and the next wait counts from its first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a look at who has a lock, after it's refused (slice-033d, cl-rp1/799#7) is the next wait's where somebody was seen, since none's had after such a refusal",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a command's time went on (slice-033d) is each hold with the steps it met, and those in none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a command's time went on (slice-033d) takes a hold's waits for another lock from it, and only the part that was in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/looksAgainIn.test.ts",
+          "tests": [
+            {
+              "name": "a command's timer (slice-033d) looks again, at its start, all of its time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's timer (slice-033d) looks again, 9 s of it waited, so none of that counted, what's left of its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's timer (slice-033d) looks again, with 1 ms left",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's timer (slice-033d) looks again, past it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's timer (slice-033d) never looks where a command has no longest time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/problems.test.ts",
+          "tests": [
+            {
+              "name": "what was wrong, by what was thrown is SQLite's number, whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is SQLite's number under another's error",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is the computer's code for a file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is SQLite's number before a code beside it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is its name, where it has neither",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is the name of what's under it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is no name that's words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown is no code that's words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong, by what was thrown has no number where SQLite gave none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"sqlite\",\"number\":1811}, SQLite error 1811: a trigger refused the row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"sqlite\",\"number\":2067}, SQLite error 2067: one of its rules refused the row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"sqlite\",\"number\":26}, SQLite error 26: it isn't a SQLite database",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"sqlite\",\"number\":999}, SQLite error 999",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"sqlite\",\"number\":256}, SQLite error 256",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"file\",\"code\":\"EACCES\"}, file error EACCES: it isn't allowed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"file\",\"code\":\"EXDEV\"}, file error EXDEV",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"log-line\",\"log\":\"store/slices.log.jsonl\",\"line\":12}, line 12 of store/slices.log.jsonl is no fact",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"differ\",\"facts\":1}, 1 fact differs",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"differ\",\"facts\":3}, 3 facts differ",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a problem's words are, for {\"is\":\"other\",\"name\":\"KeptChanging\"}, an error named KeptChanging",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores a difference is put down to are the one the rest agree without",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores a difference is put down to are all, where two are without it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores a difference is put down to are both of a pair, as neither can be told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/reportFiles.test.ts",
+          "tests": [
+            {
+              "name": "a report kept (slice-033d) is the one file there, whole, with how long its own write took",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report kept (slice-033d) is each in a file of its own, ten at once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report written again (slice-033d) is written over, whole, as its command ends",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report written again (slice-033d) is whole to one who was halfway through reading it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how many reports are kept (slice-033d) is 200 of a day, and the next day afresh",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how many reports are kept (slice-033d) is of 14 days: one a day older goes as the next is written, and one a day younger stays",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the reports read (slice-033d) are none where there's no folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the reports read (slice-033d) are those from a time on",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the reports read beside what isn't one (slice-033d) are dalbo's own alone, whatever else is in the folder let be",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the reports read beside what isn't one (slice-033d) are null for one half written, and for a newer dalbo's, the rest read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report that can't be written (slice-033d) says it wasn't written and why, and throws nothing, nor does writing it again or reading",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/reportLine.test.ts",
+          "tests": [
+            {
+              "name": "a report's line (slice-033d) is one, begun as it always is, and names the file, for lock-refused",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report's line (slice-033d) is one, begun as it always is, and names the file, for waited-long",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report's line (slice-033d) is one, begun as it always is, and names the file, for held-too-long",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report's line (slice-033d) is one, begun as it always is, and names the file, for too-slow",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report's line (slice-033d) is one, begun as it always is, and names the file, for store-fault",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report's line (slice-033d) is one, begun as it always is, and names the file, for unknown-error",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report's line (slice-033d) is one, begun as it always is, and names the file, for nothing-left-to-wait-for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report's line (slice-033d) is one all the same, whatever the troubles",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report that wasn't kept (slice-033d) has its line all the same, and says which, for day-full",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report that wasn't kept (slice-033d) has its line all the same, and says which, for not-written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/steps.test.ts",
+          "tests": [
+            {
+              "name": "the time in no step (slice-033d) is, with none, all of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the time in no step (slice-033d) is, what one leaves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the time in no step (slice-033d) is, none, where one covers it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the time in no step (slice-033d) is, two after each other, both taken off",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the time in no step (slice-033d) is, two side by side, taken off once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the time in no step (slice-033d) is, one in another, taken off once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the time in no step (slice-033d) is, told out of order, the same",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the time in no step (slice-033d) is, one begun before it, by its time in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the time in no step (slice-033d) is, one ended after it, by its time in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the time in no step (slice-033d) is, never less than none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a hold's steps (slice-033d) are one row a step, how often it was done and what it went through added up",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a hold's steps (slice-033d) are the time one at least was going, where the same is done twice at once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step done in others, or past its hold (slice-033d) is a row for each it was done in",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step done in others, or past its hold (slice-033d) has the whole of its time, though it ran past the hold",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step done in others, or past its hold (slice-033d) makes a hold as the contract has it, a part of a ms or not",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/watch/faults.test.ts",
+          "tests": [
+            {
+              "name": "a store's fault told (slice-033d) has the row's own author, and the refusal's as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's fault told (slice-033d) has the writer, for one being written, and the refusal's as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's fault told (slice-033d) has no row, where none's known, and the refusal's as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's fault told (slice-033d) is none for a refusal that's the asker's to put right",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's fault told (slice-033d) changes nothing where nothing's watched",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store that can't be read (slice-033d) is told as its command's refused, with no row, since none was got",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a refusal, by whether it's a store's fault and watched (slice-033d) is told for no other refusal",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a refusal, by whether it's a store's fault and watched (slice-033d) is refused as it was where nothing's watched",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/watch/going.test.ts",
+          "tests": [
+            {
+              "name": "a report of a command that's stuck (slice-033d) has the hold it's in with its time so far, the step it's at in it, and says it's over its time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report of a command that's stuck (slice-033d) has a step that's in no hold, and the time in none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report of one run in another (slice-033d) has nothing begun before it: that's the command's it was run in",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/watch/thrownTwice.test.ts",
+          "tests": [
+            {
+              "name": "two things thrown outside any call (slice-033d, Design 3) are both waited for till the first one's report is kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/watch/timer.test.ts",
+          "tests": [
+            {
+              "name": "a command past its time (slice-033d, Design 7) is told as it's due, by a line and a report that says it hasn't ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command past its time (slice-033d, Design 7) goes on, and as it ends the same file has the whole of it, named by when it was first told, with no second line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's told once a command past its time ends (slice-033d, Design 6) keeps what it was told of where nothing's wrong with the whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's told once a command past its time ends (slice-033d, Design 6) is written over nowhere, where its first report wasn't kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the timer (slice-033d, Design 7) is set for what's left of its own time, and no time waited is its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the timer (slice-033d, Design 7) looks no sooner than in 50 ms while a lock's waited for, though little is left",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the timer is none, or is stopped (slice-033d, Design 7) is none for a command with no longest time, whose holds are looked at all the same",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the timer is none, or is stopped (slice-033d, Design 7) is stopped as the command ends, and so is what waits for its process to",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process that ends before its command does (slice-033d, Design 3) is told as Node has nothing left to wait for, and once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process that ends before its command does (slice-033d, Design 3) is told by what was thrown outside any call, and once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/watch/troubles.test.ts",
+          "tests": [
+            {
+              "name": "a run that's well (slice-033d) that did nothing leaves nothing, and says nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's well (slice-033d) just inside every limit leaves nothing, and says nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's well (slice-033d) refused the pages' lock, which leaves them to the next leaves nothing, and says nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's wrong (slice-033d) that refused a lock says so, and nothing else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's wrong (slice-033d) that had a lock after a long wait, the pages' too says so, and nothing else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's wrong (slice-033d) that held one for long says so, and nothing else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's wrong (slice-033d) that held one for long, less what it waited in it for another says so, and nothing else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's wrong (slice-033d) that took as long as it may of its own says so, and nothing else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's report (slice-033d) isn't blamed for a hold that was another's to wait for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's report (slice-033d) has all that was wrong in one report, its last line naming the file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a report says beside its troubles (slice-033d) says whose it was, how long it took, and what it waited and held",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/watch/unknownError.test.ts",
+          "tests": [
+            {
+              "name": "an error dalbo doesn't know (slice-033d) is its name, its code, and the calls it went through in our own files, the nearest first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an error dalbo doesn't know (slice-033d) says nothing of a name that's words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an error dalbo doesn't know (slice-033d) says nothing of a code that's words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an error dalbo doesn't know (slice-033d) says nothing of a code that's a number",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an error dalbo doesn't know (slice-033d) says nothing of words that look like one of its calls",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an error dalbo doesn't know (slice-033d) says nothing of no stack",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an error whose words look like our files (slice-033d) has no place where what it says was changed since, as the old words are still in its stack",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an error whose words look like our files (slice-033d) takes no call from what it said, though that's a file of ours",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/watch/watching.test.ts",
+          "tests": [
+            {
+              "name": "what's watched (slice-033d) gives what it gave, with nothing to watch by, and is given its own context",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's watched (slice-033d) gives what it gave though its report can't be kept, and says why",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a watch that goes wrong, or has no name (slice-033d) is changed by nothing that goes wrong with its watch",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a watch that goes wrong, or has no name (slice-033d) is `dalbo` where its words named no command, and has the usual time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report made where something's missing (slice-033d) is kept in a test's store's own folder, run in no repo",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report made where something's missing (slice-033d) is kept with no version, where which dalbo it is can't be told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's thrown (slice-033d) is passed on as it is, and told by its name and never its words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's thrown (slice-033d) is the command's own, where closing its stores threw as well, and both are passed on",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's thrown (slice-033d) is told though it's no error",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command run in another, as a line of `dalbo cmd` (slice-033d, Design 2) tells of what's thrown once, by the one it was thrown in",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command run in another, as a line of `dalbo cmd` (slice-033d, Design 2) has its own waits and holds, and the one round it has the rest",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store's fault (slice-033d, Design 3) is told with the row it was over, or none where that isn't known",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -13590,6 +16185,59 @@
             },
             {
               "name": "a repo with its own list of measures (slice-033a, case 22) takes a run that waited, and its author's next write",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/usage/troubleUsage.test.ts",
+          "tests": [
+            {
+              "name": "dalbo usage --trouble (slice-033d) is a line a trouble and command, with who held the lock most, and opens no store",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo usage --trouble (slice-033d) says there's none, and how many couldn't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "which reports dalbo usage --trouble adds up (slice-033d) has those of one command or one clanker, and what can't be read all the same",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "which reports dalbo usage --trouble adds up (slice-033d) asks for those since a time, and for all without one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo usage --trouble, where it can't be answered (slice-033d) is refused outside a repo, as usage is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo usage --trouble, where it can't be answered (slice-033d) says there's none where nothing keeps reports",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo usage --trouble, where it can't be answered (slice-033d) is a usage error --json by itself",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo usage --trouble, where it can't be answered (slice-033d) is a usage error with the locks",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -18063,6 +20711,41 @@
           ]
         },
         {
+          "file": "packages/facts/tests/unit/basics/rowRefused.test.ts",
+          "tests": [
+            {
+              "name": "which row it is (slice-033d) is its kind, whose, when, and which dalbo's, and none of its words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "which row it is (slice-033d) is no dalbo, where the row keeps none, and none of its words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "which row it is (slice-033d) is none for one with no time, as a wrong one may have",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the row something was thrown over (slice-033d) is the row's own error's, or that of what caused it, however far down",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the row something was thrown over (slice-033d) is none where it was over none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/facts/tests/unit/basics/sliceIds.test.ts",
           "tests": [
             {
@@ -19079,6 +21762,12 @@
             },
             {
               "name": "who had it, one hold seen (slice-033d1) is named for certain by the note beside SQLite's own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who had it, looked at once (slice-033d) is named with no time where it was looked at once and nothing was waited (cl-rp1/779#3)",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -20175,6 +22864,12 @@
             },
             {
               "name": "the repo's lint, read back holds packages/dalbo to its own limits",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the repo's lint, read back holds packages/codemods to its own limits",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -31206,6 +33901,12 @@
               "setup": "any"
             },
             {
+              "name": "the evolu store's every row of an id is the one row an author's own database has of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "the evolu store's exclusive, alone runs the body and gives what it gives: the wait for others is the folder's lock, put round it",
               "type": "unit",
               "runs": "check+",
@@ -31254,6 +33955,134 @@
             },
             {
               "name": "a fact's yes or no in evolu (slice-003a2a) take a fact's content id as a row's id",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-evolu/tests/unit/faults/settles.test.ts",
+          "tests": [
+            {
+              "name": "settlesBatch leaves every mutation but the last alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "settlesBatch has the last resolve the batch, or reject it with Evolu's error and SQLite's number",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-evolu/tests/unit/faults/spoiltFile.test.ts",
+          "tests": [
+            {
+              "name": "an author's file that's no database is named, with SQLite's number: read as another author's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an author's file that's no database is named, with SQLite's number: read as its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an author's file that's no database is named, with SQLite's number: spoilt while this process has it open",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores beside an author's file that's no database ends the calls of a store that was open beside it, naming the file that's spoilt",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores beside an author's file that's no database stops no store opened after it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-evolu/tests/unit/faults/thrownFrom.test.ts",
+          "tests": [
+            {
+              "name": "evoluWhy says its type and its cause's message",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "evoluWhy says its type alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "evoluWhy says an error's message",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "evoluWhy says anything else as it is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "thrownFrom gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, an abort's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "thrownFrom gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, a body's under a close that failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "thrownFrom gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "thrownFrom throws on an error of dalbo's own, and a refused write, as they are",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-evolu/tests/unit/faults/workerFaults.test.ts",
+          "tests": [
+            {
+              "name": "a worker of Evolu's that stops ends every open database's calls, naming the one it couldn't open",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a worker of Evolu's that stops names none when it stops of something else, whatever one before it couldn't open",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a worker that stops with no database open is thrown outside any call, as Evolu does it, so it's never lost",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -31693,24 +34522,6 @@
             },
             {
               "name": "a relay silent past the wait (slice-022a, A17) names the relay and the wait",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "settlesBatch leaves every mutation but the last alone",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "settlesBatch has the last resolve the batch, or reject it with Evolu's error",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "settlesBatch says Evolu's error by its type and its cause's message, or as it is when it's neither",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -38660,7 +41471,12 @@
               "type": "unit",
               "runs": "check+",
               "setup": "any"
-            },
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/quick/unguardedNotRun.test.ts",
+          "tests": [
             {
               "name": "what isn't to run, or didn't is each scenario of a Rule that's blocked",
               "type": "unit",
@@ -39515,6 +42331,12 @@
               "setup": "any"
             },
             {
+              "name": "a test's options are read past a place in the list with nothing in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a test's options isn't read where it doesn't parse, and it says at which line",
               "type": "unit",
               "runs": "check+",
@@ -40250,10 +43072,63 @@
           ]
         },
         {
+          "file": "packages/vitest-preset/tests/unit/tags/uncaughtByReview.test.ts",
+          "tests": [
+            {
+              "name": "a TypeScript file's tests, where a fault got by aren't under a call whose table they're written in",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tests, where a fault got by have the tags written beside options that aren't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tests, where a fault got by are none for a place in a table with nothing in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's said of a tag, where a fault got by is that it isn't known, before anything by its group's rule",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's said of a tag, where a fault got by is what its group takes, where a right value follows a second colon",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's said of a tag, where a fault got by is its type alone in a shared test, whose ID keeps a shared test's form",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check run over seeds, where a fault got by draws mulberry32's own numbers from a seed, each after the last",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check run over seeds, where a fault got by is given other numbers each time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/vitest-preset/tests/unit/tags/unguarded.test.ts",
           "tests": [
             {
-              "name": "an ID in three places is said at each later one, naming the first",
+              "name": "a fault planted by the review an ID in three places is said at each later one, naming the first",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -41168,6 +44043,570 @@
     {
       "kind": "integration",
       "files": [
+        {
+          "file": "packages/codemods/tests/integration/awaitAlone.test.ts",
+          "tests": [
+            {
+              "name": "an await inside something else has a line and its given name: an argument",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await inside something else has a line and its given name: after a pure function's answer",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await inside something else has a line and its given name: what's returned",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await inside something else is as it was where it stands alone: const n = await cli(\"a\"); put(n, 1);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await inside something else is as it was where it stands alone: await cli(\"a\");",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an await inside something else is as it was where it stands alone: return await cli(\"a\");",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have after a call nobody says is pure",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have on one side of &&",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have on one side of a choice",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have on the right of ??",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have in what a loop asks each time",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have after a field that's read",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have after a let that's read",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have after a ?.",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have after a let by its name alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have after a list that's spread",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have a default, asked only where there's none",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have a default in a list",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have after another const of its statement",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as it would run sooner, or where it mightn't have in an else's question",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, by what its neighbours are is so after an await that stays where it is, or the second would run first",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, by what its neighbours are is so of two functions of one name, but for the pure one's calls",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one after an if with no braces is given them, or is left, and never runs where the if is no",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for want of a good name its function's own, a noun, and no row gives one",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for want of a good name the name given is a const's there",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for want of a good name the name given is a function's, used in it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for want of a good name is the second of two that would share it: no number is ever added",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a run says besides is each name it gave, by the function, and how many times",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a run says besides is each function and file that would be long, counted once changed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/integration/command.test.ts",
+          "tests": [
+            {
+              "name": "pnpm codemod, typed without --write names each file it would change and each line it leaves, saves nothing, and ends with 0",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed without --write says first the command that makes the run again, the same however it was typed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod await-alone, typed with how long is too long takes the most and from how many it's told of, and says them first as they were typed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for a codemod there isn't, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for no codemod, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for no folder, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for an option there isn't, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for a folder with no source, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for await-alone without a function's lengths, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for await-alone without a file's, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for a function's most alone, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for a file's most alone, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for a function's lengths for another codemod, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pnpm codemod, typed wrongly ends with 2 for a file's lengths for another codemod, says what to put right on stderr, and nothing on stdout",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/integration/expectResolves.test.ts",
+          "tests": [
+            {
+              "name": "an awaited value given to expect is given as its promise: plain",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an awaited value given to expect is given as its promise: after .not",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an awaited value given to expect is given as its promise: over more than one line",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an awaited value given to expect is given as its promise: with a message",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an awaited value given to expect is given as its promise: beside a const",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an awaited value given to expect is given as its promise: with a pure function's answer",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner the argument awaits",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner the argument calls what nobody says is pure",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner the argument reads a field",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner the argument is a let",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner the message calls",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner the message is a let",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner the argument has a let by its name alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner the argument spreads a list",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner the argument spreads an object",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner it's deep in the argument",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left for a person, as something would be worked out sooner is so of a function by a pure one's name, defined elsewhere",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as what's awaited isn't always a promise never one",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as what's awaited isn't always a promise one or a plain value",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one left, as what's awaited isn't always a promise anything",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't one of these is as it was, and isn't told of: await expect.poll(async () => await got()).toBe(1);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't one of these is as it was, and isn't told of: await expect(got()).resolves.toBe(1);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't one of these is as it was, and isn't told of: const n = await got(); expect(n).toBe(1);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't one of these is so of an expect that isn't Vitest's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/integration/requiredParameter.test.ts",
+          "tests": [
+            {
+              "name": "a default goes, and each call that left it gives it, a call that didn't as it was",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default is left where a call that needs it is in a folder that mayn't change, naming its file",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default no call left, or not every call can be told goes where the call out there gives the value itself",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default no call left, or not every call can be told is left where not every call can be seen, or have it: it's given as a value",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a default no call left, or not every call can be told is left where not every call can be seen, or have it: its default is a name the call hasn't",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/integration/running.test.ts",
+          "tests": [
+            {
+              "name": "without --write says what it would change, saves nothing, and asks nothing of git or the formatter",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "with --write is refused where one of its files isn't committed, and none is saved",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "with --write gives the formatter all it saved, once, and nothing where nothing changed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "with --write isn't refused for one it wouldn't change",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "run again changes nothing the second time, by each of the four",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's read, and what may be changed is never a fixtures folder's, nor a folder's that's no package of the workspace",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's read, and what may be changed is only what's under the folders asked",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's refused is so by a folder with no source",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's refused is so by a file it can't read as TypeScript, and none is saved",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's refused is so by a codemods.json that isn't one",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/codemods/tests/integration/strictEqual.test.ts",
+          "tests": [
+            {
+              "name": "toEqual is made strict: expect([1]).toEqual([1]);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "toEqual is made strict: await expect(Promise.resolve([1])).resolves.toEqual([1]);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "toEqual is made strict: await expect.poll(() => [1]).toEqual([1]);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "toEqual is made strict: expect([1])\n  .toEqual([1]);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "toEqual is left after .not, where strict is easier to pass: expect([1]).not.toEqual([2]);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "toEqual is left after .not, where strict is easier to pass: await expect(Promise.resolve([1])).resolves.not.toEqual([2]);",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "toEqual is as it was, and isn't told of, on what expect didn't give",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
         {
           "file": "packages/dalbo/tests/integration/bins/bin.test.ts",
           "tests": [
@@ -50764,6 +54203,12 @@
               "setup": "sqlite-and-evolu"
             },
             {
+              "name": "Feature: Any number of dalbos, one store Rule: Held past the wait, refused, and nothing written Scenario: the refusal names who has the store, and what they're running",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "each"
+            },
+            {
               "name": "Feature: Any number of dalbos, one store Rule: A list reads what's there now Scenario: another author's second write, to a store that has listed their first",
               "type": "integration",
               "runs": "check+",
@@ -50935,6 +54380,125 @@
               "type": "integration",
               "runs": "check+",
               "setup": "sqlite-only"
+            }
+          ]
+        },
+        {
+          "file": "docs/dalbo/features/trouble.feature",
+          "tests": [
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: A run that's well leaves nothing, and says nothing Scenario: a write inside every limit",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "each"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: A run that's well leaves nothing, and says nothing Scenario: a test that asks for no reports, refused a lock",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "folder-lock"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a lock refused, by the one who had it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "each"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a lock had, after a long wait",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "folder-lock"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a command over its time, which goes on",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "each"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: an error dalbo doesn't know, by its name and never its words",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "sqlite-only"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: the stores differ, by the row they differ on",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "sqlite-and-evolu"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a JSON store's log with a line that's no row",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "json-only"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: SQLite's file, not a database",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "sqlite-and-evolu"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a row SQLite won't take, left by an earlier run",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "sqlite-only"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a JSON store whose logs can't be written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "json-only"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: Evolu's store, not to be written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-evolu"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: Evolu's file, not a database",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-evolu"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: three stores, one of them without a fact the others have",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "all-together"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a command that waits for what never comes",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "sqlite-only"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: Whoever holds a lock for long says so itself Scenario: the holder's report and the waiter's are of one hold",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "each"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: No report has a command's words in it Scenario: a message refused a lock",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "folder-lock"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: The reports are added up, whatever the store is doing Scenario: usage --trouble while the store is held",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "folder-lock"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: The reports are added up, whatever the store is doing Scenario: usage --trouble where nothing's been wrong",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
             }
           ]
         },

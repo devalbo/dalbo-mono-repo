@@ -1,0 +1,234 @@
+▮▮▮▮ root:commit-messages (0deb60a4)
+▮▮▮▮ root:doc-links (ebf9c8cd)
+▮▮▮▮ root:brand-names (ccb729bb)
+▮▮▮▮ store-evolu:lint (d0b457f1)
+         root:commit-messages | commit-messages ✓: none to read: HEAD has no commit that main hasn't, or on main, origin/main
+▮▮▮▮ root:commit-messages (169ms, 0deb60a4)
+▮▮▮▮ lint:lint (b84ec477)
+▮▮▮▮ limits:lint (83b0ec4f)
+▮▮▮▮ root:limits (bd5eb4c3)
+▮▮▮▮ vitest-preset:lint (a1705aa0)
+▮▮▮▮ root:config-by-convention (9452833e)
+                  root:limits | limits-approved ✓: 11 packages, 0 with limits of their own, 0 looser and each approved
+▮▮▮▮ root:limits (183ms, bd5eb4c3)
+▮▮▮▮ root:lint (4b426bd2)
+▮▮▮▮ dalbo:lint (f86b44c9)
+▮▮▮▮ root:vitest-configs-by-preset (19006c1e)
+▮▮▮▮ facts:lint (77f15ada)
+▮▮▮▮ store-tests:typecheck (54996e74)
+▮▮▮▮ root:closed-sets-spelled-once (f8e0918f)
+▮▮▮▮ root:code-smells (96b277d4)
+root:vitest-configs-by-preset | vitest-configs-by-preset ✓: 19 files
+▮▮▮▮ root:vitest-configs-by-preset (552ms, 19006c1e)
+▮▮▮▮ store-evolu:lint (866ms, d0b457f1)
+▮▮▮▮ limits:lint (882ms, 83b0ec4f)
+▮▮▮▮ store-json:lint (46ee41d3)
+▮▮▮▮ brands:lint (6702f6a3)
+▮▮▮▮ root:exclusions (2078ee9e)
+▮▮▮▮ lint:lint (972ms, b84ec477)
+▮▮▮▮ vitest-preset:lint (966ms, a1705aa0)
+    root:config-by-convention |   tasks not listed as shared, so not judged: contract (8 packages), quick-unit (10 packages)
+    root:config-by-convention |   not judged: archive/dalbo: the archive is a snapshot, and isn't changed
+    root:config-by-convention | config-by-convention ✓: 11 packages, set up alike but for the 0 approved
+▮▮▮▮ root:config-by-convention (941ms, 9452833e)
+▮▮▮▮ store-sqlite:lint (38d7dfc1)
+▮▮▮▮ shared-dalbo-folder:lint (6a157e31)
+▮▮▮▮ root:lint (960ms, 4b426bd2)
+▮▮▮▮ brands:typecheck (d54323a2)
+              root:exclusions | coverage-exclusions-approved ✓: 11 packages, no exclusions
+▮▮▮▮ root:exclusions (718ms, 2078ee9e)
+▮▮▮▮ brands:typecheck (794ms, d54323a2)
+▮▮▮▮ facts:lint (1s 616ms, 77f15ada)
+▮▮▮▮ brands:lint (1s 325ms, 6702f6a3)
+▮▮▮▮ root:lint-counts (bf9d145a)
+▮▮▮▮ store-json:lint (1s 401ms, 46ee41d3)
+               root:doc-links | doc-links ✓: 68 docs, each link to a file or heading that's there
+▮▮▮▮ root:doc-links (2s 515ms, ebf9c8cd)
+root:closed-sets-spelled-once | closed-sets-spelled-once ✓: each closed set spelled out once: 313
+root:closed-sets-spelled-once |   distinct set (a special case): packages/lint/src/codeSmells/codeSmells.contract.ts:42
+root:closed-sets-spelled-once |   distinct set (a special case): packages/shared-dalbo-folder/src/sharedRecord.contract.ts:37
+root:closed-sets-spelled-once |   distinct set (a special case): packages/vitest-preset/src/daily/checkList.contract.ts:15
+root:closed-sets-spelled-once |   distinct set (a special case): packages/vitest-preset/src/daily/testsKept/changedTests.ts:20
+▮▮▮▮ shared-dalbo-folder:lint (1s 398ms, 6a157e31)
+             root:brand-names | brand-names ✓: 413 names, each defined in one file
+▮▮▮▮ root:one-way-to-home (4e850a91)
+▮▮▮▮ root:closed-sets-spelled-once (1s 953ms, f8e0918f)
+▮▮▮▮ root:brand-names (2s 615ms, ccb729bb)
+▮▮▮▮ store-sqlite:lint (1s 490ms, 38d7dfc1)
+▮▮▮▮ root:package-rules (58a80b5c)
+▮▮▮▮ root:naked-types (12a49eec)
+▮▮▮▮ root:format (e75af63a)
+▮▮▮▮ dalbo:test-tags (0e33fac6)
+▮▮▮▮ store-tests:lint (094f01c5)
+▮▮▮▮ store-tests:typecheck (2s 147ms, 54996e74)
+                  root:format | Checking formatting...
+                  root:format | 
+▮▮▮▮ root:switched-off-checks (49d74c06)
+▮▮▮▮ store-sqlite:typecheck (c0e7e69d)
+                  root:format | All matched files use the correct format.
+                  root:format | Finished in 83ms on 2941 files using 14 threads.
+▮▮▮▮ root:format (184ms, e75af63a)
+▮▮▮▮ root:sizes (d23996e4)
+▮▮▮▮ root:tests-load (25f7797a)
+▮▮▮▮ shared-dalbo-folder:typecheck (fa92a3d9)
+           root:package-rules | package-rules ✓: 11 packages, each as its row says
+▮▮▮▮ root:package-rules (525ms, 58a80b5c)
+▮▮▮▮ store-evolu:typecheck (c83321c9)
+                   root:sizes | folder-sizes ✓: 294 folders, none past its package's limit but the 6 listed
+▮▮▮▮ shared-dalbo-folder:typecheck (448ms, fa92a3d9)
+▮▮▮▮ root:sizes (538ms, d23996e4)
+▮▮▮▮ store-json:typecheck (8fb83b09)
+▮▮▮▮ store-sqlite:typecheck (894ms, c0e7e69d)
+▮▮▮▮ dalbo:typecheck (4a26de40)
+▮▮▮▮ facts:typecheck (a88e16bf)
+▮▮▮▮ root:secrets-scan (f68a253a)
+▮▮▮▮ store-evolu:typecheck (791ms, c83321c9)
+▮▮▮▮ store-tests:lint (1s 473ms, 094f01c5)
+▮▮▮▮ vitest-preset:typecheck (652bc674)
+▮▮▮▮ root:typecheck (b2c3c071)
+▮▮▮▮ store-json:typecheck (935ms, 8fb83b09)
+▮▮▮▮ dalbo:lint (4s 230ms, f86b44c9)
+▮▮▮▮ limits:typecheck (7bba24a3)
+             root:code-smells | code-smells ✓: 5309 smells, each count as code-smells.approved.json has it
+▮▮▮▮ facts:typecheck (852ms, a88e16bf)
+▮▮▮▮ root:code-smells (4s 95ms, 96b277d4)
+▮▮▮▮ lint:typecheck (a610c17a)
+     root:switched-off-checks | switched-off-checks ✓: 43 approved: 43 lint-rule-off; and 11 @ts-expect-error in tests, each showing a type is refused
+▮▮▮▮ vitest-preset:typecheck (783ms, 652bc674)
+▮▮▮▮ root:switched-off-checks (2s 212ms, 49d74c06)
+             root:naked-types | naked-types ✓: 1775 files, none with a naked type but the 174 listed, 1122 in all
+▮▮▮▮ root:naked-types (2s 421ms, 12a49eec)
+▮▮▮▮ root:typecheck (787ms, b2c3c071)
+▮▮▮▮ limits:typecheck (720ms, 7bba24a3)
+▮▮▮▮ lint:typecheck (576ms, a610c17a)
+         root:one-way-to-home | one-way-to-home ✓: 1689 files
+▮▮▮▮ root:one-way-to-home (2s 778ms, 4e850a91)
+▮▮▮▮ dalbo:typecheck (1s 740ms, 4a26de40)
+              dalbo:test-tags | test tags: none wrong
+              dalbo:test-tags | read: 48 features, 639 scenarios; 1,006 files in tests/, 3,734 tests; 40 in shared-test/, 35 tests
+              dalbo:test-tags | no test-id: 14 of 639 scenarios, 3,761 of 3,769 tests
+▮▮▮▮ dalbo:test-tags (3s 253ms, 0e33fac6)
+            root:secrets-scan | 2174 files read
+            root:secrets-scan | allowed 45:
+            root:secrets-scan |   docs/dalbo/plans/slice-003a2c-store-config.md:782: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:20: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:38: a login
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:73: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:75: a login
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:78: a named secret
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:91: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:95: a login
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:161: a named secret
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:164: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:169: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:178: a named secret
+            root:secrets-scan |   docs/dalbo/plans/slice-012a-secret-scrubber.md:179: a named secret
+            root:secrets-scan |   docs/dalbo/plans/slice-012b-command-words.md:116: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-012b-command-words.md:118: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-012b-command-words.md:231: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-012b-command-words.md:249: a relay address
+            root:secrets-scan |   docs/dalbo/plans/slice-022c-secret-tests.md:71: a named secret
+            root:secrets-scan |   docs/dalbo/plans/slice-022c-secret-tests.md:77: a named secret
+            root:secrets-scan |   docs/dalbo/plans/slice-022c-secret-tests.md:134: a named secret
+            root:secrets-scan |   docs/dalbo/plans/slice-022c-secret-tests.md:148: a token
+            root:secrets-scan |   docs/dalbo/plans/slice-022c-secret-tests.md:149: a login
+            root:secrets-scan |   docs/dalbo/plans/slice-022c-secret-tests.md:151: a named secret
+            root:secrets-scan |   docs/dalbo/plans/slice-024-the-secrets-scan.md:145: a named secret
+            root:secrets-scan |   docs/dalbo/plans/slice-024-the-secrets-scan.md:190: a named secret
+            root:secrets-scan |   docs/guide/data/commands-run.md:94: a login
+            root:secrets-scan |   docs/guide/data/commands-run.md:95: a named secret
+            root:secrets-scan |   docs/guide/data/commands-run.md:96: a named secret
+            root:secrets-scan |   docs/guide/data/commands-run.md:97: a login
+            root:secrets-scan |   docs/guide/data/commands-run.md:104: a relay address
+            root:secrets-scan |   docs/guide/stores.md:112: a relay address
+            root:secrets-scan |   docs/guide/style-guide.md:148: a token
+            root:secrets-scan |   docs/guide/style-guide.md:149: a login
+            root:secrets-scan |   docs/requirements.md:1238: a login
+            root:secrets-scan |   packages/dalbo/README.md:569: a login
+            root:secrets-scan |   packages/dalbo/README.md:571: a named secret
+            root:secrets-scan |   packages/dalbo/README.md:572: a login
+            root:secrets-scan |   packages/dalbo/README.md:577: a relay address
+            root:secrets-scan |   packages/dalbo/src/recording/marks.ts:152: a relay address
+            root:secrets-scan |   packages/dalbo/src/secrets/shapes.ts:86: a login
+            root:secrets-scan |   packages/facts/src/kinds/brands.ts:209: a login
+            root:secrets-scan |   packages/facts/src/stores/relayAddress.ts:16: a relay address
+            root:secrets-scan |   packages/facts/src/stores/relayAddress.ts:32: a relay address
+            root:secrets-scan |   packages/facts/src/stores/relayAddress.ts:52: a relay address
+            root:secrets-scan |   packages/store-evolu/src/node/evoluRelay.ts:34: a relay address
+            root:secrets-scan | nothing it would change
+▮▮▮▮ root:secrets-scan (2s 383ms, f68a253a)
+             root:lint-counts | lint-counts ✓: 8853 finds, each count as lint-counts.approved.json has it; 1051 for later: pnpm counts:for-later
+▮▮▮▮ root:lint-counts (4s 874ms, bf9d145a)
+              root:tests-load | tests-load ✓: stress, 30 tests
+▮▮▮▮ root:tests-load (11s 260ms, 25f7797a)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace (1ms)
+pass SyncProject(root) 
+pass SyncProject(shared-dalbo-folder) (1ms)
+pass SyncProject(vitest-preset) 
+pass SyncProject(brands) 
+skip SetupToolchain(node:26.15.1) (skipped, 3ms, 1bdef5b0)
+pass SyncProject(facts) 
+pass SyncProject(limits) (1ms)
+pass SyncProject(store-evolu) (1ms)
+pass SyncProject(store-json) (1ms)
+pass SyncProject(store-sqlite) (2ms)
+pass SyncProject(lint) (2ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 4ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SyncProject(dalbo) (2ms)
+pass SetupEnvironment(javascript) (1ms, f49a9652)
+skip InstallDependencies(javascript) (skipped)
+pass SyncProject(store-tests) (1ms)
+pass RunTask(root:commit-messages) (211ms, 0deb60a4)
+pass RunTask(root:limits) (424ms, bd5eb4c3)
+pass RunTask(root:vitest-configs-by-preset) (1s 3ms, 19006c1e)
+pass RunTask(store-evolu:lint) (1s 72ms, d0b457f1)
+pass RunTask(limits:lint) (1s 120ms, 83b0ec4f)
+pass RunTask(lint:lint) (1s 208ms, b84ec477)
+pass RunTask(vitest-preset:lint) (1s 222ms, a1705aa0)
+pass RunTask(root:config-by-convention) (1s 248ms, 9452833e)
+pass RunTask(root:lint) (1s 398ms, 4b426bd2)
+pass RunTask(root:exclusions) (908ms, 2078ee9e)
+pass RunTask(brands:typecheck) (875ms, d54323a2)
+pass RunTask(facts:lint) (2s 462ms, 77f15ada)
+pass RunTask(brands:lint) (1s 371ms, 6702f6a3)
+pass RunTask(store-json:lint) (1s 458ms, 46ee41d3)
+pass RunTask(root:doc-links) (2s 557ms, ebf9c8cd)
+pass RunTask(shared-dalbo-folder:lint) (1s 537ms, 6a157e31)
+pass RunTask(root:closed-sets-spelled-once) (2s 581ms, f8e0918f)
+pass RunTask(root:brand-names) (2s 804ms, ccb729bb)
+pass RunTask(store-sqlite:lint) (1s 669ms, 38d7dfc1)
+pass RunTask(store-tests:typecheck) (2s 987ms, 54996e74)
+pass RunTask(root:format) (1s 876ms, e75af63a)
+pass RunTask(root:package-rules) (622ms, 58a80b5c)
+pass RunTask(shared-dalbo-folder:typecheck) (535ms, fa92a3d9)
+pass RunTask(root:sizes) (1s 84ms, d23996e4)
+pass RunTask(store-sqlite:typecheck) (994ms, c0e7e69d)
+pass RunTask(store-evolu:typecheck) (955ms, c83321c9)
+pass RunTask(store-tests:lint) (1s 649ms, 094f01c5)
+pass RunTask(store-json:typecheck) (1s 20ms, 8fb83b09)
+pass RunTask(dalbo:lint) (4s 669ms, f86b44c9)
+pass RunTask(facts:typecheck) (933ms, a88e16bf)
+pass RunTask(root:code-smells) (4s 507ms, 96b277d4)
+pass RunTask(vitest-preset:typecheck) (826ms, 652bc674)
+pass RunTask(root:switched-off-checks) (2s 793ms, 49d74c06)
+pass RunTask(root:naked-types) (3s 39ms, 12a49eec)
+pass RunTask(root:typecheck) (943ms, b2c3c071)
+pass RunTask(limits:typecheck) (771ms, 7bba24a3)
+pass RunTask(lint:typecheck) (853ms, a610c17a)
+pass RunTask(root:one-way-to-home) (3s 109ms, 4e850a91)
+pass RunTask(dalbo:typecheck) (2s 87ms, 4a26de40)
+pass RunTask(dalbo:test-tags) (3s 702ms, 0e33fac6)
+pass RunTask(root:secrets-scan) (3s 600ms, f68a253a)
+pass RunTask(root:lint-counts) (5s 481ms, bf9d145a)
+pass RunTask(root:tests-load) (11s 637ms, 25f7797a)
+
+ STATS 
+
+Actions: 57 completed, 5 skipped
+   Time: 14s 435ms
+

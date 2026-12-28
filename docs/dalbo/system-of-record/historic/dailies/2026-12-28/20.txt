@@ -1,0 +1,2 @@
+1 faults; 8 groups in the table, 9 in the code; 18 examples tried
+in the code, not in the table: joins

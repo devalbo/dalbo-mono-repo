@@ -1,0 +1,83 @@
+dalbo: timings, in ms, 1382.2 in all:
+  git rev-list ×22  519.9
+  jsonl-fs open  0.6
+  sqlite open  2.4
+  evolu open  59.8
+  sqlite list sliceAdded  7.4
+  jsonl-fs list sliceAdded  614.1
+  evolu list sliceAdded  624.9
+  sqlite list sliceStateSet  5.8
+  evolu list sliceStateSet  15.7
+  jsonl-fs list sliceStateSet  97.8
+  sqlite list sliceOwnerSet  5.7
+  evolu list sliceOwnerSet  20.7
+  jsonl-fs list sliceOwnerSet  102.0
+  sqlite list sliceStartedOnBranch  1.3
+  evolu list sliceStartedOnBranch  19.3
+  jsonl-fs list sliceStartedOnBranch  60.1
+  evolu close  38.6
+  sqlite close  0.9
+  jsonl-fs close  0.0
+  git rev-parse ×18  797.1
+  git diff-tree ×8  182.3
+  git ls-tree  27.3
+  compile cache: on
+real 1.94
+user 1.59
+sys 0.71
+
+dalbo: timings, in ms, 1153.4 in all:
+  git rev-list ×22  892.2
+  jsonl-fs open  1.8
+  sqlite open  1.6
+  evolu open  49.5
+  sqlite list sliceAdded  3.1
+  evolu list sliceAdded  59.4
+  jsonl-fs list sliceAdded  480.8
+  sqlite list sliceStateSet  1.4
+  evolu list sliceStateSet  19.5
+  jsonl-fs list sliceStateSet  72.0
+  sqlite list sliceOwnerSet  0.7
+  evolu list sliceOwnerSet  26.4
+  jsonl-fs list sliceOwnerSet  56.2
+  sqlite list sliceStartedOnBranch  2.0
+  evolu list sliceStartedOnBranch  22.7
+  jsonl-fs list sliceStartedOnBranch  71.8
+  evolu close  3.6
+  sqlite close  0.8
+  jsonl-fs close  0.0
+  git rev-parse ×18  949.2
+  git diff-tree ×8  234.0
+  git ls-tree  49.9
+  compile cache: on
+real 1.50
+user 1.44
+sys 0.65
+
+dalbo: timings, in ms, 914.4 in all:
+  git rev-list ×22  582.3
+  jsonl-fs open  0.5
+  sqlite open  1.3
+  evolu open  54.5
+  sqlite list sliceAdded  3.1
+  evolu list sliceAdded  57.0
+  jsonl-fs list sliceAdded  456.3
+  sqlite list sliceStateSet  1.4
+  evolu list sliceStateSet  17.0
+  jsonl-fs list sliceStateSet  45.8
+  sqlite list sliceOwnerSet  0.6
+  evolu list sliceOwnerSet  12.5
+  jsonl-fs list sliceOwnerSet  35.7
+  sqlite list sliceStartedOnBranch  0.7
+  evolu list sliceStartedOnBranch  12.2
+  jsonl-fs list sliceStartedOnBranch  34.5
+  evolu close  1.6
+  sqlite close  0.9
+  jsonl-fs close  0.0
+  git rev-parse ×18  471.2
+  git ls-tree  42.3
+  git diff-tree ×8  198.9
+  compile cache: on
+real 1.25
+user 1.39
+sys 0.62

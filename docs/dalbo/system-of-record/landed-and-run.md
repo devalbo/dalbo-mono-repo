@@ -858,3 +858,77 @@ echo "dalbo: end branch-031h-ops1"
 - **Asked:** the land, the install, the build, the state and the push shown once the check had passed and cl-rv1 had read them, with the candidate's branch. devalbo: "yes... what is 57b".
 - **The commands:** `slices/slice-057b/landing.md`, blocks 1 to 9. What the merge and the push printed was cut to its last lines, and the counts' and tests' output went to files.
 - **Outcome: done.** `cf563f06`, on `candidate/main/2026-12-28-8-attempt-1`; the check passed in one run, 27 m 54 s. Landed 13:04:30; pushed by 13:04:46.
+
+## 60. 2026-12-28 (UTC), the daily's backup, taken first: `records` committed and pushed, and six open slices' branches pushed
+
+- **Asked:** "ok, let's start with backup", then, with both blocks shown, "yes", to "Want me to run these two blocks, committing `records` and pushing it and the six slice branches to GitHub?"
+- **The commands:** `checkpoint-1228-ops1` and `push-1228-ops1`. The first checkpoint was refused, `PATH_NOT_CHANGED`: cl-ops1 had named `tests.md`, `timings.md` and `upstream.md`, which hadn't changed. Run again without those three. The subject as shown said seventeen slices; counted, they're twenty-three, and it was put right before it ran. Output went to a file or was cut to its last lines.
+- **What devalbo changed:** nothing.
+- **Outcome: done,** 13:10:44 to 13:11:33 UTC. `records` at `958ab1916b7a2966b6d7014a1260877f2e517fdc`, 1,649 files, none deleted. origin has the same, and the branches of slices 033d, 051, 052a, 060, 062a and 064a at the local heads, each pushed for the first time. None forced.
+- **Left out:** the other clankers' documents, about 250, for a checkpoint of their own.
+
+## 61. 2026-12-28 (UTC), slice-068 added, the hand-off's checklist
+
+- **Asked:** "add a slice for a handoff script that runs through a checklist, then create an unofficial one to use until the slice can be built "correctly" and verified/landed properly; get albo1 designing 31i and 46i; ok to bump up 3a4".
+- **The command,** run by cl-ops1 as asked, and not shown first: `pnpm --silent dalbo slice add --name "a hand-off's checklist is run by one command, which says what's missing" --author cl-ops1 --asked-by devalbo --because "devalbo: add a slice for a handoff script that runs through a checklist"`.
+- **Outcome: done,** 13:28:05 UTC: slice-068, `4DCpBCfe`, no owner, in all three stores. The stand-in is `dailies/handoff.py`.
+
+## 62. 2026-12-28 (UTC), slice-057c started for cl-rp1
+
+- **Asked:** "is there any work that can be kicked off for build clankers?"; the command shown; devalbo: "yes".
+- **The command,** from the main checkout, 13:58:18 to 13:58:26:
+
+  ```sh
+  pnpm dalbo slice start slice-057c --short preset-clean --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057c --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-057c/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+- **Outcome: done,** exit 0: branch `slice-057c-preset-clean`, `cd3e3c9e` on `main` at `cf563f06`, its folder clean, the slice `building`.
+- 61 is slice-068's; the worktrees' removal takes the next number when it's run.
+
+## 63. 2026-12-28 (UTC), slices 052a and 064a: the candidate, check, counts, land, install, build, states and push, by cl-ops1
+
+- **Asked:** blocks 4 to 8 shown once the check had passed, cl-vk7 having read them (744). devalbo: "yes".
+- **The commands:** `slices/slice-052a/landing.md`, blocks 1 to 9. The merge's output was cut to its last lines.
+- **Outcome: done.** `b1cbba2c`, on `candidate/main/2026-12-28-10-attempt-2`. Landed 15:26:05; pushed by 15:26:26.
+
+## 64. 2026-12-28 (UTC), the 92 finished worktrees removed, by cl-ops1
+
+- **Asked:** shown to devalbo as 92 commands, each folder's path written out. devalbo: "yes, once the daily's tests are done".
+- **The commands:** `git worktree remove <folder>`, 92 times, none with `--force`, from the main checkout, 15:28 UTC on. Each was looked at again just before: nothing uncommitted, nobody's program in it, its commit on a branch.
+- **Outcome: done.** All 92 gone, none refused. Their branches are kept.
+
+## 65. 2026-12-28 (UTC), slice-057d started for cl-rp1; slice-003a4's start refused
+
+- **Asked:** "we should be building now"; both commands shown; devalbo: "no, rp1 should be for reviews and cleanup", to keeping cl-rp1 for slice-031i instead.
+- **The commands,** from the main checkout:
+
+  ```sh
+  pnpm dalbo slice start slice-057d --short shared-folder-clean --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057d --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-057d/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: no, rp1 should be for reviews and cleanup"
+  pnpm dalbo slice start slice-003a4 --short dalbo-check --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-003a4 --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: we should be building now"
+  ```
+
+- **Outcome: the first done,** 15:47:10 to 15:47:21: branch `slice-057d-shared-folder-clean`, `5369b779`. **The second refused, exit 2,** `ONTO_INVALID`: slice-003a has a branch, `slice-003a-format-release`, which is 2,070 commits behind `main` and has nothing `main` lacks. Nothing was made or recorded. As with slice-003a3 on 2026-12-14, that branch wants moving up to `main` first, which is asked of devalbo.
+
+## 66. 2026-12-28 (UTC), slice-003a's old branch moved up to `main`, and slice-003a4 started for cl-vk7
+
+- **Asked:** both commands shown, with why the start had been refused (65). devalbo: "yes".
+- **The commands,** from the main checkout, 15:49:38 to 15:49:53, then the contract and its examples copied in and committed on its branch:
+
+  ```sh
+  git fetch . main:slice-003a-format-release
+  pnpm dalbo slice start slice-003a4 --short dalbo-check --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-003a4 --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
+  ```
+
+- **Outcome: done.** `slice-003a-format-release` from `be25bc95` to `b1cbba2c`, on this computer alone, not pushed; branch `slice-003a4-dalbo-check` at `6655e0916e0bd40bcdf9d0159d302a79e600a2dc`.
+
+## 67. 2026-12-28 (UTC), slice-033d: the candidate, check, counts, land, install, build, state and push, by cl-ops1
+
+- **Asked:** blocks 4 to 8 shown once the check had passed, cl-rp1 having read them (841). devalbo: "yes".
+- **The commands:** `slices/slice-033d/landing.md`, blocks 1 to 9. The merge's output was cut to its last lines, and the counts' and tests' went to files.
+- **Outcome: done.** `8b206508`, on `candidate/main/2026-12-28-11-attempt-1`. Landed 15:53:01; pushed by 15:53:21.
+
+## 68. 2026-12-28 (UTC), slice-057c: the candidate, check, counts, land, install, build, state and push, by cl-ops1
+
+- **Asked:** blocks 4 to 8 shown once the check had passed, cl-vk7 having read them (756). devalbo: "yes".
+- **The commands:** `slices/slice-057c/landing.md`, blocks 1 to 9. The merge's output was cut to its last lines, and the counts' and tests' to theirs. Three candidates before it were stopped, as what its review found was put in.
+- **Outcome: done.** `fb92d93c`, on `candidate/main/2026-12-28-12-attempt-4`. Landed 16:45:39; pushed by 16:46:03.

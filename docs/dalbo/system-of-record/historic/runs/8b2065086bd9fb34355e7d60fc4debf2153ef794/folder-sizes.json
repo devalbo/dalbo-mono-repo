@@ -1,0 +1,8 @@
+{"format":1,"checker":"folder-sizes","countedAt":"2026-12-28T15:50:21Z","commit":"8b2065086bd9fb34355e7d60fc4debf2153ef794","readFrom":{"kind":"commit"},"measuredBy":[],"passed":true,"counts":[
+{"of":"entries","in":"packages/dalbo/src/commands","many":22,"needsApproval":true},
+{"of":"entries","in":"packages/dalbo/tests/helpers","many":34,"needsApproval":true},
+{"of":"entries","in":"packages/dalbo/tests/integration","many":20,"needsApproval":true},
+{"of":"entries","in":"packages/dalbo/tests/unit/commands","many":20,"needsApproval":true},
+{"of":"entries","in":"packages/dalbo/tests/unit/commands/store","many":13,"needsApproval":true},
+{"of":"entries","in":"packages/facts/src/kinds","many":14,"needsApproval":true}
+]}
