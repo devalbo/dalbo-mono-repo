@@ -80,6 +80,11 @@ By slices 055c to 057d a section took minutes to clean and longer to check. Said
 
 ## What went differently from the plan, and why
 
+- **Five files imported more than ten others, so they're split:** what makes and judges one try is in `trying/`, and `steps/` keeps the steps and the case.
+- **`require-hook` stays, 23 of 26:** calls at the top of step files and scripts, which are no tests, so there's no hook to put them in. The plan counted 11.
+- **A message, address, label or seen mark that lacks a field stops the case with an error.** Before, it was said to be lost, or not sent. dalbo writes none like that.
+- **Two gaps in the tests, there before, are closed:** one command among several that said no timings, and a later try that fails before an earlier one.
+
 ## Closeout
 
 ## Retro
@@ -90,4 +95,5 @@ By slices 055c to 057d a section took minutes to clean and longer to check. Said
 
 - **2026-12-28 (UTC):** asked for by devalbo, counted and drafted.
 - **2026-12-28:** approved and added, "yes".
-- **Next:** its build.
+- **2026-12-28:** built by cl-rp1. 37 faults planted in what judges a try, in a copy made from `4ff6b274d`: 35 caught, and the other two once the tests for them were written. The step counter gives the same steps as before for one write, 24 on SQLite and 283 on Evolu.
+- **Next:** `pnpm stress` before and after, and `pnpm check`, once the check of slices 062a and 057e has ended; then cl-rv1.
