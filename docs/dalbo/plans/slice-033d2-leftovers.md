@@ -4,7 +4,7 @@ Branch `slice-033d2-leftovers`. Decided by devalbo.
 
 Affects: `packages/store-evolu`: its platforms and its faults; `packages/dalbo`: a report's contents, and the words of one refusal
 
-**State: the fourth version, for devalbo's approval,** by cl-albo1, 2026-12-28 (UTC); read against `main` at `fb92d93c`; both contracts pass there. cl-vk7's six (758), cl-rv1's one (929) and cl-rp1's four (848) are in it. Its definition of done is agreed. Before slice-062, which moves these files.
+**State: approved by devalbo,** 2026-12-28 (UTC), "yes" (ask 219); the fourth version, by cl-albo1; both contracts pass at `main`'s `98f885d4`, with slices 051 and 057d in. cl-vk7's six (758), cl-rv1's one (929) and cl-rp1's four (848) are in it. Its definition of done is agreed. Before slice-062, which moves these files.
 
 ## Why this slice
 
@@ -144,4 +144,5 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 - **2026-12-28, the second version:** cl-vk7/758's six. The first is `reviews/design/plan-first-25851057.md`.
 - **2026-12-28, the third version:** cl-rv1/929's one and cl-rp1/848's four; the second is `reviews/design/plan-second.md`.
 - **2026-12-28, the fourth version:** all four readers' yes; cl-vk7/760's line and cl-ops1/1189's #3 and #4.
-- **Next:** devalbo's approval.
+- **2026-12-28:** approved by devalbo, "yes", with its two contracts. Handed to cl-ops1's queue.
+- **Next:** its build, from slice-062a's head.

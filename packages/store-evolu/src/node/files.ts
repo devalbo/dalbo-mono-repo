@@ -3,7 +3,14 @@ import { join } from "node:path";
 import type { Name } from "@evolu/common";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type Agent, agentSchema, isNamed, STORE_FILES } from "dalbo-facts";
+import {
+  type Agent,
+  agentSchema,
+  type FilePath,
+  filePathSchema,
+  isNamed,
+  STORE_FILES,
+} from "dalbo-facts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
 export const evoluFolderSchema = defaultBranded(
@@ -34,6 +41,10 @@ export type EvoluFile = Inferred<typeof evoluFileSchema>;
 /** The file of a database, by Evolu's name for it. */
 export const evoluFileNamed = (folder: EvoluFolder, database: Name): EvoluFile =>
   evoluFileSchema.parse(join(folder, `${database}.db`));
+
+/** What an author's database is known by in the process, whether it's there yet or not: its folder and its author. */
+export const databaseOf = (folder: EvoluFolder, author: Agent): FilePath =>
+  filePathSchema.parse(join(folder, `${APP_PREFIX}-${author}`));
 
 /** Evolu's id in a database's name: 22 characters, letters, digits, `-` and `_`. */
 const EVOLU_ID = /^[\w-]{22}\.db$/u;

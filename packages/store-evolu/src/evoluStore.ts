@@ -90,8 +90,7 @@ const openedFor = async <S extends FactSchemas<S>>(
  * `dalbo-db-<author>-<owner id>.db`; every fact goes into one shared owner, the machine's group,
  * which each author syncs through the relay. A fact written by two authors before they synced is
  * kept once: its id is its content, so both wrote the same row. Evolu has no migrations: it makes
- * the tables `schema.tables` names when it opens (evoluTables.ts). Stores opened together in one
- * process close in the reverse order: each changes the working folder back to the one it found.
+ * the tables `schema.tables` names when it opens (evoluTables.ts).
  */
 export const openEvoluStore = <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,

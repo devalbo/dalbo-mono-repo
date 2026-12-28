@@ -74,8 +74,7 @@ export const together = <T extends FactType<DalboFacts>>(
 
 /**
  * The other authors' databases, each opened once, when a list first finds it, and kept till the store
- * closes: one after another, since each changes the working folder and puts back the one it found. One
- * that fails to open isn't kept, so the next list tries it again (slice-033, case 15).
+ * closes: one after another. One that fails to open isn't kept, so the next list tries it again (slice-033, case 15).
  */
 const openedOnce = (others: OtherAuthors) => {
   const opened = new AsyncDisposableStack();

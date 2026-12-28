@@ -1466,7 +1466,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "parameters/no-defaults",

@@ -6,7 +6,7 @@ import { createQueryBuilder } from "@evolu/common";
 import { appAt, ownersIn, secretFilesOf } from "./app.ts";
 import { platformApart } from "./evoluNode.ts";
 import type { AnyTables } from "#src/evoluTables.ts";
-import { type EvoluFolder, evoluFileOf } from "./files.ts";
+import { databaseOf, type EvoluFolder, evoluFileOf } from "./files.ts";
 
 /**
  * An author's Evolu database, and the secrets it's opened with, appear in the store's folder whole
@@ -69,9 +69,9 @@ const databaseMade = async (
 ): Promise<void> => {
   {
     // Both ended here, before the linking: the app, then its platform.
-    await using platform = platformApart(making);
+    await using platform = platformApart(databaseOf(folder, author), making);
     const owners = await ownersIn(folder, author);
-    await using app = await appAt(tables, making, author, owners, platform.deps);
+    await using app = await appAt(tables, author, owners, platform.deps);
     for (const type of Object.keys(tables).slice(0, 1)) {
       await app.evolu.loadQuery(
         createQueryBuilder(tables)((db) => db.selectFrom(type).select("id").limit(1)),
