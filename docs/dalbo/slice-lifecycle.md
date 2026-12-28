@@ -87,3 +87,56 @@ commit... a branch/commit can always be traced up to a slice, but a slice might 
 which means that those states wouldn't pertain"). A hand-off is of a branch's head, a commit, and a
 review is of that commit; each traces up to its slice, which stays `building` meanwhile. They come
 back as facts about commits (the backlog: hand-offs, reviews and findings).
+
+## Where a slice has got to
+
+**Two things are asked:** what's been said of the slice, its state above, which is a person's; and where its branch's work
+is, which is git's (slice-059). Neither is enough by itself. The answer is worked out in one place,
+`packages/dalbo/src/facts/landing/`, from one table, and this is drawn from the same table, by `landingDrawn`. It's never edited by hand.
+
+```mermaid
+flowchart TD
+  is-it-a-purpose{"Is it a purpose subslice?"}
+  what-is-said{"What's said of it?"}
+  where-is-work-said-on-main{"Said to be on main: where is its work?"}
+  where-is-work-said-on-parent{"Said to be on its parent: where is its work?"}
+  has-the-slice-it-is-on-landed-on-main{"Has the slice it's on landed on main?"}
+  is-a-start-kept-of-one-building{"Building: is a start kept?"}
+  is-a-start-kept-of-one-open{"Not said to be building: is a start kept?"}
+  where-is-open-work{"Where is its work?"}
+  purpose(["a purpose: ask of the slice it's for"])
+  dropped(["dropped"])
+  not-started(["not started"])
+  branch-unknown(["its branch isn't known"])
+  branch-not-there(["its branch isn't there"])
+  being-built(["being built"])
+  merged-still-open(["merged, still open"])
+  landed-on-main(["landed on main"])
+  landed-on-main-more-since(["landed on main, more since"])
+  landed-on-slice(["landed on a slice's branch"])
+  landed-on-slice-more-since(["landed on a slice's branch, more since"])
+  is-it-a-purpose -->|"yes"| purpose
+  is-it-a-purpose -->|"no"| what-is-said
+  what-is-said -->|"dropped"| dropped
+  what-is-said -->|"landed-on-main"| where-is-work-said-on-main
+  what-is-said -->|"landed-on-parent"| where-is-work-said-on-parent
+  what-is-said -->|"building"| is-a-start-kept-of-one-building
+  what-is-said -->|"open"| is-a-start-kept-of-one-open
+  where-is-work-said-on-main -->|"not-asked, gone, nothing-yet, on-main"| landed-on-main
+  where-is-work-said-on-main -->|"own-work, on-started-on"| landed-on-main-more-since
+  where-is-work-said-on-parent -->|"on-main"| landed-on-main
+  where-is-work-said-on-parent -->|"own-work"| landed-on-slice-more-since
+  where-is-work-said-on-parent -->|"not-asked, gone, nothing-yet, on-started-on"| has-the-slice-it-is-on-landed-on-main
+  has-the-slice-it-is-on-landed-on-main -->|"yes"| landed-on-main
+  has-the-slice-it-is-on-landed-on-main -->|"no"| landed-on-slice
+  is-a-start-kept-of-one-building -->|"no"| branch-unknown
+  is-a-start-kept-of-one-building -->|"yes"| where-is-open-work
+  is-a-start-kept-of-one-open -->|"no"| not-started
+  is-a-start-kept-of-one-open -->|"yes"| where-is-open-work
+  where-is-open-work -->|"gone"| branch-not-there
+  where-is-open-work -->|"nothing-yet, own-work"| being-built
+  where-is-open-work -->|"on-main, on-started-on"| merged-still-open
+```
+
+"On main" is this computer's `main`: between a land and its push it's here and not on GitHub. No command asks for this yet;
+slice-059a is the first.

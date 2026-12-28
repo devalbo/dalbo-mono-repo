@@ -37,7 +37,7 @@ import {
  * only what's known safe is kept (A2). Scrubbing twice gives what once does.
  */
 
-export { WITHHELD, withheldAs } from "../secrets/withheld.ts";
+export { WITHHELD } from "../secrets/withheld.ts";
 
 /** A place in a text the shapes are looked for in. */
 type At = Found["start"];

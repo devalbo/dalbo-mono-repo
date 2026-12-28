@@ -55,3 +55,16 @@ describe("no word of the catalog's spelled in src/ (slice-016a, Done when 3)", (
     expect(spelled("adapters/git/git.ts", code)).toEqual(["adapters/git/git.ts spells --reason"]);
   });
 });
+
+describe("a word of dalbo's that's git's too", () => {
+  it("leaves git's own --format alone where a look at the branches gives it to git, and nowhere else", () => {
+    // Arrange
+    const code = 'const byName = "--format=%(refname:lstrip=2)";';
+
+    // Act, Assert
+    expect(spelled("adapters/git/branchesAt.ts", code)).toStrictEqual([]);
+    expect(spelled("adapters/git/git.ts", code)).toStrictEqual([
+      "adapters/git/git.ts spells --format",
+    ]);
+  });
+});

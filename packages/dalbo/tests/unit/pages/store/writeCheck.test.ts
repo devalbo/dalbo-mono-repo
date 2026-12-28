@@ -1,5 +1,5 @@
-import { fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
+import { fileTextSchema } from "dalbo-facts";
 import {
   jsonPathSchema,
   jsonFilesAt,

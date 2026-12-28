@@ -1,28 +1,18 @@
 import type {
-  DisposableStore,
   Running,
   FilePath,
   AlarmClock,
-  Clock,
   LockWait,
-  LockWaitMs,
   DurationMs,
   LockHold,
-  LockPort,
-  DalboFacts,
-  FactSchemas,
-  Agent,
   StoreFolder,
 } from "dalbo-facts";
 import type { Message } from "@optique/core/message";
 import type { Stopper } from "../adapters/facts.ts";
 import type { Inferred } from "dalbo-brands";
-import type { Context, EvoluChoice, Facts } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
 import type { CommandResult } from "../commands/result.ts";
 import type { slikNamedSchema } from "../pages/templates/slikShapes.ts";
-import type { ListRead } from "./layout/migrations.ts";
-import type { JudgedStore } from "./layout/version.ts";
-import type { SqliteFile, SqliteSchema, SqliteStore } from "dalbo-store-sqlite";
 
 /**
  * slice-033's contract as code: the signatures and structures both halves build to, types alone, so it typechecks and
@@ -30,9 +20,6 @@ import type { SqliteFile, SqliteSchema, SqliteStore } from "dalbo-store-sqlite";
  * slice's folder on `records`. The build implements each as `export const <name>: <Type> = …`. Changed only through the
  * slice's owner, as the `.md` is.
  */
-
-/** `holdingSqlite`: `body` with every other writer of the file held off, for the backup's copy. */
-export type HoldingSqlite = <R>(file: SqliteFile, waitMs: LockWaitMs, body: () => R) => R;
 
 /** The port's `holdingLock`: the body's result, or `StoreLocked` thrown, never "not held" (cl-vk7's). */
 export type HoldingLock = <R>(
@@ -54,49 +41,9 @@ export interface FactsGiven {
   /** An Evolu store's wait for the relay; null, its own. */
   readonly syncWaitMs: DurationMs | null;
 }
-export type FactsOver = (given: FactsGiven) => Facts;
-
-/** The functions both halves call whose wait was a number, or a default: each is given a `LockWait` (C4). */
-export type OpenSqliteStore = <S extends FactSchemas<S>>(
-  schema: SqliteSchema<S>,
-  file: SqliteFile,
-  author: Agent | null,
-  lockWait: LockWait,
-) => Omit<SqliteStore<S>, "close"> & AsyncDisposable;
-export type MakeSqliteStore = <S extends FactSchemas<S>>(
-  schema: SqliteSchema<S>,
-  file: SqliteFile,
-  lockWait: LockWait,
-) => void;
-export type ReadMigrations = (
-  file: SqliteFile,
-  lockWait: LockWait,
-  clock: Clock,
-) => Promise<ListRead>;
-export type HoldLock = <R>(
-  port: LockPort,
-  clock: Clock,
-  folder: StoreFolder,
-  body: (hold: LockHold) => Promise<R>,
-  lockWait: LockWait,
-) => Promise<R>;
-/** `layout/lock.ts`'s `holdingLock`, over Node's port; the port's own, above, has its wait from `factsOver`. */
-export type HoldingFolderLock = <R>(
-  folder: StoreFolder,
-  body: (hold: LockHold) => Promise<R>,
-  lockWait: LockWait,
-) => Promise<R>;
 
 /** `bodyError`: the body's error from a `SuppressedError`, any other as it is; used wherever a refusal is told by class. */
 export type BodyError = (thrown: unknown) => unknown;
-
-/**
- * `Facts` gains `openEvolu`, beside `openSqlite` and `openJson`: Evolu as parity takes it, every author's read together,
- * with no lock of its own. `open`, of kind `evolu`, is this with the folder's lock round its writes (C1, C18).
- */
-export interface EvoluOpening {
-  readonly openEvolu: (store: JudgedStore, as: EvoluChoice) => Promise<DisposableStore<DalboFacts>>;
-}
 
 /**
  * The messages with a file in a box, by agent in byte order, then number; none with no JSON store or no boxes (C20).

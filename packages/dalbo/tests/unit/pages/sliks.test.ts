@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { slikNumberSchema, agentSchema, timestampSchema } from "dalbo-facts";
-import { pageText } from "../../../src/pages/kinds.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
 import { markOf } from "../../../src/pages/marks.ts";
 import { pagePathSchema } from "dalbo-store-json";
 import {
@@ -89,7 +89,7 @@ describe("a message superseded (slice-012c, R12)", () => {
     expect(messagePageQuery(slikRowsOf(rows), VK7, n(2))?.supersededBy).toEqual([]);
 
     // Act
-    const page = pageText(pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md"), rows);
+    const page = PAGES.of(rows).textOf(pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md"));
 
     // Assert
     expect(page?.split("\n")[0]).toMatch(/\[msg 1, superseded by cl-vk7 msg 2\]: /u);
@@ -170,7 +170,7 @@ describe("the sliks' pages, rendered (slice-012c, part 6)", () => {
     ["sliks/messages/by-cl-vk7/to-cl-rv1.md", "to-cl-rv1.md"],
   ])("renders %s as its golden page, %s", (path, golden) => {
     // Act, Assert
-    expect(pageText(pagePathSchema.parse(path), SLIK_ROWS)).toBe(
+    expect(PAGES.of(SLIK_ROWS).textOf(pagePathSchema.parse(path))).toBe(
       readFileSync(join(GOLDEN, golden), "utf8"),
     );
   });
@@ -182,7 +182,7 @@ describe("the sliks' pages, rendered (slice-012c, part 6)", () => {
     "sliks/messages/by-cl-vk7/board.md",
   ])("renders nothing at %s, a page no row puts there", (path) => {
     // Act, Assert
-    expect(pageText(pagePathSchema.parse(path), SLIK_ROWS)).toBeNull();
+    expect(PAGES.of(SLIK_ROWS).textOf(pagePathSchema.parse(path))).toBeNull();
   });
 
   it("says a time as a header does, to the second, or to the minute", () => {

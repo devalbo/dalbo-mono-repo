@@ -1,6 +1,6 @@
 import { generated } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { pagesMade } from "../../../src/pages/pagesMade.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
 import { pagesTouched } from "../../../src/pages/kinds.ts";
 import { inboxOfPage, indexOfPage, messageOfPage, SLICES_PAGE } from "../../../src/pages/paths.ts";
 import { type PagePath } from "dalbo-store-json";
@@ -18,27 +18,32 @@ const KINDS = {
   "a message": (page: PagePath) => messageOfPage(page) !== undefined,
   "an inbox": (page: PagePath) => inboxOfPage(page) !== undefined,
   "an index": (page: PagePath) => indexOfPage(page) !== undefined,
-} as const;
+};
+const EVERY_KIND: readonly (keyof typeof KINDS)[] = [
+  "every slice",
+  "a slice",
+  "a message",
+  "an inbox",
+  "an index",
+];
 
 describe("P-PAGES: the pages made at once are each as it's made alone (property)", () => {
   it("every page, the same text, in byte order; none made that a row touches and puts nothing on", () => {
-    const met = new Map<string, number>();
+    const met = new Set<keyof typeof KINDS>();
     let without = 0;
     generated(300, (random) => {
       const rows = rowsBySeed(random);
       const alone = madeAlone(rows);
-      expect(pagesMade(rows)).toEqual(alone);
+      expect(PAGES.of(rows).made()).toEqual(alone);
       if (alone.length < pagesTouched(rows, rows).length) without += 1;
-      for (const [kind, is] of Object.entries(KINDS)) {
-        if (alone.some(({ page }) => is(page))) met.set(kind, (met.get(kind) ?? 0) + 1);
-      }
+      for (const kind of EVERY_KIND) if (alone.some(({ page }) => KINDS[kind](page))) met.add(kind);
     });
     // Its seeds met each kind of page, and a page touched that nothing is put on.
-    expect([...met.keys()].toSorted()).toEqual(Object.keys(KINDS).toSorted());
+    expect([...met].toSorted()).toEqual([...EVERY_KIND].toSorted());
     expect(without).toBeGreaterThan(0);
   });
 
   it("no rows, no pages", () => {
-    expect(pagesMade([])).toEqual([]);
+    expect(PAGES.of([]).made()).toEqual([]);
   });
 });
