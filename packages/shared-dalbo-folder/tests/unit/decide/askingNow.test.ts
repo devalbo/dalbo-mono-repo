@@ -52,7 +52,7 @@ const atOnce = { waitedMs: 0, patienceMs: PATIENCE };
 const atHalf = { waitedMs: 180_000, patienceMs: PATIENCE };
 const atLast = { waitedMs: PATIENCE, patienceMs: PATIENCE };
 const unwaiting = { waitedMs: 0, patienceMs: 0 };
-const typed: Wants = { most: 6, least: 6, typed: 1 };
+const typed: Wants = { most: 6, least: 2, typed: 1 };
 
 describe("what a suite needs", () => {
   it.each([

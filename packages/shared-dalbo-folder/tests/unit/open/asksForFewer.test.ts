@@ -36,6 +36,20 @@ describe("a suite on a computer nobody else uses", () => {
   });
 });
 
+describe("a suite whose least is more than one may have", () => {
+  it("starts with the most, and isn't refused, where nobody typed it", () => {
+    // Arrange
+    const machine = machineInMemory(14, { pool: { coresPercent: 95, maxWorkersPerSuite: 3 } });
+
+    // Act
+    const { suite, workers } = suiteStarted(processOn(machine, ME), LONG);
+
+    // Assert
+    expect(workers).toHaveLength(3);
+    expect(suite).toMatchObject({ most: 13, least: 3 });
+  });
+});
+
 describe("a long suite with 4 workers free for as long as it waits", () => {
   it.each<readonly [Where]>([["in memory"], ["in SQLite"]])(
     "says in its row 9, then 7, then 4, which it starts with: %s",
