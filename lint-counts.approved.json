@@ -767,7 +767,7 @@
       "rule": "closed-sets/no-untyped-literal-collection",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 17
+      "most": 13
     },
     {
       "rule": "closed-sets/no-untyped-literal-collection",
@@ -1571,7 +1571,7 @@
       "rule": "flow/calls-nest-three-deep",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 35
+      "most": 34
     },
     {
       "rule": "flow/calls-nest-three-deep",
@@ -2003,7 +2003,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 197
+      "most": 187
     },
     {
       "rule": "parameters/no-defaults",
@@ -2975,7 +2975,7 @@
       "rule": "vitest/no-conditional-in-test",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 171
+      "most": 167
     },
     {
       "rule": "vitest/no-conditional-in-test",

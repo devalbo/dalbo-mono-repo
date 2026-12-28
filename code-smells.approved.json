@@ -115,19 +115,19 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 109
+      "most": 106
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "deep-import",
-      "most": 882
+      "most": 876
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 623,
+      "most": 619,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -140,13 +140,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 67
+      "most": 66
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 14
+      "most": 13
     },
     {
       "package": "packages/dalbo",
@@ -164,7 +164,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "near-function-cap",
-      "most": 12
+      "most": 11
     },
     {
       "package": "packages/dalbo",
@@ -176,7 +176,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 967,
+      "most": 961,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -201,14 +201,14 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "unknown",
-      "most": 140,
+      "most": 133,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "untyped-argument",
-      "most": 19
+      "most": 18
     },
     {
       "package": "packages/facts",

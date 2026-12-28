@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { fsUsedIn, sourcesOfPackages } from "../../../stress/killing/fsUsed.ts";
+import { type FileText, fileTextSchema } from "dalbo-facts";
+import { fsUsedIn, sourcesOfPackages } from "#tests/stress/killing/fsUsed.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -25,7 +26,7 @@ type Used = typeof USED.names extends Iterable<infer Name> ? Name : never;
 const changes = (used: Used) => !READS.has((used.split(" ")[1] ?? "").replace(/Sync$/u, ""));
 
 /** Calls it in a folder of its own, killed before step `at` where that's given. */
-const called = (used: Used, at = 0) => {
+const calledTo = (used: Used, at: 0 | 1) => {
   const folder = tempFolder("dalbo-steps-");
   writeFileSync(join(folder, "a"), "as it was");
   mkdirSync(join(folder, "d"));
@@ -43,6 +44,10 @@ const called = (used: Used, at = 0) => {
     existsSync(join(folder, "a")) && readFileSync(join(folder, "a"), "utf8") === "as it was";
   return { steps, signal, stderr, untouched: same && !existsSync(join(folder, "new")) };
 };
+
+const called = (used: Used) => calledTo(used, 0);
+/** What's used in the text of one file, `a.ts`. */
+const usedInOne = (text: FileText) => fsUsedIn(new Map<"a.ts", FileText>([["a.ts", text]]));
 
 const CHANGING = [...USED.names].filter((used) => changes(used)).toSorted();
 
@@ -65,7 +70,7 @@ describe("what the packages take from node:fs", () => {
       `import {\n  cpSync,\n} from "fs";`,
       `// import { chmod } from "node:fs/promises";`,
     ].join("\n");
-    const { names, unread } = fsUsedIn(new Map([["a.ts", text]]));
+    const { names, unread } = usedInOne(fileTextSchema.parse(text));
     expect([...names]).toEqual([
       "node:fs/promises rename",
       "node:fs/promises rm",
@@ -80,7 +85,7 @@ describe("what the packages take from node:fs", () => {
     [`const fs = await import("node:fs/promises");`],
     [`const fs = process.getBuiltinModule("node:fs");`],
   ])("is said to be unread, taken whole: %s", (text) => {
-    expect(fsUsedIn(new Map([["a.ts", text]])).unread).toEqual(["a.ts"]);
+    expect(usedInOne(fileTextSchema.parse(text)).unread).toEqual(["a.ts"]);
   });
 });
 
@@ -96,6 +101,6 @@ describe("a function that changes a file", () => {
   });
 
   it.each(CHANGING)("is killed before, having changed nothing: %s", (used) => {
-    expect(called(used, 1)).toMatchObject({ signal: "SIGKILL", untouched: true });
+    expect(calledTo(used, 1)).toMatchObject({ signal: "SIGKILL", untouched: true });
   });
 });

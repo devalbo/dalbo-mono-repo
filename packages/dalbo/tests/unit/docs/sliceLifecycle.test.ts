@@ -65,14 +65,12 @@ const aliasesOf = (lines: readonly DiagramLine[]): ReadonlyMap<DiagramName, Slic
   new Map(
     lines.flatMap((line) => {
       const alias = /^state "(?<state>[^"]+)" as (?<id>\w+)$/u.exec(line)?.groups;
-      return alias === undefined
-        ? []
-        : [
-            [
-              diagramNameSchema.parse(group(alias, "id")),
-              sliceStateSchema.parse(group(alias, "state")),
-            ] as const,
-          ];
+      if (alias === undefined) return [];
+      const named: readonly [DiagramName, SliceState] = [
+        diagramNameSchema.parse(group(alias, "id")),
+        sliceStateSchema.parse(group(alias, "state")),
+      ];
+      return [named];
     }),
   );
 
@@ -95,6 +93,15 @@ const movesOf = (lines: readonly DiagramLine[]): readonly Move[] => {
   });
 };
 
+/** The states the diagram ends (`landed --> [*]`). */
+const endedOf = (lines: readonly DiagramLine[]): readonly SliceState[] => {
+  const stateOf = stateIn(lines);
+  return lines.flatMap((line) => {
+    const end = /^(?<from>[\w-]+) --> \[\*\]$/u.exec(line)?.groups;
+    return end === undefined ? [] : [stateOf(group(end, "from"))];
+  });
+};
+
 describe("the slice lifecycle doc", () => {
   it("draws exactly the moves SLICE_MOVES holds, each once", () => {
     const table = SLICE_STATES.flatMap((from) => SLICE_MOVES[from].map((to): Move => [from, to]));
@@ -104,12 +111,7 @@ describe("the slice lifecycle doc", () => {
   });
 
   it("ends the final states, and only those", () => {
-    const lines = markedDiagram();
-    const stateOf = stateIn(lines);
-    const ended = lines.flatMap((line) => {
-      const end = /^(?<from>[\w-]+) --> \[\*\]$/u.exec(line)?.groups;
-      return end === undefined ? [] : [stateOf(group(end, "from"))];
-    });
+    const ended = endedOf(markedDiagram());
     const final = SLICE_STATES.filter((state) => SLICE_MOVES[state].length === 0);
     expect(ended).toHaveLength(final.length);
     expect(ended).toEqual(expect.arrayContaining(final));

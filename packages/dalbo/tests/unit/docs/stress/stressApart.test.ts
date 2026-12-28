@@ -52,8 +52,8 @@ const CONFIGS = globSync("packages/*/vitest*.config.ts", { cwd: ROOT }).filter((
 /** Whether a config takes a file: one of its own, or its projects', `include` and no `exclude` does. */
 const takes = (config: z.output<typeof configSchema>, folder: FilePath, file: FilePath) => {
   const { projects, ...own } = config.default.test;
-  const matches = (globs: z.output<typeof globsSchema>["include"] = []) =>
-    globs.some((glob) => matchesGlob(file, join(folder, glob)));
+  const matches = (globs: z.output<typeof globsSchema>["include"]) =>
+    globs?.some((glob) => matchesGlob(file, join(folder, glob))) === true;
   return (projects?.map(({ test }) => test) ?? [own]).some(
     ({ include, exclude }) => matches(include) && !matches(exclude),
   );
@@ -65,9 +65,10 @@ const taking = async (file: FilePath) => {
       return { config, read: configSchema.parse(module) };
     }),
   );
-  return loaded.flatMap(({ config, read }) =>
-    takes(read, filePathSchema.parse(join(ROOT, dirname(config))), file) ? [config] : [],
-  );
+  return loaded.flatMap(({ config, read }) => {
+    const folder = filePathSchema.parse(join(ROOT, dirname(config)));
+    return takes(read, folder, file) ? [config] : [];
+  });
 };
 
 describe("a stress case", () => {

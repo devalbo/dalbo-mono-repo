@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { judgeAfterKill, judgeKilled, judgeSends } from "../../../stress/judging/judged.ts";
+import { judgeAfterKill, judgeKilled, judgeSends } from "#tests/stress/judging/judged.ts";
 import {
   afterRunsSchema,
   killedTriedSchema,
   ranSchema,
   sendsTriedSchema,
-} from "../../../stress/judging/judged.contract.ts";
+} from "#tests/stress/judging/judged.contract.ts";
 
 /** DAILY-01b (slice-031e): each thing a stress case looks for, given to what judges its try, fails it. */
 
 type RanTyped = z.input<typeof ranSchema>;
-type Held = z.input<typeof sendsTriedSchema>["before"][number];
+type Sends = z.input<typeof sendsTriedSchema>;
+type Held = Sends["before"][number];
+type HeldIn = Sends["held"][number];
+type After = z.input<typeof afterRunsSchema>;
 const RIGHT = { exit: 0, pastItsBound: false, stdout: "", stderr: "" };
 const ranAs = (typed: RanTyped["typed"], over: Partial<RanTyped>) =>
   ranSchema.parse({ ...RIGHT, typed, ...over });
@@ -26,8 +29,9 @@ const sent = (by: Held["by"], words: Held["words"], number: Held["number"]): Hel
 /** Two sends at once by an author who had sent one, right in both stores. */
 const ONE = sent("cl-b", "one", 2);
 const TWO = sent("cl-b", "two", 3);
+const FIRST = run("sliks tx one");
 const SENDS = {
-  ran: [run("sliks tx one"), run("sliks tx two")],
+  ran: [FIRST, run("sliks tx two")],
   asked: [
     { by: "cl-b", words: "one" },
     { by: "cl-b", words: "two" },
@@ -36,25 +40,26 @@ const SENDS = {
   held: { sqlite: [ONE, TWO], evolu: [TWO, ONE] },
 };
 /** Each store's name, and what it has. */
-const heldOf = (held: Readonly<Record<PropertyKey, unknown>>) =>
+const heldOf = (held: Readonly<Partial<Record<HeldIn["store"], HeldIn["has"]>>>) =>
   Object.entries(held).map(([store, has]) => ({ store, has }));
-const sends = (
-  over: Partial<Record<"ran" | "asked", unknown>> & {
-    readonly held?: Parameters<typeof heldOf>[0];
-  } = {},
-) => {
+type SendsOver = Partial<
+  Readonly<Pick<Sends, "ran" | "asked"> & Record<"held", Parameters<typeof heldOf>[0]>>
+>;
+const sendsWith = (over: SendsOver) => {
   const { held, ...rest } = { ...SENDS, ...over };
   return judgeSends(sendsTriedSchema.parse({ ...rest, held: heldOf(held) })).map(({ is, store }) =>
     store === null ? is : `${is} in ${store}`,
   );
 };
 
+const sends = () => sendsWith({});
+
 describe("a try of sends at once", () => {
   it("is right with each message once, each number once, whatever the order, and by two authors", () => {
     expect(sends()).toEqual([]);
     const theirs = sent("cl-c", "one", 2);
     expect(
-      sends({
+      sendsWith({
         asked: [...SENDS.asked, { by: "cl-c", words: "one" }],
         held: { sqlite: [ONE, TWO, theirs], evolu: [theirs, ONE, TWO] },
       }),
@@ -96,16 +101,18 @@ describe("a try of sends at once gone wrong", () => {
       ["stores-differ"],
     ],
   ])("fails on %s", (_name, sqlite, faults) => {
-    expect(sends({ held: { ...SENDS.held, sqlite } }).toSorted()).toEqual(faults);
+    expect(sendsWith({ held: { ...SENDS.held, sqlite } }).toSorted()).toEqual(faults);
   });
+});
 
+describe("a try of sends at once gone wrong in every store", () => {
   it("fails on a message every store lost, and a number twice in every store, the stores agreeing", () => {
-    expect(sends({ held: { sqlite: [ONE], evolu: [ONE] } })).toEqual([
+    expect(sendsWith({ held: { sqlite: [ONE], evolu: [ONE] } })).toEqual([
       "lost in sqlite",
       "lost in evolu",
     ]);
     const twice = [ONE, sent("cl-b", "two", 2)];
-    expect(sends({ held: { sqlite: twice, evolu: twice } })).toEqual([
+    expect(sendsWith({ held: { sqlite: twice, evolu: twice } })).toEqual([
       "number-twice in sqlite",
       "number-twice in evolu",
     ]);
@@ -120,7 +127,7 @@ describe("a try's commands", () => {
     ["killed at its bound", { exit: null, pastItsBound: true }, "past-its-bound"],
     ["right, with something on stderr", { stderr: "(node:1) Warning" }, "said-on-stderr"],
   ])("fail it when one is %s, though every message is there", (_name, over, fault) => {
-    expect(sends({ ran: [SENDS.ran[0], ranAs("slices", over)] })).toEqual([fault]);
+    expect(sendsWith({ ran: [FIRST, ranAs("slices", over)] })).toEqual([fault]);
   });
 
   it("each say so, and which it was", () => {
@@ -141,21 +148,21 @@ describe("a try's commands", () => {
     ["no command", { ran: [] }],
     ["no message", { asked: [], held: { sqlite: [] } }],
   ])("aren't right with %s looked at", (_name, over) => {
-    expect(sends(over)).toEqual(["nothing-looked-at"]);
+    expect(sendsWith(over)).toEqual(["nothing-looked-at"]);
   });
 });
 
 const OK = run("slices");
 const PARITY = ranAs("slices", { exit: 1, stderr: "dalbo: the stores differ\nSTORE_PARITY\n" });
 const LOCKED = ranAs("slices", { exit: 1, stderr: "STORE_LOCKED" });
-const after = (slices: unknown, copied: unknown = null, write: unknown = OK) =>
+const after = (slices: After["slices"], copied: After["copied"], write: After["write"]) =>
   judgeAfterKill(afterRunsSchema.parse({ slices, copied, write }));
 
 describe("what comes after a kill", () => {
   it("worked, or did once facts copy, which it names, had run", () => {
-    expect(after(OK)).toEqual({ is: "worked" });
+    expect(after(OK, null, OK)).toEqual({ is: "worked" });
     const worked = { is: "worked-by-its-advice", code: "STORE_PARITY" };
-    expect(after(PARITY, { copy: OK, slices: OK })).toEqual(worked);
+    expect(after(PARITY, { copy: OK, slices: OK }, OK)).toEqual(worked);
   });
 
   it.each([
@@ -177,14 +184,15 @@ describe("what comes after a kill", () => {
   });
 
   it("is broken with the words of the command that failed", () => {
-    expect(JSON.stringify(after(LOCKED))).toContain("STORE_LOCKED");
+    expect(JSON.stringify(after(LOCKED, null, OK))).toContain("STORE_LOCKED");
   });
 });
 
-const WORKED: unknown = { is: "worked" };
+type KilledAfter = z.input<typeof killedTriedSchema>["after"];
+const WORKED: KilledAfter = { is: "worked" };
 type KilledHeld = z.input<typeof killedTriedSchema>["held"][number];
 const killedThen = (
-  how: unknown,
+  how: KilledAfter,
   held: Readonly<Partial<Record<KilledHeld["store"], KilledHeld["rows"]>>>,
 ) =>
   judgeKilled(

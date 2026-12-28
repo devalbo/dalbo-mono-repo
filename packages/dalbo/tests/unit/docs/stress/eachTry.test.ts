@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
   type Seed,
@@ -26,9 +26,9 @@ import type { OneStore } from "#tests/stress/running/held.ts";
 
 const RIGHT: Tried = { ran: [], faults: [] };
 type RanOver = Partial<Readonly<z.input<typeof ranSchema>>>;
-const ran = (over: RanOver = {}) =>
+const ran = (over: RanOver) =>
   ranSchema.parse({ typed: "a", exit: 0, pastItsBound: false, stdout: "", stderr: "", ...over });
-const failed = (over: RanOver = {}): Tried => ({
+const failedAs = (over: RanOver): Tried => ({
   ran: [
     ran({
       typed: "pnpm dalbo sliks tx one",
@@ -40,10 +40,18 @@ const failed = (over: RanOver = {}): Tried => ({
   ],
   faults: [tryFaultSchema.parse({ is: "lost", store: "evolu", what: "cl-b: one" })],
 });
-const trying = (tries: Count, first: Count, run: (seed: Seed) => Tried, atOnce = 1) =>
+const failed = () => failedAs({});
+type Run = (seed: Seed) => Tried;
+const tryingAtOnce = (atOnce: Count, tries: Count, first: Count, run: Run) =>
   eachTry({ tries: triesSchema.parse(tries), first: seedSchema.parse(first), atOnce }, (seed) =>
     Promise.resolve(run(seed)),
   );
+
+const trying = (tries: Count, first: Count, run: Run) => tryingAtOnce(1, tries, first, run);
+const failingAt =
+  (...seeds: readonly Count[]): Run =>
+  (seed) =>
+    seeds.includes(seed) ? failed() : RIGHT;
 
 describe("a case's tries", () => {
   it.each([1, 3])("have a seed each, one more than the last, %i at a time", async (atOnce) => {
@@ -52,18 +60,15 @@ describe("a case's tries", () => {
       seeds.push(seed);
       return RIGHT;
     };
-    const outcome = await trying(5, 17, note, atOnce);
+    const outcome = await tryingAtOnce(atOnce, 5, 17, note);
     expect(seeds.toSorted((a, b) => a - b)).toEqual([17, 18, 19, 20, 21]);
     expect(countsOf(outcome)).toEqual({ failed: 0, firstFailedSeed: null });
   });
 
   it("are all made, though one fails, and the first that failed is the lowest seed", async () => {
-    let made = 0;
-    const outcome = await trying(5, 1, (seed) => {
-      made += 1;
-      return seed === 2 || seed === 4 ? failed() : RIGHT;
-    });
-    expect(made).toBe(5);
+    const run = vi.fn<Run>(failingAt(2, 4));
+    const outcome = await trying(5, 1, run);
+    expect(run).toHaveBeenCalledTimes(5);
     expect(countsOf(outcome)).toEqual({ failed: 2, firstFailedSeed: 2 });
   });
 });
@@ -79,7 +84,7 @@ describe("what a case prints", () => {
   });
 
   it("is how many failed, the first one's faults and commands, and the line that begins with it", async () => {
-    const outcome = await trying(20, 1, (seed) => (seed === 17 ? failed() : RIGHT));
+    const outcome = await trying(20, 1, failingAt(17));
     expect(saidOf(STRESS_01, "evolu", ON_EVOLU, outcome)).toBe(
       `STRESS-01 on evolu: 1 of 20 tries failed, the first at seed 17
   lost in evolu: cl-b: one
@@ -107,11 +112,11 @@ describe("what a case prints", () => {
   });
 
   it("says of a command that it was ended by a signal, or killed at its bound", async () => {
-    const signalled = await trying(1, 1, () => failed({ exit: null }));
+    const signalled = await trying(1, 1, () => failedAs({ exit: null }));
     expect(saidOf(STRESS_01, "all-together", ON_ALL, signalled)).toMatch(
       /tx two: ended by a signal\n.*--project stress-on-all-together$/u,
     );
-    const hung = await trying(1, 1, () => failed({ exit: null, pastItsBound: true }));
+    const hung = await trying(1, 1, () => failedAs({ exit: null, pastItsBound: true }));
     expect(saidOf(STRESS_01, "sqlite", ON_EVOLU, hung)).toContain("tx two: killed at its bound");
   });
 });

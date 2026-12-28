@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ranSchema } from "../../../stress/judging/judged.contract.ts";
+import type { z } from "zod";
+import { ranSchema } from "#tests/stress/judging/judged.contract.ts";
 import {
   judgeKept,
   judgeRelay,
@@ -7,8 +8,8 @@ import {
   keptByPolling,
   keptBySending,
   locksRead,
-} from "../../../stress/judging/rowsKept.ts";
-import type { Row } from "../../../stress/running/held.ts";
+} from "#tests/stress/judging/rowsKept.ts";
+import type { OneStore, Row } from "#tests/stress/running/held.ts";
 
 /** DAILY-01b (slice-031e): each row a try can lose beside a message, and a relay or a lock not looked at, fails it. */
 
@@ -38,14 +39,14 @@ const ASKED = [
   keptByLabelling("cl-d", "cl-a/1", "accepted"),
   keptByPolling("cl-d", "cl-a/1"),
 ];
-const faultsOf = (sqlite: readonly Row[], evolu: readonly Row[], asked = ASKED) =>
+const faultsOf = (sqlite: readonly Row[], evolu: readonly Row[]) =>
   judgeKept({
     was: WAS,
-    added: new Map([
+    added: new Map<OneStore, readonly Row[]>([
       ["sqlite", sqlite],
       ["evolu", evolu],
     ]),
-    asked,
+    asked: ASKED,
   }).map(({ is, store, what }) => `${is}${store === null ? "" : ` in ${store}`}: ${what}`);
 const without = (one: Row) => ALL.filter((other) => other !== one);
 
@@ -107,9 +108,13 @@ describe("the stores of a try, beside each other", () => {
   it("isn't right with no store looked at, or nothing asked for", () => {
     const nothing = [{ is: "nothing-looked-at" }];
     expect(judgeKept({ was: WAS, added: new Map(), asked: ASKED })).toMatchObject(nothing);
-    expect(judgeKept({ was: WAS, added: new Map([["sqlite", []]]), asked: [] })).toMatchObject(
-      nothing,
-    );
+    expect(
+      judgeKept({
+        was: WAS,
+        added: new Map<OneStore, readonly Row[]>([["sqlite", []]]),
+        asked: [],
+      }),
+    ).toMatchObject(nothing);
   });
 });
 
@@ -122,7 +127,7 @@ describe("a try's relay", () => {
 });
 
 const NONE = { longestWaitMs: null, longestHoldMs: null };
-const usage = (over: object = {}) =>
+const usageAs = (over: Partial<z.input<typeof ranSchema>>) =>
   ranSchema.parse({
     typed: "pnpm dalbo usage --locks",
     exit: 0,
@@ -134,6 +139,8 @@ sliks tx  folder     6        0         1 ms          9 ms        58 ms         
 `,
     ...over,
   });
+
+const usage = () => usageAs({});
 
 describe("the locks' times", () => {
   it("are the longest of any line, and of the tries before", () => {
@@ -147,7 +154,7 @@ describe("the locks' times", () => {
   });
 
   it("are none, and a fault, where no line was read: never 0 ms", () => {
-    const headed = usage({ stdout: "command  lock  waited\nlabel  folder  12 ms\n" });
+    const headed = usageAs({ stdout: "command  lock  waited\nlabel  folder  12 ms\n" });
     expect(locksRead(headed, NONE)).toMatchObject({
       longest: NONE,
       faults: [{ is: "nothing-looked-at" }],
@@ -155,7 +162,7 @@ describe("the locks' times", () => {
   });
 
   it("are a fault where the command is refused, as it is where the stores differ", () => {
-    const refused = usage({ exit: 1, stderr: "STORE_PARITY" });
+    const refused = usageAs({ exit: 1, stderr: "STORE_PARITY" });
     expect(locksRead(refused, NONE)).toMatchObject({ longest: NONE, faults: [{ is: "refused" }] });
   });
 });
