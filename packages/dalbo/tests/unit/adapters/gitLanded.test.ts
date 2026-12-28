@@ -72,7 +72,9 @@ describe("Code.landed, in each of dalbo's own folders (slice-031b, case 11)", ()
       expect(await code.landed(DALBO)).toEqual({ is: "not-landed", why: "changes", folder });
     }
   });
+});
 
+describe("Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11)", () => {
   it.each(OWN_FOLDERS)("isn't where git tracks no package.json in %s", async (folder) => {
     const gone = out("", 1, "error: pathspec");
     const { code } = scripted({ ...released, [manifestOf(folder)]: gone });

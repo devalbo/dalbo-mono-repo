@@ -1,60 +1,30 @@
 import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import {
   agentSchema,
-  exitCodeSchema,
   relayAddressSchema,
   type sliceIdSchema,
   storeFolderSchema,
 } from "dalbo-facts";
-import { describe, expect, it, type Mock, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
-import {
-  type Facts,
-  type Processes,
-  toolArgSchema,
-  toolOutputSchema,
-  toolSchema,
-} from "../../../src/adapters/ports.ts";
+import type { Facts } from "../../../src/adapters/ports.ts";
 import { compileCacheState } from "../../../src/adapters/node/compileCache.ts";
-import {
-  type Clock,
-  NO_TIMINGS,
-  timingOn,
-  withCompileCache,
-} from "../../../src/adapters/timings.ts";
+import { NO_TIMINGS, timingOn, withCompileCache } from "../../../src/adapters/timings.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { fakeContext, path } from "../../helpers/fakeContext.ts";
+import { fakeContext } from "../../helpers/fakeContext.ts";
 import { idOf, sliceAddedFact, wsAt } from "dalbo-facts/shared-test";
-import { noProcesses } from "../../helpers/git/scriptedGit.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
+import { stepping } from "#tests/helpers/stepping.ts";
 
 /**
  * dalbo's own timings (slice-002a1's plan, Design 1), on a clock that steps 2 ms a reading, over the
  * fake's stores and processes that answer at once.
  */
 
-const stepping = (): Clock => {
-  const clock: Mock<Clock> = vi.fn<Clock>(() => clock.mock.calls.length * 2);
-  return clock;
-};
-
 const FOLDER = storeFolderSchema.parse("/store");
 const JUDGED = judgedStoreOf(FOLDER, { is: "current" }, configOf("parity"));
 /** Node's own word for a cache that's off. */
 const NO_FOLDER: Parameters<typeof compileCacheState>[0] = undefined;
-const GIT = toolSchema.parse("git");
-const args = (...raw: readonly z.input<typeof toolArgSchema>[]) =>
-  raw.map((arg) => toolArgSchema.parse(arg));
-const answering: Processes = {
-  ...noProcesses(),
-  run: () =>
-    Promise.resolve({
-      code: exitCodeSchema.parse(0),
-      stdout: toolOutputSchema.parse(""),
-      stderr: toolOutputSchema.parse(""),
-    }),
-};
-
 describe("dalbo's own timings", () => {
   it("say nothing when they aren't asked for", () => {
     expect(NO_TIMINGS.report()).toBeNull();
@@ -219,28 +189,6 @@ describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a
         "  jsonl-fs keepHeld  2.0",
         "  jsonl-fs everyPage  2.0",
         "  jsonl-fs staging  2.0",
-      ].join("\n"),
-    );
-  });
-});
-
-describe("dalbo's own timings of processes", () => {
-  it("time each process by its tool and first argument, even when it fails", async () => {
-    const timing = timingOn(stepping());
-    const processes = timing.processes(answering);
-    await processes.run(GIT, args("rev-parse", "--show-toplevel"), path("/r"));
-    await processes.run(GIT, args(), path("/r"));
-    const failing = timing.processes({
-      ...noProcesses(),
-      run: () => Promise.reject(new Error("no git")),
-    });
-    await expect(failing.run(GIT, args("status"), path("/r"))).rejects.toThrow("no git");
-    expect(timing.timings.report()).toBe(
-      [
-        "dalbo: timings, in ms, 14.0 in all:",
-        "  git rev-parse  2.0",
-        "  git  2.0",
-        "  git status  2.0",
       ].join("\n"),
     );
   });

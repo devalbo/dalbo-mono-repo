@@ -87,7 +87,9 @@ describe("pages render --check: nothing written (slice-012c, Design 7)", () => {
       false,
     ]);
   });
+});
 
+describe("pages render --check: what's current, and what's kept by hand (slice-012c, Design 7)", () => {
   it("says only how many are current, and exits 0, when every page is", async () => {
     const fake = await withSlice();
     expect(await cli(fake, "pages", "render", "--check")).toMatchObject({

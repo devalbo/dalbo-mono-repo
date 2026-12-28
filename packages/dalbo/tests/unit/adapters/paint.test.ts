@@ -25,7 +25,9 @@ describe("paint", () => {
     expect(widthWanted(true, 0)).toBeNull();
     expect(widthWanted(true, null)).toBeNull();
   });
+});
 
+describe("paint, each kind of words", () => {
   it("styles each kind of words for a terminal when coloring", () => {
     const paint = paintFor(true);
     expect({

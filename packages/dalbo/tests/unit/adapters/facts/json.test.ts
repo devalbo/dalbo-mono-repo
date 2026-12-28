@@ -25,7 +25,9 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
     expect(await readFile(log, "utf8")).toContain(`"sliceId":"${fact.sliceId}"`);
     await store[Symbol.asyncDispose]();
   });
+});
 
+describe("factsOver, a JSON store's torn line (slice-003a3, chosen 9)", () => {
   it("says a torn last line through what it's given, once a command however often it's read", async () => {
     const folder = freshFolder();
     await mkdir(folder, { recursive: true });
