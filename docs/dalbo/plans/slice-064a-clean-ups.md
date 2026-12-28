@@ -21,12 +21,18 @@ A clean-up that's the same everywhere is made by a command that has tests, and w
 
 ## Done when
 
-- [ ] **`pnpm codemod <name>` runs each of the four.** Without `--write` it only lists the files it would change; with it, they're saved and formatted.
-- [ ] **What one can't change safely it leaves, and says,** a line each.
+- [x] **`pnpm codemod <name>` runs each of the four.** Without `--write` it only lists the files it would change; with it, they're saved and formatted.
+      _Shown by:_ `tests/unit/run/runCodemod.test.ts`; and three of the four run with `--write` by the real program over every package, `trial.md`. `required-parameter` was only run to list there.
+- [x] **What one can't change safely it leaves, and says,** a line each.
+      _Shown by:_ a case for each reason in `tests/unit/sweeps/`, and `said.test.ts`.
 - [ ] **bfg's tests of the two that are its come with them and pass;** the two new ones have their own.
-- [ ] **`await-alone` never writes `awaited…` or a number;** where it has no good name, it leaves the place and says so.
-- [ ] **They're generic:** none names a package or a function of dalbo's. What's this repo's own is in `codemods.json`, at the root.
-- [ ] **They're held to every check here,** with no new row in an approved list.
+      **Not as agreed:** they're written again, with the code. What each was is in the hand-off, and the cases that have none here.
+- [x] **`await-alone` never writes `awaited…` or a number;** where it has no good name, it leaves the place and says so.
+      _Shown by:_ `awaitAlone/naming.test.ts`, "an await left for want of a name".
+- [x] **They're generic:** none names a package or a function of dalbo's. What's this repo's own is in `codemods.json`, at the root.
+      _Shown by:_ `src/` and `bin/` read for one: none. `codemods.json` is empty till slice-057 fills it.
+- [x] **They're held to every check here,** with no new row in an approved list.
+      _Shown by:_ `pnpm check` at `a98adf68`; no `*.approved.json` differs from `main`'s.
 
 ## Design and contracts
 
@@ -94,8 +100,9 @@ bfg's `await-alone` took about 10 seconds over all eleven packages here. Said ag
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step   | Commit                                     | Verified by          | Came back |
+| ------ | ------------------------------------------ | -------------------- | --------- |
+| 1 to 4 | `a98adf68e98fe820b910362b2a43f45911c8fab8` | cl-vk7, `pnpm check` | passed    |
 
 ## What went differently from the plan, and why
 
@@ -117,4 +124,5 @@ bfg's `await-alone` took about 10 seconds over all eleven packages here. Said ag
 - **2026-12-28:** agreed by all four, approved by devalbo, and handed to cl-ops1's build queue.
 - **2026-12-28 (UTC):** cl-rv1, writing its tests, found that the contract had no function to call and no shape for a refusal (867#1, #2): both added, the first of the report said (#3), and approved by devalbo, "yes". The contract before is `reviews/codemod-0ca676d4.ts.txt`.
 - **2026-12-28 (UTC):** built, and tried on a throwaway clone: `trial.md`, in the slice's folder.
-- **Next:** its whole check, and the hand-off.
+- **2026-12-28 (UTC):** its whole check passed; handed to cl-rp1 for review, and cl-rv1 for its tests.
+- **Next:** what comes back.
