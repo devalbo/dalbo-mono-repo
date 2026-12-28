@@ -29,7 +29,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | what the lint's design rules flag | 70: `dot-notation` 28, `require-hook` 11, `no-plain-schema-leaf` 5, `no-untyped-literal-collection` 3, `max-dependencies` 3, `no-unnamed-return-shape` 3 |
   | plain types                       | 65                                                                                                                                                       |
 
-- [x] **Each case tries and judges what it did:** `pnpm stress:list` names the same cases, and no number of tries, dalbos or seconds is changed. Proof: `pnpm stress:list` in `main` and here is the same to the letter, 8 cases; no feature is changed; and each number is where it was, or moved with its function. The stress runs before and after are still to come, below.
+- [x] **Each case tries and judges what it did:** `pnpm stress:list` names the same cases, and no number of tries, dalbos or seconds is changed. Proof: `pnpm stress:list` in `main` and here is the same to the letter, 8 cases; no feature is changed; and each number is where it was, or moved with its function. The short stress run is below.
 - [x] No count of any list has risen, and none is loosened. Proof: against `main` at `aad5fc58`, no row of `code-smells` or `lint-counts` is up or new, 691 smells to 640 and 8,193 finds to 8,133; and the files' rows of plain types are off that list.
 
 ## Design and contracts
@@ -65,7 +65,7 @@ Nothing outside our own code.
 
 ## Validation
 
-- **`pnpm stress` passes, before and after,** with the times of both: `pnpm check` runs none of it.
+- **A short run of every case before the hand-off,** on each store it runs on, a try or two each, and for STRESS-04 a few of the places it's killed at: each reaches its verdict. **The run from before is the daily's of 2026-12-28,** at `cf563f06`, 24 of 24. **The whole one after is the next daily's,** set beside it (devalbo, 2026-12-28, to cl-ops1: "can't we take advantage of the next time the stress tests are run rather than monopolize workers in the normal course of development").
 - **A fault planted in what each case judges** is still caught: for each thing a case says is wrong, one made-up result that has it.
 - `pnpm check`.
 
@@ -75,18 +75,21 @@ By slices 055c to 057d a section took minutes to clean and longer to check. Said
 
 ## Verification record
 
-| Step                            | Commit                                     | Verified by                                                                                       | Came back  |
-| ------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---------- |
-| the source and steps cleaned    | `4ff6b274d8864d5b06684e7b8dd47df0275fbfdc` | the builder: 37 faults planted in what judges a try, in a copy                                    | two got by |
-| the two gaps closed             | `43fbe4c24b932dcf547a3682fa8151af60a664de` | the builder: both caught, and the 165 unit tests of it pass                                       |            |
-| `main` merged in                | `b2e7f9834d8f04024f1daebefbb0d8208c685ece` | the builder: `pnpm check`, whole: static passed, tests passed                                     |            |
-| `pnpm stress`, before and after | `98f885d4`, then this branch               | the builder: the first is going, the second follows it, and what they say is sent to the reviewer |            |
+| Step                         | Commit                                     | Verified by                                                                                                                     | Came back  |
+| ---------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| the source and steps cleaned | `4ff6b274d8864d5b06684e7b8dd47df0275fbfdc` | the builder: 37 faults planted in what judges a try, in a copy                                                                  | two got by |
+| the two gaps closed          | `43fbe4c24b932dcf547a3682fa8151af60a664de` | the builder: both caught, and the 165 unit tests of it pass                                                                     |            |
+| `main` merged in             | `b2e7f9834d8f04024f1daebefbb0d8208c685ece` | the builder: `pnpm check`, whole: static passed, tests passed                                                                   |            |
+| the review's four mended     | `eb16668b97a540f0319d82d5264d1aa13969a341` | the builder: the step counter gives the same 24 and 283 steps as `main`'s, and the old lines fail both new cases                |            |
+| a short stress run           | `eb16668b97a540f0319d82d5264d1aa13969a341` | the builder, in a copy with only the tries lowered: every case on each of its stores, 24 of 24, 76 tries, none failed, 5 m 16 s |            |
 
 ## What went differently from the plan, and why
 
 - **Five files imported more than ten others, so they're split:** what makes and judges one try is in `trying/`, and `steps/` keeps the steps and the case.
 - **`require-hook` stays, 23 of 26:** calls at the top of step files and scripts, which are no tests, so there's no hook to put them in. The plan counted 11.
 - **A message, address, label or seen mark that lacks a field stops the case with an error.** Before, it was said to be lost, or not sent. dalbo writes none like that.
+- **The two whole stress runs weren't made:** the first was stopped at 35 minutes, by devalbo's word, with the seven cases that had ended all passed. The Validation has what took their place.
+- **A character cut between two pieces of a command's output came out spoilt, there before,** and is whole now (cl-rv1/966). The same review's `boolean` is put right in `packages/lint/src/counts/keepCommand.ts` too, the only other place that had it.
 - **Two gaps in the tests, there before, are closed:** one command among several that said no timings, and a later try that fails before an earlier one.
 
 ## Closeout
@@ -100,5 +103,6 @@ By slices 055c to 057d a section took minutes to clean and longer to check. Said
 - **2026-12-28 (UTC):** asked for by devalbo, counted and drafted.
 - **2026-12-28:** approved and added, "yes".
 - **2026-12-28:** built by cl-rp1. 37 faults planted in what judges a try, in a copy made from `4ff6b274d`: 35 caught, and the other two once the tests for them were written. The step counter gives the same steps as before for one write, 24 on SQLite and 283 on Evolu.
-- **Next:** `pnpm stress` before and after, and `pnpm check`, once the check of slices 062a and 057e has ended; then cl-rv1.
 - **2026-12-28:** `main` with slices 062a and 057e merged in, and the whole check passed there. Handed over with the stress runs still going, since they're one after the other and a review needn't wait for them.
+- **2026-12-28:** cl-rv1's four finds mended, and the short stress run passed.
+- **Next:** `pnpm check` on this head, then cl-rv1's faults and sign-off.
