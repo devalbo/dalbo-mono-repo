@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import {
   agentSchema,
   factTypeNameSchema,
@@ -41,6 +41,35 @@ const parityOf = (gaps: readonly ParityGap[]) =>
     const { error } = parityRefusal(new StoreParityError(gaps), writer);
     return Promise.resolve(succeeded(error.row));
   });
+
+describe("the stores that differ, and by how many facts (slice-033d)", () => {
+  const TWO: ParityGap = {
+    ...GAP,
+    missingFrom: "neither",
+    heldAs: [
+      { store: "sqlite", author: null },
+      { store: "evolu", author: THEM },
+    ],
+  };
+  const { heldAs: _untold, ...UNTOLD } = TWO;
+  it.each<[what: ShownWords, gaps: readonly ParityGap[]]>([
+    [shownWords("one missing from a store, both of a pair"), [GAP]],
+    [shownWords("the same fact missing from each, once"), [GAP, { ...GAP, missingFrom: "evolu" }]],
+    [shownWords("one under two authors, the two that hold it"), [TWO]],
+    [shownWords("one under two authors that aren't told, all there are"), [UNTOLD]],
+  ])("are, for %s", async (_what, gaps) => {
+    // Act
+    const fault = await withStore(workspace().ctx, IN_REPO, WRITE, (_store, writer) => {
+      const { error } = parityRefusal(new StoreParityError(gaps), writer);
+      return Promise.resolve(succeeded(error.fault));
+    });
+
+    // Assert
+    expect(fault).toStrictEqual(
+      succeeded({ stores: ["sqlite", "evolu"], problem: { is: "differ", facts: 1 } }),
+    );
+  });
+});
 
 describe("the row a store's fault was over (slice-033d)", () => {
   it("is the first the stores differ on, or none where they name none", async () => {

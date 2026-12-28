@@ -1,10 +1,12 @@
 import { type ShownWords, shownWords, shownWordsSchema } from "dalbo-brands";
 import { heldStoreSchema } from "dalbo-facts";
+import type { StoreUnreadable } from "dalbo-store-json";
 import { z } from "zod";
 import {
   type ProblemSaid,
   sqliteNumberSchema,
   type StoreProblem,
+  storeProblemSchema,
   type Trouble,
 } from "./trouble.contract.ts";
 
@@ -32,15 +34,22 @@ const codedSchema = z.looseObject({
   code: shownWordsSchema.refine((code) => COMPUTERS_CODE.test(code)),
 });
 
+/** What's under them all. */
+const under = (thrown: Error): Error =>
+  thrown.cause instanceof Error ? under(thrown.cause) : thrown;
+
 /** What was wrong, by the first of what was thrown and its causes that says; else by the name of what's under them all. */
 export const problemIn = (thrown: Error): StoreProblem => {
   const number = sqliteNumberIn(thrown);
   if (number !== null) return { is: "sqlite", number };
-  const causes = causesOf(thrown);
-  const [code] = causes.flatMap((each) => codedSchema.safeParse(each).data?.code ?? []);
+  const [code] = causesOf(thrown).flatMap((each) => codedSchema.safeParse(each).data?.code ?? []);
   if (code !== undefined) return { is: "file", code };
-  return { is: "other", name: nameOfError(causes.at(-1) ?? thrown) };
+  return { is: "other", name: nameOfError(under(thrown)) };
 };
+
+/** A line of the JSON store's that's no fact, by its log and its place in it, and never what's in it. */
+export const lineProblem = ({ log, line }: StoreUnreadable): StoreProblem =>
+  storeProblemSchema.parse({ is: "log-line", log, line });
 
 /** A store whose files kept changing while they were read: nothing was thrown. */
 export const KEPT_CHANGING: StoreProblem = { is: "other", name: shownWords("KeptChanging") };

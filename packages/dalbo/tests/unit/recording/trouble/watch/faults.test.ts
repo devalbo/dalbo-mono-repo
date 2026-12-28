@@ -4,7 +4,6 @@ import { type RowAt, timestampSchema } from "dalbo-facts";
 import { jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
 import { describe, expect, it, vi } from "vitest";
 import type { Refused } from "#src/commands/result.ts";
-import type { FaultFound } from "#src/recording/trouble/problems.ts";
 import { toldOf } from "#src/recording/trouble/watch/faults.ts";
 import type { StoreFault } from "#src/recording/trouble/watch/troublePorts.ts";
 import { cli } from "#tests/helpers/cli.ts";
@@ -24,7 +23,10 @@ const UNREADABLE = new StoreUnreadable(
   3,
   "it's no JSON",
 );
-const FAULT: FaultFound = { stores: ["jsonl-fs"], problem: { is: "differ", facts: 1 } };
+const FAULT: NonNullable<Refused["error"]["fault"]> = {
+  stores: ["jsonl-fs"],
+  problem: { is: "differ", facts: 1 },
+};
 const faultOver = (row: RowAt | undefined): Refused => ({
   success: false,
   error: {

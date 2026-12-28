@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import type { shownWordsSchema } from "dalbo-brands";
 import type { z } from "zod";
 import { describe, expect, it } from "vitest";
 import {
@@ -13,12 +13,18 @@ import { storeProblemSchema } from "#src/recording/trouble/trouble.contract.ts";
 
 /** What was wrong in a store, and its words: dalbo's own, never the error's (slice-033d, Design 3). */
 
-type Said = Parameters<typeof shownWords>[0];
+type Said = z.input<typeof shownWordsSchema>;
 type Problem = z.input<typeof storeProblemSchema>;
 type Stores = FaultFound["stores"];
 
 const SECRET = "a-secret-in-the-error";
-const errorOf = (fields: object, cause?: Error): Error =>
+/** What an error may have on it besides its words. */
+interface Fields {
+  readonly name?: Said;
+  readonly code?: Said;
+  readonly errcode?: Said | Extract<Problem, { readonly is: "sqlite" }>["number"];
+}
+const errorOf = (fields: Fields, cause?: Error): Error =>
   Object.assign(new Error(SECRET, { cause }), fields);
 
 describe("what was wrong, by what was thrown", () => {

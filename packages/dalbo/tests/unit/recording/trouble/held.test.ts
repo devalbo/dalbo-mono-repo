@@ -98,6 +98,20 @@ describe("a lock given up, and one still waited for (slice-033d)", () => {
       [3, false],
     ]);
   });
+});
+
+describe("when a lock's been waited for (slice-033d)", () => {
+  it("is never, for one refused with no wait told", () => {
+    // Arrange
+    const { told } = locks();
+    told.times.refused(folder);
+
+    // Act
+    const { waits } = told.take();
+
+    // Assert
+    expect([waits, told.waitingFrom()]).toStrictEqual([[], null]);
+  });
 
   it("says since when a lock's waited for: from the first look at who has it, till that's over", () => {
     // Arrange

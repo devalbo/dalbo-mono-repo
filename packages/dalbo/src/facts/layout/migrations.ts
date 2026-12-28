@@ -16,7 +16,6 @@ import {
   NEVER,
   StoreLocked,
   type Clock,
-  whyOf,
 } from "dalbo-facts";
 import {
   type MigrationsUrl,
@@ -31,16 +30,15 @@ import {
   type MigrationsFolder,
   type SqliteFile,
 } from "dalbo-store-sqlite";
-import { KEPT_CHANGING, problemIn } from "#src/recording/trouble/problems.ts";
-import type { StoreProblem } from "#src/recording/trouble/trouble.contract.ts";
 import { type Migration, migrationSchema } from "./config.ts";
 import {
+  CHANGING,
   type FileStamp,
   fileStampSchema,
-  type SqliteWords,
-  sqliteWordsSchema,
-  type StoreSeen,
-} from "./version.ts";
+  type ListRead,
+  metWith,
+  stillUnread,
+} from "#src/facts/migrating/listRead.ts";
 
 /**
  * Migrations: this dalbo's, from its folder, and a store's, from its own list, read while changing
@@ -61,17 +59,6 @@ export const knownMigrations = (folder: MigrationsFolder): readonly Migration[] 
           .digest("hex"),
       }),
     );
-
-/** A store's list, or why SQLite couldn't read its file: not a database, malformed, not let in. */
-export type ListRead = Exclude<StoreSeen["sqlite"], "absent">;
-
-/** What a try met: SQLite's words, and what was wrong as a report has it. */
-interface Met {
-  readonly words: SqliteWords;
-  readonly problem: StoreProblem;
-}
-
-const unreadable = ({ words, problem }: Met): ListRead => ({ unreadable: words, problem });
 
 /**
  * SQLite's busy, locked, read-only and can't-open: what a store being opened, closed or made gives a
@@ -166,27 +153,6 @@ interface LookEnded {
   readonly met: boolean;
 }
 
-/** What an error says; SQLite may say nothing. */
-const wordsOf = (error: unknown): SqliteWords =>
-  sqliteWordsSchema.parse(whyOf(error) || "no words given");
-
-const CHANGING: Met = {
-  words: sqliteWordsSchema.parse("the files kept changing while they were read"),
-  problem: KEPT_CHANGING,
-};
-
-const metWith = (error: unknown): Met => ({
-  words: wordsOf(error),
-  problem: problemIn(error instanceof Error ? error : new Error("not an error")),
-});
-
-/** Why it wasn't read, once the wait for it is out. */
-const stillSaid = ({ words, problem }: Met, waitMs: LockWaitMs): ListRead =>
-  unreadable({
-    words: sqliteWordsSchema.parse(`${words}, still after ${String(waitMs)} ms`),
-    problem,
-  });
-
 /** `once`, tried every 2 ms until it gives a list or `since`, the time it's been, is `waitMs`. */
 const tried = async (
   file: SqliteFile,
@@ -206,13 +172,13 @@ const tried = async (
       if (error instanceof StoreUnwritable) throw error;
       const code = errcodeOf(error);
       const now = metWith(error);
-      if (code === null || !MOMENTARY.has(primary(code))) return { gave: unreadable(now), met };
+      if (code === null || !MOMENTARY.has(primary(code))) return { gave: now, met };
       waited = now;
       busy = isBusy(error);
       met ||= busy;
     }
     if (since() >= waitMs) {
-      const gave = busy ? sqliteLocked(file, waitMs, since()) : stillSaid(waited, waitMs);
+      const gave = busy ? sqliteLocked(file, waitMs, since()) : stillUnread(waited, waitMs);
       return { gave, met };
     }
     await clock.sleep(2);

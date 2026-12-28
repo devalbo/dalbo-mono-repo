@@ -29,10 +29,6 @@ import {
 export const sqliteWordsSchema = defaultBranded("SqliteWords", z.string().min(1)).schema();
 export type SqliteWords = Inferred<typeof sqliteWordsSchema>;
 
-/** A store's file as it was looked at, its inode, size and time: another, and it moved. */
-export const fileStampSchema = defaultBranded("FileStamp", z.string().min(1)).schema();
-export type FileStamp = Inferred<typeof fileStampSchema>;
-
 /** Whether a store's files are there. */
 type Presence = "absent" | "there";
 

@@ -97,10 +97,30 @@ const endedNow = (to: Moment, ms: DurationMs): Stretch => ({
 /** A lock had: since when, for people and by the clock. */
 type Had = Pick<HoldDone, "since" | "from">;
 
+/** The locks had and not let go: `letGo` gives since when one was had, where that was told. */
+const lockedNow = (moment: () => Moment) => {
+  const had = new Map<HeldLock, Had>();
+  const told: Pick<LocksTold, "had" | "going"> = {
+    had: (lock, { since }) => {
+      had.set(lock, { since, from: moment() });
+    },
+    going: () => {
+      const to = moment();
+      return [...had].map(([lock, each]) => ({ lock, ...each, to, ended: false }));
+    },
+  };
+  const letGo = (lock: HeldLock): Had["since"] | null => {
+    const since = had.get(lock)?.since ?? null;
+    had.delete(lock);
+    return since;
+  };
+  return { told, letGo };
+};
+
 export const locksTold = ({ moment, now }: ToldBy): LocksTold => {
   const waits: WaitOnce[] = [];
   const holds: HeldOnce[] = [];
-  const had = new Map<HeldLock, Had>();
+  const { told, letGo } = lockedNow(moment);
   const waiting = firstLook(moment);
   const ended = (ms: DurationMs): Stretch => endedNow(moment(), ms);
   return {
@@ -110,13 +130,8 @@ export const locksTold = ({ moment, now }: ToldBy): LocksTold => {
         waits.push({ ...ended(wait.waitedMs), wait, refused: false });
       },
       held: (lock, ms) => {
-        holds.push({
-          ...ended(ms),
-          lock,
-          ended: true,
-          since: had.get(lock)?.since ?? timeOf(now() - ms),
-        });
-        had.delete(lock);
+        const since = letGo(lock) ?? timeOf(now() - ms);
+        holds.push({ ...ended(ms), lock, ended: true, since });
       },
       refused: (lock) => {
         const last = waits.findLast(({ wait }) => wait.lock === lock);
@@ -124,13 +139,7 @@ export const locksTold = ({ moment, now }: ToldBy): LocksTold => {
         waits.splice(0, waits.length, ...givenUp(waits, lock));
       },
     },
-    had: (lock, { since }) => {
-      had.set(lock, { since, from: moment() });
-    },
-    going: () => {
-      const to = moment();
-      return [...had].map(([lock, each]) => ({ lock, ...each, to, ended: false }));
-    },
+    ...told,
     looked: waiting.looked,
     waitingFrom: waiting.from,
     take: () => ({ waits: waits.splice(0), holds: holds.splice(0) }),

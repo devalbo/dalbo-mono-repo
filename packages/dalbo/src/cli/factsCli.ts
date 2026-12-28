@@ -6,7 +6,7 @@ import { shownWords } from "dalbo-brands";
 import { type Context } from "../adapters/ports.ts";
 import { filePathSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
-import { rowWords } from "#src/commands/signed/storeRefusals.ts";
+import { rowWords } from "#src/commands/signed/faultsFound.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { givenHashSchema } from "../facts/migrating/steps.ts";
 import { type Exported, exportFacts } from "../commands/store/export.ts";

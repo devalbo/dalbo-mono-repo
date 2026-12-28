@@ -18,10 +18,14 @@ const DATA = /^catalog\/(?:\w*[Oo]ptions|commands\/\w+Commands)\.ts$/u;
 /** Where `safe(` and `withheld(` may be called: the parsers built from the catalog, and their definitions. */
 const MARKING = new Set(["catalog/parsers.ts", "recording/marks.ts"]);
 
-/** Another program's option that's a word of dalbo's too, in the one file that gives it to that program: git's reason for a lock, and what it prints of a branch; and the checkers' own programs' `--json` (slice-023h). */
+/** Another program's option that's a word of dalbo's too, in the one file that gives it to that program: git's reason for a lock, and what it prints of a branch; what a build is tried with, by its contract; and `pnpm dalbo:use`'s own, which loads no catalog (slice-045d); and the checkers' own programs' `--json` (slice-023h). */
 const ANOTHERS: ReadonlySet<ShownWords> = new Set([
   shownWords("adapters/git/stepsFor.ts spells --reason"),
   shownWords("adapters/git/branchesAt.ts spells --format"),
+  shownWords("workspace/shipped/builtHere.contract.ts spells --version"),
+  shownWords("workspace/shipped/builtHere.contract.ts spells --store"),
+  shownWords("workspace/shipped/builtHere.contract.ts spells --root"),
+  shownWords("workspace/shipped/launcher/switching.ts spells --for"),
   shownWords("checks/checkPrinted.ts spells --json"),
   shownWords("secrets/scan/asked.ts spells --json"),
 ]);

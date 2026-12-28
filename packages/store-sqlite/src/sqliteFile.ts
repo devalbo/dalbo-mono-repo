@@ -3,7 +3,6 @@ import { accessSync, constants, lstatSync, realpathSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { z } from "zod";
 import {
   type DurationMs,
   type FilePath,
@@ -22,7 +21,7 @@ import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
 import {
   StoreUnwritable,
   type UnwritableCode,
-  unwritableCodeSchema,
+  unwritableErrorSchema,
   unwritablePathSchema,
 } from "./unwritable.ts";
 import type { SqliteFile } from "./sqliteStore.ts";
@@ -37,8 +36,6 @@ import type { SqliteFile } from "./sqliteStore.ts";
 /** A SQLite file, open. Named here, so no other file needs `node:sqlite` for its type. */
 export type SqliteConnection = DatabaseSync;
 
-const refusedSchema = z.object({ code: unwritableCodeSchema });
-
 /** Whether a path can be written, or the computer's code for why not, asked once: asked first whether it's there, it could go in between. */
 export type Asking = (path: FilePath) => "yes" | "not there" | UnwritableCode;
 
@@ -48,7 +45,7 @@ const askingNode: Asking = (path) => {
     return "yes";
   } catch (error) {
     // Anything else, a folder's name that's a file's, say, is SQLite's to refuse.
-    return refusedSchema.safeParse(error).data?.code ?? "not there";
+    return unwritableErrorSchema.safeParse(error).data?.code ?? "not there";
   }
 };
 

@@ -16,6 +16,9 @@ export type UnwritablePath = Inferred<typeof unwritablePathSchema>;
 export const unwritableCodeSchema = z.enum(["EACCES", "EPERM", "EROFS"]);
 export type UnwritableCode = Inferred<typeof unwritableCodeSchema>;
 
+/** What asking for one throws. */
+export const unwritableErrorSchema = z.object({ code: unwritableCodeSchema });
+
 export class StoreUnwritable extends Error {
   readonly path: UnwritablePath;
   readonly code: UnwritableCode;

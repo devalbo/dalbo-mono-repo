@@ -109,11 +109,10 @@ export const watchedBy = (
     crashed,
     sayLast,
   };
-  const off = inTest && limitMs === null;
   return {
     times: locks.times,
     naming: namingTold(naming, locks),
-    trouble: { troubleReports: nodeReports, ...(off ? {} : { trouble }) },
+    trouble: { troubleReports: nodeReports, ...(inTest && limitMs === null ? {} : { trouble }) },
     seen: { holds, computer },
   };
 };

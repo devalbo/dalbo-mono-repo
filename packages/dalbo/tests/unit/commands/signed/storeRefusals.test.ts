@@ -9,7 +9,8 @@ import {
   StoreWriteError,
 } from "dalbo-facts";
 import { jsonPathSchema, JournalLeftError } from "dalbo-store-json";
-import { refusalOf, rowWords, storesSaid } from "#src/commands/signed/storeRefusals.ts";
+import { rowWords } from "#src/commands/signed/faultsFound.ts";
+import { refusalOf, storesSaid } from "#src/commands/signed/storeRefusals.ts";
 import { succeeded } from "#src/commands/result.ts";
 import { writeSigned } from "#src/commands/signed/signedCommand.ts";
 import { withStore } from "#src/commands/storeAccess.ts";

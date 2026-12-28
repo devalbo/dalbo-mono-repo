@@ -26,7 +26,7 @@ import type { Inferred } from "dalbo-brands";
 import type { Context } from "../../adapters/ports.ts";
 import type { CommandResult } from "../../commands/result.ts";
 import type { ReadArgs } from "../../commands/storeAccess.ts";
-import type { ListRead } from "../../facts/layout/migrations.ts";
+import type { StoreSeen } from "../../facts/layout/version.ts";
 import type { OldRows } from "../../facts/migrating/classify.ts";
 import type { SqliteFile } from "dalbo-store-sqlite";
 import type { FactsGiven } from "../../facts/storeHolding.contract.ts";
@@ -96,7 +96,7 @@ export type ReadMigrationsTimed = (
   file: SqliteFile,
   lockWait: LockWait,
   timing: LockTiming,
-) => Promise<ListRead>;
+) => Promise<Exclude<StoreSeen["sqlite"], "absent">>;
 /** What reads an older store, for `facts migrate`. */
 export type ReadOldSqliteTimed = (
   file: SqliteFile,

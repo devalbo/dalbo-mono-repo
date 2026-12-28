@@ -704,7 +704,7 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "hand-narrowing",
-      "most": 2
+      "most": 1
     },
     {
       "package": "packages/store-sqlite",
@@ -734,7 +734,7 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "unknown",
-      "most": 7
+      "most": 6
     },
     {
       "package": "packages/store-sqlite",

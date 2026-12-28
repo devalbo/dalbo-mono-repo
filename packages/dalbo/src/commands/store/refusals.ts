@@ -14,7 +14,7 @@ import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import { type CommandError, type CommandResult, failed, faulted } from "#src/commands/result.ts";
 import type { JudgedWhere } from "./judged.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
-import { type StoreProblem, storeProblemSchema } from "#src/recording/trouble/trouble.contract.ts";
+import { lineProblem } from "#src/recording/trouble/problems.ts";
 import { suggested } from "#src/catalog/said.ts";
 
 /**
@@ -177,10 +177,6 @@ export const missingRefusal = (
       : message`${lost}${lineBreak()}fill it from the others: ${copy}`,
   );
 };
-
-/** The line, by the log and its place in it, and never what's in it. */
-const lineProblem = ({ log, line }: StoreUnreadable): StoreProblem =>
-  storeProblemSchema.parse({ is: "log-line", log, line });
 
 /**
  * A JSON store's line before its last that isn't a fact (slice-003a3, Design 3, amended): never
