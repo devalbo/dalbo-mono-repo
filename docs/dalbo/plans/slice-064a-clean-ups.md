@@ -90,12 +90,18 @@ Contract: `codemod.contract.ts`, beside this.
 
 bfg's `await-alone` took about 10 seconds over all eleven packages here. Said again at the hand-off; no limit is set.
 
+**Built** (each to list, all twelve packages): `expect-resolves` about 5 seconds, `required-parameter` 9, `await-alone` 15 on a busy computer.
+
 ## Verification record
 
 | Step | Commit | Verified by | Came back |
 | ---- | ------ | ----------- | --------- |
 
 ## What went differently from the plan, and why
+
+- **The codemods are written again, not copied:** every move is planned before any is written, and bfg's own tests went with its code, their cases kept in ours.
+- **`await-alone` moves more than bfg's:** an `if`'s question and a `switch`'s. It leaves a `switch`'s case, and what follows a field that's read or a `let`.
+- **`--longest-function` and `--longest-file` don't show all that rises:** `lint-counts` has lower numbers of its own. The README has both counts run after (`trial.md`).
 
 ## Closeout
 
@@ -110,4 +116,5 @@ bfg's `await-alone` took about 10 seconds over all eleven packages here. Said ag
 - **2026-12-28, the third version:** a `pure` function is known by where it's defined. The second is `reviews/design/plan-second-428c51b2.md`.
 - **2026-12-28:** agreed by all four, approved by devalbo, and handed to cl-ops1's build queue.
 - **2026-12-28 (UTC):** cl-rv1, writing its tests, found that the contract had no function to call and no shape for a refusal (867#1, #2): both added, the first of the report said (#3), and approved by devalbo, "yes". The contract before is `reviews/codemod-0ca676d4.ts.txt`.
-- **Next:** its build.
+- **2026-12-28 (UTC):** built, and tried on a throwaway clone: `trial.md`, in the slice's folder.
+- **Next:** its whole check, and the hand-off.

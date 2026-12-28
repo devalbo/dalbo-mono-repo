@@ -35,6 +35,8 @@ What's the repo's own, committed with what it changed, so a run can be made agai
 - **A commit of its own,** with nothing done by hand in it. `--write` refuses a file with changes not committed, so what it did can be read, and undone, by itself.
 - **It's never merged by hand:** where it's in conflict, the file is taken from `main` and the command run again.
 - **`await-alone` adds a line for each.** What comes to `--longest-function` or `--longest-file`, by the second number of each, is listed: split it in a commit before. It's counted before the formatter runs.
-- **Then run the tests.** Types can't see an order that changed, nor a test that's stricter.
+- **Then run `lint-counts` and `code-smells`,** whichever codemod it was: a longer line is wrapped, and `lint-counts` holds a function to fewer lines than the caps do. What rose is split in a commit before, and the command run again.
+- **Then run the tests.** Types can't see an order that changed, nor a test that's stricter: a row from SQLite has no prototype, so it isn't strictly the object it's compared with.
+- **On a branch in flight, run it there before merging a `main` that has had it.** Tried on one with 36 test files changed: as many files were in conflict either way, 3, but then only over what the branch itself had changed.
 
 `ts-morph` has TypeScript 6.0.3 inside, and ours is 7.1: it reads and writes, and `pnpm check` judges. It asks about names from packages, so run it where `pnpm install` has been.
