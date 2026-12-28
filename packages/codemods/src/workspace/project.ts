@@ -20,6 +20,7 @@ const emptyProject = (root: FolderPath): Project => {
     : new Project({
         compilerOptions: {
           allowImportingTsExtensions: true,
+          lib: ["lib.esnext.d.ts"],
           moduleResolution: ModuleResolutionKind.Bundler,
           noEmit: true,
           strict: true,

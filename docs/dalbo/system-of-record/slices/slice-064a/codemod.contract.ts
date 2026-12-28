@@ -33,7 +33,10 @@ export const placeCountSchema = defaultBranded("PlaceCount", z.int().min(1)).sch
 export const savingSchema = z.enum(["only-says", "writes"]);
 export type Saving = Inferred<typeof savingSchema>;
 
-/** How long something may be. */
+/**
+ * How long something may be, and from how many lines it's told of. **Typed as the two with a comma, `--longest-function 50,49`, and both options are always given for `await-alone`** (cl-rv1/874#1): one left out, or with one number, is `asked-wrongly`,
+ * and so is either given to another codemod. So no limit of a repo's is in the program, and the report's first line has them as they were typed.
+ */
 const lengthAskedSchema = z.strictObject({ most: codeLineSchema, tellFrom: codeLineSchema });
 
 const under = z.array(repoPathSchema).min(1);
@@ -64,7 +67,7 @@ export const codemodsFileSchema = z.strictObject({
   /** What to call what a function gives, where its own name won't do: `cli` gives `ran`. One row a function. */
   names: z.array(z.strictObject({ called: codeNameSchema, gives: codeNameSchema })),
   /**
-   * Functions that only work a value out, so what follows may move before them. `expect-resolves` and `await-alone` ask it. Known by where each is
+   * Functions that only work a value out **and never throw,** so what follows may move before them. A schema's `parse` isn't one: what's awaited would run though it had refused (cl-rv1/870#1). `expect-resolves` and `await-alone` ask it. Known by where each is
    * defined, and never by its name alone, as many files have a `said` of their own. A call that can't be traced to a row isn't pure.
    */
   pure: z.array(
@@ -79,7 +82,10 @@ export type CodemodsFile = Inferred<typeof codemodsFileSchema>;
 
 /** Why one place was left as it was, for a person. Each is a case where the change might not mean the same, or can't be made well. */
 export const leftWhySchema = z.discriminatedUnion("why", [
-  /** Moved, it would run before something it runs after now, or run when it mightn't have. */
+  /**
+   * Moved, it would run before something it runs after now, or run when it mightn't have. The same for `expect-resolves` and `await-alone`: after a call that isn't `pure`, a field that's read or a
+   * `let`; after another `await` of the statement that itself stays; and past a `?.`, a `&&`, `||` or `??`, a choice, an `else if`'s question or a loop's (cl-rv1/870#4).
+   */
   z.strictObject({ why: z.literal("order"), before: nonEmptyFreeText("what it would run before") }),
   /** `await-alone`: the name it would have is taken, or there's none. Never `awaited…`, and never a number. */
   z.strictObject({ why: z.literal("no-name"), called: codeNameSchema.nullable() }),

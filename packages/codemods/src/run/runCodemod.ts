@@ -1,4 +1,4 @@
-import { notBuilt, nonEmptyFreeText } from "dalbo-brands";
+import { nonEmptyFreeText } from "dalbo-brands";
 import type { RepoPath } from "dalbo-limits";
 import type { Project, SourceFile } from "ts-morph";
 import {
@@ -8,6 +8,9 @@ import {
   placeCountSchema,
   type RunCodemod,
 } from "#src/codemod.contract.ts";
+import { awaitAlone } from "#src/sweeps/awaitAlone/awaitAlone.ts";
+import { expectResolves } from "#src/sweeps/expectResolves.ts";
+import { requiredParameter } from "#src/sweeps/requiredParameter/requiredParameter.ts";
 import { strictEqual } from "#src/sweeps/strictEqual.ts";
 import type { Sweep, Swept } from "#src/sweeps/sweep.ts";
 import { codemodsFileAt } from "#src/workspace/codemodsFile.ts";
@@ -17,14 +20,16 @@ import { isUnder, pathOf, projectAt } from "#src/workspace/project.ts";
 
 const becauseSchema = nonEmptyFreeText("what couldn't be read");
 
-const sweepOf = ({ codemod }: CodemodAsked): Sweep => {
-  switch (codemod) {
+const sweepOf = (asked: CodemodAsked): Sweep => {
+  switch (asked.codemod) {
     case "strict-equal":
       return strictEqual;
     case "expect-resolves":
+      return expectResolves;
     case "await-alone":
+      return awaitAlone(asked);
     case "required-parameter":
-      return notBuilt(codemod);
+      return requiredParameter;
   }
 };
 

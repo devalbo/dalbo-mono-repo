@@ -32,7 +32,17 @@ export const READONLY_PARAMETERS = {
     {
       ...from("package"),
       package: "ts-morph",
-      name: ["CallExpression", "Node", "Project", "SourceFile"],
+      name: [
+        "AwaitExpression",
+        "CallExpression",
+        "Identifier",
+        "Node",
+        "ParameterDeclaration",
+        "Project",
+        "SourceFile",
+        "Symbol",
+        "Type",
+      ],
     },
     {
       ...from("lib"),
