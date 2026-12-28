@@ -145,12 +145,12 @@ Feature: What goes wrong leaves a report
 
     @slice:033d @test-id:TROUBLE-17 @store-setup:with-evolu
     Scenario: Evolu's store, not to be written
-      Given the store's Evolu folder is read-only
+      Given devalbo's file in Evolu's store is read-only
       And dalbo reports what takes more than 60000 ms
       When I run "pnpm dalbo slice add --name second --author devalbo"
       Then it exits 2
       And its last line on stderr names a report of slice add, store-fault
-      And that report's fault is STORE_WRITE_FAILED, over no row, said on that line too as "evolu: SQLite error 1544: it can't be written"
+      And that report's fault is STORE_WRITE_FAILED, over no row, said on that line too as "evolu: SQLite error 8: it can't be written"
 
     @slice:033d @test-id:TROUBLE-18 @store-setup:with-evolu
     Scenario: Evolu's file, not a database
