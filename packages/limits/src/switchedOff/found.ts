@@ -29,7 +29,7 @@ const LINT = /^\s*(?:ox|es)lint-disable(?:-next-line|-line)?(?:\s(?<named>.*))?$
 const hiddenFromLint: Reading = ({ value }) => {
   const said = LINT.exec(value);
   if (said === null) return [];
-  const [named = ""] = (said.groups?.["named"] ?? "").split("--");
+  const [named = ""] = (said.groups?.named ?? "").split("--");
   const rules = named.split(/[\s,]+/u).filter((rule) => rule !== "");
   return rules.length === 0
     ? ["every-lint-rule"]
@@ -46,7 +46,7 @@ const TYPES: Readonly<Record<Comment["type"], RegExp>> = {
 const NOCHECK = /^\/?\s*@ts-nocheck(?:[\s:]|$)/iu;
 const hiddenFromTypes: Reading = (comment) => {
   if (comment.type === "Line" && NOCHECK.test(comment.value)) return ["@ts-nocheck"];
-  const word = TYPES[comment.type].exec(lastLineOf(comment))?.groups?.["word"];
+  const word = TYPES[comment.type].exec(lastLineOf(comment))?.groups?.word;
   if (word === undefined) return [];
   return word === "ignore"
     ? ["@ts-ignore"]
@@ -88,7 +88,7 @@ const startsIn = (text: HeldSource["text"]) =>
   text
     .split(/\r?\n/u)
     .flatMap((line, before) =>
-      START_OR_STOP.exec(line)?.groups?.["word"] === "start" ? [before + 1] : [],
+      START_OR_STOP.exec(line)?.groups?.word === "start" ? [before + 1] : [],
     );
 
 export const switchedOffIn: SwitchedOffIn = ({ file, text }) => {

@@ -53,7 +53,7 @@ const nakedOf = (
   const read = nakedTypeSchema.safeParse({
     file,
     ...label?.span,
-    word: WORD.exec(message)?.groups?.["word"],
+    word: WORD.exec(message)?.groups?.word,
   });
   return read.data ?? null;
 };

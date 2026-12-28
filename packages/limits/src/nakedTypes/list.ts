@@ -36,7 +36,7 @@ const twiceIn = (text: ListText): readonly ListKey[] => {
   for (const { 0: token, groups } of text.matchAll(TOKEN)) {
     if (token === "{") within.push(keysMet());
     if (token === "}") within.pop();
-    if (groups?.["key"] !== undefined) {
+    if (groups?.key !== undefined) {
       const key = keySchema.parse(JSON.parse(token.slice(0, token.lastIndexOf('"') + 1)));
       if (within.at(-1)?.(key) === true) twice.push(key);
     }
