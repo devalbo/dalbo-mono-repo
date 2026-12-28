@@ -75,10 +75,35 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                   | Commit                 | Verified by                                                                                                       | Came back |
+| -------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- | --------- |
+| 1 and 2, the source, brands then facts | `2aaa34f6`, `c1301ed4` | the builder: 73 unit tests of brands and 230 of facts, as they were, passed; its reviewer to come                 |           |
+| 3, the shared cases and the tests      | `adcb120f`             | the builder: facts 230, `store-sqlite` 185, `store-json` 334, `store-evolu` 111, all passed; its reviewer to come |           |
 
 ## What went differently from the plan, and why
+
+- **What's left, and why.** Nothing below is put off that could be put right without a design:
+
+  | What                               | How many | Where                                                                                                 | Why                                                                                                                                                                          |
+  | ---------------------------------- | -------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `no-throw`                         | 21       | `brands` 7; `facts` source 6, shared cases 8                                                          | Design 2. A brand or a sentence made wrong stops the program that makes it; a store's refusal is thrown to every command; and a stand-in for a store refuses as a store does |
+  | `custom-error-definition`          | 7        | `CommitFailed`, `StoreLocked`, `ValueUnknown`, `LabelRefused` and `NotBuilt`, two of them found twice | Design 2: names other packages import, and one is a word that's kept in reports                                                                                              |
+  | `max-params`                       | 6        | the locks' three functions, `ValueUnknown`, `writerRefusal`, `memoryStore`                            | exported, with callers in every store's package                                                                                                                              |
+  | schemas of plain leaves            | 6        | `brands` 5, `textUpTo`                                                                                | what brands are made of: a brand here would be made of itself                                                                                                                |
+  | `unknown`                          | 7        | `inferred.ts`, `factId.ts`, `schema.ts`, `oldRows.ts`, `commitFailed.ts`, `storeWriteError.ts` 2      | each is what's really given: what was thrown, another package's object, a row nobody has checked, and a type that asks whether a type is `unknown`                           |
+  | `inferred-readonly`                | 3        | `schema.ts` 2, `words.ts`                                                                             | a type made from another it's given, which the rule can't see through                                                                                                        |
+  | `hand-narrowing`                   | 2        | `factId.ts`, `fieldKinds.ts`                                                                          | the first is every id's bytes, run for every row written                                                                                                                     |
+  | `ts-suppression`                   | 3        | `brandTypes.test.ts`                                                                                  | they're what's tested, as the plan says                                                                                                                                      |
+  | `no-child-process`, `require-hook` | 2, 2     | the helpers that start another dalbo; the two files that run the shared cases                         | they start the real program; and running the cases is all the file does                                                                                                      |
+  | `max-lines`, `loose-shape`         | 1, 1     | `index.ts`; `idOf.ts`, which takes any row                                                            | the package's list of what it exports; and callers in every store's tests give it rows of theirs                                                                             |
+
+- **No plain type is left:** the 28 rows of the two packages are off the list, and no `forGood` was needed, for brands' own words either.
+- **The shared cases are in files by what they're of:** `shared-store/contract/`, `factStoreContract.ts` with its parts beside it; `kinds/`, `kindsContract.ts` the same; `rows/rawOfWork.ts` and `rawOfRuns.ts`, out of `kindRows.ts`; `locks/counter.ts`. In the source, `kinds/repoLists/`, out of `lists.ts`, and `stores/holding/inside.ts`. What the package gives others has the same names.
+- **What other packages needed for it:** `runSteps.ts` in `dalbo`, and four tests' helpers in `dalbo` and `store-json`, in their types alone.
+- **More is compared than was, and never less:** a shared case that looked at two lists by turns looks at both together, and `toEqual` is `toStrictEqual` where its line was changed.
+- **One rule came to none in the whole repo,** `no-conditional-tests`, so `lint` holds it as an error from here.
+- **Four gaps that no test held** were found by planting faults in both packages' source, and each has a case, which catches its fault: a sentence whose words are given in another order than its slots; a brand whose schema JSON Schema has no words for; what an agent is told when it gives the same label twice; and what an enum's value written into SQL can't hold.
+- **`same-tests.mjs` can't be used of the shared cases,** whose bodies are what changed, as in slices 057c and 057d. In its place: `pnpm tests:list` before and after, 11,996 tests, the same to the letter.
 
 ## Closeout
 
@@ -90,4 +115,5 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 - **2026-12-28 (UTC):** counted and drafted, from what no slice covers (`slices/smells-to-zero/not-covered-2026-12-28.md`).
 - **2026-12-28, 04:28 UTC:** approved and added by devalbo's yes, and handed to cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-28, from 16:53 UTC:** built by cl-rp1, with slice-057d's mending and slice-062a's review between.
+- **Next:** its reviewer, who isn't cl-rp1.

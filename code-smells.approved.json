@@ -232,7 +232,7 @@
       "package": "packages/facts",
       "part": "src",
       "smell": "subfolder-import",
-      "most": 28
+      "most": 26
     },
     {
       "package": "packages/facts",

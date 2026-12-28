@@ -106,3 +106,18 @@ describe("a sentence's slots, and a row", () => {
     expect(() => cells.say({ a: text.parse("x"), b: text.parse("-") })).toThrow("other data");
   });
 });
+
+describe("a sentence's words", () => {
+  it("a sentence whose words are given in another order than its slots", () => {
+    // Arrange
+    const line = sentence("{who} took {wait…}", { wait: ms, who: name });
+    const said = "poll took 12 ms";
+
+    // Act
+    const data = line.read(said);
+
+    // Assert
+    expect(data).toStrictEqual({ who: "poll", wait: 12 });
+    expect(line.say(data)).toBe(said);
+  });
+});
