@@ -25,5 +25,8 @@ export const versionLine: VersionLine = (running) => {
 };
 
 /** The line for the dalbo that's running. */
-export const versionOf = async ({ code, env }: Pick<Context, "code" | "env">) =>
+export const versionOf = async ({
+  code,
+  env,
+}: Pick<Context, "code" | "env">): Promise<ShownWords> =>
   versionLine(await code.running(env.dalboFolder));

@@ -11,7 +11,7 @@ export const SAID_NOTHING = (): void => undefined;
 
 /** What `factsOver` is given in a test, but for what the test says: hears no signal, says nothing, waits as dalbo does. */
 export const factsGiven = (but: Partial<FactsTimed> = {}): FactsTimed => ({
-  stopper: { once: () => null },
+  stopper: { once: SAID_NOTHING },
   said: SAID_NOTHING,
   lockWait: TEN_SECONDS,
   clock: realClock,
