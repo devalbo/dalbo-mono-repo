@@ -119,6 +119,13 @@ describe("a test's options", () => {
     expect(read(...text)).toEqual(found(text.map((_, at) => carrying("test", at + 1, []))));
   });
 
+  it("are read past a place in the list with nothing in it", () => {
+    // Act, Assert
+    expect(read(`it("a", { tags: [, "slice:012d"] }, () => {});`)).toEqual(
+      found([carrying("test", 1, ["slice:012d"])]),
+    );
+  });
+
   it("isn't read where it doesn't parse, and it says at which line", () => {
     // Act, Assert
     expect(read("const a = 1;", "const b = ;")).toEqual({ is: "does-not-parse", line: 2 });
