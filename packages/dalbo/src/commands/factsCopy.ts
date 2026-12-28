@@ -23,8 +23,7 @@ import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { pagesLeft } from "#src/pages/pagesLeft.ts";
 import { type JsonRoot, StoreUnreadable, type StillCurrent } from "dalbo-store-json";
-import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
-import { RelaySlow } from "dalbo-store-evolu";
+import { logUnreadable, refusedBy, slowOrConfig } from "./store/refusals.ts";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
 export const ANY_FACT = factOfSchema(FACTS);
@@ -284,7 +283,7 @@ export const copyFacts = async (
     return refusedBy(thrown, (error) => {
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreUnreadable) return logUnreadable(error, where.asMe);
-      return error instanceof RelaySlow ? relaySlowRefusal(error) : null;
+      return slowOrConfig(error);
     });
   }
 };

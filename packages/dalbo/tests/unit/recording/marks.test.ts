@@ -12,6 +12,7 @@ import {
   string,
 } from "@optique/core";
 import { describe, expect, it } from "vitest";
+import { PASSED } from "#src/cli/args.ts";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { SLICE_GROUP } from "../../../src/cli/sliceCli.ts";
 import { commandNameSchema } from "dalbo-facts";
@@ -31,7 +32,7 @@ import {
 import { recorded } from "../../../src/recording/recorded.ts";
 import { WHY } from "../../../src/recording/why.ts";
 
-const passes = () => Promise.resolve(0);
+const passes = () => Promise.resolve(PASSED);
 
 /** Options kept, or taking an argument, as the commands below declare them. */
 const TWICE = option("--twice-x", string());

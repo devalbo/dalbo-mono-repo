@@ -156,7 +156,8 @@ wanted next is in [the backlog](docs/requirements.md).
   to prevent it"). **`naked-types` holds it** (slice-038b): a `string` or `number` written as a type fails, but in the files
   `naked-types.approved.json` lists, whose counts only go down; it's devalbo's to approve, and a row never goes up without
   their word. **A listed file you edit at all comes down to none in that change, and its row comes off** (devalbo, 2026-12-24: "if a file with a
-  plain string or number in it is edited at all, it has to go down to zero naked types"), one that's moved too. No check holds that: you do it, and reviews
+  plain string or number in it is edited at all, it has to go down to zero naked types"), one that's moved too, **but where only its import lines change, or only
+  `pnpm codemod` changed it, in a commit of its own, no count rising** (devalbo, 2026-12-28: "yes"). No check holds that: you do it, and reviews
   call it, the reconciler above all (devalbo: "let's not enforce that rule other than clankers "doing the right thing" about how to
   handle those files, and calling it on reviews", then "the reconciler should really watch for it").
 - **A package's code smells only go down** (slice-023a; devalbo, 2026-12-22, of what it asks day to day: "Yes, as in bfg (Recommended)"):
@@ -345,7 +346,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 ```sh
 pnpm install
 pnpm check                        # every check but the stress cases and quick's own two, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a). The static checks first, all of them, then the tests if those passed; --stop-at-first-failure stops at one (slice-047b)
-pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d); --cached takes what already passed
+pnpm check:all --cached           # every check, each scenario on every store it could differ on, what has passed over the same files taken from the cache: before a land on main; without --cached, all of it afresh (slice-031d)
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
 pnpm stress                       # many real dalbos at once on throwaway stores, by themselves; pnpm stress:list names the cases
@@ -356,6 +357,7 @@ pnpm counts:trend <folder>        # each count over the commits kept; --between 
 pnpm counts:for-later             # what the lint finds and nobody has judged yet: a scenario's steps, and a message given to `expect`. Counted, and failing nothing; --of <rule> for each line (slice-023k)
 pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold as an error, its own plugins' too, by folder, for the dailies: counts, never a failure; `lint-counts` holds the design rules' (slices 023b, 023d, 023b1)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
+pnpm codemod <name> --under <dir> # one change made all across the code by a program: says what it would do, and does it with --write; packages/codemods/README.md (slice-064a)
 pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)
 pnpm dalbo help                   # every command

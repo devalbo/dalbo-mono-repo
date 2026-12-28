@@ -66,6 +66,22 @@ describe("who had it, one hold seen (slice-033d1)", () => {
   });
 });
 
+describe("who had it, looked at once (slice-033d)", () => {
+  it("is named with no time where it was looked at once and nothing was waited (cl-rp1/779#3)", () => {
+    // Arrange
+    const atOnce = durationMsSchema.parse(0);
+
+    // Act
+    const said = heldBy({
+      ...waitFor("sqlite", [seenFor(ONE, 0, "sqlite")]),
+      waitedMs: atOnce,
+    });
+
+    // Assert
+    expect(said).toBe("cl-rp1's `sliks tx`");
+  });
+});
+
 describe("who had it, several holds seen (slice-033d1)", () => {
   it("is one dalbo, and how many times, where one process had them all", () => {
     // Arrange

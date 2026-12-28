@@ -4,16 +4,17 @@ import { describe, expect, it } from "vitest";
 import { filesOf } from "../../../src/facts/export/zip.ts";
 import { setUpJson } from "../../helpers/jsonStoreHeld.ts";
 import { dalbo, relayForTests, setUpWorkspace } from "../../helpers/realDalbo.ts";
-import { JSONL_FS } from "dalbo-facts";
+import type { z } from "zod";
+import { agentSchema, JSONL_FS } from "dalbo-facts";
 import { wsAt } from "dalbo-facts/shared-test";
 
 /** Four spawns to write, three to export. */
 const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
-const as = (author: string) => ({ DALBO_AUTHOR: author });
+const as = (author: z.input<typeof agentSchema>) => ({ DALBO_AUTHOR: agentSchema.parse(author) });
 
 /** A zip's sliceAdded rows: each one's author, repo, slice and name, the header first. */
-const addedIn = (zip: Uint8Array | undefined): readonly (readonly string[])[] => {
+const addedIn = (zip: Uint8Array | undefined) => {
   const read = filesOf(new Uint8Array(zip ?? []));
   const added =
     read.is === "read" ? read.files.find(({ name }) => name === "sliceAdded.csv") : null;

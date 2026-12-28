@@ -27,7 +27,7 @@ export const AT_NONE = rulesNamed({
   boundaries: `
     no-pass-through-in-tests`,
   "closed-sets": `
-    no-enum-as-pattern no-string-default no-tag-by-reflection`,
+    no-bare-numeric-name no-enum-as-pattern no-string-default no-tag-by-reflection`,
   flow: `
     no-bare-return-beside-value`,
   "site-paths": `

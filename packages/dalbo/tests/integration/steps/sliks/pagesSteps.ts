@@ -1,10 +1,19 @@
 import { spawnSync } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { type DataTable, type DocString, Given, Then, When } from "quickpickle";
+import { type DataTable, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { commandSchema } from "#tests/helpers/featureWords.ts";
+import { filesUnder, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import {
+  oneOf,
+  reading,
+  saidSchema,
+  textSchema,
+  wordsOf,
+} from "#tests/integration/steps/reading.ts";
 
 /**
  * slice-012c's verification, the pages on disk (C4 to C6): the JSON store's root read as files, a page
@@ -14,37 +23,49 @@ import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
  */
 
 /** The pages under the root before a write, the logs left out: what `only these pages changed` compares. */
-const before = new WeakMap<Scenario, Readonly<Record<string, string>>>();
+const before = new WeakMap<Scenario, Pages>();
+type Pages = Awaited<ReturnType<typeof filesUnder>>;
 
-const pagesOf = async (world: Scenario): Promise<Readonly<Record<string, string>>> =>
-  Object.fromEntries(
-    Object.entries(await filesUnder(rootOf(world.folder))).filter(
-      ([path]) => !path.startsWith("store/"),
-    ),
-  );
+const pagesOf = async (world: Scenario): Promise<Pages> => {
+  const files = await filesUnder(rootOf(world.folder));
+  return Object.fromEntries(Object.entries(files).filter(([path]) => !path.startsWith("store/")));
+};
 
-const pagePath = (world: Scenario, page: string): string => join(rootOf(world.folder), page);
+/** A page a step names by its path under the root. */
+const pageSchema = wordsOf([filePathSchema]);
+
+const pagePath = (world: Scenario, page: FilePath): FilePath =>
+  filePathSchema.parse(join(rootOf(world.folder), page));
 
 Given(
   /^(\S+) is written by hand, holding:$/u,
-  async (world: Scenario, page: string, text: DocString) => {
+  reading(wordsOf([filePathSchema, textSchema]), async (world, page, text) => {
     await mkdir(dirname(pagePath(world, page)), { recursive: true });
-    await writeFile(pagePath(world, page), `${text.toString()}\n`);
-  },
+    await writeFile(pagePath(world, page), `${text}\n`);
+  }),
 );
 
-Given(/^(\S+) is deleted$/u, async (world: Scenario, page: string) => {
-  await rm(pagePath(world, page));
-});
+Given(
+  /^(\S+) is deleted$/u,
+  reading(pageSchema, async (world, page) => {
+    await rm(pagePath(world, page));
+  }),
+);
 
-Given(/^a line is added to (\S+)$/u, async (world: Scenario, page: string) => {
-  await writeFile(pagePath(world, page), "a line by hand\n", { flag: "a" });
-});
+Given(
+  /^a line is added to (\S+)$/u,
+  reading(pageSchema, async (world, page) => {
+    await writeFile(pagePath(world, page), "a line by hand\n", { flag: "a" });
+  }),
+);
 
-When(/^I run "(.*)", noting the pages$/u, async (world: Scenario, command: string) => {
-  before.set(world, await pagesOf(world));
-  await world.runAsAsked(command);
-});
+When(
+  /^I run "(.*)", noting the pages$/u,
+  reading(wordsOf([commandSchema]), async (world, command) => {
+    before.set(world, await pagesOf(world));
+    await world.runAsAsked(command);
+  }),
+);
 
 Then("only these pages changed:", async (world: Scenario, table: DataTable) => {
   const was = before.get(world) ?? {};
@@ -65,28 +86,41 @@ Then("no page changed", async (world: Scenario) => {
   expect(await pagesOf(world)).toEqual(before.get(world));
 });
 
-Then(/^(\S+) is as it was written by hand$/u, async (world: Scenario, page: string) => {
-  expect(await readFile(pagePath(world, page), "utf8")).not.toContain("Rendered by dalbo");
-});
+Then(
+  /^(\S+) is as it was written by hand$/u,
+  reading(pageSchema, async (world, page) => {
+    const text = await readFile(pagePath(world, page), "utf8");
+    expect(text).not.toContain("Rendered by dalbo");
+  }),
+);
 
-Then(/^(\S+) is dalbo's page$/u, async (world: Scenario, page: string) => {
-  const text = await readFile(pagePath(world, page), "utf8");
-  expect(text).toContain("Rendered by dalbo");
-  expect(text).toContain("never edited by hand");
-});
+Then(
+  /^(\S+) is dalbo's page$/u,
+  reading(pageSchema, async (world, page) => {
+    const text = await readFile(pagePath(world, page), "utf8");
+    expect(text).toContain("Rendered by dalbo");
+    expect(text).toContain("never edited by hand");
+  }),
+);
 
-Then(/^(\S+) is there no more$/u, async (world: Scenario, page: string) => {
-  await expect(readFile(pagePath(world, page), "utf8")).rejects.toThrow(/ENOENT/u);
-});
+Then(
+  /^(\S+) is there no more$/u,
+  reading(pageSchema, async (world, page) => {
+    await expect(readFile(pagePath(world, page), "utf8")).rejects.toThrow(/ENOENT/u);
+  }),
+);
 
-Then(/^(\S+) has a line with (.+)$/u, async (world: Scenario, page: string, words: string) => {
-  const lines = (await readFile(pagePath(world, page), "utf8")).split("\n");
-  const wanted = words.split(" and ").map((each) => each.replaceAll('"', ""));
-  expect(
-    lines.some((line) => wanted.every((each) => line.includes(each))),
-    wanted.join(", "),
-  ).toBe(true);
-});
+Then(
+  /^(\S+) has a line with (.+)$/u,
+  reading(wordsOf([filePathSchema, saidSchema]), async (world, page, words) => {
+    const text = await readFile(pagePath(world, page), "utf8");
+    const wanted = words.split(" and ").map((each) => each.replaceAll('"', ""));
+    expect(
+      text.split("\n").some((line) => wanted.every((each) => line.includes(each))),
+      wanted.join(", "),
+    ).toBe(true);
+  }),
+);
 
 Then("every page passes the formatter", (world: Scenario) => {
   // The repo's formatter, from the package, over the root's Markdown alone: the logs aren't its.
@@ -98,9 +132,9 @@ Then("every page passes the formatter", (world: Scenario) => {
 
 Then(
   /^it names (\S+) as (missing|stale|written)$/u,
-  (world: Scenario, page: string, as: string) => {
+  reading(wordsOf([filePathSchema, oneOf(["missing", "stale", "written"])]), (world, page, as) => {
     expect(`${world.ran.stdout}${world.ran.stderr}`).toContain(`  ${page}: ${as}`);
-  },
+  }),
 );
 
 // `it refuses, <CODE>` is `sliks/sliksSteps.ts`'s, with `naming` or without (G1).

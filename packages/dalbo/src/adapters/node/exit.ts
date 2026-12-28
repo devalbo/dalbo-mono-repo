@@ -1,7 +1,9 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { type ExitCode, exitCodeSchema } from "dalbo-facts";
 import { inspect } from "node:util";
 
 /** The exit of a run that threw: 2, dalbo couldn't do what was asked. */
-const CRASHED = 2;
+const CRASHED = exitCodeSchema.parse(2);
 
 /**
  * `run`'s exit code, and 2 when it throws, what it threw printed whole, its stack and causes too, as
@@ -9,13 +11,13 @@ const CRASHED = 2;
  * `poll --exit-code`'s "something to do", so a crash was taken for news.
  */
 export const exitOf = async (
-  run: () => Promise<number>,
-  printError: (text: string) => void,
-): Promise<number> => {
+  run: () => Promise<ExitCode>,
+  printError: (words: ShownWords) => void,
+): Promise<ExitCode> => {
   try {
     return await run();
   } catch (error) {
-    printError(inspect(error));
+    printError(shownWords(inspect(error)));
     return CRASHED;
   }
 };
