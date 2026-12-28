@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import {
   fillPlan,
   type PlanText,
@@ -23,16 +24,20 @@ const TEMPLATE = planTextSchema.parse(
   readFileSync(join(import.meta.dirname, "../../../../../docs/dalbo/plans/TEMPLATE.md"), "utf8"),
 );
 
+type Text = z.input<typeof planTextSchema>;
+/** What's found in the template, and what's put in its place. */
+type Change = readonly [from: Text | RegExp, to: Text];
+
 /** The template with each of `changes` made in turn, as a plan written from it. */
-const written = (...changes: readonly (readonly [string | RegExp, string])[]): PlanText =>
+const written = (...changes: readonly Change[]): PlanText =>
   planTextSchema.parse(
-    changes.reduce<string>((text, [from, to]) => text.replace(from, to), TEMPLATE),
+    changes.reduce<Text>((text, [from, to]) => text.replace(from, to), TEMPLATE),
   );
 
-const TITLED = ["<title>", "a plan read against the template"] as const;
+const TITLED: Change = ["<title>", "a plan read against the template"];
 
 /** The failure's message, for a plan the reader refuses. */
-const refusal = (plan: PlanText): string => {
+const refusal = (plan: PlanText) => {
   const read = readPlan(TEMPLATE, plan);
   if (read.success) {
     throw new Error("the plan was read, and a refusal was expected");
@@ -49,7 +54,7 @@ const HEADINGS =
 const SLICE_ID = "\nleave it slice-NNN, for slice start to fill in, or give the slice's id";
 
 /** The refusal for a plan whose `## Interview` heading says `found` instead. */
-const interviewAs = (found: string): ShownWords =>
+const interviewAs = (found: Text) =>
   shownWords(
     `the plan isn't the template: its headings aren't the template's: "## Interview" is expected where it has "## ${found}"${HEADINGS}`,
   );
@@ -222,7 +227,7 @@ describe("a heading's note", () => {
   });
 });
 
-const title = (raw: string) => planTitleSchema.parse(raw);
+const title = (raw: z.input<typeof planTitleSchema>) => planTitleSchema.parse(raw);
 
 describe("a plan filled in by slice start", () => {
   const SLICE = sliceIdSchema.parse("slice-003");

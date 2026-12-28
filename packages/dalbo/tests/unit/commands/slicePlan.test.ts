@@ -1,5 +1,6 @@
 import { dataOf } from "#tests/helpers/plainError.ts";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { fileTextSchema } from "dalbo-facts";
 import { planTitleSchema } from "../../../src/commands/planFile.ts";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
@@ -10,7 +11,7 @@ import { refused, start, starting, TEMPLATE } from "../../helpers/sliceStarting.
 
 /** `slice start --title`: the plan drafted from the template (slice-002a1's plan, Design 7). */
 
-const title = (raw: string) => planTitleSchema.parse(raw);
+const title = (raw: z.input<typeof planTitleSchema>) => planTitleSchema.parse(raw);
 
 describe("slice start --title", () => {
   it("drafts the plan from the template with the title, no how-to, the day's date, and names the template as its source", async () => {

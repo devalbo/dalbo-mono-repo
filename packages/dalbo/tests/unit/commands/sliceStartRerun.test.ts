@@ -23,9 +23,9 @@ const FIRST_LINE = `slice-001 started already, at 2026-12-05T23:00:01.000Z, with
 const ADVICE = "a slice starts once: pnpm dalbo slices says how its branch stands";
 
 /** slice-001 added and started on `fake`, the start's result. */
-const startedOn = async (fake: ReturnType<typeof starting>, fields = {}) => {
+const startedOn = async (fake: ReturnType<typeof starting>) => {
   await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-  return startSlice(fake.ctx, IN_REPO, WRITE, start(fields));
+  return startSlice(fake.ctx, IN_REPO, WRITE, start());
 };
 
 /** Each fact written, by type, and whether the store took it new. */
@@ -43,12 +43,14 @@ const plannedGone = (fake: ReturnType<typeof starting>): void => {
   }
 };
 
+type Setup = NonNullable<Parameters<typeof starting>[0]>;
+
 describe("slice start refused, nothing written, then run again (V12, item 56)", () => {
-  it.each([
+  it.each<readonly [Setup["store"], Setup]>([
     ["sqlite", { store: "sqlite" }],
     ["evolu", { store: "evolu", failing: "evolu" }],
     ["parity", { failing: "evolu" }],
-  ] as const)("in %s: refused, then the same start finishes", async (_kind, setup) => {
+  ])("in %s: refused, then the same start finishes", async (_kind, setup) => {
     // The start's second fact refused, once: the add, one fact, is taken.
     const fake = starting({ ...setup, failAtFact: 2, failTimes: 1 });
     expect(await startedOn(fake)).toMatchObject({ error: { code: "STORE_WRITE_FAILED" } });
@@ -108,22 +110,20 @@ describe("slice start run again: each field the held start's, or SLICE_STARTED (
   it.each([
     [
       "branch",
-      {},
       { short: shortNameSchema.parse("other") },
       "branch is slice-001-other, not slice-001-plan-the-start",
     ],
-    ["plan's hash", {}, { planFrom: path("/repo/plans/changed.md") }, "plan's hash is "],
+    ["plan's hash", { planFrom: path("/repo/plans/changed.md") }, "plan's hash is "],
     [
       "plan's source",
-      {},
       { planFrom: path("/repo/plans/copy.md") },
       "plan's source is plans/copy.md, not plans/new.md",
     ],
-  ] as const)("refuses a start whose %s differs", async (_field, first, again, said) => {
+  ])("refuses a start whose %s differs", async (_field, again, said) => {
     const fake = starting({
       more: { "/repo/plans/changed.md": `${PLAN}more\n`, "/repo/plans/copy.md": PLAN },
     });
-    await startedOn(fake, first);
+    await startedOn(fake);
     fake.files.delete(PLAN_FILE);
     const result = await refused(fake, again);
     expect(result?.code).toBe("SLICE_STARTED");
@@ -189,11 +189,8 @@ describe("slice start run again: its own plan file and branch, there already (B6
     const first = starting({ readOnly: ["/repo/docs/dalbo/plans"] });
     await startedOn(first);
     const fake = starting({ branches: { main: MAIN_HEAD, [BRANCH]: MAIN_HEAD } });
-    for (const kind of ["sqlite", "evolu"] as const) {
-      for (const [key, row] of first.rows[kind]) {
-        fake.rows[kind].set(key, row);
-      }
-    }
+    for (const [key, row] of first.rows.sqlite) fake.rows.sqlite.set(key, row);
+    for (const [key, row] of first.rows.evolu) fake.rows.evolu.set(key, row);
     expect((await startSlice(fake.ctx, IN_REPO, WRITE, start())).success).toBe(true);
     expect(fake.startsAsked).toMatchObject([{ branch: BRANCH, made: true }]);
   });

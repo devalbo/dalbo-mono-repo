@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { newestFirst, ofRepo } from "../../../src/commands/factRows.ts";
 import { factIdSchema, timestampSchema, repoIdSchema } from "dalbo-facts";
 
-const row = (at: string, id: string) => ({
+const row = (at: z.input<typeof timestampSchema>, id: "a" | "b" | "z") => ({
   atTime: timestampSchema.parse(at),
   id: factIdSchema.parse(id.padEnd(22, "x")),
 });

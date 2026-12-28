@@ -133,38 +133,38 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 132
+      "most": 112
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "deep-import",
-      "most": 943
+      "most": 931
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 663,
+      "most": 650,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "hand-narrowing",
-      "most": 24
+      "most": 23
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 84
+      "most": 83
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 21
+      "most": 20
     },
     {
       "package": "packages/dalbo",
@@ -194,7 +194,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1028,
+      "most": 1016,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {

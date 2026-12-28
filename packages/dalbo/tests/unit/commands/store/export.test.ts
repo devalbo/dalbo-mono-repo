@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { assignSlice, defineSlice } from "../../../../src/commands/sliceAdd.ts";
-import { FACT_TYPES } from "dalbo-facts";
+import { type DalboFacts, FACT_TYPES, type FactType, type fileTextSchema } from "dalbo-facts";
 import { columnsOf, exportFacts } from "../../../../src/commands/store/export.ts";
 import { sha256Of } from "../../../../src/facts/export/manifest.ts";
 import { filesOf } from "../../../../src/facts/export/zip.ts";
@@ -18,18 +19,22 @@ import {
 } from "../../../helpers/sliceCommands.ts";
 
 const ZIP = "/repo/packages/p/facts.zip";
-const text = (words: string | undefined) => new TextEncoder().encode(words);
+const text = (words: z.input<typeof fileTextSchema> | undefined) => new TextEncoder().encode(words);
 
-/** The zip written, each file's name to its text. */
-const written = (fake: ReturnType<typeof workspace>, at = ZIP): Record<string, string> => {
-  const zip = fake.bytes.get(at);
-  const read = zip === undefined ? null : filesOf(zip);
-  return read?.is === "read"
-    ? Object.fromEntries(
-        read.files.map(({ name, bytes }) => [name, new TextDecoder().decode(bytes)]),
-      )
-    : {};
+/** The zip written, each file's name to its text; the test fails where there's none, or it can't be read. */
+const written = (fake: ReturnType<typeof workspace>) => {
+  const read = filesOf(fake.bytes.get(ZIP) ?? text(""));
+  if (read.is !== "read") throw new Error(`no zip to read at ${ZIP}`);
+  return Object.fromEntries(
+    read.files.map(({ name, bytes }) => [name, new TextDecoder().decode(bytes)]),
+  );
 };
+
+/** A file of the zip's, a line at a time, the one its heads are on first. */
+const linesOf = (
+  fake: ReturnType<typeof workspace>,
+  name: "sliceAdded.csv" | "sliceStateSet.csv",
+) => String(written(fake)[name]).split("\r\n");
 
 describe("facts export", () => {
   it("writes a CSV a kind, all 36, its columns id and author first, then its fields", async () => {
@@ -46,7 +51,7 @@ describe("facts export", () => {
       "id,author,repoId,atTime,sliceId,sliceName,parentSliceId\r\n",
     );
     expect(Object.keys(written(fake)).at(-1)).toBe("manifest.json");
-    expect(JSON.parse(manifest ?? "")).toEqual({
+    expect(JSON.parse(String(manifest))).toStrictEqual({
       format: 1,
       repo: { id: "0123456789ab", name: "dalbo-mono-repo" },
       version: fake.ctx.facts.known.at(-1),
@@ -60,6 +65,10 @@ describe("facts export", () => {
     });
   });
 });
+
+/** How many rows of a kind two slices added and one owner set make. */
+const countOf = (type: FactType<DalboFacts>) =>
+  type === "sliceAdded" ? 2 : Number(type === "sliceOwnerSet");
 
 describe("facts export's rows", () => {
   it("writes every row, in time order then by id, each with its author", async () => {
@@ -76,13 +85,10 @@ describe("facts export's rows", () => {
       success: true,
       data: {
         to: ZIP,
-        rows: FACT_TYPES.map((type) => ({
-          type,
-          count: type === "sliceAdded" ? 2 : Number(type === "sliceOwnerSet"),
-        })),
+        rows: FACT_TYPES.map((type) => ({ type, count: countOf(type) })),
       },
     });
-    const slices = (written(fake)["sliceAdded.csv"] ?? "").split("\r\n");
+    const slices = linesOf(fake, "sliceAdded.csv");
     expect(slices.slice(1, 3).map((line) => line.split(",").slice(1, 5))).toEqual([
       ["devalbo", "0123456789ab", "2026-12-05T23:00:00.000Z", "slice-001"],
       ["devalbo", "0123456789ab", "2026-12-05T23:00:01.000Z", "slice-002"],
@@ -91,32 +97,38 @@ describe("facts export's rows", () => {
 });
 
 /** A fact's id as the clanker's. */
-const idOfIt = (fact: object) => idOf(fact, CLANKER);
+const idOfIt = (fact: Parameters<typeof idOf>[0]) => idOf(fact, CLANKER);
+
+/** Three changes of state at one time, listed out of their ids' order, the middle first, so both ways are met. */
+const sameTime = () => {
+  const byId = ["a", "b", "c"]
+    .map((note) => stateSetFact({ note, atTime: "2026-12-06T00:00:00.000Z" }))
+    .toSorted((a, b) => (idOfIt(a) < idOfIt(b) ? -1 : 1));
+  return [...byId.slice(1, 2), ...byId.slice(0, 1), ...byId.slice(2)];
+};
 
 describe("facts export's order", () => {
   it("orders by time, not by the order a store lists, and by id within a millisecond", async () => {
     const fake = workspace();
     const later = sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:01.000Z" });
-    const sameA = stateSetFact({ note: "a", atTime: "2026-12-06T00:00:00.000Z" });
-    const sameB = stateSetFact({ note: "b", atTime: "2026-12-06T00:00:00.000Z" });
-    const sameC = stateSetFact({ note: "c", atTime: "2026-12-06T00:00:00.000Z" });
-    // The three of one time listed out of their ids' order, the middle first, so both ways are met.
-    const byId = [sameA, sameB, sameC].toSorted((a, b) => (idOfIt(a) < idOfIt(b) ? -1 : 1));
-    const listed = [...byId.slice(1, 2), ...byId.slice(0, 1), ...byId.slice(2)];
-    for (const fact of [later, sliceAddedFact(), ...listed]) {
+    for (const fact of [later, sliceAddedFact(), ...sameTime()]) {
       seedBoth(fake.rows, fact, CLANKER);
     }
     await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));
-    const lines = written(fake);
-    expect((lines["sliceAdded.csv"] ?? "").split("\r\n").map((line) => line.split(",")[4])).toEqual(
-      ["sliceId", "slice-001", "slice-002", undefined],
-    );
-    const updates = (lines["sliceStateSet.csv"] ?? "").split("\r\n").slice(1, 4);
-    const ids = updates.map((line) => line.split(",")[0] ?? "");
+    expect(linesOf(fake, "sliceAdded.csv").map((line) => line.split(",")[4])).toStrictEqual([
+      "sliceId",
+      "slice-001",
+      "slice-002",
+      undefined,
+    ]);
+    const updates = linesOf(fake, "sliceStateSet.csv").slice(1, 4);
+    const ids = updates.map((line) => String(line.split(",")[0]));
     // By the characters' codes, as `toSorted` with no compare orders them: "_" after the letters.
     expect(ids).toEqual(ids.toSorted());
   });
 });
+
+const STORES: readonly ("sqlite" | "evolu" | "parity")[] = ["sqlite", "evolu", "parity"];
 
 describe("facts export, refused or alike", () => {
   it("is refused, EXPORT_EXISTS, over a file there, writing nothing", async () => {
@@ -132,7 +144,7 @@ describe("facts export, refused or alike", () => {
 
   it("gives the same bytes from SQLite, Evolu and the pair, for the same facts", async () => {
     const zips = [];
-    for (const store of ["sqlite", "evolu", "parity"] as const) {
+    for (const store of STORES) {
       const fake = workspace({ store });
       for (const fact of [sliceAddedFact(), stateSetFact()]) {
         seedBoth(fake.rows, fact, CLANKER);

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
+import type { fileTextSchema } from "dalbo-facts";
 import { zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
 import { differingOf, sameBytes, zipFilesOf } from "../../../../src/commands/store/rebuildZips.ts";
 
 /** The rebuild's zips compared (slice-003a2a, implementation 5): rows each holds, bytes the same. */
 
-const file = (name: string, text: string) => ({
+const file = (name: "slice.csv" | "manifest.json", text: z.input<typeof fileTextSchema>) => ({
   name: zipNameSchema.parse(name),
   bytes: new TextEncoder().encode(text),
 });

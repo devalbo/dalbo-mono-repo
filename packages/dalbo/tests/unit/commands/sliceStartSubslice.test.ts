@@ -87,7 +87,7 @@ describe("slice start: a subslice whose parent was started by hand", () => {
 });
 
 /** A start of slice-001a, its parent in `state`: what it warns, said plainly; or null. */
-const warned = async (state: string) => {
+const warned = async (state: "building" | "dropped" | "landed-on-main") => {
   const fake = starting({
     branches: { main: MAIN_HEAD, "slice-001-plan-the-start": commitSchema.parse("b".repeat(40)) },
   });
@@ -101,12 +101,8 @@ const warned = async (state: string) => {
     seedBoth(fake.rows, fact, DEVALBO);
   }
   const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({ slice: id("slice-001a") }));
-  if (!result.success) {
-    throw new Error("the start was refused");
-  }
-  return result.data.warning === null
-    ? null
-    : formatMessage(result.data.warning, { quotes: false });
+  const { warning } = dataOf(result);
+  return warning === null ? null : formatMessage(warning, { quotes: false });
 };
 
 describe("slice start: a subslice whose parent has ended (Design 10)", () => {

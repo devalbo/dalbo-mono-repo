@@ -21,8 +21,8 @@ import { workspace } from "../../../helpers/sliceCommands.ts";
 /** A block's run as one written by hand might be: its lines, its kind and its repo as given. */
 const run = (
   targets: z.input<typeof targetsFreeTextSchema> | null,
-  kind: "command-block" | "check" = "command-block",
-  repo = "0123456789ab",
+  kind: "command-block" | "check",
+  repo: "0123456789ab" | "ba9876543210",
 ): FactOf<DalboFacts, "runStarted"> => ({
   type: "runStarted",
   repoId: repoIdSchema.parse(repo),
@@ -69,10 +69,10 @@ describe("a block that hasn't run, by dalbo usage --block", () => {
     const fake = workspace();
     const devalbo = agentSchema.parse("devalbo");
     for (const fact of [
-      run(null),
-      run('blk-9 -- "open'),
-      run("BLK -- x"),
-      run("blk-9 -- x", "check"),
+      run(null, "command-block", "0123456789ab"),
+      run('blk-9 -- "open', "command-block", "0123456789ab"),
+      run("BLK -- x", "command-block", "0123456789ab"),
+      run("blk-9 -- x", "check", "0123456789ab"),
       run("blk-9 -- x", "command-block", "ba9876543210"),
     ]) {
       seedBoth(fake.rows, fact, devalbo);

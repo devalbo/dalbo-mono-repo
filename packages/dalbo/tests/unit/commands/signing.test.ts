@@ -1,8 +1,7 @@
-import { errorOf } from "#tests/helpers/plainError.ts";
 import { shownWords } from "dalbo-brands";
 import { agentSchema } from "dalbo-facts";
 import { idOf, REPO_ID, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { failed, succeeded } from "#src/commands/result.ts";
 import {
   type CheckedWrite,
@@ -11,13 +10,16 @@ import {
 } from "#src/commands/signed/checkedWrites.ts";
 import { type Signer, writeSigned } from "#src/commands/signed/signedCommand.ts";
 import type { Signing } from "#src/commands/signing.ts";
-import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { plainError } from "#tests/helpers/plainError.ts";
+import { type FakeOptions, fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { errorOf, plainError } from "#tests/helpers/plainError.ts";
 
 /** Facts signed and written together, whichever way a command writes them (slice-003a1, Design 3; slice-033c, Design 5). */
 
 const ME = agentSchema.parse("clanker-d-albo-1");
-const RUN = { from: path("/repo/packages/p"), args: { author: ME, relay: null } } as const;
+const RUN: Parameters<typeof writeSigned>[1] = {
+  from: path("/repo/packages/p"),
+  args: { author: ME, relay: null },
+};
 
 /** Nothing read and nothing refused: `make` alone. */
 type Making = CheckedWrite<never, null, null, Signer["root"]>;
@@ -74,7 +76,10 @@ describe("a command's fact", () => {
 });
 
 /** A slice and its update, to be written together. */
-const TWO = [sliceAddedFact(), stateSetFact()] as const;
+const TWO: readonly [ReturnType<typeof sliceAddedFact>, ReturnType<typeof stateSetFact>] = [
+  sliceAddedFact(),
+  stateSetFact(),
+];
 
 describe("facts written together, one write a command (slice-003a1, V7)", () => {
   it("are given back in order, each new or already there by the ids the write added", async () => {
@@ -118,25 +123,25 @@ describe("facts written together, one write a command (slice-003a1, V7)", () => 
   });
 });
 
+/** The store a command is set to, and the one that refuses. */
+type Refusing = readonly [FakeOptions["store"], NonNullable<FakeOptions["failing"]>];
+
 describe("facts written together, a store refusing one", () => {
-  it.each([
+  it.each<Refusing>([
     ["sqlite", "sqlite"],
     ["evolu", "evolu"],
     ["parity", "sqlite"],
-  ] as const)(
-    "are none of them kept when the %s store refuses the second",
-    async (store, failing) => {
-      // Arrange
-      const fake = fakeContext({ files: workspaceFiles(), store, failing, failAtFact: 2 });
+  ])("are none of them kept when the %s store refuses the second", async (store, failing) => {
+    // Arrange
+    const fake = fakeContext({ files: workspaceFiles(), store, failing, failAtFact: 2 });
 
-      // Act
-      const result = await writeSigned(fake.ctx, RUN, TWO);
+    // Act
+    const result = await writeSigned(fake.ctx, RUN, TWO);
 
-      // Assert
-      expect(result).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
-      expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
-    },
-  );
+    // Assert
+    expect(result).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
+    expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
+  });
 });
 
 /** The same two, by a command that might have had nothing to write. */
@@ -210,17 +215,20 @@ describe("a write failing with no other store to hold it (V21)", () => {
   });
 });
 
+/** How a command with nothing to say settles what it writes, by the rows it's shown. */
+type Settle = Parameters<typeof settleAndWrite<never, null>>[2]["settle"];
+
 describe("a command that may have nothing to write", () => {
   it("writes none where another's write left it nothing, by the rows there are under the lock", async () => {
     // Arrange
     const fake = fakeContext({ files: workspaceFiles() });
-    const looks = [{ factsAt: () => TWO, extra: null }];
+    const settle = vi
+      .fn<Settle>()
+      .mockReturnValue(succeeded({ factsAt: null, extra: null }))
+      .mockReturnValueOnce(succeeded({ factsAt: () => TWO, extra: null }));
 
     // Act
-    const result = await settleAndWrite(fake.ctx, RUN, {
-      kinds: [],
-      settle: () => succeeded(looks.pop() ?? { factsAt: null, extra: null }),
-    });
+    const result = await settleAndWrite(fake.ctx, RUN, { kinds: [], settle });
 
     // Assert
     expect(result).toStrictEqual(succeeded({ signed: null, extra: null }));
@@ -230,14 +238,14 @@ describe("a command that may have nothing to write", () => {
   it("is refused by those rows too", async () => {
     // Arrange
     const fake = fakeContext({ files: workspaceFiles() });
-    const looks = [succeeded({ factsAt: () => TWO, extra: null })];
     const refusal = failed<never>("SLICE_NOT_FOUND", shownWords("no slice-009"));
+    const settle = vi
+      .fn<Settle>()
+      .mockReturnValue(refusal)
+      .mockReturnValueOnce(succeeded({ factsAt: () => TWO, extra: null }));
 
     // Act
-    const result = await settleAndWrite(fake.ctx, RUN, {
-      kinds: [],
-      settle: () => looks.pop() ?? refusal,
-    });
+    const result = await settleAndWrite(fake.ctx, RUN, { kinds: [], settle });
 
     // Assert
     expect(result).toStrictEqual(refusal);

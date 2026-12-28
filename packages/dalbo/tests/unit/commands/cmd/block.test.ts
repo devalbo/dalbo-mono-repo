@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { blockNameSchema, blockOf } from "../../../../src/commands/cmd/block.ts";
 import { commandLineSchema } from "../../../../src/recording/typed.ts";
 import { plainResult } from "../../../helpers/plainError.ts";
@@ -6,7 +7,8 @@ import { plainResult } from "../../../helpers/plainError.ts";
 /** A block read and checked whole (slice-013a, Designs 12, 19 and 20). */
 
 const NAME = blockNameSchema.parse("blk-1");
-const read = (...lines: readonly string[]) =>
+type Typed = z.input<typeof commandLineSchema>;
+const read = (...lines: readonly Typed[]) =>
   plainResult(
     blockOf(
       NAME,
@@ -15,7 +17,7 @@ const read = (...lines: readonly string[]) =>
   );
 
 /** Why the block is refused, said plainly; null when it isn't. */
-const refusal = (...lines: readonly string[]) => {
+const refusal = (...lines: readonly Typed[]) => {
   const block = read(...lines);
   return block.success ? null : block.error.message;
 };

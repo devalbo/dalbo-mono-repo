@@ -15,17 +15,18 @@ import { configOf, VERSION_1 } from "../../../../helpers/storeConfigs.ts";
 
 const FOURTH = VERSION_1.at(3);
 const NEWEST = VERSION_1.at(-1);
-const migrated = async (seen: StoreSeen, more: FakeOptions = {}, ...args: readonly string[]) => {
+const migrated = async (
+  seen: StoreSeen,
+  more: FakeOptions,
+  ...args: readonly ("--reviewed" | "0123456789ab")[]
+) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
   const done = await cli(fake, "facts", "migrate", ...args);
   return { fake, code: done.code, words: done.printed.join("\n") };
 };
 
 /** The trio's config, or the JSON store's alone (no SQLite or Evolu), its claim at `version`. */
-const trioAt = (
-  version: Migration | undefined,
-  kind: "trio" | typeof JSONL_FS = "trio",
-): StoreSeen => {
+const trioAt = (version: Migration | undefined, kind: "trio" | typeof JSONL_FS): StoreSeen => {
   const trio = configOf(kind, FAKE_REPO);
   const stores = trio.stores.map((entry) =>
     entry.type === JSONL_FS ? { ...entry, version } : entry,
@@ -37,15 +38,18 @@ const trioAt = (
     [JSONL_FS]: "there",
   };
 };
-const TRIO = trioAt(NEWEST);
-const OLDER = trioAt(FOURTH);
+const TRIO = trioAt(NEWEST, "trio");
+const OLDER = trioAt(FOURTH, "trio");
 const JSON_ALONE = { store: JSONL_FS };
 
 const ADDED = VERSION_1.slice(4).map(({ name }) => name);
 const CURRENT = `dalbo: jsonl-fs: current, added ${ADDED.join(", ")}: every row read, no backup, its history being git's`;
 const REWROTE = "rewrote the JSON store's old rows, by cl-vk7 for 20261220162356_facts";
-const idOf = (letter: string) => factIdSchema.parse(letter.repeat(22));
-const [OLD_A, NEW_A, OLD_B, NEW_B] = [idOf("A"), idOf("B"), idOf("C"), idOf("D")] as const;
+const idOf = (letter: "A" | "B" | "C" | "D") => factIdSchema.parse(letter.repeat(22));
+const OLD_A = idOf("A");
+const NEW_A = idOf("B");
+const OLD_B = idOf("C");
+const NEW_B = idOf("D");
 
 describe("facts migrate brings the JSON store up, every row read (slice-012c, Design 7, A)", () => {
   it("says the JSON store, named alone, is current, and changes nothing", async () => {
@@ -114,8 +118,11 @@ describe("facts migrate refuses the JSON store, its claim not moved (slice-012c,
   });
 
   it("refuses an unreleased dalbo, DALBO_UNRELEASED, reading nothing", async () => {
-    const code = { landed: { is: "not-landed", why: "commit" } } as const;
-    const done = await migrated(OLDER, { ...JSON_ALONE, rewriteJsonFails: "read", code });
+    const done = await migrated(OLDER, {
+      ...JSON_ALONE,
+      rewriteJsonFails: "read",
+      code: { landed: { is: "not-landed", why: "commit" } },
+    });
     expect(done.words).toMatch(/^dalbo: DALBO_UNRELEASED: /u);
   });
 
@@ -123,7 +130,7 @@ describe("facts migrate refuses the JSON store, its claim not moved (slice-012c,
     expect((await migrated({ ...TRIO, [JSONL_FS]: "absent" }, JSON_ALONE)).words).toMatch(
       /^dalbo: STORE_MISSING: store isn't in .*, and dalbo-store.json says it was made/u,
     );
-    expect((await migrated(TRIO)).words).toMatch(
+    expect((await migrated(TRIO, {})).words).toMatch(
       /run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate$/u,
     );
   });

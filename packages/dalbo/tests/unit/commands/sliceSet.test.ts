@@ -22,11 +22,17 @@ const SLICE = id("slice-001");
 
 const PART = id("slice-001a");
 
-/** A workspace with slice-001 and its subslice slice-001a added, `slice` in `state` if one's given. */
-const withSlice = async (state: SliceState | null = null, slice = SLICE) => {
+/** A workspace with slice-001 and its subslice slice-001a added. */
+const withSlices = async () => {
   const fake = workspace();
   await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
   await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: SLICE }));
+  return fake;
+};
+
+/** The same, with `slice` in `state`; null for none yet. */
+const sliceIn = async (slice: ReturnType<typeof id>, state: SliceState | null) => {
+  const fake = await withSlices();
   if (state !== null) {
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice, state }));
   }
@@ -36,7 +42,7 @@ const withSlice = async (state: SliceState | null = null, slice = SLICE) => {
 describe("slice set", () => {
   it("sets a first state, whichever a subslice can hold", async () => {
     for (const state of SLICE_STATES) {
-      const fake = await withSlice();
+      const fake = await withSlices();
       expect(
         await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: PART, state })),
       ).toMatchObject({ success: true });
@@ -45,11 +51,11 @@ describe("slice set", () => {
 
   it("makes each move the state machine holds, and refuses every other", async () => {
     for (const from of SLICE_STATES) {
-      const moves: readonly SliceState[] = SLICE_MOVES[from];
+      const allowed = new Set<SliceState>([from, ...SLICE_MOVES[from]]);
       for (const to of SLICE_STATES) {
-        const fake = await withSlice(from, PART);
+        const fake = await sliceIn(PART, from);
         const result = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: PART, state: to }));
-        expect(result.success).toBe(moves.includes(to) || to === from);
+        expect(result.success).toBe(allowed.has(to));
       }
     }
   });
@@ -62,10 +68,10 @@ describe("slice set", () => {
         message: "slice-001 has no parent to land on\na slice at the top lands on main",
       },
     };
-    const fresh = await withSlice();
+    const fresh = await withSlices();
     const top = set({ slice: SLICE, state: "landed-on-parent" });
     expect(plainResult(await updateSlice(fresh.ctx, IN_REPO, WRITE, top))).toEqual(refused);
-    const building = await withSlice("building");
+    const building = await sliceIn(SLICE, "building");
     expect(plainResult(await updateSlice(building.ctx, IN_REPO, WRITE, top))).toEqual(refused);
     expect(holdsState("landed-on-main", false)).toBe(true);
   });
@@ -73,7 +79,7 @@ describe("slice set", () => {
 
 describe("slice set: refusals and the rest", () => {
   it("says which move it refused", async () => {
-    const fake = await withSlice("landed-on-main");
+    const fake = await sliceIn(SLICE, "landed-on-main");
     expect(
       plainResult(
         await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "planned" })),
@@ -89,7 +95,7 @@ describe("slice set: refusals and the rest", () => {
   });
 
   it("passes the state a slice is in already, writing nothing; or only what else is given (Design 18)", async () => {
-    const fake = await withSlice("building");
+    const fake = await sliceIn(SLICE, "building");
     const before = fake.rows.sqlite.size;
     const again = await updateSlice(
       fake.ctx,
@@ -135,7 +141,7 @@ describe("slice set: owner and note", () => {
   });
 
   it("sets an owner alone, with its note, leaving the state, which then still moves from where it was", async () => {
-    const fake = await withSlice("building");
+    const fake = await sliceIn(SLICE, "building");
     const owned = await updateSlice(
       fake.ctx,
       IN_REPO,
@@ -160,7 +166,7 @@ describe("slice set: owner and note", () => {
 
 describe("slice set: a state and an owner together (slice-003a2a)", () => {
   it("sets a state and an owner as two rows, at one time with one note, in one write", async () => {
-    const fake = await withSlice();
+    const fake = await withSlices();
     const both = await updateSlice(
       fake.ctx,
       IN_REPO,
@@ -235,15 +241,22 @@ describe("slice set: refused", () => {
   });
 });
 
-/** What `slice set` warns, moving `slice` from `from` (null: no state yet) to `to`, said plainly. */
-const warnedOf = async (from: SliceState | null, to: SliceState, slice = PART) => {
-  const fake = await withSlice(from, slice);
-  const done = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice, state: to }));
+/** What `slice set` warns, moving the subslice from `from` (null: no state yet) to `to`, said plainly. */
+const warnedOf = async (from: SliceState | null, to: SliceState) => {
+  const fake = await sliceIn(PART, from);
+  const done = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: PART, state: to }));
   if (!done.success) {
     throw new Error(`${String(from)} to ${to} was refused`);
   }
   return done.data.warning === null ? null : formatMessage(done.data.warning, { quotes: false });
 };
+
+const isSmelly = (from: SliceState, to: SliceState) =>
+  SMELLY_MOVES.some(([a, b]) => a === from && b === to);
+/** Every move the state machine holds that isn't a smelly one. */
+const PLAIN_MOVES = SLICE_STATES.flatMap((from) =>
+  SLICE_MOVES[from].filter((to) => !isSmelly(from, to)).map((to) => ({ from, to })),
+);
 
 describe("slice set: smelly moves (Design 15)", () => {
   it("makes each smelly move, and warns about it, saying what would have kept the record", async () => {
@@ -256,16 +269,12 @@ describe("slice set: smelly moves (Design 15)", () => {
   });
 
   it("warns about no other move, nor a first state", async () => {
-    for (const from of SLICE_STATES) {
-      for (const to of SLICE_MOVES[from]) {
-        if (!SMELLY_MOVES.some(([a, b]) => a === from && b === to)) {
-          expect(await warnedOf(from, to)).toBeNull();
-        }
-      }
+    for (const { from, to } of PLAIN_MOVES) {
+      expect(await warnedOf(from, to)).toBeNull();
     }
     expect(await warnedOf(null, "landed-on-main")).toBeNull();
     const owner = await updateSlice(
-      (await withSlice()).ctx,
+      (await withSlices()).ctx,
       IN_REPO,
       WRITE,
       set({ slice: PART, owner: CLANKER }),

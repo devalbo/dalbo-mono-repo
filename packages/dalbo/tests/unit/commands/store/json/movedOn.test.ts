@@ -1,7 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, type Mock, vi } from "vitest";
 import { journalOf, jsonFilesAt } from "dalbo-store-json";
 import { readConfig } from "../../../../../src/facts/layout/configRead.ts";
-import type { StoreSeen } from "../../../../../src/facts/layout/version.ts";
 import { JSONL_FS } from "dalbo-facts";
 import { cli } from "../../../../helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "../../../../helpers/fakeContext.ts";
@@ -14,6 +13,8 @@ import { configOf } from "../../../../helpers/storeConfigs.ts";
  * slice-033b, case 8: a journal left, and the store judged again before it's replayed, by the judging the command
  * opened by. A newer dalbo's journal reads as torn, so replaying it would drop its facts.
  */
+
+type StoreSeen = typeof SET_UP;
 
 const FILES = jsonFilesAt(JSON_ROOT);
 const TRIO: StoreSeen = {
@@ -30,40 +31,34 @@ const MOVED_ON: StoreSeen = {
 const FACT = sliceAddedFact();
 const JOURNAL = journalOf([{ ...FACT, id: idOf(FACT, "devalbo"), author: "devalbo" }]);
 
-const on = (seen: StoreSeen, journal: string): Fake => {
+const on = (seen: StoreSeen, journal: Parameters<Fake["json"]["files"]["set"]>[1]): Fake => {
   const fake = fakeContext({ files: workspaceFiles(), author: "devalbo", seen });
   fake.json.files.set(FILES.journal, journal);
   return fake;
 };
 
 /** `fake`, its store moved on once it has been looked at `looks` times. */
-const movingAfter = (fake: Fake, looks: number): Fake => {
-  const { look } = fake.ctx.facts;
-  let looked = 0;
-  return {
-    ...fake,
-    ctx: {
-      ...fake.ctx,
-      facts: {
-        ...fake.ctx.facts,
-        look: (folder) => {
-          looked += 1;
-          return looked > looks ? Promise.resolve(MOVED_ON) : look(folder);
-        },
-      },
-    },
-  };
+const movingAfter = (fake: Fake, looks: 1 | 2): Fake => {
+  const { facts } = fake.ctx;
+  const look: Mock<typeof facts.look> = vi.fn<typeof facts.look>((folder) =>
+    look.mock.calls.length > looks ? Promise.resolve(MOVED_ON) : facts.look(folder),
+  );
+  return { ...fake, ctx: { ...fake.ctx, facts: { ...facts, look } } };
 };
 
 const NEWER_JOURNAL = '{"rows":1}\n{"newer":true}';
 
+type Words = Parameters<typeof cli>[1];
+/** What's run, on which store, how often it's looked at before it moves on, and the command. */
+const RUN: readonly (readonly [Words, StoreSeen, 1 | 2, readonly Words[]])[] = [
+  ["a read", TRIO, 1, ["slices"]],
+  ["a render", TRIO, 1, ["pages", "render"]],
+  ["a copy", TRIO, 1, ["facts", "copy"]],
+  ["a copy filling a store lost, under its hold", LOST, 2, ["facts", "copy"]],
+];
+
 describe("a store moved on since the command opened it", () => {
-  it.each([
-    ["a read", TRIO, 1, ["slices"]],
-    ["a render", TRIO, 1, ["pages", "render"]],
-    ["a copy", TRIO, 1, ["facts", "copy"]],
-    ["a copy filling a store lost, under its hold", LOST, 2, ["facts", "copy"]],
-  ] as const)(
+  it.each(RUN)(
     "refuses %s as opening it now would, the journal still there",
     async (_what, seen, looks, line) => {
       const fake = on(seen, NEWER_JOURNAL);
