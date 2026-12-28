@@ -130,6 +130,19 @@ describe("what's thrown (slice-033d)", () => {
     expect(JSON.stringify([...at.files.values(), ...at.last])).not.toContain(SECRET);
   });
 
+  it("is the command's own, where closing its stores threw as well, and both are passed on", async () => {
+    // Arrange
+    const at = bench({});
+    const both = new SuppressedError(new RangeError("close"), new TypeError(SECRET), "both");
+
+    // Act
+    const run = watching(at.ctx, RUN, failing(both));
+
+    // Assert
+    await expect(run).rejects.toBe(both);
+    expect(only(at)?.troubles).toMatchObject([{ is: "unknown-error", name: "TypeError" }]);
+  });
+
   it("is told though it's no error", async () => {
     // Arrange
     const at = bench({});

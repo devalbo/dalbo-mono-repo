@@ -142,8 +142,9 @@ describe("what a command's time went on (slice-033d)", () => {
     const { told, pass } = locks();
     pass(100);
     told.times.waited(waitOf(sqlite, 80));
+    pass(5);
     told.times.waited(waitOf(folder, 60));
-    pass(10);
+    pass(5);
     told.times.held(folder, ms(60));
 
     // Act

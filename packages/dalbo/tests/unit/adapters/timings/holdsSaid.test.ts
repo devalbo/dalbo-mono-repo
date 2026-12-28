@@ -32,7 +32,7 @@ describe("dalbo's timings with each hold (slice-033d)", () => {
     const holds = heldWith(STEP, {
       step: "evolu keep",
       inside: "sqlite keepHeld",
-      times: 3,
+      times: 2,
       ms: 11,
       through: 40,
     });
@@ -43,7 +43,7 @@ describe("dalbo's timings with each hold (slice-033d)", () => {
     // Assert
     expect(said?.split("\n")).toStrictEqual([
       "dalbo: timings, in ms, 2.0 in all:",
-      "  one hold of folder 20: sqlite write 4, evolu keep in sqlite keepHeld ×3 through 40 11, waiting for another lock 2, in no step 3",
+      "  one hold of folder 20: sqlite write 4, evolu keep in sqlite keepHeld ×2 through 40 11, waiting for another lock 2, in no step 3",
       "  load 7.3, 14 cores",
     ]);
   });

@@ -113,6 +113,22 @@ describe("the computer and the timer (slice-033d)", () => {
   });
 });
 
+describe("a timer that's set (slice-033d, Design 7)", () => {
+  it("never keeps the process alive", () => {
+    // Arrange
+    const { trouble } = watched(REAL).trouble;
+    const before = process.getActiveResourcesInfo();
+
+    // Act
+    const stop = trouble?.after(ms(60_000), vi.fn<() => void>());
+    const during = process.getActiveResourcesInfo();
+    stop?.();
+
+    // Assert
+    expect(during).toStrictEqual(before);
+  });
+});
+
 describe("the last line (slice-033d, Design 6)", () => {
   afterEach(() => {
     vi.restoreAllMocks();

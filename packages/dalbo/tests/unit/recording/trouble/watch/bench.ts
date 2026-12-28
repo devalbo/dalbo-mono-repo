@@ -29,6 +29,12 @@ export type Ms = z.input<typeof durationMsSchema>;
 export const ms = (raw: Ms): DurationMs => durationMsSchema.parse(raw);
 export const SINCE = timestampSchema.parse("2026-12-28T04:00:00.000Z");
 
+/** The time for people: `SINCE` as the clock begins, at 1000. */
+const timeAt = (moment: Moment): Report["at"] => {
+  const from = Date.parse(SINCE) - 1000;
+  return timestampSchema.parse(new Date(from + moment).toISOString());
+};
+
 /** Each port that's given a thing to call, and what it was given that isn't stopped. */
 interface Waiting {
   readonly timers: Map<() => void, DurationMs>;
@@ -161,7 +167,7 @@ export const bench = ({ limits, keeps }: Given): Bench => {
     moment,
     waitingFrom,
     since,
-    now: () => SINCE,
+    now: () => timeAt(moment()),
     me: { process, clanker },
     computer: () => ({ load, cores }),
     reportsIn,

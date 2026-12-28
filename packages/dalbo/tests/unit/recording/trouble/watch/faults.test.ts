@@ -86,6 +86,20 @@ describe("a store that can't be read (slice-033d)", () => {
     expect(storeFault.mock.calls).toStrictEqual([["STORE_UNREADABLE", null]]);
   });
 
+  it("is told for no other refusal", async () => {
+    // Arrange
+    const storeFault = vi.fn<StoreFault>();
+    const fake = workspace();
+    const env = { ...fake.ctx.env, author: null };
+
+    // Act
+    const ran = await cli({ ...fake, ctx: { ...fake.ctx, env, storeFault } }, "slices");
+
+    // Assert
+    expect(ran.printed.join("\n")).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
+    expect(storeFault).not.toHaveBeenCalled();
+  });
+
   it("is refused as it was where nothing's watched", async () => {
     // Arrange
     const fake = workspace();

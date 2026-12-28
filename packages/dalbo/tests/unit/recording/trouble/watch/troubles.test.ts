@@ -157,7 +157,7 @@ describe("what a report says beside its troubles (slice-033d)", () => {
 
     // Assert
     expect(only(at)).toMatchObject({
-      at: SINCE,
+      at: "2026-12-28T04:00:00.320Z",
       process: 4712,
       clanker: "cl-vk7",
       command: "label",
