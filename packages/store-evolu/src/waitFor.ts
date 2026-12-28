@@ -1,5 +1,4 @@
-import type { AlarmClock } from "dalbo-facts";
-import { z } from "zod";
+import type { AlarmClock, DurationMs, RelayAddress } from "dalbo-facts";
 
 /** A value that changes, and tells its listeners when it does (Evolu's stores). */
 export interface Watched<T> {
@@ -9,7 +8,7 @@ export interface Watched<T> {
 
 /** A wait's time, and the clock it's timed by. */
 export interface TimedWait {
-  readonly waitMs: number;
+  readonly waitMs: DurationMs;
   readonly clock: Pick<AlarmClock, "later">;
 }
 
@@ -49,51 +48,12 @@ export const waitFor = <T>(
  * isn't this: a store then goes on, syncing the next time it opens.
  */
 export class RelaySlow extends Error {
-  readonly relay: string;
-  readonly waitMs: number;
+  readonly relay: RelayAddress;
+  readonly waitMs: DurationMs;
 
-  constructor(relay: string, waitMs: number) {
+  constructor(relay: RelayAddress, waitMs: DurationMs) {
     super(`the relay at ${relay} didn't answer within ${String(waitMs)} ms`);
     this.relay = relay;
     this.waitMs = waitMs;
   }
 }
-
-/** What a batch's mutations are told: only the last settles the batch, which Evolu stores at once. */
-export interface Settles {
-  readonly onSuccess?: () => void;
-  readonly onError?: (error: unknown) => void;
-}
-
-/** Evolu's error as words: its type and, when it has one, its cause's message, not its stack. */
-const evoluErrorSchema = z.looseObject({
-  type: z.string(),
-  error: z.looseObject({ message: z.string() }).optional(),
-});
-
-/** Why Evolu didn't store them: `UnknownError: attempt to write a readonly database`, say. */
-export const evoluWhy = (error: unknown): string => {
-  const read = evoluErrorSchema.safeParse(error);
-  if (!read.success) {
-    return JSON.stringify(error);
-  }
-  return read.data.error === undefined
-    ? read.data.type
-    : `${read.data.type}: ${read.data.error.message}`;
-};
-
-/** The options for mutation `index` of `count`: the last resolves or rejects the batch's promise. */
-export const settlesBatch = (
-  index: number,
-  count: number,
-  resolve: () => void,
-  reject: (error: Error) => void,
-): Settles =>
-  index < count - 1
-    ? {}
-    : {
-        onSuccess: resolve,
-        onError: (error) => {
-          reject(new Error(`Evolu didn't store the facts: ${evoluWhy(error)}`));
-        },
-      };

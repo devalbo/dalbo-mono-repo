@@ -9,7 +9,7 @@ import { appIn } from "./node/app.ts";
 import { type AnyTables, EVOLU_TABLES, type EvoluTables, type FactsEvolu } from "./evoluTables.ts";
 import { madeWhole } from "./node/madeWhole.ts";
 import type { EvoluStoreGiven } from "./given.ts";
-import { type EvoluDatabase, lookOver } from "./evoluLook.ts";
+import { type EvoluDatabase, lookOver, openedAs } from "./evoluLook.ts";
 import { writerOver } from "./evoluWriter.ts";
 import {
   type Agent,
@@ -23,6 +23,7 @@ import {
   checkKept,
   type KeptOf,
   writtenOf,
+  durationMsSchema,
 } from "dalbo-facts";
 import { RelaySlow, type TimedWait, type Waited, waitFor } from "./waitFor.ts";
 
@@ -40,7 +41,7 @@ export interface EvoluSchema<S extends FactSchemas<S>> {
 export const DALBO_EVOLU: EvoluSchema<DalboFacts> = { facts: FACTS, tables: EVOLU_TABLES };
 
 /** How long a store waits for the relay before it reads, or before it closes after a write. */
-const SYNC_WAIT_MS = 5000;
+const SYNC_WAIT_MS = durationMsSchema.parse(5000);
 
 /** This relay's status for the group: syncing, synced, unreachable, or failed. */
 const relayStatus = (
@@ -96,25 +97,20 @@ const syncedOver =
 const checkOwn = <S extends FactSchemas<S>>(rows: readonly KeptOf<S>[], author: Agent): void => {
   const theirs = rows.find((row) => row.author !== author);
   if (theirs !== undefined) {
+    // can't happen: a copy and an import give each author's database that author's rows alone
     throw new Error(
       `${theirs.fact.type} ${theirs.id.slice(0, 8)} is ${theirs.author}'s: ${author}'s Evolu database keeps only their own rows`,
     );
   }
 };
 
-/**
- * The facts in Evolu. Each author is an Evolu app owner with a database of their own,
- * `dalbo-db-<author>-<owner id>.db`; every fact goes into one shared owner, the machine's group,
- * which each author syncs through the relay. A fact written by two authors before they synced is
- * kept once: its id is its content, so both wrote the same row. Evolu has no migrations: it makes
- * the tables `schema.tables` names when it opens (evoluTables.ts). Stores opened together in one
- * process close in the reverse order: each changes the working folder back to the one it found.
- */
-export const openEvoluStore = async <S extends FactSchemas<S>>(
+/** The author's store opened, what Evolu throws thrown on as it is. */
+const openedFor = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   options: EvoluStoreGiven,
 ): Promise<EvoluDatabase<S>> => {
-  const { folder, author, clock, syncWaitMs: waitMs = SYNC_WAIT_MS } = options;
+  const { folder, author, clock, syncWaitMs } = options;
+  const waitMs = syncWaitMs === undefined ? SYNC_WAIT_MS : durationMsSchema.parse(syncWaitMs);
   const tables: AnyTables = schema.tables;
   await madeWhole(tables, { folder, author }, options.running);
   await using opening = new AsyncDisposableStack();
@@ -127,7 +123,7 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   // Reached and silent past the wait: refused, never read without the other authors' facts (A17);
   // a connection still being made is a relay not reached, and goes on as an unreachable one does.
   if ((await synced()) === "timed out" && connected(deps.syncState.get(), evolu, group, url)) {
-    throw new RelaySlow(url, waitMs);
+    throw new RelaySlow(options.relay, waitMs);
   }
   // Closed, it syncs first, then ends its app, though that sync fails.
   opening.defer(async () => {
@@ -155,3 +151,16 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
     [Symbol.asyncDispose]: () => opened.disposeAsync(),
   };
 };
+
+/**
+ * The facts in Evolu. Each author is an Evolu app owner with a database of their own,
+ * `dalbo-db-<author>-<owner id>.db`; every fact goes into one shared owner, the machine's group,
+ * which each author syncs through the relay. A fact written by two authors before they synced is
+ * kept once: its id is its content, so both wrote the same row. Evolu has no migrations: it makes
+ * the tables `schema.tables` names when it opens (evoluTables.ts). Stores opened together in one
+ * process close in the reverse order: each changes the working folder back to the one it found.
+ */
+export const openEvoluStore = <S extends FactSchemas<S>>(
+  schema: EvoluSchema<S>,
+  options: EvoluStoreGiven,
+): Promise<EvoluDatabase<S>> => openedAs(openedFor(schema, options), options);

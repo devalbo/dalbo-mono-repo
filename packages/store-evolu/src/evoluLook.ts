@@ -13,6 +13,7 @@ import {
   type RowsOf,
 } from "dalbo-facts";
 import type { EvoluSchema } from "#src/evoluStore.ts";
+import { thrownFrom, type Whose } from "#src/faults/thrownFrom.ts";
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu, fromEvolu } from "#src/evoluTables.ts";
 
 /** One author's Evolu database, a store by itself, asked for its ids and for rows by them too (slice-033c, Design 4). */
@@ -97,5 +98,25 @@ export const lookOver = <S extends FactSchemas<S>>(
     rowsOf,
     // One author's database has one row of an id.
     everyRowOf: rowsOf,
+  };
+};
+
+/** The database `opening` gives, with whatever Evolu throws as it opens, and from it after, said as `whose` (slice-033d, Design 3). */
+export const openedAs = async <S extends FactSchemas<S>>(
+  opening: Promise<EvoluDatabase<S>>,
+  whose: Whose,
+): Promise<EvoluDatabase<S>> => {
+  const thrown = thrownFrom(whose);
+  const database = await opening.catch(thrown);
+  return {
+    batches: database.batches,
+    write: (facts) => database.write(facts).catch(thrown),
+    keep: (rows) => database.keep(rows).catch(thrown),
+    list: (kind) => database.list(kind).catch(thrown),
+    idsOf: (kind) => database.idsOf(kind).catch(thrown),
+    rowsOf: (kind, ids) => database.rowsOf(kind, ids).catch(thrown),
+    everyRowOf: (kind, ids) => database.everyRowOf(kind, ids).catch(thrown),
+    exclusive: (body) => database.exclusive(body),
+    [Symbol.asyncDispose]: () => database[Symbol.asyncDispose](),
   };
 };

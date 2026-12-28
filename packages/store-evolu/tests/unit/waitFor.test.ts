@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { evoluWhy, RelaySlow, settlesBatch, type Watched, waitFor } from "../../src/waitFor.ts";
+import { durationMsSchema, relayAddressSchema } from "dalbo-facts";
+import { RelaySlow, type Watched, waitFor } from "#src/waitFor.ts";
 import { steppedClock, joined, wsAt } from "dalbo-facts/shared-test";
+
+const LONG = durationMsSchema.parse(10_000);
+const SHORT = durationMsSchema.parse(5);
+const RELAY = relayAddressSchema.parse(wsAt("localhost:4398/"));
 
 /** How far along it is. */
 type Step = 0 | 1 | 2;
@@ -33,7 +38,7 @@ describe("waitFor", () => {
     const { store, listeners } = watched(1);
 
     // Act, Assert
-    expect(await waitFor(store, (n) => n === 1, { waitMs: 10_000, clock: steppedClock() })).toBe(
+    expect(await waitFor(store, (n) => n === 1, { waitMs: LONG, clock: steppedClock() })).toBe(
       "done",
     );
     expect(listeners.size).toBe(0);
@@ -45,7 +50,7 @@ describe("waitFor", () => {
     const done = vi.fn<() => void>();
 
     // Act
-    const waiting = waitFor(store, (n) => n === 2, { waitMs: 10_000, clock: steppedClock() }).then(
+    const waiting = waitFor(store, (n) => n === 2, { waitMs: LONG, clock: steppedClock() }).then(
       (how) => {
         done();
         return how;
@@ -73,7 +78,7 @@ describe("waitFor, never done", () => {
     const clock = steppedClock();
 
     // Act
-    const waiting = waitFor(store, () => false, { waitMs: 5, clock });
+    const waiting = waitFor(store, () => false, { waitMs: SHORT, clock });
     await clock.sleep(4);
 
     // Assert
@@ -91,7 +96,7 @@ describe("waitFor, never done", () => {
 describe("a relay silent past the wait (slice-022a, A17)", () => {
   it("names the relay and the wait", () => {
     // Act
-    const slow = new RelaySlow(wsAt("localhost:4398/"), 5000);
+    const slow = new RelaySlow(RELAY, durationMsSchema.parse(5000));
 
     // Assert
     expect([slow.message, slow.relay, slow.waitMs]).toEqual([
@@ -99,42 +104,5 @@ describe("a relay silent past the wait (slice-022a, A17)", () => {
       wsAt("localhost:4398/"),
       5000,
     ]);
-  });
-});
-
-describe("settlesBatch", () => {
-  it("leaves every mutation but the last alone", () => {
-    // Act, Assert
-    expect(settlesBatch(0, 2, vi.fn<() => void>(), vi.fn<(error: Error) => void>())).toEqual({});
-  });
-
-  it("has the last resolve the batch, or reject it with Evolu's error", () => {
-    // Arrange
-    const resolve = vi.fn<() => void>();
-    const reject = vi.fn<(error: Error) => void>();
-    const last = settlesBatch(1, 2, resolve, reject);
-
-    // Act
-    last.onSuccess?.();
-
-    // Assert
-    expect(resolve).toHaveBeenCalledWith();
-
-    // Act
-    last.onError?.({ type: "SqliteError" });
-
-    // Assert
-    expect(reject).toHaveBeenCalledWith(new Error("Evolu didn't store the facts: SqliteError"));
-  });
-
-  it("says Evolu's error by its type and its cause's message, or as it is when it's neither", () => {
-    // Act, Assert
-    expect(
-      evoluWhy({
-        type: "UnknownError",
-        error: { message: "attempt to write a readonly database", stack: "Error: …" },
-      }),
-    ).toBe("UnknownError: attempt to write a readonly database");
-    expect(evoluWhy("odd")).toBe('"odd"');
   });
 });

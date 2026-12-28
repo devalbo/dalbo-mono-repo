@@ -6,8 +6,8 @@ import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
-import { JSONL_FS } from "dalbo-facts";
-import { RelaySlow } from "dalbo-store-evolu";
+import { durationMsSchema, JSONL_FS, relayAddressSchema } from "dalbo-facts";
+import { EvoluUnreadableError, evoluFileSchema, RelaySlow } from "dalbo-store-evolu";
 import { slowRefused } from "#src/commands/store/refusals.ts";
 import { succeeded } from "#src/commands/result.ts";
 import { wsAt } from "dalbo-facts/shared-test";
@@ -64,15 +64,18 @@ describe("refusals naming the newest backup (choice 8)", () => {
   });
 });
 
-const SLOW = new RelaySlow(wsAt("localhost:4398/"), 5000);
+const SLOW = new RelaySlow(
+  relayAddressSchema.parse(wsAt("localhost:4398/")),
+  durationMsSchema.parse(5000),
+);
 const RELAY_SLOW = `dalbo: RELAY_SLOW: the relay at ${wsAt("localhost:4398/")} didn't answer within 5000 ms, so other authors' facts may be missing
   nothing was written: run this again`;
 
 type Command = readonly ("copy" | "facts" | "slices")[];
-/** A command run with every store's opening refused as a relay silent past the wait. */
-const slowly = (...command: Command) => {
+/** A command run with every store's opening refused by `thrown`: a relay silent past the wait, but where it's said. */
+const refusedOver = (thrown: Error, command: Command) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: SET_UP });
-  const facts = { ...fake.ctx.facts, open: () => Promise.reject(SLOW) };
+  const facts = { ...fake.ctx.facts, open: () => Promise.reject(thrown) };
   return cli({ ...fake, ctx: { ...fake.ctx, facts } }, ...command);
 };
 
@@ -83,7 +86,7 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
 
     // Act, Assert
     for (const command of commands) {
-      const ran = await slowly(...command);
+      const ran = await refusedOver(SLOW, command);
       expect([ran.code, ran.printed.join("\n")], command.join(" ")).toEqual([2, RELAY_SLOW]);
     }
   });
@@ -93,6 +96,34 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
     expect(await slowRefused(() => Promise.reject(SLOW))).toMatchObject({ success: false });
     expect(await slowRefused(() => Promise.resolve(succeeded(1)))).toEqual(succeeded(1));
     await expect(slowRefused(() => Promise.reject(new Error("other")))).rejects.toThrow("other");
+  });
+});
+
+const EVOLU_FILE = evoluFileSchema.parse(
+  "/home/me/dalbo-db-evolu/dalbo-db-cl-vk7-abcdefghijklmnopqrstuv.db",
+);
+
+describe("an Evolu database that can't be read, refused STORE_UNREADABLE (slice-033d)", () => {
+  it("refuses a read, and facts copy, naming the file, and what's wrong by SQLite's number", async () => {
+    // Arrange
+    const thrown = new EvoluUnreadableError(EVOLU_FILE, {
+      type: "UnknownError",
+      error: { message: "a secret in it", cause: { extendedCode: 26 } },
+    });
+    const commands: readonly Command[] = [["slices"], ["facts", "copy"]];
+
+    // Act
+    const ran = await Promise.all(commands.map((command) => refusedOver(thrown, command)));
+
+    // Assert
+    const said = ran.map(({ code, printed }) => [code, printed.join("\n")]);
+    const refusal = `dalbo: STORE_UNREADABLE: ${EVOLU_FILE} can't be read: SQLite error 26: it isn't a SQLite database
+  run this again; if it says so again, move that file aside and fill it from the other stores: pnpm dalbo facts copy
+  with no other store, put it back from the newest backup`;
+    expect(said).toStrictEqual([
+      [2, refusal],
+      [2, refusal],
+    ]);
   });
 });
 

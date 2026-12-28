@@ -1,0 +1,57 @@
+import { rm, writeFile } from "node:fs/promises";
+import { realClock, relayAddressSchema } from "dalbo-facts";
+import { wsAt } from "dalbo-facts/shared-test";
+import { describe, expect, it } from "vitest";
+import { openEvoluReader } from "#src/evoluReader.ts";
+import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
+import { evoluFileOf, evoluFileSchema } from "#src/node/files.ts";
+import { AGENT_A, freshFolder, running } from "#tests/helpers/evoluFolder.ts";
+
+/** An author's database made whole and closed, then written over with what's no database: what it's opened with, and its file. */
+const spoilt = async () => {
+  const folder = freshFolder();
+  const options = {
+    folder,
+    author: AGENT_A,
+    relay: relayAddressSchema.parse(wsAt("127.0.0.1:9/")),
+    clock: realClock,
+    running,
+  };
+  const store = await openEvoluStore(DALBO_EVOLU, options);
+  await store[Symbol.asyncDispose]();
+  const file = evoluFileSchema.parse(await evoluFileOf(folder, AGENT_A));
+  await rm(`${file}-wal`, { force: true });
+  await rm(`${file}-shm`, { force: true });
+  await writeFile(file, "not a database\n");
+  return { options, file };
+};
+
+describe("an author's file that's no database", () => {
+  it("is named, with SQLite's number, when it's read as another author's", async () => {
+    // Arrange
+    const { options, file } = await spoilt();
+
+    // Act
+    const read = async () => {
+      await using store = await openEvoluReader(DALBO_EVOLU, options);
+      return await store.list("sliceAdded");
+    };
+
+    // Assert
+    await expect(read()).rejects.toMatchObject({ name: "EvoluUnreadableError", file, errcode: 26 });
+  });
+
+  it("is named when it's opened as its own, or first read", async () => {
+    // Arrange
+    const { options, file } = await spoilt();
+
+    // Act
+    const read = async () => {
+      await using store = await openEvoluStore(DALBO_EVOLU, options);
+      return await store.idsOf("sliceAdded");
+    };
+
+    // Assert
+    await expect(read()).rejects.toMatchObject({ name: "EvoluUnreadableError", file, errcode: 26 });
+  });
+});
