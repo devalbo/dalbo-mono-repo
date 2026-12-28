@@ -2,7 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
-import { type FilePath, filePathSchema, type RunId } from "dalbo-facts";
+import {
+  type FilePath,
+  filePathSchema,
+  type RunId,
+  type StoreFolder,
+  storeFolderSchema,
+} from "dalbo-facts";
 import type { z } from "zod";
 import {
   type CheckLogged,
@@ -14,6 +20,9 @@ import type { StartRepo } from "#tests/helpers/git/starts/startRepo.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
 
 /** What dalbo kept of a scenario's runs of its checks (slice-003a4): its two logs, read by the contract's own lines, and each run's report. */
+
+/** The folder of the store there. */
+export const storeIn = ({ main }: StartRepo): StoreFolder => storeFolderSchema.parse(storeOf(main));
 
 /** One of the two logs, by its name in the store's folder. */
 type Log = "check-runs" | "check-results";
