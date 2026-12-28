@@ -12,17 +12,14 @@ import { atVersion, type MigrateSaid, type Under } from "./under.ts";
 /** `facts migrate` in place, one store a run (slice-003a2c, Design 2): backed up, brought up, and its version written in the config last. */
 
 /** An old file put back is behind its config: the config put to it before anything else, so a stop from here leaves what every stop leaves (slice-062, Design 5). */
-const configPut = async (
+const configPut = (
   { ctx, set, where }: Under,
   entry: OneStore,
   { configFirst }: BringUp,
-): Promise<CommandResult<null>> => {
-  if (configFirst === null) return succeeded(null);
+): Promise<CommandResult<null | void>> => {
+  if (configFirst === null) return Promise.resolve(succeeded(null));
   const config = atVersion(set, entry, configFirst);
-  const written = await tried("the config", null, () =>
-    ctx.facts.writeConfig(where.folder, config),
-  );
-  return written.success ? succeeded(null) : written;
+  return tried("the config", null, () => ctx.facts.writeConfig(where.folder, config));
 };
 
 export const inPlace = async (under: Under, one: OneStore): Promise<CommandResult<MigrateSaid>> => {

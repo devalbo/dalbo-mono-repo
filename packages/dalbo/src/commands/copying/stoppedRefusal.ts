@@ -13,13 +13,13 @@ import { CopyStoppedError } from "./stopped.ts";
 
 /** It says which store, which it had filled, and that running it again goes on from there. */
 const failedPartway = (
-  { refused, writing }: CopyStoppedError,
+  { message: stopped, refused, writing }: CopyStoppedError,
   { me, asMe }: SignedAs,
 ): Refused => ({
   success: false,
   error: {
     code: "STORE_WRITE_FAILED",
-    message: message`${refused.message}${lineBreak()}${outcomeSaid(writing)}: put that right, then run it again, and it goes on from there: ${commandLine(suggested("facts copy", [], asMe))}`,
+    message: message`${stopped}${lineBreak()}${outcomeSaid(writing)}: put that right, then run it again, and it goes on from there: ${commandLine(suggested("facts copy", [], asMe))}`,
     fault: {
       stores: [refused.store],
       problem: problemIn(refused),

@@ -1,6 +1,6 @@
 import { type FilePath, filePathSchema, STORE_FILES, type StoreFolder } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
-import type { CommandResult } from "#src/commands/result.ts";
+import type { Refused } from "#src/commands/result.ts";
 import { noStoreRefusal } from "#src/commands/signed/setAside.ts";
 import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import {
@@ -45,7 +45,7 @@ const newestOf = async (
 };
 
 /** What SQLite keeps beside its file, each that's there: a `-wal` left is written over whatever file has the name next (slice-033d2). */
-const besideIn = async (ctx: Context, folder: StoreFolder): Promise<readonly FilePath[]> => {
+export const besideIn = async (ctx: Context, folder: StoreFolder): Promise<readonly FilePath[]> => {
   const files = ["-wal", "-shm"].map((end) =>
     filePathSchema.parse(`${folder}/${STORE_FILES.sqlite}${end}`),
   );
@@ -62,7 +62,7 @@ export const refused = async (
   version: Exclude<StoreVersion, { readonly is: "current" }>,
   config: StoreConfig,
   where: JudgedWhere,
-): Promise<CommandResult<never>> => {
+): Promise<Refused> => {
   if (version.is === "older") {
     const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
     return unreleased === null

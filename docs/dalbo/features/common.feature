@@ -626,7 +626,7 @@ Feature: Every dalbo command
       Then it prints:
         """
         dalbo: STORE_DIVERGED: the store at … is from a dalbo this one doesn't know: …
-          a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside
+          a newer dalbo's, or a draft's: run dalbo from main's head
         """
       And it exits 2
       And nothing was written
@@ -727,6 +727,39 @@ Feature: Every dalbo command
           move it aside and fill it from the other store: mv "…/dalbo-db.sqlite" "…/dalbo-db.sqlite-aside-…", then pnpm dalbo facts copy --author devalbo
         """
       And it exits 2
+
+    # slice-062, Design 4: SQLite's own list is asked as its file is opened, whatever the config says, and before any pragma that writes.
+    @slice:062 @test-id:ALL-28b @store-setup:sqlite-and-evolu
+    Scenario Outline: SQLite's file, <which>, under a config that says it's a store
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file is <which>
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: …/dalbo-db.sqlite has nothing of dalbo's in it, and dalbo-store.json says it was made: it's empty, or somebody else's
+          move it aside and fill it from the other store: mv "…/dalbo-db.sqlite" "…/dalbo-db.sqlite-aside-…", then pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+      And SQLite's file is byte for byte as it was
+
+      Examples:
+        | which           |
+        | empty           |
+        | somebody else's |
+
+    # An old copy put back by hand: refused by its own list, though its config says it's current.
+    @slice:062 @test-id:ALL-28c @store-setup:sqlite-and-evolu
+    Scenario: an old SQLite file put back under a config ahead of it
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file is an older dalbo's, put back
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then what it prints names STORE_OLDER and facts migrate
+      And it exits 2
+      And SQLite's file holds 0 sliceAdded
 
 
   Rule: Why it was run, said on any command (slice-013a, Design 4)

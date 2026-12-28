@@ -86,6 +86,10 @@ const printRead = (ctx: Context, store: MigrateSaid["store"], done: WasRead): ty
   return PASSED;
 };
 
+/** The migrations added; none, where a run that stopped had added them all (slice-062, Design 6). */
+const addedWords = (added: BroughtUp["added"]): ShownWords =>
+  shownWords(added.length === 0 ? "its migrations all there already" : `added ${added.join(", ")}`);
+
 /** What to know of the backups there are: one a stopped run left, one that's none, and a list once there are over three. */
 const warnOfBackups = (ctx: Context, store: MigrateSaid["store"], done: BroughtUp): void => {
   if (done.rowsFrom !== null) {
@@ -141,7 +145,7 @@ export const printMigrated = (
     ctx,
     shownWords(
       store === "sqlite"
-        ? `sqlite: current, added ${done.added.join(", ")}`
+        ? `sqlite: current, ${addedWords(done.added)}`
         : `evolu: current, for ${done.authors.length === 0 ? "no author yet" : done.authors.join(", ")}`,
     ),
   );

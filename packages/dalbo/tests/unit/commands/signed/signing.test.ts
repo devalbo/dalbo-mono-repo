@@ -39,7 +39,7 @@ describe("a command's fact", () => {
   it("isn't written when it can't be made, and why is said", async () => {
     // Arrange
     const fake = fakeContext({ files: workspaceFiles() });
-    const refusal = failed<null>("SLICE_NOT_FOUND", shownWords("no slice-009"));
+    const refusal = failed("SLICE_NOT_FOUND", shownWords("no slice-009"));
 
     // Act
     const result = await checkAndWrite(fake.ctx, RUN, {
@@ -118,7 +118,7 @@ describe("a command that may have nothing to write", () => {
   it("is refused by those rows too", async () => {
     // Arrange
     const fake = fakeContext({ files: workspaceFiles() });
-    const refusal = failed<never>("SLICE_NOT_FOUND", shownWords("no slice-009"));
+    const refusal = failed("SLICE_NOT_FOUND", shownWords("no slice-009"));
     const settle = vi
       .fn<Settle>()
       .mockReturnValue(refusal)

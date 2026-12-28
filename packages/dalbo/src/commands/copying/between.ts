@@ -13,7 +13,7 @@ import type { Context } from "#src/adapters/ports.ts";
 import type { Place } from "#src/commands/storeAccess.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { type Copied, type Held, heldIn, type Left } from "./held.ts";
-import { type SqliteApart, stoppingAt } from "./stopped.ts";
+import { type CopyReached, type SqliteApart, stoppingAt } from "./stopped.ts";
 
 /** A folder's stores, each given what it lacks of the others' (slice-002a2, Design 5; slice-003a3, Design 5). */
 
@@ -51,13 +51,16 @@ export interface Copying {
   readonly stillCurrent: StillCurrent;
   /** SQLite's file is filled apart, so it has nothing till it's put in its place. */
   readonly sqliteApart: SqliteApart;
+  /** How far it has got, added to as it goes. */
+  readonly reached: CopyReached;
 }
 
 /** One of the stores copied between: what it holds, and how it takes what it lacks. */
 interface Side {
   readonly store: HeldStore;
   readonly rows: readonly Held[];
-  readonly keep: (rows: readonly KeptOf<DalboFacts>[]) => Promise<unknown>;
+  /** `kept` is called once it has them, which it does though it fails as it closes after. */
+  readonly keep: (rows: readonly KeptOf<DalboFacts>[], kept: () => void) => Promise<void>;
 }
 
 type Open = (kind: HeldStore, author: Agent) => Promise<FactStore<DalboFacts>>;
@@ -68,12 +71,23 @@ const sideOf = async (open: Open, store: "sqlite" | typeof JSONL_FS, me: Agent):
   return {
     store,
     rows: await heldIn(toRead),
-    keep: async (rows) => {
+    keep: async (rows, kept) => {
       await using toKeep = await open(store, me);
-      return await toKeep.keep(rows);
+      await toKeep.keep(rows);
+      kept();
     },
   };
 };
+
+/** Evolu's side, over its store, which stays open to the copy's end. */
+const evoluSideOf = async (store: FactStore<DalboFacts>): Promise<Side> => ({
+  store: "evolu",
+  rows: await heldIn(store),
+  keep: async (rows, kept) => {
+    await store.keep(rows);
+    kept();
+  },
+});
 
 /** What a side lacks, of all the facts there are: those it takes, and those left. */
 const lackedBy = ({ store, rows }: Side, all: readonly Held[], me: Agent) => {
@@ -96,16 +110,13 @@ interface Lacking {
 }
 
 /** Each side given what it takes, one after another: one that fails says which had theirs (slice-033d2, Design 2). */
-const filledInTurn = async (
-  lacking: readonly Lacking[],
-  copied: readonly Copied[],
-  sqliteApart: SqliteApart,
-): Promise<void> => {
-  const filled: HeldStore[] = [];
+const filledInTurn = async (lacking: readonly Lacking[], reached: CopyReached): Promise<void> => {
   for (const { side, takes } of lacking) {
     if (takes.length > 0) {
-      await stoppingAt(side.store, { copied, filled, sqliteApart }, () => side.keep(keptOf(takes)));
-      filled.push(side.store);
+      const kept = () => {
+        reached.add({ is: "filled", store: side.store });
+      };
+      await stoppingAt(side.store, reached, () => side.keep(keptOf(takes), kept));
     }
   }
 };
@@ -113,12 +124,13 @@ const filledInTurn = async (
 /** Each side given what it lacks of the others', all compared before any is written. */
 const copyOver = async (
   sides: readonly Side[],
-  { place: { me }, sqliteApart }: Pick<Copying, "place" | "sqliteApart">,
+  { place: { me }, sqliteApart, reached }: Pick<Copying, "place" | "sqliteApart" | "reached">,
 ): Promise<CopiedOver> => {
   const all = once(sides.flatMap(({ rows }) => rows));
   const lacking = sides.map((side) => ({ to: side.store, side, ...lackedBy(side, all, me) }));
   const copied = lacking.flatMap(({ to, takes }) => takes.map((held) => ({ held, to })));
-  await filledInTurn(lacking, copied, sqliteApart);
+  reached.add({ is: "compared", copied, sqliteApart });
+  await filledInTurn(lacking, reached);
   return {
     copied,
     left: lacking.flatMap(({ to, left }) => left.map((each) => ({ ...each, missingFrom: to }))),
@@ -151,10 +163,6 @@ export const copyBetween = async (ctx: Context, copying: Copying): Promise<Copie
   if (!holds.includes("evolu")) return copyOver([...sqlite, ...json], copying);
   // Evolu as its open gives it, every author's database read and kept to the runner's own (slice-030).
   await using store = await open("evolu", me);
-  const evolu: Side = {
-    store: "evolu",
-    rows: await heldIn(store),
-    keep: (kept) => store.keep(kept),
-  };
+  const evolu = await evoluSideOf(store);
   return await copyOver([...sqlite, evolu, ...json], copying);
 };

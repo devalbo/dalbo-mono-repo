@@ -2,7 +2,7 @@ import { commandLine, lineBreak, type Message, message, value } from "@optique/c
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Clock, type FilePath, filePathSchema, STORE_FILES } from "dalbo-facts";
 import { suggested } from "#src/catalog/said.ts";
-import { type CommandResult, failed, faulted } from "#src/commands/result.ts";
+import { failed, faulted, type Refused } from "#src/commands/result.ts";
 import type { JudgedWhere } from "#src/commands/store/judged.ts";
 import type { StoreVersion } from "#src/facts/layout/version.ts";
 import { SQLITES } from "./faultWhere.ts";
@@ -30,18 +30,24 @@ export const setAside = (files: readonly FilePath[], now: ReturnType<Clock["now"
   return shownWords(moves.join(", then "));
 };
 
-/** SQLite's file moved aside, with what's beside it and why where there's anything, then filled again from the other stores. */
+/** Why more than SQLite's file is moved, where there's anything beside it. */
+const withIt = (files: readonly FilePath[]): ShownWords =>
+  shownWords(
+    files.length === 1 ? "" : ", with what SQLite keeps beside it and would write over the new one",
+  );
+
+/** SQLite's file moved aside, with what's beside it, for a store made where it was. */
+export const movedAside = (files: readonly FilePath[], now: ReturnType<Clock["now"]>): Message =>
+  message`move it aside${withIt(files)}: ${commandLine(setAside(files, now))}, then run this again`;
+
+/** SQLite's file moved aside, with what's beside it, then filled again from the other stores. */
 const filledAgain = (
   files: readonly FilePath[],
   now: ReturnType<Clock["now"]>,
   asMe: ShownWords,
 ): Message => {
-  const withIt =
-    files.length === 1
-      ? ""
-      : ", with what SQLite keeps beside it and would write over the new one,";
   const moves = `${setAside(files, now)}, then ${suggested("facts copy", [], asMe)}`;
-  return message`move it aside${withIt} and fill it from the other store: ${commandLine(moves)}`;
+  return message`move it aside${withIt(files)}${files.length === 1 ? "" : ","} and fill it from the other store: ${commandLine(moves)}`;
 };
 
 /** A SQLite file that's there and is no store: SQLite can't read it, or there's none of dalbo's list in it. */
@@ -58,7 +64,7 @@ export const noStoreRefusal = (
   version: NoStore,
   { folder, asMe, now }: JudgedWhere,
   { beside, onlyStore }: Aside,
-): CommandResult<never> => {
+): Refused => {
   const file = filePathSchema.parse(`${folder}/${STORE_FILES.sqlite}`);
   const advice = onlyStore ?? filledAgain([file, ...beside], now(), asMe);
   if (version.is === "not-dalbos") {

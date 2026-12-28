@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { CopyStoppedError, type SoFar, stoppingAt } from "#src/commands/copying/stopped.ts";
 import { stoppedRefusal } from "#src/commands/copying/stoppedRefusal.ts";
 import { writingSchema } from "#src/recording/trouble/storeFault.contract.ts";
-import { IN_JSON, ME } from "./lacking.ts";
+import { IN_JSON, ME, reachedAt } from "./lacking.ts";
 
 /** What a copy that stopped partway knows, and is refused with (slice-033d2, Design 2). */
 
@@ -41,7 +41,7 @@ const ONE_IN_SQLITE = writingSchema.parse({
 /** What a copy throws where `thrown` is what stops it. */
 const stoppedAt = async (store: HeldStore, thrown: Error, soFar: SoFar) => {
   try {
-    await stoppingAt(store, soFar, () => Promise.reject(thrown));
+    await stoppingAt(store, reachedAt(soFar), () => Promise.reject(thrown));
   } catch (error) {
     if (error instanceof CopyStoppedError) return error;
     throw error;
@@ -74,7 +74,10 @@ describe("facts copy, a log gone bad since it was read", () => {
 describe("facts copy, SQLite's COMMIT failing", () => {
   it("says once whose refusal it is, and what's under it", async () => {
     // Act
-    const { message, writing } = await stoppedAt("sqlite", new CommitFailed(FULL), PARTWAY);
+    const { message, writing } = await stoppedAt("sqlite", new CommitFailed(FULL), {
+      ...PARTWAY,
+      filled: [],
+    });
 
     // Assert
     expect(message).toBe("sqlite didn't take them (disk full)");

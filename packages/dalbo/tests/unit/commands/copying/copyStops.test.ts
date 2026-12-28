@@ -1,26 +1,14 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type HeldStore, JSONL_FS } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { type SoFar, stoppingAt } from "#src/commands/copying/stopped.ts";
+import { copyReached, stoppingAt } from "#src/commands/copying/stopped.ts";
 import { StoreMovedOn } from "#src/commands/store/judged.ts";
-import { type Writing, writingSchema } from "#src/recording/trouble/storeFault.contract.ts";
+import type { Writing } from "#src/recording/trouble/storeFault.contract.ts";
 import type { Fake, FakeOptions } from "#tests/helpers/fakeContext.ts";
 import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
-import { copyTold, eachLacking, whole } from "./lacking.ts";
+import { copyTold, eachLacking, whole, wroteAs } from "./lacking.ts";
 
 /** `facts copy` where a store won't take what it lacks: which stores had theirs, and what running it again does (slice-033d2, Design 2). */
-
-type Has = Writing["stores"][number]["has"];
-
-const wroteAs = (sqlite: Has, evolu: Has, json: Has): Writing =>
-  writingSchema.parse({
-    rows: [{ type: "sliceAdded", many: 2 }],
-    stores: [
-      { store: "sqlite", has: sqlite },
-      { store: "evolu", has: evolu },
-      { store: JSONL_FS, has: json },
-    ],
-  });
 
 /** What each store's fault is made by, on a fake. */
 interface Stop {
@@ -130,14 +118,47 @@ describe("facts copy, a lost SQLite file that can't be put in its place", () => 
   });
 });
 
+describe("facts copy, a lost SQLite file in its place, and the JSON store's folder that can't be made", () => {
+  it("says SQLite has its rows, now it's in its place", async () => {
+    // Arrange
+    const seen: FakeOptions["seen"] = { ...TRIO_SEEN, sqlite: "absent", [JSONL_FS]: "absent" };
+    const fake = await eachLacking({ seen, rootRefused: true });
+
+    // Act
+    const { told } = await copyTold(fake);
+
+    // Assert
+    expect(fake.layout.filled).toStrictEqual(["begun", "done"]);
+    expect(told).toMatchObject([{ stores: [JSONL_FS], writing: wroteAs("kept", "kept", "kept") }]);
+  });
+});
+
+const fillSqlite = () => Promise.reject(new Error("disk full"));
+
+describe("facts copy, a lost SQLite file that can't be begun again", () => {
+  it("is refused before anything's compared, nothing written", async () => {
+    // Arrange
+    const fake = await eachLacking({ seen: { ...TRIO_SEEN, sqlite: "absent" } });
+
+    // Act
+    const ctx = { ...fake.ctx, facts: { ...fake.ctx.facts, fillSqlite } };
+    const { words, told } = await copyTold({ ...fake, ctx });
+
+    // Assert
+    expect(words).toMatch(
+      /^dalbo: STORE_WRITE_FAILED: sqlite didn't take them \(disk full\)\n {2}nothing was written: /u,
+    );
+    expect(told).toMatchObject([{ stores: ["sqlite"], writing: null }]);
+  });
+});
+
 describe("what's no store's failure", () => {
   it("goes on as it was", async () => {
     // Arrange
-    const begun: SoFar = { copied: [], filled: [], sqliteApart: false };
     const thrown = new StoreMovedOn({ code: "STORE_MISSING", message: [] });
 
     // Act
-    const stopping = stoppingAt("sqlite", begun, () => Promise.reject(thrown));
+    const stopping = stoppingAt("sqlite", copyReached(), () => Promise.reject(thrown));
 
     // Assert
     await expect(stopping).rejects.toBe(thrown);

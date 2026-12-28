@@ -59,11 +59,13 @@ export interface Under {
 export const atVersion = (
   config: StoreConfig,
   entry: StoreEntry,
-  version: Migration,
+  version: Migration | undefined,
 ): StoreConfig => ({
   ...config,
   stores: config.stores.map((each) =>
-    each.id === entry.id && each.type !== "parity" ? { ...each, version } : each,
+    each.id === entry.id && each.type !== "parity" && version !== undefined
+      ? { ...each, version }
+      : each,
   ),
 });
 
@@ -75,10 +77,7 @@ export const broughtUp = (
   config: StoreConfig,
   entry: StoreEntry,
   { ctx, place }: Pick<Under, "ctx" | "place">,
-): StoreConfig => {
-  const newest = ctx.facts.known.at(-1);
-  return {
-    ...(newest === undefined ? config : atVersion(config, entry, newest)),
-    repo: config.repo === null ? null : { ...config.repo, name: place.repo },
-  };
-};
+): StoreConfig => ({
+  ...atVersion(config, entry, ctx.facts.known.at(-1)),
+  repo: config.repo === null ? null : { ...config.repo, name: place.repo },
+});

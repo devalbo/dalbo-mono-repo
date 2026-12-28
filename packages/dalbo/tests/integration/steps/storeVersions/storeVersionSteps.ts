@@ -176,7 +176,7 @@ const configSchema = z.looseObject({ stores: z.array(z.looseObject({ type: z.str
 type Entry = z.infer<typeof configSchema>["stores"][number];
 
 /** The config's stores changed by `change`, and written back. */
-const storesChanged = async (
+export const storesChanged = async (
   world: Scenario,
   change: (stores: readonly Entry[]) => readonly Entry[],
 ): Promise<void> => {
@@ -187,7 +187,7 @@ const storesChanged = async (
 };
 
 /** The entry of `type` with these fields in place of its own. */
-const entryWith =
+export const entryWith =
   (type: Entry["type"], fields: Partial<Entry>) =>
   (stores: readonly Entry[]): readonly Entry[] => {
     expect(

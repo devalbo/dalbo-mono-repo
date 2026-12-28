@@ -1,9 +1,10 @@
 import { EvoluUnreadableError, evoluFolderSchema } from "dalbo-store-evolu";
+import { mkdir } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { EvoluRefusedError } from "#src/faults/evoluRefusedError.ts";
 import { evoluWhy } from "#src/faults/faultRead.ts";
 import { thrownFrom } from "#src/faults/thrownFrom.ts";
-import { AGENT_A } from "#tests/helpers/evoluFolder.ts";
+import { AGENT_A, freshFolder } from "#tests/helpers/evoluFolder.ts";
 import { READ_ONLY } from "./seen.ts";
 
 describe("evoluWhy", () => {
@@ -65,6 +66,20 @@ describe("thrownFrom", () => {
     // Act, Assert
     await expect(thrownFrom(WHOSE)(own)).rejects.toBe(own);
     await expect(thrownFrom(WHOSE)(refused)).rejects.toBe(refused);
+  });
+});
+
+describe("thrownFrom, in a folder with no database of theirs", () => {
+  it("says the database couldn't be made, where there's none of the author's in the folder", async () => {
+    // Arrange
+    const folder = freshFolder();
+    await mkdir(folder);
+
+    // Act
+    const raised = thrownFrom({ folder, author: AGENT_A })(READ_ONLY);
+
+    // Assert
+    await expect(raised).rejects.toMatchObject({ failed: { is: "making", author: AGENT_A } });
   });
 });
 

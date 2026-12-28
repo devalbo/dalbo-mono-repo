@@ -53,7 +53,7 @@ describe("what a command that refuses or writes meets under the lock", () => {
   it("asks its rules again once it has the lock, and is refused by what they say then", async () => {
     // Arrange
     const { ctx, rows } = fakeContext({ files: workspaceFiles() });
-    const refusal = failed<null>("SLICE_NOT_FOUND", shownWords("gone since"));
+    const refusal = failed("SLICE_NOT_FOUND", shownWords("gone since"));
     const check = vi.fn<typeof adding.check>();
     check.mockResolvedValueOnce(succeeded(null)).mockResolvedValueOnce(refusal);
 

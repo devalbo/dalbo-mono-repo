@@ -1,12 +1,13 @@
 import { type Running, pidSchema, type FilePath, filePathSchema, type Agent } from "dalbo-facts";
 import { randomBytes } from "node:crypto";
-import { access, link, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { link, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { createQueryBuilder } from "@evolu/common";
 import { appAt, ownersIn, secretFilesOf } from "./app.ts";
 import { platformApart } from "./evoluNode.ts";
 import type { AnyTables } from "#src/evoluTables.ts";
-import { databaseOf, type EvoluFolder, evoluFileOf } from "./files.ts";
+import { databaseOf, type EvoluFolder, evoluFileOf, isThere } from "./files.ts";
+import { thrownMaking, type Whose } from "#src/faults/thrownFrom.ts";
 
 /**
  * An author's Evolu database, and the secrets it's opened with, appear in the store's folder whole
@@ -36,12 +37,6 @@ const clearLeft = async (folder: EvoluFolder, author: Agent, running: Running): 
     }
   }
 };
-
-const isThere = (file: FilePath): Promise<boolean> =>
-  access(file).then(
-    () => true,
-    () => false,
-  );
 
 /** `made` given the name `as`, unless another command's is there by then: theirs is the one. */
 export const linkedAs = async (made: FilePath, as: FilePath): Promise<void> => {
@@ -84,20 +79,16 @@ const databaseMade = async (
   }
 };
 
-/**
- * The author's database there, whole, and its secrets: made apart and linked in where they aren't.
- * Run by whatever opens a database as its own author; a dead maker's folder of theirs is cleared
- * first, whether or not they've a database by now.
- */
-export const madeWhole = async (
+/** What `madeWhole` does, whatever fails thrown as it is. */
+const madeIn = async (
   tables: AnyTables,
-  { folder, author }: { readonly folder: EvoluFolder; readonly author: Agent },
+  { folder, author }: Whose,
   running: Running,
 ): Promise<void> => {
   await mkdir(join(folder, "authors"), { recursive: true });
   await clearLeft(folder, author, running);
   const files = Object.values(secretFilesOf(folder, author));
-  const there = await Promise.all(files.map((file) => isThere(file)));
+  const there = await Promise.all(files.map((file) => isThere(folder, file)));
   if (there.every(Boolean) && (await evoluFileOf(folder, author)) !== null) return;
   const unique = randomBytes(6).toString("hex");
   const making = filePathSchema.parse(
@@ -105,9 +96,17 @@ export const madeWhole = async (
   );
   await mkdir(making);
   try {
-    for (const file of files) if (!(await isThere(file))) await secretMade(making, file);
+    for (const file of files) if (!(await isThere(folder, file))) await secretMade(making, file);
     await databaseMade(tables, making, folder, author);
   } finally {
     await rm(making, { recursive: true, force: true });
   }
 };
+
+/**
+ * The author's database there, whole, and its secrets: made apart and linked in where they aren't.
+ * Run by whatever opens a database as its own author; a dead maker's folder of theirs is cleared
+ * first, whether or not they've a database by now.
+ */
+export const madeWhole = (tables: AnyTables, whose: Whose, running: Running): Promise<void> =>
+  madeIn(tables, whose, running).catch(thrownMaking(whose));

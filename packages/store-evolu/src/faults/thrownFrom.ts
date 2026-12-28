@@ -37,19 +37,38 @@ const failedOf = async (whose: Whose, thrown: Thrown): Promise<EvoluFailed> => {
   }
 };
 
-/** Evolu's and the computer's own as `EvoluUnreadableError`, saying which of the author's failed; an error of dalbo's as it is. */
-const saidAs = async (whose: Whose, thrown: Thrown): Promise<Error> => {
+/** Which it is, where a database was being made: the making, whatever's there by another's hand; or the folder, where that can't be told. */
+const makingFailedOf = async ({ folder, author }: Whose): Promise<EvoluFailed> => {
+  try {
+    await evoluFileOf(folder, author);
+    return { is: "making", author };
+  } catch {
+    return { is: "folder" };
+  }
+};
+
+/** Evolu's and the computer's own as `EvoluUnreadableError`, saying which of the author's failed, by `failedIn`; an error of dalbo's as it is. */
+const saidAs = async (whose: Whose, thrown: Thrown, failedIn: typeof failedOf): Promise<Error> => {
   const computers = thrown instanceof Error ? computersErrorIn(thrown) : null;
   const isEvolus = computers !== null || sqliteNumberOf(thrown) !== null;
   if (thrown instanceof EvoluUnreadableError || (thrown instanceof Error && !isEvolus))
     return thrown;
-  const failed = await failedOf(whose, thrown);
+  const failed = await failedIn(whose, thrown);
   return new EvoluUnreadableError(whose.folder, failed, computers ?? thrown);
 };
 
-/** Throws on what was thrown, said as `whose` (`saidAs`). */
-export const thrownFrom =
+/** Throws on what was thrown, said as `whose` (`saidAs`), which failed told by `failedIn`. */
+const thrownBy =
+  (failedIn: typeof failedOf) =>
   (whose: Whose) =>
   async (thrown: Thrown): Promise<never> => {
-    throw await saidAs(whose, thrown);
+    const said = await saidAs(whose, thrown, failedIn);
+    throw said;
   };
+type ThrownOn = ReturnType<typeof thrownBy>;
+
+/** The same of what an author's database threw as it was opened, or from then on. */
+export const thrownFrom: ThrownOn = thrownBy(failedOf);
+
+/** The same of what was thrown as their database was being made: the one that's there, if one is, was never opened, and isn't blamed. */
+export const thrownMaking: ThrownOn = thrownBy(makingFailedOf);

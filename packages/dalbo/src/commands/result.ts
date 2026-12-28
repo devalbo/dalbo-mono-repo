@@ -142,11 +142,11 @@ export type CommandResult<T> = { readonly success: true; readonly data: T } | Re
 export const succeeded = <T>(data: T): CommandResult<T> => ({ success: true, data });
 
 /** A failure, its words a message or (not moved over yet) plain words, and any output it gives. */
-export const failed = <T>(
+export const failed = (
   code: OtherError["code"],
   why: Message | ShownWords,
   output?: ShownWords,
-): CommandResult<T> => ({
+): Refused => ({
   success: false,
   error: {
     code,

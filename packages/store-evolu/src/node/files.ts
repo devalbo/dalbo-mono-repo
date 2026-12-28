@@ -1,4 +1,4 @@
-import { readdir } from "node:fs/promises";
+import { access, readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import type { Name } from "@evolu/common";
 import { defaultBranded, type Inferred } from "dalbo-brands";
@@ -77,8 +77,18 @@ export const thereWith = async (
     .filter((each) => names.has(basename(each)));
 };
 
-/** No such folder: nobody has written there yet. */
+/** No such folder or file: nobody has written there yet. */
 const NOT_THERE = z.object({ code: z.literal("ENOENT") });
+/** Whether a secret is there. Where that can't be told, as in a folder that may not be looked in, it's said, and none is made: the author may have one. */
+export const isThere = (folder: EvoluFolder, file: FilePath): Promise<boolean> =>
+  access(file).then(
+    () => true,
+    (error: Error) =>
+      NOT_THERE.safeParse(error).success
+        ? false
+        : Promise.reject(new EvoluUnreadableError(folder, { is: "folder" }, error)),
+  );
+
 /** The names in the authors' folder, none where it isn't there; one that can't be listed is said, since whose facts are missing can't be. */
 const secretsIn = (folder: EvoluFolder) =>
   readdir(join(folder, "authors")).catch((error: Error) =>

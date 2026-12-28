@@ -5,7 +5,7 @@ import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type FolderSeen } from "#tests/helpers/storeConfigs.ts";
 import { type HeldStore, JSONL_FS } from "dalbo-facts";
 
 const BACKUP = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
@@ -41,7 +41,7 @@ interface Ran {
 }
 const joined = ({ printed }: Awaited<ReturnType<typeof cli>>) => printed.join("\n");
 
-const migrated = async (seen: StoreSeen, more: FakeOptions): Promise<Ran> => {
+const migrated = async (seen: FolderSeen, more: FakeOptions): Promise<Ran> => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
   const done = await cli(fake, "facts", "migrate");
   return { fake, code: done.code, words: joined(done) };

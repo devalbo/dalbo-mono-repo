@@ -99,6 +99,25 @@ describe("the folder", () => {
     await expect(listing).rejects.toMatchObject({ failed: { is: "folder" } });
   });
 
+  it.each([
+    { what: "whose secrets can't be looked for", shuts: "authors" },
+    { what: "that can't be looked in at all", shuts: "." },
+  ])("$what is said, and never a well database in it", async ({ shuts }) => {
+    // Arrange
+    const { folder, options } = await twoAuthors();
+    const path = join(folder, shuts);
+    await shut(path);
+
+    // Act
+    const opening = openEvoluStore(DALBO_EVOLU, options);
+
+    // Assert
+    const failed = { is: "folder" };
+    await expect(opening).rejects.toMatchObject({ failed, cause: { code: "EACCES" } });
+    await chmod(path, 0o700);
+    await expect(read(options)).resolves.toHaveLength(1);
+  });
+
   it("with nobody in it yet has no authors", async () => {
     // Act, Assert
     await expect(evoluAuthorsIn(freshFolder())).resolves.toStrictEqual([]);
@@ -126,6 +145,23 @@ describe("a new author's database", () => {
     const failed = { is: "making", author: AGENT_A };
     await expect(opening).rejects.toMatchObject({ failed, cause: { code: "EACCES" } });
     await expect(readdir(folder)).resolves.toStrictEqual(["authors"]);
+  });
+});
+
+describe("a secret that's gone, in a folder that can't be written", () => {
+  it("is the making's failure, and never the database's that's there", async () => {
+    // Arrange
+    const { folder, options } = await twoAuthors();
+    await rm(join(folder, "authors", `${AGENT_A}.secret`));
+    onTestFinished(() => chmod(folder, 0o700));
+    await chmod(folder, 0o500);
+
+    // Act
+    const opening = openEvoluStore(DALBO_EVOLU, options);
+
+    // Assert
+    const failed = { is: "making", author: AGENT_A };
+    await expect(opening).rejects.toMatchObject({ failed, cause: { code: "EACCES" } });
   });
 });
 

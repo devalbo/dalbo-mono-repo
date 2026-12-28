@@ -716,7 +716,7 @@
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 25
+      "most": 24
     },
     {
       "rule": "complexity/complexity",
@@ -758,7 +758,7 @@
       "rule": "eslint/init-declarations",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 8
+      "most": 6
     },
     {
       "rule": "eslint/init-declarations",
@@ -800,7 +800,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 52
+      "most": 51
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -878,7 +878,7 @@
       "rule": "eslint/max-statements",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 16
+      "most": 14
     },
     {
       "rule": "eslint/max-statements",
@@ -998,13 +998,13 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 259
+      "most": 252
     },
     {
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1434
+      "most": 1427
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1046,7 +1046,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 16
+      "most": 15
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1124,7 +1124,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 71
+      "most": 69
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1658,13 +1658,13 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 41
+      "most": 40
     },
     {
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 363
+      "most": 360
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -1946,7 +1946,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 556
+      "most": 551
     },
     {
       "rule": "vitest/prefer-expect-resolves",
@@ -2006,7 +2006,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1431
+      "most": 1426
     },
     {
       "rule": "vitest/prefer-strict-equal",

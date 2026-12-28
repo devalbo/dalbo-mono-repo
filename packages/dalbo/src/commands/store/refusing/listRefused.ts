@@ -32,6 +32,6 @@ export const listRefused = async <T>(
     if (config.data === null) return notSetUp(["sqlite"], where);
     const version = versionFound(SQLITE_ID, own.differs);
     const refusal = await refused(ctx, version, config.data, where);
-    return refusal.success ? refusal : closedAfter(refusal, closeErrorOf(error));
+    return closedAfter(refusal, closeErrorOf(error));
   }
 };

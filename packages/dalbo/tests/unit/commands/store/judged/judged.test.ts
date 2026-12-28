@@ -155,10 +155,8 @@ describe("the verdicts said that the config's read leaves out", () => {
     now: () => 0,
   };
   const config = configOf("parity", FAKE_REPO);
-  const codeOf = (version: Parameters<typeof refusalFor>[0]) => {
-    const refused = refusalFor(version, config, where);
-    return refused.success ? null : refused.error.code;
-  };
+  const codeOf = (version: Parameters<typeof refusalFor>[0]) =>
+    refusalFor(version, config, where).error.code;
 
   it("are refused as the config's read refuses them", () => {
     // Act, Assert
