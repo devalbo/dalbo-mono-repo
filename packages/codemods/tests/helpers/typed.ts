@@ -1,4 +1,3 @@
-import { once } from "node:events";
 import { cp, mkdir, rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { text } from "node:stream/consumers";
@@ -42,13 +41,15 @@ const programIn = async (root: Workspace["root"]): Promise<z.input<typeof output
 export const typed = async ({ root }: Pick<Workspace, "root">, words: Words): Promise<Typed> => {
   const program = await programIn(root);
   const thread = new Worker(program, { argv: [...words], stdout: true, stderr: true });
-  const [out, err, [exit]] = await Promise.all([
-    text(thread.stdout),
-    text(thread.stderr),
-    once(thread, "exit"),
-  ]);
+  const ended = new Promise<Output>((done, failed) => {
+    thread.once("exit", (code) => {
+      done(outputSchema.parse(String(code)));
+    });
+    thread.once("error", failed);
+  });
+  const [out, err, exit] = await Promise.all([text(thread.stdout), text(thread.stderr), ended]);
   return {
-    exit: outputSchema.parse(String(exit)),
+    exit,
     out: outputSchema.parse(out),
     err: outputSchema.parse(err),
   };
