@@ -25,6 +25,8 @@ let moving = 1;
 const own = (n: number) => n;
 function named() {}
 `;
+/** Where a line under test is: after the head, and the line its function begins on. */
+const TESTED_LINE = HEAD.split("\n").length + 1;
 
 const PURE = {
   names: [],
@@ -133,7 +135,7 @@ describe("an await that's left where it is", () => {
     expect(text).toBe(line);
     expect(report).toMatchObject({
       changed: [],
-      left: [{ file: FILE, line: 16, left: { why: "order", before } }],
+      left: [{ file: FILE, line: TESTED_LINE, left: { why: "order", before } }],
     });
   });
 });
