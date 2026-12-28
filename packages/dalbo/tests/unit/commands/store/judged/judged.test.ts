@@ -83,6 +83,7 @@ describe("a store judged past use", () => {
           sqlite: {
             unreadable: sqliteWordsSchema.parse("file is not a database"),
             problem: { is: "sqlite", number: 26 },
+            beside: [],
           },
         })
       ).words,

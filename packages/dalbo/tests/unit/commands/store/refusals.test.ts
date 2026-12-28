@@ -35,6 +35,7 @@ const oneSqlite = (sqlite: StoreSeen["sqlite"]): StoreSeen => ({
 const UNREADABLE: StoreSeen["sqlite"] = {
   unreadable: sqliteWordsSchema.parse("file is not a database"),
   problem: { is: "sqlite", number: 26 },
+  beside: [],
 };
 
 describe("refusals naming the newest backup (choice 8)", () => {
@@ -67,6 +68,26 @@ describe("refusals naming the newest backup (choice 8)", () => {
     // Assert
     expect(words).toContain(
       String.raw`mv "/tmp/a\$b\"c\`d\\e/dalbo-db.sqlite" "/tmp/a\$b\"c\`d\\e/dalbo-db.sqlite-aside-19700101T000000Z"`,
+    );
+  });
+});
+
+describe("a spoilt SQLite file, and what's beside it (slice-033d2)", () => {
+  it("moves what SQLite keeps beside a spoilt file with it, by names that still belong together", async () => {
+    // Arrange
+    const file = "/tmp/a/dalbo-db.sqlite";
+    const beside = [filePathSchema.parse(`${file}-wal`), filePathSchema.parse(`${file}-shm`)];
+    const aside = `${file}-aside-19700101T000000Z`;
+
+    // Act
+    const words = await said(
+      { ...SET_UP, sqlite: { ...UNREADABLE, beside } },
+      { testStoreDir: "/tmp/a", clock: [0] },
+    );
+
+    // Assert
+    expect(words).toContain(
+      `move it aside, with what SQLite keeps beside it and would write over the new one, and fill it from the other store: mv "${file}" "${aside}", then mv "${file}-wal" "${aside}-wal", then mv "${file}-shm" "${aside}-shm", then pnpm dalbo facts copy`,
     );
   });
 });
@@ -136,7 +157,7 @@ const FAULTS = [
       NOT_A_DATABASE,
     ),
     says: `cl-rp1's Evolu database can't be read: SQLite error 26: it isn't a SQLite database
-  run this again; if it says so again: mv "${DATABASE}" "${DATABASE}-aside-19700101T000000Z", then mv "${DATABASE}-wal" "${DATABASE}-wal-aside-19700101T000000Z", then pnpm dalbo facts copy --author cl-rp1
+  run this again; if it says so again: mv "${DATABASE}" "${DATABASE}-aside-19700101T000000Z", then mv "${DATABASE}-wal" "${DATABASE}-aside-19700101T000000Z-wal", then pnpm dalbo facts copy --author cl-rp1
   with no other store, put it back from the newest backup`,
   },
   {

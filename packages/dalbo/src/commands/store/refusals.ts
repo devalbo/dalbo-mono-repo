@@ -7,7 +7,7 @@ import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/co
 import type { OlderWhy, StoreVersion, Unknown } from "#src/facts/layout/version.ts";
 import { REBUILDS } from "#src/facts/migrating/steps.ts";
 import type { Clock, Repo, RepoId, StoreFolder } from "dalbo-facts";
-import { filePathSchema, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
+import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import {
@@ -17,9 +17,9 @@ import {
   type Faulted,
   faulted,
 } from "#src/commands/result.ts";
-import { setAside } from "#src/commands/signed/setAside.ts";
+import { unreadableRefusal } from "#src/commands/signed/setAside.ts";
 import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
-import { fileWhere, SQLITES } from "#src/commands/signed/faultWhere.ts";
+import { fileWhere } from "#src/commands/signed/faultWhere.ts";
 import type { JudgedWhere } from "./judged.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { lineProblem } from "#src/recording/trouble/problems.ts";
@@ -246,12 +246,10 @@ export const refusalFor = (
     );
   }
   if (version.is === "unreadable") {
-    const file = filePathSchema.parse(`${folder}/${fileOf(config, version.store)}`);
-    const aside = `${setAside([file], where.now())}, then ${suggested("facts copy", [], asMe)}`;
-    return faulted(
-      "STORE_UNREADABLE",
-      message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? backupWords(newest) : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,
-      { stores: ["sqlite"], problem: version.problem, where: SQLITES, writing: null },
+    return unreadableRefusal(
+      version,
+      where,
+      storesOf(config).length === 1 ? backupWords(newest) : null,
     );
   }
   if (version.is === "not-set-up") return notSetUp(version.found, where);

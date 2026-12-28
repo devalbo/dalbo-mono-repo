@@ -121,7 +121,7 @@ describe("a write the trio refuses", () => {
     fake.json.files.set(LOG, "<<<<<<< HEAD\n{}\n");
 
     // Act, Assert
-    expect(plainResult(await written(fake))).toMatchObject({
+    await expect(written(fake)).resolves.toMatchObject({
       error: {
         code: "STORE_UNREADABLE",
         fault: {
@@ -170,6 +170,14 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
           "the JSON store's write failed, and so did its undo: it may hold them after its next open\nlook for them before running it again: pnpm dalbo slices --author cl-vk7",
       },
     });
+  });
+
+  it("says where nowhere, when what failed names none of the stores it was for", () => {
+    // Act
+    const refused = refusalOf(new Error("gone"), asMe, TRIO);
+
+    // Assert
+    expect(refused).toMatchObject({ error: { fault: { stores: TRIO.into, where: null } } });
   });
 });
 

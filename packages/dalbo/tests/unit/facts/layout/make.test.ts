@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -213,8 +214,26 @@ describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
     // Assert
     const { sqlite } = await facts.look(folder);
     expect(sqlite).toStrictEqual({ migrations: VERSION_4 });
-    const aside = readdirSync(folder).filter((name) => name.includes("-wal-aside-"));
+    const aside = readdirSync(folder).filter((name) => /-aside-.+-wal$/u.test(name));
     expect(aside.map((name) => readFileSync(join(folder, name)))).toStrictEqual([wal]);
+  });
+
+  it("leaves the new one whole after a dalbo that has the old one open closes it", async () => {
+    // Arrange
+    const folder = storeFolder();
+    mkdirSync(folder, { recursive: true });
+    const held = new DatabaseSync(sqliteIn(folder));
+    held.exec("PRAGMA journal_mode = WAL; CREATE TABLE old (x); INSERT INTO old VALUES (1);");
+    renameSync(sqliteIn(folder), `${sqliteIn(folder)}-aside`);
+    const filling = await facts.fillSqlite(folder);
+
+    // Act
+    await filling.done();
+    held.close();
+
+    // Assert
+    const { sqlite } = await facts.look(folder);
+    expect(sqlite).toStrictEqual({ migrations: VERSION_4 });
   });
 });
 

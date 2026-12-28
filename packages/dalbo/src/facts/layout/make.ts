@@ -21,6 +21,7 @@ import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 import { timeOf } from "./backup.ts";
+import { besideSqlite } from "./look.ts";
 
 /** What making, or bringing up, a store is given: SQLite's, in whichever folder, and which processes run. */
 export interface Making extends Pick<FactsTimed, "running"> {
@@ -67,12 +68,11 @@ export const writeConfig = async (folder: StoreFolder, config: StoreConfig): Pro
  * one again, and `integrity_check` say `ok` (tried, slice-033d2; sqlite.org/howtocorrupt.html, 1.4).
  */
 const leftAside = async (folder: StoreFolder): Promise<void> => {
-  const now = timeOf(Date.now());
-  const aside = async (left: FilePath) => {
-    if (existsSync(left)) await rename(left, `${left}-aside-${now}`);
-  };
-  await aside(filePathSchema.parse(join(folder, `${STORE_FILES.sqlite}-wal`)));
-  await aside(filePathSchema.parse(join(folder, `${STORE_FILES.sqlite}-shm`)));
+  const file = join(folder, STORE_FILES.sqlite);
+  const aside = `${file}-aside-${timeOf(Date.now())}`;
+  await Promise.all(
+    besideSqlite(folder).map((left) => rename(left, `${aside}${left.slice(file.length)}`)),
+  );
 };
 
 /** SQLite's file, built whole in `at`, put in its place in `folder`. */
