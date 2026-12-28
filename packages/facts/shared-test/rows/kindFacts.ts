@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { KINDS, type Kinds } from "../../src/kinds/all.ts";
-import { rowKindSchema } from "../../src/kinds/lists.ts";
-import type { FactOf } from "../../src/schema.ts";
+import { KINDS, type Kinds } from "#src/kinds/all.ts";
+import { rowKindSchema } from "#src/kinds/lists.ts";
+import type { FactOf } from "#src/schema.ts";
 import { rowOf } from "./kindRows.ts";
 
 /** A fact of the kinds: its type, and fields its kind's schema takes. */

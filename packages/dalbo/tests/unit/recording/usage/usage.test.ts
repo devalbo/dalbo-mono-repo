@@ -6,10 +6,10 @@ import {
   type UsageAsked,
   usageOf,
   withPending,
-} from "../../../../src/recording/usage/usage.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { DEVALBO, DONE, factOf, stored } from "../../../helpers/locks/ran.ts";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+} from "#src/recording/usage/usage.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { DEVALBO, DONE, factOf, stored } from "#tests/helpers/locks/ran.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** dalbo usage (slice-013a, Designs 5 and 21): a line a command, from the rows and the pending file. */
 

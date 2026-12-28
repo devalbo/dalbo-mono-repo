@@ -257,6 +257,11 @@ export interface WorkerLimits {
   readonly inAll: Workers;
   readonly workspace: CheckRun["workspace"];
 }
+/** Who has workers now, and who's waiting that asked before the suite that's asking, first to last. */
+export interface BeforeIt {
+  readonly running: readonly RunAndSuites[];
+  readonly queue: readonly Suite[];
+}
 /**
  * The whole decision, with nothing outside it: format 1's rule for good, the same in every dalbo.
  *
@@ -269,7 +274,6 @@ export interface WorkerLimits {
  */
 export type WorkersFor = (
   suite: Pick<Suite, "most" | "least" | "typed" | "watching" | "workspaceMost">,
-  running: readonly RunAndSuites[],
-  queue: readonly Suite[],
+  before: BeforeIt,
   limits: WorkerLimits,
 ) => readonly TakenWorker["worker"][] | "wait" | "never";

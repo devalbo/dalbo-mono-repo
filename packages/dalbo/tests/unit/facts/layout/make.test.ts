@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { factsOver } from "../../../../src/adapters/facts.ts";
-import { configText } from "../../../../src/facts/layout/make.ts";
+import { factsOver } from "#src/adapters/facts.ts";
+import { configText } from "#src/facts/layout/make.ts";
 import {
   agentSchema,
   JSONL_FS,
@@ -13,15 +13,15 @@ import {
   defaultLabelsBlob,
   repoSchema,
 } from "dalbo-facts";
-import { judgedStoreOf, madeStoreOf } from "../../../../src/facts/layout/version.ts";
-import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
-import { factsGiven } from "../../../../shared-test/opening.ts";
-import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
+import { judgedStoreOf, madeStoreOf } from "#src/facts/layout/version.ts";
+import { configOf, VERSION_4 } from "#tests/helpers/storeConfigs.ts";
+import { factsGiven } from "#shared-test/opening.ts";
+import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
-import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
-import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
+import { migrationNameSchema, storeConfigSchema } from "#src/facts/layout/config.ts";
+import type { BackupOf } from "#src/facts/layout/backup.ts";
 import { StoreLocked } from "dalbo-facts";
 
 // Its tests start programs (slice-031h).

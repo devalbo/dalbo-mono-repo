@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { becauseFreeTextSchema, labelSchema, slikNumberSchema, agentSchema } from "dalbo-facts";
-import { messagePageQuery, slikRowsOf } from "../../../src/pages/sliks.ts";
-import { messagePageText } from "../../../src/pages/templates/sliks.ts";
+import { messagePageQuery, slikRowsOf } from "#src/pages/sliks.ts";
+import { messagePageText } from "#src/pages/templates/sliks.ts";
 import { SLIK_ROWS } from "./slikFixture.ts";
 
 /**

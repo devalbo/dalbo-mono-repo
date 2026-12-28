@@ -18,8 +18,8 @@ import {
   openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
-} from "../../src/sqliteStore.ts";
-import { columnNameOf, type SqlName, tableNameOf } from "../../src/tables/sqliteTables.ts";
+} from "#src/sqliteStore.ts";
+import { columnNameOf, type SqlName, tableNameOf } from "#src/tables/sqliteTables.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /** A store's file, made as `dalbo init` makes it. */

@@ -8,11 +8,11 @@ import { asking } from "#tests/helpers/asking.ts";
 const HOME = tempFolder("shared-folder-");
 vi.mock(import("node:os"), async (real) => ({ ...(await real()), homedir: () => HOME }));
 
-afterEach(() => {
-  globalThis.dalboSharedFolder = undefined;
-});
-
 describe("the shared folder", () => {
+  afterEach(() => {
+    globalThis.dalboSharedFolder = undefined;
+  });
+
   it("is under the home, and says a suite by itself is in this folder, at no commit", () => {
     // Arrange
     const shared = sharedDalboFolder();

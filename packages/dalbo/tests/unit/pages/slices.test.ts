@@ -6,8 +6,8 @@ import {
   sliceRowsOf,
   slicesPageQuery,
   slicesPageSchema,
-} from "../../../src/pages/slices.ts";
-import { PAGE_ROWS } from "../../helpers/pages/pageRows.ts";
+} from "#src/pages/slices.ts";
+import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
 
 /**
  * The slices' two pages as query functions (slice-012c, Design 2): the structure from the rows,

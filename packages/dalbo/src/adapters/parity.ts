@@ -1,4 +1,4 @@
-import { devParityStore } from "../facts/devParityStore.ts";
+import { devParityStore } from "#src/facts/devParityStore.ts";
 import type { Facts } from "./ports.ts";
 import { JSONL_FS } from "dalbo-facts";
 

@@ -14,7 +14,7 @@ import type { Facts } from "#src/adapters/ports.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
-import { factsGiven } from "../../../../shared-test/opening.ts";
+import { factsGiven } from "#shared-test/opening.ts";
 
 /** Real stores opened in folders of their own, for the tests of `factsOver`. */
 

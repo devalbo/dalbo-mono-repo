@@ -20,7 +20,7 @@ import {
   freshWorkspace,
   type RealRun,
   setUpWorkspace,
-} from "../../helpers/realDalbo.ts";
+} from "#tests/helpers/realDalbo.ts";
 
 /**
  * Node's compile cache, turned on by dalbo's own bins (slice-031c, CACHE-1 to 6 and 8). Each test has a copy of the package

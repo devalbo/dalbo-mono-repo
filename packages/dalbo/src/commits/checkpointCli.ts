@@ -1,11 +1,11 @@
 import { merge, multiple, object, or } from "@optique/core";
 import { shownWords } from "dalbo-brands";
-import { argumentOf, commandOf, nameOf, optionOf } from "../catalog/parsers.ts";
-import { PASSED, settle } from "../cli/args.ts";
-import { author, writeOf } from "../cli/sliceCli.ts";
-import { recorded } from "../recording/recorded.ts";
+import { argumentOf, commandOf, nameOf, optionOf } from "#src/catalog/parsers.ts";
+import { PASSED, settle } from "#src/cli/args.ts";
+import { author, writeOf } from "#src/cli/sliceCli.ts";
+import { recorded } from "#src/recording/recorded.ts";
 import { measureValueSchema } from "dalbo-facts";
-import { WHY } from "../recording/why.ts";
+import { WHY } from "#src/recording/why.ts";
 import { checkpointPathSchema, checkpointSubjectSchema } from "./checkpoint.contract.ts";
 import { recordsCheckpoint } from "./checkpoint.ts";
 import { COMMITTED_LINE, RENDERED_LINE, shortCommitSchema } from "./checkpointWords.contract.ts";

@@ -63,13 +63,13 @@ interface PackageOf {
   readonly home: Path;
 }
 
-/** The module under the package's `src/` that `source`, a relative import in `file`, reaches, when it does. */
+/** The module under the package's `src/` that `source`, an import in `file`, reaches, when it does. */
 export const resolvedSrcImport = (
   { files, home }: PackageOf,
   file: Path,
   source: SourceText,
 ): Path | undefined => {
-  const target = source.startsWith(".") ? moduleFileBeside(files, file, source) : undefined;
+  const target = moduleFileBeside(files, file, source);
   return target?.startsWith(join(home, "src", sep)) === true ? target : undefined;
 };
 

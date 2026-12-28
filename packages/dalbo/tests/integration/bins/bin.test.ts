@@ -9,7 +9,7 @@ import {
   type RealRun,
   relayForTests,
   setUpWorkspace,
-} from "../../helpers/realDalbo.ts";
+} from "#tests/helpers/realDalbo.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process: what the unit tests' fakes can't show,

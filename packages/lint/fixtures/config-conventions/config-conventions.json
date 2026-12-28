@@ -1,6 +1,7 @@
 {
   "tsconfigs": ["shared.json"],
   "include": ["src", "tests"],
+  "namedFolders": ["tests"],
   "sharedTasks": [
     {
       "task": "types",

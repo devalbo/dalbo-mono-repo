@@ -1,6 +1,6 @@
-import { appIn } from "./node/app.ts";
+import { appIn } from "#src/node/app.ts";
 import { type AnyTables, EVOLU_TABLES, type EvoluTables } from "./evoluTables.ts";
-import { madeWhole } from "./node/madeWhole.ts";
+import { madeWhole } from "#src/node/madeWhole.ts";
 import type { EvoluStoreGiven } from "./given.ts";
 import { type EvoluDatabase, lookOver, openedAs } from "./evoluLook.ts";
 import { writerOver } from "./evoluWriter.ts";

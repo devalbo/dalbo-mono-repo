@@ -1,18 +1,14 @@
 import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
 import { describe, expect, it } from "vitest";
-import { storeConfigSchema, storeEntrySchema } from "../../../../src/facts/layout/config.ts";
-import {
-  type configLineSchema,
-  lineOf,
-  readConfig,
-} from "../../../../src/facts/layout/configRead.ts";
+import { storeConfigSchema, storeEntrySchema } from "#src/facts/layout/config.ts";
+import { type configLineSchema, lineOf, readConfig } from "#src/facts/layout/configRead.ts";
 import {
   changed,
   configOf,
   type Held,
   LEFT_OUT,
   rawConfigOf,
-} from "../../../helpers/storeConfigs.ts";
+} from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
 import type { z } from "zod";
 

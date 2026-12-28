@@ -1,4 +1,4 @@
-import type { ToolOutput } from "../adapters/ports.ts";
+import type { ToolOutput } from "#src/adapters/ports.ts";
 import { type BranchName, branchNameSchema } from "dalbo-facts";
 import {
   type ChangedFile,

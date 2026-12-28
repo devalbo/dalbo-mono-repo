@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { TaggedInFile, Tagged, TestFileText } from "../tags/tags.contract.ts";
+import type { TaggedInFile, Tagged, TestFileText } from "#src/tags/tags.contract.ts";
 import { scenarioSpanSchema, type SpansOf } from "./quick.contract.ts";
 
 /** The lines of each scenario in a feature, and of what's behind several: its Backgrounds and its tags (slice-031g, QUICK-02). */

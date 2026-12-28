@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { TEN_SECONDS } from "../../src/stores/lockWait.ts";
+import { TEN_SECONDS } from "#src/stores/lockWait.ts";
 import { AGENT_A, otherApartOn, otherOn, SHORT, slice } from "./cases.ts";
 import type { Fresh } from "./factStoreContract.ts";
 import { type SharedStore, THROWN_BODY } from "./sharedStore.contract.ts";

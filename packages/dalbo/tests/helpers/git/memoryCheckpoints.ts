@@ -10,8 +10,8 @@ import {
   RECORDS,
   type StagedTree,
   stagedTreeSchema,
-} from "../../../src/commits/checkpoint.contract.ts";
-import { inByteOrder } from "../../../src/commits/gitStatus.ts";
+} from "#src/commits/checkpoint.contract.ts";
+import { inByteOrder } from "#src/commits/gitStatus.ts";
 import type { CommitMade, GitByHand } from "./gitByHand.ts";
 
 /** `Checkpoints` over an index in memory, no process run, and what drives it (slice-033b). */

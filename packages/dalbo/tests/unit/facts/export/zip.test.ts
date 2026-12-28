@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  crc32,
-  filesOf,
-  type ZipFile,
-  zipNameSchema,
-  zipOf,
-} from "../../../../src/facts/export/zip.ts";
+import { crc32, filesOf, type ZipFile, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import type { z } from "zod";
 
 /** A file's text, as it's encoded. */

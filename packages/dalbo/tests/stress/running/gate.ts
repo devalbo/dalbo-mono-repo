@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { connect, createServer, type Socket } from "node:net";
 import { z } from "zod";
-import type { DalbosAtOnce } from "../judging/setting.ts";
+import type { DalbosAtOnce } from "#tests/stress/judging/setting.ts";
 
 /**
  * The gate every stress case goes through (slice-031e): each holds as many places as it runs dalbos at once, and there

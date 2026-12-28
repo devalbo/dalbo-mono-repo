@@ -75,17 +75,26 @@ const aheadOf = (suite: Suite, running: readonly RunAndSuites[]) =>
     .filter((each) => each.startedAt === null && each.asked < suite.asked)
     .toSorted((one, other) => one.asked - other.asked);
 
+/** The suite that's asking: what for, by what name, and how long it's been. */
+interface Asker {
+  readonly asks: SuiteStarting;
+  readonly id: SuiteId;
+  readonly watch: Pick<Watch, "looks">;
+}
 interface Placed {
   readonly suite: Suite;
   /** What of it isn't in the record yet. */
   readonly made: Pick<RecordChanges, "run" | "suite">;
 }
+interface TriedOnce {
+  readonly changes: Partial<RecordChanges>;
+  readonly answer: Tried;
+}
 
 /** Its row, as it is, or as it's to be written with this change, its run's with it where it's by itself. */
 const placed = (
   needs: SharedFolderNeeds,
-  asks: SuiteStarting,
-  id: SuiteId,
+  { asks, id }: Asker,
   { running, change }: RecordNow,
 ): Placed => {
   const suites = running.flatMap((run) => run.suites.map(({ suite }) => suite));
@@ -97,39 +106,53 @@ const placed = (
   return { suite, made: joined === undefined ? { run, suite } : { suite } };
 };
 
-/** One try: its row made if it isn't there, what's gone tidied away, and its workers, a wait, or a refusal. */
-const triedAt = (
+/** One that could never start is ended as it's put in the record, and its run with it where that's its own. */
+const refusedAt = ({ suite, made }: Placed, line: ReturnType<typeof refusedLine>): TriedOnce => {
+  const over = [suite.id, ...(made.run === undefined ? [] : [made.run.id])];
+  const ended = over.map((each) => ({ id: each, how: REFUSED, exitCode: null }));
+  return { changes: { ...made, ended }, answer: { is: "refused", line } };
+};
+
+const startedWith = (
   needs: SharedFolderNeeds,
-  asks: SuiteStarting,
-  id: SuiteId,
-  watch: Pick<Watch, "looks">,
-  now: RecordNow,
-): { readonly changes: Partial<RecordChanges>; readonly answer: Tried } => {
-  const left = now.running;
-  const { suite, made } = placed(needs, asks, id, now);
+  { suite, made }: Placed,
+  got: readonly Workers[],
+): TriedOnce => {
+  const started = { ...suite, startedAt: needs.now(), had: got.length };
+  const workers = got.map((worker) => ({ worker, suite: suite.id, doing: null, doingSince: null }));
+  return {
+    changes: { ...made, suite: started, workers },
+    answer: { is: "started", started: { suite: started, workers: got } },
+  };
+};
+
+/** One try: its row made if it isn't there, what's gone tidied away, and its workers, a wait, or a refusal. */
+const triedAt = (needs: SharedFolderNeeds, asker: Asker, now: RecordNow): TriedOnce => {
+  const { asks, watch } = asker;
+  const { running } = now;
+  const its = placed(needs, asker, now);
+  const { suite, made } = its;
   const limits = {
     inAll: workersInAllOf(needs.settings(), needs.cores()),
     workspace: asks.workspace,
   };
   const patient = watch.looks() * LOOK_MS < asks.patienceMs;
   const least = patient ? suite.most : suite.least;
-  const got = workersFor({ ...suite, least }, left, aheadOf(suite, left), limits);
+  const got = workersFor({ ...suite, least }, { running, queue: aheadOf(suite, running) }, limits);
   if (got === "wait") {
-    return { changes: made, answer: { is: got, line: holdsBackLine(suite, left) } };
+    return { changes: made, answer: { is: got, line: holdsBackLine(suite, running) } };
   }
-  if (got === "never") {
-    const over = [suite.id, ...(made.run === undefined ? [] : [made.run.id])];
-    const refused = over.map((each) => ({ id: each, how: REFUSED, exitCode: null }));
-    return {
-      changes: { ...made, ended: refused },
-      answer: { is: "refused", line: refusedLine(suite, left, limits) },
-    };
-  }
-  const started = { ...suite, startedAt: needs.now(), had: got.length };
-  const workers = got.map((worker) => ({ worker, suite: id, doing: null, doingSince: null }));
-  return {
-    changes: { ...made, suite: started, workers },
-    answer: { is: "started", started: { suite: started, workers: got } },
+  return got === "never"
+    ? refusedAt(its, refusedLine(suite, running, limits))
+    : startedWith(needs, its, got);
+};
+
+/** Who holds it back, said the once: at its first try, or not at all. */
+const heldBackSaid = ({ say }: SharedFolderNeeds) => {
+  const said = new Set<"holds back">();
+  return (line: ReturnType<typeof holdsBackLine>) => {
+    if (line !== null && !said.has("holds back")) say.line(line);
+    said.add("holds back");
   };
 };
 
@@ -139,15 +162,14 @@ export const suiteStarted = (needs: SharedFolderNeeds, asks: SuiteStarting): Sta
   needs.life.hold(id);
   needs.life.clearDead();
   const watch = watching(needs, id);
-  const said = new Set<"holds back">();
+  const sayHeldBack = heldBackSaid(needs);
   for (;;) {
-    const once = tried(needs, watch, (now) => triedAt(needs, asks, id, watch, now));
+    const once = tried(needs, watch, (now) => triedAt(needs, { asks, id, watch }, now));
     if (once.is === "done") {
       const { answer } = once;
       if (answer.is === "refused") throw new Error(answer.line);
       if (answer.is === "started") return answer.started;
-      if (answer.line !== null && !said.has("holds back")) needs.say.line(answer.line);
-      said.add("holds back");
+      sayHeldBack(answer.line);
     }
     watch.look();
     if (watch.looks() % LOOKS_A_MINUTE === 0) {

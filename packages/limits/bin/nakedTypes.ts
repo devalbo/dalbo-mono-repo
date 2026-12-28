@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { nakedTypesRun } from "../src/nakedTypes/command.ts";
-import type { LintAt } from "../src/nakedTypes/command.ts";
-import { lintOutputSchema } from "../src/nakedTypes/naked.contract.ts";
+import { nakedTypesRun } from "#src/nakedTypes/command.ts";
+import type { LintAt } from "#src/nakedTypes/command.ts";
+import { lintOutputSchema } from "#src/nakedTypes/naked.contract.ts";
 import { nodePortsAt } from "./nodePorts.ts";
 import { printReport, toolIn } from "dalbo-brands/print-report";
 

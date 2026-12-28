@@ -1,6 +1,6 @@
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { NO_REPO_ID } from "../../../src/commands/storeAccess.ts";
+import { NO_REPO_ID } from "#src/commands/storeAccess.ts";
 import {
   measureNameSchema,
   type SliceId,

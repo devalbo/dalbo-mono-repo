@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { fileTextSchema, packageNameSchema } from "../../../src/quick/quick.contract.ts";
-import { packageChanges, quickRunKeptSchema, runsIn, tookBefore } from "../../../src/quick/runs.ts";
+import { fileTextSchema, packageNameSchema } from "#src/quick/quick.contract.ts";
+import { packageChanges, quickRunKeptSchema, runsIn, tookBefore } from "#src/quick/runs.ts";
 
 /** What the runs before say of this one (slice-031g). */
 

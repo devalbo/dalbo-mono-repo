@@ -7,13 +7,8 @@ import {
   factIdSchema,
   agentSchema,
 } from "dalbo-facts";
-import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
-import {
-  OLD_WRITTEN,
-  KIND_NAMING,
-  rewriteOld,
-  rowWhy,
-} from "../../../../src/facts/migrating/rewrite.ts";
+import { migrationNameSchema } from "#src/facts/layout/config.ts";
+import { OLD_WRITTEN, KIND_NAMING, rewriteOld, rowWhy } from "#src/facts/migrating/rewrite.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 
 /**

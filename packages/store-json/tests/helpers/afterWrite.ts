@@ -3,7 +3,7 @@ import { z } from "zod";
 import { formatMessage, type Message } from "@optique/core/message";
 import { agentSchema } from "dalbo-facts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT, type JsonStorage, jsonStorageOf } from "../../shared-test/index.ts";
+import { JSON_ROOT, type JsonStorage, jsonStorageOf } from "#shared-test/index.ts";
 import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
 import type { PagePath } from "#src/pages/pagesOfRows.ts";
 import type { PageOf } from "#src/pages/pagesWritten.ts";

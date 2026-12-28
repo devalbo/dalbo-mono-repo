@@ -1,12 +1,9 @@
 import type { Said } from "dalbo-brands";
 import { CHECKPOINT_SENTENCES } from "#tests/helpers/across/checkpointSentences.ts";
 import { describe, expect, it } from "vitest";
-import { COMMITTED_LINE, RENDERED_LINE } from "../../../src/commits/checkpointWords.contract.ts";
+import { COMMITTED_LINE, RENDERED_LINE } from "#src/commits/checkpointWords.contract.ts";
 
-import {
-  checkpointPathSchema,
-  checkpointSubjectSchema,
-} from "../../../src/commits/checkpoint.contract.ts";
+import { checkpointPathSchema, checkpointSubjectSchema } from "#src/commits/checkpoint.contract.ts";
 
 /** slice-033b's contract's words: each read into data, and said again the same. */
 const said = <Data>(one: Said<Data>, words: Parameters<typeof one.read>[0]) => ({

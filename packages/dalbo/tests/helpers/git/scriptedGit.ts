@@ -6,8 +6,8 @@ import {
   type ToolArg,
   type ToolInput,
   toolOutputSchema,
-} from "../../../src/adapters/ports.ts";
-import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
+} from "#src/adapters/ports.ts";
+import { gitCheckpoints } from "#src/commits/checkpoint.ts";
 import { gitTriedMerges } from "#src/commits/triedMerges.ts";
 import { type ShownWords } from "dalbo-brands";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";

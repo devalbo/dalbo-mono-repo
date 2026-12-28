@@ -3,9 +3,9 @@ import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { freeText } from "dalbo-brands";
 import { z } from "zod";
 import config from "../../../../oxlint.config.ts";
-import { type Linted, linting } from "../helpers/fences/linted.ts";
-import { fenceSchema } from "../helpers/fences/planted.ts";
-import { FENCE_ROWS } from "../helpers/fences/rows.ts";
+import { type Linted, linting } from "#tests/helpers/fences/linted.ts";
+import { fenceSchema } from "#tests/helpers/fences/planted.ts";
+import { FENCE_ROWS } from "#tests/helpers/fences/rows.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });

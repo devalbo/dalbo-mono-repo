@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
 import { z } from "zod";
-import { repoPathSchema } from "../report.ts";
+import { repoPathSchema } from "#src/report.ts";
 import { type ListText, nakedCountSchema, type NakedListIn } from "./naked.contract.ts";
 
 /** naked-types.approved.json, read (slice-038b, Design 5): each file's count, and why where it has to have them. */
@@ -36,7 +36,7 @@ const twiceIn = (text: ListText): readonly ListKey[] => {
   for (const { 0: token, groups } of text.matchAll(TOKEN)) {
     if (token === "{") within.push(keysMet());
     if (token === "}") within.pop();
-    if (groups?.["key"] !== undefined) {
+    if (groups?.key !== undefined) {
       const key = keySchema.parse(JSON.parse(token.slice(0, token.lastIndexOf('"') + 1)));
       if (within.at(-1)?.(key) === true) twice.push(key);
     }

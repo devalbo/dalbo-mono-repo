@@ -49,7 +49,7 @@ const starExported = (statement: StarExport, at: At): readonly Exported[] => {
   }
   const typesAlone =
     statement.exportKind === "type"
-      ? typeNamesExportedFrom(target, at.walk, resolveBy(at.walk))
+      ? typeNamesExportedFrom(target, at.walk, resolveBy(at))
       : undefined;
   return [...namesIn(target, at.walk, at.visiting)]
     .filter(([name]) => typesAlone === undefined || typesAlone.has(name))
@@ -137,7 +137,7 @@ export const namesExportedFrom = (file: Path, walk: Walk): NameFiles =>
  * What the type-names walk reads of this module: a file's every name, and a re-export's file. An
  * `export type *` exports only its module's type names for a value's use (typeNamesExported.ts).
  */
-const resolveBy = (walk: Walk): Resolve => ({
-  all: (file) => namesExportedFrom(file, walk).keys(),
+const resolveBy = ({ walk, visiting }: At): Resolve => ({
+  all: (file) => namesIn(file, walk, visiting).keys(),
   target: (file, source) => moduleFileBeside(walk.files, file, source.value),
 });

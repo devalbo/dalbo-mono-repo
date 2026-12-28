@@ -73,3 +73,31 @@ describe("namesExportedFrom, through an export type * over a cycle", () => {
     expect(names.map(({ name }) => name)).toStrictEqual(["A", "B"]);
   });
 });
+
+describe("an export type * onto files that export each other", () => {
+  it.each([
+    [
+      "each all of the other's",
+      {
+        "index.ts": 'export type * from "./a.ts";\n',
+        "a.ts": 'export * from "./b.ts";\nexport type A = 1;\n',
+        "b.ts": 'export * from "./a.ts";\nexport type B = 1;\n',
+      },
+      ["A", "B"],
+    ],
+    [
+      "each the other's types",
+      {
+        "index.ts": 'export type * from "./a.ts";\nexport type I = 1;\n',
+        "a.ts": 'export type * from "./index.ts";\nexport type A = 1;\n',
+      },
+      ["A", "I"],
+    ],
+  ])("comes to an end, with every name: %s", (_what, held, names) => {
+    // Act
+    const found = namesOf(held, "index.ts");
+
+    // Assert
+    expect(found.map(({ name }) => name)).toStrictEqual(names);
+  });
+});

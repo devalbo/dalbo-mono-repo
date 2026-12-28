@@ -12,9 +12,9 @@ import {
   type JsonStorage,
   LOCK_FOLDER,
   STILL_CURRENT,
-} from "../../shared-test/jsonStores.ts";
-import { type MemoryFileOps, memoryFileOps } from "../../shared-test/memoryFileOps.ts";
-import { openJsonStore } from "../../src/jsonStore.ts";
+} from "#shared-test/jsonStores.ts";
+import { type MemoryFileOps, memoryFileOps } from "#shared-test/memoryFileOps.ts";
+import { openJsonStore } from "#src/jsonStore.ts";
 import { madeUp } from "./madeUp.ts";
 
 /**

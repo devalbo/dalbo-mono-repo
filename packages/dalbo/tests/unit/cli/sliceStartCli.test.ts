@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { commitSchema } from "dalbo-facts";
-import { cli } from "../../helpers/cli.ts";
-import { workspaceFiles } from "../../helpers/fakeContext.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** `dalbo slice start` on the command line, out of `main.test.ts` when it reached its limit (slice-022c). */
 

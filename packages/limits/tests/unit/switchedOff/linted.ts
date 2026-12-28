@@ -17,8 +17,8 @@ const OXLINT = join(ROOT, "node_modules", ".bin", "oxlint");
 const lintWords = () => {
   const text = readFileSync(join(ROOT, ".moon", "tasks", "checks.yml"), "utf8");
   const words = /^ {2}lint:\n {4}command: "oxlint"\n {4}args: \[(?<words>[^\]]*)\]/mu.exec(text);
-  return [...(words?.groups?.["words"] ?? "").matchAll(/"(?<word>[^"]*)"/gu)].map(
-    ({ groups }) => groups?.["word"] ?? "",
+  return [...(words?.groups?.words ?? "").matchAll(/"(?<word>[^"]*)"/gu)].map(
+    ({ groups }) => groups?.word ?? "",
   );
 };
 

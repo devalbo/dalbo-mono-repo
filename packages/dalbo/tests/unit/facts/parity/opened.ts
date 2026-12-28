@@ -5,7 +5,7 @@ import { parityOver } from "#src/adapters/parity.ts";
 import { type ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import type { FreshStores } from "#tests/helpers/sets/parityStores.ts";
 import { judgedAt } from "#tests/helpers/storeFiles.ts";
-import { factsGiven, UNHELD } from "../../../../shared-test/opening.ts";
+import { factsGiven, UNHELD } from "#shared-test/opening.ts";
 
 /** The parity store opened over real stores, and the gaps it finds, for its tests. */
 

@@ -1,9 +1,9 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
-import { colorWanted, paintFor, sayFor, widthWanted } from "../../../src/adapters/paint.ts";
-import { envValueSchema } from "../../../src/adapters/ports.ts";
-import { terminalWidthSchema } from "../../../src/pages/views/view.contract.ts";
+import { colorWanted, paintFor, sayFor, widthWanted } from "#src/adapters/paint.ts";
+import { envValueSchema } from "#src/adapters/ports.ts";
+import { terminalWidthSchema } from "#src/pages/views/view.contract.ts";
 
 /** dalbo's words styled for a terminal (slice-002a1's plan, Design 3), with Node's styleText. */
 

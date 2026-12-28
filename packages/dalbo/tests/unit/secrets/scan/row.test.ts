@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { placeSchema, rowsAt } from "../../../../src/secrets/scan/row.ts";
+import { placeSchema, rowsAt } from "#src/secrets/scan/row.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 import { type FakeFiles, fakeScan, hashOf, LIST, listOf, rowOf } from "./fakeScan.ts";
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { counted, freeText } from "dalbo-brands";
-import { fieldKindOf, fieldKindsOf, valueAs } from "../../src/fieldKinds.ts";
-import { KINDS } from "../../src/kinds/all.ts";
-import { fieldNameSchema } from "../../src/schema.ts";
+import { fieldKindOf, fieldKindsOf, valueAs } from "#src/fieldKinds.ts";
+import { KINDS } from "#src/kinds/all.ts";
+import { fieldNameSchema } from "#src/schema.ts";
 
 /** A field of words. */
 const WORDS = freeText("words");

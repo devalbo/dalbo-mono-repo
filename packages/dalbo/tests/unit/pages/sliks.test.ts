@@ -3,15 +3,10 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { slikNumberSchema, agentSchema, timestampSchema } from "dalbo-facts";
 import { PAGES } from "#src/pages/pagesMade.ts";
-import { markOf } from "../../../src/pages/marks.ts";
+import { markOf } from "#src/pages/marks.ts";
 import { pagePathSchema } from "dalbo-store-json";
-import {
-  inboxPageQuery,
-  indexPageQuery,
-  messagePageQuery,
-  slikRowsOf,
-} from "../../../src/pages/sliks.ts";
-import { timeSaid } from "../../../src/pages/templates/sliks.ts";
+import { inboxPageQuery, indexPageQuery, messagePageQuery, slikRowsOf } from "#src/pages/sliks.ts";
+import { timeSaid } from "#src/pages/templates/sliks.ts";
 import { relates, SLIK_ROWS } from "./slikFixture.ts";
 
 /**

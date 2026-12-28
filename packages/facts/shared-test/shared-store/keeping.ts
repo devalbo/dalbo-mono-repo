@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import type { DalboFacts } from "../../src/schema.ts";
-import { agentSchema } from "../../src/sliceSchema.ts";
-import type { FactStore } from "../../src/stores/store.ts";
+import type { DalboFacts } from "#src/schema.ts";
+import { agentSchema } from "#src/sliceSchema.ts";
+import type { FactStore } from "#src/stores/store.ts";
 import type { Fresh } from "./factStoreContract.ts";
-import { idOf } from "../rows/idOf.ts";
-import { sliceAddedFact, stateSetFact } from "../rows/sliceFacts.ts";
-import { TEN_SECONDS } from "../../src/stores/lockWait.ts";
+import { idOf } from "#shared-test/rows/idOf.ts";
+import { sliceAddedFact, stateSetFact } from "#shared-test/rows/sliceFacts.ts";
+import { TEN_SECONDS } from "#src/stores/lockWait.ts";
 import { HOLDS, type SharedStore } from "./sharedStore.contract.ts";
 
 /**

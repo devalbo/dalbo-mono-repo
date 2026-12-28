@@ -1,8 +1,8 @@
 import { countsOf, shownWords } from "dalbo-brands";
-import { packageNameSchema } from "../limitsApproved/check.ts";
-import type { PackageName } from "../limitsApproved/check.ts";
-import { failing, passing, repoPathSchema } from "../report.ts";
-import type { CheckReport, RepoPath } from "../report.ts";
+import { packageNameSchema } from "#src/limitsApproved/check.ts";
+import type { PackageName } from "#src/limitsApproved/check.ts";
+import { failing, passing, repoPathSchema } from "#src/report.ts";
+import type { CheckReport, RepoPath } from "#src/report.ts";
 import { HERE, LOCAL } from "./manifest.ts";
 import type { Listed, Manifest } from "./manifest.ts";
 import type { Refusal } from "./refusal.ts";

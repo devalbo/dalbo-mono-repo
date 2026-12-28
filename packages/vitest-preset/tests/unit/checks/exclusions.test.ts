@@ -1,10 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { tempFolder, type packageManifestSchema } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { APPROVALS_FILE, EXCLUSIONS_USAGE, exclusionsRun } from "#src/checks/exclusions.ts";
-import { tempFolder } from "#src/inTests/tempFolders.ts";
-import type { packageManifestSchema } from "#src/preset.ts";
 import type { fileTextSchema } from "#src/quick/quick.contract.ts";
 
 /** coverage-exclusions-approved, over every package and the whole list at once (src/checks/exclusions.ts). */

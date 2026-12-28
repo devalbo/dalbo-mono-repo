@@ -4,8 +4,8 @@ import { codeSmellsRun } from "#src/codeSmells/command.ts";
 import { docLinksRun } from "#src/repo/docLinks.ts";
 import { spelledOnceRun } from "#src/repo/spelledOnce.ts";
 import { fixtureAt, listing } from "#tests/helpers/fixtures.ts";
-import { linksAt } from "../../bin/linkinatorAt.ts";
-import { lintAt } from "../../bin/oxlintAt.ts";
+import { linksAt } from "#bin/linkinatorAt.ts";
+import { lintAt } from "#bin/oxlintAt.ts";
 
 /**
  * Each fixture through the real tool and the command (slice-023a, slice-023e; cl-rp1/510#3): oxlint with its config and

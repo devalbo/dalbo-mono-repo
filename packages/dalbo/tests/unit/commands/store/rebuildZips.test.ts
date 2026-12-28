@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import type { fileTextSchema } from "dalbo-facts";
-import { zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
-import { differingOf, sameBytes, zipFilesOf } from "../../../../src/commands/store/rebuildZips.ts";
+import { zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
+import { differingOf, sameBytes, zipFilesOf } from "#src/commands/store/rebuildZips.ts";
 
 /** The rebuild's zips compared (slice-003a2a, implementation 5): rows each holds, bytes the same. */
 

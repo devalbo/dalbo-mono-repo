@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import type { ProcessOutput, Processes, ToolArg, ToolInput } from "../../../src/adapters/ports.ts";
+import type { ProcessOutput, Processes, ToolArg, ToolInput } from "#src/adapters/ports.ts";
 import { filePathSchema } from "dalbo-facts";
 import {
   type ChangedFile,
@@ -8,9 +8,9 @@ import {
   checkpointPathSchema,
   checkpointSubjectSchema,
   stagedTreeSchema,
-} from "../../../src/commits/checkpoint.contract.ts";
-import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
-import { noProcesses, out } from "../../helpers/git/scriptedGit.ts";
+} from "#src/commits/checkpoint.contract.ts";
+import { gitCheckpoints } from "#src/commits/checkpoint.ts";
+import { noProcesses, out } from "#tests/helpers/git/scriptedGit.ts";
 
 /** slice-033b, case 25: each git command a checkpoint runs, over scripted answers, each exit it can give. */
 

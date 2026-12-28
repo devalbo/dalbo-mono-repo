@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
-import { cli } from "../../helpers/cli.ts";
-import { type Fake, fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { NOTHING } from "../../helpers/fakeLayout.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 
 /**
  * `pages render` (slice-012c, part 8; Design 7): every page the JSON store's rows make written again

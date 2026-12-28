@@ -2,7 +2,8 @@ import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import type { FolderPath } from "#src/node/places.ts";
 import { folderPathSchema } from "#src/node/places.ts";
-import { acting, rowsOf } from "#tests/helpers/cases/acting.ts";
+import { acting } from "#tests/helpers/cases/acting.ts";
+import { rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { madeUpRepo, RAN, SETTLED } from "#tests/helpers/cases/madeUpRepo.ts";
 import { CORES, IN_ALL, suiteIn, textAt } from "#tests/helpers/cases/realSuites.ts";
 
@@ -68,9 +69,7 @@ describe("22: what Vitest settles on, told by a way the preset doesn't read", ()
     const [row] = madeRows(home);
     expect(exit).toBe(1);
     expect(textAt(made, RAN)).toBe("");
-    expect(its.wrote()).toContain(
-      `was given ${String(row?.["had"])} workers, and Vitest settled on 9`,
-    );
+    expect(its.wrote()).toContain(`was given ${String(row?.had)} workers, and Vitest settled on 9`);
   });
 
   it("goes on where it's fewer", async () => {
@@ -82,7 +81,7 @@ describe("22: what Vitest settles on, told by a way the preset doesn't read", ()
 
     // Assert
     const [row] = madeRows(home);
-    expect(row?.["had"]).toBeGreaterThan(1);
+    expect(row?.had).toBeGreaterThan(1);
     expect([exit, textAt(made, SETTLED), textAt(made, RAN)]).toEqual([0, "1\n", "ran\n"]);
   });
 });

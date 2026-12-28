@@ -66,7 +66,7 @@ const isPassedOn = ({ argument, parent }: ESTree.ThrowStatement): boolean =>
 
 /** What the comment above a throw says of it, by its first words; undefined where it says neither. */
 const saidAbove = (node: ESTree.ThrowStatement, { sourceCode }: Context) =>
-  WHY.exec(commentAbove(sourceCode.lines, node.loc.start.line))?.groups?.["said"];
+  WHY.exec(commentAbove(sourceCode.lines, node.loc.start.line))?.groups?.said;
 
 const throwOf = (node: ESTree.ThrowStatement, context: Context): Throw => {
   if (isPassedOn(node)) {

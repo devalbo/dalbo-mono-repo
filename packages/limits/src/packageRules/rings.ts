@@ -1,5 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import type { PackageName } from "../limitsApproved/check.ts";
+import type { PackageName } from "#src/limitsApproved/check.ts";
 import type { Refusal } from "./refusal.ts";
 import type { PackageRule } from "./rules.ts";
 

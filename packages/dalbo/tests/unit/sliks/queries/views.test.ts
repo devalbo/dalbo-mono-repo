@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentsOf, unread } from "../../../../src/sliks/queries/views.ts";
+import { agentsOf, unread } from "#src/sliks/queries/views.ts";
 import { unseenCountSchema } from "#src/sliks/queries/views.contract.ts";
 import { owner, sliceRowsOf } from "./sliceRows.ts";
 import { ALBO1, message, rowsOf, RV1, seen, VK7 } from "./sliksRows.ts";

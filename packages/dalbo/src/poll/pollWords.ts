@@ -1,9 +1,9 @@
 import { merge, object, optional } from "@optique/core";
-import { author, relay } from "../catalog/common.ts";
-import { flagOf } from "../catalog/parsers.ts";
-import { WHY } from "../recording/why.ts";
-import { whoWords } from "../sliks/agentAsked.ts";
-import { lookedForBy } from "../sliks/reads/looks.ts";
+import { author, relay } from "#src/catalog/common.ts";
+import { flagOf } from "#src/catalog/parsers.ts";
+import { WHY } from "#src/recording/why.ts";
+import { whoWords } from "#src/sliks/agentAsked.ts";
+import { lookedForBy } from "#src/sliks/reads/looks.ts";
 
 /**
  * `poll`'s words (slice-012d, Design 7), apart from its body, so `sliks receipts` and `slices

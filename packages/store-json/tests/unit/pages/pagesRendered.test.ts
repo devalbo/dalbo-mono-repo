@@ -1,9 +1,4 @@
-import {
-  JSON_ROOT,
-  logged,
-  type MemoryFileOps,
-  memoryFileOps,
-} from "../../../shared-test/index.ts";
+import { JSON_ROOT, logged, type MemoryFileOps, memoryFileOps } from "#shared-test/index.ts";
 import {
   MADE_UP_LINE,
   MADE_UP_ROWS,

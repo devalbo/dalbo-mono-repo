@@ -2,8 +2,8 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { type FilePath, type filePathSchema, fileTextSchema } from "dalbo-facts";
-import { type FilePorts, readAsCommitted } from "../../../../src/secrets/scan/committed.ts";
-import type { FileRead } from "../../../../src/secrets/scan/ports.ts";
+import { type FilePorts, readAsCommitted } from "#src/secrets/scan/committed.ts";
+import type { FileRead } from "#src/secrets/scan/ports.ts";
 import { wsAt } from "dalbo-facts/shared-test";
 import { pathOf } from "./fakeScan.ts";
 

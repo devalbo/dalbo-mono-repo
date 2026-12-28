@@ -1,15 +1,15 @@
 import { merge, object } from "@optique/core";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { nameOf } from "../../catalog/parsers.ts";
-import { PASSED, refuse } from "../../cli/args.ts";
-import { author, relay, writeOf } from "../../cli/sliceCli.ts";
-import { succeeded } from "../../commands/result.ts";
-import { withStore } from "../../commands/storeAccess.ts";
-import { timeSaid } from "../../pages/templates/sliks.ts";
-import { recorded } from "../../recording/recorded.ts";
-import { WHY } from "../../recording/why.ts";
-import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
-import { owed, type Owed } from "../queries/sliks.ts";
+import { nameOf } from "#src/catalog/parsers.ts";
+import { PASSED, refuse } from "#src/cli/args.ts";
+import { author, relay, writeOf } from "#src/cli/sliceCli.ts";
+import { succeeded } from "#src/commands/result.ts";
+import { withStore } from "#src/commands/storeAccess.ts";
+import { timeSaid } from "#src/pages/templates/sliks.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
+import { agentAsked, selfNotYou, whoWords } from "#src/sliks/agentAsked.ts";
+import { owed, type Owed } from "#src/sliks/queries/sliks.ts";
 import { importedRowsIn } from "./imported.ts";
 
 /**

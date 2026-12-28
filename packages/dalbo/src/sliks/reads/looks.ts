@@ -1,15 +1,15 @@
 import { type Parser, parse } from "@optique/core";
-import type { Context } from "../../adapters/ports.ts";
-import { type CliWord, commandLineSchema, splitWords } from "../../cli/words.ts";
-import { commandWords } from "../../catalog/said.ts";
-import { type CommandId, wordOf } from "../../catalog/ids.ts";
-import { ofRepo } from "../../commands/factRows.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import { type CliWord, commandLineSchema, splitWords } from "#src/cli/words.ts";
+import { commandWords } from "#src/catalog/said.ts";
+import { type CommandId, wordOf } from "#src/catalog/ids.ts";
+import { ofRepo } from "#src/commands/factRows.ts";
 import type { RepoId, DalboFacts, RowsRead, Agent } from "dalbo-facts";
-import { pendingFileOf, rowsWaiting } from "../../recording/pending.ts";
-import { timeOf } from "../../recording/row.ts";
-import { isPlaceholder } from "../../secrets/withheld.ts";
-import type { Who } from "../agentAsked.ts";
-import { type LookedFor, type Ran, sinceOf, type Told } from "../queries/since.ts";
+import { pendingFileOf, rowsWaiting } from "#src/recording/pending.ts";
+import { timeOf } from "#src/recording/row.ts";
+import { isPlaceholder } from "#src/secrets/withheld.ts";
+import type { Who } from "#src/sliks/agentAsked.ts";
+import { type LookedFor, type Ran, sinceOf, type Told } from "#src/sliks/queries/since.ts";
 
 /**
  * The looks `since` is worked out from (slice-012d, Design 6), at the mount: every run of the repo,

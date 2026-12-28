@@ -1,10 +1,10 @@
 import { counted, countsInOrder, freeText, shownWords } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import { LIMITS } from "../limits.ts";
-import type { Most } from "../limits.ts";
-import { failing, passing, repoPathSchema } from "../report.ts";
-import type { CheckReport, RepoPath } from "../report.ts";
+import { LIMITS } from "#src/limits.ts";
+import type { Most } from "#src/limits.ts";
+import { failing, passing, repoPathSchema } from "#src/report.ts";
+import type { CheckReport, RepoPath } from "#src/report.ts";
 import type { Entries, FolderSize } from "./sizes.ts";
 
 /**

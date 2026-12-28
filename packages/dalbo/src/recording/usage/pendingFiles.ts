@@ -1,4 +1,4 @@
-import { type Context } from "../../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import { type FilePath, type FileText, filePathSchema, type Pid, pidSchema } from "dalbo-facts";
 
 /**

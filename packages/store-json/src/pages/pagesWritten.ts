@@ -8,8 +8,8 @@ import type {
   PagesRead,
 } from "./pagesOfRows.ts";
 import { type STORE_FILES, whyOf } from "dalbo-facts";
-import { type FileOps, type JsonPath, jsonPathSchema } from "../fileOps.ts";
-import type { JsonFiles } from "../jsonFiles.ts";
+import { type FileOps, type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
+import type { JsonFiles } from "#src/jsonFiles.ts";
 import { staleIn, staleSettled } from "./staleNames.ts";
 
 /**

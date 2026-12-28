@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cli } from "../../../helpers/cli.ts";
+import { cli } from "#tests/helpers/cli.ts";
 import {
   hashIn,
   migrating,
@@ -7,9 +7,9 @@ import {
   rebuildFake,
   reviewed,
   stored,
-} from "../../../helpers/rebuildRuns.ts";
-import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/older/v1Facts.ts";
+} from "#tests/helpers/rebuildRuns.ts";
+import { VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "#tests/helpers/older/v1Facts.ts";
 
 /** `facts migrate`'s first run (slice-003a2a, implementation 5): the review, no store changed. */
 

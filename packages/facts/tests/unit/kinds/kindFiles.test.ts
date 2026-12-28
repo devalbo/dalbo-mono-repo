@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultLabelsBlob, gitBlobOf, kindJsonSchema } from "../../../src/kinds/files.ts";
+import { defaultLabelsBlob, gitBlobOf, kindJsonSchema } from "#src/kinds/files.ts";
 
 describe("a kind's JSON Schema", () => {
   it("is of the row as it's written, each field it must have named, and no other taken", () => {

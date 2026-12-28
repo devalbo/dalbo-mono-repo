@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { cliWordSchema } from "../../../../src/cli/words.ts";
-import { askedOf } from "../../../../src/secrets/scan/asked.ts";
+import { cliWordSchema } from "#src/cli/words.ts";
+import { askedOf } from "#src/secrets/scan/asked.ts";
 
 /** What `bin/scrubCheck.ts` is asked, from its words (slice-012a's, and slice-024's Designs 2, 3, 5). */
 

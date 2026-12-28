@@ -8,7 +8,11 @@ import {
   progress,
   suiteOf,
 } from "#tests/helpers/cases/processes.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import {
+  type MachineInMemory,
+  machineInMemory,
+  processOn,
+} from "#tests/helpers/machineInMemory.ts";
 
 /** cl-rp1's cases 33, 55, 57 and 59 to 61 of slice-031h2, those marked M: how far a suite has got, and what's kept of it. */
 
@@ -18,6 +22,19 @@ const started = (more: Parameters<typeof asks>[0] = {}) => {
   const its = opened(machine, 1);
   its.suiteStarting(asks(more));
   return { machine, its };
+};
+
+/** The record as the first process has it, and the second of each change that says which test file a worker is on. */
+const fileWrites = (machine: MachineInMemory) => {
+  const { record } = processOn(machine, pidOf(1));
+  const seconds: ReturnType<typeof machine.life.seconds>[] = [];
+  const atOnce: typeof record.atOnce = (work) =>
+    record.atOnce((now) => {
+      const done = work(now);
+      if ((done.changes.doing ?? []).length > 0) seconds.push(machine.life.seconds());
+      return done;
+    });
+  return { record: { ...record, atOnce }, wrote: () => seconds };
 };
 
 describe("55: no part done", () => {
@@ -86,7 +103,7 @@ describe("59: waiting for a person", () => {
     };
 
     // Assert
-    expect(waits).toThrow();
+    expect(waits).toThrow("isn't open for anybody to come back to");
   });
 });
 
@@ -111,19 +128,8 @@ describe("60 and 61: told of as it goes", () => {
   it("writes the test file it's on once a second at the most", () => {
     // Arrange
     const machine = machineInMemory();
-    const { record } = processOn(machine, pidOf(1));
-    const wrote: ReturnType<typeof machine.life.seconds>[] = [];
-    const its = opened(machine, 1, {
-      record: {
-        ...record,
-        atOnce: (work) =>
-          record.atOnce((now) => {
-            const done = work(now);
-            if ((done.changes.doing ?? []).length > 0) wrote.push(machine.life.seconds());
-            return done;
-          }),
-      },
-    });
+    const { record, wrote } = fileWrites(machine);
+    const its = opened(machine, 1, { record });
     its.suiteStarting(asks());
 
     // Act
@@ -134,8 +140,9 @@ describe("60 and 61: told of as it goes", () => {
     }
 
     // Assert
-    expect(wrote.length).toBeGreaterThan(0);
-    expect(new Set(wrote).size).toBe(wrote.length);
+    const seconds = wrote();
+    expect(seconds.length).toBeGreaterThan(0);
+    expect(new Set(seconds).size).toBe(seconds.length);
   });
 });
 

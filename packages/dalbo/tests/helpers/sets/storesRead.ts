@@ -13,9 +13,9 @@ import {
 } from "dalbo-facts";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluReader } from "dalbo-store-evolu";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
-import { lookAt } from "../../../src/facts/layout/look.ts";
-import { knownMigrations } from "../../../src/facts/layout/migrations.ts";
-import { judge } from "../../../src/facts/layout/version.ts";
+import { lookAt } from "#src/facts/layout/look.ts";
+import { knownMigrations } from "#src/facts/layout/migrations.ts";
+import { judge } from "#src/facts/layout/version.ts";
 
 /**
  * A scenario's stores read behind dalbo's back, and never written: SQLite is only listed, and each Evolu

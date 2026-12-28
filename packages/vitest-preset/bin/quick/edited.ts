@@ -7,7 +7,7 @@ import {
   taskRanSchema,
   taskSchema,
 } from "#src/quick/quick.contract.ts";
-import { argumentsOf, type Ended, ran } from "../ran.ts";
+import { argumentsOf, type Ended, ran } from "#bin/ran.ts";
 import { ROOT } from "./given.ts";
 import { NUMBERS, say } from "./runs.ts";
 

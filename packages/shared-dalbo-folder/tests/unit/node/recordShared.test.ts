@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { putInPlace } from "#src/node/made.ts";
+import { putInPlace } from "#src/node/making/made.ts";
 import { folderPathSchema } from "#src/node/places.ts";
 import {
   aHome,

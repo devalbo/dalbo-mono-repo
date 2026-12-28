@@ -1,7 +1,7 @@
 import { defaultBranded, type Inferred, type ShownWords, type CheckExit } from "dalbo-brands";
 import { z } from "zod";
 import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
-import type { TAG_GROUPS, TaggedInFile, Tagged, TestFile } from "../tags/tags.contract.ts";
+import type { TAG_GROUPS, TaggedInFile, Tagged, TestFile } from "#src/tags/tags.contract.ts";
 
 /**
  * slice-031g's contract, as code: what `pnpm quick` is given, what it works out from that, and what it says. Pure:

@@ -1,5 +1,5 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   agentNameSchema,
@@ -30,7 +30,7 @@ import {
   type SliceKind,
 } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
-import { NAME_ASKED, optionNamed, suggested } from "../catalog/said.ts";
+import { NAME_ASKED, optionNamed, suggested } from "#src/catalog/said.ts";
 
 /** Every slice id this repo's slice rows name: added, set or started. */
 export const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>

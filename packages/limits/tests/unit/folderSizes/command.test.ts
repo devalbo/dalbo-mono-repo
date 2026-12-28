@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { folderSizesRun, USAGE } from "../../../src/folderSizes/command.ts";
-import type { Entries } from "../../../src/folderSizes/sizes.ts";
-import type { FolderPath } from "../../../src/report.ts";
-import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { folderSizesRun, USAGE } from "#src/folderSizes/command.ts";
+import type { Entries } from "#src/folderSizes/sizes.ts";
+import type { FolderPath } from "#src/report.ts";
+import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Words } from "#tests/helpers/written.ts";
 
 /** folder-sizes over a repo, git and the files stood in (src/folderSizes/command.ts; slice-017). */

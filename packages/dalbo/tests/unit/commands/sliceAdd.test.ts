@@ -1,7 +1,7 @@
-import { seedBoth } from "../../helpers/fakeContext.ts";
+import { seedBoth } from "#tests/helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
-import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { listSlices } from "../../../src/commands/slicesListed.ts";
+import { assignSlice, defineSlice } from "#src/commands/sliceAdd.ts";
+import { listSlices } from "#src/commands/slicesListed.ts";
 import { LETTERS, planPathSchema } from "dalbo-facts";
 import {
   ALL,
@@ -13,9 +13,9 @@ import {
   READ,
   WRITE,
   workspace,
-} from "../../helpers/sliceCommands.ts";
+} from "#tests/helpers/sliceCommands.ts";
 import { REPO_ID, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { dataOf, plainResult } from "../../helpers/plainError.ts";
+import { dataOf, plainResult } from "#tests/helpers/plainError.ts";
 
 const sliceOf = (result: Awaited<ReturnType<typeof defineSlice>>) =>
   result.success ? result.data.slice : result.error.code;

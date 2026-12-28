@@ -6,7 +6,7 @@ import {
   type ToolInput,
   toolInputSchema,
   toolSchema,
-} from "../adapters/ports.ts";
+} from "#src/adapters/ports.ts";
 import { z } from "zod";
 import { type FilePath, commitSchema, measureValueSchema } from "dalbo-facts";
 import {

@@ -12,9 +12,9 @@ import {
   agentSchema,
   repoIdSchema,
 } from "dalbo-facts";
-import { seedBoth } from "../../../helpers/fakeContext.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+import { seedBoth } from "#tests/helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** `dalbo usage --block <id>` (slice-013a, Design 5): how far a block got, its last run. */
 

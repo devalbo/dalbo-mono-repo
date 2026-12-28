@@ -1,12 +1,12 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Context } from "../../adapters/ports.ts";
-import { checkedZip } from "../../facts/export/manifest.ts";
-import type { ZipName } from "../../facts/export/zip.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import { checkedZip } from "#src/facts/export/manifest.ts";
+import type { ZipName } from "#src/facts/export/zip.ts";
 import type { Timestamp } from "dalbo-facts";
-import type { StoreConfig, StoreEntry } from "../../facts/layout/config.ts";
-import type { Importing } from "../../facts/layout/make.ts";
-import type { Rebuilding } from "../../facts/layout/rebuild.ts";
+import type { StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
+import type { Importing } from "#src/facts/layout/make.ts";
+import type { Rebuilding } from "#src/facts/layout/rebuild.ts";
 import {
   type Aside,
   type GivenHash,
@@ -15,9 +15,9 @@ import {
   type ReviewHash,
   reviewHashOf,
   type Steps,
-} from "../../facts/migrating/steps.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
-import { type Place, storeWhereOf } from "../storeAccess.ts";
+} from "#src/facts/migrating/steps.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import { type Place, storeWhereOf } from "#src/commands/storeAccess.ts";
 import { differing } from "./export.ts";
 import { build } from "./import.ts";
 import { rowsOf, type ZipRows } from "./importRows.ts";

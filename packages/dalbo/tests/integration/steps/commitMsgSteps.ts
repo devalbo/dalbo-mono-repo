@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { Given, type DocString, When } from "quickpickle";
-import { toolOutputSchema } from "../../../src/adapters/ports.ts";
+import { toolOutputSchema } from "#src/adapters/ports.ts";
 import type { FilePath } from "dalbo-facts";
 import { z } from "zod";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";

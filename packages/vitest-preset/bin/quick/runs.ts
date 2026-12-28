@@ -12,7 +12,7 @@ import {
 import { reportSchema, tasksRan } from "#src/quick/ran.ts";
 import { type TestReport, testReportOf } from "#src/reports.ts";
 import { ROOT, textOf } from "./given.ts";
-import { argumentsOf, ran } from "../ran.ts";
+import { argumentsOf, ran } from "#bin/ran.ts";
 
 /** What `pnpm quick` runs: moon's tasks, and the tests that were edited (slice-031g). */
 

@@ -3,7 +3,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
 import { type AlarmClock, whyOf } from "dalbo-facts";
 import { factOf, sliceAddedFact, steppedClock } from "dalbo-facts/shared-test";
-import { type JsonStorage, jsonStorageOf, LOCK_FOLDER } from "../../../shared-test/index.ts";
+import { type JsonStorage, jsonStorageOf, LOCK_FOLDER } from "#shared-test/index.ts";
 import { leftWords } from "#src/pages/pagesAfter.ts";
 import {
   at,

@@ -43,9 +43,9 @@ import {
 import type {
   ReadOldSqliteTimed,
   SqliteRowsInTimed,
-} from "../../recording/usage/lockTimings.contract.ts";
-import type { V1Facts } from "../v1/schemas.ts";
-import { V1_EVOLU, v1SqliteOf } from "../v1/stores.ts";
+} from "#src/recording/usage/lockTimings.contract.ts";
+import type { V1Facts } from "#src/facts/v1/schemas.ts";
+import { V1_EVOLU, v1SqliteOf } from "#src/facts/v1/stores.ts";
 
 /**
  * A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of its

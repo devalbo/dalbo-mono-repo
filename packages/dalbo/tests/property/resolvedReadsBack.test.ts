@@ -1,10 +1,10 @@
 import { parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { SLICE_ADD, SLICE_SET } from "../../src/cli/sliceCli.ts";
-import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
-import type { Declared } from "../../src/recording/recorded.ts";
-import { resolvedOf, splitWords } from "../../src/recording/typed.ts";
+import { SLICE_ADD, SLICE_SET } from "#src/cli/sliceCli.ts";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
+import type { Declared } from "#src/recording/recorded.ts";
+import { resolvedOf, splitWords } from "#src/recording/typed.ts";
 import { generated, type Random } from "dalbo-vitest-preset";
 
 /**

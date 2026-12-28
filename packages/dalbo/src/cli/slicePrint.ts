@@ -1,10 +1,10 @@
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
-import type { CommandResult } from "../commands/result.ts";
-import type { Signed } from "../commands/signing.ts";
-import type { SetDone } from "../commands/sliceSet.ts";
-import type { Started } from "../commands/sliceStart.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { CommandResult } from "#src/commands/result.ts";
+import type { Signed } from "#src/commands/signing.ts";
+import type { SetDone } from "#src/commands/sliceSet.ts";
+import type { Started } from "#src/commands/sliceStart.ts";
 import type { Purpose, SliceId } from "dalbo-facts";
 import type { StartedIn, StartInAsked } from "#src/commands/starting/startIn.ts";
 import { PASSED, settle, UNABLE } from "./args.ts";

@@ -1,6 +1,6 @@
 import { rowIdSchema } from "dalbo-facts";
 import { z } from "zod";
-import { stateOf } from "../../commands/sliceView.ts";
+import { stateOf } from "#src/commands/sliceView.ts";
 import {
   type BroughtBy,
   broughtBySchema,

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { SlikNumber } from "dalbo-facts";
 import { factOfSchema, FACTS, agentSchema } from "dalbo-facts";
-import { pollFor } from "../../../../src/poll/poll.ts";
-import { cli } from "../../../helpers/cli.ts";
-import type { Fake } from "../../../helpers/fakeContext.ts";
+import { pollFor } from "#src/poll/poll.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
 import { idOf } from "dalbo-facts/shared-test";
-import { IN_REPO, READ } from "../../../helpers/sliceCommands.ts";
-import { rowsOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
+import { IN_REPO, READ } from "#tests/helpers/sliceCommands.ts";
+import { rowsOf, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `poll`'s half of RX-06 (slice-012d, Design 7; a unit case, found missing at cl-rv1's sign-off,

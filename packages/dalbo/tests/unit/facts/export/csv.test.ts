@@ -5,7 +5,7 @@ import {
   csvRowsOf,
   csvTextSchema,
   EmptyTextStored,
-} from "../../../../src/facts/export/csv.ts";
+} from "#src/facts/export/csv.ts";
 import { type FieldName, fieldNameSchema, type FieldValue } from "dalbo-facts";
 import type { z } from "zod";
 

@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { z } from "zod";
-import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./tables/sqliteTables.ts";
+import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "#src/tables/sqliteTables.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection, writeLocked } from "./sqliteFile.ts";
 import { readsOf, readsUnder } from "#src/tables/sqliteReads.ts";
 import { heldWrites, inserterOver } from "./sqliteWrites.ts";

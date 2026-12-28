@@ -1,13 +1,13 @@
 import { pathToFileURL } from "node:url";
-import { migrationsUrlSchema } from "../../src/openableSqlite.ts";
+import { migrationsUrlSchema } from "#src/openableSqlite.ts";
 import { NODE_TIMING, waitOf } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { describe, expect, it, vi } from "vitest";
 import { StoreLocked, TEN_SECONDS } from "dalbo-facts";
-import { holdingSqlite, lockedWhenBusy, openedSqlite } from "../../src/sqliteFile.ts";
+import { holdingSqlite, lockedWhenBusy, openedSqlite } from "#src/sqliteFile.ts";
 import { isBusy } from "#src/reason.ts";
-import { SQLITE_TABLES } from "../../src/tables/sqliteTables.ts";
+import { SQLITE_TABLES } from "#src/tables/sqliteTables.ts";
 import { madeFile } from "#tests/helpers/madeFile.ts";
 
 const WAIT = waitOf(20).ms();

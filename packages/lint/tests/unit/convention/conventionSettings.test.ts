@@ -30,6 +30,7 @@ describe("a repo that's said nothing", () => {
       exit: 0,
       counts: [],
       lines: [
+        "  names: nothing said in config-conventions.json, not judged",
         "  tasks: nothing said in config-conventions.json, not judged",
         "  tests: nothing said in config-conventions.json, not judged",
         "config-by-convention ✓: 1 package, set up alike but for the 0 approved",
