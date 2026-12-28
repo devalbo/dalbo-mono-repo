@@ -25,6 +25,7 @@ kindsContract("sqlite", () => {
 
 describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
   it("refuses, in SQLite itself, a whole number under its least, or a yes or no not 1 or 0", () => {
+    // Arrange
     const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
     makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     const raw = new DatabaseSync(file);
@@ -35,15 +36,21 @@ describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
           `INSERT INTO run_ended (id, at_time, run_id, run_outcome, duration_ms) VALUES ('x', 'a', 'r', 'stopped', ?)`,
         )
         .run(durationMs);
+
+    // Act, Assert
     expect(ended(-1)).toThrow(/CHECK constraint failed: run_ended_duration_ms/u);
     expect(ended(1.5)).toThrow(/CHECK constraint failed: run_ended_duration_ms/u);
     expect(ended("ten")).toThrow(/CHECK constraint failed: run_ended_duration_ms/u);
+
+    // Arrange
     const labelled = (atEntry: 1 | 2) => () =>
       raw
         .prepare(
           `INSERT INTO row_labelled (id, at_time, about_kind, about_id, label, labels_blob, labelled_at_entry) VALUES ('y', 'a', 'sliceAdded', 'i', 'nit', 'b', ?)`,
         )
         .run(atEntry);
+
+    // Act, Assert
     expect(labelled(2)).toThrow(/CHECK constraint failed: row_labelled_labelled_at_entry/u);
     expect(labelled(1)).not.toThrow();
     raw.close();

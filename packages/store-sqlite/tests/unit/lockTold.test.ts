@@ -48,6 +48,7 @@ const writeBegun = (other: DatabaseSync) => {
 
 describe("SQLite's lock, told of a write", () => {
   it("its wait, then its hold, once a transaction, however many writes are in it", async () => {
+    // Act
     const told = await written(async (file, timing) => {
       await using store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, timing);
       await store.exclusive(async () => {
@@ -56,33 +57,44 @@ describe("SQLite's lock, told of a write", () => {
       });
       await store.list("sliceAdded");
     });
+
+    // Assert
     expect(told).toEqual(["waited", "held"]);
   });
 
   it("its hold too when the body fails", async () => {
+    // Act
     const told = await written(async (file, timing) => {
       await using store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, timing);
       await store.exclusive(() => Promise.reject(new Error("a full disk")));
     });
+
+    // Assert
     expect(told).toEqual(["waited", "held"]);
   });
 
   it("its wait and the refusal, and no hold, while another writes", async () => {
+    // Act
     const told = await written(async (file, timing) => {
       using other = new DatabaseSync(file);
       other.exec("BEGIN IMMEDIATE");
       await using store = openSqliteStore(DALBO_SQLITE, file, null, waitOf(20), timing);
       await store.write([sliceAddedFact()]);
     });
+
+    // Assert
     expect(told).toEqual(["waited", "refused"]);
   });
 });
 
 describe("SQLite's lock, told of what takes no write lock", () => {
   it("nothing, unless it ends busy", () => {
+    // Arrange
     const file = unmadeFile();
     const { timing, told } = toldBy(ticking());
     const wait = waitOf(20).ms();
+
+    // Act, Assert
     expect(lockedWhenBusy(file, wait, timing, () => 7)).toBe(7);
     expect(() =>
       lockedWhenBusy(file, wait, timing, () => {
@@ -101,6 +113,7 @@ describe("SQLite's lock, told of what takes no write lock", () => {
 
 describe("SQLite's lock, told of the backup's hold", () => {
   it("once the holder has closed, so another writes by then", () => {
+    // Arrange
     const file = madeFile();
     using other = new DatabaseSync(file);
     const { timing, told } = toldBy(ticking());
@@ -111,23 +124,35 @@ describe("SQLite's lock, told of the backup's hold", () => {
         timing.times.held(...as);
       },
     };
+
+    // Act
     holdingSqlite(file, waitOf(0).ms(), () => null, { ...timing, times });
+
+    // Assert
     expect(told).toEqual([HAD, HELD]);
   });
 });
 
 describe("SQLite's lock, told of a migration", () => {
   it("its wait, taken and let go just before, then the migration as its hold", () => {
+    // Arrange
     const file = unmadeFile();
     const { timing, told } = toldBy(ticking());
+
+    // Act
     makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, timing);
+
+    // Assert
     expect(told).toEqual([HAD, { ...HELD, ms: 10 }]);
   });
 
   it("the hold of one that fails as well", () => {
+    // Arrange
     const file = unmadeFile();
     const { timing, told } = toldBy(ticking());
     const migrations = migrationsFolderSchema.parse(`${scratchFolder().folder}/none`);
+
+    // Act, Assert
     expect(() => {
       makeSqliteStore({ ...DALBO_SQLITE, migrations }, file, TEN_SECONDS, timing);
     }).toThrow("none");
@@ -135,6 +160,7 @@ describe("SQLite's lock, told of a migration", () => {
   });
 
   it("no hold when another gets in between the two, and holds it past the wait", () => {
+    // Arrange
     const file = unmadeFile();
     using other = new DatabaseSync(file);
     const { timing, told } = toldBy(ticking());
@@ -145,6 +171,8 @@ describe("SQLite's lock, told of a migration", () => {
         timing.times.waited(...as);
       },
     };
+
+    // Act, Assert
     expect(() => {
       makeSqliteStore(DALBO_SQLITE, file, waitOf(20), { ...timing, times });
     }).toThrow(StoreLocked);

@@ -47,18 +47,24 @@ const making = (file: SqliteFile) => () => {
 
 describe("a file whose version-1 tables hold a row (slice-003a2a, Design 5)", () => {
   it("is refused by a schema that would drop them, their rows counted, and nothing made in it", () => {
+    // Arrange
     const file = versionOneWith(2);
+
+    // Act, Assert
     expect(making(file)).toThrow(VersionOneRowsHeld);
     expect(making(file)).toThrow("holds 2 rows of version 1");
     expect(tablesIn(file)).toEqual(["slice"]);
   });
 
   it("isn't asked of a schema that keeps them, which goes on to its migrations", () => {
+    // Arrange
     const file = versionOneWith(1);
     const keeping = {
       ...DALBO_SQLITE,
       tables: { ...DALBO_SQLITE.tables, slice: DALBO_SQLITE.tables.sliceAdded },
     };
+
+    // Act, Assert
     expect(() => {
       makeSqliteStore(keeping, file, TEN_SECONDS, NODE_TIMING);
     }).toThrow(/^table .* already exists$/u);
@@ -79,19 +85,27 @@ const holdingTwo = async () => {
 
 describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
   it("takes away those named and no other, and keeps those given", async () => {
+    // Arrange
     const { store } = await holdingTwo();
     const held = await store.list("sliceAdded");
     const gone = held.slice(0, 1).map(({ id }) => id);
+
+    // Act
     await store.rewrite(gone, [KEPT]);
+
+    // Assert
     expect(await store.list("sliceAdded")).toHaveLength(1);
     expect((await store.list("sliceStateSet")).map(({ id }) => id)).toEqual([NEW]);
     await store[Symbol.asyncDispose]();
   });
 
   it("changes nothing when a row it keeps is refused", async () => {
+    // Arrange
     const { file, store } = await holdingTwo();
     refusingIn(file, "sliceStateSet");
     const gone = (await store.list("sliceAdded")).map(({ id }) => id);
+
+    // Act, Assert
     await expect(store.rewrite(gone, [KEPT])).rejects.toThrow("refused by the test");
     expect(await store.list("sliceAdded")).toHaveLength(2);
     await store[Symbol.asyncDispose]();
@@ -100,15 +114,26 @@ describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
 
 describe("what SQLite refuses (slice-031b, case 7)", () => {
   it("is said in SQLite's words, never as the query drizzle ran", async () => {
+    // Arrange
     const own = new Error("no such table: a");
+
+    // Act, Assert
     expect(sqliteReason(new DrizzleQueryError("select 1", [], own))).toBe(own);
+
+    // Arrange
     const bare = new DrizzleQueryError("select 1", []);
+
+    // Act, Assert
     for (const other of [own, bare, "words"]) expect(sqliteReason(other)).toBe(other);
+
+    // Arrange
     const file = madeFile();
     const store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING);
     const raw = new DatabaseSync(file);
     raw.exec("DROP TABLE slice_added");
     raw.close();
+
+    // Act, Assert
     await expect(store.list("sliceAdded")).rejects.toThrow(/^no such table: slice_added$/u);
     await expect(store.write([sliceAddedFact()])).rejects.toThrow(
       "sqlite didn't take them (no such table: slice_added)",
@@ -119,7 +144,10 @@ describe("what SQLite refuses (slice-031b, case 7)", () => {
 
 describe("a refusal every command meets the same way", () => {
   it("is a lock's or a file that can't be written, and nothing else thrown", () => {
+    // Arrange
     const folder = storeFolderSchema.parse("/stores/a");
+
+    // Act, Assert
     expect(isForEveryCommand(new StoreLocked(folder, TEN_SECONDS.ms(), "sqlite"))).toBe(true);
     expect(isForEveryCommand(new StoreUnwritable(unwritablePathSchema.parse("/a")))).toBe(true);
     expect(isForEveryCommand(new Error("anything else"))).toBe(false);

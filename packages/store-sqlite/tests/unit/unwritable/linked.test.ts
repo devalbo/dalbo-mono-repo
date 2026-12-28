@@ -16,7 +16,10 @@ const linked = () => {
 
 describe("a store's file that's a link (cl-vk7's review, 3)", () => {
   it("opens with the link's own folder read-only: SQLite writes nothing there", () => {
+    // Arrange
     const { link } = linked();
+
+    // Act, Assert
     whileReadOnly(folderOf(link), () => {
       expect(() => {
         write(link);
@@ -25,8 +28,11 @@ describe("a store's file that's a link (cl-vk7's review, 3)", () => {
   });
 
   it("is refused with the folder it leads to read-only, naming that one, and works again after", () => {
+    // Arrange
     const { file, link } = linked();
     const folder = filePathSchema.parse(realpathSync(folderOf(file)));
+
+    // Act, Assert
     whileReadOnly(folder, () => {
       expect(() => {
         write(link);

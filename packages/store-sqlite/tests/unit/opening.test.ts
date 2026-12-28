@@ -34,12 +34,17 @@ const refusedIn = async (run: () => Promise<Written | null>) => {
 
 describe("a SQLite store opened while its file is held", () => {
   it("waits for it as long as it's told, then says SQLite's lock was held", async () => {
+    // Arrange
     const file = madeFile();
     using holder = heldWhole(file);
+
+    // Act
     const { thrown, ms } = await refusedIn(() => {
       openSqliteStore(DALBO_SQLITE, file, null, waitOf(120), NODE_TIMING);
       return Promise.resolve(null);
     });
+
+    // Assert
     expect(holder.isOpen).toBe(true);
     expect(thrown).toBeInstanceOf(StoreLocked);
     expect(thrown).toMatchObject({ held: "sqlite", waitMs: 120 });
@@ -47,12 +52,17 @@ describe("a SQLite store opened while its file is held", () => {
   });
 
   it("is made, or brought up, no sooner", async () => {
+    // Arrange
     const file = madeFile();
     using holder = heldWhole(file);
+
+    // Act
     const { thrown } = await refusedIn(() => {
       makeSqliteStore(DALBO_SQLITE, file, waitOf(20), NODE_TIMING);
       return Promise.resolve(null);
     });
+
+    // Assert
     expect(holder.isOpen).toBe(true);
     expect(thrown).toBeInstanceOf(StoreLocked);
   });
@@ -60,14 +70,23 @@ describe("a SQLite store opened while its file is held", () => {
 
 describe("a SQLite store open, then its file held", () => {
   it("says so of a write, which keeps nothing, and works once it's let go", async () => {
+    // Arrange
     const file = madeFile();
     const store = openSqliteStore(DALBO_SQLITE, file, null, waitOf(20), NODE_TIMING);
     const holder = new DatabaseSync(file);
     holder.exec("BEGIN IMMEDIATE");
+
+    // Act
     const { thrown } = await refusedIn(() => store.write([sliceAddedFact()]));
+
+    // Assert
     expect(thrown).toBeInstanceOf(StoreLocked);
     expect(await store.list("sliceAdded")).toEqual([]);
+
+    // Arrange
     holder.close();
+
+    // Act, Assert
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1 });
     await store[Symbol.asyncDispose]();
   });

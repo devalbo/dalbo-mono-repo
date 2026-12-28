@@ -38,20 +38,30 @@ const MEMORY = sqliteFileSchema.parse(":memory:");
 
 describe("the sqlite store's migrations", () => {
   it("are run by makeSqliteStore alone: a file is opened as it is (slice-003a2c, choice 3)", async () => {
+    // Arrange
     const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
+
+    // Act
     await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING)[
       Symbol.asyncDispose
     ]();
+
+    // Assert
     const raw = new DatabaseSync(file);
     expect(raw.prepare("SELECT name FROM sqlite_master").all()).toEqual([]);
     raw.close();
   });
 
   it("make every fact type's table, with exactly its columns", async () => {
+    // Arrange
     const file = await freshFile();
+
+    // Act
     await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING)[
       Symbol.asyncDispose
     ]();
+
+    // Assert
     const raw = new DatabaseSync(file);
     const columnsOf = (table: SqlName) =>
       raw
@@ -76,6 +86,7 @@ describe("the sqlite store's migrations", () => {
 
 describe("the sqlite store's checks", () => {
   it("refuses, in SQLite itself, a row the fact's schema would", async () => {
+    // Arrange
     const file = await freshFile();
     await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING)[
       Symbol.asyncDispose
@@ -88,6 +99,8 @@ describe("the sqlite store's checks", () => {
           `INSERT INTO slice_state_set (id, repo_id, at_time, slice_id, slice_state, state_reason, note) VALUES ('x', 'r', 'a', 's', 'building', ?, ?)`,
         )
         .run(reason, note);
+
+    // Act, Assert
     expect(stateSet("done", null)).toThrow(
       /CHECK constraint failed: slice_state_set_state_reason/u,
     );
@@ -96,8 +109,13 @@ describe("the sqlite store's checks", () => {
   });
 
   it("writes as no one when it has no author", async () => {
+    // Arrange
     const store = openSqliteStore(DALBO_SQLITE, MEMORY, null, TEN_SECONDS, NODE_TIMING);
+
+    // Act
     await store.write([sliceAddedFact()]);
+
+    // Assert
     expect((await store.list("sliceAdded"))[0]?.author).toBeNull();
     await store[Symbol.asyncDispose]();
   });
@@ -105,6 +123,7 @@ describe("the sqlite store's checks", () => {
 
 describe("the sqlite store's exclusive section", () => {
   it("holds every other writer off until it ends", async () => {
+    // Arrange
     const file = await freshFile();
     const holder = openSqliteStore(
       DALBO_SQLITE,
@@ -120,6 +139,8 @@ describe("the sqlite store's exclusive section", () => {
       waitOf(20),
       NODE_TIMING,
     );
+
+    // Act, Assert
     await holder.exclusive(async () => {
       await holder.write([sliceAddedFact()]);
       await expect(other.write([sliceAddedFact({ sliceId: "slice-002" })])).rejects.toThrow(
@@ -138,7 +159,10 @@ describe("the sqlite store's exclusive section", () => {
 
 describe("the sqlite store's exclusive section, its body throwing", () => {
   it("keeps nothing it wrote when its body throws", async () => {
+    // Arrange
     const store = openSqliteStore(DALBO_SQLITE, MEMORY, null, TEN_SECONDS, NODE_TIMING);
+
+    // Act, Assert
     await expect(
       store.exclusive(async () => {
         await store.write([sliceAddedFact()]);

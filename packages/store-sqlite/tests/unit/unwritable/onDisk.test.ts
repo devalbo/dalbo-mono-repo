@@ -12,10 +12,13 @@ import { sqliteFileSchema } from "#src/sqliteStore.ts";
 
 describe("a store's file that can't be written, on disk", () => {
   it.each([true, false])("isn't opened, readOnly %s, and nothing is left beside it", (readOnly) => {
+    // Arrange
     const file = madeFile();
     chmodSync(file, 0o444);
     const before = snapshot(folderOf(file));
     const url = migrationsUrlSchema.parse(pathToFileURL(file));
+
+    // Act, Assert
     for (const each of [file, url]) {
       expect(() => opened(each, readOnly)).toThrow(StoreUnwritable);
     }
@@ -23,8 +26,11 @@ describe("a store's file that can't be written, on disk", () => {
   });
 
   it("isn't opened with a -shm left beside it, no -wal, and its folder read-only (cl-vk7's review, 2)", () => {
+    // Arrange
     const file = madeFile();
     writeFileSync(`${file}-shm`, "");
+
+    // Act, Assert
     whileReadOnly(folderOf(file), () => {
       expect(() => {
         write(file);
@@ -33,7 +39,10 @@ describe("a store's file that can't be written, on disk", () => {
   });
 
   it("leaves what else is wrong with a path for SQLite to say", () => {
+    // Arrange
     const inside = sqliteFileSchema.parse(`${madeFile()}/dalbo-db.sqlite`);
+
+    // Act, Assert
     expect(() => opened(inside, false)).toThrow("unable to open database file");
   });
 });

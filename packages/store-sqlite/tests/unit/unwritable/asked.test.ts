@@ -30,23 +30,31 @@ const askedOf = (said: Readonly<Record<Path, ReturnType<Asking>>>) => askedIn(FI
 
 describe("whether a store's file can be written", () => {
   it.each([FILE, `${FILE}-wal`, `${FILE}-shm`])("names %s when it's what can't be", (path) => {
+    // Act, Assert
     expect(askedOf({ [path]: "no" }).thrown).toMatchObject({ name: "StoreUnwritable", path });
   });
 
   it("asks nothing of the folder with both beside the file", () => {
+    // Act, Assert
     expect(askedOf({})).toEqual({ asked: [FILE, `${FILE}-wal`, `${FILE}-shm`], thrown: null });
   });
 
   it.each(["-wal", "-shm"])(
     "asks the folder with no %s in it, which SQLite has to make",
     (gone) => {
+      // Act
       const { thrown } = askedOf({ [`${FILE}${gone}`]: "not there", "/stores/a": "no" });
+
+      // Assert
       expect(thrown).toMatchObject({ path: "/stores/a" });
     },
   );
 
   it("asks each path once, one gone as it's asked no refusal: SQLite takes both away as it closes", () => {
+    // Act
     const gone = askedOf({ [`${FILE}-wal`]: "not there", [`${FILE}-shm`]: "not there" });
+
+    // Assert
     expect(gone).toEqual({
       asked: [FILE, `${FILE}-wal`, `${FILE}-shm`, "/stores/a"],
       thrown: null,
@@ -54,6 +62,7 @@ describe("whether a store's file can be written", () => {
   });
 
   it("asks nothing of a store in memory", () => {
+    // Act, Assert
     expect(askedIn(sqliteFileSchema.parse(":memory:"), {})).toEqual({ asked: [], thrown: null });
   });
 });
