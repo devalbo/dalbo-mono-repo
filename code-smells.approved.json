@@ -346,130 +346,42 @@
     {
       "package": "packages/limits",
       "part": "src",
-      "smell": "as-const",
-      "most": 6
-    },
-    {
-      "package": "packages/limits",
-      "part": "src",
-      "smell": "default-export",
-      "most": 1
-    },
-    {
-      "package": "packages/limits",
-      "part": "src",
       "smell": "folder-reach",
       "most": 41
     },
     {
       "package": "packages/limits",
       "part": "src",
-      "smell": "hand-narrowing",
-      "most": 5
-    },
-    {
-      "package": "packages/limits",
-      "part": "src",
-      "smell": "let",
-      "most": 1
-    },
-    {
-      "package": "packages/limits",
-      "part": "src",
       "smell": "parent-import",
-      "most": 69,
+      "most": 68,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
     },
     {
       "package": "packages/limits",
       "part": "src",
-      "smell": "subfolder-import",
-      "most": 1
-    },
-    {
-      "package": "packages/limits",
-      "part": "src",
       "smell": "unknown",
-      "most": 36
-    },
-    {
-      "package": "packages/limits",
-      "part": "src",
-      "smell": "untyped-argument",
-      "most": 2
-    },
-    {
-      "package": "packages/limits",
-      "part": "tests",
-      "smell": "as-const",
-      "most": 5,
-      "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
+      "most": 1
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "deep-import",
-      "most": 79,
+      "most": 74,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 49,
+      "most": 47,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
-    },
-    {
-      "package": "packages/limits",
-      "part": "tests",
-      "smell": "loose-shape",
-      "most": 20,
-      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
-    },
-    {
-      "package": "packages/limits",
-      "part": "tests",
-      "smell": "mutable",
-      "most": 3
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "parent-import",
-      "most": 82,
+      "most": 77,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
-    },
-    {
-      "package": "packages/limits",
-      "part": "tests",
-      "smell": "unknown",
-      "most": 54,
-      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
-    },
-    {
-      "package": "packages/lint",
-      "part": "src",
-      "smell": "as-const",
-      "most": 2,
-      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
-    },
-    {
-      "package": "packages/lint",
-      "part": "src",
-      "smell": "hand-narrowing",
-      "most": 2
-    },
-    {
-      "package": "packages/lint",
-      "part": "src",
-      "smell": "let",
-      "most": 5
-    },
-    {
-      "package": "packages/lint",
-      "part": "src",
-      "smell": "mutable",
-      "most": 9
     },
     {
       "package": "packages/lint",
@@ -477,19 +389,6 @@
       "smell": "parent-import",
       "most": 3,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
-    },
-    {
-      "package": "packages/lint",
-      "part": "src",
-      "smell": "unknown",
-      "most": 33,
-      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
-    },
-    {
-      "package": "packages/lint",
-      "part": "tests",
-      "smell": "as-const",
-      "most": 4
     },
     {
       "package": "packages/lint",
@@ -514,13 +413,6 @@
     {
       "package": "packages/lint",
       "part": "tests",
-      "smell": "loose-shape",
-      "most": 3,
-      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
-    },
-    {
-      "package": "packages/lint",
-      "part": "tests",
       "smell": "parent-import",
       "most": 2,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
@@ -529,7 +421,7 @@
       "package": "packages/lint",
       "part": "tests",
       "smell": "unknown",
-      "most": 44,
+      "most": 2,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
     },
     {

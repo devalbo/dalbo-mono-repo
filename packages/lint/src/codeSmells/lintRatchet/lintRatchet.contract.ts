@@ -14,7 +14,7 @@ import {
   smellPartSchema,
   smellSchema,
 } from "#src/codeSmells/codeSmells.contract.ts";
-import { lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
+import { type LintRule, lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 
 /**
  * slice-023b1: what oxlint's design rules flag only goes down. By cl-albo1, 2026-12-24. In
@@ -57,7 +57,7 @@ export const lintMeasuredSchema = z.strictObject({
 });
 /** `Inferred` goes all the way down, and JSON has no bottom: so a setting's type is zod's own, here and in the list. */
 export interface LintMeasured extends Omit<Inferred<typeof lintMeasuredSchema>, "designRules"> {
-  readonly designRules: Readonly<z.output<typeof lintMeasuredSchema>["designRules"]>;
+  readonly designRules: Readonly<Record<LintRule, z.input<typeof lintSettingSchema>>>;
 }
 
 /** `lint-counts.approved.json`, at the root. Rows by rule, then package, then part, in byte order. */

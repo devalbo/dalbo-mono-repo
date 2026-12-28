@@ -36,31 +36,41 @@ export interface LintPorts extends LookPorts {
   readonly writeList: (root: FolderPath, text: FileText) => void;
 }
 
-/** The list written at today's counts, or what would have to rise or be measured otherwise. */
+/** What was found, and the list it's held to, where there's one. */
+interface Counted {
+  readonly found: Looked;
+  readonly list: LintList | null;
+}
+
+/** Why the list is as it was: what would have to rise or be measured otherwise, or that it isn't there. */
+const asItWas = (
+  { wouldRise, measuredOtherwise }: ReturnType<typeof lintListToday>,
+  list: LintList | null,
+): readonly ShownWords[] =>
+  [
+    ...wouldRise.map(
+      (row) => `✗ ${row.package} ${row.part}: ${row.rule} would rise to ${String(row.most)}`,
+    ),
+    ...measuredOtherwise,
+    list === null
+      ? `✗ ${LINT_LIST_FILE} isn't there: --today --approved-by "<words>" makes it`
+      : `✗ ${LINT_LIST_FILE} is as it was: a row rises, or what's measured changes, only by --raise --approved-by "<words>"`,
+  ].map((line) => shownWords(line));
+
+/** The list written at today's counts, or why it's as it was. */
 const broughtToday = (
   { raise, approvedBy, root }: Asked,
-  { sites, now }: Looked,
-  list: LintList | null,
+  { found: { sites, now }, list }: Counted,
   writeList: LintPorts["writeList"],
 ): CheckReport => {
   if (list !== null && approvedBy !== null && !raise) return unable([LINT_USAGE]);
   const counts = lintSiteCounts(sites, now.measured);
-  const { lowered, wouldRise, measuredOtherwise } = lintListToday(sites, now.measured, list);
+  const today = lintListToday(sites, now.measured, list);
   const next =
-    approvedBy === null ? lowered : lintListRaised(sites, now.measured, list, approvedBy);
-  if (next === null)
-    return failing(
-      [
-        ...wouldRise.map(
-          (row) => `✗ ${row.package} ${row.part}: ${row.rule} would rise to ${String(row.most)}`,
-        ),
-        ...measuredOtherwise,
-        list === null
-          ? `✗ ${LINT_LIST_FILE} isn't there: --today --approved-by "<words>" makes it`
-          : `✗ ${LINT_LIST_FILE} is as it was: a row rises, or what's measured changes, only by --raise --approved-by "<words>"`,
-      ].map((line) => shownWords(line)),
-      counts,
-    );
+    approvedBy === null
+      ? today.lowered
+      : lintListRaised({ sites, measured: now.measured }, list, approvedBy);
+  if (next === null) return failing(asItWas(today, list), counts);
   writeList(root, fileTextSchema.parse(`${JSON.stringify(next, null, 2)}\n`));
   return {
     exit: 0,
@@ -78,13 +88,17 @@ const couldntLook = (why: ShownWords): readonly ShownWords[] =>
     shownWords(line),
   );
 
-const answered = (asked: Asked, found: Looked, list: LintList | null, ports: LintPorts) => {
-  if (list === null) return broughtToday(asked, found, null, ports.writeList);
+const answered = (
+  asked: Asked,
+  { found, list }: Counted,
+  writeList: LintPorts["writeList"],
+): CheckReport => {
+  if (list === null) return broughtToday(asked, { found, list }, writeList);
   if (!asked.today) return lintJudged(found.sites, found.now, list);
   const twice = lintListedTwice(list);
   return twice.length > 0
     ? failing(twice, lintSiteCounts(found.sites, found.now.measured))
-    : broughtToday(asked, found, list, ports.writeList);
+    : broughtToday(asked, { found, list }, writeList);
 };
 
 export const lintRatchetRun = (argv: Argv, ports: LintPorts): CheckReport => {
@@ -99,7 +113,8 @@ export const lintRatchetRun = (argv: Argv, ports: LintPorts): CheckReport => {
     return unable([shownWords(`✗ ${list.why}`)]);
   try {
     const found = looked(ports, asked.root, paths);
-    const report = answered(asked, found, list.kind === "unusable" ? null : list.value, ports);
+    const kept = list.kind === "unusable" ? null : list.value;
+    const report = answered(asked, { found, list: kept }, ports.writeList);
     return alsoLater(asked, report, found.later);
   } catch (error) {
     return unable(couldntLook(shownWords(String(error))));

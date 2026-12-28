@@ -1,6 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/typeSmells.ts at 7ce6e0de0. */
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
+import type { Kind } from "#src/plugins/syntax.ts";
 
 /**
  * code-smells' rules on types (roadmap slice-221): what a type leaves open (`unknown`, `any`,
@@ -124,7 +125,7 @@ const looseShapeRule = defineRule({
 });
 
 /** The types a plain type sits inside while still being what's annotated: `string | undefined`. */
-const WRAPPING: ReadonlySet<unknown> = new Set<unknown>([
+const WRAPPING: ReadonlySet<Kind> = new Set<Kind>([
   "TSUnionType",
   "TSIntersectionType",
   "TSArrayType",
@@ -133,23 +134,36 @@ const WRAPPING: ReadonlySet<unknown> = new Set<unknown>([
 ]);
 
 /** The node `node`'s type is part of, past every node of `WRAPPING` around it. */
-const annotatedBy = (node: ESTree.Node): ESTree.Node | null => {
-  let at = node.parent;
-  while (at !== null && WRAPPING.has(at.type)) {
-    at = at.parent;
-  }
-  return at;
-};
+const annotatedBy = ({ parent }: ESTree.Node): ESTree.Node | null =>
+  parent !== null && WRAPPING.has(parent.type) ? annotatedBy(parent) : parent;
 
 /** What a parameter is, past a default given it (`{ a }: { … } = {}`). */
 const parameterOf = (node: ESTree.Node): ESTree.Node =>
   node.parent?.type === "AssignmentPattern" ? node.parent : node;
 
+/** Each node with parameters: the compiler asks for a line here for each there is. */
+type WithParams = Extract<ESTree.Node, { readonly params: readonly ESTree.Node[] }>;
+const HAS_PARAMS: Readonly<Record<WithParams["type"], true>> = {
+  FunctionDeclaration: true,
+  FunctionExpression: true,
+  ArrowFunctionExpression: true,
+  TSDeclareFunction: true,
+  TSEmptyBodyFunctionExpression: true,
+  TSCallSignatureDeclaration: true,
+  TSMethodSignature: true,
+  TSConstructSignatureDeclaration: true,
+  TSFunctionType: true,
+  TSConstructorType: true,
+  TSTypeParameterInstantiation: true,
+  TSTypeParameterDeclaration: true,
+};
+const hasParams = (node: ESTree.Node): node is WithParams => Object.hasOwn(HAS_PARAMS, node.type);
+
 /** Whether `node`, something annotated, is a parameter of the function it's in. */
 const isParameter = (node: ESTree.Node): boolean => {
   const parameter = parameterOf(node);
   const owner = parameter.parent;
-  return owner !== null && "params" in owner && owner.params.some((each) => each === parameter);
+  return owner !== null && hasParams(owner) && owner.params.some((each) => each === parameter);
 };
 
 /** An object type written in place on a parameter, `(options: { … })`, rather than a named one. */

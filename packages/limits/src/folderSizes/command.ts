@@ -1,14 +1,11 @@
 import { shownWords } from "dalbo-brands";
-import type { ShownWords } from "dalbo-brands";
-import { z } from "zod";
-import { limitsWith, overridesOf } from "../limits.ts";
-import { readJson } from "../ports.ts";
-import type { PortsAt, ReadText } from "../ports.ts";
-import { unable, folderPathSchema, repoPathSchema } from "../report.ts";
-import type { CheckReport, RepoPath } from "../report.ts";
+import { limitsWith, overridesOf, packageJsonSchema } from "../limits.ts";
+import { manifestsIn, readJson } from "../ports.ts";
+import type { PortsAt } from "../ports.ts";
+import { unable, folderPathSchema } from "../report.ts";
+import type { Argv, CheckReport } from "../report.ts";
 import { LIST_FILE, listSchema, sizesReport } from "./check.ts";
 import { folderSizesOf, packagesIn } from "./sizes.ts";
-import type { HeldPackage } from "./sizes.ts";
 
 /**
  * folder-sizes, `node packages/limits/bin/folderSizes.ts [<root>]` (slice-017, Design 3), from
@@ -19,30 +16,19 @@ import type { HeldPackage } from "./sizes.ts";
 
 export const USAGE = shownWords("usage: node packages/limits/bin/folderSizes.ts [<root>] [--json]");
 
-/** Each package with its folder limit, from its package.json's `"limits"`, and why any can't be read. */
-const heldPackages = (folders: readonly RepoPath[], read: ReadText) => {
-  const held: HeldPackage[] = [];
-  const unusable: ShownWords[] = [];
-  for (const folder of folders) {
-    const json = readJson(read, repoPathSchema.parse(`${folder}/package.json`), z.unknown());
-    if (json.kind === "read") {
-      held.push({ folder, limit: limitsWith(overridesOf(json.value)).folderEntries });
-    } else {
-      unusable.push(shownWords(`✗ ${json.why}`));
-    }
-  }
-  return { held, unusable };
-};
-
-export const folderSizesRun = (argv: readonly unknown[], portsAt: PortsAt): CheckReport => {
+export const folderSizesRun = (argv: Argv, portsAt: PortsAt): CheckReport => {
   if (argv.length > 1) return unable([USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
   const paths = listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const list = readJson(readText, LIST_FILE, listSchema);
   if (list.kind === "unusable") return unable([shownWords(`✗ ${list.why}`)]);
-  const { held, unusable } = heldPackages(packagesIn(paths), readText);
-  return unusable.length > 0
-    ? unable(unusable)
-    : sizesReport(folderSizesOf(paths, held), list.value.oversized);
+  const { read, unusable } = manifestsIn(packagesIn(paths), readText, packageJsonSchema);
+  if (unusable.length > 0) return unable(unusable);
+  /** Each package with its folder limit, from its package.json's `"limits"`. */
+  const held = read.map(({ folder, manifest }) => ({
+    folder,
+    limit: limitsWith(overridesOf(manifest)).folderEntries,
+  }));
+  return sizesReport(folderSizesOf(paths, held), list.value.oversized);
 };

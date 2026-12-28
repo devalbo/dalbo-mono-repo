@@ -25,6 +25,10 @@ describe("a kept result", () => {
   });
 });
 
+/** What's wrong with it; `read` where nothing is. */
+const whyOf = (answer: ReturnType<typeof resultIn>) =>
+  answer.is === "wrong" ? answer.why : "read";
+
 describe("one that isn't of its shape", () => {
   it.each([
     {
@@ -52,7 +56,7 @@ describe("one that isn't of its shape", () => {
     const answer = resultIn(fileTextSchema.parse(JSON.stringify(written)), NAMED);
 
     // Assert
-    expect(answer.is === "wrong" ? answer.why : "read").toContain(`${NAMED} ${why}`);
+    expect(whyOf(answer)).toContain(`${NAMED} ${why}`);
   });
 
   it("is named where it isn't JSON", () => {

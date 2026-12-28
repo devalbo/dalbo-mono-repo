@@ -1,4 +1,5 @@
-import type { Inferred } from "dalbo-brands";
+import type { CheckExit, Inferred } from "dalbo-brands";
+import type { Count, Fields, Words } from "#tests/helpers/written.ts";
 import {
   heldSourceSchema,
   type ListableSwitchOff,
@@ -19,10 +20,11 @@ export const TEST = "packages/a/tests/unit/a.test.ts";
 type What = SwitchedOffFound["what"];
 const isNever = (what: What) => typeof what === "string";
 /** In words, as `lint-rule-hidden no-eval`. */
-export const wordsOf = (what: What) => (isNever(what) ? what : Object.values(what).join(" "));
+export const wordsOf = (what: What): Words =>
+  isNever(what) ? what : Object.values(what).join(" ");
 
 /** What's found in a file's text, by line: `3 lint-rule-hidden no-eval`; or that it isn't parsed. */
-export const foundIn = (text: unknown, file: unknown = SRC) => {
+export const foundIn = (text: Words, file: Words = SRC): "not-parsed" | readonly Words[] => {
   const said = switchedOffIn(heldSourceSchema.parse({ file, text }));
   if (said.is === "not-parsed") return "not-parsed";
   return said.found
@@ -30,7 +32,7 @@ export const foundIn = (text: unknown, file: unknown = SRC) => {
     .map(({ line, what }) => `${String(line)} ${wordsOf(what)}`);
 };
 
-export const found = (what: What, file = SRC, line = 1): SwitchedOffFound =>
+export const found = (what: What, file: Words = SRC, line: Count = 1): SwitchedOffFound =>
   switchedOffFoundSchema.parse({
     is: isNever(what) ? "never-allowed" : "listable",
     file,
@@ -40,7 +42,7 @@ export const found = (what: What, file = SRC, line = 1): SwitchedOffFound =>
 
 type ListText = Inferred<typeof switchedOffListSchema>;
 /** A row of the list, as it's written there, right or wrong. */
-export const row = (what: object, over: object = {}) => ({
+export const row = (what: Fields, over: Fields = {}): Fields => ({
   ...what,
   file: SRC,
   count: 1,
@@ -48,19 +50,25 @@ export const row = (what: object, over: object = {}) => ({
   approvedBy: "devalbo, for the tests",
   ...over,
 });
-export const listOf = (...rows: readonly object[]): ListText =>
+export const listOf = (...rows: readonly Fields[]): ListText =>
   switchedOffListSchema.parse({ approved: rows });
 
-const files = (names: readonly unknown[]) =>
+const files = (names: readonly Words[]) =>
   names.map((file) => heldSourceSchema.parse({ file, text: "" }).file);
 
+/** What the check said: how it ended, all its lines, and the last. */
+interface Said {
+  readonly exit: CheckExit;
+  readonly all: Words;
+  readonly last: Words;
+}
 /** Judged, each file found in both held and read, unless said. */
 export const judged = (
   finds: readonly SwitchedOffFound[],
   list = listOf(),
-  held: readonly unknown[] = [SRC, TEST],
+  held: readonly Words[] = [SRC, TEST],
   read = held,
-) => {
+): Said => {
   const { exit, lines } = switchedOffJudged({
     found: finds,
     list,
@@ -70,7 +78,7 @@ export const judged = (
   return { exit, all: lines.join("\n"), last: String(lines.at(-1) ?? "") };
 };
 
-const listable = (what: object): ListableSwitchOff => listableSwitchOffSchema.parse(what);
+const listable = (what: Fields): ListableSwitchOff => listableSwitchOffSchema.parse(what);
 /** One of each kind. */
 export const RULE = listable({ kind: "lint-rule-hidden", rule: "typescript/no-explicit-any" });
 export const SAME_RULE = listable({ kind: "lint-rule-hidden", rule: "no-explicit-any" });

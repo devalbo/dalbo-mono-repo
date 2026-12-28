@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { freeText } from "dalbo-brands";
 import { z } from "zod";
 import config from "../../../../oxlint.config.ts";
 import { type Linted, linting } from "../helpers/fences/linted.ts";
@@ -33,7 +34,7 @@ const wrongIn = (linted: Linted) =>
 const fencedSchema = z.object({
   "no-restricted-imports": z.tuple([
     z.literal("error"),
-    z.object({ patterns: z.array(z.object({ message: z.string() })) }),
+    z.object({ patterns: z.array(z.object({ message: freeText("a fence's words") })) }),
   ]),
 });
 const messages = new Set(

@@ -42,7 +42,7 @@ more things (slice-023e): a library at two versions, the root's `package.json` r
 each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.
 `naked-types.approved.json` lists each file that had some when the check came in, at its count, which only goes down; a file
 that has to have them is in `forGood` too, with why. A file that's moved has its row's path changed in the same commit. The
-finding is a lint plugin of our own, `src/nakedTypes/plugin.ts`, run by itself with the `oxlint.json` beside it, and what it
+finding is a lint plugin of our own, `src/nakedTypes/nakedTypesPlugin.ts`, run by itself with the `oxlint.json` beside it, and what it
 prints is judged in `src/nakedTypes/`. A file that doesn't parse, or fewer files read than git lists, each fails; a comment
 that turns the lint off is switched-off-checks'. **What it doesn't see:**
 

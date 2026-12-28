@@ -25,13 +25,13 @@ const [OF, CLI, LINT] = ["eslint/max-params", "packages/dalbo/src/cli", "lint-da
 const some = (many: Counted["many"]): Counted => ({ of: OF, in: CLI, many });
 
 Given(
-  /^the (first|second) landing's folder has lint-dailies' result, counting (\S+) (?:there|of "eslint\/max-params" in "packages\/dalbo\/src\/cli")$/u,
+  /^the (?<landing>first|second) landing's folder has lint-dailies' result, counting (?<many>\S+) (?:there|of "eslint\/max-params" in "packages\/dalbo\/src\/cli")$/u,
   (told: Told, landing: "first" | "second", many: StepWord) => {
     keepResult(told, landing, { checker: LINT, counts: [some(many)] });
   },
 );
 Given(
-  /^the first landing counted (\d+) of "(.+)" in "(.+)" and (\d+) in "(.+)"$/u,
+  /^the first landing counted (?<a>\d+) of "(?<of>.+)" in "(?<inA>.+)" and (?<b>\d+) in "(?<inB>.+)"$/u,
   (told: Told, a: StepWord, of: StepWord, inA: StepWord, b: StepWord, inB: StepWord) => {
     const counts = [
       { of, in: inA, many: a },
@@ -43,7 +43,7 @@ Given(
   },
 );
 Given(
-  /^the second landing counted (\d+) in "(.+)" and (\d+) in "(.+)"$/u,
+  /^the second landing counted (?<a>\d+) in "(?<inA>.+)" and (?<b>\d+) in "(?<inB>.+)"$/u,
   (told: Told, a: StepWord, inA: StepWord, b: StepWord, inB: StepWord) => {
     const of = told.scene.read("of.txt");
     const counts = [
@@ -61,7 +61,7 @@ Given("for the second landing there's no folder at all", ({ scene }: Told) => {
   expect(scene.isThere(join(RUNS, COMMITS.second))).toBe(false);
 });
 Given(
-  /^for the second landing there's a lint-dailies.json (with its commit missing|that says format 2)$/u,
+  /^for the second landing there's a lint-dailies.json (?<how>with its commit missing|that says format 2)$/u,
   ({ scene }: Told, how: "with its commit missing" | "that says format 2") => {
     const { commit, ...rest } = resultOf("second", { checker: LINT, counts: [some("41")] });
     const written = how === "that says format 2" ? { commit, ...rest, format: 2 } : rest;
@@ -76,14 +76,14 @@ Given("for the second landing there's one measured by another version of oxlint"
 });
 
 Given(
-  /^three landings, whose lint-dailies counted (\d+), then nothing kept by it, then (\d+) of "(.+)"$/u,
+  /^three landings, whose lint-dailies counted (?<first>\d+), then nothing kept by it, then (?<third>\d+) of "(?<of>.+)"$/u,
   (told: Told, first: StepWord, third: StepWord, of: StepWord) => {
     keepResult(told, "first", { checker: LINT, counts: [{ ...some(first), of }] });
     keepResult(told, "third", { checker: LINT, counts: [{ ...some(third), of }] });
   },
 );
 Given(
-  /^in the same three naked-types counted (\d+), then (\d+), then (\d+) of "(.+)"$/u,
+  /^in the same three naked-types counted (?<first>\d+), then (?<second>\d+), then (?<third>\d+) of "(?<of>.+)"$/u,
   (told: Told, first: StepWord, second: StepWord, third: StepWord, of: StepWord) => {
     const checker = "naked-types";
     keepResult(told, "first", { checker, counts: [{ ...some(first), of }] });
@@ -130,21 +130,21 @@ When("I ask what moved between them, as above", ({ scene }: Told) => {
   scene.run(`pnpm counts:trend ${RUNS} --between <first commit> <second commit>`);
 });
 
-Then(/^it says "(.*)"$/u, ({ scene }: Told, words: StepWord) => {
+Then(/^it says "(?<words>.*)"$/u, ({ scene }: Told, words: StepWord) => {
   const said = words.replace("<second commit>", COMMITS.second).replace("<commit>", HEAD);
   // A file is named with its commit's folder before it.
   const line = scene.lines().find((each) => each === said || each.endsWith(`/${said}`));
   expect(line, scene.lines().join("\n")).toBeDefined();
 });
-Then(/^it doesn't say "(.*)"$/u, ({ scene }: Told, words: StepWord) => {
+Then(/^it doesn't say "(?<words>.*)"$/u, ({ scene }: Told, words: StepWord) => {
   expect(scene.lines()).not.toContain(words);
 });
-Then(/^the first line is "(.*)"$/u, ({ scene }: Told, words: StepWord) => {
+Then(/^the first line is "(?<words>.*)"$/u, ({ scene }: Told, words: StepWord) => {
   expect(scene.lines()[0]).toBe(words);
 });
-Then(/^a line after it is "(.*)"$/u, ({ scene }: Told, words: StepWord) => {
+Then(/^a line after it is "(?<words>.*)"$/u, ({ scene }: Told, words: StepWord) => {
   expect(scene.lines().slice(1)).toContain(words);
 });
-Then(/^it ends with exit code (\d)$/u, ({ scene }: Told, code: StepWord) => {
+Then(/^it ends with exit code (?<code>\d)$/u, ({ scene }: Told, code: StepWord) => {
   expect(scene.exit(), scene.lines().join("\n")).toBe(String(code));
 });

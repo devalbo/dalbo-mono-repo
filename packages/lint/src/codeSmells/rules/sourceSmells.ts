@@ -27,7 +27,8 @@ const isObjectWord = (node: ESTree.Node): boolean =>
   node.type === "Literal" && node.value === "object";
 
 /** The comparisons a narrowing is made with. */
-const EQUALITIES: ReadonlySet<unknown> = new Set<unknown>(["===", "!==", "==", "!="]);
+type Comparison = ESTree.BinaryExpression["operator"];
+const EQUALITIES: ReadonlySet<Comparison> = new Set<Comparison>(["===", "!==", "==", "!="]);
 
 /** Whether `node` compares a `typeof` with `"object"`, either way round. */
 const isObjectTypeof = (node: ESTree.BinaryExpression): boolean =>

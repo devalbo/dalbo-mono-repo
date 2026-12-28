@@ -137,8 +137,7 @@ describe("lintListRaised", () => {
   it("puts the words on each row that rose, by rule in byte order, and on no other", () => {
     // Act
     const raised = lintListRaised(
-      [find(CYCLE, 1), find(PARAMS, 2), find(PARAMS, 3)],
-      MEASURED,
+      { sites: [find(CYCLE, 1), find(PARAMS, 2), find(PARAMS, 3)], measured: MEASURED },
       listOf([[PARAMS, 2, "devalbo: before"]]),
       listOf([]).approvedBy,
     );
@@ -155,8 +154,7 @@ describe("lintListRaised", () => {
   it("puts the words after the list's own where what's measured changed, which has no row", () => {
     // Act
     const raised = lintListRaised(
-      [find(PARAMS, 1)],
-      looser,
+      { sites: [find(PARAMS, 1)], measured: looser },
       listOf([[PARAMS, 1]]),
       listOf([]).approvedBy,
     );
@@ -169,7 +167,11 @@ describe("lintListRaised", () => {
 
   it("makes a list approved by the words, with none on a row", () => {
     // Act
-    const made = lintListRaised([find(PARAMS, 1)], MEASURED, null, listOf([]).approvedBy);
+    const made = lintListRaised(
+      { sites: [find(PARAMS, 1)], measured: MEASURED },
+      null,
+      listOf([]).approvedBy,
+    );
 
     // Assert
     expect(made).toStrictEqual(listOf([[PARAMS, 1]]));

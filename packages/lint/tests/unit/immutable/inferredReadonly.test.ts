@@ -1,10 +1,10 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/immutable/inferredReadonly.test.ts at 7ce6e0de0. */
 import { type Allowed, named, problemWith, type Refused } from "#tests/helpers/problemWith.ts";
 import { describe, expect, it } from "vitest";
-import { inferredReadonly } from "#src/immutable/immutablePlugin.ts";
+import { inferredReadonly } from "#src/immutable/inferredReadonly.ts";
 
 /**
- * inferred-readonly (src/immutable/immutablePlugin.ts): a schema's value is `Inferred<typeof schema>`,
+ * inferred-readonly (src/immutable/inferredReadonly.ts): a schema's value is `Inferred<typeof schema>`,
  * readonly all the way down, never zod's `z.infer` or `z.output`, but in a schema's own type.
  */
 
@@ -18,8 +18,16 @@ const ALLOWED: readonly Allowed[] = [
     code: "import type { z } from 'zod';\nexport type Of<S extends z.ZodType> = z.ZodType<z.output<S>, z.input<S>>;",
   },
   {
+    name: "a schema's own type naming the output of a schema there is",
+    code: "import { z } from 'zod';\nconst s = z.object({});\nexport type Of = z.ZodType<z.output<typeof s>>;",
+  },
+  {
     name: "a helper over any schema, naming its type parameter's output",
     code: "import type { z } from 'zod';\nexport declare const read: <S extends z.ZodType>(s: S) => z.output<S>;",
+  },
+  {
+    name: "the same, in a function of its own that has no type parameter",
+    code: "import type { z } from 'zod';\nexport type Read = <S extends z.ZodType>(s: S) => () => z.output<S>;",
   },
   {
     name: "zod's input type, before a schema reads it",

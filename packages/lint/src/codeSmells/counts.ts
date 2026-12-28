@@ -22,17 +22,17 @@ export type LintOutput = Inferred<typeof lintOutputSchema>;
 
 export const siteLineSchema = counted("the line a site starts on", z.number().int().positive());
 const diagnosticSchema = z.object({
-  message: z.string(),
+  message: defaultBranded("SmellsLintSaid", z.string()).schema(),
   // Neither is there where a file doesn't parse.
-  code: z.string().optional(),
-  filename: z.string().optional(),
+  code: defaultBranded("SmellsLintCode", z.string()).schema().optional(),
+  filename: defaultBranded("SmellsLintFile", z.string()).schema().optional(),
   labels: z.array(z.object({ span: z.object({ line: siteLineSchema }) })),
 });
-type Diagnostic = z.output<typeof diagnosticSchema>;
+type Diagnostic = Inferred<typeof diagnosticSchema>;
 const outputSchema = z.object({
   diagnostics: z.array(diagnosticSchema),
-  number_of_files: z.number(),
-  number_of_rules: z.number(),
+  number_of_files: counted("how many files oxlint read for the smells", z.number()),
+  number_of_rules: counted("how many of the smells' rules oxlint ran", z.number()),
 });
 
 /** Every site found; or why there's no telling, and whether that's a file's doing or the lint's not running as it should. */
@@ -46,7 +46,7 @@ export type SitesRead =
 /** A rule's name as oxlint reports one of the plugin's: `code-smells(let)`. */
 const PLUGIN_RULE = new RegExp(String.raw`^${PLUGIN_NAME}\((?<rule>[^)]+)\)$`, "u");
 
-const outputIn = (text: LintOutput): z.output<typeof outputSchema> | null => {
+const outputIn = (text: LintOutput): Inferred<typeof outputSchema> | null => {
   try {
     return outputSchema.safeParse(JSON.parse(text)).data ?? null;
   } catch {
@@ -56,25 +56,29 @@ const outputIn = (text: LintOutput): z.output<typeof outputSchema> | null => {
 
 /** The package `file` is in, the deepest holding it, or `.`. */
 export const packageOf = (
-  file: NonNullable<Diagnostic["filename"]>,
+  file: ReturnType<ShownWords["trim"]>,
   packages: readonly RepoPath[],
-) =>
+): RepoPath | "." =>
   packages
     .filter((folder) => file.startsWith(`${folder}/`))
     .toSorted((a, b) => b.length - a.length)[0] ?? ".";
 
 /** One diagnostic as a smell's site, or null for anything else the lint said. */
 const siteOf = (
-  { code = "", filename = "", labels }: Diagnostic,
+  { code, filename, labels }: Diagnostic,
   packages: readonly RepoPath[],
-): SmellSite | null =>
-  smellSiteSchema.safeParse({
-    package: packageOf(filename, packages),
-    part: partOf(filename),
-    smell: PLUGIN_RULE.exec(code)?.groups?.["rule"],
-    file: filename,
-    line: labels[0]?.span.line ?? 1,
-  }).data ?? null;
+): SmellSite | null => {
+  const file = filename ?? "";
+  return (
+    smellSiteSchema.safeParse({
+      package: packageOf(file, packages),
+      part: partOf(file),
+      smell: PLUGIN_RULE.exec(code ?? "")?.groups?.["rule"],
+      file,
+      line: labels[0]?.span.line ?? 1,
+    }).data ?? null
+  );
+};
 
 /** The sites in what the lint `printed` of `files`, among `paths`, every file git lists. */
 export const sitesIn = (

@@ -30,7 +30,7 @@ const setSchema = z
   .union([levelSchema.transform((level) => [level]), z.tuple([levelSchema], optionSchema)])
   .transform(([level = "allow", ...options]) => ({ level, options }));
 const rulesSchema = z
-  .record(z.string(), setSchema)
+  .record(defaultBranded("PrintedLintRule", z.string()).schema(), setSchema)
   .nullish()
   .transform((rules) => rules ?? {});
 const configSchema = z.object({
@@ -44,8 +44,8 @@ const configSchema = z.object({
 
 /** One place a config sets a rule: at its top, with no `files`, or in a block of `overrides`. */
 interface Block {
-  readonly level: z.output<typeof levelSchema>;
-  readonly options: readonly z.output<typeof optionSchema>[];
+  readonly level: Inferred<typeof levelSchema>;
+  readonly options: readonly z.input<typeof optionSchema>[];
   readonly files: readonly Glob[];
   readonly excludeFiles: readonly Glob[];
 }
@@ -135,7 +135,7 @@ const EVERY_FILE: readonly Glob[] = [globSchema.parse("**/*")];
  */
 export const errorsIn = (check: ConfigPrinted, daily: ConfigPrinted): readonly LintRule[] => {
   const [held, counted] = [readBack(check), readBack(daily)];
-  const leftOut = counted.leftOut.map(folderOf);
+  const leftOut = new Set(counted.leftOut.map(folderOf));
   const covers = (rule: LintRule, error: Block, find: Block) =>
     error.level === "deny" &&
     [find.options, optionsLetBy(rule, find.options)].some((options) =>
@@ -146,7 +146,7 @@ export const errorsIn = (check: ConfigPrinted, daily: ConfigPrinted): readonly L
       find.files.length === 0 ? EVERY_FILE : find.files,
     ) &&
     error.excludeFiles.every(
-      (glob) => find.excludeFiles.includes(glob) || leftOut.includes(folderOf(glob)),
+      (glob) => find.excludeFiles.includes(glob) || leftOut.has(folderOf(glob)),
     );
   return DESIGN.filter((rule) => {
     const [errors, finds] = [held.blocksOf(rule), counted.blocksOf(rule)];

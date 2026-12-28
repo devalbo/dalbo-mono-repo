@@ -2,7 +2,15 @@
 import { shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
 import { failing, fileTextSchema, passing, readJson, unable } from "dalbo-limits";
-import type { CheckReport, FileText, FolderPath, PortsAt, RepoPath } from "dalbo-limits";
+import type {
+  CheckReport,
+  FileText,
+  FolderPath,
+  JsonRead,
+  Ports,
+  PortsAt,
+  RepoPath,
+} from "dalbo-limits";
 import { type Argv, type Asked, askedOf, usageOf } from "./asked.ts";
 import { smellsParted } from "#src/codeSmells/bucket/parted.ts";
 import { alsoLater } from "#src/codeSmells/bucket/said.ts";
@@ -48,11 +56,16 @@ export const smellsRead = (
 const refused = (sites: readonly SmellSite[], lines: readonly ShownWords[]): CheckReport =>
   failing(lines, smellCounts(sites));
 
+/** What's held, and the list it's held to, where there's one. */
+interface Counted {
+  readonly sites: readonly SmellSite[];
+  readonly list: CodeSmellsList | null;
+}
+
 /** The list written at today's counts, or each row that would have to rise. */
 const broughtToday = (
   { raise, approvedBy, root }: Asked,
-  sites: readonly SmellSite[],
-  list: CodeSmellsList | null,
+  { sites, list }: Counted,
   writeList: SmellsPorts["writeList"],
 ): CheckReport => {
   if (list !== null && approvedBy !== null && !raise) return unable([USAGE]);
@@ -77,22 +90,22 @@ const broughtToday = (
   );
 };
 
-/** What's held, and the list it's held to, where there's one. */
-interface Counted {
-  readonly sites: readonly SmellSite[];
-  readonly list: CodeSmellsList | null;
-}
-
 const answered = (
   asked: Asked,
   { sites, list }: Counted,
   writeList: SmellsPorts["writeList"],
 ): CheckReport => {
-  if (list === null) return broughtToday(asked, sites, null, writeList);
+  if (list === null) return broughtToday(asked, { sites, list }, writeList);
   if (!asked.today) return smellsJudged(sites, list);
   const twice = listedTwice(list);
-  return twice.length > 0 ? refused(sites, twice) : broughtToday(asked, sites, list, writeList);
+  return twice.length > 0 ? refused(sites, twice) : broughtToday(asked, { sites, list }, writeList);
 };
+
+/** The root's list; null where it isn't there and is asked for, to be made. */
+const listAt = (readText: Ports["readText"], { today }: Asked): JsonRead<Counted["list"]> =>
+  today && readText(LIST_FILE) === null
+    ? { kind: "read", value: null }
+    : readJson(readText, LIST_FILE, codeSmellsListSchema);
 
 export const codeSmellsRun = (argv: Argv, ports: SmellsPorts): CheckReport => {
   const asked = askedOf(argv);
@@ -101,13 +114,10 @@ export const codeSmellsRun = (argv: Argv, ports: SmellsPorts): CheckReport => {
   const { readText, listPaths } = portsAt(asked.root);
   const paths = listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
-  const none = readText(LIST_FILE) === null;
-  const list = readJson(readText, LIST_FILE, codeSmellsListSchema);
-  if (list.kind === "unusable" && !(none && asked.today))
-    return unable([shownWords(`✗ ${list.why}`)]);
+  const list = listAt(readText, asked);
+  if (list.kind === "unusable") return unable([shownWords(`✗ ${list.why}`)]);
   const read = smellsRead(ports, asked.root, paths);
   if (read.is !== "read") return unable([...read.lines, shownWords("code-smells ✗: not judged")]);
-  const kept = list.kind === "unusable" ? null : list.value;
-  const { held, later } = smellsParted(read.sites, kept?.forLater ?? []);
-  return alsoLater(asked, answered(asked, { sites: held, list: kept }, writeList), later);
+  const { held, later } = smellsParted(read.sites, list.value?.forLater ?? []);
+  return alsoLater(asked, answered(asked, { sites: held, list: list.value }, writeList), later);
 };

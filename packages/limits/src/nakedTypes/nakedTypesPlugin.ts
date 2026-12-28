@@ -1,3 +1,4 @@
+import type { ShownWords } from "dalbo-brands";
 import type { NakedType } from "./naked.contract.ts";
 
 /**
@@ -7,58 +8,64 @@ import type { NakedType } from "./naked.contract.ts";
  */
 
 type Word = NakedType["word"];
-interface Name {
-  readonly type: unknown;
-  readonly name?: unknown;
+/** What the parser calls a node, and what the code calls a name. */
+type Text = ReturnType<ShownWords["trim"]>;
+interface Node {
+  readonly type: Text;
 }
-interface Argument {
-  readonly type: unknown;
+interface Name extends Node {
+  readonly name?: Text;
+}
+interface Argument extends Node {
   readonly exprName?: Name;
 }
-interface Reference {
+interface Reference extends Node {
   readonly typeName: Name;
   readonly typeArguments?: { readonly params: readonly Argument[] } | null;
 }
-interface Indexed {
-  readonly indexType: unknown;
+interface Indexed extends Node {
+  readonly indexType: Node;
+}
+interface Found {
+  readonly node: Node;
+  readonly message: `a naked ${Word}: give it its brand`;
 }
 interface Context {
-  readonly report: (found: {
-    readonly node: unknown;
-    readonly message: `a naked ${Word}: give it its brand`;
-  }) => void;
+  readonly report: (found: Found) => void;
 }
 
 /** The same two by another name: `String`, and `ReturnType<typeof String>`, which bfg's raw-type finds too. */
-const BY_NAME: ReadonlyMap<unknown, Word> = new Map([
+const BY_NAME = new Map<Text | null, Word>([
   ["String", "string"],
   ["Number", "number"],
 ]);
 
 /** The name a reference comes to: its own, or that of the function whose result it is. None for `z.String`. */
-const nameOf = ({ typeName, typeArguments }: Reference): unknown => {
+const nameOf = ({ typeName, typeArguments }: Reference): Text | null => {
   if (typeName.type !== "Identifier") return null;
   const argument = typeArguments?.params[0];
-  return typeName.name === "ReturnType" && argument?.type === "TSTypeQuery"
-    ? argument.exprName?.name
-    : typeName.name;
+  const named =
+    typeName.name === "ReturnType" && argument?.type === "TSTypeQuery"
+      ? argument.exprName
+      : typeName;
+  return named?.name ?? null;
 };
 
 const noNakedTypes = {
   create: (context: Context) => {
-    const refuse = (word: Word, node: unknown): void => {
+    const refuse = (word: Word, node: Node): void => {
       context.report({ node, message: `a naked ${word}: give it its brand` });
     };
     /** The `number` of each `X[number]`, which says "one of this list's items": seen before the word within it is. */
-    const indexes = new Set<unknown>();
+    const indexes = new Set<Node>();
     return {
       TSIndexedAccessType: ({ indexType }: Indexed) => {
         indexes.add(indexType);
       },
-      TSStringKeyword: (node: unknown) => {
+      TSStringKeyword: (node: Node) => {
         refuse("string", node);
       },
-      TSNumberKeyword: (node: unknown) => {
+      TSNumberKeyword: (node: Node) => {
         if (!indexes.has(node)) refuse("number", node);
       },
       TSTypeReference: (node: Reference) => {
@@ -69,4 +76,9 @@ const noNakedTypes = {
   },
 };
 
-export default { meta: { name: "brands" }, rules: { "no-naked-types": noNakedTypes } };
+const nakedTypesPlugin = {
+  meta: { name: "brands" },
+  rules: { "no-naked-types": noNakedTypes },
+};
+
+export default nakedTypesPlugin;

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { branchCommitSchema } from "../../../src/commitMessages/commitMessages.contract.ts";
 import { messagesJudged } from "../../../src/commitMessages/judge.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** commit-messages' judging (slice-023g): a message is one line. */
 
-const of = (...messages: readonly unknown[]) =>
+const of = (...messages: readonly Words[]) =>
   messagesJudged(
     messages.map((message, index) =>
       branchCommitSchema.parse({ commit: String(index + 1).repeat(40), message }),
@@ -33,13 +34,13 @@ describe("messagesJudged, passing", () => {
   });
 });
 
-const refused = [
+const refused: readonly (readonly [what: Words, message: Words, follows: readonly Words[]])[] = [
   ["a body", "fix: a\n\nand why\n", ["    and why"]],
   ["a line straight after the subject", "fix: a\nand why\n", ["    and why"]],
   ["a trailer", "fix: a\n\nReviewed-by: b\n", ["    Reviewed-by: b"]],
   ["a merge's conflicts", "fix: a\n\n# Conflicts:\n#\tb.ts\n", ["    # Conflicts:", "    #\tb.ts"]],
   ["a body after a lone carriage return", "fix: a\r\rand why", ["    and why"]],
-] as const;
+];
 
 describe("messagesJudged, refusing", () => {
   it.each(refused)("refuses %s, naming the commit, its subject and what follows", (...row) => {

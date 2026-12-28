@@ -35,7 +35,8 @@ export const uncommented =
   (readText: Ports["readText"]): Ports["readText"] =>
   (path) => {
     const text = readText(path);
-    return text === null ? null : without(without(text, COMMENT), LAST_COMMA);
+    if (text === null) return text;
+    return without(without(text, COMMENT), LAST_COMMA);
   };
 
 const packageNameSchema = defaultBranded("PackageNameRead", z.string().min(1)).schema();
@@ -122,12 +123,18 @@ interface HeldBy {
   readonly include: Conventions["include"];
 }
 
+/** The shared files a tsconfig comes to, and what else it extends. */
+interface Extended {
+  readonly from: readonly FilePath[];
+  readonly strays: readonly FilePath[];
+}
+
 /** The shared files `file` comes to, by its own package's others where it extends one; and what else it extends. */
 const extendedBy = (
   repo: TsconfigsOf,
   shared: readonly FilePath[],
   { folder, file, config }: ReadTsconfig,
-): { readonly from: readonly FilePath[]; readonly strays: readonly FilePath[] } => {
+): Extended => {
   const each = config.extends.map((written) => {
     const at = fileOf(repo, folderOf(file), written);
     if (shared.includes(at)) return { from: [at], strays: [] };

@@ -56,13 +56,17 @@ const lineOf = (rows: readonly SmellRow[], landings: readonly Landing[]) => {
   );
 };
 
-/** The day's report, `reads` oldest first. */
-export const dailyOf = (
-  commit: Commit,
-  since: Commit | null,
-  { rows }: CodeSmellsList,
-  reads: readonly Read[],
-): CodeSmellsDaily => {
+/** What a day's report is made of. */
+interface Day {
+  readonly commit: Commit;
+  readonly since: Commit | null;
+  readonly list: CodeSmellsList;
+  /** Oldest first. */
+  readonly reads: readonly Read[];
+}
+
+/** The day's report. */
+export const dailyOf = ({ commit, since, list: { rows }, reads }: Day): CodeSmellsDaily => {
   const landings = reads.map(({ landing }) => landing);
   return codeSmellsDailySchema.parse({
     commit,

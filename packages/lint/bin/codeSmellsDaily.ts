@@ -1,12 +1,13 @@
 import { spawnSync } from "node:child_process";
 import { commitSchema } from "dalbo-facts";
 import { fileTextSchema } from "dalbo-limits";
+import type { Argv } from "#src/codeSmells/asked.ts";
 import { codeSmellsDaily, LOG_ARGS, logTextSchema } from "../src/codeSmells/daily/command.ts";
 
 /** The dailies' part for the smells, `node packages/lint/bin/codeSmellsDaily.ts` (src/codeSmells/daily/), read only. */
 
-const git = (...args: readonly unknown[]) => {
-  const { status, stdout } = spawnSync("git", args.map(String), {
+const git = (...args: Argv) => {
+  const { status, stdout } = spawnSync("git", args, {
     encoding: "utf8",
     maxBuffer: Number.POSITIVE_INFINITY,
   });
