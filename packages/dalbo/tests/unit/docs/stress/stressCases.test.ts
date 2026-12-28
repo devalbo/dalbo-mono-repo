@@ -66,14 +66,24 @@ const CASES = [
 
 describe("the stress README's table", () => {
   it("is the files' IDs, tries and titles", () => {
+    // Arrange
     const files = globSync("*.feature", { cwd: FOLDER });
+
+    // Act
     const cases = files.flatMap((file) => stressCasesIn(textOf(file)));
+
+    // Assert
     expect(cases.length).toBeGreaterThan(0);
+
+    // Act
     const rows = stressRowsIn(textOf("README.md"));
+
+    // Assert
     expect(inOrder(rows)).toStrictEqual(inOrder(cases));
   });
 
   it("is read by its rows, and a file by its scenarios", () => {
+    // Act, Assert
     expect(stressRowsIn(fileTextSchema.parse(README))).toStrictEqual(CASES);
     expect(stressCasesIn(fileTextSchema.parse(FEATURE))).toStrictEqual(CASES);
   });
@@ -89,7 +99,10 @@ describe("the stress README's table", () => {
     ["a number where it's the setting", README.replace("the setting", "20         ")],
     ["other words", README.replace("both kept", "kept")],
   ])("isn't the files' with %s", (_name, readme) => {
+    // Assert
     expect(readme).not.toBe(README);
+
+    // Act, Assert
     expect(inOrder(stressRowsIn(fileTextSchema.parse(readme)))).not.toStrictEqual(CASES);
   });
 });
@@ -103,7 +116,10 @@ describe("a stress case that can't be listed", () => {
       FEATURE.replace("  @test-id:STRESS-01", "  @test-id:TX-01"),
     ],
   ])("is said, not left out: %s", (_name, text) => {
+    // Assert
     expect(text).not.toBe(FEATURE);
+
+    // Act, Assert
     expect(() => stressCasesIn(fileTextSchema.parse(text))).toThrow(/two sends at once/u);
   });
 });

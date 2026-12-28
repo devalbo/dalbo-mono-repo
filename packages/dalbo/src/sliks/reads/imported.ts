@@ -4,7 +4,8 @@ import type { Context } from "#src/adapters/ports.ts";
 import type { DalboFacts, FilePath, RowsRead } from "dalbo-facts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import type { CommandStore } from "#src/commands/signed/commandStore.ts";
-import { slikNamedSchema, slikRowsOf, type SlikRows } from "#src/pages/sliks.ts";
+import { slikRowsOf, type SlikRows } from "#src/pages/sliks.ts";
+import { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
 import { boxFiles, boxFilesRefusal } from "./boxes.ts";
 
 /** The messages as a command reads them, every box found imported first. */

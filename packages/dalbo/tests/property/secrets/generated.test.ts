@@ -18,8 +18,10 @@ const CASES = 300;
 const words = (random: Random): ShownWords =>
   shownWords(Array.from({ length: 1 + random.below(3) }, () => pick(random, WORDS)).join(" "));
 
+type MadeSecret = Made & Readonly<Record<"secret", PlainText>>;
+
 /** A secret of `kind`, made again until it's one and not a near-miss. */
-const secretOf = (random: Random, kind: SecretKind): Made & { readonly secret: PlainText } => {
+const secretOf = (random: Random, kind: SecretKind): MadeSecret => {
   const make = KINDS[kind];
   for (;;) {
     const made = make(random);
@@ -27,25 +29,28 @@ const secretOf = (random: Random, kind: SecretKind): Made & { readonly secret: P
   }
 };
 
+/** Whole where it's no secret, and otherwise the secret gone and its neighbours kept. */
+const expectOnlyItGone = (made: Made, [before, after]: readonly [ShownWords, ShownWords]) => {
+  const line = `${before} ${made.text} ${after}`;
+  const scrubbed = scrubText(line);
+  if (made.secret === null) {
+    expect(scrubbed, made.made).toBe(line);
+    return;
+  }
+  expect(scrubbed, `${made.made}: ${line}`).not.toContain(made.secret);
+  expect(scrubbed.startsWith(`${before} `), made.made).toBe(true);
+  expect(scrubbed.endsWith(` ${after}`), made.made).toBe(true);
+};
+
 describe.each(SECRET_KINDS)("slice-022c, Design 1: %s, made from its shape", (kind) => {
   it("is never kept at or past its threshold, and kept whole below it, its neighbours kept", () => {
+    expect.hasAssertions();
     generated(CASES, (random) => {
       // Arrange
       const made = KINDS[kind](random);
-      const [before, after] = [words(random), words(random)];
-      const line = `${before} ${made.text} ${after}`;
 
-      // Act
-      const scrubbed = scrubText(line);
-
-      // Assert
-      if (made.secret === null) {
-        expect(scrubbed, made.made).toBe(line);
-        return;
-      }
-      expect(scrubbed, `${made.made}: ${line}`).not.toContain(made.secret);
-      expect(scrubbed.startsWith(`${before} `), made.made).toBe(true);
-      expect(scrubbed.endsWith(` ${after}`), made.made).toBe(true);
+      // Act, Assert
+      expectOnlyItGone(made, [words(random), words(random)]);
     });
   });
 });

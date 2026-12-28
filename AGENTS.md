@@ -256,8 +256,8 @@ wanted next is in [the backlog](docs/requirements.md).
   packages not committed, finds an older shared store `STORE_OLDER` saying so, and is refused `facts migrate`
   there, `DALBO_UNRELEASED`. With `DALBO_STORE_DIR` set to a store of its own, it's as any dalbo.
 - **A slice's branch is cut when its build starts, by cl-ops1, never at the design's hand-over** (devalbo, 2026-12-28).
-  **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
-  the command to start it, `main`'s dalbo run from the folder the branch is to be made in:
+  **Slice work only on the slice's branch.** If it doesn't exist, say so and tell cl-ops1,
+  who starts it once devalbo has seen the command and said go, `main`'s dalbo run from the folder the branch is to be made in:
 
   ```sh
   cd <the worktree>

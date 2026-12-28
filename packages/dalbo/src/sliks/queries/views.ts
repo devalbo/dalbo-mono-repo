@@ -1,7 +1,9 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { timestampSchema, type Agent, agentSchema, type Timestamp } from "dalbo-facts";
-import { pageOfMessage, type Slik, slikNamedSchema } from "../../pages/sliks.ts";
+import { pageOfMessage } from "../../pages/sliks.ts";
+import { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
+import type { Slik, SlikKey } from "./lookups.ts";
 import { ownersNow } from "./changed.ts";
 import { isRequest, newSliks, owed } from "./sliks.ts";
 import {
@@ -56,8 +58,7 @@ export const unread: UnreadOf = (rows, slices) =>
   });
 
 /** `<writer>/<N>`: a message's key, by which `owed`'s lines are matched. */
-const keyOf = ({ writer, number }: Pick<Slik, "writer" | "number">) =>
-  `${writer}/${String(number)}`;
+const keyOf = ({ writer, number }: SlikKey) => `${writer}/${String(number)}`;
 
 export const listed: ListedOf = (rows, { from, to, unseen, owed: owes }) => {
   const unseenIds = new Set(to === null ? [] : newSliks(rows, to).map(({ id }) => String(id)));

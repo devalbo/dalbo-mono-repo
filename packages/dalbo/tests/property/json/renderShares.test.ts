@@ -38,13 +38,16 @@ const MET = {
 };
 type Met = typeof MET;
 
-interface Ran {
+interface Rendered {
   readonly records: Records;
   readonly world: RenderWorld;
-  /** What it gave; null when it was refused. */
-  readonly found: PagesFound | null;
-  readonly thrown: unknown;
 }
+/** What it gave, or what it was refused with. */
+type Ran = Rendered &
+  (
+    | { readonly is: "gave"; readonly found: PagesFound }
+    | { readonly is: "refused"; readonly error: unknown }
+  );
 
 const ran = async (random: Random): Promise<Ran> => {
   const records = await recordsBySeed(random, keptBySeed(random));
@@ -52,32 +55,32 @@ const ran = async (random: Random): Promise<Ran> => {
   const world = renderWorld(random, records, 8 * (records.states.size + 60));
   try {
     const found = await everyPageShared(world.ports, FILES, false);
-    return { records, world, found, thrown: null };
-  } catch (thrown) {
-    return { records, world, found: null, thrown };
+    return { records, world, is: "gave", found };
+  } catch (error) {
+    return { records, world, is: "refused", error };
   }
 };
 
 /** The pages of whatever stopped writes have left to be written, which the next write does (slice-033c, Design 13a). */
-const askedFor = async ({ records }: Ran): Promise<ReadonlySet<PagePath>> => {
+const askedFor = async ({ records }: Rendered): Promise<ReadonlySet<PagePath>> => {
   const folder = `${FILES.store}/${JSON_STORE_FILES.pagesToWrite}/`;
   const left = [...records.storage.files].flatMap(([path, text]) =>
     path.startsWith(folder) && path.endsWith(".json")
       ? [leftToPageSchema.parse(JSON.parse(text)).rows]
       : [],
   );
-  const ids = new Set<unknown>(left.flat());
+  const ids = left.flat();
   const rows = await records.rows();
   return new Set(
     pagesTouched(
-      rows.filter(({ id }) => ids.has(id)),
+      rows.filter(({ id }) => ids.some((each) => each === id)),
       rows,
     ),
   );
 };
 
 /** Each of `pages` that's neither as the logs make it, nor named stale, nor asked for by a file a stopped write left. */
-const lost = async (run: Ran, only: (page: PagePath) => boolean) => {
+const lost = async (run: Rendered, only: (page: PagePath) => boolean) => {
   const { records } = run;
   const stale = new Set(records.stale());
   const asked = await askedFor(run);
@@ -88,22 +91,29 @@ const lost = async (run: Ran, only: (page: PagePath) => boolean) => {
 };
 
 /** How often the render said a page wasn't written. */
-const timesSaid = ({ world }: Ran, page: PagePath) =>
+const timesSaid = ({ world }: Rendered, page: PagePath) =>
   world.said.filter((words) => words.includes(JSON.stringify(page))).length;
 
-const endedWell = async (run: Ran): Promise<void> => {
-  const { records, world, found } = run;
-  expect(await lost(run, () => true)).toEqual([]);
-  const pages = found?.pages ?? [];
-  expect(pages.map(({ page }) => page)).toEqual(expect.arrayContaining([...records.states.keys()]));
-  for (const [page, state] of records.states) {
+/** Each page that can't be written, or is kept by hand: said once, named stale, and found so. */
+const expectUnwrittenSaid = (run: Rendered, pages: PagesFound["pages"]): void => {
+  const { records } = run;
+  const unwritten = [...records.states].filter(
+    ([, state]) => state === "by hand" || state === "can't be written",
+  );
+  for (const [page, state] of unwritten) {
     const at = records.storage.files.get(pathOf(page));
     if (state === "by hand") expect(at, page).toBe("kept by hand\n");
-    if (state !== "by hand" && state !== "can't be written") continue;
     expect(timesSaid(run, page), `${page}, ${state}, said`).toBe(1);
     expect(records.stale()).toContain(page);
     expect(pages.find((each) => each.page === page)?.found).toBe("stale");
   }
+};
+
+const endedWell = async (run: Rendered, { pages }: PagesFound): Promise<void> => {
+  const { records, world } = run;
+  expect(await lost(run, () => true)).toEqual([]);
+  expect(pages.map(({ page }) => page)).toEqual(expect.arrayContaining([...records.states.keys()]));
+  expectUnwrittenSaid(run, pages);
   if (world.writes.stopped > 0) return;
   // A name's taken out once its page is right, written or not.
   for (const { page, text } of await records.made()) {
@@ -113,14 +123,17 @@ const endedWell = async (run: Ran): Promise<void> => {
   }
 };
 
-const stoppedByANewer = async (run: Ran): Promise<void> => {
+const stoppedByANewer = async (run: Extract<Ran, { readonly is: "refused" }>): Promise<void> => {
   const { course, touched } = run.world;
-  expect(run.thrown).toBe(course.movedOn?.thrown);
+  expect(run.error).toBe(course.movedOn?.thrown);
   expect(new Map(run.records.storage.files)).toEqual(course.movedOn?.files);
   expect(await lost(run, (page) => touched.has(page))).toEqual([]);
 };
 
-const everyWay = ({ world }: Ran): void => {
+const endedRight = (run: Ran): Promise<void> =>
+  run.is === "gave" ? endedWell(run, run.found) : stoppedByANewer(run);
+
+const everyWay = ({ world }: Rendered): void => {
   const { holds, broken, waiting } = world.course;
   expect(broken).toEqual([]);
   const longest = SHARED_LOCK.holdAtMost + PAGE_MS + STALE_MS;
@@ -134,7 +147,7 @@ const everyWay = ({ world }: Ran): void => {
   }
 };
 
-const count = (met: Met, { records, world, found }: Ran): void => {
+const count = (met: Met, { records, world, is: ended }: Ran): void => {
   const { holds, movedOn } = world.course;
   const saw = (what: keyof Met, is: boolean): void => {
     if (is) met[what] += 1;
@@ -148,8 +161,8 @@ const count = (met: Met, { records, world, found }: Ran): void => {
     holds.slice(1).some(({ after, pages }) => after && pages > 0),
   );
   saw("a write stopped", world.writes.stopped > 0);
-  saw("the store moved on, a journal left", movedOn?.journal === true && found === null);
-  saw("the store moved on, no journal", movedOn?.journal === false && found === null);
+  saw("the store moved on, a journal left", movedOn?.journal === true && ended === "refused");
+  saw("the store moved on, no journal", movedOn?.journal === false && ended === "refused");
   saw("moved on before the first hold", movedOn !== null && holds.length === 1);
   const stale = new Set(records.stale());
   const takenOut = [...records.namedRight].filter((page) => !stale.has(page));
@@ -166,21 +179,28 @@ describe("P-RENDER: a render that shares its lock (property)", () => {
   it(
     "every page right or named stale, never from fewer rows; whoever waits let in; a newer store left",
     async () => {
+      // Arrange
       const met = { ...MET };
+
+      // Act
       await generatedAsync(300, async (random) => {
         const run = await ran(random);
         everyWay(run);
-        if (run.thrown === null) await endedWell(run);
-        else await stoppedByANewer(run);
+        await endedRight(run);
         count(met, run);
       });
+
+      // Assert
       expect(Object.entries(met).filter(([, times]) => times === 0)).toEqual([]);
     },
     SEEDS_MS,
   );
 
   it("a checkpoint whose store is made newer at any moment its lock is free: refused as an open is, nothing staged", async () => {
+    // Act
     const all = await checkpointsMovedOn();
+
+    // Assert
     // The render's holds and the staging's: refused after each but the last, when it's too late to matter.
     expect(all.length).toBeGreaterThan(2);
     for (const { refused, asAnOpen, changed, staged, commits } of all.slice(0, -1)) {
