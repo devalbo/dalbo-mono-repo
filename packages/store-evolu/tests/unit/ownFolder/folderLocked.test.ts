@@ -43,7 +43,10 @@ const locked = () => lockedUnder(null, memoryLock());
 
 describe("Evolu alone, its folder's lock", () => {
   it("is taken once for a write, a keep, and an exclusive with its writes; a list takes none", async () => {
+    // Arrange
     const { store, lock } = locked();
+
+    // Act
     await store.write([sliceAddedFact()]);
     const afterWrite = lock.tries();
     await store.keep([]);
@@ -55,6 +58,8 @@ describe("Evolu alone, its folder's lock", () => {
       return held;
     });
     const afterExclusive = lock.tries();
+
+    // Assert
     expect(await store.list("sliceAdded")).toHaveLength(2);
     expect([afterWrite, afterKeep, afterExclusive, lock.tries()]).toStrictEqual([1, 2, 3, 3]);
     expect(heldInside).toBe(1);
@@ -64,17 +69,27 @@ describe("Evolu alone, its folder's lock", () => {
 
 describe("Evolu alone, its folder's lock held", () => {
   it("held by another past the wait, refuses each, which writes nothing, and still lists", async () => {
+    // Arrange
     const { store, lock } = locked();
     const release = await lock.port.tryTake(FOLDER);
+
+    // Act, Assert
     await expect(store.write([sliceAddedFact()])).rejects.toThrow(StoreLocked);
     await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow(StoreLocked);
     expect(await store.list("sliceAdded")).toEqual([]);
+
+    // Arrange
     await release?.();
+
+    // Act, Assert
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1 });
   });
 
   it("is never taken under the hold it was opened with", async () => {
+    // Arrange
     const lock = memoryLock();
+
+    // Act, Assert
     await holdLock(
       lock.port,
       timedBy(steppedClock()),

@@ -32,29 +32,42 @@ const openedOnce = async (folder: EvoluFolder) => {
 
 describe("the evolu store's folder", () => {
   it("keeps each author's secret readable by this user only", async () => {
+    // Arrange
     const folder = freshFolder();
+
+    // Act
     await openedOnce(folder);
     const own = await stat(join(folder, "authors", "agent-a.secret"));
     const group = await stat(join(folder, "group.secret"));
+
+    // Assert
     expect(own.mode & 0o777).toBe(0o600);
     expect(group.mode & 0o777).toBe(0o600);
   });
 
   it("names each author's database after dalbo's", async () => {
+    // Arrange
     const folder = freshFolder();
+
+    // Act
     await openedOnce(folder);
     // Evolu adds the author's owner id to the name.
     const files = await readdir(folder);
+
+    // Assert
     expect(files.filter((name) => name.endsWith(".db"))).toEqual([
       expect.stringMatching(/^dalbo-db-agent-a-[\w-]{22}\.db$/u),
     ]);
   });
 
   it("fails when it can't keep a secret", async () => {
+    // Arrange
     const folder = freshFolder();
     await mkdir(join(folder, "authors"), { recursive: true });
     await chmod(join(folder, "authors"), 0o500);
     const relay = await relayRunning();
+
+    // Act, Assert
     await expect(opened(folder, AGENT_A, relay)).rejects.toThrow(/EACCES/u);
     await chmod(join(folder, "authors"), 0o700);
   });
@@ -62,13 +75,17 @@ describe("the evolu store's folder", () => {
 
 describe("the evolu store's exclusive, alone", () => {
   it("runs the body and gives what it gives: the wait for others is the folder's lock, put round it", async () => {
+    // Arrange
     await using store = await opened(freshFolder(), AGENT_A, await relayRunning());
+
+    // Act, Assert
     expect(await store.exclusive(() => Promise.resolve("done"))).toBe("done");
   });
 });
 
 describe("the evolu store's syncing", () => {
   it("writes without a relay, and the facts sync once one answers", async () => {
+    // Arrange
     const folder = freshFolder();
     const relay = await relayRunning();
     const offline = await openEvoluStore(DALBO_EVOLU, {
@@ -79,18 +96,29 @@ describe("the evolu store's syncing", () => {
       running,
       syncWaitMs: 200,
     });
+
+    // Act, Assert
     expect(await offline.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await offline[Symbol.asyncDispose]();
+
+    // Act
     const online = await opened(folder, AGENT_A, relay);
     await online[Symbol.asyncDispose]();
     const other = await opened(folder, AGENT_B, relay);
+
+    // Assert
     expect(await other.list("sliceAdded")).toHaveLength(1);
     await other[Symbol.asyncDispose]();
   });
 
   it("goes back to the folder it was opened from", async () => {
+    // Arrange
     const before = process.cwd();
+
+    // Act
     await openedOnce(freshFolder());
+
+    // Assert
     expect(process.cwd()).toBe(before);
   });
 });

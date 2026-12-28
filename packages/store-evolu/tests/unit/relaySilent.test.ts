@@ -57,7 +57,10 @@ const openedOn = (at: RelayAddress) =>
 
 describe("a relay silent past the wait (slice-022a, A17)", () => {
   it("refuses to open when the relay's connection is open and it says nothing", async () => {
+    // Arrange
     const silent = await silentRelay();
+
+    // Act, Assert
     try {
       await expect(openedOn(silent.relay)).rejects.toThrow(RelaySlow);
     } finally {
@@ -66,8 +69,11 @@ describe("a relay silent past the wait (slice-022a, A17)", () => {
   });
 
   it("goes on when the connection is still being made: a relay not reached", async () => {
+    // Arrange
     // A server that takes the connection and never opens the WebSocket: as packets dropped are.
     const hanging = await listening(createServer());
+
+    // Act, Assert
     try {
       const store = await openedOn(hanging.relay);
       expect(await store.list("sliceAdded")).toEqual([]);

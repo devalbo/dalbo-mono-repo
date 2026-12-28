@@ -11,17 +11,28 @@ import { stateSetFact } from "dalbo-facts/shared-test";
 
 describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
   it("marks those named deleted and writes those given, in one batch", async () => {
+    // Arrange
     const folder = await oneSlice();
     await using app = await appIn(DALBO_EVOLU.tables, folder, VK7);
     const { list } = lookOver(DALBO_EVOLU, app.evolu, app.group);
     const type = factTypeNameSchema.parse("sliceAdded");
     const held = await list("sliceAdded");
     const gone = held.map(({ id }) => ({ type, id }));
+
+    // Act, Assert
     expect(gone).toHaveLength(1);
+
+    // Arrange
     const rewrite = rewriterOver<DalboFacts>(app.evolu, DALBO_EVOLU.tables, app.group, VK7);
+
+    // Act, Assert
     expect(await rewrite(gone, new Map([[NEW, stateSetFact()]]))).toEqual([NEW]);
     expect(await list("sliceAdded")).toEqual([]);
+
+    // Act
     const written = await list("sliceStateSet");
+
+    // Assert
     expect(written.map(({ id }) => id)).toEqual([NEW]);
   });
 });

@@ -11,6 +11,7 @@ const mostBytesOf = ([name, json]: ReturnType<typeof fieldsOf>[number]) => {
 
 describe("the kinds' text (slice-003a2a, V5)", () => {
   it("fits Evolu's mutation at its longest, each kind's row with every field at its maximum", () => {
+    // Act, Assert
     for (const kind of KIND_NAMES) {
       const bytes = fieldsOf(kind).reduce((sum, field) => sum + mostBytesOf(field), 0);
       expect(bytes, kind).toBeLessThan(maxMutationSize / 2);

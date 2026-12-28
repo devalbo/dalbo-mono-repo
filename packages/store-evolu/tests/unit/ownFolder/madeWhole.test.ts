@@ -44,8 +44,13 @@ const given = () => {
 
 describe("an author's database, made whole", () => {
   it("is there with its tables and its secrets, this user's alone, and nothing of its making", async () => {
+    // Arrange
     const { folder, made, making } = given();
+
+    // Act
     await made(VK7);
+
+    // Assert
     expect(await evoluFileOf(folder, VK7)).not.toBeNull();
     expect(await making()).toEqual([]);
     for (const secret of [join("authors", "cl-vk7.secret"), "group.secret"]) {
@@ -56,20 +61,31 @@ describe("an author's database, made whole", () => {
       expect(words).toHaveLength(43);
       expect(mode % 0o1000).toBe(0o600);
     }
+
+    // Act
     const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
+
+    // Assert
     expect(await reader.list("sliceAdded")).toEqual([]);
     await reader[Symbol.asyncDispose]();
   });
 
   it("is written in the same process, another author's open beside it as it's made", async () => {
+    // Arrange
     const { folder, opened } = given();
     const first = await opened(CL);
     await first.write([sliceAddedFact()]);
     const second = await opened(VK7);
+
+    // Act, Assert
     expect(await second.write([sliceAddedFact()])).toMatchObject({ written: 1 });
     await second[Symbol.asyncDispose]();
     await first[Symbol.asyncDispose]();
+
+    // Act
     const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
+
+    // Assert
     expect(await reader.list("sliceAdded")).toHaveLength(1);
     await reader[Symbol.asyncDispose]();
   });
@@ -77,19 +93,27 @@ describe("an author's database, made whole", () => {
 
 describe("an author's database, made again or not at all", () => {
   it("is left as it is when it's there, its secrets too", async () => {
+    // Arrange
     const { folder, made } = given();
     await made(CL);
     const before = await readdir(folder, { recursive: true });
     const secret = await readFile(join(folder, "group.secret"), "utf8");
+
+    // Act
     await made(CL);
+
+    // Assert
     expect(await readdir(folder, { recursive: true })).toEqual(before);
     expect(await readFile(join(folder, "group.secret"), "utf8")).toBe(secret);
   });
 
   it("is thrown, its making folder gone, when it can't be made", async () => {
+    // Arrange
     const { folder, made, making } = given();
     await mkdir(join(folder, "authors"), { recursive: true });
     await chmod(join(folder, "authors"), 0o500);
+
+    // Act, Assert
     await expect(made(CL)).rejects.toThrow(/EACCES/u);
     await chmod(join(folder, "authors"), 0o700);
     expect(await making()).toEqual([]);
@@ -98,29 +122,48 @@ describe("an author's database, made again or not at all", () => {
 
 describe("what's made, given its name", () => {
   it("never takes the name of one another command made first", async () => {
+    // Arrange
     const { folder } = given();
     await mkdir(folder);
     const [mine, theirs] = [join(folder, "mine"), join(folder, "theirs")];
     await writeFile(mine, "mine");
     await writeFile(theirs, "theirs");
+
+    // Act
     await linkedAs(mine, theirs);
+
+    // Assert
     expect(await readFile(theirs, "utf8")).toBe("theirs");
+
+    // Act, Assert
     await expect(linkedAs(join(folder, "none"), join(folder, "new"))).rejects.toThrow(/ENOENT/u);
   });
 });
 
 describe("a making folder left", () => {
   it("is cleared when its maker is gone and it's this author's, database or none", async () => {
+    // Arrange
     const { made, making, leave } = given();
     await leave("making-cl-vk7-999999-a1");
+
+    // Act
     await made(VK7);
+
+    // Assert
     expect(await making()).toEqual([]);
+
+    // Arrange
     await leave("making-cl-vk7-999999-b2");
+
+    // Act
     await made(VK7);
+
+    // Assert
     expect(await making()).toEqual([]);
   });
 
   it("is left when its maker runs, it's another author's, or its name isn't one", async () => {
+    // Arrange
     const { made, making, leave } = given();
     const left: readonly Left[] = [
       "making-cl-1-a1",
@@ -129,18 +172,25 @@ describe("a making folder left", () => {
       "making-cl-0-a1",
     ];
     for (const name of left) await leave(name);
+
+    // Act
     await made(CL);
     const found = await making();
+
+    // Assert
     expect(found.toSorted()).toEqual(left.toSorted());
   });
 });
 
 describe("a secret an older dalbo left empty (C17)", () => {
   it("is an error naming the file, which is never written over", async () => {
+    // Arrange
     const { folder, made, making } = given();
     const file = join(folder, "authors", "cl.secret");
     await mkdir(join(folder, "authors"), { recursive: true });
     await writeFile(file, "");
+
+    // Act, Assert
     await expect(made(CL)).rejects.toThrow(`${file} holds no whole secret`);
     expect(await readFile(file, "utf8")).toBe("");
     expect(await making()).toEqual([]);

@@ -13,14 +13,20 @@ import { openEvoluReader } from "#src/evoluReader.ts";
 
 describe("whose databases a folder holds", () => {
   it("is nobody's in a folder with no authors yet", async () => {
+    // Arrange
     const folder = freshFolder();
     await mkdir(folder);
+
+    // Act, Assert
     expect(await evoluAuthorsIn(folder)).toEqual([]);
   });
 
   it("leaves out an author with a secret and no database, so none is made for them", async () => {
+    // Arrange
     const folder = await oneSlice();
     await writeFile(join(folder, "authors", "cl-rv1.secret"), "a secret");
+
+    // Act, Assert
     expect(await evoluFileOf(folder, agentSchema.parse("cl-rv1"))).toBeNull();
     expect(await evoluAuthorsIn(folder)).toEqual([VK7]);
   });
@@ -28,9 +34,12 @@ describe("whose databases a folder holds", () => {
 
 describe("a database open to read", () => {
   it("refuses a write and a keep, naming whose it is, and gives what it holds", async () => {
+    // Arrange
     const folder = await oneSlice();
     const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
     const refused = "cl-vk7's Evolu database is open to read: it's never written";
+
+    // Act, Assert
     await expect(reader.write([stateSetFact()])).rejects.toThrow(refused);
     await expect(reader.keep([])).rejects.toThrow(refused);
     expect(await reader.exclusive(() => reader.list("sliceAdded"))).toHaveLength(1);

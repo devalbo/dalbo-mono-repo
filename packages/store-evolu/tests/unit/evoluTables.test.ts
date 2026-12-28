@@ -22,6 +22,7 @@ const takes = (column: Column | undefined, value: Given): boolean => {
 
 describe("evolu's tables", () => {
   it("make a table for every fact type, with its fields, the id and the author", () => {
+    // Act, Assert
     expect(Object.keys(EVOLU_TABLES).toSorted()).toEqual(Object.keys(FACTS).toSorted());
     for (const type of FACT_TYPES) {
       expect(Object.keys(EVOLU_TABLES[type]).toSorted()).toEqual(
@@ -31,12 +32,25 @@ describe("evolu's tables", () => {
   });
 
   it("check each column with the fact's own schema, and keep yes or no as 1 or 0", () => {
+    // Arrange
     const table = evoluTableOf(FACTS.sliceAdded);
+
+    // Act
     const ids = ["not-a-slice", "slice-001"].map((value) => takes(table.sliceId, value));
+
+    // Assert
     expect(ids).toStrictEqual([false, true]);
+
+    // Act
     const authors = [null, "Not An Agent"].map((value) => takes(table.author, value));
+
+    // Assert
     expect(authors).toStrictEqual([true, false]);
+
+    // Arrange
     const started = evoluTableOf(KINDS.runStarted);
+
+    // Act, Assert
     expect([0, 1, true, 2].map((value) => takes(started.cacheIgnored, value))).toEqual([
       true,
       true,
@@ -47,9 +61,14 @@ describe("evolu's tables", () => {
       [3, 1.5, Number.NaN].map((value) => takes(evoluTableOf(KINDS.runEnded).durationMs, value)),
     ).toEqual([true, false, false]);
   });
+});
 
+describe("evolu's tables, a column that may hold null", () => {
   it("take null in a column of yes, no or null, and nowhere else", () => {
+    // Arrange
     const table = evoluTableOf(z.strictObject({ seen: z.boolean().nullable(), done: z.boolean() }));
+
+    // Act, Assert
     expect([null, 0, 1].map((value) => takes(table.seen, value))).toEqual([true, true, true]);
     expect(takes(table.done, null)).toBe(false);
   });
@@ -57,6 +76,7 @@ describe("evolu's tables", () => {
 
 describe("a fact's yes or no in evolu (slice-003a2a)", () => {
   it("give a fact's yes or no as 1 or 0, and back, where its kind has one", () => {
+    // Act, Assert
     expect(toEvolu({ cacheIgnored: true, note: null, count: 3 })).toEqual({
       cacheIgnored: 1,
       note: null,
@@ -64,14 +84,25 @@ describe("a fact's yes or no in evolu (slice-003a2a)", () => {
     });
     expect(toEvolu({ cacheIgnored: false })).toEqual({ cacheIgnored: 0 });
     expect(() => toEvolu({ when: new Date(0) })).toThrow(z.ZodError);
+
+    // Arrange
     const row = { id: "x", cacheIgnored: 0, durationMs: 1, runKind: "check" };
+
+    // Act, Assert
     expect(fromEvolu(KINDS.runStarted, row)).toEqual({ ...row, cacheIgnored: false });
+
+    // Act
     const read = [1, 2].map((cacheIgnored) => fromEvolu(KINDS.runStarted, { cacheIgnored }));
+
+    // Assert
     expect(read).toStrictEqual([{ cacheIgnored: true }, { cacheIgnored: 2 }]);
   });
 
   it("take a fact's content id as a row's id", () => {
+    // Arrange
     const id = idOf(sliceAddedFact(), "devalbo");
+
+    // Act, Assert
     expect(FACT_ROW_ID.orThrow(id)).toBe(id);
   });
 });

@@ -47,34 +47,63 @@ const arriving = () => {
 
 describe("an author who first writes while a store is open", () => {
   it("is read by the next list, opened once by two at once, and closed once with the store", async () => {
+    // Arrange
     const { theirs, log, is, others } = arriving();
     const store = everyEvoluStore(databaseOf(VK7), others);
+
+    // Act, Assert
     expect(await store.list("sliceAdded")).toEqual([]);
+
+    // Arrange
     await theirs.write([sliceAddedFact()]);
     is.there = true;
+
+    // Act
     const lists = await Promise.all([store.list("sliceAdded"), store.list("sliceAdded")]);
+
+    // Assert
     expect(lists.map((rows) => rows.length)).toEqual([1, 1]);
+
+    // Act, Assert
     expect(await store.list("sliceStateSet")).toEqual([]);
+
+    // Act
     await store[Symbol.asyncDispose]();
+
+    // Assert
     expect(log).toEqual(["opened cl-rv1", "closed cl-rv1"]);
   });
+});
 
+describe("an author whose database can't be opened", () => {
   it("is said when their database can't be opened, and tried again by the next list", async () => {
+    // Arrange
     const { theirs, log, is, others } = arriving();
     await theirs.write([sliceAddedFact()]);
     is.there = true;
     is.fails = true;
     const store = everyEvoluStore(databaseOf(VK7), others);
+
+    // Act, Assert
     await expect(store.list("sliceAdded")).rejects.toThrow("can't be read");
+
+    // Arrange
     is.fails = false;
+
+    // Act, Assert
     expect(await store.list("sliceAdded")).toHaveLength(1);
+
+    // Act
     await store[Symbol.asyncDispose]();
+
+    // Assert
     expect(log).toEqual(["opened cl-rv1", "opened cl-rv1", "closed cl-rv1"]);
   });
 });
 
 describe("the other authors in a real folder (C15)", () => {
   it("are those with a database there now, never the runner, each opened to read", async () => {
+    // Arrange
     const folder = evoluFolderSchema.parse(join(tempFolder("dalbo-others-"), STORE_FILES.evolu));
     const as = (author: Agent) =>
       openEvoluStore(DALBO_EVOLU, {
@@ -86,11 +115,17 @@ describe("the other authors in a real folder (C15)", () => {
       });
     const own = await as(VK7);
     const others = otherAuthorsIn(folder, VK7);
+
+    // Act, Assert
     expect(await others.now()).toEqual([]);
+
+    // Arrange
     const store = everyEvoluStore(own, others);
     const theirs = await as(RV1);
     await theirs.write([sliceAddedFact()]);
     await theirs[Symbol.asyncDispose]();
+
+    // Act, Assert
     expect(await others.now()).toEqual([RV1]);
     expect((await store.list("sliceAdded")).map(({ author }) => author)).toEqual([RV1]);
     await store[Symbol.asyncDispose]();
