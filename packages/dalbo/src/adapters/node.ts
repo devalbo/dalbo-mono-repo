@@ -1,20 +1,10 @@
-import {
-  access,
-  mkdir,
-  readdir,
-  readFile,
-  realpath,
-  rename,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
-import { dirname, join, resolve as absolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUILT, runningOver } from "#src/workspace/shipped/running.ts";
 import { askOver } from "./ask.ts";
 import { lockWaitOf, syncWaitOf, testNowOf, troubleLimitOf } from "#src/adapters/node/testOnly.ts";
+import { checksOutside } from "#src/adapters/node/kept/checksOutside.ts";
 import { checkoutCommit } from "#src/adapters/node/checkout.ts";
+import { nodeFiles } from "#src/adapters/node/files.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
@@ -23,13 +13,12 @@ import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { timedOn } from "./timings/timedOn.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
-import { storeFolderSchema, filePathSchema, fileTextSchema, realClock } from "dalbo-facts";
+import { storeFolderSchema, filePathSchema, realClock } from "dalbo-facts";
 import {
   type Context,
   type Environment,
   type EnvValue,
   envValueSchema,
-  type Files,
   type Processes,
 } from "./ports.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
@@ -38,41 +27,6 @@ import { thisCommand } from "#src/adapters/node/thisCommand.ts";
 import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 
 export { nodeProcesses };
-
-export const nodeFiles: Files = {
-  readText: async (path) => fileTextSchema.parse(await readFile(path, "utf8")),
-  readBytes: async (path) => new Uint8Array(await readFile(path)),
-  exists: (path) =>
-    access(path).then(
-      () => true,
-      () => false,
-    ),
-  writeText: async (path, text) => {
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, text, "utf8");
-  },
-  writeBytes: async (path, bytes) => {
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, bytes, { flag: "wx" });
-  },
-  realPath: (path) =>
-    realpath(path).then(
-      (real) => filePathSchema.parse(real),
-      () => filePathSchema.parse(absolute(path)),
-    ),
-  rename: (from, to) => rename(from, to),
-  remove: (path) => rm(path, { force: true }),
-  list: (folder) =>
-    readdir(folder).then(
-      (names) => names.map((name) => filePathSchema.parse(join(folder, name))),
-      () => [],
-    ),
-  isFolder: (path) =>
-    stat(path).then(
-      (found) => found.isDirectory(),
-      () => false,
-    ),
-};
 
 /** dalbo's package folder: two up from this file, in `src/adapters`. */
 const DALBO_FOLDER = fileURLToPath(new URL("../..", import.meta.url)).replace(/\/$/u, "");
@@ -91,7 +45,9 @@ type VarName =
   | "DALBO_AUTHOR"
   | "DALBO_STORE"
   | "DALBO_MACHINE"
-  | "DALBO_CLANKER";
+  | "DALBO_CLANKER"
+  | "DALBO_CHECK_FOR"
+  | "INIT_CWD";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<NodeJS.ProcessEnv>, name: VarName): EnvValue | null => {
@@ -134,8 +90,15 @@ const printError: Context["printError"] = (words) => {
   process.stderr.write(`${words}\n`);
 };
 
-/** The processes, and git for a checkpoint, which runs by them. */
-const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints" | "merges"> => ({
+/** The processes, git for a checkpoint, which runs by them, and what `dalbo check` starts, by the shell it was typed in. */
+const ranBy = (
+  processes: Processes,
+  vars: Readonly<NodeJS.ProcessEnv>,
+): Pick<Context, "processes" | "checkpoints" | "merges" | "checks"> => ({
+  checks: checksOutside(process, {
+    typedIn: setIn(vars, "INIT_CWD"),
+    runFor: setIn(vars, "DALBO_CHECK_FOR"),
+  }),
   processes,
   checkpoints: gitCheckpoints(processes),
   merges: gitTriedMerges(processes),
@@ -202,7 +165,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
   return {
     lockTimes: { take },
     asCommand,
-    ...ranBy(processes),
+    ...ranBy(processes, vars),
     files: nodeFiles,
     code: codeBy({ processes, env, paint }),
     facts: parityOver(timing.facts(facts)),

@@ -44,6 +44,9 @@ export const dalboVersionOf = async (ctx: Context): Promise<DalboVersion> => {
 /** A machine no one has named (slice-013a, Asked 2, settled): `DALBO_MACHINE` unset. */
 const UNNAMED = "unnamed";
 
+export const machineNameOf = ({ machine }: Pick<Context["env"], "machine">): MachineName =>
+  machineNameSchema.parse((machine ?? UNNAMED).slice(0, 250));
+
 /** A digest of `bytes`, as a blob's hex, by Web Crypto: SHA-256 for the catalog, SHA-1 for git's. */
 export const blobOf = async (
   algorithm: "SHA-256" | "SHA-1",
@@ -66,7 +69,7 @@ export const conditionsOf = async (ctx: Context, usage: Usage): Promise<Conditio
   return {
     dalboVersion,
     catalogBlob: await blobOf("SHA-256", new TextEncoder().encode(usage)),
-    machineName: machineNameSchema.parse((ctx.env.machine ?? UNNAMED).slice(0, 250)),
+    machineName: machineNameOf(ctx.env),
   };
 };
 

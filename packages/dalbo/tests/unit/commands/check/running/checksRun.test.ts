@@ -1,4 +1,10 @@
-import { commitSchema, filePathSchema, storeFolderSchema, timestampSchema } from "dalbo-facts";
+import {
+  commitSchema,
+  filePathSchema,
+  pidSchema,
+  storeFolderSchema,
+  timestampSchema,
+} from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
 import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { exitedSchema } from "#src/commands/check/dalboCheck.contract.ts";
@@ -67,6 +73,7 @@ const running = async ({ tells, files, writeText, head }: Given) => {
       starts,
       code: { head, hasUncommitted: () => Promise.resolve(false) },
       now: () => timestampSchema.parse("2026-12-28T02:20:00.000Z"),
+      process: pidSchema.parse(4123),
       waits: () => Promise.withResolvers<void>().promise,
     },
     TO_START,
@@ -85,7 +92,12 @@ describe("a run of checks", () => {
     const { came, starts, lines } = await running(disk);
 
     // Assert
-    expect(came).toStrictEqual({ exited: 0, how: { is: "passed", partial: false }, not: [] });
+    expect(came).toStrictEqual({
+      exited: 0,
+      how: { is: "passed", partial: false },
+      leftOut: [],
+      not: [],
+    });
     expect(starts).toHaveBeenCalledExactlyOnceWith(
       "node",
       ["checks.ts", "--told-in", `${REPORT}/told.jsonl`],
@@ -95,14 +107,17 @@ describe("a run of checks", () => {
     expect(JSON.parse(String(disk.files.get(`${REPORT}/start.json`)))).toStrictEqual({
       worktreeAt: ROOT,
       startedCommand: START.startedCommand,
+      process: 4123,
     });
     expect(JSON.parse(String(disk.files.get(`${REPORT}/end.json`)))).toStrictEqual({
       exited: 0,
       treeMoved: false,
     });
   });
+});
 
-  it("is run all the same where its report can't be written, and says it isn't recorded", async () => {
+describe("a run of checks whose report can't be written", () => {
+  it("is run all the same, and says it isn't recorded", async () => {
     // Arrange
     const full = {
       ...given(),
@@ -116,6 +131,7 @@ describe("a run of checks", () => {
     expect(came).toStrictEqual({
       exited: 0,
       how: null,
+      leftOut: null,
       not: [{ part: "start", why: "ENOSPC: no space left" }],
     });
     expect(starts).toHaveBeenCalledExactlyOnceWith("node", ["checks.ts"], ROOT);

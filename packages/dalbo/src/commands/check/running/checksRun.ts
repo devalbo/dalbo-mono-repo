@@ -1,7 +1,12 @@
-import type { FilePath, Timestamp } from "dalbo-facts";
-import { type Code, toolArgSchema } from "#src/adapters/ports.ts";
-import type { ChecksProgram } from "#src/commands/check/beforehand/program.ts";
-import { hasMoved, type TreeSeen, treeSeen } from "#src/commands/check/beforehand/whereRun.ts";
+import type { FilePath, Pid, Timestamp } from "dalbo-facts";
+import { toolArgSchema } from "#src/adapters/ports.ts";
+import type { ProgramNamed } from "#src/commands/check/beforehand/program.ts";
+import {
+  type AsksTree,
+  hasMoved,
+  type TreeSeen,
+  treeSeen,
+} from "#src/commands/check/beforehand/whereRun.ts";
 import type { CheckLogs } from "#src/commands/check/checkLogs.ts";
 import { reportStartSchema } from "#src/commands/check/dalboCheck.contract.ts";
 import type { StartsChecks } from "#src/commands/check/checkPorts.ts";
@@ -10,6 +15,7 @@ import {
   type NotRecorded,
   recorderOf,
   type RunEnd,
+  type RunOver,
   type RunStart,
 } from "#src/commands/check/recorded.ts";
 import type { RunReport } from "./runReport.ts";
@@ -17,7 +23,7 @@ import type { RunReport } from "./runReport.ts";
 /** The checks run and recorded as they go (slice-003a4, Designs 2 to 4). Whatever can't be recorded, they're run, and their exit is the answer. */
 
 /** The program to be started, at its worktree's root. */
-export interface ToStart extends Pick<ChecksProgram, "tool" | "args"> {
+export interface ToStart extends ProgramNamed {
   readonly root: FilePath;
 }
 
@@ -30,17 +36,18 @@ export interface ToRecord {
 
 export interface RunPorts {
   readonly starts: StartsChecks;
-  readonly code: Pick<Code, "head" | "hasUncommitted">;
+  readonly code: AsksTree;
   readonly now: () => Timestamp;
+  /** This dalbo's own. */
+  readonly process: Pid;
   readonly waits: ProgramRun["waits"];
 }
 
 /** How it ended, and what of it isn't recorded. */
-export interface RunCame {
+export interface RunCame extends Pick<RunOver, "leftOut" | "not"> {
   readonly exited: Exited;
   /** Null where nobody could be told how it went. */
-  readonly how: Awaited<ReturnType<ReturnType<typeof recorderOf>["ended"]>>["how"] | null;
-  readonly not: readonly NotRecorded[];
+  readonly how: RunOver["how"] | null;
 }
 
 /** The run with nothing kept of it, and why. */
@@ -50,7 +57,7 @@ export const runUnrecorded = async (
   why: NotRecorded["why"],
 ): Promise<RunCame> => {
   const exited = await starts(tool, args, root);
-  return { exited, how: null, not: [{ part: "start", why }] };
+  return { exited, how: null, leftOut: null, not: [{ part: "start", why }] };
 };
 
 /** Whether anything moved. Where git can't say, it's taken to have: nobody saw that it hadn't. */
@@ -76,13 +83,16 @@ export const runRecordedIn = async (
 ): Promise<RunCame> => {
   const { tool, args, root } = toStart;
   const { startedCommand } = start;
-  const why = await report.begins(reportStartSchema.parse({ worktreeAt: root, startedCommand }));
+  const { process } = ports;
+  const why = await report.begins(
+    reportStartSchema.parse({ worktreeAt: root, startedCommand, process }),
+  );
   if (why !== null) return runUnrecorded(ports, toStart, why);
   const recorder = recorderOf(logs, start, ports.now);
   const ends = ports.starts(tool, [...args, TOLD_IN, toolArgSchema.parse(report.toldIn)], root);
   const exited = await followed({ ends, readTold: report.told, waits: ports.waits }, recorder.told);
   const treeMoved = await movedSince(ports, root, start);
   await report.ends({ exited, treeMoved });
-  const { how, not } = await recorder.ended({ exited, treeMoved });
-  return { exited, how, not };
+  const over = await recorder.ended({ exited, treeMoved });
+  return { exited, ...over };
 };

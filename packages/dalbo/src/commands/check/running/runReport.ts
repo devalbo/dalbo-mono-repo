@@ -20,7 +20,7 @@ import type {
 export interface RunReport {
   /** The file the program tells in. */
   readonly toldIn: FilePath;
-  /** All that's told so far: nothing where the program hasn't begun to. */
+  /** All that's told so far: nothing where the program hasn't begun to, or it can't be read now, which is no reason to leave the checks. */
   readonly told: () => Promise<FileText>;
   /** Written before the program is started; why it couldn't be, or null. */
   readonly begins: (start: Inferred<typeof reportStartSchema>) => Promise<WhyNot>;
@@ -28,7 +28,10 @@ export interface RunReport {
   readonly ends: (end: Inferred<typeof reportEndSchema>) => Promise<WhyNot>;
 }
 
-type ReportFiles = Pick<Files, "exists" | "readText" | "writeText">;
+type ReportFiles = Pick<Files, "readText" | "writeText">;
+
+/** The folder of every run's report, in the store's. */
+export const REPORTS = "check-reports";
 
 const NOTHING = fileTextSchema.parse("");
 
@@ -51,14 +54,11 @@ export const runReportIn = (
   folder: StoreFolder,
   run: RunLogged["run"],
 ): RunReport => {
-  const at = `${folder}/check-reports/${run}`;
+  const at = `${folder}/${REPORTS}/${run}`;
   const toldIn = filePathSchema.parse(`${at}/told.jsonl`);
   return {
     toldIn,
-    told: async () => {
-      const isThere = await files.exists(toldIn);
-      return isThere ? files.readText(toldIn) : NOTHING;
-    },
+    told: () => files.readText(toldIn).catch(() => NOTHING),
     begins: (start) => written(files, filePathSchema.parse(`${at}/start.json`), start),
     ends: (end) => written(files, filePathSchema.parse(`${at}/end.json`), end),
   };

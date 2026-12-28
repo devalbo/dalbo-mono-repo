@@ -49,7 +49,7 @@ describe("a run that's recorded", () => {
 
     // Assert
     const { runs, checks } = await keptIn(logs);
-    expect(came).toStrictEqual({ how: { is: "passed", partial: false }, not: [] });
+    expect(came).toStrictEqual({ how: { is: "passed", partial: false }, leftOut: [], not: [] });
     expect(runs).toMatchObject([
       { is: "began", leftOut: [], cache: "none" },
       { is: "stage", stage: "static", how: "began", at: NOW },

@@ -129,6 +129,8 @@ What it adds to `pnpm quick`, from start to end: over a second is too slow.
 - **`src/commands/check/` needed room.** That folder is past its limit and may only shrink, so `sliceStarting.ts` went into `starting/`, and one of its tests into `slices/`. Nothing in them changed but their imports.
 - **The contract's word is a pattern given to each schema that has it,** and not a schema of its own, which the lint counts. It takes and refuses the same.
 - **A run with no end in the log is `no-end-recorded` by the log alone.** `runs` makes that `running` or `never-ended` by this computer's record, or the report's own end, once it has looked there.
+- **The run's report has the id of dalbo's process** (cl-albo1/2111, answering how Design 5 tells a run that's going from one that never ended). It's in `start.json` alone, never in the log or the store. A run whose process is gone, or that began before this computer was last started, is `never-ended`; the rest are `running`, with the time since they began.
+- **`--before` and the other options' words are the catalog's data,** in `catalog/commands/checkOptions.ts`, since `catalog/` is full; the test that finds a word spelled anywhere else knows that file as data.
 
 ## Closeout
 

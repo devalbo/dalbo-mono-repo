@@ -53,12 +53,13 @@ const NODE_COLOR = {
 
 type NodeFormat = Exclude<Parameters<typeof styleText>[0], readonly unknown[]>;
 
+/** What a style may be beside its color, in the order Node is given them. */
+const ATTRIBUTES: readonly Extract<NodeFormat, keyof Styled>[] = ["bold", "dim", "italic"];
+
 /** A style as `util.styleText` takes it: its attributes, then its color. */
-const nodeFormat = ({ bold, dim, italic, foreground }: Styled): readonly NodeFormat[] => [
-  ...(bold === true ? (["bold"] as const) : []),
-  ...(dim === true ? (["dim"] as const) : []),
-  ...(italic === true ? (["italic"] as const) : []),
-  ...(foreground === undefined ? [] : [NODE_COLOR[foreground]]),
+const nodeFormat = (style: Styled): readonly NodeFormat[] => [
+  ...ATTRIBUTES.filter((attribute) => style[attribute] === true),
+  ...(style.foreground === undefined ? [] : [NODE_COLOR[style.foreground]]),
 ];
 
 /** Text in a style, on a terminal. */

@@ -20,16 +20,18 @@ export interface ChecksProgram {
   readonly args: readonly ToolArg[];
   readonly offers: ChecksOffered;
 }
-type Named = Omit<ChecksProgram, "offers">;
-type Outside = Pick<Context, "files" | "processes">;
+/** The program alone, with nothing of what it offers. */
+export type ProgramNamed = Omit<ChecksProgram, "offers">;
+/** What of dalbo's outside it's found and asked with. */
+export type ProgramOutside = Pick<Context, "files" | "processes">;
 
-const manifestAt = async ({ files }: Outside, root: FilePath) => {
+const manifestAt = async ({ files }: ProgramOutside, root: FilePath) => {
   const manifest = filePathSchema.parse(`${root}/package.json`);
   const isThere = await files.exists(manifest);
   return isThere ? files.readText(manifest) : null;
 };
 
-const namedBy = ([tool, ...args]: ChecksBy): Named => ({
+const namedBy = ([tool, ...args]: ChecksBy): ProgramNamed => ({
   tool: toolSchema.parse(tool),
   args: args.map((arg) => toolArgSchema.parse(arg)),
 });
@@ -38,8 +40,8 @@ const OFFERS = toolArgSchema.parse("--offers");
 
 /** Its answer, or why there's none: one that isn't there is refused as one that fails. */
 const answered = async (
-  { processes }: Outside,
-  { tool, args }: Named,
+  { processes }: ProgramOutside,
+  { tool, args }: ProgramNamed,
   root: FilePath,
 ): Promise<CommandResult<ProcessOutput["stdout"]>> => {
   try {
@@ -53,7 +55,7 @@ const answered = async (
 };
 
 export const programAt = async (
-  outside: Outside,
+  outside: ProgramOutside,
   root: FilePath,
 ): Promise<CommandResult<ChecksProgram>> => {
   const manifest = await manifestAt(outside, root);

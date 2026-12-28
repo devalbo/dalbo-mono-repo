@@ -4,6 +4,7 @@ import {
   commitSchema,
   durationMsSchema,
   machineNameSchema,
+  pidSchema,
   runIdSchema,
   timestampSchema,
   worktreeNameSchema,
@@ -168,6 +169,8 @@ export const typedInFolderSchema = defaultBranded(
 export const reportStartSchema = z.strictObject({
   worktreeAt: defaultBranded("WorktreeAt", z.string().min(1)).schema(),
   startedCommand: startedCommandSchema,
+  /** The dalbo that follows it: gone with no end written, the run is `never-ended`, as is one that began before this computer was last started, whatever has its number now. */
+  process: pidSchema,
 });
 
 /** The end, in the run's report, written before the row is: all that `runs` needs where the row couldn't be. */

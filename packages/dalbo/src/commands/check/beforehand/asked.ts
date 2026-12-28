@@ -9,6 +9,7 @@ import {
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type FileText, whyOf } from "dalbo-facts";
 import type { ToolOutput } from "#src/adapters/ports.ts";
+import { wordOf } from "#src/catalog/ids.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import {
   type CheckRefusal,
@@ -79,13 +80,13 @@ export const askedOf = (
   if (!before.includes(step))
     return refused(
       "NOT_OFFERED",
-      message`${optionName("--before")} ${value(step)} is no step of this repo's checks${lineBreak()}its steps: ${value(before.join(", "))}`,
+      message`${optionName(wordOf("before"))} ${value(step)} is no step of this repo's checks${lineBreak()}its steps: ${value(before.join(", "))}`,
     );
   const unknown = typed.reviewing.filter((each) => !reviewing.includes(each));
   if (unknown.length > 0)
     return refused(
       "NOT_OFFERED",
-      message`${optionName("--reviewing")} ${value(unknown.join(", "))} is nothing this repo's checks can be narrowed to${lineBreak()}they can be to: ${value(reviewing.join(", "))}`,
+      message`${optionName(wordOf("reviewing"))} ${value(unknown.join(", "))} is nothing this repo's checks can be narrowed to${lineBreak()}they can be to: ${value(reviewing.join(", "))}`,
     );
   return succeeded({ before: step, reviewing: typed.reviewing });
 };

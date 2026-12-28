@@ -22,13 +22,17 @@ export interface NotRecorded {
   readonly why: NonNullable<WhyNot>;
 }
 
+/** How it came out, what it left out where it said, and what of it isn't recorded. */
+export interface RunOver
+  extends Pick<LoggedOf<"ended">, "how">, Pick<LoggedOf<"began">, "leftOut"> {
+  readonly not: readonly NotRecorded[];
+}
+
 export interface RunRecorder {
   /** A line it told, or null for one that can't be read: with one of those, it's never a pass. */
   readonly told: (line: ToldRead) => Promise<void>;
-  /** How it came out, and what of it isn't recorded: the first of each part. */
-  readonly ended: (
-    end: RunEnd,
-  ) => Promise<{ readonly how: LoggedOf<"ended">["how"]; readonly not: readonly NotRecorded[] }>;
+  /** What isn't recorded is the first of each part. */
+  readonly ended: (end: RunEnd) => Promise<RunOver>;
 }
 
 type StageTold = ToldOf<"stage-began"> | ToldOf<"stage-ended">;
@@ -37,9 +41,12 @@ const stageHow = (line: StageTold): LoggedOf<"stage">["how"] => {
   return line.passed ? "passed" : "failed";
 };
 
+const beginsIn = (first: ToldRead | undefined): ToldOf<"begins"> | null =>
+  first?.is === "begins" ? first : null;
+
 /** The start's line, by the first the program told: null of what it leaves out where that's no `begins`, or where it told nothing. */
 const beganLine = (start: RunStart, first: ToldRead | undefined): RunLogged => {
-  const begins = first?.is === "begins" ? first : null;
+  const begins = beginsIn(first);
   return {
     ...start,
     is: "began",
@@ -122,7 +129,8 @@ export const recorderOf = (logs: CheckLogs, start: RunStart, now: () => Timestam
       if (lines.size === 0) await begin();
       const how = howToldEnded(end.exited, [...lines]);
       if (!missed.has("start")) await addEnd(recording, { how, ...end });
-      return { how, not: missed.all() };
+      const leftOut = beginsIn([...lines][0])?.leavesOut ?? null;
+      return { how, leftOut, not: missed.all() };
     },
   };
 };

@@ -45,7 +45,7 @@ export const followed = async (
     const text = await readTold();
     const lines = linesIn(text, isOver);
     for (const line of lines.slice(so.given)) await told(toldRead(line));
-    so.given = lines.length;
+    so.given = Math.max(so.given, lines.length);
     so.isOver = isOver;
   }
   return ends;
