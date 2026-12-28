@@ -78,13 +78,15 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Verification record
 
-| Step                          | Commit                 | Verified by         | Came back                                                           |
-| ----------------------------- | ---------------------- | ------------------- | ------------------------------------------------------------------- |
-| 1, results read by a function | `55afc7bc`             | cl-rp1, its builder | the static checks and the commands' 499 unit tests passed           |
-| 1, plain types                | `0ff97e4e`             | cl-rp1              | the same                                                            |
-| 1, the rest of the finds      | `f9db3e21`             | cl-rp1              | the same                                                            |
-| 1, files and blocks split     | `2ea5c7ef`, `eb16d2c2` | cl-rp1              | the static checks passed; its tests, by the whole check at the head |
-| 2, the laying out             | `75cceaa1`             | cl-rp1              | `same-tests.mjs`: 351 tests, 0 not the same                         |
+| Step                                            | Commit                 | Verified by         | Came back                                                                              |
+| ----------------------------------------------- | ---------------------- | ------------------- | -------------------------------------------------------------------------------------- |
+| 1, results read by a function                   | `55afc7bc`             | cl-rp1, its builder | the static checks and the commands' 499 unit tests passed                              |
+| 1, plain types                                  | `0ff97e4e`             | cl-rp1              | the same                                                                               |
+| 1, the rest of the finds                        | `f9db3e21`             | cl-rp1              | the same                                                                               |
+| 1, files and blocks split                       | `2ea5c7ef`, `eb16d2c2` | cl-rp1              | the static checks passed; its tests, by the whole check at the head                    |
+| 2, the laying out                               | `75cceaa1`             | cl-rp1              | `same-tests.mjs`: 351 tests, 0 not the same                                            |
+| both, whole                                     | `c17b8cb9`             | cl-rp1              | `pnpm check` passed, its tests in 23 m 42 s, most of it waiting for workers            |
+| `main` with slices 055e, 023c1, 059 and 055f in | `a8f2c6a4`             | cl-rp1              | the static checks passed; its unit tests not run yet, as STRESS-06 is wanted by itself |
 
 ## What went differently from the plan, and why
 
@@ -108,6 +110,7 @@ This is one. A builder, and a reviewer who isn't the builder.
   Two more gave up a part: `slicePurpose` to `starting/purpose`, with `starting/purposeAdded.ts`, and `sliceView` to `starting/branchSeen`.
 
 - **About fifty `describe`s were split too,** so `tests:kept` will call those tests gone and added (item 334). No title changed.
+- **`main` was merged in after the whole check,** with one test file to decide: `store/judged.test.ts`, split in two here, where slice-023c1 had moved one import. The import is moved in `store/judged/judged.test.ts`.
 - **`dataOf` and `errorOf` are new in `helpers/plainError.ts`:** a result's data, or its refusal, the test failing where it's the other. They take the place of `result.success && …` in what's checked, a conditional in a test, and say the refusal where a run was refused.
 - **Checks were made one where they looked at the same thing,** for the limit of five a test: each value checked before is in the one that's there now.
 - **`facts import`'s check of what each store holds is closer than it was:** the whole fact and its author, where it was the kind, the slice and the author.
