@@ -156,6 +156,18 @@ export {
 } from "./sliceSchema.ts";
 export { CommitFailed } from "./stores/commitFailed.ts";
 export {
+  type HeldBy,
+  type Holder,
+  type HolderNaming,
+  type HolderNotes,
+  holderSchema,
+  LOOKS_EVERY_MS,
+  type SeenHolding,
+  seenHoldingSchema,
+  type WaitSeen,
+  waitSeenSchema,
+} from "#src/stores/holder.contract.ts";
+export {
   holdLock,
   type Locked,
   lockedOver,
