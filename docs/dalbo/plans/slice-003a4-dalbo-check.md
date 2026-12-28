@@ -73,7 +73,7 @@ Contract: [dalboCheck.contract.ts](dalboCheck.contract.ts).
 8. **What slice-047e needs is in the contract now** (cl-rv1/849): the program says, in answer to `--offers`, its checks and its places too, and a run may have no step.
 9. **It has no longest time,** by slice-033d's list, or it would leave a trouble report each run.
 10. **`--stop-at-first-failure` and `--cached` go through as they are.**
-11. **The report** is a file beside the stores, a folder a run, for thirty days: what the program printed and moon's own, for when something's to be looked into. Neither log is cut: a run is under two thousand characters.
+11. **The report** is a file beside the stores, a folder a run, for thirty days: moon's own, for when something's to be looked into. What the program printed isn't kept: backlog item 376 (devalbo, 2026-12-28: "option b"). Neither log is cut: a run is under two thousand characters.
 12. **`dalbo runs [<run>] [--commit <hash>] [--agent <who>]`,** newest first, twenty; one, with its stages, the command that was started, the worktree and the folder. Each says whose it is (cl-rp1/789#3). By the logs alone, but for an end that wasn't recorded. It says how many lines it couldn't read, where there are any. No `--watch`: slice-046a's.
 
 13. **Each check's own result is kept, a check in a package at a time** (devalbo, 2026-12-28, to cl-ops1: "if we're breaking things down into verifiable checks, can we describe a landing as a series of check assertions that needs to be tracked, not as a single run that has to be done?"; then, asked whether each check's result goes in slice-003a4: "yes, have albo1 do that"). As a stage ends, stopped or not, the program tells how each of its checks ended: passed, failed or `not-known`; whether it was run or taken from the cache; how long it took, and how much of that was waiting for workers; and a mark of the files it's said to read.
@@ -123,13 +123,14 @@ What it adds to `pnpm quick`, from start to end: over a second is too slow.
 
 ## Verification record
 
-| Step                                                          | Commit                                                | Verified by                                        | Came back                                                                                     |
-| ------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| all                                                           | `978a49438204f37d84be6e9a09993247d1658696`            | cl-vk7: `pnpm check:direct --before review`, whole | passed                                                                                        |
-| `check`, by planted faults                                    | `7ec12d1c37a4619f7491c40df1873fc292c984c4` and before | cl-rp1, 866: 26 faults                             | nothing left of the code                                                                      |
-| `runs`, by planted faults                                     | `7ec12d1c37a4619f7491c40df1873fc292c984c4`            | cl-rp1, 878: 27 faults                             | 26 caught, ten of them by scenarios added for them; the last changes nothing that's seen      |
-| what a run stands on, and the daily's runs, by planted faults | `978a49438204f37d84be6e9a09993247d1658696`            | cl-vk7: 13 faults                                  | seven caught, and six of the daily's not: no test had a daily that failed. The code was right |
-| the same six                                                  | `1bb8560f75adb7f53f50f91faf80924225f5af48`            | cl-vk7                                             | all caught, by `dailyFails.test.ts` and `checksStopped.test.ts`                               |
+| Step                                                                                             | Commit                                                | Verified by                                        | Came back                                                                                     |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| all                                                                                              | `978a49438204f37d84be6e9a09993247d1658696`            | cl-vk7: `pnpm check:direct --before review`, whole | passed                                                                                        |
+| `check`, by planted faults                                                                       | `7ec12d1c37a4619f7491c40df1873fc292c984c4` and before | cl-rp1, 866: 26 faults                             | nothing left of the code                                                                      |
+| `runs`, by planted faults                                                                        | `7ec12d1c37a4619f7491c40df1873fc292c984c4`            | cl-rp1, 878: 27 faults                             | 26 caught, ten of them by scenarios added for them; the last changes nothing that's seen      |
+| what a run stands on, and the daily's runs, by planted faults                                    | `978a49438204f37d84be6e9a09993247d1658696`            | cl-vk7: 13 faults                                  | seven caught, and six of the daily's not: no test had a daily that failed. The code was right |
+| the same six                                                                                     | `1bb8560f75adb7f53f50f91faf80924225f5af48`            | cl-vk7                                             | all caught, by `dailyFails.test.ts` and `checksStopped.test.ts`                               |
+| cl-rp1/880's three, and the offers, with `main` at `aad5fc588e207c71515ced862a13fecf5e815d2d` in | `4c4cfab39cc55d50a2d2ab5207edfabbc2a4e125`            | cl-vk7: `pnpm check:direct --before review`, whole | passed                                                                                        |
 
 ## What went differently from the plan, and why
 
@@ -179,4 +180,5 @@ What it adds to `pnpm quick`, from start to end: over a second is too slow.
 - **2026-12-28, the eleventh version:** each check's result kept for good, in a log and not in the report, by devalbo's word.
 - **2026-12-28:** approved by devalbo: "yes, and this location might need to become part of the workspace config so it can be backed up "differently" than decision logs". The setting is a backlog item of its own.
 - **2026-12-28, step 2 begun before step 1,** since slice-057c moves the files that step 1 changes: how a run came out, a log's runs, and which is a commit's pass, each with its tests. `main` at `8b206508` is in.
-- **Next:** its build, before slice-002e1 (devalbo, 2026-12-28: "ok to bump up 3a4").
+- **2026-12-28:** built, before slice-002e1 (devalbo: "ok to bump up 3a4"), and reviewed by cl-rp1, whose three finds are mended.
+- **Next:** cl-rp1 looks at the mends alone, and then its landing.
