@@ -621,12 +621,6 @@
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
-      "package": "packages/facts",
-      "part": "tests",
-      "most": 4
-    },
-    {
-      "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/store-evolu",
       "part": "src",
       "most": 1
@@ -689,7 +683,7 @@
       "rule": "closed-sets/no-plain-schema-leaf",
       "package": "packages/facts",
       "part": "tests",
-      "most": 12
+      "most": 7
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -846,12 +840,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 5
-    },
-    {
-      "rule": "comments/nullable-said-in-docblock",
-      "package": "packages/facts",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "comments/nullable-said-in-docblock",
@@ -1437,12 +1425,6 @@
     },
     {
       "rule": "eslint/prefer-named-capture-group",
-      "package": "packages/facts",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "eslint/prefer-named-capture-group",
       "package": "packages/lint",
       "part": "tests",
       "most": 25
@@ -2013,12 +1995,6 @@
     },
     {
       "rule": "parameters/no-defaults",
-      "package": "packages/brands",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "src",
       "most": 28
@@ -2039,7 +2015,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/facts",
       "part": "tests",
-      "most": 20
+      "most": 15
     },
     {
       "rule": "parameters/no-defaults",
@@ -2745,12 +2721,6 @@
     },
     {
       "rule": "unicorn/prefer-set-has",
-      "package": "packages/facts",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "unicorn/prefer-set-has",
       "package": "packages/lint",
       "part": "src",
       "most": 1
@@ -2789,12 +2759,6 @@
       "rule": "unicorn/prefer-string-raw",
       "package": "packages/facts",
       "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "unicorn/prefer-string-raw",
-      "package": "packages/facts",
-      "part": "tests",
       "most": 1
     },
     {
@@ -2973,12 +2937,6 @@
     },
     {
       "rule": "vitest/max-expects",
-      "package": "packages/facts",
-      "part": "tests",
-      "most": 11
-    },
-    {
-      "rule": "vitest/max-expects",
       "package": "packages/lint",
       "part": "tests",
       "most": 3
@@ -3015,12 +2973,6 @@
     },
     {
       "rule": "vitest/no-conditional-in-test",
-      "package": "packages/brands",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/no-conditional-in-test",
       "package": "packages/dalbo",
       "part": "tests",
       "most": 175
@@ -3029,7 +2981,7 @@
       "rule": "vitest/no-conditional-in-test",
       "package": "packages/facts",
       "part": "tests",
-      "most": 9
+      "most": 4
     },
     {
       "rule": "vitest/no-conditional-in-test",
@@ -3155,7 +3107,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/brands",
       "part": "tests",
-      "most": 4
+      "most": 3
     },
     {
       "rule": "vitest/prefer-strict-equal",
@@ -3167,7 +3119,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/facts",
       "part": "tests",
-      "most": 98
+      "most": 94
     },
     {
       "rule": "vitest/prefer-strict-equal",
@@ -3228,12 +3180,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 2
-    },
-    {
-      "rule": "vitest/prefer-to-have-length",
-      "package": "packages/facts",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "vitest/prefer-to-have-length",
@@ -3318,12 +3264,6 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "most": 1
-    },
-    {
-      "rule": "vitest/require-to-throw-message",
-      "package": "packages/brands",
-      "part": "tests",
-      "most": 3
     },
     {
       "rule": "vitest/require-to-throw-message",
