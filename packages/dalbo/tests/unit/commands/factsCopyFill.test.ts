@@ -1,10 +1,11 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "../../../src/facts/layout/configRead.ts";
 import { type StoreSeen, sqliteWordsSchema } from "../../../src/facts/layout/version.ts";
 import { cli } from "../../helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "../../helpers/storeConfigs.ts";
+import { configOf } from "../../helpers/storeConfigs.ts";
 
 const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 const setUpAs = (stores: "sqlite" | "evolu" | "parity"): StoreSeen["config"] =>

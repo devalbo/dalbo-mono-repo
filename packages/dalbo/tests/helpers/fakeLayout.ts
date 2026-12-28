@@ -1,3 +1,4 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { lockedBySomebody, timedBy, memoryLock, steppedClock } from "dalbo-facts/shared-test";
 import {
   agentSchema,
@@ -25,7 +26,7 @@ import type { Kept } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
 import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
-import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
+import { SET_UP } from "./storeConfigs.ts";
 import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
 import {
   type FakeRebuild,

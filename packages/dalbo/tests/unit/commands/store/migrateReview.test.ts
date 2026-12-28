@@ -1,3 +1,4 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
 import {
@@ -8,7 +9,6 @@ import {
   reviewed,
   stored,
 } from "../../../helpers/rebuildRuns.ts";
-import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/older/v1Facts.ts";
 
 /** `facts migrate`'s first run (slice-003a2a, implementation 5): the review, no store changed. */

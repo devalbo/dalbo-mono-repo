@@ -1,3 +1,4 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { errorOf } from "#tests/helpers/plainError.ts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { Facts } from "#src/adapters/ports.ts";
@@ -14,7 +15,7 @@ import { type StoreFolder, repoIdSchema, storeFolderSchema, repoSchema } from "d
 import { shownWords } from "dalbo-brands";
 import { cli } from "#tests/helpers/cli.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { FOLDER, fakeOn, setUpAs, saidWith, said } from "#tests/unit/commands/store/judged/said.ts";
 
 const OLDER = { migrations: VERSION_1.slice(0, 4) };

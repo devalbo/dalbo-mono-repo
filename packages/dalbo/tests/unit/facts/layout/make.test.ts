@@ -14,10 +14,10 @@ import {
   repoSchema,
 } from "dalbo-facts";
 import { judgedStoreOf, madeStoreOf } from "../../../../src/facts/layout/version.ts";
-import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
+import { configOf } from "../../../helpers/storeConfigs.ts";
 import { factsGiven } from "../../../../shared-test/opening.ts";
 import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
-import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+import { sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema } from "dalbo-store-interface";

@@ -8,24 +8,23 @@ import {
   filePathSchema,
   type FileText,
   fileTextSchema,
-  type LockTiming,
-  type LockWait,
   type Agent,
+  type DalboFacts,
   type StoreFolder,
   STORE_FILES,
   storeFolderSchema,
   JSONL_FS,
 } from "dalbo-facts";
-import { timingOf } from "../../recording/usage/timingOf.ts";
-import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
-import { type Migration } from "dalbo-store-interface";
+import type { KeepingIn, Migration } from "dalbo-store-interface";
 import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
-/** What making, or bringing up, a store is given: how long to wait for a lock, what times it, and which processes run. */
-export type Making = Pick<FactsTimed, "lockWait" | "running" | "clock" | "lockTimes" | "naming">;
+/** What making, or bringing up, a store is given: SQLite's, in whichever folder, and which processes run. */
+export interface Making extends Pick<FactsTimed, "running"> {
+  readonly sqliteIn: KeepingIn<DalboFacts>;
+}
 
 /**
  * A store made whole, then closed (slice-003a2c, implementation, choice 3): SQLite's file made and
@@ -39,12 +38,7 @@ export const makeStore = async (
 ): Promise<void> => {
   await mkdir(folder, { recursive: true });
   if (store === "sqlite") {
-    makeSqliteStore(
-      DALBO_SQLITE,
-      sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-      given.lockWait,
-      timingOf(given),
-    );
+    await given.sqliteIn(folder).broughtUp();
     return;
   }
   const at = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
@@ -79,18 +73,16 @@ export interface Filling {
  */
 export const fillingSqlite = async (
   folder: StoreFolder,
-  lockWait: LockWait,
-  timing: LockTiming,
+  sqliteIn: KeepingIn<DalboFacts>,
 ): Promise<Filling> => {
   const at = storeFolderSchema.parse(join(folder, STORE_FILES.filling));
-  const file = sqliteFileSchema.parse(join(at, STORE_FILES.sqlite));
   await rm(at, { recursive: true, force: true });
   await mkdir(at, { recursive: true });
-  makeSqliteStore(DALBO_SQLITE, file, lockWait, timing);
+  await sqliteIn(at).broughtUp();
   return {
     store: madeStoreOf(at, null),
     done: async () => {
-      await rename(file, join(folder, STORE_FILES.sqlite));
+      await rename(join(at, STORE_FILES.sqlite), join(folder, STORE_FILES.sqlite));
       await rm(at, { recursive: true, force: true });
     },
   };

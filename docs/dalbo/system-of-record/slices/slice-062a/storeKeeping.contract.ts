@@ -40,7 +40,6 @@ export type Migration = Inferred<typeof migrationSchema>;
 /** Why a store's files couldn't be read, in the words of what reads them. */
 export const storeSaidSchema = defaultBranded("StoreSaid", z.string().min(1)).schema();
 
-/** Moved from slice-033d's `trouble.contract.ts` as it was (devalbo's yes to the addition, 2026-12-28). */
 /** SQLite's own result number, whole and never its low byte: 1811 says a trigger refused it, where 19 says only that something did. Looked for in the error's cause too, since Drizzle puts its own round SQLite's. */
 export const sqliteNumberSchema = counted("SQLite's result number", z.int().positive());
 
@@ -71,7 +70,7 @@ export type StoreProblem = Inferred<typeof storeProblemSchema>;
 
 /**
  * What a store's list of migrations is found to be. `none`: its file is there with no list of dalbo's, empty or somebody else's. One that's busy past the wait
- * is `StoreLocked`, thrown, and one that can't be opened for its permissions `StoreUnwritable`, as they are.
+ * is `StoreLocked`, thrown, and one that can't be opened for its permissions `StoreUnwritableError`, as they are.
  */
 export const listFoundSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("no-file") }),

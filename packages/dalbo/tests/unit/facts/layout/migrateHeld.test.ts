@@ -1,3 +1,4 @@
+import { keptIn } from "#tests/helpers/sqlite/kept.ts";
 import { NODE_TIMING, scratchFolder } from "dalbo-facts/shared-test";
 import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -5,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { evoluFolderSchema, type EvoluFolder } from "dalbo-store-evolu";
 import { backUp } from "../../../../src/facts/layout/backup.ts";
-import { bringUpEvolu, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
+import { bringUpEvolu } from "../../../../src/facts/layout/bringUp.ts";
 import {
   agentSchema,
   storeFolderSchema,
@@ -58,13 +59,12 @@ describe("facts migrate, between its steps (Design 2)", () => {
       storeFolderSchema.parse(place.folder),
       { repo: repoSchema.parse("dalbo-mono-repo"), id: null, store: "sqlite" },
       Date.UTC(2026, 11, 13),
-      TEN_SECONDS,
-      NODE_TIMING,
+      keptIn,
     );
     await written(file, sliceIdSchema.parse("slice-002"));
 
     // Act
-    bringUpSqlite(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
+    makeSqliteStore(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
 
     // Assert
     expect(await slicesIn(file)).toEqual(["slice-001", "slice-002"]);

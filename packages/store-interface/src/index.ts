@@ -19,9 +19,10 @@ export {
 } from "./storeKeeping.contract.ts";
 export {
   isForEveryCommand,
-  StoreUnwritable,
+  StoreUnwritableError,
   type UnwritableCode,
   unwritableErrorSchema,
   unwritablePathSchema,
 } from "./unwritable.ts";
 export { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "./storeProblem.ts";
+export { KEPT_CHANGING, nameOfError, problemIn, sqliteNumberIn } from "./problemIn.ts";

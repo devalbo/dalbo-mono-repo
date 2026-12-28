@@ -1,4 +1,7 @@
-import { NODE_TIMING, scratchFolder } from "dalbo-facts/shared-test";
+import { keptIn } from "#tests/helpers/sqlite/kept.ts";
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
+import { writingStore } from "#tests/helpers/sqlite/writingStore.ts";
+import { scratchFolder } from "dalbo-facts/shared-test";
 import {
   chmodSync,
   existsSync,
@@ -20,7 +23,6 @@ import {
   STORE_FILES,
   type StoreFolder,
   storeFolderSchema,
-  TEN_SECONDS,
   repoSchema,
   type FilePath,
   filePathSchema,
@@ -28,8 +30,7 @@ import {
   measureValueSchema,
 } from "dalbo-facts";
 import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { writingStore } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { configOf } from "../../../helpers/storeConfigs.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -73,7 +74,7 @@ describe("a store's backup (choice 8)", () => {
     writeFileSync(join(folder, STORE_FILES.config), "{}");
 
     // Act
-    const made = await backUp(folder, SQLITE, NOON, TEN_SECONDS, NODE_TIMING);
+    const made = await backUp(folder, SQLITE, NOON, keptIn);
 
     // Assert
     expect(made).toBe(
@@ -88,7 +89,7 @@ describe("a store's backup (choice 8)", () => {
     // Arrange
     const folder = storeFolder();
     const file = sqliteWith(folder, measureValueSchema.parse(60_000));
-    const counts = join(folder, "..", "counts.json");
+    const counts = filePathSchema.parse(join(folder, "..", "counts.json"));
     const writer = await writingStore(file, counts);
     await new Promise((resolve) => {
       setTimeout(resolve, 50);
@@ -96,7 +97,7 @@ describe("a store's backup (choice 8)", () => {
     const before = rowsIn(file);
 
     // Act
-    const made = await backUp(folder, SQLITE, NOON, TEN_SECONDS, NODE_TIMING);
+    const made = await backUp(folder, SQLITE, NOON, keptIn);
     const after = rowsIn(file);
     await writer.release();
 
@@ -118,7 +119,7 @@ describe("a store's backup: what a making folder is (slice-033a, case 20)", () =
     mkdirSync(join(folder, STORE_FILES.evolu, "making-making-x-42-a1"));
 
     // Act
-    const made = await backUp(folder, EVOLU, NOON, TEN_SECONDS, NODE_TIMING);
+    const made = await backUp(folder, EVOLU, NOON, keptIn);
 
     // Assert
     expect(readdirSync(join(made, STORE_FILES.evolu))).toEqual(["authors"]);
@@ -140,7 +141,7 @@ describe("a store's backup: Evolu's (choice 8)", () => {
     mkdirSync(join(folder, STORE_FILES.evolu, "making-cl-rv1-42-a1"));
 
     // Act
-    const made = await backUp(folder, EVOLU, NOON, TEN_SECONDS, NODE_TIMING);
+    const made = await backUp(folder, EVOLU, NOON, keptIn);
 
     // Assert
     expect(readdirSync(join(made, STORE_FILES.evolu))).toEqual(["authors"]);
@@ -157,8 +158,8 @@ describe("a store's backup: its name (choice 8)", () => {
     sqliteWith(folder, measureValueSchema.parse(1));
 
     // Act
-    const first = await backUp(folder, SQLITE, NOON, TEN_SECONDS, NODE_TIMING);
-    const second = await backUp(folder, SQLITE, NOON, TEN_SECONDS, NODE_TIMING);
+    const first = await backUp(folder, SQLITE, NOON, keptIn);
+    const second = await backUp(folder, SQLITE, NOON, keptIn);
 
     // Assert
     expect(second.endsWith("2026-12-13T12-00-01Z")).toBe(true);
@@ -184,14 +185,14 @@ describe("a store's backups, found again (choice 8)", () => {
     // Arrange
     const folder = storeFolder();
     sqliteWith(folder, measureValueSchema.parse(1));
-    await backUp(folder, SQLITE, NOON, TEN_SECONDS, NODE_TIMING);
+    await backUp(folder, SQLITE, NOON, keptIn);
 
     // Act, Assert
     expect((await backupsOf(folder, RENAMED)).whole).toHaveLength(1);
     expect((await backupsOf(folder, EVOLU)).whole).toHaveLength(0);
 
     // Arrange
-    await backUp(folder, { ...SQLITE, id: null }, NOON, TEN_SECONDS, NODE_TIMING);
+    await backUp(folder, { ...SQLITE, id: null }, NOON, keptIn);
 
     // Act
     const byName = await backupsOf(folder, { ...SQLITE, id: null });
@@ -214,9 +215,9 @@ describe("a store's backup: its version, from its config (Design 2, V32)", () =>
     const folder = storeFolder();
     sqliteWith(folder, measureValueSchema.parse(1));
     writeFileSync(join(folder, STORE_FILES.config), JSON.stringify(configOf("sqlite", FAKE_REPO)));
-    await backUp(folder, SQLITE, NOON, TEN_SECONDS, NODE_TIMING);
+    await backUp(folder, SQLITE, NOON, keptIn);
     writeFileSync(join(folder, STORE_FILES.config), JSON.stringify(configOf("evolu", FAKE_REPO)));
-    await backUp(folder, SQLITE, NOON + 1000, TEN_SECONDS, NODE_TIMING);
+    await backUp(folder, SQLITE, NOON + 1000, keptIn);
 
     // Act
     const versions = (await backupsOf(folder, SQLITE)).whole.map((each) => each.version);

@@ -1,7 +1,7 @@
 import { chmodSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { folderOf, opened, whileReadOnly, write } from "./given.ts";
-import { StoreUnwritable } from "dalbo-store-interface";
+import { StoreUnwritableError } from "dalbo-store-interface";
 import { madeFile } from "#tests/helpers/madeFile.ts";
 import { migrationsUrlSchema } from "#src/openableSqlite.ts";
 import { pathToFileURL } from "node:url";
@@ -20,7 +20,7 @@ describe("a store's file that can't be written, on disk", () => {
 
     // Act, Assert
     for (const each of [file, url]) {
-      expect(() => opened(each, readOnly)).toThrow(StoreUnwritable);
+      expect(() => opened(each, readOnly)).toThrow(StoreUnwritableError);
     }
     expect(snapshot(folderOf(file))).toEqual(before);
   });

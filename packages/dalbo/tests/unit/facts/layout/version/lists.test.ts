@@ -1,9 +1,10 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { JSONL_FS } from "dalbo-facts";
 import { type Migration, migrationSchema } from "dalbo-store-interface";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import { judge, type StoreSeen, type StoreVersion } from "#src/facts/layout/version.ts";
-import { configOf, rawConfigOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { configOf, rawConfigOf } from "#tests/helpers/storeConfigs.ts";
 import { claiming, idsOf, namesOf, PAIR, REPO, seenWith, SIXTH, versionOnes } from "./seen.ts";
 
 const changedHash = (m: Migration): Migration =>

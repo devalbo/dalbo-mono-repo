@@ -49,6 +49,11 @@ const NODE_ROWS = [
   ...rows([BIN, "dalbo/src/adapters/planted.ts"], whole("node:fs/promises"), null),
   ...rows(["store-evolu/src/node/app.ts", "store-sqlite/src/nodeLock.ts"], whole("node:fs"), null),
   ...rows(["store-sqlite/src/keeping/copied.ts"], whole("node:fs/promises"), null),
+  ...rows(
+    ["store-sqlite/src/keeping/migrations.ts", "store-sqlite/src/keeping/sqliteKeeping.ts"],
+    whole("node:fs"),
+    null,
+  ),
   // Ours, named as Node's are: a fence written as a `group` refused the two with no ending (cl-rv1/385#2).
   ...rows(FREE_OF_NODE, whole("./path/x.ts", "./events.ts", "./process/read.ts"), null),
   ...rows(

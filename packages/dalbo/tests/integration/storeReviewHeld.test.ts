@@ -1,7 +1,7 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { onSqlite, sqlSchema } from "../helpers/heldStores.ts";
 import { AUTHORS, refusedAs, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/older/olderStores.ts";
-import { VERSION_1 } from "../helpers/storeConfigs.ts";
 import { dalbo, freshWorkspace } from "../helpers/realDalbo.ts";
 import {
   migrateEach,

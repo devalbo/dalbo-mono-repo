@@ -1,3 +1,4 @@
+import { VERSION_2 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { manifestFileOf } from "../../../../src/facts/export/manifest.ts";
 import { zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
@@ -11,7 +12,6 @@ import {
   rebuildFake,
   reviewed,
 } from "../../../helpers/rebuildRuns.ts";
-import { VERSION_2 } from "../../../helpers/storeConfigs.ts";
 
 /** `facts migrate`'s second run (slice-003a2a, implementation 5): a store rebuilt from the review. */
 

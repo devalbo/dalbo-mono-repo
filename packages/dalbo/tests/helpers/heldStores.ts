@@ -1,3 +1,4 @@
+import { v1SqliteOf } from "#tests/helpers/older/v1SqliteTables.ts";
 import { NODE_TIMING, snapshot, wsAt } from "dalbo-facts/shared-test";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -6,11 +7,9 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema, relayAddressSchema, TEN_SECONDS } from "dalbo-facts";
-import { v1SqliteOf } from "../../src/facts/v1/stores.ts";
 import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
-import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { VERSION_1 } from "./storeConfigs.ts";
+import { sqliteIn, VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { makeVersionOne } from "./older/versionOne.ts";
 
 /**

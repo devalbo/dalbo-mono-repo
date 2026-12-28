@@ -1,7 +1,7 @@
 import { storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { lockedBySomebody } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "#src/unwritable.ts";
+import { isForEveryCommand, StoreUnwritableError, unwritablePathSchema } from "#src/unwritable.ts";
 
 describe("a refusal every command meets the same way", () => {
   it("is a lock's or a file that can't be written, and nothing else thrown", () => {
@@ -10,9 +10,9 @@ describe("a refusal every command meets the same way", () => {
 
     // Act, Assert
     expect(isForEveryCommand(lockedBySomebody(folder, TEN_SECONDS.ms(), "sqlite"))).toBe(true);
-    expect(isForEveryCommand(new StoreUnwritable(unwritablePathSchema.parse("/a"), "EACCES"))).toBe(
-      true,
-    );
+    expect(
+      isForEveryCommand(new StoreUnwritableError(unwritablePathSchema.parse("/a"), "EACCES")),
+    ).toBe(true);
     expect(isForEveryCommand(new Error("anything else"))).toBe(false);
   });
 });

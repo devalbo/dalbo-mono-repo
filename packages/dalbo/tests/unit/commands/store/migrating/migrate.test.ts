@@ -1,9 +1,10 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import type { FakeOptions } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS, factIdSchema } from "dalbo-facts";
 import {
   BACKUP,

@@ -1,3 +1,4 @@
+import { VERSION_1, VERSION_2 } from "dalbo-store-sqlite/shared-test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { create, type VirtualFileSystem } from "node:vfs";
@@ -9,7 +10,7 @@ import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { JSONL_FS, STORE_FILES, type StoreFolder, storeFolderSchema } from "dalbo-facts";
 import type { Fake } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf, VERSION_1, VERSION_2 } from "#tests/helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { StoppingProvider } from "./stoppingProvider.ts";
 
 /**

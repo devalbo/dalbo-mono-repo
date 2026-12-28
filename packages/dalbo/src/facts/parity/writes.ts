@@ -20,8 +20,7 @@ import {
   type JsonWritten,
   JournalLeftError,
 } from "dalbo-store-json";
-import { isForEveryCommand } from "dalbo-store-interface";
-import type { SqliteStore } from "dalbo-store-sqlite";
+import { isForEveryCommand, type WriteHoldingStore } from "dalbo-store-interface";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /**
@@ -36,7 +35,7 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
  */
 export interface ParityParts<S extends FactSchemas<S>> {
   /** SQLite, which holds its write open while the others write (`writeHeld`). */
-  readonly sqlite: SqliteStore<S> | null;
+  readonly sqlite: WriteHoldingStore<S> | null;
   readonly evolu: (FactStore<S> & Look<S> & AskedById<S>) | null;
   /** The JSON store, whose lock every write takes first (slice-003a3, chosen 1). */
   readonly json: JsonStore<S> | null;
@@ -78,7 +77,7 @@ const heldError = (thrown: unknown, storedIn: readonly HeldStore[]): unknown => 
 interface Taking<S extends FactSchemas<S>> {
   /** What's given, to count what was held already. */
   readonly given: readonly unknown[];
-  readonly sqlite: (store: SqliteStore<S>, then: () => Promise<void>) => Promise<Written>;
+  readonly sqlite: (store: WriteHoldingStore<S>, then: () => Promise<void>) => Promise<Written>;
   readonly json: (store: JsonStore<S>, hold: LockHold) => Promise<JsonWritten>;
   readonly evolu: (store: FactStore<S>) => Promise<Written>;
 }

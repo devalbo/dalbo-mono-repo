@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEN_SECONDS, storeFolderSchema } from "dalbo-facts";
-import { StoreUnwritable, unwritablePathSchema } from "dalbo-store-interface";
+import { StoreUnwritableError, unwritablePathSchema } from "dalbo-store-interface";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
 import { lockedBySomebody, waitOf } from "dalbo-facts/shared-test";
@@ -103,7 +103,7 @@ describe("a SQLite file that can't be written (slice-031a, item 54)", () => {
 
   it.each(MET)("at the %s, is refused, exit 2, no stack", async (at) => {
     // Act
-    const ran = await cli(throwing(at, new StoreUnwritable(FILE, "EACCES")), "slices");
+    const ran = await cli(throwing(at, new StoreUnwritableError(FILE, "EACCES")), "slices");
 
     // Assert
     expect([ran.code, ran.printed.join("\n")]).toEqual([

@@ -1,3 +1,4 @@
+import { VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,7 +13,6 @@ import {
 import { shownWords } from "dalbo-brands";
 import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { exportedOf, textsOf, zipWith } from "../helpers/exportZips.ts";
-import { VERSION_4 } from "../helpers/storeConfigs.ts";
 import {
   dalbo,
   freshWorkspace,

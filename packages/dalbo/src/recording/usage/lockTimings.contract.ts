@@ -12,7 +12,6 @@ import {
   measureValueSchema,
   measureUnitSchema,
   type LockWait,
-  type OldRow,
   type DalboFacts,
   type FactOf,
   type StoredOf,
@@ -26,9 +25,6 @@ import type { Inferred } from "dalbo-brands";
 import type { Context } from "../../adapters/ports.ts";
 import type { CommandResult } from "../../commands/result.ts";
 import type { ReadArgs } from "../../commands/storeAccess.ts";
-import type { StoreSeen } from "../../facts/layout/version.ts";
-import type { OldRows } from "../../facts/migrating/classify.ts";
-import type { SqliteFile } from "dalbo-store-sqlite";
 import type { FactsGiven } from "../../facts/storeHolding.contract.ts";
 import type { Counted, RanStored, UsageAsked } from "./usage.ts";
 
@@ -92,22 +88,6 @@ export type HoldingFolderLockTimed = <R>(
   lockWait: LockWait,
   timing: LockTiming,
 ) => Promise<R>;
-export type ReadMigrationsTimed = (
-  file: SqliteFile,
-  lockWait: LockWait,
-  timing: LockTiming,
-) => Promise<Exclude<StoreSeen["sqlite"], "absent">>;
-/** What reads an older store, for `facts migrate`. */
-export type ReadOldSqliteTimed = (
-  file: SqliteFile,
-  lockWait: LockWait,
-  timing: LockTiming,
-) => Promise<OldRows>;
-export type SqliteRowsInTimed = (
-  file: SqliteFile,
-  lockWait: LockWait,
-  timing: LockTiming,
-) => readonly OldRow[];
 
 /** `Context` gains it: the run asks once its command has ended. */
 export interface ContextLockTimes {

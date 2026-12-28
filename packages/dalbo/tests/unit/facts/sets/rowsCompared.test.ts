@@ -1,3 +1,4 @@
+import { VERSION_3, VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { mkdirSync } from "node:fs";
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -23,7 +24,7 @@ import { storeOf } from "../../../helpers/realDalbo.ts";
 import { evoluAlone, sqliteAs } from "../../../helpers/sets/parityStores.ts";
 import { differencesSaid, rowsCompared } from "../../../helpers/sets/rowsCompared.ts";
 import { type RowsCompared, rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
-import { configOf, type Held, VERSION_3, VERSION_4 } from "../../../helpers/storeConfigs.ts";
+import { configOf, type Held } from "../../../helpers/storeConfigs.ts";
 
 /** Every row compared across the three stores (slice-031d, ROWS-1 and ROWS-2), on real ones, each written alone. */
 

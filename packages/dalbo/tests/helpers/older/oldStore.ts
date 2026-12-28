@@ -1,3 +1,4 @@
+import { MAKING } from "#tests/helpers/sqlite/kept.ts";
 import { DatabaseSync } from "node:sqlite";
 import {
   factTypeNameSchema,
@@ -17,7 +18,6 @@ import {
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { bringUpIn } from "#src/facts/layout/bringUp.ts";
 import type { RebuiltStore } from "#src/facts/migrating/steps.ts";
-import { factsGiven } from "../../../shared-test/opening.ts";
 import { migrationsUpTo } from "../invented.ts";
 import { REWRITER } from "./oldMessages.ts";
 
@@ -46,4 +46,4 @@ export const sixthHolding = (folder: StoreFolder, rows: readonly OldRow[]): Sqli
 
 /** `store` in `folder` brought up, its older rows rewritten by `REWRITER`. */
 export const broughtUp = (folder: StoreFolder, store: RebuiltStore): ReturnType<typeof bringUpIn> =>
-  bringUpIn(folder, store, REWRITER, factsGiven());
+  bringUpIn(folder, store, REWRITER, MAKING);

@@ -6,6 +6,16 @@ export const EXAMPLES = {
     takes: [migration],
     refuses: [{ name: migration.name }, { ...migration, hash: "a" }],
   },
+  storeProblemSchema: {
+    takes: [
+      { is: "sqlite", number: 26 },
+      { is: "file", code: "ENOSPC" },
+      { is: "log-line", log: "store/slices.log.jsonl", line: 12 },
+      { is: "differ", facts: 3 },
+      { is: "other", name: "KeptChanging" },
+    ],
+    refuses: [{ is: "sqlite", number: 0 }, { is: "file" }, { is: "locked" }],
+  },
   listFoundSchema: {
     takes: [
       { is: "no-file" },

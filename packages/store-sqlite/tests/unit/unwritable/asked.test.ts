@@ -38,7 +38,7 @@ describe("whether a store's file can be written", () => {
   it.each([filePathSchema.parse(FILE), WAL, SHM])("names %s when it's what can't be", (path) => {
     // Act, Assert
     expect(askedOf([path, "EACCES"]).thrown).toMatchObject({
-      name: "StoreUnwritable",
+      name: "StoreUnwritableError",
       path,
       code: "EACCES",
     });

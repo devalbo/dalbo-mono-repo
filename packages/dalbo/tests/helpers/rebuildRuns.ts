@@ -1,3 +1,4 @@
+import { VERSION_1, VERSION_2 } from "dalbo-store-sqlite/shared-test";
 import { envValueSchema } from "../../src/adapters/ports.ts";
 import { versionOneIdOf, type Agent, agentSchema, JSONL_FS } from "dalbo-facts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
@@ -5,8 +6,7 @@ import type { StoreSeen } from "../../src/facts/layout/version.ts";
 import type { OldRows } from "../../src/facts/migrating/classify.ts";
 import { cli, type Ran } from "./cli.ts";
 import { type Fake, fakeContext, type FakeOptions, workspaceFiles } from "./fakeContext.ts";
-import { FAKE_REPO } from "./fakeLayout.ts";
-import { configOf, VERSION_1, VERSION_2 } from "./storeConfigs.ts";
+import { configOf, FAKE_REPO } from "./storeConfigs.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "./older/v1Facts.ts";
 
 /**

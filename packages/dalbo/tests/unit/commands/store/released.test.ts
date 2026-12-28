@@ -1,3 +1,4 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { ownFolderSchema } from "#src/workspace/shipped/ownFolders.ts";
 import { describe, expect, it } from "vitest";
 import type { Landed } from "../../../../src/adapters/ports.ts";
@@ -10,7 +11,7 @@ import type { cliWordSchema } from "#src/cli/words.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { configOf } from "../../../helpers/storeConfigs.ts";
 
 /** V36: an unreleased dalbo and the shared store, known by its folder (Design 4). */
 

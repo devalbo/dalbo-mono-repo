@@ -6,8 +6,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { sqliteCopied } from "#src/keeping/copied.ts";
 import { DALBO_SQLITE, openSqliteStore, type SqliteFile } from "#src/sqliteStore.ts";
-import { madeFile } from "#tests/helpers/madeFile.ts";
-import { sqliteIn } from "../../../shared-test/sqliteIn.ts";
+import { fileIn, madeFile } from "#tests/helpers/madeFile.ts";
 
 /** What a backup of SQLite's file is made by (slice-062a). */
 
@@ -33,7 +32,7 @@ describe("SQLite's file copied", () => {
     });
 
     // Assert
-    const copy = sqliteIn(folder);
+    const copy = fileIn(storeFolderSchema.parse(folder));
     expect(statSync(copy).mode % 0o1000).toBe(0o600);
     await using copied = opened(copy);
     const rows = await store.list("sliceAdded");

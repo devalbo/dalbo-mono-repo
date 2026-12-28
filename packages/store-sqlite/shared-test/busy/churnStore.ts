@@ -2,11 +2,12 @@
 // SQLite file given with `__drizzle_migrations` holding the rows on its argv (name=hash), says
 // "ready", then until its stdin closes opens the file, writes to a table of its own, checkpoints
 // every third time, and closes it, without pause: the list never changes, the files under it do.
-// Run by `churningStore` in `sqliteFiles.ts`.
+// Run by `churningStore` in `busyStores.ts`.
 import { DatabaseSync } from "node:sqlite";
+import { sqliteFileSchema } from "#src/sqliteStore.ts";
 
-const [file, ...rows] = process.argv.slice(2);
-if (file === undefined) throw new Error("churnStore: no file given");
+const [given, ...rows] = process.argv.slice(2);
+const file = sqliteFileSchema.parse(given);
 const made = new DatabaseSync(file);
 made.exec("PRAGMA journal_mode = WAL;");
 made.exec(
@@ -18,20 +19,18 @@ for (const row of rows) {
   insert.run(name ?? "", hash ?? "");
 }
 made.close();
-let going = true;
+const stopping = new AbortController();
 process.stdin.on("end", () => {
-  going = false;
+  stopping.abort();
 });
 process.stdin.resume();
 process.stdout.write("ready\n");
-let turn = 0;
 const once = (): void => {
   const db = new DatabaseSync(file, { timeout: 1000 });
   db.exec("PRAGMA journal_mode = WAL;");
-  db.prepare("INSERT INTO churn (n) VALUES (?)").run(turn);
-  if (turn % 3 === 0) db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
+  const { lastInsertRowid } = db.prepare("INSERT INTO churn DEFAULT VALUES").run();
+  if (Number(lastInsertRowid) % 3 === 1) db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
   db.close();
-  turn += 1;
-  if (going) setImmediate(once);
+  if (!stopping.signal.aborted) setImmediate(once);
 };
 once();

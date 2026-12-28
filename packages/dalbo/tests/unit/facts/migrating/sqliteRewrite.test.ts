@@ -1,3 +1,4 @@
+import { keptIn } from "#tests/helpers/sqlite/kept.ts";
 import { NODE_TIMING, factOf, scratchFolder } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
@@ -25,12 +26,13 @@ const oddLabel = (): OldRow => {
 };
 
 describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () => {
-  it("reads every row as it was written, the older kinds too, before its migrations run", () => {
+  it("reads every row as it was written, the older kinds too, before its migrations run", async () => {
     // Arrange
-    const file = sixthHolding(storeFolder(), OLD_MESSAGES);
+    const folder = storeFolder();
+    sixthHolding(folder, OLD_MESSAGES);
 
     // Act
-    const read = sqliteRowsIn(file, TEN_SECONDS, NODE_TIMING);
+    const read = await sqliteRowsIn(keptIn(folder));
 
     // Assert
     expect(read.map(({ type, id }) => `${type} ${id}`).toSorted()).toEqual(
@@ -41,7 +43,7 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
   it("holds the rewrite's rows after, none of the old, the same ids as every store's rewrite", async () => {
     // Arrange
     const folder = storeFolder();
-    const file = sixthHolding(folder, OLD_MESSAGES);
+    sixthHolding(folder, OLD_MESSAGES);
     const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
 
     // Act
@@ -49,16 +51,19 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
 
     // Assert
     expect(up).toEqual({ authors: [], ids: expected.ids });
-    const held = sqliteRowsIn(file, TEN_SECONDS, NODE_TIMING).map(({ id }) => id);
-    expect(held.toSorted()).toEqual(expected.written.map(({ id }) => id).toSorted());
+    const held = await sqliteRowsIn(keptIn(folder));
+    expect(held.map(({ id }) => id).toSorted()).toEqual(
+      expected.written.map(({ id }) => id).toSorted(),
+    );
   });
 
-  it("refuses a row it can't read as its kind, naming it, before anything is changed", () => {
+  it("refuses a row it can't read as its kind, naming it, before anything is changed", async () => {
     // Arrange
-    const file = sixthHolding(storeFolder(), [oddLabel()]);
+    const folder = storeFolder();
+    sixthHolding(folder, [oddLabel()]);
 
     // Act, Assert
-    expect(() => sqliteRowsIn(file, TEN_SECONDS, NODE_TIMING)).toThrow(
+    await expect(sqliteRowsIn(keptIn(folder))).rejects.toThrow(
       new RegExp(`^rowLabelled ${oldIdOf("E")} can't be migrated: not a valid rowLabelled`, "u"),
     );
   });

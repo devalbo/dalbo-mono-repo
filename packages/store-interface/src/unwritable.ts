@@ -15,13 +15,13 @@ export type UnwritableCode = Inferred<typeof unwritableCodeSchema>;
 /** What asking for one throws. */
 export const unwritableErrorSchema = z.object({ code: unwritableCodeSchema });
 
-export class StoreUnwritable extends Error {
+export class StoreUnwritableError extends Error {
   readonly path: UnwritablePath;
   readonly code: UnwritableCode;
 
   constructor(path: UnwritablePath, code: UnwritableCode) {
     super(`${path} can't be written`);
-    this.name = "StoreUnwritable";
+    this.name = "StoreUnwritableError";
     this.path = path;
     this.code = code;
   }
@@ -31,5 +31,7 @@ export class StoreUnwritable extends Error {
  * Thrown on by whatever meets it, never said as that step's own failure: `runRecorded` refuses it, in
  * one place for every command.
  */
-export const isForEveryCommand = <T>(thrown: T): thrown is T & (StoreLocked | StoreUnwritable) =>
-  thrown instanceof StoreLocked || thrown instanceof StoreUnwritable;
+export const isForEveryCommand = <T>(
+  thrown: T,
+): thrown is T & (StoreLocked | StoreUnwritableError) =>
+  thrown instanceof StoreLocked || thrown instanceof StoreUnwritableError;

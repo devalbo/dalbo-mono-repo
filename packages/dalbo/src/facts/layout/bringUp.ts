@@ -23,37 +23,14 @@ import {
   type FactType,
   factTypeNameSchema,
   StoreLocked,
-  type LockTiming,
-  type LockWait,
   type Agent,
   STORE_FILES,
   type StoreFolder,
   type DatabaseStore,
 } from "dalbo-facts";
 import { bodyError } from "../parity/bodyError.ts";
-import { timingOf } from "../../recording/usage/timingOf.ts";
-import {
-  DALBO_SQLITE,
-  makeSqliteStore,
-  openSqliteStore,
-  type SqliteFile,
-  sqliteFileSchema,
-  type SqliteSchema,
-} from "dalbo-store-sqlite";
+import type { StoreKeeping } from "dalbo-store-interface";
 import { EvoluBringUpFailed } from "./bringUpFailed.ts";
-
-/**
- * SQLite brought up to `schema` (slice-003a2c, Design 2, its 4): its migrations run, all or none, as
- * drizzle does. Taking the schema, a test brings a store up to one with an invented fact (Design 3).
- */
-export const bringUpSqlite = <S extends FactSchemas<S>>(
-  schema: SqliteSchema<S>,
-  file: SqliteFile,
-  lockWait: LockWait,
-  timing: LockTiming,
-): void => {
-  makeSqliteStore(schema, file, lockWait, timing);
-};
 
 /**
  * Each author's Evolu database brought up (Design 2, its 5; cl-rv1's F3): opened as a reader is,
@@ -97,17 +74,13 @@ export interface BroughtUp {
  * the rewritten kept, in one transaction.
  */
 const sqliteRewritten = async (
-  file: SqliteFile,
+  sqlite: StoreKeeping<DalboFacts>,
   by: Rewriter,
-  lockWait: LockWait,
-  timing: LockTiming,
 ): Promise<BroughtUp> => {
-  const rewrite = await rewriteOld(sqliteRowsIn(file, lockWait, timing), by);
-  bringUpSqlite(DALBO_SQLITE, file, lockWait, timing);
-  if (rewrite.gone.length > 0) {
-    await using store = openSqliteStore(DALBO_SQLITE, file, null, lockWait, timing);
-    await store.rewrite(rewrite.gone, rewrite.written);
-  }
+  const old = await sqliteRowsIn(sqlite);
+  const rewrite = await rewriteOld(old, by);
+  await sqlite.broughtUp();
+  if (rewrite.gone.length > 0) await sqlite.rewritten(rewrite.gone, rewrite.written);
   return { authors: [], ids: rewrite.ids };
 };
 
@@ -188,14 +161,7 @@ export const bringUpIn = async (
   by: Rewriter,
   given: Making,
 ): Promise<BroughtUp> => {
-  if (store === "sqlite") {
-    return sqliteRewritten(
-      sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-      by,
-      given.lockWait,
-      timingOf(given),
-    );
-  }
+  if (store === "sqlite") return sqliteRewritten(given.sqliteIn(folder), by);
   const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
   const ids = await evoluRewritten(evolu, by, given.running);
   return { authors: await bringUpEvolu(DALBO_EVOLU, evolu), ids };

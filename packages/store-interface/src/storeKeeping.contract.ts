@@ -45,7 +45,7 @@ export type StoreSaid = Inferred<typeof storeSaidSchema>;
 
 /**
  * What a store's list of migrations is found to be. `none`: its file is there with no list of dalbo's, empty or somebody else's. One that's busy past the wait
- * is `StoreLocked`, thrown, and one that can't be opened for its permissions `StoreUnwritable`, as they are.
+ * is `StoreLocked`, thrown, and one that can't be opened for its permissions `StoreUnwritableError`, as they are.
  */
 export const listFoundSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("no-file") }),

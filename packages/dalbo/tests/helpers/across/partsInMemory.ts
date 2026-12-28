@@ -2,6 +2,7 @@ import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { devParityStore } from "../../../src/facts/devParityStore.ts";
 import type { JsonStore, JsonWritten } from "dalbo-store-json";
+import type { SqliteStore } from "dalbo-store-sqlite";
 import type { ParityParts } from "../../../src/facts/parity/writes.ts";
 import {
   type DalboFacts,
@@ -40,8 +41,13 @@ export interface PartsOptions {
   readonly refusing?: () => Error | null;
 }
 
+/** SQLite's part is its own store whole, as `Facts` opens it, with its `rewrite`. */
+interface Parts extends ParityParts<DalboFacts> {
+  readonly sqlite: SqliteStore<DalboFacts> | null;
+}
+
 export interface PartsInMemory {
-  readonly parts: ParityParts<DalboFacts>;
+  readonly parts: Parts;
   readonly parity: ReturnType<typeof devParityStore<DalboFacts>>;
   /** How many times `exclusive` was taken, a landing's own left out. */
   readonly taken: () => Times;
@@ -96,7 +102,7 @@ const partsOf = (
   storeOf: (name: HeldStore) => MemoryStore<DalboFacts>,
   sqliteRows: Rows,
   asked: Gate["run"],
-): ParityParts<DalboFacts> => ({
+): Parts => ({
   sqlite: {
     ...heldOver(storeOf("sqlite"), sqliteRows),
     exclusive: over === "trio" ? (body) => body() : asked,

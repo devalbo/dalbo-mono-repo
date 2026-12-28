@@ -1,71 +1,14 @@
 import type { shownWordsSchema } from "dalbo-brands";
 import type { z } from "zod";
 import { describe, expect, it } from "vitest";
-import {
-  type FaultFound,
-  KEPT_CHANGING,
-  problemIn,
-  problemSaid,
-  sqliteNumberIn,
-  storesAtFault,
-} from "#src/recording/trouble/problems.ts";
-import { storeProblemSchema } from "dalbo-store-interface";
+import { type FaultFound, problemSaid, storesAtFault } from "#src/recording/trouble/problems.ts";
+import { KEPT_CHANGING, storeProblemSchema } from "dalbo-store-interface";
 
 /** What was wrong in a store, and its words: dalbo's own, never the error's (slice-033d, Design 3). */
 
 type Said = z.input<typeof shownWordsSchema>;
 type Problem = z.input<typeof storeProblemSchema>;
 type Stores = FaultFound["stores"];
-
-const SECRET = "a-secret-in-the-error";
-/** What an error may have on it besides its words. */
-interface Fields {
-  readonly name?: Said;
-  readonly code?: Said;
-  readonly errcode?: Said | Extract<Problem, { readonly is: "sqlite" }>["number"];
-}
-const errorOf = (fields: Fields, cause?: Error): Error =>
-  Object.assign(new Error(SECRET, { cause }), fields);
-
-describe("what was wrong, by what was thrown", () => {
-  it.each<[what: Said, thrown: Error, problem: Problem]>([
-    ["SQLite's number, whole", errorOf({ errcode: 1811 }), { is: "sqlite", number: 1811 }],
-    [
-      "SQLite's number under another's error",
-      errorOf({}, errorOf({ errcode: 19 })),
-      { is: "sqlite", number: 19 },
-    ],
-    ["the computer's code for a file", errorOf({ code: "ENOSPC" }), { is: "file", code: "ENOSPC" }],
-    [
-      "SQLite's number before a code beside it",
-      errorOf({ code: "ERR_SQLITE_ERROR", errcode: 11 }),
-      { is: "sqlite", number: 11 },
-    ],
-    ["its name, where it has neither", errorOf({ name: "Gone" }), { is: "other", name: "Gone" }],
-    [
-      "the name of what's under it",
-      errorOf({ name: "Outer" }, errorOf({ name: "Inner" })),
-      { is: "other", name: "Inner" },
-    ],
-    ["no name that's words", errorOf({ name: SECRET }), { is: "other", name: "Error" }],
-    ["no code that's words", errorOf({ code: SECRET }), { is: "other", name: "Error" }],
-  ])("is %s", (_what, thrown, problem) => {
-    // Act
-    const found = problemIn(thrown);
-
-    // Assert
-    expect(found).toStrictEqual(problem);
-    expect(problemSaid(found)).not.toContain(SECRET);
-  });
-
-  it("has no number where SQLite gave none", () => {
-    // Act
-    const number = sqliteNumberIn(errorOf({ errcode: "7" }));
-
-    // Assert
-    expect(number).toBeNull();
-  });
-});
 
 describe("a problem's words", () => {
   it.each<[problem: Problem, said: Said]>([
