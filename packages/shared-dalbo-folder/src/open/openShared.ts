@@ -68,6 +68,7 @@ export const openSharedDalboFolder: OpenSharedDalboFolder = (needs) => {
       return tidied;
     },
     runningChecks: needs.record.running,
+    suitesEndedOf: needs.record.endedOf,
     lastChange: needs.lastChange,
     viewBesideRecord: () => {
       const [record, view] = [needs.lastChange(), needs.viewShows()];

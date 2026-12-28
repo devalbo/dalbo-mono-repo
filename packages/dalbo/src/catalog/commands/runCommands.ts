@@ -1,4 +1,4 @@
-import { AS_ITS_LINES, TILL_STOPPED, USUAL } from "./longest.ts";
+import { AS_ITS_LINES, AS_THE_CHECKS, TILL_STOPPED, USUAL } from "./longest.ts";
 
 /** `relay`, `usage`, `cmd` and `help`, built (slice-016a, R12): data the catalog's schema checks at load. */
 export const RUN_COMMANDS = [
@@ -15,6 +15,69 @@ export const RUN_COMMANDS = [
     longest: TILL_STOPPED,
     concept: "Store",
     contract: "relay.feature",
+  },
+  {
+    id: "check",
+    word: "check",
+    line: "the repo's checks before a step, run by its own program and kept as a run",
+    more: ["to run them without dalbo: pnpm check:direct"],
+    options: [
+      {
+        option: "before",
+        needed: false,
+      },
+      {
+        option: "reviewing",
+        needed: false,
+      },
+      {
+        option: "stop-at-first-failure",
+        needed: false,
+      },
+      {
+        option: "cached",
+        needed: false,
+      },
+      {
+        option: "author",
+        needed: false,
+      },
+    ],
+    longest: AS_THE_CHECKS,
+    concept: "Check run",
+    contract: "check.feature",
+  },
+  {
+    id: "runs",
+    word: "runs",
+    line: "the runs of checks this computer has kept, newest first; one, with its stages and each check",
+    arguments: [
+      {
+        id: "run",
+        word: "RUN",
+        kind: "a run's id",
+        line: "one run, by the id the list gives it",
+        needed: false,
+        mark: "safe",
+      },
+    ],
+    options: [
+      {
+        option: "commit",
+        needed: false,
+      },
+      {
+        option: "agent",
+        needed: false,
+      },
+      {
+        option: "author",
+        needed: false,
+      },
+    ],
+    longest: USUAL,
+    concept: "Check run",
+    contract: "runs.feature",
   },
   {
     id: "usage",

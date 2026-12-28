@@ -68,3 +68,10 @@ export const AS_ITS_LINES: LongestGiven = {
   holdMs: 2000,
   why: "it takes as long as the lines it's given; what it keeps of them is held as any command's is",
 };
+
+/** `check`, which runs the repo's checks: they say their own progress, and stop themselves where they've stopped. */
+export const AS_THE_CHECKS: LongestGiven = {
+  is: "none",
+  holdMs: 2000,
+  why: "it takes as long as the checks it starts; it opens no store, so it holds nothing",
+};

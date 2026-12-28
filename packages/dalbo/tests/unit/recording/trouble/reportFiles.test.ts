@@ -12,7 +12,7 @@ import { durationMsSchema, type FilePath, filePathSchema, timestampSchema } from
 import { scratchFolder } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { nodeReports } from "#src/adapters/node/troubleReports.ts";
+import { nodeReports } from "#src/adapters/node/kept/troubleReports.ts";
 import {
   KEPT_FOR_DAYS,
   type Report,

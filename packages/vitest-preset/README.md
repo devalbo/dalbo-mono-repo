@@ -62,7 +62,7 @@ piece it does with Vitest's own `annotate`: `it("…", async ({ annotate }) => {
   what it shows.
 - Either one wrong fails the run, naming the file.
 
-**The root's scripts say which run they are** (`bin/checkRun.ts`): `check`, `check:all`, `quick`, `daily` and `stress` each make a run
+**The root's commands say which run they are** (`bin/checkRun.ts`): `check`, `check:all`, `quick`, `daily` and `stress` each make a run
 in the record, with who, the branch and the commit, and every suite they start is in it. `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`
 says what it's for. As it ends it names any of its suites that somebody ended as abandoned: that isn't a failed test.
 
@@ -119,14 +119,18 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
   - **`dev-checks.json` at the root is where each runs,** by moon's files: a package gone from a check is a line in its diff. A
     package's task that only adds inputs to a shared one doesn't count, as moon runs nothing for it once the tag is lost, and
     passes (slice-038a).
-- **`pnpm check` and `pnpm check:all` are `bin/check.ts`,** which has moon run what the list says; what's typed after goes on to moon.
+- **`pnpm check`, `check:all` and `daily` are `dalbo check`** before `review`, `main` and `next-day` (slice-003a4), which starts `bin/checks.ts`, named
+  in the root's `package.json`, and keeps the run. `bin/checks.ts` starts each step's program below, and tells dalbo how it goes, by a file of
+  lines (`src/runs/told.ts`). **`pnpm check:direct` is the same with no dalbo,** for when dalbo is what's broken: `pnpm check:direct --before review`.
+  What may be typed after is `dalbo check`'s own, `--stop-at-first-failure` and `--reviewing <what>`, and `--cached` for `check:all`: no word goes on to moon.
+- **Before `review` and `main` it's `bin/check.ts`,** which has moon run what the list says.
   **They run in two stages** (slice-047b): `static`, every check that only reads, then `tests`, every one that runs dalbo. All of a stage
   runs whatever fails in it, so one run names all that's wrong, and no test starts on code the first stage failed. The last two lines say
   how each ended: `check: static: failed: root:format, dalbo:typecheck`, then `check: tests: not run, since static failed`.
   - **A check's stage is by its row's `underReview`,** `STAGE_OF` in `src/runs/stages.contract.ts`: nothing more is written for a new one.
   - **`--stop-at-first-failure`** stops at the first failure in either stage, and ends the suites beside it. What it names may not be all.
   - **Each stage's report by moon is kept** in the root's `.check/numbers/`, `check-static.json` and `check-tests.json`, till the next run.
-    A stage passed only where moon wrote one: a run stopped, `--help`, or words that match none of a stage's checks, didn't pass.
+    A stage passed only where moon wrote one: a run that was stopped didn't pass.
   - **`check:all` runs every task again,** but `pnpm check:all --cached` takes what already passed from the cache, and its run is kept as
     `check:all:cached`.
   - **A stop, a Ctrl-C or a closed terminal** goes to moon and all it started, and the command waits till they've gone.

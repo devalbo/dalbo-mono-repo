@@ -1,3 +1,4 @@
+import { checkCommandSchema, checksOf } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { checkedPackageSchema, devCheckPlacesSchema } from "#src/daily/devCheck.contract.ts";
@@ -105,7 +106,8 @@ describe("the tasks", () => {
 
   it("run are check's own that aren't tests, wherever each is, and the quick ones", () => {
     // Act, Assert
-    expect(tasksToRun(places, [checkedPackageSchema.parse("brands")])).toEqual([
+    const checks = checksOf(checkCommandSchema.parse("quick"));
+    expect(tasksToRun(places, [checkedPackageSchema.parse("brands")], checks)).toEqual([
       "brands:contract",
       "brands:lint",
       "dalbo:lint",

@@ -14,7 +14,7 @@ const TAKES_CACHED = moonWordSchema.parse(CACHED);
 const STOPS = moonWordSchema.parse(STOP_AT_FIRST_FAILURE);
 const OURS: ReadonlySet<Inferred<typeof moonWordSchema>> = new Set([TAKES_CACHED, STOPS]);
 
-export const moonStartOf: MoonStartOf = (command, typed) => {
+export const moonStartOf: MoonStartOf = (command, typed, reviewing) => {
   const whole = command === "check:all";
   const cached = typed.includes(TAKES_CACHED);
   if (cached && !whole)
@@ -25,17 +25,18 @@ export const moonStartOf: MoonStartOf = (command, typed) => {
       ),
     };
   const stopsAtFirst = typed.includes(STOPS);
-  const stages = stagesOf(command);
+  const runs = stagesOf(command, reviewing);
   const wordsOf = (stage: CheckStage) => [
     EXEC,
     ON_FAILURE,
     stopsAtFirst ? BAIL : GO_ON,
-    ...stages[stage].map((check) => moonWordSchema.parse(`:${check}`)),
+    ...runs[stage].map((check) => moonWordSchema.parse(`:${check}`)),
     ...(whole && !cached ? [FORCE] : []),
     ...typed.filter((word) => !OURS.has(word)),
   ];
   return {
     is: "start",
+    runs,
     words: { static: wordsOf("static"), tests: wordsOf("tests") },
     stopsAtFirst,
     testRun: whole ? "whole" : null,

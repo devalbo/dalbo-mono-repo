@@ -105,6 +105,8 @@ export interface SharedDalboFolder {
   readonly tidyAbandoned: () => readonly TidiedSuite[];
   /** What's running and waiting on this computer now, in every project: who, for what, and what each worker is on. */
   readonly runningChecks: () => readonly RunAndSuites[];
+  /** A run's suites that have ended, first to last: how long each waited for its workers, asked by the run's own command (slice-003a4). */
+  readonly suitesEndedOf: (run: CheckRunId) => readonly Suite[];
   /** The record's last change: its number and time. It reads one row, and waits for nobody. */
   readonly lastChange: () => RecordChange;
   /** Whether the JSON view shows the record's last change. The one thing that reads the view, and it decides nothing. */

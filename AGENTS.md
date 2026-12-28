@@ -107,6 +107,9 @@ wanted next is in [the backlog](docs/requirements.md).
   step's start and at each hand-off, before a message, a plan's State line or your memory, and say what it reads. Where it's
   wrong, give devalbo the `slice set` or `slice assign` to put it right; where it can't answer, say what you'd ask it, so the
   command can be added (the guide's merging 1 and building 1).
+  **Which command answers what is `docs/guide/recipes.md` on `records`: look there first.** Where the command isn't built yet,
+  reading a database by SQL is a last resort, and only to read (devalbo, 2026-12-28); add the question to that page, and how
+  often you've asked it. Often is a sign that a command is missing.
 - **Each question for devalbo is written down, one by one, as well as asked** (devalbo, 2026-12-15: "yes, clankers can
   put their questions in that directory for me, one by one"): an ask of kind decide in your own
   `backlogs/for-devalbo/from-<you>.md` on `records`, framed so it can be answered from there alone (how it came up, the
@@ -292,6 +295,7 @@ wanted next is in [the backlog](docs/requirements.md).
   a message says so, `--because "re cl-albo1 msg 213"` (slice-013a). The record dalbo keeps of every
   command run, a read's too (`commandRan`), is dalbo's own, not a write given to the maintainer: a
   read you run is kept at its author's next write.
+  `dalbo check` is run by whoever wants the checks: the run it keeps is theirs.
   **A scratch store is a test fixture, not a write** (devalbo, 2026-12-11: "i agree that scratch
   store is test fixture"): any agent may run dalbo against a throwaway store, `TEST_DALBO_STORE_DIR`
   set to a scratch folder, in a scratch clone or folder, deleted after, as the integration tests
@@ -349,6 +353,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 ```sh
 pnpm install
 pnpm check                        # every check but the stress cases and quick's own two, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a). The static checks first, all of them, then the tests if those passed; --stop-at-first-failure stops at one (slice-047b)
+pnpm check:direct --before review # the same checks with no dalbo: for when dalbo is what's broken, or a branch changes how the two talk (slice-003a4)
 pnpm check:all --cached           # every check, each scenario on every store it could differ on, what has passed over the same files taken from the cache: before a land on main; without --cached, all of it afresh (slice-031d)
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
@@ -371,6 +376,7 @@ pnpm dalbo:dev slices             # this folder's own source, on a store of its 
 pnpm dalbo slices --owner <you>   # your slices
 pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is
 DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr
+pnpm dalbo runs                   # the runs of checks this computer has kept, and how each ended; a run's id, for each check of it (slice-003a4)
 pnpm dalbo usage                  # what's been run here, a line a command; --block <id> for a block's lines
 pnpm dalbo cmd <id> -- "<line>" … # a block of dalbo and git lines run and kept: a write, the maintainer runs it
 pnpm dalbo records checkpoint --subject "records: <line>" <paths>  # the store committed whole on records, each document by its path: a write, the maintainer runs it
@@ -389,7 +395,9 @@ for it. **A suite with no test done in two minutes fails,** naming what it was o
 for, `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`, so whoever waits for it knows. How many there are, and the rest:
 `packages/vitest-preset/README.md`; who has them now: `packages/shared-dalbo-folder/README.md`.
 
-dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result, a line for each of its two stages. **A task runs again only when a file
+**`pnpm check`, `check:all` and `daily` are `dalbo check --before review`, `main` and `next-day`** (slice-003a4): its exit is the checks', a line for each of the two
+stages, and it keeps the run, so `pnpm dalbo runs` says who has run what, at which commit, and how each check went. Where dalbo itself is what's
+broken, or your built dalbo has no `check`, it's `pnpm check:direct --before review`. **A task runs again only when a file
 it names has changed, and this repo's worktrees share what passed** (slice-031d): moon says `cached` beside one that wasn't
 run, and a `checked` line says which were. So a test that reads a file outside its own folder, the helpers and the source
 has that file named in its task's inputs, or an edit to it passes from the cache; and no kind of test imports another's.
