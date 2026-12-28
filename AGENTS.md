@@ -255,17 +255,20 @@ wanted next is in [the backlog](docs/requirements.md).
   dalbo whose commit isn't on `main`'s first-parent line, or with changes in any of dalbo's
   packages not committed, finds an older shared store `STORE_OLDER` saying so, and is refused `facts migrate`
   there, `DALBO_UNRELEASED`. With `DALBO_STORE_DIR` set to a store of its own, it's as any dalbo.
+  **`pnpm dalbo` is `main`'s in the main checkout, for everyone, and in every worktree for whoever the built dalbo is
+  switched on for** (`pnpm dalbo:use` says who; slice-045d); for anyone else, in a worktree it's that worktree's source, on the
+  shared store. **To try what you're writing, `pnpm dalbo:dev`:** your folder's source, on a store of its own.
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
-  the command to start it, `main`'s dalbo run from the folder the branch is to be made in:
+  the command to start it, run in the main checkout, which makes the folder it's to be built in:
 
   ```sh
-  cd <the worktree>
-  node <the main checkout>/packages/dalbo/bin/dalbo.ts slice start <slice> --plan-from <draft> --author devalbo
+  cd <the main checkout>
+  pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author devalbo
   ```
 
   (or `--title "<title>"` in place of `--plan-from`, for dalbo to draft the plan from the template),
-  which records the start, writes the plan into the working copy, and prints the git commands that
-  make the branch (`--onto <branch>` for a subslice whose parent was started by hand). `pnpm dalbo
+  which makes the folder and the branch, installs, writes the plan there, and records the start; without `--in` it
+  prints the git commands instead (`--onto <branch>` for a subslice whose parent was started by hand). `pnpm dalbo
   slices` says, naming the branch, when a started slice's branch isn't as it should be, and what to
   do.
 
@@ -354,7 +357,9 @@ pnpm dead-code                    # what nothing uses, and what only tests do, b
 pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)
 pnpm dalbo help                   # every command
-pnpm dalbo:build                  # dalbo built into packages/dalbo/dist/, to run from anywhere; dalbo --version says which build (slice-045b)
+pnpm dalbo:build                  # dalbo built, tried and put in use, in packages/dalbo/dist/; a folder named, built there alone; --back, the one before (slices 045b, 045d)
+pnpm dalbo:use                    # which build is in use, and who runs it; `built --for <agent>` and `source` switch it, `built` by devalbo's word (slice-045d)
+pnpm dalbo:dev slices             # this folder's own source, on a store of its own: how to try what you're writing (slice-045d)
 pnpm dalbo slices --owner <you>   # your slices
 pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is
 DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr

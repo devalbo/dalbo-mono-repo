@@ -13,12 +13,13 @@ clanker handles it?").
    `pnpm dalbo $ARGUMENTS` in the main checkout, which is on `main` and stays there, and report its
    output as is. **The message commands are among them** since slice-012f's
    switch-over (2026-12-22): `poll`, `sliks rx`, `owed`, `receipts`, `inbox --unread`, `sliks`, `status`. A dalbo from anywhere else that isn't released finds an older shared store refused
-   and can't migrate it (slice-003a2c, Design 4). A slice is started with `main`'s dalbo, run from
-   the folder its branch is to be made in:
+   and can't migrate it (slice-003a2c, Design 4). **In a worktree, `pnpm dalbo` is
+   that worktree's own source, unless the built dalbo is switched on for you** (`pnpm dalbo:use` says; slice-045d). A slice is
+   started in the main checkout, which makes the folder it's to be built in:
 
    ```sh
-   cd <the worktree>
-   node <the main checkout>/packages/dalbo/bin/dalbo.ts slice start <slice> --plan-from <draft> --author devalbo
+   cd <the main checkout>
+   pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author devalbo
    ```
 
 2. **A write, never run, but your own messaging writes** (slice-012d, Design 8; devalbo: "(a) Yes, messaging
