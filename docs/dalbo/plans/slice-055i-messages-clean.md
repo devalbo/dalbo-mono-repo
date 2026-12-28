@@ -4,7 +4,7 @@ Branch `slice-055i-messages-clean`. Decided by devalbo.
 
 Affects: 69 files in `packages/dalbo/tests/`: `unit/sliks/`, `unit/docs/`, `integration/pairs/` and `property/`, their helpers with them; `code-smells.approved.json`, `lint-counts.approved.json`, `naked-types.approved.json`
 
-**State: approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 149); the first version, by cl-albo1, read against `main` at `0cd5b774c86405ba228173cba5f607cae3e69da0`. slice-055i, `kfxCPgGM`. Designs 4 and 5 changed that day, so it can start now.
+**State: built, for its review,** at `8927613f`, 2026-12-28 (UTC). **Approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 149); the first version, by cl-albo1, read against `main` at `0cd5b774c86405ba228173cba5f607cae3e69da0`. slice-055i, `kfxCPgGM`. Designs 4 and 5 changed that day, so it can start now.
 
 ## Why this slice
 
@@ -22,7 +22,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
 
 ## Done when
 
-- [ ] **None of these is left in these files,** but one named in the plan with why it stays:
+- [x] **None of these is left in these files,** but one named in the plan with why it stays:
 
   | What                                                                                                      | Here now         |
   | --------------------------------------------------------------------------------------------------------- | ---------------- |
@@ -31,8 +31,10 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | plain types                                                                                               | 162, in 35 files |
   | what the lint's design rules flag, but what Design 3 leaves                                               | 183              |
 
-- [ ] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out.
-- [ ] No count of any list has risen, and none is loosened.
+  Left: 29 finds, named below with why, and what Design 3 leaves. By the lint, `naked-types` and `naked-left.py`, at `8927613f`.
+
+- [x] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out. The 345 titles are the ones there were, and it finds every test the same from `8649cf91` to `2a2f08e5`; it failed on one value changed on purpose.
+- [x] No count of any list has risen, and none is loosened: `code-smells`, `lint-counts` and `naked-types` pass, brought down by `--today`. Two rules came to none, `prefer-to-be` and `no-multi-str`, and are held there in `atNone.ts`.
 
 ## Design and contracts
 
@@ -71,14 +73,44 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Timings
 
-Asked for: how long it took, the cleaning and the laying out apart, for the sizing of what's left.
+- **The cleaning:** 02:54 to 03:37 UTC, 2026-12-28, its first commit to the last split, with reviews and messages answered in between. What came before its first commit wasn't kept.
+- **The laying out:** done by the script in seconds; saying what it calls, and reading and putting right what it chose for 292 tests, is within the last five of those minutes.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                        | Commit                             | Verified by         | Came back                                                              |
+| ------------------------------------------- | ---------------------------------- | ------------------- | ---------------------------------------------------------------------- |
+| 1, plain types                              | `5546c6ed`, `568ea433`, `603ec0a8` | cl-rp1, its builder | the static checks passed                                               |
+| 1, the messages' and the docs' finds        | `c2d2303f`, `689e0793`             | cl-rp1              | their unit tests passed, 282 and 220                                   |
+| 1, the property tests' and the pairs' finds | `cd708503` to `2012298e`           | cl-rp1              | their tests passed, 97, and 118; then the 56 of the last files changed |
+| 1, blocks and files split                   | `428eef65`, `8649cf91`             | cl-rp1              | the static checks passed; its tests, by the whole check at the head    |
+| 2, the laying out                           | `2a2f08e5`                         | cl-rp1              | `same-tests.mjs`: 0 not the same                                       |
+| `main` merged, and the last three finds     | `e973065e`, `8927613f`             | cl-rp1              | `pnpm check` passed, whole, at `8927613f`                              |
 
 ## What went differently from the plan, and why
+
+- **What's left, with why:**
+  - six files take in more than ten others (`max-dependencies`): each sets up both sides of what it holds alike, each side from its own helper;
+  - five tests, in `checkpoints/` and `workspaceConfig`, look at more than five things (`max-expects`), and one of them has a `??`. Each goes through one run of steps, and in two halves the second would have to do the first's again;
+  - four times are plain numbers, a test's own limit handed to vitest, which takes a number;
+  - four `unknown`: what a promise gives that nobody reads, two in `lockTakers.ts`; what something threw, in `renderShares`; and a config module as it's imported, parsed on the next line, in `stressApart`;
+  - two plain `z.string()` in `stressApart`: the file patterns in vitest's configs, which can be anything;
+  - two `let`, a random generator's state in `importRoundTrip` and Optique's own state, handed from word to word, in `optiqueTrace.ts`;
+  - two hand narrowings in `configReadBack`: a config that's to be broken is made of loose entries, and `"version" in` finds the ones that have one;
+  - `structures`: its table of schemas and queries is `as const`, with its reason beside it, and it goes through JSON on purpose, since that's what a page is read back from (`prefer-structured-clone`);
+  - `stepsCounted` starts a program itself, since it's about which programs are started;
+  - 29 `valid-expect`, a message given to `expect`, and 136 imports' `type` words: for later, and a script's (Design 3).
+- **Three files were split by what they test,** since each would have passed its limit once laid out. `pairs/` keeps its twelve entries:
+
+  | Was                 | Now                                                                                     |
+  | ------------------- | --------------------------------------------------------------------------------------- |
+  | `pairs/storeParity` | `pairs/parity/looks`, `pairs/parity/listsAtOnce`, over `parity/passing.ts`              |
+  | `pairs/checkpoints` | `pairs/checkpoints/stagings`, `pairs/checkpoints/commits`, over `checkpoints/worlds.ts` |
+  | `pairs/lockTold`    | itself, over `pairs/lockTakers.ts`                                                      |
+
+- **About 25 `describe`s were split too,** so `tests:kept` will call those tests gone and added (item 334). No title changed.
+- **Five tests make fewer calls to `expect`, and check no less:** two parts of a refusal are read as one (`commits`, "a hook's refusal"); the rows and the takings are compared together (`listsAtOnce`, P17); a config that isn't refused fails its test in a helper (`configReadBack`, two); and the threshold's four are in a function (`secrets/generated`).
+- **`main` had changed one line of `storeParity`** (slice-033d1's `lockedBySomebody`, in P9), put by hand into `parity/looks`.
 
 ## Closeout
 
@@ -91,4 +123,5 @@ Asked for: how long it took, the cleaning and the laying out apart, for the sizi
 - **2026-12-27 (UTC):** asked for by devalbo, drafted, counted.
 - **2026-12-27 (UTC):** added to dalbo.
 - **2026-12-27 (UTC):** approved by devalbo, "yes".
-- **Next:** started in its turn, by cl-rp1 if devalbo says so.
+- **2026-12-28 (UTC):** started, built, and handed off.
+- **Next:** its review, by cl-rv1.
