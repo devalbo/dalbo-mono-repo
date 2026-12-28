@@ -23,6 +23,7 @@ const one = 1;
 const many = [1];
 let moving = 1;
 const own = (n: number) => n;
+function named() {}
 `;
 
 const PURE = {
@@ -89,6 +90,7 @@ describe("an await given to expect", () => {
     ["a const", "one"],
     ["a const by its name alone", "{ one }"],
     ["words with what can't change", `\`\${one} \${said(1)} \${kind} \${marked}\``],
+    ["a function by its name", "named"],
     ["a function, not called yet", "(n: number) => own(n)"],
     ["a pure function of a file", "said(one)"],
     ["a pure function of a package", "shown(1)"],
