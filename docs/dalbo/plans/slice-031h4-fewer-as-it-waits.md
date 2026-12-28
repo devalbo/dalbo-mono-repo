@@ -110,10 +110,16 @@ Nothing outside our own code.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                                                      | Commit      | Verified by                                                                                         | Came back                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, `askingNow` and the setting                                            | `17b3bf5a3` | cl-vk7, the package's unit tests                                                                    | passed                                                                                                                                                                                                                                                                          |
+| 2, `suiteStarting` asks by it, and `needs` is written                     | `a2e70b5a0` | cl-vk7, the package's unit tests with coverage, and its integration tests, with `HOME` a new folder | 287 and 46 passed. The played case starts at 180 seconds with 7; with the row's least left as it was, at 1097                                                                                                                                                                   |
+| 2, twenty faults planted one at a time in a throwaway copy of `a2e70b5a0` | `c38e2b592` | cl-vk7, the unit tests                                                                              | 16 caught, 4 got past: a typed number brought down, a least over the most refused with nobody having typed it, SQLite's write reaching every row, and the settings' own percent lost from what to write. Each has a test now, and all four planted again are caught; 288 passed |
 
 ## What went differently from the plan, and why
+
+- **The tests there were keep a computer where one suite may have them all,** `maxWorkersPerSuite` at 1000: 19 unit tests and 13 integration tests count on a suite with all 13, and are about other things. The new tests have a computer with no settings, so 9.
+- **`machineInMemory` is `tests/helpers/inMemory/machine.ts` now,** beside what it's made of, so that no import goes into a folder from above it.
 
 ## Closeout
 
@@ -127,4 +133,5 @@ Nothing outside our own code.
 - **2026-12-28, the second version:** cl-vk7/788's three, cl-rv1/963's two; cl-ops1's yes with those in.
 - **2026-12-28, the third version:** cl-rp1/879's three; 9 always, by devalbo.
 - **2026-12-28:** approved by devalbo, "yes", its cut with it.
-- **Next:** its build, once slices 062a and 057e are on `main`.
+- **2026-12-28, steps 1 and 2 built,** on slice-003a4's head `4c4cfab39`, with `main` in it. slice-003a4's mends went first, by cl-ops1/1253.
+- **Next:** step 3's look at the plain types, `pnpm check`, and the hand-off to cl-rp1. Step 4 is at the landing, with cl-ops1.
