@@ -44,7 +44,7 @@ export const workersTyped = (
   env: Readonly<NodeJS.ProcessEnv>,
   cores: Workers,
 ): Workers | undefined => {
-  const typed = env["VITEST_MAX_WORKERS"] ?? mostTyped(args);
+  const typed = env.VITEST_MAX_WORKERS ?? mostTyped(args);
   const percent = PERCENT.safeParse(typed).data;
   if (percent === undefined) return workersSchema.safeParse(Number(typed)).data;
   const part = Math.round((Number(percent.slice(0, -1)) / 100) * cores);

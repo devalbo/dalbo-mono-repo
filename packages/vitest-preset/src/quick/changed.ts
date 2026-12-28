@@ -12,7 +12,7 @@ import {
 
 /** What git says has changed, as files and their lines (slice-031g). */
 
-const STARTS = /^diff --git /u;
+const STARTS = "diff --git ";
 const NAMED = /^\+\+\+ b\/(?<path>.*?)\t?$/u;
 const HUNK = /^@@ -\d+(?:,(?<gone>\d+))? \+(?<at>\d+)(?:,(?<come>\d+))? @@/u;
 
@@ -41,12 +41,12 @@ interface At {
 }
 const START: At = { path: null, within: countSchema.parse(0), hunk: null };
 const pathNamedIn = (line: FileText) =>
-  changedPathSchema.safeParse(NAMED.exec(line)?.groups?.["path"]).data;
+  changedPathSchema.safeParse(NAMED.exec(line)?.groups?.path).data;
 /** A hunk's own lines are passed over by its counts, so one like a heading isn't taken for one. */
 const after = (at: At, line: FileText): At => {
   if (at.within > 0 && /^[-+]/u.test(line))
     return { ...at, within: countSchema.parse(at.within - 1), hunk: null };
-  if (STARTS.test(line)) return { ...at, path: null, hunk: null };
+  if (line.startsWith(STARTS)) return { ...at, path: null, hunk: null };
   const path = pathNamedIn(line) ?? at.path;
   const hunk = hunkSchema.safeParse(HUNK.exec(line)?.groups).data;
   return hunk === undefined

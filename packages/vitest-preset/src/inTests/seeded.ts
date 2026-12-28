@@ -35,9 +35,7 @@ export const seededRandom = (seed: Whole): Random => {
  * The first seed: DALBO_SEED, or 1 when it's unset or empty; refused when it isn't a whole number, as
  * `NaN` would run no case and every check would pass (cl-vk7's finding 1 on slice-022c).
  */
-export const firstSeed = (
-  raw: NodeJS.ProcessEnv["DALBO_SEED"] = process.env["DALBO_SEED"],
-): Whole => {
+export const firstSeed = (raw: NodeJS.ProcessEnv["DALBO_SEED"] = process.env.DALBO_SEED): Whole => {
   if (raw === undefined || raw === "") return 1;
   if (!/^\d{1,9}$/u.test(raw)) throw new Error(`DALBO_SEED is not a whole number: ${raw}`);
   return Number(raw);

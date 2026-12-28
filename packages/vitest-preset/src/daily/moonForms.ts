@@ -54,12 +54,12 @@ const START: At = { section: null, under: null, odd: null };
 
 const atLeft = (line: MoonText): At => {
   const known = AT_LEFT.exec(line);
-  const section = sectionSchema.safeParse(known?.groups?.["section"]).data ?? null;
+  const section = sectionSchema.safeParse(known?.groups?.section).data ?? null;
   return { section, under: null, odd: known === null ? line : null };
 };
 const isOption = (line: MoonText) => /^ {4}options:$/u.test(line) || OPTION.test(line);
 const underOf = (line: MoonText): At["under"] => {
-  const word = TASK_WORD.exec(line)?.groups?.["word"];
+  const word = TASK_WORD.exec(line)?.groups?.word;
   if (word === undefined) return null;
   return word === "options" ? "options" : "another";
 };

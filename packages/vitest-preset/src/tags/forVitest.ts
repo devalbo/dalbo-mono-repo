@@ -42,7 +42,7 @@ export const tagsForVitest: TagsForVitest = (files, run) => {
 const rawSchema = freeText("what DALBO_TEST_RUN is set to, by whoever runs the tests");
 /** Which run this is, by `DALBO_TEST_RUN`: a check where it isn't set; any other word stops the run. */
 export const testRunOf = (
-  raw: z.input<typeof rawSchema> = process.env["DALBO_TEST_RUN"] ?? "",
+  raw: z.input<typeof rawSchema> = process.env.DALBO_TEST_RUN ?? "",
 ): TestRun => {
   const run = testRunSchema.safeParse(raw === "" ? "check" : raw);
   if (run.success) return run.data;

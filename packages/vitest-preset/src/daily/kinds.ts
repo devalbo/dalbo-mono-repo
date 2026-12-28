@@ -16,5 +16,5 @@ const CONFIG = /^vitest(?:\.(?<kind>[a-z-]+))?\.config\.ts$/u;
 export const kindOfConfig: KindOfConfig = (file) => {
   const found = CONFIG.exec(basename(file));
   if (found === null) throw new Error(`${file} isn't a package's config for Vitest`);
-  return kindNameSchema.parse(found.groups?.["kind"] ?? "unit");
+  return kindNameSchema.parse(found.groups?.kind ?? "unit");
 };

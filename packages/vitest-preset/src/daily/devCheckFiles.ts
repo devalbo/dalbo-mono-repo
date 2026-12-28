@@ -56,7 +56,7 @@ const sharedIn = (files: Files) =>
 const ownIn = (files: Files) => [
   { name: checkedPackageSchema.parse("root"), text: heldToForms(MOON, textAt(files, MOON)) },
   ...[...files].flatMap(([file, text]) => {
-    const name = /^packages\/(?<name>[^/]+)\/moon\.yml$/u.exec(file)?.groups?.["name"];
+    const name = /^packages\/(?<name>[^/]+)\/moon\.yml$/u.exec(file)?.groups?.name;
     return name === undefined
       ? []
       : [{ name: checkedPackageSchema.parse(name), text: heldToForms(file, text) }];
@@ -66,7 +66,7 @@ const ownIn = (files: Files) => [
 /** The lines under a key at the left, up to the next one. */
 const under = (text: MoonText, key: "tasks" | "inheritedBy" | "workspace") => {
   const section = new RegExp(String.raw`^${key}:\n(?<body>(?:(?: .*|#.*|)(?:\n|$))*)`, "mu");
-  return moonTextSchema.parse(section.exec(text)?.groups?.["body"] ?? "");
+  return moonTextSchema.parse(section.exec(text)?.groups?.body ?? "");
 };
 
 /** The tasks under `tasks:`, each with what's written in it; one in a comment isn't one. */
@@ -84,16 +84,16 @@ const tasksIn = (text: MoonText) => bodiesIn(text).map(({ name }) => name);
 type TaskName = Inferred<typeof checkNameFoundSchema>;
 /** Whether a task runs anything, by its command as written: `noop` first is moon's word for nothing; null, it says none. */
 const runsIn = (body: MoonText) => {
-  const command = /^ {4}(?:command|script): "\s*(?<first>[^\s"]*)/mu.exec(body)?.groups?.["first"];
+  const command = /^ {4}(?:command|script): "\s*(?<first>[^\s"]*)/mu.exec(body)?.groups?.first;
   return command === undefined ? null : command !== "noop" && command !== "";
 };
 
 const namesSchema = z.array(freeText("a tag, or a task's name, in one of moon's lists"));
 /** A list on its key's own line, `tags: ["library"]`, the key as far in as it's said; null where it isn't there. */
 const listIn = (text: MoonText, key: "tags" | "  tags" | "    include" | "    exclude") => {
-  const line = new RegExp(String.raw`^${key}:(?<list>.*)$`, "mu").exec(text)?.groups?.["list"];
+  const line = new RegExp(String.raw`^${key}:(?<list>.*)$`, "mu").exec(text)?.groups?.list;
   if (line === undefined) return null;
-  const list = /^\s*(?<list>\[[^\]]*\])\s*(?:#.*)?$/u.exec(line)?.groups?.["list"];
+  const list = /^\s*(?<list>\[[^\]]*\])\s*(?:#.*)?$/u.exec(line)?.groups?.list;
   if (list === undefined)
     throw new Error(`moon's ${key.trim()} isn't written as this reads it, ["one", "two"]: ${line}`);
   return new Set(namesSchema.parse(JSON.parse(list)));
@@ -173,7 +173,7 @@ const STRESS =
   /^node packages\/vitest-preset\/bin\/checkRun\.ts stress -- moon run (?<tasks>[\w-]+:[\w-]+(?: [\w-]+:[\w-]+)*) --$/u;
 /** What `stress`'s script has moon run, each without its package: none, where it's in any other form. */
 const namedIn = (script: Inferred<typeof scriptTextSchema>) =>
-  (STRESS.exec(script)?.groups?.["tasks"]?.split(" ") ?? []).map((word) =>
+  (STRESS.exec(script)?.groups?.tasks?.split(" ") ?? []).map((word) =>
     checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)),
   );
 
