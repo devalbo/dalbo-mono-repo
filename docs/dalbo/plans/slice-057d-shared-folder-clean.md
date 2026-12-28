@@ -21,7 +21,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
 
 ## Done when
 
-- [ ] **None of these is left,** but one named at the hand-off with why it stays:
+- [x] **None of these is left,** but one named at the hand-off with why it stays (104 of the 123 are gone; the 19 left are named below, each with why):
 
   | What                                      | Here now                                                                    |
   | ----------------------------------------- | --------------------------------------------------------------------------- |
@@ -29,9 +29,9 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | what they flag, tests                     | 80: conditions in a test 21, schemas of plain leaves 15, the rest 44        |
   | code smells, but the imports; plain types | none today                                                                  |
 
-- [ ] **Workers are asked for, held and given back as they were,** and its database file is the same: no table, column or version is changed, as every worktree's dalbo shares it.
-- [ ] **No test says anything else than it did:** no expected value or title is changed, and `same-tests.mjs`, slice-055a's, finds each the same.
-- [ ] No count of any list has risen, and none is loosened.
+- [x] **Workers are asked for, held and given back as they were,** and its database file is the same: no table, column or version is changed, as every worktree's dalbo shares it. Proof: the old rule and the new gave the same answer to 300,000 made-up cases; and a file written by the code before was read by the code after, and the other way round, with the same schema and rows.
+- [x] **No test says anything else than it did:** no expected value or title is changed, and `same-tests.mjs`, slice-055a's, finds each the same. Proof: 226 unit tests before and after, by the same titles, at 100% coverage. The by-title copy finds 40 whose own words changed, said below, and no expected value among them.
+- [x] No count of any list has risen, and none is loosened. Proof: `code-smells` and `lint-counts` passed in the whole check of `5f0d3950`.
 
 ## Design and contracts
 
@@ -70,10 +70,15 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 By slices 055c to 055f a section took minutes to clean and longer to check. Said again at the hand-off.
 
+**As it went, by the commits' times, 2026-12-28 (UTC):** plan approved in 15:47, the source 15:55, the tests and the lint's last 16:03, `main` in 16:06. The whole check's tests took 14 m 57 s, with other clankers' runs beside them. What the source and the tests each took to clean wasn't kept.
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                    | Commit                 | Verified by                                   | Came back |
+| ----------------------- | ---------------------- | --------------------------------------------- | --------- |
+| 1, the source           | `b14c6346`             | the builder's own tests; its reviewer to come |           |
+| 2, the tests            | `5d0d5f1d`, `504009a0` | the builder's own tests; its reviewer to come |           |
+| `main` at `8b206508` in | `5f0d3950`             | `pnpm check`, whole: static and tests passed  |           |
 
 ## What went differently from the plan, and why
 
@@ -108,4 +113,5 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 - **2026-12-28 (UTC):** counted and drafted, from what no slice covers (`slices/smells-to-zero/not-covered-2026-12-28.md`).
 - **2026-12-28, 04:28 UTC:** approved and added by devalbo's yes, and handed to cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-28, 15:47 to 16:06 UTC:** built by cl-rp1, and `main` merged in; the whole check passed at 16:22 or just before.
+- **Next:** its reviewer, who isn't cl-rp1.
