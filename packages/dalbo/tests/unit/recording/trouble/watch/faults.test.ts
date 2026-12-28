@@ -1,11 +1,13 @@
 import { shownWords } from "dalbo-brands";
 import { message } from "@optique/core/message";
 import { type RowAt, timestampSchema } from "dalbo-facts";
+import { jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
 import { describe, expect, it, vi } from "vitest";
 import type { Refused } from "#src/commands/result.ts";
 import { toldOf } from "#src/recording/trouble/watch/faults.ts";
 import type { StoreFault } from "#src/recording/trouble/watch/troublePorts.ts";
-import { CLANKER, DEVALBO } from "#tests/helpers/sliceCommands.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { CLANKER, DEVALBO, workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** Which of a command's refusals is a store's fault, and whose row it was over (slice-033d, Design 3). */
 
@@ -15,6 +17,12 @@ const ROW: RowAt = {
   at: timestampSchema.parse("2026-12-27T04:00:00.000Z"),
   dalbo: null,
 };
+const UNREADABLE = new StoreUnreadable(
+  jsonRootSchema.parse("/records"),
+  "store/days/d.log.jsonl",
+  3,
+  "it's no JSON",
+);
 const refusedWith = (code: Refused["error"]["code"], row: RowAt | undefined): Refused => ({
   success: false,
   error: {
@@ -60,5 +68,36 @@ describe("a store's fault told (slice-033d)", () => {
 
     // Act, Assert
     expect(toldOf({}, refused, DEVALBO)).toBe(refused);
+  });
+});
+
+describe("a store that can't be read (slice-033d)", () => {
+  it("is told as its command's refused, with no row, since none was got", async () => {
+    // Arrange
+    const storeFault = vi.fn<StoreFault>();
+    const fake = workspace();
+    const facts = { ...fake.ctx.facts, open: () => Promise.reject(UNREADABLE) };
+
+    // Act
+    const ran = await cli({ ...fake, ctx: { ...fake.ctx, facts, storeFault } }, "slices");
+
+    // Assert
+    expect(ran.code).toBe(2);
+    expect(storeFault.mock.calls).toStrictEqual([["STORE_UNREADABLE", null]]);
+  });
+
+  it("is refused as it was where nothing's watched", async () => {
+    // Arrange
+    const fake = workspace();
+    const facts = { ...fake.ctx.facts, open: () => Promise.reject(UNREADABLE) };
+
+    // Act
+    const ran = await cli({ ...fake, ctx: { ...fake.ctx, facts } }, "slices");
+
+    // Assert
+    expect([ran.code, ran.printed.join("\n")]).toStrictEqual([
+      2,
+      expect.stringMatching(/^dalbo: STORE_UNREADABLE: /u),
+    ]);
   });
 });

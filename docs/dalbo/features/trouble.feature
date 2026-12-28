@@ -93,6 +93,36 @@ Feature: What goes wrong leaves a report
       And its last line on stderr names a report of slices, store-fault
       And that report's fault is over a sliceAdded
 
+    @slice:033d @test-id:TROUBLE-13 @store-setup:json-only
+    Scenario: a JSON store's log with a line that's no row
+      Given slice-001's log in the JSON store has "half a row" before its last line
+      And dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_UNREADABLE: store/slices/slice-001/slice.log.jsonl, line 1: …
+          put the line back from git, in …: git log -p -- store/slices/slice-001/slice.log.jsonl
+          or move …/store aside and fill it from the others: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+      And its last line on stderr names a report of slices, store-fault
+      And that report's fault is STORE_UNREADABLE, over no row
+      And no report has "half a row" in it
+
+    @slice:033d @test-id:TROUBLE-14 @store-setup:sqlite-and-evolu
+    Scenario: SQLite's file, not a database
+      Given SQLite's file isn't a database
+      And dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_UNREADABLE: …/dalbo-db.sqlite isn't a SQLite database: …
+          move it aside and fill it from the other store: mv "…/dalbo-db.sqlite" "…/dalbo-db.sqlite-aside-…", then pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+      And its last line on stderr names a report of slices, store-fault
+      And that report's fault is STORE_UNREADABLE, over no row
+
     @slice:033d @test-id:TROUBLE-08 @store-setup:sqlite-only
     Scenario: a command that waits for what never comes
       Given dalbo reports what takes more than 60000 ms

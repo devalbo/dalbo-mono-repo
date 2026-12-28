@@ -79,6 +79,13 @@ Then(/^that report's fault is over a (?<kind>\w+)$/u, (world: Scenario, kind: Sh
   expect(lastNamed(world)?.troubles).toMatchObject([{ is: "store-fault", row: { type: kind } }]);
 });
 
+Then(
+  /^that report's fault is (?<code>[A-Z_]+), over no row$/u,
+  (world: Scenario, code: ShownWords) => {
+    expect(lastNamed(world)?.troubles).toStrictEqual([{ is: "store-fault", code, row: null }]);
+  },
+);
+
 Then("that report says it hadn't ended", (world: Scenario) => {
   expect(lastNamed(world)?.ended).toBe(false);
 });
