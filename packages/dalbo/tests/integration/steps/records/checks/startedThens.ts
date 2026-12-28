@@ -42,6 +42,12 @@ Then(
     expect(`${world.ran.stdout}\n${world.ran.stderr}`).toContain(words);
   }),
 );
+Then(
+  /^dalbo doesn't say "(?<words>.+)"$/u,
+  reading(wordsOf([saidSchema]), (world, words) => {
+    expect(`${world.ran.stdout}\n${world.ran.stderr}`).not.toContain(words);
+  }),
+);
 Then("it doesn't exit 0", (world: Scenario) => {
   expect(world.ran.code).not.toBe(0);
 });

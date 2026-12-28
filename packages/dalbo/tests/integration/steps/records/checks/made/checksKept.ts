@@ -56,6 +56,12 @@ export const lastIn = (repo: StartRepo): Begun => {
   if (last === undefined) throw new Error("no run is kept");
   return last;
 };
+/** The run kept before the last; its scenario has run the checks twice. */
+export const runBeforeLast = (repo: StartRepo): RunId => {
+  const before = begunIn(repo).at(-2);
+  if (before === undefined) throw new Error("no run is kept before the last");
+  return before.run;
+};
 /** How a run is kept as having ended; undefined while no end is. */
 export const endOf = (repo: StartRepo, run: RunId): Ended | undefined => {
   const ends = runLines(repo).filter((line) => line.is === "ended");

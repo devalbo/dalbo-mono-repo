@@ -5,7 +5,7 @@ import type { FilePath } from "dalbo-facts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema, type FeatureCommand } from "#tests/helpers/featureWords.ts";
 import type { RealRun } from "#tests/helpers/realDalbo.ts";
-import { lastIn } from "./checksKept.ts";
+import { lastIn, runBeforeLast } from "./checksKept.ts";
 import {
   besideAt,
   checksOf,
@@ -18,13 +18,14 @@ import type { Acts } from "./story.ts";
 
 /** A scenario's commands in its repo of made-up checks (slice-003a4), as whoever's in it types them. */
 
-/** What a scenario can't write out: the main checkout's commit, the last run kept, and the commit that began on. */
+/** What a scenario can't write out: the main checkout's commit, the last run kept, the one before it, and the commit the last began on. */
 const filled = (repo: ChecksRepo["repo"], command: FeatureCommand): FeatureCommand => {
   const last = command.includes("{{the ") ? lastIn(repo) : null;
   return commandSchema.parse(
     command
       .replaceAll("{{main}}", String(repo.state().folders[0]?.head))
       .replaceAll("{{the run}}", String(last?.run))
+      .replaceAll("{{the run before it}}", () => runBeforeLast(repo))
       .replaceAll("{{the commit it began on}}", String(last?.commit)),
   );
 };
