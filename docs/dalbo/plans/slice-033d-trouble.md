@@ -25,12 +25,18 @@ Somebody who wasn't there can say from what was left behind what went wrong, and
 
 ## Done when
 
-- [ ] **When something's wrong a report is left on this computer,** and the last line names it: a lock refused, or had after a long wait; a hold or a command too long; a store's fault; an error dalbo doesn't know; a command that ended before it was done.
-- [ ] **A report says where the time went, the part with no name too,** and how slow the disk was.
-- [ ] **Each command has a longest time in the catalog, with why,** and a new one can't be added without it.
-- [ ] **A day's reports can be added up:** by trouble and command, who held the lock most, and the worst of each.
-- [ ] **A run that's well leaves nothing and prints what it did,** and no report has a command's words or a message's text in it.
+- [x] **When something's wrong a report is left on this computer,** and the last line names it: a lock refused, or had after a long wait; a hold or a command too long; a store's fault; an error dalbo doesn't know; a command that ended before it was done.
+      _Shown by: scenarios TROUBLE-03 to 10, 13 and 14, each by a real dalbo on a store of its own._
+- [x] **A report says where the time went, the part with no name too,** and how slow the disk was.
+      _Shown by: `steps.test.ts` and `held.test.ts` under `tests/unit/recording/trouble/`, `tests/unit/adapters/timings/steps.test.ts`, and TROUBLE-09._
+- [x] **Each command has a longest time in the catalog, with why,** and a new one can't be added without it.
+      _Shown by: `tests/unit/catalog/schema.test.ts`, and the type of an entry, which `typecheck` holds._
+- [x] **A day's reports can be added up:** by trouble and command, who held the lock most, and the worst of each.
+      _Shown by: `addedUp.test.ts`, and scenarios TROUBLE-11 and 12._
+- [x] **A run that's well leaves nothing and prints what it did,** and no report has a command's words or a message's text in it.
+      _Shown by: TROUBLE-01 and 02; TROUBLE-06 and 10, and `unknownError.test.ts`._
 - [ ] **Troubles that have happened are told apart by their reports.** Each in the table below is made again on a throwaway store, and somebody who didn't make it says what it was from the report alone.
+      _Not yet: ten reports are in `slices/slice-033d/trial/` on `records`, for cl-rp1 and cl-ops1 to read._
 
 ## Design and contracts
 
@@ -135,8 +141,9 @@ A hold and a whole command, before and after, by medians of ten.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                                                                                                          | Verified by | Came back                                                                                                                                                                                        |
+| ---- | --------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1, 2 | `3e4fcc10fbe73d41baeae9e63bd15e14e58ab589`, by cl-rv1; the checks to `d31194fd1cd05454248a495a558fd8b2e7f4a12c` | cl-vk7      | `pnpm check` passed at `d31194fd`, with `main` at `2d92c82a` in it. 55 faults were planted one at a time: 48 were caught, the tests were made stronger for the other seven, and then all 55 were |
 
 ## What went differently from the plan, and why
 
@@ -146,6 +153,11 @@ A hold and a whole command, before and after, by medians of ten.
 - **`tests/unit/catalog/spelled.ts` lets two files spell `--json`,** `checkPrinted.ts` and `asked.ts`: it's the checkers' own programs' option (slice-023h), and is now a word of dalbo's too.
 - **A store that can't be read leaves a report too,** `STORE_UNREADABLE`, with no row (devalbo, 2026-12-28: "yes"). It's told where every command's refusal is kept, so it's a JSON store's log and a SQLite file alike.
 - **No test was taken out, and none made weaker,** but for that.
+- **Three small changes to the build, by the checks' writer,** none in what it does:
+  - `toldOf` in `watch/faults.ts` takes and gives `Refused` alone, so `refusalOf` and `refusalAfter` say that's what they give;
+  - `rowOf` in `addedUp.ts` takes the worst by `slice(0, 1)`;
+  - `recording/trouble/steps.ts` works out the time in no step by one pass over the stretches, and two branches nothing could reach are gone.
+- **The trial has no slow disk in it.** To make one is to load the computer everyone's checks run on, and devalbo asked why that was done before.
 
 ## Closeout
 
@@ -159,4 +171,5 @@ A hold and a whole command, before and after, by medians of ten.
 - **2026-12-27 (UTC), the second version:** the four clankers' own troubles, and their finds in the first.
 - **2026-12-28 (UTC), the third version:** what the four sent back, and slice-033d1 cut out of it, by cl-ops1's thought and cl-rv1's yes.
 - **2026-12-28 (UTC):** approved by devalbo, "yes".
-- **Next:** started, and built over slice-033d1.
+- **2026-12-28 (UTC):** built by cl-rv1, its checks by cl-vk7 and joined to it, `main` with slices 055h, 055i and 061 taken in.
+- **Next:** cl-rp1's review, and the trial's two readers.
