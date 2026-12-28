@@ -62,7 +62,7 @@ describe("a word of dalbo's that's git's too", () => {
     const code = 'const byName = "--format=%(refname:lstrip=2)";';
 
     // Act, Assert
-    expect(spelled("adapters/git/branchesAt.ts", code)).toEqual([]);
-    expect(spelled("adapters/git/git.ts", code)).toEqual(["adapters/git/git.ts spells --format"]);
+    expect(spelled("adapters/git/branchesAt.ts", code)).toStrictEqual([]);
+    expect(spelled("adapters/git/git.ts", code)).toStrictEqual(["adapters/git/git.ts spells --format"]);
   });
 });
