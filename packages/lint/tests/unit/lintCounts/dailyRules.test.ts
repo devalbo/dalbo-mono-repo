@@ -5,7 +5,7 @@ import type { DeepReadonly } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { z } from "zod";
 import { AT_NONE } from "#src/lintCounts/atNone.ts";
-import { BFG_CATEGORIES, BFG_NAMED, BFG_OFF, BFG_PLUGINS } from "#src/lintCounts/bfgBase.ts";
+import { BFG_NAMED, BFG_PLUGINS } from "#src/lintCounts/bfgBase.ts";
 import {
   DAILY_LINT_OVERRIDES,
   DAILY_LINT_RULES,
@@ -14,6 +14,7 @@ import {
 } from "#src/lintCounts/dailyLint.ts";
 import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
 import { type LintRule, lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
+import { BFG_CATEGORIES, BFG_OFF } from "./bfgLeftOut.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -23,6 +24,8 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
  * an upgrade's new rule is seen here, and named with its mark or left out with why.
  */
 
+/** What the rules with finds for later let by there (slice-023k). */
+const STEPS = ["Given", "When", "Then", "Before", "After"];
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 const oxlint = <Said extends z.ZodType>(said: Said, ...args: readonly ReturnType<typeof join>[]) =>
   said.parse(
@@ -215,7 +218,7 @@ describe("rules at none, as the check has them", () => {
     expect(blocks.map(({ files, rules }) => [files.length, rules])).toStrictEqual([
       [1, { "import/no-cycle": ["error"] }],
       [1, { "eslint/max-params": ["error", { max: 3 }] }],
-      [4, { "vitest/require-hook": ["error"] }],
+      [4, { "vitest/require-hook": ["error", { allowedFunctionCalls: STEPS }] }],
     ]);
     for (const { plugins: on, excludeFiles } of blocks) {
       expect(on).toStrictEqual([...BFG_PLUGINS]);

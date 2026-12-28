@@ -10,6 +10,7 @@ import {
 } from "../../../../src/sliks/queries/sliks.ts";
 import { sliceRowsOf, owner, state } from "./sliceRows.ts";
 import { labelled, message, relates, rowsOf, RV1, seen, VK7 } from "./sliksRows.ts";
+import { toldFrom } from "./told.ts";
 
 /**
  * Each query's structure (slice-012d, Design 9; IF-01): what it gives is what its zod schema reads,
@@ -32,7 +33,7 @@ describe("each query's structure under its schema (IF-01)", () => {
   it.each([
     ["newSliks", newSliksSchema, () => newSliks(SLIKS, RV1)],
     ["owed", owedSchema, () => owed(SLIKS, RV1)],
-    ["receipts", receiptsSchema, () => receipts(SLIKS, VK7, null)],
+    ["receipts", receiptsSchema, () => receipts(SLIKS, VK7, toldFrom(null))],
     [
       "changed",
       changedSchema,
@@ -43,7 +44,7 @@ describe("each query's structure under its schema (IF-01)", () => {
             state("slice-007", "building", 2),
           ),
           VK7,
-          null,
+          toldFrom(null),
         ),
     ],
   ] as const)("%s gives what its schema reads back, and gives some", (_name, schema, query) => {

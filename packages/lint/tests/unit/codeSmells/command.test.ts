@@ -79,6 +79,63 @@ describe("codeSmellsRun, judging", () => {
   });
 });
 
+/** A list with `let` for later, and one row where it's given. */
+const later = (row: "a row for let" | "a row for any" | "no rows") => {
+  const rows = {
+    "a row for let": listOf(["let", 1]),
+    "a row for any": listOf(["any", 1]),
+    "no rows": listOf(),
+  };
+  return {
+    ...rows[row],
+    forLater: [
+      {
+        smell: "let",
+        laterFor: { is: "scenario-style" },
+        why: "a step's own",
+        approvedBy: "devalbo: yes",
+      },
+    ],
+  };
+};
+const LATER = { ...LET, of: "for-later/let", needsApproval: false };
+
+describe("codeSmellsRun, with a smell for later (slice-023k)", () => {
+  it("fails nothing for it, counts it by a name of its own, and says how many on the last line", () => {
+    // Act
+    const { exit, counts, lines } = repoWith(later("no rows")).run();
+
+    // Assert
+    expect({ exit, counts }).toStrictEqual({ exit: 0, counts: [LATER] });
+    expect(lines.at(-1)).toMatch(/^code-smells ✓: .*; 1 for later: pnpm counts:for-later$/u);
+  });
+
+  it("says it on the last line alone, where a row is to come down", () => {
+    // Act
+    const { exit, lines } = repoWith(later("a row for any")).run();
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.filter((line) => line.includes("for later"))).toStrictEqual(lines.slice(-1));
+  });
+
+  it("takes its row off by --today, and leaves it for later", () => {
+    // Arrange
+    const { run, written } = repoWith(later("a row for let"));
+
+    // Act
+    const { exit, lines } = run("--today");
+
+    // Assert
+    expect({ exit, lines }).toStrictEqual({
+      exit: 0,
+      lines: [`${LIST}: 0 rows, at today's counts`],
+    });
+    expect(written).toStrictEqual([later("no rows")]);
+  });
+});
+
 describe("codeSmellsRun, where it can't", () => {
   it("exits 2 where git can't list the files", () => {
     // Act

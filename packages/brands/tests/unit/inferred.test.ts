@@ -21,28 +21,37 @@ const roomSchema = z.object({
 
 type Room = Inferred<typeof roomSchema>;
 
+/** What zod's plain number, text and unknown parse into. */
+type Num = z.output<z.ZodNumber>;
+type Text = z.output<z.ZodString>;
+type Anything = z.output<z.ZodUnknown>;
+
 /** An immutable class, its order kept in a private field. */
 class Kept {
   declare readonly "~immutable": true;
-  readonly #order: number;
+  readonly #order: Num;
 
-  constructor(order: number) {
+  constructor(order: Num) {
     this.#order = order;
   }
 
-  get order(): number {
+  get order(): Num {
     return this.#order;
   }
 }
+
+/** Two values whose field can be written, before they're made readonly. */
+type Value = z.output<z.ZodObject<{ readonly value: z.ZodUnknown }>>;
+type Keeping = z.output<z.ZodObject<{ readonly kept: z.ZodType<Kept> }>>;
 
 describe("a schema's value, readonly all the way down", () => {
   it("makes every field and list readonly, nested ones and each case of a union too", () => {
     // Assert
     expectTypeOf<Room["seats"]>().toEqualTypeOf<
-      readonly { readonly name: FreeText; readonly scores: readonly number[] }[]
+      readonly { readonly name: FreeText; readonly scores: readonly Num[] }[]
     >();
-    expectTypeOf<Room["pair"]>().toEqualTypeOf<readonly [number, FreeText]>();
-    expectTypeOf<Extract<Room["kind"], { kind: "full" }>>().toEqualTypeOf<{
+    expectTypeOf<Room["pair"]>().toEqualTypeOf<readonly [Num, FreeText]>();
+    expectTypeOf<Extract<Room["kind"], { readonly kind: "full" }>>().toEqualTypeOf<{
       readonly kind: "full";
       readonly by: readonly FreeText[];
     }>();
@@ -51,14 +60,18 @@ describe("a schema's value, readonly all the way down", () => {
   it("keeps branded text, functions, bytes, dates, unknown and immutable classes as they are", () => {
     // Assert
     expectTypeOf<Room["id"]>().toEqualTypeOf<z.output<typeof roomSchema>["id"]>();
-    expectTypeOf<DeepReadonly<() => number>>().toEqualTypeOf<() => number>();
+    expectTypeOf<DeepReadonly<() => Num>>().toEqualTypeOf<() => Num>();
     expectTypeOf<DeepReadonly<Uint8Array>>().toEqualTypeOf<Uint8Array>();
     expectTypeOf<DeepReadonly<Date>>().toEqualTypeOf<Date>();
-    expectTypeOf<DeepReadonly<{ value: unknown }>>().toEqualTypeOf<{ readonly value: unknown }>();
-    expectTypeOf<DeepReadonly<Map<string, number[]>>>().toEqualTypeOf<
-      ReadonlyMap<string, readonly number[]>
+    expectTypeOf<DeepReadonly<Value>>().toEqualTypeOf<{
+      readonly value: Anything;
+    }>();
+    expectTypeOf<DeepReadonly<Map<Text, Num[]>>>().toEqualTypeOf<
+      ReadonlyMap<Text, readonly Num[]>
     >();
-    expectTypeOf<DeepReadonly<Set<string>>>().toEqualTypeOf<ReadonlySet<string>>();
-    expectTypeOf<DeepReadonly<{ kept: Kept }>>().toEqualTypeOf<{ readonly kept: Kept }>();
+    expectTypeOf<DeepReadonly<Set<Text>>>().toEqualTypeOf<ReadonlySet<Text>>();
+    expectTypeOf<DeepReadonly<Keeping>>().toEqualTypeOf<{
+      readonly kept: Kept;
+    }>();
   });
 });

@@ -3,7 +3,10 @@ import type { TerminalWidth } from "../pages/views/view.contract.ts";
 import type { OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
 import type { ContextCheckpoints } from "#src/commits/checkpoint.contract.ts";
 import type { ContextMerges } from "#src/commits/triedMerges.ts";
-import type { ContextLockTimes } from "#src/recording/usage/lockTimings.contract.ts";
+import type {
+  ContextAsCommand,
+  ContextLockTimes,
+} from "#src/recording/usage/lockTimings.contract.ts";
 import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type {
@@ -28,6 +31,7 @@ import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
 import type { DoSteps, GivenVariables, StepsDone } from "#src/adapters/git/startSteps.contract.ts";
 import type { StartLooks } from "#src/adapters/git/startLooks.contract.ts";
+import type { BranchesAt } from "#src/facts/landing/landing.contract.ts";
 import type { AddedFile, BranchStart, SliceStartAsked } from "#src/adapters/git/slicePorts.ts";
 
 /**
@@ -129,6 +133,8 @@ export interface Code {
     doSteps?: DoSteps,
   ) => Promise<StepsDone>;
   readonly startLooks: StartLooks;
+  /** What each started slice's branch has, and where that is (slice-059). */
+  readonly branchesAt: BranchesAt;
   /** Whether the working tree has changes not committed. */
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
   /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */
@@ -149,7 +155,7 @@ export interface CommittedFile {
   readonly text: FileText;
 }
 
-export type { EvoluChoice, Facts, JsonChoice, StoreChoice } from "./folderPorts.ts";
+export type { Facts, JsonChoice } from "./folderPorts.ts";
 
 export interface Environment {
   readonly home: FilePath;
@@ -230,7 +236,8 @@ export interface Ask {
   readonly text: (question: ShownWords) => Promise<Answer>;
 }
 
-export interface Context extends ContextLockTimes, ContextCheckpoints, ContextMerges {
+export interface Context
+  extends ContextLockTimes, ContextAsCommand, ContextCheckpoints, ContextMerges {
   readonly processes: Processes;
   readonly files: Files;
   /** Where the code is kept: git, through its adapter. */

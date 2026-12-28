@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { jsonFilesAt } from "../../../src/jsonFiles.ts";
-import { staleSettled } from "../../../src/pages/pagesShared.ts";
-import { staleIn } from "../../../src/pages/pagesWritten.ts";
+import { staleIn, staleSettled } from "#src/pages/staleNames.ts";
 import { pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
-import { JSON_ROOT } from "../../../shared-test/jsonStores.ts";
+import { HOLDING_PAGES, JSON_ROOT } from "../../../shared-test/jsonStores.ts";
 import { memoryFileOps } from "../../../shared-test/memoryFileOps.ts";
 
 /** slice-033b: the stale list settled by a render that let writes in, so a name it didn't see stays. */
@@ -24,7 +23,7 @@ const settled = async (
   if (before.length > 0) {
     files.set(FILES.pagesStale, before.map((page) => `{"page":"${page}"}\n`).join(""));
   }
-  await staleSettled(ops, FILES, { written, refused });
+  await staleSettled(ops, FILES, { holding: HOLDING_PAGES, written, refused });
   return {
     names: staleIn(files.get(FILES.pagesStale) ?? null),
     writes: done.filter((each) => !each.startsWith("read")).length,
@@ -33,6 +32,7 @@ const settled = async (
 
 describe("the stale list, settled", () => {
   it("loses the pages written and gains those refused, every other name kept", async () => {
+    // Act, Assert
     expect(await settled(pages(A, C), pages(A), pages(B))).toEqual({
       names: pages(C, B),
       writes: 2,
@@ -40,10 +40,12 @@ describe("the stale list, settled", () => {
   });
 
   it("is removed once no name is left", async () => {
+    // Act, Assert
     expect(await settled(pages(A), pages(A), [])).toEqual({ names: [], writes: 2 });
   });
 
   it("isn't written when nothing changes: a page written that had no name, one refused that has", async () => {
+    // Act, Assert
     expect(await settled(pages(B), pages(A), pages(B))).toEqual({ names: pages(B), writes: 0 });
     expect(await settled([], pages(A), [])).toEqual({ names: [], writes: 0 });
   });

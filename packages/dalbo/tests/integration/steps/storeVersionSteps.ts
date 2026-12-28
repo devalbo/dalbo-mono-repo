@@ -7,7 +7,6 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { filesOf } from "../../../src/facts/export/zip.ts";
-import { CONFIG_FILE } from "../../../src/facts/layout/config.ts";
 import { JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { rowsOf, rowsOfCsv } from "../../helpers/commandsRun.ts";
 import { MAINTAINER, Scenario } from "../../helpers/featureWorld.ts";
@@ -181,7 +180,7 @@ const storesChanged = async (
   world: Scenario,
   change: (stores: readonly Entry[]) => readonly Entry[],
 ): Promise<void> => {
-  const file = join(storeOf(world.folder), CONFIG_FILE);
+  const file = join(storeOf(world.folder), STORE_FILES.config);
   const config = configSchema.parse(JSON.parse(await readFile(file, "utf8")));
   const changed = { ...config, stores: change(config.stores) };
   await writeFile(file, `${JSON.stringify(changed, null, 2)}\n`);

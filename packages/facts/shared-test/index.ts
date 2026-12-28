@@ -3,12 +3,20 @@
  * `kindsContract`), the store in memory, and the rows, locks and clocks they're set up from.
  */
 export { readOnly, scratchFolder, snapshot } from "./folders.ts";
+export { commitFailing, heldOver } from "./heldInMemory.ts";
 export { type Helper, startedIn } from "./helperProcess.ts";
 export { kindsContract } from "./kindsContract.ts";
-export { type MemoryLock, memoryLock, steppedClock, waitOf } from "./locks/memoryLock.ts";
+export {
+  type MemoryLock,
+  memoryLock,
+  memoryLockOf,
+  steppedClock,
+  waitOf,
+} from "./locks/memoryLock.ts";
 export { takenLocks } from "./locks/takenLocks.ts";
-export { NODE_TIMING, timedBy, toldBy, UNTOLD } from "./locks/timed.ts";
-export { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
+export { lockedBySomebody, NODE_TIMING, timedBy, toldBy, UNNAMED, UNTOLD } from "./locks/timed.ts";
+export { memoryStore, type MemoryStore, type Row } from "./memoryStore.ts";
+export { READING_CASES } from "./readingCases.ts";
 export { idOf, v1IdOf } from "./rows/idOf.ts";
 export { factOf } from "./rows/kindFacts.ts";
 export { fieldsOf, type JsonField, KIND_NAMES } from "./rows/kindFields.ts";
@@ -26,7 +34,7 @@ export {
 export { factStoreContract } from "./shared-store/factStoreContract.ts";
 export { memoryStorage } from "./shared-store/memoryStorage.ts";
 export { otherHere } from "./shared-store/otherHere.ts";
-export { otherRunning } from "./shared-store/otherProcess.ts";
+export { forked, otherRunning } from "./shared-store/otherProcess.ts";
 export { servingOther } from "./shared-store/servingOther.ts";
 export {
   type FreshStorage,

@@ -1,8 +1,9 @@
-import type { OtherAuthors } from "../src/given.ts";
-import { type DalboFacts, agentSchema, type FactStore } from "dalbo-facts";
+import type { OtherAuthors } from "#src/given.ts";
+import type { EvoluDatabase } from "#src/evoluLook.ts";
+import { type DalboFacts, agentSchema } from "dalbo-facts";
 
 /** Other authors' databases, each given once, named by where it is: `author-0`, `author-1`. */
-export const othersOf = (stores: readonly FactStore<DalboFacts>[]): OtherAuthors => {
+export const othersOf = (stores: readonly EvoluDatabase<DalboFacts>[]): OtherAuthors => {
   const named = new Map(
     stores.map((store, at) => [agentSchema.parse(`author-${String(at)}`), store]),
   );

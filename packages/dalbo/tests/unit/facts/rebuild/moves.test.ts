@@ -1,8 +1,8 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { create, type VirtualFileSystem } from "node:vfs";
-import { afterEach, describe, expect, it } from "vitest";
+import { create } from "node:vfs";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { backupPathSchema } from "#src/facts/layout/backup.ts";
 import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
 import { timestampSchema, storeFolderSchema, fileTextSchema, filePathSchema } from "dalbo-facts";
@@ -15,13 +15,9 @@ import { callNumberSchema, StoppingProvider } from "./stoppingProvider.ts";
  * found, old or new, never half, and nothing of either is lost; and the next run finishes.
  */
 
-const mounts: VirtualFileSystem[] = [];
-
-afterEach(() => {
-  for (const mount of mounts.splice(0)) mount.unmount();
-});
-
 type OwnFile = "dalbo-db.sqlite-wal" | "dalbo-db.sqlite" | "dalbo-db-evolu/authors/devalbo.secret";
+
+const STORES: readonly RebuiltStore[] = ["sqlite", "evolu"];
 
 /** A store's own files, as `rebuild.ts` moves them: SQLite's file and its log, Evolu's folder. */
 const OWN: Readonly<Record<RebuiltStore, readonly OwnFile[]>> = {
@@ -42,14 +38,16 @@ const folderWith = async (store: RebuiltStore) => {
   const provider = new StoppingProvider();
   const mount = create(provider);
   mount.mount();
-  mounts.push(mount);
+  onTestFinished(() => {
+    mount.unmount();
+  });
   const home = join(mount.mountPoint, "home");
   const folder = storeFolderSchema.parse(join(home, "store"));
   const importing = filePathSchema.parse(join(folder, "dalbo-store-importing"));
-  for (const [at, word] of [
-    [folder, "old"],
-    [importing, "new"],
-  ] as const) {
+  for (const { at, word } of [
+    { at: folder, word: "old" },
+    { at: importing, word: "new" },
+  ]) {
     for (const name of OWN[store]) {
       mkdirSync(join(at, name, ".."), { recursive: true });
       writeFileSync(join(at, name), word);
@@ -130,32 +128,31 @@ const EXPECTED = {
   ],
 };
 
-describe.each(["sqlite", "evolu"] as const)(
-  "slice-022a, Design 2: %s's moves stopped at each writing call",
-  (store) => {
-    it("each stop's outcome named; never old and new mixed, nothing lost; the next run finishes", async () => {
-      // Arrange
-      const clean = await folderWith(store);
-      clean.provider.stopAt(null);
-      await clean.moves();
-      const calls = [...clean.provider.writes];
-      const table: ShownWords[] = [];
+describe.each(STORES)("slice-022a, Design 2: %s's moves stopped at each writing call", (store) => {
+  it("each stop's outcome named; never old and new mixed, nothing lost; the next run finishes", async () => {
+    // Arrange
+    const clean = await folderWith(store);
+    clean.provider.stopAt(null);
+    await clean.moves();
+    const calls = [...clean.provider.writes];
+    const table: ShownWords[] = [];
 
-      // Act, Assert
-      for (const [index, call] of calls.entries()) {
-        const run = await folderWith(store);
-        run.provider.stopAt(callNumberSchema.parse(index + 1));
-        await expect(run.moves(), call).rejects.toThrow("stopped");
-        table.push(shownWords(`${call}: ${namedOf(run, store)}`));
-        expect(outcomeOf(run, store), call).not.toMatch(/half \([^)]*new[^)]*old[^)]*\)/u);
-        expect(lostIn(run, store), call).toEqual([]);
-        run.provider.stopAt(null);
-        await run.moves();
-        expect(outcomeOf(run, store), `the run after ${call}`).toBe(
-          "folder new, aside old, importing none",
-        );
-      }
-      expect(table).toEqual(EXPECTED[store]);
-    });
-  },
-);
+    // Act, Assert
+    for (const [index, call] of calls.entries()) {
+      const run = await folderWith(store);
+      run.provider.stopAt(callNumberSchema.parse(index + 1));
+      await expect(run.moves(), `stopped at ${call}`).rejects.toThrow("stopped");
+      table.push(shownWords(`${call}: ${namedOf(run, store)}`));
+      expect(outcomeOf(run, store), `stopped at ${call}`).not.toMatch(
+        /half \([^)]*new[^)]*old[^)]*\)/u,
+      );
+      expect(lostIn(run, store), `stopped at ${call}`).toEqual([]);
+      run.provider.stopAt(null);
+      await run.moves();
+      expect(outcomeOf(run, store), `the run after ${call}`).toBe(
+        "folder new, aside old, importing none",
+      );
+    }
+    expect(table).toEqual(EXPECTED[store]);
+  });
+});

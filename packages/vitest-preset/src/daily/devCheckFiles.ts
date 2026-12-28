@@ -171,7 +171,7 @@ const keptIn = (files: DevCheckFiles, tasks: ReadonlySet<unknown>): DevCheckPlac
 const scriptsSchema = z.object({ scripts: z.record(z.string(), z.string()) });
 const OURS: ReadonlySet<unknown> = new Set(checkCommandSchema.options);
 
-/** All `devCheckProblems` is given, from the files. */
+/** Every name of a check the files have, by where it's written. */
 export const devCheckNamesIn = (files: DevCheckFiles): Names => {
   heldToEveryPackage(WORKSPACE, textAt(files, WORKSPACE));
   const { scripts } = scriptsSchema.parse(JSON.parse(textAt(files, "package.json")));

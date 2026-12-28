@@ -68,7 +68,7 @@ Feature: A store that can't be written, whichever store it is
       When I run "pnpm dalbo slice add --name second --author devalbo"
       Then it prints:
         """
-        dalbo: STORE_WRITE_FAILED: EACCES: permission denied, open '…/records/store/pages-stale.jsonl.writing'
+        dalbo: STORE_WRITE_FAILED: EACCES: permission denied, open '…/records/store/pages-to-write/….json.writing'
           they weren't written: run it again
         """
       And it exits 2

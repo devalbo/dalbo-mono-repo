@@ -2,21 +2,26 @@ import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { LockHold, LockPort } from "../stores/lockHeld.ts";
 import type { DurationMs } from "../kinds/brands.ts";
+import type { HolderNaming, WaitSeen } from "#src/stores/holder.contract.ts";
 import type { LockWait, LockWaitMs } from "../stores/lockWait.ts";
 import type { StoreFolder } from "../stores/storeWhere.ts";
 import type { Clock } from "./clock.ts";
 
-/** What every lock is timed and refused by, the folder's and SQLite's alike (slice-033 and 033a's contracts). */
+/** What every lock is timed and refused by, the folder's, the pages' and SQLite's alike (slice-033 and 033a's contracts). */
 
 /** Whose lock was held past its wait: `StoreLocked`'s `held`, so its message names the right one. */
-export const heldLockSchema = z.enum(["folder", "sqlite"]);
+export const heldLockSchema = z.enum(["folder", "sqlite", "pages"]);
 export type HeldLock = Inferred<typeof heldLockSchema>;
+/** One had by a file of its own in the store's folder: the folder's, and the pages' (slice-033c, Design 13a). */
+export type FolderLock = Exclude<HeldLock, "sqlite">;
 
 /** What `StoreLocked` says of itself, whichever lock it was. */
 export interface StoreLockedOf {
   readonly folder: StoreFolder;
   readonly waitMs: LockWaitMs;
   readonly held: HeldLock;
+  /** Who had it, as the wait saw it (slice-033d1). */
+  readonly wait: WaitSeen;
 }
 
 /** Told each wait and each hold as it ends; asked for nothing, so whatever takes a lock can't be slowed by it. */
@@ -29,10 +34,11 @@ export interface LockTimes {
   readonly refused: (lock: HeldLock) => void;
 }
 
-/** What times a lock: given together to whatever waits for one. The clock never goes back, so no time is below 0. */
+/** What times a lock, and says who has it: given together to whatever waits for one. The clock never goes back, so no time is below 0. */
 export interface LockTiming {
   readonly clock: Clock;
   readonly times: LockTimes;
+  readonly naming: HolderNaming;
 }
 
 /** `holdLock`, given a `LockTiming`: slice-033a's. */

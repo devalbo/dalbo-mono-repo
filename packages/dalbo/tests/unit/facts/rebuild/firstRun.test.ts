@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { hashIn, migrating, oldRows, rebuildFake } from "#tests/helpers/rebuildRuns.ts";
 import { callNumberSchema } from "./stoppingProvider.ts";
 import { onTree, type Tree, treeOf } from "./onTheTree.ts";
@@ -12,15 +12,11 @@ import { onTree, type Tree, treeOf } from "./onTheTree.ts";
  * runs it names finish the migration.
  */
 
-const trees: Tree[] = [];
-
-afterEach(() => {
-  for (const tree of trees.splice(0)) tree.mount.unmount();
-});
-
 const fresh = async () => {
   const tree = treeOf();
-  trees.push(tree);
+  onTestFinished(() => {
+    tree.mount.unmount();
+  });
   const fake = onTree(rebuildFake(await oldRows()), tree);
   return { tree, fake, first: () => migrating(fake, null) };
 };
@@ -35,11 +31,11 @@ describe("slice-022a, Design 2: facts migrate's first run on the tree", () => {
 
     // Act, Assert
     expect((await counted.first()).code).toBe(0);
-    const calls = counted.tree.provider.writes.length;
+    const stops = counted.tree.provider.writes.map((_call, at) => callNumberSchema.parse(at + 1));
     expect(counted.tree.provider.writes.filter((call) => call.startsWith("open"))).toHaveLength(4);
-    for (let stop = 1; stop <= calls; stop += 1) {
+    for (const stop of stops) {
       const { tree, fake, first } = await fresh();
-      tree.provider.stopAt(callNumberSchema.parse(stop));
+      tree.provider.stopAt(stop);
       await expect(first(), `stop ${String(stop)}`).rejects.toThrow(
         `stopped at writing call ${String(stop)}`,
       );

@@ -10,8 +10,8 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Paint, Say, Style } from "../adapters/ports.ts";
 import type { CommandError } from "../commands/result.ts";
 import type { Signed } from "../commands/signing.ts";
-import { storesSaid } from "../commands/storeRefusals.ts";
-import { depthOf } from "dalbo-facts";
+import { storesSaid } from "#src/commands/signed/storeRefusals.ts";
+import { depthOf, type SliceId } from "dalbo-facts";
 import type { SliceView } from "../commands/sliceView.ts";
 import { told } from "./told.ts";
 import { suggested } from "../catalog/said.ts";
@@ -76,28 +76,37 @@ const planNote = ({ branch }: SliceView): Message | null =>
   branch?.kind === "made" && branch.changed ? message`plan changed since its start` : null;
 
 /** A note said under its slice's line, indented one step past the slice's id (Design 17). */
-const noteLines = (say: Say, depth: number, note: Message, within: Style | null): ShownWords => {
-  const indent = "  ".repeat(depth + 1);
+const noteLines = (say: Say, slice: SliceId, note: Message, within: Style | null): ShownWords => {
+  const indent = "  ".repeat(depthOf(slice) + 1);
   return told(say, note, { lead: indent, base: indent, within });
 };
 
+/** What of a slice's line is styled: its id, its state, and people's words. */
+type Painted = NonNullable<SliceView["slice" | "state" | "name" | "note"]>;
+
 /** Words of a line, styled as `style` says (Design 3). */
-const painted = (paint: Paint, style: Style, text: string): ShownWords =>
+const painted = (paint: Paint, style: Style, text: Painted): ShownWords =>
   paint(style, shownWords(text));
+
+/** How a slice's line is styled and said, and what a suggested command takes to run as whoever asked. */
+interface SaidBy {
+  readonly paint: Paint;
+  readonly say: Say;
+  readonly asMe: ShownWords;
+}
 
 /**
  * One slice: id (indented by depth), state, owner, name, then its parent, plan and note; under it,
  * what's wrong with its branch, and a changed plan, each on lines of its own. The id, the state,
  * the name and note (people's words) and what's wrong with its branch styled.
  */
-const sliceLine = (view: SliceView, paint: Paint, say: Say, asMe: ShownWords): ShownWords => {
-  const depth = depthOf(view.slice);
+const sliceLine = (view: SliceView, { paint, say, asMe }: SaidBy): ShownWords => {
   const trouble = branchNote(view, asMe);
   const changed = planNote(view);
   return shownWords(
     [
       [
-        `${"  ".repeat(depth)}${painted(paint, "id", view.slice)}`,
+        `${"  ".repeat(depthOf(view.slice))}${painted(paint, "id", view.slice)}`,
         view.state === null ? "-" : painted(paint, view.state, view.state),
         view.owner ?? "-",
         view.name === null ? "(not added)" : painted(paint, "free", view.name),
@@ -105,8 +114,8 @@ const sliceLine = (view: SliceView, paint: Paint, say: Say, asMe: ShownWords): S
         ...(view.plan === null ? [] : [`plan ${view.plan}`]),
         ...(view.note === null ? [] : [`note: ${painted(paint, "free", view.note)}`]),
       ].join("  "),
-      ...(trouble === null ? [] : [noteLines(say, depth, trouble, "trouble")]),
-      ...(changed === null ? [] : [noteLines(say, depth, changed, null)]),
+      ...(trouble === null ? [] : [noteLines(say, view.slice, trouble, "trouble")]),
+      ...(changed === null ? [] : [noteLines(say, view.slice, changed, null)]),
     ].join("\n"),
   );
 };
@@ -121,5 +130,5 @@ export const renderSlices = (
   shownWords(
     views.length === 0
       ? "dalbo: no slices"
-      : views.map((view) => sliceLine(view, paint, say, asMe)).join("\n"),
+      : views.map((view) => sliceLine(view, { paint, say, asMe })).join("\n"),
   );

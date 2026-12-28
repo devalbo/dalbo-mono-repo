@@ -16,29 +16,29 @@ import {
 import {
   relayFolderSchema,
   JSONL_FS,
+  namedOnce,
   STORE_FILES,
   type LockWait,
   type LockTiming,
   type DalboFacts,
   FACTS,
 } from "dalbo-facts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema, nodeLock } from "dalbo-store-sqlite";
+import {
+  DALBO_SQLITE,
+  openSqliteStore,
+  sqliteFileSchema,
+  nodeLock,
+  nodePagesLock,
+} from "dalbo-store-sqlite";
 import { holdingLock } from "#src/facts/layout/lock.ts";
 import { configOf, lookAt } from "#src/facts/layout/look.ts";
-import {
-  fillingSqlite,
-  importingInto,
-  makeJson,
-  makeStore,
-  writeConfig,
-} from "#src/facts/layout/make.ts";
-import { backUp, backupsOf } from "#src/facts/layout/backup.ts";
-import { bringUpIn } from "#src/facts/layout/bringUp.ts";
+import { importingInto, makeJson, writeConfig } from "#src/facts/layout/make.ts";
+import { backupsOf } from "#src/facts/layout/backup.ts";
 import { knownMigrations } from "#src/facts/layout/migrations.ts";
 import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
-import { readOldEvolu, readOldSqlite } from "#src/facts/migrating/readOld.ts";
 import {
   jsonFilesAt,
+  leavingEvery,
   rewriteJson,
   saidOnce,
   type JsonStore,
@@ -47,6 +47,7 @@ import {
 import { configOver } from "#src/workspace/workspaceConfig.ts";
 import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
+import { takersOver } from "#src/adapters/node/storeTakers.ts";
 import { timingOf } from "#src/recording/usage/timingOf.ts";
 import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
@@ -69,7 +70,7 @@ export const untilStopped = (stopper: Stopper): Promise<void> =>
 const openSqliteOver =
   (lockWait: LockWait, timing: LockTiming): Facts["openSqlite"] =>
   (judged, author) =>
-    Promise.resolve(
+    namedOnce(timing, () =>
       openSqliteStore(
         DALBO_SQLITE,
         sqliteFileSchema.parse(join(judged.folder, STORE_FILES.sqlite)),
@@ -86,7 +87,7 @@ const openSqliteOver =
 const openJson = (
   judged: JudgedStore,
   { author, held, stillCurrent }: JsonChoice,
-  given: Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes">,
+  given: Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes" | "naming">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
   const configAt = configOver(nodeConfigFiles, given.said);
@@ -98,6 +99,7 @@ const openJson = (
         {
           ops: nodeFileOps,
           lock: nodeLock,
+          pagesLock: nodePagesLock,
           timing: timingOf(given),
           lockWait: given.lockWait,
           said: given.said,
@@ -149,19 +151,20 @@ const openerOver =
       return openSqliteOver(given.lockWait, timingOf(given))(judged, author);
     }
     if (kind === JSONL_FS) return openJson(judged, choice, given);
-    const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
+    const by = {
+      folder: judged.folder,
+      held: choice.held,
+      lock: nodeLock,
+      timing: timingOf(given),
+      lockWait: given.lockWait,
+    };
     if (kind === "reader") {
-      return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });
+      const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
+      return openEvoluReader(DALBO_EVOLU, { folder, author }).then((store) =>
+        folderLocked(store, by),
+      );
     }
     if (kind === "evolu") {
-      const { held } = choice;
-      const by = {
-        folder: judged.folder,
-        held,
-        lock: nodeLock,
-        timing: timingOf(given),
-        lockWait: given.lockWait,
-      };
       return openEvoluOver(given)(judged, choice).then((store) => folderLocked(store, by));
     }
     return Promise.reject(new Error("parity is opened over the stores, by parityOver"));
@@ -181,23 +184,19 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
   const { stopper, lockWait } = given;
   const timing = timingOf(given);
   return {
+    ...takersOver(given, timing),
     known: knownMigrations(DALBO_SQLITE.migrations),
     configOf,
     configAt: configOver(nodeConfigFiles, given.said),
     look: (folder) => lookAt(folder, lockWait, timing),
     holdingLock: holdingOver(lockWait, timing),
-    make: (folder, store, author) => makeStore(folder, store, author, given),
-    fillSqlite: (folder) => fillingSqlite(folder, lockWait, timing),
     makeJson,
     importing: importingInto,
-    backUp: (folder, of, now) => backUp(folder, of, now, lockWait, timing),
     backups: backupsOf,
-    bringUp: (folder, store, by) => bringUpIn(folder, store, by, given),
-    rewriteJson: (root, by) => rewriteJson(nodeFileOps, jsonFilesAt(root), oldRowsRewriter(by)),
-    readOld: (folder, store) =>
-      store === "sqlite"
-        ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), lockWait, timing)
-        : readOldEvolu(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu))),
+    rewriteJson: (root, by) => {
+      const files = jsonFilesAt(root);
+      return rewriteJson(nodeFileOps, files, leavingEvery(nodeFileOps, files, oldRowsRewriter(by)));
+    },
     rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
     openSqlite: openSqliteOver(lockWait, timing),

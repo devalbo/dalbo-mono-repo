@@ -8,16 +8,18 @@ import type { Context } from "#src/adapters/ports.ts";
 import { commandWords } from "#src/catalog/said.ts";
 import type { Usage } from "#src/cli/words.ts";
 import { type CommandError, type CommandResult, succeeded } from "#src/commands/result.ts";
-import { signAndWriteWith, type SomeFacts } from "#src/commands/signing.ts";
-import { factsIn } from "#src/commands/sliceAdd.ts";
+import { checkAndWrite } from "#src/commands/signed/checkedWrites.ts";
+import { writeSigned } from "#src/commands/signed/signedCommand.ts";
+import type { SomeFacts } from "#src/commands/signing.ts";
 import { type SetAsked, type SetDone, updateSlice } from "#src/commands/sliceSet.ts";
 import type { Started } from "#src/commands/sliceStart.ts";
 import { type HeldStart, parentEnded, startedAlready } from "#src/commands/sliceStartChecks.ts";
 import { startable, startRows } from "#src/commands/sliceStarting.ts";
-import { type SliceFacts, stateOf } from "#src/commands/sliceView.ts";
+import { SLICE_KINDS, sliceFactsIn, type SliceFacts, stateOf } from "#src/commands/sliceView.ts";
 import { withStore, type WriteArgs, type Writer } from "#src/commands/storeAccess.ts";
 import { type Found, foundBefore } from "./foundBefore.ts";
 import type { InPrepared } from "./prepared.ts";
+import { notStartedSince } from "./startsStill.ts";
 import { stepsKept } from "./stepsKept.ts";
 
 /**
@@ -74,7 +76,12 @@ const lookedAt = (
   preparing: Preparing,
 ) =>
   withStore(ctx, from, args, async (store, writer) => {
-    const facts = await factsIn(store, writer.repoId);
+    const { rows } = await store.readOnly({
+      begins: "now",
+      first: () => Promise.resolve(null),
+      kinds: SLICE_KINDS,
+    });
+    const facts = sliceFactsIn(rows, writer.repoId);
     const can = startable(facts, slice, writer.asMe);
     if (!can.success) return can;
     const state = stateOf(facts, slice);
@@ -96,24 +103,29 @@ const startWritten = (
   { prepared, held }: { readonly prepared: InPrepared; readonly held: HeldStart | null },
   rows: SomeFacts,
 ) =>
-  signAndWriteWith(ctx, from, args, async (signing) => {
-    const facts = await factsIn(signing.store, signing.repoId);
-    const can = startable(facts, slice, signing.asMe);
-    if (!can.success) return can;
-    if (can.data !== null && held === null) {
-      return startedAlready<never>(can.data, message`it was started while this start ran`);
-    }
-    const [first, ...rest] = startRows(signing, facts, slice, {
-      ...prepared,
-      plan: prepared.plan?.path ?? null,
-      planBlob: prepared.plan?.blob ?? null,
-    });
-    const all: SomeFacts = [first, ...rest, ...rows];
-    return succeeded({
-      facts: all,
-      extra: { warning: parentEnded(facts, slice, signing.asMe), starts: 1 + rest.length },
-    });
-  });
+  checkAndWrite(
+    ctx,
+    { from, args },
+    {
+      kinds: SLICE_KINDS,
+      first: () => Promise.resolve(null),
+      check: ({ rows: read, who: { asMe, repoId } }) => {
+        const facts = sliceFactsIn(read, repoId);
+        const can = notStartedSince(facts, { slice, asMe, had: held });
+        return Promise.resolve(can.success ? succeeded(facts) : can);
+      },
+      make: (facts, signing) => {
+        const [first, ...rest] = startRows(signing, facts, slice, {
+          ...prepared,
+          plan: prepared.plan?.path ?? null,
+          planBlob: prepared.plan?.blob ?? null,
+        });
+        const warning = parentEnded(facts, slice, signing.asMe);
+        const extra = { warning, starts: 1 + rest.length };
+        return Promise.resolve({ facts: [first, ...rest, ...rows], extra });
+      },
+    },
+  );
 
 /** The steps run, no lock held, and the rows that keep them. */
 const stepsRun = async (
@@ -159,9 +171,7 @@ const stoppedKept = async (
   args: WriteArgs,
   { done, folder, rows }: Stopping,
 ): Promise<CommandResult<StartedIn>> => {
-  const kept = await signAndWriteWith(ctx, from, args, () =>
-    Promise.resolve(succeeded({ facts: rows, extra: null })),
-  );
+  const kept = await writeSigned(ctx, { from, args }, rows);
   if (kept.success) return succeeded({ ...done, folder });
   const said = message`it stopped at ${value(done.at)}: ${done.said}${lineBreak()}`;
   return afterMaking({ ...kept.error, message: [...said, ...kept.error.message] }, folder);

@@ -45,6 +45,8 @@ export const tryFaultSchema = z.strictObject({
     "record-lost",
     "not-killed",
     "nothing-looked-at",
+    "held-too-long",
+    "pages-differ",
   ]),
   /** The store it's in; null for a command's, or where no one store is at fault. */
   store: storeNameSchema.nullable(),

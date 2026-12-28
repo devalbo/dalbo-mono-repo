@@ -1,5 +1,9 @@
 import { realClock, type Clock } from "../../src/basics/clock.ts";
-import type { LockTimes, LockTiming } from "../../src/basics/lockTiming.ts";
+import type { HeldLock, LockTimes, LockTiming } from "../../src/basics/lockTiming.ts";
+import { type HolderNaming, holderSchema, waitSeenSchema } from "#src/stores/holder.contract.ts";
+import type { LockWaitMs } from "#src/stores/lockWait.ts";
+import { StoreLocked } from "#src/stores/storeLocked.ts";
+import type { StoreFolder } from "#src/stores/storeWhere.ts";
 import { type LockTold, takenLocks } from "./takenLocks.ts";
 
 /** Told, and nothing made of it. */
@@ -14,16 +18,38 @@ export const UNTOLD: LockTimes = {
   refused: untold,
 };
 
+const nothing = (): Promise<void> => Promise.resolve();
+
+/** No notes left, and nobody seen: for a test that isn't about who has a lock (slice-033d1). */
+export const UNNAMED: HolderNaming = {
+  notesIn: () => ({ had: nothing, letGo: nothing, who: () => Promise.resolve(null) }),
+  me: () =>
+    holderSchema.parse({
+      process: 1,
+      clanker: null,
+      command: "slices",
+      since: "2026-12-28T00:00:00.000Z",
+    }),
+};
+
+/** A lock not had, and nobody seen to have it. */
+export const lockedBySomebody = (
+  folder: StoreFolder,
+  waitMs: LockWaitMs,
+  lock: HeldLock,
+): StoreLocked =>
+  new StoreLocked(folder, waitMs, waitSeenSchema.parse({ lock, waitedMs: waitMs, seen: [] }));
+
 /** Node's clock, and nobody told (slice-033a). */
-export const NODE_TIMING: LockTiming = { clock: realClock, times: UNTOLD };
+export const NODE_TIMING: LockTiming = { clock: realClock, times: UNTOLD, naming: UNNAMED };
 
 /** `clock`, and nobody told. */
-export const timedBy = (clock: Clock): LockTiming => ({ clock, times: UNTOLD });
+export const timedBy = (clock: Clock): LockTiming => ({ clock, times: UNTOLD, naming: UNNAMED });
 
 /** `clock`, and what was told, in order. */
 export const toldBy = (
   clock: Clock,
 ): { readonly timing: LockTiming; readonly told: readonly LockTold[] } => {
   const { times, told } = takenLocks();
-  return { timing: { clock, times }, told };
+  return { timing: { clock, times, naming: UNNAMED }, told };
 };

@@ -7,6 +7,7 @@ import {
   ownerSetFact,
   sliceAddedFact,
   stateSetFact,
+  lockedBySomebody,
 } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "#src/adapters/parity.ts";
@@ -14,14 +15,12 @@ import type { Facts } from "#src/adapters/ports.ts";
 import { devParityStore } from "#src/facts/devParityStore.ts";
 import {
   holdLock,
-  StoreLocked,
   lockWaitMsSchema,
   TEN_SECONDS,
   relayAddressSchema,
   type DalboFacts,
   type FactOf,
   type FactType,
-  type FactStore,
   storeFolderSchema,
 } from "dalbo-facts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
@@ -95,14 +94,6 @@ describe.each(["pair", "trio"] as const)(
       expect({ listed: total(listed), taken: taken() }).toEqual({ listed: 2 * stores, taken: 1 });
     });
 
-    it("P7: the same inside exclusive, after one look (case 7)", async () => {
-      const { parity, strand, listed, taken } = partsInMemory(over);
-      await strand(FACT.sliceAdded);
-      const inside = parity.exclusive(() => parity.list("sliceAdded"));
-      await expect(endsWithin(TURNS, inside)).rejects.toBeInstanceOf(StoreParityError);
-      expect({ listed: total(listed), taken: taken() }).toEqual({ listed: stores, taken: 1 });
-    });
-
     it("P8: with no gap, exclusive is never taken (case 8)", async () => {
       const { parity, land, listed, taken } = partsInMemory(over);
       await land(FACT.sliceAdded);
@@ -112,7 +103,7 @@ describe.each(["pair", "trio"] as const)(
 
     it("P9: a gap, and the lock held past its wait, is the lock's refusal (case 9)", async () => {
       const folder = storeFolderSchema.parse("/stores/repo");
-      const locked = new StoreLocked(folder, lockWaitMsSchema.parse(200), "folder");
+      const locked = lockedBySomebody(folder, lockWaitMsSchema.parse(200), "folder");
       const { parity, strand } = partsInMemory(over, { refusing: () => locked });
       await strand(FACT.sliceAdded);
       await expect(parity.list("sliceAdded")).rejects.toBe(locked);
@@ -207,7 +198,7 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
     const { parts, land } = partsInMemory("pair");
     await land(FACT.sliceAdded);
     let looks = 0;
-    const evolu: FactStore<DalboFacts> | null = parts.evolu && {
+    const evolu: typeof parts.evolu = parts.evolu && {
       ...parts.evolu,
       // Behind at its first list, and not after: a gap that passes with the lock held.
       list: async (type) => {

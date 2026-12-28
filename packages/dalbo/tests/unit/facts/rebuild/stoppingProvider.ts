@@ -7,6 +7,9 @@ export const callNumberSchema = defaultBranded("WritingCallNumber", z.int().min(
 type CallNumber = Inferred<typeof callNumberSchema>;
 
 type TreePath = Parameters<MemoryProvider["unlinkSync"]>[0];
+type Making = Parameters<MemoryProvider["mkdirSync"]>[1];
+type Opening = Parameters<MemoryProvider["openSync"]>;
+type Opened = ReturnType<MemoryProvider["openSync"]>;
 
 /**
  * A memory tree that fails at its N-th writing call (slice-022a, Design 2): `mkdir`, `open` to write,
@@ -47,12 +50,12 @@ export class StoppingProvider extends MemoryProvider {
     }
   }
 
-  override mkdirSync(path: TreePath, options?: object): TreePath | undefined {
+  override mkdirSync(path: TreePath, options?: Making): TreePath | undefined {
     this.#counted("mkdir", path);
     return super.mkdirSync(path, options);
   }
 
-  override openSync(...[path, flags, mode]: Parameters<MemoryProvider["openSync"]>): object {
+  override openSync(...[path, flags, mode]: Opening): Opened {
     if (flags !== undefined && /[wax+]/u.test(String(flags))) this.#counted("open", path);
     return super.openSync(path, flags, mode);
   }

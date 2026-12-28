@@ -1,5 +1,4 @@
-import "node:vfs";
-import type { Mode, OpenMode } from "node:fs";
+import type { MakeDirectoryOptions, Mode, OpenMode } from "node:fs";
 import type { join } from "node:path";
 
 /** A path in the tree, as Node's own are. */
@@ -13,13 +12,17 @@ type TreePath = ReturnType<typeof join>;
 declare module "node:vfs" {
   interface VirtualFileSystem {
     /** Mounts the tree at a path of its own, `/dev/null/vfs/<n>`, whatever's given. */
-    mount(): this;
-    unmount(): void;
+    readonly mount: () => this;
+    readonly unmount: () => void;
     readonly mountPoint: TreePath;
   }
+  /** A file open in the tree. */
+  interface VirtualFileHandle {
+    readonly path: TreePath;
+  }
   interface MemoryProvider {
-    mkdirSync(path: TreePath, options?: object): TreePath | undefined;
-    openSync(path: TreePath, flags?: OpenMode, mode?: Mode): object;
+    mkdirSync(path: TreePath, options?: MakeDirectoryOptions): TreePath | undefined;
+    openSync(path: TreePath, flags?: OpenMode, mode?: Mode): VirtualFileHandle;
     renameSync(from: TreePath, to: TreePath): void;
     rmdirSync(path: TreePath): void;
     unlinkSync(path: TreePath): void;

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { TAG_GROUPS } from "dalbo-vitest-preset";
+import type { StoreSet, StoreSetup } from "#tests/helpers/sets/sets.contract.ts";
 import { setsFor, storeSetupOf } from "../../../helpers/sets/setsFor.ts";
 
 /** Which store sets each scenario runs on, by its tag and the run (slice-031d, SETS-1): the contract's table, written again. */
 
-const ALL_FOUR = ["sqlite", "evolu", "jsonl-fs", "all-together"];
-const TABLE = [
+const ALL_FOUR: readonly StoreSet[] = ["sqlite", "evolu", "jsonl-fs", "all-together"];
+const TABLE: readonly (readonly [StoreSetup, readonly StoreSet[], readonly StoreSet[]])[] = [
   ["any", ["all-together"], ALL_FOUR],
   ["each", ALL_FOUR, ALL_FOUR],
   ["with-sqlite", ["all-together"], ["sqlite", "all-together"]],
@@ -20,16 +21,18 @@ const TABLE = [
   ["all-together", ["all-together"], ["all-together"]],
   ["sqlite-and-evolu", ["all-together"], ["all-together"]],
   ["none", ["all-together"], ["all-together"]],
-] as const;
+];
 
 describe("the store sets a scenario runs on", () => {
   it("has a row for every tag there is", () => {
+    // Assert
     expect(TABLE.map(([setup]) => setup).toSorted()).toEqual(
       TAG_GROUPS["store-setup"].options.toSorted(),
     );
   });
 
   it.each(TABLE)("%s", (setup, check, whole) => {
+    // Act, Assert
     expect([...setsFor(setup, "check")]).toEqual(check);
     expect([...setsFor(setup, "quick")]).toEqual(check);
     expect([...setsFor(setup, "whole")]).toEqual(whole);
@@ -37,6 +40,7 @@ describe("the store sets a scenario runs on", () => {
   });
 
   it("are by its own tag, with an @ or without, and any where it has none", () => {
+    // Act, Assert
     expect(storeSetupOf(["@slice:031d", "@store-setup:each"])).toBe("each");
     expect(storeSetupOf(["store-setup:none"])).toBe("none");
     expect(storeSetupOf(["@slice:031d"])).toBe("any");

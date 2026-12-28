@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { slikNumberSchema, agentSchema } from "dalbo-facts";
-import { pageText } from "../../../src/pages/kinds.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
 import { markOf } from "../../../src/pages/marks.ts";
 import { pagePathSchema } from "dalbo-store-json";
 import {
@@ -26,12 +26,16 @@ const [VK7, RV1, ALBO1, OPS1, RP1] = [
   agentSchema.parse("cl-ops1"),
   agentSchema.parse("cl-rp1"),
 ];
-const n = (raw: number) => slikNumberSchema.parse(raw);
-const marked = (agent: string) => ({ agent, ...markOf(agentSchema.parse(agent)) });
+const n = (raw: 1 | 2 | 9) => slikNumberSchema.parse(raw);
+const marked = (agent: "cl-vk7" | "cl-rv1" | "cl-albo1") => ({
+  agent,
+  ...markOf(agentSchema.parse(agent)),
+});
 const SLIKS = slikRowsOf(SLIK_ROWS);
 
 describe("the sliks' query functions (slice-012c, Design 2)", () => {
   it("gives a message's header, body, and each agent it's to: seen, its response, what answered it", () => {
+    // Act, Assert
     expect(messagePageQuery(SLIKS, VK7, n(1))).toEqual({
       writer: marked("cl-vk7"),
       number: 1,
@@ -62,6 +66,7 @@ describe("the sliks' query functions (slice-012c, Design 2)", () => {
   });
 
   it("names a message's relations to messages held, leaving out one that names none", () => {
+    // Act, Assert
     expect(messagePageQuery(SLIKS, VK7, n(2))?.relations).toEqual([
       { relation: "adds", writer: "cl-vk7", number: 1 },
     ]);
@@ -70,22 +75,30 @@ describe("the sliks' query functions (slice-012c, Design 2)", () => {
 
 describe("a message superseded (slice-012c, R12)", () => {
   it("shows a message superseded by the one that supersedes it, standing (R12)", () => {
+    // Arrange
     const rows = [
       ...SLIK_ROWS,
       relates("S", "C", "A", "supersedes", 30),
       relates("T", "Z", "A", "supersedes", 31),
     ];
+
+    // Act, Assert
     expect(messagePageQuery(slikRowsOf(rows), VK7, n(1))?.supersededBy).toEqual([
       { writer: "cl-vk7", number: 2 },
     ]);
     expect(messagePageQuery(slikRowsOf(rows), VK7, n(2))?.supersededBy).toEqual([]);
-    const page = pageText(pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md"), rows);
+
+    // Act
+    const page = PAGES.of(rows).textOf(pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md"));
+
+    // Assert
     expect(page?.split("\n")[0]).toMatch(/\[msg 1, superseded by cl-vk7 msg 2\]: /u);
   });
 });
 
 describe("the sliks' inbox and index queries (slice-012c, Design 2)", () => {
   it("gives an inbox's lines, a message once, when first seen, and where it's read up to", () => {
+    // Act, Assert
     expect(inboxPageQuery(SLIKS, RV1)).toEqual({
       agent: marked("cl-rv1"),
       readUpTo: [{ writer: "cl-vk7", number: 1 }],
@@ -105,16 +118,19 @@ describe("the sliks' inbox and index queries (slice-012c, Design 2)", () => {
   });
 
   it("reads up to no writer whose first message to the agent is unseen", () => {
+    // Act, Assert
     expect(inboxPageQuery(SLIKS, VK7)?.readUpTo).toEqual([{ writer: "cl-rv1", number: 5 }]);
   });
 
   it("reads up to none for an agent who's seen only messages not to it", () => {
+    // Act, Assert
     expect(inboxPageQuery(SLIKS, OPS1)?.readUpTo).toEqual([]);
   });
 });
 
 describe("the sliks' index query, and none (slice-012c, Design 2)", () => {
   it("gives a writer's messages to an agent, by number, each with every agent it's to", () => {
+    // Act, Assert
     expect(indexPageQuery(SLIKS, VK7, RV1)?.lines).toEqual([
       {
         number: 1,
@@ -132,6 +148,7 @@ describe("the sliks' index query, and none (slice-012c, Design 2)", () => {
   });
 
   it("is null where no row puts the page there", () => {
+    // Act, Assert
     expect([
       messagePageQuery(SLIKS, VK7, n(9)),
       inboxPageQuery(SLIKS, ALBO1),
@@ -152,7 +169,8 @@ describe("the sliks' pages, rendered (slice-012c, part 6)", () => {
     ["sliks/messages/by-cl-ops1/inbox.md", "inbox-none-read.md"],
     ["sliks/messages/by-cl-vk7/to-cl-rv1.md", "to-cl-rv1.md"],
   ])("renders %s as its golden page, %s", (path, golden) => {
-    expect(pageText(pagePathSchema.parse(path), SLIK_ROWS)).toBe(
+    // Act, Assert
+    expect(PAGES.of(SLIK_ROWS).textOf(pagePathSchema.parse(path))).toBe(
       readFileSync(join(GOLDEN, golden), "utf8"),
     );
   });
@@ -163,10 +181,12 @@ describe("the sliks' pages, rendered (slice-012c, part 6)", () => {
     "sliks/messages/by-cl-rv1/to-cl-albo1.md",
     "sliks/messages/by-cl-vk7/board.md",
   ])("renders nothing at %s, a page no row puts there", (path) => {
-    expect(pageText(pagePathSchema.parse(path), SLIK_ROWS)).toBeNull();
+    // Act, Assert
+    expect(PAGES.of(SLIK_ROWS).textOf(pagePathSchema.parse(path))).toBeNull();
   });
 
   it("says a time as a header does, to the second, or to the minute", () => {
+    // Act, Assert
     expect([
       timeSaid("2026-01-05T03:04:05.000Z"),
       timeSaid("2026-01-05T03:04:05.000Z", false),

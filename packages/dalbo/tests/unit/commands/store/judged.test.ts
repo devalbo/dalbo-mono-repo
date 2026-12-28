@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { Facts } from "../../../../src/adapters/ports.ts";
-import { refusalFor } from "../../../../src/commands/store/judged.ts";
+import { refusalFor } from "#src/commands/store/refusals.ts";
 import { readConfig, configLineSchema } from "../../../../src/facts/layout/configRead.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import {
@@ -136,7 +136,7 @@ describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", (
     const ran = await cli(fake, "slice", "add", "--name", "one");
     expect([ran.code, ran.printed.join("\n")]).toEqual([
       2,
-      `dalbo: STORE_LOCKED: another dalbo has been using the store at ${FOLDER} for more than 10 s\n  run this again once it's done`,
+      `dalbo: STORE_LOCKED: another dalbo has been using the store at ${FOLDER} for more than 10 s\n  who had it: a dalbo that left no note\n  run this again once it's done`,
     ]);
   });
 });

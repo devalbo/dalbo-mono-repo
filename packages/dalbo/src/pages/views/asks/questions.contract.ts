@@ -18,7 +18,6 @@ export const ASKS_FOLDER = "backlogs";
 
 /** What's wanted: a thing done, a decision, something read, or a review. */
 export const askKindSchema = z.enum(["do", "decide", "read", "review"]);
-export type AskKind = Inferred<typeof askKindSchema>;
 
 /** An ask as it's typed: its asker and its number, `cl-rp1/38`. */
 export const askNamedSchema = defaultBranded(

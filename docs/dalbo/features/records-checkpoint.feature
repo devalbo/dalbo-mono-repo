@@ -53,6 +53,17 @@ Feature: dalbo records checkpoint
       And it exits 0
       And every log and every page is in the commit
 
+    # A write stopped between its facts and its pages: what it left can't be read, so it's every page (slice-033c, Design 13a).
+    @slice:033c @test-id:CHECK-24 @store-setup:with-json
+    Scenario: a write's pages not written yet, as the checkpoint begins
+      Given records/slices/slice-001/slice.md has been removed
+      And records/store/pages-to-write/0b7c1f5e-3d0a-4c55-9a51-6a4d5e0f7c21.json has been changed
+      When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: both' --author devalbo"
+      Then it exits 0
+      And the commit has records/slices/slice-001/slice.md
+      And every log and every page is in the commit
+      And the commit hasn't records/store/pages-to-write/0b7c1f5e-3d0a-4c55-9a51-6a4d5e0f7c21.json
+
     @slice:033 @test-id:CHECK-23a @store-setup:with-json
     Scenario: a document removed since it was committed
       Given docs/notes.md has been changed

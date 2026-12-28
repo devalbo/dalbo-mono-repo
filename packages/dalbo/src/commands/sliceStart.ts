@@ -15,18 +15,20 @@ import {
 } from "dalbo-facts";
 import { fillPlan, type PlanText, type PlanTitle, type ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { type Signing, type SomeSigned, signAndWriteWith } from "./signing.ts";
-import { factsIn } from "./sliceAdd.ts";
+import { runWritten, type SignedCommand, type Signer } from "#src/commands/signed/signedCommand.ts";
+import { startsStill } from "#src/commands/starting/startsStill.ts";
+import type { Made, SomeSigned } from "./signing.ts";
 import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
 import { finishStart, PLANS, partStarted, planFor, type StartPlace } from "./slicePlan.ts";
 import {
   type Again,
   againOf,
   firstStart,
+  type HeldStart,
   parentEnded,
   type StartGiven,
 } from "./sliceStartChecks.ts";
-import type { SliceFacts } from "./sliceView.ts";
+import { SLICE_KINDS, sliceFactsIn, type SliceFacts, type SliceKind } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import { optionNamed } from "../catalog/said.ts";
 
@@ -86,6 +88,16 @@ interface Prepared {
   readonly source: PlanSource;
   /** A held start this run matched, to finish (slice-003a1, Design 5); null for a first start. */
   readonly again: Again | null;
+}
+
+/** What was found with no lock: all it needs, and the held start it finishes, or none. */
+interface Found {
+  readonly prepared: Prepared;
+  readonly had: HeldStart | null;
+}
+/** What it's told of once it's written. */
+interface Said extends Pick<Started, "warning"> {
+  readonly root: FilePath;
 }
 
 /** What a start gives, its plan among it, and that plan's text. */
@@ -148,7 +160,7 @@ export const plannedStart = async (
  */
 const prepare = async (
   ctx: Context,
-  { root, me, asMe }: Signing,
+  { root, me, asMe }: Signer,
   from: FilePath,
   facts: SliceFacts,
   asked: StartAsked,
@@ -177,6 +189,49 @@ const prepare = async (
     : ontoCommit;
 };
 
+/** The plan's text, kept as soon as it's worked out: it's said where its facts were written in part. */
+interface HeldText {
+  made: Pick<Prepared, "plan" | "text"> | null;
+}
+
+/** What a start is asked, and where its plan's text is kept. */
+interface Starting {
+  readonly asked: StartAsked;
+  readonly held: HeldText;
+}
+
+/** A start as a signed command: every check with no lock, and what another's start could have changed again under it. */
+const starting = (
+  ctx: Context,
+  from: FilePath,
+  { asked, held }: Starting,
+): SignedCommand<SliceKind, null, Found, Made<Omit<Found, "had"> & Said>> => ({
+  begins: "now",
+  kinds: SLICE_KINDS,
+  first: () => Promise.resolve(null),
+  before: async ({ who, rows }) => {
+    const facts = sliceFactsIn(rows, who.repoId);
+    const had = startOf(facts, asked.slice);
+    const prepared = await prepare(ctx, who, from, facts, asked);
+    if (!prepared.success) return prepared;
+    held.made = prepared.data;
+    return succeeded({ is: "hold", found: { prepared: prepared.data, had } });
+  },
+  decide: ({ who, rows, at, found: { prepared, had } }) => {
+    const facts = sliceFactsIn(rows, who.repoId);
+    const { slice } = asked;
+    const given = { ...prepared, from: prepared.source };
+    const onto = ontoFor(facts, asked);
+    const again = startsStill(facts, { ...who, slice, had, given, onto });
+    if (!again.success) return Promise.resolve(again);
+    const extra = { prepared, root: who.root, warning: parentEnded(facts, slice, who.asMe) };
+    const recorded = { ...prepared, again: again.data };
+    return Promise.resolve(
+      succeeded({ facts: startRows({ ...who, at }, facts, slice, recorded), extra }),
+    );
+  },
+});
+
 /**
  * `dalbo slice start <slice> --plan-from <file>`: checked, recorded, then the plan written into
  * the working copy and git's commands printed. The plan follows the facts (devalbo, 2026-12-06:
@@ -195,25 +250,8 @@ export const startSlice = async (
   args: WriteArgs,
   asked: StartAsked,
 ): Promise<CommandResult<Started>> => {
-  const held: { made: { readonly plan: PlanPath; readonly text: PlanText } | null } = {
-    made: null,
-  };
-  const written = await signAndWriteWith(ctx, from, args, async (signing) => {
-    const facts = await factsIn(signing.store, signing.repoId);
-    const prepared = await prepare(ctx, signing, from, facts, asked);
-    if (!prepared.success) {
-      return prepared;
-    }
-    held.made = prepared.data;
-    return succeeded({
-      facts: startRows(signing, facts, asked.slice, prepared.data),
-      extra: {
-        prepared: prepared.data,
-        root: signing.root,
-        warning: parentEnded(facts, asked.slice, signing.asMe),
-      },
-    });
-  });
+  const held: HeldText = { made: null };
+  const written = await runWritten(ctx, { from, args }, starting(ctx, from, { asked, held }));
   if (!written.success) {
     return written.error.partly === true && held.made !== null
       ? partStarted(asked.slice, held.made, written.error)

@@ -39,3 +39,13 @@ export const sinceOf = (
         run.author === agent && run.ran.commandOutcome === "done" && lookedFor(run) === agent,
     )
     .reduce<Timestamp | null>((last, run) => later(last, run.ran.startedAt), null);
+
+/** What a look tells: what's timed from the last one's start, in, up to its own, out; from the first there is, where it's the first (slice-033c, Design 7). */
+export interface Told {
+  readonly from: Timestamp | null;
+  readonly until: Timestamp;
+}
+
+/** Whether a look tells what's timed `at`: each time is told by one look, and only one. */
+export const tells = ({ from, until }: Told, at: Timestamp): boolean =>
+  at < until && (from === null || at >= from);

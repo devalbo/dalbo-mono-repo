@@ -1,17 +1,20 @@
 import { appIn } from "./node/app.ts";
-import { type EvoluSchema, type EvoluStoreOptions, listerOver } from "./evoluStore.ts";
+import { type EvoluDatabase, lookOver } from "./evoluLook.ts";
+import type { EvoluSchema } from "./evoluStore.ts";
 import type {
   DalboFacts,
   FactSchemas,
   FactType,
   StoredOf,
   Agent,
-  DisposableStore,
-  FactStore,
+  FactId,
+  AskedById,
+  Look,
+  StoredHead,
 } from "dalbo-facts";
-import type { OtherAuthors } from "./given.ts";
+import type { EvoluStoreOptions, OtherAuthors } from "./given.ts";
 
-export { type EvoluFile, evoluAuthorsIn, evoluFileOf, evoluFileSchema } from "./node/files.ts";
+export { evoluAuthorsIn } from "./node/files.ts";
 
 /**
  * Another author's Evolu database, opened to read it (slice-002a2, Design 1): no relay, no sync,
@@ -20,27 +23,27 @@ export { type EvoluFile, evoluAuthorsIn, evoluFileOf, evoluFileSchema } from "./
  * store's folder, as Evolu encrypts each author's file with their own key.
  */
 /** What a reader says of a write or a keep: it refuses both, keeping none. */
-const neverWritten = (author: string): Error =>
+const neverWritten = (author: Agent): Error =>
   new Error(`${author}'s Evolu database is open to read: it's never written`);
 
 export const openEvoluReader = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   options: Pick<EvoluStoreOptions, "folder" | "author">,
-): Promise<FactStore<S>> => {
+): Promise<EvoluDatabase<S>> => {
   const app = await appIn(schema.tables, options.folder, options.author);
   return {
     // It refuses every write, keeping none.
     batches: "all-or-none",
     write: () => Promise.reject(neverWritten(options.author)),
     keep: () => Promise.reject(neverWritten(options.author)),
-    list: listerOver(schema, app.evolu, app.group),
+    ...lookOver(schema, app.evolu, app.group),
     exclusive: (body) => body(),
     [Symbol.asyncDispose]: () => app[Symbol.asyncDispose](),
   };
 };
 
 /** Two authors compared by their characters' codes, as no locale changes; none last. */
-const byAuthor = (a: { readonly author: string | null }, b: { readonly author: string | null }) =>
+const byAuthor = (a: Pick<StoredHead, "author">, b: Pick<StoredHead, "author">) =>
   a.author === b.author
     ? 0
     : a.author === null || (b.author !== null && a.author > b.author)
@@ -56,7 +59,7 @@ const byAuthor = (a: { readonly author: string | null }, b: { readonly author: s
 export const together = <T extends FactType<DalboFacts>>(
   lists: readonly (readonly StoredOf<DalboFacts, T>[])[],
 ): readonly StoredOf<DalboFacts, T>[] => {
-  const byId = new Map<string, StoredOf<DalboFacts, T>>();
+  const byId = new Map<FactId, StoredOf<DalboFacts, T>>();
   for (const row of lists.flat().toSorted(byAuthor)) {
     if (!byId.has(row.id)) byId.set(row.id, row);
   }
@@ -70,9 +73,9 @@ export const together = <T extends FactType<DalboFacts>>(
  */
 const openedOnce = (others: OtherAuthors) => {
   const opened = new AsyncDisposableStack();
-  const kept = new Map<Agent, Promise<DisposableStore<DalboFacts>>>();
+  const kept = new Map<Agent, ReturnType<OtherAuthors["opened"]>>();
   let last: Promise<unknown> = Promise.resolve();
-  const opening = (author: Agent): Promise<DisposableStore<DalboFacts>> => {
+  const opening = (author: Agent): ReturnType<OtherAuthors["opened"]> => {
     const already = kept.get(author);
     if (already !== undefined) return already;
     const store = last.then(async () => opened.use(await others.opened(author)));
@@ -89,6 +92,37 @@ const openedOnce = (others: OtherAuthors) => {
   };
 };
 
+/** What each author's database there is now gives, put together. */
+const lookingAtEach = (
+  own: EvoluDatabase<DalboFacts>,
+  others: () => Promise<readonly Look<DalboFacts>[]>,
+): Look<DalboFacts> & AskedById<DalboFacts> => {
+  const eachOf = async <R>(
+    asked: (store: Look<DalboFacts>) => Promise<R>,
+  ): Promise<readonly R[]> => {
+    const theirs = await others();
+    return Promise.all([own, ...theirs].map((store) => asked(store)));
+  };
+  return {
+    list: async (type) => {
+      const lists = await eachOf((store) => store.list(type));
+      return together(lists);
+    },
+    idsOf: async (kind) => {
+      const ids = await eachOf((store) => store.idsOf(kind));
+      return new Set(ids.flatMap((each) => [...each]));
+    },
+    rowsOf: async (kind, ids) => {
+      const lists = await eachOf((store) => store.rowsOf(kind, ids));
+      return together(lists);
+    },
+    everyRowOf: async (kind, ids) => {
+      const lists = await eachOf((store) => store.rowsOf(kind, ids));
+      return lists.flat();
+    },
+  };
+};
+
 /**
  * The runner's own Evolu store, read with every other author's database (cl-rv1's finding 1 on
  * slice-003a2d): a list is what they hold together, synced or not. What Evolu's open gives, alone or
@@ -98,16 +132,15 @@ const openedOnce = (others: OtherAuthors) => {
  * 4). It writes, holds and closes as `own` does, closing the others first, the reverse of opening.
  */
 export const everyEvoluStore = (
-  own: FactStore<DalboFacts>,
+  own: EvoluDatabase<DalboFacts>,
   others: OtherAuthors,
-): FactStore<DalboFacts> => {
+): EvoluDatabase<DalboFacts> => {
   const theirs = openedOnce(others);
   return {
     batches: own.batches,
     write: (facts) => own.write(facts),
     keep: (rows) => own.keep(rows),
-    list: async (type) =>
-      together(await Promise.all([own, ...(await theirs.now())].map((store) => store.list(type)))),
+    ...lookingAtEach(own, theirs.now),
     exclusive: (body) => own.exclusive(body),
     [Symbol.asyncDispose]: async () => {
       await using closing = new AsyncDisposableStack();

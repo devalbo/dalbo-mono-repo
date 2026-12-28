@@ -155,7 +155,21 @@ export {
 } from "./sliceSchema.ts";
 export { CommitFailed } from "./stores/commitFailed.ts";
 export {
+  type HeldBy,
+  type Holder,
+  type HolderNaming,
+  type HolderNotes,
+  holderSchema,
+  LOOKS_EVERY_MS,
+  type NoteFound,
+  type SeenHolding,
+  seenHoldingSchema,
+  type WaitSeen,
+  waitSeenSchema,
+} from "#src/stores/holder.contract.ts";
+export {
   holdLock,
+  type Locked,
   lockedOver,
   type LockHold,
   type Locking,
@@ -189,7 +203,31 @@ export {
   type Written,
   writtenOf,
 } from "./stores/store.ts";
-export { StoreLocked } from "./stores/storeLocked.ts";
+export {
+  type AddedSince,
+  addedSinceIn,
+  type AskedById,
+  type Look,
+  type Readings,
+  type ReadTogether,
+  readTogetherOver,
+  type RowsOf,
+  type RowsRead,
+  rowsReadBy,
+  rowsReadFrom,
+  type Since,
+} from "#src/stores/readings.ts";
+export {
+  type Before,
+  type HoldAndWrite,
+  marksOf,
+  type ReadingBegins,
+  type ShortHolds,
+  shortHoldsOver,
+} from "#src/stores/shortHolds.ts";
+export { heldBy } from "#src/stores/holding/heldBy.ts";
+export { namedOnce, noted, type Watching, watching } from "#src/stores/holding/watching.ts";
+export { lockFileOf, notHad, StoreLocked } from "./stores/storeLocked.ts";
 export {
   type DatabaseStore,
   databaseStoreSchema,

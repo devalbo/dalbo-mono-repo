@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { fileTextSchema } from "dalbo-facts";
 import { jsonPathSchema } from "../../src/fileOps.ts";
 import { memoryFileOps, Stopped } from "../../shared-test/memoryFileOps.ts";
 
 const log = jsonPathSchema.parse("/root/store/slices/slice-1/slice.log.jsonl");
 const journal = jsonPathSchema.parse("/root/store/journal.jsonl");
-const text = (words: string) => fileTextSchema.parse(words);
+const text = (words: z.input<typeof fileTextSchema>) => fileTextSchema.parse(words);
 
 /** A write's operations: the journal, a line, the journal gone. */
 const write = async (ops: ReturnType<typeof memoryFileOps>["ops"]): Promise<void> => {
@@ -17,10 +18,25 @@ const write = async (ops: ReturnType<typeof memoryFileOps>["ops"]): Promise<void
   await ops.sync(journal);
 };
 
+/** Each place a write can stop, and the journal there is then. */
+const STOPS = [
+  { count: 0, left: null },
+  { count: 1, left: "j\n" },
+  { count: 2, left: "j\n" },
+  { count: 3, left: "j\n" },
+  { count: 4, left: "j\n" },
+  { count: 5, left: null },
+];
+
 describe("file operations in memory (Design 11)", () => {
   it("records each operation, in order", async () => {
+    // Arrange
     const memory = memoryFileOps();
+
+    // Act
     await write(memory.ops);
+
+    // Assert
     expect(memory.done.map((op) => op.split(" ")[0])).toEqual([
       "writeWhole",
       "sync",
@@ -33,21 +49,31 @@ describe("file operations in memory (Design 11)", () => {
   });
 
   it("stops after each operation, the files as they were then, and reopens on them", async () => {
-    for (const count of [0, 1, 2, 3, 4, 5]) {
+    // Act, Assert
+    for (const { count, left } of STOPS) {
       const memory = memoryFileOps();
       memory.stopAfter(count);
       await expect(write(memory.ops)).rejects.toThrow(Stopped);
       expect(memory.done).toHaveLength(count);
       const reopened = memoryFileOps(memory.files);
-      expect(await reopened.ops.read(journal)).toBe(count >= 1 && count < 5 ? "j\n" : null);
+      expect(await reopened.ops.read(journal)).toBe(left);
     }
   });
+});
 
+describe("file operations in memory, one by one (Design 11)", () => {
   it("reads, cuts by bytes, and lists under a folder", async () => {
+    // Arrange
     const memory = memoryFileOps();
+
+    // Act, Assert
     expect(await memory.ops.read(log)).toBeNull();
+
+    // Act
     await memory.ops.append(log, text("é1\npartial"));
     await memory.ops.cutTo(log, 4);
+
+    // Act, Assert
     expect(await memory.ops.read(log)).toBe("é1\n");
     expect(await memory.ops.list(jsonPathSchema.parse("/root/store"))).toEqual([log]);
     expect(await memory.ops.list(jsonPathSchema.parse("/root/store/slices/slice-1/slice"))).toEqual(

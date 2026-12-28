@@ -21,6 +21,7 @@ import { type CommandResult, succeeded } from "./result.ts";
 import { type JudgedWhere, judgedToCopy, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
+import { pagesLeft } from "#src/pages/pagesLeft.ts";
 import { type JsonRoot, StoreUnreadable, type StillCurrent } from "dalbo-store-json";
 import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
 import { RelaySlow } from "dalbo-store-evolu";
@@ -205,15 +206,16 @@ const copyBetween = async (
  * whole by its journal, under the hold (slice-003a3, Design 6), its folder there even with no fact
  * to fill it with.
  */
-const filling = (
+const filling = async (
   ctx: Context,
   place: Place,
   where: JudgedWhere,
-): Promise<CommandResult<CopyDone>> =>
-  ctx.facts.holdingLock(where.folder, async (hold) => {
+): Promise<CommandResult<CopyDone>> => {
+  const stillCurrent = stillCurrentBy(() => judgedToCopy(ctx, where));
+  const filled = await ctx.facts.holdingLock(where.folder, async (hold) => {
     const again = await judgedToCopy(ctx, where);
     if (!again.success) return again;
-    if (again.data.is === "one") return succeeded(NOTHING_BETWEEN);
+    if (again.data.is === "one") return succeeded({ done: NOTHING_BETWEEN, judged: null });
     const { judged, missing } = again.data;
     const fill = missing.includes("sqlite") ? await ctx.facts.fillSqlite(where.folder) : null;
     const done = await copyBetween(ctx, {
@@ -221,12 +223,19 @@ const filling = (
       judged,
       sqliteAt: fill === null ? judged : fill.store,
       hold,
-      stillCurrent: stillCurrentBy(() => judgedToCopy(ctx, where)),
+      stillCurrent,
     });
     await fill?.done();
     const json = missing.includes(JSONL_FS) ? (await ctx.facts.makeJson(judged)).root : null;
-    return succeeded({ ...done, made: { sqlite: fill !== null, json }, one: false });
+    const made = { sqlite: fill !== null, json };
+    return succeeded({ done: { ...done, made, one: false }, judged });
   });
+  if (!filled.success) return filled;
+  const { done, judged } = filled.data;
+  if (judged?.holds.includes(JSONL_FS) === true)
+    await pagesLeft(ctx, judged, { author: place.me, held: null, stillCurrent });
+  return succeeded(done);
+};
 
 /** The copy made, as the folder is found: one store, every store there, or one lost. */
 const copied = async (

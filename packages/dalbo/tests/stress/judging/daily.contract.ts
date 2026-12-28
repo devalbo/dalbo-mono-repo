@@ -12,12 +12,11 @@ export const stressIdSchema = defaultBranded(
   "StressId",
   z.string().regex(/^STRESS-\d{2}[a-z]?$/u),
 ).schema();
-export type StressId = Inferred<typeof stressIdSchema>;
 
 export const triesSchema = defaultBranded("Tries", z.int().positive()).schema();
 export type Tries = Inferred<typeof triesSchema>;
 export const failedTriesSchema = defaultBranded("FailedTries", z.int().nonnegative()).schema();
-export type FailedTries = Inferred<typeof failedTriesSchema>;
+
 export const seedSchema = defaultBranded("Seed", z.int().nonnegative()).schema();
 export type Seed = Inferred<typeof seedSchema>;
 export const tookMsSchema = defaultBranded("TookMs", z.number().nonnegative()).schema();
@@ -44,7 +43,6 @@ export const afterKillSchema = z.discriminatedUnion("is", [
     printed: defaultBranded("Printed", z.string()).schema(),
   }),
 ]);
-export type AfterKill = Inferred<typeof afterKillSchema>;
 
 /** One case, on one store set, one day: a line of `stress-rows.jsonl`. */
 export const stressRowSchema = z.strictObject({

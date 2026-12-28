@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fileTextSchema } from "dalbo-facts";
 import {
   jsonPathSchema,
   jsonFilesAt,
@@ -7,7 +8,7 @@ import {
   rewritePages,
 } from "dalbo-store-json";
 import { pagePortsOver } from "../../../helpers/jsonStores.ts";
-import { JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
+import { HOLDING_PAGES, JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
 import { mayWrite } from "../../../../src/pages/kinds.ts";
 import { SLIK_GENERATED } from "../../../../src/pages/templates/sliks.ts";
 import { SLIK_ROWS } from "../slikFixture.ts";
@@ -20,12 +21,14 @@ const MESSAGE_1 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md");
 
 describe("the write check (slice-012c, Design 2)", () => {
   it("writes over a page dalbo wrote, its generated line there", async () => {
-    const files = memoryFileOps().files;
+    // Arrange
+    const { files } = memoryFileOps();
     files.set(where(MESSAGE_1), `old\n\n${SLIK_GENERATED}\n`);
     const { ops } = memoryFileOps(files);
-    expect(await rewritePages(pagePortsOver(ops), FILES, [MESSAGE_1], SLIK_ROWS, () => {})).toEqual(
-      [],
-    );
+    const rewriting = { holding: HOLDING_PAGES, pages: [MESSAGE_1], rows: SLIK_ROWS };
+
+    // Act, Assert
+    expect(await rewritePages(pagePortsOver(ops), FILES, rewriting)).toEqual([]);
     expect(files.get(where(MESSAGE_1))).toContain("[msg 1]: the parent merged in");
   });
 
@@ -47,6 +50,9 @@ describe("the write check (slice-012c, Design 2)", () => {
     ["sliks/messages/by-cl-vk7/msg-007.md", null, false],
     ["roadmap.md", null, false],
   ])("lets dalbo write %s over %o: %s", (page, present, may) => {
-    expect(mayWrite(pagePathSchema.parse(page), present)).toBe(may);
+    // Act, Assert
+    expect(mayWrite(pagePathSchema.parse(page), fileTextSchema.nullable().parse(present))).toBe(
+      may,
+    );
   });
 });

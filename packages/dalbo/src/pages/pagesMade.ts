@@ -7,7 +7,7 @@ import {
   type RowsRead,
   rowsRead,
 } from "./kinds.ts";
-import { pagesTouchedBy } from "./touched.ts";
+import { mayTouchPages, mayTouchSliks, pagesTouchedBy } from "./touched.ts";
 
 /**
  * Every page the rows make, by path (slice-033b, Design 1): the rows read once and every page made from that, where
@@ -23,6 +23,8 @@ const madeFrom = (rows: readonly PageRow[], read: RowsRead): readonly PageMade[]
 
 /** dalbo's pages, as the JSON store is given them (slice-031b). */
 export const PAGES: PagesOfRows = {
+  mayTouch: mayTouchPages,
+  mayTouchFlagged: mayTouchSliks,
   touched: pagesTouched,
   of: (rows) => {
     const read = rowsRead(rows);
@@ -31,6 +33,3 @@ export const PAGES: PagesOfRows = {
   mayWrite,
   flagged: isSlikPage,
 };
-
-/** Every page the rows make, by path: each text the same as `pageText(page, rows)`. */
-export const pagesMade = (rows: readonly PageRow[]): readonly PageMade[] => PAGES.of(rows).made();

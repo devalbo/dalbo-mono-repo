@@ -2,27 +2,29 @@ import { NODE_TIMING, scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { holdingLock, StoreLocked } from "../../../../src/facts/layout/lock.ts";
+import { holdingLock } from "../../../../src/facts/layout/lock.ts";
+import { StoreLocked } from "dalbo-facts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
-let place: ReturnType<typeof scratchFolder>;
-let folder: StoreFolder;
-beforeEach(() => {
-  place = scratchFolder();
-  folder = storeFolderSchema.parse(place.folder);
-});
+/** A store folder of a test's own, empty. */
+const storeFolder = () => storeFolderSchema.parse(scratchFolder().folder);
 
-const took = (waitMs: Parameters<typeof waitOf>[0]) =>
+const took = (folder: StoreFolder, waitMs: Parameters<typeof waitOf>[0]) =>
   holdingLock(folder, () => Promise.resolve("took it"), waitOf(waitMs), NODE_TIMING);
 
-/** The lock held in this process until `letGo`, which waits for it to be let go. */
-const heldHere = async (): Promise<{ readonly letGo: () => Promise<void> }> => {
+/** A lock held here; `letGo` waits for it to be let go. */
+interface HeldHere {
+  readonly letGo: () => Promise<void>;
+}
+
+/** The lock held in this process until `letGo`. */
+const heldHere = async (folder: StoreFolder): Promise<HeldHere> => {
   const { promise, resolve } = Promise.withResolvers<void>();
   const held = holdingLock(folder, () => promise, TEN_SECONDS, NODE_TIMING);
   await sleep(20);
@@ -35,62 +37,102 @@ const heldHere = async (): Promise<{ readonly letGo: () => Promise<void> }> => {
 };
 
 /** The lock leaves an empty file and nothing beside it (choice 2). */
-const onlyTheLock = (): void => {
-  expect(readdirSync(place.folder)).toEqual([STORE_FILES.lock]);
-  expect(statSync(join(place.folder, STORE_FILES.lock)).size).toBe(0);
+const onlyTheLock = (folder: StoreFolder): void => {
+  expect(readdirSync(folder)).toEqual([STORE_FILES.lock]);
+  expect(statSync(join(folder, STORE_FILES.lock)).size).toBe(0);
 };
 
 describe("the lock, in one process (choice 2)", () => {
   it("runs its body, gives what it gave, and lets go however it ends", async () => {
-    expect(await took(0)).toBe("took it");
+    // Arrange
+    const folder = storeFolder();
+
+    // Act, Assert
+    expect(await took(folder, 0)).toBe("took it");
     await expect(
       holdingLock(folder, () => Promise.reject(new Error("refused")), TEN_SECONDS, NODE_TIMING),
     ).rejects.toThrow("refused");
-    expect(await took(0)).toBe("took it");
-    onlyTheLock();
+    expect(await took(folder, 0)).toBe("took it");
+
+    // Assert
+    onlyTheLock(folder);
   });
 
   it("waits for its holder, without stopping it, and is had when it lets go", async () => {
-    const first = await heldHere();
-    await expect(took(60)).rejects.toThrow(StoreLocked);
-    const second = took(5000);
+    // Arrange
+    const folder = storeFolder();
+    const first = await heldHere(folder);
+
+    // Act, Assert
+    await expect(took(folder, 60)).rejects.toThrow(StoreLocked);
+
+    // Act
+    const second = took(folder, 5000);
     await first.letGo();
+
+    // Assert
     expect(await second).toBe("took it");
   });
+});
 
+describe("the lock, refused in one process (choice 2)", () => {
   it("says, once the wait is out, that another dalbo holds it", async () => {
-    const first = await heldHere();
-    await expect(took(40)).rejects.toThrow(
-      `another dalbo holds ${join(place.folder, STORE_FILES.lock)}, still after 40 ms`,
+    // Arrange
+    const folder = storeFolder();
+    const first = await heldHere(folder);
+
+    // Act, Assert
+    await expect(took(folder, 40)).rejects.toThrow(
+      `another dalbo holds ${join(folder, STORE_FILES.lock)}, still after 40 ms`,
     );
     await first.letGo();
   });
 
   it("refuses at once a lock file that isn't one, which nothing else may open (H)", async () => {
-    writeFileSync(join(place.folder, STORE_FILES.lock), "x".repeat(200));
+    // Arrange
+    const folder = storeFolder();
+    writeFileSync(join(folder, STORE_FILES.lock), "x".repeat(200));
     const started = Date.now();
-    await expect(took(5000)).rejects.toThrow("file is not a database");
+
+    // Act, Assert
+    await expect(took(folder, 5000)).rejects.toThrow("file is not a database");
     expect(Date.now() - started).toBeLessThan(1000);
   });
 });
 
 describe("the lock, between two processes (choice 2)", () => {
   it("is waited for while another holds it, and had once it lets go", async () => {
+    // Arrange
+    const folder = storeFolder();
     const other = await lockHolder(folder);
+
+    // Act, Assert
     try {
-      await expect(took(60)).rejects.toThrow(StoreLocked);
+      await expect(took(folder, 60)).rejects.toThrow(StoreLocked);
     } finally {
       await other.release();
     }
-    expect(await took(0)).toBe("took it");
-    onlyTheLock();
+    expect(await took(folder, 0)).toBe("took it");
+
+    // Assert
+    onlyTheLock(folder);
   });
 
   it("is had after its holder is killed, leaving nothing behind", async () => {
+    // Arrange
+    const folder = storeFolder();
     const other = await lockHolder(folder);
-    await expect(took(60)).rejects.toThrow(StoreLocked);
+
+    // Act, Assert
+    await expect(took(folder, 60)).rejects.toThrow(StoreLocked);
+
+    // Arrange
     await other.kill();
-    expect(await took(1000)).toBe("took it");
-    onlyTheLock();
+
+    // Act, Assert
+    expect(await took(folder, 1000)).toBe("took it");
+
+    // Assert
+    onlyTheLock(folder);
   });
 });

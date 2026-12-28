@@ -1,5 +1,7 @@
 import {
+  type CommandName,
   type HeldLock,
+  type HolderNaming,
   type LockTimes,
   type LockTiming,
   type FilePath,
@@ -47,12 +49,18 @@ export const LOCK_MEASURES = {
     longestHold: "sqlite-lock-longest-hold",
     refused: "sqlite-lock-refused",
   },
+  /** The JSON store's pages', apart from the store's (slice-033c, Design 13a). */
+  pages: {
+    waited: "pages-lock-waited",
+    longestHold: "pages-lock-longest-hold",
+    refused: "pages-lock-refused",
+  },
 } as const satisfies Record<
   HeldLock,
-  Readonly<Record<"waited" | "longestHold" | "refused", string>>
+  Readonly<Record<"waited" | "longestHold" | "refused", z.input<typeof measureNameSchema>>>
 >;
 
-/** One of a run's six numbers, before it's a row: a time in `ms`, or refusals, a `count`. */
+/** One of a run's numbers, three a lock, before it's a row: a time in `ms`, or refusals, a `count`. */
 export const lockMeasureSchema = z.strictObject({
   measureName: measureNameSchema,
   measuredValue: measureValueSchema,
@@ -73,6 +81,8 @@ export type BothLockTimes = (one: LockTimes, other: LockTimes) => LockTimes;
 /** `factsOver` is given it, and gives it to all that takes a lock. */
 export interface FactsTimed extends FactsGiven {
   readonly lockTimes: LockTimes;
+  /** Who has each lock, and who this command is (slice-033d1). */
+  readonly naming: HolderNaming;
 }
 
 /** slice-033's, each given a `LockTiming`: in place of the clock where it had one, last where it had none. */
@@ -104,6 +114,11 @@ export interface ContextLockTimes {
   readonly lockTimes: Pick<LockTimesGathered, "take">;
 }
 
+/** `Context` gains it: `run` as the command of this name, which each lock it has says; null for words that named none (slice-033d1). */
+export interface ContextAsCommand {
+  readonly asCommand: <R>(name: CommandName | null, run: () => Promise<R>) => Promise<R>;
+}
+
 /** A run's measures, waiting: the stores they're still to reach, null for every one. */
 export const measuresWaitingSchema = z.strictObject({
   measures: z.array(lockMeasureSchema).min(1),
@@ -119,7 +134,6 @@ export const pendingLineSchema = z.strictObject({
   missing: z.array(heldStoreSchema).nullable(),
   locks: measuresWaitingSchema.nullable().default(null),
 });
-export type PendingLine = Inferred<typeof pendingLineSchema>;
 
 /** A run's measures as rows: about the run by the id it has as it's written, its `atTime` the run's. */
 export type MeasuredRows = (

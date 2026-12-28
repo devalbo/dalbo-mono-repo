@@ -1,6 +1,5 @@
-import { timedBy, memoryLock, steppedClock } from "dalbo-facts/shared-test";
+import { lockedBySomebody, timedBy, memoryLock, steppedClock } from "dalbo-facts/shared-test";
 import {
-  StoreLocked,
   agentSchema,
   JSONL_FS,
   STORE_FILES,
@@ -277,7 +276,7 @@ export const fakeLayout = (
         return Promise.resolve(layout.seen);
       },
       holdingLock: <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
-        const locked = new StoreLocked(folder, TEN_SECONDS.ms(), "folder");
+        const locked = lockedBySomebody(folder, TEN_SECONDS.ms(), "folder");
         if (options.locked === true) return Promise.reject(locked);
         options.underLock?.(layout);
         return holdLock(lock, timedBy(steppedClock()), folder, body, TEN_SECONDS);
@@ -293,4 +292,3 @@ export const fakeLayout = (
     ask: fakeAsk(options.answers, layout),
   };
 };
-export const asked = shownWords;

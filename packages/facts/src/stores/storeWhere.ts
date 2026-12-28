@@ -40,6 +40,8 @@ export const STORE_FILES = {
   relay: "dalbo-db-relay",
   config: "dalbo-store.json",
   lock: "dalbo-store.lock",
+  /** Whoever writes the JSON store's pages has it, one at a time (slice-033c, Design 13a). */
+  pagesLock: "dalbo-pages.lock",
   filling: "dalbo-store-filling",
   importing: "dalbo-store-importing",
   /** The last right `config.json`, kept by dalbo (slice-043). */
@@ -56,6 +58,8 @@ export const JSON_STORE_FILES = {
   store: "store",
   journal: "journal.jsonl",
   pagesStale: "pages-stale.jsonl",
+  /** What each write left to be put on pages, a file each (slice-033c, Design 13a). */
+  pagesToWrite: "pages-to-write",
 } as const;
 
 /** A path as it's given, before a brand takes it. */

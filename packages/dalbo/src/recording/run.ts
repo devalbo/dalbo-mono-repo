@@ -17,7 +17,7 @@ import {
 import type { Joined, Placed, Recording } from "#src/adapters/recordingPorts.ts";
 import { findRoot } from "#src/commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "#src/commands/result.ts";
-import { lockedError, unwritableError } from "#src/commands/store/refusals.ts";
+import { lockedError, unwritableError } from "#src/commands/signed/lockedWords.ts";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import { isForEveryCommand } from "dalbo-store-sqlite";
 import { authorOf } from "#src/commands/storeChoice.ts";
@@ -28,7 +28,7 @@ import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";
 import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
 import type { LockMeasure, MeasuresWaiting } from "#src/recording/usage/lockTimings.contract.ts";
-import { commandRow, type Ending, type Ran } from "./row.ts";
+import { commandRow, timeOf, type Ending, type Ran } from "./row.ts";
 
 /**
  * A command's run, recorded (slice-013a, Designs 2, 7, 9, 18 and 24, amended): its `commandRan`
@@ -147,14 +147,10 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
       { fact, author: me, missing: taken?.missing ?? null, locks: waitingFrom(measures) },
     ]);
   };
-  const recording: Recording = {
-    refused,
-    found,
-    placed: (at) => {
-      placed = at;
-    },
-    joining,
+  const at: Recording["placed"] = (where) => {
+    placed = where;
   };
+  const recording = { startedAt: timeOf(startedAt), refused, found, placed: at, joining };
   return { recording, print: printedBy(ctx, printed), ended };
 };
 
@@ -194,7 +190,7 @@ const saidWhenHeldOff = async (
  * unchanged but a lock held past its wait or a file not writable, refused by `refuse`. When the row can't be kept anywhere,
  * that's said once, and the exit is the body's.
  */
-export const runRecorded = async <T>(
+const recordedRun = async <T>(
   ctx: Context,
   cwd: FilePath,
   ran: Ran,
@@ -227,4 +223,10 @@ export const runRecorded = async <T>(
       ctx.printError(shownWords(`dalbo: this command wasn't recorded: ${String(error)}`));
     }
   }
+};
+
+/** `recordedRun`, each lock it takes had by the command of this name (slice-033d1). */
+export const runRecorded: typeof recordedRun = (ctx, ...rest) => {
+  const [, { name }] = rest;
+  return ctx.asCommand(name, () => recordedRun(ctx, ...rest));
 };

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionsLetBy } from "#src/codeSmells/bucket/bucketed.ts";
 import { AT_NONE } from "./atNone.ts";
 import { BFG_NAMED, BFG_PLUGINS } from "./bfgBase.ts";
 import { DAILY_RULES } from "./dailyRules.ts";
@@ -41,11 +42,17 @@ const PLACED: ReadonlySet<LintRule> = new Set([...NOT_IN_TESTS, IN_TESTS_ALONE, 
 
 const levelSchema = z.enum(["warn", "error"]);
 type Level = z.output<typeof levelSchema>;
+/** One held as an error has what lets by those of its finds that are for later (slice-023k); at warn it finds them all, for the daily's trend. */
 const at = (level: Level, rules: readonly LintRule[]) =>
   Object.fromEntries(
     rules.map((rule): [LintRule, [Level, ...z.output<typeof jsonSchema>[]]] => [
       rule,
-      [level, ...(SETTINGS.get(rule) ?? [])],
+      [
+        level,
+        ...(level === "error"
+          ? optionsLetBy(rule, SETTINGS.get(rule) ?? [])
+          : (SETTINGS.get(rule) ?? [])),
+      ],
     ]),
   );
 

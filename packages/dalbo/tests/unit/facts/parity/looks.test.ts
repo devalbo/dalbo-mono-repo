@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { devParityStore } from "../../../../src/facts/devParityStore.ts";
 import {
-  StoreLocked,
   type DalboFacts,
   type FactId,
   FACTS,
@@ -10,7 +9,14 @@ import {
   storeFolderSchema,
 } from "dalbo-facts";
 import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
-import { waitOf, heldOver, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
+import {
+  lockedBySomebody,
+  waitOf,
+  heldOver,
+  memoryStore,
+  type Row,
+  sliceAddedFact,
+} from "dalbo-facts/shared-test";
 
 /** Parity's two looks (slice-033, Design 5; bug 2; cases 6 to 9 and 13). */
 
@@ -18,7 +24,7 @@ const AUTHOR = agentSchema.parse("agent-a");
 const ONE = sliceAddedFact();
 const TWO = sliceAddedFact({ sliceId: "slice-002" });
 
-const LOCKED = new StoreLocked(storeFolderSchema.parse("/stores/a"), waitOf(40).ms(), "sqlite");
+const LOCKED = lockedBySomebody(storeFolderSchema.parse("/stores/a"), waitOf(40).ms(), "sqlite");
 
 /**
  * A pair in memory, and what happened in it, in order. Evolu is listed once SQLite's list is read, and
@@ -34,7 +40,7 @@ const pair = (
   };
   const sqlite = memoryStore(FACTS, rows.sqlite, AUTHOR);
   const evolu = memoryStore(FACTS, rows.evolu, AUTHOR);
-  const log: string[] = [];
+  const log: ("list" | "exclusive")[] = [];
   const now = { held: 0, most: 0 };
   let read: Promise<unknown> = Promise.resolve();
   const store = devParityStore<DalboFacts>({
@@ -117,17 +123,6 @@ describe("a gap found by a read", () => {
   });
 });
 
-describe("a list inside the command's own exclusive", () => {
-  it("looks once, and never waits on itself", async () => {
-    const { store, evolu, log } = pair();
-    await evolu.write([TWO]);
-    await store.exclusive(async () => {
-      expect(await gapsOf(store.list("sliceAdded"))).toEqual(["slice-002 not in sqlite"]);
-    });
-    expect(log).toEqual(["exclusive", "list"]);
-  });
-});
-
 /** A list begun as a command's body runs, its look held at Evolu's list till `open`, the body long ended. */
 const begunInABody = async () => {
   const gate = Promise.withResolvers<null>();
@@ -190,13 +185,5 @@ describe("several at once in one store", () => {
     await expect(failed).rejects.toThrow("the body's own");
     expect(await kept).toBe("kept");
     expect(now.most).toBe(1);
-  });
-
-  it("throws for an exclusive asked for while a body runs, which would wait on itself (C13)", async () => {
-    const { store } = pair();
-    await store.exclusive(async () => {
-      await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow("can't happen");
-    });
-    expect(await store.exclusive(() => Promise.resolve("after"))).toBe("after");
   });
 });

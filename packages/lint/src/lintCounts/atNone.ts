@@ -10,14 +10,14 @@ export const AT_NONE = rulesNamed({
     no-extra-label no-implicit-coercion no-label-var no-labels no-multi-assign no-new-func no-return-assign
     no-script-url no-unreachable-loop no-useless-call object-shorthand operator-assignment prefer-arrow-callback
     prefer-const prefer-exponentiation-operator prefer-numeric-literals prefer-object-has-own
-    prefer-object-spread prefer-regex-literals prefer-rest-params prefer-spread yoda`,
+    prefer-object-spread prefer-regex-literals prefer-rest-params prefer-spread prefer-template yoda`,
   typescript: `
     ban-tslint-comment class-literal-property-style consistent-type-exports no-empty-interface
     no-inferrable-types no-unnecessary-qualifier parameter-properties prefer-find prefer-for-of
     prefer-function-type prefer-readonly prefer-reduce-type-parameter prefer-regexp-exec prefer-return-this-type
     unified-signatures`,
   unicorn: `
-    consistent-date-clone consistent-template-literal-escape explicit-timer-delay no-abusive-eslint-disable
+    consistent-date-clone consistent-template-literal-escape error-message explicit-timer-delay no-abusive-eslint-disable
     no-array-method-this-argument no-console-spaces no-useless-collection-argument no-zero-fractions
     prefer-bigint-literals prefer-class-fields prefer-classlist-toggle prefer-default-parameters
     prefer-dom-node-text-content prefer-global-this prefer-includes prefer-keyboard-event-key
@@ -35,7 +35,7 @@ export const AT_NONE = rulesNamed({
   unwritable: `
     throw-fails-loudly`,
   import: `
-    default extensions namespace no-absolute-path no-empty-named-blocks no-mutable-exports no-named-as-default
+    default extensions namespace no-absolute-path no-cycle no-empty-named-blocks no-mutable-exports no-named-as-default
     no-named-as-default-member no-named-default no-namespace no-self-import`,
   vitest: `
     consistent-each-for consistent-test-filename max-nested-describe no-alias-methods no-commented-out-tests

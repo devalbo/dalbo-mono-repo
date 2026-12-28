@@ -4,8 +4,8 @@ import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 import type { TAG_GROUPS, TaggedInFile, Tagged, TestFile } from "../tags/tags.contract.ts";
 
 /**
- * slice-031g's contract, as code: what `pnpm quick` is given, what it works out from that, and what it says. Pure, but for
- * `QuickPorts`. Its meanings are in 031g-quick.contract.md. First what QUICK-01c and QUICK-06 are written to (cl-rv1/392).
+ * slice-031g's contract, as code: what `pnpm quick` is given, what it works out from that, and what it says. Pure:
+ * what reaches git and moon is in `bin/quick/`. Its meanings are in 031g-quick.contract.md. First what QUICK-01c and QUICK-06 are written to (cl-rv1/392).
  */
 
 /** Where a value is in what an entry exports, as `DALBO_SQLITE.facts`. */
@@ -149,9 +149,3 @@ export type QuickSaid = (
   readonly lines: readonly ShownWords[];
   readonly exit: CheckExit;
 };
-
-/** The two things it reaches: git, read alone, and moon. */
-export interface QuickPorts {
-  readonly changedSince: (base: Inferred<typeof branchSchema>) => Promise<readonly ChangedFile[]>;
-  readonly runTasks: (tasks: readonly Inferred<typeof taskSchema>[]) => Promise<readonly TaskRan[]>;
-}
