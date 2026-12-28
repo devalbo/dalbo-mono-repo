@@ -20,9 +20,12 @@ A poll's own part takes next to no time, and stays so as messages are added.
 
 ## Done when
 
-- [ ] **Everything made of messages is what it was,** word for word: `poll`, `sliks` and each of its reads, `inbox --unread`, `view clankers`, the pages.
-- [ ] **Twice the messages is twice the work, and not four times:** each list is gone through a set number of times for each agent asked about, however many messages there are.
-- [ ] **From the messages' rows made to the poll's four parts takes under 0.2 s,** on a copy of the shared store as it is then: the maps made, every message file looked up, what's new, what's owed, what's come of what was sent. **Tried by cl-albo1** on 4,856 messages at a load of about 110, by medians of three: 7.6 s as it is and 0.07 s with the maps, the same answers. Making the rows, about 0.2 s of its own, isn't in it, as this doesn't change that.
+- [x] **Everything made of messages is what it was,** word for word: `poll`, `sliks` and each of its reads, `inbox --unread`, `view clankers`, the pages.
+      _Shown by:_ both dalbos on copies of the shared store, 5,265 messages, printed the same bytes for each; and every message's page, inbox and index made of its rows is equal.
+- [x] **Twice the messages is twice the work, and not four times:** each list is gone through a set number of times for each agent asked about, however many messages there are.
+      _Shown by:_ `lookups.test.ts`, "goes through each list as often for a thousand messages as for ten".
+- [x] **From the messages' rows made to the poll's four parts takes under 0.2 s,** on a copy of the shared store as it is then: the maps made, every message file looked up, what's new, what's owed, what's come of what was sent. **Tried by cl-albo1** on 4,856 messages at a load of about 110, by medians of three: 7.6 s as it is and 0.07 s with the maps, the same answers. Making the rows, about 0.2 s of its own, isn't in it, as this doesn't change that.
+      _Shown by:_ 0.028 s, the median of ten, where it was 2.2 s, the median of three, on that copy at a load of 27.
 
 ## Design and contracts
 
@@ -84,10 +87,27 @@ devalbo's idea is that a slice's messages are set aside once it lands and nothin
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit     | Verified by                          | Came back                                                                                                                                                                                                                                                                                                                   |
+| ---- | ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, 2 | `95cbb2b9` | cl-vk7, `pnpm check`                 | passed, 2026-12-28 03:20 to 03:36 UTC: dalbo's 847 scenarios, and every other suite. `main` at `45c323c3` in it                                                                                                                                                                                                             |
+| 1, 2 | `95cbb2b9` | cl-vk7, on copies of the store       | `poll --check` for all five clankers, `sliks`, `sliks receipts` and `sliks owed` for each, `sliks rx`, `inbox --unread`, `view clankers`, `status`: the same bytes and exits before and after                                                                                                                               |
+| 1, 2 | `95cbb2b9` | cl-vk7, faults planted one at a time | 12 of 12 caught by the unit tests of the messages and pages, 395, which pass with none planted: the last kept where the first was meant, of an id, a number and a seen mark; a relation by each wrong end; another agent's seen mark, label and last seen; the order; a list and a page made each time; a row's id not read |
+
+**The times,** on that copy, the two taking turns, ten of each, at a load of 29 to 50:
+
+|                                      | Before, `45c323c3` | After, `95cbb2b9` |
+| ------------------------------------ | ------------------ | ----------------- |
+| `poll --check`, whole                | 2.97 s             | 1.21 s            |
+| From the rows to the messages' parts | 2.2 s              | 0.028 s           |
 
 ## What went differently from the plan, and why
+
+- **The copy has SQLite and the JSON store, and not Evolu's,** which is 276 MB and has its secrets in it. So the whole poll's times leave out reading Evolu, and a real poll takes longer than both. This changes nothing in how a store is read.
+- **The old way isn't kept in the tests.** The two were compared by a script outside the repo, over rows made at random, 300 times and 70,170 answers, and then the real ones, and the tests hold what it found worth holding: which of two is had, the order, and each end of a relation.
+- **`boxFilesRefusal` takes the part that numbers messages, `numbered`,** and not the rows' own map: it's given a list of messages, by a send too, and goes through it once.
+- **The time from the rows is of the messages' parts,** what's new, owed and come of what was sent, and the box files looked up. The fourth part, a slice's changes, asks nothing of a message.
+- **`pages/sliks.ts` was a listed file with plain types,** and so was `templates/sliks.ts`: both are at none, and their rows are gone. What they needed is in `templates/slikShapes.ts`.
+- **Reads that leave a mark were run on a fresh copy each.** Run one after the other on one copy, `sliks receipts` and `sliks rx` differ, since the first has looked by then.
 
 ## Closeout
 
@@ -100,4 +120,5 @@ devalbo's idea is that a slice's messages are set aside once it lands and nothin
 - **2026-12-27 (UTC):** found by cl-ops1, asked for by devalbo, drafted.
 - **2026-12-27 (UTC):** added to dalbo, `K7MImq7M`; sent to cl-rp1, cl-rv1 and cl-ops1 to be read.
 - **2026-12-27 (UTC), the second version:** both readers' finds, and the time tried and not hoped for.
-- **Next:** cl-rp1's and cl-rv1's yes; devalbo's approval; started after slice-033c lands.
+- **2026-12-28 (UTC):** built by cl-vk7, `main` merged in three times, checked and compared on a copy of the store.
+- **Next:** cl-rv1's review; then one candidate with slice-055h.
