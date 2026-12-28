@@ -61,6 +61,7 @@ describe("a task's inputs", () => {
       "integration",
       "integration",
       "integration",
+      "integration",
       "lint",
       "property",
       "scenarios",
