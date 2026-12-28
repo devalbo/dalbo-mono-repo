@@ -156,7 +156,8 @@ wanted next is in [the backlog](docs/requirements.md).
   to prevent it"). **`naked-types` holds it** (slice-038b): a `string` or `number` written as a type fails, but in the files
   `naked-types.approved.json` lists, whose counts only go down; it's devalbo's to approve, and a row never goes up without
   their word. **A listed file you edit at all comes down to none in that change, and its row comes off** (devalbo, 2026-12-24: "if a file with a
-  plain string or number in it is edited at all, it has to go down to zero naked types"), one that's moved too. No check holds that: you do it, and reviews
+  plain string or number in it is edited at all, it has to go down to zero naked types"), one that's moved too, **but where only its import lines change, or only
+  `pnpm codemod` changed it, in a commit of its own, no count rising** (devalbo, 2026-12-28: "yes"). No check holds that: you do it, and reviews
   call it, the reconciler above all (devalbo: "let's not enforce that rule other than clankers "doing the right thing" about how to
   handle those files, and calling it on reviews", then "the reconciler should really watch for it").
 - **A package's code smells only go down** (slice-023a; devalbo, 2026-12-22, of what it asks day to day: "Yes, as in bfg (Recommended)"):
