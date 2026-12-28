@@ -12,38 +12,56 @@ const LOCKED = new StoreLocked(FOLDER, TEN_SECONDS.ms(), "sqlite");
 const SAID =
   "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/a for more than 10 s\n  run this again once it's done";
 
+/** Where a command can meet a store it can't have. */
+type Met = "look" | "open";
+const MET: readonly Met[] = ["look", "open"];
+
 /** A workspace whose stores throw `error` as `at` says: the look, or the open. */
-const throwing = (at: "look" | "open", error: Error) => {
+const throwing = (at: Met, error: Error) => {
   const fake = workspace();
   const facts = { ...fake.ctx.facts, [at]: () => Promise.reject(error) };
   return { ...fake, ctx: { ...fake.ctx, facts } };
 };
 
 describe("a lock held past its wait", () => {
-  it.each(["look", "open"] as const)("at the %s, is refused, exit 2, no stack", async (at) => {
+  it.each(MET)("at the %s, is refused, exit 2, no stack", async (at) => {
+    // Act
     const ran = await cli(throwing(at, LOCKED), "slices");
+
+    // Assert
     expect([ran.code, ran.printed.join("\n")]).toEqual([2, SAID]);
   });
 
   it("is refused with no author too, whose run keeps no row", async () => {
+    // Arrange
     const fake = throwing("look", LOCKED);
     const env = { ...fake.ctx.env, author: null };
+
+    // Act
     const ran = await cli({ ...fake, ctx: { ...fake.ctx, env } }, "init", "--store", "sqlite");
+
+    // Assert
     expect(ran.code).toBe(2);
   });
 
   it("keeps the run's row pending, refused, with its code (C6)", async () => {
+    // Arrange
     const fake = throwing("open", LOCKED);
+
+    // Act
     await cli(fake, "slice", "add", "--name", "one");
-    const kept = [...fake.files].flatMap(([path, text]) =>
-      path.includes("/pending/") ? [text] : [],
+
+    // Assert
+    const kept = [...fake.files].filter(([path]) => path.includes("/pending/"));
+    expect(kept.map(([, text]) => text).join("")).toMatch(
+      /"commandOutcome":"refused".*"refusalCode":"STORE_LOCKED"/u,
     );
-    expect(kept.join("")).toMatch(/"commandOutcome":"refused".*"refusalCode":"STORE_LOCKED"/u);
   });
 });
 
 describe("a lock held past its wait, met once the store is open", () => {
   it("at a write, is that refusal, never STORE_WRITE_FAILED", async () => {
+    // Arrange
     const fake = workspace();
     const facts: typeof fake.ctx.facts = {
       ...fake.ctx.facts,
@@ -52,6 +70,8 @@ describe("a lock held past its wait, met once the store is open", () => {
         write: () => Promise.reject(LOCKED),
       }),
     };
+
+    // Act
     const ran = await cli(
       { ...fake, ctx: { ...fake.ctx, facts } },
       "slice",
@@ -59,13 +79,18 @@ describe("a lock held past its wait, met once the store is open", () => {
       "--name",
       "one",
     );
+
+    // Assert
     expect([ran.code, ran.printed.join("\n")]).toEqual([2, SAID]);
   });
 });
 
 describe("how a throw is said", () => {
   it("says a wait under a second in ms, and passes on what's no lock", async () => {
+    // Arrange
     const short = new StoreLocked(FOLDER, waitOf(40).ms(), "folder");
+
+    // Act, Assert
     expect((await cli(throwing("look", short), "slices")).printed.join("\n")).toContain(
       "for more than 0.04 s",
     );
@@ -76,8 +101,11 @@ describe("how a throw is said", () => {
 describe("a SQLite file that can't be written (slice-031a, item 54)", () => {
   const FILE = unwritablePathSchema.parse("/stores/a/dalbo-db.sqlite");
 
-  it.each(["look", "open"] as const)("at the %s, is refused, exit 2, no stack", async (at) => {
+  it.each(MET)("at the %s, is refused, exit 2, no stack", async (at) => {
+    // Act
     const ran = await cli(throwing(at, new StoreUnwritable(FILE)), "slices");
+
+    // Assert
     expect([ran.code, ran.printed.join("\n")]).toEqual([
       2,
       "dalbo: STORE_WRITE_FAILED: /stores/a/dalbo-db.sqlite can't be written, and SQLite needs to write there, even to read the store\n  make it writable, then run this again",

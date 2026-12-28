@@ -9,7 +9,7 @@ import {
 } from "../../../src/commits/checkpoint.contract.ts";
 
 /** slice-033b's contract's words: each read into data, and said again the same. */
-const said = <Data>(one: Said<Data>, words: Parameters<Said<Data>["read"]>[0]) => ({
+const said = <Data>(one: Said<Data>, words: Parameters<typeof one.read>[0]) => ({
   words,
   again: () => one.say(one.read(words)),
 });
@@ -45,27 +45,34 @@ const SAID = [
 
 describe("slice-033b's words", () => {
   it.each(SAID)("$words", ({ words, again }) => {
+    // Act, Assert
     expect(again()).toBe(words);
   });
 
   it.each(SAID)("$words: taken by one step at most", ({ words }) => {
+    // Act
     const takes = Object.values(CHECKPOINT_SENTENCES).filter(({ pattern }) => pattern.test(words));
+
+    // Assert
     expect(takes.length).toBeLessThanOrEqual(1);
   });
 });
 
 describe("a checkpoint's path", () => {
   it.each(["docs/a.md", "a file.md", ":(top)x", "*", ".gitignore"])("%s: as it is", (path) => {
+    // Act, Assert
     expect(checkpointPathSchema.parse(path)).toBe(path);
   });
 
   it("a folder's last / dropped", () => {
+    // Act, Assert
     expect(checkpointPathSchema.parse("docs/")).toBe("docs");
   });
 
   it.each(["", ".", "/", "/a", "./a", "a//b", "a/../b", "a/.", ".git/index", "a\nb", "a\0b"])(
     "%j: refused",
     (path) => {
+      // Act, Assert
       expect(checkpointPathSchema.safeParse(path).success).toBe(false);
     },
   );
@@ -73,6 +80,7 @@ describe("a checkpoint's path", () => {
 
 describe("a checkpoint's subject", () => {
   it.each(["", "  ", "a\nb", "a\rb", "a\u2028b", "a\u2029b"])("%j: refused", (subject) => {
+    // Act, Assert
     expect(checkpointSubjectSchema.safeParse(subject).success).toBe(false);
   });
 });
