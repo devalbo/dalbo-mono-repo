@@ -28,6 +28,15 @@ const DEAD_CODE = filePathSchema.parse(join(REPO, "packages/vitest-preset/bin/de
 
 const packageSchema = z.object({ version: defaultBranded("InstalledKnip", z.string()).schema() });
 
+/** A file with one of each kind of name. */
+const WORDS = `export const used = () => 1;
+export const onlyTested = () => 2;
+export const unused = () => 3;
+export type Unused = "unused";
+export const inItsOwnFile = () => 4;
+inItsOwnFile();
+`;
+
 /** Each file's text, by its path. */
 type FilesMade = Readonly<
   Record<z.input<typeof filePathSchema>, Parameters<typeof writeFileSync>[1]>
@@ -40,20 +49,25 @@ const FILES: FilesMade = {
   "packages/one/src/index.ts": `export { passedOn } from "./passed.ts";\n`,
   "packages/one/src/passed.ts": "export const passedOn = 1;\n",
   "packages/one/bin/run.ts": `import { used } from "../src/words.ts";\nimport "not-listed";\nused();\n`,
-  "packages/one/src/words.ts": `export const used = () => 1;
-export const onlyTested = () => 2;
-export const unused = () => 3;
-export type Unused = "unused";
-export const inItsOwnFile = () => 4;
-inItsOwnFile();
-`,
+  "packages/one/src/words.ts": WORDS,
   "packages/one/src/alone.ts": "export const alone = 1;\n",
   "packages/one/tests/unit/words.test.ts": `import { onlyTested } from "../../src/words.ts";\nonlyTested();\n`,
 };
 
-const made = () => {
+/** A plugin of the lint's own, which nothing imports, and what it alone uses (slice-023c1). */
+const LINTS: FilesMade = {
+  ...FILES,
+  "package.json": `{ "name": "small", "private": true, "type": "module", "devDependencies": { "oxlint": "1.0.0" } }`,
+  "packages/one/src/plugin.ts": `import { forTheLint } from "./words.ts";\nexport default { rules: forTheLint() };\n`,
+  "packages/one/src/words.ts": `${WORDS}export const forTheLint = () => ({});\n`,
+};
+const OXLINT_CONFIG: FilesMade = {
+  "oxlint.config.ts": `export default { jsPlugins: ["./packages/one/src/plugin.ts"] };\n`,
+};
+
+const made = (files: FilesMade) => {
   const root = filePathSchema.parse(realpathSync(tempFolder("dalbo-dead-code-")));
-  for (const [path, text] of Object.entries(FILES)) {
+  for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
   }
@@ -67,7 +81,7 @@ describe("pnpm dead-code", () => {
   // `inItsOwnFile` isn't there: it's in use, and only needn't be exported.
   it("finds one of each, and says which only a test uses", async () => {
     // Act
-    const { code, stdout, stderr } = await deadCode(made());
+    const { code, stdout, stderr } = await deadCode(made(FILES));
 
     // Assert
     expect(stderr).toBe("");
@@ -98,7 +112,7 @@ describe("pnpm dead-code", () => {
 
   it("exits 2, and prints nothing to keep, where knip can't run", async () => {
     // Arrange
-    const root = made();
+    const root = made(FILES);
     writeFileSync(join(root, "knip.jsonc"), "{ not settings");
 
     // Act
@@ -108,5 +122,22 @@ describe("pnpm dead-code", () => {
     expect(code).toBe(2);
     expect(stdout).toBe("");
     expect(stderr).toContain("dead-code: knip couldn't run, or be read");
+  });
+});
+
+describe("what only the lint uses", () => {
+  it("isn't found, and is once no config names the plugin that uses it", async () => {
+    // Arrange
+    const named = made({ ...LINTS, ...OXLINT_CONFIG });
+    const nowhere = made(LINTS);
+
+    // Act
+    const { stdout: inUse } = await deadCode(named);
+    const { stdout: unused } = await deadCode(nowhere);
+
+    // Assert
+    expect(inUse).toContain("onlyTested");
+    expect(inUse).not.toContain("forTheLint");
+    expect(unused).toContain("forTheLint");
   });
 });

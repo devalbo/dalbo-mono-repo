@@ -1,3 +1,5 @@
+import { SLOWER, USUAL } from "./longest.ts";
+
 /**
  * The views over the messages (slice-012e, Designs 1 and 3): data the catalog's schema checks at
  * load, each from the guide's entry (Design 7, the catalog first).
@@ -18,6 +20,7 @@ export const VIEW_COMMANDS = [
     ],
     refuses: ["BOX_NOT_IMPORTED"],
     reads: ["the repo's stores"],
+    longest: USUAL,
     concept: "Fact, and document",
     contract: "inbox.feature",
   },
@@ -36,6 +39,7 @@ export const VIEW_COMMANDS = [
     ],
     refuses: ["BOX_NOT_IMPORTED"],
     reads: ["the repo's stores"],
+    longest: USUAL,
     concept: "Fact, and document",
     contract: "status.feature",
   },
@@ -48,6 +52,7 @@ export const VIEW_COMMANDS = [
       { option: "author", needed: false },
       { option: "relay", needed: false },
     ],
+    longest: USUAL,
     concept: "View",
     contract: "view.feature",
   },
@@ -86,6 +91,7 @@ export const VIEW_COMMANDS = [
     ],
     refuses: ["NOT_BUILT"],
     reads: ["the repo's stores"],
+    longest: USUAL,
     concept: "View",
     contract: "view.feature",
   },
@@ -116,6 +122,7 @@ export const VIEW_COMMANDS = [
     ],
     refuses: ["SLICE_NOT_FOUND"],
     reads: ["the repo's stores", "git: main, each branch's head, and how they'd merge"],
+    longest: USUAL,
     concept: "View",
     contract: "view-conflicts.feature",
   },
@@ -146,6 +153,7 @@ export const VIEW_COMMANDS = [
     ],
     refuses: ["ASK_NOT_FOUND", "JSON_STORE_REQUIRED"],
     reads: ["the asks' files, under the JSON store's root"],
+    longest: USUAL,
     concept: "View",
     contract: "view-questions.feature",
   },
@@ -165,6 +173,7 @@ export const VIEW_COMMANDS = [
     ],
     refuses: ["BOX_NOT_IMPORTED"],
     reads: ["the repo's stores", "the runs not in them yet"],
+    longest: SLOWER,
     concept: "View",
     contract: "view-clankers.feature",
   },

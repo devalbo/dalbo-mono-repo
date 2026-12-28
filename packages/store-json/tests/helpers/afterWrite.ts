@@ -11,13 +11,13 @@ import { MADE_UP, madeUp } from "#tests/helpers/madeUp.ts";
 
 /** What a write leaves to be put on pages, and what's there after it (slice-033c, Design 13a). */
 
-export const AUTHOR = agentSchema.parse("cl-vk7");
-export const ONE = sliceAddedFact();
-export const TWO = sliceAddedFact({ sliceId: "slice-002" });
+const AUTHOR = agentSchema.parse("cl-vk7");
+const ONE = sliceAddedFact();
+const TWO = sliceAddedFact({ sliceId: "slice-002" });
 const LEFT = `${JSON_ROOT}/store/pages-to-write/`;
 /** The name a write would give its own. */
-export const SOME_LEFT = jsonPathSchema.parse(`${LEFT}00000000-0000-4000-8000-000000000000.json`);
-export const at = (page: PagePath): JsonPath => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
+const SOME_LEFT = jsonPathSchema.parse(`${LEFT}00000000-0000-4000-8000-000000000000.json`);
+const at = (page: PagePath): JsonPath => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
 
 /** What of a storage these look at. */
 interface Files {
@@ -28,27 +28,27 @@ interface Spoken {
 }
 type Opening = Readonly<Pick<JsonStorage, "open">>;
 
-export const leftIn = ({ files }: Files): readonly JsonPath[] =>
+const leftIn = ({ files }: Files): readonly JsonPath[] =>
   [...files.keys()].filter((path) => path.startsWith(LEFT));
 /** What's been said, as it's printed. */
-export const plain = ({ said }: Spoken): readonly ReturnType<typeof formatMessage>[] =>
+const plain = ({ said }: Spoken): readonly ReturnType<typeof formatMessage>[] =>
   said.map((words: Message) => formatMessage(words, { quotes: false }));
 
 /** Every page there that isn't as the rows there are now make it. */
-export const pagesNotRight = async (storage: Opening): Promise<readonly PageOf[]> => {
+const pagesNotRight = async (storage: Opening): Promise<readonly PageOf[]> => {
   const store = await storage.open(AUTHOR);
   const { pages } = await store.everyPage(true);
   return pages.filter(({ found }) => found !== "current");
 };
 
 const holdersSchema = counted("dalbos that have a lock", z.int().nonnegative());
-export type Holders = Inferred<typeof holdersSchema>;
+type Holders = Inferred<typeof holdersSchema>;
 /** A storage that keeps each making of its pages, by who had the store's lock and the pages' as they were made. */
 interface Counting {
   readonly storage: JsonStorage;
   readonly made: readonly (readonly Holders[])[];
 }
-export const counting = (): Counting => {
+const counting = (): Counting => {
   const made: (readonly Holders[])[] = [];
   const storage: JsonStorage = jsonStorageOf({
     ...madeUp(),
@@ -62,3 +62,5 @@ export const counting = (): Counting => {
   });
   return { storage, made };
 };
+
+export { AUTHOR, ONE, TWO, SOME_LEFT, at, leftIn, plain, pagesNotRight, type Holders, counting };

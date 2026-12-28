@@ -1,3 +1,5 @@
+import { SLOWER, USUAL } from "./longest.ts";
+
 /** The slice commands, built (slice-016a, R12): data the catalog's schema checks at load. */
 export const SLICE_COMMANDS = [
   {
@@ -40,6 +42,7 @@ export const SLICE_COMMANDS = [
       },
     ],
     writes: ["the repo's stores"],
+    longest: USUAL,
     concept: "Slice",
     contract: "slice-add.feature",
   },
@@ -86,6 +89,7 @@ export const SLICE_COMMANDS = [
       },
     ],
     writes: ["the repo's stores"],
+    longest: USUAL,
     concept: "Slice",
     contract: "slice-assign.feature",
   },
@@ -128,6 +132,7 @@ export const SLICE_COMMANDS = [
       },
     ],
     writes: ["the repo's stores"],
+    longest: USUAL,
     concept: "Slice",
     contract: "slice-set.feature",
   },
@@ -180,6 +185,7 @@ export const SLICE_COMMANDS = [
       },
     ],
     writes: ["the repo's stores", "with --in: a folder, a branch and its first commit"],
+    longest: SLOWER,
     concept: "Slice",
     contract: "slice-start.feature",
   },
@@ -229,6 +235,7 @@ export const SLICE_COMMANDS = [
     ],
     refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID", "AGENT_NOT_YOU"],
     reads: ["the repo's stores"],
+    longest: USUAL,
     concept: "Slice",
     contract: "slices.feature",
   },

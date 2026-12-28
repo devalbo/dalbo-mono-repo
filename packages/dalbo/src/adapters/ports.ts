@@ -29,8 +29,10 @@ import type { Message, MessageFormatOptions } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
+import type { ContextTrouble } from "#src/recording/trouble/watch/troublePorts.ts";
 import type { DoSteps, GivenVariables, StepsDone } from "#src/adapters/git/startSteps.contract.ts";
 import type { StartLooks } from "#src/adapters/git/startLooks.contract.ts";
+import type { BranchesAt } from "#src/facts/landing/landing.contract.ts";
 import type { AddedFile, BranchStart, SliceStartAsked } from "#src/adapters/git/slicePorts.ts";
 
 /**
@@ -74,6 +76,8 @@ export interface Processes {
     input?: ToolInput | null,
     given?: GivenVariables,
   ) => Promise<ProcessOutput>;
+  /** `run`, of words somebody typed, by `dalbo cmd`: timed by the program's name alone, since its next word is theirs (slice-033d, Design 4). Left out where nothing's timed. */
+  readonly runAsTyped?: Processes["run"];
   /** This run's own process (slice-012b, Design 6: a drain's file is named for it). */
   readonly pid: Pid;
   /** Whether a process is still running: a drain whose run is gone is taken in by the next. */
@@ -132,6 +136,8 @@ export interface Code {
     doSteps?: DoSteps,
   ) => Promise<StepsDone>;
   readonly startLooks: StartLooks;
+  /** What each started slice's branch has, and where that is (slice-059). */
+  readonly branchesAt: BranchesAt;
   /** Whether the working tree has changes not committed. */
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
   /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */
@@ -152,7 +158,7 @@ export interface CommittedFile {
   readonly text: FileText;
 }
 
-export type { EvoluChoice, Facts, JsonChoice, StoreChoice } from "./folderPorts.ts";
+export type { Facts, JsonChoice } from "./folderPorts.ts";
 
 export interface Environment {
   readonly home: FilePath;
@@ -234,7 +240,7 @@ export interface Ask {
 }
 
 export interface Context
-  extends ContextLockTimes, ContextAsCommand, ContextCheckpoints, ContextMerges {
+  extends ContextLockTimes, ContextAsCommand, ContextCheckpoints, ContextMerges, ContextTrouble {
   readonly processes: Processes;
   readonly files: Files;
   /** Where the code is kept: git, through its adapter. */

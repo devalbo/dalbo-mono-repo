@@ -14,6 +14,7 @@ import {
   NEVER,
   type StoreFolder,
   storeFolderSchema,
+  type WaitSeen,
 } from "dalbo-facts";
 import type { HoldingSqliteTimed, OpenedSqlite } from "./given.ts";
 import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
@@ -100,12 +101,19 @@ export const openedLock = (file: LockFile): SqliteConnection =>
 /** The store's folder, which SQLite's file is in. */
 export const folderOf = (file: SqliteFile): StoreFolder => storeFolderSchema.parse(dirname(file));
 
+/** A wait for SQLite's lock by one that couldn't look who had it. */
+export const unseenWait = (waitedMs: DurationMs): WaitSeen => ({
+  lock: "sqlite",
+  waitedMs,
+  seen: [],
+});
+
 /** SQLite's lock on `file` not had in `waitMs`, as dalbo says it, by one that couldn't look who had it (`namedOnce`). */
 export const sqliteLocked = (
   file: SqliteFile,
   waitMs: LockWaitMs,
   waitedMs: DurationMs,
-): StoreLocked => new StoreLocked(folderOf(file), waitMs, { lock: "sqlite", waitedMs, seen: [] });
+): StoreLocked => new StoreLocked(folderOf(file), waitMs, unseenWait(waitedMs));
 
 /**
  * `run`, SQLite's busy thrown as `StoreLocked`: round whatever can wait for another's lock. A `run`
@@ -125,7 +133,7 @@ export const lockedWhenBusy = <R>(
   } catch (thrown) {
     if (!isBusy(thrown)) throw sqliteReason(thrown);
     const waitedMs = msSince(clock, from);
-    times.waited("sqlite", waitedMs);
+    times.waited(unseenWait(waitedMs));
     times.refused("sqlite");
     throw sqliteLocked(file, waitMs, waitedMs);
   }
@@ -146,7 +154,7 @@ export const writeLocked = (
   lockedWhenBusy(file, waitMs, timing, () => {
     take();
   });
-  times.waited("sqlite", msSince(clock, from));
+  times.waited(unseenWait(msSince(clock, from)));
   const had = clock.now();
   return () => {
     times.held("sqlite", msSince(clock, had));

@@ -11,9 +11,22 @@ const folder = storeFolderSchema.parse("/stores/a");
 /** The body that only says it ran, holding `hold`'s folder. */
 const ran = (hold: LockHold) => Promise.resolve(`ran under ${hold.folder}`);
 
+/** A clock whose third sleep lets the holder go: `release`, or nothing where it was never had. */
+const lettingGo = (
+  release: Awaited<ReturnType<ReturnType<typeof memoryLock>["port"]["tryTake"]>>,
+) => {
+  const clock = steppedClock(0, () => {
+    if (clock.slept.length === 3) void release?.();
+  });
+  return clock;
+};
+
 describe("holdLock, held and let go (chosen 2)", () => {
   it("runs its body given the hold, gives what it gave, and lets go", async () => {
+    // Arrange
     const lock = memoryLock();
+
+    // Act, Assert
     expect(await holdLock(lock.port, timedBy(steppedClock()), folder, ran, TEN_SECONDS)).toBe(
       "ran under /stores/a",
     );
@@ -21,7 +34,10 @@ describe("holdLock, held and let go (chosen 2)", () => {
   });
 
   it("lets go when its body fails, and says the failure", async () => {
+    // Arrange
     const lock = memoryLock();
+
+    // Act
     const failing = holdLock(
       lock.port,
       timedBy(steppedClock()),
@@ -29,12 +45,17 @@ describe("holdLock, held and let go (chosen 2)", () => {
       () => Promise.reject(new Error("refused")),
       TEN_SECONDS,
     );
+
+    // Assert
     await expect(failing).rejects.toThrow("refused");
     expect(lock.held.size).toBe(0);
   });
 
   it("holds the lock while its body runs", async () => {
+    // Arrange
     const lock = memoryLock();
+
+    // Act
     const seen = await holdLock(
       lock.port,
       timedBy(steppedClock()),
@@ -42,17 +63,26 @@ describe("holdLock, held and let go (chosen 2)", () => {
       () => Promise.resolve([...lock.held]),
       TEN_SECONDS,
     );
+
+    // Assert
     expect(seen).toEqual([folder]);
   });
 });
 
 describe("holdLock, waiting by the clock (Design 11)", () => {
   it("is refused STORE_LOCKED once the wait is out, trying every 20 ms", async () => {
+    // Arrange
     const lock = memoryLock();
     const clock = steppedClock(1000);
     await lock.port.tryTake(folder);
+
+    // Act
     const refused = holdLock(lock.port, timedBy(clock), folder, ran, waitOf(100));
+
+    // Assert
     await expect(refused).rejects.toThrow(lockedBySomebody(folder, waitOf(100).ms(), "folder"));
+
+    // Act, Assert
     await expect(holdLock(lock.port, timedBy(clock), folder, ran, waitOf(100))).rejects.toThrow(
       "another dalbo holds /stores/a/dalbo-store.lock, still after 100 ms",
     );
@@ -61,20 +91,26 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
   });
 
   it("is had once its holder lets go during the wait", async () => {
+    // Arrange
     const lock = memoryLock();
     const release = await lock.port.tryTake(folder);
-    const clock = steppedClock(0, () => {
-      if (clock.slept.length === 3) void release?.();
-    });
+    const clock = lettingGo(release);
+
+    // Act, Assert
     expect(await holdLock(lock.port, timedBy(clock), folder, ran, waitOf(1000))).toBe(
       "ran under /stores/a",
     );
     expect(clock.slept).toEqual([20, 20, 20]);
   });
+});
 
+describe("holdLock, waiting under its own hold (Design 11)", () => {
   it("waits, under its own hold, as any other take does: never had by counting", async () => {
+    // Arrange
     const lock = memoryLock();
     const clock = steppedClock();
+
+    // Act
     const nested = holdLock(
       lock.port,
       timedBy(clock),
@@ -82,6 +118,8 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
       () => holdLock(lock.port, timedBy(clock), folder, ran, waitOf(40)),
       TEN_SECONDS,
     );
+
+    // Assert
     await expect(nested).rejects.toThrow(StoreLocked);
     expect(lock.held.size).toBe(0);
   });
@@ -89,12 +127,13 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
 
 describe("the folder's lock, told (slice-033a)", () => {
   it("its wait as it's had, and its hold once it's let go, however the body ends", async () => {
+    // Arrange
     const lock = memoryLock();
     const release = await lock.port.tryTake(folder);
-    const clock = steppedClock(0, () => {
-      if (clock.slept.length === 3) void release?.();
-    });
+    const clock = lettingGo(release);
     const { timing, told } = toldBy(clock);
+
+    // Act
     const failing = holdLock(
       lock.port,
       timing,
@@ -105,6 +144,8 @@ describe("the folder's lock, told (slice-033a)", () => {
       },
       waitOf(1000),
     );
+
+    // Assert
     await expect(failing).rejects.toThrow("refused");
     expect(told).toEqual([
       { what: "waited", lock: "folder", ms: 60 },
@@ -113,9 +154,12 @@ describe("the folder's lock, told (slice-033a)", () => {
   });
 
   it("its wait, then the refusal, and no hold", async () => {
+    // Arrange
     const lock = memoryLock();
     await lock.port.tryTake(folder);
     const { timing, told } = toldBy(steppedClock());
+
+    // Act, Assert
     await expect(holdLock(lock.port, timing, folder, ran, waitOf(40))).rejects.toThrow(StoreLocked);
     expect(told).toEqual([
       { what: "waited", lock: "folder", ms: 40 },
@@ -126,12 +170,13 @@ describe("the folder's lock, told (slice-033a)", () => {
 
 describe("a hold, made by holdLock alone (chosen 2)", () => {
   it("can't be made of a folder by hand", () => {
+    // Assert
     expectTypeOf<{ readonly folder: typeof folder }>().not.toExtend<LockHold>();
   });
 });
 
 /** A store's locking over a lock whose takes are counted, opened under `held`. */
-const over = (held: LockHold | null = null) => {
+const over = (held: LockHold | null) => {
   const lock = memoryLock();
   const timing = timedBy(steppedClock());
   return { lock, ...lockedOver({ folder, held, lock: lock.port, timing, lockWait: waitOf(0) }) };
@@ -139,24 +184,45 @@ const over = (held: LockHold | null = null) => {
 
 describe("a store that takes its folder's lock itself (slice-033)", () => {
   it("takes the lock for each write, and once for all those in its exclusive", async () => {
-    const { lock, locking, exclusive } = over();
+    // Arrange
+    const { lock, locking, exclusive } = over(null);
+
+    // Act, Assert
     expect(await locking(ran)).toBe("ran under /stores/a");
+
+    // Act
     await locking(ran);
+
+    // Assert
     expect(lock.tries()).toBe(2);
+
+    // Act, Assert
     expect(await exclusive(() => locking(ran))).toBe("ran under /stores/a");
     expect(lock.tries()).toBe(3);
   });
+});
 
+describe("a store that takes its folder's lock itself, after a failure or under a hold (slice-033)", () => {
   it("takes it again after an exclusive that failed", async () => {
-    const { lock, locking, exclusive } = over();
+    // Arrange
+    const { lock, locking, exclusive } = over(null);
+
+    // Act, Assert
     await expect(exclusive(() => Promise.reject(new Error("refused")))).rejects.toThrow("refused");
     expect(lock.held.size).toBe(0);
+
+    // Act
     await locking(ran);
+
+    // Assert
     expect(lock.tries()).toBe(2);
   });
 
   it("never takes it when opened under a hold", async () => {
+    // Arrange
     const given = memoryLock();
+
+    // Act
     const tries = await holdLock(
       given.port,
       timedBy(steppedClock()),
@@ -168,6 +234,8 @@ describe("a store that takes its folder's lock itself (slice-033)", () => {
       },
       TEN_SECONDS,
     );
+
+    // Assert
     expect(tries).toBe(0);
   });
 });

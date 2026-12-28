@@ -41,6 +41,7 @@ import {
   stillCurrentBy,
   StoreMovedOn,
 } from "#src/commands/store/judged.ts";
+import { toldOf } from "#src/recording/trouble/watch/faults.ts";
 import { parityRefusal } from "#src/commands/signed/storeRefusals.ts";
 
 /**
@@ -239,7 +240,8 @@ export const withOpened = async <S extends AsyncDisposable, T>(
     if (done?.success === false) return closedAfter(done, closesSaid(thrown));
     return refusedBy(thrown, (error) => {
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
-      if (error instanceof StoreParityError) return parityRefusal(error, writer);
+      if (error instanceof StoreParityError)
+        return toldOf(ctx, parityRefusal(error, writer), writer.me);
       if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
       return slowOrConfig(error);
     });

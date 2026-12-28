@@ -48,7 +48,7 @@ export const rowAtFaultSchema = z.strictObject({
 export type RowAtFault = Inferred<typeof rowAtFaultSchema>;
 
 /** A wait that's a trouble though the lock was had: half of what anyone waits. Many short holds are seen there and nowhere else. */
-export const LONG_WAIT_MS = 5_000;
+export const LONG_WAIT_MS = durationMsSchema.parse(5000);
 
 /** Why a report is made. A refusal that's the asker's to put right, as a wrong word, is none of these. */
 export const troubleSchema = z.discriminatedUnion("is", [
@@ -143,14 +143,23 @@ export const REPORTS_A_DAY = 200;
 /** With a test's store there's no report and no line, unless this gives every limit, in ms: tests hold stderr to be empty, and on a busy computer a right command goes over. */
 export const TEST_LIMIT_NAMED_BY = "TEST_DALBO_TROUBLE_MS";
 
+/**
+ * What came of keeping a report (cl-rv1/830, 834; cl-albo1, 2026-12-28): its file; or none, and which of the two it was, since the line says so:
+ * "not kept, 200 today already", or "not kept: " and why.
+ */
+export type Kept =
+  | { readonly is: "kept"; readonly file: FilePath }
+  | { readonly is: "day-full" }
+  | { readonly is: "not-written"; readonly why: Inferred<typeof shownWordsSchema> };
+
 /** What each report says on stderr, always begun `dalbo: trouble:`, once, whatever its troubles: what's wrong in a few words, and the file. What the command prints, and how it ends, are as they'd have been. */
-export type ReportLine = (report: Report, file: FilePath) => Inferred<typeof shownWordsSchema>;
-/** The timer's: how long till it's worth looking again, by what it's had of its own; null once it's past. */
+export type ReportLine = (report: Report, kept: Kept) => Inferred<typeof shownWordsSchema>;
+/** The timer's: how long till it's worth looking again, by what it's had of its own; null once it's past, and for a command with no longest time. */
 export type LooksAgainIn = (longest: Longest, ownSoFar: DurationMs) => DurationMs | null;
 
 /**
  * `dalbo usage --trouble`: one row a trouble and command, over the files since a time. No store is opened. `longestMs` is, for each report, the trouble's own `ms` where it has one; for `lock-refused`, that lock's longest `waitedMs`;
- * for any other, `tookMs`. **`worst` is the file it came from.** `heldMost` and `heldMostBy` are the clanker and the command seen holding in most of them, each by itself: who ran a lot, and what to make faster.
+ * for any other, `tookMs`. **`worst` is the file it came from.** `heldMost` and `heldMostBy` are the clanker and the command seen holding in most of them, each by itself: who ran a lot, and what to make faster; the first by name where two are level. The same trouble twice in one report is one, by its longest. The rows with the most reports come first, then the longest (cl-vk7/699).
  */
 export const troubleRowSchema = z.strictObject({
   trouble: shownWordsSchema,
@@ -170,3 +179,38 @@ export const troubleAddedUpSchema = z.strictObject({
 export type TroubleAddedUp = Inferred<typeof troubleAddedUpSchema>;
 /** Each file with its report, null where it couldn't be read. */
 export type AddedUp = (reports: ReadonlyMap<FilePath, Report | null>) => TroubleAddedUp;
+
+// ---- What each half of the build calls these by, by cl-rv1, 2026-12-28
+
+/** A moment by the command's own clock, which only goes forward: ms, and parts of one. */
+export const momentSchema = counted("a moment by a command's clock, in ms", z.number());
+export type Moment = Inferred<typeof momentSchema>;
+
+/** From one moment to another. */
+export interface Stretch {
+  readonly from: Moment;
+  readonly to: Moment;
+}
+
+/** A step, each time it was done: what it was, the step it was done in, and how much it went through. */
+export interface StepDone extends Stretch, Pick<Step, "step" | "inside" | "through"> {}
+
+/** A hold as it's timed: its lock, when it began for people and by the clock, and what was waited in it. */
+export interface HoldDone extends Stretch, Pick<Hold, "lock" | "since" | "waitedInsideMs"> {}
+
+/** A hold with its steps added up: `holdOf`. A step that began before it or ended after counts here only for its time in it, and in `steps` whole. */
+export type HoldOf = (hold: HoldDone, steps: readonly StepDone[]) => Hold;
+
+/**
+ * The reports in a folder, `trouble/`, on Node: `nodeReports`. **None of the three ever throws:** a report that can't be written changes nothing.
+ *
+ * - `keep` writes one, in a file of its own, then its `diskWriteMs` by a rename; takes away those over 14 days; and says what came of it.
+ * - `again` writes the same file over, whole, as the command its timer told of ends.
+ * - `all` is each file from a time on, by its name's, null for one that can't be read.
+ */
+export interface TroubleReports {
+  readonly keep: (report: Report) => Promise<Kept>;
+  readonly again: (file: FilePath, report: Report) => Promise<void>;
+  readonly all: (since: Report["at"] | null) => Promise<ReadonlyMap<FilePath, Report | null>>;
+}
+export type ReportsIn = (folder: FilePath) => TroubleReports;

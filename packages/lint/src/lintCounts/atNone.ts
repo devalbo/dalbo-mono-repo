@@ -10,7 +10,7 @@ export const AT_NONE = rulesNamed({
     no-extra-label no-implicit-coercion no-label-var no-labels no-multi-assign no-new-func no-return-assign
     no-script-url no-unreachable-loop no-useless-call object-shorthand operator-assignment prefer-arrow-callback
     prefer-const prefer-exponentiation-operator prefer-numeric-literals prefer-object-has-own
-    prefer-object-spread prefer-regex-literals prefer-rest-params prefer-spread yoda`,
+    prefer-object-spread prefer-regex-literals prefer-rest-params prefer-spread prefer-template yoda`,
   typescript: `
     ban-tslint-comment class-literal-property-style consistent-type-exports no-empty-interface
     no-inferrable-types no-unnecessary-qualifier parameter-properties prefer-find prefer-for-of

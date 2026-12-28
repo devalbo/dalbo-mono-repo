@@ -81,7 +81,8 @@ When(
           locks.push(read.longest);
           const pages = await pagesChecked(world, one);
           return {
-            ran: [...tried.ran, usage, ...pages],
+            // As each printed it, its timings too: only a try that failed prints them.
+            ran: [...ran, usage, ...pages],
             faults: [
               ...tried.faults,
               ...read.faults,

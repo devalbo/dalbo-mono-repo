@@ -5,7 +5,6 @@
 export { type AlarmClock, type Clock, realClock } from "./basics/clock.ts";
 export { type EnumLiteral } from "./basics/enumLiteral.ts";
 export {
-  type FolderLock,
   type HeldLock,
   heldLockSchema,
   type LockTimes,
@@ -156,15 +155,12 @@ export {
 } from "./sliceSchema.ts";
 export { CommitFailed } from "./stores/commitFailed.ts";
 export {
-  type HeldBy,
   type Holder,
   type HolderNaming,
   type HolderNotes,
   holderSchema,
   LOOKS_EVERY_MS,
   type NoteFound,
-  type SeenHolding,
-  seenHoldingSchema,
   type WaitSeen,
   waitSeenSchema,
 } from "#src/stores/holder.contract.ts";
@@ -208,11 +204,8 @@ export {
   type AddedSince,
   addedSinceIn,
   type AskedById,
-  broughtUp,
   type Look,
-  type LookedAt,
   type Readings,
-  READINGS_BEFORE_THE_LOCK,
   type ReadTogether,
   readTogetherOver,
   type RowsOf,
@@ -220,24 +213,17 @@ export {
   rowsReadBy,
   rowsReadFrom,
   type Since,
-  type WriteUnderWayEnds,
 } from "#src/stores/readings.ts";
 export {
   type Before,
-  type Decided,
-  type HasRead,
   type HoldAndWrite,
   marksOf,
-  type Reading,
   type ReadingBegins,
-  type ReadsOnly,
-  type ReadsThenWrites,
-  type ReadThenWrite,
   type ShortHolds,
   shortHoldsOver,
 } from "#src/stores/shortHolds.ts";
 export { heldBy } from "#src/stores/holding/heldBy.ts";
-export { namedOnce, noted, type Watching, watching } from "#src/stores/holding/watching.ts";
+export { namedOnce, noted, watching } from "#src/stores/holding/watching.ts";
 export { lockFileOf, notHad, StoreLocked } from "./stores/storeLocked.ts";
 export {
   type DatabaseStore,
@@ -260,5 +246,6 @@ export {
   type StoreWhere,
   storeWhereSchema,
 } from "./stores/storeWhere.ts";
+export { type RowAt, rowAt, RowRefusedError, rowRefusedIn } from "#src/basics/rowRefused.ts";
 export { StoreWriteError, whyOf } from "./stores/storeWriteError.ts";
 export { mostOf } from "#src/basics/textMost.ts";

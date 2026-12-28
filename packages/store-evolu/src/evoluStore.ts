@@ -26,8 +26,6 @@ import {
 } from "dalbo-facts";
 import { RelaySlow, type TimedWait, type Waited, waitFor } from "./waitFor.ts";
 
-export { type EvoluFolder, evoluFolderSchema } from "./node/files.ts";
-
 /** What an Evolu store is opened with: the fact schemas, and the tables made from them. */
 export interface EvoluSchema<S extends FactSchemas<S>> {
   readonly facts: S;

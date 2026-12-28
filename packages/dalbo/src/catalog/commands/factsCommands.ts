@@ -1,3 +1,5 @@
+import { USUAL, WHOLE_STORE } from "./longest.ts";
+
 /** The `facts` commands, and `init`, built (slice-016a, R12): data the catalog's schema checks at load. */
 export const FACTS_COMMANDS = [
   {
@@ -17,6 +19,7 @@ export const FACTS_COMMANDS = [
     ],
     reads: ["the repo's stores"],
     writes: ["the repo's stores"],
+    longest: WHOLE_STORE,
     concept: "Store",
     contract: "facts-copy.feature",
   },
@@ -41,6 +44,7 @@ export const FACTS_COMMANDS = [
     ],
     reads: ["the repo's stores"],
     writes: ["the repo's stores"],
+    longest: WHOLE_STORE,
     concept: "Store",
     contract: "facts-migrate.feature",
   },
@@ -70,6 +74,7 @@ export const FACTS_COMMANDS = [
       },
     ],
     reads: ["the repo's stores"],
+    longest: USUAL,
     concept: "Store",
     contract: "facts-export.feature",
   },
@@ -107,6 +112,7 @@ export const FACTS_COMMANDS = [
       },
     ],
     writes: ["the repo's stores"],
+    longest: WHOLE_STORE,
     concept: "Store",
     contract: "facts-import.feature",
   },
@@ -129,6 +135,7 @@ export const FACTS_COMMANDS = [
       },
     ],
     writes: ["the repo's stores"],
+    longest: USUAL,
     concept: "Store",
     contract: "init.feature",
   },

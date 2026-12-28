@@ -1,5 +1,5 @@
 import { familyBranded, freeText } from "dalbo-brands";
-import type { Branded } from "dalbo-brands";
+import type { Branded, FreeText } from "dalbo-brands";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 
@@ -17,10 +17,10 @@ type Answer = z.output<typeof answerSchema>;
 const BARE_YES: { readonly say: "yes" } = { say: "yes" };
 
 /** A brand's name that isn't one, given to the family maker. */
-const misnamed = (): unknown => familyBranded("answer", z.object({}));
+const misnamed = () => familyBranded("answer", z.object({}));
 
 /** Why `answer` was given: none for a yes. */
-const whyOf = (answer: Answer): string => (answer.say === "no" ? answer.why : "none");
+const whyOf = (answer: Answer): FreeText | "none" => (answer.say === "no" ? answer.why : "none");
 
 describe("a family's brand", () => {
   it("is on what each of its schemas parses, the value itself unchanged", () => {

@@ -25,6 +25,8 @@ const nothing = (): void => {
   // a note's only for whoever waits: with none, they're told that none was left
 };
 
+const removed = (note: FilePath): Promise<void> => rm(note, { force: true }).catch(nothing);
+
 /** What the note says; null for none there, and one that can't be read, half written say. */
 const readNote = async (note: FilePath): Promise<Holder | null> => {
   try {
@@ -49,16 +51,16 @@ export const nodeHolderNotes = ({ pid, running }: KnownProcesses): HolderNaming[
       return runs ? { beside: lock, holder } : null;
     };
     return {
-      had: async (lock, holder) => {
-        // the folder's, held round SQLite's, says it already
-        if (lock === "sqlite" && left.has(noteBeside(folder, "folder"))) return;
+      had: (lock, holder) => {
         const note = noteBeside(folder, lock);
+        // the folder's, held round SQLite's, says it already; and one there is a killed dalbo's, since this one has the lock (cl-rp1/779#4)
+        if (lock === "sqlite" && left.has(noteBeside(folder, "folder"))) return removed(note);
         left.add(note);
-        await writeFile(note, JSON.stringify(holder)).catch(nothing);
+        return writeFile(note, JSON.stringify(holder)).catch(nothing);
       },
       letGo: async (lock) => {
         const note = noteBeside(folder, lock);
-        if (left.delete(note)) await rm(note, { force: true }).catch(nothing);
+        if (left.delete(note)) await removed(note);
       },
       who: async (lock) => {
         const found = await there(lock);

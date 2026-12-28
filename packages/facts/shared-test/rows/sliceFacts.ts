@@ -1,6 +1,6 @@
 import { FACTS, type DalboFacts, type FactOf } from "../../src/schema.ts";
 import { repoIdSchema } from "../../src/stores/storeWhere.ts";
-import { type Commit, commitSchema } from "../../src/sliceSchema.ts";
+import { type Commit, commitSchema } from "#src/kinds/brands.ts";
 
 /**
  * The slice rows as the commands write them (slice-003a2a), each parsed, so every field is

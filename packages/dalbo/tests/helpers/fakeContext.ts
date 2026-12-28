@@ -1,3 +1,4 @@
+import type { StoreChoice } from "#src/adapters/folderPorts.ts";
 import type { z } from "zod";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
@@ -6,7 +7,6 @@ import {
   envValueSchema,
   type Say,
   type SliceStartAsked,
-  type StoreChoice,
 } from "#src/adapters/ports.ts";
 import type { Agent, DalboFacts, FactId, FactOf, FilePath } from "dalbo-facts";
 import type { StoreFolder, Written } from "dalbo-facts";

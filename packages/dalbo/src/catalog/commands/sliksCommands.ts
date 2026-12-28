@@ -1,3 +1,5 @@
+import { SLOWER, USUAL } from "./longest.ts";
+
 /**
  * The message commands (slice-012d; `sliks`' list, slice-012e), built a part at a time: data the catalog's schema checks at
  * load, each from the guide's entry (Design 11, the catalog first).
@@ -51,6 +53,7 @@ export const SLIKS_COMMANDS = [
     ],
     reads: ["the repo's stores", "the file given"],
     writes: ["the repo's stores", "the message's page"],
+    longest: USUAL,
     concept: "Fact, and document",
     contract: "sliks-tx.feature",
   },
@@ -87,6 +90,7 @@ export const SLIKS_COMMANDS = [
     ],
     reads: ["the repo's stores"],
     writes: ["the repo's stores"],
+    longest: USUAL,
     concept: "Fact, and document",
     contract: "sliks-rx.feature",
   },
@@ -122,6 +126,7 @@ export const SLIKS_COMMANDS = [
       "BOX_NOT_IMPORTED",
     ],
     reads: ["the repo's stores"],
+    longest: USUAL,
     concept: "Fact, and document",
     contract: "sliks-owed.feature",
   },
@@ -157,6 +162,7 @@ export const SLIKS_COMMANDS = [
       "BOX_NOT_IMPORTED",
     ],
     reads: ["the repo's stores"],
+    longest: SLOWER,
     concept: "Fact, and document",
     contract: "sliks-receipts.feature",
   },
@@ -195,6 +201,7 @@ export const SLIKS_COMMANDS = [
     ],
     reads: ["the repo's stores"],
     writes: ["the repo's stores"],
+    longest: SLOWER,
     concept: "Fact, and document",
     contract: "poll.feature",
   },
@@ -216,6 +223,7 @@ export const SLIKS_COMMANDS = [
     ],
     refuses: ["AGENT_REQUIRED", "BOX_NOT_IMPORTED"],
     reads: ["the repo's stores"],
+    longest: USUAL,
     concept: "Fact, and document",
     contract: "sliks.feature",
   },

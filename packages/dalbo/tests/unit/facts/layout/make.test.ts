@@ -22,7 +22,7 @@ import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
-import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
+import { StoreLocked } from "dalbo-facts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
