@@ -1,4 +1,11 @@
-import { storeFolderSchema } from "dalbo-facts";
+import {
+  lockWaitMsSchema,
+  namedOnce,
+  notHad,
+  realClock,
+  StoreLocked,
+  storeFolderSchema,
+} from "dalbo-facts";
 import { UNNAMED, waitUnseen } from "dalbo-facts/shared-test";
 import { shownWords } from "dalbo-brands";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -81,6 +88,27 @@ describe("the locks, as they're told (slice-033d)", () => {
 
     // Act, Assert
     expect(seen.holds().map(({ lock }) => lock)).toStrictEqual(["folder", "sqlite"]);
+  });
+});
+
+describe("a lock refused (slice-033d, cl-rp1/799#7)", () => {
+  it("is waited for no longer, though who had it is looked at after", async () => {
+    // Arrange
+    const { times, naming, trouble } = watched(REAL);
+    const refused = async () => {
+      await naming.notesIn(FOLDER).who("sqlite");
+      const wait = waitUnseen("sqlite", ms(1));
+      times.waited(wait);
+      times.refused("sqlite");
+      return notHad(FOLDER, lockWaitMsSchema.parse(1), wait);
+    };
+
+    // Act
+    const run = namedOnce({ clock: realClock, times, naming }, refused);
+
+    // Assert
+    await expect(run).rejects.toThrow(StoreLocked);
+    expect(trouble.trouble?.waitingFrom()).toBeNull();
   });
 });
 
