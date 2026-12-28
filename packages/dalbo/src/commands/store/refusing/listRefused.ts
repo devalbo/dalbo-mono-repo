@@ -4,8 +4,9 @@ import type { CommandResult } from "#src/commands/result.ts";
 import { storeIdSchema } from "#src/facts/layout/config.ts";
 import { versionFound } from "#src/facts/layout/version.ts";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { configIn, type JudgedWhere, refused } from "./judged.ts";
-import { closedAfter, notSetUp } from "./refusals.ts";
+import { configIn, type JudgedWhere } from "#src/commands/store/judged.ts";
+import { refused } from "./verdictRefused.ts";
+import { closedAfter, notSetUp } from "#src/commands/store/refusals.ts";
 
 /** A store refused by its own list, whichever step of a command met it (slice-062). */
 
@@ -25,7 +26,8 @@ export const listRefused = async <T>(
   } catch (error) {
     const own = bodyError(error);
     if (!(own instanceof StoreListDiffersError)) throw error;
-    const config = configIn(await ctx.facts.configOf(where.folder), where.folder, where.repo);
+    const read = await ctx.facts.configOf(where.folder);
+    const config = configIn(read, where.folder, where.repo);
     if (!config.success) return config;
     if (config.data === null) return notSetUp(["sqlite"], where);
     const version = versionFound(SQLITE_ID, own.differs);

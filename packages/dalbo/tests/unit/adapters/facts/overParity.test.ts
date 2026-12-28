@@ -52,9 +52,12 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
 });
 
 describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
-  it.each(PAIR)(
-    "opens %s and the JSON store, as the config names them, and no third",
-    async (beside) => {
+  it.each<readonly [Beside, readonly (Beside | typeof JSONL_FS)[]]>([
+    ["sqlite", ["sqlite", JSONL_FS]],
+    ["evolu", [JSONL_FS, "evolu"]],
+  ])(
+    "opens %s and the JSON store, as the config names them, SQLite first, and no third",
+    async (beside, inOrder) => {
       // Arrange
       const { ctx, opened } = fakeContext();
       const judged = judgedStoreOf(freshFolder(), { is: "current" }, pairOf(beside));
@@ -64,7 +67,7 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
       expect(await pair.write([sliceAddedFact()])).toMatchObject({ written: 1 });
 
       // Assert
-      expect(opened.map(({ choice }) => choice.kind)).toEqual([JSONL_FS, beside]);
+      expect(opened.map(({ choice }) => choice.kind)).toStrictEqual(inOrder);
     },
   );
 });

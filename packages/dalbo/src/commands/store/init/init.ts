@@ -22,7 +22,7 @@ import {
   succeeded,
 } from "#src/commands/result.ts";
 import { configIn } from "#src/commands/store/judged.ts";
-import { partwayIn } from "#src/commands/store/rebuildRefusals.ts";
+import { partwayIn } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { newestFirst, ofRepo } from "#src/commands/factRows.ts";
 import type { Signed } from "#src/commands/signing.ts";
@@ -121,7 +121,8 @@ const setUpUnderLock = async (
 ): Promise<CommandResult<InitDone>> => {
   const seen = await ctx.facts.look(place.folder);
   if (seen.config.is === "read") return succeeded({ is: "had", config: seen.config.config });
-  const found = foundIn(seen, await ctx.facts.sqliteList(place.folder));
+  const list = await ctx.facts.sqliteList(place.folder);
+  const found = foundIn(seen, list);
   const setUp = setUpFor(found, asked, ctx.facts.known, repo);
   const json = await jsonMade(ctx, place.folder, setUp.config);
   if (!json.success) return json;

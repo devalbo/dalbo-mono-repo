@@ -69,8 +69,8 @@ const fileIn = async (folder: EvoluFolder) => {
 const v1Sqlite = () => sqliteUpTo(5);
 
 /** What the version-1 SQLite store at `file` holds of slices, by id, author and fields. */
-const slicesIn = async (file: ReturnType<typeof sqliteIn>) => {
-  const store = openSqliteStore(v1Sqlite(), file, null, TEN_SECONDS, NODE_TIMING);
+const slicesIn = async (file: ReturnType<typeof sqliteIn>, sqlite: ReturnType<typeof v1Sqlite>) => {
+  const store = openSqliteStore(sqlite, file, null, TEN_SECONDS, NODE_TIMING);
   const rows = await store.list("slice");
   await store[Symbol.asyncDispose]();
   return rows;
@@ -85,14 +85,14 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     const older = openSqliteStore(sqliteUpTo(4), file, AUTHOR, TEN_SECONDS, NODE_TIMING);
     await older.write([v1SliceFact()]);
     await older[Symbol.asyncDispose]();
-    const before = await slicesIn(file);
+    const before = await slicesIn(file, sqliteUpTo(4));
 
     // Act
     makeSqliteStore(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
 
     // Assert
     expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_1 });
-    expect(await slicesIn(file)).toEqual(before);
+    expect(await slicesIn(file, v1Sqlite())).toEqual(before);
     expect(before).toHaveLength(1);
   });
 

@@ -8,10 +8,10 @@ import type { MigrationName } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { GivenHash, RebuiltStore, ReviewHash, Steps } from "#src/facts/migrating/steps.ts";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { closedAfter } from "./refusals.ts";
+import { closedAfter } from "#src/commands/store/refusals.ts";
 import { type FactId, type FilePath, whyOf, type StoreFolder } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
-import type { Differing } from "./rebuildZips.ts";
+import type { Differing } from "#src/commands/store/rebuildZips.ts";
 import { suggested } from "#src/catalog/said.ts";
 
 /**

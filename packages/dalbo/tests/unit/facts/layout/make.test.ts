@@ -25,7 +25,7 @@ import { judgedStoreOf, madeStoreOf } from "#src/facts/layout/version.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
-import { sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
+import { listOnceIn, sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema } from "dalbo-store-interface";
@@ -61,7 +61,7 @@ describe("a store made whole (choice 3)", () => {
 
     // Assert
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
+    expect(listOnceIn(sqliteIn(folder))).toStrictEqual({ is: "list", migrations: VERSION_4 });
     expect(facts.known).toEqual(VERSION_4);
   });
 
@@ -180,7 +180,8 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
 
     // Assert
     expect(filling.store.folder).toBe(left);
-    expect((await facts.look(storeFolderSchema.parse(left))).sqlite).toEqual({
+    expect(listOnceIn(sqliteIn(storeFolderSchema.parse(left)))).toStrictEqual({
+      is: "list",
       migrations: VERSION_4,
     });
 
@@ -189,7 +190,7 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
 
     // Assert
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
+    expect(listOnceIn(sqliteIn(folder))).toStrictEqual({ is: "list", migrations: VERSION_4 });
   });
 });
 
@@ -214,8 +215,8 @@ describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
     await filling.done();
 
     // Assert
-    const { sqlite } = await facts.look(folder);
-    expect(sqlite).toStrictEqual({ migrations: VERSION_4 });
+    const list = listOnceIn(sqliteIn(folder));
+    expect(list).toStrictEqual({ is: "list", migrations: VERSION_4 });
     const aside = readdirSync(folder).filter((name) => /-aside-.+-wal$/u.test(name));
     expect(aside.map((name) => readFileSync(join(folder, name)))).toStrictEqual([wal]);
   });
@@ -234,8 +235,8 @@ describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
     held.close();
 
     // Assert
-    const { sqlite } = await facts.look(folder);
-    expect(sqlite).toStrictEqual({ migrations: VERSION_4 });
+    const list = listOnceIn(sqliteIn(folder));
+    expect(list).toStrictEqual({ is: "list", migrations: VERSION_4 });
   });
 });
 

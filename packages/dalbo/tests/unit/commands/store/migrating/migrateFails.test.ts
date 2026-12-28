@@ -1,5 +1,5 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
-import { THREE_THERE } from "#tests/helpers/fakeRebuild.ts";
+import { THREE_THERE } from "#tests/helpers/fakeFolder/fakeRebuild.ts";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";

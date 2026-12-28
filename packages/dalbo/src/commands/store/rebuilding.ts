@@ -22,7 +22,11 @@ import { differing } from "./export.ts";
 import { build } from "./import.ts";
 import { rowsOf, type ZipRows } from "./importRows.ts";
 import type { JudgedWhere } from "./judged.ts";
-import { notReviewed, notStarted, storeChanged } from "./rebuildRefusals.ts";
+import {
+  notReviewed,
+  notStarted,
+  storeChanged,
+} from "#src/commands/store/refusing/rebuildRefusals.ts";
 import { differingOf, oldZipOf, sameBytes, type ZipRepo, zipFilesOf } from "./rebuildZips.ts";
 import { unreleasedRefusal } from "./refusals.ts";
 import { unreleasedOn } from "#src/commands/store/migrating/released.ts";

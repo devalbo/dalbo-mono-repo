@@ -1,5 +1,5 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
-import type { FakeLayoutOptions } from "./fakeLayout.ts";
+import type { FakeLayoutOptions } from "#tests/helpers/fakeLayout.ts";
 import { filePathSchema, type MeasureValue, measureValueSchema } from "dalbo-facts";
 import type { Facts } from "#src/adapters/ports.ts";
 import {
@@ -10,7 +10,7 @@ import {
 } from "#src/facts/layout/backup.ts";
 import type { Migration } from "dalbo-store-interface";
 import type { Made } from "#src/facts/layout/rebuild.ts";
-import { type FolderSeen, listOf } from "./storeConfigs.ts";
+import { type FolderSeen, listOf } from "#tests/helpers/storeConfigs.ts";
 import type { OldRows } from "#src/facts/migrating/classify.ts";
 import type { RebuiltStore } from "#src/facts/migrating/steps.ts";
 

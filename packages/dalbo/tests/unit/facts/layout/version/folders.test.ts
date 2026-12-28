@@ -107,11 +107,13 @@ describe("a folder's version, by the stores a command opens (Design 1)", () => {
   });
 });
 
+/** SQLite's config alone, its version `claim`. */
+const alone = (claim: Migration) =>
+  readConfig(JSON.stringify(configOf("sqlite", undefined, claim)));
+
 describe("the worst of them, in order (V1)", () => {
   // each pair of neighbours: wrong repo, diverged, unlisted, older, missing, current
   const older = claiming(versionOnes("fourth"));
-  const alone = (claim: Migration) =>
-    readConfig(JSON.stringify(configOf("sqlite", undefined, claim)));
   it.each([
     ["diverged over unlisted", seenWith({ config: alone(SIXTH) }), "diverged"],
     ["unlisted over older", seenWith({ config: alone(versionOnes("fourth")) }), "unlisted"],

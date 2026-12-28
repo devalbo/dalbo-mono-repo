@@ -29,9 +29,12 @@ export const parityOver = (facts: Facts): Facts => ({
       await choice.stillCurrent();
       await sqlite?.stillItsList();
     };
-    const json = holds.includes(JSONL_FS)
-      ? opened.use(await facts.openJson(judged, { ...choice, stillCurrent }))
-      : null;
+    const openJson = async () => {
+      if (!holds.includes(JSONL_FS)) return null;
+      const store = await facts.openJson(judged, { ...choice, stillCurrent });
+      return opened.use(store);
+    };
+    const json = await openJson();
     const evolu = holds.includes("evolu")
       ? opened.use(await facts.openEvolu(judged, choice))
       : null;

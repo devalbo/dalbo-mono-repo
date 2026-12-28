@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Stop } from "#tests/helpers/fakeRebuild.ts";
+import type { Stop } from "#tests/helpers/fakeFolder/fakeRebuild.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { migrating, oldRows, rebuildFake, reviewed } from "#tests/helpers/rebuildRuns.ts";
 

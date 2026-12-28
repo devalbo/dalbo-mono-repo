@@ -1,13 +1,11 @@
-import { STORE_FILES } from "dalbo-facts";
+import { STORE_FILES, type StoreFolder } from "dalbo-facts";
 import {
   type ListFound,
   listHeldTo,
   type Migration,
   StoreListDiffersError,
 } from "dalbo-store-interface";
-import type { Facts } from "#src/adapters/ports.ts";
-import type { JudgedStore } from "#src/facts/layout/version.ts";
-import { type FolderSeen, listOf } from "./storeConfigs.ts";
+import { type FolderSeen, listOf } from "#tests/helpers/storeConfigs.ts";
 
 /** SQLite's own list in the fake folder, and the fake SQLite held to it as the real one is (slice-062, Design 2). */
 
@@ -27,10 +25,20 @@ export const listIn = (
   return listOf(last === -1 ? known : known.slice(0, last + 1));
 };
 
+/** Which folder a store is in, as it was judged. */
+interface Where {
+  readonly folder: StoreFolder;
+}
+/** SQLite's own list, read, and this dalbo's. */
+interface Listing {
+  readonly sqliteList: (folder: StoreFolder) => Promise<ListFound>;
+  readonly known: readonly Migration[];
+}
+
 /** SQLite's list in the store folder held to this dalbo's; one being built apart is this dalbo's own. */
 export const heldIn =
-  ({ sqliteList, known }: Pick<Facts, "sqliteList" | "known">) =>
-  async ({ folder }: JudgedStore): Promise<void> => {
+  ({ sqliteList, known }: Listing) =>
+  async ({ folder }: Where): Promise<void> => {
     if ([STORE_FILES.filling, STORE_FILES.importing].some((name) => folder.endsWith(name))) return;
     const differs = listHeldTo(await sqliteList(folder), known);
     if (differs !== null) throw new StoreListDiffersError(differs);

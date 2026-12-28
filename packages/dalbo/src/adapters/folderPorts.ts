@@ -19,6 +19,7 @@ import type {
 import type { BringingUp, BroughtUp } from "#src/facts/layout/bringUp.ts";
 import type { ListFound, Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
+import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "#src/facts/layout/make.ts";
 import type { Rebuilding } from "#src/facts/layout/rebuild.ts";
 import type { OldRows } from "#src/facts/migrating/classify.ts";
@@ -84,10 +85,7 @@ export interface FolderPorts {
    * The backup made by the `facts migrate` that left SQLite's file past its config, at `at`: the old rows are in it (slice-062, Design 6). Null
    * where there's none, or the newest isn't that run's.
    */
-  readonly stoppedBackup: (
-    folder: StoreFolder,
-    stopped: { readonly of: BackupOf; readonly at: Migration; readonly by: Rewriter },
-  ) => Promise<Backup | null>;
+  readonly stoppedBackup: (folder: StoreFolder, stopped: Stopped) => Promise<Backup | null>;
   /**
    * The JSON store's logs at `root` read, and its old rows rewritten into this dalbo's schema
    * through its journal, before its config's claim is moved (slice-012c, Design 7, A and R8);

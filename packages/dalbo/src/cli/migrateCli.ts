@@ -5,7 +5,7 @@ import type { Backups } from "#src/facts/layout/backup.ts";
 import type { MigrateSaid } from "#src/commands/store/migrating/under.ts";
 import { PASSED } from "./args.ts";
 import { printWarning } from "./slicePrint.ts";
-import { reviewedCommand } from "#src/commands/store/rebuildRefusals.ts";
+import { reviewedCommand } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import type { Rebuilt } from "#src/commands/store/rebuilding.ts";
 import type { Reviewed } from "#src/commands/store/migrating/reviewing.ts";
 

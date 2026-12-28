@@ -73,11 +73,12 @@ type Opened = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" | typeof J
 
 const same = (a: Migration, b: Migration): boolean => a.name === b.name && a.hash === b.hash;
 
+type Older = Extract<StoreVersion, { readonly is: "older" }>;
+/** Any verdict a store is refused for. */
+type NotCurrent = Exclude<StoreVersion, { readonly is: "current" }>;
+
 /** A store behind this dalbo, by the migrations it lacks. */
-const olderBy = (
-  store: StoreId,
-  missing: readonly MigrationName[],
-): Extract<StoreVersion, { readonly is: "older" }> => ({
+const olderBy = (store: StoreId, missing: readonly MigrationName[]): Older => ({
   is: "older",
   why: [{ why: "migrations", store, missing }],
 });
@@ -95,10 +96,7 @@ const claimAgainst = (
 };
 
 /** A store whose own list, asked as it was opened, read or written, isn't this dalbo's (slice-062, Design 4). */
-export const versionFound = (
-  store: StoreId,
-  differs: ListDiffers,
-): Exclude<StoreVersion, { readonly is: "current" }> => {
+export const versionFound = (store: StoreId, differs: ListDiffers): NotCurrent => {
   switch (differs.is) {
     case "older":
       return olderBy(store, differs.missing);

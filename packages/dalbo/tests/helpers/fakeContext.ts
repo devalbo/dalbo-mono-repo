@@ -18,7 +18,6 @@ import {
   storeFolderSchema,
   agentSchema,
 } from "dalbo-facts";
-import type { JsonStore } from "dalbo-store-json";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import {
   idOf,
@@ -29,13 +28,13 @@ import {
   wsAt,
 } from "dalbo-facts/shared-test";
 import { fakeLayout } from "./fakeLayout.ts";
-import { heldIn } from "./fakeList.ts";
+import { heldIn } from "#tests/helpers/fakeFolder/fakeList.ts";
 import type { FakeLayout, FakeLayoutOptions, LayoutPorts } from "./fakeLayout.ts";
 import { filesOver } from "./fakeFiles.ts";
 import { type BytesHeld, type FilesHeld, heldFrom } from "#tests/helpers/sets/workspaceFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "#tests/helpers/git/scriptedGit.ts";
-import { configIn, jsonStorage } from "./jsonStores.ts";
+import { configIn, jsonOpened, jsonStorage } from "./jsonStores.ts";
 import { type JsonStorage } from "dalbo-store-json/shared-test";
 import { importingIn } from "./jsonImporting.ts";
 import { parityOver } from "#src/adapters/parity.ts";
@@ -130,18 +129,6 @@ const folderOrNull = (raw: unknown): StoreFolder | null =>
 const servedRelay: Context["facts"]["serveRelay"] = (_folder, _port, started) => {
   started(relayAddressSchema.parse(wsAt("localhost:4398/")));
   return Promise.resolve();
-};
-
-/** The JSON store in memory, at the root judged, under the judged folder's lock (slice-003a3). */
-const jsonOpened = (
-  json: JsonStorage,
-  judged: JudgedStore,
-  { author, held, stillCurrent }: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
-): Promise<JsonStore<DalboFacts>> => {
-  const root = judged.jsonRoot;
-  return root === null
-    ? Promise.reject(new Error("the fake opens the JSON store only at a judged root"))
-    : json.open(author, { held, stillCurrent, at: { root, lockFolder: judged.folder } });
 };
 
 /** Opens SQLite's rows or Evolu's as a store in memory, the failing one failing as `options` say. */

@@ -41,7 +41,7 @@ import {
   stillCurrentBy,
   StoreMovedOn,
 } from "#src/commands/store/judged.ts";
-import { listRefused } from "#src/commands/store/listRefused.ts";
+import { listRefused } from "#src/commands/store/refusing/listRefused.ts";
 import { toldOf } from "#src/recording/trouble/watch/faults.ts";
 import { parityRefusal } from "#src/commands/signed/storeRefusals.ts";
 
@@ -202,12 +202,17 @@ export type Opening<S> = (
   writer: Writer,
 ) => Promise<CommandResult<S>>;
 
+/** A store to be opened, and what's done on it. */
+interface OnStore<S, T> {
+  readonly opening: () => Promise<CommandResult<S>>;
+  readonly body: (store: S, writer: Writer) => Promise<CommandResult<T>>;
+}
+
 /** `body` run on the store `opening` gives, and closed after; what either threw refused, where it's a refusal. */
 const ranOn = async <S extends AsyncDisposable, T>(
   ctx: Context,
   writer: Writer,
-  opening: () => Promise<CommandResult<S>>,
-  body: (store: S, writer: Writer) => Promise<CommandResult<T>>,
+  { opening, body }: OnStore<S, T>,
 ): Promise<CommandResult<T>> => {
   let done: CommandResult<T> | null = null;
   try {
@@ -257,7 +262,7 @@ export const withOpened = async <S extends AsyncDisposable, T>(
     stillCurrent: stillCurrentBy(() => judgedFor(ctx, where)),
   };
   const opening = () => open(judged, choice, writer);
-  return listRefused(ctx, where, () => ranOn(ctx, writer, opening, body));
+  return listRefused(ctx, where, () => ranOn(ctx, writer, { opening, body }));
 };
 
 /**

@@ -55,7 +55,9 @@ const numbersIn = async (ctx: Context, box: Box): Promise<readonly SlikNumber[]>
 
 /** The messages with a file in a box: asked before the rows, never after (slice-033, C20). */
 export const boxFiles: BoxFiles = async (ctx, root) => {
-  const jsonRoot = jsonRootIn(await ctx.facts.configOf(await storeFolderOf(ctx, root)));
+  const folder = await storeFolderOf(ctx, root);
+  const config = await ctx.facts.configOf(folder);
+  const jsonRoot = jsonRootIn(config);
   if (jsonRoot === null) return [];
   const boxes = await boxesIn(ctx, filePathSchema.parse(`${jsonRoot}/${BOXES_FOLDER}`));
   const files = await Promise.all(

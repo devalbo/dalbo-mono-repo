@@ -18,7 +18,7 @@ import {
 } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
-import { type Answer, answerSchema, type Ask, type Facts } from "#src/adapters/ports.ts";
+import type { Ask, Facts } from "#src/adapters/ports.ts";
 import type { Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
@@ -27,7 +27,8 @@ import type { Kept } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
 import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
-import { listIn, unlisted } from "./fakeList.ts";
+import { fakeAsk } from "#tests/helpers/fakeFolder/fakeAsk.ts";
+import { listIn, unlisted } from "#tests/helpers/fakeFolder/fakeList.ts";
 import { type FolderSeen, listOf, SET_UP } from "./storeConfigs.ts";
 import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
 import {
@@ -40,7 +41,8 @@ import {
   backupsOf,
   MADE_AT,
   type BackedUpAt,
-} from "./fakeRebuild.ts";
+  type Seeing,
+} from "#tests/helpers/fakeFolder/fakeRebuild.ts";
 
 /**
  * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what
@@ -85,8 +87,7 @@ export interface FakeLayoutOptions {
 export type LayoutPorts = keyof FolderPorts;
 
 /** What the fake folder did, for a test to see. */
-export interface FakeLayout {
-  seen: FolderSeen;
+export interface FakeLayout extends Seeing {
   /** How many times the folder was looked at. */
   looks: MeasureValue;
   readonly made: Kept[];
@@ -103,26 +104,6 @@ export interface FakeLayout {
   /** `facts migrate`'s rebuild: its files, its moves, where it stops. */
   readonly rebuild: FakeRebuild;
 }
-
-/** The person asked: answering what's given, in order; given none, there's no terminal. */
-const fakeAsk = (given: FakeLayoutOptions["answers"], layout: FakeLayout): Ask => {
-  const answers = [...(given ?? [])];
-  return {
-    inTerminal: given !== undefined,
-    text: (question): Promise<Answer> => {
-      layout.asked.push({ question, choices: [] });
-      return Promise.resolve(answerSchema.parse(answers.shift()));
-    },
-    choose: (question, choices) => {
-      layout.asked.push({ question, choices: choices.map((choice) => choice.words) });
-      const wanted = answers.shift();
-      const answer = choices.find((choice) => choice.value === wanted);
-      return answer === undefined
-        ? Promise.reject(new Error("the fake was asked, and given no answer it offers"))
-        : Promise.resolve(answer.value);
-    },
-  };
-};
 
 /** A lost SQLite file filled: begun, then done, the folder's SQLite current once it is. */
 const fakeFill =
@@ -250,6 +231,20 @@ const fakeMake =
     return Promise.resolve();
   };
 
+/** What the fake folder did, before anything. */
+const nothingDone = (options: FakeLayoutOptions): FakeLayout => ({
+  seen: options.seen ?? SET_UP,
+  looks: measureValueSchema.parse(0),
+  made: [],
+  jsonMade: [],
+  filled: [],
+  imported: [],
+  migrated: [],
+  written: [],
+  asked: [],
+  rebuild: fakeRebuildOf(options.rebuild ?? {}),
+});
+
 /** The fake folder's part of `Facts`, its `Ask`, and what they did. */
 export const fakeLayout = (
   options: FakeLayoutOptions,
@@ -260,18 +255,7 @@ export const fakeLayout = (
   readonly ask: Ask;
   readonly layout: FakeLayout;
 } => {
-  const layout: FakeLayout = {
-    seen: options.seen ?? SET_UP,
-    looks: measureValueSchema.parse(0),
-    made: [],
-    jsonMade: [],
-    filled: [],
-    imported: [],
-    migrated: [],
-    written: [],
-    asked: [],
-    rebuild: fakeRebuildOf(options.rebuild ?? {}),
-  };
+  const layout = nothingDone(options);
   const known = options.known ?? VERSION_1;
   return {
     layout,

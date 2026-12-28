@@ -1,5 +1,7 @@
 import {
   type DalboFacts,
+  type FactId,
+  factIdSchema,
   labelSchema,
   type OldRow,
   type Rewrite,
@@ -18,18 +20,29 @@ import { type Rewriter, rewriteOld } from "./rewrite.ts";
 
 const MIGRATED = labelSchema.parse("migrated");
 
+/** A run that stopped: whose backups they are, the version its config still says, and who finishes it. */
+export interface Stopped {
+  readonly of: BackupOf;
+  readonly at: Migration;
+  readonly by: Rewriter;
+}
+
 /** The row a `migrated` label is about; null for any other row. */
 const migratedOf = ({
   type,
   fields: { label, aboutId },
-}: Pick<OldRow, "type" | "fields">): unknown =>
-  type === "rowLabelled" && label === MIGRATED ? aboutId : null;
+}: Pick<OldRow, "type" | "fields">): FactId | null =>
+  type === "rowLabelled" && label === MIGRATED
+    ? (factIdSchema.safeParse(aboutId).data ?? null)
+    : null;
 
 /** Whether every row the file has came from the backup: held in it, made by the rewrite, or a `migrated` label of one it made, whoever signed it. */
 const isFrom = (file: readonly OldRow[], backup: readonly OldRow[], made: Rewrite): boolean => {
-  const madeIds = new Set<unknown>(made.written.map(({ id }) => id));
-  const ids = new Set<unknown>([...backup.map(({ id }) => id), ...madeIds]);
-  return file.every((row) => ids.has(row.id) || madeIds.has(migratedOf(row)));
+  const madeIds = new Set<FactId | null>(made.written.map(({ id }) => id));
+  const ids = new Set(backup.map(({ id }) => id));
+  return file.every(
+    (row) => ids.has(row.id) || madeIds.has(row.id) || madeIds.has(migratedOf(row)),
+  );
 };
 
 /** What a stopped run's rewrite has left to write: a row the file has isn't written again, nor labelled again by whoever finishes it. */
@@ -37,7 +50,7 @@ export const leftOf = (
   { gone, written }: Rewrite,
   file: readonly OldRow[],
 ): Pick<Rewrite, "gone" | "written"> => {
-  const held = new Set<unknown>(file.map(({ id }) => id));
+  const held = new Set<FactId | null>(file.map(({ id }) => id));
   return {
     gone: gone.filter((id) => held.has(id)),
     written: written.filter(
@@ -50,8 +63,7 @@ export const leftOf = (
 /** The newest whole backup of SQLite's store whose own file is at `at`: the config copied beside it can't say, a second run's having the old one. */
 const newestAt = async (
   folder: StoreFolder,
-  of: BackupOf,
-  at: Migration,
+  { of, at }: Stopped,
   sqliteIn: KeepingIn<DalboFacts>,
 ): Promise<Backup | null> => {
   const { whole } = await backupsOf(folder, of);
@@ -69,12 +81,13 @@ const newestAt = async (
  */
 export const stoppedBackupIn = async (
   folder: StoreFolder,
-  { of, at, by }: { readonly of: BackupOf; readonly at: Migration; readonly by: Rewriter },
+  stopped: Stopped,
   sqliteIn: KeepingIn<DalboFacts>,
 ): Promise<Backup | null> => {
-  const backup = await newestAt(folder, of, at, sqliteIn);
+  const backup = await newestAt(folder, stopped, sqliteIn);
   if (backup === null) return null;
   const old = await sqliteRowsIn(sqliteIn(storeFolderSchema.parse(backup.path)));
   const file = await sqliteRowsIn(sqliteIn(folder));
-  return isFrom(file, old, await rewriteOld(old, by)) ? backup : null;
+  const made = await rewriteOld(old, stopped.by);
+  return isFrom(file, old, made) ? backup : null;
 };

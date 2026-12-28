@@ -68,6 +68,8 @@ const followedBy = (then: () => Promise<void>, after: TrioOptions["afterOthers"]
   after?.();
 };
 
+type Rows = Map<FactId, Row<DalboFacts>>;
+
 export const trioOf = async ({
   over = ["sqlite", "evolu", JSONL_FS],
   failingCommit = () => false,
@@ -76,10 +78,8 @@ export const trioOf = async ({
   afterOthers,
 }: TrioOptions = {}): Promise<Trio> => {
   const storage = jsonStorage();
-  const [sqliteRows, evoluRows] = [
-    new Map<FactId, Row<DalboFacts>>(),
-    new Map<FactId, Row<DalboFacts>>(),
-  ];
+  const sqliteRows: Rows = new Map();
+  const evoluRows: Rows = new Map();
   const held = heldOver(memoryStore(FACTS, sqliteRows, AUTHOR), sqliteRows, failingCommit);
   const sqlite: SqliteStore<DalboFacts> = {
     ...held,
