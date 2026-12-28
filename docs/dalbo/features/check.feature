@@ -13,7 +13,7 @@ Feature: dalbo check
 
   **The program here is made up, and runs no check.** The root's `package.json` names it, `"dalbo": { "checksBy": ["node", "tools/checks.mjs"] }`,
   and it does what the scenario says. Where it's said to pass them all, it tells of three checks: `sizes` and `naked-types` in the
-  stage `static`, then `scenarios` in `tests`. It offers the steps `next-edit`, `review`, `main` and `next-day`, and the reviews `source-code` and `docs`.
+  stage `static`, then `scenarios` in `tests`. It offers the steps `next-edit`, `review`, `main` and `next-day`, `review` where none is typed, and the reviews `source-code` and `docs`.
   **git is a stand-in,** put first on the `PATH`. **To run one by hand,** in a repo of your own: write such a program, name it, commit both, and type the command.
 
   Rule: The answer is the checks' own
@@ -77,6 +77,7 @@ Feature: dalbo check
         | CHECKS-03i | says static passed, and that naked-types failed         | 0    |
         | CHECKS-03j | says static passed, and that naked-types isn't known    | 0    |
         | CHECKS-03k | says static passed, and nothing of naked-types          | 0    |
+        | CHECKS-03l | tells a line that dalbo doesn't know, and says it passed | 0    |
 
     @test-id:CHECKS-04
     Scenario: It tells nothing and fails: a failure, in no stage
@@ -139,7 +140,7 @@ Feature: dalbo check
         pnpm dalbo check --author cl-vk7
         """
       Then it exits 0
-      And the checks program was started once, with "--before next-edit"
+      And the checks program was started once, with "--before review"
 
     @test-id:CHECKS-09
     Scenario: Only what a review is of: what's left out is named, and the run is a part
@@ -210,6 +211,18 @@ Feature: dalbo check
         | CHECKS-12a | isn't set up                            |
         | CHECKS-12b | has a SQLite file that isn't a database |
         | CHECKS-12c | is a newer dalbo's                      |
+        | CHECKS-12d | is an older dalbo's                     |
+
+    @test-id:CHECKS-20
+    Scenario: Another dalbo has the store's lock: run and kept, and nothing waited for
+      Given a repo whose checks program fails scenarios, in tests, and exits 7
+      And another dalbo has the lock of the store there
+      When I run there:
+        """
+        pnpm dalbo check --before review --author cl-vk7
+        """
+      Then it exits 7
+      And the run is kept as failed in tests, by scenarios
 
     @test-id:CHECKS-13
     Scenario: With no store there's nowhere to keep it, and it says so

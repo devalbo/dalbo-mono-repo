@@ -37,6 +37,9 @@ Given(
 Given("the log of runs has a line cut short", (world: Scenario) => {
   appendFileSync(logAt(repoOf(world), "check-runs"), CUT_SHORT);
 });
+Given("the log of results has a line cut short", (world: Scenario) => {
+  appendFileSync(logAt(repoOf(world), "check-results"), CUT_SHORT);
+});
 Given("the log of runs has the end of a run that never began", (world: Scenario) => {
   kept(world, [endAlone()]);
 });

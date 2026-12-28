@@ -1,43 +1,57 @@
 import { chmodSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type FilePath, STORE_FILES } from "dalbo-facts";
+import { STORE_FILES, type StoreFolder, storeFolderSchema } from "dalbo-facts";
 import { Given } from "quickpickle";
-import { z } from "zod";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
-import { reading, wordsOf } from "#tests/integration/steps/reading.ts";
+import { oneOf, reading, wordsOf } from "#tests/integration/steps/reading.ts";
 import { logAt } from "#tests/integration/steps/records/checks/made/checksKept.ts";
 import { repoOf } from "#tests/integration/steps/records/checks/made/checksWorld.ts";
+import { heldBy } from "#tests/integration/steps/storeHeld/holders.ts";
 
 /** The store's folder, each way a run's record can't be kept there (slice-003a4). */
 
+const storeThere = (world: Scenario): StoreFolder =>
+  storeFolderSchema.parse(storeOf(repoOf(world).main));
+
 /** The store, each way it can be of no use: no check may need it. */
-const storeSchema = z.enum([
+const storeSchema = oneOf([
   "isn't set up",
   "has a SQLite file that isn't a database",
   "is a newer dalbo's",
+  "is an older dalbo's",
 ]);
 const STORES = {
-  "isn't set up": (at: FilePath): void => {
+  "isn't set up": (at: StoreFolder): void => {
     rmSync(at, { recursive: true });
   },
-  "has a SQLite file that isn't a database": (at: FilePath): void => {
+  "has a SQLite file that isn't a database": (at: StoreFolder): void => {
     writeFileSync(join(at, STORE_FILES.sqlite), "not a database\n");
   },
-  "is a newer dalbo's": (at: FilePath): void => {
-    writeFileSync(join(at, "dalbo-store.json"), JSON.stringify({ version: 999 }));
+  "is a newer dalbo's": (at: StoreFolder): void => {
+    writeFileSync(join(at, STORE_FILES.config), JSON.stringify({ version: 999 }));
+  },
+  "is an older dalbo's": (at: StoreFolder): void => {
+    writeFileSync(join(at, STORE_FILES.config), JSON.stringify({ version: 1 }));
   },
 };
 Given(
   /^the store there (?<how>.+)$/u,
   reading(wordsOf([storeSchema]), (world, how) => {
-    STORES[how](storeOf(repoOf(world).main));
+    STORES[how](storeThere(world));
   }),
 );
 
+Given("another dalbo has the lock of the store there", async (world: Scenario) => {
+  const lock = await lockHolder(storeThere(world));
+  heldBy(world, { pid: 0, letGo: lock.release });
+});
+
 /** There already, with nothing in it, and nothing can be added to it. */
-const logSchema = z
-  .enum(["runs", "results"])
-  .transform((which) => (which === "runs" ? "check-runs" : "check-results"));
+const logSchema = oneOf(["runs", "results"]).transform((which) =>
+  which === "runs" ? "check-runs" : "check-results",
+);
 Given(
   /^the log of (?<which>runs|results) can't be written$/u,
   reading(wordsOf([logSchema]), (world, log) => {

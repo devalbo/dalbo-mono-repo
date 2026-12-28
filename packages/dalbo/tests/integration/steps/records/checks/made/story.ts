@@ -58,7 +58,7 @@ export type Acts = Pick<Inferred<typeof storySchema>, "steps" | "exits">;
 
 export const OFFERED = checksOfferedSchema.parse({
   before: ["next-edit", "review", "main", "next-day"],
-  unlessTyped: "next-edit",
+  unlessTyped: "review",
   reviewing: ["source-code", "docs"],
   checks: ["sizes", "naked-types", "scenarios"],
   places: [],

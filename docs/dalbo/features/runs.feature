@@ -236,3 +236,20 @@ Feature: dalbo runs
       And dalbo says "static"
       And dalbo says "naked-types"
       And dalbo says "scenarios"
+
+    @test-id:RUNS-16
+    Scenario: The log of results has a line cut short: the others are shown, and it's counted
+      Given a repo whose checks program passes them all
+      And the log of results has a line cut short
+      And I have run there:
+        """
+        pnpm dalbo check --before review --author cl-vk7
+        """
+      When I run there:
+        """
+        pnpm dalbo runs {{the run}} --author cl-rp1
+        """
+      Then it exits 0
+      And dalbo says "naked-types"
+      And dalbo says "scenarios"
+      And dalbo says "1 line"

@@ -116,6 +116,11 @@ const STORIES = {
     without((line) => line.is === "stage-ended" && line.stage === "tests"),
   ),
   "names typecheck, and never runs it": telling(0, NAMED_NOT_RUN),
+  "tells a line that dalbo doesn't know, and says it passed": exits(0, [
+    ...passes.slice(0, 8),
+    { does: "tells", line: { is: "tea-was-made" } },
+    ...passes.slice(8),
+  ]),
   "never says that it ended": telling(
     0,
     without((line) => line.is === "ended"),
