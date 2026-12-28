@@ -37,6 +37,11 @@ const ALLOWED = [
     "packages/vitest-preset/vitest.config.ts",
     OURS.replace("dalbo-vitest-preset", "./src/index.ts"),
   ],
+  [
+    "the preset's own, by its name for it",
+    "packages/vitest-preset/vitest.config.ts",
+    OURS.replace("dalbo-vitest-preset", "#src/index.ts"),
+  ],
 ];
 
 const REFUSED = [
@@ -54,6 +59,7 @@ const REFUSED = [
     "const packageConfig = () => ({});\nexport default packageConfig();",
   ],
   ["one from another file by the same name", OURS.replace("dalbo-vitest-preset", "./src/index.ts")],
+  ["one from another package's own", OURS.replace("dalbo-vitest-preset", "#src/index.ts")],
   ["one merged from nothing of ours", `${VITESTS}\nexport default mergeConfig({}, {});`],
   ["one merged from what's spread", `${VITESTS}\nexport default mergeConfig(...both);`],
   ["one merged from nothing", `${VITESTS}\nexport default mergeConfig();`],
