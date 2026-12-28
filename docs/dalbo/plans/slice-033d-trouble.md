@@ -131,12 +131,20 @@ Each happened on 2026-12-27.
 
 A hold and a whole command, before and after, by medians of ten.
 
+- **Watched, against `main` with slice-033d1 in it:** a `slice add` on a SQLite store, twenty of each, turn about, load 14: the hold 3.0 ms against 3.0, the worst 3.0 against 4.0; the whole command 284 ms against 280. The note's part, slice-033d1's own figure, is 0.9 ms on a hold.
+
 ## Verification record
 
 | Step | Commit | Verified by | Came back |
 | ---- | ------ | ----------- | --------- |
 
 ## What went differently from the plan, and why
+
+- **Each hold by its steps is under `DALBO_TIMINGS=holds`,** and the load with it, for the stress print. `DALBO_TIMINGS=1` prints what it did, since scenario ALL-18 holds it to that. A stress try that fails now prints its commands with their timings, where they were taken out.
+- **A step that's still going when the timer tells isn't in that report:** a step is told of as it ends. The report written over at the end has it.
+- **`usage --json` needs `--trouble`,** and is refused by itself: the other tables have no such form.
+- **`tests/unit/catalog/spelled.ts` lets two files spell `--json`,** `checkPrinted.ts` and `asked.ts`: it's the checkers' own programs' option (slice-023h), and is now a word of dalbo's too.
+- **No test was taken out, and none made weaker,** but for that.
 
 ## Closeout
 
