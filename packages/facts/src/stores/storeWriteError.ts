@@ -1,8 +1,9 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import type { HeldStore } from "./storeWhere.ts";
 
 /** Why something failed, in its own words: an error's message, or what was thrown. */
-export const whyOf = (thrown: unknown): string =>
-  thrown instanceof Error ? thrown.message : String(thrown);
+export const whyOf = (thrown: unknown): ShownWords =>
+  shownWords(thrown instanceof Error ? thrown.message : String(thrown));
 
 /**
  * A write one of the stores under `DevParityStore` didn't take: which, and why, so the refusal can

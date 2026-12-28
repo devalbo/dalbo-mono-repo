@@ -64,4 +64,4 @@ export const SLICE_KINDS = {
     ...OF_A_SLICE,
     mergedInBranchName: branchNameSchema,
   }),
-} as const;
+};

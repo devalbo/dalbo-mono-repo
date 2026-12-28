@@ -12,8 +12,8 @@ const madeSchema = z.object({
 type Made = Inferred<typeof madeSchema>;
 
 /** A row as it's given, right or wrong: its kind, and whatever else. */
-const rowGivenSchema = z.looseObject({ type: shownWordsSchema });
-type RowGiven = z.input<typeof rowGivenSchema>;
+export const rowGivenSchema = z.looseObject({ type: shownWordsSchema });
+export type RowGiven = z.input<typeof rowGivenSchema>;
 
 /** A row at fault, so that one left by another run isn't put down to this one (slice-033d, Design 3). With no author it's being written now, and so is the writer's. */
 export interface RowAt {

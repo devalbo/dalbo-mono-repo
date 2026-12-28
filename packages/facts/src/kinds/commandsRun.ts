@@ -98,4 +98,4 @@ export const COMMANDS_RUN_KINDS = {
     .refine((row) => bothOrNeither(row.aboutKind, row.aboutId), {
       error: "a measure is about a row by its kind and its id, or about none",
     }),
-} as const;
+};

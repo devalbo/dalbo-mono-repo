@@ -3,6 +3,7 @@
  * in browsers. For its tests, and every store's, `dalbo-facts/shared-test`.
  */
 export { type AlarmClock, type Clock, realClock } from "./basics/clock.ts";
+export type { FieldValue } from "#src/basics/fieldValue.ts";
 export { type EnumLiteral } from "./basics/enumLiteral.ts";
 export {
   type HeldLock,
@@ -92,16 +93,13 @@ export {
 export { CANDIDATE_KINDS } from "./kinds/candidates.ts";
 export { COMMANDS_RUN_KINDS } from "./kinds/commandsRun.ts";
 export { defaultLabelsBlob, kindJsonSchema, labelsJson } from "./kinds/files.ts";
+export { commandOutcomeSchema, measureUnitSchema, ROW_KINDS, type RowKind } from "./kinds/lists.ts";
 export {
-  commandOutcomeSchema,
   DEFAULT_LISTS,
   isKnown,
-  measureUnitSchema,
   type RepoLists,
-  ROW_KINDS,
-  type RowKind,
   ValueUnknown,
-} from "./kinds/lists.ts";
+} from "#src/kinds/repoLists/repoLists.ts";
 export { RUN_KINDS } from "./kinds/runs.ts";
 export { SLIK_RELATIONS } from "./kinds/sliks.ts";
 export {
@@ -128,7 +126,6 @@ export {
   factTypeNameSchema,
   type FieldName,
   fieldNameSchema,
-  type FieldValue,
   parseStored,
   type StoredHead,
   storedHeadSchema,

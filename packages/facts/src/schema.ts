@@ -1,7 +1,8 @@
-import { defaultBranded } from "dalbo-brands";
+import { defaultBranded, shownWordsSchema } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type Agent, agentSchema } from "./sliceSchema.ts";
+import type { FieldValue } from "#src/basics/fieldValue.ts";
 import { KINDS } from "./kinds/all.ts";
 
 /**
@@ -13,15 +14,8 @@ import { KINDS } from "./kinds/all.ts";
 export const FACTS = KINDS;
 export type DalboFacts = typeof FACTS;
 
-/**
- * What a fact's field holds: text, a whole number, yes or no, or null (slice-003a2a). SQLite keeps
- * yes or no as 1 or 0 (sqliteTables.ts), and so does Evolu (evoluTables.ts), which wants a column's
- * values to be ones SQLite keeps.
- */
-export type FieldValue = string | number | boolean | null;
-
 /** A fact type's fields, by name, each a zod schema of a field's value. */
-export type FactShape = { readonly [field: string]: z.ZodType<FieldValue> };
+export type FactShape = Readonly<Record<z.input<typeof fieldNameSchema>, z.ZodType<FieldValue>>>;
 
 /** One fact type's schema: a strict object of its fields. */
 export type FactSchema = z.ZodObject<FactShape, z.core.$ZodObjectConfig>;
@@ -33,7 +27,10 @@ export type FactSchema = z.ZodObject<FactShape, z.core.$ZodObjectConfig>;
 export type FactSchemas<S> = { readonly [K in keyof S]: FactSchema };
 
 /** A fact type's name in a set: one of its keys. */
-export type FactType<S extends FactSchemas<S>> = Extract<keyof S, string>;
+export type FactType<S extends FactSchemas<S>> = Extract<
+  keyof S,
+  z.input<typeof factTypeNameSchema>
+>;
 
 /** A fact as written: its type, and its fields. */
 export type FactOf<S extends FactSchemas<S>, T extends FactType<S> = FactType<S>> = {
@@ -44,9 +41,11 @@ export type FactOf<S extends FactSchemas<S>, T extends FactType<S> = FactType<S>
  * A fact of a set, by its type: a row's fields made a fact again, checked by its kind's own schema
  * (slice-003a2a: zod won't extend a kind with rules across its fields into one union).
  */
-export const factOfSchema = <S extends FactSchemas<S>>(schemas: S) =>
+export const factOfSchema = <S extends FactSchemas<S>>(
+  schemas: S,
+): z.ZodCustom<FactOf<S>, FactOf<S>> =>
   z.custom<FactOf<S>>((value) => {
-    const head = z.looseObject({ type: z.string() }).safeParse(value);
+    const head = z.looseObject({ type: shownWordsSchema }).safeParse(value);
     if (!head.success) return false;
     const { type, ...fields } = head.data;
     const schema: FactSchema | undefined = Object.entries<FactSchema>(schemas).find(

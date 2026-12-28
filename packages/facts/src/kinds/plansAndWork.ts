@@ -54,4 +54,4 @@ export const PLANS_AND_WORK_KINDS = {
   workAccepted: z
     .strictObject({ ...OF_A_SLICE, ...WORK })
     .refine((row) => exactlyOne(row.checkRunId, row.noCheckRunReason), ONE_RUN_OR_REASON),
-} as const;
+};

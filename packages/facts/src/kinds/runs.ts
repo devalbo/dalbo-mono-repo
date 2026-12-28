@@ -66,4 +66,4 @@ export const RUN_KINDS = {
     .refine((row) => bothOrNeither(row.reportLocation, row.reportBlob), {
       error: "a run's report has both its location and its blob, or neither",
     }),
-} as const;
+};

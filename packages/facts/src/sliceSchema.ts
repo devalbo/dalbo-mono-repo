@@ -2,9 +2,6 @@ import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 
-/** The brands version 1 shares with the kinds of row, defined once there (kinds/brands.ts). */
-export { PURPOSES, type Purpose, type SliceId, sliceIdSchema } from "./kinds/brands.ts";
-
 /**
  * The slice facts: a slice, and a change to one. Their shapes are exactly the archive's, so a fact's
  * content id (store.ts) is the one the full dalbo computes, and facts written now can be replayed
@@ -44,16 +41,21 @@ export type Note = Inferred<typeof noteSchema>;
 /** When a fact was written: ISO, in UTC (`2026-12-05T23:10:39.894Z`). */
 export const atSchema = defaultBranded("FactTime", z.iso.datetime()).schema();
 
-export const SLICE_STATES = [
+export const sliceStateSchema = z.enum([
   "planned",
   "backlog",
   "building",
   "landed-on-parent",
   "landed-on-main",
   "dropped",
-] as const;
-export const sliceStateSchema = z.enum(SLICE_STATES);
+]);
+export const SLICE_STATES = sliceStateSchema.options;
 export type SliceState = Inferred<typeof sliceStateSchema>;
+
+/** The table as it's written, each move kept in its type: every state a key, and no other. */
+const movesOf = <const M extends Readonly<Record<SliceState, readonly SliceState[]>>>(
+  moves: M & Readonly<Record<Exclude<keyof M, SliceState>, never>>,
+): M => moves;
 
 /**
  * The slice's state machine, as a type (devalbo, 2026-12-05: "state machine should map to types"):
@@ -78,14 +80,14 @@ export type SliceState = Inferred<typeof sliceStateSchema>;
  * aren't states of a slice: they're a branch's or a commit's ("a slice might be in progress, which
  * means that those states wouldn't pertain").
  */
-export const SLICE_MOVES = {
+export const SLICE_MOVES = movesOf({
   planned: ["backlog", "building", "landed-on-parent", "landed-on-main", "dropped"],
   backlog: ["planned", "building", "landed-on-parent", "landed-on-main", "dropped"],
   building: ["planned", "backlog", "landed-on-parent", "landed-on-main", "dropped"],
   "landed-on-parent": [],
   "landed-on-main": [],
   dropped: ["planned", "backlog"],
-} as const satisfies { readonly [S in SliceState]: readonly SliceState[] };
+});
 
 /** A move the table holds: from a state, to one it can move to. */
 export type SliceMove = {
@@ -98,19 +100,19 @@ export type SliceMove = {
  * landed without ever being `building`, from `planned` or from `backlog`. Each is a move the table
  * holds, or it doesn't compile.
  */
-export const SMELLY_MOVES = [
+export const SMELLY_MOVES: readonly SliceMove[] = [
   ["planned", "landed-on-parent"],
   ["planned", "landed-on-main"],
   ["backlog", "landed-on-parent"],
   ["backlog", "landed-on-main"],
-] as const satisfies readonly SliceMove[];
+];
 
 /** Whether the move from `from` to `to` is one `SMELLY_MOVES` holds. */
 export const isSmelly = (from: SliceState, to: SliceState): boolean =>
   SMELLY_MOVES.some(([smellyFrom, smellyTo]) => smellyFrom === from && smellyTo === to);
 
 /** States only a subslice can be in: a slice at the top has no parent to land on. */
-export const SUBSLICE_STATES = ["landed-on-parent"] as const satisfies readonly SliceState[];
+export const SUBSLICE_STATES: readonly SliceState[] = ["landed-on-parent"];
 
 /** Whether a slice, with a parent or not, can be in `state` at all. */
 export const holdsState = (state: SliceState, hasParent: boolean): boolean =>

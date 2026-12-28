@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { ROW_KINDS, ValueUnknown } from "../../src/kinds/lists.ts";
+import { ROW_KINDS } from "../../src/kinds/lists.ts";
+import { ValueUnknown } from "#src/kinds/repoLists/repoLists.ts";
 import { TEN_SECONDS } from "../../src/stores/lockWait.ts";
 import type { DalboFacts } from "../../src/schema.ts";
 import type { FactStore } from "../../src/stores/store.ts";

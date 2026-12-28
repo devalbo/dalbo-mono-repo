@@ -70,4 +70,4 @@ export const SAID_ABOUT_ROWS_KINDS = {
     referenceBlob: blobSchema.nullable(),
     referenceSaysWhat: referenceFreeTextSchema,
   }),
-} as const;
+};

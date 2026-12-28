@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { textUpTo } from "#src/basics/textMost.ts";
 
@@ -13,35 +13,33 @@ import { textUpTo } from "#src/basics/textMost.ts";
 
 /** A row's id: 22 base64url characters, Evolu's id format (factId.ts). */
 const ROW_ID = /^[\w-]{22}$/u;
-const rowId = (name: ShownWords) =>
-  z.string().regex(ROW_ID, `${name} is 22 letters, digits, dashes or underscores`);
+type RowIdBrand = "RowId" | "SlikId" | "RunId" | "CandidateId" | "MergeRequestId" | "BlockId";
+const rowIdOf = <B extends RowIdBrand>(brand: B) =>
+  defaultBranded(
+    brand,
+    z.string().regex(ROW_ID, `${brand} is 22 letters, digits, dashes or underscores`),
+  ).schema();
 
 /** The id of a row of any kind, with its `RowKind` beside it. */
-export const rowIdSchema = defaultBranded("RowId", rowId(shownWords("RowId"))).schema();
+export const rowIdSchema = rowIdOf("RowId");
 export type RowId = Inferred<typeof rowIdSchema>;
-export const slikIdSchema = defaultBranded("SlikId", rowId(shownWords("SlikId"))).schema();
+export const slikIdSchema = rowIdOf("SlikId");
 
-export const runIdSchema = defaultBranded("RunId", rowId(shownWords("RunId"))).schema();
+export const runIdSchema = rowIdOf("RunId");
 export type RunId = Inferred<typeof runIdSchema>;
-export const candidateIdSchema = defaultBranded(
-  "CandidateId",
-  rowId(shownWords("CandidateId")),
-).schema();
+export const candidateIdSchema = rowIdOf("CandidateId");
 
-export const mergeRequestIdSchema = defaultBranded(
-  "MergeRequestId",
-  rowId(shownWords("MergeRequestId")),
-).schema();
+export const mergeRequestIdSchema = rowIdOf("MergeRequestId");
 
-export const blockIdSchema = defaultBranded("BlockId", rowId(shownWords("BlockId"))).schema();
+export const blockIdSchema = rowIdOf("BlockId");
 
 /** The purposes a subslice can have, each writing one part of its parent's plan (Design 6). */
-export const PURPOSES = ["implementation", "verification", "reconciliation"] as const;
-export const purposeSchema = z.enum(PURPOSES);
+export const purposeSchema = z.enum(["implementation", "verification", "reconciliation"]);
+export const PURPOSES = purposeSchema.options;
 export type Purpose = Inferred<typeof purposeSchema>;
 
 /** Levels below a slice: a letter, then a number and a letter by turns. */
-const LEVELS = "[a-z](?:[1-9]\\d*[a-z])*(?:[1-9]\\d*)?";
+const LEVELS = String.raw`[a-z](?:[1-9]\d*[a-z])*(?:[1-9]\d*)?`;
 
 /**
  * A slice's id, whole: `slice-` and three digits (or more), then a level for each step down,
@@ -140,35 +138,30 @@ export const repoNameSchema = defaultBranded(
 
 /** A word of a list a repo keeps (a state, a stage, a label, a measure): lowercase, digits, dashes. */
 const WORD = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
-const word = (name: ShownWords) =>
-  z.string().max(250).regex(WORD, `${name} is lowercase letters, digits and single dashes`);
+type WordBrand = "SliceState" | "StageName" | "Label" | "MeasureName" | "WorkflowName";
+const wordOfList = <B extends WordBrand>(brand: B) =>
+  defaultBranded(
+    brand,
+    z.string().max(250).regex(WORD, `${brand} is lowercase letters, digits and single dashes`),
+  ).schema();
 
 /** A slice's state as its row holds it: a word of the repo's own list. `sliceSchema.ts` has the closed set the moves are made of. */
-export const sliceStateWordSchema = defaultBranded(
-  "SliceState",
-  word(shownWords("SliceState")),
-).schema();
+export const sliceStateWordSchema = wordOfList("SliceState");
 export type SliceStateWord = Inferred<typeof sliceStateWordSchema>;
-export const stageNameSchema = defaultBranded("StageName", word(shownWords("StageName"))).schema();
+export const stageNameSchema = wordOfList("StageName");
 export type StageName = Inferred<typeof stageNameSchema>;
 /** A stage every run may reach, whatever the repo's list: `line-<n>`, a command block's nth line. */
 export const LINE_STAGE = /^line-[1-9]\d*$/u;
-export const labelSchema = defaultBranded("Label", word(shownWords("Label"))).schema();
+export const labelSchema = wordOfList("Label");
 export type Label = Inferred<typeof labelSchema>;
-export const measureNameSchema = defaultBranded(
-  "MeasureName",
-  word(shownWords("MeasureName")),
-).schema();
+export const measureNameSchema = wordOfList("MeasureName");
 export type MeasureName = Inferred<typeof measureNameSchema>;
 /**
  * A measure dalbo takes of its own runs, whatever the repo's list (slice-033a): one refused would
  * refuse its author's next write with it, and each one after.
  */
 export const OWN_MEASURE = /^(?:folder|sqlite|pages)-lock-(?:waited|longest-hold|refused)$/u;
-export const workflowNameSchema = defaultBranded(
-  "WorkflowName",
-  word(shownWords("WorkflowName")),
-).schema();
+export const workflowNameSchema = wordOfList("WorkflowName");
 
 // Names with no rule but their length: a slice's, a model's, a machine's, a worktree's folder.
 

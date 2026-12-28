@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { describe, expect, it } from "vitest";
 import {
   type Kinds,
@@ -6,6 +7,7 @@ import {
   blobSchema,
   timestampSchema,
   type Agent,
+  type factTypeNameSchema,
   agentSchema,
   repoSchema,
 } from "dalbo-facts";
@@ -60,7 +62,7 @@ const timeOf = (random: Random, n: Parameters<Random["below"]>[0]) =>
   new Date(Date.UTC(2026, 11, 6, 1, 0, n, random.below(1000))).toISOString();
 
 /** A version-1 fact as its store lists it: its id version 1's way, and its author. */
-const stored = async <F extends Readonly<Record<"type", PropertyKey>>>(
+const stored = async <F extends Readonly<Record<"type", z.input<typeof factTypeNameSchema>>>>(
   { type, ...fields }: F,
   author: Agent,
 ) => ({

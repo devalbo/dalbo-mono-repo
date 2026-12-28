@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { KINDS, type Kinds } from "../src/kinds/all.ts";
 import { measureNameSchema, stageNameSchema } from "../src/kinds/brands.ts";
-import { DEFAULT_LISTS, type RepoLists, ROW_KINDS, ValueUnknown } from "../src/kinds/lists.ts";
+import { ROW_KINDS } from "../src/kinds/lists.ts";
+import { DEFAULT_LISTS, type RepoLists, ValueUnknown } from "#src/kinds/repoLists/repoLists.ts";
 import { type Agent, agentSchema } from "../src/sliceSchema.ts";
 import type { FactStore } from "../src/stores/store.ts";
 import { factFrom, factOf } from "./rows/kindFacts.ts";

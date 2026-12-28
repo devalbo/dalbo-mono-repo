@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Clock } from "../basics/clock.ts";
+import type { Clock, Moment } from "../basics/clock.ts";
 import { type DurationMs, durationMsSchema } from "../kinds/brands.ts";
 
 /**
@@ -28,5 +28,5 @@ export const TEN_SECONDS: LockWait = { ms: () => lockWaitMsSchema.parse(10_000) 
 export const NEVER: LockWaitMs = lockWaitMsSchema.parse(0);
 
 /** The time since `from` by `clock`, in whole ms rounded down: how every wait and hold is told (slice-033a). */
-export const msSince = (clock: Pick<Clock, "now">, from: number): DurationMs =>
+export const msSince = (clock: Pick<Clock, "now">, from: Moment): DurationMs =>
   durationMsSchema.parse(Math.floor(clock.now() - from));

@@ -44,4 +44,4 @@ export const CANDIDATE_KINDS = {
     errorMessage: errorFreeTextSchema.nullable(),
     targetNowAtCommit: commitSchema,
   }),
-} as const;
+};
