@@ -23,7 +23,7 @@ import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
-import { NO_TIMINGS, type Timing, timingOn, withCompileCache } from "./timings.ts";
+import { NO_TIMINGS, type Timing, timingOn, withCompileCache } from "./timings/timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
 import { storeFolderSchema, filePathSchema, fileTextSchema, realClock } from "dalbo-facts";
 import {

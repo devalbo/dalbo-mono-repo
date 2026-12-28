@@ -694,7 +694,7 @@ From the repo's root: `pnpm dalbo <command>`.
   its output, on stderr, how long each store's open, writes, lists and close took (SQLite and
   Evolu apart), each git command by its first word, the waits for the folder's lock and SQLite's write lock and the
   holds of each, added up (slice-033a), and the whole, in milliseconds. The stores and
-  processes are wrapped where they come in (`src/adapters/timings.ts`), so no command changes.
+  processes are wrapped where they come in (`src/adapters/timings/`), so no command changes.
   Last, `compile cache: on`, or `off` (slice-031c).
 - **A start doesn't work out again what hasn't changed** (slice-031c): each bin turns Node's compile cache on before it
   loads anything else, in `node_modules/.cache/dalbo` in dalbo's own package, so each worktree has its own, git ignores

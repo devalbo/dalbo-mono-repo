@@ -8,7 +8,7 @@ import {
   type DalboFacts,
   fileTextSchema,
 } from "dalbo-facts";
-import { timingOn } from "../../../../src/adapters/timings.ts";
+import { timingOn } from "../../../../src/adapters/timings/timings.ts";
 import { bothLockTimes, gatheredLockTimes } from "../../../../src/recording/usage/lockTimes.ts";
 import type { LockTimesGathered } from "../../../../src/recording/usage/lockTimings.contract.ts";
 import { rowsIn } from "../../../../src/recording/usage/pendingLines.ts";

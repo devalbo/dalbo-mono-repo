@@ -1181,7 +1181,7 @@
       "rule": "eslint/max-params",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 119
+      "most": 118
     },
     {
       "rule": "eslint/max-params",

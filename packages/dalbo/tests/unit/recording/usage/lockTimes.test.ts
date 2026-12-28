@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { timingOn } from "../../../../src/adapters/timings.ts";
+import { timingOn } from "../../../../src/adapters/timings/timings.ts";
 import { type DurationMs, durationMsSchema, isKnown } from "dalbo-facts";
 import { LOCK_MEASURES } from "../../../../src/recording/usage/lockTimings.contract.ts";
 import { bothLockTimes, gatheredLockTimes } from "../../../../src/recording/usage/lockTimes.ts";

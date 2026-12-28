@@ -7,7 +7,7 @@ import {
   toolOutputSchema,
   toolSchema,
 } from "#src/adapters/ports.ts";
-import { timingOn } from "#src/adapters/timings.ts";
+import { timingOn } from "#src/adapters/timings/timings.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import { noProcesses } from "#tests/helpers/git/scriptedGit.ts";
 import { stepping } from "./given.ts";
