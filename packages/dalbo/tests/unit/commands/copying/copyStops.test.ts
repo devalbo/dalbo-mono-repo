@@ -118,6 +118,21 @@ describe("facts copy, a lost SQLite file that can't be put in its place", () => 
   });
 });
 
+describe("facts copy, a lost SQLite file in its place, and the JSON store's folder that can't be made", () => {
+  it("says SQLite has its rows, now it's in its place", async () => {
+    // Arrange
+    const seen: FakeOptions["seen"] = { ...TRIO_SEEN, sqlite: "absent", [JSONL_FS]: "absent" };
+    const fake = await eachLacking({ seen, rootRefused: true });
+
+    // Act
+    const { told } = await copyTold(fake);
+
+    // Assert
+    expect(fake.layout.filled).toStrictEqual(["begun", "done"]);
+    expect(told).toMatchObject([{ stores: [JSONL_FS], writing: wroteAs("kept", "kept", "kept") }]);
+  });
+});
+
 const fillSqlite = () => Promise.reject(new Error("disk full"));
 
 describe("facts copy, a lost SQLite file that can't be begun again", () => {
