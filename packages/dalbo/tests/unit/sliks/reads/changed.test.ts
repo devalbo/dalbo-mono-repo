@@ -118,7 +118,9 @@ describe("slices --changed refused (answer 26)", () => {
     const ran = await cli(await given(), "slices", "--changed", "cl-vk7", "--state", "planned");
     expect(ran.printed[0]).toBe("dalbo: `--changed` lists changes, never with a filter");
   });
+});
 
+describe("slices --changed refused for its agent (answer 26)", () => {
   it("--changed with neither: AGENT_REQUIRED, said as slices --changed", async () => {
     expect(await cli(await given(), "slices", "--changed")).toEqual({
       code: 2,

@@ -43,7 +43,9 @@ describe("listed: every message, oldest first, the filters narrowing", () => {
     expect(kept({ to: RV1, owed: true })).toEqual(["cl-vk7/1"]);
     expect(kept({ to: RV1, unseen: true, owed: true })).toEqual([]);
   });
+});
 
+describe("listed: a filter that needs another, and a page's notes", () => {
   it("--unseen or --owed without --to keeps nothing: the mount refuses it first", () => {
     expect(kept({ unseen: true })).toEqual([]);
     expect(kept({ owed: true })).toEqual([]);

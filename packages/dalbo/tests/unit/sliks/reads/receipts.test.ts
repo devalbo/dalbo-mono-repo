@@ -83,7 +83,9 @@ describe("sliks receipts, what's a look (SINCE-01, SINCE-02)", () => {
       "no news on what you sent",
     ]);
   });
+});
 
+describe("sliks receipts, a look elsewhere or as it begins (SINCE-01, SINCE-02)", () => {
   it("a look of another repo's, in the pending file, isn't one", async () => {
     const fake = await answered();
     await receipts(fake, "cl-vk7");

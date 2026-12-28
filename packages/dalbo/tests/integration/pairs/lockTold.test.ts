@@ -69,7 +69,13 @@ describe(
         expect(told[0]?.ms).toBeGreaterThanOrEqual(WAIT);
       },
     );
+  },
+);
 
+describe(
+  "T-TOLD: each whose body throws (slice-033a)",
+  { tags: ["joins:lock-takers+lock-timings"] },
+  () => {
     it.each(named(TAKERS.filter(({ body }) => body)))(
       "%s, its body throwing",
       async (_name, taker) => {

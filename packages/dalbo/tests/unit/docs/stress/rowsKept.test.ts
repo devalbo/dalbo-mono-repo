@@ -74,7 +74,9 @@ describe("what a try kept beside its messages", () => {
       `stores-differ: their ${lost.type} rows`,
     ]);
   });
+});
 
+describe("what a try kept that it shouldn't have", () => {
   it("isn't right with one there twice, or one nobody asked for", () => {
     const twice = [...ALL, { ...SEEN, id: "s2" }];
     expect(faultsOf(twice, twice)).toEqual([

@@ -54,7 +54,9 @@ describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
       `  cl-vk7/1 → cl-rv1 @ ${T}: please look  (request)\n    cl-rv1: not seen; answered by cl-rv1/1, cl-rv1/2`,
     );
   });
+});
 
+describe("sliks with none to list (SLIKS-01)", () => {
   it("none: no messages; nothing written", async () => {
     const fake = await txWorld();
     const before = countOf(fake);

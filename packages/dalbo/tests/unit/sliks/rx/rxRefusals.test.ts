@@ -54,7 +54,9 @@ describe("sliks rx refused, nothing marked", () => {
       ],
     });
   });
+});
 
+describe("sliks rx's agent, and its usage", () => {
   it("the runner is the author, never DALBO_CLANKER (answer 23)", async () => {
     const fake = await txWorld();
     await tx(fake, "for you", "--to", "devalbo");

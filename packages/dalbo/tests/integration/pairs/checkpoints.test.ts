@@ -52,7 +52,13 @@ describe.each(WORLDS)(
       await git.branch(null);
       expect((await checkpoints.state(top)).branch).toBeNull();
     });
+  },
+);
 
+describe.each(WORLDS)(
+  "G-SAME, %s: what's changed",
+  { tags: ["joins:checkpoints+its-fake"] },
+  (_name, make) => {
     it("changed: a new, a changed and a removed file, and a folder with one in it; not the rest", async () => {
       const world = await make();
       const { checkpoints, git, top } = world;
@@ -137,7 +143,13 @@ describe.each(WORLDS)(
         expect(await git.staged()).toEqual([]);
       }
     });
+  },
+);
 
+describe.each(WORLDS)(
+  "G-SAME, %s: a staging's odd names",
+  { tags: ["joins:checkpoints+its-fake"] },
+  (_name, make) => {
     it("stage: a name's never a pattern, and one with a line break goes by its folder", async () => {
       const world = await make();
       const { git, checkpoints, top } = world;
@@ -202,7 +214,13 @@ describe.each(WORLDS)(
       expect(await lastFiles(git)).toEqual(names("kept.md"));
       expect(await checkpoints.changed(top, paths("mine.md", "kept.md"))).toEqual(paths("mine.md"));
     });
+  },
+);
 
+describe.each(WORLDS)(
+  "G-SAME, %s: busy",
+  { tags: ["joins:checkpoints+its-fake"] },
+  (_name, make) => {
     it("busy: at the staging, at the commit and at the unstaging, and nothing's lost by it", async () => {
       const world = await make();
       const { checkpoints, git, top } = world;

@@ -59,7 +59,9 @@ describe("unread: each agent with messages unseen, its count and oldest (answer 
     );
     expect(unread(vk7Alone, NONE)[0]?.oldest.number).toBe(1);
   });
+});
 
+describe("unread: nothing to count", () => {
   it("nothing unseen: no line; a count under 1 refused by its schema", () => {
     expect(
       unread(rowsOf(message("A", "cl-vk7", 1, 0, ["cl-rv1"]), seen("A", "cl-rv1", 1)), NONE),

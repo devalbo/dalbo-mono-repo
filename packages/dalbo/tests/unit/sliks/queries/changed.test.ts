@@ -53,7 +53,9 @@ describe("each fact of the agent's slices since its last look (CHG-01)", () => {
     expect(changed(rows, VK7, toldFrom(at(4)))).toStrictEqual([]);
     expect(changed(rows, VK7, toldFrom(null))).toHaveLength(2);
   });
+});
 
+describe("the facts' order (CHG-01)", () => {
   it("gives them oldest first, whatever order they're kept in", () => {
     const rows = sliceRowsOf(
       state("slice-007", "reviewing", 5),
@@ -97,7 +99,9 @@ describe("the agent's slices: owned now, or a purpose subslice of them owned (De
     );
     expect(changed(rows, VK7, toldFrom(at(4)))).toStrictEqual([]);
   });
+});
 
+describe("the agent's slices by a purpose subslice (Design 5)", () => {
   it("gives the slice the agent owns a purpose subslice of, and the subslice's own", () => {
     const rows = sliceRowsOf(
       owner("slice-007.implementation", "cl-vk7", 1),

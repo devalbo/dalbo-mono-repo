@@ -32,7 +32,9 @@ describe("a message to one agent (TX-01)", () => {
     await tx(fake, "theirs again", "--to", "cl-vk7", "--author", "cl-rv1");
     expect((await tx(fake, "mine", "--to", "cl-rv1")).printed[0]).toMatch(/\[msg 1\]: mine/u);
   });
+});
 
+describe("a message's page, and its text from a file (TX-01)", () => {
   it("writes its page with a JSON store, and prints where", async () => {
     const fake = await txWorld("trio");
     const ran = await tx(fake, "hello", "--to", "cl-rv1");
@@ -73,7 +75,9 @@ describe("whom it's to (TX-02, TX-09)", () => {
     ]);
     expect(rowsOf(fake, "slikAddressedTo")).toEqual([]);
   });
+});
 
+describe("a request to two (TX-02, TX-09)", () => {
   it("--asks to two: a direct request to each, numbered in turn, each naming the other", async () => {
     const fake = await txWorld();
     expect((await tx(fake, "please", "--to", "cl-rv1,cl-albo1", "--asks")).printed).toEqual([

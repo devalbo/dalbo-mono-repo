@@ -92,7 +92,13 @@ describe(
       await store[Symbol.asyncDispose]();
       expect(seen).toMatchObject({ opened: 1, closed: 1 });
     });
+  },
+);
 
+describe(
+  "another author's store that won't open",
+  { tags: ["joins:evolu-store+other-authors"] },
+  () => {
     it("O3: one that fails to open is said, and tried again by the next list (case 15)", async () => {
       const failure = new Error("not yet");
       const opening = vi.fn<() => Promise<void>>(() => Promise.resolve());

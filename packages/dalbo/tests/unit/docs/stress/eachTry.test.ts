@@ -95,7 +95,9 @@ describe("what a case prints", () => {
   again: DALBO_SEED=17 pnpm stress --tagsFilter test-id:STRESS-01 --project stress-on-evolu-store`,
     );
   });
+});
 
+describe("what a case prints of its other tries and its commands", () => {
   it("is each other failed try's faults too, by its seed, so none hides behind the first", async () => {
     // Arrange
     const outcome = await trying(5, 1, allButTheSecond);

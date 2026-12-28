@@ -60,7 +60,9 @@ describe("the reads refuse a box not imported (IMP-01)", () => {
     fake.files.set(`${BOXES}/by-cl-rv1/msg-2.md`, "old");
     expect((await cli(fake, "sliks", "owed", "cl-vk7")).printed).toEqual([refusal("cl-rv1", 2)]);
   });
+});
 
+describe("the reads take a box that's no other's to import (IMP-01)", () => {
   it.each(READS)("%s %s %s: every message with its row, taken", async (...words) => {
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/README.md`, "not a box");

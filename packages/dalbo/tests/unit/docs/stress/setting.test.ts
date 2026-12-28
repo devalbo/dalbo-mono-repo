@@ -145,7 +145,9 @@ describe("the gate", () => {
     const moments = await through(6, [2, 6, 2, 2, 6, 1]);
     expect(moments.filter((one) => one.includes(6))).toStrictEqual([[6], [6]]);
   });
+});
 
+describe("the gate, after a failure and where there's none", () => {
   it("gives back the places of one that failed", async () => {
     const gate = await gateOf(placesOf(2));
     await expect(holding(gate.port, 2, () => Promise.reject(new Error("broke")))).rejects.toThrow(

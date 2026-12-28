@@ -58,7 +58,9 @@ describe("the poll hook at poll's 0 (POLL-08)", () => {
     expect(ran()).toEqual([["poll", "cl-vk7", "--exit-code", "--check"]]);
     expect(hookPoll("cl-vk7")).toEqual(["poll", "cl-vk7", "--exit-code", "--check"]);
   });
+});
 
+describe("the poll hook by poll's old name (POLL-08)", () => {
   it("ping by name: run by name, then that it's poll's old name", async () => {
     const { ran, poll } = pollSaying("nothing new for cl-vk7 since cl-rv1/1\n", 0);
     expect(await hookDecision(prompt("/dalbo ping cl-vk7"), SESSION, poll)).toEqual({
@@ -103,7 +105,9 @@ describe("the poll hook lets the prompt through (POLL-08)", () => {
     expect(await hookDecision(prompt(typed), SESSION, poll)).toBeNull();
     expect(ran()).toEqual([]);
   });
+});
 
+describe("the poll hook with no agent or author (POLL-08)", () => {
   it("no DALBO_CLANKER: silent, poll never run", async () => {
     const { ran, poll } = pollGiving(0);
     const session = { clanker: null, author: VK7 };

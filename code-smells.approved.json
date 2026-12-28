@@ -164,7 +164,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "near-function-cap",
-      "most": 11
+      "most": 10
     },
     {
       "package": "packages/dalbo",

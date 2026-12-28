@@ -173,7 +173,9 @@ describe("label refused (slice-012c, Design 7)", () => {
       },
     });
   });
+});
 
+describe("label refused by its rules (slice-012c, Design 7)", () => {
   it("refuses each of its rules' refusals, naming the message, nothing written", async () => {
     const fake = withMessage();
     const cases: readonly (readonly [ReturnType<typeof as>, LabelAsked, RuleRefused])[] = [
