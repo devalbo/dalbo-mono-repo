@@ -14,8 +14,6 @@
     "packages/dalbo/src/catalog/ids.ts": 9,
     "packages/dalbo/src/catalog/read.ts": 1,
     "packages/dalbo/src/catalog/refine.ts": 11,
-    "packages/dalbo/src/cli/args.ts": 11,
-    "packages/dalbo/src/cli/initCli.ts": 4,
     "packages/dalbo/src/cli/told.ts": 2,
     "packages/dalbo/src/commands/cmd/block.ts": 1,
     "packages/dalbo/src/commands/cmd/blockView.ts": 2,

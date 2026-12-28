@@ -173,6 +173,7 @@ A hold and a whole command, before and after, by medians of ten.
   - `rowOf` in `addedUp.ts` takes the worst by `slice(0, 1)`;
   - `recording/trouble/steps.ts` works out the time in no step by one pass over the stretches, and two branches nothing could reach are gone.
 - **The trial has no slow disk in it.** To make one is to load the computer everyone's checks run on, and devalbo asked why that was done before.
+- **`cli/args.ts` was edited in one line, and kept its 11 plain types** (cl-ops1/1100): it has none now, its row off, and `initCli.ts`'s 4 went with them. What a command ends with is a type of its own, `Exit`. The one test edited, `marks.test.ts`, checks what it did.
 
 ## Closeout
 

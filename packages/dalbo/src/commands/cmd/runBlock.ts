@@ -1,6 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { type Context, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import {
+  exitCodeSchema,
   type FilePath,
   factId,
   type RunId,
@@ -142,10 +143,11 @@ const linesRun = async (ctx: Context, cwd: FilePath, lines: readonly BlockLine[]
         ...ran.rows,
         stageRow(run.runId, at, ran.code === 0 ? "stage-passed" : "stage-failed", ctx.now()),
       );
-      if (ran.code !== 0) return { rows, stopped: { at, line, code: ran.code }, thrown: null };
+      if (ran.code !== 0)
+        return { rows, stopped: { at, line, code: exitCodeSchema.parse(ran.code) }, thrown: null };
     } catch (error) {
       rows.push(stageRow(run.runId, at, "stage-failed", ctx.now()));
-      return { rows, stopped: { at, line, code: 1 }, thrown: { error } };
+      return { rows, stopped: { at, line, code: exitCodeSchema.parse(1) }, thrown: { error } };
     }
   }
   return { rows, stopped: null, thrown: null };
