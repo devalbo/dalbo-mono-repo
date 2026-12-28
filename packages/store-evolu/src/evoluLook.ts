@@ -107,14 +107,16 @@ export const lookOver = <S extends FactSchemas<S>>(
  * worker, which no call is told of, ending each that waits (slice-033d, Design 3).
  */
 export const openedAs = async <S extends FactSchemas<S>>(
-  open: (stopped: WorkerWatch["stopped"]) => Promise<EvoluDatabase<S>>,
+  open: (watch: WorkerWatch) => Promise<EvoluDatabase<S>>,
   whose: Whose,
 ): Promise<EvoluDatabase<S>> => {
   const thrown = thrownFrom(whose);
   await using opening = new AsyncDisposableStack();
-  const { stopped } = opening.use(watchingWorkers());
-  const told = <R>(asked: Promise<R>): Promise<R> => Promise.race([asked, stopped]).catch(thrown);
-  const database = opening.use(await told(open(stopped)));
+  const watch = opening.use(watchingWorkers());
+  const told = <R>(asked: Promise<R>): Promise<R> =>
+    Promise.race([watch.stopped, asked]).catch(thrown);
+  const database = await told(open(watch));
+  opening.use(database);
   const opened = opening.move();
   return {
     batches: database.batches,

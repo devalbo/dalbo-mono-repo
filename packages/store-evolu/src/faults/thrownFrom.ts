@@ -15,11 +15,9 @@ export interface Whose {
 export const thrownFrom =
   ({ folder, author }: Whose) =>
   async (thrown: Thrown): Promise<never> => {
+    const own = await evoluFileOf(folder, author).catch(() => null);
     const stoppedAt = thrown instanceof WorkerStoppedError ? thrown.database : null;
-    const file =
-      stoppedAt === null
-        ? await evoluFileOf(folder, author).catch(() => null)
-        : evoluFileNamed(folder, stoppedAt);
+    const file = stoppedAt === null ? own : evoluFileNamed(folder, stoppedAt);
     const isOurs = thrown instanceof Error && sqliteNumberOf(thrown) === null;
     throw isOurs || thrown instanceof EvoluRefusedError
       ? thrown

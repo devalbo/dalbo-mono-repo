@@ -47,23 +47,27 @@ interface Platform extends AsyncDisposable {
   readonly deps: EvoluDeps;
 }
 
-type Channel = Parameters<typeof createBroadcastChannel>[0];
+/** What a platform is told apart by: the folder it makes a database in, or, for the process's, any id. */
+type PlatformName = FilePath | ReturnType<Crypto["randomUUID"]>;
 
-/** What a platform is given: its locks, what its channels are named, and what's done as its worker stops. */
-interface PlatformGiven {
-  readonly lockManager: LockManager;
-  readonly named: (channel: Channel) => Channel;
-  readonly stopped: () => void;
-}
+/** The process's one platform, while its worker goes; none before the first store. */
+const SHARED = new Map<PlatformName, EvoluDeps>();
 
-const createPlatform = ({ lockManager, named, stopped }: PlatformGiven): Platform => {
-  const channel: typeof createBroadcastChannel = (name) => createBroadcastChannel(named(name));
+/**
+ * A platform whose channels are named `name`'s, and whose locks are its own, by the lock manager Evolu gives its tests for that:
+ * so none takes another in this process for another build, nor waits for the locks of one whose worker stopped, which are never
+ * let go.
+ */
+const createPlatform = (name: PlatformName): Platform => {
+  const lockManager = testCreateLockManager();
+  const channel: typeof createBroadcastChannel = (each) =>
+    createBroadcastChannel(`${name}:${each}`);
   const output = createConsoleStoreOutput();
   // Silent, the platform's and the workers' alike: dalbo says what Evolu refused itself, in its own
   // words, not Evolu's error objects and stacks (slice-002a2).
   const console = createConsole({ output, level: "silent" });
   const reportDefect: ReportDefect = (defect) => {
-    stopped();
+    SHARED.delete(name);
     workerStopped(defect);
   };
   const run = createRun({
@@ -100,37 +104,23 @@ const createPlatform = ({ lockManager, named, stopped }: PlatformGiven): Platfor
   return { deps, [Symbol.asyncDispose]: () => run[Symbol.asyncDispose]() };
 };
 
-const shared: { deps?: EvoluDeps } = {};
-
 /**
- * The process's one Evolu platform. Evolu's in-process channels and locks are shared by the whole
- * process, as a browser tab's are, so a second platform in the same process takes the first for
- * another build and stops (`OtherBuildRunningError`). Every store in the process shares this one,
- * as a tab's Evolu instances share theirs, and it lasts as long as the process, or till its worker stops: the next store
- * then has a new one.
+ * The process's one Evolu platform: every store in the process shares it, as a tab's Evolu instances share theirs. It lasts as
+ * long as the process, or till its worker stops: the next store then has a new one.
  */
-export const nodeEvoluDeps = (): EvoluDeps =>
-  (shared.deps ??= createPlatform({
-    lockManager: navigator.locks,
-    named: (channel) => channel,
-    stopped: () => {
-      delete shared.deps;
-    },
-  }).deps);
+export const nodeEvoluDeps = (): EvoluDeps => {
+  const [there] = SHARED.values();
+  if (there !== undefined) return there;
+  const name = crypto.randomUUID();
+  const { deps } = createPlatform(name);
+  SHARED.set(name, deps);
+  return deps;
+};
 
 /**
  * A platform apart from the process's one, for a database made and let go (slice-033, `madeWhole`).
  * The process's one keeps every database it has opened open until the process ends, its store closed
  * or not, so one made by it and then moved would be written where it no longer is ("attempt to write
- * a readonly database"; tried, 2026-12-22). Its channels are named `name`'s, and its locks are its own,
- * by the lock manager Evolu gives its tests for that, so neither platform takes the other for another
- * build. Disposed, its workers stop and its databases are closed.
+ * a readonly database"; tried, 2026-12-22). Disposed, its workers stop and its databases are closed.
  */
-export const platformApart = (name: FilePath): Platform =>
-  createPlatform({
-    lockManager: testCreateLockManager(),
-    named: (channel) => `${name}:${channel}`,
-    stopped: () => {
-      // it's its maker's alone, who's told
-    },
-  });
+export const platformApart = (name: FilePath): Platform => createPlatform(name);

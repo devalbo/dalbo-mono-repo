@@ -5,7 +5,7 @@ import { type RelayAddress, realClock, relayAddressSchema } from "dalbo-facts";
 import { type Server, createServer } from "node:net";
 import { describe, expect, it } from "vitest";
 import type { Duplex } from "node:stream";
-import { RelaySlow } from "#src/waitFor.ts";
+import { RelaySlow } from "#src/syncing/waitFor.ts";
 import { createHash } from "node:crypto";
 import { wsAt } from "dalbo-facts/shared-test";
 

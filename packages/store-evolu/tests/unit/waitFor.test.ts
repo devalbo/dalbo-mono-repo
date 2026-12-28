@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { durationMsSchema, relayAddressSchema } from "dalbo-facts";
-import { RelaySlow, type Watched, waitFor } from "#src/waitFor.ts";
+import { RelaySlow, type Watched, waitFor } from "#src/syncing/waitFor.ts";
 import { steppedClock, joined, wsAt } from "dalbo-facts/shared-test";
 
 const LONG = durationMsSchema.parse(10_000);

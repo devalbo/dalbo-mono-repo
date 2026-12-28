@@ -1007,7 +1007,7 @@
       "rule": "eslint/max-params",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 10
+      "most": 9
     },
     {
       "rule": "eslint/max-params",
@@ -1259,7 +1259,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 19
+      "most": 18
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1373,7 +1373,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 5
+      "most": 4
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1452,12 +1452,6 @@
       "package": "packages/limits",
       "part": "src",
       "most": 2
-    },
-    {
-      "rule": "immutable/readonly-fields",
-      "package": "packages/store-evolu",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "immutable/readonly-fields",

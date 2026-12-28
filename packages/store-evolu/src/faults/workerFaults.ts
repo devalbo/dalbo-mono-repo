@@ -1,8 +1,8 @@
 import {
   type CreateSqliteDriver,
   defectToError,
-  type Name,
   type ReportDefect,
+  type Name,
   reportDefectAfterMicrotask,
 } from "@evolu/common";
 import { evoluWhy, type SqliteCode, sqliteNumberOf, type Thrown } from "./faultRead.ts";
@@ -27,45 +27,58 @@ export class WorkerStoppedError extends Error {
 }
 
 const LISTENING = new Set<(stopped: WorkerStoppedError) => void>();
-const NOT_OPENED = new Set<Name>();
+/** Which database each error was of, by the error itself: one stop is never taken for another. */
+const NOT_OPENED = new WeakMap<Error, Name>();
 
-/** `driver`, noting the database it couldn't open. */
+/** `driver`, noting the database it couldn't open; what it throws goes on as it was. */
 export const notingDriver =
   (driver: CreateSqliteDriver): CreateSqliteDriver =>
   (name, options) =>
-  async (run) => {
-    try {
-      return await driver(name, options)(run);
-    } catch (error) {
-      NOT_OPENED.add(name);
-      throw error;
-    }
+  (run) => {
+    const open = async () => {
+      const driven = await driver(name, options)(run);
+      return driven;
+    };
+    const opened = open();
+    opened.catch((error: Thrown) => {
+      NOT_OPENED.set(defectToError(error), name);
+    });
+    return opened;
   };
 
-/** Given to Evolu to report by. */
-export const workerStopped: ReportDefect = (defect) => {
-  const [database = null] = NOT_OPENED;
-  NOT_OPENED.clear();
+/** Every open database told of what was thrown, or, with none, it's thrown outside any call. */
+const tell = (thrown: Error): void => {
   if (LISTENING.size === 0) {
-    reportDefectAfterMicrotask(defect);
+    reportDefectAfterMicrotask(thrown);
     return;
   }
-  const stopped = new WorkerStoppedError(database, defectToError(defect));
+  const stopped = new WorkerStoppedError(NOT_OPENED.get(thrown) ?? null, thrown);
   for (const told of LISTENING) told(stopped);
+};
+
+/** Given to Evolu to report by. It reports before the open it's of has failed, so it's told once that has: then which is known. */
+export const workerStopped: ReportDefect = (defect) => {
+  const thrown = defectToError(defect);
+  setTimeout(() => {
+    tell(thrown);
+  }, 0);
 };
 
 /** Rejects once a worker has stopped, and never resolves; `Symbol.dispose` listens no more. */
 export interface WorkerWatch extends Disposable {
   readonly stopped: Promise<never>;
+  /** The same, for what only waits: resolved, as done, and never rejected. */
+  readonly over: Promise<"done">;
 }
 
 export const watchingWorkers = (): WorkerWatch => {
   const { promise, reject } = Promise.withResolvers<never>();
-  // It's for the calls that race it: with none under way, it's told to the next.
-  promise.catch(() => null);
+  // Caught here too, so with no call under way it isn't thrown outside any: the next call is told.
+  const over = promise.catch((): "done" => "done");
   LISTENING.add(reject);
   return {
     stopped: promise,
+    over,
     [Symbol.dispose]: () => {
       LISTENING.delete(reject);
     },

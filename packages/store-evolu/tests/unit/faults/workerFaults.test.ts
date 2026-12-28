@@ -1,13 +1,13 @@
 import { createRun, Name } from "@evolu/common";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { notingDriver, watchingWorkers, workerStopped } from "#src/faults/workerFaults.ts";
-import { READ_ONLY } from "./seen.ts";
 
 const THEIRS = Name.orThrow("dalbo-db-cl-a");
 
-/** Evolu's driver, asked for a file it can't open. */
+/** What Evolu's driver throws, asked for a file it can't open. */
+const NOT_A_DATABASE = new Error("file is not a database", { cause: { extendedCode: 26 } });
 const notOpened = async (): Promise<void> => {
-  const driver = notingDriver(() => () => Promise.reject(new Error("file is not a database")));
+  const driver = notingDriver(() => () => Promise.reject(NOT_A_DATABASE));
   await using run = createRun();
   await driver(THEIRS)(run);
 };
@@ -17,13 +17,13 @@ describe("a worker of Evolu's that stops", () => {
     // Arrange
     using one = watchingWorkers();
     using other = watchingWorkers();
-    await expect(notOpened()).rejects.toThrow("file is not a database");
+    await expect(notOpened()).rejects.toBe(NOT_A_DATABASE);
 
     // Act
-    workerStopped(READ_ONLY);
+    workerStopped(NOT_A_DATABASE);
 
     // Assert
-    const said = { name: "WorkerStoppedError", database: THEIRS, errcode: 1544 };
+    const said = { name: "WorkerStoppedError", database: THEIRS, errcode: 26 };
     await expect(one.stopped).rejects.toMatchObject(said);
     await expect(other.stopped).rejects.toMatchObject(said);
   });
@@ -31,8 +31,8 @@ describe("a worker of Evolu's that stops", () => {
   it("names none when it stops of something else, whatever one before it couldn't open", async () => {
     // Arrange
     using before = watchingWorkers();
-    await expect(notOpened()).rejects.toThrow("file is not a database");
-    workerStopped(READ_ONLY);
+    await expect(notOpened()).rejects.toBe(NOT_A_DATABASE);
+    workerStopped(NOT_A_DATABASE);
     await expect(before.stopped).rejects.toMatchObject({ database: THEIRS });
     using after = watchingWorkers();
 
@@ -46,17 +46,20 @@ describe("a worker of Evolu's that stops", () => {
 
 describe("a worker that stops with no database open", () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
   it("is thrown outside any call, as Evolu does it, so it's never lost", () => {
     // Arrange
     watchingWorkers()[Symbol.dispose]();
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
     const later = vi.spyOn(globalThis, "queueMicrotask").mockReturnValue();
     const broke = new Error("it broke");
 
     // Act
     workerStopped(broke);
+    vi.runAllTimers();
 
     // Assert
     const [[thrown] = []] = later.mock.calls;

@@ -47,11 +47,12 @@ const numberIn = (fault: Fault): SqliteCode | null => {
   return extendedCode ?? within.map((each) => numberIn(each)).find((each) => each !== null) ?? null;
 };
 
+/** A fault with nothing told of it. */
+const NONE = faultSchema.parse({});
+
 /** SQLite's number for what was thrown, or null where there's none. */
-export const sqliteNumberOf = (thrown: Thrown): SqliteCode | null => {
-  const read = faultSchema.safeParse(thrown);
-  return read.success ? numberIn(read.data) : null;
-};
+export const sqliteNumberOf = (thrown: Thrown): SqliteCode | null =>
+  numberIn(faultSchema.catch(NONE).parse(thrown));
 
 const wordsSchema = z.object({
   type: shownWordsSchema,

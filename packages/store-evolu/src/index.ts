@@ -21,4 +21,4 @@ export {
 } from "./node/files.ts";
 export { madeWhole, MAKING } from "./node/madeWhole.ts";
 export { otherAuthorsIn } from "./otherAuthors.ts";
-export { RelaySlow } from "./waitFor.ts";
+export { RelaySlow } from "#src/syncing/waitFor.ts";
