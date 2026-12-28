@@ -1,6 +1,11 @@
 import { realClock, type Clock } from "../../src/basics/clock.ts";
 import type { HeldLock, LockTimes, LockTiming } from "../../src/basics/lockTiming.ts";
-import { type HolderNaming, holderSchema, waitSeenSchema } from "#src/stores/holder.contract.ts";
+import {
+  type HolderNaming,
+  holderSchema,
+  type WaitSeen,
+  waitSeenSchema,
+} from "#src/stores/holder.contract.ts";
 import type { LockWaitMs } from "#src/stores/lockWait.ts";
 import { StoreLocked } from "#src/stores/storeLocked.ts";
 import type { StoreFolder } from "#src/stores/storeWhere.ts";
@@ -31,6 +36,13 @@ export const UNNAMED: HolderNaming = {
       since: "2026-12-28T00:00:00.000Z",
     }),
 };
+
+/** A wait of so long, and nobody seen to have the lock. */
+export const waitUnseen = (lock: HeldLock, waitedMs: WaitSeen["waitedMs"]): WaitSeen => ({
+  lock,
+  waitedMs,
+  seen: [],
+});
 
 /** A lock not had, and nobody seen to have it. */
 export const lockedBySomebody = (

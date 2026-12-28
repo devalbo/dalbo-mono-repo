@@ -1,5 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { ReportLine, Trouble } from "./trouble.contract.ts";
+import { type Kept, type ReportLine, REPORTS_A_DAY, type Trouble } from "./trouble.contract.ts";
 
 /** What each trouble is, in a few words, for the one line a report says (slice-033d, Design 6). */
 
@@ -24,7 +24,19 @@ const said = <K extends Is>(trouble: Extract<Trouble, { readonly is: K }>): Show
   return by(trouble);
 };
 
-export const reportLine: ReportLine = ({ command, troubles }, file) =>
+/** Where the report is, or why there's none. */
+const placeOf = (kept: Kept): ShownWords => {
+  switch (kept.is) {
+    case "kept":
+      return shownWords(kept.file);
+    case "day-full":
+      return shownWords(`not kept, ${REPORTS_A_DAY} today already`);
+    case "not-written":
+      return shownWords(`not kept: ${kept.why}`);
+  }
+};
+
+export const reportLine: ReportLine = ({ command, troubles }, kept) =>
   shownWords(
-    `dalbo: trouble: ${command}: ${troubles.map((trouble) => said(trouble)).join("; ")}: ${file}`,
+    `dalbo: trouble: ${command}: ${troubles.map((trouble) => said(trouble)).join("; ")}: ${placeOf(kept)}`,
   );

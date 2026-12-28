@@ -26,6 +26,7 @@ import {
   openedSqlite,
   primary,
   sqliteLocked,
+  unseenWait,
   StoreUnwritable,
   type MigrationsFolder,
   type SqliteFile,
@@ -215,7 +216,7 @@ export const retried = async (
 ): Promise<ListRead> => {
   const from = clock.now();
   const { gave, met } = await tried(file, once, lockWait.ms(), clock, () => msSince(clock, from));
-  if (met) times.waited("sqlite", msSince(clock, from));
+  if (met) times.waited(unseenWait(msSince(clock, from)));
   if (gave instanceof StoreLocked) {
     times.refused("sqlite");
     throw gave;

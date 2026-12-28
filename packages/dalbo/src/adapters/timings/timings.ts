@@ -39,8 +39,8 @@ export interface Timing {
 
 /** The locks' waits and holds, added to `totals` as they're told. */
 const lockTimesInto = (totals: Totals): LockTimes => ({
-  waited: (lock, ms) => {
-    added(totals, label(`${lock} lock wait`), ms);
+  waited: ({ lock, waitedMs }) => {
+    added(totals, label(`${lock} lock wait`), waitedMs);
   },
   held: (lock, ms) => {
     added(totals, label(`${lock} lock held`), ms);

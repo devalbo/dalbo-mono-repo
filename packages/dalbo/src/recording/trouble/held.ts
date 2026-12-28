@@ -1,4 +1,4 @@
-import type { DurationMs, HeldLock, Holder, LockTimes } from "dalbo-facts";
+import type { DurationMs, HeldLock, Holder, LockTimes, WaitSeen } from "dalbo-facts";
 import { holdOf, stepsOf, timeIn } from "./steps.ts";
 import {
   type Hold,
@@ -15,17 +15,19 @@ import {
  * is worked out from that, by the clock the steps are timed by.
  */
 
-/** A wait or a hold of a lock, from when to when. */
-interface OfLock extends Stretch {
-  readonly lock: HeldLock;
+/** A wait, and who was seen to have the lock meanwhile. */
+interface WaitOnce extends Stretch {
+  readonly wait: WaitSeen;
 }
 
 /** A hold, and when it began for people, as its note says, by which a waiter's report is found. */
-interface HeldOnce extends OfLock, Pick<HoldDone, "since"> {}
+interface HeldOnce extends Stretch, Pick<HoldDone, "since"> {
+  readonly lock: HeldLock;
+}
 
 /** What a command's locks came to. */
 export interface LocksDone {
-  readonly waits: readonly OfLock[];
+  readonly waits: readonly WaitOnce[];
   readonly holds: readonly HeldOnce[];
 }
 
@@ -45,21 +47,21 @@ interface ToldBy {
 }
 
 export const locksTold = ({ moment, now }: ToldBy): LocksTold => {
-  const waits: OfLock[] = [];
+  const waits: WaitOnce[] = [];
   const holds: HeldOnce[] = [];
   const since = new Map<HeldLock, HoldDone["since"]>();
   /** What's just ended, `ms` long. */
-  const ended = (lock: HeldLock, ms: DurationMs): OfLock => {
+  const ended = (ms: DurationMs): Stretch => {
     const to = moment();
-    return { lock, from: momentSchema.parse(to - ms), to };
+    return { from: momentSchema.parse(to - ms), to };
   };
   return {
     times: {
-      waited: (lock, ms) => {
-        waits.push(ended(lock, ms));
+      waited: (wait) => {
+        waits.push({ ...ended(wait.waitedMs), wait });
       },
       held: (lock, ms) => {
-        holds.push({ ...ended(lock, ms), since: since.get(lock) ?? now() });
+        holds.push({ ...ended(ms), lock, since: since.get(lock) ?? now() });
         since.delete(lock);
       },
       refused: () => {
@@ -84,7 +86,7 @@ export interface WentOn {
 /** Each step put in every hold it was going in, and a hold's waits for any other lock taken from what it's blamed for. */
 export const wentOn = ({ waits, holds }: LocksDone, steps: readonly StepDone[]): WentOn => ({
   holds: holds.map((hold) => {
-    const others = waits.filter(({ lock }) => lock !== hold.lock);
+    const others = waits.filter(({ wait }) => wait.lock !== hold.lock);
     const its = steps.filter((step) => meets(hold, step));
     return holdOf({ ...hold, waitedInsideMs: timeIn(hold, others) }, its);
   }),

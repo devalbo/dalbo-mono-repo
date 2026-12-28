@@ -1,9 +1,16 @@
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { defaultBranded, type Inferred } from "dalbo-brands";
-import { durationMsSchema, type FilePath, filePathSchema, timestampSchema } from "dalbo-facts";
+import { defaultBranded, type Inferred, shownWords } from "dalbo-brands";
+import {
+  durationMsSchema,
+  type FilePath,
+  filePathSchema,
+  timestampSchema,
+  whyOf,
+} from "dalbo-facts";
 import { z } from "zod";
 import {
+  type Kept,
   KEPT_FOR_DAYS,
   type Report,
   REPORTS_A_DAY,
@@ -78,34 +85,41 @@ const readReport = async (file: FilePath): Promise<Report | null> => {
   }
 };
 
-export const nodeReports: ReportsIn = (folder) => {
-  const placed = (name: ReportName): FilePath => filePathSchema.parse(join(folder, name));
-  const removed = (name: ReportName): Promise<void> =>
-    rm(placed(name), { force: true }).catch(nothing);
-  /** Its file, once it's written; null where the day has all it may. */
-  const kept = async (report: Report): Promise<FilePath | null> => {
-    await mkdir(folder, { recursive: true });
-    const names = await namesIn(folder);
-    const day = report.at.slice(0, "2026-12-28".length);
-    const ofItsDay = names.filter((name) => isWhole(name) && name.startsWith(day));
-    if (ofItsDay.length >= REPORTS_A_DAY) return null;
-    const file = placed(nameOf(report));
-    await putTimed(file, report);
-    const tooOld = names.filter((name) => name < keptFrom(report));
-    await Promise.all(tooOld.map((name) => removed(name)));
-    return file;
-  };
-  return {
-    keep: (report) => kept(report).catch(() => null),
-    again: (file, report) => putTimed(file, report).catch(nothing),
-    all: async (since) => {
-      const names = await namesIn(folder).catch(() => []);
-      const asked = names.filter(
-        (name) => isWhole(name) && (since === null || name >= inNames(since)),
-      );
-      const files = asked.map((name) => placed(name));
-      const reports = await Promise.all(files.map((file) => readReport(file)));
-      return new Map(files.map((file, at) => [file, reports[at] ?? null]));
-    },
-  };
+const placedIn = (folder: FilePath, name: ReportName): FilePath =>
+  filePathSchema.parse(join(folder, name));
+
+/** `report` in its own file, once it's written, and those too old taken away; or that the day has all it may. */
+const keptIn = async (folder: FilePath, report: Report): Promise<Kept> => {
+  await mkdir(folder, { recursive: true });
+  const names = await namesIn(folder);
+  const day = report.at.slice(0, "2026-12-28".length);
+  const ofItsDay = names.filter((name) => isWhole(name) && name.startsWith(day));
+  if (ofItsDay.length >= REPORTS_A_DAY) return { is: "day-full" };
+  const file = placedIn(folder, nameOf(report));
+  await putTimed(file, report);
+  const tooOld = names.filter((name) => name < keptFrom(report));
+  await Promise.all(
+    tooOld.map((name) => rm(placedIn(folder, name), { force: true }).catch(nothing)),
+  );
+  return { is: "kept", file };
 };
+
+export const nodeReports: ReportsIn = (folder) => ({
+  keep: async (report) => {
+    try {
+      return await keptIn(folder, report);
+    } catch (error) {
+      return { is: "not-written", why: shownWords(whyOf(error)) };
+    }
+  },
+  again: (file, report) => putTimed(file, report).catch(nothing),
+  all: async (since) => {
+    const names = await namesIn(folder).catch(() => []);
+    const asked = names.filter(
+      (name) => isWhole(name) && (since === null || name >= inNames(since)),
+    );
+    const files = asked.map((name) => placedIn(folder, name));
+    const reports = await Promise.all(files.map((file) => readReport(file)));
+    return new Map(files.map((file, at) => [file, reports[at] ?? null]));
+  },
+});

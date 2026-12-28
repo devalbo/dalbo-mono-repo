@@ -15,7 +15,7 @@ import { rowsIn } from "../../../../src/recording/usage/pendingLines.ts";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake, FakeOptions } from "../../../helpers/fakeContext.ts";
 import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";
-import { joined } from "dalbo-facts/shared-test";
+import { joined, waitUnseen } from "dalbo-facts/shared-test";
 import { workspace } from "../../../helpers/sliceCommands.ts";
 
 /** What a run's locks came to, kept (slice-033a): waiting with its run, then in the stores about it. */
@@ -36,7 +36,7 @@ const waiting = (waits: readonly (Ms | null)[], options: FakeOptions): Fake => {
   const lockTimes: Pick<LockTimesGathered, "take"> = {
     take: () => {
       const waited = left.shift() ?? null;
-      if (waited !== null) times.waited("folder", ms(waited));
+      if (waited !== null) times.waited(waitUnseen("folder", ms(waited)));
       return take();
     },
   };
@@ -197,7 +197,7 @@ describe("whose measures they are", () => {
     const { times, take } = gatheredLockTimes();
     const asked = vi.fn<typeof take>(take);
     const fake = workspace({ author: undefined, lockTimes: { take: asked } });
-    times.waited("folder", ms(9));
+    times.waited(waitUnseen("folder", ms(9)));
 
     // Act
     await cli(fake, "slices");
