@@ -1,4 +1,5 @@
-import { StoreLocked, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
+import { storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
+import { lockedBySomebody } from "dalbo-facts/shared-test";
 import { type Mock, vi } from "vitest";
 import type { Fake } from "#tests/helpers/fakeContext.ts";
 
@@ -15,7 +16,7 @@ export const lockHadTimes = (fake: Fake, times: 0 | 1 | 2): LockHadTimes => {
     asked();
     return asked.mock.calls.length > times
       ? Promise.reject(
-          new StoreLocked(storeFolderSchema.parse("/stores/one"), TEN_SECONDS.ms(), "folder"),
+          lockedBySomebody(storeFolderSchema.parse("/stores/one"), TEN_SECONDS.ms(), "folder"),
         )
       : work();
   };

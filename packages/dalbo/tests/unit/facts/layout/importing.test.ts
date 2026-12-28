@@ -2,7 +2,14 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
-import { agentSchema, type StoreFolder, STORE_FILES, storeFolderSchema, factId } from "dalbo-facts";
+import {
+  agentSchema,
+  factId,
+  filePathSchema,
+  STORE_FILES,
+  type StoreFolder,
+  storeFolderSchema,
+} from "dalbo-facts";
 import { factsGiven, UNHELD } from "../../../../shared-test/opening.ts";
 import { scratchFolder, sliceAddedFact } from "dalbo-facts/shared-test";
 import { jsonRootSchema } from "dalbo-store-json";
@@ -137,12 +144,12 @@ describe("what's built apart, moved into place (slice-012c, item 166; msg 504)",
   it("is copied, then deleted, where it can't be renamed, as across two disks", async () => {
     // Arrange
     const folder = storeFolder();
-    const from = join(folder, "from");
+    const from = filePathSchema.parse(join(folder, "from"));
     mkdirSync(join(from, "inner"), { recursive: true });
     writeFileSync(join(from, "inner", "a.log.jsonl"), "{}\n");
 
     // Act
-    await moved(from, join(folder, "to"), across);
+    await moved(from, filePathSchema.parse(join(folder, "to")), across);
 
     // Assert
     expect([existsSync(from), readdirSync(join(folder, "to", "inner"))]).toEqual([

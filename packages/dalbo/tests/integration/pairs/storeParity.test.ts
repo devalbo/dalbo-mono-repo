@@ -7,6 +7,7 @@ import {
   ownerSetFact,
   sliceAddedFact,
   stateSetFact,
+  lockedBySomebody,
 } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "#src/adapters/parity.ts";
@@ -14,7 +15,6 @@ import type { Facts } from "#src/adapters/ports.ts";
 import { devParityStore } from "#src/facts/devParityStore.ts";
 import {
   holdLock,
-  StoreLocked,
   lockWaitMsSchema,
   TEN_SECONDS,
   relayAddressSchema,
@@ -103,7 +103,7 @@ describe.each(["pair", "trio"] as const)(
 
     it("P9: a gap, and the lock held past its wait, is the lock's refusal (case 9)", async () => {
       const folder = storeFolderSchema.parse("/stores/repo");
-      const locked = new StoreLocked(folder, lockWaitMsSchema.parse(200), "folder");
+      const locked = lockedBySomebody(folder, lockWaitMsSchema.parse(200), "folder");
       const { parity, strand } = partsInMemory(over, { refusing: () => locked });
       await strand(FACT.sliceAdded);
       await expect(parity.list("sliceAdded")).rejects.toBe(locked);

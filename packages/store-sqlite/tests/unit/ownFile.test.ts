@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  StoreLocked,
   TEN_SECONDS,
   type DalboFacts,
   factIdSchema,
@@ -25,7 +24,12 @@ import {
   type SqliteStore,
   VersionOneRowsHeld,
 } from "../../src/sqliteStore.ts";
-import { NODE_TIMING, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import {
+  lockedBySomebody,
+  NODE_TIMING,
+  sliceAddedFact,
+  stateSetFact,
+} from "dalbo-facts/shared-test";
 import { refusingIn } from "../../shared-test/sqliteFaults.ts";
 
 /** What the SQLite store does that dalbo asks of it when it brings a store up or locks its folder (slice-031b). */
@@ -36,14 +40,14 @@ beforeEach(() => {
 });
 
 /** The file with version 1's `slice` table in it, holding `rows` rows. */
-const versionOneWith = (rows: number): void => {
+const versionOneWith = (rows: 1 | 2): void => {
   const raw = new DatabaseSync(file);
   raw.exec("CREATE TABLE slice (id TEXT)");
   for (let row = 0; row < rows; row += 1) raw.prepare("INSERT INTO slice VALUES (?)").run(row);
   raw.close();
 };
 
-const tablesIn = (): readonly string[] => {
+const tablesIn = () => {
   const raw = new DatabaseSync(file);
   const names = raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
   raw.close();
@@ -141,7 +145,7 @@ describe("the folder's lock file", () => {
 describe("a refusal every command meets the same way", () => {
   it("is a lock's or a file that can't be written, and nothing else thrown", () => {
     const folder = storeFolderSchema.parse("/stores/a");
-    expect(isForEveryCommand(new StoreLocked(folder, TEN_SECONDS.ms(), "sqlite"))).toBe(true);
+    expect(isForEveryCommand(lockedBySomebody(folder, TEN_SECONDS.ms(), "sqlite"))).toBe(true);
     expect(isForEveryCommand(new StoreUnwritable(unwritablePathSchema.parse("/a")))).toBe(true);
     expect(isForEveryCommand(new Error("anything else"))).toBe(false);
   });

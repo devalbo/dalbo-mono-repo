@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { devParityStore } from "../../../../src/facts/devParityStore.ts";
 import {
-  StoreLocked,
   type DalboFacts,
   type FactId,
   FACTS,
@@ -10,7 +9,14 @@ import {
   storeFolderSchema,
 } from "dalbo-facts";
 import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
-import { waitOf, heldOver, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
+import {
+  lockedBySomebody,
+  waitOf,
+  heldOver,
+  memoryStore,
+  type Row,
+  sliceAddedFact,
+} from "dalbo-facts/shared-test";
 
 /** Parity's two looks (slice-033, Design 5; bug 2; cases 6 to 9 and 13). */
 
@@ -18,7 +24,7 @@ const AUTHOR = agentSchema.parse("agent-a");
 const ONE = sliceAddedFact();
 const TWO = sliceAddedFact({ sliceId: "slice-002" });
 
-const LOCKED = new StoreLocked(storeFolderSchema.parse("/stores/a"), waitOf(40).ms(), "sqlite");
+const LOCKED = lockedBySomebody(storeFolderSchema.parse("/stores/a"), waitOf(40).ms(), "sqlite");
 
 /**
  * A pair in memory, and what happened in it, in order. Evolu is listed once SQLite's list is read, and

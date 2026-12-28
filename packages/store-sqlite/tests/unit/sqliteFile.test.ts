@@ -5,7 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { StoreLocked, TEN_SECONDS } from "dalbo-facts";
-import { holdingSqlite, isBusy, lockedWhenBusy, openedSqlite } from "../../src/sqliteFile.ts";
+import { holdingSqlite, lockedWhenBusy, openedSqlite } from "../../src/sqliteFile.ts";
+import { isBusy } from "#src/reason.ts";
 import { DALBO_SQLITE, makeSqliteStore, type SqliteFile } from "../../src/sqliteStore.ts";
 import { SQLITE_TABLES } from "../../src/tables/sqliteTables.ts";
 import { sqliteIn } from "../../shared-test/sqliteIn.ts";
@@ -18,13 +19,15 @@ beforeEach(() => {
 
 const WAIT = waitOf(20).ms();
 
-/** SQLite's error, as Node throws it. */
-const sqliteError = (errcode: number): Error =>
+type Busy = 5 | 261 | 517;
+const BUSY: readonly Busy[] = [5, 261, 517];
+/** SQLite's error, as Node throws it: busy, and two of what extends it; locked, malformed and can't open. */
+const sqliteError = (errcode: Busy | 6 | 11 | 14): Error =>
   Object.assign(new Error("from SQLite"), { errcode });
 
 describe("SQLite's busy", () => {
   it("is told by its code's low byte, on the error or on what caused it", () => {
-    for (const code of [5, 261, 517]) {
+    for (const code of BUSY) {
       expect(isBusy(sqliteError(code))).toBe(true);
       expect(isBusy(new Error("Drizzle's", { cause: sqliteError(code) }))).toBe(true);
     }
