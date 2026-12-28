@@ -1,13 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { type QuickRun, quickRunSchema, secondsSchema } from "#src/quick/quick.contract.ts";
+import type { z } from "zod";
+import {
+  type QuickRun,
+  quickRunSchema,
+  secondsSchema,
+  type taskRanSchema,
+} from "#src/quick/quick.contract.ts";
 import { quickSaid } from "#src/quick/said.ts";
 
 /** QUICK-04 and 05 (slice-031g): what a quick run says, each of the contract's texts whole, and its exit. */
 
-const task = (name: unknown, how: unknown = "passed") => ({ task: name, how, took: 1 });
+type Run = z.input<typeof quickRunSchema>;
+type Over = Readonly<Partial<Run>>;
+type Task = z.input<typeof taskRanSchema>;
+const task = (name: Task["task"], how: Task["how"] = "passed"): Task => ({
+  task: name,
+  how,
+  took: 1,
+});
 const USERS = ["dalbo", "dalbo-store-json", "dalbo-store-sqlite", "dalbo-store-evolu"];
-const FACTS = { package: "dalbo-facts", what: "internals-only", usedBy: USERS };
-const runOf = (over: object = {}): QuickRun =>
+const FACTS: Run["changes"][number] = {
+  package: "dalbo-facts",
+  what: "internals-only",
+  usedBy: USERS,
+};
+const runOf = (over: Over = {}): QuickRun =>
   quickRunSchema.parse({
     changes: [FACTS],
     tasks: [task("facts:quick-unit"), task("dalbo:quick-unit", "cached")],
@@ -26,7 +43,7 @@ const runOf = (over: object = {}): QuickRun =>
     took: 17.2,
     ...over,
   });
-const said = (over?: object, before: readonly unknown[] = []) =>
+const said = (over?: Over, before: readonly z.input<typeof secondsSchema>[] = []) =>
   quickSaid(
     runOf(over),
     before.map((took) => secondsSchema.parse(took)),
@@ -157,7 +174,11 @@ describe("a quick run, by what it can't say more of", () => {
 describe("a quick run, by how it counts", () => {
   it("counts an edited file as one, and adds up one kind's tests", () => {
     // Arrange
-    const file = { is: "file", kind: "property", path: "packages/dalbo/tests/property/a.test.ts" };
+    const file: Run["edited"][number] = {
+      is: "file",
+      kind: "property",
+      path: "packages/dalbo/tests/property/a.test.ts",
+    };
     const notRun = ["a:property", "b:property"].map((name) => ({ task: name, tests: 4 }));
 
     // Act

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { timingOn } from "#src/adapters/timings.ts";
+import { timingOn } from "#src/adapters/timings/timings.ts";
 import { type DurationMs, durationMsSchema, isKnown } from "dalbo-facts";
 import { LOCK_MEASURES } from "#src/recording/usage/lockTimings.contract.ts";
 import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
-import { takenLocks } from "dalbo-facts/shared-test";
+import { takenLocks, waitUnseen } from "dalbo-facts/shared-test";
 
 /** A run's waits and holds, gathered (slice-033a). */
 
@@ -22,7 +22,7 @@ describe("a run's lock times, gathered", () => {
     // Arrange
     const { times, take } = gatheredLockTimes();
     for (const [waited, held] of WAITED_HELD) {
-      times.waited("folder", waited);
+      times.waited(waitUnseen("folder", waited));
       times.held("folder", held);
     }
 
@@ -36,9 +36,9 @@ describe("a run's lock times, gathered", () => {
   it("gives a lock refused its wait and its count, no hold, and the other lock its own (case 18)", () => {
     // Arrange
     const { times, take } = gatheredLockTimes();
-    times.waited("folder", ms(12_000));
+    times.waited(waitUnseen("folder", ms(12_000)));
     times.held("folder", ms(10_000));
-    times.waited("sqlite", ms(10_000));
+    times.waited(waitUnseen("sqlite", ms(10_000)));
     times.refused("sqlite");
 
     // Act, Assert
@@ -96,7 +96,7 @@ describe("two told as one", () => {
     const both = bothLockTimes(one.times, other.times);
 
     // Act
-    both.waited("folder", ms(5));
+    both.waited(waitUnseen("folder", ms(5)));
     both.refused("folder");
     both.held("sqlite", ms(7));
 
@@ -114,10 +114,10 @@ describe("DALBO_TIMINGS' lines for the locks", () => {
   it("add each up under its own label, with its count; a refusal has none", () => {
     // Arrange
     const { lockTimes, timings } = timingOn(() => 0);
-    lockTimes.waited("folder", ms(5));
-    lockTimes.waited("folder", ms(6));
+    lockTimes.waited(waitUnseen("folder", ms(5)));
+    lockTimes.waited(waitUnseen("folder", ms(6)));
     lockTimes.held("folder", ms(7));
-    lockTimes.waited("sqlite", ms(8));
+    lockTimes.waited(waitUnseen("sqlite", ms(8)));
     lockTimes.held("sqlite", ms(9));
     lockTimes.refused("sqlite");
 

@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 import { sizesReport } from "#src/folderSizes/check.ts";
 import type { Entries } from "#src/folderSizes/sizes.ts";
 import { repoPathSchema } from "#src/report.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** folder-sizes' ratchet against its list (src/folderSizes/check.ts; slice-017, Design 3). */
 
-const size = (folder: unknown, entries: Entries) => ({
+const size = (folder: Words, entries: Entries) => ({
   folder: repoPathSchema.parse(folder),
   entries,
   limit: 12,
 });
-const row = (folder: unknown, entries: Entries) => ({
+const row = (folder: Words, entries: Entries) => ({
   folder: repoPathSchema.parse(folder),
   entries,
 });

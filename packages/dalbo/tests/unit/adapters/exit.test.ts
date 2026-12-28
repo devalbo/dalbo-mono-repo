@@ -1,3 +1,4 @@
+import { exitCodeSchema } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
 import { exitOf } from "#src/adapters/node/exit.ts";
 
@@ -12,7 +13,10 @@ const ran = async (run: Parameters<typeof exitOf>[0]) => {
 describe("a run's exit", () => {
   it("is its own, nothing printed, when it ends", async () => {
     // Act, Assert
-    expect(await ran(() => Promise.resolve(1))).toEqual({ code: 1, said: "" });
+    expect(await ran(() => Promise.resolve(exitCodeSchema.parse(1)))).toEqual({
+      code: 1,
+      said: "",
+    });
   });
 
   it("is 2, never 1, when it throws, the error printed whole: its stack, and its cause", async () => {

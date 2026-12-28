@@ -8,12 +8,12 @@ import { count } from "#tests/helpers/results.ts";
 
 const COUNTS = countsInOrder([count("let", "a.ts", 1)]);
 const reports = (smells: CheckReport["exit"], lint: CheckReport["exit"]) => ({
-  smells: vi.fn((): CheckReport => ({
+  smells: vi.fn<() => CheckReport>(() => ({
     exit: smells,
     lines: [shownWords("smells")],
     counts: COUNTS,
   })),
-  lint: vi.fn((): CheckReport => ({ exit: lint, lines: [shownWords("lint")], counts: [] })),
+  lint: vi.fn<() => CheckReport>(() => ({ exit: lint, lines: [shownWords("lint")], counts: [] })),
 });
 
 describe("bothLowered", () => {

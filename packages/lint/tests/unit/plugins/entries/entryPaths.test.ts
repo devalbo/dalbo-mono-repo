@@ -29,10 +29,12 @@ describe("path helpers", () => {
 
   it("knows an import under src, by a dot and by name", () => {
     // Act, Assert
-    expect(resolvedSrcImport(FILES, TEST, "../src/a.ts", AT)).toBe(`${AT}/src/a.ts`);
-    expect(resolvedSrcImport(FILES, TEST, "#src/a.ts", AT)).toBe(`${AT}/src/a.ts`);
-    expect(resolvedSrcImport(FILES, TEST, "#tests/helper.ts", AT)).toBeUndefined();
-    expect(resolvedSrcImport(FILES, TEST, "./helper.ts", AT)).toBeUndefined();
-    expect(resolvedSrcImport(FILES, TEST, "vitest", AT)).toBeUndefined();
+    expect(resolvedSrcImport({ files: FILES, home: AT }, TEST, "../src/a.ts")).toBe(
+      `${AT}/src/a.ts`,
+    );
+    expect(resolvedSrcImport({ files: FILES, home: AT }, TEST, "#src/a.ts")).toBe(`${AT}/src/a.ts`);
+    expect(resolvedSrcImport({ files: FILES, home: AT }, TEST, "#tests/helper.ts")).toBeUndefined();
+    expect(resolvedSrcImport({ files: FILES, home: AT }, TEST, "./helper.ts")).toBeUndefined();
+    expect(resolvedSrcImport({ files: FILES, home: AT }, TEST, "vitest")).toBeUndefined();
   });
 });

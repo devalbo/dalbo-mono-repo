@@ -41,7 +41,7 @@ const measuresOf = async (
 const took =
   (lock: "folder" | "sqlite", waited: Ms, held: Ms | null) =>
   (times: LockTimes): void => {
-    times.waited(lock, ms(waited));
+    times.waited({ lock, waitedMs: ms(waited), seen: [] });
     if (held === null) times.refused(lock);
     else times.held(lock, ms(held));
   };

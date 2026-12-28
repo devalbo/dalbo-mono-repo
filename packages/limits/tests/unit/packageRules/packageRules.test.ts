@@ -1,21 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { FoundIn } from "dalbo-brands";
-import { z } from "zod";
+
 import { packageRulesRun, USAGE } from "#src/packageRules/command.ts";
-import type { PackageRule } from "#src/packageRules/rules.ts";
-import { packageNameSchema } from "#src/limitsApproved/check.ts";
+
 import type { Ports } from "#src/ports.ts";
-import { repoPathSchema } from "#src/report.ts";
+import type { Argv } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
+import { rule } from "#tests/helpers/packageRule.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** package-rules (slice-031b, case 2): each package.json held to its row, over a repo stood in. */
 
-const rule = (name: unknown, ...uses: readonly unknown[]): PackageRule => ({
-  name: packageNameSchema.parse(name),
-  folder: repoPathSchema.parse(`packages/${String(name)}`),
-  uses: uses.map((used) => packageNameSchema.parse(used)),
-  node: false,
-});
 const RULES = [rule("facts"), rule("json", "facts"), rule("dalbo", "facts", "json")];
 const HERE = "workspace:*";
 const PRESET = { devDependencies: { "dalbo-vitest-preset": HERE } };
@@ -25,24 +20,25 @@ const RIGHT = {
   dalbo: { dependencies: { facts: HERE, json: HERE }, ...PRESET },
 };
 
+/** A package.json as a test writes it: its name, or packages and their versions under a field. */
+type Manifest = Readonly<Record<PropertyKey, Words | Readonly<Record<PropertyKey, Words>>>>;
+type Manifests = Readonly<Record<PropertyKey, Manifest>>;
+
 /** The check over packages whose package.json's are `manifests`, by folder, each named for it unless it says; and the root's. */
-const checked = (manifests: unknown, rules = RULES, root: object = {}) => {
-  const files = Object.entries(z.looseObject({}).parse(manifests)).map(([folder, manifest]) => [
-    `packages/${folder}/package.json`,
-    JSON.stringify({ name: folder, ...z.looseObject({}).parse(manifest) }),
-  ]);
-  return packageRulesRun(
-    [],
-    fakePortsAt(
-      fakePorts({
-        "package.json": JSON.stringify({ name: "root", ...root }),
-        ...z.looseObject({}).parse(Object.fromEntries(files)),
-      }),
-    ),
-    rules,
+const checked = (manifests: Manifests, rules = RULES, root: Manifest = {}) => {
+  const files = Object.fromEntries(
+    Object.entries(manifests).map(([folder, manifest]) => [
+      `packages/${folder}/package.json`,
+      JSON.stringify({ name: folder, ...manifest }),
+    ]),
   );
+  const ports = fakePorts({
+    "package.json": JSON.stringify({ name: "root", ...root }),
+    ...files,
+  });
+  return packageRulesRun([], fakePortsAt(ports), rules);
 };
-const linesOf = (argv: readonly unknown[], ports: Ports) =>
+const linesOf = (argv: Argv, ports: Ports) =>
   packageRulesRun(argv, fakePortsAt(ports), RULES).lines;
 
 describe("package-rules, passing", () => {
@@ -58,10 +54,10 @@ describe("package-rules, passing", () => {
 
 /** A repo that's refused: for what, what's counted, and each line said. */
 interface Refused {
-  readonly what: unknown;
-  readonly manifests: object;
+  readonly what: Words;
+  readonly manifests: Manifests;
   readonly counted: readonly FoundIn[];
-  readonly lines: readonly unknown[];
+  readonly lines: readonly Words[];
 }
 const USED: FoundIn = { of: "used-and-not-in-its-row", in: "packages/facts" };
 const BY: FoundIn = { of: "not-by-workspace", in: "packages/facts" };

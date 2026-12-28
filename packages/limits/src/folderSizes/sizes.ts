@@ -15,7 +15,7 @@ import type { RepoPath } from "#src/report.ts";
  */
 
 /** The folders the limit holds in each package. */
-const HELD = ["src", "tests"] as const;
+const heldSchema = z.enum(["src", "tests"]);
 
 /** How many files and folders a folder holds. */
 const entriesSchema = counted("the entries a folder holds", z.number().int().nonnegative());
@@ -59,9 +59,9 @@ const packageOf = (path: RepoPath, packages: readonly HeldPackage[]): HeldPackag
 
 /** The held folder `path` is under in `pkg` (its `src/` or `tests/`), if any. */
 const heldRootOf = (path: RepoPath, pkg: RepoPath): RepoPath | undefined =>
-  HELD.map((held) => repoPathSchema.parse(`${pkg}/${held}`)).find((root) =>
-    path.startsWith(`${root}/`),
-  );
+  heldSchema.options
+    .map((held) => repoPathSchema.parse(`${pkg}/${held}`))
+    .find((root) => path.startsWith(`${root}/`));
 
 /** One entry of a held folder, and the folder's package's limit. */
 interface Held {

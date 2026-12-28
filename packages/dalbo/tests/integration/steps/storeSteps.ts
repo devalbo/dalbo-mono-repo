@@ -1,4 +1,7 @@
-import { FACT_TYPES, JSONL_FS } from "dalbo-facts";
+import { filePathSchema, JSONL_FS } from "dalbo-facts";
+import type { Inferred } from "dalbo-brands";
+import { type RowCount, rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
+import { factTypeSchema, manySchema, reading, wordsOf } from "./reading.ts";
 import { After, Before, Given, Then } from "quickpickle";
 import { readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -66,8 +69,6 @@ Given("no relay runs", (world: Scenario) => {
   world.withoutRelay();
 });
 
-const factTypeSchema = z.enum(FACT_TYPES);
-
 /**
  * How many facts of `type` SQLite, Evolu (every author's database together) or the JSON store (its
  * logs, every line read) holds.
@@ -75,37 +76,49 @@ const factTypeSchema = z.enum(FACT_TYPES);
 const heldIn = async (
   world: Scenario,
   where: "sqlite" | "evolu" | typeof JSONL_FS,
-  type: string,
-): Promise<number> =>
-  z.number().parse((await world.storeCounts())[`${where} ${factTypeSchema.parse(type)}`] ?? 0);
+  type: Inferred<typeof factTypeSchema>,
+): Promise<RowCount> => {
+  const counts = await world.storeCounts();
+  return rowCountSchema.parse(counts[`${where} ${type}`] ?? 0);
+};
 
 // The set's stores hold N, and any other none: SQLite N and the others 0 in the SQLite set; all
 // three N in parity, the trio (cl-rv1's W1 on slice-002a3: "the store" said which; slice-003a3, H3).
 Then(
   /^the stores hold (\d+) (\w+) facts$/u,
-  async (world: Scenario, count: string, type: string) => {
-    const stores = ["sqlite", "evolu", JSONL_FS] as const;
+  reading(wordsOf([manySchema, factTypeSchema]), async (world, count, type) => {
     // One at a time: Evolu's open changes the folder the process is in, and back.
-    const held: Record<string, number> = {};
-    for (const each of stores) held[each] = await heldIn(world, each, type);
-    expect(held).toEqual(
-      Object.fromEntries(stores.map((each) => [each, world.holds(each) ? Number(count) : 0])),
-    );
-  },
+    const sqlite = await heldIn(world, "sqlite", type);
+    const evolu = await heldIn(world, "evolu", type);
+    const json = await heldIn(world, JSONL_FS, type);
+    expect({ sqlite, evolu, json }).toEqual({
+      sqlite: world.holds("sqlite") ? count : 0,
+      evolu: world.holds("evolu") ? count : 0,
+      json: world.holds(JSONL_FS) ? count : 0,
+    });
+  }),
 );
 
 Then(
   /^(SQLite|Evolu) holds (\d+) (\w+) facts$/u,
-  async (world: Scenario, where: string, count: string, type: string) => {
-    expect(await heldIn(world, where === "SQLite" ? "sqlite" : "evolu", type)).toBe(Number(count));
-  },
+  reading(
+    wordsOf([z.enum(["SQLite", "Evolu"]), manySchema, factTypeSchema]),
+    async (world, where, count, type) => {
+      const held = await heldIn(world, where === "SQLite" ? "sqlite" : "evolu", type);
+      expect(held).toBe(count);
+    },
+  ),
 );
 
 // Two files the same, byte for byte: an export of an imported store, and the zip it came from
 // (slice-003a2d, Design 5).
-Then(/^(\S+) is (\S+), byte for byte$/u, async (world: Scenario, one: string, other: string) => {
-  expect(await readFile(world.path(one))).toEqual(await readFile(world.path(other)));
-});
+Then(
+  /^(\S+) is (\S+), byte for byte$/u,
+  reading(wordsOf([filePathSchema, filePathSchema]), async (world, one, other) => {
+    const [first, second] = [await readFile(world.path(one)), await readFile(world.path(other))];
+    expect(first).toEqual(second);
+  }),
+);
 
 // `it refuses, <CODE>[, naming <thing>]` and `it says "<line>"` are cl-rv1's, in `sliks/` (the
 // reconciliation took them, planning 1.2).

@@ -1,5 +1,6 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
+import type { Name } from "@evolu/common";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type Agent, agentSchema, isNamed, STORE_FILES } from "dalbo-facts";
@@ -29,6 +30,10 @@ export const evoluFileSchema = defaultBranded(
     ),
 ).schema();
 export type EvoluFile = Inferred<typeof evoluFileSchema>;
+
+/** The file of a database, by Evolu's name for it. */
+export const evoluFileNamed = (folder: EvoluFolder, database: Name): EvoluFile =>
+  evoluFileSchema.parse(join(folder, `${database}.db`));
 
 /** Evolu's id in a database's name: 22 characters, letters, digits, `-` and `_`. */
 const EVOLU_ID = /^[\w-]{22}\.db$/u;

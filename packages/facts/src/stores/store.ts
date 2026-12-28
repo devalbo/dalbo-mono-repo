@@ -14,7 +14,13 @@ import {
   ValueUnknown,
 } from "#src/kinds/lists.ts";
 import type { Agent } from "#src/sliceSchema.ts";
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import { rowAt, RowRefusedError } from "#src/basics/rowRefused.ts";
 import { checkLabelled } from "#src/labelRules.ts";
+
+const countSchema = counted("facts a write added, or found there", z.int().nonnegative());
+type Count = Inferred<typeof countSchema>;
 
 /**
  * What a write did: facts it added, and facts already there (by id), which it left alone; and the
@@ -22,8 +28,8 @@ import { checkLabelled } from "#src/labelRules.ts";
  * implementation, chosen 4).
  */
 export interface Written {
-  readonly written: number;
-  readonly skipped: number;
+  readonly written: Count;
+  readonly skipped: Count;
   readonly ids: ReadonlySet<FactId>;
 }
 
@@ -72,7 +78,8 @@ export const checkFacts = <S extends FactSchemas<S>>(
 ): void => {
   const refused = facts.find((fact) => !takenBy(schemas, fact));
   if (refused !== undefined) {
-    throw new Error(`a ${refused.type} this dalbo doesn't write: its kind's schema refuses it`);
+    const words = `a ${refused.type} this dalbo doesn't write: its kind's schema refuses it`;
+    throw new RowRefusedError(words, rowAt(refused, null));
   }
   for (const fact of facts) {
     checkListed(schemas, fact, lists);
@@ -90,8 +97,9 @@ export const checkKept = <S extends FactSchemas<S>>(
 ): void => {
   const refused = rows.find(({ fact }) => !takenBy(schemas, fact));
   if (refused !== undefined) {
-    const { id, fact } = refused;
-    throw new Error(`${fact.type} ${id.slice(0, 8)} isn't a ${fact.type} this dalbo keeps`);
+    const { id, author, fact } = refused;
+    const words = `${fact.type} ${id.slice(0, 8)} isn't a ${fact.type} this dalbo keeps`;
+    throw new RowRefusedError(words, rowAt(fact, author));
   }
   for (const { fact } of rows) checkLabelled(fact);
 };

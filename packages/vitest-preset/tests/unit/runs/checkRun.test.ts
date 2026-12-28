@@ -23,15 +23,14 @@ import {
 
 const ID = checkRunSchema.shape.id.parse("7f1c7c52-7d0f-4a52-9c39-0f0a1b2c3d4e");
 const HEAD = "a".repeat(40);
-const GIT = new Map([
+type Said = z.input<typeof gitSaidSchema>;
+const GIT = new Map<Said, Said>([
   ["rev-parse --show-toplevel", "/repo"],
   ["rev-parse HEAD", HEAD],
   ["branch --show-current", "slice-one"],
   ["status --porcelain", ""],
 ]);
 const TYPED = ["check", "--", "moon", "run", ":lint"];
-
-type Said = z.input<typeof gitSaidSchema>;
 
 /** What the command was given to do, and did. */
 const needsWith = (
@@ -88,12 +87,12 @@ describe("a check's run", () => {
 
     // Assert
     expect(exit).toBe(3);
-    expect(started.mock.calls).toEqual([
-      [{ command: "check", purpose: "the candidate of slice-044", workspace: "dalbo-mono-repo" }],
-    ]);
-    expect(shared.mock.calls).toEqual([
-      [{ folder: "/repo", branch: "slice-one", commit: HEAD, uncommitted: 0 }],
-    ]);
+    expect({ started: started.mock.calls, shared: shared.mock.calls }).toEqual({
+      started: [
+        [{ command: "check", purpose: "the candidate of slice-044", workspace: "dalbo-mono-repo" }],
+      ],
+      shared: [[{ folder: "/repo", branch: "slice-one", commit: HEAD, uncommitted: 0 }]],
+    });
     expect(run.mock.calls).toEqual([
       [["moon", "run", ":lint"], { ...needs.env, [CHECK_RUN_VARIABLE]: ID }],
     ]);
@@ -138,7 +137,10 @@ describe("what a check's run is of", () => {
 
   it("says nothing of the commit where git gives none, as in a repo with no commit", async () => {
     // Arrange
-    const { needs, shared } = needsWith({}, new Map([["rev-parse --show-toplevel", "/repo"]]));
+    const { needs, shared } = needsWith(
+      {},
+      new Map<Said, Said>([["rev-parse --show-toplevel", "/repo"]]),
+    );
 
     // Act
     await checkRun(TYPED, needs);

@@ -1,5 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { PortsAt } from "dalbo-limits";
+import type { CheckReport, PortsAt } from "dalbo-limits";
 import type { Expression, ImportDeclaration, Program } from "oxc-parser";
 import { reachedFrom } from "#src/imports/reachedBy.ts";
 import type { SourceFile } from "./closedSetLists.ts";
@@ -100,5 +100,5 @@ const CHECK: SyntaxCheck = {
   ),
 };
 
-export const vitestConfigsRun = (argv: Argv, portsAt: PortsAt) =>
+export const vitestConfigsRun = (argv: Argv, portsAt: PortsAt): CheckReport =>
   syntaxCheckRun(CHECK, argv, portsAt);

@@ -53,10 +53,11 @@ const refusedAfter = async (
   { look, seen }: Watching,
   { folder, waitMs, waitedMs }: Wanted & Pick<WaitSeen, "waitedMs">,
 ): Promise<never> => {
-  const { lock } = seen(waitedMs);
-  times.refused(lock);
   await look();
-  return notHad(folder, waitMs, seen(waitedMs));
+  const wait = seen(waitedMs);
+  times.waited(wait);
+  times.refused(wait.lock);
+  return notHad(folder, waitMs, wait);
 };
 
 /** The lock taken, tried again every 20 ms until `waitMs` is out; then `StoreLocked`. Its wait told either way, and who has it looked at meanwhile. */
@@ -73,8 +74,10 @@ const taken = async (
     const release = await port.tryTake(folder);
     const waitedMs = msSince(clock, from);
     const out = clock.now() >= from + waitMs;
-    if (release !== null || out) times.waited(lock, waitedMs);
-    if (release !== null) return release;
+    if (release !== null) {
+      times.waited(watch.seen(waitedMs));
+      return release;
+    }
     if (out) return refusedAfter(timing, watch, { folder, waitMs, waitedMs });
     await watch.lookIfDue();
     await clock.sleep(RETRY_MS);

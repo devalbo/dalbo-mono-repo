@@ -1,8 +1,10 @@
 import { countsOf, shownWords } from "dalbo-brands";
+import { z } from "zod";
 import { failing, passing, unable } from "#src/report.ts";
 import {
   type CategoriesHeld,
   type HeldSource,
+  lintCategorySchema,
   type LintConfig,
   type LintRule,
   lintRuleSchema,
@@ -30,8 +32,8 @@ const offIn = ({ rules, overrides = [] }: LintConfig): readonly LintRule[] =>
 const linesNaming = (rule: LintRule, text: HeldSource["text"]) => {
   const name = `(?<![\\w/@-])${rule.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`)}(?![\\w/-])`;
   const off = String.raw`["']?\s*:\s*\[?\s*(?:["'](?:off|allow)["']|0\b)`;
-  const linesOf = (pattern: unknown) =>
-    [...text.matchAll(new RegExp(String(pattern), "gu"))].map(
+  const linesOf = (pattern: RegExp["source"]) =>
+    [...text.matchAll(new RegExp(pattern, "gu"))].map(
       ({ index }) => text.slice(0, index).split("\n").length,
     );
   const turnedOff = linesOf(name + off);
@@ -69,7 +71,8 @@ export const rulesOffIn: RulesOffIn = (config, { file, text }) => {
       };
 };
 
-const HELD = ["correctness", "suspicious", "pedantic"] as const;
+/** The three categories the root's own config has at `error`. */
+const HELD = z.array(lintCategorySchema).parse(["correctness", "suspicious", "pedantic"]);
 
 export const categoriesHeld: CategoriesHeld = ({ categories = {} }) => {
   const lowered = HELD.filter((name) => categories[name] !== "error");

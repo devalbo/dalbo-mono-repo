@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { homeFolderRun } from "#src/repo/homeFolder.ts";
 import { repoOf } from "#tests/helpers/repoOf.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** one-way-to-home (src/repo/homeFolder.ts). */
 
@@ -12,7 +13,7 @@ const LAST = "one-way-to-home ✗: 1 found: go through dalbo-shared-dalbo-folder
 const ASKS = "asks Node for the home folder";
 const NAMES = "names dalbo's folder there:";
 /** What a fault is counted as: a fixed word, so never the path it found. */
-const COUNTED = new Map([[ASKS, "asks-for-home"]]);
+const countedAs = (fault: Words) => (fault === ASKS ? "asks-for-home" : "names-the-folder");
 
 const REFUSED = [
   ["the home folder imported", 'import { homedir } from "node:os";', ASKS],
@@ -38,7 +39,7 @@ describe("one-way-to-home", () => {
       exit: 1,
       counts: [
         {
-          of: COUNTED.get(fault) ?? "names-the-folder",
+          of: countedAs(fault),
           in: ELSEWHERE,
           many: 1,
           needsApproval: false,

@@ -25,7 +25,7 @@ export const idling = (): Promise<Other> =>
   started(["-e", 'process.stdout.write("ready\\n"); process.stdin.resume();']);
 
 /** The id of a process that has ended. */
-export const goneProcess = async (): Promise<number> => {
+export const goneProcess = async (): Promise<Other["pid"]> => {
   const other = await idling();
   await other.letGo();
   return other.pid;

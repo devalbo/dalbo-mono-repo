@@ -1,3 +1,4 @@
+import type { ShownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { askedOf, type FileCollected, refusingWrittenOff } from "#src/expected/writtenOff.ts";
 
@@ -29,7 +30,7 @@ describe("what a run was asked for", () => {
 
 const BLOCKED = "blocked-by:slice-002e";
 /** A file with a test that runs, one skipped with no tag, and one skipped by a tag its project is told to skip. */
-const file = {
+const file: FileCollected = {
   relativeModuleId: "tests/unit/a.test.ts",
   children: {
     allTests: () => [
@@ -39,10 +40,10 @@ const file = {
     ],
   },
   project: { config: { tags: [{ name: "slice:040" }, { name: BLOCKED, skip: true }] } },
-} satisfies FileCollected;
+};
 
 const saidOf = (filters: Parameters<typeof askedOf>[0], files: readonly FileCollected[]) => {
-  const said: unknown[] = [];
+  const said: ShownWords[] = [];
   const { onInit, onTestRunStart, onTestRunEnd } = refusingWrittenOff((words) => {
     said.push(words);
   });

@@ -1,11 +1,12 @@
 import { parseSync, Visitor } from "vite";
 import { describe, expect, it } from "vitest";
-import plugin from "#src/nakedTypes/plugin.ts";
+import plugin from "#src/nakedTypes/nakedTypesPlugin.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** The rule itself, in this process, where coverage sees it (slice-038b): found.test.ts has the lint run it. */
 
-const saidOf = (text: Parameters<typeof parseSync>[1]) => {
-  const said: unknown[] = [];
+const saidOf = (text: Words) => {
+  const said: Words[] = [];
   const rule = plugin.rules["no-naked-types"].create({
     report: ({ message }) => {
       said.push(message);
@@ -28,6 +29,7 @@ describe("the rule", () => {
     ["type A = [String, Number];", [STRING, NUMBER]],
     ["type A = ReturnType<typeof String>;", [STRING]],
     ["type A = ReturnType<() => Brand>;", []],
+    ["type A = ReturnType<typeof z.String>;", []],
     ["type A = ReturnType;", []],
     ["type A = z.String;", []],
     ["type A = Brand<Other>;", []],

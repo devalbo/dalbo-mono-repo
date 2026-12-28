@@ -37,7 +37,11 @@ const askedOf = (...said: Said) => askedIn(FILE, said);
 describe("whether a store's file can be written", () => {
   it.each([filePathSchema.parse(FILE), WAL, SHM])("names %s when it's what can't be", (path) => {
     // Act, Assert
-    expect(askedOf([path, "no"]).thrown).toMatchObject({ name: "StoreUnwritable", path });
+    expect(askedOf([path, "EACCES"]).thrown).toMatchObject({
+      name: "StoreUnwritable",
+      path,
+      code: "EACCES",
+    });
   });
 
   it("asks nothing of the folder with both beside the file", () => {
@@ -51,11 +55,11 @@ describe("whether a store's file can be written", () => {
       // Act
       const { thrown } = askedOf(
         [filePathSchema.parse(`${FILE}${gone}`), "not there"],
-        [FOLDER, "no"],
+        [FOLDER, "EROFS"],
       );
 
       // Assert
-      expect(thrown).toMatchObject({ path: "/stores/a" });
+      expect(thrown).toMatchObject({ path: "/stores/a", code: "EROFS" });
     },
   );
 

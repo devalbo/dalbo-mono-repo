@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { linted } from "./linted.ts";
-import { nakedTypeSchema } from "#src/nakedTypes/naked.contract.ts";
+import { type NakedType, nakedTypeSchema } from "#src/nakedTypes/naked.contract.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -11,10 +12,12 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
  * only looks like one isn't. By the real lint and the check's own config, since what it finds is the lint's to say.
  */
 
-const LETTER = { string: "s", number: "n" } as const;
+const LETTER: Readonly<Record<NakedType["word"], "s" | "n">> = { string: "s", number: "n" };
+/** What was found; none where it wasn't read. */
+const foundOf = (read: ReturnType<typeof linted>) => (read.is === "read" ? read.found : []);
 /** Each naked type in a one-line file, as `n@<column>` or `s@<column>`. */
-const at = (text: unknown) => {
-  const read = linted({ "packages/a/src/a.ts": `${String(text)}\n` });
+const at = (text: Words) => {
+  const read = linted({ "packages/a/src/a.ts": `${text}\n` });
   if (read.is === "not-read") throw new Error(read.report.lines.join("\n"));
   return read.found
     .toSorted((one, other) => one.column - other.column)
@@ -72,8 +75,7 @@ describe("a naked type, in more than one file", () => {
     });
 
     // Assert
-    const found = read.is === "read" ? read.found : [];
-    expect(found.toSorted((one, other) => other.line - one.line)).toEqual([
+    expect(foundOf(read).toSorted((one, other) => other.line - one.line)).toEqual([
       nakedTypeSchema.parse({ file: "packages/a/src/a.ts", line: 3, column: 17, word: "string" }),
       nakedTypeSchema.parse({ file: "packages/b/tests/b.ts", line: 2, column: 5, word: "number" }),
     ]);

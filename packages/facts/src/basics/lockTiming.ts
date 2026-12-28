@@ -26,8 +26,8 @@ export interface StoreLockedOf {
 
 /** Told each wait and each hold as it ends; asked for nothing, so whatever takes a lock can't be slowed by it. */
 export interface LockTimes {
-  /** A wait ended, the lock taken or refused: 0 for one that was free. */
-  readonly waited: (lock: HeldLock, ms: DurationMs) => void;
+  /** A wait ended, the lock taken or refused, and who was seen to have it: 0 for one that was free, and nobody (slice-033d). */
+  readonly waited: (wait: WaitSeen) => void;
   /** A hold let go, however its body ended. */
   readonly held: (lock: HeldLock, ms: DurationMs) => void;
   /** The lock not had within its wait, told after that wait, as `StoreLocked` is made: which lock is known, never guessed. */

@@ -148,7 +148,9 @@ describe("a refusal every command meets the same way", () => {
 
     // Act, Assert
     expect(isForEveryCommand(lockedBySomebody(folder, TEN_SECONDS.ms(), "sqlite"))).toBe(true);
-    expect(isForEveryCommand(new StoreUnwritable(unwritablePathSchema.parse("/a")))).toBe(true);
+    expect(isForEveryCommand(new StoreUnwritable(unwritablePathSchema.parse("/a"), "EACCES"))).toBe(
+      true,
+    );
     expect(isForEveryCommand(new Error("anything else"))).toBe(false);
   });
 });

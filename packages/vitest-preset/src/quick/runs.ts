@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
   type PackageChange,
@@ -21,7 +21,7 @@ export const quickRunKeptSchema = z.strictObject({
   /** Whether nothing failed: only then do its contracts count as tested. */
   right: z.boolean(),
   took: secondsSchema,
-  load: z.number().nonnegative(),
+  load: counted("the computer's load as the run ended", z.number().nonnegative()),
   cached: z.array(taskSchema),
   /** Each package's `contract.sum`, by its name. */
   sums: z.record(packageNameSchema, contractSumSchema),
@@ -41,7 +41,10 @@ export const runsIn = (text: FileText): readonly QuickRunKept[] =>
 /** How many of the last runs an estimate is from: enough to show the spread, few enough to be of this machine now. */
 const LAST = 12;
 /** How long the last runs of the very same packages took. */
-export const tookBefore = (runs: readonly QuickRunKept[], packages: readonly PackageName[]) => {
+export const tookBefore = (
+  runs: readonly QuickRunKept[],
+  packages: readonly PackageName[],
+): readonly QuickRunKept["took"][] => {
   const same = packages.toSorted().join(" ");
   return runs
     .filter((run) => run.right && run.packages.toSorted().join(" ") === same)
@@ -49,15 +52,18 @@ export const tookBefore = (runs: readonly QuickRunKept[], packages: readonly Pac
     .map(({ took }) => took);
 };
 
+interface ContractsKnown {
+  readonly usedBy: (name: PackageName) => readonly PackageName[];
+  readonly now: Sums;
+  readonly runs: readonly QuickRunKept[];
+}
 /**
  * What each changed package's change is to those that use it: by its contract now, and at the last run that went right. One
  * with no contract, or none before, counts as changed.
  */
 export const packageChanges = (
   changed: readonly PackageName[],
-  usedBy: (name: PackageName) => readonly PackageName[],
-  now: Sums,
-  runs: readonly QuickRunKept[],
+  { usedBy, now, runs }: ContractsKnown,
 ): readonly PackageChange[] => {
   const last = runs.findLast(({ right }) => right)?.sums ?? {};
   return changed.map((name) => {

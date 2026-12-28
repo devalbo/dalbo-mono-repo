@@ -36,23 +36,24 @@ const twiceIn = (text: ListText): readonly ListKey[] => {
   for (const { 0: token, groups } of text.matchAll(TOKEN)) {
     if (token === "{") within.push(keysMet());
     if (token === "}") within.pop();
-    if (groups?.["key"] === undefined) continue;
-    const key = keySchema.parse(JSON.parse(token.slice(0, token.lastIndexOf('"') + 1)));
-    if (within.at(-1)?.(key) === true) twice.push(key);
+    if (groups?.["key"] !== undefined) {
+      const key = keySchema.parse(JSON.parse(token.slice(0, token.lastIndexOf('"') + 1)));
+      if (within.at(-1)?.(key) === true) twice.push(key);
+    }
   }
   return twice;
 };
 
-const jsonOf = (text: ListText): unknown => {
+const readIn = (text: ListText): ReturnType<typeof listSchema.safeParse> => {
   try {
-    return JSON.parse(text);
+    return listSchema.safeParse(JSON.parse(text));
   } catch {
     throw new Error(`${LIST_FILE}: not JSON`);
   }
 };
 
 export const nakedListIn: NakedListIn = (text) => {
-  const read = listSchema.safeParse(jsonOf(text));
+  const read = readIn(text);
   if (!read.success) {
     const why = read.error.issues.map(({ path, message }) => `${path.join(" ")} ${message}`);
     throw new Error(`${LIST_FILE}: not as it should be: ${why.join("; ")}`);

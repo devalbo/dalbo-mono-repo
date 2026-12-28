@@ -7,6 +7,7 @@ import {
   folderPathSchema,
   limitOverrides,
   overridesOf,
+  packageJsonSchema,
   PACKAGE_RULES,
   packageFolderSchema,
   type PackageLimits,
@@ -17,8 +18,7 @@ import {
 } from "./packages/limits/src/index.ts";
 import { AT_NONE_OVERRIDES, AT_NONE_PLUGINS } from "./packages/lint/src/lintCounts/dailyLint.ts";
 import { kindWithFolderSchema } from "./packages/vitest-preset/src/tags/kinds.contract.ts";
-import { defineConfig } from "oxlint";
-import type { DummyRuleMap, OxlintOverride } from "oxlint";
+import { defineConfig, type DummyRuleMap, type OxlintOverride } from "oxlint";
 
 /**
  * The repo's lint (slice-017, Design 2): what .oxlintrc.json held until then, word for word, with
@@ -39,15 +39,15 @@ const workspacePackages = (root: FolderPath): readonly PackageLimits[] =>
     .split("\n")
     .flatMap((line) => WORKSPACE_GLOB.exec(line)?.groups?.["glob"] ?? [])
     .flatMap((glob) => globSync(`${glob}/package.json`, { cwd: root }))
-    .map((path) => ({
-      folder: packageFolderSchema.parse(dirname(path)),
-      overrides: overridesOf(JSON.parse(readFileSync(join(root, path), "utf8"))),
-    }));
+    .map((path) => {
+      const json = packageJsonSchema.parse(JSON.parse(readFileSync(join(root, path), "utf8")));
+      return { folder: packageFolderSchema.parse(dirname(path)), overrides: overridesOf(json) };
+    });
 
-/** The size rules pedantic holds besides the two limits, at the values it held them by. */
+/** The size rules pedantic holds besides the two limits, at the values it held them by; but `max-depth`, a design rule at none, at its own (slice-057c). */
 const OTHER_SIZES: DummyRuleMap = {
   "max-classes-per-file": ["error", { max: 1, ignoreExpressions: false }],
-  "max-depth": ["error", { max: 4 }],
+  "max-depth": ["error", { max: 3 }],
   "max-nested-callbacks": ["error", { max: 10 }],
 };
 

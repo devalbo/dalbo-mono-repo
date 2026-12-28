@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { changedIn } from "#src/quick/changed.ts";
 import { ownerIn, quickInputsSchema } from "#src/quick/owner.ts";
 import {
@@ -6,18 +7,16 @@ import {
   fileTextSchema,
   packageNameSchema,
   quickRunSchema,
-  taskSchema,
+  type taskRanSchema,
 } from "#src/quick/quick.contract.ts";
-import { tasksRan } from "#src/quick/ran.ts";
 import { reachWith } from "#src/quick/reach.ts";
 import { packageChanges, quickRunKeptSchema } from "#src/quick/runs.ts";
 import { quickSaid } from "#src/quick/said.ts";
-import { spansIn } from "#src/quick/spans.ts";
-import { taggedInSchema, testFileTextSchema } from "#src/tags/tags.contract.ts";
 
 /** What a planted fault got past slice-031g's other cases by, each held here (cl-rv1's review). */
 
-const said = (over: object) =>
+type Run = z.input<typeof quickRunSchema>;
+const said = (over: Readonly<Partial<Run>>) =>
   quickSaid(
     quickRunSchema.parse({
       changes: [],
@@ -34,10 +33,13 @@ const said = (over: object) =>
     }),
     [],
   );
-const task = (name: unknown, how: unknown) => ({ task: name, how, took: 1 });
+type Task = z.input<typeof taskRanSchema>;
+const task = (name: Task["task"], how: Task["how"]): Task => ({ task: name, how, took: 1 });
 
 describe("the unit tests of what uses a change", () => {
-  const changes = [{ package: "dalbo-facts", what: "internals-only", usedBy: ["dalbo"] }];
+  const changes: Run["changes"] = [
+    { package: "dalbo-facts", what: "internals-only", usedBy: ["dalbo"] },
+  ];
   const NOT_RUN = "not run: unit tests of dalbo, which uses dalbo-facts";
 
   it.each([
@@ -63,7 +65,7 @@ describe("a quick run's words", () => {
 
   it("aren't of documents alone where a file couldn't be placed, or a test was edited", () => {
     // Arrange
-    const edited = [{ is: "feature", path: "docs/dalbo/features/a.feature" }];
+    const edited: Run["edited"] = [{ is: "feature", path: "docs/dalbo/features/a.feature" }];
 
     // Act, Assert
     expect(said({ notLookedAt: ["pnpm-lock.yaml"] }).lines).not.toContain(DOCUMENTS);
@@ -73,7 +75,9 @@ describe("a quick run's words", () => {
 
   it("count each scenario of an edited feature", () => {
     // Arrange
-    const edited = [{ is: "scenarios", path: "docs/dalbo/features/a.feature", at: [3, 9] }];
+    const edited: Run["edited"] = [
+      { is: "scenarios", path: "docs/dalbo/features/a.feature", at: [3, 9] },
+    ];
 
     // Act, Assert
     expect(said({ edited }).lines.join("\n")).toContain("0 scenarios, 2 edited");
@@ -98,7 +102,8 @@ describe("a quick run's words", () => {
 
 describe("a package's contract", () => {
   const name = packageNameSchema.parse("dalbo-facts");
-  const kept = (sums: object) =>
+  type SumsKept = z.input<typeof quickRunKeptSchema>["sums"];
+  const kept = (sums: Readonly<SumsKept>) =>
     quickRunKeptSchema.parse({
       at: "2026-12-24T00:00:00.000Z",
       packages: [name],
@@ -108,13 +113,12 @@ describe("a package's contract", () => {
       cached: [],
       sums,
     });
-  const whatOf = (now: object, ...before: readonly object[]) =>
-    packageChanges(
-      [name],
-      () => [],
-      kept(now).sums,
-      before.map((sums) => kept(sums)),
-    )[0]?.what;
+  const whatOf = (now: Readonly<SumsKept>, ...before: readonly Readonly<SumsKept>[]) =>
+    packageChanges([name], {
+      usedBy: () => [],
+      now: kept(now).sums,
+      runs: before.map((sums) => kept(sums)),
+    })[0]?.what;
 
   it("has changed where there's none, and there was none", () => {
     // Act, Assert
@@ -161,44 +165,5 @@ describe("where a file is", () => {
     expect(changedIn(status, fileTextSchema.parse(""), text)).toEqual([
       { path: "a b.ts", lines: [3] },
     ]);
-  });
-});
-
-const node = (on: unknown, line: unknown, tags: object, under: readonly unknown[]) => ({
-  file: "docs/dalbo/features/a.feature",
-  line,
-  on,
-  tags: Object.entries(tags).map(([tag, at]: readonly unknown[]) => ({ tag, line: at })),
-  under,
-});
-
-describe("what isn't to run, or didn't", () => {
-  it("is each scenario of a Rule that's blocked", () => {
-    // Arrange
-    const tagged = [
-      node("feature", 1, {}, []),
-      node("rule", 3, { "blocked-by:slice-002e": 2 }, [1]),
-      node("scenario", 4, {}, [1, 3]),
-    ];
-    const text = testFileTextSchema.parse(
-      "Feature: a\n@blocked-by:slice-002e\nRule: r\nScenario: s",
-    );
-
-    // Act
-    const spans = spansIn(text, taggedInSchema.parse({ is: "read", notRead: [], tagged }));
-
-    // Assert
-    expect(spans.filter(({ is }) => is === "scenario").map(({ runs }) => runs)).toEqual([false]);
-  });
-
-  it("counts a pass from a shared cache as from the cache", () => {
-    // Arrange
-    const actions = [{ label: "RunTask(a:lint)", status: "cached-from-remote" }];
-
-    // Act
-    const [ran] = tasksRan({ actions }, [taskSchema.parse("a:lint")]);
-
-    // Assert
-    expect(ran?.how).toBe("cached");
   });
 });

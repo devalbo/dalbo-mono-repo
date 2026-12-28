@@ -12,7 +12,7 @@ import {
   slikIdSchema,
   repoIdSchema,
 } from "dalbo-facts";
-import { gitBlobOf, keepOutput } from "#src/recording/output.ts";
+import { gitBlobOf, keepOutput } from "#src/recording/conditions.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type Fake, fakeContext } from "#tests/helpers/fakeContext.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";

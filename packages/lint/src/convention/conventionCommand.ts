@@ -1,7 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/src/packages/conventionCommand.ts at 7ce6e0de0. */
 import { parseArgs } from "node:util";
-import { type Inferred, type ShownWords, shownWords } from "dalbo-brands";
-import { type FilePath, filePathSchema } from "dalbo-facts";
+import { type Inferred, shownWords } from "dalbo-brands";
+import { filePathSchema } from "dalbo-facts";
 import {
   type CheckReport,
   failing,
@@ -9,14 +9,16 @@ import {
   fileTextSchema,
   type FolderPath,
   folderPathSchema,
+  type JsonRead,
   passing,
-  type Ports,
   type PortsAt,
   readJson,
+  type ReadText,
   unable,
 } from "dalbo-limits";
 import { z } from "zod";
-import { foldersNamed } from "#src/imports/foldersNamed.ts";
+import { judgedAt } from "#src/conventionRun/conventionJudged.ts";
+import { type RunnerNamed, stopped } from "#src/conventionRun/repoSaid.ts";
 import {
   approvedBySchema,
   type ConventionList,
@@ -27,18 +29,8 @@ import {
   LIST_FILE,
   listToday,
 } from "./conventionCheck.ts";
+import type { Argv } from "#src/codeSmells/asked.ts";
 import type { ConventionFinding } from "./conventionFindings.ts";
-import { tsconfigsFound } from "./conventionReading.ts";
-import type { Conventions, PackageTask, TaskRunner } from "./conventions.contract.ts";
-import {
-  conventionsAt,
-  judgedOf,
-  notJudgedNotes,
-  settingsForNothing,
-} from "./conventionSettings.ts";
-import { workspaceFolders } from "./conventionWorkspace.ts";
-import { taskDifferences, taskFindings, tasksNotListed } from "./taskDifferences.ts";
-import { testsNotRun } from "./testsRun.ts";
 
 /**
  * config-by-convention, `node packages/lint/bin/configConventions.ts` (slice-023f): each package's tsconfigs, tasks and
@@ -53,7 +45,7 @@ export const USAGE = shownWords(
 export interface ConventionPorts {
   readonly portsAt: PortsAt;
   /** Each runner we read, by its name. */
-  readonly runners: readonly { readonly name: ShownWords; readonly runner: TaskRunner }[];
+  readonly runners: readonly RunnerNamed[];
   readonly writeList: (root: FolderPath, text: FileText) => void;
 }
 
@@ -73,9 +65,6 @@ const askedSchema = z
   }));
 type Asked = Inferred<typeof askedSchema>;
 
-const argvSchema = z.array(z.string());
-type Argv = Readonly<z.input<typeof argvSchema>>;
-
 const askedOf = (argv: Argv): Asked | null => {
   const { values, positionals } = parseArgs({
     args: [...argv],
@@ -86,99 +75,16 @@ const askedOf = (argv: Argv): Asked | null => {
   return askedSchema.safeParse({ values: { ...values }, positionals }).data ?? null;
 };
 
-const NOT_JUDGED = shownWords("config-by-convention ✗: not judged");
-
-/** What stood in the way of judging. */
-interface Stopped {
-  readonly kind: "stopped";
-  readonly answer: CheckReport;
-}
-const stopped = (...lines: readonly ShownWords[]): Stopped => ({
-  kind: "stopped",
-  answer: unable([...lines, NOT_JUDGED]),
-});
-
-type TasksRead = { readonly kind: "read"; readonly tasks: readonly PackageTask[] } | Stopped;
-
-/** What each package runs, by the runner that's in the repo; asked only where the repo has said something of its tasks. */
-const tasksAt = (
-  root: FolderPath,
-  { sharedTasks, tests }: Conventions,
-  runners: ConventionPorts["runners"],
-): TasksRead => {
-  if (sharedTasks.length + tests.length === 0) return { kind: "read", tasks: [] };
-  const at = filePathSchema.parse(root);
-  const found = runners.find(({ runner }) => runner.isIn(at));
-  if (found === undefined)
-    return stopped(
-      shownWords(
-        `✗ config-conventions.json lists tasks, and what runs them here isn't one that's read, which are: ${runners.map(({ name }) => name).join(", ")}`,
-      ),
-    );
-  try {
-    return { kind: "read", tasks: found.runner.tasksIn(at) };
-  } catch (error) {
-    return stopped(
-      shownWords(`✗ ${found.name} couldn't say what each package runs: ${String(error)}`),
-    );
-  }
-};
-
-/** What a repo was judged by, once all of it could be read. */
-interface Judged {
-  readonly kind: "judged";
-  readonly folders: readonly FilePath[];
+/** What's found, and the list it's held to, where there's one. */
+interface Held {
   readonly findings: readonly ConventionFinding[];
-  readonly notes: readonly ShownWords[];
+  readonly list: ConventionList | null;
 }
-
-/** Every finding, or why it stopped. */
-const judgedAt = (
-  asked: Asked,
-  readText: Ports["readText"],
-  paths: readonly FilePath[],
-  runners: ConventionPorts["runners"],
-): Judged | Stopped => {
-  const read = conventionsAt(readText);
-  if (read.kind === "unusable") return stopped(shownWords(`✗ ${read.why}`));
-  const conventions = read.value;
-  const workspace = workspaceFolders({ readText, paths });
-  if (workspace.kind === "refused") return stopped(workspace.why);
-  const ran = tasksAt(asked.root, conventions, runners);
-  if (ran.kind === "stopped") return ran;
-  const { tasks } = ran;
-  const nothing = settingsForNothing(workspace.folders, conventions, tasks);
-  const folders = judgedOf(workspace.folders, conventions);
-  const tsconfigs = tsconfigsFound(
-    { readText, paths, folders: workspace.folders },
-    folders,
-    conventions,
-  );
-  const unread = [...nothing, ...tsconfigs.unreadable];
-  if (folders.length === 0) return stopped(...unread, shownWords("✗ no package to judge"));
-  if (unread.length > 0) return stopped(...unread);
-  const { sharedTasks } = conventions;
-  return {
-    kind: "judged",
-    folders,
-    findings: [
-      ...tsconfigs.findings,
-      ...foldersNamed(conventions, folders, { readText, paths }),
-      ...taskFindings(taskDifferences(folders, sharedTasks, tasks)),
-      ...testsNotRun(conventions, { folders, paths }, tasks),
-    ],
-    notes: [
-      ...(sharedTasks.length === 0 ? [] : tasksNotListed(folders, sharedTasks, tasks)),
-      ...notJudgedNotes(conventions),
-    ],
-  };
-};
 
 /** The list made, or brought down to what's there; as it was where something isn't on it. */
 const broughtToday = (
   { root, approvedBy }: Asked,
-  findings: readonly ConventionFinding[],
-  list: ConventionList | null,
+  { findings, list }: Held,
   writeList: ConventionPorts["writeList"],
 ): CheckReport => {
   if (list !== null && approvedBy !== null) return unable([USAGE]);
@@ -200,6 +106,12 @@ const broughtToday = (
   return passing(shownWords(`${LIST_FILE}: ${String(next.rows.length)} rows`), countsIn(findings));
 };
 
+/** The root's list, null where it isn't there. */
+const listAt = (readText: ReadText): JsonRead<Held["list"]> =>
+  readText(LIST_FILE) === null
+    ? { kind: "read", value: null }
+    : readJson(readText, LIST_FILE, conventionListSchema);
+
 export const configConventionsRun = (
   argv: Argv,
   { portsAt, runners, writeList }: ConventionPorts,
@@ -210,12 +122,11 @@ export const configConventionsRun = (
   const listed = listPaths();
   if (listed === null) return stopped(shownWords("✗ git couldn't list the root's files")).answer;
   const paths = listed.map((path) => filePathSchema.parse(path));
-  const none = readText(LIST_FILE) === null;
-  const list = readJson(readText, LIST_FILE, conventionListSchema);
-  if (list.kind === "unusable" && !none) return stopped(shownWords(`✗ ${list.why}`)).answer;
-  const judged = judgedAt(asked, readText, paths, runners);
+  const list = listAt(readText);
+  if (list.kind === "unusable") return stopped(shownWords(`✗ ${list.why}`)).answer;
+  const judged = judgedAt({ root: asked.root, readText, paths }, runners);
   if (judged.kind === "stopped") return judged.answer;
-  const rows = list.kind === "read" ? list.value : null;
-  if (asked.today) return broughtToday(asked, judged.findings, rows, writeList);
-  return conventionsReport(judged.folders, judged.findings, rows ?? { rows: [] }, judged.notes);
+  return asked.today
+    ? broughtToday(asked, { findings: judged.findings, list: list.value }, writeList)
+    : conventionsReport(judged, list.value ?? { rows: [] });
 };

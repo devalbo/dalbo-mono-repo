@@ -109,7 +109,7 @@ describe("vitest-configs-by-preset", () => {
   it("reads no config but those at the root and in a package's own folder", () => {
     // Act, Assert
     expect(
-      vitestConfigsRun([], repoOf({ ["packages/room/tests/vitest.config.ts"]: "" })).lines,
+      vitestConfigsRun([], repoOf({ "packages/room/tests/vitest.config.ts": "" })).lines,
     ).toStrictEqual(["✗ vitest-configs-by-preset: no file to read: not judged"]);
   });
 });

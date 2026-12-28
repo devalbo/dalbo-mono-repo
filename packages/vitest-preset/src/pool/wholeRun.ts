@@ -1,3 +1,4 @@
+import { counted } from "dalbo-brands";
 import { z } from "zod";
 import type { TestReport } from "#src/reports.ts";
 import { type Workers, workersSchema } from "dalbo-shared-dalbo-folder";
@@ -16,7 +17,7 @@ const PICKS_QUICK = [...NAMES_CONFIG, "--project", "--tagsFilter"];
  * Whether a run given `args` runs all of its suite, by the words our tasks and `pnpm stress` give. Any other word counts
  * as a part, a file's name or `-t` among them: its time is no guide to the suite's (slice-031h; cl-rp1/542).
  */
-export const isWhole = (kind: TestReport, args: Args) => {
+export const isWhole = (kind: TestReport, args: Args): boolean => {
   const before = kind === "scenarios-quick" ? PICKS_QUICK : NAMES_CONFIG;
   return args.every(
     (arg, at) =>
@@ -26,7 +27,7 @@ export const isWhole = (kind: TestReport, args: Args) => {
   );
 };
 
-const PERCENT = z.templateLiteral([z.int(), "%"]);
+const PERCENT = z.templateLiteral([counted("a part of the cores, in percent", z.int()), "%"]);
 const MOST = "--maxWorkers";
 
 /** What was typed after `--maxWorkers`, with `=` or a space. */
@@ -43,7 +44,7 @@ export const workersTyped = (
   env: Readonly<NodeJS.ProcessEnv>,
   cores: Workers,
 ): Workers | undefined => {
-  const typed = env["VITEST_MAX_WORKERS"] ?? mostTyped(args);
+  const typed = env.VITEST_MAX_WORKERS ?? mostTyped(args);
   const percent = PERCENT.safeParse(typed).data;
   if (percent === undefined) return workersSchema.safeParse(Number(typed)).data;
   const part = Math.round((Number(percent.slice(0, -1)) / 100) * cores);

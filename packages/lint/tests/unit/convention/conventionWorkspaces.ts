@@ -1,6 +1,6 @@
 /** From bfg-mono-repo's tooling/scripts/tests/packages/conventionWorkspaces.ts at 7ce6e0de0. */
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { filePathSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { type ConventionPorts, configConventionsRun } from "#src/convention/conventionCommand.ts";
 import {
   type PackageTask,
@@ -86,7 +86,7 @@ export const runnerOf = (
 /** The approved list's file, and what each row of it has besides. */
 export const LIST = "config-conventions.approved.json";
 export const GIVEN = { why: "a test's", approvedBy: "a test" };
-export const listed = (...rows: readonly Json[]) =>
+export const listed = (...rows: readonly Json[]): Files =>
   file(LIST, { rows: rows.map((row) => ({ ...row, ...GIVEN })) });
 export const LOOSE = {
   ...ALIKE,
@@ -99,12 +99,20 @@ export const LOOSE = {
 export const OTHERWISE = runnerOf([...TASKS.slice(1), runs("tools/saw", "types", "check src")]);
 
 /** A list as it's written. */
-export const listText = (...rows: readonly Json[]) => `${JSON.stringify({ rows }, null, 2)}\n`;
+export const listText = (...rows: readonly Json[]): Written =>
+  `${JSON.stringify({ rows }, null, 2)}\n`;
 
+/** The command, and each list it wrote. */
+interface Over {
+  readonly run: (
+    ...argv: Parameters<typeof configConventionsRun>[0]
+  ) => ReturnType<typeof configConventionsRun>;
+  readonly written: readonly Parameters<ConventionPorts["writeList"]>[1][];
+}
 /** The command over `files`, what it wrote kept. */
-export const conventionsOver = (files: Files, runner: TaskRunner = runnerOf(TASKS)) => {
+export const conventionsOver = (files: Files, runner: TaskRunner = runnerOf(TASKS)): Over => {
   const written: Parameters<ConventionPorts["writeList"]>[1][] = [];
-  const run = (...argv: Parameters<typeof configConventionsRun>[0]) =>
+  const run: Over["run"] = (...argv) =>
     configConventionsRun(argv, {
       portsAt: repoOf(files),
       runners: [{ name: shownWords("planted"), runner }],
@@ -115,4 +123,4 @@ export const conventionsOver = (files: Files, runner: TaskRunner = runnerOf(TASK
   return { run, written };
 };
 
-export const at = (path: Written) => filePathSchema.parse(path);
+export const at = (path: Written): FilePath => filePathSchema.parse(path);

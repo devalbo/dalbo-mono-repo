@@ -3,6 +3,7 @@ import { folderSizesRun, USAGE } from "#src/folderSizes/command.ts";
 import type { Entries } from "#src/folderSizes/sizes.ts";
 import type { FolderPath } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** folder-sizes over a repo, git and the files stood in (src/folderSizes/command.ts; slice-017). */
 
@@ -114,11 +115,16 @@ const UNUSABLE_LISTS = [
   },
 ];
 
-describe("folderSizesRun, refusing its files", () => {
+/** The repo with its list as given, or without one. */
+const repoWith = (list: Words | undefined) => {
+  const { "folder-sizes.approved.json": _, ...rest } = REPO;
+  return list === undefined ? rest : { ...rest, "folder-sizes.approved.json": list };
+};
+
+describe("folderSizesRun, refusing its list", () => {
   it.each(UNUSABLE_LISTS)("names a list that's $what", ({ list, says }) => {
     // Arrange
-    const { "folder-sizes.approved.json": _, ...rest } = REPO;
-    const repo = list === undefined ? rest : { ...rest, "folder-sizes.approved.json": list };
+    const repo = repoWith(list);
 
     // Act
     const report = folderSizesRun([], fakePortsAt(fakePorts(repo)));
@@ -130,6 +136,25 @@ describe("folderSizesRun, refusing its files", () => {
       says: true,
     });
   });
+});
+
+describe("folderSizesRun, refusing a package.json", () => {
+  it.each(["[]", '["limits"]', "3", "null"])(
+    "names a package.json that's %s, no object",
+    (text) => {
+      // Arrange
+      const repo = { ...REPO, "p/package.json": text };
+
+      // Act
+      const report = folderSizesRun([], fakePortsAt(fakePorts(repo)));
+
+      // Assert
+      expect(report).toMatchObject({
+        exit: 2,
+        lines: [expect.stringMatching(/^✗ p\/package\.json: not as it should be: \(top\) /u)],
+      });
+    },
+  );
 
   it("names a package.json that can't be read, measuring nothing", () => {
     // Act, Assert

@@ -7,7 +7,7 @@ import {
   toolOutputSchema,
   toolSchema,
 } from "#src/adapters/ports.ts";
-import { timingOn } from "#src/adapters/timings.ts";
+import { timingOn } from "#src/adapters/timings/timings.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import { noProcesses } from "#tests/helpers/git/scriptedGit.ts";
 import { stepping } from "./given.ts";
@@ -55,5 +55,20 @@ describe("dalbo's own timings of processes", () => {
         "  git status  2.0",
       ].join("\n"),
     );
+  });
+
+  it("time a program run as it was typed by its name alone, since its next word is somebody's", async () => {
+    // Arrange
+    const timing = timingOn(stepping());
+    const processes = timing.processes(answering);
+
+    // Act
+    await processes.runAsTyped?.(GIT, args("a secret"), path("/r"));
+
+    // Assert
+    expect(timing.timings.report()).toBe("dalbo: timings, in ms, 6.0 in all:\n  git  2.0");
+    expect(timing.takeSteps()).toStrictEqual([
+      { step: "git", inside: null, ended: true, through: null, from: 4, to: 6 },
+    ]);
   });
 });

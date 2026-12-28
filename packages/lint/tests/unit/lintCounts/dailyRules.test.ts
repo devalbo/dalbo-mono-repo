@@ -1,11 +1,7 @@
-import { execFileSync } from "node:child_process";
-import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { DeepReadonly } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { z } from "zod";
 import { AT_NONE } from "#src/lintCounts/atNone.ts";
-import { BFG_NAMED, BFG_PLUGINS } from "#src/lintCounts/bfgBase.ts";
+import { BFG_PLUGINS } from "#src/lintCounts/bfgBase.ts";
 import {
   DAILY_LINT_OVERRIDES,
   DAILY_LINT_RULES,
@@ -14,7 +10,7 @@ import {
 } from "#src/lintCounts/dailyLint.ts";
 import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
 import { type LintRule, lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
-import { BFG_CATEGORIES, BFG_OFF } from "./bfgLeftOut.ts";
+import { BFG_ON, HELD, namesIn } from "./rulesThere.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -26,30 +22,6 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /** What the rules with finds for later let by there (slice-023k). */
 const STEPS = ["Given", "When", "Then", "Before", "After"];
-const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
-const oxlint = <Said extends z.ZodType>(said: Said, ...args: readonly ReturnType<typeof join>[]) =>
-  said.parse(
-    JSON.parse(
-      execFileSync(join(ROOT, "node_modules/.bin/oxlint"), args, { cwd: ROOT, encoding: "utf8" }),
-    ),
-  );
-
-const registrySchema = z.array(
-  z.object({ scope: z.string(), value: z.string(), category: z.string() }),
-);
-const REGISTRY = oxlint(registrySchema, "--rules", "-f", "json").map((rule) => ({
-  name: lintRuleNameSchema.parse(`${rule.scope.replaceAll("_", "-")}/${rule.value}`),
-  plugin: rule.scope.replaceAll("_", "-"),
-  category: rule.category,
-}));
-
-/** What `pnpm check` holds, by oxlint's own reading of its settings: eslint's are given with no plugin. */
-const heldSchema = z.object({ rules: z.record(z.string(), z.json()) });
-const HELD: ReadonlySet<LintRule> = new Set(
-  Object.entries(oxlint(heldSchema, "-c", "oxlint.config.ts", "--print-config").rules)
-    .filter(([, level]) => level !== "allow" && level !== "off")
-    .map(([name]) => lintRuleNameSchema.parse(name.includes("/") ? name : `eslint/${name}`)),
-);
 
 /** bfg has it on, and the dailies don't, each with why. */
 const LEFT_OUT = new Map([
@@ -67,26 +39,15 @@ const LEFT_OUT = new Map([
 const OWN =
   /^(?:boundaries|closed-sets|comments|flow|immutable|named-shapes|naming|parameters|processes|site-paths|unwritable)\//u;
 
-const namesIn = (settings: DeepReadonly<typeof BFG_NAMED | typeof SMELLS>) =>
-  Object.keys(settings).map((name) => lintRuleNameSchema.parse(name));
-
 const LISTED: ReadonlySet<LintRule> = new Set(DAILY_RULES.map(({ rule }) => rule));
-const plugins = new Set(["eslint", ...BFG_PLUGINS]);
-const categories = new Set(BFG_CATEGORIES);
-const BFG_ON = new Set([
-  ...REGISTRY.filter(
-    ({ name, plugin, category }) =>
-      plugins.has(plugin) && categories.has(category) && !BFG_OFF.has(name),
-  ).map(({ name }) => name),
-  ...namesIn(BFG_NAMED),
-]);
 
 describe("the dailies' rules", () => {
   it("are each of bfg's, but what the check holds and what's left out with why", () => {
+    // Arrange
+    const known = new Set([...LISTED, ...HELD, ...LEFT_OUT.keys()]);
+
     // Act
-    const missing = [...BFG_ON].filter(
-      (rule) => !LISTED.has(rule) && !HELD.has(rule) && !LEFT_OUT.has(rule),
-    );
+    const missing = [...BFG_ON].filter((rule) => !known.has(rule));
 
     // Assert
     expect(missing).toEqual([]);
@@ -97,7 +58,9 @@ describe("the dailies' rules", () => {
     const known = new Set([...namesIn(SMELLS), ...AT_NONE]);
 
     // Act
-    const twice = DAILY_RULES.filter(({ rule }) => HELD.has(rule) && !known.has(rule));
+    const twice = DAILY_RULES.filter(({ rule }) => HELD.has(rule)).filter(
+      ({ rule }) => !known.has(rule),
+    );
 
     // Assert
     expect(twice).toEqual([]);
@@ -108,14 +71,18 @@ describe("the dailies' rules", () => {
     const known = new Set([...BFG_ON, ...namesIn(SMELLS)]);
 
     // Act
-    const unknown = DAILY_RULES.filter(({ rule }) => !known.has(rule) && !OWN.test(rule));
+    const unknown = DAILY_RULES.filter(({ rule }) => !known.has(rule)).filter(
+      ({ rule }) => !OWN.test(rule),
+    );
 
     // Assert
     expect(unknown).toEqual([]);
     expect(DAILY_RULES.filter(({ rule }) => LEFT_OUT.has(rule))).toEqual([]);
     expect(LISTED.size).toBe(DAILY_RULES.length);
   });
+});
 
+describe("the dailies' rules, in the config", () => {
   it("are each turned on, at warn, by the config, and nothing else is", () => {
     // Act
     const on = Object.fromEntries(
@@ -151,15 +118,22 @@ describe("the settings", () => {
       "max-statements": 15,
     });
     const noBlanksOrComments = { skipBlankLines: true, skipComments: true };
-    expect(SMELLS["eslint/max-lines"][0]).toMatchObject(noBlanksOrComments);
-    expect(SMELLS["eslint/max-lines-per-function"][0]).toMatchObject(noBlanksOrComments);
+    expect([
+      SMELLS["eslint/max-lines"][0],
+      SMELLS["eslint/max-lines-per-function"][0],
+    ]).toMatchObject([noBlanksOrComments, noBlanksOrComments]);
     const tests = ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"];
-    expect(smells).toMatchObject({ files: ["**/*"], excludeFiles: tests });
-    expect(smells?.rules).toMatchObject({ "eslint/max-params": ["warn", { max: 3 }] });
+    expect(smells).toMatchObject({
+      files: ["**/*"],
+      excludeFiles: tests,
+      rules: { "eslint/max-params": ["warn", { max: 3 }] },
+    });
     expect(inTests).toEqual({ files: tests, rules: { "vitest/require-hook": ["warn"] } });
     expect(Object.keys(DAILY_LINT_RULES).filter((rule) => rule in SMELLS)).toEqual([]);
   });
+});
 
+describe("the settings, beside the smells'", () => {
   it("are bfg's, for each rule it gives any", () => {
     // Act
     const rules = DAILY_LINT_RULES;

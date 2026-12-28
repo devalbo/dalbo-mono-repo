@@ -2,10 +2,13 @@ import { shownWords } from "dalbo-brands";
 import { parseSync } from "vite";
 import { unable } from "#src/report.ts";
 import {
+  formatterSchema,
   type HeldSource,
   lintRuleSchema,
+  type NeverAllowed,
   type SwitchedOffFound,
   type SwitchedOffIn,
+  neverAllowedSchema,
   switchedOffFoundSchema,
 } from "./switchedOff.contract.ts";
 
@@ -17,6 +20,7 @@ import {
 
 type Comment = Readonly<ReturnType<typeof parseSync>["comments"][number]>;
 type What = SwitchedOffFound["what"];
+type Listable = Exclude<What, NeverAllowed>;
 /** What one comment switches off, by one tool's reading of it. */
 type Reading = (comment: Comment) => readonly What[];
 
@@ -34,10 +38,10 @@ const hiddenFromLint: Reading = ({ value }) => {
 
 /** TypeScript reads a block's last line alone, and no further than the word. */
 const lastLineOf = ({ value }: Comment) => value.slice(value.lastIndexOf("\n") + 1);
-const TYPES = {
+const TYPES: Readonly<Record<Comment["type"], RegExp>> = {
   Line: /^\/*\s*@ts-(?<word>expect-error|ignore)/u,
   Block: /^[\s/*]*@ts-(?<word>expect-error|ignore)/u,
-} as const;
+};
 /** In a line's comment alone, in capitals too. */
 const NOCHECK = /^\/?\s*@ts-nocheck(?:[\s:]|$)/iu;
 const hiddenFromTypes: Reading = (comment) => {
@@ -49,21 +53,32 @@ const hiddenFromTypes: Reading = (comment) => {
     : [{ kind: "type-error-hidden", comment: "@ts-expect-error" }];
 };
 
+/** What coverage's comments hide, but `start`, which is read apart. */
+const HIDES: readonly Extract<Listable, { readonly kind: "coverage-hidden" }>["hides"][] = [
+  "next",
+  "if",
+  "else",
+  "file",
+];
 /** A block's second star is no part of what coverage reads. */
 const COVERAGE =
   /^\s*(?:istanbul|[cv]8|node:coverage)\s+ignore\s+(?:(?<next>next)|(?<if>if)|(?<else>else)|(?<file>file))(?=\W|$)/u;
 const hiddenFromCoverage: Reading = ({ type, value }) => {
   const groups = COVERAGE.exec(type === "Block" ? value.replace(/^\*/u, "") : value)?.groups ?? {};
-  return (["next", "if", "else", "file"] as const)
-    .filter((hides) => groups[hides] !== undefined)
-    .map((hides) => ({ kind: "coverage-hidden", hides }));
+  return HIDES.filter((hides) => groups[hides] !== undefined).map((hides) => ({
+    kind: "coverage-hidden",
+    hides,
+  }));
 };
 
 /** The word alone: with anything after it, a why too, the formatter takes no notice. */
 const hiddenFromFormat: Reading = ({ value }) =>
-  (["oxfmt", "prettier"] as const)
+  formatterSchema.options
     .filter((tool) => value.trim() === `${tool}-ignore`)
-    .map((tool) => ({ kind: "format-hidden", tool }));
+    .map((tool) => ({
+      kind: "format-hidden",
+      tool,
+    }));
 
 const READINGS = [hiddenFromLint, hiddenFromTypes, hiddenFromCoverage, hiddenFromFormat];
 
@@ -89,9 +104,9 @@ export const switchedOffIn: SwitchedOffIn = ({ file, text }) => {
         ),
       ]),
     };
-  const found = (what: What, line: unknown) =>
+  const found = (what: What, line: SwitchedOffFound["line"]) =>
     switchedOffFoundSchema.parse({
-      is: typeof what === "object" ? "listable" : "never-allowed",
+      is: neverAllowedSchema.safeParse(what).success ? "never-allowed" : "listable",
       file,
       line,
       what,

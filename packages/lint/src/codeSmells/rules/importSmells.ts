@@ -88,7 +88,7 @@ const crowded = (reaches: readonly Reach[]): readonly Reach[] => {
  */
 const folderReachRule = defineRule({
   create: (context) => {
-    /** @mutable each import of another folder's file, gathered as the file is walked */
+    /** Each import of another folder's file, gathered as the file is walked. */
     const reaches: Reach[] = [];
     const gather = (node: Importing): void => {
       const reach = reachOf(context.filename, node);
@@ -152,14 +152,15 @@ const subfolderImportRule = leavingRule(
 
 const targetSchema = defaultBranded("ExportTarget", z.string().min(1)).schema();
 /** A package's `exports`: the file each of its entries names, or one for each condition. */
+const entryNameSchema = defaultBranded("ExportEntry", z.string()).schema();
 const manifestSchema = z.object({
   exports: z
-    .record(z.string(), z.union([targetSchema, z.record(z.string(), targetSchema)]))
+    .record(entryNameSchema, z.union([targetSchema, z.record(entryNameSchema, targetSchema)]))
     .default({}),
 });
 
 /** The files the package holding `filename` names in its `exports`: none outside a package, nor where they can't be read. */
-const entriesOf = (filename: SourceFile, manifestAt: ManifestAt): ReadonlySet<unknown> => {
+const entriesOf = (filename: SourceFile, manifestAt: ManifestAt): ReadonlySet<SourceFile> => {
   const held = manifestOver(filename, manifestAt);
   if (held === null) return new Set();
   const exports = manifestSchema.safeParse(held.json).data?.exports ?? {};

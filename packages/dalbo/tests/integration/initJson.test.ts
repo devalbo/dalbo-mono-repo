@@ -12,7 +12,7 @@ describe("dalbo init --store jsonl-fs, the real binary (slice-003a3, Design 6)",
     "makes it at the root, takes writes, and is set up again from its files alone, as a clone is",
     async () => {
       const workspace = await freshWorkspace();
-      const run = (...args: readonly string[]) => dalbo(workspace, args, AS);
+      const run = (...args: Parameters<typeof dalbo>[1]) => dalbo(workspace, args, AS);
       const set = ["init", "--store", "jsonl-fs", "--root", "records"] as const;
       const made = await run(...set);
       expect(made).toMatchObject({ code: 0 });

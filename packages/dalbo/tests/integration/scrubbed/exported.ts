@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
-import type { FilePath } from "dalbo-facts";
+import type { DalboFacts, FactType, FilePath } from "dalbo-facts";
 import { filesOf } from "#src/facts/export/zip.ts";
 import { type RanRow, rowsOfCsv } from "#tests/helpers/commandsRun.ts";
 import { dalbo, freshFolder } from "#tests/helpers/realDalbo.ts";
@@ -13,7 +13,7 @@ import { dalbo, freshFolder } from "#tests/helpers/realDalbo.ts";
  */
 export const exportedRows = async (
   workspace: FilePath,
-  kind: string,
+  kind: FactType<DalboFacts>,
 ): Promise<readonly RanRow[]> => {
   const zip = join(await freshFolder(), "rows.zip");
   const exported = await dalbo(workspace, ["facts", "export", zip], { DALBO_AUTHOR: "devalbo" });

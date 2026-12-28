@@ -1,13 +1,19 @@
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { vi } from "vitest";
-import { z } from "zod";
-import { fileTextSchema } from "#src/quick/quick.contract.ts";
+import { type FileText, fileTextSchema } from "#src/quick/quick.contract.ts";
 import { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
 import { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
+import {
+  type Given,
+  givenSchema,
+  type Line,
+  type Pid,
+  pidSchema,
+} from "#tests/unit/runs/standInSaid.ts";
 
 /** `check.ts` as a process, in a folder of its own, with a moon that stands in (slices 047a and 047b). */
 
@@ -82,9 +88,6 @@ children.spawn = (program, ...how) => {
 syncBuiltinESMExports();
 `;
 
-const givenSchema = z.object({ words: z.array(z.string()), run: z.string().nullable() });
-const pidSchema = z.string().min(1).transform(Number);
-
 /** As a last run left it: moon's report, and both stages' kept. */
 const leftBehind = (folder: ReturnType<typeof tempFolder>) => {
   const old = JSON.stringify({ status: "completed", actions: [] });
@@ -99,7 +102,25 @@ const leftBehind = (folder: ReturnType<typeof tempFolder>) => {
 const textAt = (path: ReturnType<typeof join>) =>
   existsSync(path) ? fileTextSchema.parse(readFileSync(path, "utf8")) : null;
 
-export const started = (plan: Plan, ...typed: Parameters<typeof join>) => {
+interface Started {
+  readonly child: ChildProcess;
+  readonly ended: ReturnType<typeof once>;
+  /** Before its output closes, which a moon left behind would hold open. */
+  readonly exited: ReturnType<typeof once>;
+  /** The lines it said, once it has ended. */
+  readonly lines: () => readonly Line[];
+  /** Each start of moon, in order: its words, and DALBO_TEST_RUN. */
+  readonly starts: () => readonly Given[];
+  /** A stage's kept report, or null where there's none. */
+  readonly kept: (name: "check-static.json" | "check-tests.json") => FileText | null;
+  /** Each program `check.ts` started, where the case is `stopped-after`. */
+  readonly begun: () => FileText | null;
+  /** The signal the real moon was told to stop by; null where it was told nothing. */
+  readonly told: () => FileText | null;
+  /** The real moon's pid, once it has begun. */
+  readonly real: () => Promise<Pid>;
+}
+export const started = (plan: Plan, ...typed: Parameters<typeof join>): Started => {
   const folder = tempFolder("check-bin-");
   leftBehind(folder);
   writeFileSync(join(folder, "moon"), moonThat(plan), { mode: 0o755 });
@@ -110,47 +131,32 @@ export const started = (plan: Plan, ...typed: Parameters<typeof join>) => {
   const child = endsWithSuite(
     spawn(process.execPath, [...first, BIN, ...typed], {
       cwd: folder,
-      env: { ...env, PATH: [folder, process.env["PATH"]].join(delimiter) },
+      env: { ...env, PATH: [folder, process.env.PATH].join(delimiter) },
       stdio: ["ignore", "pipe", "ignore"],
     }),
   );
-  const said: ReturnType<typeof fileTextSchema.parse>[] = [];
+  const said: FileText[] = [];
   child.stdout.setEncoding("utf8").on("data", (text) => {
     said.push(fileTextSchema.parse(text));
   });
   return {
     child,
     ended: once(child, "close"),
-    /** Before its output closes, which a moon left behind would hold open. */
     exited: once(child, "exit"),
-    /** The lines it said, once it has ended. */
     lines: () => said.join("").trimEnd().split("\n"),
-    /** Each start of moon, in order: its words, and DALBO_TEST_RUN. */
     starts: () => {
       const path = join(folder, GIVEN);
       if (!existsSync(path)) return [];
       const lines = readFileSync(path, "utf8").trimEnd().split("\n");
       return lines.map((line) => givenSchema.parse(JSON.parse(line)));
     },
-    /** A stage's kept report, or null where there's none. */
-    kept: (name: "check-static.json" | "check-tests.json") => textAt(join(folder, KEPT, name)),
-    /** Each program `check.ts` started, where the case is `stopped-after`. */
+    kept: (name) => textAt(join(folder, KEPT, name)),
     begun: () => textAt(join(folder, BEGUN)),
-    /** The signal the real moon was told to stop by; null where it was told nothing. */
     told: () => textAt(join(folder, TOLD)),
-    /** The real moon's pid, once it has begun. */
     real: () =>
       vi.waitFor(
         () => pidSchema.parse(readFileSync(join(folder, REAL), "utf8")),
         PROGRAM_LIMIT_MS / 2,
       ),
   };
-};
-
-export const isThere = (pid: z.output<typeof pidSchema>) => {
-  try {
-    return process.kill(pid, 0);
-  } catch {
-    return false;
-  }
 };

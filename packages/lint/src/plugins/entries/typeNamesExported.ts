@@ -52,6 +52,7 @@ const declaredTypes = (program: Program): ReadonlySet<Name> =>
 
 /** What a statement's names are typed by: its own `type`, its file's types, or its source's. */
 interface TypedBy {
+  readonly file: Path;
   readonly local: ReadonlySet<Name>;
   readonly source: (source: ModuleSource) => ReadonlySet<Name>;
 }
@@ -71,15 +72,15 @@ const typeSpecifiers = (
   });
 };
 
-/** The type names one statement of `file` exports. */
-const typeNamesOf = (statement: Node, typed: TypedBy, file: Path, at: At): readonly Name[] => {
+/** The type names one statement of a file exports. */
+const typeNamesOf = (statement: Node, typed: TypedBy, at: At): readonly Name[] => {
   if (statement.type === "ExportNamedDeclaration") {
     return [...typeDeclared(statement.declaration), ...typeSpecifiers(statement, typed)];
   }
   if (statement.type !== "ExportAllDeclaration" || statement.exported !== null) {
     return [];
   }
-  const target = at.resolve.target(file, statement.source);
+  const target = at.resolve.target(typed.file, statement.source);
   if (target === undefined) {
     return [];
   }
@@ -93,13 +94,14 @@ const parsedTypeNames = (file: Path, at: At): ReadonlySet<Name> => {
   const within: At = { ...at, visiting: new Set([...at.visiting, file]) };
   const { program } = parseSync(file, at.walk.files.read(file));
   const typed: TypedBy = {
+    file,
     local: declaredTypes(program),
     source: (source) => {
       const target = at.resolve.target(file, source);
       return target === undefined ? new Set() : typeNamesIn(target, within);
     },
   };
-  return new Set(program.body.flatMap((statement) => typeNamesOf(statement, typed, file, within)));
+  return new Set(program.body.flatMap((statement) => typeNamesOf(statement, typed, within)));
 };
 
 const typeNamesIn = (file: Path, at: At): ReadonlySet<Name> => {

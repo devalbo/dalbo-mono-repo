@@ -1,9 +1,10 @@
 import { Buffer } from "node:buffer";
-import type { Inferred } from "dalbo-brands";
+import { freeText, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
   type DeadCodeDaily,
   deadCodeDailySchema,
+  deadCodeFileSchema,
   type deadCodeFoundSchema,
   type deadCodeKindSchema,
   type deadCodeRunSchema,
@@ -15,32 +16,51 @@ type Found = Inferred<typeof deadCodeFoundSchema>;
 type Kind = Inferred<typeof deadCodeKindSchema>;
 type Run = Inferred<typeof deadCodeRunSchema>;
 
-const KINDS: ReadonlyMap<unknown, Kind> = new Map([
-  ["files", "file"],
-  ["exports", "export"],
-  ["types", "type"],
-  ["dependencies", "dependency"],
-  ["devDependencies", "dependency"],
-  ["unlisted", "unlisted"],
+/** knip's own words for what it finds. */
+const knipKindSchema = z.enum([
+  "files",
+  "exports",
+  "types",
+  "dependencies",
+  "devDependencies",
+  "unlisted",
 ]);
-
-const textSchema = z.string();
-/** A file with what's found in it: a list for each of knip's kinds, most of them empty. */
-const issueSchema = z.object({ file: textSchema }).catchall(z.array(z.unknown()));
-const namedSchema = z.object({ name: textSchema });
-/** What `knip --reporter json` prints, as far as it's read here. */
-const reportSchema = z.object({ issues: z.array(issueSchema) });
-const packageSchema = z.object({ version: textSchema });
-
-/** A kind this doesn't know is refused, not passed over: knip.jsonc turns the others off. */
-const kindOf = (key: unknown): Kind => {
-  const kind = KINDS.get(key);
-  if (kind === undefined)
-    throw new Error(`knip found some of a kind this doesn't read: ${String(key)}`);
-  return kind;
+const KINDS: Readonly<Record<Inferred<typeof knipKindSchema>, Kind>> = {
+  files: "file",
+  exports: "export",
+  types: "type",
+  dependencies: "dependency",
+  devDependencies: "dependency",
+  unlisted: "unlisted",
 };
 
-const foundIn = (report: unknown, foundBy: Run) =>
+/** A report of knip's, or its package.json, as `JSON.parse` gives it: each is read by its schema below. */
+export type KnipJson =
+  | Exclude<Json, readonly Json[] | Readonly<Record<JsonName, Json>>>
+  | readonly KnipJson[]
+  | KnipJsonObject;
+type Json = z.core.util.JSONType;
+type JsonName = z.input<z.ZodString>;
+interface KnipJsonObject {
+  readonly [name: JsonName]: KnipJson;
+}
+
+/** A file with what's found in it: a list for each of knip's kinds, most of them empty. */
+const issueSchema = z.object({ file: deadCodeFileSchema }).catchall(z.array(z.json()));
+const namedSchema = z.object({ name: freeText("the name nothing uses") });
+/** What `knip --reporter json` prints, as far as it's read here. */
+const reportSchema = z.object({ issues: z.array(issueSchema) });
+const packageSchema = z.object({ version: deadCodeDailySchema.shape.knipVersion });
+
+/** A kind this doesn't know is refused, not passed over: knip.jsonc turns the others off. */
+const kindOf = (key: PropertyKey): Kind => {
+  const kind = knipKindSchema.safeParse(key).data;
+  if (kind === undefined)
+    throw new Error(`knip found some of a kind this doesn't read: ${String(key)}`);
+  return KINDS[kind];
+};
+
+const foundIn = (report: KnipJson, foundBy: Run) =>
   reportSchema.parse(report).issues.flatMap(({ file, ...lists }) =>
     Object.entries(lists).flatMap(([key, items]) =>
       items.map((item) => {
@@ -54,12 +74,13 @@ const foundIn = (report: unknown, foundBy: Run) =>
 const orderOf = ({ file, kind, name }: Pick<Found, "file" | "kind" | "name">) =>
   [file, kind, name ?? ""].join("\0");
 
+interface KnipReports {
+  readonly knipPackage: KnipJson;
+  readonly everything: KnipJson;
+  readonly production: KnipJson;
+}
 /** One of each: what both runs find is `everything`'s, whose are given first. */
-export const deadCodeOf = (reports: {
-  readonly knipPackage: unknown;
-  readonly everything: unknown;
-  readonly production: unknown;
-}): DeadCodeDaily => {
+export const deadCodeOf = (reports: KnipReports): DeadCodeDaily => {
   const { found, ...rest } = deadCodeDailySchema.parse({
     knipVersion: packageSchema.parse(reports.knipPackage).version,
     found: [
@@ -67,12 +88,13 @@ export const deadCodeOf = (reports: {
       ...foundIn(reports.production, "production"),
     ],
   });
-  const once = new Map<unknown, Found>();
-  for (const one of found) if (!once.has(orderOf(one))) once.set(orderOf(one), one);
+  const same = Map.groupBy(found, (one) => orderOf(one));
   return {
     ...rest,
-    found: [...once.values()].toSorted((one, other) =>
-      Buffer.compare(Buffer.from(orderOf(one)), Buffer.from(orderOf(other))),
-    ),
+    found: [...same.values()]
+      .flatMap((these) => these.slice(0, 1))
+      .toSorted((one, other) =>
+        Buffer.compare(Buffer.from(orderOf(one)), Buffer.from(orderOf(other))),
+      ),
   };
 };

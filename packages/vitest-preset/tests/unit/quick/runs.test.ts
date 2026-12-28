@@ -1,20 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
+import type { z } from "zod";
 import { fileTextSchema, packageNameSchema } from "#src/quick/quick.contract.ts";
-import {
-  contractSumSchema,
-  packageChanges,
-  quickRunKeptSchema,
-  runsIn,
-  tookBefore,
-} from "#src/quick/runs.ts";
+import { packageChanges, quickRunKeptSchema, runsIn, tookBefore } from "#src/quick/runs.ts";
 
 /** What the runs before say of this one (slice-031g). */
 
-const named = (...names: readonly unknown[]) => names.map((name) => packageNameSchema.parse(name));
-const fileOf = (words: unknown) => fileTextSchema.parse(words);
-const sumsSchema = z.record(packageNameSchema, contractSumSchema);
-const kept = (over: object = {}) =>
+const named = (...names: readonly z.input<typeof packageNameSchema>[]) =>
+  names.map((name) => packageNameSchema.parse(name));
+const fileOf = (words: z.input<typeof fileTextSchema>) => fileTextSchema.parse(words);
+type Over = Readonly<Partial<z.input<typeof quickRunKeptSchema>>>;
+const kept = (over: Over = {}) =>
   quickRunKeptSchema.parse({
     at: "2026-12-24T00:00:00.000Z",
     packages: ["dalbo-facts"],
@@ -51,13 +46,12 @@ describe("the runs kept", () => {
   });
 });
 
-const whatOf = (now: object, ...runs: Parameters<typeof kept>[0][]) =>
-  packageChanges(
-    named("dalbo-facts"),
-    () => named("dalbo"),
-    sumsSchema.parse(now),
-    runs.map((run) => kept(run)),
-  );
+const whatOf = (now: Readonly<NonNullable<Over["sums"]>>, ...runs: readonly Over[]) =>
+  packageChanges(named("dalbo-facts"), {
+    usedBy: () => named("dalbo"),
+    now: kept({ sums: { ...now } }).sums,
+    runs: runs.map((run) => kept(run)),
+  });
 
 describe("a changed package", () => {
   const CONTRACT = [{ package: "dalbo-facts", what: "contract", usedBy: ["dalbo"] }];

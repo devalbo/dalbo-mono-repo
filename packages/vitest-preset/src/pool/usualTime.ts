@@ -40,20 +40,19 @@ const filesOfOne = (root: Folder, test: ViteUserConfig["test"]): Files =>
   }).length;
 
 /** How many test files `config` runs from `root`: each of its projects' too, a file in two of them counted twice, as a report has it. */
-export const filesOf = (root: Folder, { test }: ViteUserConfig): Files =>
-  test?.projects === undefined
-    ? filesOfOne(root, test)
-    : test.projects.reduce<Files>(
-        (sum, project) =>
-          sum +
-          (typeof project === "object" && "test" in project ? filesOfOne(root, project.test) : 0),
-        0,
-      );
+export const filesOf = (root: Folder, { test }: ViteUserConfig): Files => {
+  if (test?.projects === undefined) return filesOfOne(root, test);
+  const written = test.projects.flatMap((project) =>
+    typeof project === "object" && "test" in project ? [project.test] : [],
+  );
+  return written.reduce<Files>((sum, one) => sum + filesOfOne(root, one), 0);
+};
 
 /** The usual time kept for `kind`; none where none is kept, or it can't be read. */
 export const usualOf = (root: Folder, kind: TestReport): Ms | undefined => {
   try {
-    return usualSchema.parse(JSON.parse(readFileSync(usualFileOf(root, kind), "utf8"))).usualMs;
+    const kept = readFileSync(usualFileOf(root, kind), "utf8");
+    return usualSchema.parse(JSON.parse(kept)).usualMs;
   } catch {
     return undefined;
   }
@@ -82,14 +81,19 @@ export interface Asked {
 
 const PATIENCE_SHARE = 0.1;
 
+/** What's known of a suite: its usual time, where it has one, its files, and the most it may have. */
+interface SuiteKnown {
+  readonly usual: Ms | undefined;
+  readonly files: Files;
+  readonly most: Workers;
+}
+
 /**
  * A suite that's long, by `rules`, wants all it's let have, and no more than its files; a short one its share by its
  * time. One never run counts as long (cl-rp1/529): it has no usual time to wait a tenth of, so its least will do at once.
  */
 export const askedBy = (
-  usual: Ms | undefined,
-  files: Files,
-  most: Workers,
+  { usual, files, most }: SuiteKnown,
   rules: Pick<CheckWorkers, "longFromSeconds" | "leastForLong">,
 ): Asked => {
   const all = Math.max(1, Math.min(most, files));

@@ -1,0 +1,22 @@
+{
+  "name": "dalbo-codemods",
+  "private": true,
+  "description": "Changes made all across the code by a program that reads it as TypeScript: pnpm codemod <name>. Copied from bfg-mono-repo's @brute-force-games/codemods at 7ce6e0d, cut to the shared code and two of its codemods, then fitted (slice-064a).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#bin/*.ts": "./bin/*.ts"
+  },
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "dalbo-limits": "workspace:*",
+    "ts-morph": "29.1.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "dalbo-vitest-preset": "workspace:*"
+  },
+  "coverageMinimum": 100
+}

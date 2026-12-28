@@ -1,6 +1,7 @@
-import type { RepoPath } from "#src/report.ts";
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
 import { repoPathSchema } from "#src/report.ts";
-import { type PackageName, packageNameSchema } from "#src/limitsApproved/check.ts";
+import { packageNameSchema } from "#src/limitsApproved/check.ts";
 
 /**
  * Every package, and what each may depend on (slice-031b): `folder` where it is, `uses` every package of this repo in
@@ -8,46 +9,77 @@ import { type PackageName, packageNameSchema } from "#src/limitsApproved/check.t
  */
 
 /** One package's row. */
-export interface PackageRule {
-  readonly name: PackageName;
-  readonly folder: RepoPath;
-  readonly uses: readonly PackageName[];
-  readonly node: boolean;
-}
-
-const rule = (
-  name: unknown,
-  folder: unknown,
-  uses: readonly unknown[],
-  node: boolean,
-): PackageRule => ({
-  name: packageNameSchema.parse(name),
-  folder: repoPathSchema.parse(`packages/${String(folder)}`),
-  uses: uses.map((used) => packageNameSchema.parse(used)),
-  node,
+const ruleSchema = z.strictObject({
+  name: packageNameSchema,
+  folder: repoPathSchema,
+  uses: z.array(packageNameSchema),
+  node: z.boolean(),
 });
+export type PackageRule = Inferred<typeof ruleSchema>;
 
-export const PACKAGE_RULES: readonly PackageRule[] = [
-  rule("dalbo-brands", "brands", [], false),
-  rule("dalbo-limits", "limits", ["dalbo-brands"], false),
-  rule("dalbo-shared-dalbo-folder", "shared-dalbo-folder", ["dalbo-brands"], true),
-  rule("dalbo-vitest-preset", "vitest-preset", ["dalbo-brands", "dalbo-shared-dalbo-folder"], true),
-  rule("dalbo-facts", "facts", ["dalbo-brands"], false),
-  rule("dalbo-lint", "lint", ["dalbo-brands", "dalbo-facts", "dalbo-limits"], true),
-  rule("dalbo-store-evolu", "store-evolu", ["dalbo-brands", "dalbo-facts"], true),
-  rule("dalbo-store-json", "store-json", ["dalbo-brands", "dalbo-facts"], false),
-  rule("dalbo-store-sqlite", "store-sqlite", ["dalbo-brands", "dalbo-facts"], true),
-  rule(
-    "dalbo",
-    "dalbo",
-    ["dalbo-brands", "dalbo-facts", "dalbo-store-evolu", "dalbo-store-json", "dalbo-store-sqlite"],
-    true,
-  ),
+export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
+  { name: "dalbo-brands", folder: "packages/brands", uses: [], node: false },
+  { name: "dalbo-limits", folder: "packages/limits", uses: ["dalbo-brands"], node: false },
+  {
+    name: "dalbo-codemods",
+    folder: "packages/codemods",
+    uses: ["dalbo-brands", "dalbo-limits"],
+    node: true,
+  },
+  {
+    name: "dalbo-shared-dalbo-folder",
+    folder: "packages/shared-dalbo-folder",
+    uses: ["dalbo-brands"],
+    node: true,
+  },
+  {
+    name: "dalbo-vitest-preset",
+    folder: "packages/vitest-preset",
+    uses: ["dalbo-brands", "dalbo-shared-dalbo-folder"],
+    node: true,
+  },
+  { name: "dalbo-facts", folder: "packages/facts", uses: ["dalbo-brands"], node: false },
+  {
+    name: "dalbo-lint",
+    folder: "packages/lint",
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-limits"],
+    node: true,
+  },
+  {
+    name: "dalbo-store-evolu",
+    folder: "packages/store-evolu",
+    uses: ["dalbo-brands", "dalbo-facts"],
+    node: true,
+  },
+  {
+    name: "dalbo-store-json",
+    folder: "packages/store-json",
+    uses: ["dalbo-brands", "dalbo-facts"],
+    node: false,
+  },
+  {
+    name: "dalbo-store-sqlite",
+    folder: "packages/store-sqlite",
+    uses: ["dalbo-brands", "dalbo-facts"],
+    node: true,
+  },
+  {
+    name: "dalbo",
+    folder: "packages/dalbo",
+    uses: [
+      "dalbo-brands",
+      "dalbo-facts",
+      "dalbo-store-evolu",
+      "dalbo-store-json",
+      "dalbo-store-sqlite",
+    ],
+    node: true,
+  },
   // The stores' tests together, with no `src/`: no row uses it.
-  rule(
-    "dalbo-store-tests",
-    "store-tests",
-    [
+  {
+    name: "dalbo-store-tests",
+    folder: "packages/store-tests",
+    uses: [
       "dalbo",
       "dalbo-brands",
       "dalbo-facts",
@@ -55,9 +87,9 @@ export const PACKAGE_RULES: readonly PackageRule[] = [
       "dalbo-store-json",
       "dalbo-store-sqlite",
     ],
-    true,
-  ),
-];
+    node: true,
+  },
+]);
 
 /** The one package of this repo that may be in another's `devDependencies`: the tests' settings. */
 export const TESTS_ONLY = packageNameSchema.parse("dalbo-vitest-preset");

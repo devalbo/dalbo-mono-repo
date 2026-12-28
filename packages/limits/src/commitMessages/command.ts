@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
 import { folderPathSchema } from "#src/report.ts";
-import type { CheckReport, FolderPath } from "#src/report.ts";
+import type { Argv, CheckReport, FolderPath } from "#src/report.ts";
 import { messagesJudged } from "./judge.ts";
 import { commitsOnBranch } from "./onBranch.ts";
 import type { AskGit } from "./onBranch.ts";
@@ -23,7 +23,7 @@ export type MessagesRun =
 /** git, asked in a folder. */
 export type GitAt = (root: FolderPath) => AskGit;
 
-export const commitMessagesRun = (argv: readonly unknown[], gitAt: GitAt): MessagesRun => {
+export const commitMessagesRun = (argv: Argv, gitAt: GitAt): MessagesRun => {
   if (argv.length > 1) return { kind: "unable", why: USAGE };
   const found = commitsOnBranch(gitAt(folderPathSchema.parse(argv[0] ?? ".")))();
   return found.kind === "unreadable"

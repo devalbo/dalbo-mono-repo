@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { notOnceQuick } from "#src/quick/notOnceQuick.ts";
 import {
+  type lineNumberSchema,
   TAG_GROUPS,
   taggedInSchema,
   type TaggedInFile,
   testFileSchema,
+  type writtenTagSchema,
 } from "#src/tags/tags.contract.ts";
 
 /** QUICK-06 (slice-031g): each of the catalog's commands has one `quick+` scenario, and it's one that runs. */
@@ -13,13 +16,17 @@ const FILE = testFileSchema.parse("docs/dalbo/features/slices.feature");
 const COMMANDS = new Set(["slices", "sliks-tx"].map((name) => TAG_GROUPS.command.parse(name)));
 const QUICK = "test-phase:quick+";
 
+type Line = z.input<typeof lineNumberSchema>;
 interface Node {
   readonly on?: "feature" | "rule" | "scenario" | "examples" | "test";
-  readonly line: unknown;
-  readonly tags: readonly unknown[];
-  readonly under?: readonly unknown[];
+  readonly line: Line;
+  readonly tags: readonly z.input<typeof writtenTagSchema>[];
+  readonly under?: readonly Line[];
 }
-const file = (path: unknown, nodes: readonly Node[]): readonly [typeof FILE, TaggedInFile] => {
+const file = (
+  path: z.input<typeof testFileSchema>,
+  nodes: readonly Node[],
+): readonly [typeof FILE, TaggedInFile] => {
   const at = testFileSchema.parse(path);
   const tagged = nodes.map(({ on = "scenario", line, tags, under = [] }) => ({
     file: at,

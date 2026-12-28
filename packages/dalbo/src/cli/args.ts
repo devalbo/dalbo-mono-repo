@@ -5,6 +5,7 @@ import {
   type ArgumentOptions,
   type HiddenVisibility,
   type NonEmptyString,
+  type OptionName,
   type ValueParser,
 } from "@optique/core";
 import {
@@ -16,19 +17,21 @@ import {
   text,
   valueSet,
 } from "@optique/core/message";
-import { shownWords } from "dalbo-brands";
+import { defaultBranded, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context } from "#src/adapters/ports.ts";
-import { type FilePath, commandFreeTextSchema, mostOf } from "dalbo-facts";
+import { commandFreeTextSchema, type ExitCode, type FilePath, mostOf } from "dalbo-facts";
 import type { CommandError, CommandResult } from "#src/commands/result.ts";
 import type { Declared } from "#src/recording/recorded.ts";
 import { runRecorded } from "#src/recording/run.ts";
 import { renderError } from "./renderSlices.ts";
-import { type CliWord, quoted, type Usage } from "./words.ts";
+import { type CliWord, cliWordSchema, quoted, type Usage } from "./words.ts";
 
 /** Exit codes: 0 done, 2 dalbo couldn't do what was asked. */
-export const PASSED = 0;
-export const UNABLE = 2;
+export const PASSED = z.literal(0).value;
+export const UNABLE = z.literal(2).value;
+/** What a command ends with: 1 where it did what was asked and found something wrong, and for `cmd`, what the line it stopped at ended with. */
+export type Exit = typeof PASSED | 1 | typeof UNABLE | ExitCode;
 
 /** What a bound command is run with: every word after `dalbo`, and the usage, for its row. */
 export interface Call {
@@ -37,8 +40,8 @@ export interface Call {
 }
 
 /** Prints why dalbo can't do what was asked; gives the exit code that says so. */
-export const refuse = (ctx: Context, error: CommandError): number => {
-  ctx.recording?.refused(error.code);
+export const refuse = (ctx: Context, error: CommandError): Exit => {
+  ctx.recording?.refused(error);
   if (error.output === undefined) {
     ctx.print(renderError(error, ctx.say));
   } else {
@@ -57,15 +60,15 @@ export const refuse = (ctx: Context, error: CommandError): number => {
 export const settle = <T>(
   ctx: Context,
   result: CommandResult<T>,
-  onSuccess: (data: T) => number,
-): number => (result.success ? onSuccess(result.data) : refuse(ctx, result.error));
+  onSuccess: (data: T) => Exit,
+): Exit => (result.success ? onSuccess(result.data) : refuse(ctx, result.error));
 
-/**
- * Why `input` isn't a value of `schema`, in dalbo's words, what to do on its own line (Design 22):
- * the values it takes, for a schema that's a list of them, or else the schema's own words.
- */
+/** How many characters a text has, as JavaScript counts them. */
+const charactersSchema = defaultBranded("CharacterCount", z.int().min(0)).schema();
+
 /** A count as a person reads it: `100,000`. */
-const counted = (count: number): string => count.toLocaleString("en");
+const counted = (count: z.input<typeof charactersSchema>): ShownWords =>
+  shownWords(charactersSchema.parse(count).toLocaleString("en"));
 
 /**
  * Words said of the option itself, `--note is …`, not after a colon: a value over its maximum,
@@ -74,17 +77,21 @@ const counted = (count: number): string => count.toLocaleString("en");
 const OF_THE_OPTION = " is ";
 
 /** A text over its maximum: its length and the most, as JavaScript counts characters. */
-const tooLong = (input: string, error: z.ZodError): Message | null => {
+const tooLong = (input: CliWord, error: z.ZodError): Message | null => {
   const over = error.issues.find((issue) => issue.code === "too_big" && issue.origin === "string");
   return over?.code === "too_big"
     ? message`${text(`${OF_THE_OPTION}${counted(input.length)} characters, and the most is ${counted(Number(over.maximum))}`)}${lineBreak()}nothing was written: give a shorter one, or put the whole of it in a file, and say where`
     : null;
 };
 
+/**
+ * Why `input` isn't a value of `schema`, in dalbo's words, what to do on its own line (Design 22):
+ * the values it takes, for a schema that's a list of them, or else the schema's own words.
+ */
 const unreadValue = (
   schema: z.ZodType,
   metavar: NonEmptyString,
-  input: string,
+  input: CliWord,
   error: z.ZodError,
 ): Message => {
   const long = tooLong(input, error);
@@ -122,7 +129,10 @@ export const value = <S extends z.ZodType>(
     const parsed = schema.safeParse(input);
     return parsed.success
       ? { success: true, value: parsed.data }
-      : { success: false, error: unreadValue(schema, metavar, input, parsed.error) };
+      : {
+          success: false,
+          error: unreadValue(schema, metavar, cliWordSchema.parse(input), parsed.error),
+        };
   },
   format: String,
 });
@@ -152,7 +162,7 @@ export const isRefusal = (error: Message): boolean => REFUSALS.has(error);
  * its help, the catalog's line (slice-016a, Design 2).
  */
 export const option = <T>(
-  name: `--${string}`,
+  name: OptionName,
   parser: ValueParser<"sync", T>,
   description: Message,
   hidden: HiddenVisibility = false,
@@ -170,13 +180,10 @@ export const argument = <T>(parser: ValueParser<"sync", T>, options: ArgumentOpt
     errors: { invalidValue: refusal(message`${metavarTerm(parser.metavar)}`) },
   });
 
-/** The words as typed, joined as a row keeps them, before any scrub (slice-012a, A4). */
-const lengthTyped = (words: readonly CliWord[]): number =>
-  `dalbo ${words.map((word) => quoted(word)).join(" ")}`.length;
-
 /** A command past the most its row keeps: refused before it runs, never cut (A4); null when it isn't. */
 export const commandTooLong = (words: readonly CliWord[]): CommandError | null => {
-  const length = lengthTyped(words);
+  // The words as typed, joined as a row keeps them, before any scrub (slice-012a, A4).
+  const { length } = `dalbo ${words.map((word) => quoted(word)).join(" ")}`;
   return length > mostOf(commandFreeTextSchema)
     ? {
         code: "COMMAND_TOO_LONG",
@@ -213,9 +220,9 @@ export const unread = (
   ctx: Context,
   cwd: FilePath,
   { words, usage }: Call,
-  say: (ctx: Context) => number,
+  say: (ctx: Context) => Exit,
   named: Named | null = null,
-): Promise<number> =>
+): Promise<Exit> =>
   runRecorded(
     ctx,
     cwd,

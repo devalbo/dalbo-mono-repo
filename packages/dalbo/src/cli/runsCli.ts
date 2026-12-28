@@ -6,6 +6,7 @@ import { type RunLine, runBlock } from "#src/commands/cmd/runBlock.ts";
 import { commandNameSchema, agentSchema } from "dalbo-facts";
 import { argumentOf, flagOf, nameOf, optionOf } from "#src/catalog/parsers.ts";
 import { readLocksUsage, renderLocks } from "#src/recording/usage/locksUsage.ts";
+import { readTrouble, renderTrouble } from "#src/recording/usage/troubleUsage.ts";
 import { type Declared, recorded } from "#src/recording/recorded.ts";
 import { commandLineSchema } from "#src/recording/typed.ts";
 import { readUsage, renderUsage, sinceSchema } from "#src/recording/usage/usage.ts";
@@ -21,14 +22,33 @@ import { suggested } from "#src/catalog/said.ts";
 
 const BLOCK = blockNameSchema.parse("checkpoint-1");
 
-/** A block's lines, or the locks' (slice-033a), in place of the counts: one or neither, never both. */
-const inPlace = withDefault(
-  or(
-    object({ block: optionOf("block", blockNameSchema, "BLOCK", BLOCK), locks: constant(false) }),
-    object({ block: constant(null), locks: flagOf("locks") }),
-  ),
-  { block: null, locks: false },
-);
+const ofBlock = object({
+  block: optionOf("block", blockNameSchema, "BLOCK", BLOCK),
+  locks: constant(false),
+  trouble: constant(false),
+  json: constant(false),
+});
+const ofLocks = object({
+  block: constant(null),
+  locks: flagOf("locks"),
+  trouble: constant(false),
+  json: constant(false),
+});
+const asJson = withDefault(flagOf("json"), false);
+const ofTrouble = object({
+  block: constant(null),
+  locks: constant(false),
+  trouble: flagOf("trouble"),
+  json: asJson,
+});
+
+/** A block's lines, the locks' (slice-033a), or the troubles reported (slice-033d), in place of the counts: one or none, never two. */
+const inPlace = withDefault(or(ofBlock, ofLocks, ofTrouble), {
+  block: null,
+  locks: false,
+  trouble: false,
+  json: false,
+});
 
 const usageWords = merge(
   object({
@@ -44,7 +64,7 @@ const usageWords = merge(
   WHY,
 );
 
-/** `dalbo usage`: the table, or that nothing's been run; with `--block`, the block's lines, with `--locks`, the locks'. */
+/** `dalbo usage`: the table, or that nothing's been run; with `--block`, the block's lines, with `--locks`, the locks', with `--trouble`, the troubles reported. */
 export const USAGE_COMMAND = recorded(nameOf("usage"), usageWords, async (ctx, asked, cwd) => {
   if (asked.block !== null) {
     return settle(ctx, await readBlock(ctx, cwd, writeOf(asked), asked.block), (ran) => {
@@ -55,6 +75,14 @@ export const USAGE_COMMAND = recorded(nameOf("usage"), usageWords, async (ctx, a
   if (asked.locks) {
     return settle(ctx, await readLocksUsage(ctx, cwd, writeOf(asked), asked), (lines) => {
       ctx.print(renderLocks(lines));
+      return PASSED;
+    });
+  }
+  if (asked.trouble) {
+    const read = await readTrouble(ctx, cwd, asked);
+    return settle(ctx, read, (added) => {
+      const said = renderTrouble(added, asked);
+      ctx.print(said);
       return PASSED;
     });
   }

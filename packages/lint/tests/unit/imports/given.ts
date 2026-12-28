@@ -11,12 +11,18 @@ import { repoOf } from "#tests/helpers/repoOf.ts";
 
 /** A repo and a merge, stood in for `pnpm imports:by-name`. */
 
-type Written = Parameters<typeof fileTextSchema.parse>[0];
+type Written = ReturnType<FileText["trim"]>;
+/** A file's text in the merge's base, in ours and in theirs. */
+interface Versions {
+  readonly base: Written;
+  readonly ours: Written;
+  readonly theirs: Written;
+}
 export const textOf = (text: Written): FileText => fileTextSchema.parse(text);
 export const pathOf = (path: Written): RepoPath => repoPathSchema.parse(path);
 
 /** Its three versions, each at the path the file is at now. */
-export const inConflict = (file: Written, [base, ours, theirs]: readonly Written[]): Conflict => {
+export const inConflict = (file: Written, { base, ours, theirs }: Versions): Conflict => {
   const path = pathOf(file);
   return {
     file: path,
@@ -38,7 +44,7 @@ const mergeFile: ByNamePorts["mergeFile"] = (ours, base, theirs) =>
       };
 
 /** The file as git's merge leaves it, by its own names for the two sides. */
-export const leftByGit = ([base, ours, theirs]: readonly Written[]): Written =>
+export const leftByGit = ({ base, ours, theirs }: Versions): Written =>
   mergeFile(textOf(ours), textOf(base), textOf(theirs))
     .text.replace("<<<<<<< ours", "<<<<<<< HEAD")
     .replace(">>>>>>> theirs", ">>>>>>> main:its/old/path.ts");

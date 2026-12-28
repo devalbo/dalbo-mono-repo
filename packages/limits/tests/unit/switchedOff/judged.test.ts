@@ -17,7 +17,8 @@ import {
   TEST,
 } from "./asked.ts";
 import { switchedOffIn } from "#src/switchedOff/found.ts";
-import { heldSourceSchema } from "#src/switchedOff/switchedOff.contract.ts";
+import { heldSourceSchema, type NeverAllowed } from "#src/switchedOff/switchedOff.contract.ts";
+import type { Count, Words } from "#tests/helpers/written.ts";
 
 /** OFF-02 to OFF-04 (slice-040): what's found, against the list. */
 
@@ -63,14 +64,14 @@ describe("what's switched off, and not listed (OFF-02)", () => {
 });
 
 describe("what no row allows (OFF-02)", () => {
-  it.each([
+  it.each<readonly [what: NeverAllowed, file: Words]>([
     ["@ts-ignore", SRC],
     ["@ts-ignore", TEST],
     ["@ts-nocheck", SRC],
     ["@ts-nocheck", TEST],
     ["every-lint-rule", SRC],
     ["every-lint-rule", TEST],
-  ] as const)("fails: %s in %s", (what, file) => {
+  ])("fails: %s in %s", (what, file) => {
     // Act
     const said = judged([found(what, file)]);
 
@@ -85,7 +86,7 @@ describe("what no row allows (OFF-02)", () => {
     { kind: "lint-rule-hidden" },
   ])("can't be listed: %o", (what) => {
     // Act, Assert
-    expect(() => listOf(row(what))).toThrow();
+    expect(() => listOf(row(what))).toThrow("approved");
   });
 });
 
@@ -173,7 +174,7 @@ describe("a row as it's written (OFF-03)", () => {
   ])("is refused with %s", (_name, over) => {
     // Act, Assert
     expect(() => listOf(row(RULE))).not.toThrow();
-    expect(() => listOf(row(RULE, over))).toThrow();
+    expect(() => listOf(row(RULE, over))).toThrow(Object.keys(over).join(" "));
   });
 
   it("is refused twice, at one count or two, naming its file; another kind or file is no second", () => {
@@ -187,11 +188,8 @@ describe("a row as it's written (OFF-03)", () => {
 });
 
 /** A number beside a word, either way round, and no digit against it. */
-const counts = (many: unknown, word: unknown) =>
-  new RegExp(
-    `(?<!\\d)${String(many)} ${String(word)}|${String(word)}:? ${String(many)}(?!\\d)`,
-    "u",
-  );
+const counts = (many: Count, word: Words) =>
+  new RegExp(`(?<!\\d)${String(many)} ${word}|${word}:? ${String(many)}(?!\\d)`, "u");
 
 describe("the last line (OFF-04)", () => {
   it("says how many of each kind, and those in tests apart", () => {

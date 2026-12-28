@@ -20,7 +20,8 @@ export const lockedError = ({ folder, waitMs, wait }: StoreLockedOf): CommandErr
  * A SQLite file, or what SQLite keeps beside it, that can't be written, found before SQLite opened it:
  * for a read too, since SQLite writes there to read (slice-031a, item 54). Said as `lockedError` is.
  */
-export const unwritableError = ({ path }: StoreUnwritable): CommandError => ({
+export const unwritableError = ({ path, code }: StoreUnwritable): CommandError => ({
   code: "STORE_WRITE_FAILED",
+  fault: { stores: ["sqlite"], problem: { is: "file", code: shownWords(code) } },
   message: message`${value(path)} can't be written, and SQLite needs to write there, even to read the store${lineBreak()}make it writable, then run this again`,
 });

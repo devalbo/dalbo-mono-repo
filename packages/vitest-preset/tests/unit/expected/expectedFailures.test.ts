@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type CollectedFile,
@@ -88,7 +88,7 @@ describe("a test expected to fail, however it's marked", () => {
 });
 
 /** A test file with one test marked and one not. */
-const file = {
+const file: CollectedFile = {
   relativeModuleId: "tests/unit/a.test.ts",
   children: {
     allTests: () => [
@@ -96,7 +96,7 @@ const file = {
       { fullName: "plain", options: { fails: undefined } },
     ],
   },
-} satisfies CollectedFile;
+};
 
 describe("the refusal", () => {
   const before = process.exitCode;
@@ -112,7 +112,7 @@ describe("the refusal", () => {
 
   it("is given at a run's end, once, and only when a test is marked", () => {
     // Arrange
-    const said: unknown[] = [];
+    const said: ShownWords[] = [];
     const { onTestRunEnd } = refusingExpectedFailures((words) => {
       said.push(words);
     });

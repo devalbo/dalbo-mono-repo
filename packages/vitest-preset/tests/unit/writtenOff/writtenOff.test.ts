@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { z } from "zod";
 import { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
 import { testTagSchema } from "#src/tags/tags.contract.ts";
 import { writtenOffSchema } from "#src/expected/writtenOff.contract.ts";
@@ -139,7 +140,8 @@ describe("a test marked `only`", () => {
 });
 
 describe("the refusal's lines", () => {
-  const off = (tags: readonly unknown[], mode = "skip") =>
+  type Off = z.input<typeof writtenOffSchema>;
+  const off = (tags: Readonly<Off["tags"]>, mode: Off["mode"] = "skip") =>
     writtenOffSchema.parse({ file: A, test: "a > b", mode, tags });
   const BLOCKED = testTagSchema.parse("blocked-by:slice-002e");
   const LINE = `  ${A} > a > b: skipped with no tag that says why. Give it one (blocked-by:<slice>, …), or take the skip off`;

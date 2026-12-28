@@ -40,22 +40,15 @@ const notByHere = (folder: RepoPath, manifest: Manifest, names: readonly Package
       })),
   );
 
-const differing = (
+/** What a package uses against what its row says it does, each way. */
+const usesDiffering = (
   { folder, manifest }: PackageAsIs,
   rule: PackageRule,
   names: readonly PackageName[],
-): readonly Refusal[] => {
-  const { dependencies, optionalDependencies, peerDependencies, devDependencies } = manifest;
+) => {
+  const { dependencies, optionalDependencies, peerDependencies } = manifest;
   const used = localIn({ ...dependencies, ...optionalDependencies, ...peerDependencies }, names);
   return [
-    ...(folder === rule.folder
-      ? []
-      : [
-          {
-            of: "not-in-its-folder",
-            line: `✗ ${rule.name} is in ${folder}, and its row in PACKAGE_RULES says ${rule.folder}`,
-          },
-        ]),
     ...used
       .filter((name) => !rule.uses.includes(name))
       .map((name) => ({
@@ -68,7 +61,26 @@ const differing = (
         of: "in-its-row-and-not-used",
         line: `✗ ${folder} doesn't depend on ${name}, which its row in PACKAGE_RULES has`,
       })),
-    ...localIn(devDependencies, names)
+  ];
+};
+
+const differing = (
+  each: PackageAsIs,
+  rule: PackageRule,
+  names: readonly PackageName[],
+): readonly Refusal[] => {
+  const { folder, manifest } = each;
+  return [
+    ...(folder === rule.folder
+      ? []
+      : [
+          {
+            of: "not-in-its-folder",
+            line: `✗ ${rule.name} is in ${folder}, and its row in PACKAGE_RULES says ${rule.folder}`,
+          },
+        ]),
+    ...usesDiffering(each, rule, names),
+    ...localIn(manifest.devDependencies, names)
       .filter((name) => name !== TESTS_ONLY)
       .map((name) => ({
         of: "for-its-tests-alone",
@@ -78,19 +90,15 @@ const differing = (
   ].map(({ of, line }) => ({ of, in: folder, line: shownWords(line) }));
 };
 
-/**
- * Every package against its row, and every row against a package; then the rows against one another, and each library's
- * version in every package.json, the root's among them.
- */
-export const packageRulesReport = (
+/** Each package against its row, and each row that no package has. */
+const againstRows = (
   packages: readonly PackageAsIs[],
   rules: readonly PackageRule[],
-  root: Manifest,
-): CheckReport => {
+): readonly Refusal[] => {
   const names = [
     ...new Set([...rules.map(({ name }) => name), ...packages.map((each) => each.manifest.name)]),
   ];
-  const refused = [
+  return [
     ...packages.flatMap((each) => {
       const rule = rules.find(({ name }) => name === each.manifest.name);
       const { folder, manifest } = each;
@@ -106,6 +114,20 @@ export const packageRulesReport = (
         in: folder,
         line: shownWords(`✗ PACKAGE_RULES has ${name}, and no package is in ${folder}`),
       })),
+  ];
+};
+
+/**
+ * Every package against its row, and every row against a package; then the rows against one another, and each library's
+ * version in every package.json, the root's among them.
+ */
+export const packageRulesReport = (
+  packages: readonly PackageAsIs[],
+  rules: readonly PackageRule[],
+  root: Manifest,
+): CheckReport => {
+  const refused = [
+    ...againstRows(packages, rules),
     ...ringsRefused(rules),
     ...versionsRefused([
       { at: repoPathSchema.parse("."), manifest: root },

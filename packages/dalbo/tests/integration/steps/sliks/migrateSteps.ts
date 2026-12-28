@@ -187,7 +187,7 @@ Given("an export from before slice-012c is imported", async (world: Scenario) =>
   await rm(storeOf(world.folder), { recursive: true, force: true });
   await rm(rootOf(world.folder), { recursive: true, force: true });
   // Run as a When is, so what it prints is read after (3e's check line, cl-albo1 msg 499).
-  await world.runAsAsked(importOf(world, "old.zip"));
+  await world.runAsAsked(importOf(world, zipNameSchema.parse("old.zip")));
   if (world.ran.code !== 0)
     throw new Error(`the old export wasn't imported: ${world.ran.stderr}${world.ran.stdout}`);
 });

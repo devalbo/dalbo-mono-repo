@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { limitsReport, listSchema, packageNameSchema } from "#src/limitsApproved/check.ts";
 import { overridesOf } from "#src/limits.ts";
-import type { Most } from "#src/limits.ts";
+import type { Most, overridesSchema } from "#src/limits.ts";
 import { repoPathSchema } from "#src/report.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** limits-approved's judging (src/limitsApproved/check.ts; slice-017, Design 4). */
 
-const own = (name: unknown, limits?: unknown) => ({
+const own = (name: Words, limits?: z.input<typeof overridesSchema>) => ({
   name: packageNameSchema.parse(name),
-  folder: repoPathSchema.parse(`packages/${String(name)}`),
-  overrides: overridesOf({ limits }),
+  folder: repoPathSchema.parse(`packages/${name}`),
+  overrides: overridesOf(limits === undefined ? {} : { limits }),
 });
 /** limits.approved.json's rows: one approving long's fileLines at `most`. */
 const rows = (most: Most) =>

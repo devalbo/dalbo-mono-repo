@@ -128,7 +128,7 @@ const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords 
     ),
   );
   if (!isAsGitLeftIt(ports, file, versions))
-    return ports.readText(file) === merged.text
+    return merged.is === "still-in-conflict" && ports.readText(file) === merged.text
       ? shownWords(`${file}: a real one, marked in it already`)
       : shownWords(
           `${file}: changed since the merge stopped, so it's let be: \`git add\` it once it's done`,

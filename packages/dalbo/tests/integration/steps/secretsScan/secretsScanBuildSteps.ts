@@ -4,10 +4,11 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { filePathSchema, fileTextSchema } from "dalbo-facts";
+import { filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import { matchesIn } from "#src/secrets/scan/matches.ts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { standInList } from "#tests/helpers/realDalbo.ts";
+import { reading, type Said, saidSchema, wordsOf } from "#tests/integration/steps/reading.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /**
@@ -32,88 +33,106 @@ const valueSchema = z.enum([
 
 const ACCEPTED = "secrets-scan-allowed.approved.json";
 
-/** The values `words` names, joined by "and" there. */
-const valuesOf = (words: string): readonly string[] =>
-  words.split(" and ").map((word) => VALUES[valueSchema.parse(word)]);
+/** The values `words` names, joined by "and" there, on one line. */
+const valuesOf = (words: Said): FileText => {
+  const values = words.split(" and ").map((word) => VALUES[valueSchema.parse(word)]);
+  return fileTextSchema.parse(values.join(" "));
+};
 
-Given(/^(\S+)'s line 2 holds (.+)$/u, async (world: Scenario, path: string, what: string) => {
-  const file = world.path(path);
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, `A first line.\n${valuesOf(what).join(" ")}\n`);
-});
+/** A file a step names by its path. */
+const fileSchema = wordsOf([filePathSchema]);
+
+Given(
+  /^(\S+)'s line 2 holds (.+)$/u,
+  reading(wordsOf([filePathSchema, saidSchema]), async (world, path, what) => {
+    const file = world.path(path);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, `A first line.\n${valuesOf(what)}\n`);
+  }),
+);
 
 // The list as devalbo's acceptances leave it: a row for each match the words hold, or none.
-Given(/^devalbo has accepted (nothing|.+ in \S+)$/u, async (world: Scenario, accepted: string) => {
-  const [what = "", file = ""] = accepted.split(" in ");
-  const matches =
-    accepted === "nothing"
-      ? []
-      : await matchesIn(filePathSchema.parse(file), fileTextSchema.parse(valuesOf(what).join(" ")));
-  const rows = matches.map(({ file: at, sha256 }) => ({
-    file: at,
-    sha256,
-    why: "a local address",
-    approved: "devalbo, 2026-12-20",
-  }));
-  await writeFile(world.path(ACCEPTED), JSON.stringify(rows));
-});
+Given(
+  /^devalbo has accepted (nothing|.+ in \S+)$/u,
+  reading(wordsOf([saidSchema]), async (world, accepted) => {
+    const [what = "", file = ""] = accepted.split(" in ");
+    const matches =
+      accepted === "nothing"
+        ? []
+        : await matchesIn(filePathSchema.parse(file), valuesOf(saidSchema.parse(what)));
+    const rows = matches.map(({ file: at, sha256 }) => ({
+      file: at,
+      sha256,
+      why: "a local address",
+      approved: "devalbo, 2026-12-20",
+    }));
+    await writeFile(world.path(ACCEPTED), JSON.stringify(rows));
+  }),
+);
 
 // Git's list, by a stand-in `git` on the check's PATH, never real git (A2, 1).
-Given(/^git lists (\S+(?: and \S+)*)$/u, async (world: Scenario, names: string) => {
-  const list = standInList(world.folder);
-  await mkdir(dirname(list), { recursive: true });
-  await writeFile(
-    list,
-    names
-      .split(" and ")
-      .map((name) => `${name}\0`)
-      .join(""),
-  );
-});
+Given(
+  /^git lists (\S+(?: and \S+)*)$/u,
+  reading(wordsOf([saidSchema]), async (world, names) => {
+    const list = standInList(world.folder);
+    await mkdir(dirname(list), { recursive: true });
+    const listed = names.split(" and ").map((name) => `${name}\0`);
+    await writeFile(list, listed.join(""));
+  }),
+);
 
-Given(/^(\S+) is an empty file$/u, async (world: Scenario, path: string) => {
-  await writeFile(world.path(path), "");
-});
+Given(
+  /^(\S+) is an empty file$/u,
+  reading(fileSchema, async (world, path) => {
+    await writeFile(world.path(path), "");
+  }),
+);
 
 // A link, as an install leaves one (A4): to a folder in the scenario's own.
-Given(/^(\S+) is a link to a folder$/u, async (world: Scenario, path: string) => {
-  await mkdir(world.path("a-folder"), { recursive: true });
-  await symlink("a-folder", world.path(path));
-});
+Given(
+  /^(\S+) is a link to a folder$/u,
+  reading(fileSchema, async (world, path) => {
+    await mkdir(world.path("a-folder"), { recursive: true });
+    await symlink("a-folder", world.path(path));
+  }),
+);
 
 // To a file in a folder of its own, outside the scenario's, holding what the scan would stop on.
 Given(
   /^(\S+) is a link to a file outside the repo holding a relay's address$/u,
-  async (world: Scenario, path: string) => {
+  reading(fileSchema, async (world, path) => {
     const outside = join(tempFolder("dalbo-outside-"), "secrets.md");
     await writeFile(outside, `${VALUES["a relay's address"]}\n`);
     await symlink(outside, world.path(path));
-  },
+  }),
 );
 
 // A folder outside the scenario's, its file holding what the scan would stop on, linked to where a
 // tracked folder was (cl-rp1's landing review, 1).
 Given(
   /^(\S+) is a link to a folder outside the repo whose (\S+) holds a relay's address$/u,
-  async (world: Scenario, path: string, file: string) => {
+  reading(wordsOf([filePathSchema, filePathSchema]), async (world, path, file) => {
     const outside = tempFolder("dalbo-outside-");
     await writeFile(join(outside, file), `${VALUES["a relay's address"]}\n`);
     await symlink(outside, world.path(path));
-  },
+  }),
 );
 
 // Its target is the text git commits, here a value the scan stops on, and nothing is there.
 Given(
   /^(\S+) is a link whose target is a relay's address$/u,
-  async (world: Scenario, path: string) => {
+  reading(fileSchema, async (world, path) => {
     await symlink(VALUES["a relay's address"], world.path(path));
-  },
+  }),
 );
 
 // Named apart from the verification's `scrubCheck runs with`, its own stand-in `git` (the reconciliation, round 1).
-When(/^scrubCheck is run with (.+)$/u, async (world: Scenario, args: string) => {
-  await world.runCheck(args.split(" "));
-});
+When(
+  /^scrubCheck is run with (.+)$/u,
+  reading(wordsOf([saidSchema]), async (world, args) => {
+    await world.runCheck(args.split(" "));
+  }),
+);
 
 Then("what it says holds no address", (world: Scenario) => {
   expect(`${world.ran.stdout}${world.ran.stderr}`).not.toContain("localhost");

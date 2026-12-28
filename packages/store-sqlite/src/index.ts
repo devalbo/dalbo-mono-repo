@@ -16,6 +16,7 @@ export {
   openedSqlite,
   type SqliteConnection,
   sqliteLocked,
+  unseenWait,
 } from "./sqliteFile.ts";
 export {
   DALBO_SQLITE,

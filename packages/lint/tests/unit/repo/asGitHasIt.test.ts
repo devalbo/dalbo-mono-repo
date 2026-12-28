@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { docLinksRun, linksPrintedSchema } from "#src/repo/docLinks.ts";
 import { repoOf } from "#tests/helpers/repoOf.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /**
  * A link is to what git lists, by its name as git has it (cl-rv1, slice-023e). Linkinator asks the disk, and a Mac's takes
@@ -12,7 +13,7 @@ const READ = Object.keys(FILES)
   .filter((file) => file.endsWith(".md"))
   .map((file) => ({ url: encodeURI(file), status: 200, state: "OK" }));
 
-const run = (url: unknown, parent = "README.md") =>
+const run = (url: Words, parent = "README.md") =>
   docLinksRun([], {
     portsAt: repoOf(FILES),
     linksAt: () =>

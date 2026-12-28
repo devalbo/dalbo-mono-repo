@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { TaggedInFile, Tagged, TestFileText } from "#src/tags/tags.contract.ts";
 import { scenarioSpanSchema, type SpansOf } from "./quick.contract.ts";
 
@@ -12,17 +13,13 @@ const neverRuns = ({ tags }: Tagged): boolean => tags.some(({ tag }) => NEVER_RU
 /** Its first line: its first tag's, or its own. */
 const firstOf = ({ line, tags }: Tagged) => Math.min(line, ...tags.map((written) => written.line));
 
-const span = (
-  is: Spans[number]["is"],
-  at: unknown,
-  [from, to]: readonly [unknown, unknown],
-  runs = true,
-) => scenarioSpanSchema.parse({ is, at, from, to, runs });
+const span = (given: z.input<typeof scenarioSpanSchema>) => scenarioSpanSchema.parse(given);
 
 export const spansIn = (text: TestFileText, file: TaggedInFile): Spans => {
   const lines = text.split("\n");
   // Run whole, so that Vitest says what's wrong with it.
-  if (file.is === "does-not-parse") return [span("tags", 1, [1, lines.length])];
+  if (file.is === "does-not-parse")
+    return [span({ is: "tags", at: 1, from: 1, to: lines.length, runs: true })];
   // An Outline's Examples are its own: its line runs every row.
   const nodes = file.tagged.filter(({ on }) => on !== "examples");
   return nodes.flatMap((node, index) => {
@@ -33,13 +30,15 @@ export const spansIn = (text: TestFileText, file: TaggedInFile): Spans => {
         ({ line, under }) => node.under.includes(line) || under.includes(node.line),
       );
       const runs = ![node, ...around].some((one) => neverRuns(one));
-      return [span("scenario", node.line, [firstOf(node), last], runs)];
+      return [span({ is: "scenario", at: node.line, from: firstOf(node), to: last, runs })];
     }
     const under = lines.slice(node.line, last).findIndex((line) => /^\s*Background:/u.test(line));
     const background = node.line + 1 + under;
     return [
-      span("tags", node.line, [firstOf(node), node.line]),
-      ...(under === -1 ? [] : [span("background", background, [background, last])]),
+      span({ is: "tags", at: node.line, from: firstOf(node), to: node.line, runs: true }),
+      ...(under === -1
+        ? []
+        : [span({ is: "background", at: background, from: background, to: last, runs: true })]),
     ];
   });
 };

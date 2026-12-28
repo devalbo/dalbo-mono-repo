@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import {
   COVERAGE_FOLDER,
   manifestIn,
@@ -27,7 +28,7 @@ const PRESETS = [TEMP_CLEANUP, PROGRAM_LIMIT_HELD];
  * A package folder, its package.json holding `manifest`; in a folder of its own, since a run looks for a `shared-test/`
  * in every package beside its own, and the system's temp folder has thousands of folders.
  */
-const packageWith = (manifest: object) => {
+const packageWith = (manifest: Readonly<Partial<z.input<typeof packageManifestSchema>>>) => {
   const root = join(tempFolder("preset-"), "package");
   mkdirSync(root);
   writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
@@ -103,10 +104,10 @@ describe("the unit run", () => {
 describe("the other kinds' runs", () => {
   const root = packageWith({ name: "dalbo", coverageMinimum: 100 });
 
-  it.each([
+  it.each<[kind: "integration" | "property", configOf: typeof packageIntegrationConfig]>([
     ["integration", packageIntegrationConfig],
     ["property", packagePropertyConfig],
-  ] as const)("%s: its folder alone, its files together, no coverage", (kind, configOf) => {
+  ])("%s: its folder alone, its files together, no coverage", (kind, configOf) => {
     // Act
     const { test } = configOf(root);
 

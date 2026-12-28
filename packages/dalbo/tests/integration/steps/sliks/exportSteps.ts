@@ -29,7 +29,8 @@ import { join } from "node:path";
  */
 
 /** What a cell of an export holds. */
-const fieldTextSchema = defaultBranded("FieldText", z.string()).schema();
+export const fieldTextSchema = defaultBranded("FieldText", z.string()).schema();
+export type FieldText = Inferred<typeof fieldTextSchema>;
 
 /** A row of an export: its kind, and each field's cell. */
 const rowSchema = z.record(z.string(), fieldTextSchema.nullable());
@@ -154,7 +155,7 @@ When(
     await writeFile(world.path("edited.zip"), zipOf([...edited, manifest]));
     await rm(storeOf(world.folder), { recursive: true, force: true });
     await rm(rootOf(world.folder), { recursive: true, force: true });
-    await world.runAsAsked(importOf(world, "edited.zip"));
+    await world.runAsAsked(importOf(world, zipNameSchema.parse("edited.zip")));
   },
 );
 

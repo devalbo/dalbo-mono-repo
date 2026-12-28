@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { startVitest } from "vitest/node";
+import { startVitest, type Vitest } from "vitest/node";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
 import {
   heldToLimit,
@@ -16,7 +16,7 @@ import { PROGRAM_LIMIT_HELD } from "#src/preset.ts";
 /** A test that starts a program has a minute at least (slice-031h, Design 9). */
 
 describe("a program started", () => {
-  const start = vi.fn((program: unknown) => program);
+  const start = vi.fn<(program: "git") => "git">((program) => program);
   const by = (test?: Running) => heldToLimit(start, () => test);
 
   it("is refused in a test with less than a minute, named, and isn't started", () => {
@@ -95,6 +95,15 @@ it("long enough", () => {}, 120_000);
 it("no limit", () => {}, 0);
 `;
 
+/** Each test of the run's one file, and what it failed by. */
+const wentIn = (run: Pick<Vitest, "state">) =>
+  run.state.getTestModules().flatMap((file) =>
+    [...file.children.allTests()].map((test) => ({
+      name: test.name,
+      why: test.result().errors?.map(({ message }) => message) ?? [],
+    })),
+  );
+
 describe("a run with the preset's setup file", () => {
   it(
     "fails a test let have over two minutes, however it was given, and no other",
@@ -106,7 +115,7 @@ describe("a run with the preset's setup file", () => {
       const setupFiles = [PROGRAM_LIMIT_HELD];
 
       // Act
-      const vitest = await startVitest([], {
+      const run = await startVitest([], {
         root,
         config: false,
         watch: false,
@@ -114,12 +123,8 @@ describe("a run with the preset's setup file", () => {
         reporters: [{}],
         setupFiles,
       });
-      const [file] = vitest.state.getTestModules();
-      const went = [...(file?.children.allTests() ?? [])].map((test) => ({
-        name: test.name,
-        why: test.result().errors?.map(({ message }) => message) ?? [],
-      }));
-      await vitest.close();
+      const went = wentIn(run);
+      await run.close();
 
       // Assert
       expect(went).toEqual([

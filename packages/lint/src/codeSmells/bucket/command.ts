@@ -1,5 +1,11 @@
 import { parseArgs } from "node:util";
-import { type CheckExit, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import {
+  type CheckExit,
+  defaultBranded,
+  type Inferred,
+  type ShownWords,
+  shownWords,
+} from "dalbo-brands";
 import { folderPathSchema } from "dalbo-limits";
 import { z } from "zod";
 import type { Argv } from "#src/codeSmells/asked.ts";
@@ -20,14 +26,12 @@ interface LaterAnswer {
 }
 const unable = (...lines: readonly ShownWords[]): LaterAnswer => ({ exit: 2, lines });
 
+const askedForSchema = defaultBranded("AskedForLater", z.string())
+  .schema()
+  .transform((of) => shownWords(of));
 const askedSchema = z
   .object({
-    values: z.object({
-      of: z
-        .string()
-        .transform((of) => shownWords(of))
-        .optional(),
-    }),
+    values: z.object({ of: askedForSchema.optional() }),
     positionals: z.array(folderPathSchema).max(1),
   })
   .transform(({ values: { of }, positionals: [root] }) => ({

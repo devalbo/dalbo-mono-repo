@@ -37,8 +37,7 @@ interface Kept {
 /** One file: of its shape, and in the folder and under the name it says it is. */
 const oneOf = (
   { read }: TrendPorts,
-  folder: FilePath,
-  commit: FilePath,
+  [folder, commit]: readonly [FilePath, FilePath],
   file: FilePath,
 ): ResultRead => {
   const named = shownWords(`${commit}/${file}`);
@@ -54,7 +53,7 @@ const keptFor = (ports: TrendPorts, folder: FilePath, commit: FilePath): Kept =>
   const files = (ports.namesIn(folder, commit) ?? []).filter((name) => !name.startsWith("."));
   if (files.length === 0)
     return { results: [], why: [shownWords(`nothing was kept for ${commit}`)] };
-  const each = files.map((file) => oneOf(ports, folder, commit, file));
+  const each = files.map((file) => oneOf(ports, [folder, commit], file));
   return {
     results: each.filter((one) => one.is === "read").map(({ result }) => result),
     why: each.filter((one) => one.is === "wrong").map(({ why }) => why),
@@ -64,8 +63,7 @@ const keptFor = (ports: TrendPorts, folder: FilePath, commit: FilePath): Kept =>
 const between = (
   ports: TrendPorts,
   folder: FilePath,
-  first: FilePath,
-  second: FilePath,
+  [first, second]: readonly [FilePath, FilePath],
 ): Answer => {
   const [was, now] = [keptFor(ports, folder, first), keptFor(ports, folder, second)];
   const wrong = [...was.why, ...now.why];
@@ -101,5 +99,5 @@ export const trendRun = (argv: Readonly<typeof process.argv>, ports: TrendPorts)
   const [folder, , first, second] = asked;
   return first === undefined || second === undefined
     ? overAll(ports, folder)
-    : between(ports, folder, first, second);
+    : between(ports, folder, [first, second]);
 };

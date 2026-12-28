@@ -21,6 +21,7 @@ export {
   toldBy,
   UNNAMED,
   UNTOLD,
+  waitUnseen,
 } from "#shared-test/locks/timed.ts";
 export { memoryStore, type MemoryStore, type Row } from "./memoryStore.ts";
 export { READING_CASES } from "./readingCases.ts";

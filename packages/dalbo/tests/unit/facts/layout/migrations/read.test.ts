@@ -98,6 +98,7 @@ describe("a store's list, from what isn't one", () => {
     // Act, Assert
     expect(await readMigrations(file, waitOf(1000), NODE_TIMING)).toEqual({
       unreadable: "file is not a database",
+      problem: { is: "sqlite", number: 26 },
     });
 
     // Arrange

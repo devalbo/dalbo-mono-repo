@@ -2,6 +2,9 @@ import { defaultBranded } from "dalbo-brands";
 import type { CheckCount, CheckExit, Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 
+/** A program's words, as it was given them. */
+export type Argv = readonly ReturnType<ShownWords["trim"]>[];
+
 /**
  * What a check says, and the paths it reads (slice-017, Design 3), in place of bfg-mono-repo's
  * tooling `CheckReport` and `filePathSchema` at 7ce6e0d.

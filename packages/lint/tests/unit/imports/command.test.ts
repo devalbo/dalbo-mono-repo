@@ -6,7 +6,11 @@ import { inConflict, leftByGit, portsOver } from "./given.ts";
 const A = "packages/a/src/deep/a.ts";
 const B = "packages/a/src/deep/b.ts";
 /** Three versions that differ by more than a name, and what they come to by name. */
-const REAL = ['import "../x.ts";', 'import "../x.ts";\nb;', 'import "../x.ts";\nc;'];
+const REAL = {
+  base: 'import "../x.ts";',
+  ours: 'import "../x.ts";\nb;',
+  theirs: 'import "../x.ts";\nc;',
+};
 const MARKED = `<<<<<<< ours
 import "#src/x.ts";
 b;
@@ -105,7 +109,11 @@ describe("pnpm imports:by-name, where it can't", () => {
 describe("pnpm imports:by-name --settle", () => {
   it("settles one that only the names kept apart, and tells git", () => {
     // Arrange
-    const versions = ['import "../x.ts";', 'import "#src/x.ts";', 'import "#src/x.ts";\nb;'];
+    const versions = {
+      base: 'import "../x.ts";',
+      ours: 'import "#src/x.ts";',
+      theirs: 'import "#src/x.ts";\nb;',
+    };
     const files = { [A]: leftByGit(versions) };
     const ports = portsOver(files, { conflicts: () => [inConflict(A, versions)] });
 
@@ -136,8 +144,16 @@ describe("pnpm imports:by-name --settle", () => {
 
 describe("pnpm imports:by-name --settle, a file it lets be", () => {
   it.each([
-    ["a version of it can't be read", inConflict(A, ["a;", "const = ;", "c;"]), "DOESNT_PARSE"],
-    ["a side has none", { ...inConflict(A, ["a;", "b;", "c;"]), versions: null }, "no such file"],
+    [
+      "a version of it can't be read",
+      inConflict(A, { base: "a;", ours: "const = ;", theirs: "c;" }),
+      "DOESNT_PARSE",
+    ],
+    [
+      "a side has none",
+      { ...inConflict(A, { base: "a;", ours: "b;", theirs: "c;" }), versions: null },
+      "no such file",
+    ],
   ])("is as git left it, and named: %s", (_what, conflict, said) => {
     // Arrange
     const ports = portsOver({}, { conflicts: () => [conflict] });
@@ -178,6 +194,26 @@ describe("pnpm imports:by-name --settle, a file it's been run on or somebody has
     expect(lines.at(-1)).toContain("changed since the merge stopped, so it's let be");
     expect(ports.writeText).not.toHaveBeenCalled();
     expect(ports.add).not.toHaveBeenCalled();
+  });
+});
+
+describe("pnpm imports:by-name --settle, what it calls one it had settled or marked", () => {
+  it("is no real one where it's by hand just what the script would make of it", () => {
+    // Arrange
+    const named = {
+      base: 'import "../x.ts";',
+      ours: 'import "#src/x.ts";',
+      theirs: 'import "../x.ts";\nc;',
+    };
+    const now = 'import "#src/x.ts";\nc;\n';
+    const ports = portsOver({ [A]: now }, { conflicts: () => [inConflict(A, named)] });
+
+    // Act
+    const { lines } = byNameRun(["--settle"], ports);
+
+    // Assert
+    expect(lines.at(-1)).toContain("changed since the merge stopped, so it's let be");
+    expect(ports.writeText).not.toHaveBeenCalled();
   });
 
   it("is one it marked before, a second time", () => {

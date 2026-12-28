@@ -43,7 +43,7 @@ export type StageEnd =
   | { readonly is: "passed" }
   | {
       readonly is: "failed";
-      readonly tasks: readonly [CheckTask, ...CheckTask[]];
+      readonly tasks: readonly [CheckTask, ...(readonly CheckTask[])];
       /** `stopped` where it was told to stop at the first: what else would have failed isn't known, and that's said. */
       readonly theRest: "ran" | "stopped";
     }
