@@ -29,6 +29,10 @@ const within = (whole: Stretch, stretches: readonly Stretch[]): readonly Stretch
     }))
     .filter(({ from, to }) => to > from);
 
+/** How long at least one of them was going, in `whole` alone. */
+export const timeIn = (whole: Stretch, stretches: readonly Stretch[]): Step["ms"] =>
+  goingFor(within(whole, stretches));
+
 /** The time in `whole` that no step covers: what's between them, found by its ends, so it's never less than none. */
 const inNoStep = (whole: Stretch, steps: readonly Stretch[]): Hold["inNoStepMs"] => {
   const covered = joined(within(whole, steps));
