@@ -2,7 +2,9 @@ import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
+import { type FilePath, filePathSchema, type fileTextSchema } from "dalbo-facts";
 import { z } from "zod";
+import { type toolArgSchema, type ToolOutput, toolOutputSchema } from "#src/adapters/ports.ts";
 
 /** Vitest, quickpickle and the preset, run for real on a few small files (slice-031f, TAG-06 and TAG-07). */
 
@@ -52,28 +54,38 @@ export type SmallTest = z.infer<
 const listSchema = z.array(z.object({ name: z.string() }));
 
 type TestRun = "check" | "daily";
+/** A word given to vitest. */
+type Arg = z.input<typeof toolArgSchema>;
+/** Files by their paths, as a test writes them. */
+type Files = Readonly<Record<z.input<typeof filePathSchema>, z.input<typeof fileTextSchema>>>;
+/** What a run printed. */
+interface Printed {
+  readonly out: ToolOutput;
+  readonly err: ToolOutput;
+}
 /** Vitest run in `root`, whatever its exit. */
-const vitestIn = (root: string, args: readonly string[], run: TestRun) => {
+const vitestIn = (root: FilePath, args: readonly Arg[], run: TestRun) => {
   const env = { ...process.env, DALBO_TEST_RUN: run, NO_COLOR: "1", VITEST: "" };
-  const { promise, resolve } = Promise.withResolvers<Readonly<Record<"out" | "err", string>>>();
+  const { promise, resolve } = Promise.withResolvers<Printed>();
   execFile(
     join(ROOT, "node_modules", ".bin", "vitest"),
     args,
     { cwd: root, env },
     (_, out, err) => {
-      resolve({ out, err });
+      resolve({ out: toolOutputSchema.parse(out), err: toolOutputSchema.parse(err) });
     },
   );
   return promise;
 };
 
 /** A test's title, with no list of tags after it. */
-const titleOf = (name: string): string => name.replace(/^.* > /u, "").replace(/ \(@.*\)$/u, "");
-const inOrder = (names: readonly string[]): readonly string[] =>
+type Title = SmallTest["title"];
+const titleOf = (name: Title): Title => name.replace(/^.* > /u, "").replace(/ \(@.*\)$/u, "");
+const inOrder = (names: readonly Title[]): readonly Title[] =>
   names.map((name) => titleOf(name)).toSorted((one, other) => (one < other ? -1 : 1));
 
 /** `files`, by their paths, and what a run of the package `a` needs beside them. */
-const written = (files: Readonly<Record<string, string>>): string => {
+const written = (files: Files): FilePath => {
   const packages = realpathSync(tempFolder("tagged-"));
   const all = { "a/vitest.config.ts": CONFIG, "a/steps.ts": STEPS, ...files };
   for (const [path, text] of Object.entries(all)) {
@@ -84,16 +96,16 @@ const written = (files: Readonly<Record<string, string>>): string => {
   mkdirSync(modules);
   symlinkSync(join(DALBO, "node_modules", "quickpickle"), join(modules, "quickpickle"));
   symlinkSync(join(ROOT, "node_modules", "vitest"), join(modules, "vitest"));
-  return join(packages, "a");
+  return filePathSchema.parse(join(packages, "a"));
 };
 
 /** A package `a`, beside any others, of `files` by their paths from the folder both are in. */
-export const smallPackage = (files: Readonly<Record<string, string>>) => {
+export const smallPackage = (files: Files) => {
   const root = written(files);
   let runs = 0;
   return {
     /** Every test of a run and what became of it. */
-    ran: async (args: readonly string[] = [], run: TestRun = "check") => {
+    ran: async (args: readonly Arg[] = [], run: TestRun = "check") => {
       runs += 1;
       const report = join(root, `report-${runs}.json`);
       const reporting = ["--reporter=json", `--outputFile=${report}`];
@@ -106,7 +118,7 @@ export const smallPackage = (files: Readonly<Record<string, string>>) => {
      * The tests a filter finds, those skipped too. Vitest reads the files as text for it, so a test an imported
      * `shared-test/` declares isn't there; told to run them instead, it leaves out all that's skipped.
      */
-    listed: async (filter: string) => {
+    listed: async (filter: Arg) => {
       const args = ["list", "--json", `--tagsFilter=${filter}`];
       const { out } = await vitestIn(root, args, "check");
       return inOrder(listSchema.parse(JSON.parse(out)).map(({ name }) => name));
@@ -115,5 +127,5 @@ export const smallPackage = (files: Readonly<Record<string, string>>) => {
 };
 
 /** Those of a run that weren't skipped, by title. */
-export const passedIn = (tests: readonly SmallTest[]): readonly string[] =>
+export const passedIn = (tests: readonly SmallTest[]): readonly Title[] =>
   inOrder(tests.filter(({ status }) => status === "passed").map(({ title }) => title));

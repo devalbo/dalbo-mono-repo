@@ -3,8 +3,11 @@ import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { Given, type DocString, When } from "quickpickle";
 import { toolOutputSchema } from "../../../src/adapters/ports.ts";
-import type { Scenario } from "../../helpers/featureWorld.ts";
-import { freshFolder } from "../../helpers/realDalbo.ts";
+import type { FilePath } from "dalbo-facts";
+import { z } from "zod";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { freshFolder, type RealRun } from "#tests/helpers/realDalbo.ts";
+import { reading, wordsOf } from "./reading.ts";
 
 /**
  * The commit-msg hook's steps (slice-029, Design 2): the message written in the scenario's folder,
@@ -33,7 +36,7 @@ process.stdout.write(paths.map((path) => ".git/" + path + "\n").join(""));
 `;
 
 /** A folder holding the stand-in, as `git`, answering as `gitSays`: put first on the PATH. */
-const standIn = async (gitSays: GitSays): Promise<string> => {
+const standIn = async (gitSays: GitSays): Promise<FilePath> => {
   const folder = await freshFolder();
   await writeFile(join(folder, "git.mjs"), STAND_IN);
   const git = join(folder, "git");
@@ -51,14 +54,17 @@ Given("a merge is in progress", async (world: Scenario) => {
   await writeFile(world.path(".git/MERGE_HEAD"), "1234567890abcdef1234567890abcdef12345678\n");
 });
 
-Given(/^an? (cherry-pick|revert) is in progress$/u, async (world: Scenario, what: string) => {
-  says.set(world, "merging");
-  await mkdir(world.path(".git"), { recursive: true });
-  await writeFile(
-    world.path(`.git/${what === "revert" ? "REVERT_HEAD" : "CHERRY_PICK_HEAD"}`),
-    "1234567890abcdef1234567890abcdef12345678\n",
-  );
-});
+Given(
+  /^an? (cherry-pick|revert) is in progress$/u,
+  reading(wordsOf([z.enum(["cherry-pick", "revert"])]), async (world, what) => {
+    says.set(world, "merging");
+    await mkdir(world.path(".git"), { recursive: true });
+    await writeFile(
+      world.path(`.git/${what === "revert" ? "REVERT_HEAD" : "CHERRY_PICK_HEAD"}`),
+      "1234567890abcdef1234567890abcdef12345678\n",
+    );
+  }),
+);
 
 Given("no merge is in progress", async (world: Scenario) => {
   says.set(world, "not merging");
@@ -92,7 +98,7 @@ When("commitMsg runs on the message", async (world: Scenario) => {
   child.stderr.on("data", (chunk: Buffer) => {
     stderr += chunk.toString();
   });
-  const code = await new Promise<number | null>((resolve) => {
+  const code = await new Promise<RealRun["code"]>((resolve) => {
     child.on("close", resolve);
   });
   world.ranAlready({

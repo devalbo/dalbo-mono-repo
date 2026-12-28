@@ -1,6 +1,8 @@
 import { defaultConfig, Given, gherkinStep, When } from "quickpickle";
 import { expect, it, type TestContext } from "vitest";
-import { Scenario } from "../../../helpers/featureWorld.ts";
+import { Scenario } from "#tests/helpers/featureWorld.ts";
+import { commandSchema } from "#tests/helpers/featureWords.ts";
+import { reading, wordsOf } from "#tests/integration/steps/reading.ts";
 import { RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
 import "../steps.ts";
 import "./failedSteps.ts";
@@ -10,9 +12,12 @@ import "./failedSteps.ts";
 const SPAWNS_MS = 60_000;
 const REFUSED = "pnpm dalbo slices --author devalbo";
 
-Given("set up by {string}", async (world: Scenario, command: string) => {
-  await world.setUp(command);
-});
+Given(
+  "set up by {string}",
+  reading(wordsOf([commandSchema]), async (world, command) => {
+    await world.setUp(command);
+  }),
+);
 When("nothing is run", () => {});
 Given("dalbo is run besides", async (world: Scenario) => {
   await world.run(REFUSED);
@@ -21,10 +26,15 @@ Given("it fails, having run nothing", () => {
   throw new Error("failed here");
 });
 
-type Step = readonly [type: "Context" | "Action" | "Outcome", step: string, doc?: string];
+/** A step's words, as quickpickle is given them. */
+type StepWords = Parameters<typeof gherkinStep>[1];
+type Step = readonly [type: "Context" | "Action" | "Outcome", step: StepWords, doc?: StepWords];
 
 /** Runs the steps as a feature's are run, and gives the message of the first that fails. */
-const failureOf = async (context: TestContext, steps: readonly Step[]): Promise<string> => {
+const failureOf = async (
+  context: TestContext,
+  steps: readonly Step[],
+): Promise<Error["message"]> => {
   process.env["DALBO_FEATURE_STORE"] = "sqlite";
   const config = { ...defaultConfig, stepTimeout: SPAWNS_MS };
   const info = { config, feature: "f", scenario: "s", tags: [], steps: steps.map(([, s]) => s) };
