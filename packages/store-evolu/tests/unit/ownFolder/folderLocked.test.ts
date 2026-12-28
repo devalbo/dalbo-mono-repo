@@ -1,6 +1,7 @@
 import {
   timedBy,
   memoryLock,
+  type MemoryLock,
   steppedClock,
   waitOf,
   memoryStore,
@@ -8,7 +9,7 @@ import {
   sliceAddedFact,
 } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { folderLocked } from "../../src/folderLocked.ts";
+import { folderLocked } from "#src/folderLocked.ts";
 import {
   holdLock,
   type LockHold,
@@ -26,7 +27,7 @@ import {
 const FOLDER = storeFolderSchema.parse("/stores/a");
 const VK7 = agentSchema.parse("cl-vk7");
 
-const locked = (held: LockHold | null = null, lock = memoryLock()) => {
+const lockedUnder = (held: LockHold | null, lock: MemoryLock) => {
   const inner = memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), VK7);
   const by = {
     folder: FOLDER,
@@ -38,42 +39,63 @@ const locked = (held: LockHold | null = null, lock = memoryLock()) => {
   return { store: folderLocked(inner, by), lock };
 };
 
+const locked = () => lockedUnder(null, memoryLock());
+
 describe("Evolu alone, its folder's lock", () => {
   it("is taken once for a write, a keep, and an exclusive with its writes; a list takes none", async () => {
+    // Arrange
     const { store, lock } = locked();
+
+    // Act
     await store.write([sliceAddedFact()]);
-    expect(lock.tries()).toBe(1);
+    const afterWrite = lock.tries();
     await store.keep([]);
-    expect(lock.tries()).toBe(2);
-    await store.exclusive(async () => {
-      expect(lock.held.size).toBe(1);
+    const afterKeep = lock.tries();
+    const heldInside = await store.exclusive(async () => {
+      const held = lock.held.size;
       await store.write([sliceAddedFact({ sliceId: "slice-002" })]);
       await store.keep([]);
+      return held;
     });
-    expect(lock.tries()).toBe(3);
+    const afterExclusive = lock.tries();
+
+    // Assert
     expect(await store.list("sliceAdded")).toHaveLength(2);
-    expect(lock.tries()).toBe(3);
+    expect([afterWrite, afterKeep, afterExclusive, lock.tries()]).toStrictEqual([1, 2, 3, 3]);
+    expect(heldInside).toBe(1);
     expect(lock.held.size).toBe(0);
   });
+});
 
+describe("Evolu alone, its folder's lock held", () => {
   it("held by another past the wait, refuses each, which writes nothing, and still lists", async () => {
+    // Arrange
     const { store, lock } = locked();
     const release = await lock.port.tryTake(FOLDER);
+
+    // Act, Assert
     await expect(store.write([sliceAddedFact()])).rejects.toThrow(StoreLocked);
     await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow(StoreLocked);
     expect(await store.list("sliceAdded")).toEqual([]);
+
+    // Arrange
     await release?.();
+
+    // Act, Assert
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1 });
   });
 
   it("is never taken under the hold it was opened with", async () => {
+    // Arrange
     const lock = memoryLock();
+
+    // Act, Assert
     await holdLock(
       lock.port,
       timedBy(steppedClock()),
       FOLDER,
       async (hold) => {
-        const { store } = locked(hold, lock);
+        const { store } = lockedUnder(hold, lock);
         await store.exclusive(() => store.write([sliceAddedFact()]));
         expect(lock.tries()).toBe(1);
       },

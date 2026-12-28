@@ -1,13 +1,12 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
-import { timedBy, steppedClock, wsAt } from "dalbo-facts/shared-test";
+import { timedBy, steppedClock, wsAt, lockedBySomebody } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "#src/adapters/parity.ts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { devParityStore } from "#src/facts/devParityStore.ts";
 import {
   holdLock,
-  StoreLocked,
   lockWaitMsSchema,
   TEN_SECONDS,
   relayAddressSchema,
@@ -88,7 +87,7 @@ describe.each(OVERS)(
     it("P9: a gap, and the lock held past its wait, is the lock's refusal (case 9)", async () => {
       // Arrange
       const folder = storeFolderSchema.parse("/stores/repo");
-      const locked = new StoreLocked(folder, lockWaitMsSchema.parse(200), "folder");
+      const locked = lockedBySomebody(folder, lockWaitMsSchema.parse(200), "folder");
       const { parity, strand } = partsInMemory(over, { refusing: () => locked });
       await strand(FACT.sliceAdded);
 

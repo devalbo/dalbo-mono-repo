@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { StoreLocked, TEN_SECONDS, storeFolderSchema } from "dalbo-facts";
+import { TEN_SECONDS, storeFolderSchema } from "dalbo-facts";
 import { StoreUnwritable, unwritablePathSchema } from "dalbo-store-sqlite";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
-import { waitOf } from "dalbo-facts/shared-test";
+import { lockedBySomebody, waitOf } from "dalbo-facts/shared-test";
 
 /** A lock held past its wait, said once for every command, wherever it's met (slice-033, Where a held lock is said). */
 
 const FOLDER = storeFolderSchema.parse("/stores/a");
-const LOCKED = new StoreLocked(FOLDER, TEN_SECONDS.ms(), "sqlite");
+const LOCKED = lockedBySomebody(FOLDER, TEN_SECONDS.ms(), "sqlite");
 const SAID =
-  "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/a for more than 10 s\n  run this again once it's done";
+  "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/a for more than 10 s\n  who had it: a dalbo that left no note\n  run this again once it's done";
 
 /** Where a command can meet a store it can't have. */
 type Met = "look" | "open";
@@ -88,7 +88,7 @@ describe("a lock held past its wait, met once the store is open", () => {
 describe("how a throw is said", () => {
   it("says a wait under a second in ms, and passes on what's no lock", async () => {
     // Arrange
-    const short = new StoreLocked(FOLDER, waitOf(40).ms(), "folder");
+    const short = lockedBySomebody(FOLDER, waitOf(40).ms(), "folder");
 
     // Act, Assert
     expect((await cli(throwing("look", short), "slices")).printed.join("\n")).toContain(

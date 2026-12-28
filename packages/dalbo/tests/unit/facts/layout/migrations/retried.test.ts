@@ -1,5 +1,12 @@
 import { type StoreFolder, StoreLocked, storeFolderSchema } from "dalbo-facts";
-import { scratchFolder, steppedClock, timedBy, toldBy, waitOf } from "dalbo-facts/shared-test";
+import {
+  lockedBySomebody,
+  scratchFolder,
+  steppedClock,
+  timedBy,
+  toldBy,
+  waitOf,
+} from "dalbo-facts/shared-test";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { retried } from "#src/facts/layout/migrations.ts";
@@ -86,7 +93,7 @@ describe("what's said once the wait is out (F2)", () => {
     // Act, Assert
     for (const errcode of codes) {
       const busy = throwing(sqliteError(errcode, "database is locked"));
-      const refusal = new StoreLocked(FOLDER, waitOf(20).ms(), "sqlite");
+      const refusal = lockedBySomebody(FOLDER, waitOf(20).ms(), "sqlite");
       const ending = retried(HELD, busy, waitOf(20), timedBy(steppedClock()));
       await expect(ending).rejects.toThrow(refusal);
     }

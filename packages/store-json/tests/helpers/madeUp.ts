@@ -8,7 +8,12 @@ import {
   type PageRow,
   type PagesOfRows,
 } from "#src/pages/pagesOfRows.ts";
-import { jsonStorageOf, type PagesGiven, pagePortsOf } from "../../shared-test/jsonStores.ts";
+import {
+  type JsonStorage,
+  jsonStorageOf,
+  type PagesGiven,
+  pagePortsOf,
+} from "../../shared-test/jsonStores.ts";
 import { everyPageOf, renderingOf } from "../../shared-test/rendering.ts";
 
 /**
@@ -18,14 +23,13 @@ import { everyPageOf, renderingOf } from "../../shared-test/rendering.ts";
  */
 
 /** The line a made-up page begins with, which the write check asks of a file there. */
-export const MADE_UP_LINE = "Made up for a test, never by hand.";
+const MADE_UP_LINE = "Made up for a test, never by hand.";
 
 /** A part of a made-up page's path, before the path is parsed: a slice, a writer or a number. */
 type Part = z.input<typeof pagePathSchema>;
 
-export const slicePage = (slice: Part): PagePath =>
-  pagePathSchema.parse(`slices/${slice}/slice.md`);
-export const messagePage = (writer: Part, number: Part): PagePath =>
+const slicePage = (slice: Part): PagePath => pagePathSchema.parse(`slices/${slice}/slice.md`);
+const messagePage = (writer: Part, number: Part): PagePath =>
   pagePathSchema.parse(`sliks/by-${writer}/msg-${number}.md`);
 
 /** A fact as the store holds it: who wrote it, and its id. */
@@ -45,22 +49,22 @@ const message = (number: 1 | 6): PageRow =>
   );
 /** Message 6 answers message 1. */
 const [ONE, SIX] = [message(1), message(6)];
-export const ANSWER: PageRow = held(
+const ANSWER: PageRow = held(
   "slikRelatesTo",
   rawRowOf("slikRelatesTo", { slikId: SIX["id"], toSlikId: ONE["id"] }),
   "cl-vk7",
 );
-export const ANSWERS_1 = pagePathSchema.parse("sliks/answers/by-cl-vk7/msg-1.md");
+const ANSWERS_1 = pagePathSchema.parse("sliks/answers/by-cl-vk7/msg-1.md");
 const slice = (fields: Readonly<Parameters<typeof rawRowOf>[1]>): PageRow =>
   held("sliceAdded", rawRowOf("sliceAdded", fields), "cl-vk7");
 
-export const SLICE_001 = slicePage("slice-001");
-export const SLICE_002 = slicePage("slice-002");
-export const MESSAGE_1 = messagePage("cl-vk7", "1");
-export const MESSAGE_6 = messagePage("cl-vk7", "6");
+const SLICE_001 = slicePage("slice-001");
+const SLICE_002 = slicePage("slice-002");
+const MESSAGE_1 = messagePage("cl-vk7", "1");
+const MESSAGE_6 = messagePage("cl-vk7", "6");
 
 /** Rows that make those four pages, a page each. */
-export const MADE_UP_ROWS: readonly PageRow[] = [
+const MADE_UP_ROWS: readonly PageRow[] = [
   slice({ sliceId: "slice-001" }),
   slice({ sliceId: "slice-002" }),
   ONE,
@@ -99,7 +103,7 @@ const flagged = (page: PagePath): boolean => page.startsWith("sliks/");
 
 const isAnswer = ({ type }: PageRow): boolean => type === "slikRelatesTo";
 
-export const MADE_UP: PagesOfRows = {
+const MADE_UP: PagesOfRows = {
   mayTouch: (row) => pageOf(row, [row]).length > 0 || isAnswer(row),
   mayTouchFlagged: ({ type }) => type === "slikWritten" || isAnswer({ type }),
   touched: (rows, all) => [...new Set(rows.flatMap((row) => pageOf(row, all)))],
@@ -116,14 +120,40 @@ export const MADE_UP: PagesOfRows = {
 };
 
 /** The made-up pages' own `made`, as a test asks for it. */
-export const pagesMade = (rows: readonly PageRow[]): readonly PageMade[] => MADE_UP.of(rows).made();
+const pagesMade = (rows: readonly PageRow[]): readonly PageMade[] => MADE_UP.of(rows).made();
 
 /** The made-up pages, and `messagePages` as said. */
-export const madeUp = (messagePages = true): PagesGiven => ({
+const madeUpWith = (messagePages: boolean): PagesGiven => ({
   pages: MADE_UP,
   flags: () => () => Promise.resolve({ messagePages }),
 });
-export const jsonStorage = (messagePages = true) => jsonStorageOf(madeUp(messagePages));
-export const pagePortsOver = pagePortsOf(madeUp());
-export const renderingOver = renderingOf(pagePortsOver);
-export const everyPageOver = everyPageOf(renderingOver);
+/** Them all, as dalbo has them unless told. */
+const madeUp = (): PagesGiven => madeUpWith(true);
+const jsonStorageWith = (messagePages: boolean): JsonStorage =>
+  jsonStorageOf(madeUpWith(messagePages));
+const jsonStorage = (): JsonStorage => jsonStorageWith(true);
+const pagePortsOver = pagePortsOf(madeUp());
+const renderingOver = renderingOf(pagePortsOver);
+const everyPageOver = everyPageOf(renderingOver);
+
+export {
+  MADE_UP_LINE,
+  slicePage,
+  messagePage,
+  ANSWER,
+  ANSWERS_1,
+  SLICE_001,
+  SLICE_002,
+  MESSAGE_1,
+  MESSAGE_6,
+  MADE_UP_ROWS,
+  MADE_UP,
+  pagesMade,
+  madeUpWith,
+  madeUp,
+  jsonStorageWith,
+  jsonStorage,
+  pagePortsOver,
+  renderingOver,
+  everyPageOver,
+};

@@ -14,13 +14,13 @@ import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "../../src/sqlite
 /** A SQLite store's storage for the shared test, opened by its own maker (slice-031b). */
 
 /** The store in `folder`, opened: what the test and the other dalbo beside it both do. */
-export const openIn =
+const openIn =
   (folder: FilePath): SharedStorage["open"] =>
   (author, lockWait) =>
     Promise.resolve(openSqliteStore(DALBO_SQLITE, sqliteIn(folder), author, lockWait, NODE_TIMING));
 
 /** Made in a folder of its own, the other dalbo a process of its own: SQLite's wait stops who waits. */
-export const freshStorage: FreshStorage = () => {
+const freshStorage: FreshStorage = () => {
   const folder = filePathSchema.parse(tempFolder("dalbo-sqlite-"));
   makeSqliteStore(DALBO_SQLITE, sqliteIn(folder), TEN_SECONDS, NODE_TIMING);
   const main = filePathSchema.parse(join(import.meta.dirname, "otherDalbo.ts"));
@@ -38,3 +38,5 @@ export const freshStorage: FreshStorage = () => {
     },
   });
 };
+
+export { openIn, freshStorage };
