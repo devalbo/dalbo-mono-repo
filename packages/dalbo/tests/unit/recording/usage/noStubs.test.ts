@@ -11,10 +11,13 @@ const FOLDERS = OWN_FOLDERS.filter((folder) => folder !== "packages/brands");
 
 describe("no stub left in src/", () => {
   it.each(FOLDERS)("calls notBuilt nowhere, in %s", (folder) => {
+    // Arrange
     const src = join(TOP, folder, "src");
     const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((file) =>
       file.endsWith(".ts"),
     );
+
+    // Assert
     expect(files.length).toBeGreaterThan(0);
     expect(
       files.filter((file) => readFileSync(join(src, file), "utf8").includes("notBuilt")),
