@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { knownMigrations } from "#src/keeping/known.ts";
 import { listOfCopy } from "#src/keeping/listIn.ts";
 import { stamp, unmoved } from "#src/keeping/stamped.ts";
-import { migrationsFolderSchema } from "#src/sqliteStore.ts";
+import { migrationsFolderSchema, sqliteFileSchema } from "#src/sqliteStore.ts";
 import { fileOfFour } from "#tests/helpers/listed.ts";
 
 /** The files a look goes by, and what it leaves (slice-062a; most are cl-vk7's cases). */
@@ -50,14 +50,14 @@ describe("files that move while they're read", () => {
   it("give nothing, whichever it is that moved", () => {
     // Arrange
     const folder = tempFolder("dalbo-moved-");
-    const file = filePathSchema.parse(join(folder, "a"));
+    const file = sqliteFileSchema.parse(join(folder, "a"));
     const wal = filePathSchema.parse(join(folder, "a-wal"));
     writeFileSync(file, "one");
 
     // Act
-    const still = unmoved([file, wal], () => "read");
+    const still = unmoved(file, () => "read");
     const moved = [file, wal].map((each) =>
-      unmoved([file, wal], () => {
+      unmoved(file, () => {
         writeFileSync(each, "another");
         return "read";
       }),

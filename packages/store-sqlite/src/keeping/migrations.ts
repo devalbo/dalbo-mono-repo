@@ -20,9 +20,7 @@ const tryList = (file: SqliteFile): readonly Migration[] | null => {
   if (walled && stamp(filePathSchema.parse(`${file}-shm`)) !== null) {
     return listIn(urlOf(path, "?mode=ro&readonly_shm=1"));
   }
-  return unmoved([path, wal], () =>
-    walled ? listOfCopy(file) : listIn(urlOf(path, "?immutable=1")),
-  );
+  return unmoved(file, () => (walled ? listOfCopy(file) : listIn(urlOf(path, "?immutable=1"))));
 };
 
 /** A store's own list of migrations, changing nothing in its folder (choice 1). */
