@@ -62,7 +62,9 @@ describe("a block's lines, read", () => {
       },
     });
   });
+});
 
+describe("a block with nothing to run", () => {
   it("refuses a block with no lines but blank ones", () => {
     expect(read(" ", "")).toEqual({
       success: false,

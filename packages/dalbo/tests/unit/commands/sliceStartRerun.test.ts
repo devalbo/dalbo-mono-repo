@@ -184,7 +184,9 @@ describe("slice start run again: its own plan file and branch, there already (B6
       message: `docs/dalbo/plans/${BRANCH}.md is in the working copy already, not slice-001's plan as it started\nmove it aside, then run it again`,
     });
   });
+});
 
+describe("slice start run again: its branch there already (B6)", () => {
   it("switches to its branch, made already", async () => {
     const first = starting({ readOnly: ["/repo/docs/dalbo/plans"] });
     await startedOn(first);

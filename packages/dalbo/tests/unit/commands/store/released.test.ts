@@ -83,7 +83,9 @@ describe("an unreleased dalbo never migrates the shared store (V36)", () => {
       `dalbo: STORE_OLDER: the store at ${SHARED} was made by an older dalbo than this one, which isn't released: its commit didn't land on main\n  run main's dalbo on it, or set DALBO_STORE_DIR for a store of your own`,
     );
   });
+});
 
+describe("the shared store, known by its folder (V36)", () => {
   it("knows the shared store by its folder: DALBO_STORE_DIR naming it with a / at its end, through .., or by a link", async () => {
     for (const more of [
       { storeDir: "/home/me/.local/share/dalbo/" },
@@ -117,7 +119,9 @@ describe("a released dalbo, another folder, and a store that isn't older (V36)",
       [],
     ]);
   });
+});
 
+describe("the shared store, current or not there (V36)", () => {
   it("opens a current shared store, and refuses one not set up STORE_NOT_SET_UP, as any dalbo, git not asked", async () => {
     const current = await ran(SET_UP, BY_COMMIT, ["slices"]);
     expect([current.words, current.landedAsked]).toEqual(["dalbo: no slices", []]);

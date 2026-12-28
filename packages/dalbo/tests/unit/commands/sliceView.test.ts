@@ -31,7 +31,9 @@ describe("slices", () => {
       data: [],
     });
   });
+});
 
+describe("slices, each as its newest facts make it", () => {
   it("shows each slice as its newest facts make it, by id", async () => {
     const fake = workspace();
     for (const each of Array.from({ length: 10 }, () => asked())) {
@@ -148,7 +150,9 @@ describe("slices: a slice started", () => {
       at: "2026-12-05T23:11:02.117Z",
     });
   });
+});
 
+describe("slices: a slice started twice", () => {
   it("holds to its first start, should a second be written anyway", async () => {
     const fake = workspace();
     const later = sliceStartedOnBranchFact({

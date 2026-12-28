@@ -42,7 +42,9 @@ describe("the first run: every store read, the review made, no store changed", (
     expect(made?.review).toContain(`--reviewed ${hash}`);
     expect([moved, fake.layout.written, fake.layout.migrated]).toEqual([[], [], []]);
   });
+});
 
+describe("the first run again, a store named", () => {
   it("reads every store whatever DALBO_STORE names, and says the review before is replaced", async () => {
     const fake = rebuildFake(await oldRows(), "sqlite", { author: undefined });
     await migrating(fake, null, "--author", "devalbo");

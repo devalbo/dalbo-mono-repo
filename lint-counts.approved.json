@@ -545,7 +545,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 41
+      "most": 37
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
@@ -1511,7 +1511,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1489
+      "most": 1487
     },
     {
       "rule": "flow/await-stands-alone",
@@ -2591,7 +2591,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 385
+      "most": 383
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -2999,7 +2999,7 @@
       "rule": "vitest/max-expects",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 62
+      "most": 61
     },
     {
       "rule": "vitest/max-expects",

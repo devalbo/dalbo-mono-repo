@@ -63,7 +63,9 @@ describe("withStore (slice-002a2, Design 1)", () => {
       { kind: "evolu", author: ME, relay: OTHER_RELAY, held: null, stillCurrent: JUST_BUILT },
     ]);
   });
+});
 
+describe("withStore, refused before a store is opened", () => {
   it("refuses outside a workspace, without an author, and with a DALBO_STORE it can't read", async () => {
     expect(await withStore(fakeContext().ctx, IN_REPO, WRITE, nothing)).toMatchObject({
       success: false,
@@ -97,7 +99,9 @@ describe("withStore: stores that differ", () => {
       },
     });
   });
+});
 
+describe("withStore: what it says of a gap, or of any other failure", () => {
   it("names who copies each gap: anyone into SQLite, only its author into Evolu (cl-rv1's validation)", async () => {
     const fake = inWorkspace({ author: "devalbo" });
     const theirs = sliceAddedFact({ sliceId: "slice-002" });

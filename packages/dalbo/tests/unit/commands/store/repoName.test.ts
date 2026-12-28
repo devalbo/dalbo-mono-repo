@@ -65,7 +65,9 @@ describe("the config's repo (V38)", () => {
     expect(code, words).toBe(0);
     expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
   });
+});
 
+describe("the config's repo, none or another's (V38)", () => {
   it("none, stays none", async () => {
     const { fake, code, words } = await migrated(olderFor(null), {});
     expect(code, words).toBe(0);

@@ -64,7 +64,9 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
     expect(printed.join("\n")).toContain("; parity, the trio of sqlite, evolu and jsonl-fs");
     expect(printed.at(-1)).toMatch(/to sqlite, evolu and jsonl-fs$/u);
   });
+});
 
+describe("dalbo init --store jsonl-fs, a store there already (Done when 6)", () => {
   it("keeps a JSON store already under the root as it is, as a clone of the repo has", async () => {
     const fake = fakeOn({ jsonThere: true });
     const { printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);
@@ -114,7 +116,9 @@ describe("dalbo init's root, refused, nothing made", () => {
       expect(fake.layout).toMatchObject(UNCHANGED);
     },
   );
+});
 
+describe("dalbo init's root, one it can't be, nothing made", () => {
   it.each([
     [
       "given for a store that isn't the JSON store's",
@@ -148,24 +152,20 @@ const importOn = async (more: FakeOptions) => {
 
 describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 504)", () => {
   it.each([
-    { store: "jsonl-fs", made: [], there: [], page: "slice-001", pages: "2" },
-    {
-      store: "trio",
-      made: ["made sqlite", "made evolu"],
-      there: [],
-      page: "slice-001",
-      pages: "2",
-    },
-    {
-      store: "jsonl-fs",
-      made: [],
-      there: ["kept by hand\n"],
-      page: "kept by hand\n",
-      pages: "1, 1 left as they are",
-    },
-  ])("builds $store apart, checked, then put in place", async (each) => {
+    ["jsonl-fs", { made: [], there: [], page: "slice-001", pages: "2" }],
+    ["trio", { made: ["made sqlite", "made evolu"], there: [], page: "slice-001", pages: "2" }],
+    [
+      "jsonl-fs",
+      {
+        made: [],
+        there: ["kept by hand\n"],
+        page: "kept by hand\n",
+        pages: "1, 1 left as they are",
+      },
+    ],
+  ])("builds %s apart, checked, then put in place", async (store, each) => {
     // Arrange
-    const fake = await importOn({ store: each.store });
+    const fake = await importOn({ store });
     const slices = jsonPathSchema.parse(`${ROOT}/slices.md`);
     for (const text of each.there) fake.json.files.set(slices, text);
 
@@ -218,7 +218,9 @@ describe("facts import into a JSON store, refused before anything's built", () =
       expect([...fake.json.files]).toEqual(before);
     },
   );
+});
 
+describe("facts import into a JSON store, refused by init's rules", () => {
   it.each([
     ["jsonl-fs", [], "ROOT_REQUIRED"],
     ["sqlite", ["--root", ROOT], "VALUE_INVALID"],

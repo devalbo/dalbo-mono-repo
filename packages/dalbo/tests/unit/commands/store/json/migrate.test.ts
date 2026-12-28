@@ -73,7 +73,9 @@ describe("facts migrate brings the JSON store up, every row read (slice-012c, De
     const json = fake.layout.written.at(-1)?.stores.find((entry) => entry.type === JSONL_FS);
     expect(json?.version).toEqual(NEWEST);
   });
+});
 
+describe("facts migrate on the JSON store, its old rows rewritten (slice-012c, R8)", () => {
   it("rewrites its old rows, signed by the runner, and says each old id's new one (R8)", async () => {
     const ids = new Map([
       [OLD_A, NEW_A],
@@ -116,7 +118,9 @@ describe("facts migrate refuses the JSON store, its claim not moved (slice-012c,
     const unwritten = await migrated(OLDER, { ...JSON_ALONE, migrateFails: "writeConfig" });
     expect(unwritten.words).toMatch(/^dalbo: MIGRATE_FAILED: the config: disk full/u);
   });
+});
 
+describe("facts migrate refuses the JSON store before it's read", () => {
   it("refuses an unreleased dalbo, DALBO_UNRELEASED, reading nothing", async () => {
     const done = await migrated(OLDER, {
       ...JSON_ALONE,

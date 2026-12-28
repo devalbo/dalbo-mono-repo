@@ -62,7 +62,9 @@ describe("G11: a second run stopped partway, then finished", () => {
       expect(after.printed.join("\n")).toMatch(/STORE_OLDER/u);
     },
   );
+});
 
+describe("G11: a finishing run refused", () => {
   it("refuses the finishing run a hash not the review's, as any second run", async () => {
     const { fake } = await stoppedAt("in");
     expect((await migrating(fake, "sqlite", "--reviewed", "0123456789ab")).words).toMatch(

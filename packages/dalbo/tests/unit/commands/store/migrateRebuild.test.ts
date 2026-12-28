@@ -19,6 +19,15 @@ const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 const ASIDE = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const MADE_AT = "2026-12-14T09:00:00.000Z";
 
+/** What SQLite's second run prints, the pair's other store named next. */
+const sqliteRebuilt = (hash: Awaited<ReturnType<typeof reviewed>>) =>
+  [
+    `dalbo: rebuilt sqlite from the review made at ${MADE_AT}`,
+    `  the old store is aside, with the config and both zips: ${ASIDE}-sqlite-${String(Date.parse(MADE_AT))}`,
+    "  yours to delete once you've checked the new one",
+    `dalbo: then: DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed ${hash}`,
+  ].join("\n");
+
 describe("the second run: one store rebuilt, the old one aside, the config's version last", () => {
   it("rebuilds the pair a store a run, then removes the rebuild's folder", async () => {
     const fake = rebuildFake(await oldRows());
@@ -26,12 +35,7 @@ describe("the second run: one store rebuilt, the old one aside, the config's ver
     const sqlite = await migrating(fake, "sqlite", "--reviewed", hash);
     expect({ code: sqlite.code, words: sqlite.words }).toEqual({
       code: 0,
-      words: [
-        `dalbo: rebuilt sqlite from the review made at ${MADE_AT}`,
-        `  the old store is aside, with the config and both zips: ${ASIDE}-sqlite-${String(Date.parse(MADE_AT))}`,
-        "  yours to delete once you've checked the new one",
-        `dalbo: then: DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed ${hash}`,
-      ].join("\n"),
+      words: sqliteRebuilt(hash),
     });
     const { rebuild } = fake.layout;
     expect({
@@ -54,7 +58,9 @@ describe("the second run: one store rebuilt, the old one aside, the config's ver
       "dalbo: sqlite: already current",
     );
   });
+});
 
+describe("the second run on the pair, no store named", () => {
   it("refuses --reviewed on the pair, naming each store's second run", async () => {
     const fake = rebuildFake(await oldRows());
     const hash = await reviewed(fake);
@@ -99,7 +105,9 @@ describe("the second run refused, nothing moved", () => {
       `dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at ${MADE_AT}: 1 rows\n  evolu is rebuilt already: put its backup back, ${ASIDE}-evolu-${String(Date.parse(MADE_AT))}, then make the review again`,
     );
   });
+});
 
+describe("the second run refused as the new store is built", () => {
   it("refuses a store written to while the new one was built, dropping the build", async () => {
     const old = await oldRows();
     const fake = rebuildFake(old, "parity", {
@@ -155,7 +163,9 @@ describe("the second run: the store built from new.zip refused, nothing moved", 
     await expect(migrating(fake, "sqlite", "--reviewed", hash)).rejects.toThrow("disk full");
     expect(fake.layout.imported.at(-1)).toBe("dropped");
   });
+});
 
+describe("the second run: a new.zip that can't be read", () => {
   it("refuses a new.zip that isn't a zip, or whose rows can't be read", async () => {
     const fake = rebuildFake(await oldRows());
     await reviewed(fake);

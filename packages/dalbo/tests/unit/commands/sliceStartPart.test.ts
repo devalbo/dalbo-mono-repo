@@ -101,16 +101,19 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
   it("finishes as the advice says: copied, then the same start run again (rule 11)", async () => {
     const fake = starting({ failingCommit: true, failTimes: 1 });
     seedBoth(fake.rows, sliceAddedFact(), null);
-    expect((await startSlice(fake.ctx, IN_REPO, WRITE, start())).success).toBe(false);
-    expect((await copyFacts(fake.ctx, IN_REPO, WRITE)).success).toBe(true);
+    const stopped = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const copied = await copyFacts(fake.ctx, IN_REPO, WRITE);
+    expect([stopped.success, copied.success]).toEqual([false, true]);
     expect(typesIn(fake.rows.sqlite)).toEqual([
       "sliceAdded",
       "sliceStartedOnBranch",
       "sliceStateSet",
     ]);
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
-    expect(dataOf(again).signed.map(({ written }) => written)).toEqual([false, false]);
+    expect({ signed: dataOf(again).signed, asked: fake.startsAsked }).toMatchObject({
+      signed: [{ written: false }, { written: false }],
+      asked: [{ plan: { path: PLAN_PATH }, made: false }],
+    });
     expect(fake.files.get(`/repo/${PLAN_PATH}`)).toMatch(/^# slice-001: /u);
-    expect(fake.startsAsked).toMatchObject([{ plan: { path: PLAN_PATH }, made: false }]);
   });
 });

@@ -38,7 +38,9 @@ describe("slice add --purpose", () => {
     await addPurpose(fake, { purpose: "reconciliation" });
     expect(await nameOf(fake, id("slice-001.reconciliation"))).toBe("reconciliation of slice-001");
   });
+});
 
+describe("slice add under a slice with a purpose", () => {
   it("adds a part under it as under any slice, a letter after a dot (ADD-14)", async () => {
     const fake = await withParent({});
     await addPurpose(fake, {});
@@ -85,7 +87,9 @@ describe("slice add --purpose: refused", () => {
     expect(refusalOf(await addPurpose(fake, fields))).toEqual({ code, message: words });
     expect(fake.rows.sqlite.size).toBe(rows);
   });
+});
 
+describe("slice add with neither a purpose nor a name", () => {
   it("refuses a slice without a purpose given no name", async () => {
     const fake = await withParent({});
     expect(refusalOf(await addPurpose(fake, { purpose: null }))).toEqual({

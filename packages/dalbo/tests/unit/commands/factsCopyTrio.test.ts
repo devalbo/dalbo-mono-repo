@@ -100,7 +100,9 @@ describe("facts copy over the trio: what each store takes", () => {
     ]);
     expect(fake.rows.evolu.size).toBe(1);
   });
+});
 
+describe("facts copy over the trio: what no store takes", () => {
   it("leaves a fact with no author, saying each store that won't take it", async () => {
     const fake = trio(TRIO);
     fake.rows.sqlite.set(idOf(FIRST, null), { fact: FIRST, author: null });

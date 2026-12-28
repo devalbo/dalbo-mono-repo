@@ -25,7 +25,9 @@ describe("the author (slice-002a2, Design 2)", () => {
       },
     });
   });
+});
 
+describe("the author, as DALBO_AUTHOR gives it (slice-002a2, Design 2)", () => {
   it("refuses a DALBO_AUTHOR that isn't an agent, in dalbo's words", () => {
     expect(plainResult(authorOf(inWorkspace({ author: "Not An Agent" }).ctx, null))).toEqual({
       success: false,

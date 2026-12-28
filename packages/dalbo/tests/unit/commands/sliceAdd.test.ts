@@ -38,7 +38,9 @@ describe("slice add", () => {
     seedBoth(fake.rows, elsewhere, CLANKER);
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-008");
   });
+});
 
+describe("slice add, its id by what's there", () => {
   it("takes the next id past one only set, never added, and past other repos' none", async () => {
     const fake = workspace();
     const updated = stateSetFact({ sliceId: "slice-005" });
@@ -182,7 +184,9 @@ describe("slice add --owner: added and assigned in one write (slice-012c, item 1
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
     expect(dataOf(listed).map((view) => view.owner)).toEqual([CLANKER]);
   });
+});
 
+describe("slice add --owner, refused (slice-012c, item 160)", () => {
   it("keeps neither when a store refuses the owner's fact", async () => {
     const fake = workspace({ failing: "evolu", failAtFact: 2 });
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ owner: CLANKER }));

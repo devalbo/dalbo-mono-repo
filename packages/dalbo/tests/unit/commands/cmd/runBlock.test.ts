@@ -135,7 +135,9 @@ describe("a block's other lines: cd and git's", () => {
       git.map(({ commandTyped, commandOutcome }) => `${commandTyped} ${commandOutcome}`),
     ).toEqual(["git status done", "git diff --quiet failed"]);
   });
+});
 
+describe("a block's line that couldn't run", () => {
   it("keeps a line that couldn't run as the run unable to, then throws it on", async () => {
     const fake = workspace();
     await expect(cli(fake, "cmd", "blk-7", "git status")).rejects.toThrow(

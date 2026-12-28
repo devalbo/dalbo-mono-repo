@@ -40,7 +40,9 @@ describe("slice start --title", () => {
       docBlob: gitBlobOf(fileTextSchema.parse(drafted)),
     });
   });
+});
 
+describe("slice start --title, refused", () => {
   it("refuses a title of more than one line (both or neither is the parser's, START-25)", async () => {
     const fake = starting();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());

@@ -99,7 +99,9 @@ describe("facts copy's second look, once the lock is had (choice 9)", () => {
     });
     expect(words).toBe("dalbo: nothing to copy between: the store is one");
   });
+});
 
+describe("facts copy's second look, refused (choice 9)", () => {
   it("is refused, STORE_LOCKED, with the lock held past the wait", async () => {
     const { fake, code, words } = await copiedWith(SQLITE_LOST, { locked: true });
     expect(code).toBe(2);

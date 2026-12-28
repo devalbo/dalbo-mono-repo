@@ -61,7 +61,9 @@ describe("slice start on a purpose subslice", () => {
       made: false,
     });
   });
+});
 
+describe("slice start on a purpose subslice begun already", () => {
   it("switches to its branch when it's there already, made by hand or by a run before", async () => {
     const fake = await withPurpose(withParent({ "slice-001.verification": PARENT_HEAD }));
     expect((await startIt(fake, {})).success).toBe(true);
@@ -141,15 +143,6 @@ describe("slice start on a purpose subslice: refused", () => {
 
 describe("slice start on a purpose subslice: refused, its parent's branch or itself not there", () => {
   it("refuses it when its parent's branch isn't there, or it isn't added", async () => {
-    const gone = await readyToStart();
-    seedBoth(
-      gone.rows,
-      sliceStartedOnBranchFact({
-        sliceBranchName: "slice-001-first",
-        atTime: "2026-12-04T09:00:00.000Z",
-      }),
-      DEVALBO,
-    );
     const noBranch = starting();
     await defineSlice(noBranch.ctx, IN_REPO, WRITE, asked());
     seedBoth(

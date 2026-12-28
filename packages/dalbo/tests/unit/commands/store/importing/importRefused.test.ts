@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vitest";
+import { shownWords } from "dalbo-brands";
+import { mustBe } from "#tests/helpers/older/mustBe.ts";
+import { VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { filesOf, zipOf } from "#src/facts/export/zip.ts";
+import { migrationSchema } from "#src/facts/layout/config.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { exportedOf, textsOf, ZIP, zipWith } from "#tests/helpers/exportZips.ts";
+import { NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";
+import {
+  FACTS,
+  intoWith,
+  into,
+  refusal,
+} from "#tests/unit/commands/store/importing/zipsImported.ts";
+
+describe("facts import, refused", () => {
+  it("is refused, IMPORT_NOT_EMPTY, in a folder holding a store, saying what's there", async () => {
+    const fake = intoWith(await exportedOf(FACTS), { seen: SET_UP });
+    expect(await refusal(fake)).toBe(
+      "dalbo: IMPORT_NOT_EMPTY: /home/me/.local/share/dalbo/0123456789ab holds a store already: a config, dalbo-db.sqlite, dalbo-db-evolu\n  import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR",
+    );
+    expect(fake.layout.imported).toEqual([]);
+  });
+
+  it("is refused when a store was made there while it waited for the lock", async () => {
+    const fake = intoWith(await exportedOf(FACTS), {
+      underLock: (layout) => {
+        layout.seen = { ...NOTHING, evolu: "there" };
+      },
+    });
+    expect(await refusal(fake)).toContain("holds a store already: dalbo-db-evolu\n");
+    expect(fake.layout.imported).toEqual([]);
+  });
+
+  it("is refused, STORE_LOCKED, while another dalbo holds the folder", async () => {
+    const fake = intoWith(await exportedOf(FACTS), { locked: true });
+    expect(await refusal(fake)).toMatch(/^dalbo: STORE_LOCKED: /u);
+  });
+});
+
+/** What every IMPORT_INVALID says to do, its second line. */
+const INVALID_TODO =
+  "\n  import takes a zip as facts export wrote it, by this dalbo: name another, or export the store again";
+
+describe("facts import, refused for its zip", () => {
+  it("is refused, IMPORT_INVALID, for a zip that isn't there", async () => {
+    const fake = into(await exportedOf(FACTS));
+    fake.bytes.delete(ZIP);
+    expect(await refusal(fake)).toBe(
+      `dalbo: IMPORT_INVALID: ${ZIP} can't be imported: it isn't there${INVALID_TODO}`,
+    );
+  });
+});
+
+const renamed = (bytes: Uint8Array) => {
+  const text = new TextDecoder().decode(bytes);
+  return new TextEncoder().encode(text.replace("promote", "Promote"));
+};
+
+/** The zip with a slice's name changed, its manifest kept as it was: a zip whole, and not the one named. */
+const renamedIn = (zip: Uint8Array) => {
+  const read = filesOf(zip);
+  if (read.is !== "read") throw new Error("the export's own zip reads");
+  return zipOf(
+    read.files.map(({ name, bytes }) => ({
+      name,
+      bytes: name === "sliceAdded.csv" ? renamed(bytes) : bytes,
+    })),
+  );
+};
+
+describe("facts import, refused for what its zip holds", () => {
+  it("is refused for a file whose hash isn't its manifest's", async () => {
+    const zip = await exportedOf(FACTS);
+    expect(await refusal(into(renamedIn(zip)))).toMatch(
+      /can't be imported: sliceAdded\.csv isn't the one its manifest names\n {2}import takes a zip/u,
+    );
+  });
+
+  it("is refused for a zip from a dalbo this one doesn't know", async () => {
+    const version = migrationSchema.parse({ name: "20991231000000_later", hash: "0".repeat(64) });
+    const zip = await zipWith(textsOf(await exportedOf(FACTS)), { version });
+    expect(await refusal(into(zip))).toMatch(
+      /can't be imported: it's from a dalbo this one doesn't know: 20991231000000_later\n {2}import takes a zip/u,
+    );
+  });
+});
+
+describe("facts import, refused for a zip or a row this dalbo can't take", () => {
+  it("is refused, IMPORT_OLDER, for a zip an older dalbo wrote, naming its migration (V31)", async () => {
+    const version = mustBe(VERSION_1.at(3), shownWords("fourth migration"));
+    const zip = await zipWith(textsOf(await exportedOf(FACTS)), { version });
+    expect(await refusal(into(zip))).toBe(
+      `dalbo: IMPORT_OLDER: ${ZIP} was exported by an older dalbo, at ${version.name}\n  import it with a dalbo at that version, then bring the store up: pnpm dalbo facts migrate`,
+    );
+  });
+
+  it("is refused for a kind's rows dalbo couldn't take", async () => {
+    const texts = textsOf(await exportedOf(FACTS));
+    const zip = await zipWith({ ...texts, "sliceAdded.csv": "id\r\n" });
+    expect(await refusal(into(zip))).toMatch(
+      /can't be imported: sliceAdded\.csv: its columns aren't /u,
+    );
+  });
+});
+
+describe("facts import, refused for another repo's zip", () => {
+  it("is refused, IMPORT_WRONG_REPO, for another repo's zip", async () => {
+    const repo = { id: "fedcba987654", name: "other-repo" };
+    const zip = await zipWith(textsOf(await exportedOf(FACTS)), { repo });
+    expect(await refusal(into(zip))).toBe(
+      `dalbo: IMPORT_WRONG_REPO: ${ZIP} is other-repo's store, fedcba987654, and this repo is 0123456789ab\n  import it in its own repo`,
+    );
+  });
+
+  it("takes a zip with no repo id, or into a test's folder, as this repo's", async () => {
+    const repo = { id: null, name: "dalbo-mono-repo" };
+    const zip = await zipWith(textsOf(await exportedOf(FACTS)), { repo });
+    expect((await cli(into(zip), "facts", "import", "facts.zip")).code).toBe(0);
+    const other = await zipWith(textsOf(await exportedOf(FACTS)), {
+      repo: { id: "fedcba987654", name: "other-repo" },
+    });
+    const fake = intoWith(other, { testStoreDir: "/scratch/store" });
+    expect((await cli(fake, "facts", "import", "facts.zip")).code).toBe(0);
+    expect(fake.layout.written[0]?.repo).toBeNull();
+  });
+});
+
+describe("facts import, refused for who runs it, or the store it names", () => {
+  it("is refused by its author", async () => {
+    const fake = intoWith(await exportedOf(FACTS), { author: undefined });
+    expect(await refusal(fake)).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
+  });
+
+  it("reads DALBO_STORE as the store to build, there being no config to name it (slice-003a3)", async () => {
+    const fake = intoWith(await exportedOf(FACTS), { store: "main" });
+    expect(await refusal(fake)).toBe(
+      "dalbo: VALUE_INVALID: DALBO_STORE: main can't be read as STORE\n  give jsonl-fs, sqlite, evolu, parity, or trio, or leave it unset for parity",
+    );
+  });
+});

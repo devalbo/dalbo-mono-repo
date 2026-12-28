@@ -50,7 +50,9 @@ describe("node version", () => {
     expect(await fits("20.0.0", null)).toBe(true);
     expect(await fits("20.0.0", "lts/*")).toBe(true);
   });
+});
 
+describe("node version, an older one", () => {
   it("refuses an older Node, naming both, and saying nvm use", async () => {
     expect(plainResult(await nodeFits(on("24.12.0", "26\n").ctx, IN_REPO))).toEqual({
       success: false,

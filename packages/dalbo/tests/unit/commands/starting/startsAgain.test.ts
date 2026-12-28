@@ -78,7 +78,9 @@ describe("the git commands again", () => {
     ]);
     expect(fake.startsAsked).toHaveLength(1);
   });
+});
 
+describe("the git commands again, none to give", () => {
   it("are nothing outside a workspace", async () => {
     const outside = fakeContext();
     await printStartsAgain(outside.ctx, IN_REPO, [view({ kind: "not-made" })]);
