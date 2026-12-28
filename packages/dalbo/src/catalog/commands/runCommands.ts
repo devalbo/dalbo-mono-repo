@@ -1,3 +1,5 @@
+import { AS_ITS_LINES, TILL_STOPPED, USUAL } from "./longest.ts";
+
 /** `relay`, `usage`, `cmd` and `help`, built (slice-016a, R12): data the catalog's schema checks at load. */
 export const RUN_COMMANDS = [
   {
@@ -10,6 +12,7 @@ export const RUN_COMMANDS = [
         needed: false,
       },
     ],
+    longest: TILL_STOPPED,
     concept: "Store",
     contract: "relay.feature",
   },
@@ -48,6 +51,7 @@ export const RUN_COMMANDS = [
       },
     ],
     reads: ["the repo's stores"],
+    longest: USUAL,
     concept: "Run, and its stages",
     contract: "usage.feature",
   },
@@ -88,6 +92,7 @@ export const RUN_COMMANDS = [
       },
     ],
     writes: ["the repo's stores"],
+    longest: AS_ITS_LINES,
     concept: "Run, and its stages",
     contract: "cmd.feature",
   },
@@ -95,6 +100,7 @@ export const RUN_COMMANDS = [
     id: "help",
     word: "help",
     line: "every command's usage",
+    longest: USUAL,
     concept: "Run, and its stages",
     contract: "common.feature",
   },

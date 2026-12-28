@@ -1,3 +1,5 @@
+import { USUAL } from "./longest.ts";
+
 /** `config`, built (slice-043): data the catalog's schema checks at load. */
 export const CONFIG_COMMANDS = [
   {
@@ -28,6 +30,7 @@ export const CONFIG_COMMANDS = [
     reads: ["config.json, and dalbo's copy of the last right one"],
     writes: ["dalbo's copy of config.json, once it's right"],
     refuses: ["SETTING_NOT_FOUND"],
+    longest: USUAL,
     concept: "Workspace config",
     contract: "config.feature",
   },
