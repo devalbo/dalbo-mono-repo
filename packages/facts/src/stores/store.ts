@@ -12,7 +12,8 @@ import {
   listOfBrand,
   type RepoLists,
   ValueUnknown,
-} from "#src/kinds/lists.ts";
+} from "#src/repoLists/repoLists.ts";
+import type { FieldValue } from "#src/basics/fieldValue.ts";
 import type { Agent } from "#src/sliceSchema.ts";
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
@@ -33,8 +34,11 @@ export interface Written {
   readonly ids: ReadonlySet<FactId>;
 }
 
-/** What a write of `facts` did, from the ids of those it added. */
-export const writtenOf = (facts: readonly unknown[], ids: Iterable<FactId>): Written => {
+/** What a write of `facts` did, from how many there were and the ids of those it added. */
+export const writtenOf = (
+  facts: Pick<readonly FactId[], "length">,
+  ids: Iterable<FactId>,
+): Written => {
   const added = new Set(ids);
   return { written: added.size, skipped: facts.length - added.size, ids: added };
 };
@@ -57,7 +61,7 @@ const checkListed = <S extends FactSchemas<S>>(schemas: S, fact: FactOf<S>, list
   const { type, ...fields } = fact;
   for (const [field, kind] of fieldKindsOf(schemas[type])) {
     const list = kind.type === "string" ? listOfBrand(kind.brand) : undefined;
-    const value: unknown = Object.entries(fields).find(([name]) => name === field)?.[1];
+    const value = Object.entries<FieldValue>(fields).find(([name]) => name === field)?.[1];
     if (list !== undefined && typeof value === "string" && !isKnown(value, lists[list], list)) {
       throw new ValueUnknown(field, value, list, lists[list]);
     }

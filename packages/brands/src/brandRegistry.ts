@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Inferred } from "./inferred.ts";
 import type { BrandName } from "./brand.ts";
 
 /**
@@ -15,13 +16,17 @@ import type { BrandName } from "./brand.ts";
  * "can't we zod parse to avoid the need for casting").
  */
 
+/** What a brand is defined as: its schema's JSON Schema, as text. Branded by zod alone, being what a registry holds. */
+const definitionSchema = z.string().brand<"BrandDefinition">();
+type BrandDefinition = Inferred<typeof definitionSchema>;
+
 interface RegisteredBrand {
   readonly schema: z.ZodType;
-  readonly definition: string;
+  readonly definition: BrandDefinition;
 }
 
-const definitionOf = (schema: z.ZodType): string =>
-  JSON.stringify(z.toJSONSchema(schema, { unrepresentable: "any" }));
+const definitionOf = (schema: z.ZodType): BrandDefinition =>
+  definitionSchema.parse(JSON.stringify(z.toJSONSchema(schema, { unrepresentable: "any" })));
 
 class BrandRegistry {
   private readonly myBrands = new Map<BrandName, RegisteredBrand>();

@@ -20,14 +20,8 @@ interface Immutable {
 type DeepReadonly<T> = unknown extends T
   ? T
   : T extends
-        | string
-        | number
-        | boolean
-        | bigint
-        | symbol
-        | null
-        | undefined
-        | ((...args: readonly never[]) => unknown)
+        | z.core.util.Primitive
+        | ((...args: readonly never[]) => void)
         | ArrayBufferView
         | Date
         | Immutable

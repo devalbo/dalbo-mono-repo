@@ -1,6 +1,10 @@
+import { z } from "zod";
 import { type LockWait, TEN_SECONDS } from "#src/stores/lockWait.ts";
 import { type Agent, agentSchema } from "#src/sliceSchema.ts";
+import type { sliceNameSchema } from "#src/kinds/brands.ts";
 import { waitOf } from "#shared-test/locks/memoryLock.ts";
+import type { DalboFacts, FactOf, FactType, StoredOf } from "#src/schema.ts";
+import type { Written } from "#src/stores/store.ts";
 import { sliceAddedFact } from "#shared-test/rows/sliceFacts.ts";
 import type { OtherDalbo, SharedStorage } from "./sharedStore.contract.ts";
 
@@ -13,14 +17,45 @@ export const AGENT_B = agentSchema.parse("agent-b");
 export const SHORT = waitOf(60);
 
 /** A slice of the test's own, told apart by its name. */
-export const slice = (sliceName: string) => sliceAddedFact({ sliceName });
+export const slice = (
+  sliceName: z.input<typeof sliceNameSchema>,
+): FactOf<DalboFacts, "sliceAdded"> => sliceAddedFact({ sliceName });
 
-/** What a promise was refused with, or null. */
-export const refusalOf = (doing: Promise<unknown>): Promise<unknown> =>
+const thrownSchema = z.instanceof(Error);
+
+/** What a write was refused with, or null. */
+export const refusalOf = (doing: Promise<Written>): Promise<Error | null> =>
   doing.then(
     () => null,
-    (error: unknown) => error,
+    (error) => thrownSchema.parse(error),
   );
+
+/** Fresh storage of one kind of store, for each test. */
+export type Fresh = () => Promise<SharedStorage>;
+
+type Open = SharedStorage["open"];
+
+/** What `author` wrote, in a store closed again since. */
+export const wroteBy = async (
+  open: Open,
+  author: Agent,
+  facts: readonly FactOf<DalboFacts>[],
+): Promise<Written> => {
+  await using store = await open(author, TEN_SECONDS);
+  const written = await store.write(facts);
+  return written;
+};
+
+/** What a store `author` has opened since lists of a kind. */
+export const listedBy = async <T extends FactType<DalboFacts>>(
+  open: Open,
+  author: Agent,
+  kind: T,
+): Promise<readonly StoredOf<DalboFacts, T>[]> => {
+  await using store = await open(author, TEN_SECONDS);
+  const listed = await store.list(kind);
+  return listed;
+};
 
 /** Another dalbo by `maker`, B's, waiting as dalbo does unless `lockWait` says. */
 const otherBy = (

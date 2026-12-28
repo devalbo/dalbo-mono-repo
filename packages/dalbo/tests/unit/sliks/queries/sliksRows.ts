@@ -1,5 +1,5 @@
 import { timestampSchema, agentSchema } from "dalbo-facts";
-import type { Kinds, Timestamp } from "dalbo-facts";
+import type { fieldNameSchema, FieldValue, Kinds, Timestamp } from "dalbo-facts";
 import type { PageRow } from "dalbo-store-json";
 import { slikRowsOf } from "#src/pages/sliks.ts";
 import type { SlikRows } from "#src/pages/sliks.ts";
@@ -29,9 +29,12 @@ const idOf = (letter: Letter): Typed<"slikSeen">["slikId"] => `${letter.repeat(2
 const at = (minute: Minute): Timestamp =>
   timestampSchema.parse(`2026-12-21T10:${String(minute).padStart(2, "0")}:00.000Z`);
 
+/** A row's fields as a test gives them. */
+type Fields = Readonly<Record<z.input<typeof fieldNameSchema>, FieldValue>>;
+
 /** Each row's number, none given twice. */
 const numbers = Array.from({ length: 10_000 }).keys();
-const row = (type: keyof Kinds, author: Agent | null, fields: PageRow): PageRow => ({
+const row = (type: keyof Kinds, author: Agent | null, fields: Fields): PageRow => ({
   ...rawRowOf(type, fields),
   type,
   id: `row${String(numbers.next().value).padStart(18, "0")}A`,

@@ -3,7 +3,7 @@
  * in browsers. For its tests, and every store's, `dalbo-facts/shared-test`.
  */
 export { type AlarmClock, type Clock, realClock } from "#src/basics/clock.ts";
-export { type EnumLiteral } from "#src/basics/enumLiteral.ts";
+export type { EnumLiteral, FieldValue } from "#src/basics/fieldValue.ts";
 export {
   type HeldLock,
   heldLockSchema,
@@ -54,11 +54,8 @@ export {
   type DurationMs,
   durationMsSchema,
   errorFreeTextSchema,
-  type Label,
-  labelSchema,
   type MachineName,
   machineNameSchema,
-  measureNameSchema,
   type MeasureValue,
   measureValueSchema,
   type NoteFreeText,
@@ -79,29 +76,31 @@ export {
   sliceIdSchema,
   type SliceName,
   sliceNameSchema,
-  sliceStateWordSchema,
   slikIdSchema,
   type SlikNumber,
   slikNumberSchema,
-  stageNameSchema,
   targetsFreeTextSchema,
   type Timestamp,
   timestampSchema,
   worktreeNameSchema,
 } from "#src/kinds/brands.ts";
+export {
+  type Label,
+  labelSchema,
+  measureNameSchema,
+  sliceStateWordSchema,
+  stageNameSchema,
+} from "#src/repoLists/listWords.ts";
 export { CANDIDATE_KINDS } from "#src/kinds/candidates.ts";
 export { COMMANDS_RUN_KINDS } from "#src/kinds/commandsRun.ts";
 export { defaultLabelsBlob, kindJsonSchema, labelsJson } from "#src/kinds/files.ts";
 export {
   commandOutcomeSchema,
-  DEFAULT_LISTS,
-  isKnown,
   measureUnitSchema,
-  type RepoLists,
   ROW_KINDS,
   type RowKind,
-  ValueUnknown,
 } from "#src/kinds/lists.ts";
+export { DEFAULT_LISTS, isKnown, type RepoLists, ValueUnknown } from "#src/repoLists/repoLists.ts";
 export { RUN_KINDS } from "#src/kinds/runs.ts";
 export { SLIK_RELATIONS } from "#src/kinds/sliks.ts";
 export {
@@ -128,7 +127,6 @@ export {
   factTypeNameSchema,
   type FieldName,
   fieldNameSchema,
-  type FieldValue,
   parseStored,
   type StoredHead,
   storedHeadSchema,
