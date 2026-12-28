@@ -17,11 +17,14 @@ import type { Exited } from "#src/commands/check/followed.ts";
 
 export const PROGRAM = join(import.meta.dirname, "../../../../../vitest-preset/bin/checks.ts");
 
-/** Every task it's given passes, in one package, but those of the check named in `fails`. */
+const MOON_GIVEN = "moon-given.jsonl";
+/** Every task it's given passes, in one package, but those of the check `FAILS` names. Given the one `LOST` names, it's killed, and reports nothing. */
 const MOON = `#!${process.execPath}
-const { mkdirSync, writeFileSync } = require("node:fs");
-const fails = process.env.FAILS;
+const { appendFileSync, mkdirSync, writeFileSync } = require("node:fs");
+const { FAILS: fails, LOST: lost } = process.env;
+appendFileSync("${MOON_GIVEN}", JSON.stringify(process.argv.slice(2)) + "\\n");
 const checks = process.argv.filter((word) => word.startsWith(":")).map((word) => word.slice(1));
+if (checks.includes(lost)) process.kill(process.pid, "SIGKILL");
 const actions = checks.map((check) => ({
   label: "RunTask(brands:" + check + ")",
   status: check === fails ? "failed" : "passed",
@@ -42,13 +45,34 @@ if (process.argv[2] === "merge-base") process.stdout.write("${PARTED}\\n");
 
 const givenSchema = z.record(stepVariableSchema, stepWordSchema);
 type Typed = Parameters<typeof join>;
+const wordsSchema = z.array(toolArgSchema);
 interface ProgramRan {
   readonly exited: Exited;
   readonly stdout: Awaited<ReturnType<typeof nodeProcesses.run>>["stdout"];
   readonly told: readonly CheckTold[];
+  /** The words moon was given, each time it was started. */
+  readonly moonGiven: readonly Readonly<ReturnType<typeof wordsSchema.parse>>[];
 }
+type Result = Extract<CheckTold, { readonly is: "check-ended" }>["result"];
+/** Each check's own result, of the lines told. */
+export const resultsOf = (told: readonly CheckTold[]): readonly Result[] =>
+  told.flatMap((line) => (line.is === "check-ended" ? [line.result] : []));
+
+/** Which check moon is to fail, and which it's to be killed at. */
+interface MoonStandsIn {
+  readonly fails: Typed[number];
+  readonly lost: Typed[number];
+}
+const linesOf = (path: Typed[number]) =>
+  (existsSync(path) ? readFileSync(path, "utf8").trimEnd() : "")
+    .split("\n")
+    .filter((line) => line !== "");
+
 /** The program run in a folder of its own, its lines as dalbo's contract reads them: one it can't read throws. */
-export const programRan = async (fails: Typed[number], ...typed: Typed): Promise<ProgramRan> => {
+export const programRanBy = async (
+  { fails, lost }: MoonStandsIn,
+  ...typed: Typed
+): Promise<ProgramRan> => {
   const folder = tempFolder("checks-program-");
   const toldIn = join(folder, "told.jsonl");
   writeFileSync(join(folder, "moon"), MOON, { mode: 0o755 });
@@ -61,15 +85,19 @@ export const programRan = async (fails: Typed[number], ...typed: Typed): Promise
     givenSchema.parse({
       HOME: folder,
       FAILS: fails,
+      LOST: lost,
       DALBO_CHECK_RUN: "a-run",
       PATH: [folder, process.env.PATH].join(delimiter),
     }),
   );
-  const text = existsSync(toldIn) ? readFileSync(toldIn, "utf8").trimEnd() : "";
-  const told = text.split("\n").filter((line) => line !== "");
   return {
     exited: exitedSchema.parse(code),
     stdout,
-    told: told.map((line) => checkToldSchema.parse(JSON.parse(line))),
+    told: linesOf(toldIn).map((line) => checkToldSchema.parse(JSON.parse(line))),
+    moonGiven: linesOf(join(folder, MOON_GIVEN)).map((line) => wordsSchema.parse(JSON.parse(line))),
   };
 };
+
+/** The same, by a moon that's never killed. */
+export const programRan = (fails: Typed[number], ...typed: Typed): Promise<ProgramRan> =>
+  programRanBy({ fails, lost: "nothing" }, ...typed);

@@ -15,21 +15,43 @@ describe(
       vi.unstubAllEnvs();
     });
 
-    it.each(["review", "next-day"])(
-      "before %s: tells what had passed and what nobody knows, begins no more, and fails",
-      async (before) => {
+    it.each([
+      { before: "review", starts: 2 },
+      { before: "next-day", starts: 1 },
+    ])(
+      "before $before: tells what had passed and what nobody knows, begins no more, and fails",
+      async ({ before, starts }) => {
         // Act
-        const { exited, told, lastTwo } = await stoppedInItsTests(before);
+        const stopped = await stoppedInItsTests({ before, waitsAt: "coverage", endsWell: "no" });
 
         // Assert
+        const { exited, told, lastTwo, moonStarts } = stopped;
         expect(exited).toBe(1);
         expect(lastTwo).toStrictEqual(["property passed", "coverage not-known"]);
+        expect(moonStarts).toHaveLength(starts);
         expect(told.at(-1)).toStrictEqual({ is: "ended", passed: false });
         expect(howToldEnded(exited, told)).toStrictEqual({
           is: "failed",
           stage: "tests",
           failed: [],
         });
+      },
+    );
+
+    it.each([
+      { before: "review", waitsAt: "coverage" },
+      { before: "next-day", waitsAt: "coverage" },
+      { before: "next-day", waitsAt: "stress" },
+    ])(
+      "before $before, at $waitsAt: is no pass, though all that had begun passed as the stop came",
+      async ({ before, waitsAt }) => {
+        // Act
+        const stopped = await stoppedInItsTests({ before, waitsAt, endsWell: "yes" });
+
+        // Assert
+        const { exited, told, lastTwo } = stopped;
+        expect(lastTwo).toStrictEqual(["property passed", "coverage passed"]);
+        expect([exited, told.at(-1)]).toStrictEqual([1, { is: "ended", passed: false }]);
       },
     );
   },
