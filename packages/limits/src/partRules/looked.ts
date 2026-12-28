@@ -55,6 +55,7 @@ export const lookedAt = (
   const named = namesIn(paths, readText);
   if (named.is === "not-read") return named;
   const held = heldIn(paths, table);
-  const read = usesIn(lint(held), held, named.names);
+  const names = [...named.names, ...table.kept.flatMap(({ packages }) => packages)];
+  const read = usesIn(lint(held), held, names);
   return read.is === "read" ? { is: "read", looked: { found: read.found, held } } : read;
 };

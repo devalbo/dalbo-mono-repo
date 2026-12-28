@@ -77,6 +77,14 @@ describe("part-rules, over a repo", () => {
     });
   });
 
+  it("tells a store's package by the table, where no manifest has its name", () => {
+    // Arrange
+    const { "packages/store-json/package.json": _none, ...others } = REPO;
+
+    // Act, Assert
+    expect(ran([], others, USES).report.exit).toBe(0);
+  });
+
   it("fails a use that isn't listed", () => {
     // Act, Assert
     expect(ran(["/a/repo"], { ...REPO, [LIST]: listText({}) }, USES).report.exit).toBe(1);

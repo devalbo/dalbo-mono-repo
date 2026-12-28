@@ -20,6 +20,16 @@ export type LintOutput = Inferred<typeof lintOutputSchema>;
 /** What the lint prints of `files` at a root, by the check's own config. */
 export type LintAt = (root: FolderPath, files: readonly RepoPath[]) => LintOutput;
 
+const NO_FILES = lintOutputSchema.parse(
+  '{ "diagnostics": [], "number_of_files": 0, "number_of_rules": 1 }',
+);
+
+/** The lint, never run where there's no file to name: given none, it reads every file under the folder it's in, an install's too. */
+export const lintOfSome =
+  (lintAt: LintAt): LintAt =>
+  (root, files) =>
+    files.length === 0 ? NO_FILES : lintAt(root, files);
+
 const saidSchema = defaultBranded("FindingSaid", z.string()).schema();
 const codeSchema = defaultBranded("FindingCode", z.string()).schema();
 const spanSchema = z.object({

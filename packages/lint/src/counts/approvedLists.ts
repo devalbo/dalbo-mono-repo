@@ -79,7 +79,7 @@ export const LISTS: readonly List[] = [
       .looseObject({ files: z.record(word, z.array(word)) })
       .transform(({ files }) =>
         Object.entries(files).flatMap(([file, packages]) =>
-          packages.map((uses) => row(shownWords(`${file}: ${uses}`), null)),
+          packages.map((uses) => row(shownWords(`${file}: ${uses}`), manySchema.parse(1))),
         ),
       ),
     rowOf: (count) => shownWords(`${count.in}: ${count.of}`),
