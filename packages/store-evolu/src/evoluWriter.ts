@@ -9,7 +9,7 @@ import {
   factIdSchema,
   factTypeNameSchema,
 } from "dalbo-facts";
-import { settlesBatch } from "./faults/settles.ts";
+import { settlesBatch } from "#src/faults/settles.ts";
 
 /**
  * The Evolu store's write (evoluStore.ts): the facts the group doesn't hold yet, measured, then

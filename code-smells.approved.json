@@ -590,7 +590,7 @@
       "package": "packages/store-evolu",
       "part": "src",
       "smell": "unknown",
-      "most": 6
+      "most": 4
     },
     {
       "package": "packages/store-evolu",
@@ -602,7 +602,7 @@
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "deep-import",
-      "most": 11
+      "most": 10
     },
     {
       "package": "packages/store-evolu",
@@ -614,7 +614,7 @@
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "parent-import",
-      "most": 12
+      "most": 11
     },
     {
       "package": "packages/store-json",

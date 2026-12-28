@@ -563,7 +563,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 11
+      "most": 10
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
@@ -618,12 +618,6 @@
       "package": "packages/facts",
       "part": "src",
       "most": 2
-    },
-    {
-      "rule": "closed-sets/no-bare-closed-name",
-      "package": "packages/store-evolu",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -707,7 +701,7 @@
       "rule": "closed-sets/no-plain-schema-leaf",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 4
+      "most": 2
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -828,12 +822,6 @@
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 3
-    },
-    {
-      "rule": "comments/time-as-plain-number",
-      "package": "packages/store-evolu",
-      "part": "src",
-      "most": 4
     },
     {
       "rule": "comments/time-as-plain-number",
@@ -1007,7 +995,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 54
+      "most": 53
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -2981,7 +2969,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 42
+      "most": 41
     },
     {
       "rule": "vitest/prefer-strict-equal",

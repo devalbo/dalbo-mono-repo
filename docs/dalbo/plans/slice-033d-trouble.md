@@ -164,6 +164,12 @@ A hold and a whole command, before and after, by medians of ten.
   - **What's still going is counted for the command it was begun in.** One run inside `cmd` doesn't have `cmd`'s own hold in its report.
   - **`slice start` written in part** keeps its refusal whole now, with which store it was. What it prints is the same.
 - **A test's words changed with the shape:** a report over its time has `at` for when it was written and `firstToldAt` for the timer's, where the case held `at` to the timer's. Every case whose report, hold or step gained a field says it, and none was taken out or made weaker.
+- **Evolu's store names itself too** (cl-vk7/736): what Evolu rejects with is no `Error`, so its number was lost, and a file it couldn't read was told as an `unknown-error` with no store.
+  - **A write it refuses, and a database it can't open or read, are errors of dalbo's own now,** `EvoluRefusedError` and `EvoluUnreadableError`, with SQLite's number, made in `packages/store-evolu/src/faults/`.
+  - **The second is refused, `STORE_UNREADABLE`,** naming the author's file, for every command. It printed Evolu's own object before, with its stack. It says to run the command again first, since another may only have been using the file.
+  - **`facts copy` refuses a config it can't read a setting from,** `CONFIG_INVALID`, as the others do: it ends by the same function now.
+  - **Three tests of `waitFor.test.ts` moved to `tests/unit/faults/`,** with what they test: each says all it did, and the write's has the number too.
+  - **Left as it is:** a new author's Evolu folder that can't be made (cl-vk7/736#3) is still an `unknown-error`, `EACCES`, with the place in our files. It's the making of a store, which the contract has no code for.
 - **`usage --json` needs `--trouble`,** and is refused by itself: the other tables have no such form.
 - **`tests/unit/catalog/spelled.ts` lets two files spell `--json`,** `checkPrinted.ts` and `asked.ts`: it's the checkers' own programs' option (slice-023h), and is now a word of dalbo's too.
 - **A store that can't be read leaves a report too,** `STORE_UNREADABLE`, with no row (devalbo, 2026-12-28: "yes"). It's told where every command's refusal is kept, so it's a JSON store's log and a SQLite file alike.

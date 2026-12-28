@@ -19,7 +19,8 @@ const spoilt = async () => {
   };
   const store = await openEvoluStore(DALBO_EVOLU, options);
   await store[Symbol.asyncDispose]();
-  const file = evoluFileSchema.parse(await evoluFileOf(folder, AGENT_A));
+  const found = await evoluFileOf(folder, AGENT_A);
+  const file = evoluFileSchema.parse(found);
   await rm(`${file}-wal`, { force: true });
   await rm(`${file}-shm`, { force: true });
   await writeFile(file, "not a database\n");

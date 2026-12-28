@@ -12,7 +12,7 @@ import type {
   Look,
   StoredHead,
 } from "dalbo-facts";
-import type { Whose } from "./faults/thrownFrom.ts";
+import type { Whose } from "#src/faults/thrownFrom.ts";
 import type { OtherAuthors } from "./given.ts";
 
 export { evoluAuthorsIn } from "./node/files.ts";

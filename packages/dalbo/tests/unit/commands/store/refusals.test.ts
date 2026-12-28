@@ -116,11 +116,11 @@ describe("an Evolu database that can't be read, refused STORE_UNREADABLE (slice-
     const ran = await Promise.all(commands.map((command) => refusedOver(thrown, command)));
 
     // Assert
-    const said = ran.map(({ code, printed }) => [code, printed.join("\n")]);
+    const endings = ran.map(({ code, printed }) => [code, printed.join("\n")]);
     const refusal = `dalbo: STORE_UNREADABLE: ${EVOLU_FILE} can't be read: SQLite error 26: it isn't a SQLite database
   run this again; if it says so again, move that file aside and fill it from the other stores: pnpm dalbo facts copy
   with no other store, put it back from the newest backup`;
-    expect(said).toStrictEqual([
+    expect(endings).toStrictEqual([
       [2, refusal],
       [2, refusal],
     ]);
