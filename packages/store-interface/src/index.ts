@@ -25,7 +25,7 @@ export {
   unwritablePathSchema,
 } from "./unwritable.ts";
 export { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "./storeProblem.ts";
-export { KEPT_CHANGING, nameOfError, problemIn, sqliteNumberIn } from "./problemIn.ts";
+export { nameOfError, problemIn, sqliteNumberIn } from "./problemIn.ts";
 export { listHeldTo, StoreListDiffersError } from "./listHeldTo.ts";
 export {
   type ListDiffers,

@@ -10,6 +10,7 @@ import {
   fileOf,
   folderOf,
   migrationsRun,
+  oldAndEmpty,
   oldFile,
   oldStore,
   somebodyElses,
@@ -22,12 +23,14 @@ import {
 const bytes = new WeakMap<Scenario, ReturnType<typeof readFileSync>>();
 
 Given("SQLite's file is empty", async (world: Scenario) => {
+  world.brokenByHand();
   await takenAway(world);
   await writeFile(fileOf(world), "");
   bytes.set(world, readFileSync(fileOf(world)));
 });
 
 Given("SQLite's file is somebody else's", async (world: Scenario) => {
+  world.brokenByHand();
   await takenAway(world);
   somebodyElses(world);
   bytes.set(world, readFileSync(fileOf(world)));
@@ -39,6 +42,8 @@ Then("SQLite's file is byte for byte as it was", (world: Scenario) => {
 
 // An old copy put back by hand under a config that's ahead of it.
 Given("SQLite's file is an older dalbo's, put back", oldFile);
+
+Given("SQLite's file is an older dalbo's with no row in it, put back", oldAndEmpty);
 
 // The whole run is what makes the backup; then the file and the config are as a stop between its migrations and its rewrite leaves them.
 Given(

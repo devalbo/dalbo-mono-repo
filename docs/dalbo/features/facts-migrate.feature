@@ -159,6 +159,25 @@ Feature: dalbo facts migrate
       And it exits 0
       And SQLite's file holds 2 slikRelatesTo
 
+    @slice:062 @test-id:MIGRATE-19 @store-setup:all-together
+    Scenario: an old file put back beside two others, to the end
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file is an older dalbo's with no row in it, put back
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names sqlite: current
+      And it exits 0
+      When I run "pnpm dalbo slices --author devalbo"
+      Then what it prints names STORE_PARITY and facts copy
+      And it exits 2
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it exits 0
+      And slices lists:
+        """
+        slice-001  -  -  first
+        """
+
     @slice:062 @test-id:MIGRATE-18 @store-setup:with-sqlite
     Scenario: an empty file, never made an empty store
       Given SQLite's file is empty

@@ -17,7 +17,6 @@ export const fileOf = (world: Scenario): ReturnType<typeof sqliteIn> => sqliteIn
 
 /** SQLite's file taken away, with its log, for another to be put in its place. */
 export const takenAway = async (world: Scenario): Promise<void> => {
-  world.brokenByHand();
   const file = fileOf(world);
   await rm(file, { force: true });
   await rm(`${file}-wal`, { force: true });
@@ -32,11 +31,18 @@ export const somebodyElses = (world: Scenario): void => {
 
 /** An older dalbo's file, its messages in it: a replacement and an answer among them, which a later migration drops the tables of. */
 export const oldFile = async (world: Scenario): Promise<void> => {
+  world.brokenByHand();
   await takenAway(world);
   sixthHolding(folderOf(world), OLD_MESSAGES);
 };
 
-/** That file, and the config saying the version it has. */
+/** An older dalbo's file with no row in it: the others have every one, so they're all one again once it's filled. */
+export const oldAndEmpty = async (world: Scenario): Promise<void> => {
+  await takenAway(world);
+  sixthHolding(folderOf(world), []);
+};
+
+/** An older dalbo's file with its messages, and the config saying the version it has. */
 export const oldStore = async (world: Scenario): Promise<void> => {
   await oldFile(world);
   await storesChanged(world, entryWith("sqlite", { version: VERSION_4.at(5) }));

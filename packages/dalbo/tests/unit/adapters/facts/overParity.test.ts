@@ -1,7 +1,11 @@
+import { appendFileSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { filePathSchema, JSONL_FS } from "dalbo-facts";
-import { sliceAddedFact } from "dalbo-facts/shared-test";
+import { filePathSchema, JSONL_FS, type StoreFolder } from "dalbo-facts";
+import { sliceAddedFact, snapshot } from "dalbo-facts/shared-test";
+import { StoreListDiffersError } from "dalbo-store-interface";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { parityOver } from "#src/adapters/parity.ts";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
@@ -93,5 +97,35 @@ describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => 
       expect(await one.list("sliceAdded")).toHaveLength(1);
       await one[Symbol.asyncDispose]();
     }
+  });
+});
+
+/** SQLite's list without its newest. */
+const listShortened = (folder: StoreFolder): void => {
+  using db = new DatabaseSync(sqliteIn(folder));
+  db.exec("DELETE FROM __drizzle_migrations WHERE id = (SELECT max(id) FROM __drizzle_migrations)");
+};
+
+describe("parityOver, SQLite's list not its config's (slice-062, Design 3)", () => {
+  it("is refused with a stopped write's journal left as it is, no store written", async () => {
+    // Arrange
+    const folder = freshFolder();
+    await judgedAt(folder);
+    const root = filePathSchema.parse(join(folder, "..", "records-trio"));
+    const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
+    const facts = parityOver(realFacts());
+    const trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+    await trio.write([sliceAddedFact()]);
+    await trio[Symbol.asyncDispose]();
+    listShortened(folder);
+    appendFileSync(join(root, "store", "journal.jsonl"), "a write that stopped\n");
+    const before = snapshot(root);
+
+    // Act
+    const opened = facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+
+    // Assert
+    await expect(opened).rejects.toThrow(StoreListDiffersError);
+    expect(snapshot(root)).toStrictEqual(before);
   });
 });

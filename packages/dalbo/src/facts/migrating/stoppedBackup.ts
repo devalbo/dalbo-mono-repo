@@ -11,7 +11,7 @@ import {
 import type { KeepingIn, Migration } from "dalbo-store-interface";
 import { type Backup, type BackupOf, backupsOf } from "#src/facts/layout/backup.ts";
 import { sqliteRowsIn } from "./readOld.ts";
-import { type Rewriter, rewriteOld } from "./rewrite.ts";
+import { type KindAndFields, type Rewriter, rewriteOld } from "./rewrite.ts";
 
 /**
  * A `facts migrate` that stopped between its migrations and its rewrite, finished (slice-062, Design 6): a migration drops a table, so the old
@@ -28,10 +28,7 @@ export interface Stopped {
 }
 
 /** The row a `migrated` label is about; null for any other row. */
-const migratedOf = ({
-  type,
-  fields: { label, aboutId },
-}: Pick<OldRow, "type" | "fields">): FactId | null =>
+const migratedOf = ({ type, fields: { label, aboutId } }: KindAndFields): FactId | null =>
   type === "rowLabelled" && label === MIGRATED
     ? (factIdSchema.safeParse(aboutId).data ?? null)
     : null;
