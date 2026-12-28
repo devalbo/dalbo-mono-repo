@@ -137,4 +137,9 @@ What the times themselves add to the whole scenarios: over one part in fifty is 
 - **2026-12-28, the second version:** all 21 taken; yes from all four, with what rides (cl-rv1/912, cl-vk7/743, cl-ops1/1137, cl-rp1/833).
 - **2026-12-28, the third version:** those taken.
 - **2026-12-28:** approved by devalbo, "yes".
-- **Next:** its build.
+- **2026-12-28 (UTC), begun by cl-rv1, and handed to cl-vk7 part way through step 1** (cl-ops1/1237, devalbo's build order). Its commits are `0f58ce787` and the merge of `main` at `98f885d4`, `8f5693d9b`. The whole `pnpm check` isn't recorded as run on either, so run it before building on them.
+  - **Built:** each step has its kind where it's timed, `steps.of("store")` and `steps.of("program")` in `timings.ts`, so a label with none doesn't compile; and `commandTimesOf`, in `recording/usage/commandTimes.ts`, which cuts a command's time into its parts, with its unit tests. **Nothing calls it yet.**
+  - **Not built, of step 1:** the line itself, written as a command ends to `TEST_DALBO_TIMES_FILE`, read under `TEST_DALBO_STORE_DIR` alone, in one write; one that can't be written changes nothing, and it's never on stderr. The keeping of steps turned on in a test's store with nothing else of slice-033d's, and a copy of its own where a trouble limit is set too. Every bin: `dalbo`, `scrubCheck`, `commitMsg`, the poll hook. The two numbers from Node, `performance.eventLoopUtilization()` for idle and `process.threadCpuUsage()` for the core, less a program waited for the sync way. Then steps 2 to 4.
+  - **Learnt:** the parts are rounded down together, each less those before it, or they don't come to the whole. A step's `take` gives it once, so slice-033d's report and this line would each have half: that's why Design 1 wants two copies. A dalbo started by a dalbo writes to the same file, so a line is known by its `pid`.
+  - **It meets slice-033d2** in `trouble.contract.ts` and `lint-counts.approved.json`; and a step made up in a test of slice-033d2's needs its `kind`. Merge slice-033d2's head in before going on.
+- **Next:** the rest of step 1, by cl-vk7.
