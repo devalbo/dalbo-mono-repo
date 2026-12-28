@@ -13,6 +13,7 @@ import { MAIN_HEAD, refused, start, starting } from "../../helpers/sliceStarting
 
 describe("slice start: a subslice", () => {
   it("starts a subslice on its parent's recorded branch, --onto agreeing or not given", async () => {
+    // Arrange
     const fake = starting({
       branches: { main: MAIN_HEAD, "slice-001-plan-the-start": commitSchema.parse("b".repeat(40)) },
     });
@@ -20,18 +21,24 @@ describe("slice start: a subslice", () => {
     const parentStart = sliceStartedOnBranchFact({ sliceBranchName: "slice-001-plan-the-start" });
     seedBoth(fake.rows, parentStart, DEVALBO);
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
+
+    // Act, Assert
     expect(
       await refused(fake, { slice: id("slice-001a"), onto: branchNameSchema.parse("main") }),
     ).toEqual({
       code: "ONTO_INVALID",
       message: "slice-001a starts on slice-001-plan-the-start, not main\nleave out --onto",
     });
+
+    // Act
     const result = await startSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       start({ slice: id("slice-001a"), onto: branchNameSchema.parse("slice-001-plan-the-start") }),
     );
+
+    // Assert
     expect([dataOf(result).branch, dataOf(result).onto]).toEqual([
       "slice-001a-plan-the-start",
       "slice-001-plan-the-start",
@@ -42,6 +49,7 @@ describe("slice start: a subslice", () => {
 
 describe("slice start: a parent with two starts recorded", () => {
   it("starts its subslice on the first, the start that holds", async () => {
+    // Arrange
     const fake = starting({
       branches: { main: MAIN_HEAD, "slice-001-first": commitSchema.parse("d".repeat(40)) },
     });
@@ -55,30 +63,45 @@ describe("slice start: a parent with two starts recorded", () => {
       seedBoth(fake.rows, fact, DEVALBO);
     }
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
+
+    // Act
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({ slice: id("slice-001a") }));
+
+    // Assert
     expect(dataOf(result).onto).toBe("slice-001-first");
   });
 });
 
 describe("slice start: a subslice whose parent was started by hand", () => {
   it("takes --onto for a parent with no start recorded, refusing without it", async () => {
+    // Arrange
     const fake = starting({
       branches: { main: MAIN_HEAD, "slice-001-by-hand": commitSchema.parse("c".repeat(40)) },
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
+
+    // Act, Assert
     expect(await refused(fake, { slice: id("slice-001a") })).toEqual({
       code: "ONTO_INVALID",
       message: "slice-001 has no start recorded\ngive --onto with the branch it's on",
     });
+
+    // Arrange
     const onto = branchNameSchema.parse("slice-001-by-hand");
+
+    // Act
     const result = await startSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       start({ slice: id("slice-001a"), onto }),
     );
+
+    // Assert
     expect(dataOf(result).onto).toBe("slice-001-by-hand");
+
+    // Act, Assert
     expect(await refused(fake, { onto: branchNameSchema.parse("develop") })).toEqual({
       code: "ONTO_INVALID",
       message: "slice-001 starts on main, not develop\nleave out --onto",
@@ -107,6 +130,7 @@ const warned = async (state: "building" | "dropped" | "landed-on-main") => {
 
 describe("slice start: a subslice whose parent has ended (Design 10)", () => {
   it("goes ahead and warns, naming the parent and its state", async () => {
+    // Act, Assert
     expect(await warned("dropped")).toBe(
       "slice-001, which slice-001a is part of, is dropped\nstarted all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo",
     );
@@ -116,6 +140,7 @@ describe("slice start: a subslice whose parent has ended (Design 10)", () => {
   });
 
   it("says nothing more under a parent still open", async () => {
+    // Act, Assert
     expect(await warned("building")).toBeNull();
   });
 });

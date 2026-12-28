@@ -26,6 +26,7 @@ import {
 
 describe("slices", () => {
   it("is empty before any slice is added", async () => {
+    // Act, Assert
     expect(await listSlices(workspace().ctx, IN_REPO, READ, ALL)).toEqual({
       success: true,
       data: [],
@@ -35,6 +36,7 @@ describe("slices", () => {
 
 describe("slices, each as its newest facts make it", () => {
   it("shows each slice as its newest facts make it, by id", async () => {
+    // Arrange
     const fake = workspace();
     for (const each of Array.from({ length: 10 }, () => asked())) {
       await defineSlice(fake.ctx, IN_REPO, WRITE, each);
@@ -51,7 +53,11 @@ describe("slices, each as its newest facts make it", () => {
       WRITE,
       set({ slice: id("slice-001"), owner: CLANKER, note: note("halfway") }),
     );
+
+    // Act
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+
+    // Assert
     expect(
       dataOf(listed)
         .map((view) => view.slice)
@@ -76,10 +82,15 @@ describe("slices, each as its newest facts make it", () => {
 
 describe("slices: what's shown", () => {
   it("shows a slice that was only set, never added, with no name", async () => {
+    // Arrange
     const withSets = workspace();
     seedBoth(withSets.rows, stateSetFact({ sliceId: "slice-005" }), DEVALBO);
     seedBoth(withSets.rows, ownerSetFact({ sliceId: "slice-005", note: "taken" }), DEVALBO);
+
+    // Act
     const shown = await listSlices(withSets.ctx, IN_REPO, READ, ALL);
+
+    // Assert
     expect(dataOf(shown)).toEqual([
       {
         slice: "slice-005",
@@ -98,43 +109,63 @@ describe("slices: what's shown", () => {
   });
 
   it("shows the newest note of its state and owner sets, and another repo's rows not at all", async () => {
+    // Arrange
     const fake = workspace();
     seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
     seedBoth(fake.rows, stateSetFact({ note: "older" }), DEVALBO);
     const newer = ownerSetFact({ note: "newer", atTime: "2026-12-06T00:00:00.000Z" });
     seedBoth(fake.rows, newer, DEVALBO);
     seedBoth(fake.rows, sliceAddedFact({ repoId: "ffffffffffff", sliceId: "slice-009" }), DEVALBO);
+
+    // Act
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+
+    // Assert
     expect(dataOf(shown).map((view) => [view.slice, view.note])).toEqual([["slice-001", "newer"]]);
   });
 });
 
 describe("slices: what's shown of a row the commands don't write", () => {
   it("shows no state for a word off version 1's six, which the moves don't know", async () => {
+    // Arrange
     const fake = workspace();
     seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
     seedBoth(fake.rows, stateSetFact({ sliceState: "parked" }), DEVALBO);
+
+    // Act
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+
+    // Assert
     expect(dataOf(shown).map((view) => view.state)).toEqual([null]);
   });
 
   it("shows a start with no plan as started with none", async () => {
+    // Arrange
     const fake = workspace();
     seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
     seedBoth(fake.rows, sliceStartedOnBranchFact({ docLocation: null, docBlob: null }), DEVALBO);
+
+    // Act
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+
+    // Assert
     expect(dataOf(shown).map((view) => view.started?.plan)).toEqual([null]);
   });
 });
 
 describe("slices: a slice started", () => {
   it("shows how it started, and its started plan in place of slice add's", async () => {
+    // Arrange
     const fake = workspace();
     const facts = [sliceAddedFact(), sliceStartedOnBranchFact()];
     for (const fact of facts) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
+
+    // Act
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+
+    // Assert
     expect(dataOf(shown)[0]).toMatchObject({
       slice: "slice-001",
       plan: "docs/dalbo/plans/slice-001-promote-the-minimum.md",
@@ -154,6 +185,7 @@ describe("slices: a slice started", () => {
 
 describe("slices: a slice started twice", () => {
   it("holds to its first start, should a second be written anyway", async () => {
+    // Arrange
     const fake = workspace();
     const later = sliceStartedOnBranchFact({
       sliceBranchName: "slice-001-again",
@@ -163,7 +195,11 @@ describe("slices: a slice started twice", () => {
     for (const fact of [later, sliceStartedOnBranchFact()]) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
+
+    // Act
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+
+    // Assert
     expect(dataOf(shown)[0]?.started?.branch).toBe("slice-001-promote-the-minimum");
     expect(dataOf(shown)[0]?.name).toBeNull();
   });
@@ -171,6 +207,7 @@ describe("slices: a slice started twice", () => {
 
 describe("slices: filters and stores", () => {
   it("shows only those in a state, with an owner, or both", async () => {
+    // Arrange
     const fake = workspace();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
@@ -184,18 +221,29 @@ describe("slices: filters and stores", () => {
       const listed = await listSlices(fake.ctx, IN_REPO, READ, filter);
       return dataOf(listed).map((view) => view.slice);
     };
+
+    // Act, Assert
     expect(await ids({ state: "building", owner: null })).toEqual(["slice-001"]);
     expect(await ids({ state: null, owner: CLANKER })).toEqual(["slice-002"]);
     expect(await ids({ state: "building", owner: CLANKER })).toEqual([]);
   });
 
   it("reads the store DALBO_STORE picks, and says why it can't", async () => {
+    // Arrange
     const fake = workspace({ store: "evolu" });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+
+    // Act
     const fromEvolu = await listSlices(fake.ctx, IN_REPO, { ...READ, author: DEVALBO }, ALL);
+
+    // Assert
     expect(dataOf(fromEvolu).map((view) => view.slice)).toEqual(["slice-001"]);
     expect(fake.rows.sqlite.size).toBe(0);
+
+    // Arrange
     const unnamed = fakeContext({ files: workspaceFiles() });
+
+    // Act, Assert
     expect(await listSlices(unnamed.ctx, IN_REPO, READ, ALL)).toMatchObject({
       success: false,
       error: { code: "AUTHOR_REQUIRED" },

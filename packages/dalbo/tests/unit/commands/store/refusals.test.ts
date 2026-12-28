@@ -29,6 +29,7 @@ const UNREADABLE = { unreadable: sqliteWordsSchema.parse("file is not a database
 
 describe("refusals naming the newest backup (choice 8)", () => {
   it("a lost Evolu: its secrets are in the newest backup", async () => {
+    // Act, Assert
     expect(await said({ ...SET_UP, evolu: "absent" }, THERE)).toMatch(
       new RegExp(
         `\\n {2}its secrets went with it; the newest backup has them: ${BACKUPS}-evolu-2026-12-12T08-00-00Z\\n`,
@@ -38,16 +39,22 @@ describe("refusals naming the newest backup (choice 8)", () => {
   });
 
   it("no store left to fill from, and an unreadable file with one store: the newest backup", async () => {
+    // Arrange
     const newest = `\\n {2}the newest backup: ${BACKUPS}-sqlite-2026-12-12T08-00-00Z\\n {2}or start with an empty store`;
+
+    // Act, Assert
     expect(await said(oneSqlite("absent"), THERE)).toMatch(new RegExp(newest, "u"));
     expect(await said(oneSqlite(UNREADABLE), THERE)).toMatch(new RegExp(newest, "u"));
   });
 
   it("puts the mv's paths in double quotes, escaping what a shell would read", async () => {
+    // Act
     const words = await said(
       { ...SET_UP, sqlite: UNREADABLE },
       { testStoreDir: '/tmp/a$b"c`d\\e', clock: [0] },
     );
+
+    // Assert
     expect(words).toContain(
       String.raw`mv "/tmp/a\$b\"c\`d\\e/dalbo-db.sqlite" "/tmp/a\$b\"c\`d\\e/dalbo-db.sqlite-aside-19700101T000000Z"`,
     );
@@ -68,7 +75,10 @@ const slowly = (...command: Command) => {
 
 describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", () => {
   it("refuses a read, and facts copy, naming the relay and the wait", async () => {
+    // Arrange
     const commands: readonly Command[] = [["slices"], ["facts", "copy"]];
+
+    // Act, Assert
     for (const command of commands) {
       const ran = await slowly(...command);
       expect([ran.code, ran.printed.join("\n")], command.join(" ")).toEqual([2, RELAY_SLOW]);
@@ -76,6 +86,7 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
   });
 
   it("refuses a command under its lock the same, and lets anything else through", async () => {
+    // Act, Assert
     expect(await slowRefused(() => Promise.reject(SLOW))).toMatchObject({ success: false });
     expect(await slowRefused(() => Promise.resolve(succeeded(1)))).toEqual(succeeded(1));
     await expect(slowRefused(() => Promise.reject(new Error("other")))).rejects.toThrow("other");

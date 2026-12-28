@@ -38,8 +38,13 @@ const linesOf = (
 
 describe("facts export", () => {
   it("writes a CSV a kind, all 36, its columns id and author first, then its fields", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act
     const done = await cli(fake, "facts", "export", "facts.zip");
+
+    // Assert
     expect(done).toEqual({ code: 0, printed: [`dalbo: exported no rows to ${ZIP}`] });
     const { "manifest.json": manifest, ...kinds } = written(fake);
     expect(kinds).toEqual(
@@ -72,6 +77,7 @@ const countOf = (type: FactType<DalboFacts>) =>
 
 describe("facts export's rows", () => {
   it("writes every row, in time order then by id, each with its author", async () => {
+    // Arrange
     const fake = workspace();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
@@ -80,7 +86,11 @@ describe("facts export's rows", () => {
       agent: CLANKER,
       note: null,
     });
+
+    // Act
     const done = await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));
+
+    // Assert
     expect(done).toEqual({
       success: true,
       data: {
@@ -109,12 +119,17 @@ const sameTime = () => {
 
 describe("facts export's order", () => {
   it("orders by time, not by the order a store lists, and by id within a millisecond", async () => {
+    // Arrange
     const fake = workspace();
     const later = sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:01.000Z" });
     for (const fact of [later, sliceAddedFact(), ...sameTime()]) {
       seedBoth(fake.rows, fact, CLANKER);
     }
+
+    // Act
     await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));
+
+    // Assert
     expect(linesOf(fake, "sliceAdded.csv").map((line) => line.split(",")[4])).toStrictEqual([
       "sliceId",
       "slice-001",
@@ -132,9 +147,14 @@ const STORES: readonly ("sqlite" | "evolu" | "parity")[] = ["sqlite", "evolu", "
 
 describe("facts export, refused or alike", () => {
   it("is refused, EXPORT_EXISTS, over a file there, writing nothing", async () => {
+    // Arrange
     const fake = workspace();
     fake.files.set(ZIP, "mine");
+
+    // Act
     const done = await cli(fake, "facts", "export", "facts.zip");
+
+    // Assert
     expect(done.code).toBe(2);
     expect(done.printed.join("\n")).toBe(
       `dalbo: EXPORT_EXISTS: ${ZIP} is there already\n  an export is written new, never over a file: name another`,
@@ -143,7 +163,10 @@ describe("facts export, refused or alike", () => {
   });
 
   it("gives the same bytes from SQLite, Evolu and the pair, for the same facts", async () => {
+    // Arrange
     const zips = [];
+
+    // Act
     for (const store of STORES) {
       const fake = workspace({ store });
       for (const fact of [sliceAddedFact(), stateSetFact()]) {
@@ -152,6 +175,8 @@ describe("facts export, refused or alike", () => {
       await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));
       zips.push(fake.bytes.get(ZIP));
     }
+
+    // Assert
     expect(zips[0]?.length).toBeGreaterThan(0);
     expect(zips[1]).toEqual(zips[0]);
     expect(zips[2]).toEqual(zips[0]);

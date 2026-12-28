@@ -20,16 +20,24 @@ const interviewAs = (found: Text) =>
 
 describe("the Affects line (slice-002a2, step 5)", () => {
   it("reads a plan whose Affects line is the template's still, or its own", () => {
+    // Act, Assert
     expect(readPlan(TEMPLATE, written(TITLED)).success).toBe(true);
+
+    // Arrange
     const own = written(TITLED, [
       /^Affects: .*$/mu,
       "Affects: `packages/dalbo`: facts, then commands",
     ]);
+
+    // Act, Assert
     expect(readPlan(TEMPLATE, own).success).toBe(true);
   });
 
   it("refuses a plan with no Affects line after its branch line", () => {
+    // Arrange
     const AFFECTS = /^Affects: .*\n\n/mu;
+
+    // Act, Assert
     expect(refusal(written(TITLED, [AFFECTS, ""]))).toBe(
       "the plan isn't the template: the line after its branch line doesn't begin \"Affects:\"\nadd it: Affects: <the packages and layers it changes, lowest first>",
     );
@@ -41,6 +49,7 @@ describe("the Affects line (slice-002a2, step 5)", () => {
 
 describe("a branch line half filled in", () => {
   it("is refused: its slice named, its short name not (Design 11)", () => {
+    // Act, Assert
     expect(refusal(written(TITLED, [/slice-NNN/gu, "slice-004"]))).toBe(
       "the plan isn't the template: its branch line names slice-004 but still says <short>: it's half filled in\nleave it slice-NNN-<short>, for slice start to fill in, or fill in both",
     );
@@ -49,15 +58,19 @@ describe("a branch line half filled in", () => {
 
 describe("a heading's note", () => {
   it("reads a heading with one note in brackets at its end as the template's", () => {
+    // Arrange
     const noted = written(
       TITLED,
       ["## Interview\n", "## Interview (devalbo's answers, 2026-12-06)\n"],
       ["## Closeout\n", "## Closeout (filled in when the slice ends, landed or not)\n"],
     );
+
+    // Act, Assert
     expect(readPlan(TEMPLATE, noted).success).toBe(true);
   });
 
   it("refuses a note that isn't one, at the heading's end: mid-heading, two, empty, or renamed", () => {
+    // Act, Assert
     for (const found of [
       "Interview (devalbo's) answers",
       "Interview (devalbo's answers) (2026-12-06)",
@@ -80,13 +93,18 @@ describe("a plan filled in by slice start", () => {
   const BRANCH = branchNameSchema.parse("slice-003-a-plan-read");
 
   it("fills its title line and branch line, and nowhere else", () => {
+    // Act
     const filled = fillPlan(written(TITLED), SLICE, BRANCH);
+
+    // Assert
     expect(filled.split("\n").slice(0, 3)).toEqual([
       "# slice-003: a plan read against the template",
       "",
       expect.stringMatching(/^Branch `slice-003-a-plan-read`\. Built by/u),
     ]);
     expect(filled).toContain("Leave `slice-NNN` and `<short>` as they are");
+
+    // Act, Assert
     expect(readPlan(TEMPLATE, filled)).toEqual({
       success: true,
       data: { title: "a plan read against the template", slice: SLICE, short: "a-plan-read" },
@@ -94,11 +112,15 @@ describe("a plan filled in by slice start", () => {
   });
 
   it("leaves lines filled in already as they are", () => {
+    // Arrange
     const already = written(TITLED, [/slice-NNN/gu, "slice-003"], ["<short>", "a-plan-read"]);
+
+    // Act, Assert
     expect(fillPlan(already, SLICE, BRANCH)).toBe(already);
   });
 
   it("takes a short name from a title's first three words, or none from a title without words", () => {
+    // Act, Assert
     expect(shortFromTitle(title("Plan Template, and Slice Start"))).toBe("plan-template-and");
     expect(shortFromTitle(title("Roles"))).toBe("roles");
     expect(shortFromTitle(title("— !"))).toBeNull();
@@ -107,6 +129,7 @@ describe("a plan filled in by slice start", () => {
 
 describe("the Done when heading (slice-002a2, step 5)", () => {
   it("is expected after Goal, so a plan without it is refused", () => {
+    // Act, Assert
     expect(refusal(written(TITLED, ["## Done when\n", ""]))).toContain(
       '"## Done when" is expected where it has "## Design and contracts"',
     );
@@ -115,6 +138,7 @@ describe("the Done when heading (slice-002a2, step 5)", () => {
 
 describe("the Retro heading (slice-002a2, step 5)", () => {
   it("is expected after Closeout, so a plan written before it is refused", () => {
+    // Act, Assert
     expect(refusal(written(TITLED, ["## Retro\n", ""]))).toContain(
       '"## Retro" is expected where it has "## Review"',
     );

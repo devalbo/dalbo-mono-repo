@@ -15,14 +15,19 @@ const title = (raw: z.input<typeof planTitleSchema>) => planTitleSchema.parse(ra
 
 describe("slice start --title", () => {
   it("drafts the plan from the template with the title, no how-to, the day's date, and names the template as its source", async () => {
+    // Arrange
     const fake = starting();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+
+    // Act
     const result = await startSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       start({ planFrom: null, title: title("Draft it $& for me") }),
     );
+
+    // Assert
     const branch = "slice-001-draft-it-for";
     const drafted = TEMPLATE.replace(
       "# slice-NNN: <title>",
@@ -44,8 +49,11 @@ describe("slice start --title", () => {
 
 describe("slice start --title, refused", () => {
   it("refuses a title of more than one line (both or neither is the parser's, START-25)", async () => {
+    // Arrange
     const fake = starting();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+
+    // Act, Assert
     expect(await refused(fake, { planFrom: null, title: title("two\nlines") })).toEqual({
       code: "PLAN_INVALID",
       message: "a plan's title is one line\ngive --title a title with no line breaks",

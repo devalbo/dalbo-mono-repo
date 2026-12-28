@@ -10,6 +10,7 @@ const PART = id("slice-001a");
 
 describe("slice set", () => {
   it("sets a first state, whichever a subslice can hold", async () => {
+    // Act, Assert
     for (const state of SLICE_STATES) {
       const fake = await withSlices();
       expect(
@@ -19,6 +20,7 @@ describe("slice set", () => {
   });
 
   it("makes each move the state machine holds, and refuses every other", async () => {
+    // Act, Assert
     for (const from of SLICE_STATES) {
       const allowed = new Set<SliceState>([from, ...SLICE_MOVES[from]]);
       for (const to of SLICE_STATES) {
@@ -32,6 +34,7 @@ describe("slice set", () => {
 
 describe("slice set: a state only a subslice can hold", () => {
   it("refuses landed-on-parent to a slice at the top, first state or not", async () => {
+    // Arrange
     const refused = {
       success: false,
       error: {
@@ -41,8 +44,14 @@ describe("slice set: a state only a subslice can hold", () => {
     };
     const fresh = await withSlices();
     const top = set({ slice: SLICE, state: "landed-on-parent" });
+
+    // Act, Assert
     expect(plainResult(await updateSlice(fresh.ctx, IN_REPO, WRITE, top))).toEqual(refused);
+
+    // Arrange
     const building = await sliceIn(SLICE, "building");
+
+    // Act, Assert
     expect(plainResult(await updateSlice(building.ctx, IN_REPO, WRITE, top))).toEqual(refused);
     expect(holdsState("landed-on-main", false)).toBe(true);
   });
@@ -50,7 +59,10 @@ describe("slice set: a state only a subslice can hold", () => {
 
 describe("slice set: refusals and the rest", () => {
   it("says which move it refused", async () => {
+    // Arrange
     const fake = await sliceIn(SLICE, "landed-on-main");
+
+    // Act, Assert
     expect(
       plainResult(
         await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "planned" })),
@@ -68,25 +80,34 @@ describe("slice set: refusals and the rest", () => {
 
 describe("slice set: the state it's in already", () => {
   it("passes the state a slice is in already, writing nothing; or only what else is given (Design 18)", async () => {
+    // Arrange
     const fake = await sliceIn(SLICE, "building");
     const before = fake.rows.sqlite.size;
+
+    // Act
     const again = await updateSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       set({ slice: SLICE, state: "building" }),
     );
+
+    // Assert
     expect(again).toEqual({
       success: true,
       data: { signed: null, already: "building", warning: null },
     });
     expect(fake.rows.sqlite.size).toBe(before);
+
+    // Act
     const noted = await updateSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       set({ slice: SLICE, state: "building", note: note("still at it") }),
     );
+
+    // Assert
     expect(plainResult(noted)).toEqual({
       success: false,
       error: {
@@ -119,6 +140,7 @@ const PLAIN_MOVES = SLICE_STATES.flatMap((from) =>
 
 describe("slice set: smelly moves (Design 15)", () => {
   it("makes each smelly move, and warns about it, saying what would have kept the record", async () => {
+    // Act, Assert
     expect(await warnedOf("planned", "landed-on-parent")).toBe(
       "slice-001a moved from planned to landed-on-parent without being building: allowed, and a smell\nnext time, when its work starts: pnpm dalbo slice set slice-001a --state building --author devalbo",
     );
@@ -128,16 +150,21 @@ describe("slice set: smelly moves (Design 15)", () => {
   });
 
   it("warns about no other move, nor a first state", async () => {
+    // Act, Assert
     for (const { from, to } of PLAIN_MOVES) {
       expect(await warnedOf(from, to)).toBeNull();
     }
     expect(await warnedOf(null, "landed-on-main")).toBeNull();
+
+    // Act
     const owner = await updateSlice(
       (await withSlices()).ctx,
       IN_REPO,
       WRITE,
       set({ slice: PART, owner: CLANKER }),
     );
+
+    // Assert
     expect(dataOf(owner).warning).toBeNull();
   });
 });

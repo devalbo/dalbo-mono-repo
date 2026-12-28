@@ -61,8 +61,13 @@ describe("a store moved on since the command opened it", () => {
   it.each(RUN)(
     "refuses %s as opening it now would, the journal still there",
     async (_what, seen, looks, line) => {
+      // Arrange
       const fake = on(seen, NEWER_JOURNAL);
+
+      // Act
       const { code, printed } = await cli(movingAfter(fake, looks), ...line);
+
+      // Assert
       expect(code).toBe(2);
       expect(printed.join("\n")).toMatch(/^dalbo: STORE_DIVERGED: /u);
       expect(fake.json.files.get(FILES.journal)).toBe(NEWER_JOURNAL);
@@ -72,8 +77,13 @@ describe("a store moved on since the command opened it", () => {
 
 describe("facts copy with a store lost and a journal left", () => {
   it("replays it and fills the lost one, where judging it as other commands are would refuse it", async () => {
+    // Arrange
     const fake = on(LOST, JOURNAL);
+
+    // Act
     const { code, printed } = await cli(fake, "facts", "copy");
+
+    // Assert
     expect([code, printed.join("\n")]).toEqual([
       0,
       expect.stringContaining("made dalbo-db.sqlite again, filled from the others"),

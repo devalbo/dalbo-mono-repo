@@ -16,6 +16,7 @@ const SLICE_ID = "\nleave it slice-NNN, for slice start to fill in, or give the 
 
 describe("the plan template", () => {
   it("has the sections every plan has, bare and in order", () => {
+    // Act, Assert
     expect(templateHeadings(TEMPLATE)).toEqual([
       "Why this slice",
       "Interview",
@@ -35,6 +36,7 @@ describe("the plan template", () => {
   });
 
   it("is refused as it is, its title not filled in", () => {
+    // Act, Assert
     expect(refusal(TEMPLATE)).toBe(
       "the plan isn't the template: its title isn't filled in\nput the plan's title in place of <title>, or give --title",
     );
@@ -44,7 +46,10 @@ describe("the plan template", () => {
 
 describe("a plan template that's broken", () => {
   it("is a template with no headings, which is broken, so it throws", () => {
+    // Arrange
     const none = planTextSchema.parse("# slice-NNN: <title>\n\nBranch `slice-NNN-<short>`\n");
+
+    // Act, Assert
     expect(() => templateHeadings(none)).toThrow("the plan template has no ## headings");
     expect(() => readPlan(none, TEMPLATE)).toThrow("no ## headings");
   });
@@ -52,6 +57,7 @@ describe("a plan template that's broken", () => {
 
 describe("a plan read against the template", () => {
   it("reads a plan written before its slice's id is known: no slice, no short name", () => {
+    // Act, Assert
     expect(readPlan(TEMPLATE, written(TITLED))).toEqual({
       success: true,
       data: { title: "a plan read against the template", slice: null, short: null },
@@ -59,7 +65,10 @@ describe("a plan read against the template", () => {
   });
 
   it("reads a plan slice start filled in: its slice and short name, from both lines", () => {
+    // Arrange
     const filled = written(TITLED, [/slice-NNN/gu, "slice-003a"], ["<short>", "plan-read-here"]);
+
+    // Act, Assert
     expect(readPlan(TEMPLATE, filled)).toEqual({
       success: true,
       data: {
@@ -71,19 +80,29 @@ describe("a plan read against the template", () => {
   });
 
   it("reads windows line endings, and ### headings and fenced ## lines as the plan's own", () => {
+    // Arrange
     const own = written(TITLED, [
       "## Goal\n",
       "## Goal\n\n### 1. Its own\n\n```text\n## not a heading\n```\n",
     ]);
+
+    // Act, Assert
     expect(readPlan(TEMPLATE, own).success).toBe(true);
+
+    // Arrange
     const crlf = planTextSchema.parse(written(TITLED).replaceAll("\n", "\r\n"));
+
+    // Act, Assert
     expect(readPlan(TEMPLATE, crlf).success).toBe(true);
   });
 });
 
 describe("a plan refused by the template", () => {
   it("refuses a section missing, renamed, moved, or added", () => {
+    // Arrange
     const why = "the plan isn't the template: its headings aren't the template's: ";
+
+    // Act, Assert
     expect(refusal(written(TITLED, ["## The story so far", "The story so far"]))).toBe(
       `${why}"## The story so far" is missing${HEADINGS}`,
     );
@@ -99,6 +118,7 @@ describe("a plan refused by the template", () => {
   });
 
   it("refuses a first line that isn't the title line, or names no slice", () => {
+    // Act, Assert
     expect(refusal(written(["# slice-NNN: <title>", "# A plan"]))).toBe(
       `the plan isn't the template: its first line isn't "# slice-NNN: <title>"${FROM_TEMPLATE}`,
     );
@@ -110,6 +130,7 @@ describe("a plan refused by the template", () => {
 
 describe("a plan refused for its title line or its branch line", () => {
   it("refuses a branch line missing, naming no slice, or with a short name that isn't one", () => {
+    // Act, Assert
     expect(refusal(written(TITLED, ["Branch `slice-NNN-<short>`", "On `slice-NNN-<short>`"]))).toBe(
       `the plan isn't the template: the line after its title doesn't begin "Branch \`slice-NNN-<short>\`"${FROM_TEMPLATE}`,
     );
@@ -122,6 +143,7 @@ describe("a plan refused for its title line or its branch line", () => {
   });
 
   it("refuses a title line and a branch line that name different slices", () => {
+    // Act, Assert
     expect(refusal(written(TITLED, ["# slice-NNN", "# slice-003"]))).toBe(
       "the plan isn't the template: its title line names slice-003 and its branch line slice-NNN\nname the same slice in both, or leave both slice-NNN",
     );

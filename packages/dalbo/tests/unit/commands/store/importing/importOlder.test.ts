@@ -41,8 +41,13 @@ const rowsRead = async (given: ReturnType<typeof olderFiles>) => {
 
 describe("a zip from the version before slice-012c's, its rows rewritten (R8; round 7, 24)", () => {
   it("rewrites its old rows as facts migrate does, every other row kept as it was", async () => {
+    // Arrange
     const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
+
+    // Act
     const read = await rowsRead(olderFiles(OLD_MESSAGES, { "sliceAdded.csv": sliceLine(CLANKER) }));
+
+    // Assert
     expect(read.ids).toEqual(expected.ids);
     const held = [...read.rows.byAuthor.values()].flat().map(({ id }) => id);
     expect(held.toSorted()).toEqual(
@@ -54,14 +59,18 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
   });
 
   it("refuses a row an older dalbo didn't write, naming it, before anything is rewritten", async () => {
+    // Arrange
     const answer = mustBe(OLD_MESSAGES.at(3), shownWords("answer"));
     const odd = { ...answer, fields: { ...answer.fields, answersSlikId: "nine" } };
+
+    // Act, Assert
     expect(await whyRefused(olderFiles([odd], {}))).toMatch(
       /^slikAnswers\.csv's row 1: not a valid slikAnswers as an older dalbo wrote it/u,
     );
   });
 
   it("refuses its files as this dalbo's are refused: its kinds' files, each read", async () => {
+    // Act, Assert
     expect(await whyRefused(olderFiles([], { "slikAnswers.csv": "id\r\n" }))).toMatch(
       /^slikAnswers\.csv: its columns/u,
     );
@@ -91,9 +100,14 @@ const SINCE = [
 
 describe("facts import of a zip from the version before slice-012c's (R8; round 7, 24)", () => {
   it("builds the store from its rows rewritten, says each old id's new one, and checks it against them", async () => {
+    // Arrange
     const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
     const fake = into(zip, { store: "sqlite", known: KNOWN });
+
+    // Act
     const done = await cli(fake, "facts", "import", "facts.zip");
+
+    // Assert
     expect(done.code).toBe(0);
     const [imported, rewrote, checked] = done.printed;
     expect(imported).toMatch(
@@ -110,46 +124,64 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
   });
 
   it("rewrites them the same with a migration after it", async () => {
+    // Arrange
     const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
+
+    // Act
     const { code, printed } = await cli(
       into(zip, { store: "sqlite", known: SINCE }),
       "facts",
       "import",
       "facts.zip",
     );
+
+    // Assert
     expect([code, printed[1]]).toEqual([0, expect.stringMatching(/^dalbo: rewrote 5 rows/u)]);
   });
 });
 
 describe("facts import of a zip older than slice-012c's before (R8; round 7, 24)", () => {
   it("is refused, IMPORT_OLDER, for a zip from before that", async () => {
+    // Arrange
     const zip = await zipWith(olderTexts(OLD_MESSAGES), {
       version: mustBe(VERSION_1.at(-1), shownWords("migration")),
     });
+
+    // Act
     const { code, printed } = await cli(
       into(zip, { known: KNOWN }),
       "facts",
       "import",
       "facts.zip",
     );
+
+    // Assert
     expect([code, printed[0]]).toEqual([2, expect.stringMatching(/^dalbo: IMPORT_OLDER: /u)]);
   });
 });
 
 describe("facts import of a zip from slice-012c's version, with a migration after it", () => {
   it("reads its rows as they are, none rewritten, every id kept", async () => {
+    // Arrange
     const texts = textsOf(await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
     const zip = await zipWith(texts, { version: mustBe(KNOWN.at(-1), shownWords("migration")) });
     const fake = into(zip, { store: "sqlite", known: SINCE });
+
+    // Act
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip");
+
+    // Assert
     expect([code, printed.at(-1)]).toEqual([0, "dalbo: checked: the store exports as the zip"]);
   });
 });
 
 describe("a zip from before slice-012c's, its rowLabelled its label's rules refuse (slice-012c, M5)", () => {
   it("refuses a declined with no reason, naming the row, before anything is rewritten", async () => {
+    // Arrange
     const labelled = mustBe(OLD_MESSAGES.at(4), shownWords("label"));
     const declined = { ...labelled, fields: { ...labelled.fields, label: "declined" } };
+
+    // Act, Assert
     expect(await whyRefused(olderFiles([declined], {}))).toMatch(
       /^rowLabelled\.csv's row 1: declined: it needs a reason/u,
     );

@@ -36,8 +36,13 @@ const rootWritten = ({ layout }: ReturnType<typeof fakeOn>): JsonRoot | undefine
 
 describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
   it("makes the JSON store alone at the root, then writes its config, and names the repo in it", async () => {
+    // Arrange
     const fake = fakeOn({});
+
+    // Act
     const { code, printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);
+
+    // Assert
     expect(code).toBe(0);
     expect(fake.layout).toMatchObject({
       made: [],
@@ -50,12 +55,19 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
       `dalbo: wrote ${FOLDER}/dalbo-store.json: jsonl-fs ${AT_NEWEST}, its root ${ROOT}`,
     ]);
     expect(printed[3]).toMatch(/^dalbo: repo named dalbo-mono-repo: [\w-]{8} to jsonl-fs$/u);
+
+    // Act, Assert
     expect((await cli(fake, "slices")).code).toBe(0);
   });
 
   it("makes the three for the trio, its parity entry naming them", async () => {
+    // Arrange
     const fake = fakeOn({});
+
+    // Act
     const { printed } = await cli(fake, "init", "--store", "trio", "--root", ROOT);
+
+    // Assert
     expect(fake.layout).toMatchObject({
       made: ["sqlite", "evolu"],
       jsonMade: [ROOT],
@@ -68,14 +80,24 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
 
 describe("dalbo init --store jsonl-fs, a store there already (Done when 6)", () => {
   it("keeps a JSON store already under the root as it is, as a clone of the repo has", async () => {
+    // Arrange
     const fake = fakeOn({ jsonThere: true });
+
+    // Act
     const { printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);
+
+    // Assert
     expect(printed).toContain(`dalbo: kept jsonl-fs as it is, at ${ROOT}/store`);
   });
 
   it("leaves a store it found and wasn't told to keep", async () => {
+    // Arrange
     const fake = fakeOn({ seen: { ...NOTHING, sqlite: { migrations: VERSION_1 } } });
+
+    // Act
     const { printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);
+
+    // Assert
     expect(printed.join("\n")).toMatch(/^dalbo: left sqlite as it is: /mu);
   });
 });
@@ -86,13 +108,21 @@ describe("dalbo init's root, read from where dalbo is run, as a shell would", ()
     ["~/record", "/home/me/record"],
     ["/linked", "/where/it/is"],
   ])("reads %s as %s", async (typed, root) => {
+    // Arrange
     const fake = fakeOn({ links: { "/linked": "/where/it/is" } });
+
+    // Act
     await cli(fake, "init", "--store", "jsonl-fs", "--root", typed);
+
+    // Assert
     expect(rootWritten(fake)).toBe(root);
   });
 
   it("asks for it in a terminal, once the JSON store is picked", async () => {
+    // Arrange
     const fake = fakeOn({ answers: ["jsonl-fs", "docs/record"] });
+
+    // Act, Assert
     expect((await cli(fake, "init")).code).toBe(0);
     expect(fake.layout.asked.map(({ question }) => question)).toEqual([
       "which store should this repo keep?",
@@ -106,8 +136,13 @@ describe("dalbo init's root, refused, nothing made", () => {
   it.each(["jsonl-fs", "trio"])(
     "is refused, ROOT_REQUIRED, for %s with none and no terminal to ask in",
     async (store) => {
+      // Arrange
       const fake = fakeOn({});
+
+      // Act
       const { code, printed } = await cli(fake, "init", "--store", store);
+
+      // Assert
       expect({ code, words: printed.join("\n") }).toEqual({
         code: 2,
         words:
@@ -134,8 +169,13 @@ describe("dalbo init's root, one it can't be, nothing made", () => {
       /system-of-record\/store can't be made: EACCES: permission denied/u,
     ],
   ])("is refused, VALUE_INVALID, %s", async (_, given, more, words) => {
+    // Arrange
     const fake = fakeOn(more);
+
+    // Act
     const { code, printed } = await cli(fake, "init", "--store", ...given);
+
+    // Assert
     expect(code).toBe(2);
     expect(printed.join("\n")).toMatch(/^dalbo: VALUE_INVALID: /u);
     expect(printed.join("\n")).toMatch(words);
@@ -189,11 +229,16 @@ describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 5
 
 describe("facts import into a JSON store, refused before anything's built", () => {
   it("is refused, IMPORT_NOT_EMPTY, at a root holding a store/ already, nothing built", async () => {
+    // Arrange
     const fake = await importOn({
       store: "jsonl-fs",
       files: { ...workspaceFiles(), [`${ROOT}/store/x`]: "" },
     });
+
+    // Act
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip", "--root", ROOT);
+
+    // Assert
     expect([code, printed[0]]).toEqual([
       2,
       `dalbo: IMPORT_NOT_EMPTY: ${ROOT}/store is there already: the JSON store's\n  import builds a new store only: name a root with no store/ in it, with --root`,

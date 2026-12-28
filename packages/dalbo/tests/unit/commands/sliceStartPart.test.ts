@@ -44,7 +44,10 @@ const nothingWritten = (why: ShownWords) => ({
 
 describe("slice start, a store refusing its second fact, keeps none of them", () => {
   it("SQLite in the pair: none in either store, run it again, and it finishes (cl-rp1's A)", async () => {
+    // Arrange
     const fake = starting({ failAtFact: 2, failTimes: 1 });
+
+    // Act, Assert
     expect(await refusedStart(fake)).toEqual(
       nothingWritten(shownWords("sqlite didn't take them (disk full)")),
     );
@@ -52,20 +55,30 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
       ["sliceAdded"],
       ["sliceAdded"],
     ]);
+
+    // Act
     // The advice followed (the Gherkin guide's rule 11): the disk freed, the same start, run again.
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+
+    // Assert
     expect(again.success).toBe(true);
     expect(fake.startsAsked).toHaveLength(1);
   });
 
   it("SQLite alone: none of them, run it again", async () => {
+    // Arrange
     const fake = starting({ failAtFact: 2, store: "sqlite" });
+
+    // Act, Assert
     expect(await refusedStart(fake)).toEqual(nothingWritten(shownWords("disk full")));
     expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
   });
 
   it("Evolu alone: none of them, run it again", async () => {
+    // Arrange
     const fake = starting({ failAtFact: 2, failing: "evolu", store: "evolu" });
+
+    // Act, Assert
     expect(await refusedStart(fake)).toEqual(nothingWritten(shownWords("disk full")));
     expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded"]);
   });
@@ -73,7 +86,10 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
 
 describe("slice start, Evolu refusing in the pair, under the hold (slice-003a1, V10)", () => {
   it("SQLite's write undone: none in either store, run it again", async () => {
+    // Arrange
     const fake = starting({ failAtFact: 2, failing: "evolu" });
+
+    // Act, Assert
     expect(await refusedStart(fake)).toEqual(
       nothingWritten(shownWords("evolu didn't take them (disk full)")),
     );
@@ -84,9 +100,14 @@ describe("slice start, Evolu refusing in the pair, under the hold (slice-003a1, 
 
 describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's one gap)", () => {
   it("Evolu holds them, SQLite none: copying completes them, the plan's text given", async () => {
+    // Arrange
     const fake = starting({ failingCommit: true });
     seedBoth(fake.rows, sliceAddedFact(), null);
+
+    // Act
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+
+    // Assert
     expect([fake.startsAsked, plainError(errorOf(result)).message]).toStrictEqual([
       [],
       `sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author devalbo\n${PLAN_LINE}`,
@@ -101,17 +122,26 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
 
 describe("slice start, SQLite's COMMIT failing once, then finished as advised", () => {
   it("finishes as the advice says: copied, then the same start run again (rule 11)", async () => {
+    // Arrange
     const fake = starting({ failingCommit: true, failTimes: 1 });
     seedBoth(fake.rows, sliceAddedFact(), null);
+
+    // Act
     const stopped = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     const copied = await copyFacts(fake.ctx, IN_REPO, WRITE);
+
+    // Assert
     expect([stopped.success, copied.success]).toEqual([false, true]);
     expect(typesIn(fake.rows.sqlite)).toEqual([
       "sliceAdded",
       "sliceStartedOnBranch",
       "sliceStateSet",
     ]);
+
+    // Act
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+
+    // Assert
     expect({ signed: dataOf(again).signed, asked: fake.startsAsked }).toMatchObject({
       signed: [{ written: false }, { written: false }],
       asked: [{ plan: { path: PLAN_PATH }, made: false }],

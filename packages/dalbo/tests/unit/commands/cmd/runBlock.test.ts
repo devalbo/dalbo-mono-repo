@@ -39,8 +39,13 @@ const LINES = [
 
 describe("a block run, a line at a time", () => {
   it("runs every line, and keeps its run: a stage a line, each dalbo line's row naming it", async () => {
+    // Arrange
     const fake = workspace({ code: { head: HEAD } });
+
+    // Act
     const ran = await cli(fake, "cmd", "blk-1", ...LINES);
+
+    // Assert
     expect([ran.code, ran.printed[0], ran.printed.at(-1)]).toStrictEqual([
       0,
       "dalbo: run blk-1",
@@ -81,7 +86,10 @@ describe("a block run, a line at a time", () => {
 
 describe("a block stopped, or refused before it runs", () => {
   it("stops at the first line that fails, as && would, and says where", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act
     const ran = await cli(
       fake,
       "cmd",
@@ -89,6 +97,8 @@ describe("a block stopped, or refused before it runs", () => {
       "dalbo slice set slice-404 --state building",
       "echo after",
     );
+
+    // Assert
     expect(ran.code).toBe(2);
     expect(ran.printed).not.toContain("after");
     expect(fake.printedError.at(-1)).toBe(
@@ -101,8 +111,13 @@ describe("a block stopped, or refused before it runs", () => {
   });
 
   it("refuses a block with a line it won't run, and runs none of it", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act
     const ran = await cli(fake, "cmd", "blk-3", "dalbo slice add --name before", "git push");
+
+    // Assert
     expect(ran.code).toBe(2);
     expect(await rowsOf(fake, "sliceAdded")).toEqual([]);
     expect(await rowsOf(fake, "runStarted")).toEqual([]);
@@ -111,20 +126,38 @@ describe("a block stopped, or refused before it runs", () => {
 
 describe("a block's other lines: cd and git's", () => {
   it("changes the folder for the lines after a cd, and stops at one that isn't there, or is a file", async () => {
+    // Arrange
     const { fake, asked } = withGit(workspace(), [out("")]);
+
+    // Act
     const there = await cli(fake, "cmd", "blk-4", "cd /repo/packages", "git status");
+
+    // Assert
     expect([there.code, asked]).toStrictEqual([0, ["git status in /repo/packages"]]);
+
+    // Act
     const nowhere = await cli(fake, "cmd", "blk-5", "cd /nowhere");
+
+    // Assert
     expect(nowhere.code).toBe(1);
     expect(fake.printedError).toContain("dalbo: no folder /nowhere");
+
+    // Act
     const aFile = await cli(fake, "cmd", "blk-6", "cd /repo/package.json", "git status");
+
+    // Assert
     expect([aFile.code, asked]).toStrictEqual([1, ["git status in /repo/packages"]]);
     expect(fake.printedError).toContain("dalbo: /repo/package.json isn't a folder");
   });
 
   it("runs a git line, passes on what it printed, and keeps a row of git's words", async () => {
+    // Arrange
     const { fake } = withGit(workspace(), [out("on main\n", 0, "a note\n"), out("", 1)]);
+
+    // Act
     const ran = await cli(fake, "cmd", "blk-6", "git status", "git diff --quiet", "echo after");
+
+    // Assert
     expect(ran.code).toBe(1);
     expect(ran.printed).toContain("on main");
     expect(fake.printedError).toContain("a note");
@@ -139,7 +172,10 @@ describe("a block's other lines: cd and git's", () => {
 
 describe("a block's line that couldn't run", () => {
   it("keeps a line that couldn't run as the run unable to, then throws it on", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act, Assert
     await expect(cli(fake, "cmd", "blk-7", "git status")).rejects.toThrow(
       "the fake runs no processes",
     );
@@ -153,16 +189,28 @@ describe("a block's line that couldn't run", () => {
 
 describe("where a block's run is kept, and when it can't be", () => {
   it("keeps forty zeros for the commit where git isn't asked", async () => {
+    // Arrange
     const fake = workspace({ testStoreDir: "/scratch/store" });
+
+    // Act, Assert
     expect((await cli(fake, "cmd", "blk-8", "echo hi")).code).toBe(0);
     expect((await rowsOf(fake, "runStarted"))[0]?.atCommit).toBe("0".repeat(40));
   });
 
   it("is refused with no author, and when its write is", async () => {
+    // Arrange
     const none = fakeContext({ files: workspaceFiles() });
+
+    // Act, Assert
     expect((await cli(none, "cmd", "blk-9", "echo hi")).code).toBe(2);
+
+    // Arrange
     const failing = workspace({ failing: "sqlite" });
+
+    // Act
     const refused = await cli(failing, "cmd", "blk-10", "echo hi");
+
+    // Assert
     expect(refused.code).toBe(2);
     expect(refused.printed.join("\n")).toContain("STORE_WRITE_FAILED");
   });

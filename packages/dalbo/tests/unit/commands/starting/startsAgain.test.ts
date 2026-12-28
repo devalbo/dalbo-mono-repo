@@ -51,7 +51,10 @@ const keptWith = (code: FakeCode) =>
 
 describe("the git commands again", () => {
   it("are asked of Code for a branch not made or with no commit, from what's recorded", async () => {
+    // Arrange
     const fake = keptWith(ON_MAIN);
+
+    // Act
     await printStartsAgain(fake.ctx, IN_REPO, [
       view({ kind: "not-made" }),
       view({ kind: "no-commit" }),
@@ -61,6 +64,8 @@ describe("the git commands again", () => {
       view(null),
       { ...view({ kind: "not-made" }), started: null },
     ]);
+
+    // Assert
     const again = { slice: "slice-003", branch: BRANCH, onto: MAIN_HEAD, plan: PLAN, into: null };
     // Not made: made; no commit of its own: switched to (cl-rp1's finding 2).
     expect(fake.startsAsked).toEqual([
@@ -71,8 +76,13 @@ describe("the git commands again", () => {
   });
 
   it("say first when the plan isn't in the working copy", async () => {
+    // Arrange
     const fake = workspace({ files: WORKSPACE, code: ON_MAIN });
+
+    // Act
     await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
+
+    // Assert
     expect(fake.printed).toEqual([
       `dalbo: slice-003's plan isn't at ${PLAN.path} in the working copy\n  git add needs it there`,
     ]);
@@ -82,14 +92,24 @@ describe("the git commands again", () => {
 
 describe("the git commands again, none to give", () => {
   it("are nothing outside a workspace", async () => {
+    // Arrange
     const outside = fakeContext();
+
+    // Act
     await printStartsAgain(outside.ctx, IN_REPO, [view({ kind: "not-made" })]);
+
+    // Assert
     expect(outside.startsAsked).toEqual([]);
   });
 
   it("say, in words, when the branch to start on has gone, and give no commands (cl-rp1's finding 4)", async () => {
+    // Arrange
     const fake = keptWith({ branches: {} });
+
+    // Act
     await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
+
+    // Assert
     expect(fake.printed).toEqual([
       `dalbo: slice-003's branch ${BRANCH} can't be made: there's no branch main now, which it starts on\n  bring main back, then pnpm dalbo slices gives the git commands`,
     ]);

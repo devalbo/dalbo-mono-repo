@@ -16,28 +16,38 @@ import { SLICE, withSlices, sliceIn } from "#tests/unit/commands/slices/slicesTo
 
 describe("slice set: owner and note", () => {
   it("says why when a store refuses the update", async () => {
+    // Arrange
     const fake = workspace({ failing: "sqlite" });
     const added = sliceAddedFact();
     seedBoth(fake.rows, added, DEVALBO);
+
+    // Act
     const refused = await updateSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       set({ slice: SLICE, owner: CLANKER }),
     );
+
+    // Assert
     expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
   });
 });
 
 describe("slice set: an owner alone, with a note", () => {
   it("sets an owner alone, with its note, leaving the state, which then still moves from where it was", async () => {
+    // Arrange
     const fake = await sliceIn(SLICE, "building");
+
+    // Act
     const owned = await updateSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       set({ slice: SLICE, owner: CLANKER, note: note("over to you") }),
     );
+
+    // Assert
     expect(dataOf(owned).signed?.map(({ fact }) => fact)).toEqual([
       {
         type: "sliceOwnerSet",
@@ -48,6 +58,8 @@ describe("slice set: an owner alone, with a note", () => {
         note: "over to you",
       },
     ]);
+
+    // Act, Assert
     expect(
       await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "landed-on-main" })),
     ).toMatchObject({ success: true });
@@ -56,13 +68,18 @@ describe("slice set: an owner alone, with a note", () => {
 
 describe("slice set: a state and an owner together (slice-003a2a)", () => {
   it("sets a state and an owner as two rows, at one time with one note, in one write", async () => {
+    // Arrange
     const fake = await withSlices();
+
+    // Act
     const both = await updateSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       set({ slice: SLICE, state: "building", owner: CLANKER, note: note("go") }),
     );
+
+    // Assert
     expect(dataOf(both).signed?.map(({ fact }) => fact)).toEqual([
       {
         type: "sliceStateSet",
@@ -88,14 +105,19 @@ describe("slice set: a state and an owner together (slice-003a2a)", () => {
 
 describe("slice set: a state and an owner a store refuses (slice-003a2a)", () => {
   it("keeps neither of the two when a store refuses them", async () => {
+    // Arrange
     const fake = workspace({ failing: "evolu" });
     seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
+
+    // Act
     const refused = await updateSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       set({ slice: SLICE, state: "building", owner: CLANKER }),
     );
+
+    // Assert
     expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([1, 1]);
   });
@@ -103,7 +125,10 @@ describe("slice set: a state and an owner a store refuses (slice-003a2a)", () =>
 
 describe("slice set: refused", () => {
   it("refuses nothing to set, a note alone, and a slice that wasn't added", async () => {
+    // Arrange
     const fake = workspace();
+
+    // Act, Assert
     expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE })))).toEqual(
       {
         success: false,
@@ -113,7 +138,11 @@ describe("slice set: refused", () => {
         },
       },
     );
+
+    // Arrange
     const alone = set({ slice: SLICE, note: note("just this") });
+
+    // Act, Assert
     expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, alone))).toEqual({
       success: false,
       error: {

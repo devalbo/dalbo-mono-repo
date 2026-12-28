@@ -20,36 +20,55 @@ const nameOf = async (fake: Fake, slice: ReturnType<typeof id>) => {
 
 describe("slice add --purpose", () => {
   it("adds the parent's subslice for it, named from the parent (ADD-08) or as given (ADD-09)", async () => {
+    // Arrange
     const fake = await withParent({});
+
+    // Act, Assert
     expect(await addPurpose(fake, {})).toMatchObject({
       success: true,
       data: { slice: "slice-001.verification" },
     });
+
+    // Arrange
     const named = sliceNameSchema.parse("the build");
+
+    // Act
     await addPurpose(fake, { purpose: "implementation", name: named });
+
+    // Assert
     expect(await nameOf(fake, id("slice-001.verification"))).toBe("verification: first");
     expect(await nameOf(fake, id("slice-001.implementation"))).toBe("the build");
   });
 
   it("names it by its parent's id when its parent's name would make one over the maximum", async () => {
+    // Arrange
     const fake = starting();
     const long = sliceNameSchema.parse("x".repeat(490));
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ name: long }));
+
+    // Act
     await addPurpose(fake, { purpose: "reconciliation" });
+
+    // Assert
     expect(await nameOf(fake, id("slice-001.reconciliation"))).toBe("reconciliation of slice-001");
   });
 });
 
 describe("slice add under a slice with a purpose", () => {
   it("adds a part under it as under any slice, a letter after a dot (ADD-14)", async () => {
+    // Arrange
     const fake = await withParent({});
     await addPurpose(fake, {});
+
+    // Act
     const part = await defineSlice(
       fake.ctx,
       IN_REPO,
       WRITE,
       asked({ parent: id("slice-001.verification") }),
     );
+
+    // Assert
     expect(dataOf(part).slice).toBe("slice-001.verification.a");
   });
 });
@@ -81,9 +100,12 @@ describe("slice add --purpose: refused", () => {
       'slice-001 has its verification subslice already, slice-001.verification\nsplit its work into parts under it: pnpm dalbo slice add --name "<name>" --parent slice-001.verification',
     ],
   ])("refuses one %s, writing nothing", async (_case, fields, code, words) => {
+    // Arrange
     const fake = await withParent({});
     await addPurpose(fake, {});
     const rows = fake.rows.sqlite.size;
+
+    // Act, Assert
     expect(refusalOf(await addPurpose(fake, fields))).toEqual({ code, message: words });
     expect(fake.rows.sqlite.size).toBe(rows);
   });
@@ -91,7 +113,10 @@ describe("slice add --purpose: refused", () => {
 
 describe("slice add with neither a purpose nor a name", () => {
   it("refuses a slice without a purpose given no name", async () => {
+    // Arrange
     const fake = await withParent({});
+
+    // Act, Assert
     expect(refusalOf(await addPurpose(fake, { purpose: null }))).toEqual({
       code: "VALUE_INVALID",
       message:

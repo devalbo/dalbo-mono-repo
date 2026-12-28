@@ -32,8 +32,13 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
   ])(
     "builds %s from the zip, each author's rows theirs, checks it, then writes its config",
     async (store, over) => {
+      // Arrange
       const fake = intoWith(await exportedOf(FACTS), { store });
+
+      // Act
       const done = await cli(fake, "facts", "import", "facts.zip");
+
+      // Assert
       expect(done).toEqual({
         code: 0,
         printed: [
@@ -60,8 +65,13 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
 
 describe("facts import of a zip with no rows", () => {
   it("builds an empty store from a zip with no rows, for no one", async () => {
+    // Arrange
     const fake = intoWith(await exportedOf([]), { store: "sqlite" });
+
+    // Act
     const done = await cli(fake, "facts", "import", "facts.zip");
+
+    // Assert
     expect(done.printed[0]).toBe(
       "dalbo: imported no rows into /home/me/.local/share/dalbo/0123456789ab, as sqlite, for no one's",
     );
@@ -78,8 +88,11 @@ const swapped = (texts: ReturnType<typeof textsOf>) => {
 
 describe("facts import's check (Design 5)", () => {
   it("is refused, IMPORT_CHECK_FAILED, when what it built doesn't export as the zip, keeping none", async () => {
+    // Arrange
     const texts = textsOf(await exportedOf(FACTS));
     const fake = intoWith(await zipWith(swapped(texts)), { store: "sqlite" });
+
+    // Act, Assert
     expect(await refusal(fake)).toBe(
       `dalbo: IMPORT_CHECK_FAILED: the store built from ${ZIP} doesn't export as it: sqlite's sliceAdded.csv differs\n  nothing was kept: its rows aren't as dalbo writes them`,
     );
@@ -87,6 +100,7 @@ describe("facts import's check (Design 5)", () => {
   });
 
   it("is refused when the JSON store built doesn't export as the zip, its root left (item 166)", async () => {
+    // Arrange
     const fake = intoWith(await exportedOf(FACTS), { store: "jsonl-fs" });
     const built = jsonRootSchema.parse(
       "/home/me/.local/share/dalbo/0123456789ab/dalbo-store-importing/json",
@@ -95,7 +109,11 @@ describe("facts import's check (Design 5)", () => {
     await (
       await fake.json.open(DEVALBO, { at: { root: built, lockFolder: LOCK_FOLDER } })
     ).write([extra]);
+
+    // Act
     const { printed } = await cli(fake, "facts", "import", "facts.zip", "--root", "/records");
+
+    // Assert
     expect(printed[0]).toContain("jsonl-fs's sliceAdded.csv differs");
     expect([...fake.json.files.keys()].filter((at) => at.startsWith("/records/"))).toEqual([]);
   });
@@ -103,13 +121,19 @@ describe("facts import's check (Design 5)", () => {
 
 describe("facts import's check, or a write, failing (Design 5)", () => {
   it("is refused when Evolu's authors together don't hold what was written", async () => {
+    // Arrange
     const fake = intoWith(await exportedOf(FACTS), { store: "evolu", authors: [] });
+
+    // Act, Assert
     expect(await refusal(fake)).toContain("evolu's sliceAdded.csv differs");
     expect(fake.layout.imported.at(-1)).toBe("dropped");
   });
 
   it("drops what it built when a write fails, and says why", async () => {
+    // Arrange
     const fake = intoWith(await exportedOf(FACTS), { store: "sqlite", failing: "sqlite" });
+
+    // Act, Assert
     await expect(importFacts(fake.ctx, IN_REPO, IMPORT_ARGS, path(ZIP))).rejects.toThrow(
       "disk full",
     );

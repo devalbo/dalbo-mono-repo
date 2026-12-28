@@ -188,7 +188,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 987
+      "most": 640
     },
     {
       "package": "packages/dalbo",

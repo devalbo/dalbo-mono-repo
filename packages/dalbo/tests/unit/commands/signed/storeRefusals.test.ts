@@ -48,8 +48,11 @@ const inThePair = (fake: ReturnType<typeof onTrio>, author: Agent) => {
 
 describe("a gap in the trio (slice-003a3, Design 5)", () => {
   it("names the JSON store, and anyone copies into it", async () => {
+    // Arrange
     const fake = onTrio({});
     inThePair(fake, THEM);
+
+    // Act, Assert
     expect(plainResult(await listed(fake))).toEqual({
       success: false,
       error: {
@@ -60,8 +63,11 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
   });
 
   it("in two of the three is said for each", async () => {
+    // Arrange
     const fake = onTrio({});
     fake.rows.sqlite.set(idOf(FACT, ME), { fact: FACT, author: ME });
+
+    // Act, Assert
     expect(plainResult(await listed(fake))).toMatchObject({
       error: {
         message: `the stores differ: sliceAdded slice-001 ${SHORT} isn't in evolu; sliceAdded slice-001 ${SHORT} isn't in jsonl-fs\ncopy what each is missing: pnpm dalbo facts copy --author cl-vk7`,
@@ -72,7 +78,10 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
 
 describe("a write the trio refuses", () => {
   it("is written in none when Evolu refuses: run it again", async () => {
+    // Arrange
     const fake = onTrio({ failing: "evolu" });
+
+    // Act, Assert
     expect(plainResult(await written(fake))).toEqual({
       success: false,
       error: {
@@ -84,6 +93,7 @@ describe("a write the trio refuses", () => {
   });
 
   it("held by the JSON store and Evolu, says copying them to SQLite completes it", async () => {
+    // Act, Assert
     expect(plainResult(await written(onTrio({ failingCommit: true })))).toEqual({
       success: false,
       error: {
@@ -95,8 +105,11 @@ describe("a write the trio refuses", () => {
   });
 
   it("is refused as the log's, not as the write's, when a line of it has gone bad", async () => {
+    // Arrange
     const fake = onTrio({});
     fake.json.files.set(LOG, "<<<<<<< HEAD\n{}\n");
+
+    // Act, Assert
     expect(plainResult(await written(fake))).toMatchObject({
       error: { code: "STORE_UNREADABLE" },
     });
@@ -106,7 +119,10 @@ describe("a write the trio refuses", () => {
 describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
   const asMe = asMeOf(ME);
   it("says the JSON store may hold them, and to make the stores the same first", () => {
+    // Act
     const refused = refusalOf(new StoreWriteError("evolu", new Error("gone"), [JSONL_FS]), asMe);
+
+    // Assert
     expect(plainResult(refused)).toEqual({
       success: false,
       error: {
@@ -119,6 +135,7 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
   });
 
   it("in the JSON store alone, says to look for them first, with nothing to copy between", () => {
+    // Act, Assert
     expect(plainResult(refusalOf(new JournalLeftError(new Error("gone")), asMe))).toMatchObject({
       error: {
         message:
@@ -134,15 +151,19 @@ describe("stores and rows as a refusal names them", () => {
     [["sqlite", "evolu"], shownWords("sqlite and evolu")],
     [["sqlite", "evolu", JSONL_FS], shownWords("sqlite, evolu and jsonl-fs")],
   ])("says %j as %s", (stores, words) => {
+    // Act, Assert
     expect(storesSaid(stores)).toBe(words);
   });
 
   it("names a row by its kind, its slice where it has one, and its id's start; never undefined (slice-003a2a, V22)", () => {
+    // Arrange
     const id = factIdSchema.parse("abcdefghijklmnopqrstuv");
     const [added, named] = [
       factTypeNameSchema.parse("sliceAdded"),
       factTypeNameSchema.parse("repoNamed"),
     ];
+
+    // Act, Assert
     expect(rowWords(added, FACT, id)).toBe("sliceAdded slice-001 abcdefgh");
     expect(rowWords(named, { repoId: "0123456789ab", repoName: "dalbo" }, id)).toBe(
       "repoNamed abcdefgh",

@@ -31,6 +31,7 @@ const ONE_SLICE = FACT_TYPES.map((type) => ({ type, count: type === "sliceAdded"
 
 describe("a zip's rows read back (slice-003a2d)", () => {
   it("gives each kind's rows by their authors, each its id and author as given, and each kind's count", () => {
+    // Act, Assert
     expect(rowsOf(files({ "sliceAdded.csv": sliceLine(CLANKER) }))).toEqual({
       is: "read",
       rows: {
@@ -72,12 +73,16 @@ describe("a zip's rows that can't be read back (slice-003a2d)", () => {
       "sliceAdded.csv's row 1 isn't a sliceAdded dalbo writes",
     ],
   ])("refuses %o: %s", (given, why) => {
+    // Act, Assert
     expect(rowsOf(files(given))).toEqual({ is: "refused", why });
   });
 
   it("refuses a zip without a kind's file", () => {
+    // Arrange
     const all = new Map(files({}));
     all.delete(zipNameSchema.parse("sliceStateSet.csv"));
+
+    // Act, Assert
     expect(rowsOf(all)).toEqual({ is: "refused", why: "it has no sliceStateSet.csv" });
   });
 });
@@ -98,12 +103,16 @@ const labelledZip = (fields: Parameters<typeof rawRowOf>[1]) => {
  */
 describe("a zip's rowLabelled its label's rules refuse (slice-012c, M5)", () => {
   it("refuses a declined with no reason, naming the row", () => {
+    // Act
     const read = rowsOf(labelledZip({ label: "declined", labelledBecause: null }));
+
+    // Assert
     expect(read).toMatchObject({ is: "refused" });
     expect(JSON.stringify(read)).toMatch(/rowLabelled.*declined: it needs a reason/u);
   });
 
   it("refuses an accepted with a reason, and one put on a row it isn't put on", () => {
+    // Act, Assert
     for (const fields of [
       { label: "accepted", labelledBecause: "yes" },
       { label: "accepted", aboutKind: "sliceAdded" },
@@ -113,7 +122,10 @@ describe("a zip's rowLabelled its label's rules refuse (slice-012c, M5)", () => 
   });
 
   it("takes a declined with its reason", () => {
+    // Act
     const read = rowsOf(labelledZip({ label: "declined", labelledBecause: "not mine" }));
+
+    // Assert
     expect(read).toMatchObject({ is: "read" });
   });
 });

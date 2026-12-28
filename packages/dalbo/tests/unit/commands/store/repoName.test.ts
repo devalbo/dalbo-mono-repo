@@ -47,21 +47,32 @@ describe("the config's repo (V38)", () => {
   // "The name is never checked, since a repo may be renamed; `facts migrate` writes the one it has
   // now."
   it("renamed, is opened, and facts migrate writes the name it has now", async () => {
+    // Act
     const { fake, code, words } = await migrated(olderFor(RENAMED), {});
+
+    // Assert
     expect(code, words).toBe(0);
     expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
   });
 
   it("renamed, has the name it has now once its JSON store is brought up", async () => {
+    // Act
     const { fake, code, words } = await migrated(olderJson(), { store: JSONL_FS });
+
+    // Assert
     expect(code, words).toBe(0);
     expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
   });
 
   it("renamed, has the name it has now once a store is rebuilt", async () => {
+    // Arrange
     const seen = { ...versionOneSeen("sqlite"), config: olderFor(RENAMED).config };
     const fake = rebuildFake(await oldRows(), "sqlite", { seen });
+
+    // Act
     const { code, words } = await migrating(fake, null, "--reviewed", await reviewed(fake));
+
+    // Assert
     expect(code, words).toBe(0);
     expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
   });
@@ -69,14 +80,20 @@ describe("the config's repo (V38)", () => {
 
 describe("the config's repo, none or another's (V38)", () => {
   it("none, stays none", async () => {
+    // Act
     const { fake, code, words } = await migrated(olderFor(null), {});
+
+    // Assert
     expect(code, words).toBe(0);
     expect(fake.layout.written.map((config) => config.repo)).toEqual([null]);
   });
 
   // The design's line gives this repo's name too; dalbo's words stand, its id (cl-albo1, at the reconciliation).
   it("another's, is refused, naming both", async () => {
+    // Act
     const { words } = await migrated(olderFor({ id: "ffffffffffff", name: "other" }), {});
+
+    // Assert
     expect(words).toMatch(
       /STORE_WRONG_REPO: the store at .* is other's \(ffffffffffff\), and this repo's id is 0123456789ab\n/u,
     );

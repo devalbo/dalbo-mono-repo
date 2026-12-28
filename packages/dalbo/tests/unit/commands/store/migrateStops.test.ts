@@ -42,9 +42,14 @@ describe("G11: a second run stopped partway, then finished", () => {
   ])(
     "stopped at %s: every command refused STORE_PARTWAY, then the next run finishes",
     async (stop, moved) => {
+      // Arrange
       const { fake, hash } = await stoppedAt(stop);
       const { rebuild } = fake.layout;
+
+      // Assert
       expect([rebuild.moved, rebuild.made?.steps.moving?.store]).toStrictEqual([moved, "sqlite"]);
+
+      // Act, Assert
       for (const words of [["slices"], ["init"], ["facts", "copy"]]) {
         const done = await cli(fake, ...words);
         expect([done.code, done.printed.join("\n")]).toEqual([2, partwayWords(hash)]);
@@ -52,13 +57,21 @@ describe("G11: a second run stopped partway, then finished", () => {
       for (const [store, more] of unfinishing(hash)) {
         expect((await migrating(fake, store, ...more)).words).toBe(partwayWords(hash));
       }
+
+      // Act
       const finished = await migrating(fake, "sqlite", "--reviewed", hash);
+
+      // Assert
       expect(finished.words).toMatch(/^dalbo: rebuilt sqlite from the review made at /u);
       expect([rebuild.moved, rebuild.made?.steps.moving]).toStrictEqual([
         ["aside sqlite", "in sqlite"],
         null,
       ]);
+
+      // Act
       const after = await cli(fake, "slices");
+
+      // Assert
       expect(after.printed.join("\n")).toMatch(/STORE_OLDER/u);
     },
   );
@@ -66,7 +79,10 @@ describe("G11: a second run stopped partway, then finished", () => {
 
 describe("G11: a finishing run refused", () => {
   it("refuses the finishing run a hash not the review's, as any second run", async () => {
+    // Arrange
     const { fake } = await stoppedAt("in");
+
+    // Act, Assert
     expect((await migrating(fake, "sqlite", "--reviewed", "0123456789ab")).words).toMatch(
       /^dalbo: MIGRATE_NOT_REVIEWED: /u,
     );
