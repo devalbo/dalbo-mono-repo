@@ -255,7 +255,8 @@ wanted next is in [the backlog](docs/requirements.md).
   dalbo whose commit isn't on `main`'s first-parent line, or with changes in any of dalbo's
   packages not committed, finds an older shared store `STORE_OLDER` saying so, and is refused `facts migrate`
   there, `DALBO_UNRELEASED`. With `DALBO_STORE_DIR` set to a store of its own, it's as any dalbo.
-- **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
+- **A slice's branch is cut when its build starts, by cl-ops1, never at the design's hand-over** (devalbo, 2026-12-28).
+  **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
   the command to start it, `main`'s dalbo run from the folder the branch is to be made in:
 
   ```sh
@@ -274,7 +275,7 @@ wanted next is in [the backlog](docs/requirements.md).
   marks a poll makes, which you run with `main`'s dalbo, signed as you. Give the exact command.
   **Or cl-albo1 runs it, asked in words by a message, once devalbo has seen its plan and said go: the guide's
   `processes/messages.md`, "Something to be run"** (devalbo, 2026-12-23: "after i take a look at your plan for running
-  them"). **A landing's, the candidate, its check, the land, the state
+  them"). **A build's start, and a landing's, the candidate, its check, the land, the state
   and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
   2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
   run them once i say go"); anything else, cl-albo1. Each signs what it runs as itself, `--asked-by devalbo --because
