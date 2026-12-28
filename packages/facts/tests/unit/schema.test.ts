@@ -6,6 +6,7 @@ const ANY_FACT = factOfSchema(FACTS);
 
 describe("a fact checked by its kind's own schema (slice-003a2a)", () => {
   it("takes a fact its kind's schema takes", () => {
+    // Act, Assert
     expect(ANY_FACT.safeParse(sliceAddedFact()).success).toBe(true);
   });
 
@@ -15,6 +16,7 @@ describe("a fact checked by its kind's own schema (slice-003a2a)", () => {
     ["a kind's type with another kind's fields", { ...sliceAddedFact(), type: "sliceStateSet" }],
     ["not an object", "sliceAdded"],
   ])("refuses %s", (_what, value) => {
+    // Act, Assert
     expect(ANY_FACT.safeParse(value).success).toBe(false);
   });
 });

@@ -14,6 +14,7 @@ import {
   secretsIn,
   setUp,
   sqliteFacts,
+  sqlSchema,
 } from "#tests/helpers/heldStores.ts";
 import { dalbo, freshWorkspace, relayForTests, storeOf } from "#tests/helpers/realDalbo.ts";
 import { migrateEach } from "#tests/helpers/rebuilt.ts";
@@ -53,7 +54,9 @@ const TROUBLES: readonly (readonly [ErrorCode, (workspace: FilePath) => Promise<
     (workspace) => {
       onSqlite(
         workspace,
-        "DELETE FROM __drizzle_migrations WHERE id = (SELECT max(id) FROM __drizzle_migrations)",
+        sqlSchema.parse(
+          "DELETE FROM __drizzle_migrations WHERE id = (SELECT max(id) FROM __drizzle_migrations)",
+        ),
       );
     },
   ],
@@ -62,7 +65,9 @@ const TROUBLES: readonly (readonly [ErrorCode, (workspace: FilePath) => Promise<
     (workspace) => {
       onSqlite(
         workspace,
-        `INSERT INTO __drizzle_migrations (hash, name) VALUES ('${"b".repeat(64)}', '20991231000000_draft')`,
+        sqlSchema.parse(
+          `INSERT INTO __drizzle_migrations (hash, name) VALUES ('${"b".repeat(64)}', '20991231000000_draft')`,
+        ),
       );
     },
   ],

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fileTextSchema } from "dalbo-facts";
 import {
   jsonPathSchema,
   jsonFilesAt,
@@ -50,6 +51,8 @@ describe("the write check (slice-012c, Design 2)", () => {
     ["roadmap.md", null, false],
   ])("lets dalbo write %s over %o: %s", (page, present, may) => {
     // Act, Assert
-    expect(mayWrite(pagePathSchema.parse(page), present)).toBe(may);
+    expect(mayWrite(pagePathSchema.parse(page), fileTextSchema.nullable().parse(present))).toBe(
+      may,
+    );
   });
 });

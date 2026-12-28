@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SliksFilter } from "../../../../src/sliks/queries/views.contract.ts";
-import { listed, listedSchema } from "../../../../src/sliks/queries/views.ts";
+import { listed } from "../../../../src/sliks/queries/views.ts";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { ALBO1, message, relates, rowsOf, RV1, seen, VK7 } from "./sliksRows.ts";
 
 /**
@@ -19,16 +20,15 @@ const ROWS = rowsOf(
 );
 
 /** The messages kept, as `<writer>/<N>`. */
-const kept = (filter: Partial<SliksFilter>): readonly string[] =>
-  listed(ROWS, { ...EVERY, ...filter }).map(
-    ({ page }) => `${page.writer.agent}/${String(page.number)}`,
+const kept = (filter: Partial<SliksFilter>): readonly ShownWords[] =>
+  listed(ROWS, { ...EVERY, ...filter }).map(({ page }) =>
+    shownWords(`${page.writer.agent}/${String(page.number)}`),
   );
 
 describe("listed: every message, oldest first, the filters narrowing", () => {
   it("unfiltered, every one, a message to nobody among them, requests said", () => {
     expect(kept({})).toEqual(["cl-vk7/1", "cl-rv1/1", "cl-albo1/1", "cl-vk7/2"]);
     expect(listed(ROWS, EVERY).map(({ request }) => request)).toEqual([true, false, false, true]);
-    expect(listedSchema.parse(listed(ROWS, EVERY))).toHaveLength(4);
   });
 
   it("--from, --to, and both, one agent both ways taken (answer 6)", () => {

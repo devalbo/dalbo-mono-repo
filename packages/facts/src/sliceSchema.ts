@@ -3,24 +3,7 @@ import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 
 /** The brands version 1 shares with the kinds of row, defined once there (kinds/brands.ts). */
-export {
-  type Blob,
-  blobSchema,
-  type BranchName,
-  branchNameSchema,
-  type Commit,
-  commitSchema,
-  type PlanSource,
-  planSourceSchema,
-  PURPOSES,
-  type Purpose,
-  purposeSchema,
-  SLICE_ID,
-  type SliceId,
-  sliceIdSchema,
-  type SliceName,
-  sliceNameSchema,
-} from "./kinds/brands.ts";
+export { PURPOSES, type Purpose, type SliceId, sliceIdSchema } from "./kinds/brands.ts";
 
 /**
  * The slice facts: a slice, and a change to one. Their shapes are exactly the archive's, so a fact's
@@ -60,7 +43,6 @@ export type Note = Inferred<typeof noteSchema>;
 
 /** When a fact was written: ISO, in UTC (`2026-12-05T23:10:39.894Z`). */
 export const atSchema = defaultBranded("FactTime", z.iso.datetime()).schema();
-export type FactTime = Inferred<typeof atSchema>;
 
 export const SLICE_STATES = [
   "planned",

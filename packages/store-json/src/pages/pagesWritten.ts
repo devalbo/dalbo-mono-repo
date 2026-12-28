@@ -12,8 +12,6 @@ import { type FileOps, type JsonPath, jsonPathSchema } from "../fileOps.ts";
 import type { JsonFiles } from "../jsonFiles.ts";
 import { staleIn, staleSettled } from "./staleNames.ts";
 
-export { staleIn } from "./staleNames.ts";
-
 /**
  * The pages written (slice-003a3, Design 7, cl-rp1's 5): the stale ones and those a write's rows touch, once the store has
  * been let go and under the pages' own lock (slice-033c, Design 13a). One that can't be written is named in

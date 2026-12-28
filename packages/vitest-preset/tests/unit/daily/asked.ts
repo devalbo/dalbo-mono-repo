@@ -6,7 +6,7 @@ import type { CheckRow } from "#src/daily/checkWords.contract.ts";
 import { type CheckRows, CHECK_ROWS, checkRowsSchema } from "#src/daily/checksOf.ts";
 import { type DevCheckFiles, devCheckNamesIn } from "#src/daily/devCheckFiles.ts";
 import type { DevCheckProblem, scriptTextSchema } from "#src/daily/devCheck.contract.ts";
-import { devCheckProblems } from "#src/daily/devChecks.ts";
+import { devCheckProblems } from "#tests/helpers/devCheckProblems.ts";
 
 /**
  * This repo's own scripts, moon files and `dev-checks.json`, as text by path, and its list of checks, for a case to change one
