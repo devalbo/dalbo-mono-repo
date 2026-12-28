@@ -4,7 +4,7 @@ Branch `slice-055g-stores-clean`. Decided by devalbo.
 
 Affects: 42 files in `packages/store-json/tests/`, `packages/store-sqlite/tests/` and `packages/store-evolu/tests/`, their helpers with them; `code-smells.approved.json`, `lint-counts.approved.json`, `naked-types.approved.json`
 
-**State: approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 149); the first version, by cl-albo1, read against `main` at `0cd5b774c86405ba228173cba5f607cae3e69da0`. slice-055g, `VQdvyoNh`. Designs 4 and 5 changed that day, so it can start now.
+**State: built, for its review,** at `847aae66`, 2026-12-28 (UTC). **Approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 149); the first version, by cl-albo1, read against `main` at `0cd5b774c86405ba228173cba5f607cae3e69da0`. slice-055g, `VQdvyoNh`. Designs 4 and 5 changed that day, so it can start now.
 
 ## Why this slice
 
@@ -22,7 +22,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
 
 ## Done when
 
-- [ ] **None of these is left in these files,** but one named in the plan with why it stays:
+- [x] **None of these is left in these files,** but one named in the plan with why it stays:
 
   | What                                                                                                      | Here now        |
   | --------------------------------------------------------------------------------------------------------- | --------------- |
@@ -31,8 +31,10 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | plain types                                                                                               | 78, in 26 files |
   | what the lint's design rules flag, but what Design 3 leaves                                               | 107             |
 
-- [ ] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out.
-- [ ] No count of any list has risen, and none is loosened.
+  Left: eight finds, named below with why. By the lint, `naked-types` and `naked-left.py`, at `847aae66`.
+
+- [x] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out. The 259 titles are the ones there were, and `same-tests.mjs` finds 207 tests the same from `1bb4b775` to `847aae66`; it failed on one value changed on purpose.
+- [x] No count of any list has risen, and none is loosened. `code-smells`, `lint-counts` and `naked-types` pass, by `--today`.
 
 ## Design and contracts
 
@@ -73,14 +75,29 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Timings
 
-Asked for: how long it took, the cleaning and the laying out apart, for the sizing of what's left.
+- **The cleaning:** about 13 minutes, 01:16 to its last commit at 01:29 UTC, 2026-12-28: the JSON store's to 01:21, SQLite's to 01:25, Evolu's to 01:29, slice-055f's laying out done in between.
+- **The laying out:** about 1 and a half minutes, to 01:31 UTC, by the script, what it does to each test having been written during the cleaning.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                | Commit                             | Verified by         | Came back                                                             |
+| ------------------- | ---------------------------------- | ------------------- | --------------------------------------------------------------------- |
+| 1, the JSON store's | `fb29987a`                         | cl-rp1, its builder | the static checks and its unit tests passed                           |
+| 1, SQLite's         | `dadeb59b`                         | cl-rp1              | the same, 180 tests                                                   |
+| 1, Evolu's          | `d975a3a0`                         | cl-rp1              | the same, 95 tests                                                    |
+| 1, two moves        | `1bb4b775`                         | cl-rp1              | by the whole check, at `847aae66`                                     |
+| 2, the laying out   | `dc06c933`, `8b043087`, `847aae66` | cl-rp1              | `same-tests.mjs`: 207 tests, 0 not the same; then `pnpm check` passed |
 
 ## What went differently from the plan, and why
+
+- **Eight finds are left, each with why:**
+  - six of `require-hook`: `sharedStore.test.ts` of each store, `jsonStore.test.ts`, SQLite's `kinds.test.ts` and Evolu's `evoluStore.test.ts` each run a contract's tests for their own store, at the top of the file, which is how a contract is run;
+  - a `@ts-expect-error`, and a test with no `expect`, both in one test of `sqliteFile.test.ts`: that the type refuses a promise is what it tests (Design 2).
+- **Evolu's tests each start the relay they need, and stop it as they end.** One was started for the whole file, by hooks at its top. The file takes no longer: 3.0 s, and 3.4 s before, run side by side. The relay's own lines are printed for each test that has one now, not once a file.
+- **A store's file, or folder, is made by a function each test calls,** in `helpers/madeFile.ts` (SQLite's), `helpers/evoluFolder.ts` and `helpers/oneSlice.ts` (Evolu's), where a `beforeEach` set a variable. What the stores both have is cleaned the same way in each.
+- **Files were split, for their length or for what they take in:** the JSON store's `pages/pagesShared`, `pages/pagesWritten` and `jsonStoreRead`; SQLite's `unwritable` (a folder now) and `sqliteStore` (its `allOrNone`), the lock file's test moved to `nodeLock`; Evolu's `evoluStore` (its `relaySilent`) and `ownFolder` (its `rewritten` and `overSize`), what's about its folder in `ownFolder/`.
+- **`describe`s were split too,** so `tests:kept` will call those tests gone and added (item 334). No title changed.
+- **Two refusals that passed on any throw now name it:** a time given to Evolu, `z.ZodError`, and the JSON store's undo that's stopped, by its words.
 
 ## Closeout
 
@@ -93,4 +110,5 @@ Asked for: how long it took, the cleaning and the laying out apart, for the sizi
 - **2026-12-27 (UTC):** asked for by devalbo, drafted, counted.
 - **2026-12-27 (UTC):** added to dalbo.
 - **2026-12-27 (UTC):** approved by devalbo, "yes".
-- **Next:** started in its turn, by cl-rp1 if devalbo says so.
+- **2026-12-28 (UTC):** started, built, and handed off.
+- **Next:** its review, by cl-rv1.
