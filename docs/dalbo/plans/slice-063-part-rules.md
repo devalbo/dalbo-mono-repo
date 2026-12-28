@@ -44,7 +44,7 @@ Contract: `parts.contract.ts`, beside this.
    - **An import that can't be told is refused:** a path that leaves the package, anywhere; and a name that's worked out, but in a file that `mayWorkOut` names, with why. It starts empty. slice-045d's `bin/here.ts` is one, since it loads whichever build is in use: whichever of the two slices lands second puts its row in (cl-rv1/828#1, cl-ops1/1040). A row whose file has no such import fails.
    - **`export … from` a store's package is refused outside `adapters`,** listed file or not: whoever took from it would go unseen. There's none today.
    - **What's said:** the file and line, the row, where the table is; and for a store's, what to use instead.
-4. **The list is by file and package,** 46 files and 58 pairs today; the other 4 of the 50 are in `adapters`. A listed file that takes a second store's package fails, and so does a row that's no longer so, till it's taken out.
+4. **The list is by file and package,** 43 files and 44 pairs at `main`'s `aad5fc588` (cl-vk7/813; 46 and 58 before slice-062a). The check makes its own as it's built, and devalbo approves that one. A listed file that takes a second store's package fails, and so does a row that's no longer so, till it's taken out.
    - **`--today` takes out what's gone,** and never adds.
    - **A file that's split or moved takes its row with it, by hand,** the pairs in all no more than before. A file that isn't listed is told: "if you split or moved a listed file, move its row".
    - **Merging `main`:** its side of the list whole, then `--today`. A row moved on the branch is lost that way, so `--today` prints the rows it took out beside the files not listed, and the pairs in all before and after. Whoever merges puts the branch's back, and the review sees the count hasn't risen.
@@ -68,7 +68,7 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 - **Reworks:** nothing. **Takes out:** nothing.
 - **Crosses:** the slices that change `dalbo`'s source: 033d1, 033d, 045d, 059, 060, 061 and 062. slice-062 takes rows out. The list is made from the day's `main`, and again just before the hand-off. slices 055e to 055i change tests alone, which it doesn't look at.
 - **After it:** backlog item 349: the four that open the file moved into the stores' packages, the version's look among them, then the list emptied a folder at a time.
-- **The guide's pages, and their words:** the style guide gains "a part of `dalbo` uses the packages its row in `PART_TABLE` has; a store is reached by `dalbo-facts`' interface". AGENTS.md, by cl-ops1 at the landing: "**A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`, but for the files `part-rules.approved.json` lists, which only go."
+- **The guide's pages, and their words:** the style guide gains "a part of `dalbo` uses the packages its row in `PART_TABLE` has; a store is reached by `dalbo-store-interface`". AGENTS.md, by cl-ops1 at the landing: "**A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`, but for the files `part-rules.approved.json` lists, which only go."
 
 ## Implementation steps
 
@@ -112,4 +112,5 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 - **2026-12-28 (UTC):** all four agree; approved by devalbo: "yes... and this becomes another piece in the better code organization saga". Handed to cl-ops1's build queue.
 - **2026-12-28:** built beside slice-062, by devalbo's order.
 - **2026-12-28:** "What it rests on" added, as cl-ops1/1258 asked; the design is as it was approved.
-- **Next:** its build.
+- **2026-12-28, approved by devalbo, "yes" (ask 240):** the contract's table brought up to slice-062a: `dalbo-store-interface` in `COMMON`, for every part, and `instead` names it (cl-vk7/813). The one before is `reviews/design/parts-third-approved.contract.ts.txt`.
+- **Next:** its build, going on.
