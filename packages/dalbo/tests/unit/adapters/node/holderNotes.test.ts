@@ -1,4 +1,5 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import {
   agentSchema,
   commandNameSchema,
@@ -26,10 +27,11 @@ const holderBy = (process: Pid): Holder => ({
   since: timestampSchema.parse("2026-12-27T21:00:00.000Z"),
 });
 
+const running = (pid: Pid) => Promise.resolve(pid !== GONE);
+
 /** A store's folder, and its notes as my command has them, and as another's does. */
 const beside = () => {
   const folder = storeFolderSchema.parse(scratchFolder().folder);
-  const running = (pid: Pid) => Promise.resolve(pid !== GONE);
   return {
     folder,
     mine: nodeHolderNotes({ pid: MINE, running })(folder),
@@ -37,10 +39,10 @@ const beside = () => {
   };
 };
 
-const NOTES: readonly (readonly [HeldLock, string])[] = [
-  ["folder", `${STORE_FILES.lock}.holder.json`],
-  ["sqlite", `${STORE_FILES.sqlite}.holder.json`],
-  ["pages", `${STORE_FILES.pagesLock}.holder.json`],
+const NOTES: readonly (readonly [HeldLock, ShownWords])[] = [
+  ["folder", shownWords(`${STORE_FILES.lock}.holder.json`)],
+  ["sqlite", shownWords(`${STORE_FILES.sqlite}.holder.json`)],
+  ["pages", shownWords(`${STORE_FILES.pagesLock}.holder.json`)],
 ];
 
 describe("a note beside a lock (slice-033d1)", () => {

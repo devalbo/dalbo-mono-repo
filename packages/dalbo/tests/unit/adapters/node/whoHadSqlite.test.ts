@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import {
-  agentSchema,
   commandNameSchema,
   heldBy,
   type Pid,
@@ -13,6 +13,7 @@ import { NODE_TIMING, scratchFolder, sliceAddedFact, waitOf } from "dalbo-facts/
 import { DALBO_SQLITE, makeSqliteStore, openedSqlite, openSqliteStore } from "dalbo-store-sqlite";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
+import { envValueSchema } from "#src/adapters/ports.ts";
 import { thisCommand } from "#src/adapters/node/thisCommand.ts";
 
 /** Two locks, and up to three dalbos, on a real SQLite store and its notes (slice-033d1; cl-rp1/764 and 767). */
@@ -28,7 +29,7 @@ const twoDalbos = () => {
   const dalbo = (pid: Pid, clanker: "cl-rp1" | "cl-vk7") => {
     const { naming, asCommand } = thisCommand(
       { pid, running: () => Promise.resolve(true) },
-      { clanker: agentSchema.parse(clanker) },
+      { clanker: envValueSchema.parse(clanker) },
     );
     return {
       notes: naming.notesIn(storeFolderSchema.parse(folder)),
@@ -43,15 +44,20 @@ const twoDalbos = () => {
 type Dalbo = ReturnType<typeof twoDalbos>["mine"];
 
 /** Who my write says had the store, refused it. */
-const toldWho = async ({ open, as }: Dalbo) => {
+const toldWho = async ({ open, as }: Dalbo): Promise<ShownWords> => {
   await using store = open();
-  const thrown: unknown = await as(() => store.write([sliceAddedFact()])).then(
-    () => null,
-    (error: unknown) => error,
-  );
-  expect(thrown).toBeInstanceOf(StoreLocked);
-  return thrown instanceof StoreLocked ? heldBy(thrown.wait) : null;
+  try {
+    await as(() => store.write([sliceAddedFact()]));
+  } catch (error) {
+    if (error instanceof StoreLocked) return heldBy(error.wait);
+    throw error;
+  }
+  return shownWords("not refused");
 };
+
+/** The notes there are in a store's folder. */
+const notesIn = (folder: Parameters<typeof readdirSync>[0]) =>
+  readdirSync(folder, "utf8").filter((name) => name.endsWith(".holder.json"));
 
 describe("who had SQLite's lock (slice-033d1)", () => {
   it("is the one that has it alone, for all of the wait, by its own note", async () => {
@@ -92,9 +98,6 @@ describe("who had SQLite's lock (slice-033d1)", () => {
 });
 
 describe("the notes of a write to SQLite (slice-033d1; cl-rv1/793#2)", () => {
-  const notesIn = (folder: Parameters<typeof readdirSync>[0]) =>
-    readdirSync(folder, "utf8").filter((name) => name.endsWith(".holder.json"));
-
   it("are SQLite's, as it's held alone, and none after", async () => {
     // Arrange
     const { folder, mine } = twoDalbos();

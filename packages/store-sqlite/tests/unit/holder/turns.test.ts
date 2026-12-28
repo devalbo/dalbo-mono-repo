@@ -11,11 +11,10 @@ import {
   timestampSchema,
 } from "dalbo-facts";
 import { NODE_TIMING, scratchFolder, waitOf } from "dalbo-facts/shared-test";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openedSqlite, type SqliteConnection } from "#src/sqliteFile.ts";
-import type { SqliteFile } from "#src/sqliteStore.ts";
+import { sqliteFileSchema } from "#src/sqliteStore.ts";
 import { transactionsOn } from "#src/transactions.ts";
-import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /** SQLite's wait, made of turns, the note looked at between them (slice-033d1, Design 2). */
 
@@ -30,27 +29,31 @@ const FOUND: NoteFound = {
 };
 const WAIT = TEN_SECONDS.ms();
 
-let file: SqliteFile;
-let other: DatabaseSync;
-let client: SqliteConnection;
-beforeEach(() => {
-  file = sqliteIn(scratchFolder().folder);
-  other = new DatabaseSync(file);
+/** A file, another's connection that may hold it, and mine; both closed as the test ends. */
+const twoOn = () => {
+  const file = sqliteFileSchema.parse(`${scratchFolder().folder}/dalbo-db.sqlite`);
+  const other = new DatabaseSync(file);
   other.exec("PRAGMA journal_mode = WAL; CREATE TABLE kept (x)");
-  client = openedSqlite(file, { waitMs: WAIT, readOnly: false });
-});
-afterEach(() => {
-  client.close();
-  other.close();
-});
+  const client = openedSqlite(file, { waitMs: WAIT, readOnly: false });
+  onTestFinished(() => {
+    client.close();
+    other.close();
+  });
+  return { file, other, client };
+};
 
-/** Notes that say `FOUND` at each look, `onLook` run at each. */
-const watched = (onLook: () => void) => {
+const nothing = (): void => {
+  // Nothing's done as it looks.
+};
+
+/** Notes that say `FOUND` at each look, `atFirst` run at the first. */
+const watched = (atFirst: () => void) => {
+  const look = vi.fn<() => void>(nothing).mockImplementationOnce(atFirst);
   const notes = {
     had: vi.fn<HolderNotes["had"]>(() => Promise.resolve()),
     letGo: vi.fn<HolderNotes["letGo"]>(() => Promise.resolve()),
     who: vi.fn<HolderNotes["who"]>(() => {
-      onLook();
+      look();
       return Promise.resolve(FOUND);
     }),
   };
@@ -59,16 +62,16 @@ const watched = (onLook: () => void) => {
   return { notes, timing };
 };
 
-const nothing = (): void => {
-  // Nothing's done as it looks.
-};
-
 /** How long the connection's next statement would wait. */
-const waitLeft = () => client.prepare("PRAGMA busy_timeout").get()?.["timeout"];
+const waitLeft = (client: SqliteConnection) => {
+  const { timeout } = client.prepare("PRAGMA busy_timeout").get() ?? {};
+  return timeout;
+};
 
 describe("a write that waits for SQLite's lock (slice-033d1)", () => {
   it("looks at the note more than once, and is refused with who it saw", async () => {
     // Arrange
+    const { file, other, client } = twoOn();
     other.exec("BEGIN IMMEDIATE");
     const { notes, timing } = watched(nothing);
 
@@ -88,9 +91,10 @@ describe("a write that waits for SQLite's lock (slice-033d1)", () => {
 
   it("has the lock once it's let go in the middle of the wait, and leaves its own note as it holds", async () => {
     // Arrange
+    const { file, other, client } = twoOn();
     other.exec("BEGIN IMMEDIATE");
     const { notes, timing } = watched(() => {
-      if (other.isTransaction) other.exec("COMMIT");
+      other.exec("COMMIT");
     });
 
     // Act
@@ -110,14 +114,15 @@ describe("a write that waits for SQLite's lock (slice-033d1)", () => {
 describe("the statement after a BEGIN (slice-033d1; cl-rv1/800)", () => {
   it("has the whole wait after one that was had in a later turn", async () => {
     // Arrange
+    const { file, other, client } = twoOn();
     other.exec("BEGIN IMMEDIATE");
     const { timing } = watched(() => {
-      if (other.isTransaction) other.exec("COMMIT");
+      other.exec("COMMIT");
     });
 
     // Act
     const left = await transactionsOn(client, file, WAIT, timing).transacted(() =>
-      Promise.resolve(waitLeft()),
+      Promise.resolve(waitLeft(client)),
     );
 
     // Assert
@@ -126,6 +131,7 @@ describe("the statement after a BEGIN (slice-033d1; cl-rv1/800)", () => {
 
   it("has the whole wait after one that was refused", async () => {
     // Arrange
+    const { file, other, client } = twoOn();
     other.exec("BEGIN IMMEDIATE");
     const { timing } = watched(nothing);
     const wait = waitOf(450).ms();
@@ -135,11 +141,12 @@ describe("the statement after a BEGIN (slice-033d1; cl-rv1/800)", () => {
 
     // Assert
     await expect(refused).rejects.toThrow(StoreLocked);
-    expect(waitLeft()).toBe(wait);
+    expect(waitLeft(client)).toBe(wait);
   });
 
   it("isn't tried again where it failed for another reason, which is what's thrown", async () => {
     // Arrange
+    const { file, client } = twoOn();
     client.exec("BEGIN");
     const { notes, timing } = watched(nothing);
 
@@ -149,6 +156,6 @@ describe("the statement after a BEGIN (slice-033d1; cl-rv1/800)", () => {
     // Assert
     await expect(failed).rejects.toThrow("within a transaction");
     expect(notes.had).not.toHaveBeenCalled();
-    expect(waitLeft()).toBe(WAIT);
+    expect(waitLeft(client)).toBe(WAIT);
   });
 });
