@@ -44,10 +44,8 @@ describe("pnpm codemod, typed without --write", () => {
       const line = firstLineOf(ran);
 
       // Act
-      const [again, otherwise] = await Promise.all([
-        typed(workspace, wordsOf(line)),
-        typed(workspace, ["--under", "packages/a", "strict-equal"]),
-      ]);
+      const again = await typed(workspace, wordsOf(line));
+      const otherwise = await typed(workspace, ["--under", "packages/a", "strict-equal"]);
 
       // Assert
       expect(line).toMatch(/^pnpm codemod strict-equal /u);
@@ -79,7 +77,7 @@ describe("pnpm codemod await-alone, typed with how long is too long", () => {
 
 describe("pnpm codemod, typed wrongly", () => {
   it.each([
-    ["a codemod there isn't", ["no-such", "--under", "packages/a"], "no-such"],
+    ["a codemod there isn't", ["no-such", "--under", "packages/a"], "strict-equal"],
     ["no codemod", ["--under", "packages/a"], "codemod"],
     ["no folder", ["strict-equal"], "under"],
     ["an option there isn't", [...TYPED, "--wrote"], "--wrote"],
@@ -95,7 +93,7 @@ describe("pnpm codemod, typed wrongly", () => {
     ["a function's lengths for another codemod", [...TYPED, ...FUNCTIONS], "longest-function"],
     ["a file's lengths for another codemod", [...TYPED, ...FILE_LENGTHS], "longest-file"],
   ])(
-    "ends with 2 for %s, says which on stderr, and nothing on stdout",
+    "ends with 2 for %s, says what to put right on stderr, and nothing on stdout",
     async (_what, words, named) => {
       // Arrange
       const workspace = await workspaceOf(FILES);

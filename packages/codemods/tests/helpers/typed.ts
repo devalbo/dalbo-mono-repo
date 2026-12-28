@@ -1,13 +1,19 @@
-import { execFile, type ExecFileOptionsWithStringEncoding } from "node:child_process";
+import { once } from "node:events";
+import { cp, mkdir, rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
+import { text } from "node:stream/consumers";
+import { Worker } from "node:worker_threads";
 import { defaultBranded, type Inferred } from "dalbo-brands";
-import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { z } from "zod";
 import type { Workspace } from "./onFiles.ts";
 
-/** `pnpm codemod` as it's typed (slice-064a): the program itself, in a workspace of a test's own. **Never with `--write`:** git is asked then, and no test runs git. */
+/**
+ * `pnpm codemod` as it's typed (slice-064a): the program itself, copied into a workspace of a test's own, since it changes the repo it's in. **Never with
+ * `--write`:** git is asked then, and no test runs git.
+ */
 
-const PROGRAM = join(import.meta.dirname, "../../bin/codemod.ts");
+const PACKAGE = join(import.meta.dirname, "../..");
+const COPIED = ["bin", "src", "package.json"];
 
 const outputSchema = defaultBranded("CodemodOutput", z.string()).schema();
 type Output = Inferred<typeof outputSchema>;
@@ -20,23 +26,33 @@ export interface Typed {
   readonly err: Output;
 }
 
-/** What came of `pnpm codemod`, typed with these words at the workspace's root. */
-export const typed = ({ root }: Pick<Workspace, "root">, words: Words): Promise<Typed> =>
-  new Promise((done) => {
-    const how: ExecFileOptionsWithStringEncoding = {
-      cwd: root,
-      encoding: "utf8",
-      timeout: PROGRAM_LIMIT_MS,
-    };
-    execFile(process.execPath, [PROGRAM, ...words], how, (error, out, err) => {
-      const exit = String(error === null ? 0 : error.code);
-      done({
-        exit: outputSchema.parse(exit),
-        out: outputSchema.parse(out),
-        err: outputSchema.parse(err),
-      });
-    });
-  });
+/** The program in the workspace, where it's looked for: `packages/codemods`, with what's installed for it. */
+const programIn = async (root: Workspace["root"]): Promise<z.input<typeof outputSchema>> => {
+  const home = join(root, "packages/codemods");
+  await mkdir(home, { recursive: true });
+  await Promise.all(
+    COPIED.map((name) => cp(join(PACKAGE, name), join(home, name), { recursive: true })),
+  );
+  await rm(join(home, "node_modules"), { force: true });
+  await symlink(join(PACKAGE, "node_modules"), join(home, "node_modules"));
+  return join(home, "bin/codemod.ts");
+};
+
+/** What came of `pnpm codemod`, typed with these words. In a thread, which ends with the test's own process: nothing is left running. */
+export const typed = async ({ root }: Pick<Workspace, "root">, words: Words): Promise<Typed> => {
+  const program = await programIn(root);
+  const thread = new Worker(program, { argv: [...words], stdout: true, stderr: true });
+  const [out, err, [exit]] = await Promise.all([
+    text(thread.stdout),
+    text(thread.stderr),
+    once(thread, "exit"),
+  ]);
+  return {
+    exit: outputSchema.parse(String(exit)),
+    out: outputSchema.parse(out),
+    err: outputSchema.parse(err),
+  };
+};
 
 /** Its first line, which is the command that makes this run again. */
 export const firstLineOf = ({ out }: Pick<Typed, "out">): Output =>

@@ -3,3 +3,18 @@ layer: "library"
 # Its program is typed and linted with its source (slice-064a).
 fileGroups:
   sources: ["src/**/*", "bin/**/*"]
+tasks:
+  # Each codemod on a small workspace of a test's own, and the program as it's typed, copied into one (slice-064a).
+  integration:
+    command: "vitest"
+    args: ["run", "--config", "vitest.integration.config.ts"]
+    inputs:
+      [
+        "$DALBO_TEST_RUN",
+        "@group(sources)",
+        { project: "^", group: "sources" },
+        "tests/integration/**/*",
+        "tests/helpers/**/*",
+        "package.json",
+        "vitest.integration.config.ts",
+      ]

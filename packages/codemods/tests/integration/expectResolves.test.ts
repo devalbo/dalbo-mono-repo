@@ -68,6 +68,12 @@ describe("one left for a person, as something would be worked out sooner", () =>
       "declare const words: () => string; expect(await got(), words()).toBe(1);",
     ],
     ["the message is a let", 'let m = "a"; m += "b"; expect(await got(), m).toBe(1);'],
+    [
+      "the argument has a let by its name alone",
+      "let n = 1; n += 1; expect(await got()).toEqual({ n });",
+    ],
+    ["the argument spreads a list", "const l = [1]; expect(await got()).toEqual([...l]);"],
+    ["the argument spreads an object", "expect(await got()).toEqual({ ...box });"],
     ["it's deep in the argument", "expect(await got()).toEqual({ a: [box.n] });"],
   ])("%s", async (_what, body) => {
     // Act

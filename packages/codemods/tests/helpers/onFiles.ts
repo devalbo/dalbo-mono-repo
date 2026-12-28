@@ -137,7 +137,8 @@ export const workspaceOf = async (files: Files): Promise<Workspace> => {
           return Promise.resolve(changing.filter((file) => notCommitted?.includes(file) ?? false));
         },
         format: async (saved) => {
-          formatted.push(await allAt(root, saved));
+          const asSaved = await allAt(root, saved);
+          formatted.push(asSaved);
         },
       });
       const after = await allAt(root, paths);

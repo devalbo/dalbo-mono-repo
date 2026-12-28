@@ -60,6 +60,14 @@ describe("one left, as it would run sooner, or where it mightn't have", () => {
     ["after a field that's read", 'const box = { n: 1 }; put(box.n, await cli("a"));'],
     ["after a let that's read", 'let n = 1; n += 1; put(n, await cli("a"));'],
     ["after a ?.", 'const box: { put?: typeof put } = {}; box.put?.(await cli("a"), 1);'],
+    ["after a let by its name alone", 'let n = 1; n += 1; put({ n, m: await cli("a") }, 1);'],
+    ["after a list that's spread", 'const l = [1]; put([...l, await cli("a")], 1);'],
+    [
+      "a default, asked only where there's none",
+      'const box: { m?: number } = {}; const { m = await cli("a") } = box; put(m, 1);',
+    ],
+    ["a default in a list", 'const l: number[] = []; const [m = await cli("a")] = l; put(m, 1);'],
+    ["after another const of its statement", 'const a = "a", b = [await cli(a)]; put(b, 1);'],
     [
       "in an else's question",
       'if (on) { put(1, 1); } else if ((await cli("a")) > 0) { put(2, 2); }',
