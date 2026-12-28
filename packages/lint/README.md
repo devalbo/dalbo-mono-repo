@@ -100,6 +100,8 @@ second run writes none, and it names what has no such name, as a file of the roo
 `.ts` file in conflict, and merges those by git's own `merge-file`. What then agrees is written and added; what doesn't is marked in the file, not added, and named. It never picks a side. A file
 that isn't as git's merge left it, since somebody has begun on it, is let be and named, so it can be run again.
 
+**It can't start where a file it's run by is itself in conflict,** as one in `packages/lint/src/` or `packages/limits/src/` may be: Node says which. Settle that one by hand, `git add` it, and run it again.
+
 **A rule finds where an import goes by `reachedFrom`, in `src/imports/reachedBy.ts`, and in no other way,** so one written by name is seen as one written by dots is: `folder-reach` and
 `boundaries/entry-exported-in-tests` do. A file's package is the nearest `packages/<name>` over it.
 
