@@ -1,4 +1,5 @@
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import {
   type JudgeAfterKill,
   type JudgeKilled,
@@ -17,7 +18,7 @@ type Held = Inferred<typeof heldMessageSchema>;
 
 export const fault = (
   is: TryFault["is"],
-  what: string,
+  what: z.input<typeof tryFaultSchema>["what"],
   store: TryFault["store"] = null,
 ): TryFault => tryFaultSchema.parse({ is, store, what });
 
@@ -29,12 +30,15 @@ export const wrongWith = ({ typed, exit, pastItsBound, stderr }: Ran): TryFault 
 };
 
 /** Each value that's in the list more than once, once. */
-export const twice = (values: readonly string[]): readonly string[] => [
+export const twice = <Value>(values: readonly Value[]): readonly Value[] => [
   ...new Set(values.filter((value, at) => values.indexOf(value) !== at)),
 ];
 
-const messageOf = ({ by, words }: Pick<Held, "by" | "words">): string => `${by}: ${words}`;
-const numberOf = ({ by, number }: Held): string => `${by}/${number}`;
+const wordsSchema = tryFaultSchema.shape.what;
+type Words = TryFault["what"];
+const messageOf = ({ by, words }: Pick<Held, "by" | "words">): Words =>
+  wordsSchema.parse(`${by}: ${words}`);
+const numberOf = ({ by, number }: Held): Words => wordsSchema.parse(`${by}/${number}`);
 
 type Tried = Parameters<JudgeSends>[0];
 
@@ -58,15 +62,20 @@ const wrongIn = (
   ];
 };
 
+/** A thing as text, so that two stores' can be held beside each other. */
+export const comparedSchema = defaultBranded("StressCompared", z.string().min(1)).schema();
+export type Compared = Inferred<typeof comparedSchema>;
 /** Whether the lists are the same whatever their order. */
-export const allAlike = (lists: readonly (readonly string[])[]): boolean =>
+export const allAlike = (lists: readonly (readonly Compared[])[]): ReturnType<typeof Boolean> =>
   new Set(lists.map((list) => JSON.stringify(list.toSorted()))).size <= 1;
 
 export const judgeSends: JudgeSends = (tried) => {
   const { ran, asked, held } = tried;
   const looked = ran.length > 0 && asked.length > 0 && held.length > 0;
   const alike = allAlike(
-    held.map(({ has }) => has.map((one) => `${numberOf(one)} ${messageOf(one)}`)),
+    held.map(({ has }) =>
+      has.map((one) => comparedSchema.parse(`${numberOf(one)} ${messageOf(one)}`)),
+    ),
   );
   return [
     ...ran.map((run) => wrongWith(run)).filter((one) => one !== null),
@@ -77,8 +86,8 @@ export const judgeSends: JudgeSends = (tried) => {
 };
 
 const worked = (run: Ran): boolean => wrongWith(run) === null;
-const printedBy = ({ typed, exit, stdout, stderr }: Ran): string =>
-  `${typed}: exit ${exit ?? "by a signal"}\n${stdout}${stderr}`;
+const printedBy = ({ typed, exit, stdout, stderr }: Ran): Words =>
+  wordsSchema.parse(`${typed}: exit ${exit ?? "by a signal"}\n${stdout}${stderr}`);
 
 /** The stores differing, and saying so: the one refusal a kill may leave, which `facts copy` puts right. */
 const saysParity = (run: Ran): boolean =>

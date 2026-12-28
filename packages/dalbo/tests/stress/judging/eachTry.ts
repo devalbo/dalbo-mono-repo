@@ -34,11 +34,10 @@ export const eachTry = async (
   run: (seed: Seed) => Promise<Tried>,
 ): Promise<Outcome> => {
   const failures: Failure[] = [];
-  let next = 0;
+  const seeds = Array.from({ length: tries }, (_, at) => seedSchema.parse(first + at)).values();
+  // Each worker takes the next seed nobody has: one iterator, shared.
   const working = async (): Promise<void> => {
-    while (next < tries) {
-      const seed = seedSchema.parse(first + next);
-      next += 1;
+    for (const seed of seeds) {
       const tried = await run(seed);
       if (tried.faults.length > 0) failures.push({ seed, ...tried });
     }
