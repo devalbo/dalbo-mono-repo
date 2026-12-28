@@ -2,6 +2,7 @@ import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { errorCodeSchema } from "../commands/result.ts";
 import { commandNameSchema } from "dalbo-facts";
+import { longestSchema } from "#src/recording/trouble/trouble.contract.ts";
 import { SECRET_KINDS } from "../secrets/shapes.ts";
 import { refineCatalog } from "./refine.ts";
 
@@ -141,6 +142,8 @@ const commandSchema = z.strictObject({
   reads: linesSchema.default([]),
   writes: linesSchema.default([]),
   refuses: z.array(errorCodeSchema).default([]),
+  /** How long it may take before dalbo reports it, never left out (slice-033d, Design 9). */
+  longest: longestSchema,
   concept: catalogLineSchema,
   contract: contractSchema,
   aliases: z.array(aliasSchema).default([]),

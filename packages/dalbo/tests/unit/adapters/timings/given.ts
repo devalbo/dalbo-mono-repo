@@ -1,5 +1,5 @@
 import { type Mock, vi } from "vitest";
-import type { Clock } from "#src/adapters/timings.ts";
+import type { Clock } from "#src/adapters/timings/totals.ts";
 
 /** A clock that steps 2 ms a reading. */
 export const stepping = (): Clock => {

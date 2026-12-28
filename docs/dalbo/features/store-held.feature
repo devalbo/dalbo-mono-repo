@@ -227,6 +227,27 @@ Feature: Any number of dalbos, one store
       When I run "pnpm dalbo facts copy --author devalbo"
       Then it refuses, STORE_LOCKED
 
+    # Two real dalbos: every other scenario here has a holder that leaves no note.
+    @slice:033d1 @test-id:HELD-11 @store-setup:each
+    Scenario: the refusal names who has the store, and what they're running
+      Given cl-b is running "pnpm dalbo slice add --name second", stopped as it has the lock
+      And dalbo waits 200 ms for a lock
+      When I run "pnpm dalbo slice add --name third --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: cl-b's `slice add`, for all of it
+          run this again once it's done
+        """
+      And it exits 2
+      When the other dalbo lets go
+      Then no note of who has a lock is left
+      And slices lists:
+        """
+        slice-001  -  -  first
+        slice-002  -  -  second
+        """
+
   Rule: A list reads what's there now
 
     @slice:033 @test-id:FRESH-01 @store-setup:with-evolu

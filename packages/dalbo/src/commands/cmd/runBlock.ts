@@ -1,6 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { type Context, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import {
+  exitCodeSchema,
   type FilePath,
   factId,
   type RunId,
@@ -67,7 +68,9 @@ const targetsOf = (block: Block) => {
 /** A git line run in `folder`: what it printed passed on, and its `commandRan`, by git's words. */
 const gitLine = async (ctx: Context, words: readonly CliWord[], folder: FilePath, run: InRun) => {
   const startedAt = ctx.now();
-  const output = await ctx.processes.run(
+  const { processes } = ctx;
+  const runs = processes.runAsTyped ?? processes.run;
+  const output = await runs(
     toolSchema.parse("git"),
     words.map((word) => toolArgSchema.parse(word)),
     folder,
@@ -140,10 +143,11 @@ const linesRun = async (ctx: Context, cwd: FilePath, lines: readonly BlockLine[]
         ...ran.rows,
         stageRow(run.runId, at, ran.code === 0 ? "stage-passed" : "stage-failed", ctx.now()),
       );
-      if (ran.code !== 0) return { rows, stopped: { at, line, code: ran.code }, thrown: null };
+      if (ran.code !== 0)
+        return { rows, stopped: { at, line, code: exitCodeSchema.parse(ran.code) }, thrown: null };
     } catch (error) {
       rows.push(stageRow(run.runId, at, "stage-failed", ctx.now()));
-      return { rows, stopped: { at, line, code: 1 }, thrown: { error } };
+      return { rows, stopped: { at, line, code: exitCodeSchema.parse(1) }, thrown: { error } };
     }
   }
   return { rows, stopped: null, thrown: null };

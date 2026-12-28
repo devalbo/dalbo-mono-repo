@@ -1,4 +1,4 @@
-import type { ErrorCode } from "../commands/result.ts";
+import type { CommandError } from "../commands/result.ts";
 import type { DalboFacts, FactOf, Agent, HeldStore, RepoId, Timestamp } from "dalbo-facts";
 
 /** Where a run's store is, once judged. */
@@ -31,7 +31,7 @@ export interface Joined {
 export interface Recording {
   /** When the run started, as its row has it: a look tells what's timed before this (slice-033c, Design 7). */
   readonly startedAt: Timestamp;
-  readonly refused: (code: ErrorCode) => void;
+  readonly refused: (error: CommandError) => void;
   /** Its exit, not 0, says what it found, not a refusal: done (slice-012d, POLL-07: `poll --exit-code`'s 1). */
   readonly found: () => void;
   /** Where the command's store is: the repo's id and the stores it holds, once it's judged. */

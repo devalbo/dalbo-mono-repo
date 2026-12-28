@@ -110,7 +110,7 @@ export const begunInTurns = async (
   const from = clock.now();
   for (const turn of turnsOf(waitMs)) {
     if (begunWithin(client, turn, { waitMs })) {
-      times.waited("sqlite", msSince(clock, from));
+      times.waited(watch.seen(msSince(clock, from)));
       const had = clock.now();
       return () => {
         times.held("sqlite", msSince(clock, had));
@@ -118,10 +118,10 @@ export const begunInTurns = async (
     }
     await watch.look();
   }
-  const waitedMs = msSince(clock, from);
-  times.waited("sqlite", waitedMs);
+  const wait = watch.seen(msSince(clock, from));
+  times.waited(wait);
   times.refused("sqlite");
-  return notHad(folder, waitMs, watch.seen(waitedMs));
+  return notHad(folder, waitMs, wait);
 };
 
 /**

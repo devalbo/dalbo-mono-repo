@@ -14,7 +14,7 @@ export const takenLocks = (): { readonly times: LockTimes; readonly told: readon
   const told: LockTold[] = [];
   return {
     times: {
-      waited: (lock, ms) => {
+      waited: ({ lock, waitedMs: ms }) => {
         told.push({ what: "waited", lock, ms });
       },
       held: (lock, ms) => {

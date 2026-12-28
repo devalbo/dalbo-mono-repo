@@ -1,7 +1,6 @@
 import type { Message } from "@optique/core/message";
 import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
 import type { StoreUnreadable } from "dalbo-store-json";
-import { RelaySlow } from "dalbo-store-evolu";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/config.ts";
@@ -11,9 +10,11 @@ import type { FilePath, Repo, RepoId, StoreFolder } from "dalbo-facts";
 import { filePathSchema, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { type CommandError, type CommandResult, failed } from "#src/commands/result.ts";
+import { type CommandError, type CommandResult, failed, faulted } from "#src/commands/result.ts";
+import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
 import type { JudgedWhere } from "./judged.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
+import { lineProblem } from "#src/recording/trouble/problems.ts";
 import { suggested } from "#src/catalog/said.ts";
 
 /**
@@ -72,16 +73,6 @@ export const notSetUp = (
     message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(suggested("init", [], asMe))}`,
   );
 
-/**
- * An Evolu store's relay reached but silent past the wait as it opened to be read: refused, as its
- * facts may lack other authors' (slice-022a, A17; devalbo: "Refuse, with a code").
- */
-export const relaySlowRefusal = (error: RelaySlow): CommandResult<never> =>
-  failed(
-    "RELAY_SLOW",
-    message`the relay at ${value(error.relay)} didn't answer within ${value(`${String(error.waitMs)} ms`)}, so other authors' facts may be missing${lineBreak()}nothing was written: run this again`,
-  );
-
 /** `refusal`, with what a store's close threw after it, if one did: `closed`, in words. */
 export const closedAfter = (
   refusal: { readonly success: false; readonly error: CommandError },
@@ -102,9 +93,10 @@ export const refusedBy = (
   return closedAfter(refusal, closeErrorOf(thrown));
 };
 
-/** A relay silent past the wait, or no config to read a setting from, refused; null for anything else. */
+/** A relay silent past the wait, an Evolu database that can't be read, or no config to read a setting from, refused; null for anything else. */
 export const slowOrConfig = (error: unknown): CommandResult<never> | null => {
-  if (error instanceof RelaySlow) return relaySlowRefusal(error);
+  const evolus = error instanceof Error ? evoluRefusal(error) : null;
+  if (evolus !== null) return evolus;
   return error instanceof ConfigInvalid ? { success: false, error: error.refusal } : null;
 };
 
@@ -182,9 +174,10 @@ export const missingRefusal = (
  * dropped or repaired; put back from git, or the store moved aside and filled from the others.
  */
 export const logUnreadable = (error: StoreUnreadable, asMe: ShownWords): CommandResult<never> =>
-  failed(
+  faulted(
     "STORE_UNREADABLE",
     message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(suggested("facts copy", [], asMe))}`,
+    { stores: [JSONL_FS], problem: lineProblem(error) },
   );
 
 /** Why this dalbo isn't released, as the look at it says. */
@@ -255,9 +248,10 @@ export const refusalFor = (
     const file = filePathSchema.parse(`${folder}/${fileOf(config, version.store)}`);
     const moved = filePathSchema.parse(`${file}-aside-${stamp(where.now())}`);
     const aside = `mv ${quoted(file)} ${quoted(moved)}, then ${suggested("facts copy", [], asMe)}`;
-    return failed(
+    return faulted(
       "STORE_UNREADABLE",
       message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? backupWords(newest) : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,
+      { stores: ["sqlite"], problem: version.problem },
     );
   }
   if (version.is === "not-set-up") return notSetUp(version.found, where);

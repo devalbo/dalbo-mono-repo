@@ -24,10 +24,11 @@ import { authorOf } from "#src/commands/storeChoice.ts";
 import { workspaceConfigFrom } from "#src/workspace/configPlace.ts";
 import type { refuse } from "#src/cli/args.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
-import { conditionsOf } from "./conditions.ts";
-import { keepOutput } from "./output.ts";
+import { conditionsOf, keepOutput } from "./conditions.ts";
 import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
 import type { LockMeasure, MeasuresWaiting } from "#src/recording/usage/lockTimings.contract.ts";
+import { faultTold, unreadableTold } from "#src/recording/trouble/watch/faults.ts";
+import { watching } from "#src/recording/trouble/watch/watching.ts";
 import { commandRow, timeOf, type Ending, type Ran } from "./row.ts";
 
 /**
@@ -92,10 +93,11 @@ interface Run {
 }
 
 /** What a run is told of how it ends: the refusal first given, and whether its exit is a finding. */
-const toldOf = () => {
+const toldOf = (ctx: Context) => {
   const told: { refusal: ErrorCode | null; found: boolean } = { refusal: null, found: false };
-  const refused: Recording["refused"] = (code) => {
-    told.refusal ??= code;
+  const refused: Recording["refused"] = (error) => {
+    told.refusal ??= error.code;
+    unreadableTold(ctx, error);
   };
   const found: Recording["found"] = () => {
     told.found = true;
@@ -110,7 +112,7 @@ const waitingFrom = (measures: readonly LockMeasure[]): MeasuresWaiting | null =
 const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   const startedAt = ctx.now();
   const conditions = conditionsOf(ctx, ran.usage);
-  const { told, refused, found } = toldOf();
+  const { told, refused, found } = toldOf(ctx);
   let placed: Placed | null = null;
   let taken: Taken | null = null;
   const printed: ShownWords[] | null = ran.why?.keepOutput === true ? [] : null;
@@ -180,6 +182,7 @@ const saidWhenHeldOff = async (
     const error = bodyError(thrown);
     const said = saidOf(error);
     if (said === null) throw thrown;
+    faultTold(ctx, said, null);
     const closeError = closeErrorOf(thrown);
     return refuse(ctx, { ...said, ...(closeError === null ? {} : { closeError }) });
   }
@@ -225,8 +228,10 @@ const recordedRun = async <T>(
   }
 };
 
-/** `recordedRun`, each lock it takes had by the command of this name (slice-033d1). */
+/** `recordedRun`, each lock it takes had by the command of this name (slice-033d1), and watched for trouble (slice-033d). */
 export const runRecorded: typeof recordedRun = (ctx, ...rest) => {
-  const [, { name }] = rest;
-  return ctx.asCommand(name, () => recordedRun(ctx, ...rest));
+  const [cwd, { name }] = rest;
+  return ctx.asCommand(name, () =>
+    watching(ctx, { cwd, name }, (inner) => recordedRun(inner, ...rest)),
+  );
 };

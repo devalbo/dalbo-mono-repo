@@ -67,3 +67,16 @@ describe("a close that fails after a command's refusal (C8)", () => {
     expect(slowOrConfig(broken)).toBeNull();
   });
 });
+
+describe("what's thrown and is no error", () => {
+  it("is known for no refusal, so it's thrown on whole", () => {
+    // Arrange
+    const plain = { type: "AbortError" };
+
+    // Act
+    const refusal = slowOrConfig(plain);
+
+    // Assert
+    expect(refusal).toBeNull();
+  });
+});

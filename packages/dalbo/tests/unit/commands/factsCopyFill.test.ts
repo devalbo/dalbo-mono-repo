@@ -176,7 +176,10 @@ describe("no store left to fill from (Design 1's words, no backup yet)", () => {
 });
 
 describe("STORE_UNREADABLE's words (Design 1)", () => {
-  const unreadable = { unreadable: sqliteWordsSchema.parse("file is not a database") };
+  const unreadable: StoreSeen["sqlite"] = {
+    unreadable: sqliteWordsSchema.parse("file is not a database"),
+    problem: { is: "sqlite", number: 26 },
+  };
 
   it("with the pair: set it aside by the printed mv, named by its time, then facts copy", async () => {
     // Arrange

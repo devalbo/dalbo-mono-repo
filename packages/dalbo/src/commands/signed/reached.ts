@@ -3,9 +3,9 @@ import type { Context } from "#src/adapters/ports.ts";
 import { StoreLocked, type StoreLockedOf } from "dalbo-facts";
 import { StoreUnreadable } from "dalbo-store-json";
 import { isForEveryCommand } from "dalbo-store-sqlite";
-import type { CommandError, CommandResult } from "#src/commands/result.ts";
+import type { CommandError, Refused } from "#src/commands/result.ts";
 import { intoOf, NOTHING_JOINED } from "#src/commands/signing.ts";
-import type { Writer } from "#src/commands/storeAccess.ts";
+import type { Writer, WriterStores } from "#src/commands/storeAccess.ts";
 import { refusalOf } from "#src/commands/signed/storeRefusals.ts";
 
 /** How far a signed command has got, the run's rows it carries, and what's said of a throw by how far that was. */
@@ -42,7 +42,7 @@ export const joinedFor = async (ctx: Context, writer: Writer): Promise<Joined> =
 };
 
 /** What a refusal's said by: the command's own words for the lock not had, and what a suggested command takes. */
-interface Refusing<B> extends Pick<Writer, "asMe"> {
+interface Refusing<B> extends Pick<Writer, "asMe" | keyof WriterStores> {
   readonly command: { readonly heldOff?: (locked: StoreLockedOf, found: B) => CommandError };
 }
 
@@ -50,12 +50,12 @@ interface Refusing<B> extends Pick<Writer, "asMe"> {
 export const refusalAfter = <B>(
   thrown: Parameters<typeof refusalOf>[0],
   reached: Reached<B>,
-  { command: { heldOff }, asMe }: Refusing<B>,
-): CommandResult<never> | null => {
+  { command: { heldOff }, asMe, ...stores }: Refusing<B>,
+): Refused | null => {
   const held = heldIn(reached);
   if (thrown instanceof StoreLocked && held !== undefined && heldOff !== undefined)
     return { success: false, error: heldOff(thrown, held.found) };
   // Said for every command as it is elsewhere: a log's line gone bad, a lock held, a file not writable.
   const elsewhere = thrown instanceof StoreUnreadable || isForEveryCommand(thrown);
-  return elsewhere || !got(reached, "given") ? null : refusalOf(thrown, asMe);
+  return elsewhere || !got(reached, "given") ? null : refusalOf(thrown, asMe, intoOf(stores));
 };

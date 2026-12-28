@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ConfigRead, readConfig } from "#src/facts/layout/configRead.ts";
-import { judge, sqliteWordsSchema } from "#src/facts/layout/version.ts";
+import { judge, type StoreSeen, sqliteWordsSchema } from "#src/facts/layout/version.ts";
 import { rawConfigOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
 import {
   claiming,
@@ -14,7 +14,10 @@ import {
   versionOnes,
 } from "./seen.ts";
 
-const UNREADABLE = { unreadable: sqliteWordsSchema.parse("file is not a database") };
+const UNREADABLE: StoreSeen["sqlite"] = {
+  unreadable: sqliteWordsSchema.parse("file is not a database"),
+  problem: { is: "sqlite", number: 26 },
+};
 
 /** Another repo's config, from this one's. */
 const other = (data: ReturnType<typeof rawConfigOf>): ConfigRead =>
@@ -85,6 +88,7 @@ describe("a folder's version, by what's in it (Design 1)", () => {
       is: "unreadable",
       store: "sqlite",
       why: "file is not a database",
+      problem: { is: "sqlite", number: 26 },
     });
     expect(
       judge(seenWith({ config: configAs("sqlite") }), VERSION_1, REPO, idsOf("sqlite")),
