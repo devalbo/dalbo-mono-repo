@@ -1,4 +1,5 @@
-import { type FileText, fileTextSchema } from "dalbo-facts";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { type FileText, fileTextSchema, type Timestamp } from "dalbo-facts";
 import type { InboxPage, IndexPage, Marked, MessagePage } from "./slikShapes.ts";
 
 /**
@@ -10,24 +11,27 @@ import type { InboxPage, IndexPage, Marked, MessagePage } from "./slikShapes.ts"
  */
 
 /** The line every slik page carries: what it's rendered from, and that it's never edited by hand. */
-export const SLIK_GENERATED =
-  "Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.";
+export const SLIK_GENERATED = shownWords(
+  "Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.",
+);
 
-const textOf = (lines: readonly string[]): FileText =>
+const BLANK = shownWords("");
+
+const textOf = (lines: readonly ShownWords[]): FileText =>
   fileTextSchema.parse(`${lines.join("\n")}\n`);
 
 /** A time as a message's header says it, `Dec 20 18:48:11`, UTC; to the minute with `seconds` false. */
-export const timeSaid = (at: string, seconds = true): string => {
+export const timeSaid = (at: Timestamp, seconds = true): ShownWords => {
   const time = new Date(at);
   const clock = time.toISOString().slice(11, seconds ? 19 : 16);
   const month = time.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-  return `${month} ${String(time.getUTCDate())} ${clock}`;
+  return shownWords(`${month} ${String(time.getUTCDate())} ${clock}`);
 };
 
-const markedSaid = ({ icon, agent }: Marked): string => `${icon} ${agent}`;
+const markedSaid = ({ icon, agent }: Marked) => shownWords(`${icon} ${agent}`);
 
 /** The header line, as `templates/message.md` version 1 has it. */
-const headerOf = (page: MessagePage): string => {
+const headerOf = (page: MessagePage): ShownWords => {
   const to = page.to.length === 0 ? "no one" : page.to.map(({ agent }) => agent).join(", ");
   const tags = [
     `msg ${String(page.number)}`,
@@ -38,11 +42,13 @@ const headerOf = (page: MessagePage): string => {
       ({ writer, number }) => `superseded by ${writer} msg ${String(number)}`,
     ),
   ];
-  return `${markedSaid(page.writer)} → ${to} @ ${timeSaid(page.at)} UTC [${tags.join(", ")}]: ${page.firstLine}`;
+  return shownWords(
+    `${markedSaid(page.writer)} → ${to} @ ${timeSaid(page.at)} UTC [${tags.join(", ")}]: ${page.firstLine}`,
+  );
 };
 
 /** An agent it's to: seen when, its response, and its messages answering it; or not seen. */
-const agentLine = (one: MessagePage["agents"][number]): string => {
+const agentLine = (one: MessagePage["agents"][number]): ShownWords => {
   const parts = [one.seen === null ? "not seen" : `seen ${timeSaid(one.seen, false)}`];
   if (one.response !== null) {
     const { label, because } = one.response;
@@ -52,42 +58,48 @@ const agentLine = (one: MessagePage["agents"][number]): string => {
     const answers = one.answeredBy.map(({ number }) => `msg ${String(number)}`);
     parts.push(`answered by ${answers.join(", ")}`);
   }
-  return `- ${markedSaid(one.agent)}: ${parts.join("; ")}`;
+  return shownWords(`- ${markedSaid(one.agent)}: ${parts.join("; ")}`);
 };
 
 /**
  * A message's own lines: its header line and body, then each agent it's to. `sliks rx` prints
  * them so (slice-012d, the contract's answer 10), the page's note left to the page.
  */
-export const messageLines = (page: MessagePage): readonly string[] => [
+export const messageLines = (page: MessagePage): readonly ShownWords[] => [
   headerOf(page),
-  ...(page.body === "" ? [] : ["", page.body]),
-  "",
-  "## To",
-  "",
-  ...(page.agents.length === 0 ? ["No one."] : page.agents.map((one) => agentLine(one))),
+  ...(page.body === "" ? [] : [BLANK, shownWords(page.body)]),
+  BLANK,
+  shownWords("## To"),
+  BLANK,
+  ...(page.agents.length === 0
+    ? [shownWords("No one.")]
+    : page.agents.map((one) => agentLine(one))),
 ];
 
 /** A message's page: its own lines, then the note every slik page carries. */
 export const messagePageText = (page: MessagePage): FileText =>
-  textOf([...messageLines(page), "", SLIK_GENERATED]);
+  textOf([...messageLines(page), BLANK, SLIK_GENERATED]);
 
 /** An agent's inbox: where it's read up to, then a line a message it's seen, oldest first. */
 export const inboxPageText = (page: InboxPage): FileText => {
   const upTo = page.readUpTo.map(({ writer, number }) => `${writer} ${String(number)}`);
   return textOf([
-    `# ${markedSaid(page.agent)}'s inbox: messages received, read, and what answers them`,
-    "",
+    shownWords(
+      `# ${markedSaid(page.agent)}'s inbox: messages received, read, and what answers them`,
+    ),
+    BLANK,
     SLIK_GENERATED,
-    "",
-    `**Read up to:** ${upTo.length === 0 ? "none yet" : upTo.join(", ")}`,
-    "",
+    BLANK,
+    shownWords(`**Read up to:** ${upTo.length === 0 ? "none yet" : upTo.join(", ")}`),
+    BLANK,
     ...page.lines.map((line) => {
       const head = `- ${markedSaid(line.writer)} msg ${String(line.number)}, read ${timeSaid(line.seen, false)}: ${line.firstLine}`;
       const answered = line.answeredBy.map(
         ({ writer, number }) => `${writer} msg ${String(number)}`,
       );
-      return answered.length === 0 ? head : `${head}; answered by ${answered.join(", ")}`;
+      return shownWords(
+        answered.length === 0 ? head : `${head}; answered by ${answered.join(", ")}`,
+      );
     }),
   ]);
 };
@@ -95,12 +107,13 @@ export const inboxPageText = (page: InboxPage): FileText => {
 /** A writer's messages to one agent, a line each, by number. */
 export const indexPageText = (page: IndexPage): FileText =>
   textOf([
-    `# ${markedSaid(page.writer)}'s messages to ${markedSaid(page.to)}`,
-    "",
+    shownWords(`# ${markedSaid(page.writer)}'s messages to ${markedSaid(page.to)}`),
+    BLANK,
     SLIK_GENERATED,
-    "",
-    ...page.lines.map(
-      (line) =>
+    BLANK,
+    ...page.lines.map((line) =>
+      shownWords(
         `- msg ${String(line.number)}, ${timeSaid(line.at)} UTC: ${line.firstLine} (to ${line.to.map(({ agent }) => agent).join(", ")})`,
+      ),
     ),
   ]);
