@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { DEFAULT_LISTS, ValueUnknown } from "#src/kinds/repoLists/repoLists.ts";
+import { DEFAULT_LISTS, ValueUnknown } from "#src/repoLists/repoLists.ts";
 import { LabelRefused } from "#src/labelRules.ts";
 import { idOf } from "../rows/idOf.ts";
 import { factOf } from "../rows/kindFacts.ts";

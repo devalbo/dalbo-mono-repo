@@ -11,10 +11,9 @@ import {
   planSourceSchema,
   sliceIdSchema,
   sliceNameSchema,
-  sliceStateWordSchema,
   timestampSchema,
-  workflowNameSchema,
 } from "./brands.ts";
+import { sliceStateWordSchema, workflowNameSchema } from "#src/repoLists/listWords.ts";
 import { stateReasonSchema } from "./lists.ts";
 import { bothOrNeither } from "./rules.ts";
 

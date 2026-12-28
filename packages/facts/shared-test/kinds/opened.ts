@@ -1,7 +1,7 @@
 import type { DalboFacts, FactOf } from "#src/schema.ts";
 import type { Kinds } from "#src/kinds/all.ts";
-import { measureNameSchema, stageNameSchema } from "#src/kinds/brands.ts";
-import { DEFAULT_LISTS, type RepoLists } from "#src/kinds/repoLists/repoLists.ts";
+import { measureNameSchema, stageNameSchema } from "#src/repoLists/listWords.ts";
+import { DEFAULT_LISTS, type RepoLists } from "#src/repoLists/repoLists.ts";
 import { type Agent, agentSchema } from "#src/sliceSchema.ts";
 import type { FactStore, Written } from "#src/stores/store.ts";
 import { refusalOf } from "../shared-store/cases.ts";

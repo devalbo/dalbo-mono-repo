@@ -10,11 +10,11 @@ import {
   machineNameSchema,
   rowIdSchema,
   runIdSchema,
-  stageNameSchema,
   targetsFreeTextSchema,
   timestampSchema,
   worktreeNameSchema,
 } from "./brands.ts";
+import { stageNameSchema } from "#src/repoLists/listWords.ts";
 import { rowKindSchema, runKindSchema, runOutcomeSchema, stageProgressSchema } from "./lists.ts";
 import { bothOrNeither, setWhen } from "./rules.ts";
 

@@ -1,6 +1,6 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { brandNameSchema } from "./kinds/repoLists/repoLists.ts";
+import { brandNameSchema } from "./repoLists/repoLists.ts";
 import { enumLiteralSchema, type FieldValue } from "#src/basics/fieldValue.ts";
 import { type FactSchema, type FieldName, fieldNameSchema } from "./schema.ts";
 

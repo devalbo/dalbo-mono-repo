@@ -4,7 +4,7 @@ import { z } from "zod";
 /**
  * The lists a row's words come from (slice-003a2a; `docs/guide/data/README.md`, The closed lists, on
  * `records`): dalbo's own, each a `z.enum`, so a value not in one doesn't compile and isn't stored.
- * A repo's own (its states, labels, stages and measures) are in repoLists/: checked when a row is
+ * A repo's own (its states, labels, stages and measures) are in ../repoLists/: checked when a row is
  * written, never when it's read.
  */
 

@@ -6,12 +6,12 @@ import {
   commitSchema,
   docLocationSchema,
   labelledAtEntrySchema,
-  labelSchema,
   referenceFreeTextSchema,
   rowIdSchema,
   sliceIdSchema,
   timestampSchema,
 } from "./brands.ts";
+import { labelSchema } from "#src/repoLists/listWords.ts";
 import { rowKindSchema, settledHowSchema } from "./lists.ts";
 import { setWhen } from "./rules.ts";
 

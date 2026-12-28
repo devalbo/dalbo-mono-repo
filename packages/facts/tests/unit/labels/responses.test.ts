@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { becauseFreeTextSchema, labelSchema } from "../../../src/kinds/brands.ts";
+import { becauseFreeTextSchema } from "../../../src/kinds/brands.ts";
+import { labelSchema } from "#src/repoLists/listWords.ts";
 import { agentSchema } from "../../../src/sliceSchema.ts";
 import { type Labelling, type Said, standingOf, writerRefusal } from "../../../src/labelRules.ts";
 

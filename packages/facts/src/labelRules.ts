@@ -1,14 +1,10 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { RowGiven } from "#src/basics/rowRefused.ts";
-import {
-  type BecauseFreeText,
-  becauseFreeTextSchema,
-  labelSchema,
-  type Label,
-} from "./kinds/brands.ts";
+import { type BecauseFreeText, becauseFreeTextSchema } from "./kinds/brands.ts";
+import { labelSchema, type Label } from "#src/repoLists/listWords.ts";
 import { type RowKind, rowKindSchema } from "./kinds/lists.ts";
-import { rulesOf } from "#src/kinds/repoLists/labels.ts";
+import { rulesOf } from "#src/repoLists/labels.ts";
 import type { Agent } from "./sliceSchema.ts";
 
 /**

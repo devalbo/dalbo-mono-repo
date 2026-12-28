@@ -4,7 +4,7 @@ import { z } from "zod";
 import { KINDS } from "./all.ts";
 import { type Blob, blobSchema } from "./brands.ts";
 import type { RowKind } from "./lists.ts";
-import { DEFAULT_LABELS } from "#src/kinds/repoLists/labels.ts";
+import { DEFAULT_LABELS } from "#src/repoLists/labels.ts";
 
 /**
  * The files the kinds are written out to (slice-003a2a, Design 7, G5), by `schemas:generate`

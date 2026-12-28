@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { labelSchema } from "../../../src/kinds/brands.ts";
+import { labelSchema } from "#src/repoLists/listWords.ts";
 import { ROW_KINDS, settledHowSchema } from "../../../src/kinds/lists.ts";
-import { ANY_LABEL, DEFAULT_LABELS, rulesOf } from "#src/kinds/repoLists/labels.ts";
+import { ANY_LABEL, DEFAULT_LABELS, rulesOf } from "#src/repoLists/labels.ts";
 import {
   brandNameSchema,
   DEFAULT_LISTS,
   isKnown,
   listOfBrand,
   ValueUnknown,
-} from "#src/kinds/repoLists/repoLists.ts";
+} from "#src/repoLists/repoLists.ts";
 
 /** A label as dalbo defines it. */
 const owed = (word: z.input<typeof labelSchema>) =>

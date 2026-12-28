@@ -1,6 +1,6 @@
 import { type Inferred, type ShownWords, shownWords, type shownWordsSchema } from "dalbo-brands";
 import { z } from "zod";
-import { type Label, labelSchema } from "#src/kinds/brands.ts";
+import { type Label, labelSchema } from "#src/repoLists/listWords.ts";
 import type { RowKind } from "#src/kinds/lists.ts";
 
 /** The labels dalbo ships, which a repo's own list starts from, and each one's rules. */

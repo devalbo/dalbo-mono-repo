@@ -54,11 +54,8 @@ export {
   type DurationMs,
   durationMsSchema,
   errorFreeTextSchema,
-  type Label,
-  labelSchema,
   type MachineName,
   machineNameSchema,
-  measureNameSchema,
   type MeasureValue,
   measureValueSchema,
   type NoteFreeText,
@@ -79,26 +76,26 @@ export {
   sliceIdSchema,
   type SliceName,
   sliceNameSchema,
-  sliceStateWordSchema,
   slikIdSchema,
   type SlikNumber,
   slikNumberSchema,
-  stageNameSchema,
   targetsFreeTextSchema,
   type Timestamp,
   timestampSchema,
   worktreeNameSchema,
 } from "./kinds/brands.ts";
+export {
+  type Label,
+  labelSchema,
+  measureNameSchema,
+  sliceStateWordSchema,
+  stageNameSchema,
+} from "#src/repoLists/listWords.ts";
 export { CANDIDATE_KINDS } from "./kinds/candidates.ts";
 export { COMMANDS_RUN_KINDS } from "./kinds/commandsRun.ts";
 export { defaultLabelsBlob, kindJsonSchema, labelsJson } from "./kinds/files.ts";
 export { commandOutcomeSchema, measureUnitSchema, ROW_KINDS, type RowKind } from "./kinds/lists.ts";
-export {
-  DEFAULT_LISTS,
-  isKnown,
-  type RepoLists,
-  ValueUnknown,
-} from "#src/kinds/repoLists/repoLists.ts";
+export { DEFAULT_LISTS, isKnown, type RepoLists, ValueUnknown } from "#src/repoLists/repoLists.ts";
 export { RUN_KINDS } from "./kinds/runs.ts";
 export { SLIK_RELATIONS } from "./kinds/sliks.ts";
 export {

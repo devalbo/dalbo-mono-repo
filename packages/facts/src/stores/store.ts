@@ -12,7 +12,7 @@ import {
   listOfBrand,
   type RepoLists,
   ValueUnknown,
-} from "#src/kinds/repoLists/repoLists.ts";
+} from "#src/repoLists/repoLists.ts";
 import type { FieldValue } from "#src/basics/fieldValue.ts";
 import type { Agent } from "../sliceSchema.ts";
 import { counted, type Inferred } from "dalbo-brands";

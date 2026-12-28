@@ -5,7 +5,7 @@ import {
   type FactType,
   parseStored,
 } from "#src/schema.ts";
-import type { RepoLists } from "#src/kinds/repoLists/repoLists.ts";
+import type { RepoLists } from "#src/repoLists/repoLists.ts";
 import { type Agent } from "#src/sliceSchema.ts";
 import { withIds } from "#src/factId.ts";
 import {

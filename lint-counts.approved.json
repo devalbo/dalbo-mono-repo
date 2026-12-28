@@ -551,7 +551,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/facts",
       "part": "tests",
-      "most": 95
+      "most": 90
     },
     {
       "rule": "boundaries/entry-exported-in-tests",

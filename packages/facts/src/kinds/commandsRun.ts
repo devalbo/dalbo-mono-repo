@@ -10,7 +10,6 @@ import {
   docLocationSchema,
   durationMsSchema,
   machineNameSchema,
-  measureNameSchema,
   measureValueSchema,
   modelNameSchema,
   refusalCodeSchema,
@@ -21,6 +20,7 @@ import {
   timestampSchema,
   tokenCountSchema,
 } from "./brands.ts";
+import { measureNameSchema } from "#src/repoLists/listWords.ts";
 import {
   commandOutcomeSchema,
   handledBySchema,

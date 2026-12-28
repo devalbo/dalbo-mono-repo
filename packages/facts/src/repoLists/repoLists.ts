@@ -14,8 +14,8 @@ import {
   type SliceStateWord,
   sliceStateWordSchema,
   type StageName,
-} from "#src/kinds/brands.ts";
-import { DEFAULT_LABELS } from "#src/kinds/repoLists/labels.ts";
+} from "#src/repoLists/listWords.ts";
+import { DEFAULT_LABELS } from "#src/repoLists/labels.ts";
 
 /** A repo's own lists, and a word held to one as it's written. */
 

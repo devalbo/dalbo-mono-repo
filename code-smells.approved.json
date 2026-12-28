@@ -244,13 +244,13 @@
       "package": "packages/facts",
       "part": "tests",
       "smell": "deep-import",
-      "most": 57
+      "most": 56
     },
     {
       "package": "packages/facts",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 52
+      "most": 50
     },
     {
       "package": "packages/facts",
@@ -262,7 +262,7 @@
       "package": "packages/facts",
       "part": "tests",
       "smell": "parent-import",
-      "most": 82
+      "most": 81
     },
     {
       "package": "packages/facts",
