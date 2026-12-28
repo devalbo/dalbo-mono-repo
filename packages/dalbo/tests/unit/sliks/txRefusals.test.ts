@@ -69,19 +69,29 @@ const REFUSALS: readonly (readonly [Word, Words, Word])[] = [
 
 describe("each refusal alone, nothing written (TX-04)", () => {
   it.each(REFUSALS)("%s", async (_name, words, said) => {
+    // Act
     const ran = await refusedWith(await withTheirs("sqlite"), ...words);
+
+    // Assert
     expect(ran.code).toBe(2);
     expect(ran.printed.join("\n").startsWith(said)).toBe(true);
   });
 
   it("a text over 64,000 code points, given by a file, saying its length", async () => {
+    // Arrange
     const fake = await txWorld();
     fake.files.set("/long.md", "😀".repeat(64_001));
+
+    // Act, Assert
     expect(await refusedWith(fake, "--file", "/long.md", "--to", "cl-rv1")).toEqual({
       code: 2,
       printed: ["dalbo: TEXT_TOO_LONG: the text is 64,001 characters, over 64,000"],
     });
+
+    // Arrange
     fake.files.set("/most.md", "😀".repeat(64_000));
+
+    // Act, Assert
     expect((await tx(fake, "--file", "/most.md", "--to", "cl-rv1")).code).toBe(0);
   });
 });
@@ -90,10 +100,13 @@ describe("the writer's box imported (TX-07)", () => {
   const BOX = `${ROOT}/sliks/messages/by-cl-vk7`;
 
   it("refuses a box with a message the store has no row for, naming the first", async () => {
+    // Arrange
     const fake = await txWorld("trio");
     fake.files.set(`${BOX}/msg-12.md`, "old");
     fake.files.set(`${BOX}/msg-3.md`, "old");
     fake.files.set(`${BOX}/inbox.md`, "not a message");
+
+    // Act, Assert
     expect(await refusedWith(fake, "hi", "--to", "cl-rv1")).toEqual({
       code: 2,
       printed: [
@@ -103,23 +116,39 @@ describe("the writer's box imported (TX-07)", () => {
   });
 
   it("takes no box, a box whose messages all have rows, and any box with no JSON store", async () => {
+    // Arrange
     const fake = await txWorld("trio");
+
+    // Act, Assert
     expect((await tx(fake, "first", "--to", "cl-rv1")).code).toBe(0);
+
+    // Arrange
     // the page as the records' files hold it: the fake keeps the JSON store's apart
     fake.files.set(`${BOX}/msg-1.md`, "first");
+
+    // Act, Assert
     expect((await tx(fake, "second", "--to", "cl-rv1")).code).toBe(0);
+
+    // Arrange
     const bare = await txWorld();
     bare.files.set(`${BOX}/msg-1.md`, "old");
+
+    // Act, Assert
     expect((await tx(bare, "hi", "--to", "cl-rv1")).code).toBe(0);
   });
 });
 
 describe("the first refusal of the order alone (TX-10)", () => {
   it("names the earlier of two faults, every pair in order", async () => {
+    // Arrange
     const fake = await withTheirs("trio");
     fake.files.set(`${ROOT}/sliks/messages/by-cl-vk7/msg-7.md`, "old");
+
+    // Act
     const firstOf = async (...words: Words) =>
       (await refusedWith(fake, ...words)).printed[0]?.split(":")[1]?.trim();
+
+    // Assert
     expect(await firstOf("--to", "cl-vk7")).toBe("TEXT_REQUIRED");
     expect(await firstOf("hi", "--to", "cl-vk7", "--re", "x/1")).toBe("TX_TO_SELF");
     expect(await firstOf("hi", "--to", "nobody", "--asks", "--re", "x/1")).toBe("ASKS_NOBODY");
@@ -132,12 +161,19 @@ describe("the first refusal of the order alone (TX-10)", () => {
 
 describe("usage errors, exit 2, nothing written (Design 1)", () => {
   it("--asks with --for-the-record, and a text with --file", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act
     const both = await refusedWith(fake, "hi", "--to", "cl-rv1", "--asks", "--for-the-record");
+
+    // Assert
     expect(both.code).toBe(2);
     expect(both.printed.join("\n")).toContain(
       '"--asks" and "--for-the-record" cannot be used together.',
     );
+
+    // Act, Assert
     expect((await refusedWith(fake, "hi", "--file", "/x.md", "--to", "cl-rv1")).code).toBe(2);
   });
 });

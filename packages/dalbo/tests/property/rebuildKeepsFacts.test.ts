@@ -84,6 +84,7 @@ describe("P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration
   it(
     "every read gives the rows written, and each old store is aside, whole",
     async ({ annotate }) => {
+      // Act, Assert
       await generatedAsync(6, async (random) => {
         const kind = pick(random, KINDS);
         const rows = someRows(random);

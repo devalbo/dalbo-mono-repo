@@ -99,6 +99,7 @@ type StoreIn = "sqlite" | "evolu" | "parity";
 
 describe("facts import, then facts export, gives back the zip (done-when 2)", () => {
   it.each<StoreIn>(["sqlite", "evolu", "parity"])("on %s, for every seed", async (store) => {
+    // Act, Assert
     for (const seed of Array.from({ length: SEEDS }, (_, before) => before + 1)) {
       const zip = await exportedOf(generated(seed));
       const fake = workspace({ seen: NOTHING, authors: AUTHORS, store });

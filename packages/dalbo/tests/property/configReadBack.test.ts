@@ -198,6 +198,7 @@ const aTrio = (random: Random) => {
 
 describe("P1, a config read back as written (property)", () => {
   it("reads every generated config back equal", () => {
+    // Act, Assert
     generated(300, (random) => {
       const config = aConfig(random);
       const read = readConfig(`${JSON.stringify(config, null, 2)}\n`);
@@ -206,7 +207,10 @@ describe("P1, a config read back as written (property)", () => {
   });
 
   it("reads back equal each config written as init writes it, to a file", async () => {
+    // Arrange
     const folder = storeFolderSchema.parse(tempFolder("dalbo-p1-"));
+
+    // Act, Assert
     await generatedAsync(60, async (random) => {
       const config = storeConfigSchema.parse(aConfig(random));
       await writeConfig(folder, config);
@@ -216,6 +220,7 @@ describe("P1, a config read back as written (property)", () => {
   });
 
   it("refuses each with one field broken, in dalbo's words, its repo still said", () => {
+    // Act, Assert
     generated(300, (random) => {
       const config = aConfig(random);
       const repoId = repoIdOf(config);
@@ -234,6 +239,7 @@ describe("P1, a config read back as written (property)", () => {
 
 describe("P1, the trio's parity entry (slice-003a3, property)", () => {
   it("refuses a parity entry that leaves a store out, naming it (slice-003a3, Design 6)", () => {
+    // Act, Assert
     generated(300, (random) => {
       const { config, parity, ids } = aTrio(random);
       const [out, ...listed] = ids;

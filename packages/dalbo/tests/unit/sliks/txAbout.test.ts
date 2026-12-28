@@ -23,8 +23,13 @@ const idsOfKind = (fake: Awaited<ReturnType<typeof txWorld>>, kind: keyof Kinds)
 
 describe("--about a slice or a message (TX-11)", () => {
   it("about a slice: a highlight of the whole message, about the slice's added row", async () => {
+    // Arrange
     const fake = await withBoth();
+
+    // Act
     const ran = await tx(fake, "a nit", "--to", "nobody", "--about", "slice-001", "--label", "nit");
+
+    // Assert
     expect(ran.code).toBe(0);
     expect(rowsOf(fake, "slikHighlighted")).toEqual([
       expect.objectContaining({
@@ -37,8 +42,13 @@ describe("--about a slice or a message (TX-11)", () => {
   });
 
   it("about a message by its writer and number, a highlight for each message --asks sends", async () => {
+    // Arrange
     const fake = await withBoth();
+
+    // Act
     await tx(fake, "on yours", "--to", "cl-rv1,cl-albo1", "--asks", "--about", "cl-rv1/1");
+
+    // Assert
     const about = rowsOf(fake, "slikHighlighted").map((row) => [row["aboutKind"], row["aboutId"]]);
     const theirs = idsOfKind(fake, "slikWritten").at(0);
     expect(about).toEqual([
@@ -66,8 +76,11 @@ describe("--about refused at the order's step 4 (TX-11, TX-10)", () => {
       "dalbo: REFERENCE_NOT_YET: packages/dalbo/README.md isn't a slice or a message's writer and number, as cl-vk7/181\n  other references wait on item 27",
     ],
   ])("refuses %s, nothing written", async (_name, reference, said) => {
+    // Arrange
     const fake = await withBoth();
     const before = countOf(fake);
+
+    // Act, Assert
     expect(await tx(fake, "hi", "--to", "cl-rv1", "--about", reference)).toEqual({
       code: 2,
       printed: [said],
@@ -76,9 +89,14 @@ describe("--about refused at the order's step 4 (TX-11, TX-10)", () => {
   });
 
   it("is checked after --re and before the label", async () => {
+    // Arrange
     const fake = await withBoth();
+
+    // Act
     const first = async (...words: Words) =>
       (await tx(fake, "hi", "--to", "cl-rv1", ...words)).printed[0]?.split(":")[1]?.trim();
+
+    // Assert
     expect(await first("--re", "x/1", "--about", "slice-009")).toBe("SLIK_NOT_FOUND");
     expect(await first("--about", "slice-009", "--label", "nope")).toBe("SLICE_NOT_FOUND");
   });

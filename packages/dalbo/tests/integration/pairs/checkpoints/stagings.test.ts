@@ -31,22 +31,33 @@ describe.each(WORLDS)(
   { tags: ["joins:checkpoints+its-fake"] },
   (_name, make) => {
     it("state: the branch, or none; a merge; what's staged, in byte order", async () => {
+      // Arrange
       const { checkpoints, git, top } = await make();
+
+      // Act, Assert
       expect(await checkpoints.state(top)).toEqual({
         branch: "records",
         merging: false,
         staged: [],
       });
+
+      // Arrange
       await git.branch(branchNameSchema.parse("main"));
       await git.merging(true);
       await written(git, "é.md", "b.md", "a/z.md", "Z.md", "not staged.md");
       for (const file of names("é.md", "b.md", "a/z.md", "Z.md")) await git.stage(file);
+
+      // Act, Assert
       expect(await checkpoints.state(top)).toEqual({
         branch: "main",
         merging: true,
         staged: names("Z.md", "a/z.md", "b.md", "é.md"),
       });
+
+      // Arrange
       await git.branch(null);
+
+      // Act, Assert
       expect((await checkpoints.state(top)).branch).toBeNull();
     });
   },
@@ -57,6 +68,7 @@ describe.each(WORLDS)(
   { tags: ["joins:checkpoints+its-fake"] },
   (_name, make) => {
     it("changed: a new, a changed and a removed file, and a folder with one in it; not the rest", async () => {
+      // Arrange
       const world = await make();
       const { checkpoints, git, top } = world;
       await committed(world, "docs/same.md", "docs/changed.md", "gone.md", "quiet/same.md");
@@ -72,6 +84,8 @@ describe.each(WORLDS)(
         "quiet",
         "none",
       ];
+
+      // Act, Assert
       expect(await checkpoints.changed(top, paths(...asked))).toEqual(
         paths("docs", "docs/changed.md", "gone.md", "new.md"),
       );
@@ -84,6 +98,7 @@ describe.each(WORLDS)(
   { tags: ["joins:checkpoints+its-fake"] },
   (_name, make) => {
     it("stage: what's changed under the paths, a removal too, each once; then the commit has just that", async () => {
+      // Arrange
       const world = await make();
       const { checkpoints, git, top } = world;
       await committed(world, "docs/changed.md", "docs/gone.md", "other.md");
@@ -91,16 +106,24 @@ describe.each(WORLDS)(
       await git.file(name("docs/gone.md"), null);
       await written(git, "docs/deep/new.md", "docs2/new.md");
       await git.file(name("other.md"), text("changed, and not asked for\n"));
+
+      // Act
       const staging = await checkpoints.stage(
         top,
         paths("docs", "docs/changed.md", "docs"),
         anyFile,
       );
+
+      // Assert
       expect(staging).toMatchObject({ is: "staged", files: 3 });
       expect(await git.staged()).toEqual(
         names("docs/changed.md", "docs/deep/new.md", "docs/gone.md"),
       );
+
+      // Act
       const made = await checkpoints.commit(top, subject(), treeOf(staging));
+
+      // Assert
       expect(commitOf(made)).toMatch(/^[0-9a-f]{40}$/u);
       expect(await git.staged()).toEqual([]);
       const last = (await git.commits()).at(-1);
@@ -119,22 +142,32 @@ describe.each(WORLDS)(
   { tags: ["joins:checkpoints+its-fake"] },
   (_name, make) => {
     it("stage: what `may` refuses is left out, inside a folder and by its own name", async () => {
+      // Arrange
       const world = await make();
       const { checkpoints, git, top } = world;
       await written(git, "store/journal.jsonl", "store/a.log.jsonl", "store/deep/b.log.jsonl");
+
+      // Act, Assert
       expect(await checkpoints.stage(top, paths("store/journal.jsonl"), notTheJournal)).toEqual({
         is: "nothing",
       });
       expect(await git.staged()).toEqual([]);
+
+      // Act
       await treeOfWhat(world, paths("store", "store/journal.jsonl"), notTheJournal);
+
+      // Assert
       expect(await git.staged()).toEqual(names("store/a.log.jsonl", "store/deep/b.log.jsonl"));
     });
 
     it("stage: nothing changed under the paths, with another file changed: nothing, and none staged", async () => {
+      // Arrange
       const world = await make();
       const { checkpoints, git, top } = world;
       await committed(world, "docs/same.md");
       await written(git, "other.md");
+
+      // Act, Assert
       for (const asked of [paths("docs"), paths("none"), []]) {
         expect(await checkpoints.stage(top, asked, anyFile)).toEqual({ is: "nothing" });
         expect(await git.staged()).toEqual([]);
@@ -148,14 +181,21 @@ describe.each(WORLDS)(
   { tags: ["joins:checkpoints+its-fake"] },
   (_name, make) => {
     it("stage: a name's never a pattern, and one with a line break goes by its folder", async () => {
+      // Arrange
       const world = await make();
       const { git, checkpoints, top } = world;
       const odd = ["docs/*.md", ":(top)x", "a name.md", "in/two\nlines.md", "in/two\u2028more.md"];
       await written(git, ...odd, "docs/a.md", "x", "out/two\nlines.md");
+
+      // Act
       await stagedTree(world, paths("docs/*.md", ":(top)x", "a name.md", "in"));
+
+      // Assert
       expect(await git.staged()).toEqual(
         names(":(top)x", "a name.md", "docs/*.md", "in/two\nlines.md", "in/two\u2028more.md"),
       );
+
+      // Act, Assert
       expect((await checkpoints.state(top)).staged).toEqual(await git.staged());
     });
   },

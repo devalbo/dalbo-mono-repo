@@ -59,13 +59,19 @@ const AGAIN = [
 
 describe("poll, its four parts (POLL-01, as a unit)", () => {
   it("each under its heading, in order, the new message marked seen", async () => {
+    // Arrange
     const fake = await asked();
+
+    // Act, Assert
     expect(await poll(fake, "cl-vk7")).toEqual({ code: 0, printed: [FIRST] });
     expect(rowsOf(fake, "slikSeen")).toEqual([expect.objectContaining({ seenByAgent: "cl-vk7" })]);
   });
 
   it("with --self, its line first, then a blank line, then the parts", async () => {
+    // Arrange
     const fake = await asked();
+
+    // Act, Assert
     expect(await poll(fake, "--self")).toEqual({
       code: 0,
       printed: ["--self is cl-vk7, from DALBO_CLANKER", `\n${FIRST}`],
@@ -73,16 +79,22 @@ describe("poll, its four parts (POLL-01, as a unit)", () => {
   });
 
   it("a request owed and nothing else new: the parts, never the one line (POLL-06)", async () => {
+    // Arrange
     const fake = await asked();
     await poll(fake, "cl-vk7");
+
+    // Act, Assert
     expect(await poll(fake, "cl-vk7")).toEqual({ code: 0, printed: [AGAIN] });
   });
 });
 
 describe("poll with nothing to do (POLL-04, as a unit)", () => {
   it("none ever seen: the one line says so, nothing written", async () => {
+    // Arrange
     const fake = await txWorld("sqlite", "cl-vk7");
     const before = countOf(fake);
+
+    // Act, Assert
     expect(await poll(fake, "--self")).toEqual({
       code: 0,
       printed: ["--self is cl-vk7, from DALBO_CLANKER", "nothing new for cl-vk7, none seen yet"],
@@ -91,9 +103,12 @@ describe("poll with nothing to do (POLL-04, as a unit)", () => {
   });
 
   it("the last message seen, by its writer and number", async () => {
+    // Arrange
     const fake = await asked();
     await poll(fake, "cl-vk7");
     await tx(fake, "done", "--to", "cl-rv1", "--re", "cl-rv1/1");
+
+    // Act, Assert
     expect(await poll(fake, "cl-vk7")).toEqual({
       code: 0,
       printed: ["nothing new for cl-vk7 since cl-rv1/1"],
@@ -103,20 +118,33 @@ describe("poll with nothing to do (POLL-04, as a unit)", () => {
 
 describe("poll --exit-code (POLL-05, as a unit)", () => {
   it("1 with something to do, 0 with nothing", async () => {
+    // Arrange
     const fake = await asked();
+
+    // Act, Assert
     expect((await poll(fake, "cl-vk7", "--exit-code")).code).toBe(1);
+
+    // Arrange
     await tx(fake, "done", "--to", "cl-rv1", "--re", "cl-rv1/1");
+
+    // Act, Assert
     expect((await poll(fake, "cl-vk7", "--exit-code")).code).toBe(0);
   });
 
   it("2 when it's refused", async () => {
+    // Arrange
     const fake = await asked();
+
+    // Act, Assert
     expect((await poll(fake, "cl-rv1", "--exit-code")).code).toBe(2);
   });
 
   it("neither an agent nor --self: AGENT_REQUIRED, 2, nothing written", async () => {
+    // Arrange
     const fake = await asked();
     const before = countOf(fake);
+
+    // Act, Assert
     expect(await poll(fake, "--exit-code")).toEqual({
       code: 2,
       printed: [
@@ -129,7 +157,10 @@ describe("poll --exit-code (POLL-05, as a unit)", () => {
 
 describe("poll --check (POLL-09, as a unit)", () => {
   it("shows the parts and marks nothing seen: the next poll shows the message again", async () => {
+    // Arrange
     const fake = await asked();
+
+    // Act, Assert
     expect(await poll(fake, "cl-vk7", "--check")).toEqual({ code: 0, printed: [FIRST] });
     expect(rowsOf(fake, "slikSeen")).toEqual([]);
     expect((await poll(fake, "cl-vk7")).printed).toEqual([FIRST]);

@@ -22,6 +22,7 @@ const owed = async (...words: Words) => {
 
 describe("sliks owed", () => {
   it("a line a request still owed, oldest first, its response; one declined, none", async () => {
+    // Act, Assert
     expect(await owed("cl-vk7")).toEqual({
       code: 0,
       printed: [
@@ -31,24 +32,32 @@ describe("sliks owed", () => {
   });
 
   it("with --self, said first, a blank line before the rest", async () => {
+    // Act
     const ran = await owed("--self");
+
+    // Assert
     expect(ran.printed[0]).toBe("--self is cl-vk7, from DALBO_CLANKER");
     expect(ran.printed[1]).toMatch(/^\n {2}cl-rv1\/1 @/u);
   });
 
   it("another's view: nothing owed", async () => {
+    // Act, Assert
     expect(await owed("cl-albo1")).toEqual({ code: 0, printed: ["nothing owed"] });
   });
 
   it.each(["owed", "receipts"])("%s refuses no author, as every store read does", async (word) => {
+    // Arrange
     const fake = await txWorld("sqlite", "cl-vk7");
     const anonymous = { ...fake, ctx: { ...fake.ctx, env: { ...fake.ctx.env, author: null } } };
+
+    // Act, Assert
     expect((await cli(anonymous, "sliks", word, "cl-vk7")).printed[0]).toMatch(
       /^dalbo: AUTHOR_REQUIRED/u,
     );
   });
 
   it("refuses no agent, nothing read", async () => {
+    // Act, Assert
     expect((await owed()).printed[0]).toMatch(/^dalbo: AGENT_REQUIRED: sliks owed needs an agent/u);
   });
 });

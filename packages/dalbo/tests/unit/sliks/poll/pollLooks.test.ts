@@ -32,14 +32,27 @@ const SAW = "  cl-rv1 saw your 1 at Jan 1 00:00:01 UTC";
 
 describe("poll --exit-code's 1 (POLL-07)", () => {
   it("is kept as done, and moves since: the next poll has nothing to do", async () => {
+    // Arrange
     const fake = await seenByRv1();
+
+    // Act
     const first = await poll(fake, "cl-vk7", "--exit-code");
+
+    // Assert
     expect(first.code).toBe(1);
     expect(first.printed.join("\n")).toContain(SAW);
+
+    // Act
     const second = await poll(at(fake, 3000), "cl-vk7", "--exit-code");
+
+    // Assert
     expect(second.code).toBe(0);
+
+    // Act
     await tx(at(fake, 4000), "more", "--to", "cl-rv1");
     const polls = rowsOf(fake, "commandRan").filter((row) => row["commandName"] === "poll");
+
+    // Assert
     expect(polls.map((row) => [row["commandOutcome"], row["refusalCode"]])).toEqual([
       ["done", null],
       ["done", null],
@@ -49,7 +62,10 @@ describe("poll --exit-code's 1 (POLL-07)", () => {
 
 describe("poll --check (POLL-09)", () => {
   it("is no look: the news it showed is shown again", async () => {
+    // Arrange
     const fake = await seenByRv1();
+
+    // Act, Assert
     expect((await poll(fake, "cl-vk7", "--check")).printed.join("\n")).toContain(SAW);
     expect((await poll(at(fake, 3000), "cl-vk7")).printed.join("\n")).toContain(SAW);
   });
@@ -63,6 +79,7 @@ describe("a poll read back as a look", () => {
     ["dalbo poll cl-vk7 --no-such-word", null],
     ["dalbo poll", null],
   ])("%s: %s (POLL-10: words that don't read back, none)", (typed, agent) => {
+    // Act, Assert
     expect(pollLooks(keptRun("cl-vk7", "poll", typed))).toBe(agent);
   });
 });

@@ -21,15 +21,25 @@ describe.each(OVERS)(
   { tags: ["joins:its-stores+parity"] },
   (over) => {
     it("P14: three kinds at once, a row landing in each, are all given (case 14)", async () => {
+      // Arrange
       const { parity } = passing(over);
+
+      // Act
       const lists = Promise.all(KINDS.map((kind) => parity.list(kind)));
+
+      // Assert
       expect((await endsWithin(TURNS, lists)).map((rows) => rows.length)).toEqual([1, 1, 1]);
     });
 
     it("P14: two at once, one truly missing a row: that one says so, the other is given", async () => {
+      // Arrange
       const { parity, strand } = passingWith(over, { not: ["sliceStateSet"] });
       await strand(FACT.sliceStateSet);
+
+      // Act
       const both = Promise.allSettled([parity.list("sliceStateSet"), parity.list("sliceAdded")]);
+
+      // Assert
       const [missing, given] = await endsWithin(TURNS, both);
       expect(saysParity(missing)).toBe(true);
       expect(given).toMatchObject({ status: "fulfilled", value: [{ sliceId: "slice-001" }] });
@@ -42,6 +52,7 @@ describe.each(OVERS)(
   { tags: ["joins:its-stores+parity"] },
   (over) => {
     it("P16: a list begun before exclusive waits for its body, and both end (case 16)", async () => {
+      // Arrange
       // The row has landed, and the first look's other stores wait here till the body runs.
       const { promise: running, resolve: bodyRuns } = Promise.withResolvers<null>();
       const { promise: met, resolve: hasLanded } = Promise.withResolvers<null>();
@@ -53,6 +64,8 @@ describe.each(OVERS)(
         },
       });
       const ended = vi.fn<() => void>();
+
+      // Act
       const list = parity.list("sliceAdded").finally(ended);
       await endsWithin(TURNS, met);
       const body = parity.exclusive(async () => {
@@ -61,6 +74,8 @@ describe.each(OVERS)(
         await turnsGone(50);
         return { inside: inside.length, endedInside: ended.mock.calls };
       });
+
+      // Assert
       expect(await endsWithin(TURNS, body)).toEqual({ inside: 0, endedInside: [] });
       expect(await endsWithin(TURNS, list)).toHaveLength(1);
     });
@@ -102,7 +117,10 @@ describe.each(OVERS)(
     ])(
       "P17: begun by something else in a body, %s running as it ends: it looks again (case 20)",
       async (next, taken) => {
+        // Act
         const looked = await lookOutlived(over, next);
+
+        // Assert
         expect(looked).toEqual({ rows: 1, taken });
       },
     );

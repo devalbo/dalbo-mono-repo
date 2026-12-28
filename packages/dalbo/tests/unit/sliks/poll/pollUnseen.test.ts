@@ -44,20 +44,29 @@ const thirdIn = (fake: Fake) => {
 
 describe("poll, a message written while it shows (RX-06)", () => {
   it("is left unseen, for the next poll, the ones shown marked by id", async () => {
+    // Arrange
     const fake = await txWorld();
     await tx(fake, "one", "--to", "cl-vk7", "--author", "cl-rv1");
     await tx(fake, "two", "--to", "cl-vk7", "--author", "cl-rv1");
     const shown: SlikNumber[] = [];
     const { thirdId, write } = thirdIn(fake);
+
+    // Act
     const ran = await pollFor(fake.ctx, IN_REPO, READ, { agent: VK7, check: false }, (polled) => {
       shown.push(...polled.fresh.map(({ page }) => page.number));
       write();
     });
+
+    // Assert
     expect(ran.success).toBe(true);
     expect(shown).toEqual([1, 2]);
     expect(rowsOf(fake, "slikSeen").map((row) => row["slikId"])).not.toContain(thirdId);
     expect(rowsOf(fake, "slikSeen")).toHaveLength(2);
+
+    // Act
     const next = (await cli(fake, "poll", "cl-vk7")).printed[0];
+
+    // Assert
     expect(next).toMatch(/^## new\npong: 1 new\n.*\[msg 3\]: three/u);
   });
 });

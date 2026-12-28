@@ -104,14 +104,22 @@ const endedOf = (lines: readonly DiagramLine[]): readonly SliceState[] => {
 
 describe("the slice lifecycle doc", () => {
   it("draws exactly the moves SLICE_MOVES holds, each once", () => {
+    // Arrange
     const table = SLICE_STATES.flatMap((from) => SLICE_MOVES[from].map((to): Move => [from, to]));
+
+    // Act
     const drawn = movesOf(markedDiagram());
+
+    // Assert
     expect(drawn).toHaveLength(table.length);
     expect(drawn).toEqual(expect.arrayContaining(table));
   });
 
   it("ends the final states, and only those", () => {
+    // Act
     const ended = endedOf(markedDiagram());
+
+    // Assert
     const final = SLICE_STATES.filter((state) => SLICE_MOVES[state].length === 0);
     expect(ended).toHaveLength(final.length);
     expect(ended).toEqual(expect.arrayContaining(final));

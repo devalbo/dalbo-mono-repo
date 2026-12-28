@@ -48,7 +48,10 @@ describe("each query's structure under its schema (IF-01)", () => {
         ),
     ],
   ] as const)("%s gives what its schema reads back, and gives some", (_name, schema, query) => {
+    // Act
     const given = query();
+
+    // Assert
     expect(given.length).toBeGreaterThan(0);
     expect(schema.parse(JSON.parse(JSON.stringify(given)))).toEqual(given);
   });

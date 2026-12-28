@@ -32,8 +32,11 @@ const kindsOf = (alone: ReturnType<typeof madeAlone>) =>
 
 describe("P-PAGES: the pages made at once are each as it's made alone (property)", () => {
   it("every page, the same text, in byte order; none made that a row touches and puts nothing on", () => {
+    // Arrange
     const met = new Set<keyof typeof KINDS>();
     const without: boolean[] = [];
+
+    // Act, Assert
     generated(300, (random) => {
       const rows = rowsBySeed(random);
       const alone = madeAlone(rows);
@@ -47,6 +50,7 @@ describe("P-PAGES: the pages made at once are each as it's made alone (property)
   });
 
   it("no rows, no pages", () => {
+    // Act, Assert
     expect(PAGES.of([]).made()).toEqual([]);
   });
 });

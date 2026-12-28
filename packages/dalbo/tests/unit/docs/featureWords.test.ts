@@ -6,6 +6,7 @@ const read = (command: z.input<typeof commandSchema>) => readCommand(commandSche
 
 describe("readCommand", () => {
   it("reads dalbo's words, quotes taken off, and the variables before them", () => {
+    // Act, Assert
     expect(read(`DALBO_TIMINGS=1 pnpm dalbo slice add --name "a <part>; it's" --note 'b'`)).toEqual(
       {
         vars: { DALBO_TIMINGS: "1" },
@@ -22,12 +23,14 @@ describe("readCommand", () => {
     "pnpm dalbo slices > out.txt",
     "DALBO_TIMINGS=1",
   ])("refuses what isn't pnpm dalbo alone: %s", (command) => {
+    // Act, Assert
     expect(() => read(command)).toThrow("runs only pnpm dalbo");
   });
 });
 
 describe("asShown", () => {
   it("is what's shown where every line matches, … standing for some of a line", () => {
+    // Act, Assert
     expect(asShown("added … (a.b)\nto … and …", "added 3m9 (a.b)\nto x and y")).toBe(
       "added 3m9 (a.b)\nto x and y",
     );
@@ -42,6 +45,7 @@ describe("asShown", () => {
     ["a line more", "one", "one\ntwo"],
     ["a line's beginning alone", "one", "one more"],
   ])("isn't what's shown: %s", (_what, said, shown) => {
+    // Act, Assert
     expect(asShown(said, shown)).not.toBe(shown);
   });
 });

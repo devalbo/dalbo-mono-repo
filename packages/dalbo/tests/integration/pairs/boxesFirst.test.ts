@@ -161,12 +161,14 @@ describe(
   { tags: ["joins:message-reads+sliks-tx"] },
   () => {
     it.each(READS)("B1: %s, at every moment: taken", async (_name, words) => {
+      // Act, Assert
       for (const moment of await everyMoment(words)) {
         expect(await sentAt(words, moment), moment.name).toMatchObject({ code: 0 });
       }
     });
 
     it.each(READS)("B2: %s, a file truly with no row: still refused", async (_name, words) => {
+      // Act, Assert
       for (const moment of await everyMoment(words)) {
         const { code, printed } = await sentBeside(words, moment, shownWords("msg-9.md"));
         expect(code, moment.name).toBe(2);

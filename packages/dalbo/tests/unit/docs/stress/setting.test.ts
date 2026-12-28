@@ -16,12 +16,14 @@ const SIX = fileTextSchema.parse('{ "dalbosAtOnce": 6 }');
 
 describe("the setting", () => {
   it("is the file's, or the variable's for one run, the file there or not", () => {
+    // Act, Assert
     expect(settingIn(SIX, undefined)).toBe(6);
     expect(settingIn(SIX, "10")).toBe(10);
     expect(settingIn(null, "2")).toBe(2);
   });
 
   it("is refused where neither is there", () => {
+    // Act, Assert
     expect(() => settingIn(null, undefined)).toThrow("no stress.json and no DALBO_STRESS_AT_ONCE");
   });
 
@@ -35,6 +37,7 @@ describe("the setting", () => {
     '{ "dalbosAtOnce": "6" }',
     '{ "dalbosAtOnce": 6, "authors": 5 }',
   ])("is refused where the file is wrong, whatever the variable says: %j", (file) => {
+    // Act, Assert
     expect(() => settingIn(fileTextSchema.parse(file), undefined)).toThrow("stress.json");
     expect(() => settingIn(fileTextSchema.parse(file), "10")).toThrow("stress.json");
   });
@@ -42,6 +45,7 @@ describe("the setting", () => {
   it.each(["", "six", "1", "0", "-6", "2.5", " 6", "1e3", "06"])(
     "is refused where the variable is wrong, and not taken from the file: %j",
     (typed) => {
+      // Act, Assert
       expect(() => settingIn(SIX, typed)).toThrow("DALBO_STRESS_AT_ONCE");
     },
   );
@@ -96,6 +100,7 @@ const placesOf = (many: Count) => dalbosAtOnceSchema.parse(many);
 
 describe("a case", () => {
   it("is refused where it needs more than the setting, naming both", () => {
+    // Act, Assert
     expect(() => {
       enoughFor(4, placesOf(3));
     }).toThrow("the case runs 4 dalbos at once, and the setting is 3");
@@ -105,6 +110,7 @@ describe("a case", () => {
   });
 
   it("is refused where its dalbos were never all together, in any try", () => {
+    // Act, Assert
     expect(() => {
       wereTogether(5, 6);
     }).toThrow("at most 5 dalbos were at a store together, and the case is for 6");
@@ -136,20 +142,29 @@ const sum = (many: readonly Count[]) => many.reduce((all, one) => all + one, 0);
 
 describe("the gate", () => {
   it("lets in as many as there are places, and never more, and everyone in the end", async () => {
+    // Act
     const moments = await through(6, [2, 2, 4, 6, 1, 2, 2, 6, 4, 2, 1]);
+
+    // Assert
     expect(moments).toHaveLength(11);
     expect(Math.max(...moments.map((one) => sum(one)))).toBe(6);
   });
 
   it("leaves one that needs every place alone", async () => {
+    // Act
     const moments = await through(6, [2, 6, 2, 2, 6, 1]);
+
+    // Assert
     expect(moments.filter((one) => one.includes(6))).toStrictEqual([[6], [6]]);
   });
 });
 
 describe("the gate, after a failure and where there's none", () => {
   it("gives back the places of one that failed", async () => {
+    // Arrange
     const gate = await gateOf(placesOf(2));
+
+    // Act, Assert
     await expect(holding(gate.port, 2, () => Promise.reject(new Error("broke")))).rejects.toThrow(
       "broke",
     );
@@ -158,8 +173,11 @@ describe("the gate, after a failure and where there's none", () => {
   });
 
   it("isn't gone round where it isn't there", async () => {
+    // Arrange
     const gate = await gateOf(placesOf(2));
     await gate.close();
+
+    // Act, Assert
     await expect(holding(gate.port, 2, () => Promise.resolve("in"))).rejects.toThrow(
       "ECONNREFUSED",
     );

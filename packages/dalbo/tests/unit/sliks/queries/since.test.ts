@@ -44,29 +44,39 @@ const polled: Parameters<typeof sinceOf>[2] = ({ author, ran: { commandTyped } }
 
 describe("the agent's last look, its own, done (Design 6)", () => {
   it("is the startedAt of the latest, whatever order the runs come in", () => {
+    // Arrange
     const runs = [ran("cl-vk7", "poll --self", 5), ran("cl-vk7", "poll cl-vk7", 2)];
+
+    // Act, Assert
     expect(sinceOf(runs, VK7, polled)).toBe(at(5));
   });
 
   it("is none before any look", () => {
+    // Act, Assert
     expect(sinceOf([], VK7, polled)).toBeNull();
   });
 
   it("never counts a run refused or failed (SINCE-01)", () => {
+    // Arrange
     const runs = [
       ran("cl-vk7", "poll --self", 2),
       ranTo("refused", "cl-vk7", "poll --self", 4),
       ranTo("failed", "cl-vk7", "poll --self", 5),
     ];
+
+    // Act, Assert
     expect(sinceOf(runs, VK7, polled)).toBe(at(2));
   });
 
   it("never counts a run naming another, nor another's run naming the agent (SINCE-02)", () => {
+    // Arrange
     const runs = [
       ran("cl-vk7", "poll --self", 2),
       ran("cl-vk7", "poll cl-rv1", 4),
       ran("cl-albo1", "poll cl-vk7", 5),
     ];
+
+    // Act, Assert
     expect(sinceOf(runs, VK7, polled)).toBe(at(2));
     expect(sinceOf(runs, RV1, polled)).toBeNull();
     expect(sinceOf(runs, ALBO1, polled)).toBeNull();
@@ -75,12 +85,15 @@ describe("the agent's last look, its own, done (Design 6)", () => {
 
 describe("a run that isn't a look (POLL-10, R13b)", () => {
   it("never counts a --check, nor a run whose words don't parse, nor another command", () => {
+    // Arrange
     const runs = [
       ran("cl-vk7", "poll --self", 2),
       ran("cl-vk7", "poll --check --self", 4),
       ran("cl-vk7", "poll --sefl", 5),
       ran("cl-vk7", "slices --self", 6),
     ];
+
+    // Act, Assert
     expect(sinceOf(runs, VK7, polled)).toBe(at(2));
   });
 });

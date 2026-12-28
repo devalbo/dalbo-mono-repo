@@ -14,7 +14,10 @@ const labelsOf = (fake: Awaited<ReturnType<typeof txWorld>>) =>
 
 describe("a message to one agent (TX-01)", () => {
   it("is numbered next, its header and a poll line printed; no page line with no JSON store", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act, Assert
     expect(await tx(fake, "hello\n\nthe body", "--to", "cl-rv1")).toEqual({
       code: 0,
       printed: [`cl-vk7 → cl-rv1 ${HEADER} [msg 1]: hello\n  poll cl-rv1`],
@@ -27,37 +30,57 @@ describe("a message to one agent (TX-01)", () => {
   });
 
   it("is numbered after its own writer's messages alone", async () => {
+    // Arrange
     const fake = await txWorld();
     await tx(fake, "theirs", "--to", "cl-vk7", "--author", "cl-rv1");
     await tx(fake, "theirs again", "--to", "cl-vk7", "--author", "cl-rv1");
+
+    // Act, Assert
     expect((await tx(fake, "mine", "--to", "cl-rv1")).printed[0]).toMatch(/\[msg 1\]: mine/u);
   });
 });
 
 describe("a message's page, and its text from a file (TX-01)", () => {
   it("writes its page with a JSON store, and prints where", async () => {
+    // Arrange
     const fake = await txWorld("trio");
+
+    // Act
     const ran = await tx(fake, "hello", "--to", "cl-rv1");
+
+    // Assert
     expect(ran.printed[0]).toContain("\n  sliks/messages/by-cl-vk7/msg-1.md on records\n");
     const page = jsonPathSchema.parse(`${ROOT}/sliks/messages/by-cl-vk7/msg-1.md`);
     expect(fake.json.files.get(page)).toContain("hello");
   });
 
   it("reads its text from a file, the folder it's run in first", async () => {
+    // Arrange
     const fake = await txWorld();
     fake.files.set("/repo/packages/p/words.md", "from a file\nits body");
+
+    // Act, Assert
     expect((await tx(fake, "--file", "words.md", "--to", "cl-rv1")).printed[0]).toMatch(
       /\]: from a file\n/u,
     );
+
+    // Arrange
     fake.files.set("/elsewhere/words.md", "from afar");
+
+    // Act, Assert
     expect((await tx(fake, "--file", "/elsewhere/words.md", "--to", "cl-rv1")).code).toBe(0);
   });
 });
 
 describe("whom it's to (TX-02, TX-09)", () => {
   it("to two, a group: a poll line each, a row each, never a request", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act
     const ran = await tx(fake, "news", "--to", "cl-rv1,cl-albo1");
+
+    // Assert
     expect(ran.printed[0]).toBe(
       `cl-vk7 → cl-rv1, cl-albo1 ${HEADER} [msg 1]: news\n  poll cl-rv1\n  poll cl-albo1`,
     );
@@ -69,7 +92,10 @@ describe("whom it's to (TX-02, TX-09)", () => {
   });
 
   it("to nobody, no poll line and no row", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act, Assert
     expect((await tx(fake, "a note", "--to", "nobody")).printed).toEqual([
       `cl-vk7 → nobody ${HEADER} [msg 1]: a note`,
     ]);
@@ -79,7 +105,10 @@ describe("whom it's to (TX-02, TX-09)", () => {
 
 describe("a request to two (TX-02, TX-09)", () => {
   it("--asks to two: a direct request to each, numbered in turn, each naming the other", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act, Assert
     expect((await tx(fake, "please", "--to", "cl-rv1,cl-albo1", "--asks")).printed).toEqual([
       [
         `cl-vk7 → cl-rv1 ${HEADER} [msg 1, also asked of cl-albo1]: please`,
@@ -97,24 +126,43 @@ describe("a request to two (TX-02, TX-09)", () => {
 
 describe("a request (TX-03, TX-08)", () => {
   it("a direct message answering nothing is one, labelled as it's written", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act
     await tx(fake, "do this", "--to", "cl-rv1");
+
+    // Assert
     expect(labelsOf(fake)).toEqual([["request", true]]);
   });
 
   it("--for-the-record is none; --re is none unless --asks", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act
     await tx(fake, "fyi", "--to", "cl-rv1", "--for-the-record");
     await tx(fake, "re that", "--to", "cl-rv1", "--re", "cl-vk7/1");
+
+    // Assert
     expect(labelsOf(fake)).toEqual([]);
+
+    // Act
     await tx(fake, "re, asking", "--to", "cl-rv1", "--re", "cl-vk7/1", "--asks");
+
+    // Assert
     expect(labelsOf(fake)).toEqual([["request", true]]);
   });
 
   it("--label one of the four goes on as written; to one agent, a request too", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act
     await tx(fake, "a nit", "--to", "cl-rv1", "--label", "nit");
     await tx(fake, "noted", "--to", "nobody", "--label", "finding");
+
+    // Assert
     expect(labelsOf(fake)).toEqual([
       ["request", true],
       ["nit", true],
@@ -125,11 +173,18 @@ describe("a request (TX-03, TX-08)", () => {
 
 describe("--re and --supersedes (TX-06)", () => {
   it("each a relation row, by <writer>/<n> or by id; the old message stays", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act
     await tx(fake, "first", "--to", "cl-rv1");
+
+    // Arrange
     const first = [...fake.rows.sqlite.entries()].find(
       ([, row]) => row.fact.type === "slikWritten",
     );
+
+    // Act
     const ran = await tx(
       fake,
       "second",
@@ -140,6 +195,8 @@ describe("--re and --supersedes (TX-06)", () => {
       "--supersedes",
       String(first?.[0]),
     );
+
+    // Assert
     expect(ran.printed[0]).toMatch(/\[msg 2, re cl-vk7 msg 1, supersedes cl-vk7 msg 1\]/u);
     expect(rowsOf(fake, "slikRelatesTo").map((row) => [row["relation"], row["toSlikId"]])).toEqual([
       ["re", first?.[0]],

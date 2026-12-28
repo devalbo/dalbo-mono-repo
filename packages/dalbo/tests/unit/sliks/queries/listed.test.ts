@@ -27,11 +27,13 @@ const kept = (filter: Partial<SliksFilter>): readonly ShownWords[] =>
 
 describe("listed: every message, oldest first, the filters narrowing", () => {
   it("unfiltered, every one, a message to nobody among them, requests said", () => {
+    // Act, Assert
     expect(kept({})).toEqual(["cl-vk7/1", "cl-rv1/1", "cl-albo1/1", "cl-vk7/2"]);
     expect(listed(ROWS, EVERY).map((one) => one.request)).toEqual([true, false, false, true]);
   });
 
   it("--from, --to, and both, one agent both ways taken (answer 6)", () => {
+    // Act, Assert
     expect(kept({ from: VK7 })).toEqual(["cl-vk7/1", "cl-vk7/2"]);
     expect(kept({ to: ALBO1 })).toEqual(["cl-rv1/1"]);
     expect(kept({ from: RV1, to: VK7 })).toEqual(["cl-rv1/1"]);
@@ -39,6 +41,7 @@ describe("listed: every message, oldest first, the filters narrowing", () => {
   });
 
   it("--unseen and --owed for --to's agent; together, none (answer 5)", () => {
+    // Act, Assert
     expect(kept({ to: RV1, unseen: true })).toEqual(["cl-vk7/2"]);
     expect(kept({ to: RV1, owed: true })).toEqual(["cl-vk7/1"]);
     expect(kept({ to: RV1, unseen: true, owed: true })).toEqual([]);
@@ -47,18 +50,24 @@ describe("listed: every message, oldest first, the filters narrowing", () => {
 
 describe("listed: a filter that needs another, and a page's notes", () => {
   it("--unseen or --owed without --to keeps nothing: the mount refuses it first", () => {
+    // Act, Assert
     expect(kept({ unseen: true })).toEqual([]);
     expect(kept({ owed: true })).toEqual([]);
   });
 
   it("its page gives supersedes both ways and each addressee's line", () => {
+    // Arrange
     const rows = rowsOf(
       message("A", "cl-vk7", 1, 0, ["cl-rv1"]),
       message("B", "cl-vk7", 2, 1, ["cl-rv1"]),
       relates("B", "A", "supersedes", 1),
       seen("A", "cl-rv1", 2),
     );
+
+    // Act
     const [first, second] = listed(rows, EVERY);
+
+    // Assert
     expect(first?.page.supersededBy).toEqual([{ writer: VK7, number: 2 }]);
     expect(second?.page.relations).toEqual([{ relation: "supersedes", writer: VK7, number: 1 }]);
     expect(first?.page.agents.map(({ seen: when }) => when)).toEqual(["2026-12-21T10:02:00.000Z"]);

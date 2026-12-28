@@ -53,6 +53,7 @@ const CHANGING = [...USED.names].filter((used) => changes(used)).toSorted();
 
 describe("what the packages take from node:fs", () => {
   it("is read whole: every file names each function, and those known are found", () => {
+    // Assert
     expect(USED.unread).toEqual([]);
     expect(CHANGING).toEqual(
       expect.arrayContaining([
@@ -64,13 +65,18 @@ describe("what the packages take from node:fs", () => {
   });
 
   it("is found however it's imported, and isn't where it's a type or a word in a comment", () => {
+    // Arrange
     const text = [
       `import { rename as move, type Stats, rm } from "node:fs/promises";`,
       `import type { Dirent } from "node:fs";`,
       `import {\n  cpSync,\n} from "fs";`,
       `// import { chmod } from "node:fs/promises";`,
     ].join("\n");
+
+    // Act
     const { names, unread } = usedInOne(fileTextSchema.parse(text));
+
+    // Assert
     expect([...names]).toEqual([
       "node:fs/promises rename",
       "node:fs/promises rm",
@@ -85,6 +91,7 @@ describe("what the packages take from node:fs", () => {
     [`const fs = await import("node:fs/promises");`],
     [`const fs = process.getBuiltinModule("node:fs");`],
   ])("is said to be unread, taken whole: %s", (text) => {
+    // Act, Assert
     expect(usedInOne(fileTextSchema.parse(text)).unread).toEqual(["a.ts"]);
   });
 });
@@ -92,7 +99,10 @@ describe("what the packages take from node:fs", () => {
 describe("a function that changes a file", () => {
   // Node's own `cp` goes by others it counts, so it may be more than one.
   it.each(CHANGING)("is a step, counted: %s", (used) => {
+    // Act
     const { steps, signal, stderr } = called(used);
+
+    // Assert
     expect({ counted: steps.length > 0, signal, stderr }).toEqual({
       counted: true,
       signal: null,
@@ -101,6 +111,7 @@ describe("a function that changes a file", () => {
   });
 
   it.each(CHANGING)("is killed before, having changed nothing: %s", (used) => {
+    // Act, Assert
     expect(calledTo(used, 1)).toMatchObject({ signal: "SIGKILL", untouched: true });
   });
 });

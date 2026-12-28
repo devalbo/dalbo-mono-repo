@@ -25,6 +25,7 @@ describe("a run read back as a look", () => {
       "cl-vk7",
     ],
   ])("%s", (_name, typed, agent) => {
+    // Act, Assert
     expect(receiptsLooks(keptRun("cl-vk7", "sliks receipts", typed))).toBe(agent);
   });
 
@@ -35,6 +36,7 @@ describe("a run read back as a look", () => {
     ["a quote left open", "sliks receipts", 'dalbo sliks receipts "cl-vk7'],
     ["another program's line", "sliks receipts", "git sliks receipts --self"],
   ])("%s: none", (_name, name, typed) => {
+    // Act, Assert
     expect(receiptsLooks(keptRun("cl-vk7", name, typed))).toBeNull();
   });
 
@@ -45,6 +47,7 @@ describe("a run read back as a look", () => {
   ])(
     "%s, a read of slice-012e's: no look for receipts or slices --changed (READ-01)",
     (name, typed) => {
+      // Act, Assert
       expect(receiptsLooks(keptRun("cl-vk7", name, typed))).toBeNull();
       expect(changedLooks(keptRun("cl-vk7", name, typed))).toBeNull();
     },
@@ -53,11 +56,15 @@ describe("a run read back as a look", () => {
 
 describe("a look skipped, or one of several", () => {
   it("is none for a run its command skips, as poll's --check will be", () => {
+    // Arrange
     const skipping = lookedForBy("sliks receipts", receiptsWords, () => true);
+
+    // Act, Assert
     expect(skipping(keptRun("cl-vk7", "sliks receipts", "dalbo sliks receipts --self"))).toBeNull();
   });
 
   it("anyOf: the first look that says it was one", () => {
+    // Act, Assert
     expect(
       anyOf(
         never,

@@ -205,6 +205,7 @@ const oneCase = async (random: Random): Promise<PendingWorld> => {
 
 describe("P-PENDING: nothing waiting is lost (slice-033a, case 14)", () => {
   it("whatever order the runs go in, and wherever one is stopped", async ({ annotate }) => {
+    // Act, Assert
     expect.hasAssertions();
     await generatedAsync(CASES, async (random) => {
       await oneCase(random);
@@ -214,11 +215,14 @@ describe("P-PENDING: nothing waiting is lost (slice-033a, case 14)", () => {
   }, 120_000);
 
   it("a seed gives one order: the same runs end the same", async () => {
+    // Act
     const twice = [seededRandom(7), seededRandom(7)].map(async (random) => {
       const world = pendingWorld(random, "sqlite", null);
       await world.run(runsOf(random));
       return { went: world.went, files: world.files().length, kept: namesIn(world) };
     });
+
+    // Assert
     const [one, again] = await Promise.all(twice);
     expect(again).toEqual(one);
   });

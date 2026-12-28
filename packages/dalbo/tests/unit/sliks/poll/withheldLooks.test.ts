@@ -20,6 +20,7 @@ describe("a look kept with its relay withheld", () => {
     ["sliks receipts", `dalbo sliks receipts --self --relay ${WITHHELD}`, RECEIPTS_LOOKS],
     ["slices", `dalbo slices --changed --self --relay ${WITHHELD}`, CHANGED_LOOKS],
   ])("%s: %s, still a look", (name, typed, looks) => {
+    // Act, Assert
     expect(looks(keptRun("cl-vk7", name, typed))).toBe("cl-vk7");
   });
 
@@ -28,6 +29,7 @@ describe("a look kept with its relay withheld", () => {
     ["a withheld word after --check", 'dalbo poll cl-vk7 --check "<withheld>"'],
     ["a relay with no value, last", "dalbo poll cl-vk7 --relay"],
   ])("%s: no look", (_, typed) => {
+    // Act, Assert
     expect(pollLooks(keptRun("cl-vk7", "poll", typed))).toBeNull();
   });
 });

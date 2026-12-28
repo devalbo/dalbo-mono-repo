@@ -39,46 +39,64 @@ const refusal = (agent: z.input<typeof agentSchema>, n: z.input<typeof slikNumbe
 
 describe("the reads refuse a box not imported (IMP-01)", () => {
   it.each(READS)("%s %s %s: another agent's box, nothing marked", async (...words) => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
     const before = countOf(fake);
+
+    // Act, Assert
     expect(await cli(fake, ...words)).toEqual({ code: 2, printed: [refusal("cl-albo1", 4)] });
     expect(countOf(fake)).toBe(before);
   });
 
   it("names the first box by agent in byte order, and its lowest number (F2)", async () => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/by-cl-rp1/msg-2.md`, "old");
     fake.files.set(`${BOXES}/by-cl-albo1/msg-12.md`, "old");
     fake.files.set(`${BOXES}/by-cl-albo1/msg-3.md`, "old");
     fake.files.set(`${BOXES}/by-devalbo/msg-1.md`, "old");
+
+    // Act, Assert
     expect((await cli(fake, "sliks", "owed", "cl-vk7")).printed).toEqual([refusal("cl-albo1", 3)]);
   });
 
   it("a box of the writer's, past its rows, counts as another's does", async () => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/by-cl-rv1/msg-2.md`, "old");
+
+    // Act, Assert
     expect((await cli(fake, "sliks", "owed", "cl-vk7")).printed).toEqual([refusal("cl-rv1", 2)]);
   });
 });
 
 describe("the reads take a box that's no other's to import (IMP-01)", () => {
   it.each(READS)("%s %s %s: every message with its row, taken", async (...words) => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/README.md`, "not a box");
     fake.files.set(`${BOXES}/by-/msg-9.md`, "no agent's box");
+
+    // Act, Assert
     expect((await cli(fake, ...words)).code).toBe(0);
   });
 
   it("no JSON store: a box is no store's, taken", async () => {
+    // Arrange
     const fake = await txWorld();
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
+
+    // Act, Assert
     expect((await cli(fake, "sliks", "owed", "cl-vk7")).code).toBe(0);
   });
 
   it("after the agent's refusal: another's agent refused, not the box", async () => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
+
+    // Act, Assert
     expect((await cli(fake, "poll", "cl-rv1")).printed[0]).toMatch(/^dalbo: AGENT_NOT_YOU/u);
   });
 });
@@ -107,10 +125,12 @@ const sendingWorld = async (when: "before" | "after") => {
 
 describe("a message sent while a read runs (slice-033, C20; case 19)", () => {
   it.each(UNLOCKED)("%s %s %s: taken, sent just before its box is listed", async (...words) => {
+    // Act, Assert
     expect((await cli(await sendingWorld("before"), ...words)).code).toBe(0);
   });
 
   it.each(UNLOCKED)("%s %s %s: taken, sent just after its box is listed", async (...words) => {
+    // Act, Assert
     expect((await cli(await sendingWorld("after"), ...words)).code).toBe(0);
   });
 });

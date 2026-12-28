@@ -104,6 +104,7 @@ describe("P1, a fact kept in a JSON store lists back the same (property)", () =>
   it(
     "every kind, any author: the same rows under the same ids, each line canonical",
     async () => {
+      // Act, Assert
       await generatedAsync(25, async (random) => {
         const folder = filePathSchema.parse(tempFolder("dalbo-json-p1-"));
         const said: Message[] = [];

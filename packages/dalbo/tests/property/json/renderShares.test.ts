@@ -179,20 +179,28 @@ describe("P-RENDER: a render that shares its lock (property)", () => {
   it(
     "every page right or named stale, never from fewer rows; whoever waits let in; a newer store left",
     async () => {
+      // Arrange
       const met = { ...MET };
+
+      // Act
       await generatedAsync(300, async (random) => {
         const run = await ran(random);
         everyWay(run);
         await endedRight(run);
         count(met, run);
       });
+
+      // Assert
       expect(Object.entries(met).filter(([, times]) => times === 0)).toEqual([]);
     },
     SEEDS_MS,
   );
 
   it("a checkpoint whose store is made newer at any moment its lock is free: refused as an open is, nothing staged", async () => {
+    // Act
     const all = await checkpointsMovedOn();
+
+    // Assert
     // The render's holds and the staging's: refused after each but the last, when it's too late to matter.
     expect(all.length).toBeGreaterThan(2);
     for (const { refused, asAnOpen, changed, staged, commits } of all.slice(0, -1)) {

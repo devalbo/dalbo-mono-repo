@@ -123,6 +123,7 @@ describe("TX-05: sliks tx's numbers under sends at once (slice-012d)", () => {
   it(
     "on SQLite and the JSON store: each writer's numbers 1 to its count",
     async ({ annotate }) => {
+      // Act, Assert
       expect.hasAssertions();
       await generatedAsync(3, async (random) => {
         await sentAtOnce(random, pick<StoreKind>(random, ["sqlite", "jsonl-fs"]));
@@ -135,6 +136,7 @@ describe("TX-05: sliks tx's numbers under sends at once (slice-012d)", () => {
   it(
     "on the trio, once: each writer's numbers 1 to its count",
     async ({ annotate }) => {
+      // Act, Assert
       expect.hasAssertions();
       await generatedAsync(1, async (random) => {
         await sentAtOnce(random, "trio");

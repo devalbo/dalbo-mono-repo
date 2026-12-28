@@ -48,8 +48,13 @@ describe(
   { tags: ["joins:lock-takers+lock-timings"] },
   () => {
     it.each(named(TAKERS))("%s, had at once", async (_name, taker) => {
+      // Arrange
       const { timing, told } = timed();
+
+      // Act
       await taker.run(placeOf(taker), timing, ends, 10_000);
+
+      // Assert
       expect(partsOf(told)).toEqual(toldBy(taker));
       for (const { ms } of told) expect(ms).toBeGreaterThanOrEqual(0);
       expect(told.every(({ ms }) => Number.isInteger(ms))).toBe(true);
@@ -58,9 +63,12 @@ describe(
     it.each(named(TAKERS.filter(({ heldBy }) => heldBy !== null)))(
       "%s, held off past its wait",
       async (_name, taker) => {
+        // Arrange
         const at = placeOf(taker);
         await heldOff(at, taker.heldBy);
         const { timing, told } = timed();
+
+        // Act, Assert
         await expect(taker.run(at, timing, ends, WAIT)).rejects.toBeInstanceOf(StoreLocked);
         expect(partsOf(told)).toEqual([
           { what: "waited", lock: taker.lock },
@@ -79,7 +87,10 @@ describe(
     it.each(named(TAKERS.filter(({ body }) => body)))(
       "%s, its body throwing",
       async (_name, taker) => {
+        // Arrange
         const { timing, told } = timed();
+
+        // Act, Assert
         await expect(taker.run(placeOf(taker), timing, fails, 10_000)).rejects.toBe(BROKE);
         expect(partsOf(told)).toEqual(had(taker.lock));
       },

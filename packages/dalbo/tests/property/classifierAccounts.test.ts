@@ -189,6 +189,7 @@ const classified = async (old: OldRows): Promise<AllClassified> => {
 
 describe("P4: the classifier accounts for every old row (slice-003a2a, migration.md 2)", () => {
   it("every old row named in what it became; nothing made twice or from nothing", async () => {
+    // Act, Assert
     await generatedAsync(200, async (random) => {
       const old = await someOld(random);
       const result = await classified(old);

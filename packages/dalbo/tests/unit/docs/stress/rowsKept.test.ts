@@ -52,10 +52,13 @@ const without = (one: Row) => ALL.filter((other) => other !== one);
 
 describe("what a try kept beside its messages", () => {
   it("is right with each there once, whatever the order of the rows and of their fields", () => {
+    // Arrange
     const turned = ALL.toReversed().map((one) => {
       const { id, type, ...rest } = one;
       return { ...rest, type, id };
     });
+
+    // Act, Assert
     expect(faultsOf(ALL, turned)).toEqual([]);
   });
 
@@ -65,6 +68,7 @@ describe("what a try kept beside its messages", () => {
     ["an address", TO, `cl-d's "from cl-d" is to cl-c`],
     ["a message's own label", REQUEST, `cl-d labels cl-d's "from cl-d" request`],
   ])("isn't right with %s lost in every store, or in one", (_name, lost, words) => {
+    // Act, Assert
     expect(faultsOf(without(lost), without(lost))).toEqual([
       `lost in sqlite: ${words}`,
       `lost in evolu: ${words}`,
@@ -78,12 +82,19 @@ describe("what a try kept beside its messages", () => {
 
 describe("what a try kept that it shouldn't have", () => {
   it("isn't right with one there twice, or one nobody asked for", () => {
+    // Arrange
     const twice = [...ALL, { ...SEEN, id: "s2" }];
+
+    // Act, Assert
     expect(faultsOf(twice, twice)).toEqual([
       "kept-twice in sqlite: cl-d saw cl-a/1",
       "kept-twice in evolu: cl-d saw cl-a/1",
     ]);
+
+    // Arrange
     const another = [...ALL, { ...LABEL, id: "l2", author: "cl-e" }];
+
+    // Act, Assert
     expect(faultsOf(another, another)).toEqual([
       "not-sent in sqlite: cl-e labels cl-a/1 accepted",
       "not-sent in evolu: cl-e labels cl-a/1 accepted",
@@ -91,7 +102,10 @@ describe("what a try kept that it shouldn't have", () => {
   });
 
   it("isn't right with one about a message that isn't there", () => {
+    // Arrange
     const astray = [...without(SEEN), { ...SEEN, slikId: "m9" }];
+
+    // Act, Assert
     expect(faultsOf(astray, astray)).toContain(
       "not-sent in sqlite: cl-d saw a message that isn't there",
     );
@@ -104,11 +118,15 @@ describe("the stores of a try, beside each other", () => {
     ["with another value in one", [...without(RECORD), { ...RECORD, durationMs: 6 }]],
     ["with another ID in one", [...without(RECORD), { ...RECORD, id: "c2" }]],
   ])("isn't right with a row of any other kind %s", (_name, evolu) => {
+    // Act, Assert
     expect(faultsOf(ALL, evolu)).toEqual(["stores-differ: their commandRan rows"]);
   });
 
   it("isn't right with no store looked at, or nothing asked for", () => {
+    // Arrange
     const nothing = [{ is: "nothing-looked-at" }];
+
+    // Act, Assert
     expect(judgeKept({ was: WAS, added: new Map(), asked: ASKED })).toMatchObject(nothing);
     expect(
       judgeKept({
@@ -122,6 +140,7 @@ describe("the stores of a try, beside each other", () => {
 
 describe("a try's relay", () => {
   it("is right where it was given messages, or there's none, and not where it was given nothing", () => {
+    // Act, Assert
     expect(judgeRelay(14)).toEqual([]);
     expect(judgeRelay(null)).toEqual([]);
     expect(judgeRelay(0)).toMatchObject([{ is: "nothing-looked-at" }]);
@@ -146,17 +165,27 @@ const usage = () => usageAs({});
 
 describe("the locks' times", () => {
   it("are the longest of any line, and of the tries before", () => {
+    // Act
     const { longest, faults } = locksRead(usage(), NONE);
+
+    // Assert
     expect({ longest, faults }).toEqual({
       longest: { longestWaitMs: 12, longestHoldMs: 77 },
       faults: [],
     });
+
+    // Arrange
     const had = { longestWaitMs: 40, longestHoldMs: 60 };
+
+    // Act, Assert
     expect(locksRead(usage(), had).longest).toEqual({ longestWaitMs: 40, longestHoldMs: 77 });
   });
 
   it("are none, and a fault, where no line was read: never 0 ms", () => {
+    // Arrange
     const headed = usageAs({ stdout: "command  lock  waited\nlabel  folder  12 ms\n" });
+
+    // Act, Assert
     expect(locksRead(headed, NONE)).toMatchObject({
       longest: NONE,
       faults: [{ is: "nothing-looked-at" }],
@@ -164,7 +193,10 @@ describe("the locks' times", () => {
   });
 
   it("are a fault where the command is refused, as it is where the stores differ", () => {
+    // Arrange
     const refused = usageAs({ exit: 1, stderr: "STORE_PARITY" });
+
+    // Act, Assert
     expect(locksRead(refused, NONE)).toMatchObject({ longest: NONE, faults: [{ is: "refused" }] });
   });
 });

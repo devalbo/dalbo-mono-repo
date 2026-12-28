@@ -128,6 +128,7 @@ describe("the stores' lists beside other writers (slice-033)", () => {
     "P-ORDER: in any order, a list is given, or says what's truly missing, and ends",
     { timeout: 60_000 },
     async () => {
+      // Act, Assert
       expect.hasAssertions();
       await generatedAsync(300, story);
     },

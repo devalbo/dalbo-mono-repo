@@ -27,6 +27,7 @@ const world = async (): Promise<Fake> => {
 
 describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
   it("each header, its notes, and a line each agent it's to", async () => {
+    // Act, Assert
     expect(await sliks(await world())).toEqual({
       code: 0,
       printed: [
@@ -45,11 +46,16 @@ describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
   });
 
   it("answered unseen, by two answers, each named (answers 4 and 17)", async () => {
+    // Arrange
     const fake = await txWorld();
     await tx(fake, "please look", "--to", "cl-rv1");
     await tx(fake, "one", "--to", "cl-vk7", "--re", "cl-vk7/1", "--author", "cl-rv1");
     await tx(fake, "two", "--to", "cl-vk7", "--re", "cl-vk7/1", "--author", "cl-rv1");
+
+    // Act
     const [printed] = (await sliks(fake, "--from", "cl-vk7")).printed;
+
+    // Assert
     expect(printed).toBe(
       `  cl-vk7/1 → cl-rv1 @ ${T}: please look  (request)\n    cl-rv1: not seen; answered by cl-rv1/1, cl-rv1/2`,
     );
@@ -58,8 +64,11 @@ describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
 
 describe("sliks with none to list (SLIKS-01)", () => {
   it("none: no messages; nothing written", async () => {
+    // Arrange
     const fake = await txWorld();
     const before = countOf(fake);
+
+    // Act, Assert
     expect(await sliks(fake)).toEqual({ code: 0, printed: ["no messages"] });
     expect(countOf(fake)).toBe(before);
   });
@@ -67,6 +76,7 @@ describe("sliks with none to list (SLIKS-01)", () => {
 
 describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
   it("--from, --to, --unseen and --owed narrowing", async () => {
+    // Arrange
     const fake = await world();
     const firsts = async (...words: Words) => {
       const { printed } = await sliks(fake, ...words);
@@ -75,15 +85,22 @@ describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
         .filter((line) => !line.startsWith("    "))
         .map((line) => line.split(" ")[2]);
     };
+
+    // Act, Assert
     expect(await firsts("--from", "cl-albo1")).toEqual(["cl-albo1/1"]);
     expect(await firsts("--to", "devalbo")).toEqual(["cl-vk7/2"]);
     expect(await firsts("--to", "cl-rv1", "--unseen")).toEqual(["cl-vk7/3"]);
     expect((await sliks(fake, "--to", "cl-rv1", "--owed")).printed).toEqual(["no messages"]);
+
+    // Arrange
     await rx(fake, "cl-rv1", "--author", "cl-rv1");
+
+    // Act, Assert
     expect(await firsts("--to", "cl-rv1", "--owed")).toEqual(["cl-vk7/3"]);
   });
 
   it.each(["--unseen", "--owed"])("%s without --to: AGENT_REQUIRED, naming --to", async (word) => {
+    // Act, Assert
     expect(await sliks(await txWorld(), word)).toEqual({
       code: 2,
       printed: [`dalbo: AGENT_REQUIRED: ${word} needs --to: the agent whose messages it means`],
@@ -91,6 +108,7 @@ describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
   });
 
   it("a command of the group still read first", async () => {
+    // Act, Assert
     expect((await sliks(await world(), "owed", "cl-rv1")).printed).toEqual(["nothing owed"]);
   });
 });

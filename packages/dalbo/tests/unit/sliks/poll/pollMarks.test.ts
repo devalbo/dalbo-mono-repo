@@ -24,12 +24,19 @@ const twoSent = async () => {
 
 describe("poll stopped while showing (POLL-03)", () => {
   it("marks nothing seen, and the next poll shows them all", async () => {
+    // Arrange
     const fake = await twoSent();
+
+    // Act
     const stopped = pollFor(fake.ctx, IN_REPO, READ, CHECKING, () => {
       throw new Error("stopped");
     });
+
+    // Assert
     await expect(stopped).rejects.toThrow("stopped");
     expect(rowsOf(fake, "slikSeen")).toEqual([]);
+
+    // Act, Assert
     expect((await cli(fake, "poll", "cl-vk7")).printed[0]).toMatch(/^## new\npong: 2 new\n/u);
   });
 });
@@ -55,10 +62,15 @@ describe("a message to two agents", () => {
 
 describe("poll for an agent not the runner's", () => {
   it("is refused AGENT_NOT_YOU, nothing shown or marked", async () => {
+    // Arrange
     const fake = await twoSent();
     const asked = { agent: agentSchema.parse("cl-rv1"), check: false };
     const shown = vi.fn<Parameters<typeof pollFor>[4]>();
+
+    // Act
     const result = await pollFor(fake.ctx, IN_REPO, READ, asked, shown);
+
+    // Assert
     expect(result).toMatchObject({ success: false, error: { code: "AGENT_NOT_YOU" } });
     expect(shown).not.toHaveBeenCalled();
     expect(rowsOf(fake, "slikSeen")).toEqual([]);
@@ -67,8 +79,13 @@ describe("poll for an agent not the runner's", () => {
 
 describe("the rows waiting, as a write sees them", () => {
   it("those kept and those a drain holds, no other file's", async () => {
+    // Arrange
     const fake = await txWorld();
+
+    // Act
     await cli(fake, "slices");
+
+    // Assert
     const repoId = repoIdSchema.parse(rowsOf(fake, "commandRan")[0]?.["repoId"]);
     const file = pendingFileOf(fake.ctx.env, repoId);
     const rows = await rowsWaiting(fake.ctx, file);

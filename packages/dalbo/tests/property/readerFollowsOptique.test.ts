@@ -149,10 +149,15 @@ describe("the reader follows Optique (slice-012b, Design 1)", () => {
   it.each(COMMANDS.map((command): [Declared["name"], Declared] => [command.name, command]))(
     "%s: each word's part is the trace's, and both readings read back",
     (_, command) => {
+      // Arrange
       const held: boolean[] = [];
+
+      // Act
       generated(300, (random) => {
         held.push(holds(command, wordsFor(random, command)));
       });
+
+      // Assert
       expect(held.filter(Boolean).length, `cases Optique read of ${command.name}`).toBeGreaterThan(
         20,
       );

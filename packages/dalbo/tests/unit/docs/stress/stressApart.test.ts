@@ -77,6 +77,7 @@ describe("a stress case", () => {
     "is taken by no config of pnpm check's, which take the other features",
     { timeout: 60_000 },
     async () => {
+      // Act, Assert
       expect(await taking(ORDINARY)).toEqual([
         join("packages", "dalbo", "vitest.scenarios.config.ts"),
       ]);
@@ -85,6 +86,7 @@ describe("a stress case", () => {
   );
 
   it("is run by no task of pnpm check's", () => {
+    // Assert
     expect(CHECKED).toContain("scenarios");
     expect([...CHECKED].filter((name) => name.startsWith("stress"))).toEqual([]);
     expect([...NAMED].filter((name) => name.includes("stress"))).toEqual([]);

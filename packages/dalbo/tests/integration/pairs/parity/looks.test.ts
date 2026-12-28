@@ -40,15 +40,23 @@ describe.each(OVERS)(
   { tags: ["joins:its-stores+parity"] },
   (over) => {
     it("P6: a row landing between two stores' lists is given, after one taking (case 6)", async () => {
+      // Arrange
       const { parity, taken } = passing(over);
+
+      // Act, Assert
       expect(await endsWithin(TURNS, parity.list("sliceAdded"))).toHaveLength(1);
       expect(taken()).toBe(1);
     });
 
     it("P7: a row truly missing is said, after two looks (case 7)", async () => {
+      // Arrange
       const { parity, strand, listed, taken } = partsInMemory(over);
       const id = await strand(FACT.sliceAdded);
+
+      // Act
       const listing = parity.list("sliceAdded");
+
+      // Assert
       await expect(listing).rejects.toBeInstanceOf(StoreParityError);
       const gaps = Array.from({ length: storesIn(over) - 1 }, () => ({ id }));
       await expect(listing).rejects.toMatchObject({ gaps });
@@ -65,8 +73,11 @@ describe.each(OVERS)(
   { tags: ["joins:its-stores+parity"] },
   (over) => {
     it("P8: with no gap, exclusive is never taken (case 8)", async () => {
+      // Arrange
       const { parity, land, listed, taken } = partsInMemory(over);
       await land(FACT.sliceAdded);
+
+      // Act, Assert
       expect(await parity.list("sliceAdded")).toHaveLength(1);
       expect({ listed: total(listed), taken: taken() }).toEqual({
         listed: storesIn(over),
@@ -75,10 +86,13 @@ describe.each(OVERS)(
     });
 
     it("P9: a gap, and the lock held past its wait, is the lock's refusal (case 9)", async () => {
+      // Arrange
       const folder = storeFolderSchema.parse("/stores/repo");
       const locked = new StoreLocked(folder, lockWaitMsSchema.parse(200), "folder");
       const { parity, strand } = partsInMemory(over, { refusing: () => locked });
       await strand(FACT.sliceAdded);
+
+      // Act, Assert
       await expect(parity.list("sliceAdded")).rejects.toBe(locked);
     });
   },
@@ -101,12 +115,15 @@ const behindAtFirst = (evolu: Evolu) => {
 
 describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
   it("P12: under a hold it was given, a second look takes no lock again (case 12)", async () => {
+    // Arrange
     const storage = jsonStorage();
     await (await storage.open(AUTHOR)).write([FACT.sliceAdded]);
     const { parts, land } = partsInMemory("pair");
     await land(FACT.sliceAdded);
     const { looked, behind: evolu } = behindAtFirst(parts.evolu);
     const before = storage.lock.tries();
+
+    // Act
     const given = await holdLock(
       storage.lock.port,
       timedBy(steppedClock()),
@@ -117,6 +134,8 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
       },
       TEN_SECONDS,
     );
+
+    // Assert
     expect(given).toHaveLength(1);
     expect({ looks: looked.length, tries: storage.lock.tries() - before }).toEqual({
       looks: 2,
@@ -143,6 +162,7 @@ type Choice = Parameters<ReturnType<typeof parityOver>["open"]>[1];
 
 describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
   it("P10: the third store refusing, the first two are closed, last opened first (case 10)", async () => {
+    // Arrange
     const order: ShownWords[] = [];
     const { parts } = partsInMemory("trio");
     const noted = notedIn((words) => {
@@ -164,6 +184,8 @@ describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
       held: null,
       stillCurrent: JUST_BUILT,
     };
+
+    // Act, Assert
     await expect(parityOver(facts).open(judged, choice)).rejects.toBe(refused);
     expect(order).toEqual(["json opened", "sqlite opened", "sqlite closed", "json closed"]);
   });

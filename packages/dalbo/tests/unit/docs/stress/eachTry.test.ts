@@ -55,19 +55,29 @@ const failingAt =
 
 describe("a case's tries", () => {
   it.each([1, 3])("have a seed each, one more than the last, %i at a time", async (atOnce) => {
+    // Arrange
     const seeds: Seed[] = [];
     const note = (seed: Seed) => {
       seeds.push(seed);
       return RIGHT;
     };
+
+    // Act
     const outcome = await tryingAtOnce(atOnce, 5, 17, note);
+
+    // Assert
     expect(seeds.toSorted((a, b) => a - b)).toEqual([17, 18, 19, 20, 21]);
     expect(countsOf(outcome)).toEqual({ failed: 0, firstFailedSeed: null });
   });
 
   it("are all made, though one fails, and the first that failed is the lowest seed", async () => {
+    // Arrange
     const run = vi.fn<Run>(failingAt(2, 4));
+
+    // Act
     const outcome = await trying(5, 1, run);
+
+    // Assert
     expect(run).toHaveBeenCalledTimes(5);
     expect(countsOf(outcome)).toEqual({ failed: 2, firstFailedSeed: 2 });
   });
@@ -79,12 +89,18 @@ const ON_EVOLU = stressProjectSchema.parse("stress-on-evolu-store");
 const allButTheSecond = (seed: Seed) => (seed === 2 ? RIGHT : failed());
 describe("what a case prints", () => {
   it("is nothing where no try failed", async () => {
+    // Arrange
     const outcome = await trying(3, 1, () => RIGHT);
+
+    // Act, Assert
     expect(saidOf(STRESS_01, "evolu", ON_EVOLU, outcome)).toBe("");
   });
 
   it("is how many failed, the first one's faults and commands, and the line that begins with it", async () => {
+    // Arrange
     const outcome = await trying(20, 1, failingAt(17));
+
+    // Act, Assert
     expect(saidOf(STRESS_01, "evolu", ON_EVOLU, outcome)).toBe(
       `STRESS-01 on evolu: 1 of 20 tries failed, the first at seed 17
   lost in evolu: cl-b: one
@@ -114,11 +130,18 @@ describe("what a case prints of its other tries and its commands", () => {
   });
 
   it("says of a command that it was ended by a signal, or killed at its bound", async () => {
+    // Arrange
     const signalled = await trying(1, 1, () => failedAs({ exit: null }));
+
+    // Act, Assert
     expect(saidOf(STRESS_01, "all-together", ON_ALL, signalled)).toMatch(
       /tx two: ended by a signal\n.*--project stress-on-all-together$/u,
     );
+
+    // Arrange
     const hung = await trying(1, 1, () => failedAs({ exit: null, pastItsBound: true }));
+
+    // Act, Assert
     expect(saidOf(STRESS_01, "sqlite", ON_EVOLU, hung)).toContain("tx two: killed at its bound");
   });
 });
@@ -134,9 +157,11 @@ const faultsIn = (kept: Partial<Readonly<Record<OneStore, Count>>>) =>
 
 describe("the commands' records", () => {
   it("are right with one a command, in every store", () => {
+    // Act, Assert
     expect(faultsIn({ sqlite: 5, evolu: 5 })).toEqual([]);
   });
   it("fail a try with one lost, or one too many, or no store looked at", () => {
+    // Act, Assert
     expect(faultsIn({ sqlite: 5, evolu: 4 })).toEqual(["record-lost in evolu"]);
     expect(faultsIn({ sqlite: 6 })).toEqual(["record-lost in sqlite"]);
     expect(faultsIn({})).toEqual(["nothing-looked-at"]);
@@ -145,9 +170,14 @@ describe("the commands' records", () => {
 
 describe("a writer meant to be killed", () => {
   it("fails its try where it wasn't", () => {
+    // Act, Assert
     expect(judgeWasKilled(ran({ exit: null }))).toEqual([]);
     expect(judgeWasKilled(ran({ exit: 0 })).map(({ is }) => is)).toEqual(["not-killed"]);
+
+    // Act
     const hung = judgeWasKilled(ran({ exit: null, pastItsBound: true }));
+
+    // Assert
     expect(hung.map(({ is }) => is)).toEqual(["not-killed"]);
   });
 });
