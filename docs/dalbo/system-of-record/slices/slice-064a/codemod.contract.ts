@@ -1,9 +1,9 @@
 import { defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
-import { repoPathSchema } from "dalbo-limits";
+import { type FolderPath, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
 
 /**
- * slice-064a: `pnpm codemod <name>`, one change made all across the code by a program that reads it as TypeScript. By cl-albo1, 2026-12-28.
+ * slice-064a: `pnpm codemod <name>`, one change made all across the code by a program that reads it as TypeScript. By cl-albo1, 2026-12-28, the second version: the function a run is, and what a refusal is (cl-rv1/867).
  * In `packages/codemods/src/`. What a codemod does to the source is its own; what's here is what it's asked, and what it says back.
  */
 
@@ -128,8 +128,36 @@ export const codemodReportSchema = z.strictObject({
 });
 export type CodemodReport = Inferred<typeof codemodReportSchema>;
 
-/**
- * 0 once it ran, whatever it left. 2 where it refused, as every checker has it for "couldn't":  an argument it can't read, a folder with no source, or, with `--write`, a file it
- * would change that has changes not committed or that git doesn't know, so what it did can always be seen and undone by itself. Never 1.
- */
+/** Why it was refused: nothing was saved. Never thrown, since each is something the person at the keyboard can put right. */
+export const codemodRefusedSchema = z.discriminatedUnion("refused", [
+  /** An argument, or `codemods.json`, that isn't as its schema has it. */
+  z.strictObject({
+    refused: z.literal("asked-wrongly"),
+    because: nonEmptyFreeText("what couldn't be read"),
+  }),
+  z.strictObject({ refused: z.literal("no-source"), under: repoPathSchema }),
+  /** With `--write`: files it would change that have changes not committed, or that git doesn't know. All of them. */
+  z.strictObject({ refused: z.literal("not-committed"), files: z.array(repoPathSchema).min(1) }),
+  /** Syntax `ts-morph` can't read. */
+  z.strictObject({ refused: z.literal("unreadable"), files: z.array(repoPathSchema).min(1) }),
+]);
+export type CodemodRefused = Inferred<typeof codemodRefusedSchema>;
+
+/** What a run is given of the world. The workspace's files and `codemods.json` it reads for itself, under `root`. */
+export interface CodemodAround {
+  readonly root: FolderPath;
+  /** Those of `files` with changes not committed, and those git doesn't know. Asked only for `writes`, once, of every file it would change, before the first is saved. */
+  readonly notCommitted: (files: readonly RepoPath[]) => Promise<readonly RepoPath[]>;
+  /** The repo's formatter, over what was saved. Asked only for `writes`, once, after the last, and not where nothing changed. */
+  readonly format: (files: readonly RepoPath[]) => Promise<void>;
+}
+
+/** One run, in `src/run/runCodemod.ts`: what the program calls, and the tests. */
+export type RunCodemod = (
+  asked: CodemodAsked,
+  saving: Saving,
+  around: CodemodAround,
+) => Promise<CodemodReport | CodemodRefused>;
+
+/** 0 for a report, whatever it left. 2 for a refusal, as every checker has it for "couldn't". Never 1. */
 export const codemodExitSchema = z.literal([0, 2]);
