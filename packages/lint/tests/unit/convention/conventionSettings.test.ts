@@ -162,7 +162,9 @@ const judgedBy = (yaml: Parameters<typeof shownWords>[0]) => {
     ...packageAt("a/two", tsconfig),
     ...packageAt("b/c/three", { extends: "../../../shared.json" }),
   }).run();
-  return lines.at(-1) === NOT_JUDGED ? lines[0] : lines.at(-1)?.replace(/.*: (\d+) pack.*/u, "$1");
+  return lines.at(-1) === NOT_JUDGED
+    ? lines[0]
+    : lines.at(-1)?.replace(/.*: (?<many>\d+) pack.*/u, "$<many>");
 };
 
 describe("the packages, by pnpm-workspace.yaml", () => {

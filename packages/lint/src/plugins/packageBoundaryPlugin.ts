@@ -92,7 +92,7 @@ const reportEntryImports = (
   { home, files, exported }: Published,
   node: ESTree.ImportDeclaration,
 ): void => {
-  const from = resolvedSrcImport(files, context.filename, node.source.value, home);
+  const from = resolvedSrcImport({ files, home }, context.filename, node.source.value);
   if (from === undefined) {
     return;
   }

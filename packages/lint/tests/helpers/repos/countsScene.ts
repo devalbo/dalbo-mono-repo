@@ -2,13 +2,18 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import {
-  checkerNameSchema,
   checkResultSchema,
-  countedInSchema,
-  countedOfSchema,
+  counted,
   countsInOrder,
   defaultBranded,
+  freeText,
   shownWords,
+} from "dalbo-brands";
+import type {
+  checkerNameSchema,
+  CheckResult,
+  countedInSchema,
+  countedOfSchema,
 } from "dalbo-brands";
 import { tempFolder } from "dalbo-vitest-preset";
 import { QuickPickleWorld } from "quickpickle";
@@ -28,7 +33,10 @@ export const stepWordSchema = defaultBranded("CountsStepWord", z.string()).schem
 export type StepWord = z.output<typeof stepWordSchema>;
 
 /** `none`, or a number, which a step is given as one: a thing there's none of has no line. */
-const saidSchema = z.union([z.literal("none").transform(() => null), z.coerce.number().int()]);
+const saidSchema = z.union([
+  z.literal("none").transform(() => null),
+  z.preprocess(Number, counted("so many of a thing, as a step says it", z.int())),
+]);
 /** So many of a thing in a place, as a step has it. */
 export interface Counted {
   readonly of: z.input<typeof countedOfSchema>;
@@ -40,7 +48,10 @@ interface Result {
   readonly counts: readonly Counted[];
   readonly oxlint?: "1.98.0" | "1.99.0";
 }
-export const resultOf = (landing: Landing, { checker, counts, oxlint = "1.98.0" }: Result) =>
+export const resultOf = (
+  landing: Landing,
+  { checker, counts, oxlint = "1.98.0" }: Result,
+): CheckResult =>
   checkResultSchema.parse({
     format: 1,
     checker,
@@ -57,9 +68,10 @@ export const resultOf = (landing: Landing, { checker, counts, oxlint = "1.98.0" 
     ),
   });
 
+const scriptText = freeText("a script, as package.json has it");
 const { scripts } = z
   .looseObject({
-    scripts: z.looseObject({ "counts:keep": z.string(), "counts:trend": z.string() }),
+    scripts: z.looseObject({ "counts:keep": scriptText, "counts:trend": scriptText }),
   })
   .parse(JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")));
 const scriptSchema = z.enum(["counts:keep", "counts:trend"]);
@@ -67,24 +79,34 @@ const scriptSchema = z.enum(["counts:keep", "counts:trend"]);
 /** What the stand-in git is told, for what a scenario says of the project. */
 type GitSays = "changed" | "can't list" | "all is well";
 
-export const sceneIn = (top: ReturnType<typeof join>) => {
+type At = ReturnType<typeof join>;
+type Written = z.input<typeof stepWordSchema>;
+export interface Scene {
+  /** A file of the scenario's folder, written. */
+  readonly write: (path: At, text: Written) => void;
+  readonly read: (path: At) => StepWord;
+  readonly isThere: (path: At) => ReturnType<typeof existsSync>;
+  readonly gitSays: (how: GitSays) => void;
+  /** `pnpm counts:trend …`, by the script this repo's package.json has. */
+  readonly run: (command: Written) => void;
+  readonly exit: () => StepWord | undefined;
+  readonly lines: () => readonly Written[];
+}
+export const sceneIn = (top: At): Scene => {
   const [root, git] = [join(top, "repo"), join(top, "git")];
   mkdirSync(root);
   gitIn(git);
   const last = new Map<"exit" | "said" | "git", StepWord>();
   return {
-    /** A file of the scenario's folder, written. */
-    write: (path: ReturnType<typeof join>, text: z.input<typeof stepWordSchema>) => {
+    write: (path, text) => {
       write(join(root, path), shownWords(text));
     },
-    read: (path: ReturnType<typeof join>) =>
-      stepWordSchema.parse(readFileSync(join(root, path), "utf8")),
-    isThere: (path: ReturnType<typeof join>) => existsSync(join(root, path)),
-    gitSays: (how: GitSays) => {
+    read: (path) => stepWordSchema.parse(readFileSync(join(root, path), "utf8")),
+    isThere: (path) => existsSync(join(root, path)),
+    gitSays: (how) => {
       last.set("git", stepWordSchema.parse(how));
     },
-    /** `pnpm counts:trend …`, by the script this repo's package.json has. */
-    run: (command: z.input<typeof stepWordSchema>) => {
+    run: (command) => {
       const [, script, ...words] = command
         .replace("<first commit>", COMMITS.first)
         .replace("<second commit>", COMMITS.second)
@@ -112,10 +134,10 @@ export class CountsWorld extends QuickPickleWorld {
 }
 /** As much of it as a step is given. */
 export interface Told {
-  readonly scene: Readonly<ReturnType<typeof sceneIn>>;
+  readonly scene: Scene;
 }
 
-export const keepResult = ({ scene }: Told, landing: Landing, result: Result) => {
+export const keepResult = ({ scene }: Told, landing: Landing, result: Result): void => {
   const { commit, checker, ...rest } = resultOf(landing, result);
   scene.write(join(RUNS, commit, `${checker}.json`), JSON.stringify({ commit, checker, ...rest }));
 };

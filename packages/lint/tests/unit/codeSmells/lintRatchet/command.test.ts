@@ -15,12 +15,12 @@ const PARAMS = "eslint/max-params";
 const AS_CONST = "closed-sets/no-unexplained-as-const";
 const FILE = "packages/p/src/a.ts";
 const DESIGN = DAILY_RULES.filter(({ mark }) => mark === "design").map(({ rule }) => rule);
-const [CYCLE] = DESIGN.filter((rule) => rule === "import/no-cycle");
+const CYCLE = DESIGN.find((rule) => rule === "import/no-cycle");
 
-const config = (level: "warn" | "deny", rules: readonly (typeof DESIGN)[number][]) =>
-  configPrintedSchema.parse(
-    JSON.stringify({ rules: Object.fromEntries(rules.map((rule) => [rule, level])) }),
-  );
+const config = (level: "warn" | "deny", rules: readonly (typeof DESIGN)[number][]) => {
+  const levels = Object.fromEntries(rules.map((rule) => [rule, level]));
+  return configPrintedSchema.parse(JSON.stringify({ rules: levels }));
+};
 const DAILY = config("warn", DESIGN);
 /** Every other design rule an error, but one it leaves out where it's asked to. */
 const errorsBut = (...rules: readonly (typeof CYCLE)[]) =>

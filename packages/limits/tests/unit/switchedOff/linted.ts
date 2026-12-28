@@ -1,8 +1,9 @@
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
-import { z } from "zod";
+import type { FakeFiles } from "#tests/helpers/fakePorts.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /**
  * The real lint for OFF-05 (slice-040), by the words moon gives it and by the repo's own config, in a small repo of its
@@ -21,13 +22,17 @@ const lintWords = () => {
   );
 };
 
+/** How the lint ended, and all it printed. */
+interface Linted extends Pick<SpawnSyncReturns<Words>, "status"> {
+  readonly said: Words;
+}
 /** Lints a package with `files`, each by its path in it, one rule of the repo's config, `no-debugger`, at `level`. */
-export const linted = (files: object, level: "off" | "warn" | "error" = "error") => {
+export const linted = (files: FakeFiles, level: "off" | "warn" | "error" = "error"): Linted => {
   const root = tempFolder("dalbo-linted-");
   const inPackage = join(root, "packages", "a");
   const written = {
     "tsconfig.json": '{ "include": ["**/*.ts"] }\n',
-    ...z.record(z.string(), z.string()).parse(files),
+    ...files,
   };
   for (const [file, text] of Object.entries(written)) {
     mkdirSync(dirname(join(inPackage, file)), { recursive: true });

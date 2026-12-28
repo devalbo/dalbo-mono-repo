@@ -1,8 +1,9 @@
 import { defaultBranded, shownWords } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import type { Inferred, ShownWords } from "dalbo-brands";
 import { commitSchema } from "dalbo-facts";
 import { type CheckReport, readJson, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
+import type { Argv } from "#src/codeSmells/asked.ts";
 import { LIST_FILE } from "#src/codeSmells/check.ts";
 import { codeSmellsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import { changesCounts, landingRead } from "./landing.ts";
@@ -25,7 +26,7 @@ export const logTextSchema = defaultBranded("SmellsGitLog", z.string()).schema()
 type LogText = Inferred<typeof logTextSchema>;
 
 /** The first-parent line, newest first: each commit after a mark, its parents, then a file a line; a merge's by its first. */
-export const LOG_ARGS = [
+export const LOG_ARGS: Argv = [
   "-c",
   "core.quotePath=false",
   "log",
@@ -33,7 +34,7 @@ export const LOG_ARGS = [
   "--diff-merges=first-parent",
   "--name-only",
   "--format=%x01%H %P",
-] as const;
+];
 
 export interface HistoryPorts {
   readonly head: () => Commit | null;
@@ -75,19 +76,18 @@ const askedSchema = z.union([
 /** What the part says, and its exit: it judges nothing, so it has no counts. */
 type Answer = Pick<CheckReport, "exit" | "lines">;
 
-const cannot = (why: unknown): Answer => ({ exit: 2, lines: [shownWords(`✗ ${String(why)}`)] });
+const cannot = (why: ShownWords): Answer => ({ exit: 2, lines: [shownWords(`✗ ${why}`)] });
 
-export const codeSmellsDaily = (
-  argv: readonly unknown[],
-  { head, logSince, textAt }: HistoryPorts,
-): Answer => {
+export const codeSmellsDaily = (argv: Argv, { head, logSince, textAt }: HistoryPorts): Answer => {
   const asked = askedSchema.safeParse(argv);
   if (!asked.success) return { exit: 1, lines: [DAILY_USAGE] };
   const commit = head();
   const log = logSince(asked.data);
-  if (commit === null || log === null) return cannot("git couldn't read main's history");
+  if (commit === null || log === null)
+    return cannot(shownWords("git couldn't read main's history"));
   const list = readJson((path) => textAt(commit, path), LIST_FILE, codeSmellsListSchema);
   if (list.kind === "unusable") return cannot(list.why);
-  const daily = dailyOf(commit, asked.data, list.value, readsIn(landedIn(log), textAt));
+  const reads = readsIn(landedIn(log), textAt);
+  const daily = dailyOf({ commit, since: asked.data, list: list.value, reads });
   return { exit: 0, lines: [shownWords(JSON.stringify(daily))] };
 };

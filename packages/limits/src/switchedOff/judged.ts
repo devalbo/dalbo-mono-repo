@@ -1,4 +1,4 @@
-import { countsInOrder, countsOf, shownWords } from "dalbo-brands";
+import { countsInOrder, countsOf, type ShownWords, shownWords } from "dalbo-brands";
 import { failing, passing } from "../report.ts";
 import {
   allowedBy,
@@ -15,10 +15,12 @@ import {
 
 const wordsOf = (what: ListableSwitchOff) => Object.values(what).join(" ");
 /** What to do of each that no row can allow. */
-const INSTEAD: Readonly<Record<NeverAllowed, unknown>> = {
-  "@ts-ignore": "put the type right. In a test, @ts-expect-error shows that one is refused",
-  "@ts-nocheck": "it hides a whole file: take it out, and put the types right",
-  "every-lint-rule": "it names no rule, so it hides them all: put the code right",
+const INSTEAD: Readonly<Record<NeverAllowed, ShownWords>> = {
+  "@ts-ignore": shownWords(
+    "put the type right. In a test, @ts-expect-error shows that one is refused",
+  ),
+  "@ts-nocheck": shownWords("it hides a whole file: take it out, and put the types right"),
+  "every-lint-rule": shownWords("it names no rule, so it hides them all: put the code right"),
 };
 
 const IN_TESTS = /(?:^|\/)(?:tests|shared-test)\//u;
@@ -65,35 +67,52 @@ const againstRow = (row: SwitchedOffRow, found: readonly SwitchedOffFound[], isT
 
 /** How many of each kind, for the last line, which is what's counted over time (Design 5). */
 const tallied = (needRow: readonly SwitchedOffFound[], inTests: readonly SwitchedOffFound[]) => {
-  const kinds = Map.groupBy(needRow, ({ what }) => (typeof what === "object" ? what.kind : what));
+  const kinds = Map.groupBy(needRow, (one) => (one.is === "listable" ? one.what.kind : one.what));
   const each = [...kinds].map(([kind, { length }]) => `${String(length)} ${kind}`).toSorted();
   return `${each.length === 0 ? "none" : each.join(", ")}; and ${String(inTests.length)} @ts-expect-error in tests, each showing a type is refused`;
 };
 
-export const switchedOffJudged: SwitchedOffJudged = ({ found, list, held, read }) => {
+const keyOfRow = (row: SwitchedOffRow) => switchOffKey(row.file, allowedBy(row));
+
+/** Each found that needs a row and has none, or that no row could allow. */
+const unlisted = (needRow: readonly SwitchedOffFound[], approved: readonly SwitchedOffRow[]) => {
+  const listed = new Set(approved.map((row) => keyOfRow(row)));
+  return needRow.flatMap((one) => {
+    const at = `✗ ${one.file}:${String(one.line)}: `;
+    if (one.is === "never-allowed")
+      return [`${at}${one.what}: never allowed, by a row or not: ${INSTEAD[one.what]}`];
+    return listed.has(switchOffKey(one.file, one.what))
+      ? []
+      : [
+          `${at}${wordsOf(one.what)}: not in ${SWITCHED_OFF_LIST}. Put the code right, or ask devalbo for a row`,
+        ];
+  });
+};
+
+/** Each row that isn't at what was found. */
+const rowsDiffering = (
+  approved: readonly SwitchedOffRow[],
+  needRow: readonly SwitchedOffFound[],
+  held: readonly SwitchedOffFound["file"][],
+) => {
   const there = new Set(held);
+  const byKey = Map.groupBy(needRow, (one) =>
+    one.is === "listable" ? switchOffKey(one.file, one.what) : null,
+  );
+  return approved.flatMap((row) => {
+    const found = byKey.get(keyOfRow(row)) ?? [];
+    return againstRow(row, found, there.has(row.file));
+  });
+};
+
+export const switchedOffJudged: SwitchedOffJudged = ({ found, list, held, read }) => {
   const wereRead = new Set(read);
   const inTests = found.filter((one) => showsARefusal(one));
   const needRow = found.filter((one) => !showsARefusal(one));
-  const listed = new Set(list.approved.map((row) => switchOffKey(row.file, allowedBy(row))));
-  const byKey = Map.groupBy(needRow, ({ file, what }) =>
-    typeof what === "object" ? switchOffKey(file, what) : null,
-  );
   const lines = [
     ...held.filter((file) => !wereRead.has(file)).map((file) => `✗ ${file}: it wasn't read`),
-    ...needRow.flatMap(({ file, line, what }) => {
-      const at = `✗ ${file}:${String(line)}: `;
-      if (typeof what !== "object")
-        return [`${at}${what}: never allowed, by a row or not: ${String(INSTEAD[what])}`];
-      return listed.has(switchOffKey(file, what))
-        ? []
-        : [
-            `${at}${wordsOf(what)}: not in ${SWITCHED_OFF_LIST}. Put the code right, or ask devalbo for a row`,
-          ];
-    }),
-    ...list.approved.flatMap((row) =>
-      againstRow(row, byKey.get(switchOffKey(row.file, allowedBy(row))) ?? [], there.has(row.file)),
-    ),
+    ...unlisted(needRow, list.approved),
+    ...rowsDiffering(list.approved, needRow, held),
   ].map((line) => shownWords(line));
   const tally = tallied(needRow, inTests);
   return lines.length === 0

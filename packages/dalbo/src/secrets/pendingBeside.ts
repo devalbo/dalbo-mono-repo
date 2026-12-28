@@ -2,7 +2,7 @@ import { counted, type Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { z } from "zod";
 import type { Given } from "./check.ts";
-import type { FilePorts } from "./scan/committed.ts";
+import type { FilePorts } from "#src/secrets/scan/committed.ts";
 
 /**
  * The files `--pending` names, and every one beside each named from it, `<its name>.…` (slice-033a,

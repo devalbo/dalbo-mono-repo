@@ -4,6 +4,7 @@ import { unable, folderPathSchema } from "dalbo-limits";
 import type { CheckReport, PortsAt } from "dalbo-limits";
 import { closedSetListsIn, repeatedSetsIn } from "./closedSetLists.ts";
 import type { ClosedSetList, ListPlace } from "./closedSetLists.ts";
+import type { Argv } from "./syntaxCheck.ts";
 
 /**
  * closed-sets-spelled-once, `node packages/lint/bin/closedSetsOnce.ts [<root>]` (slice-023e): each closed set is spelled
@@ -50,7 +51,7 @@ const spelledOnceReport = (lists: readonly ClosedSetList[]): CheckReport => {
   };
 };
 
-export const spelledOnceRun = (argv: readonly unknown[], portsAt: PortsAt): CheckReport => {
+export const spelledOnceRun = (argv: Argv, portsAt: PortsAt): CheckReport => {
   if (argv.length > 1) return unable([SPELLED_ONCE_USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
   const paths = listPaths();

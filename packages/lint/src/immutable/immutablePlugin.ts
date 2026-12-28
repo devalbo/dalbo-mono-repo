@@ -1,6 +1,8 @@
 /** From bfg-mono-repo's tooling/scripts/src/lint/immutablePlugin.ts at 7ce6e0de0. */
 import { definePlugin, defineRule } from "@oxlint/plugins";
 import type { Context, Diagnostic, ESTree, Visitor } from "@oxlint/plugins";
+import type { Kind } from "#src/plugins/syntax.ts";
+import { inferredReadonly } from "./inferredReadonly.ts";
 
 /**
  * Data is copied, never written onto in place (bfg's user, 2026-11-07,
@@ -19,7 +21,7 @@ const MESSAGE =
   "Object.assign writes onto its first argument: copy with a spread ({ ...value, … }), or assign onto a value made right there.";
 
 /** Values made right there, which nothing else holds yet. */
-const FRESH: ReadonlySet<unknown> = new Set<unknown>([
+const FRESH: ReadonlySet<Kind> = new Set<Kind>([
   "ObjectExpression",
   "ArrayExpression",
   "NewExpression",
@@ -56,7 +58,7 @@ const noAssignOntoExisting = defineRule({
  * type without it (`T[]`, not `readonly T[]`), is refused where it belongs to a declared type: a
  * field, a type alias or interface, a parameter or a return. A list a value owns isn't (a local
  * list a function fills and returns, a type argument in an expression, a class's own field). One
- * meant to be written in place says so with a `@mutable <why>` tag in its docblock, or its type's,
+ * meant to be written in place says so with a tag, "mutable" and why, in its docblock, or its type's,
  * for every field of it; a tag without its reason is refused. Tests are left alone.
  */
 const FIELD_MESSAGE =
@@ -69,7 +71,7 @@ const isReadonlyList = (node: ESTree.TSArrayType): boolean =>
   node.parent.type === "TSTypeOperator" && node.parent.operator === "readonly";
 
 /** Where a list type belongs to a declared type: a field, a type, a parameter or a return. */
-const DECLARED: ReadonlySet<unknown> = new Set<unknown>([
+const DECLARED: ReadonlySet<Kind> = new Set<Kind>([
   "TSPropertySignature",
   "TSIndexSignature",
   "TSTypeAliasDeclaration",
@@ -87,7 +89,7 @@ const DECLARED: ReadonlySet<unknown> = new Set<unknown>([
  * and returns), a type argument in an expression (`new Map<string, string[]>()`), a cast, or a
  * class's field, its own state.
  */
-const OWNED: ReadonlySet<unknown> = new Set<unknown>([
+const OWNED: ReadonlySet<Kind> = new Set<Kind>([
   "VariableDeclarator",
   "CallExpression",
   "NewExpression",
@@ -97,20 +99,13 @@ const OWNED: ReadonlySet<unknown> = new Set<unknown>([
 ]);
 
 /** Whether `node`, a list type, belongs to a declared type: the first owner above it says. */
-const isDeclaredList = (node: ESTree.Node): boolean => {
-  for (let above: ESTree.Node | null = node.parent; above !== null; above = above.parent) {
-    if (DECLARED.has(above.type)) {
-      return true;
-    }
-    if (OWNED.has(above.type)) {
-      return false;
-    }
-  }
-  return true;
-};
+const isDeclaredList = ({ parent }: ESTree.Node): boolean =>
+  parent === null ||
+  DECLARED.has(parent.type) ||
+  (!OWNED.has(parent.type) && isDeclaredList(parent));
 
 /**
- * A field holding a callback is readonly, always: a `@mutable` tag doesn't excuse it (the user,
+ * A field holding a callback is readonly, always: a "mutable" tag doesn't excuse it (the user,
  * 2026-11-17: "i think functions should always be readonly", then "callbacks, too").
  */
 const CALLBACK_MESSAGE =
@@ -127,18 +122,18 @@ const isCallback = (node: ESTree.TSPropertySignature): boolean =>
 
 const BARE_TAG_MESSAGE = "@mutable says why it's written in place: @mutable <why>.";
 
-/** Where a `@mutable` tag may sit: on a field, or on the type every field of which it covers. */
-const TAGGABLE: ReadonlySet<unknown> = new Set<unknown>([
+/** Where a "mutable" tag may sit: on a field, or on the type every field of which it covers. */
+const TAGGABLE: ReadonlySet<Kind> = new Set<Kind>([
   "TSPropertySignature",
   "TSIndexSignature",
   "TSInterfaceDeclaration",
   "TSTypeAliasDeclaration",
 ]);
 
-/** A `@mutable` tag in a docblock, with or without its reason. */
+/** A "mutable" tag in a docblock, with or without its reason. */
 const MUTABLE_TAG = /@mutable\b/u;
 
-/** A `@mutable` tag followed, on its line, by its reason. */
+/** The tag followed, on its line, by its reason. */
 const MUTABLE_WITH_REASON = /@mutable[ \t]+[^\s*]/u;
 
 /** What a docblock says of being written in place: nothing, a tag with its reason, or a bare tag. */
@@ -152,29 +147,27 @@ const saidIn = (docblock: ESTree.Comment["value"]): MutableSaid => {
   return MUTABLE_WITH_REASON.test(docblock) ? "said" : "bare";
 };
 
+/** What `node`'s docblock says of being written in place. */
+const saidOf = ({ sourceCode }: Context, node: ESTree.Node): MutableSaid => {
+  const placed = node.parent?.type === "ExportNamedDeclaration" ? node.parent : node;
+  const last = sourceCode.getCommentsBefore(placed).at(-1);
+  return saidIn(last?.type === "Block" && last.value.startsWith("*") ? last.value : "");
+};
+
+/** What `node`, or the field or type it's in, says of being written in place: the nearest that says anything. */
+const allowanceOf = (context: Context, node: ESTree.Node | null): MutableSaid => {
+  if (node === null) {
+    return "none";
+  }
+  const said = TAGGABLE.has(node.type) ? saidOf(context, node) : "none";
+  return said === "none" ? allowanceOf(context, node.parent) : said;
+};
+
 /** readonly-fields' visitor, which code-smells also runs on tests (src/codeSmells/). */
 const readonlyFieldsVisitor = (context: Context): Visitor => {
-  /** What `node`'s docblock says of being written in place. */
-  const saidOf = (node: ESTree.Node): MutableSaid => {
-    const placed = node.parent?.type === "ExportNamedDeclaration" ? node.parent : node;
-    const last = context.sourceCode.getCommentsBefore(placed).at(-1);
-    return saidIn(last?.type === "Block" && last.value.startsWith("*") ? last.value : "");
-  };
-  /** What `node`, or the field or type it's in, says of being written in place. */
-  const allowanceOf = (node: ESTree.Node): MutableSaid => {
-    for (let at: ESTree.Node | null = node; at !== null; at = at.parent) {
-      if (TAGGABLE.has(at.type)) {
-        const said = saidOf(at);
-        if (said !== "none") {
-          return said;
-        }
-      }
-    }
-    return "none";
-  };
   /** Reports `node`, mutable, unless a tag with its reason allows it. */
   const check = (node: ESTree.Node, message: Message): void => {
-    const said = allowanceOf(node);
+    const said = allowanceOf(context, node);
     if (said !== "said") {
       context.report({ node, message: said === "bare" ? BARE_TAG_MESSAGE : message });
     }
@@ -202,77 +195,6 @@ const readonlyFieldsVisitor = (context: Context): Visitor => {
 
 const readonlyFields = defineRule({ create: readonlyFieldsVisitor });
 
-/**
- * A schema's value is read readonly all the way down: `Inferred<typeof schema>` (brands), never
- * zod's own `z.infer` or `z.output`, whose fields are mutable at every depth (the user, 2026-11-17:
- * "i'd be worried that schemas might get linked and not be the deepest at some point", over zod's
- * `.readonly()`). A schema's own type (`z.ZodType<z.output<S>>`) describes the schema, not a value
- * read from it, so it may name its output; so may a helper over any schema (`z.output<S>`, `S` its
- * type parameter), whose output the compiler can't prove is its readonly reading.
- */
-const INFERRED_MESSAGE =
-  "A schema's value is readonly all the way down: Inferred<typeof schema> (dalbo-brands), not z.infer or z.output.";
-
-/** zod's names for a schema's value type. */
-const VALUE_TYPES: ReadonlySet<unknown> = new Set<unknown>(["infer", "output"]);
-
-/** Whether `name` is `z.<member>` with `member` one of `members`, or any `z.Zod…` when none. */
-const isZodName = (name: ESTree.TSTypeName, members?: ReadonlySet<unknown>): boolean =>
-  name.type === "TSQualifiedName" &&
-  name.left.type === "Identifier" &&
-  name.left.name === "z" &&
-  (members === undefined ? name.right.name.startsWith("Zod") : members.has(name.right.name));
-
-/** Whether `node` sits inside a zod schema's own type, `z.ZodType<…>` or another `z.Zod…`. */
-const isInSchemaType = (node: ESTree.Node): boolean => {
-  for (let above: ESTree.Node | null = node.parent; above !== null; above = above.parent) {
-    if (above.type === "TSTypeReference" && isZodName(above.typeName)) {
-      return true;
-    }
-  }
-  return false;
-};
-
-/** The type parameters declared by every declaration around `node`. */
-const typeParametersAround = (node: ESTree.Node): ReadonlySet<unknown> => {
-  const names = new Set<unknown>();
-  for (let above: ESTree.Node | null = node.parent; above !== null; above = above.parent) {
-    const declared = "typeParameters" in above ? above.typeParameters : null;
-    for (const parameter of declared?.params ?? []) {
-      names.add(parameter.name.name);
-    }
-  }
-  return names;
-};
-
-/**
- * Whether `node`'s schema is a type parameter (`z.output<S>` in a helper over any schema): the
- * compiler can't prove a generic schema's output is its readonly reading, so a helper names its
- * output as zod does, and each caller reads it through `Inferred`.
- */
-const isOfTypeParameter = (node: ESTree.TSTypeReference): boolean => {
-  const [schema] = node.typeArguments?.params ?? [];
-  return (
-    schema?.type === "TSTypeReference" &&
-    schema.typeName.type === "Identifier" &&
-    typeParametersAround(node).has(schema.typeName.name)
-  );
-};
-
-const inferredReadonly = defineRule({
-  create: (context) => ({
-    TSTypeReference: (node) => {
-      if (
-        isZodName(node.typeName, VALUE_TYPES) &&
-        !isInSchemaType(node) &&
-        !isOfTypeParameter(node)
-      ) {
-        context.report({ node, message: INFERRED_MESSAGE });
-      }
-    },
-  }),
-});
-
 const immutablePlugin = definePlugin({
   meta: { name: "immutable" },
   rules: {
@@ -282,5 +204,5 @@ const immutablePlugin = definePlugin({
   },
 });
 
-export { inferredReadonly, noAssignOntoExisting, readonlyFields, readonlyFieldsVisitor };
+export { noAssignOntoExisting, readonlyFields, readonlyFieldsVisitor };
 export default immutablePlugin;

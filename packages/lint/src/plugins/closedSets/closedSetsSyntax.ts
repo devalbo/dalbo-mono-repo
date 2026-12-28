@@ -12,19 +12,22 @@ import { isMember, isString } from "./closedSetsShared.ts";
 const isStringKeyed = (element: ESTree.Node | null): boolean =>
   element?.type === "ArrayExpression" && isString(element.elements[0] ?? null);
 
+/** Whether `list`, what a collection of `kind` is made of, is a list of string literals, or of pairs keyed by them. */
+const isOfStrings = (kind: "Set" | "Map", list: ESTree.Argument | undefined): boolean =>
+  list?.type === "ArrayExpression" &&
+  list.elements.length > 0 &&
+  list.elements.every((element) => (kind === "Set" ? isString(element) : isStringKeyed(element)));
+
 /** No `new Set([...])` or `new Map([...])` of string literals left to infer `string`. */
 const noUntypedLiteralCollection = defineRule({
   create: (context) => ({
     NewExpression: (node) => {
-      const [first] = node.arguments;
       const kind = node.callee.type === "Identifier" ? node.callee.name : "";
-      const literal =
-        first?.type === "ArrayExpression" &&
-        first.elements.length > 0 &&
-        first.elements.every((element) =>
-          kind === "Set" ? isString(element) : isStringKeyed(element),
-        );
-      if ((kind === "Set" || kind === "Map") && literal && !node.typeArguments) {
+      if (
+        (kind === "Set" || kind === "Map") &&
+        isOfStrings(kind, node.arguments[0]) &&
+        !node.typeArguments
+      ) {
         context.report({
           node,
           message: `A ${kind} of string literals with no type argument is a Set of \`string\`: give it the set's type (new ${kind}<…>(…)).`,

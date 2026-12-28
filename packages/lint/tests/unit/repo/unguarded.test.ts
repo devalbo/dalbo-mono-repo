@@ -2,11 +2,18 @@ import { describe, expect, it } from "vitest";
 import { docLinksRun, linksPrintedSchema } from "#src/repo/docLinks.ts";
 import { spelledOnceRun } from "#src/repo/spelledOnce.ts";
 import { repoOf } from "#tests/helpers/repoOf.ts";
+import type { Count, Files, Words } from "#tests/helpers/written.ts";
 
 /** What faults planted in slice-023e got by, at de893f73 (cl-rv1). */
 
 const READ = { url: "README.md", status: 200, state: "OK" };
-const link = (over: object) => ({
+interface Link {
+  readonly url: Words;
+  readonly status: Count;
+  readonly state: Words;
+  readonly parent?: Words;
+}
+const link = (over: Partial<Link>): Link => ({
   url: "a.md",
   status: 200,
   state: "OK",
@@ -14,8 +21,8 @@ const link = (over: object) => ({
   ...over,
 });
 
-const run = (links: unknown, files: unknown) => {
-  const asked: unknown[] = [];
+const run = (links: readonly Link[], files: Files) => {
+  const asked: Words[] = [];
   const report = docLinksRun([], {
     portsAt: repoOf(files),
     linksAt: (_root, words) => {
@@ -35,9 +42,7 @@ describe("doc-links, which docs", () => {
     const { asked } = run([], files);
 
     // Assert
-    expect(asked.filter((word) => String(word).endsWith(".md"))).toStrictEqual([
-      "docs/dalbo/lifecycle.md",
-    ]);
+    expect(asked.filter((word) => word.endsWith(".md"))).toStrictEqual(["docs/dalbo/lifecycle.md"]);
   });
 });
 

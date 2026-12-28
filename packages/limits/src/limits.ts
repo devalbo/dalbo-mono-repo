@@ -1,6 +1,7 @@
 import { counted, nonEmptyFreeText } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
+import type { JsonHeld } from "#src/ports.ts";
 
 /**
  * The style guide's size limits, typed once (slice-017, Design 1), from bfg-mono-repo's
@@ -45,11 +46,16 @@ const overrideSchema = z.strictObject({
 export const overridesSchema = z.partialRecord(limitNameSchema, overrideSchema);
 export type Overrides = Inferred<typeof overridesSchema>;
 
-/** As much of a package.json as its limits are read from. */
-const packageJsonSchema = z.looseObject({ limits: overridesSchema.optional() });
+/** A package.json as its file has it: each name with whatever JSON it's given. */
+export const packageJsonSchema = z
+  .json()
+  .refine((held) => z.looseObject({}).safeParse(held).success, "it's an object, of names");
+
+/** As much of one as its limits are read from. */
+const withLimitsSchema = z.looseObject({ limits: overridesSchema.optional() });
 
 /** A package's overrides, read from its package.json, `json`: none where it has no `"limits"`. */
-export const overridesOf = (json: unknown): Overrides => packageJsonSchema.parse(json).limits ?? {};
+export const overridesOf = (json: JsonHeld): Overrides => withLimitsSchema.parse(json).limits ?? {};
 
 /** The limits a package with `overrides` is judged by: the shared ones, its own on top. */
 export const limitsWith = (overrides: Overrides): Limits =>

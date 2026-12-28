@@ -71,21 +71,21 @@ const trendLine = (trend: CountTrend, commits: ReturnType<typeof commitsIn>) => 
   return `${wayOf(was, now)}: ${trend.checker} ${trend.of}: ${over.join(", ")}`;
 };
 
+/** Where one checker's tool changed on the way, its results oldest first. */
+const changesSaid = ([checker, results]: readonly [
+  CheckResult["checker"],
+  readonly CheckResult[],
+]) =>
+  results.slice(1).flatMap((now, at) => {
+    const before = results.slice(at, at + 1).flatMap((was) => measuredSaid(was, now));
+    return before.map((said) => `${checker} at ${now.commit}, ${said}`);
+  });
+
 /** Each count over the commits, then where a checker's tool changed on the way. */
 export const trendSaid = (kept: readonly CheckResult[]): readonly ShownWords[] => {
   const commits = commitsIn(kept);
-  const changed = [...Map.groupBy(oldestFirst(kept), ({ checker }) => checker)].flatMap(
-    ([checker, results]) =>
-      results
-        .slice(1)
-        .flatMap((now, at) =>
-          results
-            .slice(at, at + 1)
-            .flatMap((was) =>
-              measuredSaid(was, now).map((said) => `${checker} at ${now.commit}, ${said}`),
-            ),
-        ),
-  );
+  const byChecker = Map.groupBy(oldestFirst(kept), ({ checker }) => checker);
+  const changed = [...byChecker].flatMap((one) => changesSaid(one));
   return [...countsTrend(kept).map((trend) => trendLine(trend, commits)), ...changed].map((line) =>
     shownWords(line),
   );

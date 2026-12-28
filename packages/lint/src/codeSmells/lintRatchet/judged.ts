@@ -152,22 +152,29 @@ export const unheldLines = (
     );
 };
 
+/** What's wrong that isn't a count: of the list, and of what's measured. */
+const otherLines = (
+  sites: readonly LintSite[],
+  now: LintNow,
+  list: LintList,
+): readonly ShownWords[] => [
+  ...lintListedTwice(list),
+  ...strayLines(list.rows, now),
+  ...unheldLines(sites, now),
+  ...Object.keys(now.measured.countedBySmell)
+    .filter((rule) => !Object.hasOwn(now.measured.designRules, rule))
+    .map((rule) =>
+      shownWords(`✗ ${rule} is named with the smell that counts it, and isn't a design rule`),
+    ),
+  ...measuredLines(list.measured, now.measured),
+];
+
 export const lintJudged: LintJudged = (sites, now, list) => {
   const held = heldOf(sites, now.measured);
   const today = rowsOf(FINDS, held);
   const risen = rowsRisen(FINDS, today, list.rows);
   const under = underLines(FINDS, today, list.rows);
-  const others = [
-    ...lintListedTwice(list),
-    ...strayLines(list.rows, now),
-    ...unheldLines(sites, now),
-    ...Object.keys(now.measured.countedBySmell)
-      .filter((rule) => !Object.hasOwn(now.measured.designRules, rule))
-      .map((rule) =>
-        shownWords(`✗ ${rule} is named with the smell that counts it, and isn't a design rule`),
-      ),
-    ...measuredLines(list.measured, now.measured),
-  ];
+  const others = otherLines(sites, now, list);
   const counts = lintSiteCounts(sites, now.measured);
   const finds = `${String(held.length)} find${held.length === 1 ? "" : "s"}`;
   if (risen.length + under.length + others.length === 0)
@@ -200,13 +207,18 @@ export const lintListToday: LintListToday = (sites, measured, list) => {
   return { lowered: { ...list, rows: [...rows] }, wouldRise, measuredOtherwise };
 };
 
+/** Today's finds, and what they're measured by. */
+interface Today {
+  readonly sites: readonly LintSite[];
+  readonly measured: LintMeasured;
+}
+
 /**
  * The list at today's counts and measure, each row that rose with the words that approve it; or one made, approved by them. A change in
  * what's measured has no row, so its words go after the list's own.
  */
 export const lintListRaised = (
-  sites: readonly LintSite[],
-  measured: LintMeasured,
+  { sites, measured }: Today,
   list: LintList | null,
   approvedBy: LintList["approvedBy"],
 ): LintList => {
