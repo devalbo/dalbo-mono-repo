@@ -63,7 +63,7 @@ const fileIn = async (folder: EvoluFolder) => {
 };
 
 /** Version 1's SQLite, all five: what these bring a store up to (slice-003a2a moved it to `v1/`). */
-const v1Sqlite = () => sqliteUpTo(VERSION_1.length);
+const v1Sqlite = () => sqliteUpTo(5);
 
 /** What the version-1 SQLite store at `file` holds of slices, by id, author and fields. */
 const slicesIn = async (file: ReturnType<typeof sqliteIn>) => {
