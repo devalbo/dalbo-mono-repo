@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commitAt, dailyOver } from "#tests/helpers/history.ts";
+import { commitAt, dailyOver } from "#tests/helpers/repos/history.ts";
 import { listOf } from "#tests/helpers/smells.ts";
 
 /** What each landing did to the counts (src/codeSmells/daily/landing.ts; bfg's slice-424's criteria 3, 4 and 5). */

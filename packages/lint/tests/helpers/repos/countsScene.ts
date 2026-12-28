@@ -35,7 +35,7 @@ export type StepWord = z.output<typeof stepWordSchema>;
 /** `none`, or a number, which a step is given as one: a thing there's none of has no line. */
 const saidSchema = z.union([
   z.literal("none").transform(() => null),
-  z.preprocess((said) => Number(said), counted("so many of a thing, as a step says it", z.int())),
+  z.preprocess(Number, counted("so many of a thing, as a step says it", z.int())),
 ]);
 /** So many of a thing in a place, as a step has it. */
 export interface Counted {

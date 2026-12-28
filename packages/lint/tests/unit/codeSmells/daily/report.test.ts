@@ -6,7 +6,7 @@ import {
   logTextSchema,
   LOG_ARGS,
 } from "#src/codeSmells/daily/command.ts";
-import { commitAt, dailyOver, reportOver } from "#tests/helpers/history.ts";
+import { commitAt, dailyOver, reportOver } from "#tests/helpers/repos/history.ts";
 import { listOf } from "#tests/helpers/smells.ts";
 import type { Count } from "#tests/helpers/written.ts";
 

@@ -16,6 +16,7 @@ import unwritablePlugin from "#src/plugins/unwritablePlugin.ts";
 import { dailiesConfig } from "#tests/helpers/dailiesConfig.ts";
 import { manifestsOf } from "#tests/helpers/manifests.ts";
 import { AT, filesIn } from "#tests/helpers/sourceFiles.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** bfg's eleven plugins as the dailies' lint reads them (slice-023d): by oxlint's own reading of its config. */
 
@@ -42,15 +43,14 @@ const configSchema = z.object({
   overrides: z.array(z.object({ rules: rulesSchema })),
 });
 
-type Plugin = (typeof PLUGINS)[number];
 /** Each rule of a plugin's, by its whole name. */
-const rulesOf = ({ meta, rules }: Plugin) =>
-  Object.keys(rules).map((rule) => `${meta?.name ?? ""}/${rule}`);
+const wholeNames = (rules: readonly Words[], plugin: Words | undefined) =>
+  rules.map((rule) => `${plugin ?? ""}/${rule}`);
 
 describe("the dailies' lint", () => {
   it("has on every rule of bfg's eleven plugins, so one that's added is on its list or fails here", () => {
     // Arrange
-    const every = PLUGINS.flatMap((plugin) => rulesOf(plugin));
+    const every = PLUGINS.flatMap(({ meta, rules }) => wholeNames(Object.keys(rules), meta?.name));
     const names = new Set(PLUGINS.map(({ meta }) => meta?.name));
 
     // Act

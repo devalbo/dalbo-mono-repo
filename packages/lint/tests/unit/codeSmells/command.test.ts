@@ -1,6 +1,8 @@
 /** From bfg-mono-repo's tooling/scripts/tests/ratchets/codeSmells/command.test.ts at 7ce6e0de0. */
+import type { DeepReadonly } from "dalbo-brands";
 import { fileTextSchema, repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import type { Argv } from "#src/codeSmells/asked.ts";
 import { codeSmellsRun, USAGE } from "#src/codeSmells/command.ts";
 import { found, printed } from "#tests/helpers/lintOutput.ts";
@@ -14,7 +16,7 @@ const LET = { of: "let", in: "packages/p/src/a.ts", many: 1, needsApproval: true
 const ONE_LET = printed([found("let", "packages/p/src/a.ts", 1)], 2);
 
 /** A repo of one package and a file at its root, its list `list` where it has one, and what's asked and written of it. */
-type List = ReturnType<typeof listOf> | ReturnType<typeof later>;
+type List = ReturnType<typeof listOf> | DeepReadonly<ReturnType<typeof later>>;
 type Linted = Parameters<Parameters<typeof codeSmellsRun>[1]["lintAt"]>;
 const repoWith = (
   list: List | Words | null,
@@ -42,7 +44,7 @@ const repoWith = (
         return output;
       },
       writeList: (_root, text) => {
-        written.push(JSON.parse(text));
+        written.push(z.json().parse(JSON.parse(text)));
       },
     });
   return { run, linted, written };
