@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { filesOf } from "../../../src/facts/export/zip.ts";
-import { setUpJson } from "../../helpers/jsonStoreHeld.ts";
-import { dalbo, relayForTests, setUpWorkspace } from "../../helpers/realDalbo.ts";
+import { filesOf } from "#src/facts/export/zip.ts";
+import { setUpJson } from "#tests/helpers/jsonStoreHeld.ts";
+import { dalbo, relayForTests, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
 import type { z } from "zod";
 import { agentSchema, JSONL_FS } from "dalbo-facts";
 import { wsAt } from "dalbo-facts/shared-test";

@@ -4,7 +4,7 @@ import { measureNameSchema, stageNameSchema } from "#src/repoLists/listWords.ts"
 import { DEFAULT_LISTS, type RepoLists } from "#src/repoLists/repoLists.ts";
 import { type Agent, agentSchema } from "#src/sliceSchema.ts";
 import type { FactStore, Written } from "#src/stores/store.ts";
-import { refusalOf } from "../shared-store/cases.ts";
+import { refusalOf } from "#shared-test/shared-store/cases.ts";
 
 /** What the 36 kinds' cases are set up from. */
 

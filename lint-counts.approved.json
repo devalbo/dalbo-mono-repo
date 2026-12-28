@@ -539,49 +539,64 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/brands",
       "part": "tests",
-      "most": 9
+      "most": 19,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 29
+      "most": 75,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/facts",
       "part": "tests",
-      "most": 90
+      "most": 148,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/limits",
       "part": "tests",
-      "most": 25
+      "most": 33,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+    },
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 35,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 10
+      "most": 50,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 37
+      "most": 95,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 33
+      "most": 64,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/vitest-preset",
       "part": "tests",
-      "most": 67
+      "most": 104,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/stay-in-package",
@@ -645,18 +660,6 @@
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 2
-    },
-    {
-      "rule": "closed-sets/no-plain-schema-leaf",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 15
-    },
-    {
-      "rule": "closed-sets/no-plain-schema-leaf",
       "package": "packages/store-evolu",
       "part": "src",
       "most": 2
@@ -678,12 +681,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 11
-    },
-    {
-      "rule": "closed-sets/no-untyped-literal-collection",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "comments/nullable-said-in-docblock",
@@ -716,18 +713,6 @@
       "most": 38
     },
     {
-      "rule": "comments/time-as-plain-number",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 3
-    },
-    {
-      "rule": "comments/time-as-plain-number",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 3
-    },
-    {
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "src",
@@ -756,12 +741,6 @@
       "package": "packages/dalbo",
       "part": "src",
       "most": 36
-    },
-    {
-      "rule": "eslint/complexity",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "eslint/func-names",
@@ -825,12 +804,6 @@
     },
     {
       "rule": "eslint/max-lines-per-function",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 8
-    },
-    {
-      "rule": "eslint/max-lines-per-function",
       "package": "packages/store-evolu",
       "part": "src",
       "most": 3
@@ -879,12 +852,6 @@
     },
     {
       "rule": "eslint/max-params",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 7
-    },
-    {
-      "rule": "eslint/max-params",
       "package": "packages/store-evolu",
       "part": "src",
       "most": 9
@@ -915,12 +882,6 @@
     },
     {
       "rule": "eslint/max-statements",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 2
-    },
-    {
-      "rule": "eslint/max-statements",
       "package": "packages/store-json",
       "part": "src",
       "most": 1
@@ -948,12 +909,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 4
-    },
-    {
-      "rule": "eslint/no-continue",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 3
     },
     {
       "rule": "eslint/no-continue",
@@ -1155,12 +1110,6 @@
     },
     {
       "rule": "flow/calls-nest-three-deep",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "flow/calls-nest-three-deep",
       "package": "packages/store-evolu",
       "part": "src",
       "most": 3
@@ -1269,18 +1218,6 @@
     },
     {
       "rule": "import/max-dependencies",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "import/max-dependencies",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 5
-    },
-    {
-      "rule": "import/max-dependencies",
       "package": "packages/store-json",
       "part": "src",
       "most": 1
@@ -1329,18 +1266,6 @@
     },
     {
       "rule": "named-shapes/no-unnamed-return-shape",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "named-shapes/no-unnamed-return-shape",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "named-shapes/no-unnamed-return-shape",
       "package": "packages/store-evolu",
       "part": "src",
       "most": 1
@@ -1380,12 +1305,6 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "most": 1
-    },
-    {
-      "rule": "oxc/no-accumulating-spread",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 2
     },
     {
       "rule": "parameters/no-defaults",
@@ -1523,7 +1442,7 @@
       "rule": "processes/no-child-process",
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
-      "most": 5
+      "most": 3
     },
     {
       "rule": "processes/no-child-process",
@@ -1593,42 +1512,6 @@
     },
     {
       "rule": "typescript/dot-notation",
-      "package": "packages/limits",
-      "part": "src",
-      "most": 5
-    },
-    {
-      "rule": "typescript/dot-notation",
-      "package": "packages/limits",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "typescript/dot-notation",
-      "package": "packages/lint",
-      "part": "src",
-      "most": 10
-    },
-    {
-      "rule": "typescript/dot-notation",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "typescript/dot-notation",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "typescript/dot-notation",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 7
-    },
-    {
-      "rule": "typescript/dot-notation",
       "package": "packages/store-json",
       "part": "tests",
       "most": 13
@@ -1650,18 +1533,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 58
-    },
-    {
-      "rule": "typescript/explicit-module-boundary-types",
-      "package": "packages/shared-dalbo-folder",
-      "part": "src",
-      "most": 2
-    },
-    {
-      "rule": "typescript/explicit-module-boundary-types",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 8
     },
     {
       "rule": "typescript/explicit-module-boundary-types",
@@ -1703,7 +1574,7 @@
       "rule": "typescript/prefer-string-starts-ends-with",
       "package": "packages/lint",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -1872,12 +1743,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 3
-    },
-    {
-      "rule": "unicorn/no-unreadable-array-destructuring",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 2
     },
     {
       "rule": "unicorn/prefer-array-find",
@@ -2064,12 +1929,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 45
-    },
-    {
-      "rule": "vitest/no-conditional-in-test",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 21
     },
     {
       "rule": "vitest/no-standalone-expect",
@@ -2264,12 +2123,6 @@
       "most": 1
     },
     {
-      "rule": "vitest/require-to-throw-message",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "vitest/require-top-level-describe",
       "package": "packages/dalbo",
       "part": "tests",
@@ -2277,21 +2130,9 @@
     },
     {
       "rule": "vitest/require-top-level-describe",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "vitest/require-top-level-describe",
       "package": "packages/vitest-preset",
       "part": "src",
       "most": 2
-    },
-    {
-      "rule": "vitest/valid-expect",
-      "package": "packages/shared-dalbo-folder",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "vitest/valid-title",

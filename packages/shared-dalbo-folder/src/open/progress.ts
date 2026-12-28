@@ -68,19 +68,52 @@ const telling = (
   });
 };
 
-export const progressOf = (needs: SharedFolderNeeds, started: Started): Progress => {
-  const { suite } = started;
+interface Quietness extends Pick<Progress, "waitsForPerson" | "second"> {
+  /** It has said something. */
+  readonly heard: () => void;
+}
+
+/**
+ * How long a suite has said nothing, in ticks a second apart: kept alive while it waits for a person, and otherwise failed after
+ * enough of them, naming what it was on.
+ */
+const quietness = (
+  needs: SharedFolderNeeds,
+  { suite }: Started,
+  said: () => SuiteProgress,
+): Quietness => {
   const ticks = new Map<"since", LookedAt["looks"]>();
   const waiting = new Set<"person">();
+  return {
+    heard: () => {
+      waiting.clear();
+      ticks.clear();
+    },
+    waitsForPerson: () => {
+      waiting.add("person");
+      ticks.clear();
+    },
+    second: () => {
+      const since = (ticks.get("since") ?? 0) + 1;
+      ticks.set("since", since);
+      const forPerson = waiting.has("person");
+      if (forPerson && since % KEEPALIVE_SECONDS === 0) needs.life.keep(suite.id);
+      if (!forPerson && since >= LOOKS_TILL_ABANDONED) throw new Error(stuckLine(said()));
+    },
+  };
+};
+
+export const progressOf = (needs: SharedFolderNeeds, started: Started): Progress => {
+  const { suite } = started;
   const last = new Map<"said", SuiteProgress>();
   const said = () => last.get("said") ?? NOTHING_YET;
   const told = telling(needs, started, said);
+  const quiet = quietness(needs, started, said);
   return {
     atLast: told.atLast,
     progressed: (now) => {
       needs.life.keep(suite.id);
-      waiting.clear();
-      ticks.clear();
+      quiet.heard();
       last.set("said", now);
       told.wanted();
     },
@@ -88,16 +121,11 @@ export const progressOf = (needs: SharedFolderNeeds, started: Started): Progress
       if (suite.watching === 0) {
         throw new Error(`${suite.package}:${suite.tests} isn't open for anybody to come back to`);
       }
-      waiting.add("person");
-      ticks.clear();
+      quiet.waitsForPerson();
     },
     second: () => {
       told.second();
-      const since = (ticks.get("since") ?? 0) + 1;
-      ticks.set("since", since);
-      const forPerson = waiting.has("person");
-      if (forPerson && since % KEEPALIVE_SECONDS === 0) needs.life.keep(suite.id);
-      if (!forPerson && since >= LOOKS_TILL_ABANDONED) throw new Error(stuckLine(said()));
+      quiet.second();
     },
   };
 };

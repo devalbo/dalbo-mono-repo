@@ -1,6 +1,12 @@
 import type { z } from "zod";
-import type { DalboFacts, FactId, FactOf, factTypeNameSchema, fieldNameSchema } from "../schema.ts";
-import type { Agent } from "../sliceSchema.ts";
+import type {
+  DalboFacts,
+  FactId,
+  FactOf,
+  factTypeNameSchema,
+  fieldNameSchema,
+} from "#src/schema.ts";
+import type { Agent } from "#src/sliceSchema.ts";
 
 /** An older dalbo's rows, and what a rewrite makes of them (slice-012c, R8): every store's to read and write, `facts migrate`'s to say. */
 

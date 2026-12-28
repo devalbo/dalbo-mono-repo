@@ -10,7 +10,7 @@ import {
   repoSchema,
   SLICE_MOVES,
   SLICE_STATES,
-} from "../../src/sliceSchema.ts";
+} from "#src/sliceSchema.ts";
 import {
   blobSchema,
   branchNameSchema,

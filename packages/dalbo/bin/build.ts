@@ -2,5 +2,5 @@
 // or into an empty folder that's named, and nothing put in use. Never cached.
 import { argv } from "node:process";
 
-const { doneAsAsked } = await import("./building/run.ts");
+const { doneAsAsked } = await import("#bin/building/run.ts");
 await doneAsAsked(argv.slice(2));

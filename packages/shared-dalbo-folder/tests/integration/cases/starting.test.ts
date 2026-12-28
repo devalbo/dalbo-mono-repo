@@ -2,7 +2,8 @@ import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { needsOnNode } from "#src/node/onNode.ts";
 import { folderPathSchema } from "#src/node/places.ts";
-import { acting, rowsOf } from "#tests/helpers/cases/acting.ts";
+import { acting } from "#tests/helpers/cases/acting.ts";
+import { rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { CHECKED } from "#tests/helpers/cases/actingSchema.ts";
 
 /** cl-rp1's cases 11, 13, 26, 53 and 54 of slice-031h2, marked P: real processes that start on one record. */

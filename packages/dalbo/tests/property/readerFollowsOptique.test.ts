@@ -1,12 +1,12 @@
 import { parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { COMMANDS } from "../../src/cli/commands.ts";
-import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
-import { leavesOf, termWordSchema, type UsageLeaf } from "../../src/recording/marks.ts";
-import { type Part, readWords, takesValueIn } from "../../src/recording/reader.ts";
-import type { Declared } from "../../src/recording/recorded.ts";
-import { resolvedOf, splitWords, typedOf } from "../../src/recording/typed.ts";
+import { COMMANDS } from "#src/cli/commands.ts";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
+import { leavesOf, termWordSchema, type UsageLeaf } from "#src/recording/marks.ts";
+import { type Part, readWords, takesValueIn } from "#src/recording/reader.ts";
+import type { Declared } from "#src/recording/recorded.ts";
+import { resolvedOf, splitWords, typedOf } from "#src/recording/typed.ts";
 import { generated, type Random } from "dalbo-vitest-preset";
 import { type TraceEntry, tracedParse } from "./optiqueTrace.ts";
 import { wsAt } from "dalbo-facts/shared-test";

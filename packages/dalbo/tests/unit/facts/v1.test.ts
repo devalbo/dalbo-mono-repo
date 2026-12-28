@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
-import { nodeProcesses } from "../../../src/adapters/node.ts";
+import { nodeProcesses } from "#src/adapters/node.ts";
 import { realClock, STORE_FILES, agentSchema, TEN_SECONDS } from "dalbo-facts";
 import { evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
-import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
-import { readMigrations } from "../../../src/facts/layout/migrations.ts";
+import { V1_EVOLU } from "#src/facts/v1/stores.ts";
+import { readMigrations } from "#src/facts/layout/migrations.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -16,12 +16,12 @@ import {
   sqliteFileSchema,
   VersionOneRowsHeld,
 } from "dalbo-store-sqlite";
-import { V1_EVOLU_TABLES } from "../../../src/facts/v1/evoluTables.ts";
-import { V1_FACTS } from "../../../src/facts/v1/schemas.ts";
-import { V1_SQLITE_TABLES } from "../../../src/facts/v1/sqliteTables.ts";
-import { sqliteUpTo } from "../../helpers/invented.ts";
-import { VERSION_1, VERSION_4 } from "../../helpers/storeConfigs.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/older/v1Facts.ts";
+import { V1_EVOLU_TABLES } from "#src/facts/v1/evoluTables.ts";
+import { V1_FACTS } from "#src/facts/v1/schemas.ts";
+import { V1_SQLITE_TABLES } from "#src/facts/v1/sqliteTables.ts";
+import { sqliteUpTo } from "#tests/helpers/invented.ts";
+import { VERSION_1, VERSION_4 } from "#tests/helpers/storeConfigs.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "#tests/helpers/older/v1Facts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /**

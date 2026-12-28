@@ -1,4 +1,4 @@
-import type { PageFlags, PagesOfRows } from "../src/pages/pagesOfRows.ts";
+import type { PageFlags, PagesOfRows } from "#src/pages/pagesOfRows.ts";
 import type { Message } from "@optique/core/message";
 import {
   type AlarmClock,
@@ -11,11 +11,11 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
-import type { FileOps } from "../src/fileOps.ts";
-import type { PagesHold, RenderPorts } from "../src/pages/pagesWritten.ts";
-import type { StillCurrent } from "../src/pages/sharing.ts";
-import { jsonRootSchema } from "../src/jsonFiles.ts";
-import { type JsonPlace, type JsonStore, openJsonStore } from "../src/jsonStore.ts";
+import type { FileOps } from "#src/fileOps.ts";
+import type { PagesHold, RenderPorts } from "#src/pages/pagesWritten.ts";
+import type { StillCurrent } from "#src/pages/sharing.ts";
+import { jsonRootSchema } from "#src/jsonFiles.ts";
+import { type JsonPlace, type JsonStore, openJsonStore } from "#src/jsonStore.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
 import {
   timedBy,

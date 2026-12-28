@@ -1,7 +1,7 @@
 import type { FactId, FactOf, FactSchemas } from "#src/schema.ts";
 import { CommitFailed } from "#src/stores/commitFailed.ts";
 import type { KeptOf, Written } from "#src/stores/store.ts";
-import { Counter, type Times } from "./locks/counter.ts";
+import { Counter, type Times } from "#shared-test/locks/counter.ts";
 import type { MemoryStore, Row } from "./memoryStore.ts";
 
 /** The store in memory with its writes held and undone, and a COMMIT that can fail. */

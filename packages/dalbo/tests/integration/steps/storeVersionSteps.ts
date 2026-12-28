@@ -6,14 +6,14 @@ import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
 import { mustBe } from "#tests/helpers/older/mustBe.ts";
-import { filesOf } from "../../../src/facts/export/zip.ts";
+import { filesOf } from "#src/facts/export/zip.ts";
 import { JSONL_FS, STORE_FILES } from "dalbo-facts";
-import { rowsOf, rowsOfCsv } from "../../helpers/commandsRun.ts";
-import { MAINTAINER, Scenario } from "../../helpers/featureWorld.ts";
-import { setStore, setStoreId } from "../../helpers/sets/setStore.ts";
-import { logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
-import { freshFolder, storeOf } from "../../helpers/realDalbo.ts";
-import { makeVersionOne } from "../../helpers/older/versionOne.ts";
+import { rowsOf, rowsOfCsv } from "#tests/helpers/commandsRun.ts";
+import { MAINTAINER, Scenario } from "#tests/helpers/featureWorld.ts";
+import { setStore, setStoreId } from "#tests/helpers/sets/setStore.ts";
+import { logsOf, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { freshFolder, storeOf } from "#tests/helpers/realDalbo.ts";
+import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
 
 /**
  * The steps slice-003a2c's scenarios add (cl-rv1's verification, "Steps they add"): a store version 1

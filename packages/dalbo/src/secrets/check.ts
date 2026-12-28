@@ -16,15 +16,15 @@ import {
   commandLineSchema,
   quoted,
   splitWords,
-} from "../cli/words.ts";
-import { rowsOf } from "../commands/store/importRows.ts";
-import { MANIFEST } from "../facts/export/manifest.ts";
-import { filesOf } from "../facts/export/zip.ts";
-import { pendingRowOf } from "../recording/usage/pendingLines.ts";
-import { scrubLine, scrubText } from "../recording/scrub.ts";
-import { linesOf, shownIn } from "./scan/matches.ts";
+} from "#src/cli/words.ts";
+import { rowsOf } from "#src/commands/store/importRows.ts";
+import { MANIFEST } from "#src/facts/export/manifest.ts";
+import { filesOf } from "#src/facts/export/zip.ts";
+import { pendingRowOf } from "#src/recording/usage/pendingLines.ts";
+import { scrubLine, scrubText } from "#src/recording/scrub.ts";
+import { linesOf, shownIn } from "#src/secrets/scan/matches.ts";
 // Every command registered by name, as dalbo is when it runs, so a line is judged as its command.
-import "../cli/commands.ts";
+import "#src/cli/commands.ts";
 
 /**
  * `bin/scrubCheck.ts`'s judging (slice-012a, Design 4, before): the rows of an export, of pending

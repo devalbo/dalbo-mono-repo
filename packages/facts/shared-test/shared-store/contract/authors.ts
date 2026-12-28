@@ -1,8 +1,14 @@
 import { expect, test } from "vitest";
 import { agentSchema } from "#src/sliceSchema.ts";
-import { idOf } from "../../rows/idOf.ts";
-import { sliceAddedFact } from "../../rows/sliceFacts.ts";
-import { AGENT_A, AGENT_B, type Fresh, listedBy, wroteBy } from "../cases.ts";
+import { idOf } from "#shared-test/rows/idOf.ts";
+import { sliceAddedFact } from "#shared-test/rows/sliceFacts.ts";
+import {
+  AGENT_A,
+  AGENT_B,
+  type Fresh,
+  listedBy,
+  wroteBy,
+} from "#shared-test/shared-store/cases.ts";
 import { byId } from "./reading.ts";
 
 /** Two authors on one store: each sees the other's facts, and whose each is. */

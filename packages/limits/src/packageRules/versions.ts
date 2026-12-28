@@ -1,5 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import type { RepoPath } from "../report.ts";
+import type { RepoPath } from "#src/report.ts";
 import type { DependencyRange, Listed, Manifest } from "./manifest.ts";
 import { LOCAL } from "./manifest.ts";
 import type { Refusal } from "./refusal.ts";

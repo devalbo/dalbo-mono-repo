@@ -1,7 +1,7 @@
 import { type Inferred, nonEmptyFreeText, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { type FilePath, filePathSchema, type FileText } from "dalbo-facts";
-import { sha256Schema } from "../../facts/export/manifest.ts";
+import { sha256Schema } from "#src/facts/export/manifest.ts";
 import { holdsTestValues } from "./files.ts";
 import type { Match } from "./matches.ts";
 import type { ReadFile } from "./ports.ts";

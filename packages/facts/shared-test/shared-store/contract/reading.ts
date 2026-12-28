@@ -1,9 +1,13 @@
 import { expect, test } from "vitest";
 import type { DalboFacts, FactId, FactOf, StoredHead } from "#src/schema.ts";
 import { TEN_SECONDS } from "#src/stores/lockWait.ts";
-import { idOf } from "../../rows/idOf.ts";
-import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "../../rows/sliceFacts.ts";
-import { AGENT_A, type Fresh, listedBy, wroteBy } from "../cases.ts";
+import { idOf } from "#shared-test/rows/idOf.ts";
+import {
+  sliceAddedFact,
+  sliceStartedOnBranchFact,
+  stateSetFact,
+} from "#shared-test/rows/sliceFacts.ts";
+import { AGENT_A, type Fresh, listedBy, wroteBy } from "#shared-test/shared-store/cases.ts";
 
 /** What's written is listed, every field of it, each kind apart, and once. */
 

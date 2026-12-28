@@ -1,6 +1,7 @@
 {
   "tsconfigs": ["tsconfig.base.json"],
   "include": ["src", "bin", "shared-test", "tests", "*.config.ts"],
+  "namedFolders": ["src", "tests", "shared-test", "bin"],
   "sharedTasks": [
     { "task": "typecheck", "in": "every" },
     { "task": "lint", "in": "every" },

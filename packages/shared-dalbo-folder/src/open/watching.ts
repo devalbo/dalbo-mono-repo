@@ -6,7 +6,7 @@ import type {
   TidiedSuite,
   Wait,
 } from "#src/sharedDalboFolder.contract.ts";
-import type { LivingId } from "#src/sharedRecord.contract.ts";
+import type { LivingId, RunAndSuites } from "#src/sharedRecord.contract.ts";
 
 /** A look a second: its count is what "abandoned" is told by, and how long a suite has been patient. */
 export const LOOK_MS: Wait = 1000;
@@ -24,6 +24,9 @@ export interface Watch {
   readonly ended: ReadonlyMap<LivingId, TidiedSuite | null>;
   readonly said: () => void;
 }
+
+const suitesIn = (running: readonly RunAndSuites[]): ReadonlyMap<LivingId, TidiedSuite> =>
+  new Map(running.flatMap((run) => tidiedOf(run)).map((each) => [each.suite.id, each]));
 
 export const watching = (needs: SharedFolderNeeds, me: LivingId | null): Watch => {
   const { life, record } = needs;
@@ -44,9 +47,7 @@ export const watching = (needs: SharedFolderNeeds, me: LivingId | null): Watch =
       const running = record.running();
       const others = life.living().filter(({ id }) => id !== me);
       const now = abandonedNow(seen(), others, running);
-      const rows = new Map<LivingId, TidiedSuite>(
-        running.flatMap((run) => tidiedOf(run)).map((each) => [each.suite.id, each]),
-      );
+      const rows = suitesIn(running);
       for (const each of now.abandoned) {
         life.end(each);
         ended.set(each.id, rows.get(each.id) ?? null);

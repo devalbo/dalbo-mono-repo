@@ -1,5 +1,5 @@
 import { filePathSchema, fileTextSchema } from "dalbo-facts";
-import type { filesOver } from "../fakeFiles.ts";
+import type { filesOver } from "#tests/helpers/fakeFiles.ts";
 
 /** Files as the fake's filesystem holds them, by path: text, and bytes. */
 export type FilesHeld = Parameters<typeof filesOver>[0];

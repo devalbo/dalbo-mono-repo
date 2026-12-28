@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type ConfigAt, switchedOffRun } from "../../../src/switchedOff/command.ts";
-import { rulesOffIn } from "../../../src/switchedOff/rulesOff.ts";
-import {
-  heldSourceSchema,
-  lintConfigSchema,
-} from "../../../src/switchedOff/switchedOff.contract.ts";
-import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { type ConfigAt, switchedOffRun } from "#src/switchedOff/command.ts";
+import { rulesOffIn } from "#src/switchedOff/rulesOff.ts";
+import { heldSourceSchema, lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
+import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Fields, Words } from "#tests/helpers/written.ts";
 import { found, judged, NEXT, RULE_OFF } from "./asked.ts";
 

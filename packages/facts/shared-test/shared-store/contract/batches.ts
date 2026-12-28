@@ -2,9 +2,19 @@ import { expect, test } from "vitest";
 import type { DalboFacts } from "#src/schema.ts";
 import { TEN_SECONDS } from "#src/stores/lockWait.ts";
 import type { Batches, FactStore } from "#src/stores/store.ts";
-import { sliceAddedFact, stateSetFact } from "../../rows/sliceFacts.ts";
-import { AGENT_A, type Fresh, listedBy, refusalOf, wroteBy } from "../cases.ts";
-import { HOLDS, type SharedStorage, type SharedStore } from "../sharedStore.contract.ts";
+import { sliceAddedFact, stateSetFact } from "#shared-test/rows/sliceFacts.ts";
+import {
+  AGENT_A,
+  type Fresh,
+  listedBy,
+  refusalOf,
+  wroteBy,
+} from "#shared-test/shared-store/cases.ts";
+import {
+  HOLDS,
+  type SharedStorage,
+  type SharedStore,
+} from "#shared-test/shared-store/sharedStore.contract.ts";
 
 /** What each store declares of its writes (store.ts, `Batches`): more than one kept together is completed by a copy. */
 const batchesOf = (store: SharedStore): Batches =>

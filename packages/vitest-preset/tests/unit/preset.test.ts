@@ -18,8 +18,8 @@ import {
   TEST_TIMEOUT_MS,
   testReportSchema,
   testReportOf,
-} from "../../src/index.ts";
-import { tempFolder } from "../../src/inTests/tempFolders.ts";
+} from "#src/index.ts";
+import { tempFolder } from "#src/inTests/tempFolders.ts";
 
 /** The preset's own setup files, in every run. */
 const PRESETS = [TEMP_CLEANUP, PROGRAM_LIMIT_HELD];

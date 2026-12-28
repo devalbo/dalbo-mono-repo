@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { labelSchema } from "#src/repoLists/listWords.ts";
-import { ROW_KINDS, settledHowSchema } from "../../../src/kinds/lists.ts";
+import { ROW_KINDS, settledHowSchema } from "#src/kinds/lists.ts";
 import { ANY_LABEL, DEFAULT_LABELS, rulesOf } from "#src/repoLists/labels.ts";
 import {
   brandNameSchema,

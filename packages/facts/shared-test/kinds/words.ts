@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { DEFAULT_LISTS, ValueUnknown } from "#src/repoLists/repoLists.ts";
 import { LabelRefused } from "#src/labelRules.ts";
-import { idOf } from "../rows/idOf.ts";
-import { factOf } from "../rows/kindFacts.ts";
+import { idOf } from "#shared-test/rows/idOf.ts";
+import { factOf } from "#shared-test/rows/kindFacts.ts";
 import { AGENT, type FreshKinds, LISTS, refusalsOf, wrote } from "./opened.ts";
 
 /** A row's words, held to the repo's lists as it's written, and a label's to its rules. */

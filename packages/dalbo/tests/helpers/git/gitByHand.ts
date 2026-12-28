@@ -1,9 +1,5 @@
 import type { BranchName, FileText } from "dalbo-facts";
-import type {
-  ChangedFile,
-  CheckpointSubject,
-  GitWords,
-} from "../../../src/commits/checkpoint.contract.ts";
+import type { ChangedFile, CheckpointSubject, GitWords } from "#src/commits/checkpoint.contract.ts";
 
 /** A commit as a test reads it: its subject, and every file it holds with its text. */
 export interface CommitMade {

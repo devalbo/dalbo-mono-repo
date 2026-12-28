@@ -1,12 +1,12 @@
 import { After, BeforeStep } from "quickpickle";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import {
   type CommandRun,
   commandsOf,
   commandsRun,
   freshCommands,
   shownOf,
-} from "../../../helpers/scenarioOutput.ts";
+} from "#tests/helpers/scenarioOutput.ts";
 
 /**
  * A failed step shows what dalbo printed (slice-031a, item 219): the commands the step itself ran;

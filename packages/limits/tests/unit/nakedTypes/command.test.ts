@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type LintAt, nakedTypesRun, USAGE } from "../../../src/nakedTypes/command.ts";
-import { lintOutputSchema } from "../../../src/nakedTypes/naked.contract.ts";
-import type { FolderPath, RepoPath } from "../../../src/report.ts";
-import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { type LintAt, nakedTypesRun, USAGE } from "#src/nakedTypes/command.ts";
+import { lintOutputSchema } from "#src/nakedTypes/naked.contract.ts";
+import type { FolderPath, RepoPath } from "#src/report.ts";
+import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Keeps, Words } from "#tests/helpers/written.ts";
 import { listText } from "./asked.ts";
 

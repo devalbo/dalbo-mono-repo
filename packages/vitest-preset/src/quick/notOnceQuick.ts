@@ -1,4 +1,4 @@
-import type { Tagged } from "../tags/tags.contract.ts";
+import type { Tagged } from "#src/tags/tags.contract.ts";
 import type { NotOnceQuick } from "./quick.contract.ts";
 
 /** Each command that hasn't one scenario for `pnpm quick`, or has more than one (slice-031g, QUICK-06). */

@@ -1,8 +1,6 @@
+import { agentSchema, becauseFreeTextSchema, labelSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { becauseFreeTextSchema } from "../../../src/kinds/brands.ts";
-import { labelSchema } from "#src/repoLists/listWords.ts";
-import { agentSchema } from "../../../src/sliceSchema.ts";
 import {
   checkLabelled,
   type Labelling,
@@ -11,7 +9,7 @@ import {
   type Said,
   standingOf,
   writerRefusal,
-} from "../../../src/labelRules.ts";
+} from "#src/labelRules.ts";
 
 const [VK7, RV1, ALBO1] = ["cl-vk7", "cl-rv1", "cl-albo1"].map((raw) => agentSchema.parse(raw));
 if (VK7 === undefined || RV1 === undefined || ALBO1 === undefined) throw new Error("three agents");

@@ -1,12 +1,12 @@
-import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { describe, expect, it } from "vitest";
-import { serveRelay, storeWhereOf, withStore } from "../../../src/commands/storeAccess.ts";
+import { serveRelay, storeWhereOf, withStore } from "#src/commands/storeAccess.ts";
 import { writeSigned } from "#src/commands/signed/signedCommand.ts";
-import { succeeded } from "../../../src/commands/result.ts";
+import { succeeded } from "#src/commands/result.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema, agentSchema } from "dalbo-facts";
-import { type FakeOptions, fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { type FakeOptions, fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { sliceAddedFact, idOf, wsAt } from "dalbo-facts/shared-test";
-import { plainResult } from "../../helpers/plainError.ts";
+import { plainResult } from "#tests/helpers/plainError.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const OTHER_RELAY = relayAddressSchema.parse(wsAt("localhost:5000/"));

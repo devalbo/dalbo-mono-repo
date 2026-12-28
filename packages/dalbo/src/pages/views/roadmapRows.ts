@@ -1,5 +1,5 @@
 import { purposeSubsliceOf, type SliceId, type Timestamp } from "dalbo-facts";
-import { ENDED, type SliceFacts, type SliceView, viewSlices } from "../../commands/sliceView.ts";
+import { ENDED, type SliceFacts, type SliceView, viewSlices } from "#src/commands/sliceView.ts";
 import {
   moreOpenSchema,
   type RoadmapAnswer,

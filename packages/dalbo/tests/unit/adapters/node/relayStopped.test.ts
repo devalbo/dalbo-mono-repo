@@ -3,7 +3,7 @@ import { storeFolderSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "#src/adapters/facts.ts";
-import { factsGiven } from "../../../../shared-test/opening.ts";
+import { factsGiven } from "#shared-test/opening.ts";
 
 describe("the relay, stopped", () => {
   it("ends on a signal that comes the moment it's said to be there", async () => {

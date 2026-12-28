@@ -9,11 +9,11 @@ import {
   FACTS,
   type FactType,
 } from "dalbo-facts";
-import { cli } from "../../helpers/cli.ts";
-import { cliWordSchema } from "../../../src/cli/words.ts";
-import type { Fake } from "../../helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { cliWordSchema } from "#src/cli/words.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
 import { memoryStore, joined } from "dalbo-facts/shared-test";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** A command past its brand's most: refused before it runs, and nothing kept ever cut (slice-012a, A4). */
 

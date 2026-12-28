@@ -8,12 +8,7 @@ import {
   jsonStorage,
   pagePortsOver,
 } from "#tests/helpers/madeUp.ts";
-import {
-  HOLDING_PAGES,
-  jsonStorageOf,
-  JSON_ROOT,
-  memoryFileOps,
-} from "../../../shared-test/index.ts";
+import { HOLDING_PAGES, jsonStorageOf, JSON_ROOT, memoryFileOps } from "#shared-test/index.ts";
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it, vi } from "vitest";
 import { fileTextSchema, agentSchema } from "dalbo-facts";

@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
 import type { DalboFacts, FactType, FilePath } from "dalbo-facts";
-import { filesOf } from "../../../src/facts/export/zip.ts";
-import { type RanRow, rowsOfCsv } from "../../helpers/commandsRun.ts";
-import { dalbo, freshFolder } from "../../helpers/realDalbo.ts";
+import { filesOf } from "#src/facts/export/zip.ts";
+import { type RanRow, rowsOfCsv } from "#tests/helpers/commandsRun.ts";
+import { dalbo, freshFolder } from "#tests/helpers/realDalbo.ts";
 
 /**
  * Every row of one kind the workspace's store holds (`runStarted`, `sliceStateSet`), through

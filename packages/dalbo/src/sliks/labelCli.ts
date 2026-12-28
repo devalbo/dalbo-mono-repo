@@ -1,12 +1,12 @@
 import { merge, object } from "@optique/core";
 import { shownWords } from "dalbo-brands";
-import { argumentOf, nameOf, valuedOf } from "../catalog/parsers.ts";
-import { refuse } from "../cli/args.ts";
-import { author, relay, writeOf } from "../cli/sliceCli.ts";
-import { wrote } from "../cli/slicePrint.ts";
+import { argumentOf, nameOf, valuedOf } from "#src/catalog/parsers.ts";
+import { refuse } from "#src/cli/args.ts";
+import { author, relay, writeOf } from "#src/cli/sliceCli.ts";
+import { wrote } from "#src/cli/slicePrint.ts";
 import { becauseFreeTextSchema, labelSchema, referenceFreeTextSchema } from "dalbo-facts";
-import { recorded } from "../recording/recorded.ts";
-import { WHY } from "../recording/why.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
 import { labelSlik, slikReferenceOf } from "./label.ts";
 
 const labelWords = object({

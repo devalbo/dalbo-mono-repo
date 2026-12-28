@@ -4,15 +4,15 @@ import { ValueUnknown } from "#src/repoLists/repoLists.ts";
 import type { DalboFacts, StoredOf } from "#src/schema.ts";
 import { TEN_SECONDS } from "#src/stores/lockWait.ts";
 import type { FactStore } from "#src/stores/store.ts";
-import { brokenBy } from "../../rows/broken.ts";
-import { sliceAddedFact, stateSetFact } from "../../rows/sliceFacts.ts";
-import { AGENT_A, type Fresh, refusalOf, slice } from "../cases.ts";
+import { brokenBy } from "#shared-test/rows/broken.ts";
+import { sliceAddedFact, stateSetFact } from "#shared-test/rows/sliceFacts.ts";
+import { AGENT_A, type Fresh, refusalOf, slice } from "#shared-test/shared-store/cases.ts";
 import {
   type SharedStorage,
   type SharedStore,
   THROWN_BODY,
   type ThrownBody,
-} from "../sharedStore.contract.ts";
+} from "#shared-test/shared-store/sharedStore.contract.ts";
 
 /** What one dalbo's write leaves, whole or refused, and a body's (slice-031a). */
 

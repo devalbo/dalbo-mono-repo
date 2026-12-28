@@ -2,10 +2,10 @@ import { formatMessage } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { commitSchema, type SliceState } from "dalbo-facts";
-import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { cli } from "../../helpers/cli.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
-import { TEMPLATE } from "../../helpers/sliceStarting.ts";
+import { fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
+import { TEMPLATE } from "#tests/helpers/sliceStarting.ts";
 
 /** dalbo's command line, for the writes slice-002a1 changed: assign's agent, set's same state, a start's warning. */
 

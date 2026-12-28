@@ -16,11 +16,15 @@ import {
   type ClassifyWith,
   classify,
   type OldRows,
-} from "../../src/facts/migrating/classify.ts";
-import { readNote } from "../../src/facts/migrating/notes.ts";
+} from "#src/facts/migrating/classify.ts";
+import { readNote } from "#src/facts/migrating/notes.ts";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { REPO_ID } from "dalbo-facts/shared-test";
-import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "../helpers/older/v1Facts.ts";
+import {
+  v1SliceFact,
+  v1SliceStartedFact,
+  v1SliceUpdateFact,
+} from "#tests/helpers/older/v1Facts.ts";
 
 /**
  * P4 (cl-rv1's verification of slice-003a2a; migration.md 2, "What becomes what"): the classifier

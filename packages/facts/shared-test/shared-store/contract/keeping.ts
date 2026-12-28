@@ -2,11 +2,11 @@ import { expect, test } from "vitest";
 import type { DalboFacts } from "#src/schema.ts";
 import { TEN_SECONDS } from "#src/stores/lockWait.ts";
 import type { KeptOf } from "#src/stores/store.ts";
-import { brokenBy } from "../../rows/broken.ts";
-import { idOf } from "../../rows/idOf.ts";
-import { sliceAddedFact, stateSetFact } from "../../rows/sliceFacts.ts";
-import { AGENT_A, AGENT_B, type Fresh } from "../cases.ts";
-import { HOLDS, type SharedStore } from "../sharedStore.contract.ts";
+import { brokenBy } from "#shared-test/rows/broken.ts";
+import { idOf } from "#shared-test/rows/idOf.ts";
+import { sliceAddedFact, stateSetFact } from "#shared-test/rows/sliceFacts.ts";
+import { AGENT_A, AGENT_B, type Fresh } from "#shared-test/shared-store/cases.ts";
+import { HOLDS, type SharedStore } from "#shared-test/shared-store/sharedStore.contract.ts";
 
 /**
  * The FactStore contract's `keep` (slice-003a2a, Design 2), run with the rest of it by

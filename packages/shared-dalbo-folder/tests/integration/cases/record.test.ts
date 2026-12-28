@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { needsOnNode } from "#src/node/onNode.ts";
 import { folderPathSchema, placesIn } from "#src/node/places.ts";
 import { SHARED_TABLES } from "#src/sharedRecord.contract.ts";
-import { acting, byHand, rowsOf } from "#tests/helpers/cases/acting.ts";
+import { acting } from "#tests/helpers/cases/acting.ts";
+import { byHand, rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { CHECKED } from "#tests/helpers/cases/actingSchema.ts";
 
 /** cl-rp1's cases 21, 28 to 32, 35 and 36 of slice-031h2 on the real record, changed by hand with SQLite alone. */
@@ -117,7 +118,9 @@ describe("32: the tables", () => {
 
     // Act
     const columns = names.map((name) =>
-      rowsOf(home, `select name from pragma_table_info('${name}')`).map((row) => row["name"]),
+      rowsOf(home, `select name from pragma_table_info('${name}')`).map(
+        ({ name: column }) => column,
+      ),
     );
 
     // Assert
@@ -165,9 +168,9 @@ describe("35: `select * from who_has_what`", () => {
       null,
     ]);
     expect(rows.at(-1)).toMatchObject({ package: "next" });
-    expect(Object.keys(rows[0] ?? {})).toEqual(
+    expect(rows.slice(0, 1).map((row) => Object.keys(row))).toEqual([
       expect.arrayContaining(["who", "command", "purpose", "package", "tests", "doing"]),
-    );
+    ]);
   });
 });
 

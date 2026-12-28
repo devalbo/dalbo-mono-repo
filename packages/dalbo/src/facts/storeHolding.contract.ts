@@ -8,11 +8,11 @@ import type {
   StoreFolder,
 } from "dalbo-facts";
 import type { Message } from "@optique/core/message";
-import type { Stopper } from "../adapters/facts.ts";
+import type { Stopper } from "#src/adapters/facts.ts";
 import type { Inferred } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
-import type { CommandResult } from "../commands/result.ts";
-import type { slikNamedSchema } from "../pages/templates/slikShapes.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { CommandResult } from "#src/commands/result.ts";
+import type { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
 
 /**
  * slice-033's contract as code: the signatures and structures both halves build to, types alone, so it typechecks and

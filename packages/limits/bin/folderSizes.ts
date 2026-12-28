@@ -1,4 +1,4 @@
-import { folderSizesRun } from "../src/folderSizes/command.ts";
+import { folderSizesRun } from "#src/folderSizes/command.ts";
 import { nodePortsAt } from "./nodePorts.ts";
 import { printReport } from "dalbo-brands/print-report";
 

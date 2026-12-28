@@ -1,7 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Clock, Moment } from "../basics/clock.ts";
-import { type DurationMs, durationMsSchema } from "../kinds/brands.ts";
+import type { Clock, Moment } from "#src/basics/clock.ts";
+import { type DurationMs, durationMsSchema } from "#src/kinds/brands.ts";
 
 /**
  * How long dalbo waits for a lock, the store folder's and SQLite's alike (slice-033, Design 1). It's given to whatever

@@ -1,11 +1,15 @@
 import { rm, writeFile } from "node:fs/promises";
 import { realClock, relayAddressSchema } from "dalbo-facts";
 import { wsAt } from "dalbo-facts/shared-test";
+import {
+  openEvoluReader,
+  DALBO_EVOLU,
+  openEvoluStore,
+  evoluFileOf,
+  evoluFileSchema,
+  madeWhole,
+} from "dalbo-store-evolu";
 import { describe, expect, it } from "vitest";
-import { openEvoluReader } from "#src/evoluReader.ts";
-import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
-import { evoluFileOf, evoluFileSchema } from "#src/node/files.ts";
-import { madeWhole } from "#src/node/madeWhole.ts";
 import { AGENT_A, AGENT_B, freshFolder, running } from "#tests/helpers/evoluFolder.ts";
 
 /** What a store of it is opened with. */

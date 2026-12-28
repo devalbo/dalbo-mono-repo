@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { onSqlite, sqlSchema } from "../helpers/heldStores.ts";
-import { AUTHORS, refusedAs, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/older/olderStores.ts";
-import { VERSION_1 } from "../helpers/storeConfigs.ts";
-import { dalbo, freshWorkspace } from "../helpers/realDalbo.ts";
+import { onSqlite, sqlSchema } from "#tests/helpers/heldStores.ts";
+import {
+  AUTHORS,
+  refusedAs,
+  ROWS,
+  SPAWNS_MS,
+  versionOneIn,
+} from "#tests/helpers/older/olderStores.ts";
+import { VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { dalbo, freshWorkspace } from "#tests/helpers/realDalbo.ts";
 import {
   migrateEach,
   readsExpected,
@@ -13,7 +19,7 @@ import {
   reviewHash,
   reviewRun,
   storeFilesOf,
-} from "../helpers/rebuilt.ts";
+} from "#tests/helpers/rebuilt.ts";
 
 /**
  * What slice-003a2a's `facts migrate` refuses between its two runs, and a value over its maximum

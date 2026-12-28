@@ -9,9 +9,9 @@ import {
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type FilePath, filePathSchema } from "dalbo-facts";
-import type { CliWord } from "../../cli/words.ts";
-import { type CommandLine, splitWords } from "../../recording/typed.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
+import type { CliWord } from "#src/cli/words.ts";
+import { type CommandLine, splitWords } from "#src/recording/typed.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 
 /**
  * A block of commands for `dalbo cmd` (slice-013a, Designs 6, 12, 19 and 20), read and checked

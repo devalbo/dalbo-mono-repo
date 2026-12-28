@@ -13,8 +13,8 @@ import {
   jsonStorageOf,
   type PagesGiven,
   pagePortsOf,
-} from "../../shared-test/jsonStores.ts";
-import { everyPageOf, renderingOf } from "../../shared-test/rendering.ts";
+} from "#shared-test/jsonStores.ts";
+import { everyPageOf, renderingOf } from "#shared-test/rendering.ts";
 
 /**
  * Three kinds of page made up for the JSON store's own tests (slice-031b): one a slice; one a message; and one of a

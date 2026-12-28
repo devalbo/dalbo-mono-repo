@@ -1,11 +1,11 @@
 import { NODE_TIMING, factOf, scratchFolder } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { sqliteRowsIn } from "../../../../src/facts/migrating/readOld.ts";
-import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
+import { sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
+import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { type OldRow, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "dalbo-store-sqlite";
-import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
+import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";
 import { broughtUp, sixthHolding } from "#tests/helpers/older/oldStore.ts";
 
 /**

@@ -1,7 +1,7 @@
-import { fileTextSchema } from "../../src/ports.ts";
-import type { Ports, PortsAt } from "../../src/ports.ts";
-import { repoPathSchema } from "../../src/report.ts";
-import type { FolderPath, RepoPath } from "../../src/report.ts";
+import { fileTextSchema } from "#src/ports.ts";
+import type { Ports, PortsAt } from "#src/ports.ts";
+import { repoPathSchema } from "#src/report.ts";
+import type { FolderPath, RepoPath } from "#src/report.ts";
 import type { Keeps, Words } from "#tests/helpers/written.ts";
 
 /** A repo's files: each path, and its text. */

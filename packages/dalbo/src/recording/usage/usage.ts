@@ -1,6 +1,6 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { Context } from "../../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   factId,
@@ -14,10 +14,10 @@ import {
   type StoredOf,
   type Agent,
 } from "dalbo-facts";
-import { ofRepo } from "../../commands/factRows.ts";
-import { type CommandResult, succeeded } from "../../commands/result.ts";
-import { type ReadArgs, withStore } from "../../commands/storeAccess.ts";
-import { pendingFileOf, runsWaiting } from "../pending.ts";
+import { ofRepo } from "#src/commands/factRows.ts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { type ReadArgs, withStore } from "#src/commands/storeAccess.ts";
+import { pendingFileOf, runsWaiting } from "#src/recording/pending.ts";
 import type { PendingRow } from "./pendingLines.ts";
 import { type Column, tableOf } from "./table.ts";
 

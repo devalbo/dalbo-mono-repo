@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { noTestKnown, ownerIn, quickInputsSchema } from "../../../src/quick/owner.ts";
-import {
-  changedPathSchema,
-  fileTextSchema,
-  folderSchema,
-} from "../../../src/quick/quick.contract.ts";
+import { noTestKnown, ownerIn, quickInputsSchema } from "#src/quick/owner.ts";
+import { changedPathSchema, fileTextSchema, folderSchema } from "#src/quick/quick.contract.ts";
 
 /** Which package's unit tests a changed file is for, and code no test is known for (slice-031g). */
 

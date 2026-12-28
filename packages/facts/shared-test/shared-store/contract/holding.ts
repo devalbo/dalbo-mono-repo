@@ -1,7 +1,14 @@
 import { expect, test } from "vitest";
 import { measureValueSchema } from "#src/kinds/brands.ts";
 import { TEN_SECONDS } from "#src/stores/lockWait.ts";
-import { AGENT_A, type Fresh, otherApartOn, otherOn, SHORT, slice } from "../cases.ts";
+import {
+  AGENT_A,
+  type Fresh,
+  otherApartOn,
+  otherOn,
+  SHORT,
+  slice,
+} from "#shared-test/shared-store/cases.ts";
 import {
   errorNameSchema,
   type OtherDalbo,
@@ -9,7 +16,7 @@ import {
   type RealStore,
   THROWN_BODY,
   type ThrownBody,
-} from "../sharedStore.contract.ts";
+} from "#shared-test/shared-store/sharedStore.contract.ts";
 
 /** Two dalbos on one store: who waits, and what each sees (slice-031a). Which other dalbo each asks for is what its case needs. */
 

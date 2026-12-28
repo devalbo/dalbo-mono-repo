@@ -1,5 +1,5 @@
 import { formatMessage } from "@optique/core/message";
-import type { CommandError, CommandResult } from "../../src/commands/result.ts";
+import type { CommandError, CommandResult } from "#src/commands/result.ts";
 
 /**
  * An error as a person reads it with no styles: its code, and its message said plainly (Design 13's

@@ -1,5 +1,5 @@
 import type { LockWaitMs } from "./lockWait.ts";
-import type { HeldLock, StoreLockedOf } from "../basics/lockTiming.ts";
+import type { HeldLock, StoreLockedOf } from "#src/basics/lockTiming.ts";
 import type { WaitSeen } from "#src/stores/holder.contract.ts";
 import { STORE_FILES, type StoreFile, type StoreFolder } from "./storeWhere.ts";
 

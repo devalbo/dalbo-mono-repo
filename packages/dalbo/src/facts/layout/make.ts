@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { madeWhole, DALBO_EVOLU, evoluFolderSchema } from "dalbo-store-evolu";
-import type { FactsTimed } from "../../recording/usage/lockTimings.contract.ts";
+import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -16,7 +16,7 @@ import {
   storeFolderSchema,
   JSONL_FS,
 } from "dalbo-facts";
-import { timingOf } from "../../recording/usage/timingOf.ts";
+import { timingOf } from "#src/recording/usage/timingOf.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { type Migration, type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";

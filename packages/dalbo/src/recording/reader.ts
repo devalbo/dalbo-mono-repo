@@ -1,5 +1,5 @@
 import type { Usage } from "@optique/core/usage";
-import type { CliWord } from "../cli/words.ts";
+import type { CliWord } from "#src/cli/words.ts";
 import { leavesOf, markOf, type TermWord, termWordSchema } from "./marks.ts";
 
 /**

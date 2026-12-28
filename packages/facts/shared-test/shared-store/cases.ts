@@ -2,10 +2,10 @@ import { z } from "zod";
 import { type LockWait, TEN_SECONDS } from "#src/stores/lockWait.ts";
 import { type Agent, agentSchema } from "#src/sliceSchema.ts";
 import type { sliceNameSchema } from "#src/kinds/brands.ts";
-import { waitOf } from "../locks/memoryLock.ts";
+import { waitOf } from "#shared-test/locks/memoryLock.ts";
 import type { DalboFacts, FactOf, FactType, StoredOf } from "#src/schema.ts";
 import type { Written } from "#src/stores/store.ts";
-import { sliceAddedFact } from "../rows/sliceFacts.ts";
+import { sliceAddedFact } from "#shared-test/rows/sliceFacts.ts";
 import type { OtherDalbo, SharedStorage } from "./sharedStore.contract.ts";
 
 /** What the shared test's cases with another dalbo are set up from (slice-031a). */

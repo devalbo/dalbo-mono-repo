@@ -64,6 +64,8 @@ export const conventionsSchema = z.strictObject({
   tsconfigs: z.array(sharedTsconfigSchema).min(1),
   /** The list every package's `include` is, or null where they may differ. */
   include: z.array(filePathSchema).min(1).nullable(),
+  /** Each folder a package names in its `package.json`'s `imports`, `"#src/*.ts": "./src/*.ts"`, where it has it, and no other. None: not judged (slice-051). */
+  namedFolders: z.array(filePathSchema).default([]),
   /** None where the repo's runner isn't one we read. A task two packages have that's in neither list is named, as not judged. */
   sharedTasks: z.array(sharedTaskSchema),
   tests: z.array(testsRunBySchema),
@@ -78,6 +80,7 @@ export type Conventions = Inferred<typeof conventionsSchema>;
 export const CONVENTIONS_UNSET = {
   tsconfigs: ["tsconfig.base.json"],
   include: null,
+  namedFolders: [],
   sharedTasks: [],
   tests: [],
   testFilesEnd: null,
@@ -85,7 +88,7 @@ export const CONVENTIONS_UNSET = {
 };
 
 /** What the run judged, said whether or not anything was found: a part that wasn't is named, and never read as passed. */
-export const conventionPartSchema = z.enum(["tsconfigs", "tasks", "tests"]);
+export const conventionPartSchema = z.enum(["tsconfigs", "names", "tasks", "tests"]);
 export type ConventionPart = Inferred<typeof conventionPartSchema>;
 
 /** One task in one package, as it would be run: the runner's defaults, and what the package changes, already put together. */

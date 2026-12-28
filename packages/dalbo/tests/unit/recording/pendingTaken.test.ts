@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { cli } from "../../helpers/cli.ts";
-import type { Fake } from "../../helpers/fakeContext.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** The pending file, taken by two writes at once (slice-033): the second found it gone, and crashed. */
 

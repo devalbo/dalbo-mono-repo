@@ -1,6 +1,6 @@
 import type { StoreFolder } from "./storeWhere.ts";
 import { type LockWait, type LockWaitMs, msSince } from "./lockWait.ts";
-import type { FolderLock, HoldLockTimed, LockTiming } from "../basics/lockTiming.ts";
+import type { FolderLock, HoldLockTimed, LockTiming } from "#src/basics/lockTiming.ts";
 import type { WaitSeen } from "#src/stores/holder.contract.ts";
 import { noted, type Watching, watching } from "#src/stores/holding/watching.ts";
 import { Inside } from "#src/stores/holding/inside.ts";

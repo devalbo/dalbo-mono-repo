@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
 import { JournalLeftError } from "#src/jsonWrite.ts";
 import { everyPageOver, jsonStorage } from "#tests/helpers/madeUp.ts";
-import { memoryFileOps, JSON_ROOT, type JsonStorage } from "../../shared-test/index.ts";
+import { memoryFileOps, JSON_ROOT, type JsonStorage } from "#shared-test/index.ts";
 import type { JsonStore } from "#src/jsonStore.ts";
 import { type DalboFacts, agentSchema } from "dalbo-facts";
 import { factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";

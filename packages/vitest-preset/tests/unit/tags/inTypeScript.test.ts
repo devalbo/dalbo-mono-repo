@@ -1,8 +1,8 @@
+import { taggedInTypeScript, type testFileTextSchema } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { taggedInTypeScript } from "../../../src/tags/inTypeScript.ts";
-import type { Tagged, testFileTextSchema } from "../../../src/tags/tags.contract.ts";
-import { carrying, fileAt, textOf } from "../../helpers/tagged.ts";
+import type { Tagged } from "#src/tags/tags.contract.ts";
+import { carrying, fileAt, textOf } from "#tests/helpers/tagged.ts";
 
 /** A TypeScript file's tags, read from its text (slice-031f, TAG-03). */
 

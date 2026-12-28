@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Words } from "#tests/helpers/written.ts";
-import { coverageComment } from "../../helpers/coverageComment.ts";
+import { coverageComment } from "#tests/helpers/coverageComment.ts";
 import { foundIn, SRC, TEST } from "./asked.ts";
 
 /**

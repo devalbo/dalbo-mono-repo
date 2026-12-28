@@ -1,13 +1,13 @@
 import { parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
-import { COMMANDS } from "../../../src/cli/commands.ts";
-import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
-import { leavesOf, type UsageLeaf } from "../../../src/recording/marks.ts";
-import { type Reading, type ReadWords, readWords, UNREAD } from "../../../src/recording/reader.ts";
-import type { Declared } from "../../../src/recording/recorded.ts";
-import { scrubText, scrubWords } from "../../../src/recording/scrub.ts";
+import { COMMANDS } from "#src/cli/commands.ts";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
+import { leavesOf, type UsageLeaf } from "#src/recording/marks.ts";
+import { type Reading, type ReadWords, readWords, UNREAD } from "#src/recording/reader.ts";
+import type { Declared } from "#src/recording/recorded.ts";
+import { scrubText, scrubWords } from "#src/recording/scrub.ts";
 import { generated, type Random } from "dalbo-vitest-preset";
-import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "../../helpers/across/secrets.ts";
+import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "#tests/helpers/across/secrets.ts";
 
 /**
  * slice-012a, V2, the leak property (Done when 1, "cl-rv1's property test"): a secret of each kind,

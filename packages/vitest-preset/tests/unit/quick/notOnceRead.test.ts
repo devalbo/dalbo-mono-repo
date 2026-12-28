@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { notOnceQuick } from "../../../src/quick/notOnceQuick.ts";
-import { TAG_GROUPS, taggedInSchema, testFileSchema } from "../../../src/tags/tags.contract.ts";
+import { notOnceQuick } from "#src/quick/notOnceQuick.ts";
+import { TAG_GROUPS, taggedInSchema, testFileSchema } from "#src/tags/tags.contract.ts";
 
 /** What QUICK-06 doesn't meet: a feature that doesn't parse gives no scenario, so its command has none (slice-031g). */
 

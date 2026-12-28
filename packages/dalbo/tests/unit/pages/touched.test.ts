@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { FACT_TYPES, slikNumberSchema, agentSchema } from "dalbo-facts";
-import { pagesTouched } from "../../../src/pages/kinds.ts";
+import { pagesTouched } from "#src/pages/kinds.ts";
 import {
   inboxOfPage,
   inboxPageOf,
@@ -8,10 +8,10 @@ import {
   indexPageOf,
   messageOfPage,
   messagePageOf,
-} from "../../../src/pages/paths.ts";
+} from "#src/pages/paths.ts";
 import { pagePathSchema, type PageRow } from "dalbo-store-json";
-import { PAGES_OF, pagesTouchedBy } from "../../../src/pages/touched.ts";
-import { slikRowsOf } from "../../../src/pages/sliks.ts";
+import { PAGES_OF, pagesTouchedBy } from "#src/pages/touched.ts";
+import { slikRowsOf } from "#src/pages/sliks.ts";
 import { idOf, SLIK_ROWS } from "./slikFixture.ts";
 
 /**

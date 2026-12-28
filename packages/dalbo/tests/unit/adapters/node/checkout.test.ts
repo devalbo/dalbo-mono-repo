@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkoutCommit } from "../../../../src/adapters/node/checkout.ts";
-import { path } from "../../../helpers/fakeContext.ts";
+import { checkoutCommit } from "#src/adapters/node/checkout.ts";
+import { path } from "#tests/helpers/fakeContext.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /**

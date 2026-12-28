@@ -2,7 +2,7 @@
  * dalbo-facts: what a fact is and what a store of facts is, whichever store it's in (slice-031b). No `node:*`: it's to run
  * in browsers. For its tests, and every store's, `dalbo-facts/shared-test`.
  */
-export { type AlarmClock, type Clock, realClock } from "./basics/clock.ts";
+export { type AlarmClock, type Clock, realClock } from "#src/basics/clock.ts";
 export type { EnumLiteral, FieldValue } from "#src/basics/fieldValue.ts";
 export {
   type HeldLock,
@@ -10,16 +10,16 @@ export {
   type LockTimes,
   type LockTiming,
   type StoreLockedOf,
-} from "./basics/lockTiming.ts";
-export { type OldRow, type Rewrite, type RewrittenRow } from "./basics/oldRows.ts";
-export { type FilePath, filePathSchema, type FileText, fileTextSchema } from "./basics/paths.ts";
+} from "#src/basics/lockTiming.ts";
+export { type OldRow, type Rewrite, type RewrittenRow } from "#src/basics/oldRows.ts";
+export { type FilePath, filePathSchema, type FileText, fileTextSchema } from "#src/basics/paths.ts";
 export {
   type ExitCode,
   exitCodeSchema,
   type Pid,
   pidSchema,
   type Running,
-} from "./basics/processes.ts";
+} from "#src/basics/processes.ts";
 export {
   depthOf,
   LETTERS,
@@ -28,10 +28,10 @@ export {
   parentOf,
   purposeChild,
   purposeSubsliceOf,
-} from "./basics/sliceIds.ts";
+} from "#src/basics/sliceIds.ts";
 export { canonicalJson, factId, type IdOf, versionOneIdOf, withIds } from "./factId.ts";
 export { type FieldKind, fieldKindOf, fieldKindsOf, valueAs } from "./fieldKinds.ts";
-export { KINDS, type Kinds } from "./kinds/all.ts";
+export { KINDS, type Kinds } from "#src/kinds/all.ts";
 export {
   agentNameSchema,
   type BecauseFreeText,
@@ -83,7 +83,7 @@ export {
   type Timestamp,
   timestampSchema,
   worktreeNameSchema,
-} from "./kinds/brands.ts";
+} from "#src/kinds/brands.ts";
 export {
   type Label,
   labelSchema,
@@ -91,13 +91,18 @@ export {
   sliceStateWordSchema,
   stageNameSchema,
 } from "#src/repoLists/listWords.ts";
-export { CANDIDATE_KINDS } from "./kinds/candidates.ts";
-export { COMMANDS_RUN_KINDS } from "./kinds/commandsRun.ts";
-export { defaultLabelsBlob, kindJsonSchema, labelsJson } from "./kinds/files.ts";
-export { commandOutcomeSchema, measureUnitSchema, ROW_KINDS, type RowKind } from "./kinds/lists.ts";
+export { CANDIDATE_KINDS } from "#src/kinds/candidates.ts";
+export { COMMANDS_RUN_KINDS } from "#src/kinds/commandsRun.ts";
+export { defaultLabelsBlob, kindJsonSchema, labelsJson } from "#src/kinds/files.ts";
+export {
+  commandOutcomeSchema,
+  measureUnitSchema,
+  ROW_KINDS,
+  type RowKind,
+} from "#src/kinds/lists.ts";
 export { DEFAULT_LISTS, isKnown, type RepoLists, ValueUnknown } from "#src/repoLists/repoLists.ts";
-export { RUN_KINDS } from "./kinds/runs.ts";
-export { SLIK_RELATIONS } from "./kinds/sliks.ts";
+export { RUN_KINDS } from "#src/kinds/runs.ts";
+export { SLIK_RELATIONS } from "#src/kinds/sliks.ts";
 export {
   labelledWhy,
   type Labelling,
@@ -146,7 +151,7 @@ export {
   sliceStateSchema,
   SMELLY_MOVES,
 } from "./sliceSchema.ts";
-export { CommitFailed } from "./stores/commitFailed.ts";
+export { CommitFailed } from "#src/stores/commitFailed.ts";
 export {
   type Holder,
   type HolderNaming,
@@ -165,7 +170,7 @@ export {
   type Locking,
   type LockPort,
   type HeldWrite,
-} from "./stores/lockHeld.ts";
+} from "#src/stores/lockHeld.ts";
 export {
   type LockWait,
   type LockWaitMs,
@@ -173,7 +178,7 @@ export {
   msSince,
   NEVER,
   TEN_SECONDS,
-} from "./stores/lockWait.ts";
+} from "#src/stores/lockWait.ts";
 export {
   DALBO_RELAY,
   type RelayAddress,
@@ -183,7 +188,7 @@ export {
   relayFolderSchema,
   relayPortSchema,
   type RunningRelay,
-} from "./stores/relayAddress.ts";
+} from "#src/stores/relayAddress.ts";
 export {
   checkFacts,
   checkKept,
@@ -192,7 +197,7 @@ export {
   type KeptOf,
   type Written,
   writtenOf,
-} from "./stores/store.ts";
+} from "#src/stores/store.ts";
 export {
   type AddedSince,
   addedSinceIn,
@@ -217,7 +222,7 @@ export {
 } from "#src/stores/shortHolds.ts";
 export { heldBy } from "#src/stores/holding/heldBy.ts";
 export { namedOnce, noted, watching } from "#src/stores/holding/watching.ts";
-export { lockFileOf, notHad, StoreLocked } from "./stores/storeLocked.ts";
+export { lockFileOf, notHad, StoreLocked } from "#src/stores/storeLocked.ts";
 export {
   type DatabaseStore,
   databaseStoreSchema,
@@ -238,7 +243,7 @@ export {
   storeTypeSchema,
   type StoreWhere,
   storeWhereSchema,
-} from "./stores/storeWhere.ts";
+} from "#src/stores/storeWhere.ts";
 export { type RowAt, rowAt, RowRefusedError, rowRefusedIn } from "#src/basics/rowRefused.ts";
-export { StoreWriteError, whyOf } from "./stores/storeWriteError.ts";
+export { StoreWriteError, whyOf } from "#src/stores/storeWriteError.ts";
 export { mostOf } from "#src/basics/textMost.ts";

@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Context, Processes } from "../adapters/ports.ts";
+import type { Context, Processes } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   branchNameSchema,
@@ -8,8 +8,8 @@ import {
   type MeasureValue,
   measureValueSchema,
 } from "dalbo-facts";
-import type { CommandError, CommandResult } from "../commands/result.ts";
-import type { WriteArgs } from "../commands/storeAccess.ts";
+import type { CommandError, CommandResult } from "#src/commands/result.ts";
+import type { WriteArgs } from "#src/commands/storeAccess.ts";
 import type { PagesFound } from "dalbo-store-json";
 
 /**

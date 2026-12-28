@@ -8,7 +8,7 @@ import {
   type RecordFormat,
 } from "#src/sharedRecord.contract.ts";
 import { applied, lostFreed } from "./changing.ts";
-import { recordMade } from "./made.ts";
+import { recordMade } from "#src/node/making/made.ts";
 import type { Places } from "./places.ts";
 import { endedOf, formatIn, lastIn, runningIn } from "./rows.ts";
 import { type Connection, isBusy, openedToChange, openedToRead } from "./sqlite.ts";
@@ -22,15 +22,10 @@ export interface RecordInSqlite {
 }
 
 /** Whether another has the record now; anything else that's wrong is thrown. */
-const begun = (connection: Connection) => {
-  try {
+const begun = (connection: Connection) =>
+  !isBusy(() => {
     connection.exec(shownWords("begin immediate"));
-    return true;
-  } catch (error) {
-    if (isBusy(error)) return false;
-    throw error;
-  }
-};
+  });
 
 /** A record that a newer dalbo has closed to this one is refused, and nothing here is changed. */
 const allowed = (connection: Connection, { record }: Places) => {
@@ -40,6 +35,37 @@ const allowed = (connection: Connection, { record }: Places) => {
     `${record} needs a dalbo that knows format ${oldestAllowed}, and the one in ${process.cwd()} knows ${RECORD_FORMAT}: merge main there`,
   );
 };
+
+/** What's asked afresh at each change. */
+interface Clocks {
+  readonly now: () => Moment;
+  readonly limit: () => Workers;
+}
+
+/** One change, whole or not at all: one that throws leaves the record as it was. */
+const atOnceIn =
+  (
+    changing: Connection,
+    places: Places,
+    { now, limit }: Clocks,
+  ): RecordInSqlite["record"]["atOnce"] =>
+  (work) => {
+    if (!begun(changing)) return { is: "busy" };
+    try {
+      allowed(changing, places);
+      lostFreed(changing, now());
+      const { changes, answer } = work({
+        running: runningIn(changing, places.record),
+        change: lastIn(changing, places.record).number,
+      });
+      applied(changing, changes, { now: now(), limit: limit() });
+      changing.exec(shownWords("commit"));
+      return { is: "done", answer };
+    } catch (error) {
+      changing.exec(shownWords("rollback"));
+      throw error;
+    }
+  };
 
 export const recordInSqlite = (
   places: Places,
@@ -56,23 +82,7 @@ export const recordInSqlite = (
     record: {
       running: () => runningIn(reading, places.record),
       endedOf: (run) => endedOf(reading, places.record, run),
-      atOnce: (work) => {
-        if (!begun(changing)) return { is: "busy" };
-        try {
-          allowed(changing, places);
-          lostFreed(changing, now());
-          const { changes, answer } = work({
-            running: runningIn(changing, places.record),
-            change: lastIn(changing, places.record).number,
-          });
-          applied(changing, changes, now(), limit());
-          changing.exec(shownWords("commit"));
-          return { is: "done", answer };
-        } catch (error) {
-          changing.exec(shownWords("rollback"));
-          throw error;
-        }
-      },
+      atOnce: atOnceIn(changing, places, { now, limit }),
     },
   };
 };

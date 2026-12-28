@@ -1,13 +1,8 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
-import { envValueSchema } from "../../../../src/adapters/ports.ts";
-import {
-  hookDecision,
-  hookPoll,
-  hookInputSchema,
-  type PollRan,
-} from "../../../../src/poll/hook.ts";
+import { envValueSchema } from "#src/adapters/ports.ts";
+import { hookDecision, hookPoll, hookInputSchema, type PollRan } from "#src/poll/hook.ts";
 
 /**
  * The poll hook (slice-012d, Design 7, R13b; POLL-08 and POLL-08c): the session's own `/dalbo poll`

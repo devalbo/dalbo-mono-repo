@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import {
-  checkedPackageSchema,
-  devCheckPlacesSchema,
-} from "../../../src/daily/devCheck.contract.ts";
-import { changedIn } from "../../../src/quick/changed.ts";
-import {
-  changedPathSchema,
-  fileTextSchema,
-  taskSchema,
-} from "../../../src/quick/quick.contract.ts";
-import { coverageSeen, tasksRan } from "../../../src/quick/ran.ts";
-import { tasksToRun, testsLeftOut } from "../../../src/quick/tasks.ts";
+import { checkedPackageSchema, devCheckPlacesSchema } from "#src/daily/devCheck.contract.ts";
+import { changedIn } from "#src/quick/changed.ts";
+import { changedPathSchema, fileTextSchema, taskSchema } from "#src/quick/quick.contract.ts";
+import { coverageSeen, tasksRan } from "#src/quick/ran.ts";
+import { tasksToRun, testsLeftOut } from "#src/quick/tasks.ts";
 
 /** What a quick run is given: git's words, moon's report, and which tasks there are (slice-031g). */
 

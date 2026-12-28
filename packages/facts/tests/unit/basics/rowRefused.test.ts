@@ -1,8 +1,13 @@
 import { shownWords } from "dalbo-brands";
+import {
+  type RowAt,
+  rowAt,
+  RowRefusedError,
+  rowRefusedIn,
+  timestampSchema,
+  agentSchema,
+} from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { type RowAt, rowAt, RowRefusedError, rowRefusedIn } from "#src/basics/rowRefused.ts";
-import { timestampSchema } from "#src/kinds/brands.ts";
-import { agentSchema } from "#src/sliceSchema.ts";
 
 /** Which row a store wouldn't take, so that one an older run left isn't put down to this one (slice-033d, Design 3). */
 

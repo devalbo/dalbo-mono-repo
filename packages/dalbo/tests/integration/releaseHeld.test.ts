@@ -4,12 +4,12 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { type FilePath, relayAddressSchema } from "dalbo-facts";
-import { OLDER_ZIP } from "../helpers/older/olderZip.ts";
-import { refusedAs } from "../helpers/older/olderStores.ts";
-import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
-import { migrateEach } from "../helpers/rebuilt.ts";
+import { OLDER_ZIP } from "#tests/helpers/older/olderZip.ts";
+import { refusedAs } from "#tests/helpers/older/olderStores.ts";
+import { dalbo, freshWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
+import { migrateEach } from "#tests/helpers/rebuilt.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { makeVersionOne } from "../helpers/older/versionOne.ts";
+import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
 import { wsAt } from "dalbo-facts/shared-test";
 
 /**

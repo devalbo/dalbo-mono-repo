@@ -1,11 +1,6 @@
 import { factIdSchema, type Rewrite } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import {
-  HOLDING_PAGES,
-  JSON_ROOT,
-  type MemoryFileOps,
-  memoryFileOps,
-} from "../../../shared-test/index.ts";
+import { HOLDING_PAGES, JSON_ROOT, type MemoryFileOps, memoryFileOps } from "#shared-test/index.ts";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { leave, leavingEvery, leftNames, leftThere, rowsToPage } from "#src/pages/leftToPage.ts";
 import { type PagesAfterPorts, writesPages } from "#src/pages/pagesAfter.ts";

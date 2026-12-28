@@ -2,9 +2,9 @@ import type { Agent } from "#src/sliceSchema.ts";
 import { measureValueSchema } from "#src/kinds/brands.ts";
 import type { DalboFacts } from "#src/schema.ts";
 import type { DisposableStore } from "#src/stores/store.ts";
-import { idOf } from "../rows/idOf.ts";
-import { sliceAddedFact } from "../rows/sliceFacts.ts";
-import { Counter } from "../locks/counter.ts";
+import { idOf } from "#shared-test/rows/idOf.ts";
+import { sliceAddedFact } from "#shared-test/rows/sliceFacts.ts";
+import { Counter } from "#shared-test/locks/counter.ts";
 import type { ToOther } from "./otherMessages.ts";
 import { errorNameSchema, type OtherEnded } from "./sharedStore.contract.ts";
 

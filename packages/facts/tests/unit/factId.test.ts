@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { canonicalJson, factId, versionOneIdOf, withIds } from "../../src/factId.ts";
-import { agentSchema } from "../../src/sliceSchema.ts";
-import { idOf, v1IdOf } from "../../shared-test/rows/idOf.ts";
-import { sliceAddedFact, stateSetFact } from "../../shared-test/rows/sliceFacts.ts";
+import { canonicalJson, factId, versionOneIdOf, withIds } from "#src/factId.ts";
+import { agentSchema } from "#src/sliceSchema.ts";
+import { idOf, v1IdOf } from "#shared-test/rows/idOf.ts";
+import { sliceAddedFact, stateSetFact } from "#shared-test/rows/sliceFacts.ts";
 
 describe("canonicalJson", () => {
   it("sorts object keys at every depth, and keeps array order", () => {

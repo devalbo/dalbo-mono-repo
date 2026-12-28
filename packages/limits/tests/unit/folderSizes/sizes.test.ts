@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { folderSizesOf, packagesIn } from "../../../src/folderSizes/sizes.ts";
-import { repoPathSchema } from "../../../src/report.ts";
-import { pathsOf } from "../../helpers/fakePorts.ts";
+import { folderSizesOf, packagesIn } from "#src/folderSizes/sizes.ts";
+import { repoPathSchema } from "#src/report.ts";
+import { pathsOf } from "#tests/helpers/fakePorts.ts";
 import type { Words } from "#tests/helpers/written.ts";
 
 /** folder-sizes' measure (src/folderSizes/sizes.ts; slice-017, Design 3). */

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { FACTS_EXPORT } from "../../../src/cli/factsCli.ts";
-import { COMMANDS } from "../../../src/cli/commands.ts";
-import { SLICE_SET, SLICES } from "../../../src/cli/sliceCli.ts";
-import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
-import { termWordSchema } from "../../../src/recording/marks.ts";
-import { type Part, type Reading, readWords, UNREAD } from "../../../src/recording/reader.ts";
-import { resolvedOf, typedOf } from "../../../src/recording/typed.ts";
+import { FACTS_EXPORT } from "#src/cli/factsCli.ts";
+import { COMMANDS } from "#src/cli/commands.ts";
+import { SLICE_SET, SLICES } from "#src/cli/sliceCli.ts";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
+import { termWordSchema } from "#src/recording/marks.ts";
+import { type Part, type Reading, readWords, UNREAD } from "#src/recording/reader.ts";
+import { resolvedOf, typedOf } from "#src/recording/typed.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** Words as the shell gives them. */

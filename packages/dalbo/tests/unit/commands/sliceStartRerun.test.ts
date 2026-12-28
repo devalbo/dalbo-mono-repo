@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { shortNameSchema } from "../../../src/commands/planFile.ts";
-import { defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { startSlice } from "../../../src/commands/sliceStart.ts";
+import { shortNameSchema } from "#src/commands/planFile.ts";
+import { defineSlice } from "#src/commands/sliceAdd.ts";
+import { startSlice } from "#src/commands/sliceStart.ts";
 import { branchNameSchema } from "dalbo-facts";
-import { errorOf, plainError } from "../../helpers/plainError.ts";
-import { asked, CLANKER, DEVALBO, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
-import { path, seedBoth } from "../../helpers/fakeContext.ts";
+import { errorOf, plainError } from "#tests/helpers/plainError.ts";
+import { asked, CLANKER, DEVALBO, id, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
+import { path, seedBoth } from "#tests/helpers/fakeContext.ts";
 import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
-import { MAIN_HEAD, PLAN, refused, start, starting } from "../../helpers/sliceStarting.ts";
+import { MAIN_HEAD, PLAN, refused, start, starting } from "#tests/helpers/sliceStarting.ts";
 
 /**
  * A start run again (slice-003a1, Design 5; backlog item 56, closed): a start refused, nothing

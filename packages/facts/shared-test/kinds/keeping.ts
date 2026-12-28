@@ -3,9 +3,9 @@ import { expect, test } from "vitest";
 import { KINDS, type Kinds } from "#src/kinds/all.ts";
 import { ROW_KINDS } from "#src/kinds/lists.ts";
 import type { StoredOf } from "#src/schema.ts";
-import { brokenBy } from "../rows/broken.ts";
-import { factFrom, factOf } from "../rows/kindFacts.ts";
-import { emptyRawOf, fullRawOf } from "../rows/kindRowsFilled.ts";
+import { brokenBy } from "#shared-test/rows/broken.ts";
+import { factFrom, factOf } from "#shared-test/rows/kindFacts.ts";
+import { emptyRawOf, fullRawOf } from "#shared-test/rows/kindRowsFilled.ts";
 import { AGENT, type FreshKinds, LISTS, wrote } from "./opened.ts";
 
 /** A row of each kind written, and listed as it was written; and one its schema refuses, refused. */

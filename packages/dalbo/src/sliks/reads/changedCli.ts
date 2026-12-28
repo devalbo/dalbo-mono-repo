@@ -1,14 +1,14 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Context } from "../../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import type { FilePath, DalboFacts, RepoId, RowsRead } from "dalbo-facts";
-import { refuse, PASSED } from "../../cli/args.ts";
-import { ofRepo } from "../../commands/factRows.ts";
-import { succeeded } from "../../commands/result.ts";
-import { type ReadArgs, withStore } from "../../commands/storeAccess.ts";
-import { timeSaid } from "../../pages/templates/sliks.ts";
-import { agentAsked, selfNotYou, type Who } from "../agentAsked.ts";
-import { type Changed, changed, type SliceRows } from "../queries/changed.ts";
-import type { LookedFor } from "../queries/since.ts";
+import { refuse, PASSED } from "#src/cli/args.ts";
+import { ofRepo } from "#src/commands/factRows.ts";
+import { succeeded } from "#src/commands/result.ts";
+import { type ReadArgs, withStore } from "#src/commands/storeAccess.ts";
+import { timeSaid } from "#src/pages/templates/sliks.ts";
+import { agentAsked, selfNotYou, type Who } from "#src/sliks/agentAsked.ts";
+import { type Changed, changed, type SliceRows } from "#src/sliks/queries/changed.ts";
+import type { LookedFor } from "#src/sliks/queries/since.ts";
 import { runsOf, runsWaiting, toldTo } from "./looks.ts";
 
 /**

@@ -3,7 +3,7 @@ import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type BranchName, type SliceId, sliceIdSchema } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { optionNamed } from "../catalog/said.ts";
+import { optionNamed } from "#src/catalog/said.ts";
 
 /**
  * A plan file read against the plan template, `docs/dalbo/plans/TEMPLATE.md` (slice-002's plan,

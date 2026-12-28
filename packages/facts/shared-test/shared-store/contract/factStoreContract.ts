@@ -1,12 +1,12 @@
 import { describe } from "vitest";
-import type { Fresh } from "../cases.ts";
+import type { Fresh } from "#shared-test/shared-store/cases.ts";
 import { sharingBetweenAuthors } from "./authors.ts";
 import { allOrNone } from "./batches.ts";
 import { withAnother } from "./holding.ts";
 import { keepingRefused, keepingRows } from "./keeping.ts";
 import { writingAndReading, writingOnce } from "./reading.ts";
 import { writingAlone } from "./writes.ts";
-import type { FreshStorage, SharedStore } from "../sharedStore.contract.ts";
+import type { FreshStorage, SharedStore } from "#shared-test/shared-store/sharedStore.contract.ts";
 
 /** One dalbo's cases on one kind of store. */
 const alone = (kind: SharedStore, fresh: Fresh): void => {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { COMMANDS } from "../../../src/cli/commands.ts";
-import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
-import { type Reading, type ReadWords, readWords } from "../../../src/recording/reader.ts";
-import { scrubText, scrubWords } from "../../../src/recording/scrub.ts";
+import { COMMANDS } from "#src/cli/commands.ts";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
+import { type Reading, type ReadWords, readWords } from "#src/recording/reader.ts";
+import { scrubText, scrubWords } from "#src/recording/scrub.ts";
 import { generated, type Random } from "dalbo-vitest-preset";
 
 /**

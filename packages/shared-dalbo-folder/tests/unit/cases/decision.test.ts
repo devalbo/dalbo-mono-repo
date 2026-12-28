@@ -14,6 +14,12 @@ const has = (many: Asking["most"], more: Partial<Asking> = {}): Asking => ({
   has: numbers(1, many),
   ...more,
 });
+type Decided = ReturnType<typeof on>;
+/** What's given in order; what isn't a number of workers is as it was. */
+const inOrder = (got: Decided) =>
+  got === "wait" || got === "never" ? got : got.toSorted((a, b) => a - b);
+/** How many it has; null where it waits. */
+const manyOf = (got: Decided) => (got === "wait" ? null : got.length);
 const WATCHING: Asking = { asked: 1, least: 1, most: 1, watching: true, has: [1] };
 const OTHER = "site";
 
@@ -30,7 +36,7 @@ describe("1: what's free", () => {
     const got = on(mine, others);
 
     // Assert
-    expect(got === "wait" || got === "never" ? got : got.toSorted((a, b) => a - b)).toEqual(given);
+    expect(inOrder(got)).toEqual(given);
   });
 });
 
@@ -49,7 +55,7 @@ describe("2 and 3: in turn", () => {
     const got = on({ asked: 9, least: 1, most }, others);
 
     // Assert
-    expect(got === "wait" ? null : got.length).toBe(many);
+    expect(manyOf(got)).toBe(many);
   });
 
   it("leaves the least of all that are ahead, and not only the first's", () => {
@@ -76,7 +82,7 @@ describe("4: a typed number", () => {
     const got = on(mine, [has(taken)]);
 
     // Assert
-    expect(got === "wait" ? null : got.length).toBe(many);
+    expect(manyOf(got)).toBe(many);
   });
 });
 

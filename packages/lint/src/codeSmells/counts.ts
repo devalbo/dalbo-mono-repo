@@ -73,7 +73,7 @@ const siteOf = (
     smellSiteSchema.safeParse({
       package: packageOf(file, packages),
       part: partOf(file),
-      smell: PLUGIN_RULE.exec(code ?? "")?.groups?.["rule"],
+      smell: PLUGIN_RULE.exec(code ?? "")?.groups?.rule,
       file,
       line: labels[0]?.span.line ?? 1,
     }).data ?? null

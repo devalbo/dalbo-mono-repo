@@ -1,5 +1,5 @@
 import { lineBreak, type Message, message, text } from "@optique/core/message";
-import { type CommandResult, failed } from "../commands/result.ts";
+import { type CommandResult, failed } from "#src/commands/result.ts";
 import type { BranchName } from "dalbo-facts";
 import {
   type ChangedFile,

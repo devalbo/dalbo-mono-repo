@@ -1,11 +1,7 @@
 import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import type { z } from "zod";
-import { sha256Of } from "../../../../src/facts/export/manifest.ts";
-import {
-  type FileRead,
-  gitListSchema,
-  type ScanPorts,
-} from "../../../../src/secrets/scan/ports.ts";
+import { sha256Of } from "#src/facts/export/manifest.ts";
+import { type FileRead, gitListSchema, type ScanPorts } from "#src/secrets/scan/ports.ts";
 import type { plainTextSchema } from "#src/secrets/shapes.ts";
 
 /**

@@ -17,8 +17,8 @@ import {
   saidBy,
   setUpJson,
   withoutRan,
-} from "../helpers/jsonStoreHeld.ts";
-import { BIN, dalbo, storeOf } from "../helpers/realDalbo.ts";
+} from "#tests/helpers/jsonStoreHeld.ts";
+import { BIN, dalbo, storeOf } from "#tests/helpers/realDalbo.ts";
 
 /**
  * slice-003a3's JSON store when something went wrong: a write stopped partway, two at once, a line

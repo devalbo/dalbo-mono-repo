@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { gitListSchema, pathsIn } from "../src/gitList.ts";
-import { fileTextSchema } from "../src/ports.ts";
-import type { PortsAt } from "../src/ports.ts";
+import { gitListSchema, pathsIn } from "#src/gitList.ts";
+import { fileTextSchema } from "#src/ports.ts";
+import type { PortsAt } from "#src/ports.ts";
 
 /**
  * Node's ports for the checks (slice-017, Design 3): a file's text from the root, and the files git

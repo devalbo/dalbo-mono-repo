@@ -1,6 +1,6 @@
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   type Agent,
@@ -22,7 +22,7 @@ import { settleAndWrite } from "#src/commands/signed/checkedWrites.ts";
 import type { SomeFacts, SomeSigned } from "./signing.ts";
 import { addedIds, SLICE_KINDS, sliceFactsIn, type SliceKind, stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
-import { optionNamed, suggested } from "../catalog/said.ts";
+import { optionNamed, suggested } from "#src/catalog/said.ts";
 
 /** What `dalbo slice set` was given: a state, an owner, a note; null leaves one as it was. */
 export interface SetAsked {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { succeeded } from "../../../src/commands/result.ts";
-import { asMeOf, authorOf, builtKindOf } from "../../../src/commands/storeChoice.ts";
+import { succeeded } from "#src/commands/result.ts";
+import { asMeOf, authorOf, builtKindOf } from "#src/commands/storeChoice.ts";
 import { agentSchema } from "dalbo-facts";
-import { type FakeOptions, fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { plainResult } from "../../helpers/plainError.ts";
+import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { plainResult } from "#tests/helpers/plainError.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const inWorkspace = (options: FakeOptions) => fakeContext({ files: workspaceFiles(), ...options });

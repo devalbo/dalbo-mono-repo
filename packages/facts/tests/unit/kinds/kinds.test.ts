@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import type { becauseFreeTextSchema } from "#src/kinds/brands.ts";
-import { KINDS, type Kinds } from "../../../src/kinds/all.ts";
-import { ROW_KINDS } from "../../../src/kinds/lists.ts";
-import { rawRowOf } from "../../../shared-test/rows/kindRows.ts";
+import { KINDS, type Kinds } from "#src/kinds/all.ts";
+import { ROW_KINDS } from "#src/kinds/lists.ts";
+import { rawRowOf } from "#shared-test/rows/kindRows.ts";
 
 const KIND_NAMES = Object.keys(KINDS).filter((name): name is keyof Kinds => name in KINDS);
 

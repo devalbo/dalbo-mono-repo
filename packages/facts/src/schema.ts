@@ -3,7 +3,7 @@ import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type Agent, agentSchema } from "./sliceSchema.ts";
 import type { FieldValue } from "#src/basics/fieldValue.ts";
-import { KINDS } from "./kinds/all.ts";
+import { KINDS } from "#src/kinds/all.ts";
 
 /**
  * The facts dalbo keeps, defined once, here, and passed down to the stores, which make their tables

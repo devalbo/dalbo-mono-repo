@@ -8,7 +8,7 @@ import {
   sentence,
   withUnit,
   wordOf,
-} from "../../src/index.ts";
+} from "#src/index.ts";
 
 const registry = new BrandRegistry();
 const name = branded("Name", z.string().regex(/^[a-z]+(?: [a-z]+)*$/u), registry).schema();
