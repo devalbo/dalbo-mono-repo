@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import { slowRefused, unreleasedRefusal } from "./refusals.ts";
 import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import type { Context } from "../../adapters/ports.ts";
@@ -58,7 +59,7 @@ const bringingUp = async (
   } catch (error) {
     const step =
       error instanceof EvoluBringUpFailed ? `evolu, for ${error.author}` : "sqlite's migrations";
-    return migrateFailed(step, error, backup);
+    return migrateFailed(shownWords(step), error, backup);
   }
   try {
     await ctx.facts.writeConfig(folder, broughtUp(set, entry, under));

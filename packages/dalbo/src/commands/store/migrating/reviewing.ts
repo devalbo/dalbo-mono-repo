@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import type { Context } from "#src/adapters/ports.ts";
 import {
   defaultLabelsBlob,
@@ -128,7 +129,8 @@ export const review = async (
   const repo: ZipRepo = { id: repoId, name: place.repo };
   const by = { repo: { id: place.repoId, name: place.repo }, by: place.me, at };
   const classified = await classify(old.data, { ...by, labelsBlob: await defaultLabelsBlob() });
-  if (classified.is === "refused") return rowInvalid(classified.id, classified.why);
+  if (classified.is === "refused")
+    return rowInvalid({ id: classified.id, why: shownWords(classified.why) });
   const versions = versionsOf(ctx);
   const newZip = await newZipOf(classified.rows, repo, versions.current);
   const hash = await reviewHashOf(newZip);
