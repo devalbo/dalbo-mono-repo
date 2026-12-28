@@ -57,6 +57,13 @@ describe("one left, as it would run sooner, or where it mightn't have", () => {
     ["on one side of a choice", 'put(on ? await cli("a") : 0, 1);'],
     ["on the right of ??", 'const n: number | null = null; put(n ?? (await cli("a")), 1);'],
     ["in what a loop asks each time", 'while ((await cli("a")) > 0) put(1, 1);'],
+    ["after a field that's read", 'const box = { n: 1 }; put(box.n, await cli("a"));'],
+    ["after a let that's read", 'let n = 1; n += 1; put(n, await cli("a"));'],
+    ["after a ?.", 'const box: { put?: typeof put } = {}; box.put?.(await cli("a"), 1);'],
+    [
+      "in an else's question",
+      'if (on) { put(1, 1); } else if ((await cli("a")) > 0) { put(2, 2); }',
+    ],
   ])("%s", async (_what, body) => {
     // Act
     const { source, left } = await became(ASKED, inside(body), GIVEN);
@@ -64,6 +71,20 @@ describe("one left, as it would run sooner, or where it mightn't have", () => {
     // Assert
     expect(source).toBe(laidOut(inside(body)));
     expect(left).toMatchObject([{ why: "order" }]);
+  });
+});
+
+describe("one left, by what its neighbours are", () => {
+  it("is so after an await that stays where it is, or the second would run first", async () => {
+    // Arrange
+    const body = 'const other = () => Promise.resolve(1); put(await other(), await cli("a"));';
+
+    // Act
+    const { source, left } = await became(ASKED, inside(body), GIVEN);
+
+    // Assert
+    expect(source).toBe(laidOut(inside(body)));
+    expect(left).toMatchObject([{ why: "no-name", called: "other" }, { why: "order" }]);
   });
 
   it("is so of two functions of one name, but for the pure one's calls", async () => {
@@ -80,6 +101,20 @@ describe("one left, as it would run sooner, or where it mightn't have", () => {
     expect(source).toBe(laidOut(inside(body.replace('put(tidy("a"), await cli("a"));', moved))));
     expect(left).toMatchObject([{ why: "order" }]);
     expect(changed).toStrictEqual([1]);
+  });
+});
+
+describe("one after an if with no braces", () => {
+  it("is given them, or is left, and never runs where the if is no", async () => {
+    // Arrange
+    const body = 'if (on) put(await cli("a"), 1);';
+    const braced = 'if (on) { const ran = await cli("a"); put(ran, 1); }';
+
+    // Act
+    const { source } = await became(ASKED, inside(body), GIVEN);
+
+    // Assert
+    expect([body, braced].map((each) => laidOut(inside(each)))).toContain(source);
   });
 });
 
