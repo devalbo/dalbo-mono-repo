@@ -1,4 +1,4 @@
-import { timedBy, toldBy } from "../../../shared-test/locks/timed.ts";
+import { lockedBySomebody, timedBy, toldBy } from "../../../shared-test/locks/timed.ts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { holdLock, lockedOver, type LockHold } from "../../../src/stores/lockHeld.ts";
 import { StoreLocked } from "../../../src/stores/storeLocked.ts";
@@ -9,7 +9,7 @@ import { TEN_SECONDS } from "../../../src/stores/lockWait.ts";
 const folder = storeFolderSchema.parse("/stores/a");
 
 /** The body that only says it ran, holding `hold`'s folder. */
-const ran = (hold: LockHold): Promise<string> => Promise.resolve(`ran under ${hold.folder}`);
+const ran = (hold: LockHold) => Promise.resolve(`ran under ${hold.folder}`);
 
 describe("holdLock, held and let go (chosen 2)", () => {
   it("runs its body given the hold, gives what it gave, and lets go", async () => {
@@ -52,7 +52,7 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
     const clock = steppedClock(1000);
     await lock.port.tryTake(folder);
     const refused = holdLock(lock.port, timedBy(clock), folder, ran, waitOf(100));
-    await expect(refused).rejects.toThrow(new StoreLocked(folder, waitOf(100).ms(), "folder"));
+    await expect(refused).rejects.toThrow(lockedBySomebody(folder, waitOf(100).ms(), "folder"));
     await expect(holdLock(lock.port, timedBy(clock), folder, ran, waitOf(100))).rejects.toThrow(
       "another dalbo holds /stores/a/dalbo-store.lock, still after 100 ms",
     );

@@ -1,5 +1,5 @@
 import { realClock, TEN_SECONDS } from "dalbo-facts";
-import { UNTOLD } from "dalbo-facts/shared-test";
+import { UNNAMED, UNTOLD } from "dalbo-facts/shared-test";
 import { nodeProcesses } from "../src/adapters/node.ts";
 import { JUST_BUILT } from "../src/commands/store/judged.ts";
 import type { FactsTimed } from "../src/recording/usage/lockTimings.contract.ts";
@@ -16,6 +16,7 @@ export const factsGiven = (but: Partial<FactsTimed> = {}): FactsTimed => ({
   lockWait: TEN_SECONDS,
   clock: realClock,
   lockTimes: UNTOLD,
+  naming: UNNAMED,
   running: nodeProcesses.running,
   syncWaitMs: null,
   ...but,

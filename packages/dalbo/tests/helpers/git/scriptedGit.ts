@@ -67,10 +67,11 @@ export const noProcesses = (running: readonly unknown[] = []): Processes => ({
 /** What a fake context runs programs by: none, and a checkpoint's git over the same. */
 export const withoutProcesses = (
   running: Parameters<typeof noProcesses>[0],
-): Pick<Context, "processes" | "checkpoints" | "merges"> => {
+): Pick<Context, "processes" | "asCommand" | "checkpoints" | "merges"> => {
   const processes = noProcesses(running);
   return {
     processes,
+    asCommand: (_, run) => run(),
     checkpoints: gitCheckpoints(processes),
     merges: gitTriedMerges(processes),
   };

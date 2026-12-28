@@ -9,6 +9,7 @@ import {
   type LockWait,
   type LockWaitMs,
   msSince,
+  namedOnce,
   NEVER,
   StoreLocked,
   type Clock,
@@ -170,7 +171,7 @@ const tried = async (
     }
     if (clock.now() >= from + waitMs) {
       const still = unreadable(`${waited}, still after ${String(waitMs)} ms`);
-      return { gave: busy ? sqliteLocked(file, waitMs) : still, met };
+      return { gave: busy ? sqliteLocked(file, waitMs, msSince(clock, from)) : still, met };
     }
     await clock.sleep(2);
   }
@@ -202,4 +203,4 @@ export const retried = async (
 
 /** A store's own list of migrations, changing nothing in its folder (choice 1). */
 export const readMigrations: ReadMigrationsTimed = (file, lockWait, timing) =>
-  retried(file, () => tryList(file), lockWait, timing);
+  namedOnce(timing, () => retried(file, () => tryList(file), lockWait, timing));

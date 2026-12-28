@@ -8,6 +8,7 @@ import {
   type FactTypeName,
   factTypeNameSchema,
   type LockTiming,
+  namedOnce,
   type LockWait,
   parseStored,
   type Readings,
@@ -101,17 +102,13 @@ interface Waiting {
 export const readsUnder = <S extends FactSchemas<S>>(
   reads: SqliteReads<S>,
   { file, waitMs, timing }: Waiting,
-): Pick<FactStore<S>, "list"> & Omit<Readings<S>, "writeUnderWayEnds"> & AskedById<S> => ({
-  list: (type) =>
-    Promise.resolve().then(() => lockedWhenBusy(file, waitMs, timing, () => reads.list(type))),
-  readTogether: (kinds) =>
-    Promise.resolve().then(() => lockedWhenBusy(file, waitMs, timing, () => reads.together(kinds))),
-  everyRowOf: (kind, ids) =>
-    Promise.resolve().then(() =>
-      lockedWhenBusy(file, waitMs, timing, () => reads.rowsOf(kind, ids)),
-    ),
-  addedSince: (kind, known) =>
-    Promise.resolve().then(() =>
-      lockedWhenBusy(file, waitMs, timing, () => reads.addedSince(kind, known)),
-    ),
-});
+): Pick<FactStore<S>, "list"> & Omit<Readings<S>, "writeUnderWayEnds"> & AskedById<S> => {
+  const named = <R>(read: Parameters<typeof lockedWhenBusy<R>>[3]): Promise<R> =>
+    namedOnce(timing, () => lockedWhenBusy(file, waitMs, timing, read));
+  return {
+    list: (type) => named(() => reads.list(type)),
+    readTogether: (kinds) => named(() => reads.together(kinds)),
+    everyRowOf: (kind, ids) => named(() => reads.rowsOf(kind, ids)),
+    addedSince: (kind, known) => named(() => reads.addedSince(kind, known)),
+  };
+};
