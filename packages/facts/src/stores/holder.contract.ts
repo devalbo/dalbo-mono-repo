@@ -4,6 +4,7 @@ import { type HeldLock, heldLockSchema } from "#src/basics/lockTiming.ts";
 import { pidSchema } from "#src/basics/processes.ts";
 import { commandNameSchema, durationMsSchema, timestampSchema } from "#src/kinds/brands.ts";
 import { agentSchema } from "#src/sliceSchema.ts";
+import type { StoreFolder } from "#src/stores/storeWhere.ts";
 
 /**
  * slice-033d1: one that's refused a lock says who had it (devalbo, 2026-12-27: "how hard would it be to assign blame to the lock holding dalbo?"). By cl-albo1, 2026-12-28, cut out of slice-033d's third version. In
@@ -65,11 +66,11 @@ export type WaitSeen = Inferred<typeof waitSeenSchema>;
 export type HeldBy = (wait: WaitSeen) => Inferred<typeof shownWordsSchema>;
 
 /**
- * What each lock is given to say who has it, beside its clock and its times: the notes, and who this command is as it takes a
- * lock, `since` read then. By cl-rv1, for the two halves: `LockTiming` has it as `naming`, and `StoreLockedOf` has the
- * `WaitSeen` as `wait`.
+ * What each lock is given to say who has it, beside its clock and its times: a store folder's notes, and who this command is
+ * as it takes a lock, `since` read then. By cl-rv1, for the two halves: `LockTiming` has it as `naming`, and `StoreLockedOf`
+ * has the `WaitSeen` as `wait`.
  */
 export interface HolderNaming {
-  readonly notes: HolderNotes;
+  readonly notesIn: (folder: StoreFolder) => HolderNotes;
   readonly me: () => Holder;
 }
