@@ -15,7 +15,7 @@ import {
   workspace,
 } from "../../helpers/sliceCommands.ts";
 import { REPO_ID, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { plainResult } from "../../helpers/plainError.ts";
+import { dataOf, plainResult } from "../../helpers/plainError.ts";
 
 const sliceOf = (result: Awaited<ReturnType<typeof defineSlice>>) =>
   result.success ? result.data.slice : result.error.code;
@@ -103,7 +103,7 @@ describe("slice add: --plan, taken out (slice-003a2a, implementation 1)", () => 
   it("writes sliceAdded, with no plan", async () => {
     const fake = workspace();
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: null }));
-    expect(added.success && added.data.fact).toEqual({
+    expect(dataOf(added).fact).toEqual({
       type: "sliceAdded",
       repoId: REPO_ID,
       atTime: "2026-12-05T23:00:00.000Z",
@@ -137,7 +137,7 @@ describe("slice assign", () => {
       agent: CLANKER,
       note: note("yours"),
     });
-    expect(assigned.success && assigned.data.fact).toEqual({
+    expect(dataOf(assigned).fact).toEqual({
       type: "sliceOwnerSet",
       repoId: REPO_ID,
       atTime: "2026-12-05T23:00:01.000Z",
@@ -146,7 +146,7 @@ describe("slice assign", () => {
       note: "yours",
     });
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-    expect(listed.success && listed.data.map((view) => view.owner)).toEqual([CLANKER]);
+    expect(dataOf(listed).map((view) => view.owner)).toEqual([CLANKER]);
   });
 
   it("refuses a slice that wasn't added", async () => {
@@ -170,7 +170,7 @@ describe("slice add --owner: added and assigned in one write (slice-012c, item 1
   it("writes the slice and its owner together, each store as one, and lists it owned", async () => {
     const fake = workspace();
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ owner: CLANKER }));
-    expect(added.success && added.data.owned?.fact).toEqual({
+    expect(dataOf(added).owned?.fact).toEqual({
       type: "sliceOwnerSet",
       repoId: REPO_ID,
       atTime: "2026-12-05T23:00:00.000Z",
@@ -180,7 +180,7 @@ describe("slice add --owner: added and assigned in one write (slice-012c, item 1
     });
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([2, 2]);
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-    expect(listed.success && listed.data.map((view) => view.owner)).toEqual([CLANKER]);
+    expect(dataOf(listed).map((view) => view.owner)).toEqual([CLANKER]);
   });
 
   it("keeps neither when a store refuses the owner's fact", async () => {

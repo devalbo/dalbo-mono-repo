@@ -3053,7 +3053,7 @@
       "rule": "vitest/no-conditional-in-test",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 212
+      "most": 168
     },
     {
       "rule": "vitest/no-conditional-in-test",

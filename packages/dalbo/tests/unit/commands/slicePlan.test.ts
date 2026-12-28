@@ -1,3 +1,4 @@
+import { dataOf } from "#tests/helpers/plainError.ts";
 import { describe, expect, it } from "vitest";
 import { fileTextSchema } from "dalbo-facts";
 import { planTitleSchema } from "../../../src/commands/planFile.ts";
@@ -31,9 +32,9 @@ describe("slice start --title", () => {
       .replaceAll("<date>", "2026-12-05");
     expect(drafted).not.toContain("How to use this template");
     expect(drafted).toContain("**State: drafted 2026-12-05, not approved yet.**");
-    expect(result.success && result.data.branch).toBe(branch);
+    expect(dataOf(result).branch).toBe(branch);
     expect(fake.files.get(`/repo/docs/dalbo/plans/${branch}.md`)).toBe(drafted);
-    expect(result.success && result.data.signed[0].fact).toMatchObject({
+    expect(dataOf(result).signed[0].fact).toMatchObject({
       planDraftedIn: "docs/dalbo/plans/TEMPLATE.md",
       docBlob: gitBlobOf(fileTextSchema.parse(drafted)),
     });

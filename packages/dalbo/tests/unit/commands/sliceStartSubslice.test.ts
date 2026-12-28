@@ -1,3 +1,4 @@
+import { dataOf } from "#tests/helpers/plainError.ts";
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
@@ -31,7 +32,7 @@ describe("slice start: a subslice", () => {
       WRITE,
       start({ slice: id("slice-001a"), onto: branchNameSchema.parse("slice-001-plan-the-start") }),
     );
-    expect(result.success && [result.data.branch, result.data.onto]).toEqual([
+    expect([dataOf(result).branch, dataOf(result).onto]).toEqual([
       "slice-001a-plan-the-start",
       "slice-001-plan-the-start",
     ]);
@@ -55,7 +56,7 @@ describe("slice start: a parent with two starts recorded", () => {
     }
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({ slice: id("slice-001a") }));
-    expect(result.success && result.data.onto).toBe("slice-001-first");
+    expect(dataOf(result).onto).toBe("slice-001-first");
   });
 });
 
@@ -77,7 +78,7 @@ describe("slice start: a subslice whose parent was started by hand", () => {
       WRITE,
       start({ slice: id("slice-001a"), onto }),
     );
-    expect(result.success && result.data.onto).toBe("slice-001-by-hand");
+    expect(dataOf(result).onto).toBe("slice-001-by-hand");
     expect(await refused(fake, { onto: branchNameSchema.parse("develop") })).toEqual({
       code: "ONTO_INVALID",
       message: "slice-001 starts on main, not develop\nleave out --onto",

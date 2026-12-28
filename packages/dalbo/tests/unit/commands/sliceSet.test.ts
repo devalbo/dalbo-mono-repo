@@ -15,7 +15,7 @@ import {
   WRITE,
   workspace,
 } from "../../helpers/sliceCommands.ts";
-import { plainResult } from "../../helpers/plainError.ts";
+import { dataOf, plainResult } from "../../helpers/plainError.ts";
 import { REPO_ID, sliceAddedFact } from "dalbo-facts/shared-test";
 
 const SLICE = id("slice-001");
@@ -142,7 +142,7 @@ describe("slice set: owner and note", () => {
       WRITE,
       set({ slice: SLICE, owner: CLANKER, note: note("over to you") }),
     );
-    expect(owned.success && owned.data.signed?.map(({ fact }) => fact)).toEqual([
+    expect(dataOf(owned).signed?.map(({ fact }) => fact)).toEqual([
       {
         type: "sliceOwnerSet",
         repoId: REPO_ID,
@@ -167,7 +167,7 @@ describe("slice set: a state and an owner together (slice-003a2a)", () => {
       WRITE,
       set({ slice: SLICE, state: "building", owner: CLANKER, note: note("go") }),
     );
-    expect(both.success && both.data.signed?.map(({ fact }) => fact)).toEqual([
+    expect(dataOf(both).signed?.map(({ fact }) => fact)).toEqual([
       {
         type: "sliceStateSet",
         repoId: REPO_ID,
@@ -270,6 +270,6 @@ describe("slice set: smelly moves (Design 15)", () => {
       WRITE,
       set({ slice: PART, owner: CLANKER }),
     );
-    expect(owner.success && owner.data.warning).toBeNull();
+    expect(dataOf(owner).warning).toBeNull();
   });
 });

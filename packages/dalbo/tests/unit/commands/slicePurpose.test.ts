@@ -7,7 +7,7 @@ import { listSlices } from "../../../src/commands/slicesListed.ts";
 import { planTitleSchema, shortNameSchema } from "../../../src/commands/planFile.ts";
 import { ALL, asked, DEVALBO, id, IN_REPO, READ, WRITE } from "../../helpers/sliceCommands.ts";
 import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
-import { plainError } from "../../helpers/plainError.ts";
+import { dataOf, plainError } from "../../helpers/plainError.ts";
 import type { CommandResult } from "../../../src/commands/result.ts";
 import { MAIN_HEAD, starting } from "../../helpers/sliceStarting.ts";
 
@@ -78,7 +78,7 @@ describe("slice add --purpose", () => {
       WRITE,
       asked({ parent: id("slice-001.verification") }),
     );
-    expect(part.success && part.data.slice).toBe("slice-001.verification.a");
+    expect(dataOf(part).slice).toBe("slice-001.verification.a");
   });
 });
 
@@ -149,12 +149,12 @@ describe("slice start on a purpose subslice", () => {
   it("starts it on its own id's branch, from its parent's, with no plan and no commit", async () => {
     const fake = await readyToStart();
     const result = await startIt(fake, { onto: PARENT_BRANCH });
-    expect(result.success && [result.data.branch, result.data.onto, result.data.plan]).toEqual([
+    expect([dataOf(result).branch, dataOf(result).onto, dataOf(result).plan]).toEqual([
       "slice-001.verification",
       PARENT_BRANCH,
       null,
     ]);
-    expect(result.success && result.data.signed.map(({ fact }) => fact.type)).toEqual([
+    expect(dataOf(result).signed.map(({ fact }) => fact.type)).toEqual([
       "sliceStartedOnBranch",
       "sliceStateSet",
     ]);
@@ -194,9 +194,7 @@ describe("slice start on a purpose subslice, run again", () => {
     });
     seedBoth(fake.rows, held, DEVALBO);
     const again = await startIt(fake);
-    expect(
-      again.success && again.data.signed.map(({ fact, written }) => [fact.type, written]),
-    ).toEqual([
+    expect(dataOf(again).signed.map(({ fact, written }) => [fact.type, written])).toEqual([
       ["sliceStartedOnBranch", false],
       ["sliceStateSet", true],
     ]);

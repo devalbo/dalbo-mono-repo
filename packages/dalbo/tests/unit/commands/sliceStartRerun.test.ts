@@ -3,7 +3,7 @@ import { shortNameSchema } from "../../../src/commands/planFile.ts";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
 import { branchNameSchema } from "dalbo-facts";
-import { plainError } from "../../helpers/plainError.ts";
+import { errorOf, plainError } from "../../helpers/plainError.ts";
 import { asked, CLANKER, DEVALBO, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
 import { path, seedBoth } from "../../helpers/fakeContext.ts";
 import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
@@ -85,7 +85,7 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
     await startedOn(fake);
     fake.files.delete(PLAN_FILE);
     const result = await startSlice(fake.ctx, IN_REPO, { ...WRITE, author: CLANKER }, start());
-    expect(result.success ? null : plainError(result.error)).toEqual({
+    expect(plainError(errorOf(result))).toEqual({
       code: "SLICE_STARTED",
       message: `${FIRST_LINE}\nthis run's author is clanker-d-albo-1, not devalbo\n${ADVICE}`,
     });

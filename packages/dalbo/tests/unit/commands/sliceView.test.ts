@@ -1,3 +1,4 @@
+import { dataOf } from "#tests/helpers/plainError.ts";
 import { fakeContext, workspaceFiles, seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
@@ -57,13 +58,13 @@ describe("slices", () => {
       set({ slice: id("slice-001"), owner: CLANKER, note: note("halfway") }),
     );
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-    expect(listed.success && listed.data.map((view) => view.slice).slice(0, 3)).toEqual([
-      "slice-001",
-      "slice-002",
-      "slice-003",
-    ]);
-    expect(listed.success && listed.data.at(-1)?.slice).toBe("slice-010");
-    expect(listed.success && listed.data[0]).toEqual({
+    expect(
+      dataOf(listed)
+        .map((view) => view.slice)
+        .slice(0, 3),
+    ).toEqual(["slice-001", "slice-002", "slice-003"]);
+    expect(dataOf(listed).at(-1)?.slice).toBe("slice-010");
+    expect(dataOf(listed)[0]).toEqual({
       slice: "slice-001",
       name: "promote the minimum from the archive",
       parent: null,
@@ -85,7 +86,7 @@ describe("slices: what's shown", () => {
     seedBoth(withSets.rows, stateSetFact({ sliceId: "slice-005" }), DEVALBO);
     seedBoth(withSets.rows, ownerSetFact({ sliceId: "slice-005", note: "taken" }), DEVALBO);
     const shown = await listSlices(withSets.ctx, IN_REPO, READ, ALL);
-    expect(shown.success && shown.data).toEqual([
+    expect(dataOf(shown)).toEqual([
       {
         slice: "slice-005",
         name: null,
@@ -110,9 +111,7 @@ describe("slices: what's shown", () => {
     seedBoth(fake.rows, newer, DEVALBO);
     seedBoth(fake.rows, sliceAddedFact({ repoId: "ffffffffffff", sliceId: "slice-009" }), DEVALBO);
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-    expect(shown.success && shown.data.map((view) => [view.slice, view.note])).toEqual([
-      ["slice-001", "newer"],
-    ]);
+    expect(dataOf(shown).map((view) => [view.slice, view.note])).toEqual([["slice-001", "newer"]]);
   });
 });
 
@@ -122,7 +121,7 @@ describe("slices: what's shown of a row the commands don't write", () => {
     seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
     seedBoth(fake.rows, stateSetFact({ sliceState: "parked" }), DEVALBO);
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-    expect(shown.success && shown.data.map((view) => view.state)).toEqual([null]);
+    expect(dataOf(shown).map((view) => view.state)).toEqual([null]);
   });
 
   it("shows a start with no plan as started with none", async () => {
@@ -130,7 +129,7 @@ describe("slices: what's shown of a row the commands don't write", () => {
     seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
     seedBoth(fake.rows, sliceStartedOnBranchFact({ docLocation: null, docBlob: null }), DEVALBO);
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-    expect(shown.success && shown.data.map((view) => view.started?.plan)).toEqual([null]);
+    expect(dataOf(shown).map((view) => view.started?.plan)).toEqual([null]);
   });
 });
 
@@ -142,7 +141,7 @@ describe("slices: a slice started", () => {
       seedBoth(fake.rows, fact, DEVALBO);
     }
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-    expect(shown.success && shown.data[0]).toMatchObject({
+    expect(dataOf(shown)[0]).toMatchObject({
       slice: "slice-001",
       plan: "docs/dalbo/plans/slice-001-promote-the-minimum.md",
       started: {
@@ -169,8 +168,8 @@ describe("slices: a slice started", () => {
       seedBoth(fake.rows, fact, DEVALBO);
     }
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-    expect(shown.success && shown.data[0]?.started?.branch).toBe("slice-001-promote-the-minimum");
-    expect(shown.success && shown.data[0]?.name).toBeNull();
+    expect(dataOf(shown)[0]?.started?.branch).toBe("slice-001-promote-the-minimum");
+    expect(dataOf(shown)[0]?.name).toBeNull();
   });
 });
 
@@ -277,7 +276,7 @@ describe("slices: filters and stores", () => {
     const fake = workspace({ store: "evolu" });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     const fromEvolu = await listSlices(fake.ctx, IN_REPO, { ...READ, author: DEVALBO }, ALL);
-    expect(fromEvolu.success && fromEvolu.data.map((view) => view.slice)).toEqual(["slice-001"]);
+    expect(dataOf(fromEvolu).map((view) => view.slice)).toEqual(["slice-001"]);
     expect(fake.rows.sqlite.size).toBe(0);
     const unnamed = fakeContext({ files: workspaceFiles() });
     expect(await listSlices(unnamed.ctx, IN_REPO, READ, ALL)).toMatchObject({

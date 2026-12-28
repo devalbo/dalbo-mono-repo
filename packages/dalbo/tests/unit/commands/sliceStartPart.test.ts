@@ -7,7 +7,7 @@ import type { FactId, DalboFacts } from "dalbo-facts";
 import { type Row, sliceAddedFact } from "dalbo-facts/shared-test";
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { asked, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
-import { plainError } from "../../helpers/plainError.ts";
+import { dataOf, errorOf, plainError } from "../../helpers/plainError.ts";
 import { start, starting } from "../../helpers/sliceStarting.ts";
 
 /**
@@ -86,10 +86,10 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
     seedBoth(fake.rows, sliceAddedFact(), null);
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(fake.startsAsked).toEqual([]);
-    expect(result.success ? null : plainError(result.error).message).toBe(
+    expect(plainError(errorOf(result)).message).toBe(
       `sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author devalbo\n${PLAN_LINE}`,
     );
-    expect(result.success ? null : result.error.output).toMatch(/^# slice-001: /u);
+    expect(errorOf(result).output).toMatch(/^# slice-001: /u);
     expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
     expect(typesIn(fake.rows.evolu)).toEqual([
       "sliceAdded",
@@ -109,10 +109,7 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
       "sliceStateSet",
     ]);
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
-    expect(again.success && again.data.signed.map(({ written }) => written)).toEqual([
-      false,
-      false,
-    ]);
+    expect(dataOf(again).signed.map(({ written }) => written)).toEqual([false, false]);
     expect(fake.files.get(`/repo/${PLAN_PATH}`)).toMatch(/^# slice-001: /u);
     expect(fake.startsAsked).toMatchObject([{ plan: { path: PLAN_PATH }, made: false }]);
   });

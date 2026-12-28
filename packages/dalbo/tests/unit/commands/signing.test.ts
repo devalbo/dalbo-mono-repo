@@ -1,3 +1,4 @@
+import { errorOf } from "#tests/helpers/plainError.ts";
 import { shownWords } from "dalbo-brands";
 import { agentSchema } from "dalbo-facts";
 import { idOf, REPO_ID, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
@@ -153,7 +154,7 @@ describe("SQLite's COMMIT failing at a write's end (slice-003a1, V10, B5, V21)",
     const result = await writeSigned(fake.ctx, RUN, TWO);
 
     // Assert
-    expect(result.success ? null : plainError(result.error)).toStrictEqual({
+    expect(plainError(errorOf(result))).toStrictEqual({
       code: "STORE_WRITE_FAILED",
       message:
         "sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author clanker-d-albo-1",
@@ -169,7 +170,7 @@ describe("SQLite's COMMIT failing at a write's end (slice-003a1, V10, B5, V21)",
     const result = await writeSigned(fake.ctx, RUN, TWO);
 
     // Assert
-    expect(result.success ? null : plainError(result.error)).toStrictEqual({
+    expect(plainError(errorOf(result))).toStrictEqual({
       code: "STORE_WRITE_FAILED",
       message: "evolu didn't take them (disk full)\nthey weren't written: run it again",
     });
@@ -186,7 +187,7 @@ describe("a write failing with no other store to hold it (V21)", () => {
     const result = await settleAndWrite(fake.ctx, RUN, settledTwo);
 
     // Assert
-    expect(result.success ? null : plainError(result.error)).toStrictEqual({
+    expect(plainError(errorOf(result))).toStrictEqual({
       code: "STORE_WRITE_FAILED",
       message: "sqlite didn't take them (disk full)\nthey weren't written: run it again",
     });

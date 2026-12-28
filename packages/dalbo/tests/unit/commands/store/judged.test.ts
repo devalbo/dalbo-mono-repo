@@ -1,3 +1,4 @@
+import { errorOf } from "#tests/helpers/plainError.ts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { Facts } from "../../../../src/adapters/ports.ts";
 import { refusalFor } from "../../../../src/commands/store/judged.ts";
@@ -249,7 +250,7 @@ describe("the verdicts said that the config's read leaves out", () => {
       config,
       { ...where, repo: null },
     );
-    expect(refused.success ? null : refused.error.code).toBe("STORE_WRONG_REPO");
+    expect(errorOf(refused).code).toBe("STORE_WRONG_REPO");
   });
 });
 

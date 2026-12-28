@@ -8,7 +8,7 @@ import { startSlice } from "../../../src/commands/sliceStart.ts";
 import { sourceOf } from "../../../src/commands/sliceStartChecks.ts";
 import { gitBlobOf, path } from "../../helpers/fakeContext.ts";
 import { asked, id, IN_REPO, set, WRITE } from "../../helpers/sliceCommands.ts";
-import { plainError } from "../../helpers/plainError.ts";
+import { dataOf, errorOf, plainError } from "../../helpers/plainError.ts";
 import {
   MAIN_HEAD,
   PLAN,
@@ -34,7 +34,7 @@ describe("slice start", () => {
     const fake = starting();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
-    expect(result.success && result.data.signed.map((each) => each.fact)).toEqual([
+    expect(dataOf(result).signed.map((each) => each.fact)).toEqual([
       {
         type: "sliceStartedOnBranch",
         repoId: REPO_ID,
@@ -57,7 +57,7 @@ describe("slice start", () => {
         note: null,
       },
     ]);
-    expect(result.success && [result.data.branch, result.data.onto, result.data.plan]).toEqual([
+    expect([dataOf(result).branch, dataOf(result).onto, dataOf(result).plan]).toEqual([
       BRANCH,
       "main",
       PLANNED.path,
@@ -102,12 +102,12 @@ describe("slice start: the plan in the working copy", () => {
     const fake = starting({ readOnly: ["/repo/docs/dalbo/plans"] });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
-    expect(result.success ? null : plainError(result.error)).toEqual({
+    expect(plainError(errorOf(result))).toEqual({
       code: "PLAN_WRITE_FAILED",
       message:
         "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nits text is on stdout (this on stderr): make docs/dalbo/plans writable, then run this slice start again, which writes it and gives the git commands",
     });
-    expect(result.success ? null : result.error.output).toBe(
+    expect(errorOf(result).output).toBe(
       PLAN.replace("# slice-NNN", "# slice-001").replace(
         "Branch `slice-NNN-<short>`",
         "Branch `slice-001-plan-the-start`",
@@ -132,9 +132,7 @@ describe("slice start: a slice planned already", () => {
       WRITE,
       start({ planFrom: path("../../plans/new.md") }),
     );
-    expect(result.success && result.data.signed.map((each) => each.fact.type)).toEqual([
-      "sliceStartedOnBranch",
-    ]);
+    expect(dataOf(result).signed.map((each) => each.fact.type)).toEqual(["sliceStartedOnBranch"]);
   });
 });
 
@@ -148,7 +146,7 @@ describe("slice start: where its plan came from, kept (slice-003a3, Design 8)", 
       WRITE,
       start({ planFrom: path("/home/someone/drafts/outside.md") }),
     );
-    expect(result.success && result.data.signed[0].fact).toMatchObject({
+    expect(dataOf(result).signed[0].fact).toMatchObject({
       planDraftedIn: "outside.md",
     });
   });
@@ -172,7 +170,7 @@ describe("slice start: the short name", () => {
       WRITE,
       start({ short: shortNameSchema.parse("given") }),
     );
-    expect(given.success && given.data.branch).toBe("slice-001-given");
+    expect(dataOf(given).branch).toBe("slice-001-given");
     const own = starting({
       plan: PLAN.replace("# slice-NNN", "# slice-002").replace(
         "slice-NNN-<short>",
@@ -182,7 +180,7 @@ describe("slice start: the short name", () => {
     await defineSlice(own.ctx, IN_REPO, WRITE, asked());
     await defineSlice(own.ctx, IN_REPO, WRITE, asked());
     const fromPlan = await startSlice(own.ctx, IN_REPO, WRITE, start({ slice: id("slice-002") }));
-    expect(fromPlan.success && fromPlan.data.branch).toBe("slice-002-its-own");
+    expect(dataOf(fromPlan).branch).toBe("slice-002-its-own");
   });
 
   it("refuses --short against the plan's own, and a title that gives none", async () => {
