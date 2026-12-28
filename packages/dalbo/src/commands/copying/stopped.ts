@@ -2,7 +2,7 @@ import { type HeldStore, StoreWriteError, whyOf } from "dalbo-facts";
 import { isForEveryCommand } from "dalbo-store-interface";
 import { JournalLeftError, StoreUnreadable } from "dalbo-store-json";
 import { withWriting, writingOf } from "#src/commands/signed/writingOf.ts";
-import type { CommandResult } from "#src/commands/result.ts";
+import type { Refused } from "#src/commands/result.ts";
 import { StoreMovedOn } from "#src/commands/store/judged.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import type { Writing } from "#src/recording/trouble/storeFault.contract.ts";
@@ -90,13 +90,9 @@ const leftOf = ({ copied, filled, sqliteApart }: SoFar, perhaps: HeldStore | nul
 };
 
 /** `refused` as it was, but a store's fault said elsewhere, as Evolu's failing only as it closes, after some had theirs: that says which. */
-export const sayingWhatWasCopied = <T>(
-  result: CommandResult<T>,
-  reached: CopyReached,
-): CommandResult<T> => {
-  if (result.success) return result;
-  const { error } = result;
-  if (error.fault === undefined || error.fault.writing !== null) return result;
+export const sayingWhatWasCopied = (refused: Refused, reached: CopyReached): Refused => {
+  const { error } = refused;
+  if (error.fault === undefined || error.fault.writing !== null) return refused;
   return withWriting(error, leftOf(reached.soFar(), null));
 };
 
