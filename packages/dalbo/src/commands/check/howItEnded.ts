@@ -1,5 +1,6 @@
 import type { HowItEnded, RunShown } from "./dalboCheck.contract.ts";
-import { lessThanAPass, SAID_IT_PASSED } from "./lessThanAPass.ts";
+import type { Exited, ToldRead } from "./followed.ts";
+import { lessThanAPass, SAID_IT_PASSED, UNREADABLE } from "./lessThanAPass.ts";
 import { type ToldApart, toldApart } from "./toldApart.ts";
 
 /** How a run of checks came out, by its program's exit and what it told (slice-003a4, Design 2). The exit is the answer: 0 with less than a pass has is a failure too, said as that. */
@@ -25,4 +26,13 @@ export const howItEnded: HowItEnded = (exited, lines) => {
   return told.ends.some(({ passed }) => passed)
     ? { is: "disagrees", why: SAID_IT_PASSED }
     : failedIn(told);
+};
+
+/** The same, over what was read: with a line dalbo can't read it's no pass, since that line may be the one that says so. */
+export const howToldEnded = (exited: Exited, lines: readonly ToldRead[]): RunShown => {
+  const read = lines.filter((line) => line !== null);
+  const how = howItEnded(exited, read);
+  return how.is === "passed" && read.length < lines.length
+    ? { is: "disagrees", why: UNREADABLE }
+    : how;
 };

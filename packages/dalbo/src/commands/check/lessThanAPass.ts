@@ -88,3 +88,6 @@ export const lessThanAPass: Lacks = (told) =>
 
 /** Of a run that said it passed, and whose program didn't end well. */
 export const SAID_IT_PASSED = whySchema.parse("it said that it passed, and its exit isn't 0");
+
+/** Of a run that told a line dalbo can't read. */
+export const UNREADABLE = whySchema.parse("it told a line that dalbo can't read");

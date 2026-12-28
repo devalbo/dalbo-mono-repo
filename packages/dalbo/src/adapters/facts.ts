@@ -54,9 +54,12 @@ import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import type { Facts, JsonChoice } from "./ports.ts";
 
+/** What a person, or a computer, stops a program with. */
+export type StopSignal = "SIGINT" | "SIGTERM";
+
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
 export interface Stopper {
-  readonly once: (signal: "SIGINT" | "SIGTERM", listener: () => void) => void;
+  readonly once: (signal: StopSignal, listener: () => void) => void;
 }
 
 /** Resolves on the first of SIGINT or SIGTERM. */

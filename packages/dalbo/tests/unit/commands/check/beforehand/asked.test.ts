@@ -1,7 +1,7 @@
 import { fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { toolOutputSchema } from "#src/adapters/ports.ts";
-import { askedOf, checksBySet, offersIn } from "#src/commands/check/asked.ts";
+import { askedOf, checksBySet, offersIn } from "#src/commands/check/beforehand/asked.ts";
 import {
   beforeSchema,
   checksOfferedSchema,

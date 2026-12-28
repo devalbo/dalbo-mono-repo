@@ -1,11 +1,8 @@
 import { timestampSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { CheckLogs } from "#src/commands/check/checkLogs.ts";
-import {
-  type CheckTold,
-  checkNamedSchema,
-  exitedSchema,
-} from "#src/commands/check/dalboCheck.contract.ts";
+import { checkNamedSchema, exitedSchema } from "#src/commands/check/dalboCheck.contract.ts";
+import type { ToldRead } from "#src/commands/check/followed.ts";
 import { recorderOf, type RunEnd } from "#src/commands/check/recorded.ts";
 import {
   begins,
@@ -31,7 +28,7 @@ const BADLY: RunEnd = { exited: exitedSchema.parse(1), treeMoved: false };
 const WHOLE = [begins({}), stageBegan({}), checkEnded({}), stageEnded({}), ended(true)];
 
 /** Each line told in turn, and then its end. */
-const recorded = async (logs: CheckLogs, told: readonly CheckTold[], end: RunEnd) => {
+const recorded = async (logs: CheckLogs, told: readonly ToldRead[], end: RunEnd) => {
   const recorder = recorderOf(logs, runStart(), () => NOW);
   for (const line of told) await recorder.told(line);
   return recorder.ended(end);
@@ -113,6 +110,19 @@ describe("a program that says less than it should", () => {
     const { runs } = await keptIn(logs);
     expect(how).toMatchObject({ is: "disagrees" });
     expect(runs).toMatchObject([{ is: "began", leftOut: null, cache: null }, { is: "ended" }]);
+  });
+
+  it("is no pass with lines that can't be read, and begins once", async () => {
+    // Arrange
+    const logs = logsInMemory(TAKES_ALL);
+
+    // Act
+    const { how } = await recorded(logs, [null, null, ...WHOLE], WELL);
+
+    // Assert
+    const { runs } = await keptIn(logs);
+    expect(how).toMatchObject({ is: "disagrees", why: "it told a line that dalbo can't read" });
+    expect(runs.filter(({ is }) => is === "began")).toMatchObject([{ leftOut: null }]);
   });
 
   it("has no result kept that was told in no stage", async () => {

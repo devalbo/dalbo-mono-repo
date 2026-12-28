@@ -1,7 +1,8 @@
 import type { Timestamp } from "dalbo-facts";
 import type { CheckLogs, WhyNot } from "./checkLogs.ts";
 import type { CheckLogged, CheckTold, RunLogged } from "./dalboCheck.contract.ts";
-import { howItEnded } from "./howItEnded.ts";
+import type { ToldRead } from "./followed.ts";
+import { howToldEnded } from "./howItEnded.ts";
 
 /**
  * A run of checks put in the logs as it goes (slice-003a4, Designs 3, 4 and 13): its start once the program has said what it leaves out, each stage and each
@@ -22,7 +23,8 @@ export interface NotRecorded {
 }
 
 export interface RunRecorder {
-  readonly told: (line: CheckTold) => Promise<void>;
+  /** A line it told, or null for one that can't be read: with one of those, it's never a pass. */
+  readonly told: (line: ToldRead) => Promise<void>;
   /** How it came out, and what of it isn't recorded: the first of each part. */
   readonly ended: (
     end: RunEnd,
@@ -36,7 +38,7 @@ const stageHow = (line: StageTold): LoggedOf<"stage">["how"] => {
 };
 
 /** The start's line, by the first the program told: null of what it leaves out where that's no `begins`, or where it told nothing. */
-const beganLine = (start: RunStart, first: CheckTold | undefined): RunLogged => {
+const beganLine = (start: RunStart, first: ToldRead | undefined): RunLogged => {
   const begins = first?.is === "begins" ? first : null;
   return {
     ...start,
@@ -59,15 +61,15 @@ const missing = () => {
 };
 
 /** The stage a run is in, by what it has told; none before its first. */
-const stageIn = (lines: ReadonlySet<CheckTold>): CheckLogged["stage"] | undefined =>
-  [...lines].flatMap((line) => (line.is === "stage-began" ? [line.stage] : [])).at(-1);
+const stageIn = (lines: ReadonlySet<ToldRead>): CheckLogged["stage"] | undefined =>
+  [...lines].flatMap((line) => (line?.is === "stage-began" ? [line.stage] : [])).at(-1);
 
 /** The run being recorded: where, which, and what it has told. */
 interface Recording {
   readonly logs: CheckLogs;
   readonly run: RunStart["run"];
   readonly now: () => Timestamp;
-  readonly lines: ReadonlySet<CheckTold>;
+  readonly lines: ReadonlySet<ToldRead>;
   readonly missed: ReturnType<typeof missing>;
 }
 
@@ -88,9 +90,9 @@ const addResult = async (
   missed.add("checks", why);
 };
 
-const addTold = async (recording: Recording, line: CheckTold): Promise<void> => {
-  if (line.is === "stage-began" || line.is === "stage-ended") await addStage(recording, line);
-  if (line.is === "check-ended") await addResult(recording, line);
+const addTold = async (recording: Recording, line: ToldRead): Promise<void> => {
+  if (line?.is === "stage-began" || line?.is === "stage-ended") await addStage(recording, line);
+  if (line?.is === "check-ended") await addResult(recording, line);
 };
 
 const addEnd = async (
@@ -102,7 +104,7 @@ const addEnd = async (
 };
 
 export const recorderOf = (logs: CheckLogs, start: RunStart, now: () => Timestamp): RunRecorder => {
-  const lines = new Set<CheckTold>();
+  const lines = new Set<ToldRead>();
   const missed = missing();
   const recording: Recording = { logs, run: start.run, now, lines, missed };
   const begin = async (): Promise<void> => {
@@ -111,13 +113,14 @@ export const recorderOf = (logs: CheckLogs, start: RunStart, now: () => Timestam
   };
   return {
     told: async (line) => {
+      const isFirst = lines.size === 0;
       lines.add(line);
-      if (lines.size === 1) await begin();
+      if (isFirst) await begin();
       if (!missed.has("start")) await addTold(recording, line);
     },
     ended: async (end) => {
       if (lines.size === 0) await begin();
-      const how = howItEnded(end.exited, [...lines]);
+      const how = howToldEnded(end.exited, [...lines]);
       if (!missed.has("start")) await addEnd(recording, { how, ...end });
       return { how, not: missed.all() };
     },

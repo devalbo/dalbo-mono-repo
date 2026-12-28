@@ -16,7 +16,7 @@ import {
   type ChecksOffered,
   checksOfferedSchema,
   packageChecksSchema,
-} from "./dalboCheck.contract.ts";
+} from "#src/commands/check/dalboCheck.contract.ts";
 
 /** What `dalbo check` is asked for, and the repo's own program for it, looked at before anything's started (slice-003a4, Designs 1, 6 and 8). */
 
