@@ -21,6 +21,12 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
   { name: "dalbo-brands", folder: "packages/brands", uses: [], node: false },
   { name: "dalbo-limits", folder: "packages/limits", uses: ["dalbo-brands"], node: false },
   {
+    name: "dalbo-codemods",
+    folder: "packages/codemods",
+    uses: ["dalbo-brands", "dalbo-limits"],
+    node: true,
+  },
+  {
     name: "dalbo-shared-dalbo-folder",
     folder: "packages/shared-dalbo-folder",
     uses: ["dalbo-brands"],

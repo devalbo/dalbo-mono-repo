@@ -109,7 +109,7 @@ Then(said.notMade.pattern, async (world: Scenario) => {
 
 Then(said.inCommit.pattern, async (world: Scenario, ...words: Captures) => {
   const { has, path } = said.inCommit.captured(words);
-  const { committed, now } = await inBoth(world, path);
+  const { committed, now } = await inBoth(world, changedFileSchema.parse(path));
   if (has === "hasn't") {
     expect(committed, path).toBeNull();
     return;
@@ -124,7 +124,8 @@ Then(said.whole.pattern, async (world: Scenario) => {
   expect(paths.some((path) => path.startsWith("records/store/"))).toBe(true);
   expect(paths).toContain("records/slices.md");
   for (const [path, text] of Object.entries(all)) {
-    expect((await inBoth(world, path)).committed, path).toBe(text);
+    const { committed } = await inBoth(world, changedFileSchema.parse(path));
+    expect(committed, path).toBe(text);
   }
   await world.setUp(`pnpm dalbo pages render --check --author ${MAINTAINER}`);
 });

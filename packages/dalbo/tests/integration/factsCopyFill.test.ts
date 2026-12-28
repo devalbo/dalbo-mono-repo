@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "dalbo-facts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { dalbo, relayForTests, setUpWorkspace, storeOf } from "../helpers/realDalbo.ts";
 
 /** Each case spawns dalbo up to six times, one making the pair. */
@@ -10,7 +10,8 @@ const SPAWNS_MS = 90_000;
 const viaRelay = relayForTests();
 const AS = { DALBO_AUTHOR: "devalbo" };
 
-const sqliteOf = (workspace: FilePath): string => join(storeOf(workspace), "dalbo-db.sqlite");
+const sqliteOf = (workspace: FilePath): FilePath =>
+  filePathSchema.parse(join(storeOf(workspace), "dalbo-db.sqlite"));
 
 /** The pair set up, a slice added to both. */
 const withASlice = async (): Promise<FilePath> => {

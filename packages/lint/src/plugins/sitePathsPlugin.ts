@@ -22,7 +22,8 @@ const MESSAGE =
 /** The globals a page's own globals are reached through: `window.location`, `document.location`. */
 const WINDOWS = new Set<Name>(["window", "document", "globalThis", "self"]);
 
-/** A call that navigates: the global it's made on, its method, and where its URL is. */
+/** A call that navigates: the global it's made on, its method, and where its URL is.
+ * distinct set: a place among arguments, where `pnpm codemod`'s 0 and 2 are what it ends with. */
 interface NavigatingCall {
   readonly on: Name;
   readonly method: Name;
