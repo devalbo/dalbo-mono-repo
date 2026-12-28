@@ -575,7 +575,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 53
+      "most": 41
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
@@ -636,12 +636,6 @@
       "package": "packages/store-json",
       "part": "src",
       "most": 3
-    },
-    {
-      "rule": "closed-sets/no-bare-closed-name",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "closed-sets/no-bare-numeric-name",
@@ -738,12 +732,6 @@
       "package": "packages/store-json",
       "part": "src",
       "most": 4
-    },
-    {
-      "rule": "closed-sets/no-plain-schema-leaf",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 2
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -885,12 +873,6 @@
     },
     {
       "rule": "comments/time-as-plain-number",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "comments/time-as-plain-number",
       "package": "packages/vitest-preset",
       "part": "src",
       "most": 3
@@ -1014,12 +996,6 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "most": 1
-    },
-    {
-      "rule": "eslint/init-declarations",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 5
     },
     {
       "rule": "eslint/max-depth",
@@ -1454,12 +1430,6 @@
       "most": 1
     },
     {
-      "rule": "eslint/prefer-template",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "flow/await-stands-alone",
       "package": "packages/brands",
       "part": "src",
@@ -1851,12 +1821,6 @@
     },
     {
       "rule": "import/max-dependencies",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 3
-    },
-    {
-      "rule": "import/max-dependencies",
       "package": "packages/vitest-preset",
       "part": "src",
       "most": 4
@@ -1938,12 +1902,6 @@
       "package": "packages/store-json",
       "part": "src",
       "most": 2
-    },
-    {
-      "rule": "named-shapes/no-unnamed-return-shape",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "named-shapes/no-unnamed-return-shape",
@@ -2093,7 +2051,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "parameters/no-defaults",
@@ -2472,12 +2430,6 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "most": 5
-    },
-    {
-      "rule": "unicorn/catch-error-name",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -3033,12 +2985,6 @@
     },
     {
       "rule": "vitest/no-conditional-in-test",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/no-conditional-in-test",
       "package": "packages/vitest-preset",
       "part": "tests",
       "most": 38
@@ -3352,12 +3298,6 @@
     {
       "rule": "vitest/require-top-level-describe",
       "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 4
-    },
-    {
-      "rule": "vitest/require-top-level-describe",
-      "package": "packages/store-sqlite",
       "part": "tests",
       "most": 4
     },

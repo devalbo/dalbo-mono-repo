@@ -29,7 +29,7 @@ describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
     makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     const raw = new DatabaseSync(file);
     // Plain values on purpose: these rows go round the schema, straight to SQLite.
-    const ended = (durationMs: number | string) => () =>
+    const ended = (durationMs: -1 | 1.5 | "ten") => () =>
       raw
         .prepare(
           `INSERT INTO run_ended (id, at_time, run_id, run_outcome, duration_ms) VALUES ('x', 'a', 'r', 'stopped', ?)`,
@@ -38,7 +38,7 @@ describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
     expect(ended(-1)).toThrow(/CHECK constraint failed: run_ended_duration_ms/u);
     expect(ended(1.5)).toThrow(/CHECK constraint failed: run_ended_duration_ms/u);
     expect(ended("ten")).toThrow(/CHECK constraint failed: run_ended_duration_ms/u);
-    const labelled = (atEntry: number) => () =>
+    const labelled = (atEntry: 1 | 2) => () =>
       raw
         .prepare(
           `INSERT INTO row_labelled (id, at_time, about_kind, about_id, label, labels_blob, labelled_at_entry) VALUES ('y', 'a', 'sliceAdded', 'i', 'nit', 'b', ?)`,

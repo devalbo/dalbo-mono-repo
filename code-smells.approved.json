@@ -817,32 +817,14 @@
     {
       "package": "packages/store-sqlite",
       "part": "tests",
-      "smell": "as-const",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "tests",
       "smell": "deep-import",
-      "most": 29
+      "most": 19
     },
     {
       "package": "packages/store-sqlite",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 16
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "smell": "let",
       "most": 9
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "smell": "mutable",
-      "most": 2
     },
     {
       "package": "packages/store-sqlite",
@@ -854,19 +836,13 @@
       "package": "packages/store-sqlite",
       "part": "tests",
       "smell": "parent-import",
-      "most": 33
+      "most": 23
     },
     {
       "package": "packages/store-sqlite",
       "part": "tests",
       "smell": "ts-suppression",
       "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "smell": "unknown",
-      "most": 8
     },
     {
       "package": "packages/store-tests",

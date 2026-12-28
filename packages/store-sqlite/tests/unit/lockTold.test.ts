@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { beforeEach, describe, expect, it } from "vitest";
+import { type Mock, describe, expect, it, vi } from "vitest";
 import { StoreLocked, TEN_SECONDS, type LockTiming } from "dalbo-facts";
 import { holdingSqlite, lockedWhenBusy } from "../../src/sqliteFile.ts";
 import {
@@ -12,24 +12,19 @@ import {
 import {
   steppedClock,
   waitOf,
-  NODE_TIMING,
   toldBy,
   sliceAddedFact,
   scratchFolder,
 } from "dalbo-facts/shared-test";
-import { sqliteIn } from "../../shared-test/sqliteIn.ts";
+import { madeFile, unmadeFile } from "#tests/helpers/madeFile.ts";
 
 /** SQLite's lock, told where it's taken, refused and let go (slice-033a). */
 
-let file: SqliteFile;
-beforeEach(() => {
-  file = sqliteIn(scratchFolder().folder);
-});
-
 /** Each reading 5 ms after the one before, so a time is how many readings it spans. */
 const ticking = () => {
-  let at = 0;
-  return { ...steppedClock(), now: () => (at += 5) };
+  const clock = steppedClock();
+  const now: Mock<typeof clock.now> = vi.fn<typeof clock.now>(() => 5 * now.mock.calls.length);
+  return { ...clock, now };
 };
 
 const busy = (): Error => Object.assign(new Error("database is locked"), { errcode: 5 });
@@ -40,16 +35,20 @@ const HELD = { what: "held", lock: "sqlite", ms: 5 };
 const REFUSED = { what: "refused", lock: "sqlite", ms: null };
 
 /** What's told of a write, by a store made and open. */
-const written = async (run: (timing: LockTiming) => Promise<unknown>) => {
-  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
+const written = async <T>(run: (file: SqliteFile, timing: LockTiming) => Promise<T>) => {
   const { timing, told } = toldBy(ticking());
-  await run(timing).catch(() => null);
+  await run(madeFile(), timing).catch(() => null);
   return told.map(({ what }) => what);
+};
+
+/** A write begun on `other`, where none is under way. */
+const writeBegun = (other: DatabaseSync) => {
+  if (!other.isTransaction) other.exec("BEGIN IMMEDIATE");
 };
 
 describe("SQLite's lock, told of a write", () => {
   it("its wait, then its hold, once a transaction, however many writes are in it", async () => {
-    const told = await written(async (timing) => {
+    const told = await written(async (file, timing) => {
       await using store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, timing);
       await store.exclusive(async () => {
         await store.write([sliceAddedFact()]);
@@ -61,7 +60,7 @@ describe("SQLite's lock, told of a write", () => {
   });
 
   it("its hold too when the body fails", async () => {
-    const told = await written(async (timing) => {
+    const told = await written(async (file, timing) => {
       await using store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, timing);
       await store.exclusive(() => Promise.reject(new Error("a full disk")));
     });
@@ -69,7 +68,7 @@ describe("SQLite's lock, told of a write", () => {
   });
 
   it("its wait and the refusal, and no hold, while another writes", async () => {
-    const told = await written(async (timing) => {
+    const told = await written(async (file, timing) => {
       using other = new DatabaseSync(file);
       other.exec("BEGIN IMMEDIATE");
       await using store = openSqliteStore(DALBO_SQLITE, file, null, waitOf(20), timing);
@@ -81,6 +80,7 @@ describe("SQLite's lock, told of a write", () => {
 
 describe("SQLite's lock, told of what takes no write lock", () => {
   it("nothing, unless it ends busy", () => {
+    const file = unmadeFile();
     const { timing, told } = toldBy(ticking());
     const wait = waitOf(20).ms();
     expect(lockedWhenBusy(file, wait, timing, () => 7)).toBe(7);
@@ -101,7 +101,7 @@ describe("SQLite's lock, told of what takes no write lock", () => {
 
 describe("SQLite's lock, told of the backup's hold", () => {
   it("once the holder has closed, so another writes by then", () => {
-    makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
+    const file = madeFile();
     using other = new DatabaseSync(file);
     const { timing, told } = toldBy(ticking());
     const times = {
@@ -118,14 +118,16 @@ describe("SQLite's lock, told of the backup's hold", () => {
 
 describe("SQLite's lock, told of a migration", () => {
   it("its wait, taken and let go just before, then the migration as its hold", () => {
+    const file = unmadeFile();
     const { timing, told } = toldBy(ticking());
     makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, timing);
     expect(told).toEqual([HAD, { ...HELD, ms: 10 }]);
   });
 
   it("the hold of one that fails as well", () => {
+    const file = unmadeFile();
     const { timing, told } = toldBy(ticking());
-    const migrations = migrationsFolderSchema.parse(scratchFolder().folder + "/none");
+    const migrations = migrationsFolderSchema.parse(`${scratchFolder().folder}/none`);
     expect(() => {
       makeSqliteStore({ ...DALBO_SQLITE, migrations }, file, TEN_SECONDS, timing);
     }).toThrow("none");
@@ -133,12 +135,13 @@ describe("SQLite's lock, told of a migration", () => {
   });
 
   it("no hold when another gets in between the two, and holds it past the wait", () => {
+    const file = unmadeFile();
     using other = new DatabaseSync(file);
     const { timing, told } = toldBy(ticking());
     const times = {
       ...timing.times,
       waited: (...as: Parameters<typeof timing.times.waited>) => {
-        if (!other.isTransaction) other.exec("BEGIN IMMEDIATE");
+        writeBegun(other);
         timing.times.waited(...as);
       },
     };

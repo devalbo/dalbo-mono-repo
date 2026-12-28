@@ -1,32 +1,25 @@
 import { pathToFileURL } from "node:url";
 import { migrationsUrlSchema } from "../../src/openableSqlite.ts";
-import { NODE_TIMING, waitOf, scratchFolder } from "dalbo-facts/shared-test";
+import { NODE_TIMING, waitOf } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { StoreLocked, TEN_SECONDS } from "dalbo-facts";
 import { holdingSqlite, isBusy, lockedWhenBusy, openedSqlite } from "../../src/sqliteFile.ts";
-import { DALBO_SQLITE, makeSqliteStore, type SqliteFile } from "../../src/sqliteStore.ts";
 import { SQLITE_TABLES } from "../../src/tables/sqliteTables.ts";
-import { sqliteIn } from "../../shared-test/sqliteIn.ts";
-
-let file: SqliteFile;
-beforeEach(() => {
-  file = sqliteIn(scratchFolder().folder);
-  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
-});
+import { madeFile } from "#tests/helpers/madeFile.ts";
 
 const WAIT = waitOf(20).ms();
 
 /** SQLite's error, as Node throws it. */
-const sqliteError = (errcode: number): Error =>
+const sqliteError = (errcode: 5 | 6 | 11 | 14 | 261 | 517): Error =>
   Object.assign(new Error("from SQLite"), { errcode });
 
 describe("SQLite's busy", () => {
   it("is told by its code's low byte, on the error or on what caused it", () => {
-    for (const code of [5, 261, 517]) {
-      expect(isBusy(sqliteError(code))).toBe(true);
-      expect(isBusy(new Error("Drizzle's", { cause: sqliteError(code) }))).toBe(true);
+    for (const busy of [sqliteError(5), sqliteError(261), sqliteError(517)]) {
+      expect(isBusy(busy)).toBe(true);
+      expect(isBusy(new Error("Drizzle's", { cause: busy }))).toBe(true);
     }
   });
 
@@ -45,6 +38,7 @@ describe("SQLite's busy", () => {
 
 describe("a file opened by its URL", () => {
   it("is the same file, its query kept: read only here", () => {
+    const file = madeFile();
     const made = openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false });
     made.exec("CREATE TABLE t (x); INSERT INTO t VALUES (7)");
     made.close();
@@ -60,6 +54,7 @@ describe("a file opened by its URL", () => {
 
 describe("what's run while the file may be held", () => {
   it("gives what it gave, and throws what isn't busy as it is", () => {
+    const file = madeFile();
     expect(lockedWhenBusy(file, WAIT, NODE_TIMING, () => 7)).toBe(7);
     expect(() =>
       lockedWhenBusy(file, WAIT, NODE_TIMING, () => {
@@ -69,17 +64,19 @@ describe("what's run while the file may be held", () => {
   });
 
   it("is refused by its type when it gives a promise, whose error would come after", () => {
+    const file = madeFile();
     // @ts-expect-error a promise isn't taken
     void lockedWhenBusy(file, WAIT, NODE_TIMING, () => Promise.resolve(7));
   });
 
   it("says the lock was held of a list whose file is held whole", () => {
+    const file = madeFile();
     using reading = openedSqlite(file, { waitMs: WAIT, readOnly: false });
     using holder = new DatabaseSync(file);
     holder.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; CREATE TABLE held (x); COMMIT;");
     const db = drizzle({ client: reading });
     expect(() =>
-      lockedWhenBusy(file, WAIT, NODE_TIMING, (): readonly unknown[] =>
+      lockedWhenBusy(file, WAIT, NODE_TIMING, () =>
         db.select().from(SQLITE_TABLES.sliceAdded).all(),
       ),
     ).toThrow(StoreLocked);
@@ -88,6 +85,7 @@ describe("what's run while the file may be held", () => {
 
 describe("the file held for a copy", () => {
   it("holds every other writer off while its body runs, and lets go however it ends", () => {
+    const file = madeFile();
     using other = openedSqlite(file, { waitMs: WAIT, readOnly: false });
     const write = () => {
       other.exec("BEGIN IMMEDIATE; ROLLBACK;");
@@ -117,20 +115,11 @@ describe("the file held for a copy", () => {
   });
 
   it("isn't had while another writes, and its body isn't run", () => {
+    const file = madeFile();
     using other = openedSqlite(file, { waitMs: WAIT, readOnly: false });
     other.exec("BEGIN IMMEDIATE");
-    let ran = false;
-    expect(() =>
-      holdingSqlite(
-        file,
-        WAIT,
-        () => {
-          ran = true;
-          return "copied";
-        },
-        NODE_TIMING,
-      ),
-    ).toThrow(StoreLocked);
-    expect(ran).toBe(false);
+    const body = vi.fn<() => "copied">(() => "copied");
+    expect(() => holdingSqlite(file, WAIT, body, NODE_TIMING)).toThrow(StoreLocked);
+    expect(body).not.toHaveBeenCalled();
   });
 });

@@ -275,12 +275,6 @@
     "packages/store-sqlite/shared-test/sqliteIn.ts": 1,
     "packages/store-sqlite/src/sqliteFile.ts": 7,
     "packages/store-sqlite/src/tables/columns.ts": 1,
-    "packages/store-sqlite/tests/unit/kinds.test.ts": 3,
-    "packages/store-sqlite/tests/unit/opening.test.ts": 1,
-    "packages/store-sqlite/tests/unit/ownFile.test.ts": 2,
-    "packages/store-sqlite/tests/unit/sqliteFile.test.ts": 1,
-    "packages/store-sqlite/tests/unit/sqliteStore.test.ts": 2,
-    "packages/store-sqlite/tests/unit/unwritable.test.ts": 3,
     "packages/vitest-preset/src/tags/plugin.ts": 12,
     "packages/vitest-preset/src/timings.ts": 8,
     "packages/vitest-preset/tests/helpers/tagged.ts": 11

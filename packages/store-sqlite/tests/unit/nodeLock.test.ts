@@ -4,7 +4,9 @@ import { STORE_FILES, storeFolderSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
+import { lockFileSchema } from "#src/openableSqlite.ts";
 import { nodeLock, nodePagesLock } from "#src/nodeLock.ts";
+import { openedLock } from "#src/sqliteFile.ts";
 
 /** The store folder's lock, one try at a time; the wait for it is `holdLock`'s, tested where that is. */
 
@@ -36,7 +38,9 @@ describe("the store folder's lock, on Node", () => {
     await pages?.();
     await letGo?.();
   });
+});
 
+describe("the store folder's lock, its file on Node", () => {
   it("leaves an empty file, and nothing beside it", async () => {
     const folder = tempFolder("dalbo-lock-");
     const letGo = await nodeLock.tryTake(folderOf(folder));
@@ -54,5 +58,22 @@ describe("the store folder's lock, on Node", () => {
       "not SQLite's, and long enough to be read as a header",
     );
     expect(() => nodeLock.tryTake(folderOf(folder))).toThrow("file is not a database");
+  });
+});
+
+describe("the folder's lock file", () => {
+  it("is opened to lock, never waiting inside SQLite for one that holds it", () => {
+    const at = lockFileSchema.parse(join(tempFolder("dalbo-lock-"), STORE_FILES.lock));
+    const first = openedLock(at);
+    const second = openedLock(at);
+    first.exec("BEGIN EXCLUSIVE");
+    const from = performance.now();
+    expect(() => {
+      second.exec("BEGIN EXCLUSIVE");
+    }).toThrow("database is locked");
+    // Node's own wait, given none, would be SQLite's five seconds here
+    expect(performance.now() - from).toBeLessThan(2000);
+    first.close();
+    second.close();
   });
 });

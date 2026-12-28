@@ -2,6 +2,7 @@ import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { counted } from "dalbo-brands";
 import { FACT_TYPES, FACTS, factTypeNameSchema, fieldNameSchema } from "dalbo-facts";
 import {
   columnNameOf,
@@ -24,7 +25,9 @@ describe("the SQLite tables, made from the fact schemas", () => {
       Object.keys(FACTS[type].shape).length + 2,
     );
   });
+});
 
+describe("the SQLite tables' names, and each kind of column", () => {
   it("names a table, and a column, in snake case", () => {
     expect(
       ["sliceAdded", "sliceStartedOnBranch"].map((type) =>
@@ -37,14 +40,14 @@ describe("the SQLite tables, made from the fact schemas", () => {
   });
 
   it("refuses a kind of field the stores don't keep: a number not whole", () => {
-    const counted = z.strictObject({ count: z.number() });
-    expect(() => sqliteTableOf(factTypeNameSchema.parse("tally"), counted)).toThrow(z.ZodError);
+    const tally = z.strictObject({ count: counted("a tally", z.number()) });
+    expect(() => sqliteTableOf(factTypeNameSchema.parse("tally"), tally)).toThrow(z.ZodError);
   });
 
   it("keeps a whole number as an integer, and yes or no as 1 or 0, with a CHECK each", () => {
     const tally = sqliteTableOf(
       factTypeNameSchema.parse("tally"),
-      z.strictObject({ count: z.number().int(), seen: z.boolean().nullable() }),
+      z.strictObject({ count: counted("a tally", z.number().int()), seen: z.boolean().nullable() }),
     );
     const columns = new Map(Object.entries(getTableColumns(tally)));
     const count = columns.get("count");
