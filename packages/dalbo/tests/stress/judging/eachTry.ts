@@ -25,20 +25,26 @@ export interface Outcome {
   readonly failures: readonly Failure[];
 }
 
+/** How many tries, the first one's seed, and how many go at a time. */
+interface Trying {
+  readonly tries: Tries;
+  readonly first: Seed;
+  readonly atOnce: Count;
+}
+
 /**
  * Each try made, even after one has failed, `atOnce` at a time: the first has the seed `first`, and each after it one
  * more. One that throws stops the rest: it's the test that's broken, and not a try that failed.
  */
 export const eachTry = async (
-  { tries, first, atOnce }: { readonly tries: Tries; readonly first: Seed; readonly atOnce: Count },
+  { tries, first, atOnce }: Trying,
   run: (seed: Seed) => Promise<Tried>,
 ): Promise<Outcome> => {
   const failures: Failure[] = [];
-  let next = 0;
+  const seeds = Array.from({ length: tries }, (_, at) => seedSchema.parse(first + at)).values();
+  // Each worker takes the next seed nobody has: one iterator, shared.
   const working = async (): Promise<void> => {
-    while (next < tries) {
-      const seed = seedSchema.parse(first + next);
-      next += 1;
+    for (const seed of seeds) {
       const tried = await run(seed);
       if (tried.faults.length > 0) failures.push({ seed, ...tried });
     }
@@ -76,6 +82,12 @@ const faultsOf = ({ seed, faults }: Failure): ShownWords =>
       .join(""),
   );
 
+/** How a command ended, as a failed case prints it. */
+const endOf = ({ exit, pastItsBound }: Ran): ShownWords => {
+  if (pastItsBound) return shownWords("killed at its bound");
+  return shownWords(exit === null ? "ended by a signal" : `exit ${exit}`);
+};
+
 /** What a failed case prints: the first try that failed, whole; what was wrong with each other; and the line that runs the first again. */
 export const saidOf = (
   id: StressRow["case"],
@@ -88,10 +100,7 @@ export const saidOf = (
   const faults = first.faults.map(
     ({ is, store, what }) => `  ${is}${store === null ? "" : ` in ${store}`}: ${what}\n`,
   );
-  const ran = first.ran.map(
-    ({ typed, exit, pastItsBound, stdout, stderr }) =>
-      `  ${typed}: ${pastItsBound ? "killed at its bound" : exit === null ? "ended by a signal" : `exit ${exit}`}\n${indented({ stdout, stderr })}`,
-  );
+  const ran = first.ran.map((one) => `  ${one.typed}: ${endOf(one)}\n${indented(one)}`);
   return shownWords(`${id} on ${set}: ${failures.length} of ${tries} tries failed, the first at seed ${first.seed}
 ${faults.join("")}${ran.join("")}${others.map((each) => faultsOf(each)).join("")}  again: DALBO_SEED=${first.seed} pnpm stress --tagsFilter test-id:${id} --project ${project}`);
 };

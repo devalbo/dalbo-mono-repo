@@ -6,8 +6,11 @@ import {
   type LongestLocks,
 } from "#tests/stress/judging/rowsKept.ts";
 import type { Count } from "#tests/stress/judging/setting.ts";
-import { atOnce, judged, noneFailed, sentBy, tryAll, tx, txOf } from "./sendsTried.ts";
-import { StressCase, type Typed } from "./stressWorld.ts";
+import { atOnce } from "#tests/stress/trying/atOnce.ts";
+import { judged } from "#tests/stress/trying/judgedTry.ts";
+import type { Typed } from "#tests/stress/trying/oneTry.ts";
+import { noneFailed, sentBy, tryAll, tx, txOf } from "./sendsTried.ts";
+import { StressCase } from "./stressWorld.ts";
 
 /** The steps of the cases that send at once (docs/dalbo/features/stress/; slice-031e). The killed writer's are its own. */
 
@@ -82,7 +85,8 @@ Given(
 When(
   "each sends, labels and polls, all of them at once, {int} times",
   (world: StressCase, tries: Count) => {
-    let longest: LongestLocks = { longestWaitMs: null, longestHoldMs: null };
+    const locks: LongestLocks[] = [];
+    const longest = () => locks.at(-1) ?? { longestWaitMs: null, longestHoldMs: null };
     const authors = authorsOf(world);
     const needs = authors.length;
     const sends = authors.map(({ sent }) => sent);
@@ -101,11 +105,11 @@ When(
         ]);
         const tried = await judged(world, one, await atOnce(seed, works), { sends, more });
         const usage = await one.run(["usage", "--locks", "--author", EARLIER]);
-        const read = locksRead(usage, longest);
-        ({ longest } = read);
+        const read = locksRead(usage, longest());
+        locks.push(read.longest);
         return { ran: [...tried.ran, usage], faults: [...tried.faults, ...read.faults] };
       },
-      () => longest,
+      longest,
     );
   },
 );

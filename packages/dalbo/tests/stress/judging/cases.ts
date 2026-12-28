@@ -33,15 +33,25 @@ const EACH_STEP = /\bbefore each of its steps in turn\b/u;
 const triesIn = (steps: Scenario["steps"]) => {
   if (steps.some(({ text }) => EACH_STEP.test(text))) return STEP_EACH;
   if (steps.some(({ text }) => AS_SET.test(text))) return BY_SETTING;
-  const said = steps.map(({ text }) => TIMES.exec(text)?.groups?.["tries"]).find(Boolean);
+  const said = steps
+    .map(({ text }) => {
+      const { tries } = TIMES.exec(text)?.groups ?? {};
+      return tries;
+    })
+    .find(Boolean);
   return said === undefined ? undefined : Number(said);
 };
 
 /** A case that says no ID of a stress case's, or no tries, is said by its title, not left out. */
 const caseOf = ({ name, tags, steps }: Scenario): StressCase => {
-  const id = tags.map((tag) => ID.exec(tag.name)?.groups?.["id"]).find(Boolean);
+  const said = tags
+    .map((tag) => {
+      const { id } = ID.exec(tag.name)?.groups ?? {};
+      return id;
+    })
+    .find(Boolean);
   const read = stressCaseSchema.safeParse({
-    id,
+    id: said,
     tries: triesIn(steps),
     title: name,
   });
@@ -63,9 +73,8 @@ export const stressCasesIn = (feature: FileText): readonly StressCase[] =>
 const ROW = /^\| *(?<id>STRESS-\S+) *\| *(?<tries>[^|]+?) *\| *(?<title>[^|]+?) *\|/gmu;
 
 export const stressRowsIn = (readme: FileText): readonly StressCase[] =>
-  [...readme.matchAll(ROW)].map(({ groups }) =>
-    stressCaseSchema.parse({
-      ...groups,
-      tries: /^\d+$/u.test(groups?.["tries"] ?? "") ? Number(groups?.["tries"]) : groups?.["tries"],
-    }),
-  );
+  [...readme.matchAll(ROW)].map(({ groups }) => {
+    const { tries = "" } = groups ?? {};
+    const said = /^\d+$/u.test(tries) ? Number(tries) : tries;
+    return stressCaseSchema.parse({ ...groups, tries: said });
+  });
