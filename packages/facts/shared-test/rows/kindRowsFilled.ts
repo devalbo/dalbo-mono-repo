@@ -1,5 +1,8 @@
 import { KINDS, type Kinds } from "#src/kinds/all.ts";
 import { fieldKindsOf } from "#src/fieldKinds.ts";
+import type { FieldValue } from "#src/basics/fieldValue.ts";
+import type { FieldName } from "#src/schema.ts";
+import type { RawFields } from "./rawFields.ts";
 import { rawRowOf } from "./kindRows.ts";
 
 /**
@@ -13,7 +16,7 @@ const BLOB = "76543210fedcba9876543210fedcba9876543210";
 const ID = "Zz9_-aBcDeFgHiJkLmNoPq";
 
 /** A value for each field that may be empty, by its name. */
-const FILL: Readonly<Record<string, unknown>> = {
+const FILL: RawFields = {
   parentSliceId: "slice-003a2",
   stateReason: "parked",
   atCommit: COMMIT,
@@ -71,7 +74,7 @@ const FILL: Readonly<Record<string, unknown>> = {
 };
 
 /** The fields left empty in a full row: its rules take one or the other, not both. */
-const NEVER_WITH_THE_REST: Partial<Record<keyof Kinds, readonly string[]>> = {
+const NEVER_WITH_THE_REST: Partial<Record<keyof Kinds, readonly (keyof RawFields)[]>> = {
   workDone: ["checkRunId"],
   workAccepted: ["noCheckRunReason"],
   mergeRequested: ["checkRunId"],
@@ -79,7 +82,7 @@ const NEVER_WITH_THE_REST: Partial<Record<keyof Kinds, readonly string[]>> = {
 };
 
 /** The fields kept in an empty row: its rules ask for them. */
-const ASKED_FOR: Partial<Record<keyof Kinds, readonly string[]>> = {
+const ASKED_FOR: Partial<Record<keyof Kinds, readonly (keyof RawFields)[]>> = {
   workDone: ["noCheckRunReason"],
   workAccepted: ["checkRunId"],
   mergeRequested: ["noCheckRunReason"],
@@ -88,32 +91,37 @@ const ASKED_FOR: Partial<Record<keyof Kinds, readonly string[]>> = {
 };
 
 /** The fields of `kind` that may be empty. */
-export const emptiableOf = (kind: keyof Kinds): readonly string[] =>
+export const emptiableOf = (kind: keyof Kinds): readonly FieldName[] =>
   [...fieldKindsOf(KINDS[kind])].filter(([, field]) => field.nullable).map(([name]) => name);
 
+/** A field's name, and what a row holds in it. */
+type NamedValue = readonly [field: FieldName, value: FieldValue];
+
+/** What the full row holds in a field that may be empty: one with no value here would be tried with none in every store's tests. */
+const fillOf = (field: FieldName): FieldValue => {
+  const value = FILL[field] ?? null;
+  // can't happen: `fullRows.test.ts` has every kind's full row
+  if (value === null) throw new Error(`no value to fill ${field} with`);
+  return value;
+};
+
 /** `kind`'s row with every field set but those its rules forbid beside the rest. */
-export const fullRawOf = (kind: keyof Kinds): Record<string, unknown> => {
+export const fullRawOf = (kind: keyof Kinds): RawFields => {
   const left = NEVER_WITH_THE_REST[kind] ?? [];
-  const filled = emptiableOf(kind)
-    .filter((field) => !left.includes(field))
-    .map((field): [string, unknown] => [field, FILL[field]]);
-  return rawRowOf(kind, {
-    ...Object.fromEntries(filled),
-    ...Object.fromEntries(left.map((field): [string, null] => [field, null])),
-  });
+  const filled = emptiableOf(kind).map((field): NamedValue => [
+    field,
+    left.includes(field) ? null : fillOf(field),
+  ]);
+  return rawRowOf(kind, Object.fromEntries(filled));
 };
 
 /** `kind`'s row with every field that may be empty empty, but those its rules ask for. */
-export const emptyRawOf = (kind: keyof Kinds): Record<string, unknown> => {
+export const emptyRawOf = (kind: keyof Kinds): RawFields => {
   const kept = ASKED_FOR[kind] ?? [];
   const full = fullRawOf(kind);
-  return {
-    ...full,
-    ...Object.fromEntries(
-      emptiableOf(kind).map((field): [string, unknown] => [
-        field,
-        kept.includes(field) ? (full[field] ?? FILL[field]) : null,
-      ]),
-    ),
-  };
+  const emptied = emptiableOf(kind).map((field): NamedValue => [
+    field,
+    kept.includes(field) ? (full[field] ?? fillOf(field)) : null,
+  ]);
+  return { ...full, ...Object.fromEntries(emptied) };
 };

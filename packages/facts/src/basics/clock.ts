@@ -1,7 +1,17 @@
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+
+const momentSchema = counted("ms since a clock began, parts of one too", z.number());
+/** When it is by a clock that never goes back: for a difference, never a date. */
+export type Moment = Inferred<typeof momentSchema>;
+const pauseSchema = counted("ms to wait, before a timer rounds them", z.number());
+/** How long a timer is set for. */
+export type Pause = Inferred<typeof pauseSchema>;
+
 /** The time, and a wait, from the context: Node's, or a test's stepped one. */
 export interface Clock {
-  readonly now: () => number;
-  readonly sleep: (ms: number) => Promise<void>;
+  readonly now: () => Moment;
+  readonly sleep: (ms: Pause) => Promise<void>;
 }
 
 /**
@@ -10,7 +20,7 @@ export interface Clock {
  */
 export interface AlarmClock extends Clock {
   /** Runs `run` once `ms` has passed; gives back its cancel. */
-  readonly later: (run: () => void, ms: number) => () => void;
+  readonly later: (run: () => void, ms: Pause) => () => void;
 }
 
 /** The time and a wait as they are, by what browsers have too. */

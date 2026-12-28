@@ -10,22 +10,22 @@ import {
   type ResultFrom,
   withoutJson,
 } from "#src/checks/checkPrinted.ts";
-import { shownWords } from "#src/declaredLeaves.ts";
+import { freeText, shownWords } from "#src/declaredLeaves.ts";
 
 /** A checker's report, printed, and its exit: in words, or with `--json` as its result (slice-023h). Every package's checkers use it, so it's here, in the one package they all have. */
 
-const gitIn =
-  (root: ReturnType<typeof resolve>): AsksGit =>
-  (question) => {
-    const { status, stdout } = spawnSync("git", question.split(" "), {
-      cwd: root,
-      encoding: "utf8",
-      maxBuffer: Number.POSITIVE_INFINITY,
-    });
-    return status === 0 ? shownWords(stdout) : null;
-  };
+const gitSaid = (root: Checked["root"], question: Parameters<AsksGit>[0]): ReturnType<AsksGit> => {
+  const { status, stdout } = spawnSync("git", question.split(" "), {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: Number.POSITIVE_INFINITY,
+  });
+  return status === 0 ? shownWords(stdout) : null;
+};
 
-const versionSchema = z.object({ version: z.string() });
+const versionSchema = z.object({
+  version: freeText("a tool's version, as its package.json has it"),
+});
 /** `oxlint 1.98.0`: a tool a count can move with, by the folder its `node_modules` is in. */
 export const toolIn = (
   folder: URL,
@@ -38,7 +38,7 @@ export const toolIn = (
     | "@moonrepo/cli"
     | "knip"
     | "quickpickle",
-) => {
+): Checker["measuredBy"][number] => {
   const manifest = readFileSync(new URL(`node_modules/${tool}/package.json`, folder), "utf8");
   return `${tool} ${versionSchema.parse(JSON.parse(manifest)).version}`;
 };
@@ -57,7 +57,7 @@ export const writeReport = (
 ): void => {
   // Whole seconds, as the shape has it.
   const countedAt = new Date().toISOString().replace(/\.\d+Z$/u, "Z");
-  const git = gitIn(root);
+  const git: AsksGit = (question) => gitSaid(root, question);
   const { exit, stdout, stderr } = json
     ? printedAsJson(report, { checker, measuredBy, countedAt, git })
     : printedInWords(report);

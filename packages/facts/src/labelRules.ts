@@ -1,6 +1,10 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { becauseFreeTextSchema, labelSchema, type Label } from "#src/kinds/brands.ts";
-import { type RowKind, rowKindSchema, rulesOf } from "#src/kinds/lists.ts";
+import type { RowGiven } from "#src/basics/rowRefused.ts";
+import { type BecauseFreeText, becauseFreeTextSchema } from "#src/kinds/brands.ts";
+import { labelSchema, type Label } from "#src/repoLists/listWords.ts";
+import { type RowKind, rowKindSchema } from "#src/kinds/lists.ts";
+import { rulesOf } from "#src/repoLists/labels.ts";
 import type { Agent } from "./sliceSchema.ts";
 
 /**
@@ -22,7 +26,7 @@ export type LabelRefusalCode =
 export class LabelRefused extends Error {
   readonly code: LabelRefusalCode;
   readonly label: Label;
-  constructor(code: LabelRefusalCode, label: Label, why: string) {
+  constructor(code: LabelRefusalCode, label: Label, why: ShownWords) {
     super(`${label}: ${why}`);
     this.name = "LabelRefused";
     this.code = code;
@@ -34,7 +38,7 @@ export class LabelRefused extends Error {
 export interface Labelling {
   readonly label: Label;
   readonly aboutKind: RowKind;
-  readonly labelledBecause: string | null;
+  readonly labelledBecause: BecauseFreeText | null;
 }
 
 const labellingSchema = z.looseObject({
@@ -55,35 +59,40 @@ export const labelRefusal = ({
     return new LabelRefused(
       "LABEL_NOT_HERE",
       label,
-      `it's put on ${rules.on.join(", ")}, not a ${aboutKind}`,
+      shownWords(`it's put on ${rules.on.join(", ")}, not a ${aboutKind}`),
     );
   }
   if (rules.because === "needed" && labelledBecause === null) {
-    return new LabelRefused("REASON_NEEDED", label, "it needs a reason: say why");
+    return new LabelRefused("REASON_NEEDED", label, shownWords("it needs a reason: say why"));
   }
   if (rules.because === "none" && labelledBecause !== null) {
-    return new LabelRefused("REASON_NOT_TAKEN", label, "it takes no reason: give it without one");
+    return new LabelRefused(
+      "REASON_NOT_TAKEN",
+      label,
+      shownWords("it takes no reason: give it without one"),
+    );
   }
   return null;
 };
 
 /** `checkFacts`' part: a `rowLabelled` its `on` or `because` refuses, thrown; any other fact, passed. */
-export const checkLabelled = (fact: object): void => {
+export const checkLabelled = (fact: RowGiven): void => {
   const labelling = labellingSchema.safeParse(fact);
   const refused = labelling.success ? labelRefusal(labelling.data) : null;
   if (refused !== null) throw refused;
 };
 
 /** Why `fact`, a `rowLabelled`, isn't taken by its `on` or `because`, said as it is; else null. */
-export const labelledWhy = (fact: object): string | null => {
+export const labelledWhy = (fact: RowGiven): ShownWords | null => {
   const labelling = labellingSchema.safeParse(fact);
-  return labelling.success ? (labelRefusal(labelling.data)?.message ?? null) : null;
+  const refused = labelling.success ? labelRefusal(labelling.data) : null;
+  return refused === null ? null : shownWords(refused.message);
 };
 
 /** One of an agent's labels already on the row, in the order written. */
 export interface Said {
   readonly label: Label;
-  readonly labelledBecause: string | null;
+  readonly labelledBecause: BecauseFreeText | null;
   readonly author: Agent;
 }
 
@@ -95,8 +104,10 @@ const sameAs = (said: Said, { label, labelledBecause }: Labelling): boolean =>
  * agent gives one of them once (R11); any other label, as `status`, a group of its own, so it never
  * stands in place of a response, nor a response in place of it.
  */
-export const RESPONSES: readonly string[] = ["accepted", "declined", "questioned"];
-const groupOf = (label: Label): readonly string[] =>
+export const RESPONSES: readonly Label[] = ["accepted", "declined", "questioned"].map((raw) =>
+  labelSchema.parse(raw),
+);
+const groupOf = (label: Label): readonly Label[] =>
   RESPONSES.includes(label) ? RESPONSES : [label];
 
 /**
@@ -111,8 +122,10 @@ export const standingOf = (said: readonly Said[], agent: Agent, label: Label): S
 };
 
 /** A second response's words: the one given, its reason, and the way on (R11; msg 527's nit). */
-const respondedAlready = (agent: Agent, { label, labelledBecause }: Said): string =>
-  `${agent} has responded already, ${labelledBecause === null ? label : `${label}: ${labelledBecause}`}; a change of mind is a new message re it`;
+const respondedAlready = (agent: Agent, { label, labelledBecause }: Said): ShownWords =>
+  shownWords(
+    `${agent} has responded already, ${labelledBecause === null ? label : `${label}: ${labelledBecause}`}; a change of mind is a new message re it`,
+  );
 
 /**
  * `by` and `ALREADY_SAID`, before a writer writes: refused if only an addressee may give it and
@@ -132,7 +145,7 @@ export const writerRefusal = (
     return new LabelRefused(
       "LABEL_NOT_YOURS",
       label,
-      `only an agent the message is to gives it, and ${agent} isn't one`,
+      shownWords(`only an agent the message is to gives it, and ${agent} isn't one`),
     );
   }
   const standing = standingOf(said, agent, label);
@@ -144,5 +157,7 @@ export const writerRefusal = (
     "latest-per-agent": standing !== null && sameAs(standing, labelling),
     each: said.some((one) => one.author === agent && sameAs(one, labelling)),
   }[rules.stands];
-  return already ? new LabelRefused("ALREADY_SAID", label, `${agent} has said it already`) : null;
+  return already
+    ? new LabelRefused("ALREADY_SAID", label, shownWords(`${agent} has said it already`))
+    : null;
 };

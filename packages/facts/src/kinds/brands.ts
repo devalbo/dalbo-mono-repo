@@ -13,35 +13,47 @@ import { textUpTo } from "#src/basics/textMost.ts";
 
 /** A row's id: 22 base64url characters, Evolu's id format (factId.ts). */
 const ROW_ID = /^[\w-]{22}$/u;
-const rowId = (name: ShownWords) =>
-  z.string().regex(ROW_ID, `${name} is 22 letters, digits, dashes or underscores`);
+const isRowId = (name: ShownWords) =>
+  shownWords(`${name} is 22 letters, digits, dashes or underscores`);
 
 /** The id of a row of any kind, with its `RowKind` beside it. */
-export const rowIdSchema = defaultBranded("RowId", rowId(shownWords("RowId"))).schema();
+export const rowIdSchema = defaultBranded(
+  "RowId",
+  z.string().regex(ROW_ID, isRowId(shownWords("RowId"))),
+).schema();
 export type RowId = Inferred<typeof rowIdSchema>;
-export const slikIdSchema = defaultBranded("SlikId", rowId(shownWords("SlikId"))).schema();
+export const slikIdSchema = defaultBranded(
+  "SlikId",
+  z.string().regex(ROW_ID, isRowId(shownWords("SlikId"))),
+).schema();
 
-export const runIdSchema = defaultBranded("RunId", rowId(shownWords("RunId"))).schema();
+export const runIdSchema = defaultBranded(
+  "RunId",
+  z.string().regex(ROW_ID, isRowId(shownWords("RunId"))),
+).schema();
 export type RunId = Inferred<typeof runIdSchema>;
 export const candidateIdSchema = defaultBranded(
   "CandidateId",
-  rowId(shownWords("CandidateId")),
+  z.string().regex(ROW_ID, isRowId(shownWords("CandidateId"))),
 ).schema();
 
 export const mergeRequestIdSchema = defaultBranded(
   "MergeRequestId",
-  rowId(shownWords("MergeRequestId")),
+  z.string().regex(ROW_ID, isRowId(shownWords("MergeRequestId"))),
 ).schema();
 
-export const blockIdSchema = defaultBranded("BlockId", rowId(shownWords("BlockId"))).schema();
+export const blockIdSchema = defaultBranded(
+  "BlockId",
+  z.string().regex(ROW_ID, isRowId(shownWords("BlockId"))),
+).schema();
 
 /** The purposes a subslice can have, each writing one part of its parent's plan (Design 6). */
-export const PURPOSES = ["implementation", "verification", "reconciliation"] as const;
-export const purposeSchema = z.enum(PURPOSES);
+export const purposeSchema = z.enum(["implementation", "verification", "reconciliation"]);
+export const PURPOSES = purposeSchema.options;
 export type Purpose = Inferred<typeof purposeSchema>;
 
 /** Levels below a slice: a letter, then a number and a letter by turns. */
-const LEVELS = "[a-z](?:[1-9]\\d*[a-z])*(?:[1-9]\\d*)?";
+const LEVELS = String.raw`[a-z](?:[1-9]\d*[a-z])*(?:[1-9]\d*)?`;
 
 /**
  * A slice's id, whole: `slice-` and three digits (or more), then a level for each step down,
@@ -136,38 +148,6 @@ export const repoNameSchema = defaultBranded(
       /^[a-z0-9@][a-z0-9@._/~-]{0,99}$/u,
       "a repo's name is a package name or a commit's start",
     ),
-).schema();
-
-/** A word of a list a repo keeps (a state, a stage, a label, a measure): lowercase, digits, dashes. */
-const WORD = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
-const word = (name: ShownWords) =>
-  z.string().max(250).regex(WORD, `${name} is lowercase letters, digits and single dashes`);
-
-/** A slice's state as its row holds it: a word of the repo's own list. `sliceSchema.ts` has the closed set the moves are made of. */
-export const sliceStateWordSchema = defaultBranded(
-  "SliceState",
-  word(shownWords("SliceState")),
-).schema();
-export type SliceStateWord = Inferred<typeof sliceStateWordSchema>;
-export const stageNameSchema = defaultBranded("StageName", word(shownWords("StageName"))).schema();
-export type StageName = Inferred<typeof stageNameSchema>;
-/** A stage every run may reach, whatever the repo's list: `line-<n>`, a command block's nth line. */
-export const LINE_STAGE = /^line-[1-9]\d*$/u;
-export const labelSchema = defaultBranded("Label", word(shownWords("Label"))).schema();
-export type Label = Inferred<typeof labelSchema>;
-export const measureNameSchema = defaultBranded(
-  "MeasureName",
-  word(shownWords("MeasureName")),
-).schema();
-export type MeasureName = Inferred<typeof measureNameSchema>;
-/**
- * A measure dalbo takes of its own runs, whatever the repo's list (slice-033a): one refused would
- * refuse its author's next write with it, and each one after.
- */
-export const OWN_MEASURE = /^(?:folder|sqlite|pages)-lock-(?:waited|longest-hold|refused)$/u;
-export const workflowNameSchema = defaultBranded(
-  "WorkflowName",
-  word(shownWords("WorkflowName")),
 ).schema();
 
 // Names with no rule but their length: a slice's, a model's, a machine's, a worktree's folder.
