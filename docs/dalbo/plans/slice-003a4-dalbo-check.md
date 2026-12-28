@@ -31,13 +31,13 @@ Lx7c…     cl-rv1   main       4ec1b54a  12-28 01:40    never ended
 
 ## Done when
 
-- [ ] **`dalbo check --before review` runs what `pnpm check` runs,** and so for each step: `next-edit`, `review`, `main`, `next-day`.
-- [ ] **`dalbo runs` has the run as it ends,** with its commit, who, how it ended, and what failed.
-- [ ] **One killed partway shows as never ended,** and never as passed.
-- [ ] **Each check's own result is kept for good,** to be looked back over, and a run that's stopped still says which had passed. _Added 2026-12-28, by devalbo's word._
-- [ ] **`--reviewing` narrows it, says what it left out, and is never shown as the step's pass.**
-- [ ] **dalbo never changes the answer:** the exit code is the checks' own, and a log that can't be written costs the record and nothing else. No store is opened.
-- [ ] The docs in the same commits.
+- [x] **`dalbo check --before review` runs what `pnpm check` runs,** and so for each step: `next-edit`, `review`, `main`, `next-day`. _Shown by:_ `steps.test.ts`, each step's command and its list of checks; `checksProgram.test.ts`, each run by the real program; and the root's `check`, `check:all` and `daily`, held to it by DEVCHECK-03. `pnpm quick` is its own script till slice-047e.
+- [x] **`dalbo runs` has the run as it ends,** with its commit, who, how it ended, and what failed. _Shown by:_ `runs.feature`'s first scenario, and RUNS-08.
+- [x] **One killed partway shows as never ended,** and never as passed. _Shown by:_ `runs.feature`, "Killed partway, dalbo with it: never ended, and never passed"; and a computer started again since, in `endFound.test.ts`.
+- [x] **Each check's own result is kept for good,** to be looked back over, and a run that's stopped still says which had passed. _Added 2026-12-28, by devalbo's word._ _Shown by:_ `runs.feature`, after its report is gone; `check.feature`, "Stopped partway"; `checksStopped.test.ts`, by the real program, the daily among them.
+- [x] **`--reviewing` narrows it, says what it left out, and is never shown as the step's pass.** _Shown by:_ `check.feature`, "Only what a review is of"; and `runsIn.test.ts`, one in part.
+- [x] **dalbo never changes the answer:** the exit code is the checks' own, and a log that can't be written costs the record and nothing else. No store is opened. _Shown by:_ `check.feature`, a store of no use, its lock held, none there, and each log that can't be written.
+- [x] The docs in the same commits. _Shown by:_ the README, `packages/dalbo`'s and `packages/vitest-preset`'s, and AGENTS.md, on the branch; `commands.md`, `concepts.md`, `data/runs.md` and `processes/merging.md` on `records`.
 
 **What isn't part of it:** where the logs' copies are kept, as a setting (backlog item 360: devalbo, 2026-12-28: "this location might need to become part of the workspace config so it can be backed up "differently" than decision logs"); runs as rows in the store, with the group of migrations ([one-migration](../one-migration/idea.md)); checks in another project (item 287); one package or folder (slice-047e); choosing by risk.
 
