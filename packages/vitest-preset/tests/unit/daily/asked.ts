@@ -1,5 +1,6 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { freeText } from "dalbo-brands";
 import { z } from "zod";
 import { CHECK_LIST } from "#src/daily/checkList.contract.ts";
 import type { CheckRow } from "#src/daily/checkWords.contract.ts";
@@ -31,6 +32,9 @@ export const OURS: DevCheckFiles = Object.fromEntries(
   ).map((file) => [file, readFileSync(join(ROOT, file), "utf8")]),
 );
 
+/** The text of one of our files, nothing where it isn't there. */
+export const ourText = (file: Written): Written => OURS[file] ?? "";
+
 /** Our files with every `from` in one of them made `to`; a change that changes nothing is a fault of the case. */
 export const changed = (
   file: Written,
@@ -43,7 +47,10 @@ export const changed = (
   return { ...files, [file]: text.replaceAll(from, to) };
 };
 
-const packageSchema = z.object({ scripts: z.record(z.string(), z.string()) });
+const packageSchema = z.object({
+  scripts: z.record(freeText("a script's name, as a case writes it"), freeText("what it runs")),
+});
+type Scripts = Readonly<z.input<typeof packageSchema>["scripts"]>;
 
 /** One of the root's scripts written anew. */
 export const scripted = (
@@ -51,7 +58,9 @@ export const scripted = (
   text: (was: Written) => Written,
   files: DevCheckFiles = OURS,
 ): DevCheckFiles => {
-  const { scripts } = packageSchema.parse(JSON.parse(files["package.json"] ?? ""));
+  const { scripts }: { readonly scripts: Scripts } = packageSchema.parse(
+    JSON.parse(files["package.json"] ?? ""),
+  );
   const written = { scripts: { ...scripts, [name]: text(scripts[name] ?? "") } };
   return { ...files, "package.json": JSON.stringify(written) };
 };
@@ -65,7 +74,7 @@ export const problemsIn = (files: DevCheckFiles, rows = CHECK_ROWS): readonly De
   devCheckProblems({ ...devCheckNamesIn(files), rows });
 
 /** Each problem in a line, in order of its words, so a case says all there are and nothing of their order. */
-export const saidOf = (files: DevCheckFiles, rows = CHECK_ROWS) =>
+export const saidOf = (files: DevCheckFiles, rows = CHECK_ROWS): readonly Written[] =>
   problemsIn(files, rows)
     .map(({ is, ...rest }) => [is, ...Object.values(rest).map(String)].join(" "))
     .toSorted();

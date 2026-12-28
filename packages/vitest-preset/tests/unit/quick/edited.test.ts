@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { editedTests } from "../../../src/quick/edited.ts";
-import { type ChangedFile, changedFileSchema } from "../../../src/quick/quick.contract.ts";
-import { spansIn } from "../../../src/quick/spans.ts";
 import {
-  type Tagged,
-  taggedInSchema,
-  testFileTextSchema,
-} from "../../../src/tags/tags.contract.ts";
+  type ChangedFile,
+  changedFileSchema,
+  type lineSchema,
+} from "../../../src/quick/quick.contract.ts";
+import { spansIn } from "../../../src/quick/spans.ts";
+import { taggedInSchema, testFileTextSchema } from "../../../src/tags/tags.contract.ts";
+import {
+  FEATURE_FILE as FEATURE,
+  nodeOf,
+  type TagLines,
+} from "#tests/helpers/quick/featureNode.ts";
 
 /** QUICK-02 (slice-031g): which edited tests are run by themselves, by the lines that changed. */
 
-const FEATURE = "docs/dalbo/features/a.feature";
 const TEXT = testFileTextSchema.parse(
   [
     "@command:a",
@@ -35,33 +40,29 @@ const TEXT = testFileTextSchema.parse(
     "        | a  |",
   ].join("\n"),
 );
-const node = (on: Tagged["on"], line: unknown, tags: object, under: readonly unknown[]) => ({
-  file: FEATURE,
-  line,
-  on,
-  tags: Object.entries(tags).map(([tag, at]: readonly unknown[]) => ({ tag, line: at })),
-  under,
-});
-const outline = (tags: object) =>
+const outline = (tags: TagLines) =>
   taggedInSchema.parse({
     is: "read",
     notRead: [],
     tagged: [
-      node("feature", 2, { "command:a": 1 }, []),
-      node("scenario", 8, { "test-id:A-01": 7 }, [2]),
-      node("rule", 12, { "store-setup:none": 11 }, [2]),
-      node("scenario", 14, { "blocked-by:slice-002e": 13 }, [2, 12]),
-      node("scenario", 16, {}, [2, 12]),
-      node("examples", 18, tags, [2, 12, 16]),
+      nodeOf("feature", 2, { "command:a": 1 }, []),
+      nodeOf("scenario", 8, { "test-id:A-01": 7 }, [2]),
+      nodeOf("rule", 12, { "store-setup:none": 11 }, [2]),
+      nodeOf("scenario", 14, { "blocked-by:slice-002e": 13 }, [2, 12]),
+      nodeOf("scenario", 16, {}, [2, 12]),
+      nodeOf("examples", 18, tags, [2, 12, 16]),
     ],
   });
 const SPANS = spansIn(TEXT, outline({}));
 
-const changed = (path: unknown, lines: unknown): ChangedFile =>
+type Changed = z.input<typeof changedFileSchema>;
+const changed = (path: Changed["path"], lines: Changed["lines"]): ChangedFile =>
   changedFileSchema.parse({ path, lines });
 const edited = (...files: readonly ChangedFile[]) => editedTests(files, () => SPANS);
 const WHOLE = [{ is: "feature", path: FEATURE }];
-const scenarios = (...at: readonly unknown[]) => [{ is: "scenarios", path: FEATURE, at }];
+const scenarios = (...at: readonly z.input<typeof lineSchema>[]) => [
+  { is: "scenarios", path: FEATURE, at },
+];
 
 describe("an edited feature", () => {
   it.each([
@@ -109,13 +110,14 @@ describe("an edited feature", () => {
 describe("an edited test in TypeScript", () => {
   it("is run by its file, by its kind", () => {
     // Arrange
-    const paths = ["property", "integration"].map(
-      (kind) => [kind, `packages/dalbo/tests/${kind}/a.test.ts`] as const,
-    );
+    const files = ["property", "integration"].map((kind) => ({
+      kind,
+      path: `packages/dalbo/tests/${kind}/a.test.ts`,
+    }));
 
     // Act, Assert
-    expect(edited(...paths.map(([, path]) => changed(path, [1])))).toEqual(
-      paths.map(([kind, path]) => ({ is: "file", kind, path })),
+    expect(edited(...files.map(({ path }) => changed(path, [1])))).toEqual(
+      files.map(({ kind, path }) => ({ is: "file", kind, path })),
     );
   });
 

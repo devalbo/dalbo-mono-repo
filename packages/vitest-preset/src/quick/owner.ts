@@ -11,6 +11,8 @@ import {
 
 /** Which package's unit tests a changed file is for, and which code none is known for (slice-031g). */
 
+/** What moon says of each file or glob, which isn't looked at: only its name is. */
+const saidOfSchema = z.looseObject({}).readonly();
 const taskNameSchema = defaultBranded("QuickTaskName", z.string().min(1)).schema();
 const globSchema = defaultBranded("InputGlob", z.string().min(1)).schema();
 
@@ -21,8 +23,8 @@ export const quickInputsSchema = z.object({
     z.record(
       taskNameSchema,
       z.object({
-        inputFiles: z.record(changedPathSchema, z.unknown()).default({}),
-        inputGlobs: z.record(globSchema, z.unknown()).default({}),
+        inputFiles: z.record(changedPathSchema, saidOfSchema).default({}),
+        inputGlobs: z.record(globSchema, saidOfSchema).default({}),
       }),
     ),
   ),

@@ -1,9 +1,9 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { featureTags, withTags } from "../../../src/tags/plugin.ts";
 import { tempFolder } from "../../../src/inTests/tempFolders.ts";
-import { FEATURE, parseTo, textOf } from "../../helpers/tagged.ts";
+import { FEATURE, fileAt, parseTo, textOf } from "../../helpers/tagged.ts";
 
 /** quickpickle's code given its tags and its lines, on code like its own; the real thing is dalbo's (slice-031f, TAG-06). */
 
@@ -102,7 +102,7 @@ describe("a feature whose tests can't be told apart", () => {
     );
 
     // Arrange
-    const feature = { id: "a.feature", text: textOf("") };
+    const feature = { id: fileAt("a.feature"), text: textOf("") };
 
     // Act, Assert
     expect(() => withTags(textOf(""), feature, { is: "does-not-parse", line: null })).toThrow(
@@ -111,26 +111,20 @@ describe("a feature whose tests can't be told apart", () => {
   });
 });
 
+type Kept = Parameters<ReturnType<typeof featureTags>["configureVitest"]>[0];
+
 describe("a feature's tests, kept on disk", () => {
   it("are kept by Vitest from run to run by this plugin's code too, and no other file is", () => {
     // Arrange
-    const keys: unknown[] = [];
+    const define = vi.fn<Kept["defineCacheKeyGenerator"]>();
 
     // Act
-    featureTags(parseTo(FEATURE)).configureVitest({
-      defineCacheKeyGenerator: (generator) => {
-        const asked: Omit<Parameters<typeof generator>[0], "environment"> = {
-          id: "a.feature",
-          sourceCode: "",
-        };
-        for (const id of ["a.feature", "b.feature", "a.test.ts"]) {
-          const key: unknown = Reflect.apply(generator, undefined, [{ ...asked, id }]);
-          keys.push(key);
-        }
-      },
-    });
+    featureTags(parseTo(FEATURE)).configureVitest({ defineCacheKeyGenerator: define });
 
     // Assert
+    const keys = define.mock.calls.flatMap(([keyOf]) =>
+      ["a.feature", "b.feature", "a.test.ts"].map((id) => keyOf({ id })),
+    );
     expect(keys[0]).toMatch(/^[0-9a-f]{64}$/u);
     expect(keys).toEqual([keys[0], keys[0], undefined]);
   });

@@ -8,6 +8,7 @@ import { taggedInTypeScript } from "./inTypeScript.ts";
 import {
   type ParseGherkin,
   type TaggedInFile,
+  type TagsForVitest,
   type TestFile,
   testFileSchema,
   type TestFileText,
@@ -19,24 +20,23 @@ import {
 /** A folder tags are read in, as a config gives it: its own `import.meta.dirname`, or one under that. */
 const tagsFolderSchema = defaultBranded("TagsFolder", z.string().min(1)).schema();
 type GivenFolder = z.input<typeof tagsFolderSchema>;
+type VitestTags = ReturnType<TagsForVitest>;
 
 const readIn = (
   folder: Inferred<typeof tagsFolderSchema>,
   globs: readonly ("tests/**/*.ts" | "../*/shared-test/**/*.ts" | "**/*.feature")[],
   read: (file: TestFile, text: TestFileText) => TaggedInFile,
 ): readonly TaggedInFile[] =>
-  globSync(globs, { cwd: folder }).map((path) =>
-    read(
-      testFileSchema.parse(path),
-      testFileTextSchema.parse(readFileSync(join(folder, path), "utf8")),
-    ),
-  );
+  globSync(globs, { cwd: folder }).map((path) => {
+    const text = readFileSync(join(folder, path), "utf8");
+    return read(testFileSchema.parse(path), testFileTextSchema.parse(text));
+  });
 
 /**
  * The tags of the package at `root`: its `tests/`, and every package's `shared-test/`, since a run has those by
  * importing them, and Vitest stops a file with a tag it wasn't told of.
  */
-export const tagsOfPackage = (root: GivenFolder) =>
+export const tagsOfPackage = (root: GivenFolder): VitestTags =>
   tagsForVitest(
     readIn(
       tagsFolderSchema.parse(root),
@@ -47,7 +47,7 @@ export const tagsOfPackage = (root: GivenFolder) =>
   );
 
 /** The tags of the features in `folder`; `parse` is quickpickle's. */
-export const tagsOfFeatures = (folder: GivenFolder, parse: ParseGherkin) =>
+export const tagsOfFeatures = (folder: GivenFolder, parse: ParseGherkin): VitestTags =>
   tagsForVitest(
     readIn(tagsFolderSchema.parse(folder), ["**/*.feature"], (file, text) =>
       taggedInFeature(file, text, parse),
@@ -59,7 +59,7 @@ export const tagsOfFeatures = (folder: GivenFolder, parse: ParseGherkin) =>
  * The tags of a package's own features, `tests/features/`, that its run hasn't already: for a run with both, since Vitest takes a
  * tag once (slice-023h).
  */
-export const featureTagsBeside = (root: GivenFolder, parse: ParseGherkin) => {
+export const featureTagsBeside = (root: GivenFolder, parse: ParseGherkin): VitestTags => {
   const had = new Set(tagsOfPackage(root).map(({ name }) => name));
   return tagsOfFeatures(join(root, "tests", "features"), parse).filter(
     ({ name }) => !had.has(name),

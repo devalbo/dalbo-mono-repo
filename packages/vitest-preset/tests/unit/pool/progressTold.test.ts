@@ -31,19 +31,19 @@ const toldWith = (given: Partial<Told> = {}) => {
 const ranWith = async (told: Told, hookTimeout: Running["timeout"] = PROGRAM_LIMIT_MS) => {
   const root = tempFolder("progress-");
   writeFileSync(join(root, "a.test.ts"), TESTS);
-  const vitest = await startVitest(
+  const run = await startVitest(
     [],
     { root, config: false, watch: false, maxWorkers: 1, reporters: [{}], hookTimeout },
     { plugins: [progressTold(told), progressTold(told)] },
   );
-  await vitest.close();
+  await run.close();
 };
 
-afterEach(() => {
-  globalThis.dalboProgressTold = undefined;
-});
-
 describe("a run's progress", () => {
+  afterEach(() => {
+    globalThis.dalboProgressTold = undefined;
+  });
+
   it(
     "goes up by a part for the file read, each test, and each piece of a long one, told once",
     async () => {
@@ -81,6 +81,10 @@ describe("a run's progress", () => {
 });
 
 describe("a config that lets a hook have over two minutes", () => {
+  afterEach(() => {
+    globalThis.dalboProgressTold = undefined;
+  });
+
   it(
     "is stopped, naming both, and two minutes themselves aren't",
     async () => {
@@ -93,13 +97,17 @@ describe("a config that lets a hook have over two minutes", () => {
       );
       expect(progressed).not.toHaveBeenCalled();
       await ranWith(told, LONGEST_LIMIT_MS);
-      expect(progressed).toHaveBeenCalled();
+      expect(progressed).toHaveBeenCalledWith({ done: 5, of: 5, files: [] });
     },
     PROGRAM_LIMIT_MS,
   );
 });
 
 describe("a run a person has open", () => {
+  afterEach(() => {
+    globalThis.dalboProgressTold = undefined;
+  });
+
   it("waits for them once its round has ended, and not before", () => {
     // Arrange
     const { told, waitsForPerson } = toldWith({ watching: true });

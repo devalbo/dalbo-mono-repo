@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { CHECK_LIST, type DevCheckType, devCheckTypeSchema } from "./checkList.contract.ts";
+import { CHECK_LIST, type DevCheckType, type devCheckTypeSchema } from "./checkList.contract.ts";
 import { vitestRunSchema } from "#src/tags/kinds.contract.ts";
 import { checkCommandSchema, checkRowSchema } from "./checkWords.contract.ts";
 
@@ -89,8 +89,8 @@ export const devCheckProblemSchema = z.discriminatedUnion("is", [
 ]);
 export type DevCheckProblem = Inferred<typeof devCheckProblemSchema>;
 
-/** Every disagreement, none left out after the first; none is all well. What reads the files gives it the names. */
-export type DevCheckProblems = (names: {
+/** Every name of a check there is, by where it's written. */
+export interface DevCheckNames {
   readonly rows: readonly Inferred<typeof checkRowSchema>[];
   /** Each command's script, as it's written. */
   readonly scripts: Readonly<
@@ -104,4 +104,6 @@ export type DevCheckProblems = (names: {
   readonly placesKept: DevCheckPlaces;
   /** Every other script that runs moon. */
   readonly otherMoonScripts: readonly Inferred<typeof scriptNameFoundSchema>[];
-}) => readonly DevCheckProblem[];
+}
+/** Every disagreement, none left out after the first; none is all well. What reads the files gives it the names. */
+export type DevCheckProblems = (names: DevCheckNames) => readonly DevCheckProblem[];

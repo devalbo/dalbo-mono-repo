@@ -111,7 +111,7 @@ describe("git's log, read as landings", () => {
     const reading = () => landingsIn(log);
 
     // Assert
-    expect(reading).toThrow();
+    expect(reading).toThrow("must match pattern");
   });
 });
 

@@ -49,7 +49,7 @@ export interface CheckRunNeeds {
   };
   /** The command, run to its end with `env`. */
   readonly run: (
-    command: readonly [RunWord, ...RunWord[]],
+    command: readonly [RunWord, ...(readonly RunWord[])],
     env: Readonly<NodeJS.ProcessEnv>,
   ) => Promise<RunExit>;
   readonly say: (line: ShownWords) => void;
@@ -85,39 +85,45 @@ const keptAs = (name: RunWord, typed: readonly RunWord[]) =>
 const commandSchema = z.tuple([wordSchema], wordSchema);
 const givenSchema = z.tuple([wordSchema, z.literal("--"), wordSchema], wordSchema);
 
-export const checkRun = async (
-  given: Readonly<NodeJS.Process["argv"]>,
-  needs: CheckRunNeeds,
-): Promise<RunExit> => {
-  const read = givenSchema.safeParse(given);
-  if (!read.success) {
-    needs.say(CHECK_RUN_USAGE);
-    return NOT_STARTED;
-  }
-  const [name, , ...rest] = read.data;
-  const command = commandSchema.parse(rest);
-  // Started inside a run, as a `check` by the daily: its suites are that run's.
-  if (needs.env[CHECK_RUN_VARIABLE] !== undefined) return needs.run(command, needs.env);
+/** What a run has to have before it starts, or why it can't. */
+type Ready =
+  | { readonly is: "ready"; readonly starting: CheckRunStarting; readonly checked: Checked }
+  | { readonly is: "refused"; readonly why: ShownWords };
+const readied = (name: RunWord, rest: readonly RunWord[], needs: CheckRunNeeds): Ready => {
   const starting = checkRunStartingSchema.safeParse({
     command: keptAs(name, rest),
     purpose: needs.env[CHECK_PURPOSE_VARIABLE] ?? null,
     workspace: needs.workspace(),
   });
   if (!starting.success) {
-    needs.say(
-      shownWords(
-        `check-run: the run's name, or what ${CHECK_PURPOSE_VARIABLE} says it's for, can't be kept: ${z.prettifyError(starting.error)}`,
-      ),
-    );
-    return NOT_STARTED;
+    const why = `check-run: the run's name, or what ${CHECK_PURPOSE_VARIABLE} says it's for, can't be kept: ${z.prettifyError(starting.error)}`;
+    return { is: "refused", why: shownWords(why) };
   }
   const checked = checkedIn(needs);
-  if (checked === null) {
-    needs.say(shownWords("check-run: git can't say which repo this is"));
-    return NOT_STARTED;
-  }
-  const shared = needs.shared(checked);
-  const id = shared.checkRunStarting(starting.data);
+  return checked === null
+    ? { is: "refused", why: shownWords("check-run: git can't say which repo this is") }
+    : { is: "ready", starting: starting.data, checked };
+};
+
+const notStarted = (why: ShownWords, { say }: Pick<CheckRunNeeds, "say">): RunExit => {
+  say(why);
+  return NOT_STARTED;
+};
+
+export const checkRun = async (
+  given: Readonly<NodeJS.Process["argv"]>,
+  needs: CheckRunNeeds,
+): Promise<RunExit> => {
+  const read = givenSchema.safeParse(given);
+  if (!read.success) return notStarted(CHECK_RUN_USAGE, needs);
+  const [name, , ...rest] = read.data;
+  const command = commandSchema.parse(rest);
+  // Started inside a run, as a `check` by the daily: its suites are that run's.
+  if (needs.env[CHECK_RUN_VARIABLE] !== undefined) return needs.run(command, needs.env);
+  const ready = readied(name, rest, needs);
+  if (ready.is === "refused") return notStarted(ready.why, needs);
+  const shared = needs.shared(ready.checked);
+  const id = shared.checkRunStarting(ready.starting);
   const exit = await needs.run(command, { ...needs.env, [CHECK_RUN_VARIABLE]: id });
   for (const suite of shared.checkRunEnding(exit)) needs.say(abandonedLine(suite));
   return exit;

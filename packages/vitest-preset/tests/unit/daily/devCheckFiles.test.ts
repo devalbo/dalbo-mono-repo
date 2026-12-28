@@ -1,10 +1,11 @@
+import { basename, dirname } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import type { fileTextSchema } from "#src/quick/quick.contract.ts";
 import { devCheckPlacesSchema } from "#src/daily/devCheck.contract.ts";
 import { placesIn, stepPlacesIn } from "#src/daily/devCheckFiles.ts";
 import { quickStepSchema } from "#src/daily/checkWords.contract.ts";
-import { changed, OURS, saidOf } from "./asked.ts";
+import { changed, OURS, ourText, saidOf } from "./asked.ts";
 
 /** How moon's files are read for where each check runs (slice-038a, Design 8), on files made up here. */
 
@@ -18,6 +19,14 @@ tasks:
 `;
 
 type Text = z.input<typeof fileTextSchema>;
+type Asked = "lint" | "coverage" | "sizes";
+const ASKED: readonly Asked[] = ["lint", "coverage", "sizes"];
+const KEPT = devCheckPlacesSchema.parse(JSON.parse(ourText("dev-checks.json")));
+/** Each of our packages with a moon.yml, by its folder's name. */
+const packagesOf = () =>
+  Object.keys(OURS)
+    .filter((file) => /^packages\/.+\/moon\.yml$/u.test(file))
+    .map((file) => basename(dirname(file)));
 /** Which of lint, coverage and sizes one package runs, its moon.yml as given. */
 const runs = (own: Text, shared: Text = SHARED) => {
   const root = 'tasks:\n  format:\n    command: "oxfmt"\n';
@@ -26,16 +35,13 @@ const runs = (own: Text, shared: Text = SHARED) => {
     ".moon/tasks/checks.yml": shared,
     "packages/one/moon.yml": own,
   });
-  return (["lint", "coverage", "sizes"] as const).filter((check) => places[check] !== undefined);
+  return ASKED.filter((check) => places[check] !== undefined);
 };
 
 describe("dev-checks.json", () => {
   it("is what moon's files say", () => {
-    // Arrange
-    const kept = devCheckPlacesSchema.parse(JSON.parse(OURS["dev-checks.json"] ?? ""));
-
     // Act, Assert
-    expect(kept, "to write it again, and then read its diff: pnpm dev-checks:write").toEqual(
+    expect(KEPT, "to write it again, and then read its diff: pnpm dev-checks:write").toEqual(
       placesIn(OURS),
     );
   });
@@ -43,9 +49,7 @@ describe("dev-checks.json", () => {
   // A whole record of the list would fail to parse there, and name nothing (cl-rp1/423#1).
   it("has a check that runs nowhere named, by either of the two", () => {
     // Arrange
-    const { "test-tags": _tags, ...kept } = devCheckPlacesSchema.parse(
-      JSON.parse(OURS["dev-checks.json"] ?? ""),
-    );
+    const { "test-tags": _tags, ...kept } = KEPT;
 
     // Act, Assert
     expect(saidOf({ ...OURS, "dev-checks.json": JSON.stringify(kept) })).toEqual([
@@ -80,10 +84,7 @@ describe("a step `quick` takes that's no check (slice-047g)", () => {
     const names = stepPlacesIn(OURS, CONTRACT);
 
     // Assert
-    const all = Object.keys(OURS).flatMap(
-      (file) => /^packages\/(.+)\/moon\.yml$/u.exec(file)?.[1] ?? [],
-    );
-    const without = all.filter((name) => !names.some((one) => String(one) === name));
+    const without = packagesOf().filter((name) => !names.some((one) => String(one) === name));
     expect(without.toSorted()).toEqual(["dalbo", "store-tests", "vitest-preset"]);
     expect(names.length).toBeGreaterThan(5);
   });

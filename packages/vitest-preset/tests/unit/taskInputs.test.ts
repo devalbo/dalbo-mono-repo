@@ -38,20 +38,29 @@ const lacking = (text: ShownWords): readonly ShownWords[] =>
 const task = (inputs: ShownWords) =>
   shownWords(`tasks:\n  built:\n    inputs: [${inputs}]\n  other:\n    inputs: []\n`);
 const read = (file: (typeof FILES)[number]) => shownWords(readFileSync(join(ROOT, file), "utf8"));
+type Wanted = "coverage" | "quick-unit" | "lint" | "contract";
+/** One task's text in a file of them, nothing where it isn't there. */
+const bodyIn = (file: (typeof FILES)[number], wanted: Wanted) =>
+  tasksIn(read(file)).find(([name]) => String(name) === wanted)?.[1] ?? shownWords("");
+/** All that `pattern` finds in a text: each file of ours, by what's round it. */
+const filesNamed = (text: ShownWords, pattern: Readonly<RegExp>) =>
+  [...text.matchAll(pattern)].map(([file]) => file);
 
 describe("a task's inputs", () => {
   it("name, beside its own code, that of the packages it depends on, and every manifest", () => {
     // Arrange
-    const all = FILES.map((file) => [file, read(file)] as const);
+    const all = FILES.map((file) => ({ file, text: read(file) }));
 
     // Assert
-    expect(all.flatMap(([file, text]) => lacking(text).map((name) => `${file}: ${name}`))).toEqual(
-      [],
-    );
+    expect(
+      all.flatMap(({ file, text }) => lacking(text).map((name) => `${file}: ${name}`)),
+    ).toEqual([]);
 
     // Arrange
-    const readers = all.flatMap(([, text]) =>
-      tasksIn(text).flatMap(([name, body]) => (OWN_CODE.test(body) ? [name] : [])),
+    const readers = all.flatMap(({ text }) =>
+      tasksIn(text)
+        .filter(([, body]) => OWN_CODE.test(body))
+        .map(([name]) => name),
     );
 
     // Assert
@@ -74,15 +83,12 @@ describe("a task's inputs", () => {
 
 describe("the folders of tests a unit run's inputs leave out", () => {
   // moon's files can't import, so they're written there, and held to the kinds here (slice-047g).
-  it.each([
+  it.each<[file: (typeof FILES)[number], wanted: Wanted]>([
     [".moon/tasks/checks.yml", "coverage"],
     [".moon/tasks/quick.yml", "quick-unit"],
-  ])("are every kind's with a folder but its own: %s, %s", (file = "", wanted = "") => {
+  ])("are every kind's with a folder but its own: %s, %s", (file, wanted) => {
     // Act
-    const [, body = ""] = tasksIn(read(file)).find(([name]) => String(name) === wanted) ?? [];
-    const left = [...body.matchAll(/"!tests\/([\w-]+)\/\*\*\/\*"/gu)].map(([, kind]) =>
-      String(kind),
-    );
+    const left = filesNamed(bodyIn(file, wanted), /(?<="!tests\/)[\w-]+(?=\/\*\*\/\*")/gu);
 
     // Assert
     const kinds = kindWithFolderSchema.exclude(["unit"]).options;
@@ -94,15 +100,11 @@ describe("what moon is told of a file one task reads or writes by name", () => {
   // One left out, a changed kind of test would pass the lint from the cache (slice-047g).
   it("is, for lint, every file of ours that its config is made from", () => {
     // Arrange
-    const config = readFileSync(join(ROOT, "oxlint.config.ts"), "utf8");
-    const [, lint = ""] =
-      tasksIn(read(".moon/tasks/checks.yml")).find(([name]) => String(name) === "lint") ?? [];
-    const inputs = [...lint.matchAll(/"\/(packages\/[^"]+)"/gu)].map(([, input = ""]) => input);
+    const lint = bodyIn(".moon/tasks/checks.yml", "lint");
+    const inputs = filesNamed(lint, /(?<="\/)packages\/[^"]+(?=")/gu);
 
     // Act
-    const from = [...config.matchAll(/from "\.\/(packages\/[^"]+)"/gu)].map(
-      ([, file = ""]) => file,
-    );
+    const from = filesNamed(read("oxlint.config.ts"), /(?<=from "\.\/)packages\/[^"]+(?=")/gu);
     const unnamed = from.filter((file) => !inputs.some((input) => matchesGlob(file, input)));
 
     // Assert
@@ -113,8 +115,7 @@ describe("what moon is told of a file one task reads or writes by name", () => {
   // One left out isn't there from the cache, so `quick` would say nothing of a contract that can't be told.
   it("is, for contract, both the files it writes", () => {
     // Act
-    const [, body] =
-      tasksIn(read(".moon/tasks/quick.yml")).find(([name]) => String(name) === "contract") ?? [];
+    const body = bodyIn(".moon/tasks/quick.yml", "contract");
 
     // Assert
     expect(body).toContain('outputs: [".check/contract.sum", ".check/contract.why"]');
@@ -138,7 +139,7 @@ const readBy = (body: ShownWords) => {
 const passedByOld = (text: ShownWords): readonly ShownWords[] =>
   tasksIn(text).flatMap(([name, body]) => {
     const globs = [...body.matchAll(/"\/(?<glob>[^"]+)"/gu)].flatMap(
-      ({ groups }) => groups?.["glob"] ?? [],
+      ({ groups }) => groups?.glob ?? [],
     );
     return readBy(body)
       .filter((path) => !globs.some((glob) => matchesGlob(path, glob)))

@@ -2,7 +2,9 @@ import { createHash } from "node:crypto";
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CacheKeyIdGenerator } from "vitest/node";
-import { type DeclaringCall, declaringCalls } from "./calls.ts";
+import type { z } from "zod";
+import { type DeclaringCall, declaringCalls, type Span } from "./calls.ts";
+import { type Feature, type Transformed, transformed } from "./featureMap.ts";
 import { taggedInFeature } from "./inFeature.ts";
 import { linesOf } from "./inTypeScript.ts";
 import {
@@ -25,119 +27,109 @@ interface Expected {
   readonly line: Tagged["line"];
   readonly tags: readonly Tagged["tags"][number]["tag"][];
 }
-const expectedFrom = (tagged: readonly Tagged[]): readonly Expected[] =>
-  tagged
-    .filter(({ on }) => on === "scenario")
-    .flatMap((scenario) => {
-      const above = tagged.filter(
-        ({ on, line }) => (on === "feature" || on === "rule") && scenario.under.includes(line),
-      );
-      const examples = tagged.filter(
-        ({ on, under }) => on === "examples" && under.includes(scenario.line),
-      );
-      return (examples.length === 0 ? [undefined] : examples).map((one) => ({
-        line: scenario.line,
-        tags: [...above, scenario, ...(one === undefined ? [] : [one])].flatMap(({ tags }) =>
-          tags.map(({ tag }) => tag),
-        ),
-      }));
-    });
-
-const DIGITS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-/**
- * How many lines on, as a source map writes a number: five bits a digit, the lowest its sign, which is never less than
- * none here, since quickpickle writes the tests in the feature's order.
- */
-const inMap = (linesOn: number): string => {
-  const digits = (left: number): string =>
-    left < 32
-      ? DIGITS.charAt(left)
-      : DIGITS.charAt((left % 32) + 32) + digits(Math.floor(left / 32));
-  return digits(linesOn * 2);
+const expectedOf = (scenario: Tagged, tagged: readonly Tagged[]): readonly Expected[] => {
+  const above = tagged.filter(
+    ({ on, line }) => (on === "feature" || on === "rule") && scenario.under.includes(line),
+  );
+  const examples = tagged.filter(
+    ({ on, under }) => on === "examples" && under.includes(scenario.line),
+  );
+  return (examples.length === 0 ? [[]] : examples.map((one) => [one])).map((own) => ({
+    line: scenario.line,
+    tags: [...above, scenario, ...own].flatMap(({ tags }) => tags.map(({ tag }) => tag)),
+  }));
 };
 
-/** Each line of `code` mapped to the feature's line its test or describe is of, or to none. */
-const mappingsOf = (lines: readonly (number | null)[]): string => {
-  let last = 1;
-  return lines
-    .map((line) => {
-      if (line === null) return "";
-      const segment = `AA${inMap(line - last)}A`;
-      last = line;
-      return segment;
-    })
-    .join(";");
-};
-
+/** Lines of the code written, and the feature's line they're of. */
+interface Placed {
+  readonly line: Tagged["line"];
+  readonly from: Tagged["line"];
+  readonly to: Tagged["line"];
+}
 /**
- * The lines of the code written, the feature and each Rule at their own, a describe each: left at the line it has in
- * that code, one would be run for a scenario whose line in the feature is the same.
+ * The feature and each Rule at their own lines, a describe each: left at the line it has in that code, one would be run
+ * for a scenario whose line in the feature is the same.
  */
-const groupLines = (
+const groupsPlaced = (
   written: TestFileText,
   calls: readonly DeclaringCall[],
   tagged: readonly Tagged[],
-): (number | null)[] => {
+): readonly Placed[] => {
   const lineOf = linesOf(written);
-  const lines: (number | null)[] = written.split("\n").map(() => null);
   const groups = tagged.filter(({ on }) => on === "feature" || on === "rule");
-  const describes = calls.filter(({ on }) => on === "describe").map(({ start }) => lineOf(start));
-  for (const [index, { line }] of groups.entries()) {
-    for (const at of describes.slice(index, index + 1)) lines.fill(line, at - 1, at);
-  }
+  return calls
+    .filter(({ on }) => on === "describe")
+    .flatMap(({ start }, index) =>
+      groups
+        .slice(index, index + 1)
+        .map(({ line }) => ({ line, from: lineOf(start), to: lineOf(start) })),
+    );
+};
+const linesPlaced = (
+  written: TestFileText,
+  placed: readonly Placed[],
+): readonly (Tagged["line"] | null)[] => {
+  const lines: (Tagged["line"] | null)[] = written.split("\n").map(() => null);
+  for (const { line, from, to } of placed) lines.fill(line, from - 1, to);
   return lines;
+};
+
+type Offset = DeclaringCall["end"];
+/** A test written, with what its scenario is tagged and where its title ends. */
+type Paired = Expected & Span & { readonly titled: Offset };
+const pairedOf = (
+  tests: readonly DeclaringCall[],
+  expected: readonly Expected[],
+): readonly Paired[] =>
+  tests.flatMap(({ start, end, args }, index) => {
+    const titles = args.slice(0, 1);
+    return expected
+      .slice(index, index + 1)
+      .flatMap((one) => titles.map((title) => ({ ...one, start, end, titled: title.end })));
+  });
+/** The code, each test's tags put in after its title. */
+const codeTagged = (written: TestFileText, paired: readonly Paired[]): TestFileText => {
+  const upTo = paired.map(({ titled, tags }, index) => {
+    const from = paired[index - 1]?.titled ?? 0;
+    return `${written.slice(from, titled)}, { tags: ${JSON.stringify(tags)} }`;
+  });
+  return testFileTextSchema.parse(upTo.join("") + written.slice(paired.at(-1)?.titled ?? 0));
 };
 
 /** What quickpickle wrote of a feature, each test with its tags, and the map to the feature. */
 export const withTags = (
   written: TestFileText,
-  feature: { readonly id: string; readonly text: TestFileText },
+  feature: Feature,
   read: TaggedInFile,
-) => {
-  if (read.is === "does-not-parse") throw new Error(`${feature.id} doesn't parse as a feature`);
+): Transformed => {
+  const { id } = feature;
+  // Thrown, here and below: it's how a plugin tells Vite that a file can't be made, and that file alone fails.
+  if (read.is === "does-not-parse") throw new Error(`${id} doesn't parse as a feature`);
   const found = declaringCalls(written);
-  if ("stoppedAt" in found) {
-    throw new Error(`${feature.id}: what quickpickle wrote of it doesn't parse`);
+  if (found.is === "stopped") {
+    throw new Error(`${id}: what quickpickle wrote of it doesn't parse`);
   }
-  const { calls } = found;
   // One that has a title alone is quickpickle's own, for a feature with nothing in it.
-  const tests = calls.filter(({ on, args }) => on === "test" && args.length > 1);
-  const expected = expectedFrom(read.tagged);
+  const tests = found.calls.filter(({ on, args }) => on === "test" && args.length > 1);
+  const expected = read.tagged
+    .filter(({ on }) => on === "scenario")
+    .flatMap((scenario) => expectedOf(scenario, read.tagged));
   if (tests.length !== expected.length) {
     throw new Error(
-      `${feature.id}: quickpickle wrote ${tests.length} tests of ${expected.length} scenarios, so their tags can't be told apart`,
+      `${id}: quickpickle wrote ${tests.length} tests of ${expected.length} scenarios, so their tags can't be told apart`,
     );
   }
   const lineOf = linesOf(written);
-  const lines = groupLines(written, calls, read.tagged);
-  let code = "";
-  let upTo = 0;
-  const paired = tests.flatMap(({ start, end, args }, index) =>
-    expected
-      .slice(index, index + 1)
-      .flatMap((one) =>
-        args.slice(0, 1).map((title) => ({ ...one, start, end, titled: title.end })),
-      ),
-  );
-  for (const { line, tags, start, end, titled } of paired) {
-    lines.fill(line, lineOf(start) - 1, lineOf(end));
-    code += `${written.slice(upTo, titled)}, { tags: ${JSON.stringify(tags)} }`;
-    upTo = titled;
-  }
-  return {
-    code: code + written.slice(upTo),
-    map: {
-      version: 3 as const,
-      sources: [feature.id],
-      sourcesContent: [feature.text],
-      names: [],
-      mappings: mappingsOf(lines),
-    },
-  };
+  const paired = pairedOf(tests, expected);
+  const lines = linesPlaced(written, [
+    ...groupsPlaced(written, found.calls, read.tagged),
+    ...paired.map(({ line, start, end }) => ({ line, from: lineOf(start), to: lineOf(end) })),
+  ]);
+  return transformed(feature, codeTagged(written, paired), lines);
 };
 
 /** This folder's code, as one word: what a feature is made into depends on it. */
-const ownCode = (): string => {
+const ownCode = (): ReturnType<CacheKeyIdGenerator> => {
   const hash = createHash("sha256");
   for (const file of globSync("*.ts", { cwd: import.meta.dirname }).toSorted()) {
     hash.update(readFileSync(join(import.meta.dirname, file)));
@@ -145,21 +137,36 @@ const ownCode = (): string => {
   return hash.digest("hex");
 };
 
+/** A file's key by its name alone, which is all this looks at. */
+type KeyOf = (
+  file: Pick<Parameters<CacheKeyIdGenerator>[0], "id">,
+) => ReturnType<CacheKeyIdGenerator>;
+/** What this needs of what Vitest gives a plugin. */
+interface KeysKept {
+  readonly defineCacheKeyGenerator: (generator: KeyOf) => void;
+}
+interface FeatureTags {
+  readonly name: "dalbo-feature-tags";
+  readonly configureVitest: (keys: KeysKept) => void;
+  readonly transform: (
+    written: z.input<typeof testFileTextSchema>,
+    id: z.input<typeof testFileSchema>,
+  ) => Transformed | null;
+}
 /** The plugin, put after quickpickle's, whose `parseGherkin` it's given. */
-export const featureTags = (parse: ParseGherkin) => ({
+export const featureTags = (parse: ParseGherkin): FeatureTags => ({
   name: "dalbo-feature-tags",
   // Vitest keeps what a file is made into on disk from run to run, by the file, the config and what that imports by its
   // path, which a package isn't: without this, a change here would go on giving the features made before it.
-  configureVitest: (vitest: {
-    readonly defineCacheKeyGenerator: (generator: CacheKeyIdGenerator) => void;
-  }) => {
+  configureVitest: (keys) => {
     const code = ownCode();
-    vitest.defineCacheKeyGenerator(({ id }) => (id.endsWith(".feature") ? code : undefined));
+    keys.defineCacheKeyGenerator(({ id }) => (id.endsWith(".feature") ? code : undefined));
   },
-  transform: (written: string, id: string) => {
+  transform: (written, id) => {
     if (!id.endsWith(".feature")) return null;
-    const text = testFileTextSchema.parse(readFileSync(id, "utf8"));
-    const read = taggedInFeature(testFileSchema.parse(id), text, parse);
-    return withTags(testFileTextSchema.parse(written), { id, text }, read);
+    const file = testFileSchema.parse(id);
+    const text = testFileTextSchema.parse(readFileSync(file, "utf8"));
+    const read = taggedInFeature(file, text, parse);
+    return withTags(testFileTextSchema.parse(written), { id: file, text }, read);
   },
 });

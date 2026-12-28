@@ -1,7 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 
 /**
@@ -14,33 +13,41 @@ import { z } from "zod";
 export const stepNameSchema = defaultBranded("StepName", z.string().min(1).max(200)).schema();
 export type StepName = Inferred<typeof stepNameSchema>;
 
+const millisecondsSchema = counted("how long, or a clock's reading, in milliseconds", z.number());
+type Milliseconds = Inferred<typeof millisecondsSchema>;
+
 /** One step and how long it took, in milliseconds. */
 export interface Timing {
   readonly step: StepName;
-  readonly ms: number;
+  readonly ms: Milliseconds;
 }
 
 /** A test file's timings, as kept. */
 export const timingsSchema = z.strictObject({
   file: defaultBranded("TimedFile", z.string().min(1).max(500)).schema(),
-  steps: z.array(z.strictObject({ step: stepNameSchema, ms: z.number().nonnegative() })),
+  steps: z.array(z.strictObject({ step: stepNameSchema, ms: millisecondsSchema.nonnegative() })),
 });
 export type Timings = Inferred<typeof timingsSchema>;
+
+/** A folder or a file, as a test gives it, and as it's kept. */
+const pathSchema = defaultBranded("TimingsPath", z.string()).schema();
+type GivenPath = z.input<typeof pathSchema>;
+type TimingsPath = Inferred<typeof pathSchema>;
 
 /** The folder the timings are kept in, from the package's folder: beside the reports. */
 export const TIMINGS_FOLDER = ".check/numbers/timings";
 
 /** Where a test file's timings are kept, by its file's name, from the package's folder. */
-export const timingsFileOf = (testFile: string): string =>
-  join(TIMINGS_FOLDER, `${basename(testFile)}.json`);
+export const timingsFileOf = (testFile: GivenPath): TimingsPath =>
+  pathSchema.parse(join(TIMINGS_FOLDER, `${basename(testFile)}.json`));
 
 /** Times each step it's given, keeping them in order; the clock is given, so a test can hold it. */
 export interface Stopwatch {
-  readonly step: <T>(name: string, run: () => Promise<T>) => Promise<T>;
+  readonly step: <T>(name: z.input<typeof stepNameSchema>, run: () => Promise<T>) => Promise<T>;
   readonly kept: () => readonly Timing[];
 }
 
-export const stopwatch = (now: () => number = () => performance.now()): Stopwatch => {
+export const stopwatch = (now: () => Milliseconds = () => performance.now()): Stopwatch => {
   const timings: Timing[] = [];
   return {
     step: async (name, run) => {
@@ -56,9 +63,13 @@ export const stopwatch = (now: () => number = () => performance.now()): Stopwatc
 };
 
 /** Writes a test file's timings to its own file under `root`; a step that threw is kept too. */
-export const keepTimings = (root: string, testFile: string, timings: readonly Timing[]): string => {
+export const keepTimings = (
+  root: GivenPath,
+  testFile: GivenPath,
+  timings: readonly Timing[],
+): TimingsPath => {
   const kept: Timings = timingsSchema.parse({ file: basename(testFile), steps: timings });
-  const file = join(root, timingsFileOf(testFile));
+  const file = pathSchema.parse(join(root, timingsFileOf(testFile)));
   mkdirSync(join(root, TIMINGS_FOLDER), { recursive: true });
   writeFileSync(file, `${JSON.stringify(kept, null, 2)}\n`);
   return file;

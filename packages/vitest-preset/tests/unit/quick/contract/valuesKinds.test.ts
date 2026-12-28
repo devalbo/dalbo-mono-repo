@@ -4,15 +4,16 @@ import { valuesWritten } from "#src/quick/contract/valuesWritten.ts";
 
 /** What QUICK-01c doesn't meet: the kinds of value JSON has no word for, and a thing named and so not gone into (slice-031g). */
 
-const textOf = (value: unknown) => valuesWritten({ value }, new Set()).text;
-
 describe("a value JSON has no word for", () => {
   it("is other from each like it", () => {
     // Arrange
     const values = [1, "1", 1n, 2n, Symbol("1"), true, null, undefined, "undefined", Number.NaN];
 
-    // Act, Assert
-    expect(new Set(values.map((value) => textOf(value))).size).toBe(values.length);
+    // Act
+    const texts = values.map((value) => valuesWritten({ value }, new Set()).text);
+
+    // Assert
+    expect(new Set(texts).size).toBe(values.length);
   });
 });
 

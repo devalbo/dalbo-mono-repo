@@ -1,6 +1,8 @@
+import { defaultBranded } from "dalbo-brands";
 import { z } from "zod";
 import {
   type GherkinNode,
+  type GherkinRule,
   type GherkinScenario,
   lineNumberSchema,
   type Tagged,
@@ -14,8 +16,8 @@ type Lines = Tagged["under"];
 type Said = Omit<Tagged, "file">;
 
 /** A tag as cucumber's parser has it, its `@` with it. */
-const tagNameSchema = z
-  .string()
+export const tagNameSchema = defaultBranded("TagName", z.string())
+  .schema()
   .transform((name) => name.replace(/^@/u, ""))
   .pipe(writtenTagSchema);
 
@@ -40,6 +42,13 @@ const inScenario = (scenario: GherkinScenario, under: Lines): readonly Said[] =>
     scenario.examples.map((examples) => saidOn("examples", examples, deeper)),
   );
 
+const inRule = (rule: GherkinRule, under: Lines): readonly Said[] =>
+  inside(saidOn("rule", rule, under), (deeper) =>
+    rule.children.flatMap(({ scenario }) =>
+      scenario === undefined ? [] : inScenario(scenario, deeper),
+    ),
+  );
+
 /** Where cucumber's parser says a feature goes wrong: its first error's line, if it has one. */
 const parserErrorSchema = z.object({
   errors: z.array(z.object({ location: z.object({ line: lineNumberSchema }) })).min(1),
@@ -52,17 +61,12 @@ export const taggedInFeature: TaggedInFeature = (file, text, parse) => {
     const tagged = inside(saidOn("feature", feature, []), (under) =>
       feature.children.flatMap(({ rule, scenario }) => {
         if (scenario !== undefined) return inScenario(scenario, under);
-        if (rule === undefined) return [];
-        return inside(saidOn("rule", rule, under), (deeper) =>
-          rule.children.flatMap((child) =>
-            child.scenario === undefined ? [] : inScenario(child.scenario, deeper),
-          ),
-        );
+        return rule === undefined ? [] : inRule(rule, under);
       }),
     );
     return { is: "read", tagged: tagged.map((said) => ({ file, ...said })), notRead: [] };
-  } catch (thrown) {
-    const error = parserErrorSchema.safeParse(thrown);
-    return { is: "does-not-parse", line: error.data?.errors[0]?.location.line ?? null };
+  } catch (error) {
+    const said = parserErrorSchema.safeParse(error);
+    return { is: "does-not-parse", line: said.data?.errors[0]?.location.line ?? null };
   }
 };

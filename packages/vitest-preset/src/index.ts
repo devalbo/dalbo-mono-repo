@@ -1,35 +1,39 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ViteUserConfig } from "vitest/config";
+import type { z } from "zod";
 import { ownRunFor, packageManifestSchema, packageRootSchema, unitFor } from "./preset.ts";
 import type { OwnKind, PackageManifest, PackageRoot } from "./preset.ts";
-import { everyPackageWithWorkers, withWorkers } from "./pool/withWorkers.ts";
+import { everyPackageWithWorkers, withWorkers } from "#src/pool/withWorkers.ts";
 
 /** The package's package.json, read by the preset's schema; a field it lacks is said by zod. */
-export const manifestIn = (root: PackageRoot): PackageManifest =>
-  packageManifestSchema.parse(JSON.parse(readFileSync(join(root, "package.json"), "utf8")));
+export const manifestIn = (root: PackageRoot): PackageManifest => {
+  const text = readFileSync(join(root, "package.json"), "utf8");
+  return packageManifestSchema.parse(JSON.parse(text));
+};
 
+type Given = z.input<typeof packageRootSchema>;
 /** A package's `vitest.config.ts`: `export default packageConfig(import.meta.dirname);`. */
-export const packageConfig = (given: unknown): ViteUserConfig => {
+export const packageConfig = (given: Given): ViteUserConfig => {
   const root = packageRootSchema.parse(given);
   return withWorkers(root, "unit", unitFor(root, manifestIn(root)));
 };
 
 /** The root's `vitest.config.ts`, a run of every package's unit tests: `export default everyPackageConfig(import.meta.dirname);`. */
-export const everyPackageConfig = (given: ImportMeta["dirname"]): ViteUserConfig =>
+export const everyPackageConfig = (given: Given): ViteUserConfig =>
   everyPackageWithWorkers(packageRootSchema.parse(given));
 
-const ownRun = (given: unknown, kind: OwnKind): ViteUserConfig => {
+const ownRun = (given: Given, kind: OwnKind): ViteUserConfig => {
   const root = packageRootSchema.parse(given);
   return withWorkers(root, kind, ownRunFor(kind)(root));
 };
 
 /** A package's `vitest.integration.config.ts`, for its tests/integration. */
-export const packageIntegrationConfig = (root: unknown): ViteUserConfig =>
+export const packageIntegrationConfig = (root: Given): ViteUserConfig =>
   ownRun(root, "integration");
 
 /** A package's `vitest.property.config.ts`, for its tests/property. */
-export const packagePropertyConfig = (root: unknown): ViteUserConfig => ownRun(root, "property");
+export const packagePropertyConfig = (root: Given): ViteUserConfig => ownRun(root, "property");
 
 export {
   OWN_FOLDERS,
@@ -43,7 +47,7 @@ export {
   workspacePackageNameSchema,
 } from "./preset.ts";
 export type { PackageManifest, PackageRoot } from "./preset.ts";
-export { withWorkers } from "./pool/withWorkers.ts";
+export { withWorkers } from "#src/pool/withWorkers.ts";
 export { COVERAGE_FOLDER, testReportSchema, testReportOf } from "./reports.ts";
 
 export { checkCommandSchema } from "#src/daily/checkWords.contract.ts";

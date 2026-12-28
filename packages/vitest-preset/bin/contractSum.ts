@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { shownWords } from "dalbo-brands";
+import { freeText, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import {
   contractTold,
@@ -68,26 +68,27 @@ const typesWritten = (): TypesWritten => {
     : { is: "refused", said: shownWords(`${stdout}${stderr}`) };
 };
 
+/** An entry exports values of any kind. */
+const exportsSchema = z.looseObject({});
 const entryLoaded = async (): Promise<EntryLoaded> => {
   const entry = join(here, "src", "index.ts");
   if (!existsSync(entry)) return { is: "loaded", values: valuesWritten({}, LEFT) };
   try {
-    const exported = z.record(z.string(), z.unknown()).parse({
-      ...(await import(pathToFileURL(entry).href)),
-    });
+    const exported = exportsSchema.parse({ ...(await import(pathToFileURL(entry).href)) });
     return { is: "loaded", values: valuesWritten(exported, LEFT) };
   } catch (error) {
     return { is: "threw", said: shownWords(String(error)) };
   }
 };
 
-const usesSchema = z.record(z.string(), z.string()).default({});
+const usesSchema = z
+  .record(freeText("a package's name, ours or anyone's"), freeText("the version it asks for"))
+  .default({});
 const manifestSchema = z.object({ dependencies: usesSchema, devDependencies: usesSchema });
 /** The sums of the packages of ours this one uses, there already, since moon runs theirs first. */
 const usedSums = (): readonly UsedSum[] => {
-  const { dependencies, devDependencies } = manifestSchema.parse(
-    JSON.parse(readFileSync(join(here, "package.json"), "utf8")),
-  );
+  const manifest = readFileSync(join(here, "package.json"), "utf8");
+  const { dependencies, devDependencies } = manifestSchema.parse(JSON.parse(manifest));
   return Object.entries({ ...dependencies, ...devDependencies })
     .filter(([, version]) => version.startsWith("workspace:"))
     .map(([name]) => name)
@@ -101,12 +102,12 @@ const usedSums = (): readonly UsedSum[] => {
     });
 };
 
-const told = contractTold(
-  typesWritten(),
-  await entryLoaded(),
-  textsIn(join(here, "src"), "**/*"),
-  usedSums(),
-);
+const told = contractTold({
+  types: typesWritten(),
+  entry: await entryLoaded(),
+  source: textsIn(join(here, "src"), "**/*"),
+  used: usedSums(),
+});
 const sum = createHash("sha256").update(hashedOf(told)).digest("hex");
 writeFileSync(join(here, ".check", "contract.sum"), `${sum}\n`);
 writeFileSync(join(here, ".check", "contract.why"), whyOf(told));
