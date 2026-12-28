@@ -1,4 +1,6 @@
-import { PURPOSES, type Purpose, type SliceId, sliceIdSchema } from "#src/sliceSchema.ts";
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import { PURPOSES, type Purpose, type SliceId, sliceIdSchema } from "#src/kinds/brands.ts";
 
 /**
  * Slice ids, as bfg-mono-repo numbers its work items: `slice-` and three digits for a top-level
@@ -23,7 +25,7 @@ const LEVEL = /[a-z]|[1-9]\d*/gu;
 const LAST_LEVEL = /(?:[a-z]|[1-9]\d*)$/u;
 
 /** The letters a child can take, in order. */
-export const LETTERS = [
+export const LETTERS = z.enum([
   "a",
   "b",
   "c",
@@ -50,7 +52,7 @@ export const LETTERS = [
   "x",
   "y",
   "z",
-] as const;
+]).options;
 
 /** What follows `slice-`: the top-level number, then the levels below it. */
 const PREFIX = "slice-".length;
@@ -59,28 +61,49 @@ const PREFIX = "slice-".length;
 export const purposeOf = (id: SliceId): Purpose | null =>
   PURPOSES.find((purpose) => id.includes(`.${purpose}`)) ?? null;
 
+/** The levels under a purpose, or under a top-level number, as they're written: none is empty. */
+const levelsSchema = defaultBranded("SliceLevels", z.string()).schema();
+type SliceLevels = Inferred<typeof levelsSchema>;
+const topSchema = counted("a top-level slice's number", z.int().nonnegative());
+const depthSchema = counted("steps down from the top", z.int().nonnegative());
+type Depth = Inferred<typeof depthSchema>;
+
+interface Split {
+  readonly slice: SliceId;
+  readonly purpose: Purpose | null;
+  readonly under: SliceLevels;
+}
+
 /** An id split at its purpose: the slice it's under, the purpose, and the levels under that. */
-const splitOf = (
-  id: SliceId,
-): { readonly slice: string; readonly purpose: Purpose | null; readonly under: string } => {
+const splitOf = (id: SliceId): Split => {
   const purpose = purposeOf(id);
   if (purpose === null) {
-    return { slice: id, purpose, under: "" };
+    return { slice: id, purpose, under: levelsSchema.parse("") };
   }
   const at = id.indexOf(`.${purpose}`);
-  return { slice: id.slice(0, at), purpose, under: id.slice(at + purpose.length + 2) };
+  return {
+    slice: sliceIdSchema.parse(id.slice(0, at)),
+    purpose,
+    under: levelsSchema.parse(id.slice(at + purpose.length + 2)),
+  };
 };
 
 /** How many levels a run of them holds. */
-const levelsIn = (levels: string): number => [...levels.matchAll(LEVEL)].length;
+const levelsIn = (levels: SliceLevels): Depth => [...levels.matchAll(LEVEL)].length;
+
+interface Parts {
+  readonly top: Inferred<typeof topSchema>;
+  readonly levels: Depth;
+}
 
 /** The top-level number, and how many levels below it, a purpose counted as one. */
-const partsOf = (id: SliceId): { readonly top: number; readonly levels: number } => {
+const partsOf = (id: SliceId): Parts => {
   const { slice, purpose, under } = splitOf(id);
   const rest = slice.slice(PREFIX);
+  const below = levelsSchema.parse(rest.replace(/^\d+/u, ""));
   return {
     top: Number(rest.replace(/\D.*$/u, "")),
-    levels: levelsIn(rest.replace(/^\d+/u, "")) + (purpose === null ? 0 : 1) + levelsIn(under),
+    levels: levelsIn(below) + (purpose === null ? 0 : 1) + levelsIn(under),
   };
 };
 
@@ -94,14 +117,14 @@ export const parentOf = (id: SliceId): SliceId | null => {
     return partsOf(id).levels === 0 ? null : sliceIdSchema.parse(id.replace(LAST_LEVEL, ""));
   }
   if (under === "") {
-    return sliceIdSchema.parse(slice);
+    return slice;
   }
   const up = under.replace(LAST_LEVEL, "");
   return sliceIdSchema.parse(up === "" ? `${slice}.${purpose}` : `${slice}.${purpose}.${up}`);
 };
 
 /** How deep a slice sits: 0 for a top-level slice, 1 for its children, and so on. */
-export const depthOf = (id: SliceId): number => partsOf(id).levels;
+export const depthOf = (id: SliceId): Depth => partsOf(id).levels;
 
 /**
  * The purpose a purpose subslice is for, its id ending in it (`slice-001.verification`); null for
@@ -131,16 +154,13 @@ export const nextTopId = (known: Iterable<SliceId>): SliceId => {
 export const nextChildId = (parent: SliceId, known: ReadonlySet<SliceId>): SliceId | null => {
   const { purpose, under } = splitOf(parent);
   const purposeItself = purpose !== null && under === "";
-  if (!purposeItself && /[a-z]$/u.test(parent)) {
-    let number = 1;
-    while (known.has(sliceIdSchema.parse(`${parent}${String(number)}`))) {
-      number += 1;
-    }
-    return sliceIdSchema.parse(`${parent}${String(number)}`);
-  }
+  // One number more than the ids there are, so one of them isn't taken.
+  const levels =
+    !purposeItself && /[a-z]$/u.test(parent)
+      ? Array.from({ length: known.size + 1 }, (_, at) => String(at + 1))
+      : LETTERS.map((letter) => `${purposeItself ? "." : ""}${letter}`);
   return (
-    LETTERS.map((letter) =>
-      sliceIdSchema.parse(`${parent}${purposeItself ? "." : ""}${letter}`),
-    ).find((id) => !known.has(id)) ?? null
+    levels.map((level) => sliceIdSchema.parse(`${parent}${level}`)).find((id) => !known.has(id)) ??
+    null
   );
 };

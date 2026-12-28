@@ -5,8 +5,8 @@ import { z } from "zod";
 import { intoOf } from "#src/commands/signing.ts";
 import type { WriterStores } from "#src/commands/storeAccess.ts";
 import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
-import { type FaultFound, problemIn, storesAtFault } from "#src/recording/trouble/problems.ts";
-import { storeProblemSchema } from "#src/recording/trouble/trouble.contract.ts";
+import { type FaultFound, storesAtFault } from "#src/recording/trouble/problems.ts";
+import { storeProblemSchema, problemIn } from "dalbo-store-interface";
 
 /** What a refusal's fault is about: the rows the stores differ on, in words; and which stores, and what was wrong, for its report (slice-033d, Design 3). */
 

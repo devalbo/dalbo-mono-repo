@@ -21,7 +21,8 @@ const OF_A_SLIK = { atTime: timestampSchema, slikId: slikIdSchema };
  * supersedes it, which stands, shown superseded (R12: devalbo, "Supersedes only, no replace"). A
  * row for each message named.
  */
-export const SLIK_RELATIONS = ["re", "adds", "corrects", "after", "supersedes"] as const;
+const slikRelationSchema = z.enum(["re", "adds", "corrects", "after", "supersedes"]);
+export const SLIK_RELATIONS = slikRelationSchema.options;
 
 export const SLIK_KINDS = {
   slikWritten: z.strictObject({
@@ -34,7 +35,7 @@ export const SLIK_KINDS = {
   slikRelatesTo: z.strictObject({
     ...OF_A_SLIK,
     toSlikId: slikIdSchema,
-    relation: z.enum(SLIK_RELATIONS),
+    relation: slikRelationSchema,
   }),
   slikAddressedTo: z.strictObject({ ...OF_A_SLIK, toAgent: agentNameSchema }),
   slikSeen: z.strictObject({ ...OF_A_SLIK, seenByAgent: agentNameSchema }),
@@ -48,4 +49,4 @@ export const SLIK_KINDS = {
     .refine((row) => bothOrNeither(row.aboutKind, row.aboutId), {
       error: "a highlight is about a row by its kind and its id, or about none",
     }),
-} as const;
+};

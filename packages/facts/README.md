@@ -4,9 +4,10 @@ What a fact is, and what a store of facts is, whichever store it's in (slice-031
 stores depends on this one and on `dalbo-brands`, and never on each other or on `dalbo`.
 
 - **The kinds** (`src/kinds/`): the 36 kinds of row (slice-003a2a), a file a data page, each a strict object, gathered in
-  `all.ts` (`KINDS`); their brands, each bounded (`brands.ts`); dalbo's own lists as enums, and the defaults a repo's
-  lists start from, the labels among them (`lists.ts`); the rules across a row's fields (`rules.ts`); and what each says
+  `all.ts` (`KINDS`); their brands, each bounded (`brands.ts`); dalbo's own lists as enums (`lists.ts`); the rules across a row's fields (`rules.ts`); and what each says
   as a file (`files.ts`).
+- **What a repo's lists start from** (`src/repoLists/`): its states, with no stage and no measure (`repoLists.ts`), the labels, each
+  with its rules (`labels.ts`), and the words a list holds (`listWords.ts`).
 - **A field's kind** (`src/fieldKinds.ts`), text, an enum, a whole number or yes or no, is read from its schema, and each
   store makes its column from it: an integer in SQLite with a CHECK on its least, yes or no as 1 or 0 in both SQLite and
   Evolu, given back as `true` or `false`.

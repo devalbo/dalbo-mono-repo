@@ -1,7 +1,6 @@
+import { agentSchema, becauseFreeTextSchema, labelSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { becauseFreeTextSchema, labelSchema } from "#src/kinds/brands.ts";
-import { agentSchema } from "#src/sliceSchema.ts";
 import {
   checkLabelled,
   type Labelling,
@@ -134,7 +133,10 @@ describe("a label's by, given again by its agent (Design 7, B)", () => {
     const rows = [saidWhy("nit", VK7, "a typo"), saidWhy("nit", RV1, "a typo")];
 
     // Act, Assert
-    expect(writerRefusal(onSlikWhy("nit", "a typo"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
+    expect(writerRefusal(onSlikWhy("nit", "a typo"), VK7, [], rows)).toMatchObject({
+      code: "ALREADY_SAID",
+      message: "nit: cl-vk7 has said it already",
+    });
     expect(writerRefusal(onSlikWhy("nit", "another"), VK7, [], rows)).toBeNull();
     expect(writerRefusal(onSlikWhy("nit", "a typo"), ALBO1, [], rows)).toBeNull();
   });

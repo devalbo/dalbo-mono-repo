@@ -29,8 +29,12 @@ export interface Printed {
 }
 
 const JSON_FLAG = "--json";
+interface AskedFor<Word> {
+  readonly json: boolean;
+  readonly rest: readonly Word[];
+}
 /** Whether a result was asked for, and the words that are the checker's own. */
-export const withoutJson = <Word>(argv: readonly Word[]) => ({
+export const withoutJson = <Word>(argv: readonly Word[]): AskedFor<Word> => ({
   json: argv.some((word) => word === JSON_FLAG),
   rest: argv.filter((word) => word !== JSON_FLAG),
 });

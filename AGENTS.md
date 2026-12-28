@@ -402,7 +402,7 @@ npx vitest run --config vitest.integration.config.ts                         # t
 pnpm --filter dalbo-store-sqlite db:generate                                 # after changing the schema: one new migration, the old ones kept
 ```
 
-Each store is a package of its own, `packages/store-sqlite`, `store-json` and `store-evolu`, over `packages/facts`, what a fact and a store
+What is asked of a store is `packages/store-interface` (slice-062a). Each store is a package of its own, `packages/store-sqlite`, `store-json` and `store-evolu`, over `packages/facts`, what a fact and a store
 are; `packages/store-tests` has the tests of the stores together (slice-031b). Each package's unit tests cover its own `src/`. What each may
 import is `PACKAGE_RULES` in `packages/limits` and the fences in `oxlint.config.ts`.
 

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Commit, filePathSchema, type FileText, whyOf } from "dalbo-facts";
 import type { Files } from "#src/adapters/filesPort.ts";
 import { type Processes, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
@@ -28,9 +29,9 @@ export interface StepsRunning {
 const failedBy = async (
   { run, writeText, planText }: StepsRunning,
   step: StartStep,
-): Promise<ReturnType<typeof whyOf> | null> => {
+): Promise<ShownWords | null> => {
   if (step.does === "write") {
-    if (planText === null) return `no text for ${step.path}`;
+    if (planText === null) return shownWords(`no text for ${step.path}`);
     await writeText(filePathSchema.parse(join(step.at, step.path)), planText);
     return null;
   }
@@ -43,7 +44,7 @@ const failedBy = async (
   );
   if (code === 0) return null;
   const said = [stderr, stdout].map((words) => words.trim()).find((words) => words !== "");
-  return said ?? `${step.program} ended ${String(code)}`;
+  return shownWords(said ?? `${step.program} ended ${String(code)}`);
 };
 
 /**

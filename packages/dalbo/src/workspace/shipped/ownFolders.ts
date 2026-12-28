@@ -14,6 +14,7 @@ export const OWN_FOLDERS: readonly OwnFolder[] = [
   "packages/dalbo",
   "packages/facts",
   "packages/store-evolu",
+  "packages/store-interface",
   "packages/store-json",
   "packages/store-sqlite",
 ].map((folder) => ownFolderSchema.parse(folder));

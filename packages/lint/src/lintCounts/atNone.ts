@@ -40,7 +40,7 @@ export const AT_NONE = rulesNamed({
     default extensions namespace no-absolute-path no-anonymous-default-export no-cycle no-empty-named-blocks no-mutable-exports no-named-as-default
     no-named-as-default-member no-named-default no-namespace no-self-import`,
   vitest: `
-    consistent-each-for consistent-test-filename consistent-vitest-vi max-nested-describe no-alias-methods no-commented-out-tests
+    consistent-each-for consistent-test-filename consistent-vitest-vi max-nested-describe no-alias-methods no-commented-out-tests no-conditional-tests
     no-disabled-tests no-duplicate-hooks no-focused-tests no-identical-title no-import-node-test
     no-interpolation-in-snapshots no-large-snapshots no-mocks-import no-restricted-matchers
     no-restricted-vi-methods no-test-prefixes no-test-return-statement no-unneeded-async-expect-function

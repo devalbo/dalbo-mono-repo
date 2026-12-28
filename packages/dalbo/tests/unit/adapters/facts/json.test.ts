@@ -6,7 +6,7 @@ import { agentSchema, defaultLabelsBlob, filePathSchema } from "dalbo-facts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { jsonRootSchema } from "dalbo-store-json";
 import { factsOver } from "#src/adapters/facts.ts";
-import { migrationNameSchema } from "#src/facts/layout/config.ts";
+import { migrationNameSchema } from "dalbo-store-interface";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";

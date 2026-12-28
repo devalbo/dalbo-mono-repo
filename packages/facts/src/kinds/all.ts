@@ -23,5 +23,5 @@ export const KINDS = {
   ...SLIK_KINDS,
   ...COMMANDS_RUN_KINDS,
   ...NAME_KINDS,
-} as const;
+};
 export type Kinds = typeof KINDS;

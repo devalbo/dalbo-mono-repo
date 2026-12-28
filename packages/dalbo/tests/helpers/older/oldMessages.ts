@@ -1,5 +1,5 @@
 import { blobSchema, type OldRow, factIdSchema, agentSchema } from "dalbo-facts";
-import { migrationNameSchema } from "#src/facts/layout/config.ts";
+import { migrationNameSchema } from "dalbo-store-interface";
 import { rawRowOf } from "dalbo-facts/shared-test";
 
 /** An older dalbo's rows, for the tests that bring them up (slice-012c, R8); today's are `kindRowsFilled.ts`. */

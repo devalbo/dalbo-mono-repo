@@ -1,12 +1,13 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
-import { type Migration } from "#src/facts/layout/config.ts";
+import { type Migration } from "dalbo-store-interface";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { factIdSchema, JSONL_FS } from "dalbo-facts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 
 /**
  * `facts migrate` bringing the JSON store up, its old rows rewritten, or refusing it (slice-012c,

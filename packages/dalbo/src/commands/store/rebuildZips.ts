@@ -1,4 +1,4 @@
-import type { Migration } from "#src/facts/layout/config.ts";
+import type { Migration } from "dalbo-store-interface";
 import { MANIFEST, manifestFileOf } from "#src/facts/export/manifest.ts";
 import { type ZipFile, filesOf, zipOf } from "#src/facts/export/zip.ts";
 import type { AnyKept, OldRows } from "#src/facts/migrating/classify.ts";

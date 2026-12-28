@@ -1,16 +1,16 @@
 import type { LockWaitMs } from "./lockWait.ts";
 import type { HeldLock, StoreLockedOf } from "#src/basics/lockTiming.ts";
 import type { WaitSeen } from "#src/stores/holder.contract.ts";
-import { STORE_FILES, type StoreFolder } from "./storeWhere.ts";
+import { STORE_FILES, type StoreFile, type StoreFolder } from "./storeWhere.ts";
 
 /** The file whose lock was held: the store folder's own, the pages' beside it, or SQLite's on its store. */
-const HELD_FILE = {
+const HELD_FILE: Readonly<Record<HeldLock, StoreFile>> = {
   folder: STORE_FILES.lock,
   pages: STORE_FILES.pagesLock,
   sqlite: STORE_FILES.sqlite,
-} as const;
+};
 /** The name of the file a lock is on, in the store's folder. */
-export const lockFileOf = (lock: HeldLock): (typeof HELD_FILE)[HeldLock] => HELD_FILE[lock];
+export const lockFileOf = (lock: HeldLock): StoreFile => HELD_FILE[lock];
 
 /**
  * A store's lock wasn't had in `waitMs`: another dalbo holds it (slice-003a2c, Design 1), the store

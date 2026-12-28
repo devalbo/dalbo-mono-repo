@@ -18,7 +18,7 @@ import {
   logOf,
   placedSchema,
 } from "dalbo-store-json";
-import { migrationNameSchema } from "#src/facts/layout/config.ts";
+import { migrationNameSchema } from "dalbo-store-interface";
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
 

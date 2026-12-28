@@ -1,30 +1,23 @@
 import { existsSync } from "node:fs";
-import { chmod, cp, mkdir, readdir, readFile, rename, stat } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rename, stat } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import {
   type Clock,
+  type DalboFacts,
   type FilePath,
   filePathSchema,
-  type LockTiming,
-  type LockWait,
   type Repo,
   type RepoId,
   type StoreFile,
   type StoreFolder,
   STORE_FILES,
+  storeFolderSchema,
   type DatabaseStore,
 } from "dalbo-facts";
 import { MAKING } from "dalbo-store-evolu";
-import {
-  holdingSqlite,
-  lockedWhenBusy,
-  openedSqlite,
-  type SqliteFile,
-  sqliteFileSchema,
-} from "dalbo-store-sqlite";
 import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Migration } from "./config.ts";
+import type { KeepingIn, Migration } from "dalbo-store-interface";
 import { readConfig } from "./configRead.ts";
 
 /** A backup's folder, under `backups/` beside the stores' folders (slice-003a2c, choice 8). */
@@ -142,28 +135,6 @@ export const backupsOf = async (folder: StoreFolder, of: BackupOf): Promise<Back
   };
 };
 
-/**
- * SQLite's file copied through SQLite, `VACUUM INTO` on a second connection while the first holds
- * `BEGIN IMMEDIATE` for the whole copy, so another process's write is refused until it's whole
- * (cl-rv1's F1); then given the file's permissions, which `VACUUM INTO` doesn't keep.
- */
-const sqliteCopied = async (
-  file: SqliteFile,
-  into: FilePath,
-  lockWait: LockWait,
-  timing: LockTiming,
-): Promise<void> => {
-  const waitMs = lockWait.ms();
-  const copied = () => {
-    using copier = openedSqlite(file, { waitMs, readOnly: true });
-    lockedWhenBusy(file, waitMs, timing, () => {
-      copier.exec(`VACUUM INTO '${into.replaceAll("'", "''")}'`);
-    });
-  };
-  holdingSqlite(file, waitMs, copied, timing);
-  await chmod(into, (await stat(file)).mode);
-};
-
 /** The first name free from `now` on, a second at a time. */
 const freeName = (at: BackupPath, prefix: BackupPrefix, now: Now): BackupName => {
   let ms = now;
@@ -193,8 +164,7 @@ export const backUp = async (
   folder: StoreFolder,
   of: BackupOf,
   now: Now,
-  lockWait: LockWait,
-  timing: LockTiming,
+  sqliteIn: KeepingIn<DalboFacts>,
 ): Promise<BackupPath> => {
   const at = backupsBeside(folder);
   await mkdir(at, { recursive: true });
@@ -214,9 +184,7 @@ export const backUp = async (
       : Promise.resolve();
   await copy(STORE_FILES.config);
   if (of.store === "sqlite") {
-    const file = sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite));
-    const into = filePathSchema.parse(join(partial, STORE_FILES.sqlite));
-    await sqliteCopied(file, into, lockWait, timing);
+    await sqliteIn(folder).copiedTo(storeFolderSchema.parse(partial));
   } else {
     await copy(STORE_FILES.evolu);
     await copy(STORE_FILES.relay);

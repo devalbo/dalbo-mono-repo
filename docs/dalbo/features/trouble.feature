@@ -59,7 +59,7 @@ Feature: What goes wrong leaves a report
     Scenario: a lock had, after a long wait
       Given another dalbo holds the store's folder
       And dalbo reports what takes more than 1000 ms
-      When I run "pnpm dalbo slice add --name second --author devalbo" and the other dalbo lets go 2 s later
+      When I run "pnpm dalbo slice add --name second --author devalbo" and the other dalbo lets go 2 s after it began to wait
       Then it exits 0
       And its last line on stderr names a report of slice add, waited-long
 

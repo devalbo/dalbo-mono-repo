@@ -110,3 +110,27 @@ export const COLLECTIONS_TO_CLEAR: readonly RepoPath[] = [
   "packages/store-json/src",
   "packages/store-json/tests/unit",
 ].map((section) => repoPathSchema.parse(section));
+
+/** The two rules, by the names the lint has for them. */
+type ReadonlyRule = "typescript/no-restricted-types" | "typescript/prefer-readonly-parameter-types";
+
+/** One section let by one of the two, as the lint's config takes it. */
+interface SectionLetBy {
+  readonly files: [RepoPath];
+  readonly rules?: Readonly<Partial<Record<ReadonlyRule, "off">>>;
+}
+
+/** Every file of `section`, however deep. */
+const allOf = (section: RepoPath): [RepoPath] => [repoPathSchema.parse(`${section}/**`)];
+
+/** Every section still to be cleared, a block each, so taking one out is one fewer switched off (slice-040a, Design 2). */
+export const SECTIONS_TO_CLEAR: readonly SectionLetBy[] = [
+  ...PARAMETERS_TO_CLEAR.map((section): SectionLetBy => ({
+    files: allOf(section),
+    rules: { "typescript/prefer-readonly-parameter-types": "off" },
+  })),
+  ...COLLECTIONS_TO_CLEAR.map((section): SectionLetBy => ({
+    files: allOf(section),
+    rules: { "typescript/no-restricted-types": "off" },
+  })),
+];
