@@ -24,8 +24,8 @@ const RENAMED = { ...FAKE_REPO, name: "its-old-name" };
 
 /** SQLite alone, a migration behind, its config written for `repo`. */
 const olderFor = (repo: typeof FAKE_REPO | null): StoreSeen => ({
-  config: readConfig(JSON.stringify(configOf("sqlite", repo))),
-  sqlite: { migrations: VERSION_1.slice(0, 4) },
+  config: readConfig(JSON.stringify(configOf("sqlite", repo, VERSION_1.at(3)))),
+  sqlite: "there",
   evolu: "absent",
   [JSONL_FS]: "absent",
 });

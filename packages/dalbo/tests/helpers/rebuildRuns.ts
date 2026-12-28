@@ -1,4 +1,4 @@
-import { VERSION_1, VERSION_2 } from "dalbo-store-sqlite/shared-test";
+import { VERSION_2 } from "dalbo-store-sqlite/shared-test";
 import { envValueSchema } from "#src/adapters/ports.ts";
 import { versionOneIdOf, type Agent, agentSchema, JSONL_FS } from "dalbo-facts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
@@ -39,7 +39,7 @@ export const oldRows = async (): Promise<OldRows> => ({
 /** A folder set up by version 1, for `kind`. */
 export const versionOneSeen = (kind: "sqlite" | "evolu" | "parity"): StoreSeen => ({
   config: readConfig(JSON.stringify(configOf(kind, FAKE_REPO))),
-  sqlite: kind === "evolu" ? "absent" : { migrations: VERSION_1 },
+  sqlite: kind === "evolu" ? "absent" : "there",
   evolu: kind === "sqlite" ? "absent" : "there",
   [JSONL_FS]: "absent",
 });

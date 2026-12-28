@@ -28,7 +28,7 @@ const pairWith = (older: readonly HeldStore[]): StoreConfig =>
 
 const seenWith = (older: readonly HeldStore[]): StoreSeen => ({
   config: readConfig(JSON.stringify(pairWith(older))),
-  sqlite: { migrations: older.includes("sqlite") ? VERSION_1.slice(0, 4) : VERSION_1 },
+  sqlite: "there",
   evolu: "there",
   [JSONL_FS]: "absent",
 });

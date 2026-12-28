@@ -185,7 +185,7 @@ describe("facts migrate refused before it brings anything up (Design 1, as every
     // Arrange
     const sqliteOnly: StoreSeen = {
       config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
-      sqlite: { migrations: VERSION_1.slice(0, 4) },
+      sqlite: "there",
       evolu: "absent",
       [JSONL_FS]: "absent",
     };

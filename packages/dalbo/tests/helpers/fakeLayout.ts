@@ -22,11 +22,13 @@ import { type Answer, answerSchema, type Ask, type Facts } from "#src/adapters/p
 import type { Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
+import type { Backup } from "#src/facts/layout/backup.ts";
 import type { Kept } from "#src/facts/layout/setUp.ts";
-import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
+import { madeStoreOf } from "#src/facts/layout/version.ts";
 import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
-import { SET_UP } from "./storeConfigs.ts";
+import { listIn, unlisted } from "./fakeList.ts";
+import { type FolderSeen, listOf, SET_UP } from "./storeConfigs.ts";
 import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
 import {
   type FakeRebuild,
@@ -46,7 +48,7 @@ import {
  */
 export interface FakeLayoutOptions {
   /** What's in the store folder: set up as the pair at version 1 unless given. */
-  readonly seen?: StoreSeen;
+  readonly seen?: FolderSeen;
   /** A JSON store already under the root given, as a clone of the repo has. */
   readonly jsonThere?: true;
   /** The root can't be written. */
@@ -67,6 +69,8 @@ export interface FakeLayoutOptions {
   readonly partialThere?: true;
   /** The time of a backup there that a stopped run left, at version 1's fourth migration. */
   readonly stoppedThere?: BackedUpAt;
+  /** The backup the run that left SQLite's file past its config made, where it's there (slice-062, Design 6). */
+  readonly stoppedBackup?: Backup;
   /** The authors whose Evolu databases `bringUp` opens: devalbo, unless given. */
   readonly evoluAuthors?: readonly Agent[];
   /** Answers to `ask`, in order, a store or the JSON store's root; given, there's a terminal, and none left is refused. */
@@ -82,7 +86,7 @@ export type LayoutPorts = keyof FolderPorts;
 
 /** What the fake folder did, for a test to see. */
 export interface FakeLayout {
-  seen: StoreSeen;
+  seen: FolderSeen;
   /** How many times the folder was looked at. */
   looks: MeasureValue;
   readonly made: Kept[];
@@ -129,7 +133,7 @@ const fakeFill =
       store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.filling}`), null),
       done: () => {
         layout.filled.push("done");
-        layout.seen = { ...layout.seen, sqlite: { migrations: VERSION_1 } };
+        layout.seen = { ...unlisted(layout.seen), sqlite: "there" };
         return Promise.resolve();
       },
     });
@@ -156,8 +160,8 @@ const fakeImporting =
       done: () => {
         layout.imported.push("done");
         layout.seen = {
-          ...layout.seen,
-          ...(layout.imported.includes("made sqlite") ? { sqlite: { migrations: VERSION_1 } } : {}),
+          ...unlisted(layout.seen),
+          ...(layout.imported.includes("made sqlite") ? { sqlite: "there" } : {}),
           ...(layout.imported.includes("made evolu") ? { evolu: "there" } : {}),
         };
         return Promise.resolve();
@@ -200,7 +204,7 @@ const fakeRewrite =
 const fakeMigrate = (
   options: FakeLayoutOptions,
   layout: FakeLayout,
-): Pick<Facts, "backUp" | "backups" | "bringUp" | "rewriteJson"> => {
+): Pick<Facts, "backUp" | "backups" | "stoppedBackup" | "bringUp" | "rewriteJson"> => {
   const times = [...(options.backupsThere ?? [])];
   return {
     backUp: (_folder, of) => {
@@ -210,7 +214,8 @@ const fakeMigrate = (
       return Promise.resolve(backupOf(of.store, MADE_AT));
     },
     backups: (_folder, of) => Promise.resolve(backupsOf(of.store, times, options)),
-    bringUp: (_folder, store) => {
+    stoppedBackup: () => Promise.resolve(options.stoppedBackup ?? null),
+    bringUp: (_folder, store, { rowsFrom }) => {
       if (options.migrateFails === store) {
         return Promise.reject(
           store === "evolu"
@@ -218,9 +223,9 @@ const fakeMigrate = (
             : new Error("no such table: slice"),
         );
       }
-      layout.migrated.push(shownWords(`brought up ${store}`));
-      layout.seen =
-        store === "sqlite" ? { ...layout.seen, sqlite: { migrations: VERSION_1 } } : layout.seen;
+      const from = rowsFrom === null ? "" : `, its old rows from ${rowsFrom}`;
+      layout.migrated.push(shownWords(`brought up ${store}${from}`));
+      if (store === "sqlite") layout.seen = { ...layout.seen, list: listOf(VERSION_1) };
       const authors = options.evoluAuthors ?? [agentSchema.parse("devalbo")];
       const ids = options.rewritten ?? new Map<FactId, FactId>();
       return Promise.resolve({ authors: store === "evolu" ? authors : [], ids });
@@ -239,8 +244,8 @@ const fakeMake =
     }
     layout.made.push(store);
     layout.seen = {
-      ...layout.seen,
-      ...(store === "sqlite" ? { sqlite: { migrations: VERSION_1 } } : { evolu: "there" }),
+      ...unlisted(layout.seen),
+      ...(store === "sqlite" ? { sqlite: "there" } : { evolu: "there" }),
     };
     return Promise.resolve();
   };
@@ -277,6 +282,7 @@ export const fakeLayout = (
         layout.looks = measureValueSchema.parse(layout.looks + 1);
         return Promise.resolve(layout.seen);
       },
+      sqliteList: () => Promise.resolve(listIn(layout.seen, known)),
       holdingLock: <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
         const locked = lockedBySomebody(folder, TEN_SECONDS.ms(), "folder");
         if (options.locked === true) return Promise.reject(locked);

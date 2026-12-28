@@ -46,4 +46,4 @@ export const sixthHolding = (folder: StoreFolder, rows: readonly OldRow[]): Sqli
 
 /** `store` in `folder` brought up, its older rows rewritten by `REWRITER`. */
 export const broughtUp = (folder: StoreFolder, store: RebuiltStore): ReturnType<typeof bringUpIn> =>
-  bringUpIn(folder, store, REWRITER, MAKING);
+  bringUpIn(folder, store, { by: REWRITER, rowsFrom: null }, MAKING);

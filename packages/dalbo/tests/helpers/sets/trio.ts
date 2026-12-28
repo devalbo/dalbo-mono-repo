@@ -1,4 +1,3 @@
-import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { devParityStore } from "#src/facts/devParityStore.ts";
 import type { JsonStore } from "dalbo-store-json";
 import {
@@ -23,7 +22,7 @@ import { heldOver, memoryStore, type MemoryStore, type Row } from "dalbo-facts/s
 /** A store folder set up as the trio, every store there, for the fake context's `seen`. */
 export const TRIO_SEEN: StoreSeen = {
   config: { is: "read", repoId: null, config: configOf("trio", null) },
-  sqlite: { migrations: VERSION_1 },
+  sqlite: "there",
   evolu: "there",
   [JSONL_FS]: "there",
 };
@@ -84,6 +83,7 @@ export const trioOf = async ({
   const held = heldOver(memoryStore(FACTS, sqliteRows, AUTHOR), sqliteRows, failingCommit);
   const sqlite: SqliteStore<DalboFacts> = {
     ...held,
+    stillItsList: () => Promise.resolve(),
     writeHeld: (facts, then) =>
       asked(atSqlite, () => held.writeHeld(facts, followedBy(then, afterOthers))),
     keepHeld: (rows, then) =>

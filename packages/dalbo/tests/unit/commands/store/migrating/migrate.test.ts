@@ -1,4 +1,3 @@
-import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
@@ -61,7 +60,7 @@ describe("facts migrate on the trio, one store a run (slice-030, Design 1: item 
     const trio = behind(configOf("trio", FAKE_REPO), [JSONL_FS]);
     const seen: StoreSeen = {
       config: readConfig(JSON.stringify(trio)),
-      sqlite: { migrations: VERSION_1 },
+      sqlite: "there",
       evolu: "there",
       [JSONL_FS]: "there",
     };

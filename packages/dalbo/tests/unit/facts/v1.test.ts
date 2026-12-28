@@ -1,5 +1,5 @@
 import { V1_SQLITE_TABLES } from "#tests/helpers/older/v1SqliteTables.ts";
-import { VERSION_1, VERSION_4, readMigrations } from "dalbo-store-sqlite/shared-test";
+import { VERSION_1, VERSION_4, listOnceIn } from "dalbo-store-sqlite/shared-test";
 import { NODE_TIMING, v1IdOf, NO_RELAY } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
@@ -110,7 +110,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     expect(() => {
       makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     }).toThrow(/holds 2 rows of version 1/u);
-    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_1 });
+    expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_1 });
   });
 
   it("migrates one holding none, dropping version 1's tables; and version 1's own schemas pass", async () => {
@@ -123,7 +123,8 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     makeSqliteStore(DALBO_SQLITE, empty, TEN_SECONDS, NODE_TIMING);
 
     // Assert
-    expect(await readMigrations(empty, TEN_SECONDS, NODE_TIMING)).toEqual({
+    expect(listOnceIn(empty)).toEqual({
+      is: "list",
       migrations: VERSION_4,
     });
     const raw = new DatabaseSync(empty);

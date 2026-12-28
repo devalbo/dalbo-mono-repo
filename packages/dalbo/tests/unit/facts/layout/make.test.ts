@@ -161,7 +161,9 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     };
 
     // Act, Assert
-    await expect(short.bringUp(folder, "sqlite", by)).rejects.toThrow(StoreLocked);
+    await expect(short.bringUp(folder, "sqlite", { by, rowsFrom: null })).rejects.toThrow(
+      StoreLocked,
+    );
   });
 });
 

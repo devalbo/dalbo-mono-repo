@@ -10,7 +10,7 @@ import {
 } from "#src/facts/layout/backup.ts";
 import type { Migration } from "dalbo-store-interface";
 import type { Made } from "#src/facts/layout/rebuild.ts";
-import type { StoreSeen } from "#src/facts/layout/version.ts";
+import { type FolderSeen, listOf } from "./storeConfigs.ts";
 import type { OldRows } from "#src/facts/migrating/classify.ts";
 import type { RebuiltStore } from "#src/facts/migrating/steps.ts";
 
@@ -85,12 +85,12 @@ export const backupOf = (
 
 /** The folder the fake shares with `look`: what it finds, changed by each move. */
 export interface Seeing {
-  seen: StoreSeen;
+  seen: FolderSeen;
 }
 
 /** A store's move aside, then in: each made once, `look` finding the store gone, then current. */
 const movesOver = (rebuild: FakeRebuild, folder: Seeing, known: readonly Migration[]) => {
-  const once = (move: "aside" | "in", store: RebuiltStore, made: StoreSeen): void => {
+  const once = (move: "aside" | "in", store: RebuiltStore, made: FolderSeen): void => {
     const name: FakeRebuild["moved"][number] = `${move} ${store}`;
     if (rebuild.moved.includes(name)) return;
     stopsAt(rebuild, move);
@@ -99,8 +99,8 @@ const movesOver = (rebuild: FakeRebuild, folder: Seeing, known: readonly Migrati
   };
   return ({ store }: { readonly store: RebuiltStore }): Promise<void> => {
     once("aside", store, { ...folder.seen, [store]: "absent" });
-    const current = store === "sqlite" ? { migrations: known } : "there";
-    once("in", store, { ...folder.seen, [store]: current });
+    const list = store === "sqlite" ? { list: listOf(known) } : {};
+    once("in", store, { ...folder.seen, ...list, [store]: "there" });
     return Promise.resolve();
   };
 };

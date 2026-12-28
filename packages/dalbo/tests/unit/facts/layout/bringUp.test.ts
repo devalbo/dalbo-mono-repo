@@ -42,7 +42,7 @@ import {
 import { migrationNameSchema } from "dalbo-store-interface";
 import { v1SliceFact } from "#tests/helpers/older/v1Facts.ts";
 import { evoluAuthorMade } from "#tests/helpers/storeFiles.ts";
-import { sqliteIn, VERSION_1, VERSION_4, readMigrations } from "dalbo-store-sqlite/shared-test";
+import { sqliteIn, VERSION_1, VERSION_4, listOnceIn } from "dalbo-store-sqlite/shared-test";
 import { nodeProcesses } from "#src/adapters/node.ts";
 
 // Its tests start programs (slice-031h).
@@ -91,7 +91,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     makeSqliteStore(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
 
     // Assert
-    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_1 });
+    expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_1 });
     expect(await slicesIn(file)).toEqual(before);
     expect(before).toHaveLength(1);
   });
@@ -110,7 +110,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     makeSqliteStore(invented, file, TEN_SECONDS, NODE_TIMING);
 
     // Assert
-    const list = await readMigrations(file, TEN_SECONDS, NODE_TIMING);
+    const list = listOnceIn(file);
     expect(list).toMatchObject({
       migrations: [...VERSION_1.map(({ name }) => ({ name })), { name: "20261213120000_invented" }],
     });
@@ -197,6 +197,7 @@ const BY = {
   migration: migrationNameSchema.parse("20261220162356_facts"),
   labelsBlob: blobSchema.parse("edd4f3a3233fe20730f729e954b3c0f47a926edc"),
 };
+const HOW = { by: BY, rowsFrom: null };
 const NONE = { authors: [], ids: new Map() };
 
 /** The kinds whose tables the seventh migration rebuilds, each holding a row (slice-012c, Design 1). */
@@ -230,7 +231,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     // Act, Assert
     // Its message is an older dalbo's, `replaces_slik_id` a column at the sixth: rewritten (R8),
     // and labelled `migrated` beside the label written.
-    expect((await bringUpIn(folder, "sqlite", BY, MAKING)).ids.size).toBe(1);
+    expect((await bringUpIn(folder, "sqlite", HOW, MAKING)).ids.size).toBe(1);
 
     // Assert
     const now = openSqliteStore(DALBO_SQLITE, file, AUTHOR, TEN_SECONDS, NODE_TIMING);
@@ -244,7 +245,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
       ...Object.fromEntries(REBUILT.map((kind) => [kind, 1])),
       rowLabelled: 2,
     });
-    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_4 });
+    expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_4 });
     await now.write([factOf("slikRelatesTo")]);
     expect(await now.list("slikRelatesTo")).toHaveLength(1);
     await now[Symbol.asyncDispose]();
@@ -258,11 +259,12 @@ describe("a store in a folder brought up, by its type (the adapter's port)", () 
     makeSqliteStore(sqliteUpTo(4), sqliteIn(folder), TEN_SECONDS, NODE_TIMING);
 
     // Act, Assert
-    expect(await bringUpIn(folder, "sqlite", BY, MAKING)).toEqual(NONE);
-    expect(await readMigrations(sqliteIn(folder), TEN_SECONDS, NODE_TIMING)).toEqual({
+    expect(await bringUpIn(folder, "sqlite", HOW, MAKING)).toEqual(NONE);
+    expect(listOnceIn(sqliteIn(folder))).toEqual({
+      is: "list",
       migrations: VERSION_4,
     });
-    expect(await bringUpIn(folder, "evolu", BY, MAKING)).toEqual(NONE);
+    expect(await bringUpIn(folder, "evolu", HOW, MAKING)).toEqual(NONE);
   });
 
   it("rejects when SQLite can't be brought up", async () => {
@@ -271,6 +273,6 @@ describe("a store in a folder brought up, by its type (the adapter's port)", () 
     writeFileSync(sqliteIn(folder), "x".repeat(4096));
 
     // Act, Assert
-    await expect(bringUpIn(folder, "sqlite", BY, MAKING)).rejects.toThrow(/./u);
+    await expect(bringUpIn(folder, "sqlite", HOW, MAKING)).rejects.toThrow(/./u);
   });
 });
