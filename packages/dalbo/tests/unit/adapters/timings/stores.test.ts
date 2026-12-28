@@ -1,4 +1,4 @@
-import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import {
   agentSchema,
   relayAddressSchema,
@@ -7,14 +7,14 @@ import {
 } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
-import type { Facts } from "../../../src/adapters/ports.ts";
-import { compileCacheState } from "../../../src/adapters/node/compileCache.ts";
-import { NO_TIMINGS, timingOn, withCompileCache } from "../../../src/adapters/timings.ts";
-import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { fakeContext } from "../../helpers/fakeContext.ts";
+import type { Facts } from "#src/adapters/ports.ts";
+import { compileCacheState } from "#src/adapters/node/compileCache.ts";
+import { NO_TIMINGS, timingOn, withCompileCache } from "#src/adapters/timings.ts";
+import { judgedStoreOf } from "#src/facts/layout/version.ts";
+import { fakeContext } from "#tests/helpers/fakeContext.ts";
 import { idOf, sliceAddedFact, wsAt } from "dalbo-facts/shared-test";
-import { configOf } from "../../helpers/storeConfigs.ts";
-import { stepping } from "#tests/helpers/stepping.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { stepping } from "./given.ts";
 
 /**
  * dalbo's own timings (slice-002a1's plan, Design 1), on a clock that steps 2 ms a reading, over the

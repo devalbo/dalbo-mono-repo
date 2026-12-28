@@ -545,7 +545,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 36
+      "most": 34
     },
     {
       "rule": "boundaries/entry-exported-in-tests",

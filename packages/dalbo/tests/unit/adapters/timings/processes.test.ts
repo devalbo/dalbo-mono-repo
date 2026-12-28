@@ -10,7 +10,7 @@ import {
 import { timingOn } from "#src/adapters/timings.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import { noProcesses } from "#tests/helpers/git/scriptedGit.ts";
-import { stepping } from "#tests/helpers/stepping.ts";
+import { stepping } from "./given.ts";
 
 /** dalbo's own timings of the programs it runs (slice-002a1's plan, Design 1), over ones that answer at once. */
 
