@@ -626,7 +626,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 11
+      "most": 10
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -980,7 +980,7 @@
       "rule": "eslint/prefer-named-capture-group",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 233
+      "most": 232
     },
     {
       "rule": "eslint/prefer-named-capture-group",

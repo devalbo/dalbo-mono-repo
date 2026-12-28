@@ -5,7 +5,13 @@ import { zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import { reviewHashOf } from "#src/facts/migrating/steps.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { type FakeOptions, seedBoth } from "#tests/helpers/fakeContext.ts";
-import { BUILDER, migrating, oldRows, rebuildFake, reviewed } from "#tests/helpers/rebuildRuns.ts";
+import {
+  ANOTHERS_HASH,
+  NO_HASH,
+  migrating,
+  reviewed,
+} from "#tests/helpers/fakeFolder/migrateRuns.ts";
+import { BUILDER, oldRows, rebuildFake } from "#tests/helpers/rebuildRuns.ts";
 
 /** `facts migrate`'s second run (slice-003a2a, implementation 5): a store rebuilt from the review. */
 
@@ -96,7 +102,7 @@ describe("the second run refused, nothing moved", () => {
     const fake = rebuildFake(await oldRows());
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", "0".repeat(64))).words).toBe(
+    expect((await migrating(fake, "sqlite", "--reviewed", NO_HASH)).words).toBe(
       `dalbo: MIGRATE_NOT_STARTED: there's nothing reviewed to build from in ${FOLDER}\n  make the review first: pnpm dalbo facts migrate`,
     );
 
@@ -104,7 +110,7 @@ describe("the second run refused, nothing moved", () => {
     await reviewed(fake);
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", "0123456789ab")).words).toBe(
+    expect((await migrating(fake, "sqlite", "--reviewed", ANOTHERS_HASH)).words).toBe(
       `dalbo: MIGRATE_NOT_REVIEWED: 0123456789ab isn't the review in ${FOLDER}, made at ${MADE_AT}\n  read ${FOLDER}/dalbo-store-migrating/review.md, which names its own hash, then run the command at its end`,
     );
     expect([fake.layout.rebuild.moved, fake.layout.imported]).toEqual([[], []]);

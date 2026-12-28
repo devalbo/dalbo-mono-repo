@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { hashIn, migrating, oldRows, rebuildFake } from "#tests/helpers/rebuildRuns.ts";
+import { hashIn, migrating } from "#tests/helpers/fakeFolder/migrateRuns.ts";
+import { oldRows, rebuildFake } from "#tests/helpers/rebuildRuns.ts";
 import { callNumberSchema } from "./stoppingProvider.ts";
 import { onTree, type Tree, treeOf } from "./onTheTree.ts";
 
@@ -23,6 +24,8 @@ const fresh = async () => {
 
 const sqliteMark = ({ folder }: Tree) => readFileSync(join(folder, "dalbo-db.sqlite"), "utf8");
 
+const BOTH: readonly ("sqlite" | "evolu")[] = ["sqlite", "evolu"];
+
 describe("slice-022a, Design 2: facts migrate's first run on the tree", () => {
   it("stopped at each writing call, leaves the stores, and runs whole again", async () => {
     // Arrange
@@ -42,7 +45,7 @@ describe("slice-022a, Design 2: facts migrate's first run on the tree", () => {
       expect(sqliteMark(tree), `stop ${String(stop)}`).toBe("old");
       const again = await first();
       expect(again.code, `stop ${String(stop)}, again: ${again.words}`).toBe(0);
-      for (const store of ["sqlite", "evolu"]) {
+      for (const store of BOTH) {
         const done = await migrating(fake, store, "--reviewed", hashIn(again.words));
         expect(done.code, `stop ${String(stop)}, ${store}: ${done.words}`).toBe(0);
       }

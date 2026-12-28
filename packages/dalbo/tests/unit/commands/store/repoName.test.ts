@@ -4,15 +4,9 @@ import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import {
-  migrating,
-  oldRows,
-  rebuildFake,
-  reviewed,
-  versionOneSeen,
-} from "#tests/helpers/rebuildRuns.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { migrating, reviewed } from "#tests/helpers/fakeFolder/migrateRuns.ts";
+import { oldRows, rebuildFake, versionOneSeen } from "#tests/helpers/rebuildRuns.ts";
+import { configOf, FAKE_REPO } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
 
 /**
