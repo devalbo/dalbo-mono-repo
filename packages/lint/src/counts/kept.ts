@@ -2,10 +2,11 @@ import {
   type CheckerWithJson,
   type CheckResult,
   checkResultSchema,
+  counted,
   type ShownWords,
   shownWords,
 } from "dalbo-brands";
-import type { FileText } from "dalbo-facts";
+import { type FileText, fileTextSchema } from "dalbo-facts";
 import { z } from "zod";
 
 /** A result that was kept, read by the shape it says it has (slice-023h): one that isn't of it is named, and what's wrong in it. */
@@ -16,14 +17,14 @@ export type ResultRead =
 
 /** The one format there is. */
 const READS = checkResultSchema.shape.format.value;
-const formatSchema = z.looseObject({ format: z.int() });
+const formatSchema = z.looseObject({ format: counted("the format a result says it has", z.int()) });
 
 const issueSaid = ({ path, message }: z.core.$ZodIssue) => {
   const at = path.join(".");
   return message.endsWith("received undefined") ? `${at} is missing` : `${at} ${message}`.trim();
 };
 
-const jsonSchema = z.string().transform((text, context): z.input<typeof z.unknown> => {
+const jsonSchema = fileTextSchema.transform((text, context): z.input<typeof z.unknown> => {
   try {
     return JSON.parse(text);
   } catch {

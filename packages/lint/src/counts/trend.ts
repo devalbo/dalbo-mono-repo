@@ -43,7 +43,7 @@ export const lastTwo = ({ at }: CountTrend): Moved => {
 };
 
 /** By when each was counted, oldest first. */
-export const oldestFirst = (kept: readonly CheckResult[]) =>
+export const oldestFirst = (kept: readonly CheckResult[]): readonly CheckResult[] =>
   kept.toSorted((one, other) => Date.parse(one.countedAt) - Date.parse(other.countedAt));
 
 /**

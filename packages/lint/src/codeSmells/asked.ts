@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { nonEmptyFreeText, type ShownWords, shownWords } from "dalbo-brands";
+import { type Inferred, nonEmptyFreeText, type ShownWords, shownWords } from "dalbo-brands";
 import { folderPathSchema } from "dalbo-limits";
 import { z } from "zod";
 
@@ -31,7 +31,7 @@ const askedSchema = z
     approvedBy: values["approved-by"] ?? null,
     root: positionals[0] ?? folderPathSchema.parse("."),
   }));
-export type Asked = z.output<typeof askedSchema>;
+export type Asked = Inferred<typeof askedSchema>;
 
 export const askedOf = (argv: Argv): Asked | null => {
   const { values, positionals } = parseArgs({

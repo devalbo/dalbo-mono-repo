@@ -1,12 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ManifestAt } from "#src/codeSmells/rules/manifests.ts";
+import { z } from "zod";
+import type { Manifest, ManifestAt } from "#src/codeSmells/rules/manifests.ts";
 
 /** A folder's package.json, read from the disk, for the plugins oxlint loads from here. */
 
-const jsonIn = (path: ReturnType<typeof join>): unknown => {
+const jsonSchema = z.json();
+const jsonIn = (path: ReturnType<typeof join>): Manifest["json"] => {
   try {
-    return JSON.parse(readFileSync(path, "utf8"));
+    return jsonSchema.parse(JSON.parse(readFileSync(path, "utf8")));
   } catch {
     return null;
   }

@@ -1,5 +1,6 @@
 import { dirname } from "node:path";
 import type { Context } from "@oxlint/plugins";
+import type { z } from "zod";
 
 /** What a rule reads of the package a file is in: its package.json, through a port, as no rule reads the disk itself. */
 
@@ -9,7 +10,7 @@ type Folder = Context["filename"];
 /** A package.json, and its folder: `json` is null where it can't be read as JSON. */
 export interface Manifest {
   readonly folder: Folder;
-  readonly json: unknown;
+  readonly json: z.input<z.ZodJSONSchema>;
 }
 
 /** The package.json in `folder`, or null where it has none. */

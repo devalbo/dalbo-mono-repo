@@ -1,10 +1,10 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/immutable/inferredReadonly.test.ts at 7ce6e0de0. */
 import { type Allowed, named, problemWith, type Refused } from "#tests/helpers/problemWith.ts";
 import { describe, expect, it } from "vitest";
-import { inferredReadonly } from "#src/immutable/immutablePlugin.ts";
+import { inferredReadonly } from "#src/immutable/inferredReadonly.ts";
 
 /**
- * inferred-readonly (src/immutable/immutablePlugin.ts): a schema's value is `Inferred<typeof schema>`,
+ * inferred-readonly (src/immutable/inferredReadonly.ts): a schema's value is `Inferred<typeof schema>`,
  * readonly all the way down, never zod's `z.infer` or `z.output`, but in a schema's own type.
  */
 

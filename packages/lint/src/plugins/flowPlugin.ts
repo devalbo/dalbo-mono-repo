@@ -196,16 +196,19 @@ const standingOf = (node: ESTree.Node): ESTree.Node =>
 const isConstDeclaration = (node: ESTree.Node): boolean =>
   node.type === "VariableDeclaration" && node.kind !== "let" && node.kind !== "var";
 
+/** What a node is the whole of, wherever it's in one. */
+const WHOLE: ReadonlySet<Kind> = new Set<Kind>(["ExpressionStatement", "ReturnStatement"]);
+
 /** Whether `node`, as its parent holds it, is a `const`'s whole value, a statement or a return. */
 const standsAlone = (node: ESTree.Node): boolean => {
   const { parent } = node;
-  if (parent?.type === "VariableDeclarator") {
+  if (parent === null) {
+    return false;
+  }
+  if (parent.type === "VariableDeclarator") {
     return parent.init === node && isConstDeclaration(parent.parent);
   }
-  if (parent?.type === "ArrowFunctionExpression") {
-    return parent.body === node;
-  }
-  return parent?.type === "ExpressionStatement" || parent?.type === "ReturnStatement";
+  return parent.type === "ArrowFunctionExpression" ? parent.body === node : WHOLE.has(parent.type);
 };
 
 const awaitStandsAlone = defineRule({

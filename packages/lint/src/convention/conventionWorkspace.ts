@@ -66,7 +66,7 @@ export const workspaceGlobsIn = (text: FileText): GlobsRead => {
   const stray = strayIn(lines);
   if (stray !== -1) return { kind: "unreadable", line: lineNumberSchema.parse(stray + 1) };
   const head = lines.findIndex((line) => settingIn(line)?.isPackages === true);
-  const after = lines.slice(head, head + 1).map((line) => settingIn(line)?.after)[0];
+  const [after] = lines.slice(head, head + 1).map((line) => settingIn(line)?.after);
   if (head === -1 || after === undefined) return { kind: "read", globs: null };
   if (NONE.test(after)) return { kind: "read", globs: [] };
   if (!PASSED_BY.test(after)) return { kind: "unreadable", line: lineNumberSchema.parse(head + 1) };
@@ -92,13 +92,12 @@ interface RepoListed extends Pick<Ports, "readText"> {
   readonly paths: readonly FilePath[];
 }
 
-/** Each package's folder, those the file leaves out left out; the root alone where it names none; or why it can't be read. */
-export const workspaceFolders = ({
-  readText,
-  paths,
-}: RepoListed):
+type FoldersRead =
   | { readonly kind: "read"; readonly folders: readonly FilePath[] }
-  | { readonly kind: "refused"; readonly why: ShownWords } => {
+  | { readonly kind: "refused"; readonly why: ShownWords };
+
+/** Each package's folder, those the file leaves out left out; the root alone where it names none; or why it can't be read. */
+export const workspaceFolders = ({ readText, paths }: RepoListed): FoldersRead => {
   const text = readText(WORKSPACE_FILE);
   const read: GlobsRead = text === null ? { kind: "read", globs: null } : workspaceGlobsIn(text);
   if (read.kind === "unreadable")

@@ -2,7 +2,7 @@
 import { normalize } from "node:path";
 import { parseSync } from "oxc-parser";
 import type { Node } from "oxc-parser";
-import type { Name } from "#src/plugins/syntax.ts";
+import type { Kind, Name } from "#src/plugins/syntax.ts";
 import { moduleFileBeside } from "./sourceFiles.ts";
 import type { NameFiles, Path, Walk } from "./sourceFiles.ts";
 import { typeNamesExportedFrom } from "./typeNamesExported.ts";
@@ -75,21 +75,27 @@ const specifiersExported = (statement: NamedExport, at: At): readonly Exported[]
     : passedOn(statement, target, at);
 };
 
+/** A declaration of one thing, by its own name. */
+const NAMED: ReadonlySet<Kind> = new Set<Kind>([
+  "FunctionDeclaration",
+  "ClassDeclaration",
+  "TSTypeAliasDeclaration",
+  "TSInterfaceDeclaration",
+  "TSEnumDeclaration",
+]);
+
 /**
  * The names a declaration gives. Left out (false negatives, low risk): `export declare function`
  * (TSDeclareFunction), `export namespace`, and `export const { a } = …`.
  */
 const declaredBy = ({ declaration }: NamedExport): readonly Name[] => {
-  if (declaration?.type === "VariableDeclaration") {
+  if (declaration === null) {
+    return [];
+  }
+  if (declaration.type === "VariableDeclaration") {
     return declaration.declarations.flatMap(({ id }) => wordOf(id));
   }
-  const named =
-    declaration?.type === "FunctionDeclaration" ||
-    declaration?.type === "ClassDeclaration" ||
-    declaration?.type === "TSTypeAliasDeclaration" ||
-    declaration?.type === "TSInterfaceDeclaration" ||
-    declaration?.type === "TSEnumDeclaration";
-  return named && declaration.id !== null ? wordOf(declaration.id) : [];
+  return NAMED.has(declaration.type) && declaration.id !== null ? wordOf(declaration.id) : [];
 };
 
 const exportedBy = (statement: Node, at: At): readonly Exported[] => {

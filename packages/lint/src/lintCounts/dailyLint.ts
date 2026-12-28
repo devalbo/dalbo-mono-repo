@@ -1,3 +1,4 @@
+import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { optionsLetBy } from "#src/codeSmells/bucket/bucketed.ts";
 import { AT_NONE } from "./atNone.ts";
@@ -25,8 +26,9 @@ const TESTS = ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"];
 /** Read in tests alone, as bfg has it: it's of a test file's own top. */
 const IN_TESTS_ALONE = lintRuleNameSchema.parse("vitest/require-hook");
 
-const jsonSchema = z.json();
-const SETTINGS: ReadonlyMap<LintRule, readonly z.output<typeof jsonSchema>[]> = new Map(
+const optionsSchema = z.array(z.json());
+type Options = z.input<typeof optionsSchema>;
+const SETTINGS: ReadonlyMap<LintRule, Readonly<Options>> = new Map(
   Object.entries({ ...BFG_NAMED, ...OWN_NAMED, ...SMELLS }).map(([rule, settings]) => [
     lintRuleNameSchema.parse(rule),
     settings,
@@ -41,11 +43,13 @@ const NOT_IN_TESTS: readonly LintRule[] = [
 const PLACED: ReadonlySet<LintRule> = new Set([...NOT_IN_TESTS, IN_TESTS_ALONE, NOT_IN_BRANDS]);
 
 const levelSchema = z.enum(["warn", "error"]);
-type Level = z.output<typeof levelSchema>;
+type Level = Inferred<typeof levelSchema>;
+/** A rule's setting, as oxlint's config takes it: its level, then its options. */
+type Setting = [Level, ...Options];
 /** One held as an error has what lets by those of its finds that are for later (slice-023k); at warn it finds them all, for the daily's trend. */
 const at = (level: Level, rules: readonly LintRule[]) =>
   Object.fromEntries(
-    rules.map((rule): [LintRule, [Level, ...z.output<typeof jsonSchema>[]]] => [
+    rules.map((rule): readonly [LintRule, Setting] => [
       rule,
       [
         level,
@@ -96,11 +100,16 @@ export const DAILY_LINT_RULES = at("warn", everywhere(NAMED));
 /** A rule is on where it's read, and never off: a config that turns one off needs devalbo's row (slice-040). */
 export const DAILY_LINT_OVERRIDES = placed("warn", new Set(NAMED), []);
 
+type AtNoneBlock = ReturnType<typeof placed>[number] & {
+  readonly plugins: typeof DAILY_LINT_BUILT_IN;
+};
+type AtNoneBlocks = ReturnType<typeof Array.of<AtNoneBlock>>;
+
 /**
  * Rules at none as `oxlint.config.ts` takes them: each an error, wherever the dailies read it. Each block names the plugins, as the check's
  * config has fewer, and a rule of one that isn't on is left out with nothing said.
  */
-export const heldAtNone = (rules: readonly LintRule[]) =>
+export const heldAtNone = (rules: readonly LintRule[]): AtNoneBlocks =>
   [
     { files: ["**/*"], excludeFiles: [FIXTURES], rules: at("error", everywhere(rules)) },
     ...placed("error", new Set(rules), [FIXTURES]),

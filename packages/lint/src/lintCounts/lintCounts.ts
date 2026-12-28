@@ -37,18 +37,22 @@ const reportSchema = z.object({
     }),
   ),
 });
-const packageSchema = z.object({ version: z.string() });
+const packageSchema = z.object({
+  version: defaultBranded("OxlintPackageVersion", z.string()).schema(),
+});
 
 const MARKS = new Map(DAILY_RULES.map(({ rule, mark }) => [rule, mark]));
 /** `eslint(max-params)`, as a warning names its rule. */
 const CODE = /^(?<plugin>[\w-]+)\((?<name>[\w-]+)\)$/u;
 /** A plugin a warning names otherwise than the settings do. */
-const PLUGINS = new Map([["react-hooks", "react"]]);
+const pluginSchema = defaultBranded("LintPluginName", z.string()).schema();
+const PLUGINS = new Map([[pluginSchema.parse("react-hooks"), pluginSchema.parse("react")]]);
 
 /** A warning not of the list is refused, as one of a file oxlint couldn't parse, which has no rule. */
 const ruleOf = (code: Inferred<typeof codeSchema>): LintRule => {
   const { plugin, name } = CODE.exec(code)?.groups ?? {};
-  const rule = lintRuleNameSchema.safeParse(`${PLUGINS.get(plugin ?? "") ?? plugin}/${name}`);
+  const known = PLUGINS.get(pluginSchema.parse(plugin ?? ""));
+  const rule = lintRuleNameSchema.safeParse(`${known ?? plugin}/${name}`);
   if (!rule.success || !MARKS.has(rule.data))
     throw new Error(`oxlint warned of what isn't on the dailies' list: ${code}`);
   return rule.data;

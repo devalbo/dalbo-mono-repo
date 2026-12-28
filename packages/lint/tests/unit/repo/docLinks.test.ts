@@ -1,6 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/tests/docs/docLinks.test.ts at 7ce6e0de0. */
 import { describe, expect, it } from "vitest";
 import { DOC_LINKS_USAGE, docLinksRun, linksPrintedSchema } from "#src/repo/docLinks.ts";
+import type { Argv } from "#src/repo/syntaxCheck.ts";
 import { repoOf } from "#tests/helpers/repoOf.ts";
 
 /** Which docs the link check reads, how it asks linkinator, and what it makes of the answer (src/repo/docLinks.ts). */
@@ -21,7 +22,7 @@ const broken = (url: unknown, status?: unknown) => ({
 });
 
 /** The check over `files`, linkinator printing `links`, or words of its own; and what it was asked. */
-const run = (links: unknown, files: unknown = DOCS, argv: readonly unknown[] = []) => {
+const run = (links: unknown, files: unknown = DOCS, argv: Argv = []) => {
   const asked: unknown[] = [];
   const report = docLinksRun(argv, {
     portsAt: repoOf(files),

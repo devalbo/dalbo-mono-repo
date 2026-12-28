@@ -7,7 +7,8 @@ import {
 } from "dalbo-brands";
 import type { FilePath, FileText } from "dalbo-facts";
 import type { Checker } from "#src/checkers/checkers.ts";
-import { disagreements, type PackageKnown } from "#src/counts/approved.ts";
+import { disagreements } from "#src/counts/approved.ts";
+import type { PackageKnown } from "#src/counts/approvedLists.ts";
 import { type ResultRead, resultIn, resultText } from "#src/counts/kept.ts";
 import type { Answer } from "#src/counts/trendCommand.ts";
 
@@ -52,11 +53,16 @@ const notKept = (why: ShownWords, more: Kept["more"] = []): Kept => ({
 const fileOf = (commit: CheckResult["commit"], checker: Checker["checker"]) =>
   shownWords(`${commit}/${checker}.json`);
 
+/** What a result is to be of. */
+interface Wanted {
+  readonly checker: Checker["checker"];
+  readonly commit: CheckResult["commit"];
+}
+
 /** Whether a result is this checker's, of this commit alone, and as its list says. */
 const judged = (
   read: ResultRead,
-  { checker }: Checker,
-  commit: CheckResult["commit"],
+  { checker, commit }: Wanted,
   { readText, packages }: KeepPorts,
 ): Kept => {
   if (read.is === "wrong") return notKept(read.why);
@@ -103,7 +109,23 @@ const countedBy = async (
       said.filter((line) => line !== "").map((line) => shownWords(`  ${line}`)),
     );
   }
-  return judged(resultIn(stdout, shownWords(`what ${checker} printed`)), one, commit, ports);
+  const read = resultIn(stdout, shownWords(`what ${checker} printed`));
+  return judged(read, { checker, commit }, ports);
+};
+
+/** Those that aren't in this repo, in a line; none where each is. */
+const awayLines = (checkers: readonly Checker[], here: readonly Checker[]) => {
+  const away = checkers.filter((one) => !here.includes(one)).map(({ checker }) => checker);
+  return away.length === 0 ? [] : [shownWords(`not in this repo, so not run: ${away.join(", ")}`)];
+};
+
+const refused = (why: ShownWords): Answer => ({ exit: 2, lines: [why] });
+
+/** The worst of them: 2, then 1, then 0. */
+const worstOf = (each: readonly Kept[]): Answer["exit"] => {
+  const ends = new Set(each.map(({ exit }) => exit));
+  if (ends.has(2)) return 2;
+  return ends.has(1) ? 1 : 0;
 };
 
 /**
@@ -115,22 +137,16 @@ export const keepRun = async (
   checkers: readonly Checker[],
   ports: KeepPorts,
 ): Promise<Answer> => {
-  if (argv.length !== 1 || argv[0]?.startsWith("-") === true)
-    return { exit: 2, lines: [KEEP_USAGE] };
+  if (argv.length !== 1 || argv.some((word) => word.startsWith("-"))) return refused(KEEP_USAGE);
   const head = countedCommitSchema.safeParse(ports.head()?.trim()).data;
-  if (head === undefined)
-    return { exit: 2, lines: [shownWords("git couldn't say which commit this is")] };
+  if (head === undefined) return refused(shownWords("git couldn't say which commit this is"));
   const here = checkers.filter((one) => ports.isHere(one));
-  if (here.length === 0)
-    return { exit: 2, lines: [shownWords("no checker of the list is in this repo")] };
+  if (here.length === 0) return refused(shownWords("no checker of the list is in this repo"));
   const each = await Promise.all(here.map((one) => countedBy(one, head, ports)));
   for (const { result } of each) if (result !== null) ports.keep(result, resultText(result));
-  const away = checkers.filter((one) => !here.includes(one)).map(({ checker }) => checker);
   const lines = [
     ...each.flatMap(({ line, more }) => [line, ...more]),
-    ...(away.length === 0 ? [] : [shownWords(`not in this repo, so not run: ${away.join(", ")}`)]),
+    ...awayLines(checkers, here),
   ];
-  const ends = each.map(({ exit }) => exit);
-  const exit = ends.find((one) => one === 2) ?? ends.find((one) => one === 1) ?? 0;
-  return { exit, lines };
+  return { exit: worstOf(each), lines };
 };
