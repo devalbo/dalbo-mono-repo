@@ -8,6 +8,7 @@ import {
   FACTS,
   agentSchema,
   defaultLabelsBlob,
+  type Agent,
 } from "dalbo-facts";
 import { type LabelAsked, labelSlik, slikReferenceOf } from "../../../src/sliks/label.ts";
 import { seedBoth } from "../../helpers/fakeContext.ts";
@@ -38,7 +39,7 @@ const MESSAGE = FACT.parse({
 const MESSAGE_ID = idOf(MESSAGE, VK7);
 
 /** cl-vk7's msg 181, to cl-rv1; `devalbo` runs the commands, so is no addressee unless `to` says. */
-const withMessage = (to = [RV1]) => {
+const messageTo = (to: readonly Agent[]) => {
   const fake = workspace();
   seedBoth(fake.rows, MESSAGE, VK7);
   for (const agent of to) {
@@ -47,15 +48,19 @@ const withMessage = (to = [RV1]) => {
   }
   return fake;
 };
+const withMessage = () => messageTo([RV1]);
 
 type Said = "accepted" | "declined" | "questioned" | "comment" | "bogus";
+type RuleRefused = "LABEL_NOT_YOURS" | "REASON_NEEDED" | "REASON_NOT_TAKEN";
 type Reason = "not mine" | "noted" | "fine";
 
-const asked = (label: Said, reason: Reason | null = null): LabelAsked => ({
+const askedWhy = (label: Said, reason: Reason | null): LabelAsked => ({
   reference: { writer: VK7, number: slikNumberSchema.parse(181) },
   label: labelSchema.parse(label),
   reason: becauseFreeTextSchema.nullable().parse(reason),
 });
+
+const asked = (label: Said) => askedWhy(label, null);
 
 const as = (author: "cl-rv1" | "cl-albo1") => ({ ...WRITE, author: agentSchema.parse(author) });
 
@@ -96,32 +101,38 @@ describe("label (slice-012c, Design 1 and 7)", () => {
       fake.ctx,
       IN_REPO,
       as("cl-rv1"),
-      asked("declined", "not mine"),
+      askedWhy("declined", "not mine"),
     );
-    expect(labelled.success && labelled.data.fact).toMatchObject({
-      type: "rowLabelled",
-      aboutKind: "slikWritten",
-      aboutId: MESSAGE_ID,
-      label: "declined",
-      labelledAtEntry: false,
-      labelledBecause: "not mine",
+    expect(labelled).toMatchObject({
+      success: true,
+      data: {
+        fact: {
+          type: "rowLabelled",
+          aboutKind: "slikWritten",
+          aboutId: MESSAGE_ID,
+          label: "declined",
+          labelledAtEntry: false,
+          labelledBecause: "not mine",
+        },
+      },
     });
   });
 
   it("writes an agent's one response, and refuses a second, ALREADY_SAID (R11)", async () => {
     const fake = withMessage();
     const by = as("cl-rv1");
-    const said = async (label: Said, reason: Reason | null = null) =>
-      codeOf(await labelSlik(fake.ctx, IN_REPO, by, asked(label, reason)));
-    expect(await said("questioned")).toBe("written");
-    const noted = asked("comment", "noted");
+    const said = async (given: LabelAsked) => codeOf(await labelSlik(fake.ctx, IN_REPO, by, given));
+    expect(await said(asked("questioned"))).toBe("written");
+    const noted = askedWhy("comment", "noted");
     expect(codeOf(await labelSlik(fake.ctx, IN_REPO, as("cl-albo1"), noted))).toBe("written");
-    expect(await said("questioned")).toBe("ALREADY_SAID");
-    expect(await said("declined", "not mine")).toBe("ALREADY_SAID");
+    expect(await said(asked("questioned"))).toBe("ALREADY_SAID");
+    expect(await said(askedWhy("declined", "not mine"))).toBe("ALREADY_SAID");
   });
+});
 
+describe("label, by anyone (slice-012c, Design 1 and 7)", () => {
   it("takes a label anyone gives from anyone, the message to no one, one no one signed not counted", async () => {
-    const fake = withMessage([]);
+    const fake = messageTo([]);
     const unsigned = {
       type: "rowLabelled",
       atTime: AT,
@@ -133,7 +144,7 @@ describe("label (slice-012c, Design 1 and 7)", () => {
       labelledBecause: "noted",
     };
     seedBoth(fake.rows, FACT.parse(unsigned), null);
-    const labelled = await labelSlik(fake.ctx, IN_REPO, WRITE, asked("comment", "noted"));
+    const labelled = await labelSlik(fake.ctx, IN_REPO, WRITE, askedWhy("comment", "noted"));
     expect(codeOf(labelled)).toBe("written");
   });
 });
@@ -165,11 +176,11 @@ describe("label refused (slice-012c, Design 7)", () => {
 
   it("refuses each of its rules' refusals, naming the message, nothing written", async () => {
     const fake = withMessage();
-    const cases = [
+    const cases: readonly (readonly [ReturnType<typeof as>, LabelAsked, RuleRefused])[] = [
       [as("cl-albo1"), asked("accepted"), "LABEL_NOT_YOURS"],
       [as("cl-rv1"), asked("declined"), "REASON_NEEDED"],
-      [as("cl-rv1"), asked("accepted", "fine"), "REASON_NOT_TAKEN"],
-    ] as const;
+      [as("cl-rv1"), askedWhy("accepted", "fine"), "REASON_NOT_TAKEN"],
+    ];
     for (const [by, given, code] of cases) {
       const refused = await labelSlik(fake.ctx, IN_REPO, by, given);
       expect(saidOf(refused)?.code).toBe(code);

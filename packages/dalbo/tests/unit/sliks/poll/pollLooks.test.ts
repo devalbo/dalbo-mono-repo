@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { keptRun } from "#tests/unit/sliks/keptRun.ts";
 import type { Words } from "#tests/unit/sliks/words.ts";
-import { POLL_LOOKS } from "../../../../src/poll/pollWords.ts";
+import { POLL_LOOKS as pollLooks } from "../../../../src/poll/pollWords.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { rowsOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
@@ -63,6 +63,6 @@ describe("a poll read back as a look", () => {
     ["dalbo poll cl-vk7 --no-such-word", null],
     ["dalbo poll", null],
   ])("%s: %s (POLL-10: words that don't read back, none)", (typed, agent) => {
-    expect(POLL_LOOKS(keptRun("cl-vk7", "poll", typed))).toBe(agent);
+    expect(pollLooks(keptRun("cl-vk7", "poll", typed))).toBe(agent);
   });
 });

@@ -39,7 +39,7 @@ const SHOWN = [
 ].join("\n");
 
 describe("sliks rx, new messages shown then marked (RX-01, RX-02)", () => {
-  it.each(["sqlite", "trio"] as const)(
+  it.each<Parameters<typeof txWorld>[0]>(["sqlite", "trio"])(
     "on %s: the agent's own, oldest first, a respond: line under the request alone",
     async (store) => {
       const fake = await sent(store);

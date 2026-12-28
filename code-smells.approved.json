@@ -115,7 +115,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 114
+      "most": 109
     },
     {
       "package": "packages/dalbo",
@@ -140,7 +140,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 69
+      "most": 67
     },
     {
       "package": "packages/dalbo",
@@ -201,7 +201,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "unknown",
-      "most": 141,
+      "most": 140,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {

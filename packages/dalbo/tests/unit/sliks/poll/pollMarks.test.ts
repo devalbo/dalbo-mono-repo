@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { filePathSchema, agentSchema, repoIdSchema } from "dalbo-facts";
 import { pollFor } from "../../../../src/poll/poll.ts";
 import { pendingFileOf, rowsWaiting } from "../../../../src/recording/pending.ts";
@@ -57,12 +57,10 @@ describe("poll for an agent not the runner's", () => {
   it("is refused AGENT_NOT_YOU, nothing shown or marked", async () => {
     const fake = await twoSent();
     const asked = { agent: agentSchema.parse("cl-rv1"), check: false };
-    const shown: unknown[] = [];
-    const result = await pollFor(fake.ctx, IN_REPO, READ, asked, (polled) => {
-      shown.push(polled);
-    });
-    expect(result.success ? null : result.error.code).toBe("AGENT_NOT_YOU");
-    expect(shown).toEqual([]);
+    const shown = vi.fn<Parameters<typeof pollFor>[4]>();
+    const result = await pollFor(fake.ctx, IN_REPO, READ, asked, shown);
+    expect(result).toMatchObject({ success: false, error: { code: "AGENT_NOT_YOU" } });
+    expect(shown).not.toHaveBeenCalled();
     expect(rowsOf(fake, "slikSeen")).toEqual([]);
   });
 });
@@ -75,10 +73,10 @@ describe("the rows waiting, as a write sees them", () => {
     const file = pendingFileOf(fake.ctx.env, repoId);
     const rows = await rowsWaiting(fake.ctx, file);
     expect(rows).toHaveLength(1);
-    const [kept] = [...fake.files.keys()].filter((path) => path.startsWith(`${file}.`));
+    const kept = [...fake.files.keys()].find((path) => path.startsWith(`${file}.`));
     const drain = filePathSchema.parse(`${file}.draining-123-a`);
     await fake.ctx.files.rename(filePathSchema.parse(kept), drain);
-    fake.files.set(`${file}.other`, fake.files.get(drain) ?? "");
+    fake.files.set(`${file}.other`, String(fake.files.get(drain)));
     expect(await rowsWaiting(fake.ctx, file)).toEqual(rows);
   });
 });

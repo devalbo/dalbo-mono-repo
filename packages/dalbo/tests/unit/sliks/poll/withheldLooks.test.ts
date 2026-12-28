@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { keptRun } from "#tests/unit/sliks/keptRun.ts";
 import { CHANGED_LOOKS } from "../../../../src/cli/sliceCli.ts";
-import { POLL_LOOKS } from "../../../../src/poll/pollWords.ts";
+import { POLL_LOOKS as pollLooks } from "../../../../src/poll/pollWords.ts";
 import { RECEIPTS_LOOKS } from "../../../../src/sliks/reads/receiptsCli.ts";
 
 /**
@@ -15,8 +15,8 @@ const WITHHELD = '"<withheld: a relay address>"';
 
 describe("a look kept with its relay withheld", () => {
   it.each([
-    ["poll", `dalbo poll cl-vk7 --relay ${WITHHELD}`, POLL_LOOKS],
-    ["poll", `dalbo poll --relay=${WITHHELD} --self`, POLL_LOOKS],
+    ["poll", `dalbo poll cl-vk7 --relay ${WITHHELD}`, pollLooks],
+    ["poll", `dalbo poll --relay=${WITHHELD} --self`, pollLooks],
     ["sliks receipts", `dalbo sliks receipts --self --relay ${WITHHELD}`, RECEIPTS_LOOKS],
     ["slices", `dalbo slices --changed --self --relay ${WITHHELD}`, CHANGED_LOOKS],
   ])("%s: %s, still a look", (name, typed, looks) => {
@@ -28,6 +28,6 @@ describe("a look kept with its relay withheld", () => {
     ["a withheld word after --check", 'dalbo poll cl-vk7 --check "<withheld>"'],
     ["a relay with no value, last", "dalbo poll cl-vk7 --relay"],
   ])("%s: no look", (_, typed) => {
-    expect(POLL_LOOKS(keptRun("cl-vk7", "poll", typed))).toBeNull();
+    expect(pollLooks(keptRun("cl-vk7", "poll", typed))).toBeNull();
   });
 });

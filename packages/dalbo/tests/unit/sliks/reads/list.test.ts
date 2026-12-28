@@ -66,11 +66,13 @@ describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
 describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
   it("--from, --to, --unseen and --owed narrowing", async () => {
     const fake = await world();
-    const firsts = async (...words: Words) =>
-      ((await sliks(fake, ...words)).printed[0] ?? "")
+    const firsts = async (...words: Words) => {
+      const { printed } = await sliks(fake, ...words);
+      return String(printed[0])
         .split("\n")
         .filter((line) => !line.startsWith("    "))
         .map((line) => line.split(" ")[2]);
+    };
     expect(await firsts("--from", "cl-albo1")).toEqual(["cl-albo1/1"]);
     expect(await firsts("--to", "devalbo")).toEqual(["cl-vk7/2"]);
     expect(await firsts("--to", "cl-rv1", "--unseen")).toEqual(["cl-vk7/3"]);

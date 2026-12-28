@@ -100,14 +100,14 @@ describe("the poll hook lets the prompt through (POLL-08)", () => {
     "",
   ])("%j: not the session's own poll, silent, poll never run", async (typed) => {
     const { ran, poll } = pollGiving(0);
-    expect(await hookDecision(prompt(typed), SESSION, poll)).toBe(null);
+    expect(await hookDecision(prompt(typed), SESSION, poll)).toBeNull();
     expect(ran()).toEqual([]);
   });
 
   it("no DALBO_CLANKER: silent, poll never run", async () => {
     const { ran, poll } = pollGiving(0);
     const session = { clanker: null, author: VK7 };
-    expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toBe(null);
+    expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toBeNull();
     expect(ran()).toEqual([]);
   });
 
@@ -122,6 +122,6 @@ describe("the poll hook lets the prompt through (POLL-08)", () => {
 
   it("another prompt with no DALBO_AUTHOR: silent", async () => {
     const session = { clanker: VK7, author: null };
-    expect(await hookDecision(prompt("please poll"), session, pollGiving(0).poll)).toBe(null);
+    expect(await hookDecision(prompt("please poll"), session, pollGiving(0).poll)).toBeNull();
   });
 });

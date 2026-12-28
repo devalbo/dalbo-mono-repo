@@ -87,12 +87,11 @@ const UNLOCKED = READS.filter(([first, second]) => first !== "poll" && second !=
 /** `sentWorld`, cl-rv1's second message sent, its row then its page, as the boxes are first listed. */
 const sendingWorld = async (when: "before" | "after") => {
   const fake = await sentWorld();
-  let sent = false;
+  const page = `${BOXES}/by-cl-rv1/msg-2.md`;
   const send = async () => {
-    if (sent) return;
-    sent = true;
+    if (fake.files.has(page)) return;
     await tx(fake, "and this", "--to", "cl-vk7", "--author", "cl-rv1");
-    fake.files.set(`${BOXES}/by-cl-rv1/msg-2.md`, "and this");
+    fake.files.set(page, "and this");
   };
   const list: typeof fake.ctx.files.list = async (folder) => {
     if (folder !== `${BOXES}/by-cl-rv1`) return fake.ctx.files.list(folder);

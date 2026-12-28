@@ -70,7 +70,11 @@ describe("slices --changed, every kind of row", () => {
   it("a workflow set and a merge, by their kinds' names", async () => {
     const fake = await given();
     const repoId = rowsOf(fake, "sliceAdded")[0]?.["repoId"];
-    for (const kind of ["sliceWorkflowSet", "branchMergedIntoSlice"] as const) {
+    const kinds: readonly Parameters<typeof rawRowOf>[0][] = [
+      "sliceWorkflowSet",
+      "branchMergedIntoSlice",
+    ];
+    for (const kind of kinds) {
       const raw = rawRowOf(kind, { sliceId: "slice-001", atTime: "1970-01-01T00:00:02.500Z" });
       const fact = factOfSchema(FACTS).parse({ ...raw, type: kind, repoId });
       fake.rows.sqlite.set(idOf(fact, "devalbo"), { fact, author: agentSchema.parse("devalbo") });

@@ -123,7 +123,7 @@ describe("--re and --supersedes (TX-06)", () => {
   it("each a relation row, by <writer>/<n> or by id; the old message stays", async () => {
     const fake = await txWorld();
     await tx(fake, "first", "--to", "cl-rv1");
-    const [first] = [...fake.rows.sqlite.entries()].filter(
+    const first = [...fake.rows.sqlite.entries()].find(
       ([, row]) => row.fact.type === "slikWritten",
     );
     const ran = await tx(

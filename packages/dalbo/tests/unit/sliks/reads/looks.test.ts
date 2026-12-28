@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { keptRun } from "#tests/unit/sliks/keptRun.ts";
-import { CHANGED_LOOKS } from "../../../../src/cli/sliceCli.ts";
+import { CHANGED_LOOKS as changedLooks } from "../../../../src/cli/sliceCli.ts";
 import { anyOf, lookedForBy } from "../../../../src/sliks/reads/looks.ts";
-import { RECEIPTS_LOOKS, receiptsWords } from "../../../../src/sliks/reads/receiptsCli.ts";
+import {
+  RECEIPTS_LOOKS as receiptsLooks,
+  receiptsWords,
+} from "../../../../src/sliks/reads/receiptsCli.ts";
 
 /**
  * Which agent a kept run looked for (slice-012d, Design 6), read back through the command's own
@@ -22,7 +25,7 @@ describe("a run read back as a look", () => {
       "cl-vk7",
     ],
   ])("%s", (_name, typed, agent) => {
-    expect(RECEIPTS_LOOKS(keptRun("cl-vk7", "sliks receipts", typed))).toBe(agent);
+    expect(receiptsLooks(keptRun("cl-vk7", "sliks receipts", typed))).toBe(agent);
   });
 
   it.each([
@@ -32,7 +35,7 @@ describe("a run read back as a look", () => {
     ["a quote left open", "sliks receipts", 'dalbo sliks receipts "cl-vk7'],
     ["another program's line", "sliks receipts", "git sliks receipts --self"],
   ])("%s: none", (_name, name, typed) => {
-    expect(RECEIPTS_LOOKS(keptRun("cl-vk7", name, typed))).toBeNull();
+    expect(receiptsLooks(keptRun("cl-vk7", name, typed))).toBeNull();
   });
 
   it.each([
@@ -42,8 +45,8 @@ describe("a run read back as a look", () => {
   ])(
     "%s, a read of slice-012e's: no look for receipts or slices --changed (READ-01)",
     (name, typed) => {
-      expect(RECEIPTS_LOOKS(keptRun("cl-vk7", name, typed))).toBeNull();
-      expect(CHANGED_LOOKS(keptRun("cl-vk7", name, typed))).toBeNull();
+      expect(receiptsLooks(keptRun("cl-vk7", name, typed))).toBeNull();
+      expect(changedLooks(keptRun("cl-vk7", name, typed))).toBeNull();
     },
   );
 });
@@ -58,7 +61,7 @@ describe("a look skipped, or one of several", () => {
     expect(
       anyOf(
         never,
-        RECEIPTS_LOOKS,
+        receiptsLooks,
       )(keptRun("cl-vk7", "sliks receipts", "dalbo sliks receipts cl-rv1")),
     ).toBe("cl-rv1");
     expect(

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Word } from "#tests/unit/sliks/words.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { countOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
@@ -7,11 +8,11 @@ import { countOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
  * and `status --agent` refuse it, `VALUE_INVALID`, exit 2, as `--to --self` is; never the notes, nor a zero line.
  */
 
-const NAMED = [
+const NAMED: readonly (readonly [Word, Word, Word])[] = [
   ["sliks", "--to", "nobody"],
   ["sliks", "--from", "nobody"],
   ["status", "--agent", "nobody"],
-] as const;
+];
 
 describe("nobody refused as a name in the reads (answer 19)", () => {
   it.each(NAMED)("%s %s %s: VALUE_INVALID, exit 2, nothing written", async (...words) => {
@@ -32,7 +33,7 @@ describe("nobody refused as a name in the reads (answer 19)", () => {
  * is refused, `VALUE_INVALID`, exit 2, nothing written, with the words a read gives (answer 19).
  */
 
-const LISTED = ["nobody,cl-rv1", "cl-rv1,nobody", "cl-rv1,nobody,devalbo"] as const;
+const LISTED = ["nobody,cl-rv1", "cl-rv1,nobody", "cl-rv1,nobody,devalbo"];
 
 describe("nobody refused with another addressee in sliks tx (item 189)", () => {
   it.each(LISTED)("--to %s: VALUE_INVALID, exit 2, nothing written", async (to) => {

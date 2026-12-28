@@ -1259,7 +1259,7 @@
       "rule": "eslint/new-cap",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 15
+      "most": 9
     },
     {
       "rule": "eslint/new-cap",
@@ -1469,7 +1469,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1489
+      "most": 1488
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1637,7 +1637,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 25
+      "most": 24
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -2003,7 +2003,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 200
+      "most": 197
     },
     {
       "rule": "parameters/no-defaults",
@@ -2543,7 +2543,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 384
+      "most": 383
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -2675,7 +2675,7 @@
       "rule": "unicorn/prefer-array-find",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 6
+      "most": 4
     },
     {
       "rule": "unicorn/prefer-array-find",
@@ -2975,7 +2975,7 @@
       "rule": "vitest/no-conditional-in-test",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 175
+      "most": 171
     },
     {
       "rule": "vitest/no-conditional-in-test",
@@ -3113,7 +3113,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1464
+      "most": 1463
     },
     {
       "rule": "vitest/prefer-strict-equal",
@@ -3162,12 +3162,6 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "most": 328
-    },
-    {
-      "rule": "vitest/prefer-to-be",
-      "package": "packages/dalbo",
-      "part": "tests",
-      "most": 3
     },
     {
       "rule": "vitest/prefer-to-contain",

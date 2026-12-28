@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SlikNumber } from "dalbo-facts";
-import { type FactId, factOfSchema, FACTS, agentSchema } from "dalbo-facts";
+import { factOfSchema, FACTS, agentSchema } from "dalbo-facts";
 import { pollFor } from "../../../../src/poll/poll.ts";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
@@ -18,8 +18,8 @@ const VK7 = agentSchema.parse("cl-vk7");
 const RV1 = agentSchema.parse("cl-rv1");
 const AT = "1970-01-01T00:00:01.000Z";
 
-/** cl-rv1's third message to cl-vk7, put straight into the store: its id. */
-const writeThird = (fake: Fake): FactId => {
+/** cl-rv1's third message to cl-vk7, its id, and what puts it straight into the store. */
+const thirdIn = (fake: Fake) => {
   const third = factOfSchema(FACTS).parse({
     type: "slikWritten",
     repoId: rowsOf(fake, "slikWritten")[0]?.["repoId"],
@@ -29,15 +29,17 @@ const writeThird = (fake: Fake): FactId => {
     slikText: "three",
   });
   const thirdId = idOf(third, "cl-rv1");
-  fake.rows.sqlite.set(thirdId, { fact: third, author: RV1 });
   const to = factOfSchema(FACTS).parse({
     type: "slikAddressedTo",
     atTime: AT,
     slikId: thirdId,
     toAgent: "cl-vk7",
   });
-  fake.rows.sqlite.set(idOf(to, "cl-rv1"), { fact: to, author: RV1 });
-  return thirdId;
+  const write = () => {
+    fake.rows.sqlite.set(thirdId, { fact: third, author: RV1 });
+    fake.rows.sqlite.set(idOf(to, "cl-rv1"), { fact: to, author: RV1 });
+  };
+  return { thirdId, write };
 };
 
 describe("poll, a message written while it shows (RX-06)", () => {
@@ -46,10 +48,10 @@ describe("poll, a message written while it shows (RX-06)", () => {
     await tx(fake, "one", "--to", "cl-vk7", "--author", "cl-rv1");
     await tx(fake, "two", "--to", "cl-vk7", "--author", "cl-rv1");
     const shown: SlikNumber[] = [];
-    let thirdId: FactId | null = null;
+    const { thirdId, write } = thirdIn(fake);
     const ran = await pollFor(fake.ctx, IN_REPO, READ, { agent: VK7, check: false }, (polled) => {
       shown.push(...polled.fresh.map(({ page }) => page.number));
-      thirdId = writeThird(fake);
+      write();
     });
     expect(ran.success).toBe(true);
     expect(shown).toEqual([1, 2]);
