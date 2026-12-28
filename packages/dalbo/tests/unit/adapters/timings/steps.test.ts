@@ -9,7 +9,8 @@ const work = () => Promise.resolve("done");
 describe("a step timed (slice-033d)", () => {
   it("is said to be done in the nearest of those round it, and in none once they're over", async () => {
     // Arrange
-    const steps = stepsInto(stepping(), new Map());
+    const kept = stepsInto(stepping(), new Map());
+    const steps = kept.of("store");
 
     // Act
     await steps.within("exclusive", () =>
@@ -18,7 +19,7 @@ describe("a step timed (slice-033d)", () => {
     await steps.time("evolu close", work);
 
     // Assert
-    expect(steps.take()).toMatchObject([
+    expect(kept.take()).toMatchObject([
       { step: "evolu write", inside: "sqlite writeHeld" },
       { step: "evolu close", inside: null },
     ]);

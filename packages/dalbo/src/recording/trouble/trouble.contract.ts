@@ -1,3 +1,4 @@
+import type { StepKind } from "#src/recording/usage/commandTimes.contract.ts";
 import { counted, type Inferred, shownWordsSchema } from "dalbo-brands";
 import {
   agentSchema,
@@ -241,8 +242,10 @@ export interface Stretch {
   readonly to: Moment;
 }
 
-/** A step, each time it was done: what it was, the step it was done in, and how much it went through. One still going has `ended` false, and `to` is the moment it was looked at; a hold the same. */
-export interface StepDone extends Stretch, Pick<Step, "step" | "inside" | "ended" | "through"> {}
+/** A step, each time it was done: what it was and its kind (slice-031i), the step it was done in, and how much it went through. One still going has `ended` false, and `to` is the moment it was looked at; a hold the same. */
+export interface StepDone extends Stretch, Pick<Step, "step" | "inside" | "ended" | "through"> {
+  readonly kind: StepKind;
+}
 
 /** A hold as it's timed: its lock, when it began for people and by the clock, and what was waited in it. */
 export interface HoldDone

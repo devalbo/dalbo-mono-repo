@@ -857,7 +857,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 53
+      "most": 52
     },
     {
       "rule": "eslint/max-lines-per-function",

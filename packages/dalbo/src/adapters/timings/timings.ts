@@ -60,19 +60,20 @@ export const timingOn = (clock: Clock): Timing => {
   const began = clock();
   const totals: Totals = new Map();
   const steps = stepsInto(clock, totals);
+  const programs = steps.of("program");
   return {
     timings: { report: () => summary(totals, clock() - began) },
     lockTimes: lockTimesInto(totals),
     takeSteps: () => steps.take(),
     stepsGoing: () => steps.going(),
-    facts: (facts) => factsTimed(facts, steps),
+    facts: (facts) => factsTimed(facts, steps.of("store")),
     processes: (processes) => ({
       ...processes,
       run: (tool, args, cwd, input, given) =>
-        steps.time(`${tool} ${args[0] ?? ""}`.trim(), () =>
+        programs.time(`${tool} ${args[0] ?? ""}`.trim(), () =>
           processes.run(tool, args, cwd, input, given),
         ),
-      runAsTyped: (tool, ...rest) => steps.time(tool, () => processes.run(tool, ...rest)),
+      runAsTyped: (tool, ...rest) => programs.time(tool, () => processes.run(tool, ...rest)),
     }),
   };
 };
