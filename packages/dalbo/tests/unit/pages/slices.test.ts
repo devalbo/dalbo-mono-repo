@@ -16,7 +16,10 @@ import { PAGE_ROWS } from "../../helpers/pages/pageRows.ts";
 
 describe("the slices' pages, as structures", () => {
   it("makes slices.md's tree from the rows, each slice under its parent, and parses under its schema", () => {
+    // Act
     const page = slicesPageQuery(sliceRowsOf(PAGE_ROWS));
+
+    // Assert
     expect(slicesPageSchema.parse(page)).toEqual(page);
     const tree = page.slices.map((node) => [
       node.slice,
@@ -35,7 +38,10 @@ describe("the slices' pages, as structures", () => {
   });
 
   it("makes a slice's page from the rows, its part and each subslice's, and parses under its schema", () => {
+    // Act
     const page = slicePageQuery(sliceRowsOf(PAGE_ROWS), sliceIdSchema.parse("slice-001"));
+
+    // Assert
     expect(slicePageSchema.parse(page)).toEqual(page);
     expect(page.part.known?.state).toBe("building");
     expect(page.part.facts.map((fact) => fact.type)).toEqual([

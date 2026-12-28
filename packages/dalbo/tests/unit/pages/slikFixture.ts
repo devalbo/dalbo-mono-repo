@@ -1,5 +1,13 @@
 import type { PageRow } from "dalbo-store-json";
-import type { Kinds } from "dalbo-facts";
+import type {
+  agentSchema,
+  becauseFreeTextSchema,
+  factIdSchema,
+  Kinds,
+  labelSchema,
+  slikNumberSchema,
+} from "dalbo-facts";
+import type { z } from "zod";
 import { rawRowOf } from "dalbo-facts/shared-test";
 
 /**
@@ -11,44 +19,50 @@ import { rawRowOf } from "dalbo-facts/shared-test";
  * cl-ops1 seeing 1, which isn't to it.
  */
 
-export const idOf = (letter: string): string => `${letter.repeat(21)}A`;
-const at = (minute: number) => `2026-12-20T10:${String(minute).padStart(2, "0")}:00.000Z`;
+/** The letter a row's id is made of. */
+type Letter = z.input<typeof factIdSchema>;
+type Agent = z.input<typeof agentSchema>;
+type Minute = Parameters<Date["setUTCMinutes"]>[0];
+type Relation = z.input<Kinds["slikRelatesTo"]>["relation"];
+
+const idOf = (letter: Letter): Letter => `${letter.repeat(21)}A`;
+const at = (minute: Minute) => `2026-12-20T10:${String(minute).padStart(2, "0")}:00.000Z`;
 
 const row = (
   type: keyof Kinds,
-  letter: string,
-  author: string | null,
-  fields: Record<string, unknown>,
+  letter: Letter,
+  author: Agent | null,
+  fields: Parameters<typeof rawRowOf>[1],
 ): PageRow => ({ ...rawRowOf(type, fields), type, id: idOf(letter), author });
 
-export const written = (
-  letter: string,
-  writer: string,
-  number: number,
-  minute: number,
-  text: string,
-) =>
+const written = (
+  letter: Letter,
+  writer: Agent,
+  number: z.input<typeof slikNumberSchema>,
+  minute: Minute,
+  text: z.input<Kinds["slikWritten"]>["slikText"],
+): PageRow =>
   row("slikWritten", letter, writer, {
     writtenByAgent: writer,
     slikNumber: number,
     atTime: at(minute),
     slikText: text,
   });
-const to = (letter: string, slik: string, agent: string, minute: number) =>
+const to = (letter: Letter, slik: Letter, agent: Agent, minute: Minute) =>
   row("slikAddressedTo", letter, "cl-vk7", {
     slikId: idOf(slik),
     toAgent: agent,
     atTime: at(minute),
   });
-const seen = (letter: string, slik: string, agent: string, minute: number) =>
+const seen = (letter: Letter, slik: Letter, agent: Agent, minute: Minute) =>
   row("slikSeen", letter, agent, { slikId: idOf(slik), seenByAgent: agent, atTime: at(minute) });
-export const relates = (
-  letter: string,
-  from: string,
-  onto: string,
-  relation: string,
-  minute: number,
-) =>
+const relates = (
+  letter: Letter,
+  from: Letter,
+  onto: Letter,
+  relation: Relation,
+  minute: Minute,
+): PageRow =>
   row("slikRelatesTo", letter, "cl-vk7", {
     slikId: idOf(from),
     toSlikId: idOf(onto),
@@ -56,11 +70,11 @@ export const relates = (
     atTime: at(minute),
   });
 const labelled = (
-  letter: string,
-  author: string | null,
-  label: string,
-  because: string | null,
-  minute: number,
+  letter: Letter,
+  author: Agent | null,
+  label: z.input<typeof labelSchema>,
+  because: z.input<typeof becauseFreeTextSchema> | null,
+  minute: Minute,
 ) =>
   row("rowLabelled", letter, author, {
     aboutKind: "slikWritten",
@@ -70,7 +84,7 @@ const labelled = (
     atTime: at(minute),
   });
 
-export const SLIK_ROWS: readonly PageRow[] = [
+const SLIK_ROWS: readonly PageRow[] = [
   written(
     "A",
     "cl-vk7",
@@ -105,3 +119,5 @@ export const SLIK_ROWS: readonly PageRow[] = [
   labelled("s", "cl-albo1", "declined", "not this slice", 35),
   seen("t", "A", "cl-ops1", 36),
 ];
+
+export { idOf, relates, type Relation, SLIK_ROWS, written };
