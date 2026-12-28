@@ -28,16 +28,10 @@ const rowsIn = async (opened: FactStore<DalboFacts>): Promise<readonly Row[]> =>
   return rows;
 };
 
-const inSqlite = (store: FilePath): Promise<readonly Row[]> =>
-  rowsIn(
-    openSqliteStore(
-      DALBO_SQLITE,
-      sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
-      null,
-      TEN_SECONDS,
-      NODE_TIMING,
-    ),
-  );
+const inSqlite = (store: FilePath): Promise<readonly Row[]> => {
+  const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
+  return rowsIn(openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING));
+};
 
 /** Every author's database together, each row once. */
 const inEvolu = async (store: FilePath): Promise<readonly Row[]> => {
