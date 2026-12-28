@@ -88,6 +88,7 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps/storeHeld/namedSteps.ts",
       "tests/integration/steps/storeHeld/logSpoiledSteps.ts",
       "tests/integration/steps/storeHeld/troubleSteps.ts",
+      "tests/integration/steps/storeHeld/faultSteps.ts",
       "tests/integration/steps/storeHeld/freshSteps.ts",
       "tests/integration/steps/storeHeld/makingSteps.ts",
       "tests/integration/steps/storeHeld/atOnceSteps.ts",
