@@ -24,7 +24,7 @@ Whoever is refused knows whose command to look at.
 
 - [ ] **One that's refused a lock says who had it:** the clanker and the command, or how many there were and the longest.
 - [ ] **Nobody's blamed for a lock they didn't have,** and where nobody can be named it says why.
-- [ ] **A hold is no more than 10 ms longer for it.**
+- [x] **A hold is no more than 10 ms longer for it.**
 
 ## Design and contracts
 
@@ -79,10 +79,14 @@ This is one, a part of slice-033d. A builder, another for its tests, and a revie
 
 A hold and a whole command, before and after, by medians of ten.
 
+- **A hold:** 0.9 ms longer, 1.17 ms against 0.29 for one with nothing in it, load 32.
+- **A whole `slice add` on three stores,** ten of each, turn about, load 31: 528 ms (447 to 1062) against 515 (423 to 645).
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                             | Commit     | Verified by         | Came back                                                                                                                                                                                                                                                          |
+| -------------------------------- | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 and 2, the notes and the waits | `4ec1b54a` | cl-rv1, its builder | the static checks passed; so did the unit tests there were, of dalbo (2,429), `store-sqlite` (180) and `facts` (199), 34 of `store-held.feature`'s and 50 integration tests, load 42 to 68; coverage is short on the new code alone, which cl-vk7's checks are for |
 
 ## What went differently from the plan, and why
 
@@ -104,4 +108,5 @@ A hold and a whole command, before and after, by medians of ten.
 - **2026-12-28 (UTC):** approved by devalbo, "yes".
 - **2026-12-28 (UTC):** changed after the approval, for devalbo's yes (ask 157): Design 3's words, and `who` says which lock the note was beside.
 - **2026-12-28 (UTC):** started, and built by cl-rv1; its checks are cl-vk7's.
-- **Next:** its tests' results, then handed to cl-vk7 and cl-rp1.
+- **2026-12-28 (UTC):** its build handed to cl-ops1, cl-vk7 and cl-rp1.
+- **Next:** cl-vk7's checks joined to it, STRESS-06's 20 tries, a whole `pnpm check`, and cl-rp1's review.
