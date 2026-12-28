@@ -77,6 +77,27 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 ## What went differently from the plan, and why
 
+- **What's left, 19 of the 123, with why:**
+
+  | What               | How many | Where                                                                                                                                                | Why                                                                                                                                                                                                                                                                                     |
+  | ------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `no-throw`         | 11       | `src/node/`: `life.ts` 2, `settings.ts` 2, `record.ts`, `rows.ts`; `src/open/`: `progress.ts` 2, `openShared.ts`, `suiteHere.ts`, `suiteStarting.ts` | Design 6. Each stops a suite that can't go on. Two are asked for before anything has started; three say a file can't be read or used; the rest are a suite refused, one that's stuck, a wait for a person nobody can come back to, a newer record, and a hold or an end that never came |
+  | `require-hook`     | 5        | `tests/helpers/programs/`                                                                                                                            | they're whole programs that a test starts, and not tests: there's no hook to put their lines in                                                                                                                                                                                         |
+  | `no-child-process` | 3        | `tests/helpers/`: `anotherProcess.ts`, `cases/acting.ts`, `cases/realSuites.ts`                                                                      | each starts the real program it tests, as slice-057c's do. It was five files                                                                                                                                                                                                            |
+
+- **`workersFor` takes who's there and who's waiting as one thing,** `{ running, queue }`, as it took four. It's in this package's contract, and no other package imports it. **slice-031h4 is designed on this same function,** so its design has to be written to that. Fifteen tests are changed by that call and nothing else.
+- **What's split or new,** with nothing it does changed:
+  - in the source: `node/thisProcess.ts`, this process's clock, name and end, out of `onNode.ts`; and `node/making/`, with `made.ts` and `format1.ts` moved into it, since `node/` had its twelve. `format1.ts` isn't edited;
+  - in the tests: `helpers/programs/`, the two programs a test starts; `anotherProcess.ts`, `lifeFolder.ts` and `underHome.ts`; `cases/recordBySql.ts`, `askedTwice.ts`, `changesOn.ts` and `freePort.ts`; and case 27, moved from `ending.test.ts` to `killedInChange.test.ts`.
+- **One thing nobody counted is put right with them:** `isBusy` took `unknown` by another name, and takes the work to be tried now. The tests' SQL and arguments, a `string` by another name, have brands.
+- **The by-title copy of `same-tests.mjs` finds 40 tests whose own words changed,** and not none. As in slice-057c, a find inside a test can't be put right with its words the same. No expected value and no title is changed, and:
+  - 15 are the call to `workersFor`;
+  - a choice inside a test is in its row now, or in a function named for what it gives;
+  - one `toThrow()` that any error passed says what's refused;
+  - one that skipped its own step where nothing was found, in `life.test.ts`, goes over what was found, and fails where there's nothing, as before.
+- **The 19 `dot-notation` finds left in `limits` and `lint`** are in a commit of their own, by cl-ops1/1152.
+- **Two rules came to none in the whole repo,** `no-accumulating-spread` and `valid-expect`, so `lint` holds them as errors from here.
+
 ## Closeout
 
 ## Retro
