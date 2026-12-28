@@ -1,5 +1,5 @@
-import { FACTS, type DalboFacts, type FactOf } from "../../src/schema.ts";
-import { repoIdSchema } from "../../src/stores/storeWhere.ts";
+import { FACTS, type DalboFacts, type FactOf } from "#src/schema.ts";
+import { repoIdSchema } from "#src/stores/storeWhere.ts";
 import { type Commit, commitSchema } from "#src/kinds/brands.ts";
 
 /**

@@ -1,7 +1,7 @@
 import type { SharedRenderPorts } from "./sharing.ts";
 import type { PagePath } from "./pagesOfRows.ts";
-import type { JsonFiles } from "../jsonFiles.ts";
-import { sameTexts } from "../jsonRead.ts";
+import type { JsonFiles } from "#src/jsonFiles.ts";
+import { sameTexts } from "#src/jsonRead.ts";
 import { type RenderDone, rowsOf, textsHeld } from "./pagesShared.ts";
 import { pageAt, pagesOwed } from "./pagesWritten.ts";
 import { leftThere } from "./leftToPage.ts";

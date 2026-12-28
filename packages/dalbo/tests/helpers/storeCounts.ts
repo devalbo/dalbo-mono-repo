@@ -9,7 +9,7 @@ import {
   type FilePath,
   STORE_FILES,
 } from "dalbo-facts";
-import { configuredIn, ofEvolu, ofSqlite } from "./sets/storesRead.ts";
+import { configuredIn, ofEvolu, ofSqlite } from "#tests/helpers/sets/storesRead.ts";
 
 /**
  * What a store folder holds, counted for the features' store steps (slice-002a3a, cl-rv1's V27;

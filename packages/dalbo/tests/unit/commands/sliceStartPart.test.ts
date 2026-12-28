@@ -1,14 +1,14 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { copyFacts } from "../../../src/commands/factsCopy.ts";
-import { startSlice } from "../../../src/commands/sliceStart.ts";
+import { defineSlice } from "#src/commands/sliceAdd.ts";
+import { copyFacts } from "#src/commands/factsCopy.ts";
+import { startSlice } from "#src/commands/sliceStart.ts";
 import type { FactId, DalboFacts } from "dalbo-facts";
 import { type Row, sliceAddedFact } from "dalbo-facts/shared-test";
-import { seedBoth } from "../../helpers/fakeContext.ts";
-import { asked, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
-import { dataOf, errorOf, plainError } from "../../helpers/plainError.ts";
-import { start, starting } from "../../helpers/sliceStarting.ts";
+import { seedBoth } from "#tests/helpers/fakeContext.ts";
+import { asked, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
+import { dataOf, errorOf, plainError } from "#tests/helpers/plainError.ts";
+import { start, starting } from "#tests/helpers/sliceStarting.ts";
 
 /**
  * A start refused partway through its facts (cl-rp1's finding 3 on slice-002a): they're one write,

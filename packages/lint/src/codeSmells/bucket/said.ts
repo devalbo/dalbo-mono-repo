@@ -77,9 +77,11 @@ const lineByLine = (found: readonly Later[]) =>
     .toSorted((one, other) => one.line - other.line)
     .map(({ file, line }) => shownWords(`    ${file}:${String(line)}`));
 
-/** What's to be looked at, for one in the junk drawer. */
-const toLookAtIn = ({ laterFor }: Bucketed): readonly ShownWords[] =>
-  laterFor.is === "junk-drawer" ? [shownWords(`  to look at: ${laterFor.toLookAt}`)] : [];
+/** What's to be looked at, for one in the junk drawer; and the slice one waits for. */
+const toComeIn = ({ laterFor }: Bucketed): readonly ShownWords[] => {
+  if (laterFor.is === "waits-for-a-slice") return [shownWords(`  waits for: ${laterFor.slice}`)];
+  return laterFor.is === "junk-drawer" ? [shownWords(`  to look at: ${laterFor.toLookAt}`)] : [];
+};
 
 const eachOf = (
   later: readonly Later[],
@@ -90,15 +92,15 @@ const eachOf = (
     .map((one) => ({
       name: nameOf(one),
       why: one.why,
-      toLookAt: toLookAtIn(one),
+      toCome: toComeIn(one),
       found: later.filter((each) => nameOf(each) === nameOf(one)),
     }))
     .toSorted(
       (one, other) => other.found.length - one.found.length || (one.name < other.name ? -1 : 1),
     )
-    .flatMap(({ name, why, toLookAt, found }) => [
+    .flatMap(({ name, why, toCome, found }) => [
       shownWords(`${name}: ${String(found.length)}, as ${why}`),
-      ...toLookAt,
+      ...toCome,
       ...mostFirst(found, ({ file }) => shownWords(file)).flatMap(([file, some]) => [
         shownWords(`  ${file}: ${String(some.length)}`),
         ...under(some),

@@ -1,6 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { scrubText } from "../../../src/recording/scrub.ts";
+import { scrubText } from "#src/recording/scrub.ts";
 import { type PlainText, SECRET_KINDS, type SecretKind } from "#src/secrets/shapes.ts";
 import { generated, type Random } from "dalbo-vitest-preset";
 import { KINDS, type Made, NEAR_MISSES, pick, WORDS } from "./generators.ts";

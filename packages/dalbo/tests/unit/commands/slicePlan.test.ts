@@ -2,12 +2,12 @@ import { dataOf } from "#tests/helpers/plainError.ts";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { fileTextSchema } from "dalbo-facts";
-import { planTitleSchema } from "../../../src/commands/planFile.ts";
-import { defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { startSlice } from "../../../src/commands/sliceStart.ts";
-import { gitBlobOf } from "../../helpers/fakeContext.ts";
-import { asked, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
-import { refused, start, starting, TEMPLATE } from "../../helpers/sliceStarting.ts";
+import { planTitleSchema } from "#src/commands/planFile.ts";
+import { defineSlice } from "#src/commands/sliceAdd.ts";
+import { startSlice } from "#src/commands/sliceStart.ts";
+import { gitBlobOf } from "#tests/helpers/fakeContext.ts";
+import { asked, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
+import { refused, start, starting, TEMPLATE } from "#tests/helpers/sliceStarting.ts";
 
 /** `slice start --title`: the plan drafted from the template (slice-002a1's plan, Design 7). */
 

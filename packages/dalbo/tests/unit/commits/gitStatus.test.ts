@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { toolOutputSchema } from "../../../src/adapters/ports.ts";
+import { toolOutputSchema } from "#src/adapters/ports.ts";
 import {
   type ChangedFile,
   changedFileSchema,
   checkpointPathSchema,
-} from "../../../src/commits/checkpoint.contract.ts";
-import { changedAmong, inByteOrder, pickedOf, statusOf } from "../../../src/commits/gitStatus.ts";
+} from "#src/commits/checkpoint.contract.ts";
+import { changedAmong, inByteOrder, pickedOf, statusOf } from "#src/commits/gitStatus.ts";
 
 /** slice-033b: git's list of what's changed, read, and what of it a checkpoint takes. */
 

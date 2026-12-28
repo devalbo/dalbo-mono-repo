@@ -35,6 +35,7 @@ export const packageAt = (folder: Written, tsconfig: Json = KEPT): Files => ({
 const SETTINGS: Json = {
   tsconfigs: ["shared.json"],
   include: ["src"],
+  namedFolders: ["src"],
   sharedTasks: [
     { task: "types", in: "every" },
     { task: "slow", in: "some" },

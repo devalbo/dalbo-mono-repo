@@ -7,7 +7,7 @@ import {
   type TestsRecord,
 } from "#src/daily/testsKept/testsKept.contract.ts";
 import { changedPathSchema, type FileText } from "#src/quick/quick.contract.ts";
-import { argumentsOf, ran } from "../ran.ts";
+import { argumentsOf, ran } from "#bin/ran.ts";
 
 /** What `pnpm tests:kept` asks git, which is only read (slice-047f). */
 

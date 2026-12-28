@@ -1,5 +1,5 @@
 import type { Random } from "dalbo-vitest-preset";
-import type { Files } from "../../../src/adapters/filesPort.ts";
+import type { Files } from "#src/adapters/filesPort.ts";
 import { type FilePath, type FileText, fileTextSchema, type Pid, pidSchema } from "dalbo-facts";
 
 /**

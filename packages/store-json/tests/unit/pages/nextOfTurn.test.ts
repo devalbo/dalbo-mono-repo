@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { SHARED_LOCK, type TurnSeen } from "../../../src/pages/sharing.ts";
+import { SHARED_LOCK, type TurnSeen } from "#src/pages/sharing.ts";
 import { nextOfTurn } from "#src/pages/nextOfTurn.ts";
 import { durationMsSchema, measureValueSchema } from "dalbo-facts";
 

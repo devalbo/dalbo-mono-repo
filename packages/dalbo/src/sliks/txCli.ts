@@ -2,7 +2,7 @@ import { map, merge, multiple, object, optional, or } from "@optique/core";
 import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { message, value } from "@optique/core/message";
-import { type Context } from "../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -10,15 +10,15 @@ import {
   referenceFreeTextSchema,
   JSONL_FS,
 } from "dalbo-facts";
-import { type CommandResult, failed, succeeded } from "../commands/result.ts";
-import { argumentOf, flagOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
-import { PASSED, refuse, settle } from "../cli/args.ts";
-import { author, relay, writeOf } from "../cli/sliceCli.ts";
-import { messagePageOf } from "../pages/paths.ts";
-import { timeSaid } from "../pages/templates/sliks.ts";
-import { recorded } from "../recording/recorded.ts";
-import { WHY } from "../recording/why.ts";
-import { namedSchema } from "./queries/views.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import { argumentOf, flagOf, nameOf, optionOf, valuedOf } from "#src/catalog/parsers.ts";
+import { PASSED, refuse, settle } from "#src/cli/args.ts";
+import { author, relay, writeOf } from "#src/cli/sliceCli.ts";
+import { messagePageOf } from "#src/pages/paths.ts";
+import { timeSaid } from "#src/pages/templates/sliks.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
+import { namedSchema } from "#src/sliks/queries/views.ts";
 import { sendSliks, type Sent } from "./tx.ts";
 import { type TypedText, typedTextSchema } from "./txRefusals.ts";
 

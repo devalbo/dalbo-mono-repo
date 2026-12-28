@@ -1,8 +1,8 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { PortsAt, ReadText } from "../ports.ts";
-import { unable, folderPathSchema } from "../report.ts";
-import type { Argv, CheckReport, FolderPath, RepoPath } from "../report.ts";
+import type { PortsAt, ReadText } from "#src/ports.ts";
+import { unable, folderPathSchema } from "#src/report.ts";
+import type { Argv, CheckReport, FolderPath, RepoPath } from "#src/report.ts";
 import { nakedReport } from "./check.ts";
 import { nakedIn } from "./found.ts";
 import { LIST_FILE, nakedListIn } from "./list.ts";

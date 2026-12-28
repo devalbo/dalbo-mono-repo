@@ -1,6 +1,6 @@
 import { createIdFromString } from "@evolu/common";
-import { canonicalJson } from "../../src/factId.ts";
-import { type FactId, factIdSchema } from "../../src/schema.ts";
+import { canonicalJson } from "#src/factId.ts";
+import { type FactId, factIdSchema } from "#src/schema.ts";
 
 /**
  * A fact's id, at once, for a test to seed rows by or name one: Evolu's `createIdFromString` over

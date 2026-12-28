@@ -1,11 +1,11 @@
 import { generated } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { PAGES } from "#src/pages/pagesMade.ts";
-import { pagesTouched } from "../../../src/pages/kinds.ts";
-import { inboxOfPage, indexOfPage, messageOfPage, SLICES_PAGE } from "../../../src/pages/paths.ts";
+import { pagesTouched } from "#src/pages/kinds.ts";
+import { inboxOfPage, indexOfPage, messageOfPage, SLICES_PAGE } from "#src/pages/paths.ts";
 import { type PagePath } from "dalbo-store-json";
-import { madeAlone } from "../../helpers/pages/madeAlone.ts";
-import { rowsBySeed } from "../../helpers/pages/rowsBySeed.ts";
+import { madeAlone } from "#tests/helpers/pages/madeAlone.ts";
+import { rowsBySeed } from "#tests/helpers/pages/rowsBySeed.ts";
 
 /**
  * P-PAGES (slice-033b's contract, case 1): every page made at once is what each is made alone, over rows by seed, some

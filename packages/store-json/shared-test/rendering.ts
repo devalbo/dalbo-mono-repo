@@ -1,14 +1,14 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { SHARED_LOCK, type SharedRenderPorts } from "../src/pages/sharing.ts";
-import type { FileOps } from "../src/fileOps.ts";
-import { jsonFilesAt } from "../src/jsonFiles.ts";
+import { SHARED_LOCK, type SharedRenderPorts } from "#src/pages/sharing.ts";
+import type { FileOps } from "#src/fileOps.ts";
+import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { holdLock, type Clock, TEN_SECONDS } from "dalbo-facts";
 import type { MemoryFileOps } from "./memoryFileOps.ts";
-import { lineOf, logOf, placedSchema } from "../src/logs.ts";
-import { everyPageShared } from "../src/pages/pagesShared.ts";
-import type { RenderPorts } from "../src/pages/pagesWritten.ts";
-import type { PageRow } from "../src/pages/pagesOfRows.ts";
+import { lineOf, logOf, placedSchema } from "#src/logs.ts";
+import { everyPageShared } from "#src/pages/pagesShared.ts";
+import type { RenderPorts } from "#src/pages/pagesWritten.ts";
+import type { PageRow } from "#src/pages/pagesOfRows.ts";
 import { HOLDING_PAGES, JSON_ROOT, LOCK_FOLDER, STILL_CURRENT } from "./jsonStores.ts";
 import { memoryLock, steppedClock, timedBy } from "dalbo-facts/shared-test";
 

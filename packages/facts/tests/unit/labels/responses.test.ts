@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { becauseFreeTextSchema, labelSchema } from "../../../src/kinds/brands.ts";
-import { agentSchema } from "../../../src/sliceSchema.ts";
-import { type Labelling, type Said, standingOf, writerRefusal } from "../../../src/labelRules.ts";
+import { becauseFreeTextSchema, labelSchema } from "#src/kinds/brands.ts";
+import { agentSchema } from "#src/sliceSchema.ts";
+import { type Labelling, type Said, standingOf, writerRefusal } from "#src/labelRules.ts";
 
 /**
  * A reader's one response (slice-012c, R11): where it stands when a store holds two, from rows

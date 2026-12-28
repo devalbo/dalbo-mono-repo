@@ -7,7 +7,7 @@ import {
   type Steps,
   stepsOf,
   stepsText,
-} from "../migrating/steps.ts";
+} from "#src/facts/migrating/steps.ts";
 import {
   type Clock,
   type FilePath,

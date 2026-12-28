@@ -7,7 +7,7 @@ import {
   sliceStateSchema,
 } from "dalbo-facts";
 import { z } from "zod";
-import type { SliceFacts } from "../../commands/sliceView.ts";
+import type { SliceFacts } from "#src/commands/sliceView.ts";
 
 /**
  * slice-039: `dalbo view roadmap`. By cl-albo1, 2026-12-23. Pure, over rows; in `packages/dalbo/src/pages/views/`,

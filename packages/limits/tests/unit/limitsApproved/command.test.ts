@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { limitsApprovedRun, USAGE } from "../../../src/limitsApproved/command.ts";
-import type { Most } from "../../../src/limits.ts";
-import type { FolderPath } from "../../../src/report.ts";
-import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { limitsApprovedRun, USAGE } from "#src/limitsApproved/command.ts";
+import type { Most } from "#src/limits.ts";
+import type { FolderPath } from "#src/report.ts";
+import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 
 /** limits-approved over a repo, git and the files stood in (src/limitsApproved/command.ts). */
 

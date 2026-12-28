@@ -6,7 +6,7 @@ import {
   filePathSchema,
   fileTextSchema,
 } from "dalbo-facts";
-import type { Files } from "../filesPort.ts";
+import type { Files } from "#src/adapters/filesPort.ts";
 import {
   type Code,
   type CommittedFile,
@@ -14,7 +14,7 @@ import {
   toolArgSchema,
   toolInputSchema,
   toolSchema,
-} from "../ports.ts";
+} from "#src/adapters/ports.ts";
 
 /**
  * `Code.filesAt` (slice-012f, answer 8): every file under a folder as it stands at a commit, nothing

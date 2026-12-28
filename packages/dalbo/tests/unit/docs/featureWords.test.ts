@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { asShown, commandSchema, readCommand } from "../../helpers/featureWords.ts";
+import { asShown, commandSchema, readCommand } from "#tests/helpers/featureWords.ts";
 
 const read = (command: z.input<typeof commandSchema>) => readCommand(commandSchema.parse(command));
 

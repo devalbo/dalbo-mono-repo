@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { repoIdSchema } from "../stores/storeWhere.ts";
+import { repoIdSchema } from "#src/stores/storeWhere.ts";
 import {
   blobSchema,
   cacheIgnoredSchema,

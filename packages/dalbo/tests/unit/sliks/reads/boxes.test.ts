@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Words } from "#tests/unit/sliks/words.ts";
 import type { z } from "zod";
 import type { agentSchema, slikNumberSchema } from "dalbo-facts";
-import { cli } from "../../../helpers/cli.ts";
-import type { Fake } from "../../../helpers/fakeContext.ts";
-import { countOf, ROOT, tx, txWorld } from "../../../helpers/across/txWorld.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { countOf, ROOT, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * Every box imported, for every read (slice-012e, Design 0; answers 9 and 15): a `msg-<N>.md` in

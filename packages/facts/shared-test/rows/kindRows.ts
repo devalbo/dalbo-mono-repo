@@ -1,4 +1,4 @@
-import { KINDS, type Kinds } from "../../src/kinds/all.ts";
+import { KINDS, type Kinds } from "#src/kinds/all.ts";
 
 /** A row of each of the 36 kinds (slice-003a2a), valid, for a test to write, change or break. */
 

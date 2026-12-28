@@ -8,15 +8,15 @@ import {
   type DalboFacts,
   fileTextSchema,
 } from "dalbo-facts";
-import { timingOn } from "../../../../src/adapters/timings/timings.ts";
-import { bothLockTimes, gatheredLockTimes } from "../../../../src/recording/usage/lockTimes.ts";
-import type { LockTimesGathered } from "../../../../src/recording/usage/lockTimings.contract.ts";
-import { rowsIn } from "../../../../src/recording/usage/pendingLines.ts";
-import { cli } from "../../../helpers/cli.ts";
-import type { Fake, FakeOptions } from "../../../helpers/fakeContext.ts";
-import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";
+import { timingOn } from "#src/adapters/timings/timings.ts";
+import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
+import type { LockTimesGathered } from "#src/recording/usage/lockTimings.contract.ts";
+import { rowsIn } from "#src/recording/usage/pendingLines.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake, FakeOptions } from "#tests/helpers/fakeContext.ts";
+import { leaveWaiting, pendingText } from "#tests/helpers/locks/pending/pendingText.ts";
 import { joined, waitUnseen } from "dalbo-facts/shared-test";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** What a run's locks came to, kept (slice-033a): waiting with its run, then in the stores about it. */
 

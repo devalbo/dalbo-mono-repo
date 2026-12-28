@@ -10,9 +10,9 @@ import {
   readingAll,
   staleIn,
 } from "dalbo-store-json";
-import { jsonStorage } from "../../jsonStores.ts";
+import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { JSON_ROOT, type JsonStorage, memoryFileOps } from "dalbo-store-json/shared-test";
-import { madeAlone } from "../madeAlone.ts";
+import { madeAlone } from "#tests/helpers/pages/madeAlone.ts";
 
 /** The records a render finds (slice-033b, P-RENDER): the logs, and each page right, out of date, gone, by hand or not writable. */
 

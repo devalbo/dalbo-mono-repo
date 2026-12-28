@@ -4,20 +4,20 @@ import {
   type FactSchemas,
   type FactType,
   type StoredOf,
-} from "../schema.ts";
-import { fieldKindsOf } from "../fieldKinds.ts";
+} from "#src/schema.ts";
+import { fieldKindsOf } from "#src/fieldKinds.ts";
 import {
   DEFAULT_LISTS,
   isKnown,
   listOfBrand,
   type RepoLists,
   ValueUnknown,
-} from "../kinds/lists.ts";
-import type { Agent } from "../sliceSchema.ts";
+} from "#src/kinds/lists.ts";
+import type { Agent } from "#src/sliceSchema.ts";
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { rowAt, RowRefusedError } from "#src/basics/rowRefused.ts";
-import { checkLabelled } from "../labelRules.ts";
+import { checkLabelled } from "#src/labelRules.ts";
 
 const countSchema = counted("facts a write added, or found there", z.int().nonnegative());
 type Count = Inferred<typeof countSchema>;

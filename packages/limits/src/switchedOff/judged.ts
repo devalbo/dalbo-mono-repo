@@ -1,5 +1,5 @@
 import { countsInOrder, countsOf, type ShownWords, shownWords } from "dalbo-brands";
-import { failing, passing } from "../report.ts";
+import { failing, passing } from "#src/report.ts";
 import {
   allowedBy,
   type ListableSwitchOff,

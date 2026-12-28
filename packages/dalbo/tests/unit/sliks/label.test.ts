@@ -10,12 +10,12 @@ import {
   defaultLabelsBlob,
   type Agent,
 } from "dalbo-facts";
-import { type LabelAsked, labelSlik, slikReferenceOf } from "../../../src/sliks/label.ts";
-import { seedBoth } from "../../helpers/fakeContext.ts";
-import { cli } from "../../helpers/cli.ts";
+import { type LabelAsked, labelSlik, slikReferenceOf } from "#src/sliks/label.ts";
+import { seedBoth } from "#tests/helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
 import { idOf, REPO_ID } from "dalbo-facts/shared-test";
-import { IN_REPO, WRITE, workspace } from "../../helpers/sliceCommands.ts";
-import { plainResult } from "../../helpers/plainError.ts";
+import { IN_REPO, WRITE, workspace } from "#tests/helpers/sliceCommands.ts";
+import { plainResult } from "#tests/helpers/plainError.ts";
 
 /**
  * `label`'s core (slice-012c, Design 1 and 7): one `rowLabelled` on a message by its writer and

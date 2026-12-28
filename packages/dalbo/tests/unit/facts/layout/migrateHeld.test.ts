@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { evoluFolderSchema, type EvoluFolder } from "dalbo-store-evolu";
-import { backUp } from "../../../../src/facts/layout/backup.ts";
-import { bringUpEvolu, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
+import { backUp } from "#src/facts/layout/backup.ts";
+import { bringUpEvolu, bringUpSqlite } from "#src/facts/layout/bringUp.ts";
 import {
   agentSchema,
   storeFolderSchema,
@@ -15,9 +15,9 @@ import {
   sliceIdSchema,
 } from "dalbo-facts";
 import { makeSqliteStore, openSqliteStore, type SqliteFile } from "dalbo-store-sqlite";
-import { INVENTED_EVOLU, sqliteUpTo } from "../../../helpers/invented.ts";
-import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
-import { evoluAuthorMade } from "../../../helpers/storeFiles.ts";
+import { INVENTED_EVOLU, sqliteUpTo } from "#tests/helpers/invented.ts";
+import { v1SliceFact } from "#tests/helpers/older/v1Facts.ts";
+import { evoluAuthorMade } from "#tests/helpers/storeFiles.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 // Its tests start programs (slice-031h).

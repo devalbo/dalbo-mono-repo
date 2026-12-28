@@ -15,11 +15,12 @@ interface Said {
   readonly words: ShownWords;
 }
 
-/** The first two may have a row that approves them. Tests nothing runs may not: they're run, or taken out. */
+/** The first two may have a row that approves them. Tests nothing runs may not, nor a folder's name: each is put right. */
 export type ConventionFinding =
   | (Said & { readonly kind: "tsconfig"; readonly part: TsconfigPart })
   | (Said & { readonly kind: "task"; readonly differs: TaskDifference })
-  | (Said & { readonly kind: "tests" });
+  | (Said & { readonly kind: "tests" })
+  | (Said & { readonly kind: "names" });
 
 /** What was found, or the lines saying why a part couldn't be read. */
 export interface Found {

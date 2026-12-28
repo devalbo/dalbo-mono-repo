@@ -7,10 +7,10 @@ import {
   JSONL_FS,
   type Readings,
 } from "dalbo-facts";
-import { gapsIn } from "./parity/gaps.ts";
-import { type Looked, looksOver } from "./parity/looks.ts";
+import { gapsIn } from "#src/facts/parity/gaps.ts";
+import { type Looked, looksOver } from "#src/facts/parity/looks.ts";
 import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
-import { type ParityParts, writesOf } from "./parity/writes.ts";
+import { type ParityParts, writesOf } from "#src/facts/parity/writes.ts";
 
 /** One store's facts of a type, with its name. */
 const listedIn = async <S extends FactSchemas<S>, T extends FactType<S>>(

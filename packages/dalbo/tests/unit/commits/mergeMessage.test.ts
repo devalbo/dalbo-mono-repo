@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { fileTextSchema } from "dalbo-facts";
-import { mergeBodyRefusal } from "../../../src/commits/mergeMessage.ts";
+import { mergeBodyRefusal } from "#src/commits/mergeMessage.ts";
 
 /**
  * A merge's message, as the commit-msg hook judges it while a merge is in progress (slice-029,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sha256Of } from "../../../../src/facts/export/manifest.ts";
+import { sha256Of } from "#src/facts/export/manifest.ts";
 import {
   versionOneIdOf,
   blobSchema,
@@ -9,22 +9,22 @@ import {
   type FactTypeName,
   fileTextSchema,
 } from "dalbo-facts";
-import { classify, type OldRows } from "../../../../src/facts/migrating/classify.ts";
-import { oldFilesOf } from "../../../../src/facts/migrating/oldFiles.ts";
-import { reviewText } from "../../../../src/facts/migrating/review.ts";
+import { classify, type OldRows } from "#src/facts/migrating/classify.ts";
+import { oldFilesOf } from "#src/facts/migrating/oldFiles.ts";
+import { reviewText } from "#src/facts/migrating/review.ts";
 import {
   reviewHashOf,
   reviewHashSchema,
   type Steps,
   stepsOf,
   stepsText,
-} from "../../../../src/facts/migrating/steps.ts";
+} from "#src/facts/migrating/steps.ts";
 import { REPO_ID } from "dalbo-facts/shared-test";
 import {
   v1SliceFact,
   v1SliceStartedFact,
   v1SliceUpdateFact,
-} from "../../../helpers/older/v1Facts.ts";
+} from "#tests/helpers/older/v1Facts.ts";
 
 /** What the first run writes beside the store: `old.zip`'s files, `review.md`, `steps.json`. */
 

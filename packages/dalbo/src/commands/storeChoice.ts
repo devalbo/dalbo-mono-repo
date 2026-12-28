@@ -8,12 +8,12 @@ import {
   valueSet,
 } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import { type Agent, agentSchema } from "dalbo-facts";
-import { INIT_STORES, type InitStore, initStoreSchema } from "../facts/layout/setUp.ts";
+import { INIT_STORES, type InitStore, initStoreSchema } from "#src/facts/layout/setUp.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { wordOf } from "../catalog/ids.ts";
-import { optionNamed } from "../catalog/said.ts";
+import { wordOf } from "#src/catalog/ids.ts";
+import { optionNamed } from "#src/catalog/said.ts";
 
 /**
  * Who a command runs as: `--author`, or else `DALBO_AUTHOR`, set once per shell (slice-002a2,

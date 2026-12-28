@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FACTS, factOfSchema } from "../../src/schema.ts";
-import { sliceAddedFact } from "../../shared-test/rows/sliceFacts.ts";
+import { FACTS, factOfSchema } from "#src/schema.ts";
+import { sliceAddedFact } from "#shared-test/rows/sliceFacts.ts";
 
 const ANY_FACT = factOfSchema(FACTS);
 

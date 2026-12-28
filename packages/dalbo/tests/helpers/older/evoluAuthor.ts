@@ -5,13 +5,13 @@
 // With `old` after the author, the database is an older dalbo's instead, holding the author's own
 // old messages (slice-012c, R8); with `synced`, every author's, as a sync would have left it.
 import { appIn, evoluFolderSchema, openEvoluStore, writerOver, madeWhole } from "dalbo-store-evolu";
-import { OLD_EVOLU } from "../../../src/facts/migrating/readOld.ts";
+import { OLD_EVOLU } from "#src/facts/migrating/readOld.ts";
 import { relayAddressSchema, factOfSchema, agentSchema, realClock } from "dalbo-facts";
-import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
+import { V1_EVOLU } from "#src/facts/v1/stores.ts";
 import { OLD_MESSAGES } from "./oldMessages.ts";
 import { v1SliceFact } from "./v1Facts.ts";
 import { wsAt } from "dalbo-facts/shared-test";
-import { nodeProcesses } from "../../../src/adapters/node.ts";
+import { nodeProcesses } from "#src/adapters/node.ts";
 
 const [rawFolder, rawAuthor, old] = process.argv.slice(2);
 const folder = evoluFolderSchema.parse(rawFolder);

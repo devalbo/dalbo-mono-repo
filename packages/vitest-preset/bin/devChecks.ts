@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { globSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { placesIn } from "../src/daily/devCheckFiles.ts";
+import { placesIn } from "#src/daily/devCheckFiles.ts";
 
 /**
  * `pnpm dev-checks:write`: writes dev-checks.json at the root, where each check runs by moon's files (slice-038a, Design 8).

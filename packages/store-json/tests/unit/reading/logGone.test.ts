@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JSON_ROOT, memoryFileOps } from "../../../shared-test/index.ts";
+import { JSON_ROOT, memoryFileOps } from "#shared-test/index.ts";
 import { FACTS } from "dalbo-facts";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { jsonPathSchema } from "#src/fileOps.ts";

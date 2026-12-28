@@ -1,10 +1,10 @@
-import { nodeContext } from "../../src/adapters/node.ts";
-import { exitOf } from "../../src/adapters/node/exit.ts";
+import { nodeContext } from "#src/adapters/node.ts";
+import { exitOf } from "#src/adapters/node/exit.ts";
 import type { ShownWords } from "dalbo-brands";
 import { type ExitCode, exitCodeSchema, filePathSchema } from "dalbo-facts";
 import { crashing } from "#src/adapters/timings/processEnds.ts";
-import { cliWordSchema } from "../../src/cli/words.ts";
-import { runCli } from "../../src/cli/commands.ts";
+import { cliWordSchema } from "#src/cli/words.ts";
+import { runCli } from "#src/cli/commands.ts";
 
 const run = async (): Promise<ExitCode> => {
   const ctx = nodeContext(process.env);

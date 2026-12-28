@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { typeByFolder } from "../../../src/tags/places.ts";
-import { fileAt } from "../../helpers/tagged.ts";
+import { typeByFolder } from "#src/tags/places.ts";
+import { fileAt } from "#tests/helpers/tagged.ts";
 
 describe("the type a test's folder gives", () => {
   it.each([

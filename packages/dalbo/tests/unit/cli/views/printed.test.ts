@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { NOT_BUILT_YET } from "../../../../src/pages/views/roadmapHoles.ts";
-import { roadmapPrinted } from "../../../../src/pages/views/roadmapPrinted.ts";
-import { roadmapAnswer } from "../../../../src/pages/views/roadmapRows.ts";
-import { moreOpenSchema, terminalWidthSchema } from "../../../../src/pages/views/view.contract.ts";
+import { NOT_BUILT_YET } from "#src/pages/views/roadmapHoles.ts";
+import { roadmapPrinted } from "#src/pages/views/roadmapPrinted.ts";
+import { roadmapAnswer } from "#src/pages/views/roadmapRows.ts";
+import { moreOpenSchema, terminalWidthSchema } from "#src/pages/views/view.contract.ts";
 import { askedOf, factsOf } from "./asked.ts";
 
 /** ROAD-05, and ROAD-08's grid (slice-039, Design 5 and "Flavors"): one answer, printed each way. */

@@ -1,7 +1,7 @@
 import { JUST_BUILT } from "./judged.ts";
 import { lineBreak, message, value } from "@optique/core/message";
 import { z } from "zod";
-import type { Context } from "../../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   type DalboFacts,
@@ -15,14 +15,14 @@ import {
   type KeptOf,
   JSONL_FS,
 } from "dalbo-facts";
-import { csvOf, type CsvRow } from "../../facts/export/csv.ts";
-import { type Counted, manifestFileOf } from "../../facts/export/manifest.ts";
-import { type ZipName, zipNameSchema, zipOf } from "../../facts/export/zip.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
-import { type Place, type ReadArgs, storeWhereOf, withStore } from "../storeAccess.ts";
+import { csvOf, type CsvRow } from "#src/facts/export/csv.ts";
+import { type Counted, manifestFileOf } from "#src/facts/export/manifest.ts";
+import { type ZipName, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import { type Place, type ReadArgs, storeWhereOf, withStore } from "#src/commands/storeAccess.ts";
 import { together } from "dalbo-store-evolu";
-import type { Importing } from "../../facts/layout/make.ts";
-import { type InitStore, type Kept, keptBy } from "../../facts/layout/setUp.ts";
+import type { Importing } from "#src/facts/layout/make.ts";
+import { type InitStore, type Kept, keptBy } from "#src/facts/layout/setUp.ts";
 
 /** What `facts export` wrote: the zip, and each kind's rows. */
 export interface Exported {

@@ -9,7 +9,7 @@ import { factsOver } from "#src/adapters/facts.ts";
 import { migrationNameSchema } from "#src/facts/layout/config.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
-import { factsGiven } from "../../../../shared-test/opening.ts";
+import { factsGiven } from "#shared-test/opening.ts";
 import { freshFolder, JSON_CHOICE, realFacts, trioAt } from "./given.ts";
 
 describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {

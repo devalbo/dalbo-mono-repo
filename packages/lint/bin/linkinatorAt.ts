@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { linksPrintedSchema } from "../src/repo/docLinks.ts";
-import type { LinksPorts } from "../src/repo/docLinks.ts";
+import { linksPrintedSchema } from "#src/repo/docLinks.ts";
+import type { LinksPorts } from "#src/repo/docLinks.ts";
 
 /** The real linkinator: the command's, and the integration test's. */
 

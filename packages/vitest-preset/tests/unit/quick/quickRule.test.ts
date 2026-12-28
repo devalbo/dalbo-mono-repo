@@ -9,7 +9,7 @@ import {
   type Ran,
   type TasksText,
   tasksTextSchema,
-} from "../../helpers/quick/moonRule.ts";
+} from "#tests/helpers/quick/moonRule.ts";
 
 /**
  * QUICK-01 (slice-031g): what uses a package is tested when its contract changed, not when its internals did. By what

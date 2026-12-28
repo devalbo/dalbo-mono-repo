@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deadCodeOf, type KnipJson } from "../../../../src/daily/deadCode/deadCode.ts";
+import { deadCodeOf, type KnipJson } from "#src/daily/deadCode/deadCode.ts";
 
 /** What a daily keeps of knip's two reports (slice-023c). */
 

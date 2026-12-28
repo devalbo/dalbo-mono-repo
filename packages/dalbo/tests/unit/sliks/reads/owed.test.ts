@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Words } from "#tests/unit/sliks/words.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { rx, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `sliks owed` (slice-012d, Design 3; the contract's answer 15): each direct request seen and still

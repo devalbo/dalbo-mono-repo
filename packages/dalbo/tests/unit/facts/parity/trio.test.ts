@@ -12,10 +12,10 @@ import {
   type HeldStore,
   JSONL_FS,
 } from "dalbo-facts";
-import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
+import { StoreParityError } from "#src/facts/parity/gaps.ts";
 import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT, LOCK_FOLDER } from "dalbo-store-json/shared-test";
-import { type Trio, trioOf } from "../../../helpers/sets/trio.ts";
+import { type Trio, trioOf } from "#tests/helpers/sets/trio.ts";
 
 /** A write through the trio, in chosen 1's order: what each refusal undoes, and what's still held. */
 

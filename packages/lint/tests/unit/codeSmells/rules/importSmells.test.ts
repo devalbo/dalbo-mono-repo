@@ -25,6 +25,7 @@ const DEEP_IMPORT_REFUSED: readonly Refused[] = [
   smelly("a re-export three up", 'export { a } from "../../../a.ts";', 1),
   smelly("an export of all", 'export * from "../../a.ts";', 1),
   smelly("an import()", 'const a = import("../../a.ts");', 1),
+  smelly("a type's import()", 'type A = import("../../a.ts").A;', 1),
 ];
 
 describe("deep-import", () => {
@@ -45,7 +46,25 @@ describe("deep-import", () => {
   });
 });
 
+/** A file of a package's, for what goes by the package's name. */
+const IN_PACKAGE = "/r/packages/a/src/game/x.ts";
+
 const FOLDER_REACH_ALLOWED: readonly Allowed[] = [
+  {
+    name: "files of its own folder, by name",
+    code: 'import { a } from "#src/game/a.ts";\nimport { b } from "#src/game/b.ts";',
+    filename: IN_PACKAGE,
+  },
+  {
+    name: "one file, by name and by a dot",
+    code: 'import { a } from "#src/keys/a.ts";\nimport type { A } from "../keys/a.ts";',
+    filename: IN_PACKAGE,
+  },
+  {
+    name: "files of no package's of its own",
+    code: 'import { a } from "#other/a.ts";\nimport { b } from "#other/b.ts";',
+    filename: IN_PACKAGE,
+  },
   {
     name: "files of its own folder",
     code: 'import { a } from "./a.ts";\nimport { b } from "./b.ts";',
@@ -69,6 +88,18 @@ const FOLDER_REACH_ALLOWED: readonly Allowed[] = [
 ];
 
 const FOLDER_REACH_REFUSED: readonly Refused[] = [
+  smelly(
+    "two files of a folder, by name",
+    'import { a } from "#src/keys/a.ts";\nimport { b } from "#src/keys/b.ts";',
+    2,
+    IN_PACKAGE,
+  ),
+  smelly(
+    "two files of a folder, one by name and one by a dot",
+    'import { a } from "#src/keys/a.ts";\nimport { b } from "../keys/b.ts";',
+    2,
+    IN_PACKAGE,
+  ),
   smelly(
     "two files of a sibling folder",
     'import { a } from "./game/a.ts";\nimport { b } from "./game/b.ts";\nimport { c } from "./c.ts";',
@@ -111,6 +142,7 @@ const PARENT_IMPORT_REFUSED: readonly Refused[] = [
   smelly("a re-export two up", 'export { a } from "../../a.ts";', 1),
   smelly("an export of all", 'export * from "../a.ts";', 1),
   smelly("an import()", 'const a = import("../a.ts");', 1),
+  smelly("a type's import()", 'type A = import("../a.ts").A;', 1),
 ];
 
 describe("parent-import", () => {
@@ -144,6 +176,7 @@ const SUBFOLDER_IMPORT_REFUSED: readonly Refused[] = [
   smelly("a re-export two down", 'export { a } from "./a/b/c.ts";', 1),
   smelly("an export of all", 'export * from "./a/b.ts";', 1),
   smelly("an import()", 'const a = import("./a/b.ts");', 1),
+  smelly("a type's import()", 'type A = import("./a/b.ts").A;', 1),
 ];
 
 describe("subfolder-import", () => {

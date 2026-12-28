@@ -1,6 +1,6 @@
 import { shownWords } from "dalbo-brands";
 import { parseSync } from "vite";
-import { unable } from "../report.ts";
+import { unable } from "#src/report.ts";
 import {
   formatterSchema,
   type HeldSource,

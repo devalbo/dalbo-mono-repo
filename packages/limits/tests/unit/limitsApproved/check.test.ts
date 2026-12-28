@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { limitsReport, listSchema, packageNameSchema } from "../../../src/limitsApproved/check.ts";
-import { overridesOf } from "../../../src/limits.ts";
-import type { Most, overridesSchema } from "../../../src/limits.ts";
-import { repoPathSchema } from "../../../src/report.ts";
+import { limitsReport, listSchema, packageNameSchema } from "#src/limitsApproved/check.ts";
+import { overridesOf } from "#src/limits.ts";
+import type { Most, overridesSchema } from "#src/limits.ts";
+import { repoPathSchema } from "#src/report.ts";
 import type { Words } from "#tests/helpers/written.ts";
 
 /** limits-approved's judging (src/limitsApproved/check.ts; slice-017, Design 4). */

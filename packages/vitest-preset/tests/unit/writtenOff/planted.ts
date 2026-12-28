@@ -1,9 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { type testFileSchema, type testFileTextSchema, tempFolder } from "dalbo-vitest-preset";
 import type { z } from "zod";
-import type { testFileSchema, testFileTextSchema } from "#src/tags/tags.contract.ts";
-import { tempFolder } from "../../../src/inTests/tempFolders.ts";
 
 /** A real run of Vitest by the preset's settings, over planted tests (slice-040, OFF-05). By cl-vk7, who doesn't build it. */
 

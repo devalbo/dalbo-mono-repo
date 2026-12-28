@@ -1,5 +1,5 @@
 import { countsOf, shownWords } from "dalbo-brands";
-import { failing, passing, type RepoPath } from "../report.ts";
+import { failing, passing, type RepoPath } from "#src/report.ts";
 import { LIST_FILE } from "./list.ts";
 import type { NakedReport, NakedRow, NakedType } from "./naked.contract.ts";
 

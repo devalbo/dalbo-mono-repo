@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { repoScan } from "../../../../src/secrets/scan/repo.ts";
+import { repoScan } from "#src/secrets/scan/repo.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 import { fakeScan, hashOf } from "./fakeScan.ts";
 

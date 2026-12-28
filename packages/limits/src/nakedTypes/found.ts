@@ -1,6 +1,6 @@
 import { counted, defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { type RepoPath, repoPathSchema, unable } from "../report.ts";
+import { type RepoPath, repoPathSchema, unable } from "#src/report.ts";
 import type { HeldFile, LintOutput, NakedIn, NakedType } from "./naked.contract.ts";
 import { nakedTypeSchema } from "./naked.contract.ts";
 

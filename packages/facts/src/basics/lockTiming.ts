@@ -1,10 +1,10 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { LockHold, LockPort } from "../stores/lockHeld.ts";
-import type { DurationMs } from "../kinds/brands.ts";
+import type { LockHold, LockPort } from "#src/stores/lockHeld.ts";
+import type { DurationMs } from "#src/kinds/brands.ts";
 import type { HolderNaming, WaitSeen } from "#src/stores/holder.contract.ts";
-import type { LockWait, LockWaitMs } from "../stores/lockWait.ts";
-import type { StoreFolder } from "../stores/storeWhere.ts";
+import type { LockWait, LockWaitMs } from "#src/stores/lockWait.ts";
+import type { StoreFolder } from "#src/stores/storeWhere.ts";
 import type { Clock } from "./clock.ts";
 
 /** What every lock is timed and refused by, the folder's, the pages' and SQLite's alike (slice-033 and 033a's contracts). */

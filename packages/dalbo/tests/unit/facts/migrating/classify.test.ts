@@ -13,13 +13,13 @@ import {
   type ClassifyWith,
   classify,
   type OldRows,
-} from "../../../../src/facts/migrating/classify.ts";
+} from "#src/facts/migrating/classify.ts";
 import { REPO_ID } from "dalbo-facts/shared-test";
 import {
   v1SliceFact,
   v1SliceStartedFact,
   v1SliceUpdateFact,
-} from "../../../helpers/older/v1Facts.ts";
+} from "#tests/helpers/older/v1Facts.ts";
 
 /** The classifier (slice-003a2a, implementation 6): version 1's rows into the kinds, pure. */
 

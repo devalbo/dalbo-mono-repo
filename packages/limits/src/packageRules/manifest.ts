@@ -1,7 +1,7 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { packageNameSchema } from "../limitsApproved/check.ts";
+import { packageNameSchema } from "#src/limitsApproved/check.ts";
 
 /** What package-rules reads of a package.json: its name, and what it depends on. */
 

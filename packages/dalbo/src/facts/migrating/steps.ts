@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { sha256Of } from "../export/manifest.ts";
+import { sha256Of } from "#src/facts/export/manifest.ts";
 import {
   type FileText,
   fileTextSchema,
@@ -8,7 +8,7 @@ import {
   type DatabaseStore,
   databaseStoreSchema,
 } from "dalbo-facts";
-import { migrationNameSchema } from "../layout/config.ts";
+import { migrationNameSchema } from "#src/facts/layout/config.ts";
 
 /**
  * Where a rebuild stands (slice-003a2a, implementation 5): `steps.json` in `dalbo-store-migrating/`,

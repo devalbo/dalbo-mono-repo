@@ -1,8 +1,8 @@
 import { defaultBranded, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { EnvValue } from "../adapters/ports.ts";
-import { wordOf } from "../catalog/ids.ts";
-import { commandWords } from "../catalog/said.ts";
+import type { EnvValue } from "#src/adapters/ports.ts";
+import { wordOf } from "#src/catalog/ids.ts";
+import { commandWords } from "#src/catalog/said.ts";
 
 /**
  * The poll hook's decision (slice-012d, Design 7, R13b): a `UserPromptSubmit` hook that, for a

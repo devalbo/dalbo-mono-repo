@@ -1,18 +1,18 @@
 import { object, option, string } from "@optique/core";
-import { COMMANDS } from "../../../src/cli/commands.ts";
+import { COMMANDS } from "#src/cli/commands.ts";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { safe } from "../../../src/recording/marks.ts";
-import { FACTS_MIGRATE } from "../../../src/cli/factsCli.ts";
-import { SLICE_ADD, SLICE_SET, SLICE_START, SLICES } from "../../../src/cli/sliceCli.ts";
-import { cliWordSchema, type CliWord } from "../../../src/cli/words.ts";
+import { safe } from "#src/recording/marks.ts";
+import { FACTS_MIGRATE } from "#src/cli/factsCli.ts";
+import { SLICE_ADD, SLICE_SET, SLICE_START, SLICES } from "#src/cli/sliceCli.ts";
+import { cliWordSchema, type CliWord } from "#src/cli/words.ts";
 import {
   commandLineSchema,
   quoted,
   resolvedOf,
   splitWords,
   typedOf,
-} from "../../../src/recording/typed.ts";
+} from "#src/recording/typed.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** Words as the shell gives them. */

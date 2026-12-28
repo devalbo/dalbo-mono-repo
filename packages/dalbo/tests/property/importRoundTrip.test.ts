@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { generated as eachSeed } from "dalbo-vitest-preset";
-import { exportFacts } from "../../src/commands/store/export.ts";
-import { importFacts } from "../../src/commands/store/import.ts";
+import { exportFacts } from "#src/commands/store/export.ts";
+import { importFacts } from "#src/commands/store/import.ts";
 import {
   type DalboFacts,
   type FactOf,
@@ -10,10 +10,10 @@ import {
   agentSchema,
   SLICE_STATES,
 } from "dalbo-facts";
-import { exportedOf, ZIP } from "../helpers/exportZips.ts";
-import { path } from "../helpers/fakeContext.ts";
-import { NOTHING } from "../helpers/fakeLayout.ts";
-import { IN_REPO, READ, IMPORT_ARGS, workspace } from "../helpers/sliceCommands.ts";
+import { exportedOf, ZIP } from "#tests/helpers/exportZips.ts";
+import { path } from "#tests/helpers/fakeContext.ts";
+import { NOTHING } from "#tests/helpers/fakeLayout.ts";
+import { IN_REPO, READ, IMPORT_ARGS, workspace } from "#tests/helpers/sliceCommands.ts";
 import {
   sliceAddedFact,
   sliceStartedOnBranchFact,

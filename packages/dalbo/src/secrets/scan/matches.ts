@@ -1,9 +1,14 @@
 import { counted, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { type FilePath, type FileText, fileTextSchema } from "dalbo-facts";
 import { z } from "zod";
-import { type Sha256, sha256Of } from "../../facts/export/manifest.ts";
-import { type PlainText, plainTextSchema, type SecretKind, secretsIn } from "../shapes.ts";
-import { placeholdersIn } from "../withheld.ts";
+import { type Sha256, sha256Of } from "#src/facts/export/manifest.ts";
+import {
+  type PlainText,
+  plainTextSchema,
+  type SecretKind,
+  secretsIn,
+} from "#src/secrets/shapes.ts";
+import { placeholdersIn } from "#src/secrets/withheld.ts";
 
 /**
  * Each match of a file's text as data (slice-024, Designs 3 and 5): its file, line and kind, and the

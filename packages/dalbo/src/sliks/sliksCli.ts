@@ -1,8 +1,8 @@
 import { longestMatch, or } from "@optique/core";
-import { commandOf } from "../catalog/parsers.ts";
-import { LIST } from "./reads/listCli.ts";
-import { OWED } from "./reads/owedCli.ts";
-import { RECEIPTS } from "./reads/receiptsCli.ts";
+import { commandOf } from "#src/catalog/parsers.ts";
+import { LIST } from "#src/sliks/reads/listCli.ts";
+import { OWED } from "#src/sliks/reads/owedCli.ts";
+import { RECEIPTS } from "#src/sliks/reads/receiptsCli.ts";
 import { RX } from "./rxCli.ts";
 import { TX } from "./txCli.ts";
 

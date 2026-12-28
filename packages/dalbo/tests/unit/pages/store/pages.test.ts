@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { type SliceId, sliceIdSchema } from "dalbo-facts";
 import { PAGES } from "#src/pages/pagesMade.ts";
-import { pageSliceOf, SLICES_PAGE, slicePageOf } from "../../../../src/pages/paths.ts";
+import { pageSliceOf, SLICES_PAGE, slicePageOf } from "#src/pages/paths.ts";
 import { type PageRow, pagePathSchema } from "dalbo-store-json";
-import { slicePageQuery, sliceRowsOf, slicesPageQuery } from "../../../../src/pages/slices.ts";
-import { slicePageText, slicesPageText } from "../../../../src/pages/templates/slices.ts";
-import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
+import { slicePageQuery, sliceRowsOf, slicesPageQuery } from "#src/pages/slices.ts";
+import { slicePageText, slicesPageText } from "#src/pages/templates/slices.ts";
+import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 /** A slice's page as `pages.ts` rendered it before slice-012c's part 2: its query, then its template. */

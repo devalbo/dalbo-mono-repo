@@ -7,7 +7,7 @@ import type { RepoRoot } from "#src/daily/testsKept/testsKept.contract.ts";
 import { type Listed, listedReportSchema } from "#src/daily/testsListed.ts";
 import { ONLY_LISTS } from "#src/pool/loadedFor.ts";
 import { changedPathSchema } from "#src/quick/quick.contract.ts";
-import { argumentsOf, ran } from "../ran.ts";
+import { argumentsOf, ran } from "#bin/ran.ts";
 
 /**
  * Every test of the kinds given, or of every kind, by a run of each package's config that skips every body (slice-031e): for

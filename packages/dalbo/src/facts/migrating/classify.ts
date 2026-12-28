@@ -17,7 +17,7 @@ import {
   type KeptOf,
   type RepoId,
 } from "dalbo-facts";
-import type { V1Facts } from "../v1/schemas.ts";
+import type { V1Facts } from "#src/facts/v1/schemas.ts";
 import { readNote } from "./notes.ts";
 
 /**

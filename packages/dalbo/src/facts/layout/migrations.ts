@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { ReadMigrationsTimed } from "../../recording/usage/lockTimings.contract.ts";
+import type { ReadMigrationsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import {
   type DurationMs,
   type FilePath,

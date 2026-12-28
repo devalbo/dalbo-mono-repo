@@ -1,6 +1,6 @@
-import { type CliWord, cliWordSchema } from "../cli/words.ts";
-import { keptAsItsBrand, kindOf, type TermWord, termWordSchema } from "../recording/marks.ts";
-import { type Part, type ReadWord, type ReadWords, startsWithDash } from "../recording/reader.ts";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
+import { keptAsItsBrand, kindOf, type TermWord, termWordSchema } from "#src/recording/marks.ts";
+import { type Part, type ReadWord, type ReadWords, startsWithDash } from "#src/recording/reader.ts";
 import { secretsIn } from "./shapes.ts";
 import { inlineAt, isPlaceholder, WITHHELD, withheldAs } from "./withheld.ts";
 

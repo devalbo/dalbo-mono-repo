@@ -1,4 +1,4 @@
-import { oldRowsRewriter, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
+import { oldRowsRewriter, rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { describe, expect, it } from "vitest";
 import {
   blobSchema,
@@ -18,7 +18,7 @@ import {
   logOf,
   placedSchema,
 } from "dalbo-store-json";
-import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
+import { migrationNameSchema } from "#src/facts/layout/config.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
 

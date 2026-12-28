@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { DalboFacts, FactOf } from "dalbo-facts";
-import { cli } from "../../../helpers/cli.ts";
-import type { Fake } from "../../../helpers/fakeContext.ts";
-import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { leaveWaiting, pendingText } from "#tests/helpers/locks/pending/pendingText.ts";
 import { joined } from "dalbo-facts/shared-test";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** Lines an older dalbo left in the pending file itself, as its author's next write takes them in. */
 

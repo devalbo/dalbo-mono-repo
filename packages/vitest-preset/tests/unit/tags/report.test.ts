@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { tagFaults } from "../../../src/tags/faults.ts";
-import { tagsReport } from "../../../src/tags/report.ts";
-import { retiredTagSchema, tagFaultSchema } from "../../../src/tags/tags.contract.ts";
-import { carrying, commandsOf, filesOf } from "../../helpers/tagged.ts";
+import { tagFaults } from "#src/tags/faults.ts";
+import { tagsReport } from "#src/tags/report.ts";
+import { retiredTagSchema, tagFaultSchema } from "#src/tags/tags.contract.ts";
+import { carrying, commandsOf, filesOf } from "#tests/helpers/tagged.ts";
 
 /** What the check of the tags says, and its exit (slice-031f, TAG-11). */
 

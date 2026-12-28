@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changed } from "../../../../src/sliks/queries/changed.ts";
+import { changed } from "#src/sliks/queries/changed.ts";
 import { at, VK7 } from "./sliksRows.ts";
 import { toldFrom } from "./told.ts";
 import {

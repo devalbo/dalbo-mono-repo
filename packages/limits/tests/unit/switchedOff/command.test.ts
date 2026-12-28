@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type ConfigAt, switchedOffRun, USAGE } from "../../../src/switchedOff/command.ts";
+import { type ConfigAt, switchedOffRun, USAGE } from "#src/switchedOff/command.ts";
 import { lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
-import type { Argv, FolderPath } from "../../../src/report.ts";
-import { type FakeFiles, fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import type { Argv, FolderPath } from "#src/report.ts";
+import { type FakeFiles, fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Fields, Json, Keeps, Words } from "#tests/helpers/written.ts";
 
 /** switched-off-checks over a repo, git, the files and the configs' loading stood in (src/switchedOff/command.ts; slice-040). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { devParityStore } from "../../../../src/facts/devParityStore.ts";
+import { devParityStore } from "#src/facts/devParityStore.ts";
 import {
   type DalboFacts,
   type FactId,
@@ -8,7 +8,7 @@ import {
   type FactStore,
   storeFolderSchema,
 } from "dalbo-facts";
-import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
+import { StoreParityError } from "#src/facts/parity/gaps.ts";
 import {
   lockedBySomebody,
   waitOf,

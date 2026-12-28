@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { commitSchema } from "dalbo-facts";
 import { fileTextSchema } from "dalbo-limits";
 import type { Argv } from "#src/codeSmells/asked.ts";
-import { codeSmellsDaily, LOG_ARGS, logTextSchema } from "../src/codeSmells/daily/command.ts";
+import { codeSmellsDaily, LOG_ARGS, logTextSchema } from "#src/codeSmells/daily/command.ts";
 
 /** The dailies' part for the smells, `node packages/lint/bin/codeSmellsDaily.ts` (src/codeSmells/daily/), read only. */
 
