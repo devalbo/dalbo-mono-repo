@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import { buildNameSchema } from "#src/workspace/shipped/builtHere.contract.ts";
-import { PACKAGE } from "#tests/helpers/git/builtDalbo.ts";
+import { COMMIT, PACKAGE } from "#tests/helpers/git/builtDalbo.ts";
 import { freshFolder } from "#tests/helpers/realDalbo.ts";
 
 /** A main checkout and a worktree of it, each with dalbo's source, for what picks between them (slice-045d). git's own files are made by hand, and git is never run. */
@@ -74,6 +74,19 @@ const putInUse = async ({ dist }: Checkout, line: typeof SAYS): Promise<FilePath
 };
 export const buildInUse = (checkout: Checkout): Promise<FilePath> => putInUse(checkout, SAYS);
 export const brokenInUse = (checkout: Checkout): Promise<FilePath> => putInUse(checkout, BROKEN);
+
+/** A `git` that knows one thing, the repo's first commit, by which dalbo tells one repo from another; asked anything else, it fails. */
+const KNOWS_THE_REPO = `#!/bin/sh
+[ "$*" = "rev-list --max-parents=0 HEAD" ] || exit 1
+echo ${COMMIT}
+`;
+/** A `PATH` with that `git` first on it. */
+export const pathWithRepo = async (): Promise<ShownWords> => {
+  const folder = await freshFolder();
+  await writeFile(join(folder, "git"), KNOWS_THE_REPO, { mode: 0o755 });
+  const { PATH = "" } = process.env;
+  return shownWords(`${folder}:${PATH}`);
+};
 
 /** A file, whole. */
 interface Bytes {

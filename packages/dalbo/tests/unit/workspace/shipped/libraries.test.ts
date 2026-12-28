@@ -15,7 +15,10 @@ const ours = (dalbos: Readonly<Record<PropertyKey, Version>>) =>
   namedIn(
     [
       { name: "dalbo", dependencies: { "dalbo-store": "workspace:*", ...dalbos } },
-      { name: "dalbo-store", dependencies: { "dalbo-deeper": "workspace:*" } },
+      {
+        name: "dalbo-store",
+        dependencies: { "dalbo-deeper": "workspace:*", "dalbo-gone": "workspace:*" },
+      },
       { name: "dalbo-deeper", dependencies: { "@evolu/common": "8.30.0", dalbo: "workspace:*" } },
       { name: "dalbo-vitest-preset", dependencies: { "drizzle-orm": "0.0.1" } },
       { name: "dalbo-none" },

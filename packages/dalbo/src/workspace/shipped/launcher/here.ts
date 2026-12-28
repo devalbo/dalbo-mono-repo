@@ -33,9 +33,9 @@ type Inside =
   | `packages/dalbo/dist/${BuildName}/app/bin/${Bin}.mjs`
   | `packages/dalbo/bin/${Bin}.ts`;
 
-/** `inside` in `folder`. Joined, they're never an empty path, so there's always the one. */
+/** `inside` in `folder`: the one path there is, since joined they're never an empty one. */
 export const within = (folder: FilePath, inside: Inside): FilePath =>
-  known("path", join(folder, inside)).at(0) ?? folder;
+  known("path", join(folder, inside)).reduce((_folder, path) => path, folder);
 
 /** Each path `line` names in one of git's files; one that isn't whole is read from `folder`, where the file is. */
 const namedBy = (text: FileText | null, line: RegExp, folder: FilePath): readonly FilePath[] =>

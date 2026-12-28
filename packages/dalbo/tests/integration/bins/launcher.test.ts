@@ -1,4 +1,4 @@
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { durationMsSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
@@ -8,6 +8,7 @@ import {
   bytesIn,
   type Checkout,
   checkouts,
+  pathWithRepo,
 } from "#tests/helpers/git/checkouts.ts";
 import { dalboAt, setUpWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
 
@@ -165,12 +166,14 @@ const devScene = async () => {
   const named = storeOf(workspace);
   await writeFile(join(tree.folder, "pnpm-workspace.yaml"), "packages: []\n");
   await writeFile(join(tree.folder, "package.json"), JSON.stringify({ name: "a-repo" }));
+  const path = await pathWithRepo();
   const shell = {
     ...RV,
     DALBO_AUTHOR: "cl-rv1",
     DALBO_STORE: "sqlite",
     DALBO_STORE_DIR: named,
     TEST_DALBO_STORE_DIR: named,
+    PATH: path,
   };
   const dev = (...words: Parameters<typeof dalboAt>[2]) =>
     dalboAt(tree.bin("dev"), tree.folder, words, shell);
@@ -189,11 +192,13 @@ describe("pnpm dalbo:dev", { timeout: SPAWNS_MS, tags: ["slice:045d"] }, () => {
 
     // Assert
     const after = await bytesIn(named);
+    // As Node names it: a Mac's temporary folder is reached through a link.
+    const dist = await realpath(tree.dist);
     expect(added).toMatchObject({ code: 0 });
     expect(slices).toStrictEqual({
       code: 0,
       stdout: "slice-001  -  -  a try\n",
-      stderr: `dev: this folder's source, on its own store, ${tree.dist}/dev\n`,
+      stderr: `dev: this folder's source, on its own store, ${dist}/dev\n`,
     });
     expect(after).toStrictEqual(before);
   });

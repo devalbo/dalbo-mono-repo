@@ -1385,7 +1385,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 268
+      "most": 265
     },
     {
       "rule": "flow/await-stands-alone",
@@ -2141,7 +2141,7 @@
       "rule": "typescript/dot-notation",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 161
+      "most": 160
     },
     {
       "rule": "typescript/dot-notation",

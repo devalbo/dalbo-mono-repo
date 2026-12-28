@@ -36,6 +36,8 @@ const installed = async () => {
   const modules = join(tempFolder("dalbo-installed-"), "node_modules");
   const dist = filePathSchema.parse(join(modules, "dalbo", "dist"));
   await cp(DIST, dist, { recursive: true });
+  // As an install has it: it's how a build knows its package, whose cache is kept beside `dist/`.
+  await cp(join(PACKAGE, "package.json"), join(modules, "dalbo", "package.json"));
   const libraries = await outsideLibraries();
   for (const name of libraries) {
     await mkdir(join(modules, name, ".."), { recursive: true });

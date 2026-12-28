@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { ShownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { commitSchema, type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { type Build, buildSchema } from "#src/workspace/shipped/build.contract.ts";
@@ -13,8 +13,14 @@ export const PACKAGE = filePathSchema.parse(join(import.meta.dirname, "..", ".."
 export const COMMIT = commitSchema.parse("a".repeat(40));
 const BUILD_BIN = filePathSchema.parse(join(PACKAGE, "bin", "build.ts"));
 
+type Lockfile = "committed" | "changed";
+interface OnPath {
+  readonly bin: FilePath;
+  readonly PATH: ShownWords;
+}
+
 /** All the build asks: whether its files are tracked and committed, the commit, and `main`'s line. Asked anything else, it fails. */
-const standIn = (lockfile: "committed" | "changed") => `#!/bin/sh
+const standIn = (lockfile: Lockfile) => `#!/bin/sh
 case "$*" in
   "ls-files --error-unmatch "*) echo there ;;
   "rev-parse HEAD" | "rev-list --first-parent main") echo ${COMMIT} ;;
@@ -24,14 +30,32 @@ case "$*" in
 esac
 `;
 
+/** A folder with that `git` in it, first on the `PATH` it gives, and `pnpm` too where one is given. */
+const pathWith = async (lockfile: Lockfile, pnpm: ShownWords | null): Promise<OnPath> => {
+  const bin = filePathSchema.parse(tempFolder("dalbo-git-"));
+  await writeFile(join(bin, "git"), standIn(lockfile), { mode: 0o755 });
+  if (pnpm !== null) await writeFile(join(bin, "pnpm"), pnpm, { mode: 0o755 });
+  const { PATH = "" } = process.env;
+  return { bin, PATH: shownWords(`${bin}:${PATH}`) };
+};
+
+/** `pnpm dalbo:build` as it's typed, with no folder named: `dist` is in place of the checkout's own. A `pnpm` given stands in for the real one. */
+export const buildHere = async (
+  dist: FilePath,
+  words: readonly "--back"[],
+  pnpm: ShownWords | null,
+): ReturnType<typeof dalboAt> => {
+  const { bin, PATH } = await pathWith("committed", pnpm);
+  return dalboAt(BUILD_BIN, bin, words, { PATH, TEST_DALBO_DIST_DIR: dist });
+};
+
 /** dalbo built into `folder`, by the command itself. */
 export const buildInto = async (
   folder: FilePath,
-  lockfile: Parameters<typeof standIn>[0] = "committed",
+  lockfile: Lockfile = "committed",
 ): ReturnType<typeof dalboAt> => {
-  const bin = filePathSchema.parse(tempFolder("dalbo-git-"));
-  await writeFile(join(bin, "git"), standIn(lockfile), { mode: 0o755 });
-  return dalboAt(BUILD_BIN, bin, [folder], { PATH: `${bin}:${process.env["PATH"] ?? ""}` });
+  const { bin, PATH } = await pathWith(lockfile, null);
+  return dalboAt(BUILD_BIN, bin, [folder], { PATH });
 };
 
 /** What the build in `dist` says of itself. */
