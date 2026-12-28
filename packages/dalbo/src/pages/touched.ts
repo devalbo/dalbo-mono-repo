@@ -1,4 +1,4 @@
-import { agentSchema, type DalboFacts, type FactType } from "dalbo-facts";
+import { agentSchema, type DalboFacts, factIdSchema, type FactType } from "dalbo-facts";
 import {
   indexPageOf,
   inboxPageOf,
@@ -33,7 +33,10 @@ const slicePages: Touches = (row) => {
 };
 
 /** The message `id`'s writer, number and the agents it's to, when it's held. */
-const messageOf = (sliks: Sliks, id: unknown) => sliks().sliks.find((each) => each.id === id);
+const messageOf = (sliks: Sliks, id: unknown) => {
+  const read = factIdSchema.safeParse(id);
+  return read.success ? sliks().byId(read.data) : undefined;
+};
 
 /** The page of the message `id`, when it's held. */
 const messagePages = (sliks: Sliks, id: unknown): readonly PagePath[] => {

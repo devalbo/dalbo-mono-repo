@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { nodeContext } from "#src/adapters/node.ts";
 import {
@@ -19,6 +20,7 @@ import {
   exitCodeSchema,
   type FilePath,
   filePathSchema,
+  type FileText,
   fileTextSchema,
 } from "dalbo-facts";
 import { CommitUnknown } from "#src/adapters/node/committedFiles.ts";
@@ -38,26 +40,29 @@ const UNKNOWN = commitSchema.parse("1111111111111111111111111111111111111111");
 const BOXES = filePathSchema.parse("docs/dalbo/system-of-record/sliks/messages");
 
 /** The repo at `KNOWN`: three files in the folder, out of byte order as written; one outside it. */
-const TREE = new Map(
+const TREE = new Map<FilePath, FileText>(
   Object.entries({
     [`${BOXES}/by-cl-vk7/msg-1.md`]: "cl-vk7 → cl-rv1 @ Dec 13 06:10:00 UTC [msg 1]: é and 😀\n",
     [`${BOXES}/by-cl-rv1/msg-2.md`]: "cl-rv1 → cl-vk7 @ Dec 13 06:32:24 UTC [msg 2]: two\n",
     [`${BOXES}/by-cl-rv1/msg-10.md`]: "cl-rv1 → cl-vk7 @ Dec 13 06:40:00 UTC [msg 10]: ten\n",
     "docs/dalbo/system-of-record/other.md": "not in the folder\n",
-  }).map(([path, text]) => [filePathSchema.parse(path), fileTextSchema.parse(text)] as const),
+  }).map(([path, text]) => [filePathSchema.parse(path), fileTextSchema.parse(text)]),
 );
 
 /** Byte order, as git's paths are compared (answer 13): not the locale's. */
 const byteOrdered = (paths: readonly FilePath[]): readonly FilePath[] =>
   paths.toSorted((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
 
-type FilesAt = (commit: Commit, folder: FilePath) => Promise<readonly unknown[]>;
+type FilesAt = (
+  commit: Commit,
+  folder: FilePath,
+) => ReturnType<ReturnType<typeof codeOver>["filesAt"]>;
 
 /** An object's name for a path: made up, the same each time, as git's would be. */
 const blobOf = (path: FilePath): Blob =>
   blobSchema.parse(Buffer.from(path).toString("hex").padEnd(40, "0").slice(0, 40));
 
-const ok = (stdout: unknown): ProcessOutput => ({
+const ok = (stdout: z.input<typeof toolOutputSchema>): ProcessOutput => ({
   code: exitCodeSchema.parse(0),
   stdout: toolOutputSchema.parse(stdout),
   stderr: toolOutputSchema.parse(""),
@@ -115,7 +120,7 @@ const answered = (args: readonly ToolArg[], input: ToolInput | null): ProcessOut
  */
 const gitStandIn = (): Processes => ({
   ...noProcesses(),
-  run: (_tool, args, _cwd, input = null) => Promise.resolve(answered(args, input)),
+  run: (_tool, args, _cwd, input) => Promise.resolve(answered(args, input ?? null)),
 });
 
 /** `TREE` written under `<TEST_DALBO_STORE_DIR>.code/<commit>/`, as the scenarios serve it (answer 8). */
@@ -133,16 +138,17 @@ const codeFolderContext = async (): Promise<FilesAt> => {
   return (commit, folder) => code.filesAt(filePathSchema.parse("/r"), commit, folder);
 };
 
-const WAYS: readonly (readonly [unknown, () => Promise<FilesAt>])[] = [
+type Way =
+  | "git, through the process runner"
+  | "the .code folder, under TEST_DALBO_STORE_DIR"
+  | "the fake, fakeCode's committed";
+const WAYS: readonly (readonly [Way, () => Promise<FilesAt>])[] = [
   [
     "git, through the process runner",
     () => {
-      const said: unknown[] = [];
       const code = gitCodeByHand(
         gitStandIn(),
-        (words) => {
-          said.push(words);
-        },
+        () => {},
         (_style, words) => words,
       );
       return Promise.resolve((commit, folder) =>
@@ -164,16 +170,21 @@ const WAYS: readonly (readonly [unknown, () => Promise<FilesAt>])[] = [
 
 describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_way, make) => {
   it("gives every file under the folder at the commit, by its repo path in byte order, its text whole", async () => {
+    // Act
     const files = await (await make())(KNOWN, BOXES);
+
+    // Assert
     const inFolder = byteOrdered([...TREE.keys()].filter((path) => path.startsWith(`${BOXES}/`)));
     expect(files).toEqual(inFolder.map((path) => ({ path, text: TREE.get(path) })));
   });
 
   it("gives a folder with no files none", async () => {
+    // Act, Assert
     expect(await (await make())(KNOWN, filePathSchema.parse("docs/none-here"))).toEqual([]);
   });
 
   it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {
+    // Act, Assert
     await expect((await make())(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknown);
   });
 });

@@ -12,7 +12,7 @@ import type { Stopper } from "../adapters/facts.ts";
 import type { Inferred } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
 import type { CommandResult } from "../commands/result.ts";
-import type { slikNamedSchema } from "../pages/sliks.ts";
+import type { slikNamedSchema } from "../pages/templates/slikShapes.ts";
 
 /**
  * slice-033's contract as code: the signatures and structures both halves build to, types alone, so it typechecks and

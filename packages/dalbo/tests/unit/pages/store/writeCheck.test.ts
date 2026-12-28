@@ -50,9 +50,10 @@ describe("the write check (slice-012c, Design 2)", () => {
     ["sliks/messages/by-cl-vk7/msg-007.md", null, false],
     ["roadmap.md", null, false],
   ])("lets dalbo write %s over %o: %s", (page, present, may) => {
+    // Arrange
+    const there = fileTextSchema.nullable().parse(present);
+
     // Act, Assert
-    expect(mayWrite(pagePathSchema.parse(page), fileTextSchema.nullable().parse(present))).toBe(
-      may,
-    );
+    expect(mayWrite(pagePathSchema.parse(page), there)).toBe(may);
   });
 });

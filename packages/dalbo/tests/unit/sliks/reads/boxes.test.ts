@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { Words } from "#tests/unit/sliks/words.ts";
+import type { z } from "zod";
+import type { agentSchema, slikNumberSchema } from "dalbo-facts";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { countOf, ROOT, tx, txWorld } from "../../../helpers/across/txWorld.ts";
@@ -12,7 +15,7 @@ import { countOf, ROOT, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 const BOXES = `${ROOT}/sliks/messages`;
 
 /** Each read, as cl-vk7 runs it for itself. */
-const READS: readonly (readonly string[])[] = [
+const READS: readonly Words[] = [
   ["sliks", "rx", "cl-vk7"],
   ["sliks", "owed", "cl-vk7"],
   ["sliks", "receipts", "cl-vk7"],
@@ -31,49 +34,69 @@ const sentWorld = async (): Promise<Fake> => {
   return fake;
 };
 
-const refusal = (agent: string, n: number) =>
+const refusal = (agent: z.input<typeof agentSchema>, n: z.input<typeof slikNumberSchema>) =>
   `dalbo: BOX_NOT_IMPORTED: ${agent}'s box holds msg-${String(n)}.md, and the store has no row for it\n  its messages are imported first (slice-012f)`;
 
 describe("the reads refuse a box not imported (IMP-01)", () => {
   it.each(READS)("%s %s %s: another agent's box, nothing marked", async (...words) => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
     const before = countOf(fake);
+
+    // Act, Assert
     expect(await cli(fake, ...words)).toEqual({ code: 2, printed: [refusal("cl-albo1", 4)] });
     expect(countOf(fake)).toBe(before);
   });
 
   it("names the first box by agent in byte order, and its lowest number (F2)", async () => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/by-cl-rp1/msg-2.md`, "old");
     fake.files.set(`${BOXES}/by-cl-albo1/msg-12.md`, "old");
     fake.files.set(`${BOXES}/by-cl-albo1/msg-3.md`, "old");
     fake.files.set(`${BOXES}/by-devalbo/msg-1.md`, "old");
+
+    // Act, Assert
     expect((await cli(fake, "sliks", "owed", "cl-vk7")).printed).toEqual([refusal("cl-albo1", 3)]);
   });
 
   it("a box of the writer's, past its rows, counts as another's does", async () => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/by-cl-rv1/msg-2.md`, "old");
+
+    // Act, Assert
     expect((await cli(fake, "sliks", "owed", "cl-vk7")).printed).toEqual([refusal("cl-rv1", 2)]);
   });
+});
 
+describe("the reads take a box that's no other's to import (IMP-01)", () => {
   it.each(READS)("%s %s %s: every message with its row, taken", async (...words) => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/README.md`, "not a box");
     fake.files.set(`${BOXES}/by-/msg-9.md`, "no agent's box");
+
+    // Act, Assert
     expect((await cli(fake, ...words)).code).toBe(0);
   });
 
   it("no JSON store: a box is no store's, taken", async () => {
+    // Arrange
     const fake = await txWorld();
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
+
+    // Act, Assert
     expect((await cli(fake, "sliks", "owed", "cl-vk7")).code).toBe(0);
   });
 
   it("after the agent's refusal: another's agent refused, not the box", async () => {
+    // Arrange
     const fake = await sentWorld();
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
+
+    // Act, Assert
     expect((await cli(fake, "poll", "cl-rv1")).printed[0]).toMatch(/^dalbo: AGENT_NOT_YOU/u);
   });
 });
@@ -84,12 +107,11 @@ const UNLOCKED = READS.filter(([first, second]) => first !== "poll" && second !=
 /** `sentWorld`, cl-rv1's second message sent, its row then its page, as the boxes are first listed. */
 const sendingWorld = async (when: "before" | "after") => {
   const fake = await sentWorld();
-  let sent = false;
+  const page = `${BOXES}/by-cl-rv1/msg-2.md`;
   const send = async () => {
-    if (sent) return;
-    sent = true;
+    if (fake.files.has(page)) return;
     await tx(fake, "and this", "--to", "cl-vk7", "--author", "cl-rv1");
-    fake.files.set(`${BOXES}/by-cl-rv1/msg-2.md`, "and this");
+    fake.files.set(page, "and this");
   };
   const list: typeof fake.ctx.files.list = async (folder) => {
     if (folder !== `${BOXES}/by-cl-rv1`) return fake.ctx.files.list(folder);
@@ -103,10 +125,12 @@ const sendingWorld = async (when: "before" | "after") => {
 
 describe("a message sent while a read runs (slice-033, C20; case 19)", () => {
   it.each(UNLOCKED)("%s %s %s: taken, sent just before its box is listed", async (...words) => {
+    // Act, Assert
     expect((await cli(await sendingWorld("before"), ...words)).code).toBe(0);
   });
 
   it.each(UNLOCKED)("%s %s %s: taken, sent just after its box is listed", async (...words) => {
+    // Act, Assert
     expect((await cli(await sendingWorld("after"), ...words)).code).toBe(0);
   });
 });

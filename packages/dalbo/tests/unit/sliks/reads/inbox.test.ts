@@ -9,12 +9,15 @@ import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 describe("inbox --unread (INBOX-01)", () => {
   it("a line an agent with messages unseen, by name, its count and oldest", async () => {
+    // Arrange
     const fake = await txWorld();
     await tx(fake, "one", "--to", "cl-rv1,devalbo");
     await tx(fake, "two", "--to", "cl-rv1");
     await tx(fake, "back", "--to", "cl-vk7", "--author", "cl-rv1");
     await rx(fake, "cl-vk7");
     const before = countOf(fake);
+
+    // Act, Assert
     expect(await cli(fake, "inbox", "--unread")).toEqual({
       code: 0,
       printed: [
@@ -25,6 +28,7 @@ describe("inbox --unread (INBOX-01)", () => {
   });
 
   it("none unseen: nothing unseen", async () => {
+    // Act, Assert
     expect(await cli(await txWorld(), "inbox", "--unread")).toEqual({
       code: 0,
       printed: ["nothing unseen"],
@@ -34,7 +38,10 @@ describe("inbox --unread (INBOX-01)", () => {
 
 describe("a bare inbox (INBOX-02)", () => {
   it("the parser's usage error, naming --unread, exit 2", async () => {
+    // Act
     const ran = await cli(await txWorld(), "inbox");
+
+    // Assert
     expect(ran.code).toBe(2);
     expect(ran.printed[0]?.split("\n")[0]).toBe("dalbo: Required flag `--unread` is missing.");
   });

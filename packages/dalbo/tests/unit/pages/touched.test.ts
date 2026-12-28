@@ -82,6 +82,16 @@ describe("the pages a write's rows touch, or don't (slice-012c, Design 2)", () =
     ]);
   });
 
+  it("touches the reader's inbox alone for a seen that names no message at all", () => {
+    // Arrange
+    const unread = { ...rowOf("d"), slikId: "not an id" };
+
+    // Act, Assert
+    expect(touched(unread)).toStrictEqual([
+      pagePathSchema.parse("sliks/messages/by-cl-rv1/inbox.md"),
+    ]);
+  });
+
   it("touches nothing for a label on another kind, a highlight, or a kind no one wrote", () => {
     // Arrange
     const label = { ...rowOf("h"), aboutKind: "sliceAdded" };

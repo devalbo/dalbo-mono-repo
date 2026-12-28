@@ -97,11 +97,13 @@ const PLACES: readonly ((secret: Secret) => Placed)[] = [
   (secret) => ({ words: ["--", "--relay", spoken(secret)], secrets: [secret] }),
 ];
 
+interface Line {
+  readonly given: readonly CliWord[];
+  readonly reading: Reading;
+  readonly placed: Placed;
+}
 /** A command's words with a secret placed among them, and the reading slice-012b gives them. */
-const aLine = (
-  random: Random,
-  secret: Secret,
-): { readonly given: readonly CliWord[]; readonly reading: Reading; readonly placed: Placed } => {
+const aLine = (random: Random, secret: Secret): Line => {
   const placed = pick(random, PLACES)(secret);
   if (random.below(8) === 0) {
     const given = words(["dablo", ...placed.words, pick(random, ORDINARY)]);
@@ -127,7 +129,11 @@ const aBlock = (random: Random, secret: Secret): readonly CliWord[] => {
   return words(["cmd", "checkpoint-1", line]);
 };
 
-const CMD = COMMANDS.find(({ name }) => name === "cmd");
+const cmdDeclared = () => {
+  const cmd = COMMANDS.find(({ name }) => name === "cmd");
+  if (cmd === undefined) throw new Error("dalbo has no cmd");
+  return cmd;
+};
 
 const kept = (scrubbed: readonly CliWord[]): CliWord => cliWordSchema.parse(scrubbed.join(" "));
 
@@ -149,14 +155,13 @@ describe("slice-012a, V2: no secret is kept (cl-rv1's property test)", () => {
   });
 
   it("in a block's line, by scrubWords", () => {
-    if (CMD === undefined) throw new Error("dalbo has no cmd");
-    const usage = CMD.options.usage;
+    const { options } = cmdDeclared();
     generated(CASES, (random) => {
       // Arrange
       const secret = pick(random, SECRETS);
       const given = aBlock(random, secret);
-      const read = parseSync(CMD.options, given.slice(1)).success;
-      const reading: Reading = { named: 1, options: usage, read };
+      const read = parseSync(options, given.slice(1)).success;
+      const reading: Reading = { named: 1, options: options.usage, read };
 
       // Act
       const once = scrubWords(given, partsOf(given, reading));

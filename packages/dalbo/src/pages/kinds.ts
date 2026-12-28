@@ -9,6 +9,7 @@ import {
   type SlikRows,
   slikRowsOf,
 } from "./sliks.ts";
+import { once } from "#src/sliks/queries/once.ts";
 import { slicePageText, slicesPageText } from "./templates/slices.ts";
 import { inboxPageText, indexPageText, messagePageText } from "./templates/sliks.ts";
 import { pagesTouchedBy } from "./touched.ts";
@@ -24,15 +25,6 @@ export interface RowsRead {
   readonly slices: () => SliceRows;
   readonly sliks: () => SlikRows;
 }
-
-/** `make`'s answer, made the first time it's asked for and kept. */
-const once = <T>(make: () => T): (() => T) => {
-  let made: { readonly answer: T } | null = null;
-  return () => {
-    made ??= { answer: make() };
-    return made.answer;
-  };
-};
 
 export const rowsRead = (rows: readonly PageRow[]): RowsRead => ({
   slices: once(() => sliceRowsOf(rows)),
